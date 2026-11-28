@@ -1,0 +1,1310 @@
+{
+ "artifacts": {
+  "experiments/D8_alignment/results/d8_1b_checks.json": "c5597a66bc01376fc22d9bf9a2aa0c6faabdf70bd0280fa813fd5824da37df36",
+  "experiments/D8_alignment/results/d8_1b_checks_3x1.5_N35_s1.json": "58380840766c05750c1c9b599be04c30b37381f628169f1109874742e0c53b3e",
+  "experiments/D8_alignment/results/d8_1b_checks_4x1.5_N35_s1.json": "6466aa882b884b6a637ccc1c0544f78ad5ca6af31d4845710e900be2d733146c",
+  "experiments/D8_alignment/results/d8_1b_checks_4x2_N35_s0.67.json": "b7329f202634974831199a74b4571bf5b6cf85d872f3df7fc49734aac54274e1",
+  "experiments/D8_alignment/results/d8_1b_checks_4x2_N52_s1.json": "1b09ea67190414322aa90cb66613f03a8f93baab3daa87d90cedb50d63950b87",
+  "experiments/D8_alignment/results/d8_1b_checks_pair0.35mm_4x2_N35_s1.json": "f198f28bb37bc492b29ac101a68fee244a6b146847f445a3055a88cf171c8240",
+  "experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz": "c2ff0fcc4443419c8fa06b43cbbae24f5d541843ac9500a1b75bb378ffd2481f",
+  "third_party_cad/robot/g2_meshes/base_link_g2.stl": "498cc0960eec6ba2cd535f064bf75f07e1ee21dd39420ed79b309af0ff1d2c33",
+  "third_party_cad/robot/g2_meshes/left_finger_g2.stl": "0dcdb9546d41e5adc9e42e8ec1ca3c376bf9174da5683c563a1e0ca0c455cdfd",
+  "third_party_cad/robot/g2_meshes/left_inner_knuckle_g2.stl": "ce9fdbb2256eb218aa5f87f4062c8d85731436324334cb66ec1b81a2a2a9cdfb",
+  "third_party_cad/robot/g2_meshes/left_outer_knuckle_g2.stl": "5b075219e3bb72d4619e234c166fc5f71ee45a0d94b0d2a6ba91b3e08102191b",
+  "third_party_cad/robot/g2_meshes/right_finger_g2.stl": "530ca99d2c01c512cd0e8ae17ca98dba7510331665c4026a94ea1db9113f414b",
+  "third_party_cad/robot/g2_meshes/right_inner_knuckle_g2.stl": "4b5b5b0b3cb04bc7beb0be4d1d10b4470de7b62a61ee7a4b434c5ff0d0729603",
+  "third_party_cad/robot/g2_meshes/right_outer_knuckle_g2.stl": "37665db1aeacfbd95bc1e64ee19e5db8e67f1b78b60b93ca1d3700b0faefde33",
+  "third_party_cad/robot/generated/xarm7_g2_1305+.xml": "a7a031b4811c7c01d1138286b9489478620fef3b041d7512fafc4c8e6e8097da",
+  "third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json": "2c55021f99e7f32b5dd6a3357d4a6244c8a099c84ae1c793ec32047ad1d36896",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/end_tool.stl": "e06112781cdd615b7df536569f50addb445a6f4b4acced6d53b0742018b6c768",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link1.stl": "34b541122df84d2ef5fcb91b715eb19659dc15ad8d44a191dde481f780265636",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link2.stl": "61e641cd47c169ecef779683332e00e4914db729bf02dfb61bfbe69351827455",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link3.stl": "9e2798e7946dd70046c95455d5ba96392d0b54a6069caba91dc4ca66e1379b42",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link4.stl": "c757fee95f873191a0633c355c07a360032960771cabbd7593a6cdb0f1ffb089",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link5.stl": "715ad5787c5dab57589937fd47289882707b5e1eb997e340d567785b02f4ec90",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link6.stl": "85b320aa420497827223d16d492bba8de091173374e361396fc7a5dad7bdb0cb",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link7.stl": "97115d848fbf802cb770cd9be639ae2af993103b9d9bbb0c50c943c738a36f18",
+  "third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link_base.stl": "cf52275a913a0977595f5d12373f06583513e26fe18b8cf2827c74da94a4f0be",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link1.obj": "aa269f7379ea559fe744eb70112e784632268d6fcd0d39c7690846adb832a44b",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link2.obj": "50fab87b0c4c054da8c5c839c6d1033e6b74f128b7ae37c3589a8904f97c8c2c",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link3.obj": "31ad8e2cf2dac7276a7f3223505c3129c59f3da80065d1c11e155e9a6a180630",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link4.obj": "f68f76b787a1d36797d157c8cc92a65825b4b1f3b8fac9011cbbb35d000f6210",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link5.obj": "033f5b027de7d1eec614270b39a1b21c65ffc9be1229d367795efbc45fc91b41",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link6.obj": "b0c995fec942f63983444b7278144e9f32898d06f537cd5cb9e182bc73cbb393",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link7.obj": "6af85f65f81897ac003c2dda095d2242f8d84d61f5b37cff2e725996b9a56615",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link_base.obj": "a3c5a181d32b52915442dbf0940f226c58dcc85fca49ffd3047ca50cf2e6b011",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link1.stl": "8b6621cd3371670b77773db07dea9d7af3bc24c9c6b09ad2a7ae9242c1cb8b4f",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link2.stl": "4eb7dd3c4444940af9e0b9ce54cb29720eb86ee19d4dd08a5ee7fbc28f9a063b",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link3.stl": "890b340654579243f381694cffa149998e823adcee2a42d97907cf8c00d3e0ae",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link4.stl": "d56738276a5d3484c733af4d7b69e63087e4e340756d67d17354b6c82dc0b4d8",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link5.stl": "8ca41d66bcf38d6f12af70a9d8a4c5aafccd0ce541b011853f44a97490f830e4",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link6.stl": "e0681550ce667f134988f297df6d6d3f026677ea9e57b38dae236be3e333d36b",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link7.stl": "7604bde7881dc09ce16db57007bfc03e3885abe9d12da18e63b91cb1569d6d4f",
+  "third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link_base.stl": "80c82de2d3429765c97f9f8a17c107c3b830869fe1d8a8c681b2593f4fe21fc4"
+ },
+ "commit": "b5deb88ec9697ada7bf0736dfe0d7232c1463a06+D24",
+ "created": "2026-11-28T19:17:53+00:00",
+ "environment": {
+  "cpu": "AMD Ryzen 7 250 w/ Radeon 780M Graphics",
+  "mujoco": "4.0.1",
+  "n_cpu": 16,
+  "numpy": "2.5.4",
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "environment_compared": [
+  "mujoco",
+  "numpy",
+  "scipy",
+  "python",
+  "cpu"
+ ],
+ "frozen_paths": [
+  "experiments/PHASE_2_G2_PREREGISTRATION.md",
+  "experiments/E8_scored_g2/run.py",
+  "experiments/E8_scored_g2/trials.py",
+  "experiments/E8_scored_g2/analyze.py",
+  "experiments/E8_scored_g2/selfcheck.py",
+  "tests/test_scored_g2.py",
+  "experiments/D18_two_arm_m7/two_arm.py",
+  "experiments/D18_two_arm_m7/layout.py",
+  "experiments/D17_real_holder_m7/hold.py",
+  "experiments/D17_real_holder_m7/turn.py",
+  "experiments/D16_free_core_m7/grip_probe.py",
+  "experiments/P2_robot_model/build_model.py",
+  "experiments/E7_scored_m7/run.py",
+  "experiments/E5_scored_m5/run.py",
+  "experiments/E4_scored_m4/run.py",
+  "experiments/E1_scored/run.py",
+  "experiments/D8_alignment/magnets.py",
+  "experiments/D8_alignment/d8_1b_stage1.py",
+  "experiments/D8_alignment/results/d8_1b_checks*.json",
+  "experiments/D10_m5_rest_diagnostic/d10_rest.py",
+  "experiments/D11_rest_slip_count/d11_analyze.py",
+  "experiments/D13_rest_slip_mechanism/d13_run.py",
+  "experiments/D13_rest_slip_mechanism/d13_analyze.py",
+  "src/rubiknetic/__init__.py",
+  "src/rubiknetic/cube_physics",
+  "src/rubiknetic/cube_logic"
+ ],
+ "gate": "G2",
+ "trials": [
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29700
+   },
+   "reported_only": false,
+   "tid": "base_s29700"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29701
+   },
+   "reported_only": false,
+   "tid": "base_s29701"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29702
+   },
+   "reported_only": false,
+   "tid": "base_s29702"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29703
+   },
+   "reported_only": false,
+   "tid": "base_s29703"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29704
+   },
+   "reported_only": false,
+   "tid": "base_s29704"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29705
+   },
+   "reported_only": false,
+   "tid": "base_s29705"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29706
+   },
+   "reported_only": false,
+   "tid": "base_s29706"
+  },
+  {
+   "exp": "S-base",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {},
+    "seed": 29707
+   },
+   "reported_only": false,
+   "tid": "base_s29707"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0002053987716391907,
+      0.0007504196434348448,
+      -0.0006282369802520639
+     ]
+    },
+    "seed": 29708
+   },
+   "reported_only": false,
+   "tid": "off1mm_s29708"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      8.738122416501077e-05,
+      -0.0009958860649117206,
+      2.3988901143497413e-05
+     ]
+    },
+    "seed": 29709
+   },
+   "reported_only": false,
+   "tid": "off1mm_s29709"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0003566627945955939,
+      -0.0009309046028728496,
+      7.879258405080693e-05
+     ]
+    },
+    "seed": 29710
+   },
+   "reported_only": false,
+   "tid": "off1mm_s29710"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0003814047243713902,
+      -0.000907214269581014,
+      -0.00017746184180203703
+     ]
+    },
+    "seed": 29711
+   },
+   "reported_only": false,
+   "tid": "off1mm_s29711"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0010536789141393358,
+      -0.0012850679468641498,
+      -0.0011128167494428313
+     ]
+    },
+    "seed": 29712
+   },
+   "reported_only": false,
+   "tid": "off2mm_s29712"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0014463076242236803,
+      -0.001172195105694537,
+      -0.0007308576402407157
+     ]
+    },
+    "seed": 29713
+   },
+   "reported_only": false,
+   "tid": "off2mm_s29713"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0019829487029787004,
+      -0.00021139619833807666,
+      0.0001524010783534619
+     ]
+    },
+    "seed": 29714
+   },
+   "reported_only": false,
+   "tid": "off2mm_s29714"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0019082068882555535,
+      0.00047118022167480386,
+      0.0003697778661798742
+     ]
+    },
+    "seed": 29715
+   },
+   "reported_only": false,
+   "tid": "off2mm_s29715"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0024297259655780305,
+      -0.00019966095768758418,
+      -0.0017483041023149215
+     ]
+    },
+    "seed": 29716
+   },
+   "reported_only": false,
+   "tid": "off3mm_s29716"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.001567141290543865,
+      0.0019691191898228697,
+      0.0016329843207281065
+     ]
+    },
+    "seed": 29717
+   },
+   "reported_only": false,
+   "tid": "off3mm_s29717"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.002276671157860692,
+      -0.0013149960681057486,
+      0.0014448369388383173
+     ]
+    },
+    "seed": 29718
+   },
+   "reported_only": false,
+   "tid": "off3mm_s29718"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0019759701532203453,
+      0.001210669417267668,
+      0.0019052090477622472
+     ]
+    },
+    "seed": 29719
+   },
+   "reported_only": false,
+   "tid": "off3mm_s29719"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.00010750207932547763,
+      -0.0038490506844712628,
+      0.0010831676376775662
+     ]
+    },
+    "seed": 29720
+   },
+   "reported_only": false,
+   "tid": "off4mm_s29720"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0013778706944700381,
+      0.0037515587208861094,
+      0.00016516510849459912
+     ]
+    },
+    "seed": 29721
+   },
+   "reported_only": false,
+   "tid": "off4mm_s29721"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0013694755339798872,
+      0.0005516670282058284,
+      0.003717552992469785
+     ]
+    },
+    "seed": 29722
+   },
+   "reported_only": false,
+   "tid": "off4mm_s29722"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0038848440156469665,
+      -0.000844531908056009,
+      -0.0004413080900767921
+     ]
+    },
+    "seed": 29723
+   },
+   "reported_only": false,
+   "tid": "off4mm_s29723"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.002680148708215713,
+      0.003001044618501149,
+      -0.0029682543859337485
+     ]
+    },
+    "seed": 29724
+   },
+   "reported_only": false,
+   "tid": "off5mm_s29724"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0022328467761816998,
+      -0.0012724725463595149,
+      0.004288963615240437
+     ]
+    },
+    "seed": 29725
+   },
+   "reported_only": false,
+   "tid": "off5mm_s29725"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      0.0016546868180148107,
+      -0.004531228149824838,
+      -0.0013152881769874592
+     ]
+    },
+    "seed": 29726
+   },
+   "reported_only": false,
+   "tid": "off5mm_s29726"
+  },
+  {
+   "exp": "S-offset",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "extra_offset_m": [
+      -0.0003003864958503728,
+      0.0021575871631713374,
+      -0.0045005094807620384
+     ]
+    },
+    "seed": 29727
+   },
+   "reported_only": false,
+   "tid": "off5mm_s29727"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 1.1697289362482506,
+      "D": 1.9184777588403978,
+      "F": 1.2576081510571453,
+      "L": 0.7093344617020874,
+      "R": 1.3983157236520745,
+      "U": 0.3939962298282569
+     }
+    },
+    "seed": 29728
+   },
+   "reported_only": false,
+   "tid": "mis2deg_s29728"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 1.0213957234403988,
+      "D": -0.4112716945438155,
+      "F": 1.1092060485360258,
+      "L": 0.36475956837600787,
+      "R": 1.6247132522381227,
+      "U": 1.3989724803857904
+     }
+    },
+    "seed": 29729
+   },
+   "reported_only": false,
+   "tid": "mis2deg_s29729"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 1.1858881115768862,
+      "D": -1.312045510498792,
+      "F": 1.9510454720272725,
+      "L": -0.45811955540637506,
+      "R": 1.156535262152524,
+      "U": 1.0836461881127986
+     }
+    },
+    "seed": 29730
+   },
+   "reported_only": false,
+   "tid": "mis2deg_s29730"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": -1.6336723179774277,
+      "D": 0.3856582984597803,
+      "F": 1.902719014706109,
+      "L": -0.5954057107120003,
+      "R": 0.2379096771518503,
+      "U": -0.014025298075604375
+     }
+    },
+    "seed": 29731
+   },
+   "reported_only": false,
+   "tid": "mis2deg_s29731"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 0.23332285442262624,
+      "D": 2.6385212799288693,
+      "F": 2.041651313711328,
+      "L": 2.415958581726338,
+      "R": -2.559018207201013,
+      "U": -0.3525515344054453
+     }
+    },
+    "seed": 29732
+   },
+   "reported_only": false,
+   "tid": "mis3deg_s29732"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 1.957561540041632,
+      "D": -1.7033206396590688,
+      "F": -2.8927289061341224,
+      "L": 0.5641816690476427,
+      "R": 0.9592242538477032,
+      "U": 2.588284319892704
+     }
+    },
+    "seed": 29733
+   },
+   "reported_only": false,
+   "tid": "mis3deg_s29733"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 2.3738416455878637,
+      "D": 1.9959201882391628,
+      "F": -0.9061751001177867,
+      "L": -2.3924643272645847,
+      "R": -1.5798063618873608,
+      "U": -1.5775426733647933
+     }
+    },
+    "seed": 29734
+   },
+   "reported_only": false,
+   "tid": "mis3deg_s29734"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": -2.5249719773381494,
+      "D": -1.869610301645294,
+      "F": -2.778196664037049,
+      "L": -2.0662498467651944,
+      "R": -0.5517756649260184,
+      "U": 2.704327948351252
+     }
+    },
+    "seed": 29735
+   },
+   "reported_only": false,
+   "tid": "mis3deg_s29735"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 3.7693118959318532,
+      "D": 3.130052579678339,
+      "F": -3.037187864574678,
+      "L": -2.0998747853583923,
+      "R": -0.010442376919663765,
+      "U": 0.6136510131862547
+     }
+    },
+    "seed": 29736
+   },
+   "reported_only": false,
+   "tid": "mis4deg_s29736"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": -1.0484612298023581,
+      "D": -0.8215012076502024,
+      "F": 1.4307954821804794,
+      "L": 1.7548016398635529,
+      "R": -3.0700702706166005,
+      "U": 0.24132733619705427
+     }
+    },
+    "seed": 29737
+   },
+   "reported_only": false,
+   "tid": "mis4deg_s29737"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 1.8211857547646142,
+      "D": 0.4099174800269445,
+      "F": -2.8582992966946428,
+      "L": -2.111579602245266,
+      "R": 0.9524702448426359,
+      "U": -3.7592339274251296
+     }
+    },
+    "seed": 29738
+   },
+   "reported_only": false,
+   "tid": "mis4deg_s29738"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 0.42680383066854244,
+      "D": -2.610136416944549,
+      "F": -2.673327284914458,
+      "L": 3.466125089481526,
+      "R": -3.3356911254554946,
+      "U": -2.921781586894485
+     }
+    },
+    "seed": 29739
+   },
+   "reported_only": false,
+   "tid": "mis4deg_s29739"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 4.215543765667032,
+      "D": 2.0875312029474644,
+      "F": -2.6921167301926974,
+      "L": 0.08929371658931462,
+      "R": -1.2510131413900574,
+      "U": 1.7811814491606395
+     }
+    },
+    "seed": 29740
+   },
+   "reported_only": false,
+   "tid": "mis5deg_s29740"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 3.286681457377222,
+      "D": -1.3357854716011506,
+      "F": -4.078040009119449,
+      "L": -2.2861501128603843,
+      "R": 1.1024349043765715,
+      "U": -3.7235691068356247
+     }
+    },
+    "seed": 29741
+   },
+   "reported_only": false,
+   "tid": "mis5deg_s29741"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 3.441004996714618,
+      "D": 4.401739305633237,
+      "F": 2.019583407565727,
+      "L": 2.3078821336608693,
+      "R": 1.9252367419474616,
+      "U": 3.854420751772036
+     }
+    },
+    "seed": 29742
+   },
+   "reported_only": false,
+   "tid": "mis5deg_s29742"
+  },
+  {
+   "exp": "S-misalign",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "misalign_override": {
+      "B": 2.7606204456084074,
+      "D": -2.4471112424592114,
+      "F": -4.507262116479546,
+      "L": -3.6610555263182523,
+      "R": -1.7635429115903523,
+      "U": -2.106574960826525
+     }
+    },
+    "seed": 29743
+   },
+   "reported_only": false,
+   "tid": "mis5deg_s29743"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.4
+    },
+    "seed": 29744
+   },
+   "reported_only": false,
+   "tid": "mu0.4_s29744"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.4
+    },
+    "seed": 29745
+   },
+   "reported_only": false,
+   "tid": "mu0.4_s29745"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.4
+    },
+    "seed": 29746
+   },
+   "reported_only": false,
+   "tid": "mu0.4_s29746"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.5
+    },
+    "seed": 29747
+   },
+   "reported_only": false,
+   "tid": "mu0.5_s29747"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.5
+    },
+    "seed": 29748
+   },
+   "reported_only": false,
+   "tid": "mu0.5_s29748"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.5
+    },
+    "seed": 29749
+   },
+   "reported_only": false,
+   "tid": "mu0.5_s29749"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.6
+    },
+    "seed": 29750
+   },
+   "reported_only": false,
+   "tid": "mu0.6_s29750"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.6
+    },
+    "seed": 29751
+   },
+   "reported_only": false,
+   "tid": "mu0.6_s29751"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 0.6
+    },
+    "seed": 29752
+   },
+   "reported_only": false,
+   "tid": "mu0.6_s29752"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 1.0
+    },
+    "seed": 29753
+   },
+   "reported_only": false,
+   "tid": "mu1_s29753"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 1.0
+    },
+    "seed": 29754
+   },
+   "reported_only": false,
+   "tid": "mu1_s29754"
+  },
+  {
+   "exp": "S-mu",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "pad_mu": 1.0
+    },
+    "seed": 29755
+   },
+   "reported_only": false,
+   "tid": "mu1_s29755"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 10.0
+    },
+    "seed": 29756
+   },
+   "reported_only": false,
+   "tid": "grip10_s29756"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 10.0
+    },
+    "seed": 29757
+   },
+   "reported_only": false,
+   "tid": "grip10_s29757"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 10.0
+    },
+    "seed": 29758
+   },
+   "reported_only": false,
+   "tid": "grip10_s29758"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 15.0
+    },
+    "seed": 29759
+   },
+   "reported_only": false,
+   "tid": "grip15_s29759"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 15.0
+    },
+    "seed": 29760
+   },
+   "reported_only": false,
+   "tid": "grip15_s29760"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 15.0
+    },
+    "seed": 29761
+   },
+   "reported_only": false,
+   "tid": "grip15_s29761"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 30.0
+    },
+    "seed": 29762
+   },
+   "reported_only": false,
+   "tid": "grip30_s29762"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 30.0
+    },
+    "seed": 29763
+   },
+   "reported_only": false,
+   "tid": "grip30_s29763"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 30.0
+    },
+    "seed": 29764
+   },
+   "reported_only": false,
+   "tid": "grip30_s29764"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 50.0
+    },
+    "seed": 29765
+   },
+   "reported_only": false,
+   "tid": "grip50_s29765"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 50.0
+    },
+    "seed": 29766
+   },
+   "reported_only": false,
+   "tid": "grip50_s29766"
+  },
+  {
+   "exp": "S-grip",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "grip": 50.0
+    },
+    "seed": 29767
+   },
+   "reported_only": false,
+   "tid": "grip50_s29767"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.011
+    },
+    "seed": 29768
+   },
+   "reported_only": false,
+   "tid": "depth-3mm_s29768"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.011
+    },
+    "seed": 29769
+   },
+   "reported_only": false,
+   "tid": "depth-3mm_s29769"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.011
+    },
+    "seed": 29770
+   },
+   "reported_only": false,
+   "tid": "depth-3mm_s29770"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0125
+    },
+    "seed": 29771
+   },
+   "reported_only": false,
+   "tid": "depth-1.5mm_s29771"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0125
+    },
+    "seed": 29772
+   },
+   "reported_only": false,
+   "tid": "depth-1.5mm_s29772"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0125
+    },
+    "seed": 29773
+   },
+   "reported_only": false,
+   "tid": "depth-1.5mm_s29773"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0155
+    },
+    "seed": 29774
+   },
+   "reported_only": false,
+   "tid": "depth+1.5mm_s29774"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0155
+    },
+    "seed": 29775
+   },
+   "reported_only": false,
+   "tid": "depth+1.5mm_s29775"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.0155
+    },
+    "seed": 29776
+   },
+   "reported_only": false,
+   "tid": "depth+1.5mm_s29776"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.017
+    },
+    "seed": 29777
+   },
+   "reported_only": false,
+   "tid": "depth+3mm_s29777"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.017
+    },
+    "seed": 29778
+   },
+   "reported_only": false,
+   "tid": "depth+3mm_s29778"
+  },
+  {
+   "exp": "S-depth",
+   "kind": "seq",
+   "kw": {
+    "moves": "U U' U2",
+    "overrides": {
+     "insertion_u": 0.017
+    },
+    "seed": 29779
+   },
+   "reported_only": false,
+   "tid": "depth+3mm_s29779"
+  }
+ ]
+}
