@@ -115,7 +115,7 @@ edited after the freeze.
 
 **Reading (`INFERENCE`):**
 - The closest judged margin was the jam window: the 43.6° stop is 87 % of its 50° upper bound, as the
-  pre-registration predicted (§0.4) [erratum E2]. Every other judged quantity stayed at or below 62 % of its limit;
+  pre-registration predicted (§0.4) [erratum E2]. Every other judged quantity stayed at or below 63 % of its limit;
   the next closest were the per-move core rotation (1.24 of 2°) and the t0 offset (1.89 of 3 mm).
 - The jam stops (40.8°, 43.6°) stayed inside the window with 6.4° of headroom.
 - The causality gap's minimum of 2 steps matches the magnet-free pilots, not pilot 4's 3. It is a judged > 0 check,
