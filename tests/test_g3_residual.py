@@ -1,5 +1,5 @@
 """Tests for the G3 residual building block (experiments/G3_env/residual/residual_arm.py; spec
-experiments/PHASE_3_G3_ENV_SPEC.md DRAFT §3, §4.1, §8). Development seeds 29800-29999 only.
+experiments/PHASE_3_G3_ENV_SPEC.md DRAFT §3, §4.1, §8). Development seeds 29900-29999 only (G4 keeps 29800-29899; P-148 era).
 
 Three tiers:
   * fast (always): policies, seed guard, observation layout, a source scan of the actor observation builder;
@@ -34,7 +34,7 @@ NEEDS_SCENE = pytest.mark.skipif(not ROBOT_XML.exists() and not REQUIRE_SCENE,
                                  reason="git-ignored robot model absent (clean clone, e.g. CI)")
 SLOW = pytest.mark.skipif(os.environ.get("G3_SLOW") != "1",
                           reason="full simulation runs (~25 min measured on a shared CPU); set G3_SLOW=1")
-SEED = 29800
+SEED = 29900
 DT = 0.0005
 
 
@@ -70,16 +70,16 @@ def test_policies():
 
 
 def test_seed_guard():
-    for s in (29800, 29999):
+    for s in (29900, 29999):
         RA.check_seed(s)
-    for s in (29799, 30000, 30500, 40000, 100000):
+    for s in (29800, 29899, 30000, 30500, 40000, 100000):
         with pytest.raises(ValueError):
             RA.check_seed(s)
 
 
 def test_observation_layout_and_bounds_block():
     assert RA.OBS_DIM == 57 and len({n for n, _ in RA.OBS_FIELDS}) == len(RA.OBS_FIELDS)
-    assert RA.POS_BOUND_M == 0.003 and RA.BOUNDS["roll_deg"] == 3.0 and RA.BOUNDS["tilt_deg_per_component"] == 2.0
+    assert RA.POS_BOUND_M == 0.003 and RA.BOUNDS["roll_deg"] == 1.5 and RA.BOUNDS["tilt_deg_per_component"] == 2.0
     assert RA.POLICY_EVERY == 100 and TR.SIM_DT == DT
 
 
@@ -186,7 +186,7 @@ def test_zero_residual_setpoints_bit_identical(arm):
 @NEEDS_SCENE
 def test_frames_signs_and_bounds(arm):
     """E3/E4: +1 on a[i] (i < 3) moves the effective p_d by +3 mm along e_i of T; +1 on a[3] (a[4]) rotates a_d
-    right-handed by 2 deg about e1 (e2); +1 on a[5] moves the J7 target 3 deg further in the commanded roll direction,
+    right-handed by 2 deg about e1 (e2); +1 on a[5] moves the J7 target 1.5 deg (P-148) further in the commanded roll direction,
     for U and U'; out-of-range actions are clipped by the decision step (see the simulation tests)."""
     from scipy.spatial.transform import Rotation
     r = arm
@@ -216,7 +216,7 @@ def test_frames_signs_and_bounds(arm):
         mv = parse(move)[0]
         A = r.roll_sign * (-np.pi / 2 * {1: 1, 2: 2, 3: -1}[mv.quarter_turns])       # G2's commanded displacement
         d7 = s["j7"][0] - r.j7[0]
-        assert d7 == pytest.approx(np.sign(A) * np.radians(3.0), abs=1e-15), move
+        assert d7 == pytest.approx(np.sign(A) * np.radians(1.5), abs=1e-15), move
         assert s["j7"][1:] == r.j7[1:]                                # rate and acceleration stay nominal
 
 
@@ -339,7 +339,7 @@ def test_b0_identity(runs):
 def test_constant_residual_positive_control_and_bounds(runs):
     """A constant residual (half the bounds on every component) changes the trajectory but not the state at the
     window start (E2); the applied setpoint offsets equal the commanded ones and never exceed the bounds. J7 then
-    follows nominal + 1.5 deg, so G2's stall rule (lag vs the NOMINAL command > 2 deg for 20 ms) does not trip."""
+    follows nominal + 0.75 deg (half of the P-148 bound), well clear of G2's 2 deg stall rule."""
     zero, (c, tr) = runs["zero"][0], runs["const"]
     assert c["final_qpos_sha256"] != zero["final_qpos_sha256"]
     assert c["g3"]["moves"][0]["state_sha256_at_window_start"] == zero["g3"]["moves"][0]["state_sha256_at_window_start"]
@@ -347,32 +347,30 @@ def test_constant_residual_positive_control_and_bounds(runs):
     win = np.isin(ph, [RA.PH[p] for p in RA.WINDOW])
     assert np.allclose(tr["dp_T_mm"][win], 1.5, atol=1e-12)
     assert np.allclose(tr["v_deg"][win], 1.0, atol=1e-12)
-    assert np.allclose(tr["dq7_deg"][win], 1.5, atol=1e-12)
+    assert np.allclose(tr["dq7_deg"][win], 0.75, atol=1e-12)
     assert np.allclose(tr["tilt_deg"][win], np.sqrt(2.0), atol=1e-9)
     assert np.abs(tr["dp_T_mm"]).max() <= 3.0 + 1e-12 and np.abs(tr["v_deg"]).max() <= 2.0 + 1e-12
-    assert np.abs(tr["dq7_deg"]).max() <= 3.0 + 1e-12 and tr["tilt_deg"].max() <= 2 * np.sqrt(2) + 1e-9
+    assert np.abs(tr["dq7_deg"]).max() <= 1.5 + 1e-12 and tr["tilt_deg"].max() <= 2 * np.sqrt(2) + 1e-9
     pm = c["per_move"][0]
-    assert pm["jam_stop"] is None and 1.3 < pm["j7_lag_max_deg"] < 2.0
+    assert pm["jam_stop"] is None and pm["j7_lag_max_deg"] < 2.0
     print("const: pass", c["pass"], c["fail_reasons"], "j7 lag", pm["j7_lag_max_deg"])
 
 
 @NEEDS_SCENE
 @SLOW
-def test_j7_full_bound_trips_g2_stall_guard(runs):
-    """Q2 / E8: a constant +3 deg J7 residual makes J7 lag G2's nominal command by ~3 deg at the roll start, so G2's
-    stall rule (2 deg, 20 ms) stops the roll: a guard stop and a failed move. The latch then zeroes the J7 offset.
-    The effective J7 bound during the roll is therefore < 2 deg."""
+def test_j7_full_bound_stays_clear_of_g2_stall_guard(runs):
+    """Q2 / E8 with the P-148 bound: a constant full-bound J7 residual (+1.5 deg) keeps J7's lag behind G2's
+    nominal command under the 2 deg stall rule, so no guard stop and no latch. (With D2's original 3 deg the
+    stall rule tripped ~20 ms into the roll, which is why P-148 lowered the bound.)"""
     rec, tr = runs["j7max"]
     pm = rec["per_move"][0]
-    assert pm["jam_stop"] is not None and "lag_deg" in pm["jam_stop"], pm["jam_stop"]
-    assert not rec["pass"] and any("guard stop" in s for s in rec["fail_reasons"])
+    assert pm["jam_stop"] is None, pm["jam_stop"]
     mv = rec["g3"]["moves"][0]
-    k0, kl = mv["win_start_k"], mv["latch_k"]
-    assert kl is not None and kl > k0
-    lo5 = mv["bounds"]["P5"][0]
-    assert 40 <= kl - (k0 + lo5) <= 60                                 # tripped ~20 ms into the roll
-    assert np.allclose(tr["dq7_deg"][k0:kl], 3.0 * mv["s"], atol=1e-12)      # Dq7 = s * 3 deg until the latch
-    assert np.all(tr["dq7_deg"][kl:] == 0.0)
+    k0, k1 = mv["win_start_k"], mv["win_end_k"]
+    assert mv["latch_k"] is None
+    assert np.allclose(tr["dq7_deg"][k0:k1], 1.5 * mv["s"], atol=1e-12)
+    assert pm["j7_lag_max_deg"] < 2.0
+    print("j7 full bound: pass", rec["pass"], rec["fail_reasons"], "j7 lag", pm["j7_lag_max_deg"])
 
 
 @NEEDS_SCENE

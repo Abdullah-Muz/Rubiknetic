@@ -1,4 +1,4 @@
-"""G3 building block 1 (UNSCORED; development seeds 29800-29999 only): a bounded residual on arm B's setpoints, added to
+"""G3 building block 1 (UNSCORED; seed blocks per SEED_BLOCKS: development 29900-29999 (P-148 era); G4 keeps 29800-29899): a bounded residual on arm B's setpoints, added to
 G2's classical controller by a SUBCLASS of `two_arm.TwoArm`, and a way to run G2's own `trials.run_seq` /
 `trials.run_trial` with the subclass bound in at run time. No G2 file is edited (experiments/E8_scored_g2/run.py
 FROZEN_PATHS). Spec: experiments/PHASE_3_G3_ENV_SPEC.md (DRAFT) §2.2, §3, §4.1; decisions P-146 (D2, D3).
@@ -32,10 +32,10 @@ Not implemented here (later, after the user's decisions): Gymnasium wrapper and 
 29-D observation, rewards, termination, SB3. See README.md.
 
 Usage (WSL, one simulation process at a time):
-  python residual_arm.py --seed 29800 --moves U --policy g2    --out rec_g2.json          # plain G2 (reference)
-  python residual_arm.py --seed 29800 --moves U --policy zero  --out rec_zero.json --trace tr_zero.npz
-  python residual_arm.py --seed 29800 --moves U --policy const --const 0.5,0.5,0.5,0.5,0.5,0.5 --out rec_c.json
-  python residual_arm.py --seed 29800 --moves U --policy random --bound 1.0 --out rec_b1.json
+  python residual_arm.py --seed 29900 --moves U --policy g2    --out rec_g2.json          # plain G2 (reference)
+  python residual_arm.py --seed 29900 --moves U --policy zero  --out rec_zero.json --trace tr_zero.npz
+  python residual_arm.py --seed 29900 --moves U --policy const --const 0.5,0.5,0.5,0.5,0.5,0.5 --out rec_c.json
+  python residual_arm.py --seed 29900 --moves U --policy random --bound 1.0 --out rec_b1.json
 """
 from __future__ import annotations
 
@@ -61,14 +61,17 @@ LY = TA.LY
 # ---- constants (spec §3.2: one block, logged in every record) -------------------------------------------------------
 POS_BOUND_M = 0.003                       # +-3 mm per axis of T (D2)
 TILT_BOUND_RAD = float(np.radians(2.0))   # +-2 deg per rotation-vector component (D2; box, open question Q3)
-ROLL_BOUND_RAD = float(np.radians(3.0))   # +-3 deg (D2); effective ~1.9 deg during the roll (G2's 2 deg stall rule, Q2)
+ROLL_BOUND_RAD = float(np.radians(1.5))   # +-1.5 deg (P-148; D2's 3 deg tripped G2's 2 deg stall rule, Q2)
 POLICY_EVERY = 100                        # physics steps per decision: 20 Hz at dt = 0.5 ms (D2)
 FT_OBS_EVERY = 10                         # 200 Hz wrist F/T samples for the observation
 FT_OBS_N = 10                             # samples per decision interval (mean and peak)
 FT_FORCE_NOISE, FT_TORQUE_NOISE = 0.1, TA.FT_NOISE   # N (ASSUMPTION, Q7) and N.m (as G2's tau_z noise)
 OBS_CLIP = 10.0
-DEV_SEEDS = (29800, 29999)                # G3 development block (spec §7); never 30000-30999 or >= 40000
-BOUNDS = {"pos_mm": POS_BOUND_M * 1e3, "tilt_deg_per_component": 2.0, "roll_deg": 3.0, "policy_every": POLICY_EVERY}
+# Seed blocks (G3 pre-registration skeleton §3 proposal; G4's handoff pilot keeps 29800-29899). Scored G2 seeds
+# 30000-30999 are never used. Validation/held-out/no-harm blocks are added with the pre-registration.
+SEED_BLOCKS = {"dev": (29900, 29999), "pilot": (50000, 50999), "pilot_train": (200000, 209999)}
+DEV_SEEDS = SEED_BLOCKS["dev"]
+BOUNDS = {"pos_mm": POS_BOUND_M * 1e3, "tilt_deg_per_component": 2.0, "roll_deg": 1.5, "policy_every": POLICY_EVERY}
 
 PHASES = ("idle", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "post")   # idle = P0/P1 (start sequence, approach)
 PH = {p: i for i, p in enumerate(PHASES)}
@@ -132,6 +135,7 @@ class RunConfig:
     seed: int                     # the start seed: seeds the observation F/T noise stream [3, seed, 1]
     tail: str = "spec"            # "spec": hold in P7, cosine to 0 in P8; "zero": 0 from the open command
     trace: bool = True            # keep per-step traces (for tests and the npz dump)
+    on_move_end: object = None    # optional callable(arm) at the end of every move (env reward bookkeeping)
 
 
 _CONFIG: RunConfig | None = None  # set by run_trial() for the arm that TA.run builds (one environment per process)
@@ -182,7 +186,10 @@ class G3TwoArm(TA.TwoArm):
         self._ft.clear()
         self._priv_move_start()                                           # privileged: critic/diagnostics only
         try:
-            return super().move(mv)
+            out = super().move(mv)
+            if self.cfg.on_move_end is not None:          # after G2's own end-of-move measurements
+                self.cfg.on_move_end(self)
+            return out
         finally:
             self._phase = "idle"
             self.moves_log.append({k: v for k, v in self._mv.items() if k not in ("m_step", "w")})
@@ -372,8 +379,25 @@ class G3TwoArm(TA.TwoArm):
         ang = self.ro.rotation_about_deg(pv["r0"], r, pv["members"], self._mv["move"][0])
         p1, R1 = self.rel()
         p0, R0 = pv["rel0"]
+        face = self._mv["move"][0]
+        rv = Rotation.from_matrix(R1 @ R0.T).as_rotvec()
+        non = [i for i in range(26) if sum(map(abs, TA.scored.HOME_POSITIONS[i])) >= 2 and i not in pv["members"]]
+        drift = np.abs(self.ro.rotation_about_deg(pv["r0"], r, non, face))
+        a = self.acc
+        ax = a.get("axis_world")
+        st = self.ms.stats
         return {"layer_angle_deg": float(np.mean(ang)), "core_slip_mm": float(np.linalg.norm(p1 - p0) * 1e3),
-                "core_rot_deg": float(np.degrees(np.linalg.norm(Rotation.from_matrix(R1 @ R0.T).as_rotvec())))}
+                "core_rot_deg": float(np.degrees(np.linalg.norm(rv))),
+                # the fuller critic set (spec §4.2 subset; see experiments/G3_env/env/README.md)
+                "drift_deg": float(drift.max()), "core_slip_vec_mm": ((p1 - p0) * 1e3).tolist(),
+                "core_rot_vec_deg": np.degrees(rv).tolist(), "tip_force_N": float(self.tips_cubie_force()),
+                "tool_torque_Nm": float(self.tool_torque(ax)) if ax is not None else 0.0,
+                "pen_cubie_mm": float(a.get("pen_cubie", 0.0)), "pen_pad_mm": float(a.get("pen_pad", 0.0)),
+                "contacts": [float(a.get(k, 0) > 0) for k in ("robot_cube_nonpad", "arm_arm", "robot_table",
+                                                                "robot_stand", "robot_block", "cube_stand")],
+                "t0_offset_mm": float(self.start.get("core_offset_from_nominal_mm", 0.0)),
+                "max_near_tilt_deg": float(st.get("max_near_tilt_deg", 0.0)),
+                "near_perpendicular": int(st.get("near_perpendicular", 0))}
 
     def _audit_state_hash(self) -> str:
         d = self.d
@@ -417,18 +441,20 @@ class G3TwoArm(TA.TwoArm):
 
 
 # ---- run-time substitution (spec §3.7): G2's own trial code with the subclass bound in -------------------------------
-def check_seed(seed: int) -> None:
-    if not DEV_SEEDS[0] <= int(seed) <= DEV_SEEDS[1]:
-        raise ValueError(f"seed {seed} outside the G3 development block {DEV_SEEDS}")
+def check_seed(seed: int, block: str = "dev") -> None:
+    lo, hi = SEED_BLOCKS[block]
+    if not lo <= int(seed) <= hi:
+        raise ValueError(f"seed {seed} outside the G3 {block} block {(lo, hi)}")
 
 
 def run_trial(moves: str, seed: int, policy: ResidualPolicy | None, overrides: dict | None = None,
-              tail: str = "spec", trace: bool = True) -> tuple[dict, G3TwoArm | None]:
+              tail: str = "spec", trace: bool = True, seed_block: str = "dev",
+              on_move_end=None) -> tuple[dict, G3TwoArm | None]:
     """Runs G2's `trials.run_trial("seq", ...)` (start draw, configure, two_arm.run, G2's classification). With
     `policy=None` it is the plain G2 run (B0 reference); otherwise `two_arm.TwoArm` is bound to `G3TwoArm` for the
     duration of the call. Returns G2's record (with an added "g3" summary when a policy is used) and the arm."""
     global _CONFIG
-    check_seed(seed)
+    check_seed(seed, seed_block)
     kw = {"seed": int(seed), "moves": moves, "overrides": dict(overrides or {})}
     if policy is None:
         try:
@@ -436,7 +462,7 @@ def run_trial(moves: str, seed: int, policy: ResidualPolicy | None, overrides: d
         finally:
             TR.MagnetSystem.uninstall()
     orig = TA.TwoArm
-    _CONFIG, _LAST[:] = RunConfig(policy=policy, seed=int(seed), tail=tail, trace=trace), []
+    _CONFIG, _LAST[:] = RunConfig(policy=policy, seed=int(seed), tail=tail, trace=trace, on_move_end=on_move_end), []
     TA.TwoArm = G3TwoArm
     try:
         rec = TR.run_trial("seq", kw)
