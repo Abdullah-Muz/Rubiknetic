@@ -1,0 +1,201 @@
+{
+ "par1": {
+  "episodes": 1,
+  "wall_s": 319.75353956222534,
+  "decisions": 215,
+  "decisions_per_s": 0.6723928695030447
+ },
+ "par4": {
+  "episodes": 4,
+  "wall_s": 414.39109325408936,
+  "decisions": 645,
+  "decisions_per_s": 1.5565006355107873
+ },
+ "par8": {
+  "episodes": 35,
+  "wall_s": 2428.5467743873596,
+  "decisions": 6435,
+  "decisions_per_s": 2.6497327817057728
+ },
+ "b0": {
+  "episodes": 40,
+  "scored": 33,
+  "void_starts": 7,
+  "g2_pass": 24,
+  "fail_reasons": {
+   "50001": [
+    "move 1 U: ok_core_rot",
+    "move 2 U': ok_core_rot",
+    "total core rotation 2.05 deg"
+   ],
+   "50002": [
+    "move 1 U2: ok_core_rot",
+    "move 2 U2: ok_core_rot",
+    "total core rotation 2.99 deg"
+   ],
+   "50003": [
+    "move 1 U2: ok_core_rot"
+   ],
+   "50010": [
+    "total core rotation 2.09 deg"
+   ],
+   "50027": [
+    "move 1 U': ok_core_rot",
+    "move 2 U: ok_core_rot",
+    "move 3 U2: ok_core_rot"
+   ],
+   "50030": [
+    "move 1 U2: ok_core_rot",
+    "move 2 U: ok_core_rot",
+    "total core rotation 2.92 deg"
+   ],
+   "50032": [
+    "move 1 U2: ok_core_rot",
+    "move 2 U2: ok_core_rot"
+   ],
+   "50033": [
+    "move 1 U: ok_core_rot",
+    "move 2 U2: ok_core_rot",
+    "move 3 U2: ok_core_rot"
+   ],
+   "50034": [
+    "move 1 U: ok_core_rot",
+    "total core rotation 3.50 deg"
+   ]
+  },
+  "by_mis_bound": [
+   [
+    4.57,
+    true
+   ],
+   [
+    5.31,
+    false
+   ],
+   [
+    4.39,
+    false
+   ],
+   [
+    4.79,
+    false
+   ],
+   [
+    5.05,
+    true
+   ],
+   [
+    5.02,
+    true
+   ],
+   [
+    3.05,
+    true
+   ],
+   [
+    4.37,
+    false
+   ],
+   [
+    4.93,
+    true
+   ],
+   [
+    4.33,
+    true
+   ],
+   [
+    4.19,
+    true
+   ],
+   [
+    5.11,
+    true
+   ],
+   [
+    4.22,
+    true
+   ],
+   [
+    4.75,
+    true
+   ],
+   [
+    4.37,
+    true
+   ],
+   [
+    4.38,
+    true
+   ],
+   [
+    3.95,
+    true
+   ],
+   [
+    4.26,
+    true
+   ],
+   [
+    3.76,
+    true
+   ],
+   [
+    5.06,
+    true
+   ],
+   [
+    5.58,
+    true
+   ],
+   [
+    3.86,
+    true
+   ],
+   [
+    5.07,
+    false
+   ],
+   [
+    5.51,
+    true
+   ],
+   [
+    5.79,
+    true
+   ],
+   [
+    5.76,
+    false
+   ],
+   [
+    3.43,
+    true
+   ],
+   [
+    4.43,
+    false
+   ],
+   [
+    5.78,
+    false
+   ],
+   [
+    4.47,
+    false
+   ],
+   [
+    5.63,
+    true
+   ],
+   [
+    3.43,
+    true
+   ],
+   [
+    5.69,
+    true
+   ]
+  ]
+ }
+}
