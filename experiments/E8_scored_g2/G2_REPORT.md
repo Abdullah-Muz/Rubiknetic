@@ -53,7 +53,8 @@ edited after the freeze.
 
 **The magnet defect (`FACT`, P-130):**
 - From D18's first commit to pilot 3, building arm B's IK model uninstalled the magnet callback that had just been
-  installed. Every earlier D18/G2 pilot, the gain tuning and two self-checks ran on a magnet-free cube.
+  installed. Every earlier D18/G2 pilot, the gain tuning and three self-checks (P-120, P-124, P-129) ran on a
+  magnet-free cube [erratum E3].
 - The independent reviewer found it; the main session confirmed it with its own probe.
 - Since P-131 every record counts the steps without a magnet-force evaluation, and a trial fails unless the count is 0.
 - Pilot 4 repeated every pilot with the magnets on: 144/144 pass.
@@ -99,7 +100,7 @@ edited after the freeze.
 | Core rotation per move / total | 1.237° / 1.188° | 2° / 2° |
 | Roll-back rotation | 0.092° | 1° |
 | End misalignment | 1.064° | 4° |
-| t0 offset / stand-drop shift | 2.09 / 0.14 mm | 3 / 1 mm |
+| t0 offset / stand-drop shift | 1.89 / 0.12 mm [erratum E1] | 3 / 1 mm |
 | Causality gap (force before motion) | min 2 steps (1.0 ms), median 24 | > 0 |
 | Drive impulse | min 0.0090 N·m·s | > 0 |
 | Magnets | 0 steps without force; steps = sim time / dt in every record; near-pair tilt ≤ 2.32°; 0 perpendicular pairs | 0; equal; ≤ 5°; 0 |
@@ -113,11 +114,24 @@ edited after the freeze.
 - **G2-8:** median real-time factor 0.043 per trial process (8 workers).
 
 **Reading (`INFERENCE`):**
-- Every judged quantity stayed at or below 75 % of its limit. The closest were the t0 offset (2.09 of 3 mm) and the
-  per-move core rotation (1.24 of 2°), as the pilots predicted (pre-registration §0.4).
+- The closest judged margin was the jam window: the 43.6° stop is 87 % of its 50° upper bound, as the
+  pre-registration predicted (§0.4) [erratum E2]. Every other judged quantity stayed at or below 62 % of its limit;
+  the next closest were the per-move core rotation (1.24 of 2°) and the t0 offset (1.89 of 3 mm).
 - The jam stops (40.8°, 43.6°) stayed inside the window with 6.4° of headroom.
 - The causality gap's minimum of 2 steps matches the magnet-free pilots, not pilot 4's 3. It is a judged > 0 check,
   and it passed.
+
+## 5a. Errata (corrected after the sign-off, 2026-11-28, P-147; found by an independent fact-check, `docs/writeup/G1_G2_FACTCHECK_2026-11-28.md`)
+None of these changes the verdict or any judged result.
+- **E1:** §5's t0 offset and stand-drop maxima were taken over all 138 records, including the reported-only G2-6
+  trials (`grip30_s30604`: 2.09 mm; `grip10_s30603`: 0.14 mm). Over the 128 scored trials they are **1.89 mm**
+  (`rand10_s30321`) and **0.12 mm** (`rand10_s30331`).
+- **E2:** the reading said every judged quantity stayed at or below 75 % of its limit, omitting the judged jam window
+  (the 43.6° stop is 87 % of the 50° bound), which the pre-registration had named as the closest margin.
+- **E3:** three magnet-free self-checks are on record (P-120, P-124, P-129), not two. The same undercount is in
+  P-130 and in the frozen pre-registration (§0.1a), which is not edited.
+- **E4:** "G1 is not affected" is a runtime FACT for the three trial kinds D20 probed (E1-1, E1-2, E1-4, on rehearsal
+  seeds, reproducing rehearsal records); for the rest of G1's battery it is an INFERENCE (same rig class and runner).
 
 ## 6. Limitations (pre-registration §8; to be stated wherever the G2 result is cited)
 1. Simulation only; every assumption of §0.6 applies (clearance, turning torque, pad friction and compliance, the F/T
