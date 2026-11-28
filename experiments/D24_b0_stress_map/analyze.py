@@ -15,7 +15,7 @@ import numpy as np
 
 root = Path(sys.argv[1])
 rows = defaultdict(list)
-for f in sorted(glob.glob(str(root / "S-*" / "*.json"))):
+for f in sorted(glob.glob(str(root / "[SF]-*" / "*.json"))):
     r = json.load(open(f))
     cond = Path(f).stem.rsplit("_s", 1)[0]
     pms = r.get("per_move", [])

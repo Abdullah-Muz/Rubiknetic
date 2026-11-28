@@ -70,13 +70,38 @@ def build_jobs() -> list[dict]:
     return J
 
 
+FOLLOWUP_SEED0 = 29454          # unused pilot gap (pilot 3 used 29400-29453); 29800-29999 is reserved by G3/G4 drafts
+
+
+def followup_jobs() -> list[dict]:
+    """D24 follow-up (user, 2026-11-28: "Stress-map follow-up seeds"): denser sampling at the two B0 failure edges
+    found in the first map: layer misalignment 4.5-6 deg and fingertip friction 0.40-0.48 (5 seeds each)."""
+    J, s = [], FOLLOWUP_SEED0
+
+    def add(exp, tid, ov):
+        nonlocal s
+        J.append(R.job(exp, f"{tid}_s{s}", "seq", {"seed": s, "moves": MOVES, "overrides": ov}))
+        s += 1
+    for m in (4.5, 5.0, 5.5, 6.0):
+        for _ in range(5):
+            rng = np.random.default_rng(s + 800_000)
+            add("F-misalign", f"mis{m:g}deg", {"misalign_override": {f: float(rng.uniform(-m, m))
+                                                                     for f in ("U", "D", "F", "B", "L", "R")}})
+    for mu in (0.40, 0.42, 0.44, 0.46, 0.48):
+        for _ in range(5):
+            add("F-mu", f"mu{mu:g}", {"pad_mu": mu})
+    assert len({R.key_of(j) for j in J}) == len(J) and all(29454 <= j["kw"]["seed"] <= 29499 for j in J)
+    return J
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--set", choices=("main", "followup"), default="main")
     a = ap.parse_args()
-    jobs = build_jobs()
+    jobs = build_jobs() if a.set == "main" else followup_jobs()
     if a.dry_run:
         by = {}
         for j in jobs:
