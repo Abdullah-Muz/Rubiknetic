@@ -12,6 +12,13 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest==9.2.0"]
+# G3 reinforcement learning (P-146 D4, P-148; versions from docs/research/G3_DEPENDENCIES_2026-11-28.md). Not installed
+# by a default `uv sync`: use `uv sync --group rl`. CPU-only torch from the PyTorch CPU index.
+rl = [
+    "stable-baselines3==2.9.2",
+    "gymnasium==1.4.0",
+    "torch==2.15.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -23,3 +30,11 @@ packages = ["src/rubiknetic"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
