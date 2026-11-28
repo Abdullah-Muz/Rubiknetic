@@ -64,7 +64,7 @@ jobs:
         env:
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv
         run: >-
-          uv run --locked pytest --ignore=tests/test_scored_g2.py
+          uv run --locked pytest --ignore=tests/test_scored_g2.py --ignore=tests/test_g3_residual.py
           --deselect tests/test_scored_m7.py::test_counts
 
       - name: Run tests (G2, own process)
@@ -72,3 +72,9 @@ jobs:
         env:
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv
         run: uv run --locked pytest -rs tests/test_scored_g2.py
+
+      - name: Run tests (G3 residual, own process)
+        if: success() || failure()
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv
+        run: uv run --locked pytest -rs tests/test_g3_residual.py
