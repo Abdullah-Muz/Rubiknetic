@@ -44,3 +44,25 @@ Worst per-move values over all 80 trials: turn error 0.36°, F/T 0.49 N·m, core
     failure. A residual during the close might change the timing; it is a weaker case for "RL improves the task".
 - **Small samples (3–4 per condition):** the follow-up set (45 trials: misalignment 4.5–6°, friction 0.40–0.48, 5
   seeds each, seeds 29454–29498) sharpens both edges before the user chooses.
+
+## Follow-up (45 trials, seeds 29454–29498; `followup/`; 3,410 s)
+| Condition | n | G2 pass | Turn OK | Failures |
+|---|---|---|---|---|
+| misalignment ±4.5° / ±5° | 5 / 5 | 5 / 5 | 5 / 5 | – |
+| misalignment ±5.5° | 5 | 4 | 5 | 1 × **start-sequence cubie penetration 0.85 mm** (> 0.5 mm) |
+| **misalignment ±6°** | 5 | **1** | **2** | core rotation > 2° in moves 1–3 (3 trials, incl. **first-move** failures); 2 × start-sequence penetration 0.71–0.97 mm (one also 7.1 mm t0 offset) |
+| friction 0.40 / 0.42 | 5 / 5 | 4 / 4 | 4 / 4 | causality at the U2 grasp (move 3) |
+| friction 0.44 / 0.46 / 0.48 | 5 each | 5 each | 5 each | – |
+
+**Reading (`INFERENCE`), both runs combined:**
+- **Misalignment is B0's real failure edge.**
+  - ±5°: 7/9 pass.
+  - ±5.5°: 4/5.
+  - ±6°: 1/5.
+- At ±6° some failures happen in the **first** move: s29469 and s29470 fail core rotation from move 1.
+- **But part of the ±5.5–6° failures is not the controller.** Setting layers 5.5–6° off makes cubies interpenetrate
+  during the start sequence (0.71–0.97 mm), before arm B acts. Those trials fail G2's start-sequence penetration rule
+  whatever the controller does. A G3 distribution there needs those starts handled: excluded, or judged separately.
+- **The friction edge is narrow:**
+  - μ 0.40–0.42: 8/10 pass. Every failure is the causality timing at the third move's grasp.
+  - μ ≥ 0.44: 15/15 pass.
