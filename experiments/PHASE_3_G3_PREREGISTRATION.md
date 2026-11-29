@@ -1,6 +1,6 @@
 # Phase 3 (G3) Pre-registration: residual RL on G2's classical controller (B0 / B1 / B2 SAC / B3 PPO)
 
-**Status: DRAFT SKELETON, NOT IN FORCE — pending the user's decisions.**
+**Status: DRAFT SKELETON (update 3), NOT IN FORCE — pending pilot 2 (P-154, P-155) and the user's decisions.**
 - Drafted 2026-11-28 from `experiments/PHASE_3_G3_DESIGN.md` (P-146), `experiments/PHASE_3_G3_ENV_SPEC.md` (DRAFT),
   `docs/research/G3_DEPENDENCIES_2026-11-28.md`, `experiments/D24_b0_stress_map/README.md`,
   `docs/research/G3_RL_LITERATURE_UPDATE_2026-11-28.md`, `docs/RL_EXPERIMENT_SPEC.md`, `docs/VALIDATION_PLAN.md` G3
@@ -14,7 +14,8 @@
   is not adopted for the scored runs by being described here.
 - **Documents only.** No G3 runner (`experiments/E9_scored_g3/`), scored training run, evaluation bank, verdict code or
   scored result exists. The SAC pilot trainer and `train.py` (SAC and PPO) exist; PPO has never run on the G3
-  environment; the SAC pilot has not produced a committed result. No simulation was run to write this document. Nothing here changes a frozen G2 file, the master
+  environment; the SAC pilot has not produced a committed result. *(Update 3: pilot 1's records are committed at
+  `dec2685`, UNSCORED; §0.1.)* No simulation was run to write this document. Nothing here changes a frozen G2 file, the master
   specification, the RL experiment specification or a decision.
 - **Skeleton update 2 (2026-11-29, still DRAFT, NOT IN FORCE; documents only, no simulation run, no code or decision
   edited):** every placeholder that does not depend on the running SAC pilot was filled with a labelled `PROPOSAL`
@@ -28,6 +29,26 @@
   pilot discount default changed to γ = 0.995 (`c819ba6`, no decision ID); `experiments/G3_env/train/train.py` (SAC and
   PPO, pause/resume; `2f235cd`); the start screener `experiments/G3_env/screen/` (`c819ba6`, `6bb70a0`; no block screened
   yet). `g3_env.py` line numbers below refer to the committed file at `b57fc4d`.
+- **Skeleton update 3 (2026-11-29, still DRAFT, NOT IN FORCE; documents only, no simulation run, no code, decision,
+  specification or worktree file edited):** brings the draft past the first SAC pilot. It records (`FACT`, cited):
+  - pilot 1's results (P-151's 50k-step SAC pilot, UNSCORED; `dec2685`), disclosed in §0.1 with numbers taken only from
+    `experiments/G3_env/train/pilot1/analysis_sac50k/summary.md` and `analysis_sac30k/summary.md`;
+  - DECISION_LOG P-152 (commit correction, already cited in update 2), **P-153** (D25 magnet callback is G3's default;
+    merged `ddfb228`), **P-154** (diagnose, then pilot 2, with a default package), **P-155** (pilot-2 go / one-more-try /
+    stop rule), and the U2 layer-angle wrap fix that is **pending as P-156** (found in
+    `experiments/G3_env/diagnostics/X1_X4_REPORT.md` §1, `4fca840`; no DECISION_LOG entry yet);
+  - the options of `docs/research/G3_PILOT_DECISION_MATRIX_2026-11-29.md` and the P-154 package as the **candidate
+    training configuration** (new §2.3a); every value that depends on pilot 2 stays `[OPEN — pilot 2: …]` with owner
+    and deciding evidence;
+  - the pilot-2 code being built on branch `g3-pilot2` (worktree `C:\dev\Rubiknetic-wt-pilot2`, read only; its change
+    list `experiments/G3_env/PILOT2_CHANGES.md` and all code changes are **uncommitted** at the time of this update,
+    branch head `4fca840`);
+  - diagnostics X2 and X3 (P-154 step 1) are **running; no X2/X3 record exists** and none of their numbers is used here;
+  - an update-3 status for every discrepancy D1–D16 and new rows D17–D21 (§11), new contradictions (§12 items 10–17),
+    and §4.4's distinction between P-155's pilot gate and the scored test.
+  The pilot placeholders of update 2 that waited on "the SAC pilot" now wait on **pilot 2** (P-154 deferred the
+  budget, P-151, until a pilot matches or beats B0). Marked `[OPEN — pilot 2: …]`; update 2's `[OPEN — pilot: …]`
+  markers that remain are read the same way.
 - A filled `PROPOSAL` is still only a proposal: the user approves or changes it before the freeze. §9 lists every
   placeholder with its state. Every number without a `FACT`, `DECISION` or `INFERENCE` label is a `PROPOSAL`.
 - **Labels:** `FACT` (a committed record, code or decision, cited), `INFERENCE` (reasoning from facts), `ASSUMPTION`,
@@ -69,15 +90,67 @@
    - the SAC pilot trainer, smoke-tested (`6b0cdb3`); its discount default changed to 0.995 (`c819ba6`);
    - `train.py` (SAC and PPO with pause/resume, toy-environment tests only; `2f235cd`) and the start screener, verified
      on 3 seeds (29900, 29901, 50004) (`experiments/G3_env/screen/README.md` "Verification");
-   - `[OPEN — pilot: list the 50k-step SAC pilot (P-151) here once it has finished: trainer file and commit, learner
-     seed, start seeds used (pilot_train block 200000–209999), γ, UTD, log-std bias, prefill size, wall time, the
-     learning curve, and any evaluation of its checkpoints; and every other §7 pilot. Owner: the main session records,
-     the user reviews. Evidence: the pilot's `config.json`, `episodes.csv`, SB3 log, committed]`. `FACT`: no pilot result is
-     committed at the time of this update; which trainer file the running pilot uses could not be verified from the
-     repository.
+   - **Pilot 1, the 50k-step SAC pilot of P-151 (UNSCORED; records `dec2685`, `experiments/G3_env/train/pilot1/`).**
+     Every number below is copied from `analysis_sac50k/summary.md` or `analysis_sac30k/summary.md` (both generated
+     2026-11-29 by `experiments/G3_env/pilot_analysis/analyze_pilot.py`, introduced in `a0ed52d`); nothing is
+     recomputed here.
+     - Configuration (`FACT`, summary "Inputs"): 50,000 learning steps, pre-fill 10,000, 8 environments, learner seed 0,
+       start block `pilot_train` (200000–209999), γ 0.995, log-std −1.0; checkpoints at 10k, 20k, 30k, 40k and 50k
+       steps plus `final_model.zip` (SHA-256s in `pilot1/model_sha256.txt`). UTD 1 (`gradient_steps = n_envs`) is the
+       trainer's fixed setting, not a summary number. Trainer: `train_sac.py` (`INFERENCE` from the run's
+       `config.json` key layout, the checkpoint names `sac_N_steps.zip` and the `train_log.txt` line format, all
+       written by `train_sac.py`, not `train.py`); the commit of the trainer the run used is not recorded in
+       `config.json`. The run used G2's magnet callback throughout (P-153) and the pre-P-156 layer angle (below).
+     - Training episodes (`FACT`): pre-fill (B0, zero residual) G2 pass 32/41 = 78.0 % [63.3, 88.0]; train phase
+       (stochastic SAC) 75/236 = 31.8 % [26.2, 38.0]; by quarter of the budget 16/55 = 29.1 %, 13/60 = 21.7 %,
+       21/62 = 33.9 %, 25/59 = 42.4 %; mean return 4.26 (pre-fill) vs −2.3 (train); 1 early terminal (guard) in 236;
+       33 void starts from seed gaps. Crude pass-rate slope over all train episodes +4.0 percentage points per 10k steps
+       [−0.2, +8.2] (`INFERENCE` in the summary; the interval includes 0).
+     - SAC statistics (`FACT`, SB3 log): entropy coefficient 0.596 → 0.00175; critic loss 1 → 0.598 (range 0.238–6.06);
+       actor loss −29.9 → −22.5.
+     - Throughput (`FACT`): 2.21 transitions/s in the train phase at 8 environments (least-squares slope, includes
+       learner time and void starts); pre-fill 1.49 decisions/s (a lower bound); last logged episode at 2.91×10⁴ s.
+     - Deterministic evaluation on the pilot seeds 50000–50039, paired with B0's P-150 records (`FACT`; 33 pairs,
+       7 void starts excluded in both arms):
+       | Policy | Pass | Both pass | b (B0 fail, policy pass) | c (B0 pass, policy fail) | Both fail | Exact McNemar p | Return, policy − B0 (mean) |
+       |---|---|---|---|---|---|---|---|
+       | 50k (final) | 7/33 = 21.2 % [10.7, 37.8] | 7 | 0 | 17 | 9 | 1.526×10⁻⁵ | −6.56 (policy higher on 0 pairs) |
+       | 30k checkpoint | 12/33 = 36.4 % [22.2, 53.4] | 12 | 0 | 12 | 9 | 4.883×10⁻⁴ | −5.29 (policy higher on 0 pairs) |
+       | B0 (P-150) | 24/33 = 72.7 % [55.8, 84.9] | | | | | | |
+       New failure modes appear in the policies (layer roll-back, final state not matching the oracle, cubie misaligned
+       by 13.12–44.06° at the end, and guard stops in the 50k policy; summary "Discordant seeds").
+     - `INFERENCE`: pilot 1 does not give the evidence P-151 asked for: both deterministic policies are worse than B0
+       on the same seeds (b = 0 for both), and the 50k policy passes fewer pilot seeds than the 30k checkpoint (7 vs 12;
+       the Wilson intervals overlap, so this is a point-estimate reading). The user therefore deferred the budget
+       choice (`DECISION` P-154). Evaluating the 30k checkpoint on the pilot seeds is a diagnostic, not a selection; no
+       checkpoint of pilot 1 is carried forward.
+   - **Diagnostics after pilot 1 (P-154 step 1, UNSCORED, evaluation only):**
+     - X1 and X4 from pilot-1 and B0 records, no simulation (`FACT`, `4fca840`,
+       `experiments/G3_env/diagnostics/X1_X4_REPORT.md`): the new failures concentrate on U2 moves (first failing move
+       U2 in 16 of 17 broken B0-pass seeds for 50k, 12 of 12 for 30k; report §2.3); 0 B0 failures fixed by either
+       policy; the outcome is often already decided at move 1 while the critic still sees a live-looking state
+       (report §3). **Outside the planned scope**, the report found that the G3 layer angle used by the reward and the
+       critic **wraps on U2** (a per-cubie `atan2` angle averaged without unwrapping; 45° jumps of the mean at −180°),
+       so pilot 1's reward favoured a U2 that ends short of −180° over a clean U2 finish in most starts (`INFERENCE`,
+       report §1). G2's own checks wrap the per-cubie error before averaging and are not affected: **every G2 verdict
+       (P-150, pilot 1) stands** (report §1). The fix (circular mean of the cubie angles) is **pending as P-156**.
+     - X2 (B0 + fixed Gaussian residual noise, σ ∈ {0.37, 0.135, 0.05}) and X3 (the 50k policy with the residual
+       forced to 0 from the open command and from mid-P6) are **running; no record is committed and no X2/X3 number
+       is used in this document** (plumbing: `c9e14a0`, `eval_policy.py --gauss`, `--tail`). See §12 item 10.
+   - **Decisions after pilot 1:** P-153 (D25 magnet callback as G3's default, merged `ddfb228`); P-154 (diagnose,
+     then pilot 2 with a default package; the budget waits until a pilot matches or beats B0); P-155 (pilot-2 go /
+     one-more-try / stop rule, fixed before pilot 2's launch). Pilot 2 has **not** started (`FACT` as of this update:
+     no pilot-2 record in the repository; its code is uncommitted on `g3-pilot2`).
+   - `[OPEN — pilot 2: disclose pilot 2 here when it has finished, with the same fields as pilot 1 plus the exact
+     package settings shown to the user before launch (P-154), the P-155 verdict (b, c, passes on the 33 pilot seeds)
+     and, if P-155 gives "one more try", the single change and its re-run. Owner: the main session records, the user
+     reviews. Evidence: pilot 2's committed config, episodes log, SB3 log, evaluation records and analysis]`.
    Only the evaluation banks (§3, seeds 40000–42999 and the negative-scene block) and the scored training start
-   sequence are independent of the design. **The per-seed training budget will be chosen after the pilot's learning
-   curve is seen** (P-151); this is a disclosed design-after-data step.
+   sequence are independent of the design. **The per-seed training budget, the exploration settings, the release tail
+   and the learner seed count will be chosen after pilot 2's results are seen** (P-151, P-154, P-155); this is a
+   disclosed design-after-data step. The pilot seeds 50000–50039 have now been used by P-150, pilot 1's evaluation,
+   X1–X4 and (planned) pilot 2's P-155 judgement: they are development data, and no number measured on them is a G3
+   result (§4.4 "Pilot gate vs scored test").
 2. **Why stress conditions (`FACT`, D24):** under G2's start draw (±1 mm, ±1°), B0 passed 128/128 (P-143), so a
    residual has no room to raise success there (design D1). In D24, B0 failed in two conditions only:
    - per-face start misalignment ±5°: 2/4 G2 pass; failure = core rotation > 2° in a move (2.24°, 2.26°, 2.68°);
@@ -105,6 +178,11 @@
    **about 21 h per seed**, plus void starts and learner time; 3 SAC + 3 PPO seeds at 2×10⁵ take **about 6 days**. The
    user has decided to run a 50k-step SAC pilot first and to choose the per-seed budget (1×10⁵ or 2×10⁵) from its
    learning curve before the freeze (`DECISION` P-151). The compute cap follows (§2.6).
+   *Update 3:* pilot 1 measured **2.21 transitions/s** in training at 8 environments, learner and void starts
+   included (`FACT`, pilot-1 summary), so 2×10⁵ learning steps take about 25 h per seed (`INFERENCE`, arithmetic; the
+   decision matrix §1 states the same). The budget choice is deferred until a pilot matches or beats B0 (`DECISION`
+   P-154) and is made only on a P-155 "go" (`DECISION` P-155). Pilot-2 options that end failing training episodes
+   early or enlarge the critic change the throughput; the cap is computed from pilot 2's measured rate (§2.6).
 7. **`ASSUMPTION`s carried from G2** (G2 pre-registration §0.6) apply unchanged: M7's clearance, rounded edge,
    uncalibrated turning torque, core mass and inertia, the L0 magnet force law, pad μ and compliance, the F/T sensor
    model, the Menagerie joint parameters, the soft-constraint linkage, collision-geometry-only cube contact. Added by
@@ -112,9 +190,14 @@
    as G2's 0.01 N·m; tare only (P2 mean), no gravity compensation of the gripper payload** — exactly what the code does
    (`residual_arm.py:68`; env spec §4.1, Q7). It is an `ASSUMPTION` (no sensor datasheet); no sensor or policy latency.
    - **Magnet code (`DECISION` P-148 (4)):** G3 adopts D25's bit-identical NumPy magnet callback with its equivalence
-     tests; G1/G2 frozen runs are untouched. **Decided, not yet implemented:** the G3 code runs G2's own magnet system
-     (no G3 file imports `experiments/D25_magnet_speedup/fast_magnets.py`). It must be wired in, with its equivalence
-     tests in the G3 test set, before the freeze (§7 Q-4). `[OPEN — discrepancy D7]`.
+     tests; G1/G2 frozen runs are untouched. ~~Decided, not yet implemented~~ *Update 3:* **implemented and approved
+     as G3's default (`DECISION` P-153)**: `experiments/G3_env/residual/g3_magnets.py` (a cut-down copy of D25's tuned
+     `FastApply`, same force law and magnet pairs), installed by `G3TwoArm` behind G2's P-130 magnet counter, flag
+     `FAST_MAGNETS = True` (`residual_arm.py:78`), equivalence tests `tests/test_g3_magnets.py`; merged into main at
+     `ddfb228` after pilot 1, which ran G2's callback throughout. P-153's evidence: force values bit-equal on 4,163,346
+     values and 600 random poses; zero-residual episodes on dev seeds 29900–29902 bit-identical to the old callback;
+     about 1.1× per step. Bit-identity is claimed for this machine and these library versions only (P-153). D7 is
+     resolved (§11).
 8. **Simulation only.** Nothing here establishes sim-to-real transfer.
 
 ## 1. System under test
@@ -136,11 +219,11 @@ read-only.
 | Residual | 6-D, `a ∈ [−1, 1]⁶`: Δp ±3 mm per axis in the nominal task frame T; axis tilt ±2° per component about e1, e2 (**`PROPOSAL` (Q3): per-component box**, combined tilt up to 2.83°, for consistency with the per-axis position box; **code:** box, `residual_arm.py:63`); J7 roll target **±1.5°** signed by the commanded roll direction | `DECISION` P-146 D2, P-148 (3); env spec §3.1 |
 | J7 bound and stall rule | G2's stall rule (2° lag on the nominal command, 20 ms) is kept. At ±1.5° a constant full-bound J7 residual does not trip it; at the original ±3° it tripped about 20 ms into the roll | `DECISION` P-148 (3) (resolves Q2); `FACT` `tests/test_g3_residual.py`, `experiments/G3_env/residual/README.md` |
 | Injection | `G3TwoArm(TwoArm)` overrides `impedance()`, `j7_control()`, `set_roll()` (and wraps `ramp_grip()`, `move()`); every G2 procedure variable stays nominal; bound into `two_arm.TwoArm` at run time so G2's own `run_seq` and classification run. **code:** implemented (`residual_arm.py:450-476`) | **`PROPOSAL` (Q12): run-time substitution as implemented** (no frozen file edited; the alternative, a copy of `TA.run`, would duplicate G2's checks); env spec §3.3, §3.7 |
-| Rate and window | 20 Hz (100 physics steps), **zero-order hold** (`DECISION` P-146 D2: "action held between updates", `PHASE_3_G3_DESIGN.md` D2, approved; Q4's linear interpolation is not adopted; **code:** hold); acts in P3–P6 (close to open command), held in P7, cosine-ramped to 0 in P8, 0 elsewhere, in each of the 3 moves | `DECISION` D2; **`PROPOSAL` (Q1): window P3–P6 with the P7 hold and P8 cosine tail, as implemented** (`residual_arm.py` `tail="spec"`; reasons in env spec §2.2); env spec §2.2, §3.5 |
+| Rate and window | 20 Hz (100 physics steps), **zero-order hold** (`DECISION` P-146 D2: "action held between updates", `PHASE_3_G3_DESIGN.md` D2, approved; Q4's linear interpolation is not adopted; **code:** hold); acts in P3–P6 (close to open command), held in P7, cosine-ramped to 0 in P8, 0 elsewhere, in each of the 3 moves. *Update 3:* P-154 amends the window to a **release-safe tail** (P7–P8 at zero residual); the code offers `tail="spec"` (P-146 D2, pilot 1), `"zero"` (0 from the open command) and `"p6ramp"` (cosine to 0 over the P6 hold, 0 from the open command) (`residual_arm.py:88`, `:296-301`, `c9e14a0`; training option `--tail` on `g3-pilot2`) | `DECISION` D2 as amended by P-154 (option A); update 2's Q1 `PROPOSAL` (`spec`) is withdrawn; **which release-safe tail: `[OPEN — pilot 2 / D17: "zero" or "p6ramp". Owner: user, when the pilot-2 settings are shown before launch (P-154). Evidence: X3 (running) and, for the frozen value, pilot 2's P-155 verdict with that tail]`**; env spec §2.2, §3.5 |
 | Actor observation | 57-D, non-privileged only (robot joints, commanded torques, pose errors vs nominal, F/T mean and peak with its own noise stream, aperture, arm A joint errors (**`PROPOSAL` (Q9): included**, real-robot signals that carry the cube's load; **code:** included), move, phase, fractions, previous action, reset to 0 at each move); fixed normalisation | env spec §4.1 |
-| Critic-only observation | **22-D** privileged: layer angle (unwrapped) and remaining turn, drift, core slip and rotation vectors, fingertip normal force and layer torque, cubie and pad penetration, 6 contact flags, t0 offset (scalar), the episode's misalignment bound, magnet tilt. Revision 1's 29-D design also had the layer rate, the t0 offset vector and four other stress parameters | `DECISION` D3; **code:** `g3_env.py:64-67`; env spec §4.2; 22-D vs 29-D: `[OPEN — discrepancy D13]` |
-| Reward | potential-based progress, slip, rotation and drift **per move** (the move-end state after the roll-back is credited at the next decision); F/T peak, action-size and smoothness penalties; terminal ±5 from G2's classification of the 3-move trial only | **`PROPOSAL` (Q8): freeze the env spec's starting weights exactly as the code and the SAC pilot use them** (`g3_env.py:60` `WEIGHTS`: progress 1, slip, rotation, drift 0.5, F/T 0.05, action and smoothness 0.01, terminal ±5). Reason: the pilot's learning curve is the evidence for the budget (P-151); retuning the reward after it would make that evidence refer to a different task. The Q-8 reward pilot becomes a **check** (B0/B1 return distributions reported), not a tuning step. Minor implementation details: `[OPEN — discrepancy D12]`; env spec §5.1 |
-| Termination | training: early on certain G2 failure (T3–T7), void on harness faults (T8); evaluation: never early. **`PROPOSAL` (Q14): this asymmetry, as implemented** (training saves simulation on certain failures; evaluation keeps a full G2 record for every scored start). **code:** T1/T2 end through G2's failing record, not early; T9 watchdog not implemented | env spec §5.3; T1/T2: `[OPEN — discrepancy D5]`; T9: `[OPEN — discrepancy D6]` |
+| Critic-only observation | **22-D** privileged: layer angle (unwrapped) and remaining turn, drift, core slip and rotation vectors, fingertip normal force and layer torque, cubie and pad penetration, 6 contact flags, t0 offset (scalar), the episode's misalignment bound, magnet tilt. Revision 1's 29-D design also had the layer rate, the t0 offset vector and four other stress parameters. *Update 3:* P-154 adds **critic context** (option D1, critic only): on `g3-pilot2`, 9 fields appended (31-D): move index one-hot (3), decisions-left fraction (1), trial core slip ÷ 2 mm and core rotation ÷ 2° since t0 (2), largest cubie misalignment ÷ 4° (1), earlier-move G2 results (2) (`PILOT2_CHANGES.md` item 3; option `critic_context`, default off). The layer angle (and with it `phi_frac`, `remaining_frac`) becomes the circular mean of the cubie angles (P-156 pending, D18) | `DECISION` D3 (unchanged by P-154); **code:** `g3_env.py:64-67` (main, 22-D); env spec §4.2; size of the frozen critic: `[OPEN — D13 (update 3): the critic pilot 2 trains with]` |
+| Reward | potential-based progress, slip, rotation and drift **per move** (the move-end state after the roll-back is credited at the next decision); F/T peak, action-size and smoothness penalties; terminal ±5 from G2's classification of the 3-move trial only. *Update 3:* (i) the U2 progress potential used by pilot 1 is wrong because the layer angle wraps (`FACT`, X1_X4_REPORT §1); the fix, a circular mean, is always on in the `g3-pilot2` code and changes the reward of U2 moves (P-156 pending, D18); (ii) P-154 adds a **per-move G2 verdict** in training (option D2): a move that fails G2's per-move checks ends the training episode at once with −5 (`PILOT2_CHANGES.md` item 2; option `per_move_verdict`, default off; definition D19) | **`PROPOSAL` (Q8), revised in update 3: freeze the weights exactly as pilot 2 uses them** (`g3_env.py:60` `WEIGHTS`: progress 1, slip, rotation, drift 0.5, F/T 0.05, action and smoothness 0.01, terminal ±5; P-154 changes the terminal structure, not the weights), with the P-156 layer angle. Reason, updated: the budget evidence now comes from pilot 2 (P-154, P-155); the reward must be the one pilot 2 trains with, so that its learning curve and its P-155 verdict refer to the scored task. Update 2's reason (pilot 1's curve) no longer applies: pilot 1 trained on the wrapped U2 reward. The Q-8 reward check stays a **check**. Minor implementation details: `[OPEN — discrepancy D12]`; env spec §5.1 (amended by P-154 and P-156; the env spec itself is not yet revised) |
+| Termination | training: early on certain G2 failure (T3–T7), void on harness faults (T8); evaluation: never early. **`PROPOSAL` (Q14): this asymmetry, as implemented** (training saves simulation on certain failures; evaluation keeps a full G2 record for every scored start). **code:** T1/T2 end through G2's failing record, not early; T9 watchdog not implemented. *Update 3:* with P-154's per-move verdict, training also ends at the end of the first move whose G2 per-move checks fail; evaluation still never ends early and records the per-move flags only. A mismatch between the hook's per-move flags and G2's record is a harness error (training: void; evaluation: kept and flagged) (`PILOT2_CHANGES.md` items 1b, 2; D20) | env spec §5.3 (amended by P-154); T1/T2: `[OPEN — discrepancy D5]`; T9: `[OPEN — discrepancy D6]`; per-move verdict adopted for the scored runs: `[OPEN — pilot 2: frozen only if pilot 2 uses it; owner user]` |
 | Success | G2's `pass` for the episode's 3-move record, unchanged (`_seq_reasons(rec, 3)`) | Q6 resolved in effect by P-148 (1): S has no deliberate offsets, so exact G2 success (`INFERENCE`; env spec §6) |
 | Software | stable-baselines3 2.9.2, gymnasium 1.4.0, torch 2.15.0+cpu (CPU index), in the `rl` dependency group; Python 3.12.3, MuJoCo 4.0.1, NumPy 2.5.4, SciPy 1.18.1 unchanged | `DECISION` P-149 (pinned and installed; a default `uv sync` does not install the group) |
 | Asymmetric actor-critic | `AsymmetricSACPolicy` (critic LayerNorm, zero-initialised actor mean), `AsymmetricActorCriticPolicy` for PPO (zero-initialised `action_net`); **code:** `experiments/G3_env/deps_probe/asym_ac.py`, used by `train_sac.py` and `train.py` (both algorithms) | `DECISION` D3/D4; dependency report §3.2 |
@@ -194,14 +277,16 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 - **8 environments (`PROPOSAL`):** the highest throughput measured (P-150: 0.67 / 1.56 / 2.65 decisions/s at 1 / 4 / 8)
   and the setting of both trainers and of the SAC pilot, so the pilot's training throughput applies to the scored
   runs. Fixed for every scored run of both algorithms.
-- Budget per run **`[OPEN — pilot: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user from the 50k-step SAC
-  pilot's learning curve before the freeze (DECISION P-151). Owner: user. Evidence: the pilot's validation/training
-  success and return curve vs transitions, and its measured training throughput (§2.6)]`**. (P-146 D4 set 2×10⁵; P-151
-  reopened it.)
-- Learner seeds: **0, 1, 2** (`DECISION` P-146 D4: "2e5 steps x 3 seeds"). `[OPEN — pilot (budget-driven): add seeds 3
-  and 4 only if the compute cap (§2.6) fits 5 seeds per algorithm at the chosen budget. Owner: user, before the freeze,
-  never after seeing any scored result. Evidence: the chosen budget × the pilot's measured training throughput.
-  PROPOSAL: 3 seeds unless the cap clearly fits 5]`.
+- Budget per run **`[OPEN — pilot 2: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user only after a P-155
+  "go" (DECISION P-151 as deferred by P-154 and gated by P-155). Owner: user. Evidence: pilot 2's training success and
+  return curve vs transitions, its deterministic paired result on the 33 pilot seeds, and its measured training
+  throughput (§2.6). If P-155 gives "stop", no budget is chosen under this pre-registration (§12 item 13)]`**. (P-146
+  D4 set 2×10⁵; P-151 reopened it; pilot 1 did not decide it, P-154.)
+- Learner seeds: **0, 1, 2** (`DECISION` P-146 D4: "2e5 steps x 3 seeds"). `[OPEN — pilot 2 (budget-driven): add seeds
+  3 and 4 only if the compute cap (§2.6) fits 5 seeds per algorithm at the chosen budget. Owner: user, before the
+  freeze, never after seeing any scored result. Evidence: the chosen budget × pilot 2's measured training throughput.
+  PROPOSAL: 3 seeds unless the cap clearly fits 5]`. Pilots 1 and 2 use learner seed 0 on the `pilot_train` block; the
+  scored learner seed 0 trains on the scored block, so it does not repeat a pilot run (`INFERENCE`).
 - Checkpoints at 25k, 50k, 100k and 200k transitions (`DECISION` D4), truncated at the chosen budget. **The final
   checkpoint is the one at the full budget.** (**code:** `train_sac.py` and `train.py` save every `--ckpt` = 25k
   learning steps and a final model.)
@@ -222,12 +307,12 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 | Item | Value |
 |---|---|
 | Policy | `AsymmetricSACPolicy`, net [256, 256] for actor and critics, critic LayerNorm (`DECISION` D4), zero-initialised actor mean |
-| Initial exploration | `actor_log_std_bias` `[OPEN — pilot: keep the pilot's −1 or change it (dependency report §3.4 range −1 to −2). Owner: user. Evidence: the pilot's entropy-coefficient trace, action-saturation fraction (§4.5 A8) and early-episode success vs the prefill's B0 rate]`. **Pilot setting (code):** −1 (`--log-std`, `train_sac.py:52`; `train.py` default) |
+| Initial exploration | `actor_log_std_bias` `[OPEN — pilot 2 (σ): see §2.3a item C1. Owner: user. Evidence: X2 (running; B0 with fixed noise at σ 0.37 / 0.135 / 0.05, i.e. log-std −1 / −2 / −3) for the launch value; pilot 2's entropy-coefficient trace, action-saturation fraction (§4.5 A8), training success vs its pre-fill's B0 rate and P-155 verdict for the frozen value]`. **Pilot 1 setting (code):** −1 (`--log-std`, `train_sac.py:52`; `train.py` default); `FACT` pilot 1: training success 75/236 vs pre-fill 32/41 (§0.1) |
 | `learning_starts` | **0** with the prefill (dependency report pitfall 1). **code:** 0 |
-| Update-to-data ratio | `[OPEN — pilot: UTD; with 8 envs, gradient_steps = 8·UTD per vector step; the literature proposes 4–10, the pilot runs 1. Owner: user. Evidence: the pilot's learning curve and its learner time per vector step (a UTD above 1 multiplies learner time; it can be chosen only if the throughput still fits the cap)]`. **Pilot setting (code):** UTD 1 (`gradient_steps = n_envs`, `train_freq = 1`) |
-| Discount γ | `[OPEN — pilot: confirm γ = 0.995 (the pilot's value) or return to 0.99. Owner: user. Evidence: the pilot's learning curve and critic loss. Also discrepancy D11: this skeleton and the env spec §2.3 proposed 0.99; both trainers default to 0.995 since c819ba6 (no decision ID)]`. `INFERENCE`: with about 215 decisions per episode, γ 0.99's horizon (about 100 decisions) is shorter than an episode (0.99²¹⁵ ≈ 0.12); γ 0.995 gives about 200 (0.995²¹⁵ ≈ 0.34) |
-| Batch, buffer, τ, learning rate, entropy | **`PROPOSAL`: freeze the pilot's values:** batch 256; buffer 3×10⁵ (no eviction at 2×10⁵ learning transitions + up to 2×10⁴ prefill); τ 0.005; learning rate 3×10⁻⁴; `ent_coef="auto"`, net [256, 256] (`train_sac.py:78-82`). `FACT` (pinned SB3 2.9.2 source, `stable_baselines3/sac/sac.py:172-186`, read 2026-11-28 in `~/.venvs/rubiknetic`): "auto" sets the target entropy to −dim(A) = **−6** and the initial entropy coefficient to **1.0**. These are the frozen config's values unless the user changes one from the pilot |
-| Prefill | the S1 buffer, loaded before `learn()`, **outside SAC's learning budget (`PROPOSAL`, §2.1 S1)**. **code:** 10k transitions, before `learn()`, outside `--steps` (`train_sac.py:110`, `:121`). Size and sharing: `[OPEN — discrepancy D3]` |
+| Update-to-data ratio | `[OPEN — pilot 2 (P-154 does not change it; pilot 1 ran UTD 1 and did not test another value): UTD; with 8 envs, gradient_steps = 8·UTD per vector step; the literature proposes 4–10, the pilot runs 1. Owner: user. Evidence: the pilot's learning curve and its learner time per vector step (a UTD above 1 multiplies learner time; it can be chosen only if the throughput still fits the cap)]`. **Pilot setting (code):** UTD 1 (`gradient_steps = n_envs`, `train_freq = 1`) |
+| Discount γ | `[OPEN — pilot 2: P-154 defers γ / n-step changes (option D3), so pilot 2 is expected to keep 0.995; confirm γ = 0.995 or return to 0.99. Owner: user. Evidence: the pilot's learning curve and critic loss. Also discrepancy D11: this skeleton and the env spec §2.3 proposed 0.99; both trainers default to 0.995 since c819ba6 (no decision ID)]`. `INFERENCE`: with about 215 decisions per episode, γ 0.99's horizon (about 100 decisions) is shorter than an episode (0.99²¹⁵ ≈ 0.12); γ 0.995 gives about 200 (0.995²¹⁵ ≈ 0.34) |
+| Batch, buffer, τ, learning rate, entropy | **`PROPOSAL`: freeze the pilot's values:** batch 256; buffer 3×10⁵ (no eviction at 2×10⁵ learning transitions + up to 2×10⁴ prefill); τ 0.005; learning rate 3×10⁻⁴; `ent_coef="auto"`, net [256, 256] (`train_sac.py:78-82`). `FACT` (pinned SB3 2.9.2 source, `stable_baselines3/sac/sac.py:172-186`, read 2026-11-28 in `~/.venvs/rubiknetic`): "auto" sets the target entropy to −dim(A) = **−6** and the initial entropy coefficient to **1.0**. These are the frozen config's values unless the user changes one from the pilot. *Update 3:* the initial entropy coefficient and the target entropy are pilot-2 options (§2.3a C1; `--ent-coef-init`, `--target-entropy` on `g3-pilot2`); batch, buffer, τ and learning rate are unchanged by P-154 |
+| Prefill | the S1 buffer, loaded before `learn()`, **outside SAC's learning budget (`PROPOSAL`, §2.1 S1)**. **code:** 10k transitions, before `learn()`, outside `--steps` (`train_sac.py:110`, `:121`). Size and sharing: `[OPEN — discrepancy D3]`. Content (exact B0 or B0 + small noise, P-154 C3): `[OPEN — pilot 2 / D21]` |
 
 **PPO (B3):**
 | Item | Value |
@@ -239,6 +324,41 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 | Budget | **`PROPOSAL`:** SAC's learning budget + the prefill size, rounded up to whole rollouts (`train.py --ppo-match total`; e.g. 61,440 for 5×10⁴ + 10⁴ at 8 environments), so both algorithms consume the same simulated transitions; gradient updates are not matched (inherent to the algorithms) |
 | Prefill | none (on-policy; no replay buffer). `INFERENCE`: SAC still receives B0 data that PPO cannot use; with the budget rule above the asymmetry is in information, not in simulated transitions (§8 item 8) |
 | Trainer | **code:** `train.py --algo ppo` (`2f235cd`), tested on the toy environment only (`tests/test_g3_train.py`); never run on the G3 environment. `eval_policy.py` loads a PPO model by file name |
+
+### 2.3a Candidate training configuration after pilot 1 (update 3; P-154 package, pilot 2)
+**Status:** `DECISION` P-154 approves the *package* ("Diagnose, then pilot 2") and says the **exact pilot-2 settings
+are fixed from the diagnostics and shown to the user before launch**. This section lists the candidate configuration
+for the scored runs as **the pilot-2 configuration, if P-155 gives "go"**. No value below is frozen by being listed;
+none has been run on the G3 environment (`FACT`: no pilot-2 record exists). Option letters are those of
+`docs/research/G3_PILOT_DECISION_MATRIX_2026-11-29.md` §4. Code references are to the **uncommitted** `g3-pilot2`
+worktree (`experiments/G3_env/PILOT2_CHANGES.md`), where every option defaults to pilot 1's behaviour except the
+wrap fix.
+
+| Item | Option (matrix §4) | Status | Code on `g3-pilot2` (`FACT`, uncommitted) | Value / open item (owner; deciding evidence) |
+|---|---|---|---|---|
+| U2 layer angle | — (X1/X4 report §1, proposal 1) | **pending P-156** | circular mean of the 8 cubie angles, always on (item 0) | `PROPOSAL`: adopt; required before pilot 2 (otherwise pilot 2 trains on the wrapped U2 reward again). Owner: user (P-156). Evidence: the report's synthetic test (−179.5 / −180.5° per cubie → P within 0.01 of 1) as a unit test |
+| Release-safe tail | A | approved in the package (P-154; amends P-146 D2) | `--tail spec\|zero\|p6ramp` (item 4) | `[OPEN — pilot 2 / D17: "zero" or "p6ramp"; owner user before launch; evidence X3 (running), then pilot 2's P-155 verdict]` |
+| Tame exploration: initial σ | C1 | approved in the package | `--log-std` (existing) | `[OPEN — pilot 2: σ (log-std); matrix range −2 to −3 (σ ≈ 0.135 to 0.05); owner user before launch; evidence X2 (running) for which σ leaves B0's passes intact, then pilot 2]` |
+| Tame exploration: entropy coefficient and target | C1 | approved in the package | `--ent-coef-init X` (SB3 `"auto_X"`), `--target-entropy H` (item 5) | `[OPEN — pilot 2: matrix range: initial coefficient 0.01–0.05 (or fixed), target −9 to −12; owner user before launch; evidence pilot 2's entropy trace and P-155 verdict]` |
+| Critic first | C3 | approved in the package | `--actor-delay K`, `--critic-burnin N` (`CriticFirstSAC`, bit-identical to stock SAC at K = 1, N = 0, tested) (item 5) | `[OPEN — pilot 2: K (matrix: 2–4) and N; owner user before launch; evidence pilot 2]` |
+| Pre-fill content | C3 | approved in the package (amends P-146 D4's content if S > 0) | `--prefill-sigma S`: B0 + tanh(N(0, S²)), stream `[9, seed, vector step]` (item 5b) | `[OPEN — pilot 2 / D21: S; owner user before launch]`; size and sharing stay `[OPEN — D3]` |
+| Critic context | D1 | approved in the package (critic only; P-146 D3 unchanged) | `--critic-context`, 22-D → 31-D (item 3) | `PROPOSAL`: on, as P-154's default package. Frozen only if pilot 2 uses it (D13) |
+| Per-move verdict and early termination (training) | D2 | approved in the package (amends env spec §5) | `--per-move-verdict` (items 1, 1b, 2) | `PROPOSAL`: on, as P-154's default package; definition `[OPEN — D19]`; mismatch rule `[OPEN — D20]` |
+| Pull actor to zero | C2 | conditional (P-154: only if X3 shows degradation with release protected) | not implemented | `[OPEN — X3 (running); owner user]` |
+| Bound schedule / smaller bounds | C4 / C5 | conditional (P-154: only if X2 shows noise alone breaks B0) | not implemented | `[OPEN — X2 (running); owner user]`. Any bound change amends P-146 D2 / P-148 (3) |
+| γ / n-step; stiffness residual | D3 / E | **deferred** (P-154) | not implemented (n-step needs a custom Dict buffer in SB3 2.9.2; matrix §2 item 5) | γ stays `[OPEN — pilot 2]` (§2.3 SAC table); E not in G3's scored design |
+| Richer evaluation records | (X1/X4 proposal 3) | tooling | per-decision actions, G2 `per_move` block, trial totals, hook flags in each `ep_*.json` (item 6) | `PROPOSAL`: required in the scored evaluator (A3, A8 and the per-move secondary endpoints need them) |
+| Pilot-2 run | — | `DECISION` P-154: 50k steps, same seeds and evaluation as pilot 1 | `train_sac.py` and `train.py` both take the options (item 7); which trainer pilot 2 uses is not stated | learner seed 0, `pilot_train` block, deterministic evaluation on 50000–50039 (`INFERENCE` from "same seeds and evaluation as pilot 1"). Judged by P-155 (§4.4 "Pilot gate vs scored test") |
+
+- **PPO (B3) under the package (`PROPOSAL`):** the environment-level items (layer angle, tail, critic context,
+  per-move verdict) apply to both algorithms, so B2 and B3 train on the same task; the SAC-specific items (entropy,
+  critic first, pre-fill) have no PPO counterpart; PPO's `log_std_init` stays equal to SAC's frozen σ (§2.3 PPO table).
+  No PPO pilot is run (§7 Q-9), so the package is untested for PPO; disclosed as §8 item 7.
+- **After P-155 (`DECISION` P-155):** "go" → the user chooses the per-seed budget (P-151) and this pre-registration
+  proceeds to freeze with pilot 2's settings; "one more try" → exactly one targeted change (e.g. a longer run with the
+  same settings), then the rule again; "stop" → no further tuning; the user decides between accepting B0 as G3's
+  controller with the RL result reported as negative, or a redesign of what the residual adjusts. How a "stop"
+  maps onto this pre-registration is open (§12 item 13).
 
 ### 2.4 Episode (env spec revision 2 §2)
 - Start (`DECISION` P-148 (1)): G2's `start_draw(seed)` (±1 mm, ±1°, solved) with every face's misalignment replaced by
@@ -283,12 +403,20 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 - The B0 arm runs through G2's unmodified `TwoArm`; the B1, B2 and B3 arms through `G3TwoArm`.
 
 ### 2.6 Budget and compute cap
-- **Per-seed budget: `[OPEN — pilot: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user from the 50k-step SAC
-  pilot's learning curve, before the freeze. Owner: user. Evidence: as §2.3]`** (`DECISION` P-151: "Pilot first, then
-  decide").
-- **Pilot (`DECISION` P-151, P-146 D4):** one SAC seed, 50k steps, pilot training block 200000–209999, with
-  `train_sac.py` (`6b0cdb3`; settings in §2.3). It is unscored; its result is disclosed in §0 and decides only the
-  budget (and, if the user so decides, UTD and the initial exploration).
+- **Per-seed budget: `[OPEN — pilot 2: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user after a P-155 "go",
+  before the freeze. Owner: user. Evidence: as §2.3]`** (`DECISION` P-151: "Pilot first, then decide"; deferred by
+  P-154).
+- **Pilot 1 (`DECISION` P-151, P-146 D4):** one SAC seed, 50k steps, pilot training block 200000–209999, with
+  `train_sac.py` (settings in §2.3). It is unscored; its result is disclosed in §0.1. **It did not decide the budget**
+  (P-154): its deterministic policies were worse than B0 on the pilot seeds.
+- **Pilot 2 (`DECISION` P-154, P-155):** one SAC seed, 50k steps, same seeds and evaluation as pilot 1, with the
+  §2.3a package; unscored; judged by P-155. "One more try" adds at most one further pilot run.
+- **Measured training throughput (`FACT`, pilot-1 summary):** 2.21 transitions/s at 8 environments, learner time and
+  void starts included; pre-fill 1.49 decisions/s (lower bound). `INFERENCE` (arithmetic): one SAC run at 1×10⁵ about
+  12.6 h, at 2×10⁵ about 25 h; plus about 1.9 h for a 10k pre-fill at the lower-bound rate. These replace the P-150
+  rows below for SAC; PPO's training throughput is not measured. Pilot 2's options change the rate (early termination
+  of failing training episodes adds resets and start sequences per transition; the critic grows from 22-D to 31-D), so
+  the cap uses pilot 2's measured rate.
 - **Measured throughput (`FACT`, P-150):** 0.67 / 1.56 / 2.65 decisions/s at 1 / 4 / 8 environments (eval mode, zero
   residual, one episode per process, quiet machine).
 - `INFERENCE` from P-150 (8 environments, before void starts and learner time):
@@ -316,9 +444,9 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 | Bank screening (G3-H, G3-N, G3-V, about 250 screened seeds at about 82.5 % valid, about 2 min per seed) | — | about 1–2 h on 8 processes (screen README "Cost": 1,200 seeds ≈ 5–10 h) |
 | **S3 total** | | **about 43–47 h (about 2 days)** |
 
-- `[OPEN — pilot: total CPU-hour and wall-time cap for S1–S3. Owner: user. Evidence: the pilot's measured training
-  throughput (with prefetch and SAC updates, env spec §2.4) times the chosen budget and seed count, plus the S3 cost
-  above. PROPOSAL for the rule: the cap is the user's stated wall-time limit; the frozen plan must fit in 80 % of it at
+- `[OPEN — pilot 2: total CPU-hour and wall-time cap for S1–S3. Owner: user. Evidence: pilot 2's measured training
+  throughput (pilot 1's 2.21 transitions/s applies to pilot 1's settings only) times the chosen budget and seed count,
+  plus the S3 cost above. PROPOSAL for the rule: the cap is the user's stated wall-time limit; the frozen plan must fit in 80 % of it at
   the measured rates, leaving 20 % for resumes and slow-downs]`.
 - The cap is checked against the measured rate **before the freeze**; the frozen plan (seeds × budget × banks) must fit
   in it. If it does not, the user reduces the plan before the freeze (seeds 5 → 3, bank size, B3), never after.
@@ -334,7 +462,7 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 ### 3.2 Evaluation episodes (S3)
 | ID | Bank | Start conditions | Arms | Scored |
 |---|---|---|---|---|
-| **G3-H** | held-out stress bank, distribution **S** = per-face misalignment U(−m, m), m ~ U(3°, 6°), screened starts, 3-move episodes (`DECISION` P-148 (1), (2)) | `[OPEN — pilot: N_H screened start seeds (one 3-move episode each), fixed by the power rule below from the discordance pilot (§7 Q-10), which needs a trained policy, i.e. the SAC pilot's checkpoint. Owner: user. PROPOSAL, provisional: N_H = 120]` | B0, B1, B2_i, B3_i | **primary** (H1, H3, H4) |
+| **G3-H** | held-out stress bank, distribution **S** = per-face misalignment U(−m, m), m ~ U(3°, 6°), screened starts, 3-move episodes (`DECISION` P-148 (1), (2)) | `[OPEN — pilot 2: N_H screened start seeds (one 3-move episode each), fixed by the power rule below from the discordance pilot (§7 Q-10), which needs a trained policy: PROPOSAL (update 3), pilot 2's final policy after a P-155 "go". Owner: user. PROPOSAL, provisional: N_H = 120]` | B0, B1, B2_i, B3_i | **primary** (H1, H3, H4) |
 | **G3-N** | no-harm bank, G2's start distribution (G2's `start_draw` unchanged, no misalignment override), the same screening rule, 3-move episodes | **`PROPOSAL`: N_N = 60 screened start seeds** (zero failures in 60 gives a Clopper–Pearson 95 % upper bound of 6.0 % on the failure rate, two-sided interval; `INFERENCE`, arithmetic) | B0, B2_i, B3_i; **`PROPOSAL`: B1 not run on G3-N** (it is a negative control for H3 on G3-H; its effect on B0's own distribution is the bound pilot's question, §7 Q-7) | **co-primary** (H2) |
 | G3-V | validation bank, distribution S | **`PROPOSAL`: N_V = 24 screened start seeds** (3 per environment at 8 environments; learning curves only, no selection; a Wilson 95 % interval at n = 24 has a half-width of up to about 0.2, enough to show a trend, not to rank checkpoints) | every checkpoint of every run, the final one included | reported only (learning curves) |
 | G3-X | out-of-distribution, beyond S (e.g. misalignment 6–7°, μ 0.35) | **`PROPOSAL`: not included.** It adds about 10 h of evaluation for a reported-only result; D24 shows that at 5.5–6° part of the failures are start-sequence penetration before arm B acts, which screening would remove anyway; out-of-distribution behaviour is stated as a limitation (§8 item 5) | — | — |
@@ -364,6 +492,16 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 
   The provisional N_H = 120 meets the rule for p_c up to about 0.03; at p_c = 0.06 the rule needs about 150. At least 6
   discordant pairs, all favouring the policy, are needed for any seed to reach p < 0.05.
+- **Update 3, the discordance estimate (`FACT` and `INFERENCE`):** pilot 1's policies gave c = 17/33 (50k) and 12/33
+  (30k) with b = 0 (§0.1), i.e. p_c ≈ 0.52 and 0.36, far outside the table: at those rates no N_H gives an
+  "IMPROVES"-type power, and such a policy would be classified HARMS. Pilot 1 is therefore not used as the Q-10
+  discordance pilot. **`PROPOSAL`:** Q-10 uses the paired counts of the policy that receives P-155's "go" (pilot 2, or
+  the one-more-try run): p_c is estimated from c/33 on the pilot seeds; because those 33 seeds were also used to decide
+  the go (selection), the power rule uses the **one-sided 80 % Clopper–Pearson upper bound of c/33** rather than the
+  point estimate, and keeps the pre-registered minimum improvement (+15 pp) for p_b instead of the observed b. Owner:
+  user. `INFERENCE` (arithmetic, same exact-McNemar computation as the table, SciPy 1.18.1, per-seed target
+  0.8^(1/3) = 0.928): c = 0 → bound 0.048 → N_H = 130 (power 0.93); c = 1 → 0.088 → N_H = 180; c = 2 → 0.125 →
+  N_H = 220. A larger N_H may not fit the cap; the user then lowers the plan before the freeze (§2.6), never after.
 - **Cost:** §2.6 (S3 table). (Revision 1's figure, 2,400 one-move episodes in about 20 h, assumed one move per
   episode; update 1's 100 × 8 arms ≈ 18 h is superseded by the table.)
 
@@ -520,6 +658,37 @@ core rotation ≤ 2°, causality, no guard stop, core slip ≤ 1 mm), the final 
   first occurs. (S has no friction stratum, P-148 (1).)
 - **`PROPOSAL`: no sequential test** (literature U30). Every bank is run to its fixed size.
 
+**Pilot gate (P-155) vs the scored test (update 3).** P-155 is a **pilot gate** that decides whether the project
+proceeds to a freeze; it is **not** a G3 hypothesis test and never enters the verdict. The two use the same paired
+logic, so their terms are aligned here, but they are kept distinct:
+
+| | P-155 pilot gate (`DECISION` P-155) | Scored H1 test (this section, `PROPOSAL` on P-146 D5) |
+|---|---|---|
+| Purpose | go / one more try / stop for the training configuration, before the freeze | pre-registered comparison, after the freeze |
+| Policy | pilot 2: one learner seed (0), 50k steps, `pilot_train` block, its deterministic final policy | B2_i: every scored learner seed, the chosen budget, the scored training block, final checkpoints |
+| Starts | the 33 valid pilot seeds of 50000–50039 (already used by P-150, pilot 1 and X1–X4: development data) | G3-H, 41000–41999, screened, untouched until S3 |
+| B0 | P-150's records (24/33), not re-run | B0 run in S3 through G2's unmodified `TwoArm` on the same G3-H episodes |
+| Pairing | by start seed; void starts excluded in both arms | by episode (start seed, 3-move sequence, noise stream); void starts excluded from every arm |
+| Counts | "B0 failures fixed" = **b**; "B0 passes broken" = **c**; passes = 24 + b − c | b_i, c_i as defined above |
+| Rule | **go:** passes ≥ 24/33, b ≥ 2, c ≤ b; **one more try:** passes ≥ 21/33, b ≥ 1; **stop:** otherwise | IMPROVES: b_i > c_i and exact two-sided McNemar p_i < 0.05; HARMS; NO DETECTABLE DIFFERENCE; then the overall table |
+| Error control | none (a decision rule on counts; no α) | α = 0.05 per seed; intersection–union over seeds |
+
+- `INFERENCE` (arithmetic, when every one of the 33 seeds is scored in both arms): passes = 24 + b − c, so "passes ≥
+  24/33" and "c ≤ b" are the same condition; **go ⇔ b ≥ 2 and b ≥ c**; **one more try ⇔ b ≥ 1 and b − c ≥ −3** (and
+  not go). A go is compatible with b = 2, c = 0 (exact McNemar p = 0.5) or b = c (no net change), so **a go is not
+  evidence for H1** and does not change the power requirement of §3.2.
+- **Separation rules (`PROPOSAL`):** (1) no pilot record is pooled with, or replaces, a scored record; (2) P-155's
+  outcome never changes α, the per-seed rule, the outcome categories or the banks; (3) pilot-2 counts are disclosed in
+  §0.1 and are used only for the settings (§2.3a), the budget and seeds (§2.3), the cap (§2.6) and N_H (§3.2, Q-10);
+  (4) the scored B0 arm is always re-run on G3-H, never taken from P-150.
+- **Gaps in P-155 to settle before pilot 2's judgement (`PROPOSAL`; owner user):** (a) a pilot-2 episode that ends
+  truncated, void after the first decision, or with a non-finite action counts as a **failure** of the pilot (as
+  §2.5's evaluation rule and `analyze_pilot.py`'s sensitivity line); otherwise "passes /33" is undefined; (b) only the
+  **final (50k) policy** is judged, as §2.5 does for scored runs; judging the best of several checkpoints would be a
+  selection; (c) the B0 comparator 24/33 was recorded with G2's magnet callback before P-153; P-153's bit-identity
+  evidence is on dev seeds 29900–29902 and force-level checks, not on 50000–50039, so the B0 identity on the pilot
+  seeds with the merged callback is `INFERENCE` until Q-13 reproduces it.
+
 ### 4.5 Anti-hacking audits (`PROPOSAL`; RS §6, Phase 3 task 7)
 | ID | Audit | Rule |
 |---|---|---|
@@ -639,7 +808,9 @@ artifacts in `E9_scored_g3/artifacts/`. Exit codes as G2: 0 complete, 2 refused,
 - this file; the G3 runner, trainer, evaluator, analyser and self-check; the G3 environment, `G3TwoArm`, the
   observation and reward modules, the asymmetric policies (from `experiments/G3_env/deps_probe/asym_ac.py`, moved into
   frozen G3 code); `tests/test_g3_*.py`; D25's NumPy magnet callback as adopted for G3 (P-148 (4)) and its equivalence
-  tests (if D7 keeps it); the start screener. (`INFERENCE`: today these are `experiments/G3_env/residual/residual_arm.py`,
+  tests (if D7 keeps it; *update 3:* kept by P-153: `experiments/G3_env/residual/g3_magnets.py`,
+  `tests/test_g3_magnets.py`); the pilot-2 modules if adopted (`experiments/G3_env/train/sac_variants.py`, on
+  `g3-pilot2`); the start screener. (`INFERENCE`: today these are `experiments/G3_env/residual/residual_arm.py`,
   `experiments/G3_env/env/g3_env.py`, `experiments/G3_env/train/*.py`, `experiments/G3_env/screen/screen_starts.py` and
   `asym_ac.py`; the scored versions may be moved or copied into the runner's folder before the freeze, under the
   runner-location `PROPOSAL` of the status block and §6.1.) The screened seed lists (training, prefill, banks) are hashed
@@ -665,8 +836,9 @@ artifacts in `E9_scored_g3/artifacts/`. Exit codes as G2: 0 complete, 2 refused,
   refuses to start with less than a free-memory floor. **`PROPOSAL`, rule:** the larger of G2's 2.0 GB
   (`experiments/E8_scored_g2/run.py` `MIN_FREE_GB`) and 1.5 × the peak resident memory measured in the SAC pilot for 8
   environments with prefetch (up to 16 simulation processes) plus the learner and its replay buffer (about 0.2 GB per
-  saved SAC resume point, `experiments/G3_env/train/README.md`). `[OPEN — pilot: the number, from the pilot's measured
-  peak memory. Owner: main session measures, user approves]`.
+  saved SAC resume point, `experiments/G3_env/train/README.md`). `[OPEN — pilot 2: the number, from a measured
+  peak memory. Owner: main session measures, user approves]`. `FACT` (update 3): pilot 1's committed summaries record
+  no peak memory, so the number must come from pilot 2 (or a dedicated measurement).
 - Before a resume, leftover worker processes are found and stopped.
 - The verdict is read-only, deterministic on unchanged files, and may be re-run; every run is written to
   `verdict_runs/VERDICT_<UTC time, microseconds>.{md,json}` in exclusive-create mode; a file-read INVALID must reproduce
@@ -679,14 +851,16 @@ artifacts in `E9_scored_g3/artifacts/`. Exit codes as G2: 0 complete, 2 refused,
 | Q-1 | The user's decisions on env-spec Q1–Q14, every filled `PROPOSAL`, every `[OPEN — pilot]` and every `[OPEN — discrepancy]` here (§9, §11) | partly: Q2, Q5 decided (P-148), Q6 resolved in effect (P-148 (1)); Q1, Q3, Q4 (by D2), Q7–Q9, Q11–Q14 now carry a `PROPOSAL` for the user; the rest open |
 | Q-2 | D24 follow-up results committed; the user chooses S (training and held-out) | **done:** results `7b5b10c`; S chosen (P-148 (1)) |
 | Q-3 | Dependency pins added to `pyproject.toml`/`uv.lock` (`rl` group), DECISION_LOG entry | **done:** P-149 (`4ce7c7a`) |
-| Q-4 | Environment implemented in new files; ~35 env-spec tests pass with `G2_REQUIRE_SCENE=1`, 0 skipped; G2's 63 tests still pass; D25's NumPy magnet callback wired in for G3 with its equivalence tests (P-148 (4)) | **in progress:** environment implemented and committed at `b57fc4d` (P-152: not in `f0c6c0c`); P-150's 20 slow tests ran on an earlier worker-thread version in no commit; the committed version passed the 7 slow environment tests (P-152); together they cover part of the env-spec list (env spec revision 2 §8); D25 callback not yet wired in (D7); T9 (D6) and the evaluation non-finite-action rule (D4) not implemented; no B0-via-`TwoArm`, B1 or G2-distribution path in an evaluator (§2.2) |
-| Q-5 | Throughput: 1, 4 and 8 environments (and the learner), quiet machine; then the compute cap (§2.6) | **partly done:** environments measured (P-150: 0.67 / 1.56 / 2.65 decisions/s); training throughput with the learner and the prefetch comes from the SAC pilot; compute cap open |
+| Q-4 | Environment implemented in new files; ~35 env-spec tests pass with `G2_REQUIRE_SCENE=1`, 0 skipped; G2's 63 tests still pass; D25's NumPy magnet callback wired in for G3 with its equivalence tests (P-148 (4)) | **in progress:** environment implemented and committed at `b57fc4d` (P-152: not in `f0c6c0c`); P-150's 20 slow tests ran on an earlier worker-thread version in no commit; the committed version passed the 7 slow environment tests (P-152); together they cover part of the env-spec list (env spec revision 2 §8); D25 callback not yet wired in (D7); T9 (D6) and the evaluation non-finite-action rule (D4) not implemented; no B0-via-`TwoArm`, B1 or G2-distribution path in an evaluator (§2.2). *Update 3:* D25 callback wired in and merged (P-153, `ddfb228`; D7 resolved); P-156 layer-angle fix and the P-154 options exist only uncommitted on `g3-pilot2`; D4, D6 and the evaluator paths still open |
+| Q-5 | Throughput: 1, 4 and 8 environments (and the learner), quiet machine; then the compute cap (§2.6) | **partly done:** environments measured (P-150: 0.67 / 1.56 / 2.65 decisions/s); training throughput with the learner and the prefetch: pilot 1, 2.21 transitions/s at 8 environments (update 3, §2.6); to be re-measured in pilot 2 (new options); compute cap open |
 | Q-6 | **E-B0:** B0 on S in the frozen episode format, development pilots block, enough episodes to estimate its failure rate (target 10–50 %, design D1) | **done (pilot):** P-150, 27 % (9/33) on seeds 50000–50039, 7/40 void; to be repeated at the final code (Q-13) |
 | Q-7 | Residual-bound pilot (B1): the largest bound at which B1 does not degrade B0 (design D2); bounds confirmed or reduced | not started (the J7 bound was set to ±1.5° by P-148 (3), not by this pilot) |
 | Q-8 | Reward check (B0/B1 return distributions reported; under the §1.2 `PROPOSAL` the weights are not retuned; Q8) | not started |
-| Q-9 | 50k-step SAC pilot, one seed, pilot training block: the critic learns; UTD, γ and `actor_log_std_bias` confirmed or changed; **the user chooses the per-seed budget (P-151)**. **PPO: `PROPOSAL`: no hyperparameter pilot** (the settings are `train.py`'s standard values, §2.3, disclosed as untuned); one short PPO smoke run on the G3 environment in the pilot training block (one rollout, 2,048 transitions, then a pause and a resume) to show that `train.py --algo ppo` runs there | **trainer ready** (`6b0cdb3`, smoke test passes); pilot running (as the main session reports; not verifiable from the repository), no committed result. PPO on the G3 environment: never run |
+| Q-9 | 50k-step SAC pilot, one seed, pilot training block: the critic learns; UTD, γ and `actor_log_std_bias` confirmed or changed; **the user chooses the per-seed budget (P-151)**. **PPO: `PROPOSAL`: no hyperparameter pilot** (the settings are `train.py`'s standard values, §2.3, disclosed as untuned); one short PPO smoke run on the G3 environment in the pilot training block (one rollout, 2,048 transitions, then a pause and a resume) to show that `train.py --algo ppo` runs there | **pilot 1 done (UNSCORED, `dec2685`; §0.1):** deterministic policies worse than B0 (7/33 and 12/33 vs 24/33, b = 0); budget not chosen (P-154). PPO on the G3 environment: never run |
+| Q-9a | Diagnostics X1–X4 (P-154 step 1) | **X1, X4 done** (`4fca840`; U2 wrap found, P-156 pending); **X2, X3 running**, no record |
+| Q-9c | **Pilot 2** (P-154 package, 50k steps, one seed), settings shown to the user before launch; judged by P-155 (§4.4); at most one "one more try" run | **not started**; code on `g3-pilot2`, uncommitted (`PILOT2_CHANGES.md`); P-156 to be recorded and the fix merged first |
 | Q-9b | Training starts pre-screened offline once; the screened sequence is a hashed artifact used by every run (P-151) | **tool ready** (`experiments/G3_env/screen/`, verified on 3 seeds); no block screened; no trainer reads the list (D8) |
-| Q-10 | Discordance pilot → bank sizes N_H, N_N by the §3.2 power rule | not started |
+| Q-10 | Discordance pilot → bank sizes N_H, N_N by the §3.2 power rule | not started; `PROPOSAL` (update 3): the paired counts of the policy that receives P-155's "go", with the §3.2 upper-bound rule; pilot 1 is not usable (b = 0, c = 12–17) |
 | Q-11 | Training determinism and (if §6.3 b) resume-identity tests | not started |
 | Q-12 | Smoke runs at the final code: a short training run killed and resumed per §6.3; an evaluation kill-and-resume; verdict PASS on the smoke | not started |
 | Q-13 | Self-check: B0 identity (§6.6) and pilot records reproduced at the final code; frozen paths clean | not started |
@@ -725,6 +899,16 @@ artifacts in `E9_scored_g3/artifacts/`. Exit codes as G2: 0 complete, 2 refused,
     such.
 15. **Reward weights not tuned** (if the §1.2 `PROPOSAL` is approved): the env spec's starting weights are used as
     frozen values; a different weighting might learn faster or slower.
+16. **Configuration chosen after two unscored pilots** (update 3): the release tail, the exploration and critic-first
+    settings, the critic context, the per-move verdict, the budget and the seed count are chosen from pilot 1's
+    failure, diagnostics X1–X4 and pilot 2, all on the pilot seeds 50000–50039 and the `pilot_train` block. The scored
+    banks are untouched, but the configuration is tuned to the pilot distribution, with one learner seed; the scored
+    seeds may behave differently.
+17. **Release is not learned** (if a release-safe tail is adopted, P-154 A): the residual is zero from the open
+    command (or faded over P6), so G3 tests a residual on closing, pre-roll hold and roll only; failures that start in
+    release are B0's.
+18. **The first pilot trained on a wrong U2 reward** (the layer-angle wrap, P-156): pilot 1's learning curve and its
+    U2 failures are not evidence about the corrected task; they are disclosed, not reused.
 
 ## 9. Placeholder index (update 2)
 **Decided before update 2 (filled in update 1):** Q2 J7 bound ±1.5° (P-148 (3)); Q5 3 moves per episode (P-148 (2));
@@ -803,10 +987,30 @@ Dn** (code vs document or decision, §11).
 0.99 although both trainers now default to 0.995; and `[OPEN — Dn]` markers beside text that update 1 already described
 (D4, D5, D6, D7, D8, D10, D12, D13), so each code-vs-document difference points to §11.
 
+**Update 3 (state changes; the table above keeps update 2's states as history):**
+- #2 (§0.1 pilot disclosure): pilot 1 **FILLED** (§0.1, numbers from the two summaries); a new **OPEN — pilot 2** for
+  pilot 2's disclosure.
+- #8 (window, Q1): update 2's `PROPOSAL` (`spec`) **withdrawn**; P-154 amends D2 to a release-safe tail; which tail
+  is **OPEN — pilot 2 / D17**.
+- #10 (reward weights, Q8): **FILLED (revised)**: `PROPOSAL` weights as pilot 2 uses them, with the P-156 angle.
+- #17, 29 (budget), #18, 31, 32 (seeds 3, 4), #21 (log-std), #22 (UTD), #30 (cap), #33 (N_H), #54 (memory floor), and
+  γ: still open, now **OPEN — pilot 2** (P-154 deferred them; P-155 gates the budget).
+- #33 (N_H): the discordance pilot is `PROPOSAL` pilot 2's go policy with the §3.2 upper-bound rule.
+- New **OPEN — pilot 2** items (§2.3a): entropy coefficient / target entropy, actor delay K and burn-in N, pre-fill
+  noise S (D21), per-move verdict on/off and its definition (D19), critic context on/off (D13), C2 and C4/C5 (gated
+  by X3 / X2, running).
+- New `PROPOSAL`s: the P-155 counting gaps (§4.4: unscored pilot episode = failure; final policy only); the separation
+  rules of §4.4; the flag-mismatch rule (D20); richer evaluation records (§2.3a).
+- **Totals (update 3), the 56 update-1 placeholders:** 40 FILLED (#8 re-opened; #10 revised, still filled);
+  12 OPEN — pilot 2 (update 2's 11, with #2 now open for pilot 2's part only, plus #8); 4 OPEN — discrepancy
+  (unchanged: #4 D1, #13 D3, #20 D9, #27 D14). Not counted in the 56: update 2's γ and the §2.3a items above.
+
 ## 10. Inconsistencies found among the input documents (for the user and the reviewers)
 Status as of skeleton update 1: **RESOLVED** (how), **OPEN**, or **CHANGED** (the question now has a different form).
 **Update 2:** the code-vs-document items are now the rows of §11 (D1–D16), with a recommendation each; new
 contradictions among the documents are in §12. The update-2 status is given at the end of each item below.
+**Update 3:** item 15 (D25 magnet callback) is **RESOLVED** by P-153 (merged `ddfb228`); items 13 and 21 change
+form with the pilot-2 package (§11 status table: D3, D12); the others are unchanged.
 
 1. **RESOLVED (code, `f0c6c0c`).** **Seed blocks:** env spec §7 reserves 29800–29999 for G3 development; the G4 handoff
    design reserves 29800–29899. Proposed fix in §3.3 (G3 unit tests 29900–29999; G3 pilots 50000–50999 and
@@ -861,7 +1065,7 @@ contradictions among the documents are in §12. The update-2 status is given at 
 14. **OPEN.** **Start-screening rule:** P-148 (1) names G2's cubie-penetration rule; the code screens every G2 start
     rule (judged contacts, penetration, stand-drop shift, t0 offset). Some of P-150's void starts are t0 offsets of
     3.03–3.04 mm, which the literal P-148 rule would not screen (§1.2). *Update 2:* §11 D1.
-15. **OPEN.** **D25 magnet callback:** decided for G3 (P-148 (4)); not wired into the G3 code (§0.7, Q-4). *Update 2:* §11 D7.
+15. **RESOLVED (update 3, P-153).** **D25 magnet callback:** decided for G3 (P-148 (4)); not wired into the G3 code (§0.7, Q-4). *Update 2:* §11 D7. *Update 3:* wired in, default on, merged `ddfb228`.
 16. **OPEN.** **P-151 pre-screened training starts:** decided; `train_sac.py` screens online instead (§2.3, Q-9b). *Update 2:* the screener exists, no block screened, no
     trainer reads its list; §11 D8.
 17. **OPEN.** **Random streams:** the code uses `[5, seed]` (misalignment) and `[6, seed]` (moves), not the env spec's
@@ -910,11 +1114,45 @@ from a recorded decision, not only from a draft.
 | **D15** (minor) | Resume bookkeeping | update 1 §6.3: "the discarded transitions are logged" | `train.py` keeps an abandoned episode's transitions in SAC's buffer and lists the episode in `resume_log.jsonl` / `state.json`; a PPO pause by signal mid-rollout discards the partial rollout and subtracts its timesteps (`experiments/G3_env/train/README.md` "Limitations") | **Accept `train.py`'s semantics** and state them as written in §6.3 |
 | **D16** (minor) | Output names | §6.2: `ckpt_{25k,50k,100k,200k}.zip`, `episodes.jsonl`, `learner.csv` | `checkpoints/{algo}_{N}_steps.zip`, `final_model.zip`, `episodes.csv`, `sb3_log/seg_NNN/progress.csv`, `resume/`, `resume_log.jsonl` (`experiments/G3_env/train/README.md`) | **The runner adopts `train.py`'s names** and lists them in the manifest; §6.2 is reworded at the code review |
 
+### 11.1 Update-3 status of D1–D16 (after P-153, P-154, P-155 and the `g3-pilot2` code)
+"Pilot-2 code" = the uncommitted changes on branch `g3-pilot2` as listed in its `experiments/G3_env/PILOT2_CHANGES.md`
+(read only; `FACT` that the list says so, not a review of the code).
+
+| ID | Update-3 status | What changed / why it remains |
+|---|---|---|
+| D1 | **OPEN** (unchanged) | not addressed by P-153–P-155 or the pilot-2 code |
+| D2 | **OPEN** (approval only; unchanged) | pilot 1's analysis already excludes void starts in both arms, as recommended |
+| D3 | **OPEN, widened** | size and sharing unchanged (pilot 2 keeps "same seeds" as pilot 1, P-154, i.e. a per-run 10k pre-fill from its own sequence); P-154 C3 adds the pre-fill **content** → split out as D21 |
+| D4 | **OPEN** (unchanged) | the pilot-2 code keeps the void path for a non-finite action; see also §4.4 gap (a) for pilot 2 |
+| D5 | **OPEN** (unchanged) | the per-move verdict (D19) adds an early end in training but does not change T1/T2 handling; the hook's flags make a T1/T2 tag easier to derive |
+| D6 | **OPEN** (unchanged) | no watchdog in the pilot-2 code |
+| D7 | **RESOLVED (P-153)** | wired in (`g3_magnets.py`, `FAST_MAGNETS = True`), tests `tests/test_g3_magnets.py`, merged `ddfb228`. Remaining (`PROPOSAL`): list `g3_magnets.py` and `tests/test_g3_magnets.py` in the frozen paths (§6.5's "if D7 keeps it" is now "it is kept"); P-153's bit-identity holds for the recorded machine and library versions, which §4.6 already checks |
+| D8 | **OPEN** (unchanged) | the pilot-2 trainers still give environment i the raw seeds of the block and screen online |
+| D9 | **OPEN** (unchanged) | the pilot-2 code keeps 2 learner threads |
+| D10 | **OPEN** (accept; one stream added) | the pilot-2 pre-fill noise uses list stream `[9, seed, vector step]`; its first element differs from every other G3 list stream (`[3, …]`, `[5, …]`, `[6, …]`, `[7, 3]`), so no collision (`INFERENCE`) |
+| D11 | **OPEN — pilot 2** | P-154 defers γ / n-step (option D3); pilot 2 is expected to keep 0.995 |
+| D12 | **CHANGED** | the reward itself changes: U2 progress with the P-156 angle, and the per-move −5 in training (P-154 D2). The two minor details of D12 are not in `PILOT2_CHANGES.md`'s list (`INFERENCE`: unchanged); the recommendation "accept as implemented" now refers to the reward pilot 2 trains with |
+| D13 | **CHANGED** | with P-154 D1 the critic is 31-D (22 + 9 context fields); revision 1's 29-D and revision 2's 22-D are both superseded if pilot 2 uses the context. `PROPOSAL`: freeze the critic pilot 2 trains with, and revise env spec §4.2 |
+| D14 | **OPEN** (unchanged) | |
+| D15 | **OPEN** (unchanged) | the pilot-2 pre-fill noise stream is stateless, so a resumed pre-fill draws the same actions (`PILOT2_CHANGES.md` item 5b); a pre-pilot-2 `train.py` run resumes with the new options at their defaults (item 7) |
+| D16 | **OPEN** (unchanged; more fields) | the pilot-2 evaluator adds actions, G2's `per_move` block, trial totals and hook flags to each `ep_*.json` (item 6); the runner adopts these names too |
+
+### 11.2 New discrepancies (update 3)
+| ID | Item | Document / decision says | Code does | Recommendation (`PROPOSAL`) |
+|---|---|---|---|---|
+| **D17** (decision) | Release tail | P-146 D2: residual held in P7, cosine to 0 over P8 (`tail="spec"`); P-154 (option A) amends it: zero residual in P7–P8, value fixed before pilot 2's launch | main and `g3-pilot2`: default `spec`; options `zero` (0 from the open command) and `p6ramp` (cosine to 0 over the P6 hold, 0 from the open command) (`residual_arm.py:88`, `:296-301`) | **`p6ramp`**, because it is the matrix's option A as written ("ramps to 0 during P6 (still gripping); exactly 0 in P7–P8") and avoids a step in the setpoint at the open command, **unless X3 (running) shows `zero` breaks fewer B0 passes**; record the chosen tail in DECISION_LOG as the value of P-154's amendment of P-146 D2 and revise env spec §2.2/§3.5 |
+| **D18** (decision pending) | U2 layer angle | env spec §4.2 / §5.1: layer angle and U2 progress P = 1 − \|−180 − φ\|/180; X1_X4_REPORT §1: the plain mean of per-cubie `atan2` angles wraps at −180° (45° per cubie) | main: plain mean (`residual_arm.privileged_observation`), used by pilot 1; `g3-pilot2`: circular mean, always on (item 0), uncommitted | **Record P-156 and merge the fix before pilot 2**, with the report's synthetic test (per-cubie −179.5° / −180.5° → P within 0.01 of 1) through the environment's unwrapping; revise env spec §4.2/§5.1; disclose that pilot 1 trained on the wrapped reward (§8 item 18). G2 verdicts are unaffected (report §1) |
+| **D19** | Per-move verdict definition | P-154: end the training episode "when a move fails G2's per-move checks" (the request behind the code says `ok_all`) | `g2_move_ok` = all `ok_*` **and** no guard stop **and** per-move core slip ≤ 1 mm (the per-move part of `trials._seq_reasons`) (`PILOT2_CHANGES.md` "Notes and deviations") | **Adopt `g2_move_ok`**: it ends exactly the episodes G2's sequence classification will fail, no more, no fewer; `ok_all` alone would let a 1.2 mm slip continue although failure is certain. Record as a clarification of P-154 |
+| **D20** | Hook-flag vs record mismatch | no document rule (new mechanism) | training: harness error → void, truncated, no ±5; evaluation: kept and flagged `info["harness_flag_mismatch"]` (items 1b, 6) | **Training as coded, counted in §6.4's 1 % void cap. Evaluation:** success stays G2's record, recomputed by the verdict (§4.1), so a mismatch does not change an outcome; every mismatch in a scored record is listed and triggers an engineering review; any mismatch in the pre-freeze smoke runs (Q-12) blocks the freeze |
+| **D21** (decision) | Pre-fill content | P-146 D4: "about 20k **B0** transitions" (zero residual) | `g3-pilot2`: `--prefill-sigma S`, B0 + tanh(N(0, S²)) per component, executed action stored bit for bit; S = 0 is exact B0 (item 5b); P-154 C3 approves the idea | If pilot 2 uses S > 0 and gets a "go", **amend P-146 D4's content in DECISION_LOG together with D3** (size, sharing); the shared pre-fill artifact (§2.1 S1) then stores the executed actions and the stream `[9, …]` |
+
 **Code gaps that are not disagreements** (each must be closed before the freeze; §7 Q-4): an evaluator path for B0 through
 G2's unmodified `TwoArm`, for B1, and for the no-harm bank's unmodified G2 start draw (§2.2); the evaluation blocks and
 the per-bank guard in `SEED_BLOCKS` (§3.3); the SHA-256 check of each loaded policy zip (§2.5); E10 (second scene
 refused) and the env-spec tests not yet implemented (env spec revision 2 §8); `experiments/G3_env/residual/README.md`
-and the other stale texts of §10 item 23.
+and the other stale texts of §10 item 23. *Update 3:* the pilot-2 code (P-156 fix, P-154 options and their tests) is
+uncommitted on `g3-pilot2` and must be committed, reviewed and merged before pilot 2 is cited as evidence; the env spec
+(revision 2) does not yet describe P-154's amendments or P-156 (`PILOT2_CHANGES.md` is its change list).
 
 ## 12. Contradictions among the documents found in update 2 (for the user and the reviewers)
 1. **Master specification §8 vs the design:** §8 says "Start one RL-assisted **90° face turn**" and "Use curriculum
@@ -945,3 +1183,42 @@ and the other stale texts of §10 item 23.
    (`g3_env.py:307`, `:339`; the train README says 21). Corrected in §6.4.
 9. **VALIDATION_PLAN G3 vs P-146 D5 on PPO** (unchanged from §10 item 10): "PPO optional" vs B3 included by decision.
    The decision governs.
+
+**Added in update 3:**
+
+10. **P-155's evidence line vs the diagnostics record.** P-155 cites, among "diagnostics X1-X4", that "exploration
+    noise at sigma 0.37 alone breaks about half of B0's passes" and that "protecting the release removes all
+    roll-backs". Those are X2 and X3 findings. `FACT`: no X2 or X3 record is committed (only
+    `experiments/G3_env/diagnostics/X1_X4_REPORT.md` and its script exist, and its §4 lists the X2/X3 questions as not
+    answerable from the records); the main session reports X2/X3 as still running. This document uses no X2/X3
+    number. Recommendation: when X2/X3 are committed, check P-155's evidence sentence against them and, if it was
+    preliminary, annotate it in DECISION_LOG (not edited here). The rule of P-155 itself does not depend on that
+    sentence.
+11. **P-155's go conditions overlap** (`INFERENCE`, arithmetic, §4.4): on 33 paired seeds "passes ≥ 24/33" and
+    "B0 passes broken ≤ B0 failures fixed" are the same condition; P-155 does not say how an unscored pilot-2 episode
+    counts, nor which checkpoint is judged. Not a contradiction; gaps with `PROPOSAL`s in §4.4.
+12. **P-151 vs P-154/P-155 on the budget evidence.** P-151 chose the budget "from the pilot's learning curve"; P-154
+    deferred that choice after pilot 1 and P-155 gates it on pilot 2's go. Superseded, not contradictory; §2.3 and §2.6
+    follow P-154/P-155. The decision matrix §1's "about 25 h per 2e5-step seed" agrees with pilot 1's measured rate and
+    supersedes update 2's P-150-based 21 h for training.
+13. **P-155 "stop" vs VALIDATION_PLAN G3 and §4.6 here.** On "stop", P-155 lets the user accept B0 as G3's controller
+    "with the RL result reported as negative". The only RL results at that point would be unscored single-seed pilots
+    on development seeds; VALIDATION_PLAN G3 asks for a SAC residual "trained with seed/config/checkpoint/logging" and
+    a "held-out evaluation", and §4.6 makes a VALID scored comparison the gate evidence. **Open for the user:** after a
+    "stop", (a) run the scored comparison anyway with a fixed configuration (e.g. pilot 2's) to obtain an honest,
+    pre-registered negative or null result; (b) close G3 without a scored result, which needs a DECISION_LOG entry on
+    how the G3 gate is judged; or (c) redesign (a new pre-registration). `PROPOSAL`: (a) is the only route that meets
+    VALIDATION_PLAN G3 as written ("not necessarily an RL win").
+14. **Decision matrix §2 item 1 is stale:** it says `g3_env.py:116` hard-codes `tail="spec"`; since `c9e14a0`
+    `G3Env(tail=)` selects it (`g3_env.py:209-211`). Not edited here.
+15. **`residual_arm.py` docstring vs the code:** the module docstring still gives the J7 offset as
+    "Dq7 = s * 3 deg * a[5]" (line 10); the bound is ±1.5° (`ROLL_BOUND_RAD`, line 67; `BOUNDS`, line 83; P-148 (3)).
+    A stale comment like those of §10 item 23. Not edited here.
+16. **P-153's re-run of the slow tests on the merged code:** P-153 says the slow environment tests "are re-run on the
+    merged code"; no commit message after `ddfb228` records that re-run (`FACT`, `git log`); it may be recorded
+    elsewhere. It is a prerequisite of Q-4 and Q-13 either way.
+17. **P-154 "same seeds and evaluation as pilot 1" vs a pilot-2 critic of a different size:** pilot 1's evaluator
+    builds a 22-D critic; `PILOT2_CHANGES.md` item 3b makes `eval_policy.py` detect the critic size of a saved model,
+    so the "same evaluation" holds for the actor (whose 57-D input is unchanged). Consistent; noted so that a reviewer
+    does not read the 31-D critic as a change of the evaluated policy's inputs (P-146 D3: the actor never sees the
+    critic key).
