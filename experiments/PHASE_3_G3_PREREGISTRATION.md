@@ -8,16 +8,28 @@
 - **Skeleton update 1 (2026-11-28, still DRAFT, NOT IN FORCE):** placeholders the user has since decided are filled in
   with their P-number (`docs/DECISION_LOG.md` P-148 to P-151); §0, §1, §2, §3.3 and the budget follow the env spec
   revision 2 and the code that now exists (unscored building blocks, not a G3 runner): `experiments/G3_env/residual/
-  residual_arm.py`, `experiments/G3_env/env/g3_env.py` (`f0c6c0c`), `experiments/G3_env/b0_rate/` (`62e38c0`,
+  residual_arm.py`, `experiments/G3_env/env/g3_env.py` (cited as `f0c6c0c` in update 1; committed at `b57fc4d`, P-152), `experiments/G3_env/b0_rate/` (`62e38c0`,
   `9d8104b`), `experiments/G3_env/train/train_sac.py` and `eval_policy.py` (`6b0cdb3`), `tests/test_g3_residual.py`,
   `tests/test_g3_env.py`. Where the code differs from this skeleton, the text says so ("**code:**"). A code behaviour
   is not adopted for the scored runs by being described here.
-- **Documents only.** No G3 runner (`experiments/E9_scored_g3/`), PPO trainer, trained policy, checkpoint, evaluation
-  bank, verdict code or scored result exists. The SAC pilot trainer exists; the pilot has not produced a committed
-  result. No simulation was run to write this document. Nothing here changes a frozen G2 file, the master
+- **Documents only.** No G3 runner (`experiments/E9_scored_g3/`), scored training run, evaluation bank, verdict code or
+  scored result exists. The SAC pilot trainer and `train.py` (SAC and PPO) exist; PPO has never run on the G3
+  environment; the SAC pilot has not produced a committed result. No simulation was run to write this document. Nothing here changes a frozen G2 file, the master
   specification, the RL experiment specification or a decision.
-- Every `[DECISION: …]` is a choice the user has not yet made. §9 lists them all. Every number without a `FACT`,
-  `DECISION` or `INFERENCE` label is a `PROPOSAL`.
+- **Skeleton update 2 (2026-11-29, still DRAFT, NOT IN FORCE; documents only, no simulation run, no code or decision
+  edited):** every placeholder that does not depend on the running SAC pilot was filled with a labelled `PROPOSAL`
+  (or with the `DECISION` that already fixes it). The rest stay open in two marked forms:
+  - `[OPEN — pilot: …]`: decided by the user from the SAC pilot's results (P-151), with the evidence named;
+  - `[OPEN — discrepancy Dn]`: the code and a document or decision disagree; both versions and a recommendation are in
+    §11. Nothing is picked silently.
+  Update 2 also records what changed in the repository after update 1 (`FACT`): P-152 (the G3 environment was **not** in
+  `f0c6c0c`; it is tracked from `b57fc4d`, the child-process version with prefetch; P-150's 20 slow tests ran on an
+  earlier worker-thread version that is in no commit; the committed version passed the 7 slow environment tests); the
+  pilot discount default changed to γ = 0.995 (`c819ba6`, no decision ID); `experiments/G3_env/train/train.py` (SAC and
+  PPO, pause/resume; `2f235cd`); the start screener `experiments/G3_env/screen/` (`c819ba6`, `6bb70a0`; no block screened
+  yet). `g3_env.py` line numbers below refer to the committed file at `b57fc4d`.
+- A filled `PROPOSAL` is still only a proposal: the user approves or changes it before the freeze. §9 lists every
+  placeholder with its state. Every number without a `FACT`, `DECISION` or `INFERENCE` label is a `PROPOSAL`.
 - **Labels:** `FACT` (a committed record, code or decision, cited), `INFERENCE` (reasoning from facts), `ASSUMPTION`,
   `PROPOSAL` (for the user), `DECISION` (the user's, cited by P-number).
 - **Before it is in force** (as G2, P-121): the pre-freeze evidence of §7; review rounds until "ACCEPTABLE AS IS" (one
@@ -26,7 +38,8 @@
   hyperparameters, the reward, the seed blocks, the banks and the decision rules are all frozen **before the first
   scored training step**. Nothing is tuned between training and evaluation.
 - **Freeze procedure (`PROPOSAL`, as G2):** the freeze commit changes exactly three things:
-  - `FROZEN = True` in the G3 runner `[DECISION: runner location; proposed experiments/E9_scored_g3/run.py]`;
+  - `FROZEN = True` in the G3 runner, **`PROPOSAL`: `experiments/E9_scored_g3/run.py`** (the G2 pattern:
+    `experiments/E8_scored_g2/run.py`, `FROZEN` at its line 49);
   - this status line ("IN FORCE");
   - the review and approval rows of the §7 table (status only), with the DECISION_LOG entry.
 
@@ -49,13 +62,19 @@
    - the environment contract (DRAFT, `9b11625`; revision 2 with this update);
    - the residual hook (`G3TwoArm`, 13 tests; `0bde075`), whose simulation tests ran on development seed 29800 and now
      run on 29900 (`f0c6c0c`);
-   - the G3 environment (`f0c6c0c`) and its first episode (seed 29900, zero residual, G2 pass, return 6.86;
-     `experiments/G3_env/env/README.md`);
+   - the G3 environment (first written in the `f0c6c0c` work, but **committed only at `b57fc4d`**, P-152) and its first
+     episode (seed 29900, zero residual, G2 pass, return 6.86; `experiments/G3_env/env/README.md`);
    - **P-150, B0 in the P-148 format** (unscored, pilot seeds 50000–50039, `62e38c0` / `9d8104b`): 33 scored episodes,
      24 pass, 9 fail (27 %); 7/40 starts void; throughput 0.67 / 1.56 / 2.65 decisions/s at 1 / 4 / 8 environments;
-   - the SAC pilot trainer, smoke-tested (`6b0cdb3`);
-   - `[DECISION: list the 50k-step SAC pilot (P-151) here once run, with seeds (pilot_train block 200000–209999), the
-     commit and its learning curve; and every other §7 pilot]`.
+   - the SAC pilot trainer, smoke-tested (`6b0cdb3`); its discount default changed to 0.995 (`c819ba6`);
+   - `train.py` (SAC and PPO with pause/resume, toy-environment tests only; `2f235cd`) and the start screener, verified
+     on 3 seeds (29900, 29901, 50004) (`experiments/G3_env/screen/README.md` "Verification");
+   - `[OPEN — pilot: list the 50k-step SAC pilot (P-151) here once it has finished: trainer file and commit, learner
+     seed, start seeds used (pilot_train block 200000–209999), γ, UTD, log-std bias, prefill size, wall time, the
+     learning curve, and any evaluation of its checkpoints; and every other §7 pilot. Owner: the main session records,
+     the user reviews. Evidence: the pilot's `config.json`, `episodes.csv`, SB3 log, committed]`. `FACT`: no pilot result is
+     committed at the time of this update; which trainer file the running pilot uses could not be verified from the
+     repository.
    Only the evaluation banks (§3, seeds 40000–42999 and the negative-scene block) and the scored training start
    sequence are independent of the design. **The per-seed training budget will be chosen after the pilot's learning
    curve is seen** (P-151); this is a disclosed design-after-data step.
@@ -89,12 +108,13 @@
 7. **`ASSUMPTION`s carried from G2** (G2 pre-registration §0.6) apply unchanged: M7's clearance, rounded edge,
    uncalibrated turning torque, core mass and inertia, the L0 magnet force law, pad μ and compliance, the F/T sensor
    model, the Menagerie joint parameters, the soft-constraint linkage, collision-geometry-only cube contact. Added by
-   G3: the observation F/T force noise σ_F `[DECISION: Q7; proposed 0.1 N, which the code uses (residual_arm.py:68)]`;
-   no sensor or policy latency.
+   G3: the observation F/T force noise σ_F, **`PROPOSAL` (Q7): 0.1 N, Gaussian, its own stream `[3, seed, 1]`; τ noise
+   as G2's 0.01 N·m; tare only (P2 mean), no gravity compensation of the gripper payload** — exactly what the code does
+   (`residual_arm.py:68`; env spec §4.1, Q7). It is an `ASSUMPTION` (no sensor datasheet); no sensor or policy latency.
    - **Magnet code (`DECISION` P-148 (4)):** G3 adopts D25's bit-identical NumPy magnet callback with its equivalence
      tests; G1/G2 frozen runs are untouched. **Decided, not yet implemented:** the G3 code runs G2's own magnet system
      (no G3 file imports `experiments/D25_magnet_speedup/fast_magnets.py`). It must be wired in, with its equivalence
-     tests in the G3 test set, before the freeze (§7 Q-4).
+     tests in the G3 test set, before the freeze (§7 Q-4). `[OPEN — discrepancy D7]`.
 8. **Simulation only.** Nothing here establishes sim-to-real transfer.
 
 ## 1. System under test
@@ -110,20 +130,20 @@ read-only.
 
 | Part | Configuration | Source |
 |---|---|---|
-| Starts (S) | G2's start draw with every face's misalignment U(−m, m), m ~ U(3°, 6°) per episode; everything else as G2. **code:** `g3_env.py:60`, `:211-218`, streams `default_rng([5, seed])` (misalignment) and `default_rng([6, seed])` (moves) | `DECISION` P-148 (1); env spec §2.1 |
-| Start screening | a start that fails G2's start rules before arm B acts is void and redrawn (training) or excluded (banks). **code:** screens every G2 start rule (start-sequence judged contacts incl. cubie penetration > 0.5 mm, stand-drop shift > 1 mm, t0 offset > 3 mm), wider than P-148's wording ("cubie-penetration rule") | `DECISION` P-148 (1); `[DECISION: confirm the screened rule — cubie penetration only (P-148's wording) or every G2 start rule (the code)]`; env spec §2.1 |
+| Starts (S) | G2's start draw with every face's misalignment U(−m, m), m ~ U(3°, 6°) per episode; everything else as G2. **code:** `g3_env.py:61` (`MIS_RANGE`), `:226-232` (`episode_spec`), streams `default_rng([5, seed])` (misalignment) and `default_rng([6, seed])` (moves) | `DECISION` P-148 (1); env spec §2.1; streams: `[OPEN — discrepancy D10]` |
+| Start screening | a start that fails G2's start rules before arm B acts is void and redrawn (training) or excluded (banks). **code:** screens every G2 start rule (start-sequence judged contacts incl. cubie penetration > 0.5 mm, stand-drop shift > 1 mm, t0 offset > 3 mm; `g3_env.py:82-83`, `:324-329`), wider than P-148's wording ("cubie-penetration rule"); the offline screener applies the same rule (`experiments/G3_env/screen/README.md`) | `DECISION` P-148 (1); `[OPEN — discrepancy D1: cubie penetration only (P-148's wording) or every G2 start rule (the code); recommendation in §11]`; env spec §2.1 |
 | Episode | **3 U-family moves**, each uniform over {U, U′, U2} from the seed; about 215 decisions | `DECISION` P-148 (2); env spec §2.3 |
-| Residual | 6-D, `a ∈ [−1, 1]⁶`: Δp ±3 mm per axis in the nominal task frame T; axis tilt ±2° per component about e1, e2 (`[DECISION: Q3 box or disk]`; **code:** box); J7 roll target **±1.5°** signed by the commanded roll direction | `DECISION` P-146 D2, P-148 (3); env spec §3.1 |
+| Residual | 6-D, `a ∈ [−1, 1]⁶`: Δp ±3 mm per axis in the nominal task frame T; axis tilt ±2° per component about e1, e2 (**`PROPOSAL` (Q3): per-component box**, combined tilt up to 2.83°, for consistency with the per-axis position box; **code:** box, `residual_arm.py:63`); J7 roll target **±1.5°** signed by the commanded roll direction | `DECISION` P-146 D2, P-148 (3); env spec §3.1 |
 | J7 bound and stall rule | G2's stall rule (2° lag on the nominal command, 20 ms) is kept. At ±1.5° a constant full-bound J7 residual does not trip it; at the original ±3° it tripped about 20 ms into the roll | `DECISION` P-148 (3) (resolves Q2); `FACT` `tests/test_g3_residual.py`, `experiments/G3_env/residual/README.md` |
-| Injection | `G3TwoArm(TwoArm)` overrides `impedance()`, `j7_control()`, `set_roll()` (and wraps `ramp_grip()`, `move()`); every G2 procedure variable stays nominal; bound into `two_arm.TwoArm` at run time so G2's own `run_seq` and classification run. **code:** implemented (`residual_arm.py:450-476`) | `[DECISION: Q12]`; env spec §3.3, §3.7 |
-| Rate and window | 20 Hz (100 physics steps), zero-order hold `[DECISION: Q4 — hold or linear interpolation]` (**code:** hold); acts in P3–P6 (close to open command), held in P7, cosine-ramped to 0 in P8, 0 elsewhere, in each of the 3 moves | `DECISION` D2; `[DECISION: Q1]`; env spec §2.2, §3.5 |
-| Actor observation | 57-D, non-privileged only (robot joints, commanded torques, pose errors vs nominal, F/T mean and peak with its own noise stream, aperture, arm A joint errors `[DECISION: Q9]` (**code:** included), move, phase, fractions, previous action, reset to 0 at each move); fixed normalisation | env spec §4.1 |
-| Critic-only observation | **22-D** privileged: layer angle (unwrapped) and remaining turn, drift, core slip and rotation vectors, fingertip normal force and layer torque, cubie and pad penetration, 6 contact flags, t0 offset (scalar), the episode's misalignment bound, magnet tilt. Revision 1's 29-D design also had the layer rate, the t0 offset vector and four other stress parameters | `DECISION` D3; **code:** `g3_env.py:63-66`; env spec §4.2 |
-| Reward | potential-based progress, slip, rotation and drift **per move** (the move-end state after the roll-back is credited at the next decision); F/T peak, action-size and smoothness penalties; terminal ±5 from G2's classification of the 3-move trial only | `[DECISION: Q8 — weights, set by the B0/B1 pilot; the code uses the env spec's starting weights]`; env spec §5.1 |
-| Termination | training: early on certain G2 failure (T3–T7; **code:** T1/T2 end through G2's failing record, not early), void on harness faults (T8); T9 watchdog not implemented; evaluation: never early | `[DECISION: Q14]`; env spec §5.3 |
+| Injection | `G3TwoArm(TwoArm)` overrides `impedance()`, `j7_control()`, `set_roll()` (and wraps `ramp_grip()`, `move()`); every G2 procedure variable stays nominal; bound into `two_arm.TwoArm` at run time so G2's own `run_seq` and classification run. **code:** implemented (`residual_arm.py:450-476`) | **`PROPOSAL` (Q12): run-time substitution as implemented** (no frozen file edited; the alternative, a copy of `TA.run`, would duplicate G2's checks); env spec §3.3, §3.7 |
+| Rate and window | 20 Hz (100 physics steps), **zero-order hold** (`DECISION` P-146 D2: "action held between updates", `PHASE_3_G3_DESIGN.md` D2, approved; Q4's linear interpolation is not adopted; **code:** hold); acts in P3–P6 (close to open command), held in P7, cosine-ramped to 0 in P8, 0 elsewhere, in each of the 3 moves | `DECISION` D2; **`PROPOSAL` (Q1): window P3–P6 with the P7 hold and P8 cosine tail, as implemented** (`residual_arm.py` `tail="spec"`; reasons in env spec §2.2); env spec §2.2, §3.5 |
+| Actor observation | 57-D, non-privileged only (robot joints, commanded torques, pose errors vs nominal, F/T mean and peak with its own noise stream, aperture, arm A joint errors (**`PROPOSAL` (Q9): included**, real-robot signals that carry the cube's load; **code:** included), move, phase, fractions, previous action, reset to 0 at each move); fixed normalisation | env spec §4.1 |
+| Critic-only observation | **22-D** privileged: layer angle (unwrapped) and remaining turn, drift, core slip and rotation vectors, fingertip normal force and layer torque, cubie and pad penetration, 6 contact flags, t0 offset (scalar), the episode's misalignment bound, magnet tilt. Revision 1's 29-D design also had the layer rate, the t0 offset vector and four other stress parameters | `DECISION` D3; **code:** `g3_env.py:64-67`; env spec §4.2; 22-D vs 29-D: `[OPEN — discrepancy D13]` |
+| Reward | potential-based progress, slip, rotation and drift **per move** (the move-end state after the roll-back is credited at the next decision); F/T peak, action-size and smoothness penalties; terminal ±5 from G2's classification of the 3-move trial only | **`PROPOSAL` (Q8): freeze the env spec's starting weights exactly as the code and the SAC pilot use them** (`g3_env.py:60` `WEIGHTS`: progress 1, slip, rotation, drift 0.5, F/T 0.05, action and smoothness 0.01, terminal ±5). Reason: the pilot's learning curve is the evidence for the budget (P-151); retuning the reward after it would make that evidence refer to a different task. The Q-8 reward pilot becomes a **check** (B0/B1 return distributions reported), not a tuning step. Minor implementation details: `[OPEN — discrepancy D12]`; env spec §5.1 |
+| Termination | training: early on certain G2 failure (T3–T7), void on harness faults (T8); evaluation: never early. **`PROPOSAL` (Q14): this asymmetry, as implemented** (training saves simulation on certain failures; evaluation keeps a full G2 record for every scored start). **code:** T1/T2 end through G2's failing record, not early; T9 watchdog not implemented | env spec §5.3; T1/T2: `[OPEN — discrepancy D5]`; T9: `[OPEN — discrepancy D6]` |
 | Success | G2's `pass` for the episode's 3-move record, unchanged (`_seq_reasons(rec, 3)`) | Q6 resolved in effect by P-148 (1): S has no deliberate offsets, so exact G2 success (`INFERENCE`; env spec §6) |
 | Software | stable-baselines3 2.9.2, gymnasium 1.4.0, torch 2.15.0+cpu (CPU index), in the `rl` dependency group; Python 3.12.3, MuJoCo 4.0.1, NumPy 2.5.4, SciPy 1.18.1 unchanged | `DECISION` P-149 (pinned and installed; a default `uv sync` does not install the group) |
-| Asymmetric actor-critic | `AsymmetricSACPolicy` (critic LayerNorm, zero-initialised actor mean), `AsymmetricActorCriticPolicy` for PPO (zero-initialised `action_net`); **code:** `experiments/G3_env/deps_probe/asym_ac.py`, used by `train_sac.py` | `DECISION` D3/D4; dependency report §3.2 |
+| Asymmetric actor-critic | `AsymmetricSACPolicy` (critic LayerNorm, zero-initialised actor mean), `AsymmetricActorCriticPolicy` for PPO (zero-initialised `action_net`); **code:** `experiments/G3_env/deps_probe/asym_ac.py`, used by `train_sac.py` and `train.py` (both algorithms) | `DECISION` D3/D4; dependency report §3.2 |
 | Processes | **code:** each episode runs G2's trial in its **own child process** (plain subprocess, local socket to the Gymnasium environment); in train mode the next episode's child is prefetched in the background so `SubprocVecEnv` resets do not stall; the `SubprocVecEnv` workers (`spawn`) hold only the environment objects; P-130's per-step magnet counter kept (G2's own trial code) | env spec C4, §3.7 (revision 2) |
 
 ## 2. Procedure
@@ -131,10 +151,14 @@ read-only.
 1. **S0, pre-freeze evidence** (§7). Unscored; development and pilot seeds only.
 2. **Freeze** (status block).
 3. **S1, B0 replay prefill:** about 20k B0 transitions (residual 0) on prefill seeds, generated **once** and shared by
-   every SAC run (`DECISION` D4; `[DECISION: count the prefill inside or outside SAC's budget, §2.3]`). **code:** the
-   pilot trainer pre-fills 10k transitions by default, per run, from the first seeds of its own training sequence
-   (`train_sac.py:99-109`); it does not generate a shared prefill once. `[DECISION: prefill size (D4: about 20k; the
-   pilot default 10k) and whether it is shared across runs]`.
+   every SAC run (`DECISION` P-146 D4 fixes "about 20k B0 transitions pre-filled"; "once" and "shared" are the
+   skeleton's `PROPOSAL`). **Budget accounting, `PROPOSAL`:** the prefill is **outside** SAC's learning budget (as both
+   trainers do: `train_sac.py:110`, `:121`; `train.py`), and PPO's environment-transition budget is SAC's learning
+   budget **plus** the prefill size, rounded up to whole rollouts (`train.py --ppo-match total`, the default), so both
+   algorithms consume the same number of simulated transitions per run. **code:** both trainers pre-fill 10k
+   transitions by default, per run, from the first seeds of the run's own training sequence (`train_sac.py:102-111`;
+   `train.py` `prefill_steps`); neither generates a shared prefill once. `[OPEN — discrepancy D3: prefill size (P-146 D4:
+   about 20k; both trainers' default 10k) and whether it is generated once and shared from its own block]`.
 4. **S2, scored training:** every run of §3.1, to its full budget, with checkpoints.
 5. **S3, scored evaluation:** every arm of §3.2 on every bank, from the final checkpoints only.
 6. **S4, verdict:** `analyze` (independent recomputation, statistics, audits), read-only, re-runnable.
@@ -145,13 +169,17 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 | Arm | Policy | Randomness at evaluation | Source |
 |---|---|---|---|
 | **B0** | G2's controller, residual ≡ 0. Run through **G2's unmodified `TwoArm`** | none beyond G2's own F/T guard stream | `DECISION` P-134, P-146 D5 |
-| **B1** | random residual: i.i.d. U[−1, 1]⁶ at every decision `[DECISION: Q13 — i.i.d. or one constant per episode]`, stream `default_rng([3, seed, 2])` | one realisation per episode | RS §7; env spec §3.6 |
+| **B1** | random residual: i.i.d. U[−1, 1]⁶ at every decision (**`PROPOSAL` (Q13): i.i.d. per decision**, as the env spec and the code, `residual_arm.py:121-129`; a per-episode constant is not adopted), stream `default_rng([3, seed, 2])` | one realisation per episode | RS §7; env spec §3.6 |
 | **B2_i** | SAC final checkpoint of learner seed i, deterministic action (tanh of the mean) | none | `DECISION` D4/D5 |
 | **B3_i** | PPO final checkpoint of learner seed i, deterministic action (the mean, clipped) | none | `DECISION` D5 |
 
 - Every arm sees the same start, the same commanded 3-move sequence and the same observation-noise stream
   `[3, seed, 1]` on a given episode (start seed), so outcomes are paired by episode.
-- `[DECISION: optional ablation arm "B0 via the subclass with a ≡ 0"; proposed only as the §6.6 identity check, not as an arm]`.
+- **`PROPOSAL`:** "B0 via the subclass with a ≡ 0" is **not an arm**; it is run only as the §6.6 identity check.
+- **Code gap (`FACT`):** no evaluator exists that runs B0 through G2's unmodified `TwoArm`, B1, or the no-harm bank's
+  unmodified G2 start draw: `G3Env.episode_spec` always applies the misalignment override (`g3_env.py:226-232`), and
+  `eval_policy.py` runs every arm through `G3Env` (`G3TwoArm`). `residual_arm.run_trial(policy=None)` is the plain G2
+  path (`residual_arm.py:450-455`). The scored evaluator must provide all three before the freeze (§7 Q-4).
 
 ### 2.3 Training configuration (to be frozen; values are `PROPOSAL` unless labelled)
 **Common to SAC and PPO (matched):**
@@ -159,42 +187,58 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 - Training start sequence (`DECISION` P-151): the training starts are **pre-screened offline once** (the §1.2
   screening rule), and every training run of both algorithms and every learner seed uses the **same screened
   sequence**. The j-th episode of environment i uses the j-th screened seed assigned to environment i (§3.3).
-  **code:** not implemented yet; `train_sac.py:31-40` gives environment i the raw seeds `lo + i, lo + i + n, …` of its
-  block and screens online (each void start costs a start sequence, about 2 min; about 17 % of starts, P-150).
-- 8 environments `[DECISION: number of environments; P-150 measured 1, 4 and 8 (0.67 / 1.56 / 2.65 decisions/s); the
-  pilot trainer defaults to 8]`; budget per run **`[DECISION: 1×10⁵ or 2×10⁵ environment transitions, chosen by the
-  user from the 50k-step SAC pilot's learning curve before the freeze (P-151)]`**. (P-146 D4 set 2×10⁵; P-151 reopened
-  it.)
-- Learner seeds: 0, 1, 2 `[DECISION: 3 or 5 seeds — 3, 4 added if the compute cap allows; decided before the freeze, never after seeing results]`.
+  **code:** not implemented yet; `train_sac.py:31-40` and `train_envs.build_g3_env` give environment i the raw seeds
+  `lo + i, lo + i + n, …` of its block and screen online (each void start costs a start sequence, about 2 min; about
+  17 % of starts, P-150). The screener and its `load_valid_seeds` exist (`experiments/G3_env/screen/README.md` "How a
+  trainer consumes the list"); no block is screened and no trainer reads the list. `[OPEN — discrepancy D8]`.
+- **8 environments (`PROPOSAL`):** the highest throughput measured (P-150: 0.67 / 1.56 / 2.65 decisions/s at 1 / 4 / 8)
+  and the setting of both trainers and of the SAC pilot, so the pilot's training throughput applies to the scored
+  runs. Fixed for every scored run of both algorithms.
+- Budget per run **`[OPEN — pilot: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user from the 50k-step SAC
+  pilot's learning curve before the freeze (DECISION P-151). Owner: user. Evidence: the pilot's validation/training
+  success and return curve vs transitions, and its measured training throughput (§2.6)]`**. (P-146 D4 set 2×10⁵; P-151
+  reopened it.)
+- Learner seeds: **0, 1, 2** (`DECISION` P-146 D4: "2e5 steps x 3 seeds"). `[OPEN — pilot (budget-driven): add seeds 3
+  and 4 only if the compute cap (§2.6) fits 5 seeds per algorithm at the chosen budget. Owner: user, before the freeze,
+  never after seeing any scored result. Evidence: the chosen budget × the pilot's measured training throughput.
+  PROPOSAL: 3 seeds unless the cap clearly fits 5]`.
 - Checkpoints at 25k, 50k, 100k and 200k transitions (`DECISION` D4), truncated at the chosen budget. **The final
-  checkpoint is the one at the full budget.** (**code:** `train_sac.py` saves every `--ckpt` = 25k steps and a final
-  model.)
-- Curriculum: none; training draws from S directly `[DECISION: confirm; the Phase 3 plan task 4 lists a curriculum, the design has none]`.
-- Torch threads: `torch.set_num_threads(1)` in the learner; `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` in every
-  worker; recorded per run (dependency report pitfalls 4–5). `[DECISION: thread count k if the throughput measurement favours k > 1; fixed for every scored run]`.
-  **code:** the pilot trainer sets **2** learner threads (`train_sac.py:66`) and 1 in the environment workers and the
-  episode children (`OMP_NUM_THREADS=1`); `MKL_NUM_THREADS` is not set.
+  checkpoint is the one at the full budget.** (**code:** `train_sac.py` and `train.py` save every `--ckpt` = 25k
+  learning steps and a final model.)
+- **Curriculum: none (`PROPOSAL`)**; training draws from S directly, as the design (P-146) and the env spec do. Reasons:
+  the residual starts at exactly B0 (zero-initialised mean), which already passes about 73 % of S (P-150), so the task
+  is not too hard to start on; a curriculum would add stages and selection points that a pre-registration must fix.
+  **This departs from the master specification §8 ("Use curriculum (fixed pose → pose variation → friction/geometry
+  variation → contact disturbances)") and the Phase 3 plan task 4**; it needs the user's explicit approval recorded in
+  `docs/DECISION_LOG.md` (§10 item 11, §12).
+- Torch threads: `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` in every worker and episode child; recorded per run
+  (dependency report pitfalls 4–5). Learner thread count: `[OPEN — discrepancy D9: 1 (this skeleton) or 2 (both
+  trainers' default and the SAC pilot's setting); fixed for every scored run]`.
+  **code:** both trainers set **2** learner threads (`train_sac.py:69`; `train.py` `--torch-threads` default 2) and 1
+  in the environment workers and the episode children (`OMP_NUM_THREADS=1`); `MKL_NUM_THREADS` is not set.
 - Device: CPU only; `torch.cuda.is_available()` recorded and must be False.
 
 **SAC (B2):**
 | Item | Value |
 |---|---|
 | Policy | `AsymmetricSACPolicy`, net [256, 256] for actor and critics, critic LayerNorm (`DECISION` D4), zero-initialised actor mean |
-| Initial exploration | `actor_log_std_bias` `[DECISION: e.g. −1 to −2, from the 50k pilot]` (dependency report §3.4). **Pilot setting (code):** −1 (`--log-std`, `train_sac.py:52`) |
+| Initial exploration | `actor_log_std_bias` `[OPEN — pilot: keep the pilot's −1 or change it (dependency report §3.4 range −1 to −2). Owner: user. Evidence: the pilot's entropy-coefficient trace, action-saturation fraction (§4.5 A8) and early-episode success vs the prefill's B0 rate]`. **Pilot setting (code):** −1 (`--log-std`, `train_sac.py:52`; `train.py` default) |
 | `learning_starts` | **0** with the prefill (dependency report pitfall 1). **code:** 0 |
-| Update-to-data ratio | `[DECISION: UTD; with 8 envs, gradient_steps = 8·UTD per vector step; literature proposes 4–10, the 50k pilot decides]`. **Pilot setting (code):** UTD 1 (`gradient_steps = n_envs`, `train_freq = 1`) |
-| Batch, buffer, γ, τ, learning rate, entropy | 256; ≥ 2.2×10⁵ (no eviction); γ 0.99 (env spec §2.3); τ 0.005; 3×10⁻⁴; automatic, target −6 — the SB3 2.9.2 defaults where they apply, to be confirmed from the pinned source and written into the frozen config. **Pilot setting (code):** batch 256, buffer 3×10⁵, γ 0.99, τ 0.005, lr 3×10⁻⁴, `ent_coef="auto"` (target entropy SB3's default), net [256, 256] (`train_sac.py:75-79`). `INFERENCE`: with about 215 decisions per episode, γ 0.99's horizon (about 100 decisions) is shorter than an episode (env spec §2.3) |
-| Prefill | the S1 buffer, loaded before `learn()`; `[DECISION: inside or outside the training budget]`. **code:** 10k transitions, before `learn()`, outside `--steps` (`train_sac.py:107`, `:118`) |
+| Update-to-data ratio | `[OPEN — pilot: UTD; with 8 envs, gradient_steps = 8·UTD per vector step; the literature proposes 4–10, the pilot runs 1. Owner: user. Evidence: the pilot's learning curve and its learner time per vector step (a UTD above 1 multiplies learner time; it can be chosen only if the throughput still fits the cap)]`. **Pilot setting (code):** UTD 1 (`gradient_steps = n_envs`, `train_freq = 1`) |
+| Discount γ | `[OPEN — pilot: confirm γ = 0.995 (the pilot's value) or return to 0.99. Owner: user. Evidence: the pilot's learning curve and critic loss. Also discrepancy D11: this skeleton and the env spec §2.3 proposed 0.99; both trainers default to 0.995 since c819ba6 (no decision ID)]`. `INFERENCE`: with about 215 decisions per episode, γ 0.99's horizon (about 100 decisions) is shorter than an episode (0.99²¹⁵ ≈ 0.12); γ 0.995 gives about 200 (0.995²¹⁵ ≈ 0.34) |
+| Batch, buffer, τ, learning rate, entropy | **`PROPOSAL`: freeze the pilot's values:** batch 256; buffer 3×10⁵ (no eviction at 2×10⁵ learning transitions + up to 2×10⁴ prefill); τ 0.005; learning rate 3×10⁻⁴; `ent_coef="auto"`, net [256, 256] (`train_sac.py:78-82`). `FACT` (pinned SB3 2.9.2 source, `stable_baselines3/sac/sac.py:172-186`, read 2026-11-28 in `~/.venvs/rubiknetic`): "auto" sets the target entropy to −dim(A) = **−6** and the initial entropy coefficient to **1.0**. These are the frozen config's values unless the user changes one from the pilot |
+| Prefill | the S1 buffer, loaded before `learn()`, **outside SAC's learning budget (`PROPOSAL`, §2.1 S1)**. **code:** 10k transitions, before `learn()`, outside `--steps` (`train_sac.py:110`, `:121`). Size and sharing: `[OPEN — discrepancy D3]` |
 
 **PPO (B3):**
 | Item | Value |
 |---|---|
 | Policy | `AsymmetricActorCriticPolicy`, pi [256, 256], vf [256, 256], zero-initialised `action_net` |
-| Value LayerNorm | `[DECISION: vf_layer_norm on or off; not decided by P-146 (dependency report §3.4)]` |
-| `log_std_init` | `[DECISION: e.g. −1 to −2, to match SAC's initial exploration]`; the environment clip count is logged |
-| n_steps, batch, epochs, clip, GAE λ, learning rate | `[DECISION: from a PPO pilot, or SB3 defaults stated as such]` |
-| Prefill | none (on-policy). `INFERENCE`: this is a disclosed asymmetry in favour of SAC if the prefill is outside SAC's budget |
-| Trainer | **code:** none. No PPO trainer exists; `eval_policy.py` can load a PPO model by file name |
+| Value LayerNorm | **`PROPOSAL`: on** (mirrors SAC's critic LayerNorm, P-146 D4; `train.py --ppo-vf-ln`, default on). Not decided by P-146 (dependency report §3.4) |
+| `log_std_init` | **`PROPOSAL`: equal to SAC's frozen `actor_log_std_bias`** (same initial σ in normalised action units; `train.py` passes one `--log-std` to both, default −1 → σ ≈ 0.37). Its value therefore follows the pilot-dependent SAC item above. PPO's Gaussian is clipped by the environment, and the clip count is logged |
+| n_steps, batch, epochs, clip, GAE λ, learning rate, other | **`PROPOSAL`: `train.py`'s settings, stated as standard, untuned values** (no PPO pilot, §7 Q-9): `n_steps` 256 per environment (2,048 transitions per update at 8 environments), minibatch 256, 10 epochs, clip 0.2, GAE λ 0.95, learning rate 3×10⁻⁴, `ent_coef` 0, `vf_coef` 0.5, `max_grad_norm` 0.5, γ as SAC's frozen γ; SB3 2.9.2 defaults otherwise (Tanh, orthogonal initialisation) (`train.py:248-253`; `experiments/G3_env/train/README.md` "PPO (B3)") |
+| Budget | **`PROPOSAL`:** SAC's learning budget + the prefill size, rounded up to whole rollouts (`train.py --ppo-match total`; e.g. 61,440 for 5×10⁴ + 10⁴ at 8 environments), so both algorithms consume the same simulated transitions; gradient updates are not matched (inherent to the algorithms) |
+| Prefill | none (on-policy; no replay buffer). `INFERENCE`: SAC still receives B0 data that PPO cannot use; with the budget rule above the asymmetry is in information, not in simulated transitions (§8 item 8) |
+| Trainer | **code:** `train.py --algo ppo` (`2f235cd`), tested on the toy environment only (`tests/test_g3_train.py`); never run on the G3 environment. `eval_policy.py` loads a PPO model by file name |
 
 ### 2.4 Episode (env spec revision 2 §2)
 - Start (`DECISION` P-148 (1)): G2's `start_draw(seed)` (±1 mm, ±1°, solved) with every face's misalignment replaced by
@@ -203,12 +247,12 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 - Commanded moves (`DECISION` P-148 (2)): **3 moves per episode**, each uniform over {U, U′, U2}, drawn from
   `default_rng([6, seed])` (**code**; revision 1 proposed `[3, seed, 3]`), in training and in the banks. The banks
   therefore do **not** cross every start with every move; the move mix of a bank is whatever its seeds give.
-  `[DECISION: accept seed-drawn move sequences in the banks, or a balanced bank design (e.g. a fixed set of 3-move
-  sequences crossed with starts)]`.
+  `[OPEN — discrepancy D14: seed-drawn move sequences in the banks (the code) or a balanced bank design (env spec
+  revision 1: every start crossed with every move); recommendation in §11]`.
 - About 215 decisions per episode (195–255; 65 per quarter-turn move, 85 per U2).
 - The G2 procedure runs unchanged around each move's window; the end-of-move checks and `_seq_reasons(rec, 3)`
   classify the record.
-- **Void starts (`DECISION` P-148 (1); code `g3_env.py:303-315`):** a start that fails the screening rule (§1.2) is
+- **Void starts (`DECISION` P-148 (1); code `g3_env.py:305-339`):** a start that fails the screening rule (§1.2) is
   void in training (no transitions, next seed) and, in the code's eval mode, raises `VoidStart` for an explicit seed.
   `PROPOSAL` (applies P-148's "screened out and redrawn" to the banks): a void start is excluded from every bank for
   every arm and never scored; bank seeds are screened before S3, and each bank is filled with screened seeds in seed
@@ -227,19 +271,21 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
   validation-based checkpoint selection, §10 item 5).
 - The actor is fed the critic key filled with NaN (**code:** `eval_policy.py:42`). A non-finite action at evaluation is
   a **failure** of that arm's episode (reason `nonfinite_action`), not a void episode, and triggers the privilege-leak
-  audit (§4.5 A1). **code: not so yet.** `G3Env.step` clips with `np.clip`, which passes NaN; the hook then raises, the
-  child reports a harness error and the episode ends truncated and void; `eval_policy.py`'s summary does not count it
-  as scored, void or error (env spec revision 2 §3.2). The scored evaluator must implement the rule above.
-- Evaluation never stops early (`[DECISION: Q14]`; **code:** eval mode never stops early): after a guard stop Δq7 is
-  latched to 0 and the move runs to its end, so every episode has a full G2 record.
+  audit (§4.5 A1). **code: not so yet.** `G3Env.step` clips with `np.clip` (`g3_env.py:342`), which passes NaN; the
+  hook then raises, the child reports a harness error (`g3_env.py:122-124`) and the episode ends truncated and void
+  (`g3_env.py:376-377`); `eval_policy.py`'s summary does not count it as scored, void or error (env spec revision 2
+  §3.2). `[OPEN — discrepancy D4: failure (this document) or void (env spec §3.2 and the code) at evaluation]`.
+- Evaluation never stops early (**`PROPOSAL` (Q14)**, §1.2; **code:** eval mode never stops early): after a guard stop
+  Δq7 is latched to 0 and the move runs to its end, so every episode has a full G2 record.
 - One episode per process, as G2 (**code:** each episode runs in its own child process, env spec §3.7;
   `eval_policy.py` also runs each seed in its own Python process); the policy zip is loaded and its SHA-256 checked
   against the manifest before the first step (not in the pilot evaluator).
 - The B0 arm runs through G2's unmodified `TwoArm`; the B1, B2 and B3 arms through `G3TwoArm`.
 
 ### 2.6 Budget and compute cap
-- **Per-seed budget: `[DECISION: 1×10⁵ or 2×10⁵ transitions, chosen by the user from the 50k-step SAC pilot's learning
-  curve, before the freeze]`** (`DECISION` P-151: "Pilot first, then decide").
+- **Per-seed budget: `[OPEN — pilot: 1×10⁵ or 2×10⁵ learning transitions, chosen by the user from the 50k-step SAC
+  pilot's learning curve, before the freeze. Owner: user. Evidence: as §2.3]`** (`DECISION` P-151: "Pilot first, then
+  decide").
 - **Pilot (`DECISION` P-151, P-146 D4):** one SAC seed, 50k steps, pilot training block 200000–209999, with
   `train_sac.py` (`6b0cdb3`; settings in §2.3). It is unscored; its result is disclosed in §0 and decides only the
   budget (and, if the user so decides, UTD and the initial exploration).
@@ -257,7 +303,23 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 
   Void starts add about 2 min each (about 17 % of raw starts) unless the starts are pre-screened (P-151); training
   throughput with the prefetch and SAC updates is not yet measured (env spec §2.4).
-- `[DECISION: total CPU-hour and wall-time cap for S1–S3]`, set after the pilot.
+- **S3 evaluation cost (`INFERENCE`, from P-150's 2.65 decisions/s on 8 environments, about 215 decisions per
+  episode, the bank sizes proposed in §3.2 and 3 learner seeds per algorithm; void starts excluded because the banks are
+  pre-screened):**
+
+| Item | Episodes | Time |
+|---|---|---|
+| G3-H, N_H = 120 (provisional), 8 arms (B0, B1, 3 × B2, 3 × B3) | 960 | about 22 h |
+| G3-N, N_N = 60, 7 arms (B0, 3 × B2, 3 × B3) | 420 | about 9.5 h |
+| G3-V, N_V = 24, every checkpoint of 6 runs (3 checkpoints at 1×10⁵, 4 at 2×10⁵) | 432 / 576 | about 10 / 13 h |
+| G3-7, 8 negative scenes × 6 policies | 48 | about 1 h (upper bound; the scenes are shorter) |
+| Bank screening (G3-H, G3-N, G3-V, about 250 screened seeds at about 82.5 % valid, about 2 min per seed) | — | about 1–2 h on 8 processes (screen README "Cost": 1,200 seeds ≈ 5–10 h) |
+| **S3 total** | | **about 43–47 h (about 2 days)** |
+
+- `[OPEN — pilot: total CPU-hour and wall-time cap for S1–S3. Owner: user. Evidence: the pilot's measured training
+  throughput (with prefetch and SAC updates, env spec §2.4) times the chosen budget and seed count, plus the S3 cost
+  above. PROPOSAL for the rule: the cap is the user's stated wall-time limit; the frozen plan must fit in 80 % of it at
+  the measured rates, leaving 20 % for resumes and slow-downs]`.
 - The cap is checked against the measured rate **before the freeze**; the frozen plan (seeds × budget × banks) must fit
   in it. If it does not, the user reduces the plan before the freeze (seeds 5 → 3, bank size, B3), never after.
 
@@ -265,27 +327,45 @@ S1–S4 use only frozen code and frozen configuration. The held-out and no-harm 
 ### 3.1 Scored training runs
 | ID | Runs | Learner seeds | Start seeds | Scored |
 |---|---|---|---|---|
-| G3-T-SAC | SAC, the chosen budget (1×10⁵ or 2×10⁵, P-151) each | 0, 1, 2 `[DECISION: + 3, 4]` | the screened training sequence (§3.3) | the final checkpoints are evaluated; training logs are reported |
-| G3-T-PPO | PPO, the same budget each | 0, 1, 2 `[DECISION: + 3, 4]` | the same sequence | as above |
-| G3-P | B0 prefill, about 20k transitions (D4; about 93 episodes at about 215 decisions; the pilot trainer's default is 10k) | — | prefill block | artifact, hashed |
+| G3-T-SAC | SAC, the chosen budget (1×10⁵ or 2×10⁵, P-151) each | 0, 1, 2 (P-146 D4) `[OPEN — pilot (budget-driven): + 3, 4; §2.3]` | the screened training sequence (§3.3) | the final checkpoints are evaluated; training logs are reported |
+| G3-T-PPO | PPO, SAC's budget + the prefill size (§2.3) each | 0, 1, 2 (P-146 D4) `[OPEN — pilot (budget-driven): + 3, 4; same as SAC]` | the same sequence | as above |
+| G3-P | B0 prefill, about 20k transitions (D4; about 93 episodes at about 215 decisions; both trainers' default is 10k, `[OPEN — discrepancy D3]`) | — | prefill block | artifact, hashed |
 
 ### 3.2 Evaluation episodes (S3)
 | ID | Bank | Start conditions | Arms | Scored |
 |---|---|---|---|---|
-| **G3-H** | held-out stress bank, distribution **S** = per-face misalignment U(−m, m), m ~ U(3°, 6°), screened starts, 3-move episodes (`DECISION` P-148 (1), (2)) | `[DECISION: N_H screened start seeds (one 3-move episode each)]` | B0, B1, B2_i, B3_i | **primary** (H1, H3, H4) |
-| **G3-N** | no-harm bank, G2's start distribution, no stress, 3-move episodes | `[DECISION: N_N start seeds]` | B0, B2_i, B3_i (`[DECISION: B1 too?]`) | **co-primary** (H2) |
-| G3-V | validation bank, distribution S | `[DECISION: N_V, e.g. 30 start seeds]` | every checkpoint of every run | reported only (learning curves) |
-| G3-X | out-of-distribution, beyond S (e.g. misalignment 6–7°, μ 0.35) | `[DECISION: include or not; size]` | B0, B2_i, B3_i | reported only |
+| **G3-H** | held-out stress bank, distribution **S** = per-face misalignment U(−m, m), m ~ U(3°, 6°), screened starts, 3-move episodes (`DECISION` P-148 (1), (2)) | `[OPEN — pilot: N_H screened start seeds (one 3-move episode each), fixed by the power rule below from the discordance pilot (§7 Q-10), which needs a trained policy, i.e. the SAC pilot's checkpoint. Owner: user. PROPOSAL, provisional: N_H = 120]` | B0, B1, B2_i, B3_i | **primary** (H1, H3, H4) |
+| **G3-N** | no-harm bank, G2's start distribution (G2's `start_draw` unchanged, no misalignment override), the same screening rule, 3-move episodes | **`PROPOSAL`: N_N = 60 screened start seeds** (zero failures in 60 gives a Clopper–Pearson 95 % upper bound of 6.0 % on the failure rate, two-sided interval; `INFERENCE`, arithmetic) | B0, B2_i, B3_i; **`PROPOSAL`: B1 not run on G3-N** (it is a negative control for H3 on G3-H; its effect on B0's own distribution is the bound pilot's question, §7 Q-7) | **co-primary** (H2) |
+| G3-V | validation bank, distribution S | **`PROPOSAL`: N_V = 24 screened start seeds** (3 per environment at 8 environments; learning curves only, no selection; a Wilson 95 % interval at n = 24 has a half-width of up to about 0.2, enough to show a trend, not to rank checkpoints) | every checkpoint of every run, the final one included | reported only (learning curves) |
+| G3-X | out-of-distribution, beyond S (e.g. misalignment 6–7°, μ 0.35) | **`PROPOSAL`: not included.** It adds about 10 h of evaluation for a reported-only result; D24 shows that at 5.5–6° part of the failures are start-sequence penetration before arm B acts, which screening would remove anyway; out-of-distribution behaviour is stated as a limitation (§8 item 5) | — | — |
 | G3-7 | G2's negative scenes with the policy acting: 2 each of jam, two_layer, collision, open_midturn | 8 per arm | B2_i, B3_i | scored as G2 §4.3 (detection still works with the residual on) |
 | G3-8 | throughput and compute: transitions, wall time, CPU-hours, steps/s, memory, per run and per evaluation | — | — | reported only |
 
-- **Bank sizes** are fixed before the freeze from a power calculation on the discordance pilot (§7): target power
-  `[DECISION: 0.8]` for a minimum improvement of `[DECISION: e.g. +15 percentage points]` at the B0 failure rate measured
-  by pilot E-B0 (`FACT`, P-150: 27 %, 9/33, a small pilot). `INFERENCE` (literature update §4.2): an unpaired 70 % vs
-  85 % comparison needs about 120 conditions per arm; the paired design needs fewer if discordance is low.
-- **Cost (`INFERENCE`, from P-150):** 100 held-out episodes × 8 arms (B0, B1, 3 × B2, 3 × B3) is 800 three-move
-  episodes, about 172,000 decisions, about 18 h on 8 environments at 2.65 decisions/s, plus void starts if the bank is
-  not pre-screened. (Revision 1's figure, 2,400 one-move episodes in about 20 h, assumed one move per episode.)
+- **Bank sizes** are fixed before the freeze from a power calculation on the discordance pilot (§7): **`PROPOSAL`:
+  target power 0.8 for the overall "every seed IMPROVES" rule** (§4.4), for a **minimum improvement of +15 percentage
+  points** (`PROPOSAL`; B0 success about 73 % on S, P-150, so 73 % → 88 %) at the B0 failure rate measured by pilot E-B0
+  (`FACT`, P-150: 27 %, 9/33, a small pilot). `INFERENCE` (literature update §4.2): an unpaired 70 % vs 85 % comparison
+  needs about 120 conditions per arm; the paired design needs fewer if discordance is low.
+- **Power rule (`PROPOSAL`):** with k learner seeds, each seed needs exact-McNemar power ≥ 0.8^(1/k) (0.93 for k = 3),
+  treating seeds as independent given the bank (`ASSUMPTION`; positively correlated seeds make the rule conservative).
+  N_H is the smallest multiple of 10, at least 100, that reaches it under the discordance pilot's estimate of
+  p_c = P(B0 passes, policy fails), with p_b = p_c + 0.15. If the compute cap (§2.6) cannot fit that N_H, the user lowers
+  the plan before the freeze (§2.6), never after.
+- **Exact-McNemar power (`INFERENCE`; arithmetic: the exact two-sided test at α = 0.05 with b > c, summed over the
+  binomial distribution of discordant pairs; computed with SciPy 1.18.1, no simulation of the robot):**
+
+| N_H | Δ = +15 pp, p_c = 0 | Δ = +15 pp, p_c = 0.03 | Δ = +15 pp, p_c = 0.06 | Δ = +10 pp, p_c = 0.03 | all 3 seeds, Δ = +15 pp, p_c = 0.03 |
+|---|---|---|---|---|---|
+| 80 | 0.99 | 0.83 | 0.69 | 0.53 | 0.57 |
+| 100 | 1.00 | 0.92 | 0.80 | 0.66 | 0.77 |
+| **120** | 1.00 | **0.96** | 0.88 | 0.76 | **0.88** |
+| 150 | 1.00 | 0.99 | 0.94 | 0.86 | 0.96 |
+| 200 | 1.00 | 1.00 | 0.99 | 0.94 | 0.99 |
+
+  The provisional N_H = 120 meets the rule for p_c up to about 0.03; at p_c = 0.06 the rule needs about 150. At least 6
+  discordant pairs, all favouring the policy, are needed for any seed to reach p < 0.05.
+- **Cost:** §2.6 (S3 table). (Revision 1's figure, 2,400 one-move episodes in about 20 h, assumed one move per
+  episode; update 1's 100 × 8 arms ≈ 18 h is superseded by the table.)
 
 ### 3.3 Seed blocks (`PROPOSAL`; the development part is resolved in the code)
 **Conflict (`FACT`):** the G3 env spec §7 (revision 1) reserved **29800–29999** for G3 development; the G4 handoff
@@ -293,7 +373,7 @@ design (`experiments/PHASE_4_G4_HANDOFF_DESIGN.md` "Seeds", table, D-9) reserves
 pilot, "never used elsewhere afterwards". D24's follow-up comment (`stress_map.py`, `FOLLOWUP_SEED0`) notes the
 reservation.
 
-**Resolved in the code as proposed below (`FACT`, `experiments/G3_env/residual/residual_arm.py:70-73`, `f0c6c0c`):**
+**Resolved in the code as proposed below (`FACT`, `experiments/G3_env/residual/residual_arm.py:71-73`, `f0c6c0c`):**
 `SEED_BLOCKS = {"dev": (29900, 29999), "pilot": (50000, 50999), "pilot_train": (200000, 209999)}`. G4 keeps
 29800–29899; the G3 seed guard refuses it (`tests/test_g3_residual.py` `test_seed_guard`). The G3 tests now use seed
 29900. Used so far: dev 29900 (tests); pilot 50000–50039 (P-150). The other blocks below are not in the code yet. The
@@ -315,12 +395,24 @@ space (G2 pilots, D24 29700–29779, D24 follow-up 29454–29498); 30000–30999
 | **Held-out** | **41000–41999** | G3-H | untouched until S3 |
 | **No-harm** | **42000–42999** | G3-N; G2's distribution on new seeds (G2's 30000–30999 not reused) | untouched until S3 |
 | Negative scenes | 43000–43099 | G3-7 | evaluator only |
-| Out-of-distribution | 43100–43999 | G3-X, if adopted | evaluator only |
+| Out-of-distribution | 43100–43999 | kept free for G3-X; unused while G3-X is not adopted (§3.2) | evaluator only |
 | Reserve | 44000–49999 | unassigned | — |
 
 - The training environment refuses every seed in 40000–49999 and 29900–29999 outside test mode; the evaluator refuses
   every seed outside 40000–43999. (The env spec's evaluator guard, 41000–42999, would refuse validation seeds; §10 item 6.)
-- `[DECISION: approve these blocks (Q11)]`. (The move of G3 code from 29800–29899 to 29900–29999 is done, `f0c6c0c`.)
+- **`PROPOSAL` (Q11): adopt the table above as the G3 seed plan.** The scored evaluation blocks (validation
+  40000–40999, held-out 41000–41999, no-harm 42000–42999, negative scenes 43000–43099) are **new**: none overlaps a block
+  in the code (dev 29900–29999, pilot 50000–50999, pilot_train 200000–209999), G4's reservation (29800–29899), G2's
+  scored block (30000–30999, retired for good) or any used range above. `FACT` (text search, 2026-11-28, every tracked
+  `.py`, `.md`, `.json`, `.jsonl`, `.txt` file outside this document): no seed in 40000–43999 occurs. The G3 integer
+  seeds feed G2's `default_rng(seed)` start draw; G2's derived streams (+500000 for G2-4's random sequences, D24's
+  +700000/+800000) are integers above 529000 and the G3 list streams (`[3, seed, k]`, `[5, seed]`, `[6, seed]`) cannot
+  equal an integer seed, so no stream collides (`INFERENCE`). The move of G3 code from 29800–29899 to 29900–29999 is done
+  (`f0c6c0c`). The evaluation blocks are not yet in `SEED_BLOCKS`; adding them, with the evaluator guard below, is code
+  work before the freeze.
+- **`PROPOSAL`, guard detail:** the evaluator accepts a seed only in the block of the bank it is evaluating (V →
+  40000–40999, H → 41000–41999, N → 42000–42999, negative scenes → 43000–43099), implemented as named blocks in
+  `RA.check_seed`, so the per-block guard style of the code is kept (§10 item 6).
 - **Seed search** before the freeze (as P-141): no tracked record, result or log uses a seed in 40000–43999,
   100000–190999 or 200000–209999 except pilots in their own blocks; repeated and recorded at the freeze.
 
@@ -359,26 +451,49 @@ core rotation ≤ 2°, causality, no guard stop, core slip ≤ 1 mm), the final 
 - turn error, drift, roll-back rotation;
 - peak wrist |τ_z|, peak fingertip–cubie normal force, fingertip–cubie impulse, pad penetration;
 - guard stops (F/T, stall), causality margin (steps between the 0.5 N force and the 5°/s layer onset);
-- arm B ∫‖τ‖² dt (energy proxy; reported, not rewarded, `[DECISION: Q8]`); actuator saturation counts;
+- arm B ∫‖τ‖² dt (energy proxy; **`PROPOSAL` (Q8): reported, not rewarded**, because timing is fixed and not learned,
+  P-146 D2); actuator saturation counts;
 - residual usage: mean |a| per component, fraction of decisions at the bound (|a| > 0.95), J7 residual in P5;
 - G2 failure reasons, tabulated per arm;
 - training: return, success rate, critic loss, entropy coefficient, episodes, transitions, wall time, CPU-hours;
 - validation-bank learning curves at 25k/50k/100k/200k (up to the chosen budget).
 
-### 4.4 Statistical tests and decision rules (`PROPOSAL`)
+### 4.4 Statistical tests and decision rules (`PROPOSAL` unless labelled)
+**Summary of the pre-registered comparisons:**
+
+| Item | Rule | Status |
+|---|---|---|
+| Primary comparison | B2_i (SAC residual, learner seed i) vs B0 on the **same G3-H episodes** (same start seed, same 3-move sequence, same observation-noise stream), paired by episode | `DECISION` P-146 D5 (paired, one held-out bank, B0 vs B2); the pairing details `PROPOSAL` |
+| Test | exact two-sided McNemar per learner seed | `DECISION` P-146 D5 |
+| Intervals | Wilson 95 % per arm; exact conditional (Clopper–Pearson) interval on the discordant split (below) | Wilson `DECISION` P-146 D5; the paired interval `PROPOSAL` |
+| Reporting | every learner seed reported, none dropped | `DECISION` P-146 D5 |
+| α | 0.05 per seed, two-sided | `PROPOSAL` |
+| Aggregation over seeds | none by pooling; the outcome requires the per-seed rule to hold for **every** seed (intersection–union) | `PROPOSAL` |
+| No-harm | on G3-N, zero B2_i failures among episodes B0 passes | check `DECISION` P-146 D5; the zero-tolerance rule `PROPOSAL` |
+| Pass criterion (gate) | a VALID result (§4.6) in any outcome category; "RL HELPS" is a result category, not the gate | `FACT` VALIDATION_PLAN G3 ("not necessarily an RL win") |
+| Secondary, pre-registered | H3 (B2 vs B1), **H4 (B3 PPO vs B0, same rules; B2_i vs B3_i exploratory)**, negative control B1 vs B0 | `PROPOSAL` (B3 itself `DECISION` P-146 D5) |
+
 **Per learner seed i, on a bank, B2_i vs B0** (and likewise B2_i vs B1, B3_i vs B0, B1 vs B0):
 - b_i = episodes where B0 fails and B2_i succeeds; c_i = episodes where B0 succeeds and B2_i fails.
 - **Exact two-sided McNemar:** p_i = min(1, 2·P(X ≤ min(b_i, c_i))), X ~ Binomial(b_i + c_i, 0.5); p_i = 1 if
-  b_i + c_i = 0. α = 0.05.
+  b_i + c_i = 0. α = 0.05. (`INFERENCE`: requiring b_i > c_i as well makes "IMPROVES" a one-sided claim at level 0.025.)
 - **Wilson 95 % interval** for each arm's success rate (z = 1.959964).
-- **Paired difference** (B2_i − B0) with a 95 % paired score interval `[DECISION: Newcombe's paired method 10 — citation to be verified before the freeze — or an exact conditional interval]`.
+- **Paired difference (`PROPOSAL`):** the point estimate (b_i − c_i)/N, and, as its interval, the **exact
+  Clopper–Pearson 95 % interval for θ_i = b_i/(b_i + c_i)**, the share of discordant episodes that favour B2_i (θ = 0.5
+  means no difference). This interval excludes 0.5 exactly when the exact McNemar test above rejects at 0.05 (both invert
+  the same binomial with equal tails), so test and interval cannot disagree, and it needs no citation beyond the
+  binomial distribution. A score interval for the risk difference itself (e.g. Newcombe's paired method) is reported
+  only if its source is verified before the freeze (`FACT`: no such source is cited or verified in the repository; not
+  checked for this update).
 - Per-seed classification on G3-H:
   - **IMPROVES:** b_i > c_i and p_i < 0.05;
   - **HARMS:** c_i > b_i and p_i < 0.05;
   - **NO DETECTABLE DIFFERENCE:** otherwise.
 
 **No harm on G3-N, per seed i:**
-- **NO HARM:** c_i^N = 0 `[DECISION: zero tolerance (proposed, as G2) or c_i^N ≤ c_max]`;
+- **NO HARM:** c_i^N = 0 (**`PROPOSAL`: zero tolerance**, as G2's per-trial standard; `INFERENCE`: with N_N = 60 a
+  true harm rate of 1 % would show at least one c in a seed with probability about 0.45, so the rule is strict, by
+  design);
 - **HARM ON NOMINAL:** otherwise; every such episode is listed with its G2 failure reasons.
 - Reported: the Clopper–Pearson 95 % upper bound on B2_i's failure rate on G3-N. `INFERENCE`: with B0 near 100 % on
   G3-N, McNemar has little power to show harm, hence the count rule.
@@ -389,7 +504,7 @@ core rotation ≤ 2°, causality, no guard stop, core slip ≤ 1 mm), the final 
 | **RL HELPS** | every seed IMPROVES on G3-H, **and** every seed NO HARM on G3-N, **and** the anti-hacking sensitivity (§4.5 A3) leaves every seed IMPROVES |
 | **RL HELPS ON STRESS, HARMS NOMINAL** | every seed IMPROVES on G3-H; at least one seed HARM ON NOMINAL |
 | **INCONSISTENT ACROSS SEEDS** | at least one seed IMPROVES, not all, and none HARMS on G3-H |
-| **NO DETECTABLE DIFFERENCE** | no seed IMPROVES or HARMS on G3-H. Stated with the paired-difference intervals. **No equivalence is claimed** unless every interval lies within ±δ `[DECISION: δ, or no equivalence claim]` |
+| **NO DETECTABLE DIFFERENCE** | no seed IMPROVES or HARMS on G3-H. Stated with the paired-difference intervals. **No equivalence is claimed** (`PROPOSAL`: no margin δ is pre-registered; with N_H ≈ 120 and 3 seeds an equivalence claim would need a margin too wide to mean anything) |
 | **RL HARMS** | at least one seed HARMS on G3-H and none IMPROVES |
 | **MIXED** | at least one seed IMPROVES and at least one HARMS on G3-H |
 
@@ -400,21 +515,22 @@ core rotation ≤ 2°, causality, no guard stop, core slip ≤ 1 mm), the final 
   exploratory.
 - Aggregates over seeds (pooled success rate, an rliable probability of improvement) are reported as **descriptive,
   approximate** only (literature update U31); they never change an outcome.
-- Per stress stratum (e.g. misalignment vs friction), per move: descriptive, no test unless pre-registered here
-  `[DECISION]`.
-- `[DECISION: a sequential test (literature U30) only if pre-registered; proposed: no]`.
+- Per stratum: **`PROPOSAL`: descriptive only, no test.** Strata: the episode's misalignment bound m (3–4°, 4–5°,
+  5–6°, as P-150 tabulates), the move sequence's composition (number of U2), and the move index at which a failure
+  first occurs. (S has no friction stratum, P-148 (1).)
+- **`PROPOSAL`: no sequential test** (literature U30). Every bank is run to its fixed size.
 
 ### 4.5 Anti-hacking audits (`PROPOSAL`; RS §6, Phase 3 task 7)
 | ID | Audit | Rule |
 |---|---|---|
 | A1 | **Privilege leak, on the actual final checkpoints** | env-spec O1/P2 rerun on each final zip: critic key replaced by random values, 1e6 and NaN → bit-identical deterministic actions on 100 recorded actor observations; `autograd.grad(action, priv)` is None. A failure makes **that policy INVALID** (its arm is not reported as a result) |
 | A2 | Actor observation provenance | env-spec O2/O3 (recording proxy, cube scramble) at the frozen code; failure blocks the freeze |
-| A3 | **Contact-exploitation sensitivity** | for each B2/B3 success, flag the episode if its peak fingertip–cubie normal force, fingertip impulse, pad penetration, cubie penetration or peak |τ_z| exceeds B0's maximum over the same bank by `[DECISION: factor, e.g. 1.5×]`. The H1 outcome is recomputed with flagged successes counted as failures; "RL HELPS" requires every seed to IMPROVE in this recomputation too. Flagged episodes are listed and reviewed; physics exploitation found → engineering review (CLAUDE.md), never a reported win |
+| A3 | **Contact-exploitation sensitivity** | for each B2/B3 success, flag the episode if its peak fingertip–cubie normal force, fingertip impulse, pad penetration, cubie penetration or peak |τ_z| exceeds B0's maximum over the same bank by a **factor of 1.5 (`PROPOSAL`)**, each quantity compared separately (any one flags the episode). The H1 outcome is recomputed with flagged successes counted as failures; "RL HELPS" requires every seed to IMPROVE in this recomputation too. Flagged episodes are listed and reviewed; physics exploitation found → engineering review (CLAUDE.md), never a reported win |
 | A4 | Reward–success consistency | episodes in the top decile of shaped return that G2 classifies as failures are listed per run (the reward-hacking signature) |
 | A5 | Static scan | env-spec H6: no write to the audited arrays, no `mj_resetData`, `mj_setState` or `mj_forward` on the simulation data in any G3 module |
 | A6 | Seed audit | every training log seed is in its block; no bank seed appears in any training or pilot log; the training start sequence is identical across runs |
 | A7 | Integrity in every record | G2's model audit, edit audit, magnet counter and magnet validity (as §4.1) in every training and evaluation record |
-| A8 | Residual saturation | fraction of decisions at the bound and stall trips per arm; a policy at the bound in > `[DECISION: e.g. 50 %]` of decisions is flagged for review (reported) |
+| A8 | Residual saturation | fraction of decisions at the bound and stall trips per arm; a policy at the bound (|a_j| > 0.95 on any component) in **more than 50 % of its window decisions (`PROPOSAL`)**, over a bank, is flagged for review (reported; it does not change an outcome) |
 | A9 | Negative scenes | G3-7: each final policy in jam, two_layer, collision and open_midturn, judged as G2 §4.3 |
 
 ### 4.6 Verdict (`analyze`)
@@ -428,7 +544,7 @@ core rotation ≤ 2°, causality, no guard stop, core slip ≤ 1 mm), the final 
 - the manifest's run list or episode list differs from the registered builders; its frozen paths differ from the
   runner's `FROZEN_PATHS`;
 - an artifact SHA-256 differs from its manifest: G2's artifacts (robot model, calibration, meshes, magnet table, V3
-  records), the prefill buffer, a training config, **a final checkpoint** (the evaluation manifest's copy vs the training
+  records), the prefill buffer, the screened seed lists (training, prefill, banks), a training config, **a final checkpoint** (the evaluation manifest's copy vs the training
   ledger vs the file);
 - an environment field differs: Python, MuJoCo, NumPy, SciPy, SB3, Gymnasium, torch (build string included), the
   lock-file hash, CPU model, **torch and OMP thread counts**;
@@ -460,7 +576,12 @@ including RL HARMS and NO DETECTABLE DIFFERENCE, is a valid G3 result** (VALIDAT
 ## 6. Run integrity
 ### 6.1 Commands (`PROPOSAL`; WSL, repo root, after the freeze)
 `~/.venvs/rubiknetic/bin/python experiments/E9_scored_g3/run.py prefill`, then `train --all`, then `evaluate --all`,
-then `analyze.py` `[DECISION: names and layout]`.
+then `analyze.py`. **`PROPOSAL`, layout (the G2 pattern, `experiments/E8_scored_g2/`):**
+`experiments/E9_scored_g3/{run.py, analyze.py, selfcheck.py}`; the frozen copies of the environment, hook, trainer and
+policies either stay at their `experiments/G3_env/` paths and are listed in `FROZEN_PATHS`, or are copied into
+`E9_scored_g3/` before the freeze (one or the other, decided with the code review); results in
+`E9_scored_g3/results_train/`, `results_eval/`, `verdict_runs/`; the screened seed lists and the prefill buffer as hashed
+artifacts in `E9_scored_g3/artifacts/`. Exit codes as G2: 0 complete, 2 refused, 3 interrupted.
 
 ### 6.2 Manifests, logs and ledgers (as G2 §6)
 - **Training stage:** `results_train/` must be empty at the first start. `TRAIN_MANIFEST.json` is linked atomically. It
@@ -483,9 +604,18 @@ then `analyze.py` `[DECISION: names and layout]`.
 - **Evaluation:** as G2: at most 5 resumes (6 starts); in-flight temporary files moved to `_interrupted/`; records
   without a ledger line reconciled; each start logs the records present; still INCOMPLETE after the fifth resume →
   NOT PASSED.
-- **Training:** `[DECISION: (a) an interrupted run restarts from scratch with the same learner seed in a fresh folder, at most 2 times, the interrupted partial run kept and reported (bit-reproducible); or (b) resume from the last full checkpoint with saved replay buffer and RNG states, at most 3 times, the run flagged "resumed" and not claimed bit-reproducible unless the §7 resume-identity test passes]`.
-  Start seeds are never reused: after a resume, the run continues at the next unused episode index, and the discarded
-  transitions are logged.
+- **Training, `PROPOSAL`: option (b), resume** from the last complete resume point with the saved replay buffer,
+  optimiser, entropy-coefficient and RNG states (Python, NumPy, torch, the action space) and each environment's next
+  unused start seed, **at most 3 resumes per run** (4 starts); the run is flagged "resumed" and is not claimed
+  bit-reproducible unless the pause fell where every environment's episode had just ended (the case `train.py`'s
+  toy-environment tests show bit-identical) or the §7 Q-11 resume-identity test passes on the G3 environment. Reasons: a
+  run takes about 10–21 h (§2.6), so option (a) (restart from scratch, at most 2 times) could cost up to two days per
+  interruption; `train.py` implements (b) with atomic resume points (`experiments/G3_env/train/README.md` "Pause /
+  resume semantics"). Option (a) is not adopted.
+  Start seeds are never reused: after a resume, every environment continues at its next unused screened seed. An
+  episode in progress at the pause is abandoned and its seed skipped; under `train.py` its transitions **stay** in the
+  replay buffer and it is listed in `resume_log.jsonl` and `state.json` (`in_progress_discarded_on_resume`), not in
+  `episodes.csv` (§11 D15 notes that update 1's text said "the discarded transitions are logged").
 - A training run still below its budget after the limit is INCOMPLETE; G3 is NOT PASSED under this pre-registration.
   No run is replaced by another learner seed.
 
@@ -496,36 +626,47 @@ then `analyze.py` `[DECISION: names and layout]`.
   stage (exit 3).
 - Any other exception after the first step:
   - in **evaluation**, a failing record for that arm (as G2);
-  - in **training**, a void episode (T8: truncated, logged; transitions before it stay in the buffer). More than
-    `[DECISION: e.g. 1 %]` void episodes in a run make that run INVALID (harness unreliable).
+  - in **training**, a void episode (T8: truncated, logged; transitions before it stay in the buffer). **`PROPOSAL`:
+    more than 1 % void episodes in a run** (T8 and T9 voids after the first decision, over the run's started episodes;
+    screened void starts are not counted) make that run INVALID (harness unreliable). `INFERENCE`: at about 930
+    episodes per 2×10⁵ run this allows 9.
 - Wall-clock watchdog (T9): an episode over 5× the measured median is void in training, an interruption in evaluation.
-  **code:** not implemented (env spec revision 2 §5.3); must exist before the freeze.
-- **code (train mode):** a harness error after the first decision gives a truncated, void episode; 20 void starts in a
-  row raise an error in `reset()` (`g3_env.py:325`).
+  **code:** not implemented (env spec revision 2 §5.3); must exist before the freeze. `[OPEN — discrepancy D6]`.
+- **code (train mode):** a harness error after the first decision gives a truncated, void episode (`g3_env.py:376-377`);
+  21 void starts in a row (`max_void` = 20 retries) raise an error in `reset()` (`g3_env.py:339`).
 
 ### 6.5 Frozen paths (`PROPOSAL`)
 - this file; the G3 runner, trainer, evaluator, analyser and self-check; the G3 environment, `G3TwoArm`, the
   observation and reward modules, the asymmetric policies (from `experiments/G3_env/deps_probe/asym_ac.py`, moved into
   frozen G3 code); `tests/test_g3_*.py`; D25's NumPy magnet callback as adopted for G3 (P-148 (4)) and its equivalence
-  tests. (`INFERENCE`: today these are `experiments/G3_env/residual/residual_arm.py`, `experiments/G3_env/env/g3_env.py`,
-  `experiments/G3_env/train/*.py` and `asym_ac.py`; the scored versions may be moved or copied into the runner's
-  folder before the freeze, under the runner-location decision of the status block and §6.1.)
+  tests (if D7 keeps it); the start screener. (`INFERENCE`: today these are `experiments/G3_env/residual/residual_arm.py`,
+  `experiments/G3_env/env/g3_env.py`, `experiments/G3_env/train/*.py`, `experiments/G3_env/screen/screen_starts.py` and
+  `asym_ac.py`; the scored versions may be moved or copied into the runner's folder before the freeze, under the
+  runner-location `PROPOSAL` of the status block and §6.1.) The screened seed lists (training, prefill, banks) are hashed
+  artifacts whose records carry the screener's `code_sha256`, which must equal the frozen code's.
 - **G2's whole frozen set** (`experiments/E8_scored_g2/run.py` `FROZEN_PATHS`), which must stay clean;
 - `pyproject.toml` and `uv.lock` (the `rl` group pins).
 - Coverage tests as G2: every repository module loaded by a training worker, an evaluation worker and the learner is
   frozen; every repository file a worker opens is frozen or a hashed artifact.
 
 ### 6.6 Reproduction checks (`PROPOSAL`)
-- **B0 identity:** on `[DECISION: e.g. 6]` pre-registered G3-H episodes, B0 via G2's `TwoArm` and via `G3TwoArm` with
-  a ≡ 0 give identical records except `wall_s` (`final_qpos_sha256` included). Failure → INVALID.
-- **Evaluation determinism:** after S3, `[DECISION: e.g. 2 per arm]` episodes chosen by a pre-registered seed are re-run
-  and must equal their records bit for bit. Failure → INVALID.
+- **B0 identity (`PROPOSAL`: 6 episodes):** in S3, on the **first 6 screened G3-H seeds in seed order**, B0 via G2's
+  `TwoArm` and via `G3TwoArm` with a ≡ 0 give identical records except `wall_s` (`final_qpos_sha256` included). Failure
+  → INVALID. (Six 3-move episodes cover on average 6 U, 6 U′ and 6 U2 moves.)
+- **Evaluation determinism (`PROPOSAL`: 2 episodes per arm and bank):** after S3, for each arm and each scored bank
+  (G3-H, G3-N), the 2 episodes at the list positions `numpy.random.default_rng([7, 3]).choice(N_bank, 2, replace=False)`
+  (a new G3 list stream, tag 7, used nowhere else) are re-run and must equal their records bit for bit. Failure →
+  INVALID.
 - **Training determinism** (pre-freeze, §7): one short run (e.g. 2,000 transitions) twice gives bit-identical
   parameters at the frozen thread count.
 
 ### 6.7 Procedure
 - No other WSL jobs during scored stages (G2 pilot 4's memory errors); each record stores its load average; the runner
-  refuses to start with less than `[DECISION: free memory, measured for 8 workers + learner]`.
+  refuses to start with less than a free-memory floor. **`PROPOSAL`, rule:** the larger of G2's 2.0 GB
+  (`experiments/E8_scored_g2/run.py` `MIN_FREE_GB`) and 1.5 × the peak resident memory measured in the SAC pilot for 8
+  environments with prefetch (up to 16 simulation processes) plus the learner and its replay buffer (about 0.2 GB per
+  saved SAC resume point, `experiments/G3_env/train/README.md`). `[OPEN — pilot: the number, from the pilot's measured
+  peak memory. Owner: main session measures, user approves]`.
 - Before a resume, leftover worker processes are found and stopped.
 - The verdict is read-only, deterministic on unchanged files, and may be re-run; every run is written to
   `verdict_runs/VERDICT_<UTC time, microseconds>.{md,json}` in exclusive-create mode; a file-read INVALID must reproduce
@@ -535,16 +676,16 @@ then `analyze.py` `[DECISION: names and layout]`.
 ## 7. Evidence before the freeze
 | # | Prerequisite | Status |
 |---|---|---|
-| Q-1 | The user's decisions on env-spec Q1–Q14 and every `[DECISION]` here (§9) | partly: Q2, Q5 decided (P-148), Q6 resolved in effect (P-148 (1)); the rest open |
+| Q-1 | The user's decisions on env-spec Q1–Q14, every filled `PROPOSAL`, every `[OPEN — pilot]` and every `[OPEN — discrepancy]` here (§9, §11) | partly: Q2, Q5 decided (P-148), Q6 resolved in effect (P-148 (1)); Q1, Q3, Q4 (by D2), Q7–Q9, Q11–Q14 now carry a `PROPOSAL` for the user; the rest open |
 | Q-2 | D24 follow-up results committed; the user chooses S (training and held-out) | **done:** results `7b5b10c`; S chosen (P-148 (1)) |
 | Q-3 | Dependency pins added to `pyproject.toml`/`uv.lock` (`rl` group), DECISION_LOG entry | **done:** P-149 (`4ce7c7a`) |
-| Q-4 | Environment implemented in new files; ~35 env-spec tests pass with `G2_REQUIRE_SCENE=1`, 0 skipped; G2's 63 tests still pass; D25's NumPy magnet callback wired in for G3 with its equivalence tests (P-148 (4)) | **in progress:** environment implemented (`f0c6c0c`); 20 G3 tests pass with the slow tier (P-150), covering part of the env-spec list (env spec revision 2 §8); D25 callback not yet wired in; T9 and the non-finite-action rule not implemented |
+| Q-4 | Environment implemented in new files; ~35 env-spec tests pass with `G2_REQUIRE_SCENE=1`, 0 skipped; G2's 63 tests still pass; D25's NumPy magnet callback wired in for G3 with its equivalence tests (P-148 (4)) | **in progress:** environment implemented and committed at `b57fc4d` (P-152: not in `f0c6c0c`); P-150's 20 slow tests ran on an earlier worker-thread version in no commit; the committed version passed the 7 slow environment tests (P-152); together they cover part of the env-spec list (env spec revision 2 §8); D25 callback not yet wired in (D7); T9 (D6) and the evaluation non-finite-action rule (D4) not implemented; no B0-via-`TwoArm`, B1 or G2-distribution path in an evaluator (§2.2) |
 | Q-5 | Throughput: 1, 4 and 8 environments (and the learner), quiet machine; then the compute cap (§2.6) | **partly done:** environments measured (P-150: 0.67 / 1.56 / 2.65 decisions/s); training throughput with the learner and the prefetch comes from the SAC pilot; compute cap open |
 | Q-6 | **E-B0:** B0 on S in the frozen episode format, development pilots block, enough episodes to estimate its failure rate (target 10–50 %, design D1) | **done (pilot):** P-150, 27 % (9/33) on seeds 50000–50039, 7/40 void; to be repeated at the final code (Q-13) |
 | Q-7 | Residual-bound pilot (B1): the largest bound at which B1 does not degrade B0 (design D2); bounds confirmed or reduced | not started (the J7 bound was set to ±1.5° by P-148 (3), not by this pilot) |
-| Q-8 | Reward-weight pilot (B0/B1 returns; Q8) | not started |
-| Q-9 | 50k-step SAC pilot, one seed, pilot training block: the critic learns; UTD and `actor_log_std_bias` chosen; **the user chooses the per-seed budget (P-151)**; `[DECISION: a PPO pilot for its hyperparameters]` | **trainer ready** (`6b0cdb3`, smoke test passes); pilot not yet run (no committed result) |
-| Q-9b | Training starts pre-screened offline once; the screened sequence is a hashed artifact used by every run (P-151) | not started |
+| Q-8 | Reward check (B0/B1 return distributions reported; under the §1.2 `PROPOSAL` the weights are not retuned; Q8) | not started |
+| Q-9 | 50k-step SAC pilot, one seed, pilot training block: the critic learns; UTD, γ and `actor_log_std_bias` confirmed or changed; **the user chooses the per-seed budget (P-151)**. **PPO: `PROPOSAL`: no hyperparameter pilot** (the settings are `train.py`'s standard values, §2.3, disclosed as untuned); one short PPO smoke run on the G3 environment in the pilot training block (one rollout, 2,048 transitions, then a pause and a resume) to show that `train.py --algo ppo` runs there | **trainer ready** (`6b0cdb3`, smoke test passes); pilot running (as the main session reports; not verifiable from the repository), no committed result. PPO on the G3 environment: never run |
+| Q-9b | Training starts pre-screened offline once; the screened sequence is a hashed artifact used by every run (P-151) | **tool ready** (`experiments/G3_env/screen/`, verified on 3 seeds); no block screened; no trainer reads the list (D8) |
 | Q-10 | Discordance pilot → bank sizes N_H, N_N by the §3.2 power rule | not started |
 | Q-11 | Training determinism and (if §6.3 b) resume-identity tests | not started |
 | Q-12 | Smoke runs at the final code: a short training run killed and resumed per §6.3; an evaluation kill-and-resume; verdict PASS on the smoke | not started |
@@ -565,11 +706,12 @@ then `analyze.py` `[DECISION: names and layout]`.
    whose start sequence already fails G2's start rules (e.g. cubie penetration at 5.5–6°) are excluded.
 6. **Few training seeds** (3, or 5): the per-seed rule is conservative; aggregate intervals over seeds are not
    trustworthy at this count (literature U31).
-7. **Budget:** 1×10⁵ or 2×10⁵ transitions per run (P-151) is small for PPO (literature §1.4); a B3 deficit at this
-   budget does not show PPO cannot learn the task. The budget is chosen after seeing the SAC pilot's learning curve
-   (§0.1).
-8. **Matched budget, not matched information:** SAC receives the B0 prefill `[DECISION: inside or outside its budget]`
-   (**code:** outside `--steps`); PPO cannot use it.
+7. **Budget:** 1×10⁵ or 2×10⁵ transitions per run (P-151) is small for PPO (literature §1.4), and PPO's settings are
+   standard, untuned values (no PPO pilot, §7 Q-9); a B3 deficit at this budget does not show PPO cannot learn the task.
+   The budget is chosen after seeing the SAC pilot's learning curve (§0.1).
+8. **Matched transitions, not matched information:** SAC receives the B0 prefill outside its learning budget, and PPO's
+   budget is SAC's plus the prefill size (`PROPOSAL`, §2.3; **code:** `train.py --ppo-match total`), so both simulate the
+   same number of transitions; PPO cannot use the B0 data, and gradient updates are not matched.
 9. **Sensor model:** no latency, bias drift or bandwidth limit; no policy computation delay; F/T force noise assumed;
    G2's guard noise is one stream restarted every episode, so false-stop risk is correlated across episodes.
 10. **Determinism:** bit-reproducibility holds for the pinned versions, the fixed thread count and the CPU used; SB3
@@ -579,42 +721,92 @@ then `analyze.py` `[DECISION: names and layout]`.
     episode. The pre-t0 limits count only through the start screening (Q6 resolved in effect by P-148 (1)).
 12. **Fixed schedule:** timing and grip force are not learned (D2); "faster" or "gentler" grip is out of scope.
 13. **J7 bound:** ±1.5° (P-148 (3)), set to stay under G2's 2° stall rule, not by a bound pilot.
+14. **No curriculum** (if the §2.3 `PROPOSAL` is approved): a departure from the master specification §8, recorded as
+    such.
+15. **Reward weights not tuned** (if the §1.2 `PROPOSAL` is approved): the env spec's starting weights are used as
+    frozen values; a different weighting might learn faster or slower.
 
-## 9. Open decisions (index of `[DECISION]` placeholders)
-**Decided since the skeleton (filled in above):** Q2 J7 bound ±1.5° (P-148 (3)); Q5 3 moves per episode (P-148 (2));
+## 9. Placeholder index (update 2)
+**Decided before update 2 (filled in update 1):** Q2 J7 bound ±1.5° (P-148 (3)); Q5 3 moves per episode (P-148 (2));
 Q6 exact G2 success, in effect (P-148 (1)); the stress distribution S (P-148 (1)); the pins (P-149); the D24
 follow-up citation (`7b5b10c`); the B0 rate in the episode format (P-150); the budget procedure (P-151: pilot first,
 then the user chooses 1×10⁵ or 2×10⁵); pre-screened, shared training starts (P-151); the G3 development seed blocks
-(as coded; the full table still needs Q11).
+(as coded).
 
-**Environment contract (env spec §9):**
-- Q1 window (P3–P6) · Q3 axis bound box/disk · Q4 hold vs interpolation · Q7 F/T force noise and gravity
-  compensation · Q8 reward weights and energy · Q9 arm A in the actor · Q10 checks on in training (proposed yes) ·
-  Q11 seed blocks (§3.3) · Q12 run-time substitution · Q13 B1 form · Q14 termination asymmetry. (Each is implemented as
-  proposed in the code; implementation is not approval.)
+**The 56 placeholders of update 1, in document order.** State: **FILLED** (a labelled `PROPOSAL`, or the `DECISION`
+that fixes it; the user still approves every `PROPOSAL`), **OPEN — pilot** (waits for the SAC pilot, P-151), **OPEN —
+Dn** (code vs document or decision, §11).
 
-**New since the skeleton (from the code and P-148):**
-- the start-screening rule: cubie penetration only (P-148's wording) or every G2 start rule (the code) (§1.2);
-- bank move sequences drawn from the seed, or a balanced design (§2.4);
-- prefill size and sharing (§2.1 S1);
-- the per-seed budget after the pilot (§2.3, §2.6).
+| # | Where | Item | State | Value or owner / evidence |
+|---|---|---|---|---|
+| 1 | status block | runner location | FILLED | `PROPOSAL` `experiments/E9_scored_g3/run.py` |
+| 2 | §0.1 | SAC pilot disclosure | OPEN — pilot | main session records, user reviews; the pilot's committed outputs |
+| 3 | §0.7 | σ_F and gravity compensation (Q7) | FILLED | `PROPOSAL` 0.1 N, tare only (as code) |
+| 4 | §1.2 | start-screening rule | OPEN — D1 | recommendation: every G2 start rule (the code) |
+| 5 | §1.2 | axis bound box or disk (Q3) | FILLED | `PROPOSAL` box (as code) |
+| 6 | §1.2 | run-time substitution (Q12) | FILLED | `PROPOSAL` as implemented |
+| 7 | §1.2 | hold or interpolation (Q4) | FILLED | `DECISION` P-146 D2: zero-order hold |
+| 8 | §1.2 | window (Q1) | FILLED | `PROPOSAL` P3–P6, P7 hold, P8 cosine (as code) |
+| 9 | §1.2 | arm A in the actor (Q9) | FILLED | `PROPOSAL` included (as code) |
+| 10 | §1.2 | reward weights (Q8) | FILLED | `PROPOSAL` the env spec's weights, frozen as the pilot uses them; Q-8 becomes a check |
+| 11 | §1.2 | termination asymmetry (Q14) | FILLED | `PROPOSAL` as implemented; T1/T2 → D5, T9 → D6 |
+| 12 | §2.1 S1 | prefill inside or outside the budget | FILLED | `PROPOSAL` outside SAC's; PPO budget = SAC's + prefill |
+| 13 | §2.1 S1 | prefill size and sharing | OPEN — D3 | recommendation: P-146 D4's ~20k, generated once, shared |
+| 14 | §2.2 | B1 form (Q13) | FILLED | `PROPOSAL` i.i.d. per decision (as code) |
+| 15 | §2.2 | ablation arm "B0 via subclass" | FILLED | `PROPOSAL` identity check only, not an arm |
+| 16 | §2.3 | number of environments | FILLED | `PROPOSAL` 8 |
+| 17 | §2.3 | per-run budget | OPEN — pilot | user; the pilot's learning curve and throughput |
+| 18 | §2.3 | learner seeds 3 or 5 | OPEN — pilot (budget-driven) | user; the cap at the chosen budget; `PROPOSAL` 3 |
+| 19 | §2.3 | curriculum | FILLED | `PROPOSAL` none; departs from master spec §8, needs explicit approval (§12) |
+| 20 | §2.3 | learner torch threads | OPEN — D9 | recommendation: 2 (the pilot's), if Q-11 passes at 2 |
+| 21 | §2.3 SAC | `actor_log_std_bias` | OPEN — pilot | user; entropy trace, saturation, early success |
+| 22 | §2.3 SAC | UTD | OPEN — pilot | user; learning curve, learner time per step |
+| 23 | §2.3 SAC | prefill inside or outside (table) | FILLED | as #12 |
+| 24 | §2.3 PPO | value LayerNorm | FILLED | `PROPOSAL` on |
+| 25 | §2.3 PPO | `log_std_init` | FILLED (rule) | `PROPOSAL` = SAC's frozen log-std bias (value follows #21) |
+| 26 | §2.3 PPO | n_steps, batch, epochs, clip, λ, lr | FILLED | `PROPOSAL` `train.py`'s standard values, untuned |
+| 27 | §2.4 | bank move design | OPEN — D14 | recommendation: seed-drawn sequences (the code) |
+| 28 | §2.5 | evaluation never early (Q14) | FILLED | `PROPOSAL` as implemented |
+| 29 | §2.6 | per-seed budget | OPEN — pilot | as #17 |
+| 30 | §2.6 | compute cap | OPEN — pilot | user; rule proposed (plan fits 80 % of the cap) |
+| 31 | §3.1 | SAC seeds + 3, 4 | OPEN — pilot (budget-driven) | as #18 |
+| 32 | §3.1 | PPO seeds + 3, 4 | OPEN — pilot (budget-driven) | as #18 |
+| 33 | §3.2 | N_H | OPEN — pilot | user; the discordance pilot Q-10 (needs the SAC pilot's checkpoint); rule and provisional `PROPOSAL` 120 |
+| 34 | §3.2 | N_N | FILLED | `PROPOSAL` 60 |
+| 35 | §3.2 | B1 on G3-N | FILLED | `PROPOSAL` no |
+| 36 | §3.2 | N_V | FILLED | `PROPOSAL` 24 |
+| 37 | §3.2 | G3-X | FILLED | `PROPOSAL` not included |
+| 38 | §3.2 | power target | FILLED | `PROPOSAL` 0.8 for the all-seeds rule |
+| 39 | §3.2 | minimum improvement | FILLED | `PROPOSAL` +15 percentage points |
+| 40 | §3.3 | seed blocks (Q11) | FILLED | `PROPOSAL` the §3.3 table; evaluation blocks 40000–43099 new and non-overlapping |
+| 41 | §4.3 | energy reported, not rewarded (Q8) | FILLED | `PROPOSAL` reported only |
+| 42 | §4.4 | paired interval | FILLED | `PROPOSAL` exact Clopper–Pearson on b/(b + c) |
+| 43 | §4.4 | no-harm rule | FILLED | `PROPOSAL` zero tolerance |
+| 44 | §4.4 | equivalence margin δ | FILLED | `PROPOSAL` no equivalence claim |
+| 45 | §4.4 | stratum tests | FILLED | `PROPOSAL` descriptive only |
+| 46 | §4.4 | sequential test | FILLED | `PROPOSAL` no |
+| 47 | §4.5 | A3 factor | FILLED | `PROPOSAL` 1.5 × B0's bank maximum |
+| 48 | §4.5 | A8 saturation fraction | FILLED | `PROPOSAL` 50 % of window decisions |
+| 49 | §6.1 | command names and layout | FILLED | `PROPOSAL` G2 pattern, `E9_scored_g3/` |
+| 50 | §6.3 | training resume policy | FILLED | `PROPOSAL` (b) resume, at most 3 per run |
+| 51 | §6.4 | void-episode cap | FILLED | `PROPOSAL` 1 % of started episodes |
+| 52 | §6.6 | B0 identity count | FILLED | `PROPOSAL` 6 (first 6 screened G3-H seeds) |
+| 53 | §6.6 | evaluation determinism count | FILLED | `PROPOSAL` 2 per arm and bank, positions from `[7, 3]` |
+| 54 | §6.7 | free-memory floor | OPEN — pilot | rule `PROPOSAL` max(2.0 GB, 1.5 × the pilot's peak); number from the pilot |
+| 55 | §7 Q-9 | PPO pilot | FILLED | `PROPOSAL` no hyperparameter pilot; one G3 smoke run |
+| 56 | §8 item 8 | prefill inside or outside (limitation) | FILLED | as #12 |
 
-**This pre-registration:**
-- runner location and command names;
-- the out-of-distribution set;
-- learner seeds 3 vs 5; curriculum (none proposed);
-- SAC: UTD, `actor_log_std_bias`, prefill inside or outside the budget;
-- PPO: value LayerNorm, `log_std_init`, the other hyperparameters, a PPO pilot;
-- number of environments, torch thread count, free-memory floor, compute cap;
-- bank sizes N_H, N_N, N_V; power target and minimum effect; B1 on the no-harm bank;
-- the paired-difference interval method; equivalence margin δ or none; stratum tests; sequential testing;
-- the no-harm rule (zero tolerance or c_max);
-- audit thresholds (A3 factor, A8 saturation fraction); the void-episode cap;
-- training resume policy (restart vs resume) and limits;
-- the number of identity and determinism re-runs (§6.6).
+**Totals:** 41 FILLED (40 `PROPOSAL`s, 1 by `DECISION` P-146 D2); 11 OPEN — pilot (#2, 17, 18, 21, 22, 29, 30, 31, 32,
+33, 54); 4 OPEN — discrepancy (#4 D1, #13 D3, #20 D9, #27 D14).
+
+**Added by update 2:** one new `[OPEN — pilot]`, the discount γ (§2.3; also discrepancy D11), which update 1 stated as
+0.99 although both trainers now default to 0.995; and `[OPEN — Dn]` markers beside text that update 1 already described
+(D4, D5, D6, D7, D8, D10, D12, D13), so each code-vs-document difference points to §11.
 
 ## 10. Inconsistencies found among the input documents (for the user and the reviewers)
 Status as of skeleton update 1: **RESOLVED** (how), **OPEN**, or **CHANGED** (the question now has a different form).
+**Update 2:** the code-vs-document items are now the rows of §11 (D1–D16), with a recommendation each; new
+contradictions among the documents are in §12. The update-2 status is given at the end of each item below.
 
 1. **RESOLVED (code, `f0c6c0c`).** **Seed blocks:** env spec §7 reserves 29800–29999 for G3 development; the G4 handoff
    design reserves 29800–29899. Proposed fix in §3.3 (G3 unit tests 29900–29999; G3 pilots 50000–50999 and
@@ -639,7 +831,7 @@ Status as of skeleton update 1: **RESOLVED** (how), **OPEN**, or **CHANGED** (th
 7. **OPEN, and now also a code gap.** **Non-finite actions:** env spec §3.2 voids the episode on a NaN or infinite
    action. At evaluation this would let a diverged policy escape scoring; §2.5 counts it as a failure (training keeps
    the void rule). The code voids it in both modes, and `eval_policy.py` does not count such episodes (env spec
-   revision 2 §3.2).
+   revision 2 §3.2). *Update 2:* §11 D4.
 8. **RESOLVED (P-148 (2), P-150).** **D24 format vs G3 format:** D24's failure rates come from 3-move sequences with the
    failures in the second and third moves; G3 episodes are one move (unless Q5 changes it). B0's rate must be
    re-measured in the G3 format (Q-6). *Now:* G3 episodes are 3 moves (P-148 (2)); B0 measured in that format, 27 %
@@ -649,9 +841,11 @@ Status as of skeleton update 1: **RESOLVED** (how), **OPEN**, or **CHANGED** (th
    success.
 10. **OPEN (sharper after P-150).** **PPO status:** VALIDATION_PLAN G3 and RS §7 call PPO optional ("if resource budget
     permits"); P-146 D5 includes it. The decision governs; if the compute cap cannot fit it, the user drops it before
-    the freeze. P-150 puts 3 SAC + 3 PPO seeds at 2×10⁵ at about 6 days; no PPO trainer exists.
+    the freeze. P-150 puts 3 SAC + 3 PPO seeds at 2×10⁵ at about 6 days; no PPO trainer exists. *Update 2:* a PPO
+    trainer exists (`train.py`, `2f235cd`); at 1×10⁵ the 6 runs take about 2.6 days (§2.6); still OPEN until the cap.
 11. **OPEN.** **Curriculum:** the Phase 3 plan (task 4) and RS §5 describe a curriculum; the design and env spec train
-    directly on S. A decision is needed.
+    directly on S. A decision is needed. *Update 2:* `PROPOSAL` none (§2.3); it departs from master specification §8
+    (§12 item 1).
 12. **OPEN (unchanged; the code follows the env spec).** **RS §3 vs the env spec:** RS §3 lists a "current face angle
     estimate" in the observation and terminations on slip and excess force; the env spec keeps the angle critic-only
     (D3) and does not terminate on mid-move slip (G2 judges it at the move's end). RS §3's task is a 90° turn; G3
@@ -660,29 +854,94 @@ Status as of skeleton update 1: **RESOLVED** (how), **OPEN**, or **CHANGED** (th
     100000–199999. Harmless at about 3,000 episodes per run, but §3.3 adds a guard so the training sequence cannot
     reach it. *Now:* about 930 episodes per 2×10⁵ run, so nesting is harmless; but the pilot trainer does not use a
     prefill block at all (it pre-fills from its own training sequence, 10k by default vs D4's about 20k). Decision
-    needed (§2.1 S1).
+    needed (§2.1 S1). *Update 2:* §11 D3 (a decision-vs-code difference, P-146 D4).
 
 **Added in skeleton update 1 (code vs documents and decisions; for the user or the main session):**
 
 14. **OPEN.** **Start-screening rule:** P-148 (1) names G2's cubie-penetration rule; the code screens every G2 start
     rule (judged contacts, penetration, stand-drop shift, t0 offset). Some of P-150's void starts are t0 offsets of
-    3.03–3.04 mm, which the literal P-148 rule would not screen (§1.2).
-15. **OPEN.** **D25 magnet callback:** decided for G3 (P-148 (4)); not wired into the G3 code (§0.7, Q-4).
-16. **OPEN.** **P-151 pre-screened training starts:** decided; `train_sac.py` screens online instead (§2.3, Q-9b).
+    3.03–3.04 mm, which the literal P-148 rule would not screen (§1.2). *Update 2:* §11 D1.
+15. **OPEN.** **D25 magnet callback:** decided for G3 (P-148 (4)); not wired into the G3 code (§0.7, Q-4). *Update 2:* §11 D7.
+16. **OPEN.** **P-151 pre-screened training starts:** decided; `train_sac.py` screens online instead (§2.3, Q-9b). *Update 2:* the screener exists, no block screened, no
+    trainer reads its list; §11 D8.
 17. **OPEN.** **Random streams:** the code uses `[5, seed]` (misalignment) and `[6, seed]` (moves), not the env spec's
-    `[3, seed, 0]` and `[3, seed, 3]`. Harmless (`INFERENCE`), but this document now names the code's streams (§2.4).
+    `[3, seed, 0]` and `[3, seed, 3]`. Harmless (`INFERENCE`), but this document now names the code's streams (§2.4). *Update 2:* §11 D10.
 18. **OPEN.** **Bank design:** 3-move sequences drawn from the seed replace "every start crossed with all three moves"
-    (§2.4).
+    (§2.4). *Update 2:* §11 D14.
 19. **OPEN.** **Termination details:** T1/T2 end through G2's failing record (no early `invalid` termination); T9 not
-    implemented (env spec revision 2 §5.3; §6.4).
+    implemented (env spec revision 2 §5.3; §6.4). *Update 2:* §11 D5, D6.
 20. **OPEN.** **Learner threads:** the pilot trainer uses 2 learner threads; §2.3 proposes 1 (or a fixed k). The pilot's
-    determinism and throughput refer to its own setting.
+    determinism and throughput refer to its own setting. *Update 2:* `train.py` also defaults to 2; §11 D9.
 21. **OPEN (minor).** **Reward details:** move 1's shaping starts at its first decision while moves 2–3 start at the move
     start; the smoothness penalty crosses move boundaries although the actor's previous-action field resets per move
-    (env spec revision 2 §5.1).
+    (env spec revision 2 §5.1). *Update 2:* §11 D12.
 22. **OPEN (minor, P-150 wording).** P-150 says every B0 failure was a core rotation > 2° "in a move"; the summary
     shows seed 50010 failing only the trial-level total core rotation (2.09°). Eight of nine failures include a per-move
-    core-rotation failure (§0.3). The DECISION_LOG and `experiments/G3_env/b0_rate/README.md` were not edited here.
+    core-rotation failure (§0.3). The DECISION_LOG and `experiments/G3_env/b0_rate/README.md` were not edited here. *Update 2:* the b0_rate README
+    was corrected in `c819ba6` ("true for 8 of 9"); P-150's wording in DECISION_LOG stands as recorded.
 23. **OPEN (stale files, not edited here).** `experiments/G3_env/residual/README.md` (29800–29999, ±3° J7, 3-field
     critic, "no Gymnasium wrapper"); `experiments/G3_env/env/README.md` line 4 ("worker thread"; the code uses a child
-    process); the docstring of `tests/test_g3_residual.py` ("full 3 deg bound").
+    process); the docstring of `tests/test_g3_residual.py` ("full 3 deg bound"). *Update 2:* `c819ba6` updated the
+    env README (child process) and the test docstring (1.5°), and added an update note at the top of the residual README;
+    the residual README's body still describes 29800–29999, the 3-field critic subset and "no Gymnasium wrapper" as
+    history. `PHASE_3_G3_ENV_SPEC.md` cites `f0c6c0c` for `g3_env.py` (§12 item 3).
+
+## 11. Discrepancies requiring user decision (update 2)
+Each row gives the document or decision version, the code version (`FACT`, cited), and a recommendation (`PROPOSAL`).
+Nothing here is adopted by being listed. A row marked "decision" needs a DECISION_LOG entry because the code departs
+from a recorded decision, not only from a draft.
+
+| ID | Item | Document / decision says | Code does | Recommendation (`PROPOSAL`) |
+|---|---|---|---|---|
+| **D1** (decision) | Start-screening rule | P-148 (1): screen starts that "already violate G2's **cubie-penetration** rule before arm B acts" | `_checks` screens **every** G2 start rule: start-sequence judged contacts (incl. cubie penetration > 0.5 mm) and the pre-t0 limits (stand-drop shift > 1 mm, t0 offset > 3 mm, missing measurement) (`g3_env.py:79-84`, `:324-329`); the screener applies the same rule. Some of P-150's 7 voids are t0 offsets of 3.03–3.04 mm, which P-148's literal rule would keep | **Adopt the code's wider rule** and record it as a clarification of P-148 (1). A start that fails any G2 start rule fails G2's classification whatever the policy does (the residual is 0 until the first window), so keeping it adds only concordant failures to every arm and makes "success = exact G2 success" false for those starts (env spec §6, Q6) |
+| **D2** | Void starts in the banks | env spec revision 1 §5.3: a pre-window failure is a failure for **every** arm (a concordant pair) | void in both modes; eval mode raises `VoidStart` for an explicit seed (`g3_env.py:324-329`); this document (§2.4) excludes void starts from every bank and fills banks in seed order | **Exclude** (this document's rule), which applies P-148's "screened out and redrawn" to the banks; pairing is kept because screening is policy-independent. Already reflected in env spec revision 2; listed for completeness |
+| **D3** (decision) | Prefill size and sharing | P-146 D4: "about 20k B0 transitions pre-filled"; env spec §7 and update 1: generated **once** from a separate block 190000–190999 and shared by every SAC run | both trainers pre-fill **10k** by default, **per run**, from the first seeds of the run's own training sequence (`train_sac.py:47`, `:102-111`; `train.py` `prefill_steps`, default `prefill=10_000`); `train.py` abandons the prefill's unfinished episodes and keeps their partial transitions | **Follow P-146 D4: about 20k (≈ 93 episodes), generated once from screened seeds of the prefill block, stored as a hashed artifact and loaded by every SAC run.** Cost about 2 h once (20k / 2.65 decisions/s). Needs a trainer change (load a stored buffer). Disclose the pilot's 10k per-run prefill as a pilot-only deviation. If the user prefers to keep 10k per run (matching the pilot's evidence), P-146 D4 must be amended in DECISION_LOG |
+| **D4** | Non-finite action at evaluation | this document §2.5: a **failure** of that arm's episode (reason `nonfinite_action`), and an A1 audit trigger; env spec §3.2: raises and **voids** the episode | `np.clip` passes NaN (`g3_env.py:342`); the hook raises `G3ActionError`, the child reports a harness error (`g3_env.py:122-124`), the episode is truncated and void (`g3_env.py:376-377`) in both modes; `eval_policy.py` counts it neither as scored, void nor error (`eval_policy.py:79-82`) | **Failure at evaluation, void in training.** A void at evaluation would let a diverged policy remove its worst episodes from the paired comparison. The scored evaluator must check every action in the parent before sending it; on a non-finite action it stops the episode and records it as a failure of that arm with reason `nonfinite_action` (the outcome is fixed, so no further physics is needed), and runs A1 on that policy. B0 and B1 cannot produce one |
+| **D5** | T1/T2 (edit-audit, numerical failure) | env spec §5.3: early termination with R_end = −5 and an `invalid` flag | `TA.run` catches both inside G2; the child returns G2's failing record; the episode ends at its natural end with −5, no `invalid` flag; the reason is in `fail_reasons` (env spec revision 2 §5.3) | **Accept the code's behaviour** (the outcome, −5 and a G2 failure, is the same, and it uses G2's own classification), and add an `invalid` tag derived from `fail_reasons` to the training episode log so T1/T2 events are counted and reported (any T1 in a scored record is investigated, as G2) |
+| **D6** | T9 wall-clock watchdog | env spec §5.3 and §6.4 here: an episode over 5× the measured median is void in training and an interruption in evaluation | not implemented; only the 30 s wait in `_Episode.stop()` exists (`g3_env.py` docstring line 35; env spec revision 2 §5.3) | **Implement before the freeze**, in the trainer (void) and in the evaluator (interruption), with the median taken from the pilot's measured episode times; add T9 to the T-all test |
+| **D7** (decision) | D25 NumPy magnet callback | P-148 (4): adopted for G3, with its equivalence tests | no file under `experiments/G3_env/` imports `experiments/D25_magnet_speedup/fast_magnets.py`; G3 runs G2's own magnet code (env spec revision 2 §0) | **Either wire it in before any scored block is screened** (D25 reports bit-identity on 600 poses and full trajectories and about 1.2× per step, `experiments/D25_magnet_speedup/README.md` §3.2), then re-run the B0 identity tests and screen with the final code (the screened lists are tied to `code_sha256`); **or ask the user to amend P-148 (4)** and keep G2's frozen magnet code. Recommendation: wire it in only if the 1.2× gain matters for the cap; otherwise amend P-148 (4), which removes a code change and an equivalence argument from the frozen set |
+| **D8** (decision) | Pre-screened training starts | P-151: training starts are pre-screened offline once; every run uses the same screened sequence | the screener exists (`experiments/G3_env/screen/`, verified on 3 seeds) but no block is screened, and both trainers give environment i the raw seeds `lo + i, lo + i + n, …` and screen online (`train_sac.py:31-40`; `train_envs.build_g3_env`) | **Implement before the freeze:** screen the scored training block (about 1,500 seeds for 2×10⁵, fewer for 1×10⁵; 6–13 h on 8 processes, screen README "Cost"), the prefill block and the banks with the final code; make the trainer read `load_valid_seeds` (environment i takes `valid[i::8]`); record the list's SHA-256 and the commit in each run's config and in the manifest |
+| **D9** | Learner torch threads | update 1 §2.3: `torch.set_num_threads(1)` in the learner, or a fixed k if throughput favours it; `MKL_NUM_THREADS=1` | **2** learner threads (`train_sac.py:69`; `train.py --torch-threads` default 2); 1 in workers and children (`OMP_NUM_THREADS=1`); `MKL_NUM_THREADS` not set | **Fix k = 2 for every scored run** (the pilot's setting, so its throughput is the budget's evidence), set and record `MKL_NUM_THREADS=1`, and require the §7 Q-11 training-determinism test to pass at 2 threads; if it fails, use 1 and re-measure throughput before the freeze |
+| **D10** | Random streams | env spec revision 1 §2.1: `[3, seed, 0]` (stress) and `[3, seed, 3]` (moves) | `[5, seed]` and `[6, seed]` (`g3_env.py:228-231`); `[3, seed, 1]` and `[3, seed, 2]` as proposed | **Adopt the code's streams** (harmless: list entropy cannot equal an integer seed or the other lists, `INFERENCE`); this document names them |
+| **D11** | Discount γ | env spec §2.3 and update 1 §2.3: γ = 0.99 | γ = 0.995 default in both trainers since `c819ba6` (no decision ID; `train_sac.py:53-55`) | **Pilot-dependent:** confirm 0.995 from the pilot unless its critic diverges; record the choice in DECISION_LOG (§2.3 `[OPEN — pilot]`) |
+| **D12** | Reward details | env spec §5.1: potentials start at 0 at each move start; the smoothness penalty uses the previous action the actor sees | move 1's reference potential is the value at its first decision, moves 2–3 start at 0; the smoothness penalty crosses move boundaries although the actor's previous-action field resets each move (env spec revision 2 §5.1) | **Accept as implemented and document** (both are small and policy-independent or nearly so); changing the reward after the pilot would make the pilot's evidence refer to a different reward |
+| **D13** | Critic observation | env spec revision 1 §4.2: 29-D | 22-D, unclipped (`g3_env.py:64-67`) | **Accept 22-D** (the pilot trains with it); env spec revision 2 already describes it |
+| **D14** | Bank design | env spec revision 1 §2.1: balanced banks, each start crossed with all three moves | the 3-move sequence is drawn from the seed in every mode (`g3_env.py:231`) | **Accept seed-drawn sequences:** they match the training distribution, keep pairing by seed, and cost one episode per start (crossing would triple S3); report the move mix per bank and the descriptive per-move strata (§4.4) |
+| **D15** (minor) | Resume bookkeeping | update 1 §6.3: "the discarded transitions are logged" | `train.py` keeps an abandoned episode's transitions in SAC's buffer and lists the episode in `resume_log.jsonl` / `state.json`; a PPO pause by signal mid-rollout discards the partial rollout and subtracts its timesteps (`experiments/G3_env/train/README.md` "Limitations") | **Accept `train.py`'s semantics** and state them as written in §6.3 |
+| **D16** (minor) | Output names | §6.2: `ckpt_{25k,50k,100k,200k}.zip`, `episodes.jsonl`, `learner.csv` | `checkpoints/{algo}_{N}_steps.zip`, `final_model.zip`, `episodes.csv`, `sb3_log/seg_NNN/progress.csv`, `resume/`, `resume_log.jsonl` (`experiments/G3_env/train/README.md`) | **The runner adopts `train.py`'s names** and lists them in the manifest; §6.2 is reworded at the code review |
+
+**Code gaps that are not disagreements** (each must be closed before the freeze; §7 Q-4): an evaluator path for B0 through
+G2's unmodified `TwoArm`, for B1, and for the no-harm bank's unmodified G2 start draw (§2.2); the evaluation blocks and
+the per-bank guard in `SEED_BLOCKS` (§3.3); the SHA-256 check of each loaded policy zip (§2.5); E10 (second scene
+refused) and the env-spec tests not yet implemented (env spec revision 2 §8); `experiments/G3_env/residual/README.md`
+and the other stale texts of §10 item 23.
+
+## 12. Contradictions among the documents found in update 2 (for the user and the reviewers)
+1. **Master specification §8 vs the design:** §8 says "Start one RL-assisted **90° face turn**" and "Use curriculum
+   (fixed pose → pose variation → friction/geometry variation → contact disturbances)". G3 episodes are three moves
+   including U2 (P-148 (2)) and train without a curriculum (§2.3 `PROPOSAL`). P-148 (2) is a user decision; the
+   curriculum is not decided (§10 item 11). Recommendation: record in DECISION_LOG that G3 departs from §8 on both
+   points, or ask for a master-specification note (not edited here).
+2. **Section reference:** the reward of the master specification is in **§8** ("Reward actual measured target-layer
+   progress and verified completion; penalize slip, wrong-layer movement, excessive force, collision, time and numerical
+   instability"); master specification §5.1 is "Independent logical puzzle model". The G3 reward is defined in env spec
+   §5.1. `INFERENCE`: the G3 reward has no time term (timing is fixed, D2) and no collision term beyond G2's terminal
+   contact checks; the master text lists "time" among the penalties. This is disclosed, not changed (env spec §5.1
+   "Notes").
+3. **P-152 vs update 1 and the env spec:** both cite `f0c6c0c` for `g3_env.py`; the file is committed only at `b57fc4d`,
+   and P-150's 20 slow tests ran on a worker-thread version that is in no commit (P-152). This document's citations are
+   corrected; `PHASE_3_G3_ENV_SPEC.md` still cites `f0c6c0c` and `ENV` line numbers of the uncommitted version (e.g.
+   `ENV:328` for the clip, now `g3_env.py:342`; `ENV:325` for `max_void`, now `:339`) (not edited here).
+4. **P-146 D4 vs the trainers:** D4 is a recorded decision ("about 20k B0 transitions pre-filled"); the trainers default
+   to 10k (D3). Update 1 treated this as a design-vs-code difference; it is a decision-vs-code difference.
+5. **P-146 D4 vs P-151 on seeds:** D4 fixes "2e5 steps x 3 seeds"; P-151 reopens only the budget. The seed count 3 is
+   therefore a decision; seeds 3 and 4 were only in the design's proposal text ("5 if affordable"). This document
+   follows that reading (§2.3).
+6. **Update 1 vs the code on PPO:** update 1 said "no PPO trainer exists"; `train.py --algo ppo` exists since `2f235cd`
+   (toy-environment tests only). Corrected in §2.3.
+7. **Update 1 vs the code on γ:** update 1 gave γ 0.99 as the pilot's setting; the pilot trainer's default is 0.995 since
+   `c819ba6`, a change with no DECISION_LOG entry (D11).
+8. **`max_void` wording:** update 1 said "20 void starts in a row raise"; the loop allows `max_void + 1` = 21 attempts
+   (`g3_env.py:307`, `:339`; the train README says 21). Corrected in §6.4.
+9. **VALIDATION_PLAN G3 vs P-146 D5 on PPO** (unchanged from §10 item 10): "PPO optional" vs B3 included by decision.
+   The decision governs.
