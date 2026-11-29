@@ -1,12 +1,30 @@
 # Phase 3 (G3) environment contract: residual RL on the G2 controller (DRAFT for the user's review)
 
-**Status: DRAFT specification. Documents only.** No environment, policy, reward or test code exists. No simulation was
-run to write it. It specifies the environment that `experiments/PHASE_3_G3_DESIGN.md` §3 step 3 calls for, under the
-user's decisions D1–D5 (P-146). Every `PROPOSAL` needs the user's approval before implementation. Nothing here changes a
-frozen G2 file, the master specification, `docs/RL_EXPERIMENT_SPEC.md` or a decision.
+**Status: DRAFT specification, revision 2 (2026-11-28).** Revision 1 (`9b11625`) was written before any G3 code
+existed. Revision 2 brings the text in line with the user's later decisions (P-148 to P-151) and with the
+implementation that now exists as **unscored building blocks**: the residual hook
+(`experiments/G3_env/residual/residual_arm.py`), the Gymnasium environment (`experiments/G3_env/env/g3_env.py`,
+`f0c6c0c`), the B0-rate script (`experiments/G3_env/b0_rate/`, `62e38c0`, results `9d8104b`), the SAC pilot trainer and
+evaluator (`experiments/G3_env/train/`, `6b0cdb3`), and their tests (`tests/test_g3_residual.py`,
+`tests/test_g3_env.py`). No simulation was run to write revision 2. No trained policy, scored run or SAC pilot result
+exists. It still specifies the environment that `experiments/PHASE_3_G3_DESIGN.md` §3 step 3 calls for, under D1–D5
+(P-146). Every remaining `PROPOSAL` needs the user's approval. Nothing here changes a frozen G2 file, the master
+specification, `docs/RL_EXPERIMENT_SPEC.md` or a decision.
 
 **Labels:** `FACT` (code or committed record, cited `file:line`), `INFERENCE` (reasoning from facts), `ASSUMPTION`,
 `PROPOSAL` (for the user), `DECISION` (the user's, cited).
+
+**Revision-2 markers:**
+- **Updated (P-nnn):** the text now states a user decision.
+- **Implemented:** the code does what the revision-1 text proposed. This is a `FACT` about the code. It is not the
+  user's approval of the proposal.
+- **Deviation (implementation):** the code differs from the revision-1 text. The revision-1 text is kept or summarised
+  next to the marker so the change is visible. A deviation is not approved by being recorded here. Each one needs the
+  user's acceptance, or a code change, before the G3 pre-registration is frozen.
+
+**Implementation path abbreviations (revision 2):** `RA` = `experiments/G3_env/residual/residual_arm.py`; `ENV` =
+`experiments/G3_env/env/g3_env.py`; `TS` = `experiments/G3_env/train/train_sac.py`; `EP` =
+`experiments/G3_env/train/eval_policy.py`; `AAC` = `experiments/G3_env/deps_probe/asym_ac.py`.
 
 **Inputs read:** `experiments/PHASE_3_G3_DESIGN.md`; `docs/DECISION_LOG.md` P-134 (line 213), P-145 (line 224), P-146
 (line 225); `docs/RL_EXPERIMENT_SPEC.md`; `phases/PHASE_3_REINFORCEMENT_LEARNING.md`; `docs/VALIDATION_PLAN.md` G3
@@ -14,6 +32,10 @@ frozen G2 file, the master specification, `docs/RL_EXPERIMENT_SPEC.md` or a deci
 `experiments/PHASE_2_G2_PREREGISTRATION.md` §0–§4; `experiments/D18_two_arm_m7/two_arm.py`;
 `experiments/E8_scored_g2/trials.py`; `src/rubiknetic/cube_physics/rig.py`; `src/rubiknetic/cube_physics/readout.py`;
 `experiments/D24_b0_stress_map/stress_map.py`, `analyze.py`; the scored G2 records in `experiments/E8_scored_g2/results/`.
+Added for revision 2: `docs/DECISION_LOG.md` P-147 to P-151; `experiments/D24_b0_stress_map/README.md` (with the
+follow-up); `experiments/G3_env/b0_rate/README.md` and `results/summary.json`; `RA`, `ENV`, `TS`, `EP`, `AAC`;
+`experiments/G3_env/env/README.md`, `experiments/G3_env/residual/README.md`; `tests/test_g3_residual.py`,
+`tests/test_g3_env.py`; `experiments/E8_scored_g2/trials.py` (`_contact_reasons`, `_pre_t0_reasons`).
 
 **Path abbreviations:** `TA` = `experiments/D18_two_arm_m7/two_arm.py`; `TR` = `experiments/E8_scored_g2/trials.py`;
 `PR` = `experiments/PHASE_2_G2_PREREGISTRATION.md`; `DS` = `experiments/PHASE_3_G3_DESIGN.md`; `RS` =
@@ -25,12 +47,13 @@ frozen G2 file, the master specification, `docs/RL_EXPERIMENT_SPEC.md` or a deci
 ## 0. Decisions this spec implements, and the constraints it must keep
 
 **Decisions (`DECISION`, P-146, `docs/DECISION_LOG.md:225`; `DS:34-41`):**
-- D1: a B0 stress map first. Its results define the training and held-out distributions. D24 has scripts at
-  `b5deb88`; no D24 result is committed yet (`FACT`: `experiments/D24_b0_stress_map/` holds only `stress_map.py` and
-  `analyze.py`).
+- D1: a B0 stress map first. Its results define the training and held-out distributions. **Updated:** D24's results
+  are committed (`42cfd00`, 80 trials) and so is its 45-trial follow-up (`7b5b10c`; seeds 29454–29498). Revision 1
+  said no result was committed; that is no longer true.
 - D2: a bounded residual on arm B's **setpoints**: gripper-base position ±3 mm per axis, axis direction ±2°, J7 roll
   target ±3°. Never torques. The gripper is not learned. Policy rate 20 Hz (100 physics steps), action held between
-  updates (`DS:56-65`).
+  updates (`DS:56-65`). **Updated (P-148 (3)):** the J7 roll bound is now **±1.5°**. Position and axis bounds are
+  unchanged.
 - D3: **asymmetric actor-critic.** The simulator's layer angle goes to the critic only. The actor, which is the
   evaluated policy, sees only signals a real robot has.
 - D4: Stable-Baselines3 SAC, CPU PyTorch, Gymnasium, pinned when introduced. Critic LayerNorm. Residual initialised at
@@ -39,6 +62,25 @@ frozen G2 file, the master specification, `docs/RL_EXPERIMENT_SPEC.md` or a deci
   McNemar per seed, Wilson intervals, every seed reported, and a no-harm check on G2's starts.
 - B0 = G2's validated torque-level controller, disclosed as an abstraction the real xArm cannot run (P-134,
   `docs/DECISION_LOG.md:213`).
+
+**Later decisions (`DECISION`, `docs/DECISION_LOG.md` P-148 to P-151, all 2026-11-28):**
+- P-148 (1) **Conditions:** each face's start misalignment is drawn uniformly up to ±m, with m between 3° and 6°.
+  Everything else is as G2. Starts whose start sequence already violates G2's cubie-penetration rule before arm B acts
+  are screened out and redrawn, with the rule pre-registered (§2.1, §5.3).
+- P-148 (2) **3 U-family moves per episode** (§2.3). B0's failure rate in this format is measured before the
+  pre-registration (done: P-150).
+- P-148 (3) **J7 roll residual bound ±1.5°**, under G2's 2° stall guard (§3.1, §3.3).
+- P-148 (4) **D25's bit-identical NumPy magnet callback is adopted for G3 only**, with its equivalence tests. G1 and G2
+  frozen runs are untouched. **Decided, not yet implemented** (`FACT`: no file under `experiments/G3_env/` imports
+  `experiments/D25_magnet_speedup/fast_magnets.py`; the G3 hook runs G2's own magnet system through `TR.run_trial`).
+- P-149 **Dependencies pinned:** stable-baselines3 2.9.2, gymnasium 1.4.0, torch 2.15.0 (CPU index), in the `rl`
+  dependency group of `pyproject.toml`; existing pins unchanged.
+- P-150 **B0 in the P-148 format and throughput** (unscored, pilot seeds 50000–50039): 33 scored episodes, 24 pass, 9
+  fail (27 %); 7 of 40 starts void; 0.67 / 1.56 / 2.65 decisions/s at 1 / 4 / 8 environments; about 21 h per 2×10⁵
+  decisions on 8 environments (§2.4).
+- P-151 **Pilot first:** a 50k-step SAC pilot on one seed comes first; the user chooses the per-seed budget for the
+  scored runs (1×10⁵ or 2×10⁵) from its learning curve. Training starts are pre-screened offline once, and every
+  training run uses the same screened sequence (§7).
 
 **Constraints carried over (`FACT` unless marked):**
 - C1. Controllers read only robot joint states, kinematics derived from them, the F/T sample, commanded targets and
@@ -51,6 +93,9 @@ frozen G2 file, the master specification, `docs/RL_EXPERIMENT_SPEC.md` or a deci
   contacts, causality, drive, the oracle (`DS:31-32`; `VALIDATION_PLAN.md:69`).
 - C4. The magnet force is a process-global MuJoCo callback, so there is **one environment per process**
   (`PHASE_3_READINESS:68-72`). Each environment keeps P-130's per-step magnet counter (`TA:402-410`, `TA:596-600`).
+  **Deviation (implementation):** the code is stricter. Each **episode** runs in its own child process, and the
+  environment object never builds a scene itself (§3.7; `ENV:1-13`). The per-step magnet counter is kept: the child runs
+  G2's own `TR.run_trial`.
 - C5. No file in G2's frozen set (`experiments/E8_scored_g2/run.py:50-62`, which includes `TA`, `TR`, `layout.py`,
   `hold.py`, `turn.py`) is edited. Everything in this spec lives in new files.
 - C6. "An RL success means exactly a G2 success" (`DS:31-32`; `PHASE_3_READINESS:100-105`).
@@ -101,11 +146,35 @@ stated in the units it divides.
 
 ## 2. Episode
 
-### 2.1 Start state (`PROPOSAL`; the stress distribution is TBD by D24)
+### 2.1 Start state (**Updated (P-148 (1))**; revision-1 text kept below the decided part)
+**Decided and implemented (`DECISION` P-148 (1); `FACT` `ENV:60`, `ENV:211-218`):**
+- G2's start draw (`TR.start_draw(seed)`), with **every face's** start misalignment replaced by
+  `misalign_override = {f: U(−m, m)}` for f ∈ {U, D, F, B, L, R}, where **m ~ U(3°, 6°)** is drawn once per episode.
+  The cube offset stays G2's ±1 mm per axis. Friction, grip and insertion stay G2's. This is the stress distribution
+  **S**.
+- `INFERENCE`: S applies to training and to the held-out bank, because D1 says the stress map defines both
+  distributions. The no-harm bank keeps G2's unmodified draw. The pre-registration states the banks (§7).
+- **Q6 is moot under S (`INFERENCE`):** S contains no deliberate offsets, so G3 success can be exactly G2 success (C6,
+  §6). A few starts still cross G2's 3 mm t0-offset limit (3.03–3.04 mm, P-150); the start screening voids them (below).
+- **Start screening (`DECISION` P-148 (1); `FACT` `ENV:78-90`, `ENV:310-315`):** at the first decision of the first move,
+  the environment checks G2's start rules on the start-sequence record: start-sequence judged contacts (`TR`
+  `_contact_reasons("start", …, cube_stand=False)`, which includes cubie penetration > 0.5 mm) and the pre-t0 limits
+  (`TR._pre_t0_reasons`: stand-drop shift > 1 mm, t0 offset > 3 mm, missing stand-drop measurement). A start with any
+  reason is **void**. In training it gives no transitions and the next seed is drawn, at most `max_void` = 20 times in
+  a row. In evaluation with an explicit seed it raises `VoidStart`.
+  - **Deviation (implementation vs P-148):** P-148 names G2's **cubie-penetration** rule. The code screens on **every**
+    G2 start rule (judged contacts, penetration, stand-drop shift, t0 offset). P-150's 7 void starts include t0
+    offsets of 3.03–3.04 mm, which P-148's literal rule would not screen. The user must confirm the wider rule or ask
+    for the narrower one. The rule is pre-registered either way.
+  - The check runs after the approach (P1) and P2 settle of move 1, with the residual still exactly 0, so it does not
+    depend on the policy. Approach contacts are **not** screened; they stay in G2's classification.
+
+**Revision-1 text (`PROPOSAL`, partly superseded):**
 - **Base draw:** G2's own `TR.start_draw(seed)` (`TR:53-58`): cube offset uniform ±1 mm per axis, per-face setup
   misalignment uniform ±1°, the cube solved. It is used unchanged, so the no-harm bank (§7) is exactly G2's start
   distribution.
-- **Stress overrides:** drawn from a distribution **S** that the user picks after D24. It uses only override keys G2's
+- **Stress overrides:** drawn from a distribution **S** that the user picks after D24. (**Superseded by P-148:** S
+  varies the misalignment only.) It uses only override keys G2's
   `TR.configure` and `TR.run_trial` already accept (`TR:77-90`, `TR:310-311`), the same ones D24 sweeps
   (`stress_map.py:43-65`):
   - `extra_offset_m` (3-vector);
@@ -122,9 +191,18 @@ stated in the units it divides.
     - B1's random residual: `default_rng([3, seed, 2])`;
     - the commanded move in training: `default_rng([3, seed, 3])`.
   - The leading 3 tags G3.
+  - **Deviation (implementation):** the stress overrides and the move sequence use **`default_rng([5, seed])`** and
+    **`default_rng([6, seed])`** (`ENV:213-217`), not `[3, seed, 0]` and `[3, seed, 3]`. The observation noise
+    `[3, seed, 1]` (`RA:162`) and B1's stream `[3, seed, 2]` (`RA:125`) are as proposed. `INFERENCE`: list entropy
+    `[5, seed]` and `[6, seed]` still cannot collide with an integer seed or with each other. The pre-registration must
+    name the streams the code uses.
 - **Commanded move:** one of {U, U′, U2}.
   - Training: drawn uniformly per episode.
   - Held-out and no-harm banks: balanced, with each start condition crossed with all three moves.
+  - **Deviation (implementation, follows P-148 (2)):** an episode is a sequence of **3 moves**, each drawn uniformly
+    from {U, U′, U2} with replacement, from the seed only (`ENV:217`), in training **and** evaluation. The banks
+    therefore cannot cross every start with every move. Outcomes are paired by start seed (the same seed gives the same
+    start and the same 3-move sequence for every arm). Balance across moves holds only in expectation.
 
 ### 2.2 Phases of one episode
 Taken from G2's procedure, which runs unchanged (`PR:125-165`; `TA:494-541`, `TA:723-735`, `TA:750-849`). The physics
@@ -147,6 +225,14 @@ end at `sim_time_s` = 10.4085 s, U2 at 11.4085 s (`FACT`: every G2-2 and G2-3 re
 
 - `INFERENCE`: the close duration (P3) = (0.85 − θ_open) / 0.5 rad/s (`TA:742-748`; `build_model.py:75`;
   `hold.py:46`). θ_open ≈ 0.046 rad reproduces the records' 10.4085 s. Test E5 (§8) measures the exact count.
+- **Implemented; measured (`FACT`, `experiments/G3_env/residual/README.md` "Measured", seed 29800, one U move):** the
+  window is 6,417 physics steps (P3 3,217, P4 600, P5 2,000, P6 600), with 65 policy calls at window steps 0, 100, …,
+  6,400. The hook computes P3 from `TwoArm.ramp_grip`'s own step count (`RA:197-209`). It detects the window end
+  from the gripper command equal to `th_open` (the open command is a direct `d.ctrl` write, `TA:808`) and P8 from the
+  integral flag turning on (`RA:211-225`).
+- **Updated (P-148 (2)): 3 moves per episode.** P0 and P1 run once per episode. P2 to P8 and the end-of-move checks run
+  once per move, so an episode has three windows. G2's classification runs once, on the 3-move record
+  (`TR._seq_reasons(rec, 3)`).
 
 **The learning window is P3–P6:** from the first physics step of `ramp_grip` (the gripper starts closing) to the
 physics step after the open command (`TA:808`).
@@ -171,9 +257,35 @@ physics step after the open command (`TA:808`).
 - The last `step()` call also runs P7, P8 and G2's end-of-move checks (2,600 physics steps). It returns the terminal
   reward.
 - `PROPOSAL`: discount γ = 0.99 (an effective horizon of about 100 decisions, longer than the episode).
-- **One U-family move per episode** (as instructed).
+- Revision 1: one U-family move per episode (as instructed then). The counts above are **per move**.
+- **Updated (P-148 (2)): 3 U-family moves per episode.** About 3 × 72 decisions on average: 195 (three quarter turns)
+  to 255 (three U2). `FACT`: the first episode (seed 29900, moves U U2 U′, zero residual) took 215 decisions
+  (`experiments/G3_env/env/README.md`); `tests/test_g3_env.py` accepts 180–270.
+  - The `step()` after the last decision of move 1 or 2 runs that move's P7, P8 and end checks, then the next move's P2,
+    and returns at the next move's first decision. Only the step after the last decision of move 3 returns the terminal
+    reward.
+  - `INFERENCE`: with γ = 0.99 the horizon (about 100 decisions) is now **shorter** than an episode (about 215). The
+    terminal ±5 is discounted by about 0.99²¹⁵ ≈ 0.12 at the first decision of move 1. γ is not revisited in this
+    revision; it is a pre-registration choice (pre-registration §2.3).
 
-### 2.4 Cost of one move per episode (`INFERENCE`, important for the budget)
+### 2.4 Cost (**Updated (P-150): measured**)
+**Measured (`FACT`, P-150; `experiments/G3_env/b0_rate/README.md`, `results/summary.json`; zero residual, eval mode, one
+episode per process, quiet machine, commit `62e38c0`):**
+
+| Parallel environments | Decisions/s (total) | vs 1 environment |
+|---|---|---|
+| 1 | 0.67 | 1.0× |
+| 4 | 1.56 | 2.3× |
+| 8 | 2.65 | 3.9× |
+
+- One 3-move episode takes about 5–6 min alone and 8–10 min with 8 in parallel.
+- 2×10⁵ decisions per seed at 2.65 decisions/s is **about 21 h on 8 environments**, plus void starts and learner time.
+  The P-146 plan (3 SAC + 3 PPO seeds at 2×10⁵) would take **about 6 days** (P-150).
+- `INFERENCE`: these rates were measured in eval mode, without the train-mode prefetch (§3.7) and without a learner.
+  Training throughput with prefetch (up to two simulation processes per environment) and SAC updates has not been
+  measured. The 50k-step pilot (P-151) will give it.
+
+**Revision-1 estimate (superseded by the measurement; kept for the record):**
 - Only 6,417 of 20,817 physics steps (31 %) of a U episode are inside the window (37 % for U2). P0–P2 and P7–P8 must be
   simulated every episode.
 - `FACT`: median wall time of the scored single-move trials under 8 workers: **233 s for U/U′ (G2-2, n = 40) and
@@ -183,6 +295,7 @@ physics step after the open command (`TA:808`).
   `DS:83` estimated about 8 h, counting window steps only.
 - At that rate, 3 SAC seeds + 3 PPO seeds + the 20k prefill + the 50k pilot take roughly 6–7 days of machine time.
 - Throughput step 4 (`DS:103`) must measure this. Open question Q5 offers an alternative (several moves per episode).
+  (**Both done:** Q5 → 3 moves, P-148 (2); throughput measured, P-150.)
 
 ---
 
@@ -193,7 +306,12 @@ physics step after the open command (`TA:808`).
 |---|---|---|---|---|
 | 0–2 | Δp | position setpoint offset | ±3 mm per axis | components along e1, e2, e3 of T; Δp_W = 0.003 · RBt @ a[0:3] (m) |
 | 3–4 | Δθ | axis-direction setpoint tilt | ±2° per component | rotation vector v = (2° in rad)·(a[3]·e1 + a[4]·e2), right-handed |
-| 5 | Δψ | J7 roll target offset | ±3° | positive = further in the move's commanded roll direction: Δq7 = s · (3° in rad) · a[5], with s = sign(A) = roll_sign · sign(delta) |
+| 5 | Δψ | J7 roll target offset | ±3° (D2); **±1.5° (Updated, P-148 (3))** | positive = further in the move's commanded roll direction: Δq7 = s · (1.5° in rad) · a[5] (revision 1: 3°), with s = sign(A) = roll_sign · sign(delta) |
+
+**Implemented (`FACT`, `RA:62-74`, `RA:259-273`):** the 6-D action, the T-frame position offset, the e1/e2 rotation
+vector applied by Rodrigues, and the signed J7 offset, with `ROLL_BOUND_RAD = radians(1.5)`. The bounds are one
+constant block (`BOUNDS`), logged in every record's `g3` summary. Tests: `test_frames_signs_and_bounds` (±3 mm along
+e1/e2/e3, 2° right-handed about e1/e2, box corner 2.83°, J7 ±1.5° in the commanded direction for U, U′ and U2).
 
 **Why 6-D and not 5-D:**
 - The position residual is 3-D.
@@ -222,10 +340,20 @@ physics step after the open command (`TA:808`).
 - SAC's tanh-squashed output lies in (−1, 1) by construction. PPO's Gaussian output is clipped by the environment, and
   the clip count is logged.
 - The bounds (3 mm, 2°, 3°) are stored in one constant block, logged in every record, and tuned only by the
-  residual-bound pilot (`DS:64-65`).
+  residual-bound pilot (`DS:64-65`). (**Updated:** 3 mm, 2°, 1.5°; the J7 value was set by P-148 (3), not by a pilot.)
+- **Deviation (implementation): non-finite actions.** The hook raises `G3ActionError` on a non-finite action
+  (`RA:248-249`). But `G3Env.step` clips with `np.clip` first (`ENV:328`), and `np.clip` passes NaN through. The
+  child's generic exception handler then reports a harness error (`ENV:121-125`), and the episode ends **truncated and
+  void** (T8) in **both** modes (`ENV:361-363`). `EP` scores only episodes with a G2 result and counts voids only from
+  `VoidStart` (`EP:79-82`), so a truncated evaluation episode appears in its summary only in the total `episodes`
+  count, not as scored, void or error. The pre-registration proposes that a non-finite
+  action at evaluation is a **failure** of that arm's episode (pre-registration §2.5). The code does not do this yet.
 
-### 3.3 How the residual enters G2's setpoints without editing G2 (`PROPOSAL`)
+### 3.3 How the residual enters G2's setpoints without editing G2 (`PROPOSAL`; **Implemented**, `RA:146-319`)
 A subclass `G3TwoArm(TA.TwoArm)`, in a new file, overrides three methods. Nothing frozen is edited (C5).
+**Deviation (implementation, minor):** the code also overrides `ramp_grip()` (window start) and `move()` (commanded
+move, schedule, the move-end hook for the reward, §5.1). Both only wrap `super()` (`RA:179-209`;
+`experiments/G3_env/residual/README.md` "Where the spec did not match the code").
 
 1. **`impedance()`** saves `p_d` and `a_d` (`TA:473-474`). It sets
    `p_d ← p_d + Δp_W` and `a_d ← cos(θ)·a_d + sinc(θ)·(v × a_d)`, with θ = ‖v‖ and sinc(0) = 1, and no renormalisation.
@@ -256,11 +384,16 @@ A subclass `G3TwoArm(TA.TwoArm)`, in a new file, overrides three methods. Nothin
     during the roll and ±3° in P3, P4 and P6, where the stall rule is inactive.
   - This keeps G2's guard **at least as strict as in B0**: J7 cannot leave its nominal trajectory by more than 2°
     during a roll without a stop.
+  - **Updated (P-148 (3)): Q2 answered by lowering the J7 bound to ±1.5°.** `FACT` (`tests/test_g3_residual.py`
+    `test_j7_full_bound_stays_clear_of_g2_stall_guard`; `experiments/G3_env/residual/README.md`): a constant +3° J7
+    residual tripped G2's stall rule about 20 ms into the roll (J7 lag 2.94°, guard stop, move failed); a constant
+    full-bound +1.5° J7 residual stays clear (no guard stop, no latch). G2's stall rule is unchanged.
 - **After a guard stop:**
   - Δq7 is forced to 0 from the freeze step to the episode's end. The policy can never push J7 past a freeze.
   - Δp and Δθ follow the P7–P8 schedule (§3.5). Zeroing them at once would step the setpoint by up to 3 mm, about
     12 N at K_P 4000 N/m (`TA:52`), on a closed gripper.
-  - In training the episode terminates at once anyway (§5).
+  - In training the episode terminates at once anyway (§5). (**Implemented:** at the next decision boundary,
+    `ENV:346-351`.)
 - **What reads the effective setpoint:** only the impedance and the J7 law. `TA.step`'s `track_err_mm` (`TA:711-712`)
   reads `self.p_d` outside `impedance()`, so it reports tracking error **relative to the nominal setpoint**. It is
   reported only, never judged (`PR:251-254`).
@@ -271,7 +404,7 @@ A subclass `G3TwoArm(TA.TwoArm)`, in a new file, overrides three methods. Nothin
 - The action computed from the observation at boundary k acts from the next physics step on. No computation delay is
   modelled; this is a stated limitation, and an optional one-interval delay ablation is listed.
 
-### 3.5 Outside the window (`PROPOSAL`)
+### 3.5 Outside the window (`PROPOSAL`; **Implemented** as `tail="spec"`, `RA:259-273`; tested by `test_window_hold_and_tail`)
 - **P0–P2:** the residual is exactly 0 and the policy is not called.
 - **P7 (open + 0.3 s):** the last action is held.
 - **P8 (roll-back, 1 s):** all components fall to 0 on a cosine ramp (Δq7 is already 0 after a guard stop). The
@@ -283,6 +416,11 @@ A subclass `G3TwoArm(TA.TwoArm)`, in a new file, overrides three methods. Nothin
 - With a ≡ 0 the `G3TwoArm` trajectory is bit-identical to `TA.TwoArm`'s (test E1).
 - **B1** (`PROPOSAL`): a ~ U[−1, 1]⁶ i.i.d. at every decision, from stream `[3, seed, 2]`. It is a negative control at
   the full bounds and the instrument of the bound pilot (`DS:64-65`).
+- **Implemented (`FACT`):** `ZeroResidual`, `ConstantResidual` and `RandomResidual(seed, bound)` (`RA:106-129`).
+  `FACT`: B0 identity holds for one U move on seed 29800 (`experiments/G3_env/residual/README.md`) and, through the
+  environment, for a 3-move eval episode on seed 29900: environment = hook = plain G2, bit-identical
+  `final_qpos_sha256` (`tests/test_g3_env.py` `test_zero_episode_equals_hook_and_g2`; passing recorded in P-150 at
+  `62e38c0`).
 
 ### 3.7 Running G2's code path with the subclass (`PROPOSAL`; open question Q12)
 - `TA.run` builds the arm through the module-level name `TwoArm` (`TA:854`), and `TR.run_seq` calls `TA.run`
@@ -301,6 +439,39 @@ A subclass `G3TwoArm(TA.TwoArm)`, in a new file, overrides three methods. Nothin
     `MagnetSystem.uninstall()`, which `TA.run` would otherwise skip (`TA:913`).
 - **Evaluation:** the hook calls the policy synchronously; no thread is needed. The same hook code runs in both modes
   (test E19).
+
+**Implemented: the run-time substitution** (`RA:450-476`): `TA.TwoArm` is bound to `G3TwoArm` for the duration of
+`TR.run_trial("seq", …)` and restored in a `finally`, which also calls `MagnetSystem.uninstall()`. G2's record,
+`pass` and `fail_reasons` come from G2's code. A `g3` summary is added to the record.
+
+**Deviation (implementation): child processes instead of a worker thread** (`ENV:1-13`, `ENV:93-183`,
+`ENV:225-230`; `experiments/G3_env/env/README.md`):
+- **Each episode runs in its own child process** (a plain `subprocess.Popen` of `g3_env.py --child`, with
+  `OMP_NUM_THREADS=1`), as G2's runner runs one trial per process. The child runs `RA.run_trial` with a bridge policy
+  (`_ChildBridge`). At every decision it sends `("obs", actor obs, privileged dict, move, checks)` over an `AF_UNIX`
+  `multiprocessing.connection` socket with a random authkey, and blocks until `step()` sends the action back. At the
+  end of every move the hook sends a `("move_end", privileged dict)` snapshot (§5.1). At the trial's end it sends G2's
+  record. The parent (the Gymnasium environment) never builds a scene.
+- **The same bridge is used in both modes.** Revision 1's synchronous evaluation path does not exist, so E19
+  (thread path vs evaluation path) has nothing to compare. `EP` runs `G3Env(mode="eval")` with the policy in the
+  parent (`EP:24-54`).
+- **Prefetch (train mode with a seed iterator):** the next episode's child is launched as soon as the current episode
+  starts (`ENV:225-230`, `ENV:316-317`). Its start sequence runs in the background and the child waits at its first
+  decision, so `reset()` is almost instant. Reason (`FACT`, `ENV:9-13`): SB3's `SubprocVecEnv` steps all environments
+  in lockstep, and a 2–3 min start sequence in one environment's `reset()` idled the others. The episodes, seeds and
+  results are the same with or without prefetch (`INFERENCE` from the code: the next child's spec comes from the next
+  seed of the same iterator; it is not tested). The child is a plain subprocess because `SubprocVecEnv` workers are
+  daemonic and may not start `multiprocessing` children.
+  - `INFERENCE`: with prefetch, each environment can have **two** simulation processes at once (the current episode
+    and the next one's start sequence), so 8 environments can run up to 16 simulations. P-150's throughput was measured
+    without prefetch (§2.4).
+- **Early stop:** the parent sends `"ABORT"`; the bridge raises `EpisodeAbort` inside the trial; `RA.run_trial`'s
+  `finally` restores `TwoArm` and uninstalls the magnet callback; the child exits. A child that does not exit within
+  30 s is killed (`ENV:158-169`).
+- **Seed guard in the child:** `RA.run_trial` checks the seed against the environment's named block
+  (`RA:444-447`, `RA:457`).
+- E10 ("a second scene in the process is refused") is **not implemented** (`experiments/G3_env/residual/README.md`).
+  `INFERENCE`: one episode per child process makes it unnecessary for the environment, but nothing enforces it.
 
 ---
 
@@ -354,6 +525,15 @@ normalisation and stored as float32.
 - **The environment never draws from `TwoArm.ft_rng`** (`TA:457`). G2's guard noise sequence, and with it B0, stays
   bit-identical (test E1). The guard keeps its own samples and stop rule, unchanged.
 
+**Implemented (`FACT`, `RA:80-86`, `RA:322-366`):** the 57-D layout above, the fixed normalisations, the clip to
+[−10, 10], float32, the F/T sampling from stream `[3, seed, 1]` with σ_F = 0.1 N and 0.01 N·m (`RA:68`), the tare from
+the last 10 samples before the window, and no draw from `TwoArm.ft_rng`. Tests: `test_actor_observation_ignores_cube_state`
+(O3, with positive controls), `test_actor_observation_source_reads_no_cube_state` (an AST whitelist scan of the
+builder, part of O2), `test_spaces` (O4 shapes only).
+- **3-move episodes (`FACT`, `RA:185`):** the hook resets the held action and the previous action to 0 at the start of
+  each move. The "previous action" field is therefore 0 at the first decision of every move, not only of the episode.
+  The commanded-move one-hot, phase and fractions refer to the current move.
+
 **Disclosed abstractions:**
 - Commanded joint torques are the torque-level B0 abstraction (P-134). A real xArm reports estimated joint torques
   instead.
@@ -381,14 +561,44 @@ functions G2's checks use (`RO.poses`, `RO.rotation_about_deg`, `TA.rel`, `TA.ti
 | Largest magnet near-pair tilt | 1 | `MagnetSystem.stats` (`TA:606-610`) | deg | ÷ 5° |
 | **Total extra** | **29** | | | |
 
-**Wiring (`PROPOSAL`):**
-- The observation space is `Dict({"actor": Box(57), "critic": Box(29)})`.
+**Deviation (implementation): 22-D, not 29-D** (`FACT`, `ENV:63-66`, `ENV:262-271`, `RA:373-400`;
+`experiments/G3_env/env/README.md`). The critic vector holds, in order:
+
+| Field (`CRITIC_FIELDS`) | Dim | Computation | Normalisation |
+|---|---|---|---|
+| `phi_frac` | 1 | layer angle φ, unwrapped per decision (`ENV:253-260`) | ÷ \|φ*\| |
+| `remaining_frac` | 1 | (φ* − φ), signed | ÷ \|φ*\| |
+| `drift` | 1 | largest non-target rotation about the face | ÷ 1° |
+| `slip_vec` | 3 | core slip vector relative to arm A since the move start | ÷ 1 mm |
+| `rot_vec` | 3 | core rotation vector relative to arm A since the move start | ÷ 2° |
+| `tip_force` | 1 | `tips_cubie_force()` | ÷ 20 N |
+| `tool_torque` | 1 | `tool_torque(axis)`, 0 before the axis is known | ÷ 0.5 N·m |
+| `pen` | 2 | latched cubie and pad penetration | ÷ 0.5 mm |
+| `contacts` | 6 | latched judged-contact flags (robot–cube non-pad, arm–arm, robot–table, robot–stand, robot–block, cube–stand) | 0/1 |
+| `t0_offset` | 1 | the t0 core offset from nominal (**scalar**) | ÷ 3 mm |
+| `mis_bound` | 1 | the episode's misalignment bound m | (m − 4.5°) ÷ 1.5° |
+| `tilt` | 1 | largest magnet near-pair tilt | ÷ 5° |
+| **Total** | **22** | | |
+
+- Left out relative to revision 1: the layer rate (1); the t0 offset **vector** (3), replaced by the scalar (1); the
+  other stress parameters (pad μ, grip, |extra offset|, insertion error), not varied under P-148, so 5 → 1 (`mis_bound`).
+  29 − 1 − 2 − 4 = 22.
+- The critic `Box` is unbounded (`−inf, inf`) and is **not clipped**, unlike the actor field (`ENV:201-203`).
+  `near_perpendicular` is computed by the hook but is not in the critic vector.
+- The values are relative to the **current move's** start; they restart at each of the 3 moves (`RA:369-371`).
+- The observation space is `Dict({"actor": Box(57), "critic": Box(29)})`. (**Deviation (implementation):** `Box(22)`,
+  see above.)
 - The actor network takes only `"actor"`. The critic, the Q-networks for SAC and the value network for PPO, take the
   concatenation.
 - SAC needs separate actor and critic feature extractors (`share_features_extractor=False`) and a custom extractor that
   selects keys.
 - `INFERENCE`, not verified in this session: Stable-Baselines3's SAC policy supports separate extractors. This must be
   checked against the pinned version when SB3 is introduced.
+- **Implemented (`FACT`):** the space is `Dict({"actor": Box(57), "critic": Box(22)})` (`ENV:200-203`). `TS` uses
+  `AsymmetricSACPolicy` from `AAC` with `actor_keys=("actor",)` and `critic_keys=("actor", "critic")`, critic LayerNorm
+  and a zero-initialised actor mean (`TS:75-79`). The dependency probe's 5 tests (`f9956cf`;
+  `experiments/G3_env/deps_probe/test_asym_ac.py`) show the key selection, the zero initial mean, prefill and PPO on the
+  pinned SB3 (P-149). `EP` feeds the actor the critic key filled with NaN (`EP:42`).
 
 ---
 
@@ -423,6 +633,29 @@ r_k = w_prog·(P_{k+1} − P_k) − w_slip·(S_{k+1} − S_k) − w_rot·(Θ_{k+
   through ±180° (test R4).
 - `INFERENCE`: a typical B0 return is ≈ 1 + 5 − 0.5·(0.10 + 0.15 + 0.15) − small ≈ 5.8, from the pilot-4 and scored
   values (`PR:69-82`). A failed episode returns ≤ about −4.
+- **Implemented, with the 3-move format (`FACT`, `ENV:26-30`, `ENV:59`, `ENV:247-286`, `ENV:327-363`):**
+  - The weights are exactly the table's (`WEIGHTS`); they are still placeholders until the pilots (Q8 open).
+  - **R_end** is +5 if G2 passes the **3-move** trial, −5 otherwise (`ENV:357`). It is paid once, at the terminal step.
+  - **Potentials are per move**, relative to that move's start (0 there): P uses the move's φ* (−90°, +90°, −180°), and
+    S, Θ, D restart at each move (the hook re-snapshots the privileged reference at each move start, `RA:369-371`).
+  - **Across a move boundary:** the hook sends a move-end snapshot after G2's end-of-move measurements, i.e. after the
+    roll-back. The shaping from the move's last decision to that end state is added at the next decision (the first
+    of the next move), or at the terminal step for move 3 (`ENV:278-286`, `ENV:334`). At the first decision of moves 2
+    and 3 the shaping runs from 0 (the move start) to that decision's potentials (`ENV:337-341`). So each move's
+    shaping telescopes to its end-of-move values (`tests/test_g3_env.py` `test_shaping_telescopes`; U2 unwrap:
+    `test_unwrap_through_180`).
+  - **Deviation (implementation, minor), first move:** in `reset()` the reference potential is the value at the first
+    decision of move 1, not 0 at the move start (`ENV:320-321`). The change during move 1's P2 (gripper open, residual
+    0) is therefore not counted for move 1, but it is for moves 2 and 3. `INFERENCE`: it is policy-independent and
+    small, but it makes the three moves' shaping slightly different.
+  - **Deviation (implementation, minor), smoothness across moves:** the smoothness penalty compares a_k with the
+    environment's previous action, which is reset only at `reset()` (`ENV:319`, `ENV:329-330`). The actor's
+    "previous action" field is reset to 0 at each move start (`RA:185`). At the first decision of moves 2 and 3 the
+    penalty therefore uses the last action of the previous move, which the actor does not observe.
+  - The F/T penalty for interval k reads the peak |τ_z| in the observation returned at decision k+1 (`ENV:343-344`).
+    No F/T penalty is computed for the interval that ends a move (P6's last interval, P7, P8) or for the terminal step.
+  - `FACT`: the first episode (seed 29900, zero residual, eval, moves U U2 U′, G2 pass) returned **6.86**
+    (`experiments/G3_env/env/README.md`). The revision-1 estimate of about 5.8 was for one move.
 - **Credit.** The reward does not subtract B0's progress. Residual RL credits the composite controller, and the
   comparison with B0 is made at evaluation on matched starts (D5). Arm A, the "opponent arm" of RS §6.4, is
   position-servoed (`PR:140`) and cannot roll the layer. Any whole-cube rotation is penalised by Θ and earns no P.
@@ -460,6 +693,28 @@ The environment checks the conditions below at every decision boundary, from lat
 | — | **Natural end:** after the roll-back, `TR.run_seq` returns the record | §6 | pass or fail | **terminated** (the task ends; no bootstrap), R_end = ±5 |
 | — | Pre-window failure: start contacts, pre-t0 limits, approach contacts (`TR:168-170`), known at the window start | `start`, `approach` | yes, and independent of the policy | training: no transitions; the start is logged as void and the next seed is drawn. Evaluation: a failure for **every** arm (a concordant pair) |
 
+**Implementation status (`FACT`, `ENV:32-35`, `ENV:78-90`, `ENV:289-363`):**
+- **T3–T7: implemented** in train mode, checked at every decision boundary from latched accumulators (`_checks`:
+  `magnet_missing`, `contact`, `pen`, `guard`, `magnet_validity`). The step returns `terminated = True` with the step's
+  shaping minus 5 and `info["early_terminal"]` listing the reasons. A condition that arises after a window's last
+  decision is seen at the next move's first decision, or by G2's classification at the natural end. Test:
+  `test_train_mode_terminates_on_guard_stop` (T6 with G2's jam block; eval mode runs the whole trial and G2 fails it).
+- **Deviation (implementation): T1 and T2 are not early terminations.** Edit-audit and numerical failures end the
+  trial inside G2 (`TA.run` catches them), so the child returns a failing G2 record. The environment then ends the
+  episode at its natural end with R_end = −5. There is no `invalid` flag; the reason is in `fail_reasons`.
+- **T8: implemented.** An error message from the child (harness exception, lost connection) after the first decision
+  gives `terminated = False, truncated = True`, `info["void"]`, and a `void_log` entry (`ENV:361-363`). Before the first
+  decision it is a void start (`ENV:303-308`). In eval mode with an explicit seed it raises `RuntimeError`.
+- **T9 (wall-clock watchdog): not implemented** (`ENV:35`; `experiments/G3_env/env/README.md`). Only the 30 s wait in
+  `_Episode.stop()` exists.
+- **Natural end: implemented.** `terminated = True`, R_end = ±5; the returned observation is all zeros (`ENV:353`);
+  `info` holds `g2_pass`, `fail_reasons`, the decision count and `final_qpos_sha256`.
+- **Pre-window failures — Deviation (implementation, follows P-148 (1)):** start-sequence failures are screened as
+  **void** in **both** modes (§2.1). Revision 1 proposed that in evaluation they count as a failure for every arm. Under
+  the code, a void start is excluded from a bank, not scored. Approach-contact failures are not screened; they appear
+  in G2's classification as a failure (independent of the policy, so concordant across arms).
+- `max_void` = 20 consecutive void starts raise `RuntimeError` in `reset()` (`ENV:325`).
+
 **Not terminal:**
 - Per-move slip > 1 mm or rotation > 2° part-way through a move. G2 judges these at the move's end (`TA:848-849`), so
   a mid-move excursion does not make failure certain. They are penalised through S and Θ.
@@ -484,14 +739,44 @@ The environment checks the conditions below at every decision boundary, from lat
   - the trial-level checks: total slip ≤ 2 mm, rotation ≤ 2°, every cubie's end misalignment ≤ 4° (`TR:149-160`).
 - The verdict code must also recompute `pass` independently from the stored record, as G2's `analyze.py` does
   (`PR:189-190`). The G3 pre-registration will specify this.
-- **Open question Q6:** offsets in S that push the t0 offset past 3 mm fail G2's pre-t0 limit **whatever the policy
+- **Updated (P-148 (2)):** an episode's record is a 3-move G2 "seq" record, so success is
+  `not TR._seq_reasons(rec, 3)`: every per-move check for all three moves, the final oracle state and the trial-level
+  checks. `INFERENCE`: one failed move fails the episode. P-150's B0 failures include episodes that fail in move 1 and
+  one (seed 50010) that fails only the trial-level total core rotation (2.09° > 2°; `results/summary.json`).
+- **Implemented:** the environment's `g2_pass` is G2's stored `pass` (`ENV:358`). The independent recomputation is the
+  pre-registration's verdict code, which does not exist yet.
+- **Open question Q6 — answered in effect by P-148 (1):** S varies only the misalignment, so G3 success is exactly G2
+  success. The few starts that cross the 3 mm t0 limit are voided by the start screening (§2.1), not scored. The
+  revision-1 text follows. Offsets in S that push the t0 offset past 3 mm fail G2's pre-t0 limit **whatever the policy
   does**. D24's `analyze.py` reports a separate `turn_ok` that ignores those limits (`D24 analyze.py:1-5`). Exact G2
   success (C6) needs S to keep the t0 offset ≤ 3 mm. Otherwise the user must approve a G3-specific classification that
   excludes the pre-t0 limits, and it must be named as such.
 
 ---
 
-## 7. Seeds and splits (`PROPOSAL`)
+## 7. Seeds and splits (`PROPOSAL`; **Deviation (implementation)** for the development block)
+**Implemented (`FACT`, `RA:70-73`):**
+`SEED_BLOCKS = {"dev": (29900, 29999), "pilot": (50000, 50999), "pilot_train": (200000, 209999)}`.
+- **dev 29900–29999:** unit and simulation tests (`tests/test_g3_residual.py`, `tests/test_g3_env.py` use seed 29900).
+- **pilot 50000–50999:** development pilots; P-150's B0 rate used 50000–50039.
+- **pilot_train 200000–209999:** the SAC pilot's training starts (`TS` default `--block pilot_train`).
+- **29800–29899 is kept for G4's first handoff pilot** (`experiments/PHASE_4_G4_HANDOFF_DESIGN.md` "Seeds", D-9). The
+  G3 code refuses it (`tests/test_g3_residual.py` `test_seed_guard`).
+- This resolves the conflict between revision 1's development block (29800–29999, table below) and the G4 design as the
+  G3 pre-registration skeleton §3.3 proposed. The blocks are in the code. `INFERENCE`: they are not yet approved as a
+  whole by the user (Q11 open); P-150 cites the pilot seeds as used.
+- **Not in the code yet:** the validation (40000–40999), held-out (41000–41999) and no-harm (42000–42999) banks, the
+  scored training block and the evaluator guard. The pre-registration §3.3 proposes them.
+- **Deviation (implementation): the prefill draws from the training sequence.** `TS` pre-fills the replay buffer by
+  stepping the training environments themselves (`TS:99-109`; `AAC` `prefill_replay_buffer`), so the prefill episodes
+  are the first seeds of each environment's training sequence. Revision 1's separate prefill block 190000–190999 is not
+  used.
+- **Decided, not yet implemented (P-151):** training starts are pre-screened offline once, and every training run uses
+  the same screened sequence. `TS` still takes the raw block in order (environment i: `lo + i`, `lo + i + n`, …;
+  `TS:31-40`) and screens online, so void starts cost a start sequence each (about 2 min, about 17 % of starts; P-150).
+
+**Revision-1 text follows (the development block is superseded as above).**
+
 **Used ranges (`FACT`, from a search of every tracked `.md` and `.py` for 5-digit ranges):**
 - start seeds 10000–21003 (G1 era);
 - 29000–29999 (pilot space; the specific blocks used run 29001–29779, and D24 uses 29700–29779, `stress_map.py:33`,
@@ -504,9 +789,9 @@ The environment checks the conditions below at every decision boundary, from lat
 
 | Block | Seeds | Use | Rule |
 |---|---|---|---|
-| G3 development | **29800–29999** | unit tests (§8), the residual-bound pilot (B1), throughput (`DS:103-104`), pilot debugging | the last unused part of the pilot space; never in a reported comparison |
+| G3 development | **29800–29999** (**superseded**: 29900–29999 for tests, 50000–50999 for pilots, 200000–209999 for pilot training; see above) | unit tests (§8), the residual-bound pilot (B1), throughput (`DS:103-104`), pilot debugging | the last unused part of the pilot space; never in a reported comparison |
 | Training starts | **100000–199999** | every training episode: environment i ∈ {0…7}, its j-th episode uses seed 100000 + 8j + i; the **same start sequence** for every training run (SAC and PPO, all learner seeds), so the training distribution is matched | far from every used range; about 3,000 episodes per run leaves room for 30 runs |
-| B0 replay prefill | **190000–190999** | the ≈ 20k B0 transitions (≈ 280 episodes) of D4 | a fixed, disjoint sub-block, so the prefill is identical for every SAC run |
+| B0 replay prefill | **190000–190999** | the ≈ 20k B0 transitions (≈ 280 episodes) of D4 | a fixed, disjoint sub-block, so the prefill is identical for every SAC run (**not used by `TS`**, see above; `TS` defaults to 10k prefill transitions, D4 says about 20k) |
 | Validation | **40000–40999** | learning-curve monitoring at checkpoints (25k, 50k, 100k, 200k; `DS:82`) | **no checkpoint selection on it**: the evaluated policy is the pre-registered final checkpoint (200k), so validation cannot leak into the result |
 | **Held-out evaluation bank** (stress region from D24) | **41000–41999** | B0, B1, B2 and B3 on identical starts (D5) | untouched until the scored evaluation, as 30000–30999 was for G2 |
 | **No-harm bank** (G2's start distribution, no stress) | **42000–42999** | B2 and B3 must not fall below B0 (D5) | G2's start distribution on **new** seeds; G2's scored seeds 30000–30999 are **not reused** |
@@ -526,8 +811,34 @@ logged with every checkpoint (`RS:84`).
 ---
 
 ## 8. Unit tests required before any training (`PROPOSAL`)
+**Implementation status (`FACT`; revision 2).** Implemented tests: `tests/test_g3_residual.py` (13) and
+`tests/test_g3_env.py` (7, of which 2 are `G3_SLOW` episodes), all on seed 29900; the dependency probe's 5 tests in
+`experiments/G3_env/deps_probe/test_asym_ac.py`. P-150 records these 20 tests passing with the slow tier enabled (`62e38c0`).
+Coverage of the IDs below:
+
+| ID | Status | Where |
+|---|---|---|
+| E1 | implemented (one U move; and a 3-move episode through the environment) | `test_b0_identity`; `test_zero_episode_equals_hook_and_g2` |
+| E2, E5, E6 | implemented for one U move with B1 (U2 counts not exercised) | `test_window_hold_and_tail` |
+| E3, E4 | implemented (scene); NaN handling not tested | `test_frames_signs_and_bounds`, `test_zero_residual_setpoints_bit_identical` |
+| E7 | partly: latch in the scene; jam termination through the environment | `test_guard_latch`; `test_train_mode_terminates_on_guard_stop` |
+| E8 | implemented for the P-148 bound (+1.5° clear of the stall rule) | `test_j7_full_bound_stays_clear_of_g2_stall_guard` |
+| E9, E10, E16–E19 | not implemented (E19 has nothing to compare under the child-process bridge, §3.7) | — |
+| O1, P1, P2 | in the dependency probe on toy spaces, not on the G3 spaces | `test_asym_ac.py` |
+| O2 | partly: AST whitelist scan of the actor builder | `test_actor_observation_source_reads_no_cube_state` |
+| O3 | implemented (scene) | `test_actor_observation_ignores_cube_state` |
+| O4 | shapes only (57, 22) | `test_spaces` |
+| O5–O7 | not implemented | — |
+| R1, R4 | implemented (synthetic) | `test_shaping_telescopes`, `test_unwrap_through_180` |
+| R2, R3, R5–R7 | not implemented | — |
+| H1, T-all (T6 only) | partly | `test_train_mode_terminates_on_guard_stop` |
+| H2–H6 | not implemented | — |
+| M1 | positive path only (no uninstall negative control) | `test_magnet_counter_and_integrity_under_subclass` |
+| P3 | not implemented | — |
+| X1 | not implemented as a G3 test | — |
+
 **Run rules:**
-- Every test runs on development seeds 29800–29999.
+- Every test runs on development seeds 29800–29999. (**Updated:** 29900–29999; G4 keeps 29800–29899, §7.)
 - The scene tests require the robot model, as G2's do, and run with `G2_REQUIRE_SCENE=1` so a skip fails (P-138).
 - No test edits a frozen file. Test X1 checks this.
 
@@ -536,12 +847,12 @@ logged with every checkpoint (`RS:84`).
 |---|---|---|
 | E1 | **B0 bit-identity.** For U, U′ and U2 on a development seed: G2's unmodified `TR.run_seq` vs the G3 path with a ≡ 0 (both the Gymnasium thread path and the evaluation path), with every observation hook active | every record field identical except `wall_s`, including `final_qpos_sha256` (`TA:909`), every per-move value and the magnet counts. Positive control: a ≡ 0 except one component at 1e-6 at one decision changes the hash |
 | E2 | Pre-window identity | for random actions, the state hash at the first window step equals B0's: the residual cannot act before P3 |
-| E3 | Bounds and clipping | a = ±1 gives exactly ±3 mm, ±2° per component and ±3°; values beyond [−1, 1] are clipped; NaN or inf raises and voids the episode |
+| E3 | Bounds and clipping | a = ±1 gives exactly ±3 mm, ±2° per component and ±3° (**Updated:** ±1.5°); values beyond [−1, 1] are clipped; NaN or inf raises and voids the episode (see §3.2's deviation note for evaluation) |
 | E4 | Frames and signs | +1 on a[0], a[1] or a[2] moves the effective `p_d` by +3 mm along e1, e2 or e3 in W. +1 on a[3] rotates `a_d` right-handed about e1. +1 on a[5] moves the effective J7 target further in the commanded roll direction for U **and** U′ |
 | E5 | Hold and decision count | the policy is called exactly at window steps 0, 100, …; 65 (U, U′) and 85 (U2) calls, or the exact counts measured and recorded; the residual is constant between calls |
 | E6 | Outside the window | the residual is 0 in P0–P2; held in P7; cosine to 0 over P8; 0 after |
 | E7 | Guard latch | jam configuration (`JAM_BLOCK`, `TA:102`) with a ≡ +1: the latch fires on the same physics step as G2's freeze (`TA:794`); from then on Δq7 = 0. In a normal roll the latch never fires |
-| E8 | Stall interaction (Q2) | a constant Δψ of 2.5° in P5 trips G2's stall guard; 1.5° does not. This measures the effective bound |
+| E8 | Stall interaction (Q2) | a constant Δψ of 2.5° in P5 trips G2's stall guard; 1.5° does not. This measures the effective bound (**Updated:** the bound is now 1.5°, P-148 (3); the implemented test checks only that the full 1.5° stays clear) |
 | E9 | Determinism | the same seed and action sequence give identical records twice in one process and across two processes |
 | E10 | One environment per process | building a second scene in the process is refused (C4; P-130) |
 
@@ -551,7 +862,7 @@ logged with every checkpoint (`RS:84`).
 | O1 | **Actor output is independent of privileged input** | with the critic fields replaced by random values (and by NaN), the actor's deterministic action is bit-identical. Positive control: the Q-value changes |
 | O2 | **The actor observation contains no cube state** | the actor builder runs on a recording proxy of `MjData` and `TwoArm`. It touches only the whitelisted arrays and indices (§4.1): no cube joint address, cube body pose, `contact`, readout or `acc` key |
 | O3 | **Cube scramble** (as `test_controllers_ignore_cube_state`, `tests/test_scored_g2.py:665`) | scrambling every cube joint state in a copy of the data leaves the actor observation bit-identical. Positive control: the critic observation changes |
-| O4 | Shapes and ranges | `Dict` shapes (57, 29), float32, finite, inside the clip range over B0 rollouts on 3 development seeds × 3 moves |
+| O4 | Shapes and ranges | `Dict` shapes (57, 29) (**Updated:** (57, 22)), float32, finite, inside the clip range over B0 rollouts on 3 development seeds × 3 moves |
 | O5 | Pose-error frame | a known arm displacement gives the expected sign and size of the T-frame error |
 | O6 | F/T stream | the 20 Hz mean equals the mean of the 10 samples of that interval; the tare equals the P2 mean; the noise σ is 0.01 N·m (χ² check); `TwoArm.ft_rng`'s state is unchanged by the environment (also covered by E1) |
 | O7 | Phase and fraction | the phase one-hot follows §2.2 on the nominal schedule and moves to hold after a guard latch |
@@ -583,8 +894,8 @@ logged with every checkpoint (`RS:84`).
 |---|---|---|
 | M1 | **Magnet counter still enforced** | normal episodes have `steps_without_magnet_force = 0` and `steps = sim_steps = round(t/dt)`. Positive control: uninstalling the callback mid-episode (the P-130 failure) → T3 and a failed classification |
 | E16 | Model audit | the G3 scene's `model_audit` is clean and identical to G2's; the subclass adds no model element |
-| E17 | Classification identity | the environment's success equals `TR._seq_reasons(rec, 1) == []` on the same record; G2's tests still pass at HEAD |
-| E18 | Seed guards | training refuses 40000–49999; the evaluator refuses everything outside 41000–42999 |
+| E17 | Classification identity | the environment's success equals `TR._seq_reasons(rec, 1) == []` (**Updated:** `_seq_reasons(rec, 3)`) on the same record; G2's tests still pass at HEAD |
+| E18 | Seed guards | training refuses 40000–49999; the evaluator refuses everything outside 41000–42999 (**Note:** the code's guard is per named block, `RA.check_seed`; the evaluation banks are not in the code yet, §7) |
 | E19 | Same hook, both modes | for a fixed action sequence, the Gymnasium path and the evaluation path give identical records |
 | P1 | Zero-initialised residual | a freshly built SAC (and PPO) policy's deterministic action is exactly 0, so its first evaluation equals B0 (E1) |
 | P2 | Asymmetric gradients | the actor loss's gradient with respect to the critic-only inputs is exactly 0 |
@@ -594,6 +905,28 @@ logged with every checkpoint (`RS:84`).
 ---
 
 ## 9. Open questions for the user
+**Status (revision 2).** "Answered" means a user decision, cited. "Implemented as proposed" is a `FACT` about the code,
+not an approval; those questions stay open until the user decides.
+
+| Q | Status |
+|---|---|
+| Q1 Window | open; implemented as proposed (P3–P6, P7 hold, P8 cosine; `RA:259-273`) |
+| Q2 J7 bound vs stall rule | **answered: ±1.5° (P-148 (3))**; stall rule unchanged |
+| Q3 Axis box or disk | open; implemented as the box (`RA:63`, `RA:271`) |
+| Q4 Hold or interpolation | open; implemented as zero-order hold |
+| Q5 Moves per episode | **answered: 3 U-family moves (P-148 (2))** |
+| Q6 Offsets vs exact G2 success | **answered in effect by P-148 (1)**: S varies the misalignment only, so success is exact G2 success; starts failing G2's start rules are voided (the screened rule is wider than P-148's wording, §2.1) |
+| Q7 F/T noise and gravity compensation | open; implemented σ_F = 0.1 N (`ASSUMPTION`), tare only |
+| Q8 Reward weights and energy | open; implemented with the proposed weights as placeholders; energy not rewarded |
+| Q9 Arm A in the actor | open; implemented (included) |
+| Q10 Checks on in training | open; implemented (G2's full trial and checks run in every training episode) |
+| Q11 Seed blocks | open as a whole; the development blocks are implemented (§7); P-151 decides that training starts are pre-screened once and reused; the evaluation blocks and the "final checkpoint, no selection" rule await the pre-registration |
+| Q12 Run-time substitution | open; implemented (`RA:450-476`) |
+| Q13 B1 form | open; implemented as i.i.d. per decision |
+| Q14 Termination asymmetry | open; implemented (train: early on T3–T7; eval: never early; T1/T2 deviation, §5.3) |
+
+The revision-1 questions follow unchanged.
+
 1. **Q1 Window.** The residual acts from the start of closing to the open command (P3–P6), is held in P7 and ramped out
    in P8. Approve, or include P2 (settle) and P1 (approach)?
 2. **Q2 J7 residual and the stall rule.** The proposal keeps G2's stall rule on the nominal command. The effective J7
@@ -636,4 +969,33 @@ logged with every checkpoint (`RS:84`).
 - The layer angle has no camera source before G5. The actor is evaluated without it, and its J7 angle is the only proxy
   (D3).
 - The stress distribution, the bounds and the reward weights are not yet set. They depend on D24, the bound pilot and
-  the B0/B1 pilot.
+  the B0/B1 pilot. (**Updated:** the stress distribution is set by P-148 (1) and the J7 bound by P-148 (3). The
+  position and axis bounds stand as D2 set them; no B1 bound pilot has run. The reward weights are still
+  placeholders.)
+- **Revision 2 additions:**
+  - 3-move episodes: one failed move fails the episode, and the terminal ±5 is shared by three moves (§2.3, §6).
+  - The start screening removes the hardest starts (start-sequence penetration at 5.5–6°, D24 follow-up) from every
+    bank, so results hold only for screened starts.
+  - D25's NumPy magnet callback is decided for G3 (P-148 (4)) but not wired in. Until it is, G3 runs G2's magnet code
+    unchanged.
+  - T9 (watchdog) and E10 (second-scene refusal) are not implemented.
+
+## 11. Places where the code and this document still disagree (revision 2, for the user)
+1. **Start screening rule** wider than P-148's wording (all G2 start rules vs cubie penetration only) (§2.1).
+2. **Random streams** `[5, seed]` and `[6, seed]` instead of `[3, seed, 0]` and `[3, seed, 3]` (§2.1).
+3. **Banks cannot cross starts with moves**; the 3-move sequence comes from the seed (§2.1).
+4. **Non-finite actions** void the episode in evaluation too, and `EP` does not count such episodes (§3.2).
+5. **T1/T2** end through G2's failing record, not as early `invalid` terminations (§5.3).
+6. **T9** not implemented (§5.3).
+7. **Prefill** drawn from the training sequence, not from a separate block; 10k transitions by default, not D4's
+   about 20k (§7).
+8. **P-151 pre-screening** of training starts not implemented in `TS` (§7).
+9. **First-move potential baseline** and **smoothness across moves** (minor reward details, §5.1).
+10. **Critic 22-D**, unclipped (§4.2). The revision-1 29-D design is not implemented.
+11. **D25 magnet callback** decided (P-148 (4)), not implemented (§0).
+12. **E19** has no meaning under the single child-process bridge (§3.7, §8).
+13. Files outside this document that are stale relative to the code (not edited here): `experiments/G3_env/residual/README.md`
+    still says development seeds 29800–29999, a ±3° J7 bound, a 3-field critic subset and "no Gymnasium wrapper";
+    `experiments/G3_env/env/README.md` line 4 says the trial runs "in a worker thread", while `ENV`'s docstring says a
+    child process; the `tests/test_g3_residual.py` docstring still describes a "J7-only residual at its full 3 deg
+    bound"; `RA`'s docstring says "the critic's 29-D observation" is not implemented.
