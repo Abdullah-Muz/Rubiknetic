@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/dev/Rubiknetic-wt-magnet
+configfile: pyproject.toml
+collected 13 items
+
+tests/test_g3_residual.py ....WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+....B0 hashes ac52b6c9ab6678cd6ef37149c5cdafa95e6eeedd791f715b4a0e8273d92f7c15 ac52b6c9ab6678cd6ef37149c5cdafa95e6eeedd791f715b4a0e8273d92f7c15
+.const: pass True [] j7 lag 0.8162615592593835
+.j7 full bound: pass True [] j7 lag 1.5687045655801328
+.B1: pass True [] latch None
+..
+
+=============================== warnings summary ===============================
+tests/test_g3_residual.py::test_zero_residual_setpoints_bit_identical
+  /mnt/c/dev/Rubiknetic-wt-magnet/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+    m = parent.compile()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 13 passed, 1 warning in 1530.32s (0:25:30) ==================
+exit 0

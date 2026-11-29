@@ -54,6 +54,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "experiments" / "E8_scored_g2"))
 import trials as TR  # noqa: E402  (imports experiments/D18_two_arm_m7/two_arm.py as module `two_arm`)
+sys.path.insert(0, str(HERE))
+import g3_magnets as GM  # noqa: E402  (D25's bit-identical NumPy magnet callback, G3 only: P-148 (4))
 
 TA = TR.TA
 LY = TA.LY
@@ -67,6 +69,12 @@ FT_OBS_EVERY = 10                         # 200 Hz wrist F/T samples for the obs
 FT_OBS_N = 10                             # samples per decision interval (mean and peak)
 FT_FORCE_NOISE, FT_TORQUE_NOISE = 0.1, TA.FT_NOISE   # N (ASSUMPTION, Q7) and N.m (as G2's tau_z noise)
 OBS_CLIP = 10.0
+# Magnet force callback of G3TwoArm (P-148 (4)): True = g3_magnets.FastApply (D25 "tuned", bit-identical to
+# MagnetSystem.apply), False = the original MagnetSystem.apply. Overridable per run (run_trial(fast_magnets=...),
+# RunConfig.fast_magnets); the plain G2 reference run (policy=None) always uses G2's own path, unchanged.
+# Default True on branch g3-d25-magnet (bit-identical evidence: magnet_equivalence.py, tests/test_g3_magnets.py);
+# whether this default is kept is the user's decision.
+FAST_MAGNETS = True
 # Seed blocks (G3 pre-registration skeleton §3 proposal; G4's handoff pilot keeps 29800-29899). Scored G2 seeds
 # 30000-30999 are never used. Validation/held-out/no-harm blocks are added with the pre-registration.
 SEED_BLOCKS = {"dev": (29900, 29999), "pilot": (50000, 50999), "pilot_train": (200000, 209999)}
@@ -136,6 +144,7 @@ class RunConfig:
     tail: str = "spec"            # "spec": hold in P7, cosine to 0 in P8; "zero": 0 from the open command
     trace: bool = True            # keep per-step traces (for tests and the npz dump)
     on_move_end: object = None    # optional callable(arm) at the end of every move (env reward bookkeeping)
+    fast_magnets: bool | None = None   # None = FAST_MAGNETS; True = g3_magnets.FastApply; False = MagnetSystem.apply
 
 
 _CONFIG: RunConfig | None = None  # set by run_trial() for the arm that TA.run builds (one environment per process)
@@ -165,7 +174,29 @@ class G3TwoArm(TA.TwoArm):
         self.moves_log: list[dict] = []
         self._tr: dict[str, list] = {k: [] for k in ("phase", "dp_T_mm", "v_deg", "tilt_deg", "dq7_deg")}
         self.obs_log, self.act_log = [], []
-        super().__init__(L, Hc, grip, mu)
+        self.fast_magnets = FAST_MAGNETS if cfg.fast_magnets is None else bool(cfg.fast_magnets)
+        self._fast_apply = None
+        # P-148 (4): the fast magnet callback is put in place where TwoArm builds the magnet system
+        # (hold.install_magnets, called once in TwoArm.__init__), i.e. before any simulation step and BEFORE TwoArm
+        # wraps ms.apply with its P-130 per-step counter, so the counter wraps the fast callback exactly as it
+        # wrapped the original. The module attribute is restored in all cases.
+        H = TA.H
+        install_orig = H.install_magnets
+
+        def _install(m, p):
+            ms = install_orig(m, p)
+            if self._fast_apply is not None:
+                raise RuntimeError("hold.install_magnets called twice while building one G3TwoArm")
+            self._fast_apply = GM.patch(ms)
+            return ms
+        if self.fast_magnets:
+            H.install_magnets = _install
+        try:
+            super().__init__(L, Hc, grip, mu)
+        finally:
+            H.install_magnets = install_orig
+        if self.fast_magnets and (self._fast_apply is None or self._fast_apply.ms is not self.ms):
+            raise RuntimeError("the fast magnet callback was not installed on this arm's magnet system")
         # task frame T from the NOMINAL grasp rotation only (spec §1.2); its third column is G2's a_d
         self.RBt = self.RB @ (LY.ROLL180 if self.info["ik"]["B"]["roll180"] else np.eye(3))
         assert np.array_equal(self.RBt[:, 2], self.a_d)
@@ -425,7 +456,8 @@ class G3TwoArm(TA.TwoArm):
     def summary(self) -> dict:
         tr = self.traces() if self.cfg.trace else None
         out = {"bounds": BOUNDS, "tail": self.cfg.tail, "policy": type(self.cfg.policy).__name__,
-               "control_steps": self._k, "moves": []}
+               "control_steps": self._k, "magnet_callback": GM.NAME if self.fast_magnets else "original",
+               "moves": []}
         for mv in self.moves_log:
             e = {k: mv.get(k) for k in ("move", "s", "n_roll", "win_len", "win_start_k", "win_end_k", "p8_k",
                                          "latch_k", "clipped", "state_sha256_at_window_start")}
@@ -449,10 +481,11 @@ def check_seed(seed: int, block: str = "dev") -> None:
 
 def run_trial(moves: str, seed: int, policy: ResidualPolicy | None, overrides: dict | None = None,
               tail: str = "spec", trace: bool = True, seed_block: str = "dev",
-              on_move_end=None) -> tuple[dict, G3TwoArm | None]:
+              on_move_end=None, fast_magnets: bool | None = None) -> tuple[dict, G3TwoArm | None]:
     """Runs G2's `trials.run_trial("seq", ...)` (start draw, configure, two_arm.run, G2's classification). With
     `policy=None` it is the plain G2 run (B0 reference); otherwise `two_arm.TwoArm` is bound to `G3TwoArm` for the
-    duration of the call. Returns G2's record (with an added "g3" summary when a policy is used) and the arm."""
+    duration of the call. `fast_magnets` (None = FAST_MAGNETS) selects G3TwoArm's magnet callback; it is ignored for
+    the plain G2 run. Returns G2's record (with an added "g3" summary when a policy is used) and the arm."""
     global _CONFIG
     check_seed(seed, seed_block)
     kw = {"seed": int(seed), "moves": moves, "overrides": dict(overrides or {})}
@@ -462,7 +495,8 @@ def run_trial(moves: str, seed: int, policy: ResidualPolicy | None, overrides: d
         finally:
             TR.MagnetSystem.uninstall()
     orig = TA.TwoArm
-    _CONFIG, _LAST[:] = RunConfig(policy=policy, seed=int(seed), tail=tail, trace=trace, on_move_end=on_move_end), []
+    _CONFIG, _LAST[:] = RunConfig(policy=policy, seed=int(seed), tail=tail, trace=trace, on_move_end=on_move_end,
+                                  fast_magnets=fast_magnets), []
     TA.TwoArm = G3TwoArm
     try:
         rec = TR.run_trial("seq", kw)
@@ -496,13 +530,17 @@ def main() -> None:
     ap.add_argument("--const", default=None, help="6 comma-separated values in [-1, 1] for --policy const")
     ap.add_argument("--bound", type=float, default=1.0, help="B1 action bound (fraction of the full bounds)")
     ap.add_argument("--tail", choices=("spec", "zero"), default="spec")
+    ap.add_argument("--magnets", choices=("default", "original", "fast"), default="default",
+                    help="G3TwoArm magnet callback (default: FAST_MAGNETS); ignored for --policy g2")
     ap.add_argument("--out", required=True)
     ap.add_argument("--trace", default=None, help=".npz path for the per-step residual traces")
     a = ap.parse_args()
     t = time.perf_counter()
-    rec, arm = run_trial(a.moves, a.seed, make_policy(a.policy, a.seed, a.const, a.bound), tail=a.tail)
+    fast = {"default": None, "original": False, "fast": True}[a.magnets]
+    rec, arm = run_trial(a.moves, a.seed, make_policy(a.policy, a.seed, a.const, a.bound), tail=a.tail,
+                         fast_magnets=fast)
     rec["g3_cli"] = {"policy": a.policy, "const": a.const, "bound": a.bound, "seed": a.seed, "moves": a.moves,
-                     "tail": a.tail, "process_wall_s": time.perf_counter() - t}
+                     "tail": a.tail, "magnets": a.magnets, "process_wall_s": time.perf_counter() - t}
     Path(a.out).write_text(json.dumps(rec, indent=1, default=float))
     if a.trace and arm is not None:
         np.savez_compressed(a.trace, **arm.traces())

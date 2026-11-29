@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/dev/Rubiknetic-wt-magnet
+configfile: pyproject.toml
+collected 7 items
+
+tests/test_g3_env.py .....zero episode: True [] return 6.861503964505747
+..
+
+======================== 7 passed in 2447.28s (0:40:47) ========================
+exit 0

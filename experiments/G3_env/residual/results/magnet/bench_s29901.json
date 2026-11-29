@@ -1,0 +1,147 @@
+{
+ "mode": "bench",
+ "seed": 29901,
+ "block": 300,
+ "rounds": 8,
+ "rows": [
+  {
+   "round": 0,
+   "callback": "original",
+   "step_us": 9226.82882664958,
+   "callback_us": 2970.019323111046
+  },
+  {
+   "round": 0,
+   "callback": "fast",
+   "step_us": 8512.387300046004,
+   "callback_us": 2384.438202910436
+  },
+  {
+   "round": 1,
+   "callback": "fast",
+   "step_us": 8331.306023367992,
+   "callback_us": 2264.358697187466
+  },
+  {
+   "round": 1,
+   "callback": "original",
+   "step_us": 9356.5374033642,
+   "callback_us": 2958.9361042599194
+  },
+  {
+   "round": 2,
+   "callback": "original",
+   "step_us": 10752.72137337985,
+   "callback_us": 3357.9375231056474
+  },
+  {
+   "round": 2,
+   "callback": "fast",
+   "step_us": 9118.843980055923,
+   "callback_us": 2480.793290111857
+  },
+  {
+   "round": 3,
+   "callback": "fast",
+   "step_us": 7671.1380333290435,
+   "callback_us": 2090.259390145851
+  },
+  {
+   "round": 3,
+   "callback": "original",
+   "step_us": 8864.139356689217,
+   "callback_us": 2879.3813109708326
+  },
+  {
+   "round": 4,
+   "callback": "original",
+   "step_us": 9428.587123402394,
+   "callback_us": 3031.230105649835
+  },
+  {
+   "round": 4,
+   "callback": "fast",
+   "step_us": 7881.22575332333,
+   "callback_us": 2210.3476906583337
+  },
+  {
+   "round": 5,
+   "callback": "fast",
+   "step_us": 8085.556893396037,
+   "callback_us": 2256.3915862701833
+  },
+  {
+   "round": 5,
+   "callback": "original",
+   "step_us": 7932.363683260823,
+   "callback_us": 2545.46237042329
+  },
+  {
+   "round": 6,
+   "callback": "original",
+   "step_us": 8231.831710048331,
+   "callback_us": 2640.806516962281
+  },
+  {
+   "round": 6,
+   "callback": "fast",
+   "step_us": 9239.687826678466,
+   "callback_us": 2605.200149215913
+  },
+  {
+   "round": 7,
+   "callback": "fast",
+   "step_us": 12628.826603274018,
+   "callback_us": 3669.8154526917883
+  },
+  {
+   "round": 7,
+   "callback": "original",
+   "step_us": 13735.742400070498,
+   "callback_us": 4625.528343312908
+  }
+ ],
+ "median": {
+  "original": {
+   "step_us": 9291.68311500689,
+   "callback_us": 2964.4777136854827
+  },
+  "fast": {
+   "step_us": 8421.846661706997,
+   "callback_us": 2324.398450048951
+  }
+ },
+ "speedup_step": 1.1032833401319122,
+ "speedup_callback": 1.275374156966527,
+ "magnet_stats": {
+  "steps": 12200,
+  "steps_without_magnet_force": 0,
+  "force_evaluations": 12203,
+  "sim_steps": 12200,
+  "max_near_tilt_deg": 2.060512014616658,
+  "near_perpendicular": 0,
+  "clamped_z": 0
+ },
+ "env": {
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "mujoco": "4.0.1",
+  "machine": "x86_64",
+  "node_cpu_count": 16,
+  "loadavg": [
+   9.73046875,
+   9.78369140625,
+   9.34619140625
+  ],
+  "fast_magnets_default": false,
+  "residual_arm": "/mnt/c/dev/Rubiknetic-wt-magnet/experiments/G3_env/residual/residual_arm.py",
+  "g3_magnets": "/mnt/c/dev/Rubiknetic-wt-magnet/experiments/G3_env/residual/g3_magnets.py",
+  "magnets": "/mnt/c/dev/Rubiknetic-wt-magnet/src/rubiknetic/cube_physics/magnets.py",
+  "loadavg_end": [
+   12.41552734375,
+   10.8671875,
+   9.81201171875
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/dev/Rubiknetic-wt-magnet
+configfile: pyproject.toml
+collected 6 items / 5 deselected / 1 selected
+
+tests/test_g3_magnets.py fast vs original: ac52b6c9ab6678cd6ef37149c5cdafa95e6eeedd791f715b4a0e8273d92f7c15 421.8508833310043 288.59125559200766
+.
+
+================= 1 passed, 5 deselected in 736.19s (0:12:16) ==================
+exit 0

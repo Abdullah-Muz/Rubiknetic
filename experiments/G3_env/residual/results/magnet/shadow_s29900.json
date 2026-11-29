@@ -1,0 +1,136 @@
+{
+ "mode": "shadow",
+ "seed": 29900,
+ "spec": {
+  "seed": 29900,
+  "mis_bound_deg": 4.985560597124744,
+  "overrides": {
+   "misalign_override": {
+    "U": -0.46273110442508436,
+    "D": 3.283848555831895,
+    "F": -0.45795474308747686,
+    "B": -3.382906275610388,
+    "L": 1.6470345383485085,
+    "R": -3.246027956969857
+   }
+  },
+  "moves": "U U2 U'"
+ },
+ "wall_s": 904.0868162520055,
+ "trajectory": {
+  "pass": true,
+  "fail_reasons": [],
+  "final_qpos_sha256": "413ec1cd3dd6034f70c96dd2fb239df8d2a9fa297d3a1620fbbe1eaf91c4881b",
+  "magnets": {
+   "steps": 42051,
+   "steps_without_magnet_force": 0,
+   "force_evaluations": 42054,
+   "sim_steps": 42051,
+   "max_near_tilt_deg": 1.4426004196961502,
+   "near_perpendicular": 0,
+   "clamped_z": 0
+  },
+  "magnet_callback": "original"
+ },
+ "per_call": {
+  "qfrc_generalized_force": {
+   "values": 4163346,
+   "values_bit_equal": 4163346,
+   "calls": 42054,
+   "calls_bit_equal": 42054,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "max_abs_reference": 0.043972116854725865,
+   "all_bit_identical": true
+  },
+  "stats_equal_calls": 42054,
+  "stats_unequal_calls": 0,
+  "first_stats_mismatch": null,
+  "final_stats_orig": {
+   "calls": 42054,
+   "clamped_z": 0,
+   "near_perpendicular": 0,
+   "max_force_N": 1.767615646979166,
+   "max_near_tilt_deg": 1.4426004196961502,
+   "list_rebuilds": 89,
+   "list_pairs": 187
+  },
+  "final_stats_fast": {
+   "calls": 42054,
+   "clamped_z": 0,
+   "near_perpendicular": 0,
+   "max_force_N": 1.767615646979166,
+   "max_near_tilt_deg": 1.4426004196961502,
+   "list_rebuilds": 89,
+   "list_pairs": 187
+  }
+ },
+ "poses": {
+  "big": {
+   "qfrc": {
+    "values": 29700,
+    "values_bit_equal": 29700,
+    "calls": 300,
+    "calls_bit_equal": 300,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_abs_reference": 43084413.76428522,
+    "all_bit_identical": true
+   },
+   "stats_equal": true,
+   "stats": {
+    "calls": 300,
+    "clamped_z": 1435,
+    "near_perpendicular": 1592,
+    "max_force_N": 1566733240.9876218,
+    "max_near_tilt_deg": 44.98581179281407,
+    "list_rebuilds": 300,
+    "list_pairs": 254
+   }
+  },
+  "small_steps": {
+   "qfrc": {
+    "values": 29700,
+    "values_bit_equal": 29700,
+    "calls": 300,
+    "calls_bit_equal": 300,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_abs_reference": 0.031559972884215005,
+    "all_bit_identical": true
+   },
+   "stats_equal": true,
+   "stats": {
+    "calls": 300,
+    "clamped_z": 0,
+    "near_perpendicular": 0,
+    "max_force_N": 2.769578716777863,
+    "max_near_tilt_deg": 1.5375194596609314,
+    "list_rebuilds": 1,
+    "list_pairs": 180
+   }
+  }
+ },
+ "env": {
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "mujoco": "4.0.1",
+  "machine": "x86_64",
+  "node_cpu_count": 16,
+  "loadavg": [
+   8.78271484375,
+   9.5517578125,
+   9.06640625
+  ],
+  "fast_magnets_default": false,
+  "residual_arm": "/mnt/c/dev/Rubiknetic-wt-magnet/experiments/G3_env/residual/residual_arm.py",
+  "g3_magnets": "/mnt/c/dev/Rubiknetic-wt-magnet/experiments/G3_env/residual/g3_magnets.py",
+  "magnets": "/mnt/c/dev/Rubiknetic-wt-magnet/src/rubiknetic/cube_physics/magnets.py",
+  "loadavg_end": [
+   13.28955078125,
+   13.45654296875,
+   11.4892578125
+  ]
+ }
+}

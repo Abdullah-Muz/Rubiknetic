@@ -115,7 +115,8 @@ def child_main(address: str, authkey_hex: str, spec_json: str, block: str) -> No
     try:
         rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn), spec["overrides"], tail="spec",
                               trace=False, seed_block=block,
-                              on_move_end=lambda arm: conn.send(("move_end", arm.privileged_observation())))
+                              on_move_end=lambda arm: conn.send(("move_end", arm.privileged_observation())),
+                              fast_magnets=spec.get("fast_magnets"))
         conn.send(("done", rec))
     except EpisodeAbort:
         conn.send(("aborted", None))
@@ -203,7 +204,7 @@ class G3Env(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, mode: str = "train", seed_block: str = "dev", seeds=None, weights: dict | None = None,
-                 max_void: int = 20, extra_overrides: dict | None = None):
+                 max_void: int = 20, extra_overrides: dict | None = None, fast_magnets: bool | None = None):
         assert mode in ("train", "eval")
         self.mode, self.block = mode, seed_block
         lo, hi = RA.SEED_BLOCKS[seed_block]
@@ -211,6 +212,7 @@ class G3Env(gym.Env):
         self.w = {**WEIGHTS, **(weights or {})}
         self.max_void = max_void
         self.extra_overrides = dict(extra_overrides or {})     # tests only (e.g. G2's jam block)
+        self.fast_magnets = fast_magnets                       # None = RA.FAST_MAGNETS (P-148 (4); residual_arm)
         self.action_space = spaces.Box(-1.0, 1.0, (6,), np.float32)
         self.observation_space = spaces.Dict({
             "actor": spaces.Box(-RA.OBS_CLIP, RA.OBS_CLIP, (RA.OBS_DIM,), np.float32),
@@ -234,6 +236,8 @@ class G3Env(gym.Env):
     def _spec_for(self, seed: int) -> dict:
         spec = self.episode_spec(seed)
         spec["overrides"].update(self.extra_overrides)
+        if self.fast_magnets is not None:                      # the child's magnet callback (absent = RA default)
+            spec["fast_magnets"] = bool(self.fast_magnets)
         return spec
 
     def _prefetch(self) -> None:
@@ -399,12 +403,15 @@ def main() -> None:
     ap.add_argument("--jam", action="store_true", help="G2's jam block (tests the guard termination)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--block", default="dev", choices=sorted(RA.SEED_BLOCKS))
+    ap.add_argument("--magnets", choices=("default", "original", "fast"), default="default",
+                    help="G3TwoArm magnet callback (default: residual_arm.FAST_MAGNETS)")
     a = ap.parse_args()
     if a.child:
         child_main(a.child, a.authkey, a.spec, a.block)
         return
     assert a.seed is not None and a.out is not None, "--seed and --out are required"
-    env = G3Env(mode=a.mode, seed_block=a.block, extra_overrides={"jam_block": True} if a.jam else None)
+    env = G3Env(mode=a.mode, seed_block=a.block, extra_overrides={"jam_block": True} if a.jam else None,
+                fast_magnets={"default": None, "original": False, "fast": True}[a.magnets])
     t0 = time.perf_counter()
     rng = np.random.default_rng([3, a.seed, 2])
     const = np.array([float(x) for x in a.const.split(",")])
