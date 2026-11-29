@@ -51,6 +51,7 @@ MUJOCO_LOG.TXT
 *.avi
 *.mkv
 *.gif
+!docs/media/*.gif
 
 # Raw datasets
 data/raw/
