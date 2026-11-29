@@ -4,7 +4,7 @@
 existed. Revision 2 brings the text in line with the user's later decisions (P-148 to P-151) and with the
 implementation that now exists as **unscored building blocks**: the residual hook
 (`experiments/G3_env/residual/residual_arm.py`), the Gymnasium environment (`experiments/G3_env/env/g3_env.py`,
-`f0c6c0c`), the B0-rate script (`experiments/G3_env/b0_rate/`, `62e38c0`, results `9d8104b`), the SAC pilot trainer and
+first committed `b57fc4d`, P-152; not `f0c6c0c`), the B0-rate script (`experiments/G3_env/b0_rate/`, `62e38c0`, results `9d8104b`), the SAC pilot trainer and
 evaluator (`experiments/G3_env/train/`, `6b0cdb3`), and their tests (`tests/test_g3_residual.py`,
 `tests/test_g3_env.py`). No simulation was run to write revision 2. No trained policy, scored run or SAC pilot result
 exists. It still specifies the environment that `experiments/PHASE_3_G3_DESIGN.md` §3 step 3 calls for, under D1–D5
@@ -71,8 +71,9 @@ follow-up); `experiments/G3_env/b0_rate/README.md` and `results/summary.json`; `
   pre-registration (done: P-150).
 - P-148 (3) **J7 roll residual bound ±1.5°**, under G2's 2° stall guard (§3.1, §3.3).
 - P-148 (4) **D25's bit-identical NumPy magnet callback is adopted for G3 only**, with its equivalence tests. G1 and G2
-  frozen runs are untouched. **Decided, not yet implemented** (`FACT`: no file under `experiments/G3_env/` imports
-  `experiments/D25_magnet_speedup/fast_magnets.py`; the G3 hook runs G2's own magnet system through `TR.run_trial`).
+  frozen runs are untouched. **Implemented and approved as G3's default (P-153)** on branch `g3-d25-magnet`
+  (`2556cda`, `experiments/G3_env/residual/g3_magnets.py`, flag `FAST_MAGNETS`); bit-identical to G2's callback on every
+  state and trajectory checked. Merged into main only after the SAC pilot; **the pilot runs G2's magnet code** (`FACT`).
 - P-149 **Dependencies pinned:** stable-baselines3 2.9.2, gymnasium 1.4.0, torch 2.15.0 (CPU index), in the `rl`
   dependency group of `pyproject.toml`; existing pins unchanged.
 - P-150 **B0 in the P-148 format and throughput** (unscored, pilot seeds 50000–50039): 33 scored episodes, 24 pass, 9
@@ -976,8 +977,8 @@ The revision-1 questions follow unchanged.
   - 3-move episodes: one failed move fails the episode, and the terminal ±5 is shared by three moves (§2.3, §6).
   - The start screening removes the hardest starts (start-sequence penetration at 5.5–6°, D24 follow-up) from every
     bank, so results hold only for screened starts.
-  - D25's NumPy magnet callback is decided for G3 (P-148 (4)) but not wired in. Until it is, G3 runs G2's magnet code
-    unchanged.
+  - D25's NumPy magnet callback is approved as G3's default (P-153) but merged only after the SAC pilot, which runs
+    G2's magnet code unchanged (bit-identical results either way, P-153).
   - T9 (watchdog) and E10 (second-scene refusal) are not implemented.
 
 ## 11. Places where the code and this document still disagree (revision 2, for the user)
@@ -992,7 +993,7 @@ The revision-1 questions follow unchanged.
 8. **P-151 pre-screening** of training starts not implemented in `TS` (§7).
 9. **First-move potential baseline** and **smoothness across moves** (minor reward details, §5.1).
 10. **Critic 22-D**, unclipped (§4.2). The revision-1 29-D design is not implemented.
-11. **D25 magnet callback** decided (P-148 (4)), not implemented (§0).
+11. **D25 magnet callback** implemented on branch `g3-d25-magnet` and approved as default (P-153); merged after the pilot (§0).
 12. **E19** has no meaning under the single child-process bridge (§3.7, §8).
 13. Files outside this document that are stale relative to the code (not edited here): `experiments/G3_env/residual/README.md`
     still says development seeds 29800–29999, a ±3° J7 bound, a 3-field critic subset and "no Gymnasium wrapper";
