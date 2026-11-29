@@ -1,0 +1,433 @@
+"""G3 Gymnasium environment around the residual hook (UNSCORED building block; P-146, P-148).
+
+Each episode is ONE G2 trial of 3 U-family moves ("seq" kind, G2's own `trials.run_trial` with `two_arm.TwoArm`
+bound to `G3TwoArm`), run in its OWN child process (one trial per process, as G2's runner; MuJoCo's passive-force
+callback is process-global, P-130). The child blocks at every 20 Hz decision inside the residual window and sends the
+actor observation over a local socket; `step(action)` sends the action back. Outside the window the trial runs on
+its own (G2's schedule).
+
+Reset stalls (2026-11-28): SB3's SubprocVecEnv steps all environments in lockstep, so a 2-3 min start sequence in
+one environment's reset idled the others. In train mode with a seed iterator, the NEXT episode's child is launched as
+soon as the current episode starts; its start sequence runs in the background and it waits at its first decision,
+so reset is near-instant. The child is a plain subprocess (SubprocVecEnv workers are daemonic and may not use
+multiprocessing children). Episodes, seeds and results are unchanged by this.
+
+Decisions implemented (P-148):
+  - start conditions: G2's start draw, with every face's start misalignment overridden by U(-m, m), m ~ U(3, 6) deg,
+    drawn from the episode seed; everything else as G2;
+  - start screening: a start whose start sequence already fails G2's start rules (cubie penetration, judged contacts,
+    pre-t0 limits) before arm B acts is VOID: aborted at the first decision, no transitions, the next seed is drawn;
+  - 3 moves per episode, drawn uniformly from {U, U', U2} by the episode seed;
+  - J7 residual bound +-1.5 deg (in the hook).
+
+Observation: Dict(actor = the hook's 57-D vector, critic = 22-D privileged vector, see CRITIC_FIELDS). The actor
+network must only read "actor" (asymmetric actor-critic, P-146 D3; experiments/G3_env/deps_probe/asym_ac.py).
+
+Reward (PHASE_3_G3_ENV_SPEC.md §5.1, per decision k, over the physics interval after a_k):
+  r = w_prog dP - w_slip dS - w_rot dTheta - w_drift dD - w_ft max(0, (tau_peak - 0.5)/0.5) - w_a |a|^2/6
+      - w_da |a - a_prev|^2/24 + [terminal] R_end,   R_end = +5 if G2 passes the 3-move trial, else -5.
+  Potentials are per move, relative to the move start (0 there); the change from the last decision of a move to its
+  end (after the roll-back) is added at the next decision (or at the terminal step), so the shaping telescopes.
+
+Termination: "train" mode terminates early (R_end = -5) when G2 failure is certain (spec §5.3 T3-T7: magnet step
+missing, judged contact, cubie penetration > 0.5 mm, guard stop/latch, magnet tilt > 5 deg or a near-perpendicular
+pair); edit-audit / numerical failures end the trial inside G2 and give a failing record. "eval" mode never stops early.
+Harness exceptions are truncated, void episodes (T8). Not implemented yet: the wall-clock watchdog (T9).
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import traceback
+from multiprocessing.connection import Client, Listener
+from pathlib import Path
+
+import gymnasium as gym
+import numpy as np
+from gymnasium import spaces
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "residual"))
+import residual_arm as RA  # noqa: E402
+
+TR = RA.TR
+MOVES = ("U", "U'", "U2")
+PHI_STAR = {"U": -90.0, "U2": -180.0, "U'": 90.0}          # G2's nominal layer rotation (two_arm.py:826)
+WEIGHTS = {"prog": 1.0, "slip": 0.5, "rot": 0.5, "drift": 0.5, "ft": 0.05, "a": 0.01, "da": 0.01, "end": 5.0}
+MIS_RANGE = (3.0, 6.0)                                       # P-148: misalignment bound m ~ U(3, 6) deg per episode
+N_MOVES = 3                                                  # P-148
+FT_PEAK_IDX = sum(n for name, n in RA.OBS_FIELDS[:RA.OBS_FIELDS.index(("ft_peak_tz", 1))])
+CRITIC_FIELDS = (("phi_frac", 1), ("remaining_frac", 1), ("drift", 1), ("slip_vec", 3), ("rot_vec", 3),
+                 ("tip_force", 1), ("tool_torque", 1), ("pen", 2), ("contacts", 6), ("t0_offset", 1),
+                 ("mis_bound", 1), ("tilt", 1))
+CRITIC_DIM = sum(n for _, n in CRITIC_FIELDS)
+_ABORT = "ABORT"
+
+
+class VoidStart(Exception):
+    """eval mode, explicit start seed: the start fails G2's start rules before arm B acts (P-148 screening)."""
+
+
+class EpisodeAbort(Exception):
+    """Raised inside the trial (child process) to stop it early (void start, or certain failure in train mode)."""
+
+
+def _checks(arm) -> dict:
+    st = arm.magnet_stats()
+    acc = arm.acc
+    start = arm.start
+    start_reasons = (TR._contact_reasons("start", start.get("contacts", {}), cube_stand=False)
+                     + TR._pre_t0_reasons(start))
+    return {"start_reasons": start_reasons,
+            "magnet_missing": st["steps_without_magnet_force"] > 0 or st["sim_steps"] != st["steps"],
+            "contact": any(acc.get(k, 0) for k in ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand",
+                                                  "robot_block", "cube_stand")),
+            "pen": acc.get("pen_cubie", 0.0) > TR.PEN_MM,
+            "guard": bool(arm._latched),
+            "magnet_validity": st["max_near_tilt_deg"] > TR.MAGNET_TILT_MAX_DEG or st["near_perpendicular"] != 0}
+
+
+class _ChildBridge(RA.ResidualPolicy):
+    """Child side: blocks at every decision until the parent sends the action."""
+
+    def __init__(self, conn):
+        self.conn, self.move = conn, None
+
+    def reset(self, move: str) -> None:
+        self.move = move
+
+    def __call__(self, obs):
+        arm = RA._LAST[0]
+        self.conn.send(("obs", obs, arm.privileged_observation(), self.move, _checks(arm)))
+        a = self.conn.recv()
+        if isinstance(a, str) and a == _ABORT:
+            raise EpisodeAbort()
+        return a
+
+
+def child_main(address: str, authkey_hex: str, spec_json: str, block: str) -> None:
+    conn = Client(address, authkey=bytes.fromhex(authkey_hex))
+    spec = json.loads(spec_json)
+    try:
+        rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn), spec["overrides"], tail="spec",
+                              trace=False, seed_block=block,
+                              on_move_end=lambda arm: conn.send(("move_end", arm.privileged_observation())))
+        conn.send(("done", rec))
+    except EpisodeAbort:
+        conn.send(("aborted", None))
+    except Exception as e:  # noqa: BLE001  (T8: harness exception, a void episode)
+        try:
+            conn.send(("error", f"{type(e).__name__}: {e}\n{traceback.format_exc()}"))
+        except Exception:  # noqa: BLE001  (the parent is gone)
+            pass
+    finally:
+        conn.close()
+
+
+class _Episode:
+    """A trial in its own child process. The connection is accepted in a background thread at launch: the child's
+    authenticated handshake waits for the accept, so a lazy accept would hold the prefetched child back."""
+
+    def __init__(self, spec: dict, block: str):
+        self.spec = spec
+        key = os.urandom(16)
+        self.listener = Listener(family="AF_UNIX", authkey=key)
+        self.log = tempfile.NamedTemporaryFile(prefix="g3child_", suffix=".log", delete=False)
+        self.proc = subprocess.Popen(
+            [sys.executable, str(Path(__file__).resolve()), "--child", self.listener.address, "--authkey", key.hex(),
+             "--spec", json.dumps(spec), "--block", block],
+            env={**os.environ, "OMP_NUM_THREADS": "1"}, stdout=subprocess.DEVNULL, stderr=self.log)
+        self.conn = None
+        self._acc_err = None
+        self._acc = threading.Thread(target=self._do_accept, daemon=True)
+        self._acc.start()
+
+    def _do_accept(self):
+        try:
+            self.conn = self.listener.accept()
+        except Exception as e:  # noqa: BLE001  (listener closed before the child connected)
+            self._acc_err = e
+
+    def _accept(self):
+        self._acc.join()
+        if self.conn is None:
+            raise OSError(f"child did not connect: {self._acc_err}")
+        return self.conn
+
+    def recv(self):
+        try:
+            return self._accept().recv()
+        except (EOFError, OSError) as e:
+            return ("error", f"child connection lost: {e}; log {self.log.name}")
+
+    def send(self, a) -> None:
+        self._accept().send(a)
+
+    def stop(self) -> None:
+        self._acc.join(timeout=5)
+        if self.proc.poll() is None and self.conn is not None:
+            try:
+                self.conn.send(_ABORT)
+            except (OSError, EOFError):
+                pass
+        try:
+            self.proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait()
+        self.close()
+        self._acc.join(timeout=5)
+
+    def close(self) -> None:
+        for x in (self.conn, self.listener):
+            try:
+                if x is not None:
+                    x.close()
+            except OSError:
+                pass
+        self.log.close()
+        try:
+            os.unlink(self.log.name)
+        except OSError:
+            pass
+
+
+class G3Env(gym.Env):
+    """mode: "train" (early termination on certain failure) or "eval" (never early). seed_block: a key of
+    RA.SEED_BLOCKS; start seeds are taken in order from `seeds` (an iterable) or, if None, from the block in order."""
+
+    metadata = {"render_modes": []}
+
+    def __init__(self, mode: str = "train", seed_block: str = "dev", seeds=None, weights: dict | None = None,
+                 max_void: int = 20, extra_overrides: dict | None = None):
+        assert mode in ("train", "eval")
+        self.mode, self.block = mode, seed_block
+        lo, hi = RA.SEED_BLOCKS[seed_block]
+        self._seeds = iter(seeds if seeds is not None else range(lo, hi + 1))
+        self.w = {**WEIGHTS, **(weights or {})}
+        self.max_void = max_void
+        self.extra_overrides = dict(extra_overrides or {})     # tests only (e.g. G2's jam block)
+        self.action_space = spaces.Box(-1.0, 1.0, (6,), np.float32)
+        self.observation_space = spaces.Dict({
+            "actor": spaces.Box(-RA.OBS_CLIP, RA.OBS_CLIP, (RA.OBS_DIM,), np.float32),
+            "critic": spaces.Box(-np.inf, np.inf, (CRITIC_DIM,), np.float32)})
+        self._cur: _Episode | None = None
+        self._next: _Episode | None = None
+        self._move_end: list = []
+        self.void_log: list[dict] = []
+        self.episode_info: dict = {}
+
+    # ---- episode setup ------------------------------------------------------------------------------------------------
+    @staticmethod
+    def episode_spec(seed: int) -> dict:
+        """Start overrides and the move sequence of an episode, from its seed only (G3 streams [5, seed] and [6, seed])."""
+        rng = np.random.default_rng([5, int(seed)])
+        m = float(rng.uniform(*MIS_RANGE))
+        mis = {f: float(rng.uniform(-m, m)) for f in ("U", "D", "F", "B", "L", "R")}
+        moves = " ".join(np.random.default_rng([6, int(seed)]).choice(MOVES, size=N_MOVES).tolist())
+        return {"seed": int(seed), "mis_bound_deg": m, "overrides": {"misalign_override": mis}, "moves": moves}
+
+    def _spec_for(self, seed: int) -> dict:
+        spec = self.episode_spec(seed)
+        spec["overrides"].update(self.extra_overrides)
+        return spec
+
+    def _prefetch(self) -> None:
+        """Train mode: launch the next episode's child now, so its start sequence runs in the background."""
+        if self.mode == "train" and self._next is None:
+            s = next(self._seeds, None)
+            if s is not None:
+                self._next = _Episode(self._spec_for(s), self.block)
+
+    def _stop_current(self) -> None:
+        if self._cur is not None:
+            self._cur.stop()
+            self._cur = None
+
+    def _recv_decision(self, ep: _Episode):
+        """The next decision / end message; move-end snapshots in between are queued for the reward."""
+        while True:
+            msg = ep.recv()
+            if msg[0] == "move_end":
+                self._move_end.append(msg[1])
+                continue
+            return msg
+
+    # ---- potentials and observations ------------------------------------------------------------------------------------
+    def _potentials(self, priv: dict, move: str) -> dict:
+        phi = self._unwrap(priv["layer_angle_deg"])
+        star = PHI_STAR[move]
+        return {"P": 1.0 - min(abs(star - phi) / abs(star), 2.0), "S": priv["core_slip_mm"] / 1.0,
+                "R": priv["core_rot_deg"] / 2.0, "D": priv["drift_deg"] / 1.0, "phi": phi}
+
+    def _unwrap(self, ang: float) -> float:
+        prev = self._phi_raw
+        if prev is None:
+            self._phi = ang
+        else:
+            self._phi += (ang - prev + 180.0) % 360.0 - 180.0
+        self._phi_raw = ang
+        return self._phi
+
+    def _critic(self, priv: dict, pot: dict, move: str) -> np.ndarray:
+        star = PHI_STAR[move]
+        v = [pot["phi"] / abs(star), (star - pot["phi"]) / abs(star), priv["drift_deg"] / 1.0,
+             *np.asarray(priv["core_slip_vec_mm"]) / 1.0, *np.asarray(priv["core_rot_vec_deg"]) / 2.0,
+             priv["tip_force_N"] / 20.0, priv["tool_torque_Nm"] / 0.5,
+             priv["pen_cubie_mm"] / 0.5, priv["pen_pad_mm"] / 0.5, *priv["contacts"],
+             priv["t0_offset_mm"] / 3.0, (self._spec["mis_bound_deg"] - 4.5) / 1.5, priv["max_near_tilt_deg"] / 5.0]
+        out = np.asarray(v, np.float32)
+        assert out.shape == (CRITIC_DIM,)
+        return out
+
+    def _shaping(self, p0: dict, p1: dict) -> float:
+        w = self.w
+        return (w["prog"] * (p1["P"] - p0["P"]) - w["slip"] * (p1["S"] - p0["S"]) - w["rot"] * (p1["R"] - p0["R"])
+                - w["drift"] * (p1["D"] - p0["D"]))
+
+    def _flush_move_ends(self) -> float:
+        """Shaping from the last decision of each finished move to its end (after the roll-back)."""
+        r = 0.0
+        while self._move_end:
+            priv = self._move_end.pop(0)
+            p_end = self._potentials(priv, self._cur_move)
+            r += self._shaping(self._last_pot, p_end)
+            self._last_pot, self._cur_move, self._phi_raw = None, None, None
+        return r
+
+    # ---- Gymnasium API ------------------------------------------------------------------------------------------------
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        self._stop_current()
+        explicit = (options or {}).get("start_seed")
+        for _ in range(self.max_void + 1):
+            if explicit is not None:
+                ep = _Episode(self._spec_for(explicit), self.block)
+            else:
+                ep, self._next = self._next, None
+                if ep is None:
+                    ep = _Episode(self._spec_for(next(self._seeds)), self.block)
+            s, self._spec = ep.spec["seed"], ep.spec
+            self._move_end = []
+            msg = self._recv_decision(ep)
+            if msg[0] != "obs":                                   # ended before any decision: harness fault
+                self.void_log.append({"seed": s, "why": msg[0], "detail": str(msg[1])[:500]})
+                ep.stop()
+                if explicit is not None:
+                    raise RuntimeError(f"start {s}: {msg}")
+                continue
+            _, obs, priv, move, checks = msg
+            if checks["start_reasons"]:                           # P-148 screening: void start, no transitions
+                self.void_log.append({"seed": s, "why": "start screening", "detail": checks["start_reasons"]})
+                ep.stop()
+                if explicit is not None:
+                    raise VoidStart(f"start {s}: {checks['start_reasons']}")
+                continue
+            self._cur = ep
+            self._prefetch()
+            self._cur_move, self._last_pot, self._phi_raw, self._phi = move, None, None, 0.0
+            self._prev_a, self._n = np.zeros(6), 0
+            pot = self._potentials(priv, move)
+            self._last_pot = pot
+            self.episode_info = {"seed": s, "moves": self._spec["moves"], "mis_bound_deg": self._spec["mis_bound_deg"],
+                                 "void_before": len(self.void_log)}
+            return {"actor": obs, "critic": self._critic(priv, pot, move)}, {"seed": s}
+        raise RuntimeError(f"{self.max_void + 1} void starts in a row: {self.void_log[-3:]}")
+
+    def step(self, action):
+        a = np.clip(np.asarray(action, np.float64).reshape(6), -1.0, 1.0)
+        pen_a = self.w["a"] * float(a @ a) / 6.0 + self.w["da"] * float((a - self._prev_a) @ (a - self._prev_a)) / 24.0
+        self._prev_a = a
+        self._n += 1
+        self._cur.send(a)
+        msg = self._recv_decision(self._cur)
+        r = self._flush_move_ends() - pen_a
+        if msg[0] == "obs":
+            _, obs, priv, move, checks = msg
+            if move != self._cur_move or self._last_pot is None:   # first decision of a new move
+                self._cur_move, self._phi_raw, self._phi = move, None, 0.0
+                self._last_pot = {"P": 0.0, "S": 0.0, "R": 0.0, "D": 0.0, "phi": 0.0}
+            pot = self._potentials(priv, move)
+            r += self._shaping(self._last_pot, pot)
+            self._last_pot = pot
+            tau = float(obs[FT_PEAK_IDX]) * TR.FT_STOP
+            r -= self.w["ft"] * max(0.0, (tau - 0.5) / 0.5)
+            critic = self._critic(priv, pot, move)
+            if self.mode == "train":
+                why = [k for k in ("magnet_missing", "contact", "pen", "guard", "magnet_validity") if checks[k]]
+                if why:                                            # G2 failure is certain: terminate now
+                    self._stop_current()
+                    return ({"actor": obs, "critic": critic}, r - self.w["end"], True, False,
+                            {**self.episode_info, "early_terminal": why, "decisions": self._n})
+            return {"actor": obs, "critic": critic}, r, False, False, {}
+        last = {"actor": np.zeros(RA.OBS_DIM, np.float32), "critic": np.zeros(CRITIC_DIM, np.float32)}
+        if msg[0] == "done":
+            rec = msg[1]
+            self._stop_current()
+            r += self.w["end"] if rec["pass"] else -self.w["end"]
+            return last, r, True, False, {**self.episode_info, "g2_pass": bool(rec["pass"]),
+                                          "fail_reasons": rec["fail_reasons"], "decisions": self._n,
+                                          "final_qpos_sha256": rec.get("final_qpos_sha256")}
+        self._stop_current()
+        self.void_log.append({"seed": self.episode_info.get("seed"), "why": msg[0], "detail": str(msg[1])[:500]})
+        return last, r, False, True, {**self.episode_info, "void": msg[0], "decisions": self._n}
+
+    def close(self):
+        self._stop_current()
+        if self._next is not None:
+            self._next.stop()
+            self._next = None
+
+
+# ---- one episode from the command line (tests run it in a fresh process) ------------------------------------------------
+def main() -> None:
+    import argparse
+    import json
+    import time
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--child", help=argparse.SUPPRESS)
+    ap.add_argument("--authkey", help=argparse.SUPPRESS)
+    ap.add_argument("--spec", help=argparse.SUPPRESS)
+    ap.add_argument("--seed", type=int)
+    ap.add_argument("--mode", choices=("train", "eval"), default="eval")
+    ap.add_argument("--policy", choices=("zero", "random", "const"), default="zero")
+    ap.add_argument("--const", default="0,0,0,0,0,0")
+    ap.add_argument("--jam", action="store_true", help="G2's jam block (tests the guard termination)")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--block", default="dev", choices=sorted(RA.SEED_BLOCKS))
+    a = ap.parse_args()
+    if a.child:
+        child_main(a.child, a.authkey, a.spec, a.block)
+        return
+    assert a.seed is not None and a.out is not None, "--seed and --out are required"
+    env = G3Env(mode=a.mode, seed_block=a.block, extra_overrides={"jam_block": True} if a.jam else None)
+    t0 = time.perf_counter()
+    rng = np.random.default_rng([3, a.seed, 2])
+    const = np.array([float(x) for x in a.const.split(",")])
+    out = {"seed": a.seed, "mode": a.mode, "policy": a.policy, "rewards": [], "critic_first": None}
+    try:
+        obs, info = env.reset(options={"start_seed": a.seed})
+        out["critic_first"] = obs["critic"].tolist()
+        done = False
+        while not done:
+            act = {"zero": np.zeros(6), "const": const, "random": rng.uniform(-1, 1, 6)}[a.policy]
+            obs, r, term, trunc, info = env.step(act)
+            out["rewards"].append(r)
+            done = term or trunc
+        out.update({"terminated": term, "truncated": trunc, "info": info})
+    except VoidStart as e:
+        out["void_start"] = str(e)
+    finally:
+        env.close()
+    out["episode_spec"] = env.episode_spec(a.seed)
+    out["wall_s"] = time.perf_counter() - t0
+    a.out.write_text(json.dumps(out, indent=1, default=str))
+    print(json.dumps({k: out.get(k) for k in ("terminated", "truncated", "void_start", "wall_s")}, default=str))
+
+
+if __name__ == "__main__":
+    main()
