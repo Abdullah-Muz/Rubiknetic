@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE.parent / "env"))
 sys.path.insert(0, str(HERE.parent / "deps_probe"))
 
 
-def make_env(rank: int, n_envs: int, block: str):
+def make_env(rank: int, n_envs: int, block: str, prefetch: int = 1):
     def _init():
         import os
         os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -36,7 +36,7 @@ def make_env(rank: int, n_envs: int, block: str):
         torch.set_num_threads(1)
         import g3_env as E
         lo, hi = E.RA.SEED_BLOCKS[block]
-        return E.G3Env(mode="train", seed_block=block, seeds=range(lo + rank, hi + 1, n_envs))
+        return E.G3Env(mode="train", seed_block=block, seeds=range(lo + rank, hi + 1, n_envs), prefetch=prefetch)
     return _init
 
 
@@ -53,6 +53,9 @@ def main() -> None:
     ap.add_argument("--gamma", type=float, default=0.995,
                     help="discount; 0.995 (horizon ~200 decisions) because an episode is ~215 decisions and the G2 "
                          "pass/fail reward comes at its end (0.99^215 = 0.11)")
+    ap.add_argument("--prefetch", type=int, default=1,
+                    help="G3 episodes kept launched ahead per environment (one ~0.5 GB MuJoCo process each; timing "
+                         "only, results unchanged)")
     a = ap.parse_args()
 
     import numpy as np
@@ -74,7 +77,7 @@ def main() -> None:
            "torch_threads_learner": torch.get_num_threads(), "worker_threads": 1, "started": time.time()}
     (a.out / "config.json").write_text(json.dumps(cfg, indent=1))
 
-    env = SubprocVecEnv([make_env(i, a.n_envs, a.block) for i in range(a.n_envs)], start_method="spawn")
+    env = SubprocVecEnv([make_env(i, a.n_envs, a.block, a.prefetch) for i in range(a.n_envs)], start_method="spawn")
     model = SAC(AsymmetricSACPolicy, env, seed=a.seed, learning_rate=3e-4, buffer_size=300_000, batch_size=256,
                 gamma=a.gamma, tau=0.005, train_freq=1, gradient_steps=a.n_envs, learning_starts=0,
                 ent_coef="auto", device="cpu", verbose=0,

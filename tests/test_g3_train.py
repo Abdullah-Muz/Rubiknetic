@@ -272,3 +272,22 @@ def test_resume_rejects_changed_settings(sac_reference):
         T.main(["--resume", str(sac_reference), "--n-envs", "4"])
     with pytest.raises(SystemExit):
         T.main(SAC_ARGS + ["--vec", "dummy", "--out", str(sac_reference)])   # never overwrites a run
+
+
+def test_prefetch_argument(sac_reference, tmp_path):
+    """--prefetch (default 1) reaches the run arguments; it may be changed on --resume (timing only), and a run saved
+    before the option existed resumes with the default."""
+    args, _ = T.resolve_args(T.parse_args(["--algo", "sac", "--out", str(tmp_path / "a")]))
+    assert args["prefetch"] == 1
+    args, _ = T.resolve_args(T.parse_args(["--algo", "sac", "--out", str(tmp_path / "b"), "--prefetch", "0"]))
+    assert args["prefetch"] == 0
+    args, _ = T.resolve_args(T.parse_args(["--resume", str(sac_reference), "--prefetch", "2"]))
+    assert args["prefetch"] == 2
+    cfg = json.loads((sac_reference / "config.json").read_text())
+    old = tmp_path / "old"
+    import shutil
+    shutil.copytree(sac_reference, old)
+    del cfg["args"]["prefetch"]
+    (old / "config.json").write_text(json.dumps(cfg))
+    args, _ = T.resolve_args(T.parse_args(["--resume", str(old)]))
+    assert args["prefetch"] == 1

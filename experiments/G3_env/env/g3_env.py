@@ -7,10 +7,17 @@ actor observation over a local socket; `step(action)` sends the action back. Out
 its own (G2's schedule).
 
 Reset stalls (2026-11-28): SB3's SubprocVecEnv steps all environments in lockstep, so a 2-3 min start sequence in
-one environment's reset idled the others. In train mode with a seed iterator, the NEXT episode's child is launched as
-soon as the current episode starts; its start sequence runs in the background and it waits at its first decision,
-so reset is near-instant. The child is a plain subprocess (SubprocVecEnv workers are daemonic and may not use
-multiprocessing children). Episodes, seeds and results are unchanged by this.
+one environment's reset idled the others. In train mode the next `prefetch` (default 1) episodes' children are kept
+launched ahead, in seed order; their start sequences run in the background and each waits at its first decision, so
+reset is near-instant. A prefetched child whose start sequence has finished is screened while the current episode
+runs: a void one is aborted at once (its process exits, freeing its memory) and the next seed is launched in its
+place, so with prefetch 1 a void next start found during the episode is replaced in the background and reset still
+falls through to a warm (or partly warm) start; its void_log entry is written only when reset reaches it, in seed
+order, so void_log and episode_info["void_before"] are exactly as without prefetch. (prefetch K > 1 also covers a
+void start that is screened only at reset, at K + 1 processes per environment; default 1 for memory: 8 environments
+x (K + 1) children of ~0.5 GB.) Children are plain subprocesses (SubprocVecEnv workers are daemonic and may not use multiprocessing
+children); one that is still in its start sequence when discarded (close) is killed. Episodes, seeds, seed order
+and results are unchanged by this; only timing (and memory: one MuJoCo process per prefetched episode) changes.
 
 Decisions implemented (P-148):
   - start conditions: G2's start draw, with every face's start misalignment overridden by U(-m, m), m ~ U(3, 6) deg,
@@ -38,11 +45,13 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import traceback
+from collections import deque
 from multiprocessing.connection import Client, Listener
 from pathlib import Path
 
@@ -131,58 +140,100 @@ def child_main(address: str, authkey_hex: str, spec_json: str, block: str) -> No
 
 
 class _Episode:
-    """A trial in its own child process. The connection is accepted in a background thread at launch: the child's
-    authenticated handshake waits for the accept, so a lazy accept would hold the prefetched child back."""
+    """A trial in its own child process. A background thread accepts the connection at launch (the child's
+    authenticated handshake waits for the accept, so a lazy accept would hold a prefetched child back) and then
+    receives the child's FIRST message (sent when its start sequence is over), so a prefetched episode can be screened
+    without blocking (`ready()`, `first()`). `recv()` returns that first message, then the following ones in order."""
 
     def __init__(self, spec: dict, block: str):
         self.spec = spec
+        self.void: dict | None = None        # set by G3Env when screened void while queued (void_log entry sans seed)
+        self.screened = False
         key = os.urandom(16)
         self.listener = Listener(family="AF_UNIX", authkey=key)
         self.log = tempfile.NamedTemporaryFile(prefix="g3child_", suffix=".log", delete=False)
         self.proc = subprocess.Popen(
-            [sys.executable, str(Path(__file__).resolve()), "--child", self.listener.address, "--authkey", key.hex(),
-             "--spec", json.dumps(spec), "--block", block],
+            self._child_cmd(self.listener.address, key, spec, block),
             env={**os.environ, "OMP_NUM_THREADS": "1"}, stdout=subprocess.DEVNULL, stderr=self.log)
         self.conn = None
         self._acc_err = None
+        self._first = None
+        self._first_taken = False
         self._acc = threading.Thread(target=self._do_accept, daemon=True)
         self._acc.start()
+
+    @staticmethod
+    def _child_cmd(address: str, key: bytes, spec: dict, block: str) -> list:
+        return [sys.executable, str(Path(__file__).resolve()), "--child", address, "--authkey", key.hex(),
+                "--spec", json.dumps(spec), "--block", block]
 
     def _do_accept(self):
         try:
             self.conn = self.listener.accept()
         except Exception as e:  # noqa: BLE001  (listener closed before the child connected)
             self._acc_err = e
+            return
+        try:
+            self._first = self.conn.recv()
+        except (EOFError, OSError) as e:
+            self._first = ("error", f"child connection lost: {e}; log {self.log.name}")
 
-    def _accept(self):
+    def ready(self) -> bool:
+        """The first message has arrived (or the child is gone): first() will not block."""
+        return not self._acc.is_alive()
+
+    def first(self):
+        """The child's first message (blocks until it arrives)."""
         self._acc.join()
         if self.conn is None:
-            raise OSError(f"child did not connect: {self._acc_err}")
-        return self.conn
+            return ("error", f"child connection lost: child did not connect: {self._acc_err}; log {self.log.name}")
+        return self._first
 
     def recv(self):
+        if not self._first_taken:
+            self._first_taken = True
+            return self.first()
         try:
-            return self._accept().recv()
+            return self.conn.recv()
         except (EOFError, OSError) as e:
             return ("error", f"child connection lost: {e}; log {self.log.name}")
 
     def send(self, a) -> None:
-        self._accept().send(a)
+        self._acc.join()
+        if self.conn is None:
+            raise OSError(f"child did not connect: {self._acc_err}")
+        self.conn.send(a)
 
-    def stop(self) -> None:
-        self._acc.join(timeout=5)
-        if self.proc.poll() is None and self.conn is not None:
+    def abort(self) -> None:
+        """Non-blocking: tell a child waiting at its first decision to stop (it exits; stop() reaps it later)."""
+        if self.ready() and self.conn is not None and self.proc.poll() is None:
             try:
                 self.conn.send(_ABORT)
             except (OSError, EOFError):
                 pass
-        try:
-            self.proc.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            self.proc.kill()
-            self.proc.wait()
+
+    def stop(self) -> None:
+        if self.proc.poll() is None:
+            if self.ready() and self.conn is not None:
+                # past its start sequence: it stops at its next decision (a queued or void one waits at its first)
+                self.abort()
+                try:
+                    self.proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    self.proc.kill()
+                    self.proc.wait()
+            else:
+                # still in its start sequence (a prefetched episode that is discarded): nothing in it is kept
+                self.proc.kill()
+                self.proc.wait()
+        if self._acc.is_alive() and self.conn is None:
+            # the child died before connecting: wake the accept so the thread ends (close() alone does not on Linux)
+            try:
+                self.listener._listener._socket.shutdown(socket.SHUT_RDWR)
+            except (AttributeError, OSError):
+                pass
+        self._acc.join(timeout=5)        # with the child gone, a pending recv returns EOF
         self.close()
-        self._acc.join(timeout=5)
 
     def close(self) -> None:
         for x in (self.conn, self.listener):
@@ -200,16 +251,21 @@ class _Episode:
 
 class G3Env(gym.Env):
     """mode: "train" (early termination on certain failure) or "eval" (never early). seed_block: a key of
-    RA.SEED_BLOCKS; start seeds are taken in order from `seeds` (an iterable) or, if None, from the block in order."""
+    RA.SEED_BLOCKS; start seeds are taken in order from `seeds` (an iterable) or, if None, from the block in order.
+    prefetch: train mode only, the number of upcoming episodes (not known to be void) kept launched ahead (default 1;
+    0 = none; eval mode never prefetches). Each is one MuJoCo child process (~0.5 GB resident)."""
 
     metadata = {"render_modes": []}
+    _episode_cls = None                  # tests may substitute a stub child class; None = this module's _Episode
 
     def __init__(self, mode: str = "train", seed_block: str = "dev", seeds=None, weights: dict | None = None,
                  max_void: int = 20, extra_overrides: dict | None = None, fast_magnets: bool | None = None,
-                 tail: str = "spec"):
+                 tail: str = "spec", prefetch: int = 1):
         assert mode in ("train", "eval") and tail in RA.TAILS
+        assert int(prefetch) >= 0
         self.tail = tail                                       # residual after the roll (P-154; "spec" = P-146 D2)
         self.mode, self.block = mode, seed_block
+        self.prefetch = int(prefetch) if mode == "train" else 0
         lo, hi = RA.SEED_BLOCKS[seed_block]
         self._seeds = iter(seeds if seeds is not None else range(lo, hi + 1))
         self.w = {**WEIGHTS, **(weights or {})}
@@ -221,7 +277,7 @@ class G3Env(gym.Env):
             "actor": spaces.Box(-RA.OBS_CLIP, RA.OBS_CLIP, (RA.OBS_DIM,), np.float32),
             "critic": spaces.Box(-np.inf, np.inf, (CRITIC_DIM,), np.float32)})
         self._cur: _Episode | None = None
-        self._next: _Episode | None = None
+        self._queue: deque[_Episode] = deque()                   # prefetched episodes, in seed order
         self._move_end: list = []
         self.void_log: list[dict] = []
         self.episode_info: dict = {}
@@ -245,12 +301,40 @@ class G3Env(gym.Env):
             spec["tail"] = self.tail
         return spec
 
-    def _prefetch(self) -> None:
-        """Train mode: launch the next episode's child now, so its start sequence runs in the background."""
-        if self.mode == "train" and self._next is None:
+    def _launch(self, seed: int) -> _Episode:
+        return (self._episode_cls or _Episode)(self._spec_for(seed), self.block)   # looked up at call time
+
+    def _top_up(self) -> None:
+        """Train mode: keep `prefetch` upcoming episodes not known to be void launched ahead, drawing seeds in order."""
+        while self.prefetch and sum(ep.void is None for ep in self._queue) < self.prefetch:
             s = next(self._seeds, None)
-            if s is not None:
-                self._next = _Episode(self._spec_for(s), self.block)
+            if s is None:
+                return
+            self._queue.append(self._launch(s))
+
+    @staticmethod
+    def _void_reason(msg) -> dict | None:
+        """The void_log entry (without the seed) if an episode's first message makes it void, else None."""
+        if msg[0] == "obs":
+            reasons = msg[4]["start_reasons"]
+            return {"why": "start screening", "detail": reasons} if reasons else None
+        if msg[0] == "move_end":                                  # not a decision yet: reset decides
+            return None
+        return {"why": msg[0], "detail": str(msg[1])[:500]}        # ended before any decision: harness fault
+
+    def _screen_queue(self) -> None:
+        """Screen prefetched episodes whose start sequence is over. A void one is aborted now (its process exits) and
+        replaced by the next seed; its void_log entry is written when reset reaches it (seed order unchanged)."""
+        void = False
+        for ep in self._queue:
+            if not ep.screened and ep.ready():
+                ep.screened = True
+                ep.void = self._void_reason(ep.first())
+                if ep.void is not None:
+                    ep.abort()
+                    void = True
+        if void:
+            self._top_up()
 
     def _stop_current(self) -> None:
         if self._cur is not None:
@@ -315,13 +399,16 @@ class G3Env(gym.Env):
         explicit = (options or {}).get("start_seed")
         for _ in range(self.max_void + 1):
             if explicit is not None:
-                ep = _Episode(self._spec_for(explicit), self.block)
+                ep = self._launch(explicit)
             else:
-                ep, self._next = self._next, None
-                if ep is None:
-                    ep = _Episode(self._spec_for(next(self._seeds)), self.block)
+                ep = self._queue.popleft() if self._queue else self._launch(next(self._seeds))
+                self._top_up()                                    # the next ones warm up while this one starts
             s, self._spec = ep.spec["seed"], ep.spec
             self._move_end = []
+            if getattr(ep, "void", None) is not None:             # screened void while it was queued
+                self.void_log.append({"seed": s, **ep.void})
+                ep.stop()
+                continue
             msg = self._recv_decision(ep)
             if msg[0] != "obs":                                   # ended before any decision: harness fault
                 self.void_log.append({"seed": s, "why": msg[0], "detail": str(msg[1])[:500]})
@@ -337,7 +424,6 @@ class G3Env(gym.Env):
                     raise VoidStart(f"start {s}: {checks['start_reasons']}")
                 continue
             self._cur = ep
-            self._prefetch()
             self._cur_move, self._last_pot, self._phi_raw, self._phi = move, None, None, 0.0
             self._prev_a, self._n = np.zeros(6), 0
             pot = self._potentials(priv, move)
@@ -352,6 +438,8 @@ class G3Env(gym.Env):
         pen_a = self.w["a"] * float(a @ a) / 6.0 + self.w["da"] * float((a - self._prev_a) @ (a - self._prev_a)) / 24.0
         self._prev_a = a
         self._n += 1
+        if self._queue:
+            self._screen_queue()
         self._cur.send(a)
         msg = self._recv_decision(self._cur)
         r = self._flush_move_ends() - pen_a
@@ -386,10 +474,17 @@ class G3Env(gym.Env):
         return last, r, False, True, {**self.episode_info, "void": msg[0], "decisions": self._n}
 
     def close(self):
-        self._stop_current()
-        if self._next is not None:
-            self._next.stop()
-            self._next = None
+        """Stops the current episode's child and every prefetched one (killed if still in its start sequence)."""
+        eps = ([self._cur] if self._cur is not None else []) + list(self._queue)
+        self._cur = None
+        self._queue.clear()
+        for ep in eps:
+            try:
+                ep.stop()
+            except Exception:  # noqa: BLE001  (never leave a child behind)
+                if ep.proc.poll() is None:
+                    ep.proc.kill()
+                    ep.proc.wait()
 
 
 # ---- one episode from the command line (tests run it in a fresh process) ------------------------------------------------
