@@ -10,8 +10,9 @@ user). Commit `62e38c0`.
 - **7 of 40 starts void (17.5 %)**, screened out before arm B acts:
   - cubie penetration at setup;
   - t0 offset 3.03–3.04 mm (just over G2's 3 mm limit).
-- **Every failure is core rotation > 2° in a move** (G2's per-move limit), often from the first move. Totals reached
-  2.05–3.50°.
+- **Every failure is excess core rotation:** 8 of 9 exceed G2's 2° per-move limit (often from the first move); seed
+  50010 fails only the trial-level total (2.09° > 2°). Totals reached 2.05–3.50°. (Corrected 2026-11-28 after the G3
+  document review; DECISION_LOG P-150 says "every failure core rotation > 2 deg in a move", which is true for 8 of 9.)
 
 | Misalignment bound m | n | B0 pass | B0 fail |
 |---|---|---|---|

@@ -8,7 +8,7 @@ Three tiers:
     cube state (O3), the guard latch;
   * simulation (G3_SLOW=1; ~25 min measured on a shared CPU): five full one-move G2 trials, each in a FRESH subprocess, run one after the
     other: plain G2, the zero residual (B0 identity, E1), a constant residual (positive control, bounds), a J7-only
-    residual at its full 3 deg bound (G2's 2 deg stall rule, Q2) and B1 (random; window and hold, E2, E5, E6).
+    residual at its full bound (1.5 deg since P-148; 3 deg tripped G2's stall rule) (G2's 2 deg stall rule, Q2) and B1 (random; window and hold, E2, E5, E6).
     Every G3 record must keep G2's magnet counter (steps_without_magnet_force == 0) and integrity checks.
 """
 from __future__ import annotations

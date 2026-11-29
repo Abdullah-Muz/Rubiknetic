@@ -29,7 +29,7 @@ only from `privileged_observation()`, for a future critic; it is never passed to
 the full state for test diagnostics only (state hashes), never for control.
 
 Not implemented here (later, after the user's decisions): Gymnasium wrapper and inversion of control, the critic's
-29-D observation, rewards, termination, SB3. See README.md.
+the critic observation, rewards, termination and SB3 live in ../env/g3_env.py (22-D critic). See README.md.
 
 Usage (WSL, one simulation process at a time):
   python residual_arm.py --seed 29900 --moves U --policy g2    --out rec_g2.json          # plain G2 (reference)

@@ -1,5 +1,11 @@
 # G3 building block 1: bounded setpoint residual on G2's controller (UNSCORED)
 
+> **Update (2026-11-28, P-148/P-149):** since this README was written, the J7 bound is **±1.5°** (P-148; the +3°
+> test below now checks the full bound stays clear of the stall guard), the development seeds are **29900–29999**
+> (`SEED_BLOCKS`; G4 keeps 29800–29899), `privileged_observation()` returns the fuller critic set used by the
+> Gymnasium environment in `../env/` (which now exists), and a move-end hook feeds its reward. The tables below
+> describe the original building block; the tests in `tests/test_g3_residual.py` are current.
+
 **Status:** development code and tests only. No training, no reward, no Gymnasium environment, no learned policy.
 Spec: `experiments/PHASE_3_G3_ENV_SPEC.md` (DRAFT; §2.2, §3, §4.1, §8), decisions P-146 (D2, D3). Development seeds
 29800–29999 only; the runner refuses anything else. No G2 frozen file (`experiments/E8_scored_g2/run.py`

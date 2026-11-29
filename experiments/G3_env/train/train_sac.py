@@ -50,6 +50,9 @@ def main() -> None:
     ap.add_argument("--block", default="pilot_train")
     ap.add_argument("--ckpt", type=int, default=25_000)
     ap.add_argument("--log-std", type=float, default=-1.0, help="initial actor log-std bias (exploration spread)")
+    ap.add_argument("--gamma", type=float, default=0.995,
+                    help="discount; 0.995 (horizon ~200 decisions) because an episode is ~215 decisions and the G2 "
+                         "pass/fail reward comes at its end (0.99^215 = 0.11)")
     a = ap.parse_args()
 
     import numpy as np
@@ -73,7 +76,7 @@ def main() -> None:
 
     env = SubprocVecEnv([make_env(i, a.n_envs, a.block) for i in range(a.n_envs)], start_method="spawn")
     model = SAC(AsymmetricSACPolicy, env, seed=a.seed, learning_rate=3e-4, buffer_size=300_000, batch_size=256,
-                gamma=0.99, tau=0.005, train_freq=1, gradient_steps=a.n_envs, learning_starts=0,
+                gamma=a.gamma, tau=0.005, train_freq=1, gradient_steps=a.n_envs, learning_starts=0,
                 ent_coef="auto", device="cpu", verbose=0,
                 policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"), net_arch=[256, 256],
                                    critic_layer_norm=True, zero_init_actor_mean=True, actor_log_std_bias=a.log_std))
