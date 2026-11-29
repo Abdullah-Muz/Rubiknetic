@@ -1,0 +1,274 @@
+"""Tests for the G3 trainer `experiments/G3_env/train/train.py` (pause/resume, SAC and PPO).
+
+Toy environment only (`train_envs.ToyG3Env`: Dict obs {"actor": 57, "critic": 22}, 6-D action, 10-step episodes);
+the MuJoCo scene is never built. At most 2 worker processes. Skipped when gymnasium / stable_baselines3 / torch are
+not installed (CI's default install lacks the `rl` group). Run in WSL:
+
+    OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -m pytest -q tests/test_g3_train.py
+"""
+from __future__ import annotations
+
+import csv
+import json
+import pickle
+import signal
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("gymnasium")
+pytest.importorskip("stable_baselines3")
+th = pytest.importorskip("torch")
+
+import numpy as np  # noqa: E402
+
+TRAIN_DIR = Path(__file__).resolve().parents[1] / "experiments" / "G3_env" / "train"
+sys.path.insert(0, str(TRAIN_DIR))
+th.set_num_threads(1)
+
+import train as T  # noqa: E402
+import train_envs as TE  # noqa: E402
+from stable_baselines3 import PPO, SAC  # noqa: E402
+from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
+from stable_baselines3.common.vec_env import DummyVecEnv  # noqa: E402
+
+# 2 envs x 10-step episodes in lockstep: every 20 timesteps all episodes end together (an "episode boundary").
+COMMON = ["--env", "toy", "--n-envs", "2", "--seed", "3", "--buffer-size", "2000", "--batch-size", "32",
+          "--net-arch", "32", "32", "--torch-threads", "1", "--ckpt", "0", "--block", "toy"]
+SAC_ARGS = ["--algo", "sac", "--steps", "160", "--prefill", "40", "--save-every", "40"] + COMMON
+PPO_ARGS = ["--algo", "ppo", "--steps", "60", "--prefill", "0", "--ppo-n-steps", "10", "--ppo-epochs", "2",
+            "--save-every", "20"] + COMMON + ["--batch-size", "20"]
+
+
+# ------------------------------------------------------------------------------------------------- helpers
+def _equal(x, y, path="") -> None:
+    if isinstance(x, th.Tensor):
+        assert th.equal(x, y), f"tensor differs at {path}"
+    elif isinstance(x, np.ndarray):
+        assert np.array_equal(x, y), f"array differs at {path}"
+    elif isinstance(x, dict):
+        assert x.keys() == y.keys(), path
+        for k in x:
+            _equal(x[k], y[k], f"{path}/{k}")
+    elif isinstance(x, (list, tuple)):
+        assert len(x) == len(y), path
+        for i, (u, v) in enumerate(zip(x, y)):
+            _equal(u, v, f"{path}[{i}]")
+    else:
+        assert x == y, f"{path}: {x!r} != {y!r}"
+
+
+def _latest(out: Path) -> Path:
+    return out / "resume" / (out / "resume" / "LATEST").read_text().strip()
+
+
+def _state(out: Path) -> dict:
+    return json.loads((_latest(out) / "state.json").read_text())
+
+
+def _rows(out: Path) -> list[list[str]]:
+    with open(out / "episodes.csv", newline="") as f:
+        rows = list(csv.reader(f))
+    assert rows[0] == T.EP_COLUMNS
+    return [r[:2] + r[3:] for r in rows[1:]]          # drop wall_s
+
+
+def _sac_snapshot(out: Path) -> dict:
+    m = SAC.load(str(_latest(out) / "model.zip"), device="cpu")
+    with open(_latest(out) / "replay_buffer.pkl", "rb") as f:
+        rb = pickle.load(f)
+    return {"policy": m.policy.state_dict(), "actor_opt": m.actor.optimizer.state_dict(),
+            "critic_opt": m.critic.optimizer.state_dict(), "ent_opt": m.ent_coef_optimizer.state_dict(),
+            "log_ent_coef": m.log_ent_coef.detach().clone(), "n_updates": m._n_updates,
+            "num_timesteps": m.num_timesteps,
+            "rb": {"obs": rb.observations, "next_obs": rb.next_observations, "actions": rb.actions,
+                   "rewards": rb.rewards, "dones": rb.dones, "timeouts": rb.timeouts, "pos": rb.pos,
+                   "full": rb.full}}
+
+
+def _ppo_snapshot(out: Path) -> dict:
+    m = PPO.load(str(_latest(out) / "model.zip"), device="cpu")
+    return {"policy": m.policy.state_dict(), "opt": m.policy.optimizer.state_dict(), "n_updates": m._n_updates,
+            "num_timesteps": m.num_timesteps}
+
+
+class RaiseSignalAt(BaseCallback):
+    """Sends SIGINT to THIS process (only) once num_timesteps reaches `at`: exercises the trainer's signal pause."""
+
+    def __init__(self, at: int):
+        super().__init__()
+        self.at, self.sent = at, False
+
+    def _on_step(self) -> bool:
+        if not self.sent and self.num_timesteps >= self.at:
+            self.sent = True
+            signal.raise_signal(signal.SIGINT)
+        return True
+
+
+@pytest.fixture(scope="module")
+def sac_reference(tmp_path_factory):
+    out = tmp_path_factory.mktemp("sac_ref") / "run"
+    res = T.main(SAC_ARGS + ["--vec", "dummy", "--out", str(out)])
+    assert res["status"] == "finished" and res["num_timesteps"] == 160
+    return out
+
+
+@pytest.fixture(scope="module")
+def ppo_reference(tmp_path_factory):
+    out = tmp_path_factory.mktemp("ppo_ref") / "run"
+    res = T.main(PPO_ARGS + ["--vec", "dummy", "--out", str(out)])
+    assert res["status"] == "finished" and res["num_timesteps"] == 60
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- tests
+def test_prefill_matches_asym_ac():
+    """train.prefill_steps stores exactly what asym_ac.prefill_replay_buffer (used by train_sac.py) stores."""
+    from asym_ac import prefill_replay_buffer
+    args = {**T.DEFAULTS, "algo": "sac", "n_envs": 2, "buffer_size": 500, "batch_size": 16, "net_arch": [16]}
+    bufs = []
+    for mode in ("asym", "train"):
+        venv = DummyVecEnv([lambda r=r: TE.build_toy_env(r, 2, "toy", None) for r in range(2)])
+        model = T.build_model(args, venv)
+        if mode == "asym":
+            prefill_replay_buffer(model, 45)
+        else:
+            T.prefill_steps(model, venv, venv.reset(), 23)       # ceil(45 / 2) vector steps
+        rb = model.replay_buffer
+        bufs.append((rb.pos, rb.observations, rb.next_observations, rb.actions, rb.rewards, rb.dones, rb.timeouts))
+        venv.close()
+    _equal(bufs[0], bufs[1])
+    assert bufs[0][0] == 23 and not np.any(bufs[0][3])          # 23 rows per env, all actions exactly 0
+
+
+def test_sac_resume_equals_uninterrupted(sac_reference, tmp_path):
+    """Pause in the pre-fill, then twice in learning (all at episode boundaries), resume each time: the final model,
+    optimizers, entropy coefficient, replay buffer, update count and episode log equal the uninterrupted run's."""
+    out = tmp_path / "run"
+    r = T.main(SAC_ARGS + ["--vec", "dummy", "--out", str(out), "--pause-at-prefill", "20"])
+    assert r["status"] == "paused" and r["prefill"] == 20 and r["num_timesteps"] == 0
+    st = _state(out)
+    assert st["phase"] == "prefill" and st["replay_buffer_size"] == 10 and st["in_progress_discarded_on_resume"] == []
+    r = T.main(["--resume", str(out), "--pause-at", "60"])
+    assert r["status"] == "paused" and r["num_timesteps"] == 60
+    st = _state(out)
+    assert st["replay_buffer_size"] == (40 + 60) // 2 and st["n_updates"] == 60
+    rows_at_pause = st["episodes_rows"]
+    r = T.main(["--resume", str(out), "--pause-at", "120"])
+    assert r["status"] == "paused" and r["num_timesteps"] == 120          # timestep count continued
+    assert _state(out)["episodes_rows"] > rows_at_pause
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished" and r["num_timesteps"] == 160
+
+    a, b = _sac_snapshot(sac_reference), _sac_snapshot(out)
+    assert b["rb"]["pos"] == (40 + 160) // 2
+    _equal(a, b)
+    assert _rows(sac_reference) == _rows(out)
+    seeds = [(row[2], row[3]) for row in _rows(out)]                       # (env, seed)
+    assert len(seeds) == len(set(seeds)), "duplicate episode in episodes.csv"
+    events = [json.loads(x)["event"] for x in (out / "resume_log.jsonl").read_text().splitlines()]
+    assert events.count("resume") == 3
+
+
+def test_sac_mid_episode_pause_skips_seed_and_truncates_log(tmp_path):
+    """Variable-length episodes, pause mid-episode: the in-progress episodes are abandoned and their seeds skipped,
+    rows written after the save (simulated crash) are removed on resume, nothing is duplicated, the buffer keeps
+    every stored transition and the timestep count continues."""
+    out = tmp_path / "run"
+    args = [x if x != "toy" else "toy_var" for x in SAC_ARGS[:-2]] + ["--block", "toy"]
+    assert "toy_var" in args
+    r = T.main(args + ["--vec", "dummy", "--out", str(out), "--pause-at", "34"])
+    assert r["status"] == "paused" and r["num_timesteps"] == 34
+    st = _state(out)
+    skipped = st["in_progress_discarded_on_resume"]
+    assert skipped, "the toy_var episodes should be mid-way at timestep 34"
+    for s in skipped:
+        assert st["next_seed"][s["env"]] == s["seed"] + 2                   # next seed of that env's sequence
+    with open(out / "episodes.csv", "a", newline="") as f:                   # rows written after the save
+        f.write("train,36,0.0,0,999999,U U U,4.0,True,0.0,10,,\r\n")
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished" and r["num_timesteps"] == 160
+    rows = _rows(out)
+    seeds = [int(row[3]) for row in rows]
+    assert 999999 not in seeds and len(seeds) == len(set(seeds))
+    for s in skipped:
+        assert s["seed"] not in seeds
+    ts = [int(row[1]) for row in rows if row[0] == "train"]
+    assert ts == sorted(ts) and ts[-1] <= 160
+    for env in ("0", "1"):                                                    # each env's seeds strictly increase
+        es = [int(row[3]) for row in rows if row[2] == env]
+        assert es == sorted(es) and all((s - 1000 - int(env)) % 2 == 0 for s in es)
+    assert _state(out)["replay_buffer_size"] == (40 + 160) // 2
+    ev = [json.loads(x) for x in (out / "resume_log.jsonl").read_text().splitlines()]
+    assert any(e["event"] == "truncated_episode_log" for e in ev)
+
+
+def test_sac_subproc_signal_pause_equals_uninterrupted(sac_reference, tmp_path):
+    """Real path: SubprocVecEnv (2 spawned workers). SIGINT (raised in this process only) at timestep 80 pauses at the
+    next clean point; the resumed run ends identical to the uninterrupted DummyVecEnv reference."""
+    out = tmp_path / "run"
+    before = signal.getsignal(signal.SIGINT)
+    r = T.Run(*T.resolve_args(T.parse_args(SAC_ARGS + ["--vec", "subproc", "--out", str(out)])),
+              callbacks=[RaiseSignalAt(80)]).run()
+    assert r["status"] == "paused" and r["num_timesteps"] == 80
+    assert signal.getsignal(signal.SIGINT) is before                       # trainer restored the handler
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished" and r["num_timesteps"] == 160
+    _equal(_sac_snapshot(sac_reference), _sac_snapshot(out))
+    assert _rows(sac_reference) == _rows(out)
+
+
+def test_ppo_init_and_budget():
+    args = {**T.DEFAULTS, "algo": "ppo", "n_envs": 2, "net_arch": [16], "batch_size": 16, "ppo_n_steps": 8,
+            "log_std": -1.5}
+    venv = DummyVecEnv([lambda r=r: TE.build_toy_env(r, 2, "toy", None) for r in range(2)])
+    m = T.build_model(args, venv)
+    assert not th.any(m.policy.action_net.weight) and not th.any(m.policy.action_net.bias)
+    assert th.allclose(m.policy.log_std, th.full((6,), -1.5))
+    assert m.policy.mlp_extractor.policy_net[0].in_features == 57               # actor reads "actor" only
+    assert m.policy.mlp_extractor.value_net[0].in_features == 57 + 22
+    venv.close()
+    assert T.ppo_budget(T.DEFAULTS | {"algo": "ppo"}) == 61_440                 # ceil(60000 / 2048) * 2048
+    assert T.ppo_budget(T.DEFAULTS | {"algo": "ppo", "ppo_match": "learn"}) == 51_200
+
+
+def test_ppo_train_save_load_and_resume(ppo_reference, tmp_path):
+    """PPO: pause at a rollout boundary (also an episode boundary), resume, finish: identical to the uninterrupted
+    run. The saved model loads as the asymmetric policy and acts with a NaN critic input."""
+    out = tmp_path / "run"
+    r = T.main(PPO_ARGS + ["--vec", "dummy", "--out", str(out), "--pause-at", "20"])
+    assert r["status"] == "paused" and r["num_timesteps"] == 20
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished" and r["num_timesteps"] == 60
+    _equal(_ppo_snapshot(ppo_reference), _ppo_snapshot(out))
+    assert _rows(ppo_reference) == _rows(out)
+    m = PPO.load(str(out / "final_model.zip"), device="cpu")
+    from asym_ac import AsymmetricActorCriticPolicy
+    assert isinstance(m.policy, AsymmetricActorCriticPolicy)
+    obs = {"actor": np.zeros(57, np.float32), "critic": np.full(22, np.nan, np.float32)}
+    act, _ = m.predict(obs, deterministic=True)
+    assert act.shape == (6,) and np.all(np.isfinite(act))
+
+
+def test_ppo_signal_mid_rollout_discards_partial_rollout(tmp_path):
+    out = tmp_path / "run"
+    r = T.Run(*T.resolve_args(T.parse_args(PPO_ARGS + ["--vec", "dummy", "--out", str(out)])),
+              callbacks=[RaiseSignalAt(30)]).run()
+    assert r["status"] == "paused" and r["num_timesteps"] == 20               # the partial 2nd rollout is undone
+    ev = [json.loads(x) for x in (out / "resume_log.jsonl").read_text().splitlines()]
+    d = [e for e in ev if e["event"] == "ppo_rollout_discarded"]
+    # the signal arrives at timestep 30; the next vector step (32) sees the flag and leaves the rollout
+    assert len(d) == 1 and d[0]["timesteps_discarded"] == 12
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished" and r["num_timesteps"] == 60
+    seeds = [(row[2], row[3]) for row in _rows(out)]
+    assert len(seeds) == len(set(seeds))
+
+
+def test_resume_rejects_changed_settings(sac_reference):
+    with pytest.raises(SystemExit):
+        T.main(["--resume", str(sac_reference), "--n-envs", "4"])
+    with pytest.raises(SystemExit):
+        T.main(SAC_ARGS + ["--vec", "dummy", "--out", str(sac_reference)])   # never overwrites a run

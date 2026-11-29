@@ -1,13 +1,14 @@
 """G3 trainer for SAC (B2) and PPO (B3) with pause/resume (UNSCORED tooling; P-146 D4/D5, P-151).
 
-`train_sac.py` (the pilot's script) is kept unchanged. This script builds the same environment (`train_envs.py`
-`build_g3_env` = train_sac's `make_env`), the same SAC model and the same per-episode CSV log, and adds PPO and
-pause/resume. See README.md in this folder.
+`train_sac.py` (the pilot's script) is kept as is and not imported. This script builds the same environment
+(`train_envs.py` `build_g3_env` = train_sac's `make_env`), the same SAC model and the same per-episode CSV log, and
+adds PPO and pause/resume. See README.md in this folder.
 
 SAC (B2) -- identical settings to train_sac.py
   AsymmetricSACPolicy (actor reads "actor"; critics read "actor" + "critic"; critic LayerNorm; actor mean zero-init;
-  actor log-std bias --log-std), lr 3e-4, buffer 300k, batch 256, gamma 0.99, tau 0.005, train_freq 1 vector step,
-  gradient_steps = n_envs (update-to-data ratio 1), learning_starts 0, ent_coef auto. The replay buffer is pre-filled
+  actor log-std bias --log-std), lr 3e-4, buffer 300k, batch 256, gamma --gamma (default 0.995, as train_sac.py
+  since c819ba6), tau 0.005, train_freq 1 vector step, gradient_steps = n_envs (update-to-data ratio 1),
+  learning_starts 0, ent_coef auto. The replay buffer is pre-filled
   with --prefill zero-residual (B0) transitions first (same loop as asym_ac.prefill_replay_buffer, made resumable).
 
 PPO (B3)
@@ -15,7 +16,7 @@ PPO (B3)
   residual exactly 0), explicit log_std_init = --log-std (default -1.0, the same number as SAC's log-std bias: initial
   spread sigma = e^-1 = 0.37 in normalised action units; SAC squashes tanh(N(0, 0.37)), PPO clips N(0, 0.37) to the
   box, so the initial exploration spreads match to within the tanh compression), net_arch pi [256, 256], vf [256, 256],
-  value-branch LayerNorm on (--ppo-vf-ln, mirrors SAC's critic LayerNorm), lr 3e-4, gamma 0.99 (as SAC), GAE 0.95,
+  value-branch LayerNorm on (--ppo-vf-ln, mirrors SAC's critic LayerNorm), lr 3e-4, gamma --gamma (as SAC), GAE 0.95,
   clip 0.2, n_epochs 10, minibatch 256 (as SAC's batch), n_steps 256 per environment (2048 transitions per update at
   8 environments), ent_coef 0, vf_coef 0.5, max_grad_norm 0.5; SB3's defaults otherwise (Tanh, orthogonal init).
   Matching rule (environment transitions): PPO's budget = SAC's --steps + --prefill (--ppo-match total, default),
@@ -85,6 +86,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--block", help="seed block [pilot_train]")
     ap.add_argument("--ckpt", type=int, help="keep a model snapshot every N learning timesteps [25000]")
     ap.add_argument("--log-std", type=float, help="SAC log-std bias / PPO log_std_init [-1.0]")
+    ap.add_argument("--gamma", type=float, help="discount, SAC and PPO [0.995, as train_sac.py]")
     ap.add_argument("--save-every", type=int, help="resume point every N transitions [5000]")
     ap.add_argument("--keep", type=int, help="resume points kept on disk [2]")
     ap.add_argument("--pause-at", type=int, help="pause (save and exit) once learning timesteps >= N")
@@ -103,7 +105,7 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 
 DEFAULTS = dict(steps=50_000, prefill=10_000, n_envs=8, seed=0, block="pilot_train", ckpt=25_000, log_std=-1.0,
-                save_every=5_000, keep=2, pause_at=None, pause_at_prefill=None, env="g3", vec="subproc",
+                gamma=0.995, save_every=5_000, keep=2, pause_at=None, pause_at_prefill=None, env="g3", vec="subproc",
                 torch_threads=2, buffer_size=300_000, batch_size=256, net_arch=[256, 256], ppo_n_steps=256,
                 ppo_epochs=10, ppo_match="total", ppo_vf_ln=True)
 
@@ -238,13 +240,13 @@ def build_model(args: dict, venv):
     arch = list(args["net_arch"])
     if args["algo"] == "sac":
         return SAC(AsymmetricSACPolicy, venv, seed=args["seed"], learning_rate=3e-4, buffer_size=args["buffer_size"],
-                   batch_size=args["batch_size"], gamma=0.99, tau=0.005, train_freq=1, gradient_steps=args["n_envs"],
-                   learning_starts=0, ent_coef="auto", device="cpu", verbose=0,
+                   batch_size=args["batch_size"], gamma=args["gamma"], tau=0.005, train_freq=1,
+                   gradient_steps=args["n_envs"], learning_starts=0, ent_coef="auto", device="cpu", verbose=0,
                    policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"), net_arch=arch,
                                       critic_layer_norm=True, zero_init_actor_mean=True,
                                       actor_log_std_bias=args["log_std"]))
     return PPO(AsymmetricActorCriticPolicy, venv, seed=args["seed"], learning_rate=3e-4, n_steps=args["ppo_n_steps"],
-               batch_size=args["batch_size"], n_epochs=args["ppo_epochs"], gamma=0.99, gae_lambda=0.95,
+               batch_size=args["batch_size"], n_epochs=args["ppo_epochs"], gamma=args["gamma"], gae_lambda=0.95,
                clip_range=0.2, ent_coef=0.0, vf_coef=0.5, max_grad_norm=0.5, device="cpu", verbose=0,
                policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"),
                                   net_arch=dict(pi=arch, vf=arch), vf_layer_norm=args["ppo_vf_ln"],
