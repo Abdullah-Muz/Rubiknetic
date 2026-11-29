@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/dev/Rubiknetic-wt-magnet
+configfile: pyproject.toml
+collected 6 items
+
+tests/test_g3_magnets.py ...WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+.WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+.s
+
+=============================== warnings summary ===============================
+tests/test_g3_magnets.py::test_random_poses_bit_identical_on_two_arm_model
+tests/test_g3_magnets.py::test_g3twoarm_fast_wiring_counter_and_state
+  /mnt/c/dev/Rubiknetic-wt-magnet/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+    m = parent.compile()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============= 5 passed, 1 skipped, 2 warnings in 225.62s (0:03:45) =============
+exit 0
