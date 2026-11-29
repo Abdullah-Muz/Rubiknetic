@@ -14,9 +14,10 @@ locked G3 design decisions (P-146 D2 bounds and window, P-148 episode format, en
 
 | | B0 (zero residual) | SAC, stochastic, training seeds | SAC 50k deterministic, pilot seeds | SAC 30k deterministic, pilot seeds |
 |---|---|---|---|---|
-| G2 pass | prefill 32/41 (78 %); pilot seeds 24/33 (73 %, P-150) | 75/236 (32 %); by quarter 29 / 22 / 34 / 42 % | EVAL_50K | EVAL_30K |
+| G2 pass | prefill 32/41 (78 %); pilot seeds 24/33 (73 %, P-150) | 75/236 (32 %); by quarter 29 / 22 / 34 / 42 % | 7/33 (21 %) vs B0 24/33 on the same seeds; 0 B0 failures fixed, 17 B0 passes broken; exact McNemar p = 1.5e-5 | 12/33 (36 %); 0 fixed, 12 broken; p = 4.9e-4 |
 | Failure modes | core rotation > 2 deg only | — | adds layer roll-back, wrong final state (cubie 12–43 deg off), a guard stop | same |
 
+The 50k model is worse than the 30k checkpoint: more training on this setup made the deterministic policy worse. Records: `experiments/G3_env/train/pilot1/`.
 Entropy coefficient fell from 0.60 to 0.0018; critic loss stable; 1 early terminal (guard) in 236 training episodes.
 Training throughput 2.2 decisions/s (8 envs), so 2e5 steps per seed is about 25 h.
 

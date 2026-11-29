@@ -1,0 +1,42 @@
+env,seed,phase,timesteps,wall_s,gap_seeds
+0,200008,prefill,0,2147.6,
+0,200016,prefill,0,2147.6,
+1,200017,prefill,0,2624.5,
+1,,boundary,1880,7040.5,"[200049, 200057]"
+1,200073,train,3600,8078.4,
+1,200089,train,5320,9210.0,
+1,200121,train,10640,11735.1,
+1,200137,train,12520,12493.1,
+1,200193,train,23160,17430.6,
+1,200265,train,35880,23042.7,
+1,200329,train,47760,28221.5,
+2,200274,train,48720,28637.8,
+2,200282,train,48720,28637.8,
+3,200075,train,7200,10119.7,
+3,200115,train,13600,12947.9,
+3,200211,train,31480,21006.5,
+3,200235,train,34400,22456.3,
+3,200283,train,42840,26034.7,
+4,200044,prefill,0,5895.5,
+4,,boundary,1720,6813.2,"[200060, 200068]"
+4,200268,train,42320,25837.7,
+4,200276,train,42320,25837.7,
+5,200133,train,17600,14773.0,
+5,200157,train,21360,16592.6,
+5,200181,train,24800,18095.8,
+5,200277,train,42304,25808.1,
+6,200126,train,17680,14808.7,
+6,200150,train,20960,16348.2,
+6,200190,train,27520,19261.9,
+7,200079,train,6880,9963.1,
+7,200223,train,33040,21857.2,
+7,200231,train,33040,21857.2,
+7,200279,train,41120,25346.5,
+0,,abandoned:prefill_to_train_reset,,,[200056]
+1,,abandoned:prefill_to_train_reset,,,"[200049, 200057]"
+2,,abandoned:prefill_to_train_reset,,,[200042]
+3,,abandoned:prefill_to_train_reset,,,[200043]
+4,,abandoned:prefill_to_train_reset,,,"[200060, 200068]"
+5,,abandoned:prefill_to_train_reset,,,[200045]
+6,,abandoned:prefill_to_train_reset,,,[200046]
+7,,abandoned:prefill_to_train_reset,,,[200047]

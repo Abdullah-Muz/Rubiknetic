@@ -1,0 +1,25 @@
+{
+ "out": "/home/fwdev/g3pilot_sac",
+ "steps": 50000,
+ "prefill": 10000,
+ "n_envs": 8,
+ "seed": 0,
+ "block": "pilot_train",
+ "ckpt": 10000,
+ "log_std": -1.0,
+ "gamma": 0.995,
+ "versions": {
+  "python": "3.12.3",
+  "sb3": "2.9.2",
+  "torch": "2.15.0+cpu",
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.4",
+  "mujoco": "4.0.1"
+ },
+ "torch_threads_learner": 2,
+ "worker_threads": 1,
+ "started": 1795935951.3477008,
+ "prefill_transitions": 10000,
+ "finished": 1795965185.5815272,
+ "wall_s": 29215.766045570374
+}

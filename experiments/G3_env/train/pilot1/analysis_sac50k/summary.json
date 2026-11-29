@@ -1,0 +1,1167 @@
+{
+ "generated": "2026-11-29 11:35:42",
+ "inputs": {
+  "run": "/home/fwdev/g3pilot_sac",
+  "eval": "/home/fwdev/g3pilot_eval_sac50k",
+  "b0": "experiments/G3_env/b0_rate/results",
+  "progress_files": [
+   "/home/fwdev/g3pilot_sac/sb3_log/progress.csv"
+  ]
+ },
+ "status": {
+  "config_finished": true,
+  "final_model_exists": true,
+  "checkpoints": [
+   "sac_10000_steps.zip",
+   "sac_20000_steps.zip",
+   "sac_30000_steps.zip",
+   "sac_40000_steps.zip",
+   "sac_50000_steps.zip"
+  ],
+  "episodes_csv_mtime": "2026-11-29 07:11:46"
+ },
+ "config": {
+  "out": "/home/fwdev/g3pilot_sac",
+  "steps": 50000,
+  "prefill": 10000,
+  "n_envs": 8,
+  "seed": 0,
+  "block": "pilot_train",
+  "ckpt": 10000,
+  "log_std": -1.0,
+  "gamma": 0.995,
+  "versions": {
+   "python": "3.12.3",
+   "sb3": "2.9.2",
+   "torch": "2.15.0+cpu",
+   "gymnasium": "1.4.0",
+   "numpy": "2.5.4",
+   "mujoco": "4.0.1"
+  },
+  "torch_threads_learner": 2,
+  "worker_threads": 1,
+  "started": 1795935951.3477008,
+  "prefill_transitions": 10000,
+  "finished": 1795965185.5815272,
+  "wall_s": 29215.766045570374
+ },
+ "parse_notes": {
+  "dropped_partial_last_line": false,
+  "malformed_rows": 0
+ },
+ "n_envs": 8,
+ "seed_lo": 200000,
+ "seed_lo_source": "config block",
+ "all": {
+  "rows": 277,
+  "scored": 277,
+  "pass": 107,
+  "fail": 170,
+  "rate": 0.3862815884476534,
+  "wilson": [
+   0.33087103354880587,
+   0.4448031128149317
+  ],
+  "early_terminal": 1,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 1,
+   "magnet_validity": 0
+  },
+  "g2_fail_natural_end": 169,
+  "void_mid_episode": 0,
+  "mean_return": -1.328675451263538,
+  "decisions": 58223
+ },
+ "prefill": {
+  "rows": 41,
+  "scored": 41,
+  "pass": 32,
+  "fail": 9,
+  "rate": 0.7804878048780488,
+  "wilson": [
+   0.6329499388466614,
+   0.8799682527957079
+  ],
+  "early_terminal": 0,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 0,
+   "magnet_validity": 0
+  },
+  "g2_fail_natural_end": 9,
+  "void_mid_episode": 0,
+  "mean_return": 4.263463414634146,
+  "decisions": 8795
+ },
+ "train": {
+  "rows": 236,
+  "scored": 236,
+  "pass": 75,
+  "fail": 161,
+  "rate": 0.3177966101694915,
+  "wilson": [
+   0.2617152477880138,
+   0.37971455170897916
+  ],
+  "early_terminal": 1,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 1,
+   "magnet_validity": 0
+  },
+  "g2_fail_natural_end": 160,
+  "void_mid_episode": 0,
+  "mean_return": -2.3001911016949155,
+  "decisions": 49428
+ },
+ "train_quarters": [
+  {
+   "quarter": 1,
+   "ts_lo": 0,
+   "ts_hi": 12500,
+   "scored": 55,
+   "pass": 16,
+   "rate": 0.2909090909090909,
+   "wilson": [
+    0.18771193486761795,
+    0.42140720600210246
+   ],
+   "mean_return": -2.6977345454545456,
+   "early_terminal": 0,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 2,
+   "ts_lo": 12500,
+   "ts_hi": 25000,
+   "scored": 60,
+   "pass": 13,
+   "rate": 0.21666666666666667,
+   "wilson": [
+    0.13123043995390482,
+    0.3362002767654906
+   ],
+   "mean_return": -3.5121733333333336,
+   "early_terminal": 0,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 3,
+   "ts_lo": 25000,
+   "ts_hi": 37500,
+   "scored": 62,
+   "pass": 21,
+   "rate": 0.3387096774193548,
+   "wilson": [
+    0.23341701803417314,
+    0.4628230055039211
+   ],
+   "mean_return": -1.995364516129032,
+   "early_terminal": 0,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 4,
+   "ts_lo": 37500,
+   "ts_hi": 50000,
+   "scored": 59,
+   "pass": 25,
+   "rate": 0.423728813559322,
+   "wilson": [
+    0.30612727351417773,
+    0.5506551729754796
+   ],
+   "mean_return": -1.0174016949152542,
+   "early_terminal": 1,
+   "void_mid_episode": 0
+  }
+ ],
+ "by_mis_bin": [
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "3-4",
+   "scored": 19,
+   "pass": 14,
+   "pass_rate": 0.7368421052631579,
+   "wilson_lo": 0.5120844892295056,
+   "wilson_hi": 0.8819358772791221,
+   "early_terminal": 0
+  },
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "4-5",
+   "scored": 14,
+   "pass": 12,
+   "pass_rate": 0.8571428571428571,
+   "wilson_lo": 0.600586202762663,
+   "wilson_hi": 0.959906079092351,
+   "early_terminal": 0
+  },
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "5-6",
+   "scored": 8,
+   "pass": 6,
+   "pass_rate": 0.75,
+   "wilson_lo": 0.40927542792725174,
+   "wilson_hi": 0.9285207879020445,
+   "early_terminal": 0
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "3-4",
+   "scored": 91,
+   "pass": 31,
+   "pass_rate": 0.34065934065934067,
+   "wilson_lo": 0.2515136928921746,
+   "wilson_hi": 0.44271285800581883,
+   "early_terminal": 1
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "4-5",
+   "scored": 83,
+   "pass": 22,
+   "pass_rate": 0.26506024096385544,
+   "wilson_lo": 0.18204413964500987,
+   "wilson_hi": 0.36886160857244843,
+   "early_terminal": 0
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "5-6",
+   "scored": 62,
+   "pass": 22,
+   "pass_rate": 0.3548387096774194,
+   "wilson_lo": 0.247427327770993,
+   "wilson_hi": 0.47918869341329196,
+   "early_terminal": 0
+  }
+ ],
+ "void_starts": {
+  "total": 33,
+  "by_phase": {
+   "prefill": 4,
+   "boundary": 2,
+   "train": 27
+  },
+  "abandoned": 8,
+  "anomalies": [],
+  "per_env": {
+   "0": {
+    "rows": 34,
+    "void_starts": 2,
+    "abandoned": 1,
+    "last_seed": 200288
+   },
+   "1": {
+    "rows": 34,
+    "void_starts": 9,
+    "abandoned": 1,
+    "last_seed": 200345
+   },
+   "2": {
+    "rows": 34,
+    "void_starts": 2,
+    "abandoned": 1,
+    "last_seed": 200290
+   },
+   "3": {
+    "rows": 35,
+    "void_starts": 5,
+    "abandoned": 1,
+    "last_seed": 200323
+   },
+   "4": {
+    "rows": 35,
+    "void_starts": 4,
+    "abandoned": 1,
+    "last_seed": 200316
+   },
+   "5": {
+    "rows": 35,
+    "void_starts": 4,
+    "abandoned": 1,
+    "last_seed": 200317
+   },
+   "6": {
+    "rows": 34,
+    "void_starts": 3,
+    "abandoned": 1,
+    "last_seed": 200302
+   },
+   "7": {
+    "rows": 36,
+    "void_starts": 4,
+    "abandoned": 1,
+    "last_seed": 200327
+   }
+  }
+ },
+ "throughput": {
+  "train_transitions_per_s_fit": 2.2099686011201474,
+  "prefill_completed_decisions": 8795,
+  "prefill_last_row_wall_s": 5895.5,
+  "prefill_completed_decisions_per_s": 1.4918157917055381,
+  "last_row_wall_s": 29136.8
+ },
+ "sac": {
+  "rows": 59,
+  "train/ent_coef": {
+   "n": 59,
+   "first": 0.5963532254099846,
+   "last": 0.0017505859432276338,
+   "min": 0.0013486320385709405,
+   "max": 0.5963532254099846,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  },
+  "train/actor_loss": {
+   "n": 59,
+   "first": -29.856891632080078,
+   "last": -22.473660230636597,
+   "min": -50.13587236404419,
+   "max": -22.473660230636597,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  },
+  "train/critic_loss": {
+   "n": 59,
+   "first": 1.0037599187344313,
+   "last": 0.5975224766880274,
+   "min": 0.23833430372178555,
+   "max": 6.056019902229309,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  },
+  "train/ent_coef_loss": {
+   "n": 59,
+   "first": -5.191027641296387,
+   "last": -0.3218061551451683,
+   "min": -31.20428967475891,
+   "max": 6.2701141238212585,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  },
+  "time/total_timesteps": {
+   "n": 59,
+   "first": 1720.0,
+   "last": 49720.0,
+   "min": 1720.0,
+   "max": 49720.0,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  },
+  "train/n_updates": {
+   "n": 59,
+   "first": 1712.0,
+   "last": 49712.0,
+   "min": 1712.0,
+   "max": 49712.0,
+   "first_ts": 1720.0,
+   "last_ts": 49720.0
+  }
+ },
+ "slope_pass_per_10k_all": {
+  "n": 236,
+  "slope": 0.03985237963323248,
+  "se": 0.021353297913352214,
+  "lo": -0.0019993155582129774,
+  "hi": 0.08170407482467794
+ },
+ "slope_pass_per_10k_second_half": {
+  "n": 121,
+  "slope": 0.06655060934608945,
+  "se": 0.061272858090728036,
+  "lo": -0.053541986688846244,
+  "hi": 0.18664320538102513
+ },
+ "b0_reference": {
+  "scored": 33,
+  "pass": 24,
+  "void_start": 7,
+  "missing": 0,
+  "rate": 0.7272727272727273,
+  "wilson": [
+   0.5578244085793955,
+   0.8493255918679357
+  ]
+ },
+ "paired": {
+  "seeds": [
+   50000,
+   50039
+  ],
+  "n_seeds": 40,
+  "pairs": 33,
+  "a_both_pass": 7,
+  "b_b0_fail_pilot_pass": 0,
+  "c_b0_pass_pilot_fail": 17,
+  "d_both_fail": 9,
+  "mcnemar_p": 1.52587890625e-05,
+  "b0_paired": {
+   "pass": 24,
+   "n": 33,
+   "wilson": [
+    0.5578244085793955,
+    0.8493255918679357
+   ]
+  },
+  "pilot_paired": {
+   "pass": 7,
+   "n": 33,
+   "wilson": [
+    0.10676021475084824,
+    0.3775164513491988
+   ]
+  },
+  "b0_all": {
+   "scored": 33,
+   "pass": 24,
+   "wilson": [
+    0.5578244085793955,
+    0.8493255918679357
+   ],
+   "status_counts": {
+    "scored": 33,
+    "void_start": 7
+   }
+  },
+  "pilot_all": {
+   "scored": 33,
+   "pass": 7,
+   "wilson": [
+    0.10676021475084824,
+    0.3775164513491988
+   ],
+   "status_counts": {
+    "scored": 33,
+    "void_start": 7
+   }
+  },
+  "excluded": [
+   {
+    "seed": 50004,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50005,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50006,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50020,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50024,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50036,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50038,
+    "b0": "void_start",
+    "pilot": "void_start"
+   }
+  ],
+  "sensitivity_unscored_pilot_as_fail": {
+   "seeds": [],
+   "b": 0,
+   "c": 17,
+   "mcnemar_p": 1.52587890625e-05
+  },
+  "return_diff": {
+   "n": 33,
+   "mean": -6.561232166916429,
+   "pilot_higher": 0
+  },
+  "by_mis_bin": [
+   {
+    "mis_bin_deg": "3-4",
+    "pairs": 6,
+    "b0_pass": 6,
+    "pilot_pass": 2,
+    "b": 0,
+    "c": 4,
+    "mcnemar_p": 0.125
+   },
+   {
+    "mis_bin_deg": "4-5",
+    "pairs": 14,
+    "b0_pass": 9,
+    "pilot_pass": 3,
+    "b": 0,
+    "c": 6,
+    "mcnemar_p": 0.03125
+   },
+   {
+    "mis_bin_deg": "5-6",
+    "pairs": 13,
+    "b0_pass": 9,
+    "pilot_pass": 2,
+    "b": 0,
+    "c": 7,
+    "mcnemar_p": 0.015625
+   }
+  ],
+  "flags": [],
+  "per_seed": [
+   {
+    "seed": 50000,
+    "mis_bound_deg": 4.571450101385148,
+    "mis_bin": "4-5",
+    "moves": "U U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 7.358481849088739,
+    "pilot_return": -4.5964797271118885,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_rollback; final state does not match the oracle",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50001,
+    "mis_bound_deg": 5.3059053835529575,
+    "mis_bin": "5-6",
+    "moves": "U U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.760639187032108,
+    "pilot_return": -6.258202517831344,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; move 2 U': ok_core_rot; total core rotation 2.05 deg",
+    "pilot_fail_reasons": "move 1 U: ok_drift, ok_core_rot; move 2 U': ok_core_rot",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50002,
+    "mis_bound_deg": 4.393626693481018,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -5.5081971666630976,
+    "pilot_return": -7.492133465171,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.99 deg",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_drift, ok_rollback, ok_core_rot; move 2 U2: ok_oracle, ok_turn_error, ok_drift, ok_rollback, ok_core_rot, guard stop; final state does not match the oracle; total core rotation 3.21 deg; a cubie is misaligned by 12.32 deg at the end",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50003,
+    "mis_bound_deg": 4.785990274208213,
+    "mis_bin": "4-5",
+    "moves": "U2 U' U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.427840600163818,
+    "pilot_return": -5.0310134153836295,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot",
+    "pilot_fail_reasons": "move 1 U2: ok_rollback; move 2 U': ok_turn_error",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50004,
+    "mis_bound_deg": 4.782349851772818,
+    "mis_bin": "4-5",
+    "moves": "U' U U'",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50005,
+    "mis_bound_deg": 4.616556285318931,
+    "mis_bin": "4-5",
+    "moves": "U U U2",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50006,
+    "mis_bound_deg": 5.794082499354625,
+    "mis_bin": "5-6",
+    "moves": "U' U' U2",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50007,
+    "mis_bound_deg": 5.054817669623993,
+    "mis_bin": "5-6",
+    "moves": "U' U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.254271267595941,
+    "pilot_return": 5.189951356694891,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50008,
+    "mis_bound_deg": 5.024449912700668,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.691955092165,
+    "pilot_return": -4.867996881628406,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U': ok_oracle, ok_rollback; final state does not match the oracle; a cubie is misaligned by 43.33 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50009,
+    "mis_bound_deg": 3.0470983428207905,
+    "mis_bin": "3-4",
+    "moves": "U' U U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.691319120345543,
+    "pilot_return": -4.618275671249008,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_core_rot; total core rotation 2.06 deg",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50010,
+    "mis_bound_deg": 4.365753735316763,
+    "mis_bin": "4-5",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.426406789398868,
+    "pilot_return": -6.2932979204438775,
+    "b0_fail_reasons": "total core rotation 2.09 deg",
+    "pilot_fail_reasons": "move 1 U: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.15 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50011,
+    "mis_bound_deg": 4.92509741483042,
+    "mis_bin": "4-5",
+    "moves": "U U U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.675495447218577,
+    "pilot_return": 6.263114103668925,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50012,
+    "mis_bound_deg": 4.329708043070089,
+    "mis_bin": "4-5",
+    "moves": "U U2 U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.031112054324926,
+    "pilot_return": 5.326513964298089,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50013,
+    "mis_bound_deg": 4.191747072076119,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.966589145659498,
+    "pilot_return": -6.083580124827796,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U2: ok_oracle, ok_turn_error, ok_drift, ok_core_rot, guard stop; total core rotation 2.94 deg",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50014,
+    "mis_bound_deg": 5.112385144802037,
+    "mis_bin": "5-6",
+    "moves": "U U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.59460913046157,
+    "pilot_return": -5.315321977154217,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50015,
+    "mis_bound_deg": 4.221692772932636,
+    "mis_bin": "4-5",
+    "moves": "U U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.694030349178514,
+    "pilot_return": 6.004731161804614,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50016,
+    "mis_bound_deg": 4.745978354230308,
+    "mis_bin": "4-5",
+    "moves": "U' U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.6160203844088645,
+    "pilot_return": -5.0382591613781145,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50017,
+    "mis_bound_deg": 4.367917266969052,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.846059013284333,
+    "pilot_return": -6.0566235638518755,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U2: ok_oracle, ok_turn_error, ok_rollback, ok_core_rot, guard stop; final state does not match the oracle; a cubie is misaligned by 13.67 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50018,
+    "mis_bound_deg": 4.379206391074951,
+    "mis_bin": "4-5",
+    "moves": "U U U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.104403686741186,
+    "pilot_return": -5.186136881585159,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 1 U: ok_drift, ok_core_rot; move 2 U: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50019,
+    "mis_bound_deg": 3.9508737001533065,
+    "mis_bin": "3-4",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.572771909280098,
+    "pilot_return": -5.780591265189291,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50020,
+    "mis_bound_deg": 5.199047934302662,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50021,
+    "mis_bound_deg": 4.2568560491101595,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 4.86366521721212,
+    "pilot_return": -5.963624269792235,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U2: ok_oracle, ok_turn_error, ok_rollback, ok_core_rot; final state does not match the oracle; total core rotation 2.10 deg; a cubie is misaligned by 35.50 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50022,
+    "mis_bound_deg": 3.7612888110329212,
+    "mis_bin": "3-4",
+    "moves": "U U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.646903976132081,
+    "pilot_return": 6.238074735781698,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50023,
+    "mis_bound_deg": 5.05580919616262,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.439092612641134,
+    "pilot_return": -5.1718905449056205,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U': ok_oracle, ok_rollback; final state does not match the oracle; a cubie is misaligned by 41.98 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50024,
+    "mis_bound_deg": 5.442929805451001,
+    "mis_bin": "5-6",
+    "moves": "U' U U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50025,
+    "mis_bound_deg": 5.580776132095162,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 4.615861545979886,
+    "pilot_return": -5.371121000112706,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50026,
+    "mis_bound_deg": 3.8626999799629815,
+    "mis_bin": "3-4",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.701131867093248,
+    "pilot_return": -3.8598892288078597,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50027,
+    "mis_bound_deg": 5.070820388212674,
+    "mis_bin": "5-6",
+    "moves": "U' U U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -5.200648910591257,
+    "pilot_return": -6.182527651721461,
+    "b0_fail_reasons": "move 1 U': ok_core_rot; move 2 U: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 3.17 deg",
+    "pilot_fail_reasons": "move 1 U': ok_core_rot; move 2 U: ok_core_rot; total core rotation 2.87 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50028,
+    "mis_bound_deg": 5.509373659205417,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.81467633871268,
+    "pilot_return": -5.182600432793034,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U': ok_oracle, ok_rollback; final state does not match the oracle; a cubie is misaligned by 33.99 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50029,
+    "mis_bound_deg": 5.78530668368255,
+    "mis_bin": "5-6",
+    "moves": "U' U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.968820427883203,
+    "pilot_return": 6.308922927248772,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50030,
+    "mis_bound_deg": 5.761579035595801,
+    "mis_bin": "5-6",
+    "moves": "U2 U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.524866903414771,
+    "pilot_return": -5.82018964100071,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U: ok_core_rot; total core rotation 2.92 deg",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback, ok_core_rot; move 2 U: ok_oracle, ok_turn_error, ok_drift, ok_rollback; final state does not match the oracle; total core rotation 2.46 deg; a cubie is misaligned by 21.24 deg at the end",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50031,
+    "mis_bound_deg": 3.432569629844986,
+    "mis_bin": "3-4",
+    "moves": "U' U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.332348982747109,
+    "pilot_return": 6.147756359694404,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50032,
+    "mis_bound_deg": 4.433652607910847,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.874100000167082,
+    "pilot_return": -5.9959927199331196,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback, ok_core_rot; move 2 U2: ok_oracle, ok_turn_error, ok_core_rot; total core rotation 3.00 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50033,
+    "mis_bound_deg": 5.778304204229918,
+    "mis_bin": "5-6",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -6.511857036522261,
+    "pilot_return": -7.291439619906885,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 4.02 deg",
+    "pilot_fail_reasons": "move 1 U: ok_drift, ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_rollback; final state does not match the oracle; total core rotation 3.77 deg; a cubie is misaligned by 22.76 deg at the end",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50034,
+    "mis_bound_deg": 4.467263959291437,
+    "mis_bin": "4-5",
+    "moves": "U U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.32009726510423,
+    "pilot_return": -5.86744135812698,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; total core rotation 3.50 deg",
+    "pilot_fail_reasons": "move 1 U: ok_drift, ok_core_rot; move 2 U: ok_core_rot; total core rotation 3.77 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50035,
+    "mis_bound_deg": 5.6327563696492415,
+    "mis_bin": "5-6",
+    "moves": "U2 U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 7.173098399937679,
+    "pilot_return": -4.977538346302724,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U: ok_oracle, ok_rollback; final state does not match the oracle; a cubie is misaligned by 39.82 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50036,
+    "mis_bound_deg": 5.821701512750414,
+    "mis_bin": "5-6",
+    "moves": "U U2 U'",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50037,
+    "mis_bound_deg": 3.4321994937259217,
+    "mis_bin": "3-4",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.363630369294043,
+    "pilot_return": -5.6993486744553525,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U2: ok_oracle, ok_turn_error, ok_rollback, ok_core_rot, guard stop; final state does not match the oracle; a cubie is misaligned by 13.12 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50038,
+    "mis_bound_deg": 5.008693865273154,
+    "mis_bin": "5-6",
+    "moves": "U U U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50039,
+    "mis_bound_deg": 5.6900647545596055,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.469762650416732,
+    "pilot_return": -6.066753078024037,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "2/3 moves recorded; move 1 U2: ok_rollback; move 2 U2: ok_oracle, ok_drift, ok_rollback, ok_core_rot; final state does not match the oracle; total core rotation 2.34 deg; a cubie is misaligned by 41.06 deg at the end",
+    "pair": "b0_pass_pilot_fail"
+   }
+  ]
+ },
+ "eval_summary_json": {
+  "model": "/home/fwdev/g3pilot_sac/final_model.zip",
+  "episodes": 40,
+  "scored": 33,
+  "void": 7,
+  "errors": [],
+  "g2_pass": 7,
+  "fail_seeds": [
+   50000,
+   50001,
+   50002,
+   50003,
+   50008,
+   50009,
+   50010,
+   50013,
+   50014,
+   50016,
+   50017,
+   50018,
+   50019,
+   50021,
+   50023,
+   50025,
+   50026,
+   50027,
+   50028,
+   50030,
+   50032,
+   50033,
+   50034,
+   50035,
+   50037,
+   50039
+  ]
+ },
+ "min_discordant_for_p05": 6
+}

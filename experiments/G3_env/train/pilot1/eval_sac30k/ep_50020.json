@@ -1,0 +1,22 @@
+{
+ "seed": 50020,
+ "model": "/home/fwdev/g3pilot_sac/checkpoints/sac_30000_steps.zip",
+ "rewards": [],
+ "void_start": "start 50020: ['start: cubie penetration 0.725 mm']",
+ "episode_spec": {
+  "seed": 50020,
+  "mis_bound_deg": 5.199047934302662,
+  "overrides": {
+   "misalign_override": {
+    "U": -1.4668655752273905,
+    "D": 1.4985400924616927,
+    "F": 4.832581594192073,
+    "B": 4.0107436157032215,
+    "L": -3.7419831307589435,
+    "R": -4.794536456194151
+   }
+  },
+  "moves": "U2 U2 U"
+ },
+ "wall_s": 373.58003401756287
+}
