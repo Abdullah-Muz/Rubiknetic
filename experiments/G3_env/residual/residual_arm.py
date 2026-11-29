@@ -13,7 +13,8 @@ What it does (spec §3.1-§3.5):
     the open command), at window steps 0, 100, 200, ... (20 Hz), with a zero-order hold between queries;
   * outside the window: 0 before it (P0-P2: the controller path is not touched at all); after the open command the
     last action is held (P7) and ramped to 0 on a cosine over the 1 s roll-back (P8), then 0 (tail="spec"); or 0 from
-    the open command on (tail="zero");
+    the open command on (tail="zero"); or ramped to 0 on a cosine over the P6 hold and 0 from the open command on
+    (tail="p6ramp", P-154 diagnostic X3 / pilot-2 candidate: release and roll-back run on B0's setpoints);
   * after a guard stop (G2's F/T or stall freeze: `set_roll(q)` with zero rate and acceleration while rolling) the J7
     offset is latched to 0 for the rest of the move;
   * the impedance and the J7 law see the effective setpoints; every G2 procedure variable (p_d, a_d, j7, roll_cmd(),
@@ -84,6 +85,7 @@ BOUNDS = {"pos_mm": POS_BOUND_M * 1e3, "tilt_deg_per_component": 2.0, "roll_deg"
 PHASES = ("idle", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "post")   # idle = P0/P1 (start sequence, approach)
 PH = {p: i for i, p in enumerate(PHASES)}
 WINDOW = ("P3", "P4", "P5", "P6")
+TAILS = ("spec", "zero", "p6ramp")        # what the residual does after the roll (RunConfig.tail)
 
 # Actor observation layout (spec §4.1): name -> dim, in order. 57 in total.
 OBS_FIELDS = (("armB_q_rel", 6), ("armB_j7", 1), ("armB_qd", 7), ("armB_tau_cmd", 7), ("pos_err_T", 3),
@@ -141,7 +143,8 @@ class RandomResidual(ResidualPolicy):
 class RunConfig:
     policy: ResidualPolicy
     seed: int                     # the start seed: seeds the observation F/T noise stream [3, seed, 1]
-    tail: str = "spec"            # "spec": hold in P7, cosine to 0 in P8; "zero": 0 from the open command
+    tail: str = "spec"            # "spec": hold in P7, cosine to 0 in P8; "zero": 0 from the open command;
+                                  # "p6ramp": cosine to 0 over the P6 hold, 0 from the open command (P-154)
     trace: bool = True            # keep per-step traces (for tests and the npz dump)
     on_move_end: object = None    # optional callable(arm) at the end of every move (env reward bookkeeping)
     fast_magnets: bool | None = None   # None = FAST_MAGNETS; True = g3_magnets.FastApply; False = MagnetSystem.apply
@@ -292,6 +295,9 @@ class G3TwoArm(TA.TwoArm):
         ph = self._phase
         if ph in WINDOW or (ph == "P7" and self.cfg.tail == "spec"):
             f = 1.0
+            if ph == "P6" and self.cfg.tail == "p6ramp":
+                lo, hi = self._mv["bounds"]["P6"]
+                f = 0.5 + 0.5 * np.cos(np.pi * min(max(self._mv["w"] - 1 - lo, 0), hi - lo) / (hi - lo))
         elif ph == "P8" and self.cfg.tail == "spec":
             n = self.secs(1.0)
             f = 0.5 + 0.5 * np.cos(np.pi * min(self._mv["p8_j"], n) / n)
@@ -495,6 +501,7 @@ def run_trial(moves: str, seed: int, policy: ResidualPolicy | None, overrides: d
         finally:
             TR.MagnetSystem.uninstall()
     orig = TA.TwoArm
+    assert tail in TAILS, f"tail {tail!r} not in {TAILS}"
     _CONFIG, _LAST[:] = RunConfig(policy=policy, seed=int(seed), tail=tail, trace=trace, on_move_end=on_move_end,
                                   fast_magnets=fast_magnets), []
     TA.TwoArm = G3TwoArm
@@ -529,7 +536,7 @@ def main() -> None:
     ap.add_argument("--policy", choices=("g2", "zero", "const", "random"), required=True)
     ap.add_argument("--const", default=None, help="6 comma-separated values in [-1, 1] for --policy const")
     ap.add_argument("--bound", type=float, default=1.0, help="B1 action bound (fraction of the full bounds)")
-    ap.add_argument("--tail", choices=("spec", "zero"), default="spec")
+    ap.add_argument("--tail", choices=TAILS, default="spec")
     ap.add_argument("--magnets", choices=("default", "original", "fast"), default="default",
                     help="G3TwoArm magnet callback (default: FAST_MAGNETS); ignored for --policy g2")
     ap.add_argument("--out", required=True)

@@ -4,6 +4,9 @@ The episode runs `G3Env(mode="eval")` (never stops early; G2's full record and c
 start). The deterministic actor of a saved SB3 model chooses the action; the critic input is filled with NaN, which
 the actor provably ignores (deps_probe/test_asym_ac.py). Results are comparable seed by seed with
 `../b0_rate/results/ep_*.json` (B0 on the same pilot seeds).
+Diagnostics (P-154): `--tail spec|zero|p6ramp` sets what the residual does after the roll (default "spec", P-146 D2);
+`--gauss SIGMA` replaces the model by i.i.d. exploration-like noise a = tanh(N(0, SIGMA^2)) per component and
+decision (SAC's squashed Gaussian with zero mean; stream [8, seed]), with no learning (X2).
 Usage (WSL, repo root):
   OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/eval_policy.py --model DIR/final_model.zip \
       --seeds 50000 50039 --block pilot --n-par 8 --out EVALDIR
@@ -21,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def one(model_path: str, seed: int, block: str, out: Path) -> None:
+def one(model_path: str | None, seed: int, block: str, out: Path, tail: str = "spec", gauss: float | None = None) -> None:
     sys.path.insert(0, str(HERE.parent / "env"))
     sys.path.insert(0, str(HERE.parent / "deps_probe"))
     import numpy as np
@@ -30,17 +33,23 @@ def one(model_path: str, seed: int, block: str, out: Path) -> None:
     from stable_baselines3 import SAC, PPO
     import asym_ac  # noqa: F401  (the policy classes must be importable to load the model)
     import g3_env as E
-    algo = PPO if "ppo" in Path(model_path).name.lower() else SAC
-    model = algo.load(model_path, device="cpu")
-    env = E.G3Env(mode="eval", seed_block=block)
+    if gauss is None:
+        algo = PPO if "ppo" in Path(model_path).name.lower() else SAC
+        model = algo.load(model_path, device="cpu")
+    else:
+        rng = np.random.default_rng([8, int(seed)])
+    env = E.G3Env(mode="eval", seed_block=block, tail=tail)
     t0 = time.time()
-    res = {"seed": seed, "model": model_path, "rewards": []}
+    res = {"seed": seed, "model": model_path, "gauss_sigma": gauss, "tail": tail, "rewards": []}
     try:
         obs, _ = env.reset(options={"start_seed": seed})
         done = False
         while not done:
-            o = {"actor": obs["actor"], "critic": np.full_like(obs["critic"], np.nan)}
-            act, _ = model.predict(o, deterministic=True)
+            if gauss is None:
+                o = {"actor": obs["actor"], "critic": np.full_like(obs["critic"], np.nan)}
+                act, _ = model.predict(o, deterministic=True)
+            else:
+                act = np.tanh(rng.normal(0.0, gauss, 6)).astype(np.float32)
             obs, r, term, trunc, info = env.step(act)
             res["rewards"].append(float(r))
             done = term or trunc
@@ -56,28 +65,32 @@ def one(model_path: str, seed: int, block: str, out: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model")
+    ap.add_argument("--gauss", type=float, help="no model: tanh(N(0, sigma^2)) residual noise (P-154 X2)")
+    ap.add_argument("--tail", default="spec", choices=("spec", "zero", "p6ramp"))
     ap.add_argument("--seeds", type=int, nargs=2, required=True)
     ap.add_argument("--block", default="pilot")
     ap.add_argument("--n-par", type=int, default=8)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--one", type=int, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    assert (a.model is None) != (a.gauss is None), "give exactly one of --model / --gauss"
     a.out.mkdir(parents=True, exist_ok=True)
     if a.one is not None:
-        one(a.model, a.one, a.block, a.out / f"ep_{a.one}.json")
+        one(a.model, a.one, a.block, a.out / f"ep_{a.one}.json", a.tail, a.gauss)
         return
 
     def run(seed):
         f = a.out / f"ep_{seed}.json"
         if not f.exists():
-            subprocess.run([sys.executable, __file__, "--model", a.model, "--seeds", "0", "0", "--block", a.block,
+            src = ["--model", a.model] if a.model is not None else ["--gauss", str(a.gauss)]
+            subprocess.run([sys.executable, __file__, *src, "--tail", a.tail, "--seeds", "0", "0", "--block", a.block,
                             "--out", str(a.out), "--one", str(seed)], capture_output=True, text=True)
         return json.loads(f.read_text()) if f.exists() else {"seed": seed, "error": True}
     with ThreadPoolExecutor(a.n_par) as ex:
         res = list(ex.map(run, range(a.seeds[0], a.seeds[1] + 1)))
     done = [r for r in res if "g2_pass" in r.get("info", {})]
-    summ = {"model": a.model, "episodes": len(res), "scored": len(done), "void": sum(1 for r in res if r.get("void_start")),
+    summ = {"model": a.model, "gauss_sigma": a.gauss, "tail": a.tail, "episodes": len(res), "scored": len(done), "void": sum(1 for r in res if r.get("void_start")),
             "errors": [r["seed"] for r in res if r.get("error")], "g2_pass": sum(r["info"]["g2_pass"] for r in done),
             "fail_seeds": [r["seed"] for r in done if not r["info"]["g2_pass"]]}
     (a.out / "summary.json").write_text(json.dumps(summ, indent=1))

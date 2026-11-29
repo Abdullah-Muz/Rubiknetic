@@ -113,7 +113,8 @@ def child_main(address: str, authkey_hex: str, spec_json: str, block: str) -> No
     conn = Client(address, authkey=bytes.fromhex(authkey_hex))
     spec = json.loads(spec_json)
     try:
-        rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn), spec["overrides"], tail="spec",
+        rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn), spec["overrides"],
+                              tail=spec.get("tail", "spec"),
                               trace=False, seed_block=block,
                               on_move_end=lambda arm: conn.send(("move_end", arm.privileged_observation())),
                               fast_magnets=spec.get("fast_magnets"))
@@ -204,8 +205,10 @@ class G3Env(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, mode: str = "train", seed_block: str = "dev", seeds=None, weights: dict | None = None,
-                 max_void: int = 20, extra_overrides: dict | None = None, fast_magnets: bool | None = None):
-        assert mode in ("train", "eval")
+                 max_void: int = 20, extra_overrides: dict | None = None, fast_magnets: bool | None = None,
+                 tail: str = "spec"):
+        assert mode in ("train", "eval") and tail in RA.TAILS
+        self.tail = tail                                       # residual after the roll (P-154; "spec" = P-146 D2)
         self.mode, self.block = mode, seed_block
         lo, hi = RA.SEED_BLOCKS[seed_block]
         self._seeds = iter(seeds if seeds is not None else range(lo, hi + 1))
@@ -238,6 +241,8 @@ class G3Env(gym.Env):
         spec["overrides"].update(self.extra_overrides)
         if self.fast_magnets is not None:                      # the child's magnet callback (absent = RA default)
             spec["fast_magnets"] = bool(self.fast_magnets)
+        if self.tail != "spec":                                # absent = "spec" (pilot 1 and earlier records)
+            spec["tail"] = self.tail
         return spec
 
     def _prefetch(self) -> None:
