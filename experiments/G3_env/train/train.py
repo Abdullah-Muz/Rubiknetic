@@ -76,7 +76,7 @@ for _p in (HERE, HERE.parent / "env", HERE.parent / "deps_probe"):
 
 EP_COLUMNS = ["phase", "timesteps", "wall_s", "env", "seed", "moves", "mis_bound_deg", "g2_pass", "return",
               "decisions", "early_terminal", "void"]                      # identical to train_sac.py
-RESUMABLE_OVERRIDES = ("steps", "pause_at", "pause_at_prefill", "save_every")
+RESUMABLE_OVERRIDES = ("steps", "pause_at", "pause_at_prefill", "save_every", "prefetch")   # prefetch: timing only
 STATE_VERSION = 1
 
 
@@ -101,6 +101,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--env", choices=("g3", "toy", "toy_var"), help="[g3]; toy* = CPU stand-in for tests")
     ap.add_argument("--vec", choices=("subproc", "dummy"), help="[subproc]; dummy is allowed for toy envs only")
     ap.add_argument("--torch-threads", type=int, help="learner torch threads [2, as train_sac]")
+    ap.add_argument("--prefetch", type=int, help="G3 episodes kept launched ahead per environment (train mode; one "
+                    "~0.5 GB MuJoCo process each; timing only, results unchanged) [1]")
     ap.add_argument("--buffer-size", type=int, help="SAC replay buffer [300000]")
     ap.add_argument("--batch-size", type=int, help="SAC batch / PPO minibatch [256]")
     ap.add_argument("--net-arch", type=int, nargs="+", help="hidden layers of every network [256 256]")
@@ -125,9 +127,9 @@ def parse_args(argv=None) -> argparse.Namespace:
 DEFAULTS = dict(steps=50_000, prefill=10_000, n_envs=8, seed=0, block="pilot_train", ckpt=25_000, log_std=-1.0,
                 gamma=0.995, save_every=5_000, keep=2, pause_at=None, pause_at_prefill=None, env="g3", vec="subproc",
                 torch_threads=2, buffer_size=300_000, batch_size=256, net_arch=[256, 256], ppo_n_steps=256,
-                ppo_epochs=10, ppo_match="total", ppo_vf_ln=True,
-                tail="spec", per_move_verdict=False, critic_context=False, ent_coef_init=None, target_entropy=None,
-                actor_delay=1, critic_burnin=0, prefill_sigma=0.0)
+                 ppo_epochs=10, ppo_match="total", ppo_vf_ln=True,
+                 tail="spec", per_move_verdict=False, critic_context=False, ent_coef_init=None, target_entropy=None,
+                 actor_delay=1, critic_burnin=0, prefill_sigma=0.0, prefetch=1)
 ENV_OPTIONS = ("tail", "per_move_verdict", "critic_context")
 
 
@@ -149,7 +151,7 @@ def resolve_args(a: argparse.Namespace) -> tuple[dict, dict | None]:
         raise SystemExit(f"on --resume only {RESUMABLE_OVERRIDES} may be given; got {bad or ['--algo/--out']}")
     cfg = json.loads((out / "config.json").read_text())
     # a pause point given to an earlier segment is not inherited (it would pause again at once)
-    # DEFAULTS first: a run saved before the pilot-2 options existed resumes with their defaults (= its behaviour)
+    # DEFAULTS first: a run saved before the pilot-2 options or --prefetch existed resumes with their defaults
     args = {**DEFAULTS, **cfg["args"], "pause_at": None, "pause_at_prefill": None, **given, "out": str(out)}
     latest = (out / "resume" / "LATEST").read_text().strip()
     state = json.loads((out / "resume" / latest / "state.json").read_text())
@@ -188,8 +190,8 @@ def make_venv(args: dict, first_seeds: list):
     n, sub = args["n_envs"], args["vec"] == "subproc"
     if args["env"] == "g3":
         env_kw = {k: args[k] for k in ENV_OPTIONS}
-        fns = [functools.partial(TE.build_g3_env, i, n, args["block"], first_seeds[i], sub, **env_kw)
-               for i in range(n)]
+        fns = [functools.partial(TE.build_g3_env, i, n, args["block"], first_seeds[i], sub,
+                                 prefetch=args["prefetch"], **env_kw) for i in range(n)]
     else:
         fns = [functools.partial(TE.build_toy_env, i, n, args["block"], first_seeds[i], sub,
                                  args["env"] == "toy_var") for i in range(n)]

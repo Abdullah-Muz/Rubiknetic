@@ -20,6 +20,8 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/train.
     --steps 50000 --prefill 10000 --n-envs 8 --seed 0 [--block pilot_train] [--save-every 5000]
 OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/train.py --algo ppo --out DIR2 \
     --steps 50000 --prefill 10000 --n-envs 8 --seed 0          # PPO budget: see "Matching rule"
+# --prefetch K (default 1): G3 episodes kept launched ahead per environment (`../env/README.md`; timing only, each
+#   one more ~0.5 GB MuJoCo process per environment; K = 2 at 8 environments does not fit WSL's ~15 GB)
 # pause: Ctrl-C or `kill -TERM <learner pid>` (once; a second signal aborts without saving), or --pause-at N
 # continue
 OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/train.py --resume DIR [--steps N] [--pause-at N]
@@ -73,8 +75,8 @@ full 300k buffer (about 0.2 GB).
 `--resume DIR` reads `config.json` and `LATEST`, rebuilds the environments starting at the saved seeds, loads the
 model and buffer, restores the RNG states (after SB3's `load`, which re-seeds), truncates `episodes.csv` to the saved
 length (rows written after the save are dropped, so nothing is duplicated; logged as `truncated_episode_log`), and
-continues. Only `--steps`, `--pause-at` and `--save-every` may be given with `--resume` (an earlier `--pause-at` is not
-inherited); `n_envs` and everything else come from the saved run.
+continues. Only `--steps`, `--pause-at`, `--save-every` and `--prefetch` may be given with `--resume` (an earlier
+`--pause-at` is not inherited); `n_envs` and everything else come from the saved run.
 
 **Seeds.** Environment *i* takes seeds `first, first + n_envs, ...` of its block (`first = lo + i` on a new run). The
 learner tracks each environment's current start seed (from the reset info) and the steps taken in that episode. The

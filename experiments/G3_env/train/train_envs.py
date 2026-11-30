@@ -3,6 +3,7 @@
 - `build_g3_env`: the G3 environment exactly as `train_sac.py` builds it (mode "train", one environment per spawned
   process, environment `rank` takes the seeds `first_seed, first_seed + n_envs, ...` of its block, where
   `first_seed = lo + rank` on a fresh run). `first_seed` is how a resumed run continues with the next unused seeds.
+  `prefetch`: G3Env's train-mode prefetch depth (timing and memory only).
 - `ToyG3Env` / `build_toy_env`: a tiny CPU-only stand-in with the G3 interface (Dict observation
   {"actor": Box(57), "critic": Box(22)}, a 6-D action in [-1, 1], start seeds drawn in order from a seed iterable,
   `{"seed": s}` in the reset info, void starts skipped inside `reset`, and the G3 episode-end info keys). It exists so
@@ -42,14 +43,15 @@ def _worker_setup(ignore_sigint: bool) -> None:
 
 
 def build_g3_env(rank: int, n_envs: int, block: str, first_seed: int | None, ignore_sigint: bool = False,
-                 **env_kwargs):
+                 prefetch: int = 1, **env_kwargs):
     """env_kwargs: G3Env's pilot-2 options (tail, per_move_verdict, critic_context); none = pilot 1."""
     _worker_setup(ignore_sigint)
     sys.path.insert(0, str(HERE.parent / "env"))
     import g3_env as E
     lo, hi = E.RA.SEED_BLOCKS[block]
     start = lo + rank if first_seed is None else int(first_seed)
-    return E.G3Env(mode="train", seed_block=block, seeds=range(start, hi + 1, n_envs), **env_kwargs)
+    return E.G3Env(mode="train", seed_block=block, seeds=range(start, hi + 1, n_envs), prefetch=prefetch,
+                   **env_kwargs)
 
 
 class ToyG3Env(gym.Env):

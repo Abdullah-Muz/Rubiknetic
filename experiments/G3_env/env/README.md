@@ -2,9 +2,19 @@
 
 `g3_env.py`: a Gymnasium environment around the residual hook (`../residual/residual_arm.py`).
 - **One episode = one G2 trial of 3 U-family moves** (P-148). G2's own trial code runs in its own child process (one trial per process);
-  at every 20 Hz decision inside the residual window it blocks and sends the actor observation to `step()`. In train
-  mode the next episode's child is prefetched (its start sequence runs in the background), so resets do not stall
-  SB3's lockstep SubprocVecEnv.
+  at every 20 Hz decision inside the residual window it blocks and sends the actor observation to `step()`.
+- **Prefetch (train mode, `prefetch=K`, default 1; `--prefetch K` in `../train/train.py` and `train_sac.py`):** the
+  next K episodes' children are kept launched ahead in seed order (their start sequences run in the background), so
+  resets do not stall SB3's lockstep SubprocVecEnv. A queued start found void (~17.5 %) while the current episode
+  runs is aborted at once and the next seed launched in its place, so with K = 1 a void next start is normally
+  replaced in the background and reset falls through to a warm (or partly warm) start; only a queued start whose
+  start sequence ends after the current episode is screened at reset (K = 2 also covers that case). Its `void_log`
+  entry is written when reset reaches it, so seeds, seed order, `void_log`, `void_before` and episode content are as
+  with `prefetch=0`. `close()` stops every child (a queued one still in its start sequence is killed). Memory: each
+  child is a MuJoCo process of ~0.5 GB resident, so an environment holds up to K + 1 of them (8 environments: K = 1
+  ~8 GB, K = 2 ~12 GB of children, plus the SubprocVecEnv workers and the learner; WSL has ~15 GB, hence default 1).
+  An aborted void child exits at once (only briefly overlapping its replacement). Eval mode never prefetches. Pause/resume (`../train/train.py`): a prefetched,
+  unused episode never reaches the ledger, so its seed is still "next unused" and it is re-run on resume.
 - **Starts:** G2's start draw with every face's misalignment overridden by U(−m, m), m ~ U(3, 6)° (P-148), from the
   episode seed. Starts that already fail G2's start rules before arm B acts are void and redrawn (P-148).
 - **Observation:** `Dict(actor = 57-D robot-side vector, critic = 22-D privileged vector)`. The actor must only read
