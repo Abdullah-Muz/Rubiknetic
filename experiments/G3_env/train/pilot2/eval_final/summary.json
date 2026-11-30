@@ -1,0 +1,24 @@
+{
+ "model": "/home/fwdev/g3pilot2_sac/final_model.zip",
+ "gauss_sigma": null,
+ "tail": "p6ramp",
+ "episodes": 40,
+ "scored": 33,
+ "void": 7,
+ "errors": [],
+ "g2_pass": 22,
+ "fail_seeds": [
+  50001,
+  50002,
+  50003,
+  50007,
+  50010,
+  50018,
+  50027,
+  50030,
+  50032,
+  50033,
+  50034
+ ],
+ "harness_flag_mismatch_seeds": []
+}

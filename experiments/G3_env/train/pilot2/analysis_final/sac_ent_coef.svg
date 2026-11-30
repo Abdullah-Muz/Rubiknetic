@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="SAC train/ent_coef (SB3 log)">
+<style>
+svg{--surface:#ffffff;--text:#191919;--text2:#666666;--grid:#e6e6e6;--axis:#8c8c8c;--ref:#7a7a7a;
+--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text:#efefef;--text2:#9c9c9c;--grid:#333333;
+--axis:#6e6e6e;--ref:#a0a0a0;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--text)}
+.t2{fill:var(--text2);font-size:11px}.ttl{font-size:14px;font-weight:600}
+</style>
+<rect width="760" height="400" fill="var(--surface)"/>
+<text x="70" y="24" class="ttl">SAC train/ent_coef (SB3 log)</text>
+<line x1="70" x2="610" y1="333.0" y2="333.0" stroke="var(--grid)"/>
+<text x="62" y="337.0" text-anchor="end" class="t2">0</text>
+<line x1="70" x2="610" y1="234.4" y2="234.4" stroke="var(--grid)"/>
+<text x="62" y="238.4" text-anchor="end" class="t2">0.02</text>
+<line x1="70" x2="610" y1="135.8" y2="135.8" stroke="var(--grid)"/>
+<text x="62" y="139.8" text-anchor="end" class="t2">0.04</text>
+<text x="164.9" y="362" text-anchor="middle" class="t2">10k</text>
+<text x="279.5" y="362" text-anchor="middle" class="t2">20k</text>
+<text x="394.1" y="362" text-anchor="middle" class="t2">30k</text>
+<text x="508.7" y="362" text-anchor="middle" class="t2">40k</text>
+<line x1="70" x2="610" y1="344" y2="344" stroke="var(--axis)"/>
+<text x="340.0" y="386" text-anchor="middle" class="t2">timesteps</text>
+<text transform="translate(16,208.0) rotate(-90)" text-anchor="middle" class="t2">train/ent_coef</text>
+<polyline points="70.0,86.6 71.8,86.6 87.9,128.5 93.4,142.5 107.6,173.4 113.5,185.0 123.6,202.1 135.1,218.8 143.3,230.0 153.0,241.7 158.5,247.7 170.8,258.7 180.0,266.1 186.4,270.5 197.9,278.2 202.0,280.3 216.2,288.1 221.7,290.5 231.4,294.9 237.8,297.5 241.9,299.1 252.9,303.7 259.3,306.2 270.8,309.7 279.0,310.0 282.7,309.8 296.9,312.6 302.4,313.8 310.2,315.4 317.1,316.5 328.1,317.5 332.2,317.4 338.6,317.0 349.6,315.6 358.3,315.2 367.5,315.0 373.5,314.8 385.4,316.1 393.2,317.6 399.1,318.4 406.9,320.2 414.7,321.6 421.1,322.4 433.1,323.6 439.9,324.1 450.5,322.5 456.4,323.0 461.9,323.8 464.2,324.1 472.0,324.9 483.5,325.7 489.9,326.2 503.2,327.3 509.6,327.6 515.6,327.9 523.4,328.2 529.3,328.4 535.3,328.6 544.9,328.8 550.4,328.9 556.8,329.0 566.9,329.1 574.7,329.0 586.2,329.0 591.7,329.0 604.5,329.3 610.0,329.4" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
+</svg>

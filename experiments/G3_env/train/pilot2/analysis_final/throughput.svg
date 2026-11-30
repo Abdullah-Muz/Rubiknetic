@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Decisions/s from completed episodes, 1 h bins">
+<style>
+svg{--surface:#ffffff;--text:#191919;--text2:#666666;--grid:#e6e6e6;--axis:#8c8c8c;--ref:#7a7a7a;
+--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text:#efefef;--text2:#9c9c9c;--grid:#333333;
+--axis:#6e6e6e;--ref:#a0a0a0;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--text)}
+.t2{fill:var(--text2);font-size:11px}.ttl{font-size:14px;font-weight:600}
+</style>
+<rect width="760" height="400" fill="var(--surface)"/>
+<text x="70" y="24" class="ttl">Decisions/s from completed episodes, 1 h bins</text>
+<line x1="70" x2="610" y1="344.0" y2="344.0" stroke="var(--grid)"/>
+<text x="62" y="348.0" text-anchor="end" class="t2">0</text>
+<line x1="70" x2="610" y1="252.3" y2="252.3" stroke="var(--grid)"/>
+<text x="62" y="256.3" text-anchor="end" class="t2">1</text>
+<line x1="70" x2="610" y1="160.6" y2="160.6" stroke="var(--grid)"/>
+<text x="62" y="164.6" text-anchor="end" class="t2">2</text>
+<text x="160.5" y="362" text-anchor="middle" class="t2">2.5</text>
+<text x="273.7" y="362" text-anchor="middle" class="t2">5</text>
+<text x="386.9" y="362" text-anchor="middle" class="t2">7.5</text>
+<text x="500.1" y="362" text-anchor="middle" class="t2">10</text>
+<line x1="70" x2="610" y1="344" y2="344" stroke="var(--axis)"/>
+<text x="340.0" y="386" text-anchor="middle" class="t2">wall time (h)</text>
+<text transform="translate(16,208.0) rotate(-90)" text-anchor="middle" class="t2">decisions per s</text>
+<line x1="70" x2="610" y1="101.1" y2="101.1" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="6 4"><title>P-150: 2.65 (8 envs)</title></line><text x="616" y="105.1" class="t2">P-150: 2.65 (8 envs)</text>
+<circle cx="70.0" cy="116.2" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="115.3" cy="171.1" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="160.5" cy="134.4" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="205.8" cy="171.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="251.1" cy="344.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="296.4" cy="344.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="341.6" cy="344.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="386.9" cy="344.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="432.2" cy="344.0" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="477.5" cy="141.4" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="522.7" cy="307.8" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="568.0" cy="96.7" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="610.0" cy="111.3" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="160.5" cy="127.7" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="205.8" cy="138.5" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="477.5" cy="311.6" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="522.7" cy="303.7" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="568.0" cy="99.9" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<circle cx="610.0" cy="115.2" r="4.5" fill="var(--s3)" stroke="var(--surface)" stroke-width="2"></circle>
+<rect x="70" y="50" width="12" height="12" rx="2" fill="var(--s1)"/><text x="87" y="60" class="t2">completed decisions/s</text>
+<rect x="257" y="50" width="12" height="12" rx="2" fill="var(--s3)"/><text x="274" y="60" class="t2">train transitions/s</text>
+<text x="70" y="42" class="t2">decisions attributed at episode completion (lumpy); voids cost time but no decisions</text>
+</svg>
