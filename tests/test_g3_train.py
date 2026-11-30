@@ -272,3 +272,211 @@ def test_resume_rejects_changed_settings(sac_reference):
         T.main(["--resume", str(sac_reference), "--n-envs", "4"])
     with pytest.raises(SystemExit):
         T.main(SAC_ARGS + ["--vec", "dummy", "--out", str(sac_reference)])   # never overwrites a run
+
+
+# ------------------------------------------------------------------------------------------------- pilot-2 options (P-154)
+import gymnasium as gym  # noqa: E402
+from gymnasium import spaces  # noqa: E402
+from stable_baselines3.common.logger import configure  # noqa: E402
+
+import sac_variants as SV  # noqa: E402
+
+
+def _toy_venv(n=2):
+    return DummyVecEnv([lambda r=r: TE.build_toy_env(r, n, "toy", None) for r in range(n)])
+
+
+def _sac_kw(**kw):
+    return dict(seed=5, n_envs=2, gamma=0.995, log_std=-1.0, net_arch=[32, 32], buffer_size=2000, batch_size=32, **kw)
+
+
+def _model_state(m) -> dict:
+    return {"policy": m.policy.state_dict(), "actor_opt": m.actor.optimizer.state_dict(),
+            "critic_opt": m.critic.optimizer.state_dict(), "ent_opt": m.ent_coef_optimizer.state_dict(),
+            "log_ent_coef": m.log_ent_coef.detach().clone(), "n_updates": m._n_updates,
+            "num_timesteps": m.num_timesteps, "rb_actions": m.replay_buffer.actions,
+            "rb_rewards": m.replay_buffer.rewards}
+
+
+def test_critic_first_sac_k1_n0_bit_identical_to_stock():
+    """CriticFirstSAC (copied SB3 2.9.2 update loop) with actor_delay 1 and no burn-in == stock SAC, bit for bit,
+    after pre-fill and 120 learning steps on the toy env (same seeds)."""
+    states, logs = [], []
+    for cls in ("stock", "sub"):
+        venv = _toy_venv()
+        if cls == "stock":
+            m = SV.build_sac(venv, **_sac_kw())
+            assert type(m) is SAC
+        else:
+            from asym_ac import AsymmetricSACPolicy
+            m = SV.CriticFirstSAC(AsymmetricSACPolicy, venv, actor_delay=1, critic_burnin=0, seed=5,
+                                  learning_rate=3e-4, buffer_size=2000, batch_size=32, gamma=0.995, tau=0.005,
+                                  train_freq=1, gradient_steps=2, learning_starts=0, ent_coef="auto", device="cpu",
+                                  verbose=0, policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"),
+                                                                net_arch=[32, 32], critic_layer_norm=True,
+                                                                zero_init_actor_mean=True, actor_log_std_bias=-1.0))
+        m.set_logger(configure(None, []))
+        T.prefill_steps(m, venv, venv.reset(), 20)
+        m.learn(total_timesteps=120)
+        states.append(_model_state(m))
+        logs.append(dict(m.logger.name_to_value))
+        venv.close()
+    _equal(states[0], states[1])
+    assert states[0]["n_updates"] == 120
+
+
+def test_critic_first_sac_delay_and_burnin():
+    """No actor or entropy-coefficient update in the first N gradient steps, then one every K-th global step; the
+    critic is updated on every step."""
+    venv = _toy_venv()
+    m = SV.build_sac(venv, **_sac_kw(actor_delay=3, critic_burnin=10))
+    assert type(m) is SV.CriticFirstSAC and (m.actor_delay, m.critic_burnin) == (3, 10)
+    m.set_logger(configure(None, []))
+    T.prefill_steps(m, venv, venv.reset(), 40, sigma=0.3, seed=1)
+
+    def snap():
+        return ({k: v.clone() for k, v in m.actor.state_dict().items()},
+                {k: v.clone() for k, v in m.critic.state_dict().items()}, m.log_ent_coef.detach().clone())
+    a0, c0, e0 = snap()
+    m.train(gradient_steps=10, batch_size=16)                  # global steps 0-9: burn-in
+    a1, c1, e1 = snap()
+    _equal(a0, a1)
+    assert th.equal(e0, e1) and m._n_actor_updates == 0 and m._n_updates == 10
+    assert any(not th.equal(c0[k], c1[k]) for k in c0)
+    m.train(gradient_steps=6, batch_size=16)                   # global steps 10-15: actor at 12 and 15
+    a2, _, e2 = snap()
+    assert m._n_actor_updates == 2 and m._n_updates == 16
+    assert any(not th.equal(a1[k], a2[k]) for k in a1) and not th.equal(e1, e2)
+    venv.close()
+
+
+def test_ent_coef_init_and_target_entropy():
+    venv = _toy_venv()
+    m = SV.build_sac(venv, **_sac_kw(ent_coef_init=0.05, target_entropy=-9.0))
+    assert type(m) is SAC and m.ent_coef == "auto_0.05" and m.target_entropy == -9.0
+    assert float(th.exp(m.log_ent_coef.detach())) == pytest.approx(0.05, rel=1e-6)
+    d = SV.build_sac(venv, **_sac_kw())
+    assert d.ent_coef == "auto" and d.target_entropy == -6.0 and float(th.exp(d.log_ent_coef.detach())) == 1.0
+    venv.close()
+
+
+class _Recorder(gym.Wrapper):
+    def __init__(self, env):
+        super().__init__(env)
+        self.actions = []
+
+    def step(self, action):
+        self.actions.append(np.array(action, copy=True))
+        return self.env.step(action)
+
+
+def test_prefill_sigma_stores_executed_action_and_resumes():
+    """--prefill-sigma: the stored buffer action is exactly the executed action (B0 + tanh(N(0, s^2))); chunked
+    (resumed) pre-fill draws the same actions; train_sac.py's asym_ac path stores the same buffer."""
+    from asym_ac import prefill_replay_buffer
+    bufs = []
+    for mode in ("one", "chunks", "asym"):
+        envs = [_Recorder(TE.build_toy_env(r, 2, "toy", None)) for r in range(2)]
+        venv = DummyVecEnv([lambda e=e: e for e in envs])
+        m = SV.build_sac(venv, **_sac_kw())
+        if mode == "one":
+            T.prefill_steps(m, venv, venv.reset(), 7, sigma=0.3, seed=4)
+        elif mode == "chunks":
+            obs = T.prefill_steps(m, venv, venv.reset(), 3, sigma=0.3, seed=4)
+            T.prefill_steps(m, venv, obs, 4, sigma=0.3, seed=4, step0=3)
+        else:                                                    # train_sac.py's closure
+            k = [0]
+
+            def fn(_obs):
+                act = SV.prefill_actions(4, k[0], 2, 0.3)
+                k[0] += 1
+                return act
+            prefill_replay_buffer(m, 14, fn, store_executed=True)
+        rb = m.replay_buffer
+        executed = np.stack([np.stack(e.actions) for e in envs], axis=1)          # (7, 2, 6)
+        assert rb.pos == 7 and executed.dtype == np.float32 and np.array_equal(rb.actions[:7], executed)
+        assert np.array_equal(executed[2], SV.prefill_actions(4, 2, 2, 0.3))
+        assert np.all(np.abs(executed) < 1.0) and np.std(executed) > 0.1
+        bufs.append((rb.observations, rb.next_observations, rb.actions, rb.rewards, rb.dones))
+        venv.close()
+    _equal(bufs[0], bufs[1])
+    _equal(bufs[0], bufs[2])
+    assert not SV.prefill_actions(4, 0, 2, 0.0).any()
+    a = SV.prefill_actions(4, 0, 2, 0.3)                    # why: SB3's scale_action rounds noisy actions in float32
+    assert not np.array_equal(m.policy.scale_action(a), a) and np.allclose(m.policy.scale_action(a), a, atol=1e-6)
+
+
+class _BigCriticEnv(gym.Env):
+    """Dict obs with the critic-context size (22 + 9)."""
+
+    def __init__(self):
+        self.action_space = spaces.Box(-1.0, 1.0, (6,), np.float32)
+        self.observation_space = spaces.Dict({"actor": spaces.Box(-10.0, 10.0, (57,), np.float32),
+                                              "critic": spaces.Box(-np.inf, np.inf, (31,), np.float32)})
+        self.rng, self.t = np.random.default_rng(0), 0
+
+    def _obs(self):
+        return {k: self.rng.normal(size=s.shape).astype(np.float32) for k, s in self.observation_space.spaces.items()}
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        self.t = 0
+        return self._obs(), {}
+
+    def step(self, a):
+        self.t += 1
+        return self._obs(), float(-np.sum(np.square(a))), self.t >= 5, False, {}
+
+
+def test_asym_ac_handles_the_bigger_critic():
+    """critic_context: the actor still reads 57 inputs; the critics read 57 + 31; the actor ignores the critic key;
+    train/save/load work."""
+    venv = DummyVecEnv([_BigCriticEnv])
+    m = SV.build_sac(venv, **{**_sac_kw(actor_delay=2), "n_envs": 1})
+    assert m.actor.features_extractor.features_dim == 57
+    assert m.critic.features_extractor.features_dim == 88 and m.critic_target.features_extractor.features_dim == 88
+    m.learn(total_timesteps=30)
+    o = venv.reset()
+    a1, _ = m.predict(o, deterministic=True)
+    a2, _ = m.predict({"actor": o["actor"], "critic": np.full_like(o["critic"], np.nan)}, deterministic=True)
+    assert np.array_equal(a1, a2) and np.all(np.isfinite(a1))
+    venv.close()
+
+
+def test_train_cli_pilot2_options_logged_and_resumed(tmp_path):
+    """train.py: the SAC options reach the model and config.json; a paused run resumes as CriticFirstSAC and ends
+    bit-identical to an uninterrupted one."""
+    opts = ["--actor-delay", "2", "--critic-burnin", "30", "--ent-coef-init", "0.05", "--target-entropy", "-9",
+            "--prefill-sigma", "0.2", "--tail", "p6ramp", "--per-move-verdict", "--critic-context"]
+    ref = tmp_path / "ref"
+    r = T.main(SAC_ARGS + opts + ["--vec", "dummy", "--out", str(ref)])
+    assert r["status"] == "finished"
+    cfg = json.loads((ref / "config.json").read_text())
+    a = cfg["args"]
+    assert (a["actor_delay"], a["critic_burnin"], a["ent_coef_init"], a["target_entropy"], a["prefill_sigma"],
+            a["tail"], a["per_move_verdict"], a["critic_context"]) == (2, 30, 0.05, -9.0, 0.2, "p6ramp", True, True)
+    assert cfg["sac"] == {"class": "CriticFirstSAC", "ent_coef": "auto_0.05", "target_entropy_resolved": -9.0,
+                          "prefill_noise_stream": "[9, seed, vector step]"}
+    m = SV.CriticFirstSAC.load(str(ref / "final_model.zip"), device="cpu")
+    assert (m.actor_delay, m.critic_burnin) == (2, 30) and m._n_actor_updates == (160 - 30 + 1) // 2
+    out = tmp_path / "paused"
+    r = T.main(SAC_ARGS + opts + ["--vec", "dummy", "--out", str(out), "--pause-at", "80"])
+    assert r["status"] == "paused"
+    r = T.main(["--resume", str(out)])
+    assert r["status"] == "finished"
+    _equal(_sac_snapshot(ref), _sac_snapshot(out))
+    assert _rows(ref) == _rows(out)
+
+
+def test_resume_of_a_pre_pilot2_run_uses_the_defaults(sac_reference, tmp_path):
+    import shutil
+    old = tmp_path / "old"
+    shutil.copytree(sac_reference, old)
+    cfg = json.loads((old / "config.json").read_text())
+    for k in ("tail", "per_move_verdict", "critic_context", "ent_coef_init", "target_entropy", "actor_delay",
+              "critic_burnin", "prefill_sigma"):
+        cfg["args"].pop(k)
+    (old / "config.json").write_text(json.dumps(cfg))
+    args, _ = T.resolve_args(T.parse_args(["--resume", str(old)]))
+    assert all(args[k] == T.DEFAULTS[k] for k in ("tail", "per_move_verdict", "critic_context", "actor_delay",
+                                                  "critic_burnin", "prefill_sigma", "ent_coef_init"))

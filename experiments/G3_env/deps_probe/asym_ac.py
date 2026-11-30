@@ -258,6 +258,7 @@ def prefill_replay_buffer(
     model: Any,
     n_transitions: int,
     action_fn: Callable[[Any], np.ndarray] | None = None,
+    store_executed: bool = False,
 ) -> int:
     """Fill `model.replay_buffer` with baseline transitions before `model.learn`.
 
@@ -266,6 +267,8 @@ def prefill_replay_buffer(
     `next_obs` uses infos[i]["terminal_observation"] on episode end, and the buffer's own
     handle_timeout_termination reads infos[i]["TimeLimit.truncated"]. VecNormalize is not supported here.
     Returns the number of transitions stored (rounded up to a multiple of n_envs).
+    `store_executed=True` (G3 pilot 2, noisy pre-fill on a [-1, 1] box): store the executed action itself instead of
+    scale_action(action), which rounds a non-zero action in float32 (see experiments/G3_env/train/sac_variants.py).
     """
     if model.get_vec_normalize_env() is not None:
         raise NotImplementedError("pre-fill with VecNormalize must store un-normalised obs; not covered here")
@@ -276,7 +279,12 @@ def prefill_replay_buffer(
     steps = math.ceil(n_transitions / n_envs)
     for _ in range(steps):
         action = np.zeros((n_envs, *act_shape), dtype=np.float32) if action_fn is None else action_fn(obs)
-        buffer_action = model.policy.scale_action(action)
+        if store_executed:
+            if not (np.all(model.action_space.low == -1.0) and np.all(model.action_space.high == 1.0)):
+                raise ValueError("store_executed needs the [-1, 1] action box")
+            buffer_action = np.array(action, dtype=model.action_space.dtype, copy=True)
+        else:
+            buffer_action = model.policy.scale_action(action)
         new_obs, rewards, dones, infos = env.step(action)
         next_obs = deepcopy(new_obs)
         for i, done in enumerate(dones):

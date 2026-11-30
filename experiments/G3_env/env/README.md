@@ -23,3 +23,22 @@
 
 Run one episode: `~/.venvs/rubiknetic/bin/python experiments/G3_env/env/g3_env.py --seed 29900 --mode eval --policy zero --out ep.json`.
 Tests: `tests/test_g3_env.py` (fast tests always; `G3_SLOW=1` for the episode tests).
+
+## Pilot-2 options (P-154; off by default, so the default environment is pilot 1's)
+
+Full list with rationale: [`../PILOT2_CHANGES.md`](../PILOT2_CHANGES.md).
+- **G2 per-move verdict (always computed, read-only):** the hook computes G2's per-move `ok_*` flags as
+  `two_arm.run()` does and sends them with each move-end message; they appear in the terminal info (`move_flags`,
+  next to G2's full `g2_per_move` list and `g2_trial` totals). At a natural end they are compared with G2's record; a
+  mismatch is a harness error (train: void episode; eval: `harness_flag_mismatch`).
+- **`per_move_verdict=True`** (`--per-move-verdict`): train mode ends the episode with −5 as soon as a move fails
+  G2's per-move checks (`g2_move_ok`: every `ok_*`, no guard stop, per-move core slip ≤ 1 mm),
+  `info["early_terminal"] = ["move_fail"]`. Eval mode never stops early; it only records. +5 / −5 at the natural
+  end is unchanged. This amends spec §5.1/§5.3.
+- **`critic_context=True`** (`--critic-context`): the critic vector grows from 22 to 31 (`CONTEXT_FIELDS`: move
+  index one-hot, decisions-left fraction from the hook's schedule, trial core slip ÷ 2 mm and rotation ÷ 2° since
+  t0, largest cubie misalignment ÷ 4°, earlier-move results +1/−1/0). The actor observation is unchanged.
+- **`tail=`** (`--tail`): `spec` (default), `zero`, `p6ramp`.
+
+Since P-156 (pending) the layer angle is the circular mean of the cubie angles (the U2 wrap fix); this is not an
+option.
