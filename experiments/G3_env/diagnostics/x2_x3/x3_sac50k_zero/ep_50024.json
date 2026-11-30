@@ -1,0 +1,24 @@
+{
+ "seed": 50024,
+ "model": "/home/fwdev/g3pilot_sac/final_model.zip",
+ "gauss_sigma": null,
+ "tail": "zero",
+ "rewards": [],
+ "void_start": "start 50024: ['start: cubie penetration 0.827 mm']",
+ "episode_spec": {
+  "seed": 50024,
+  "mis_bound_deg": 5.442929805451001,
+  "overrides": {
+   "misalign_override": {
+    "U": 4.876067244304826,
+    "D": 4.0293597616405705,
+    "F": 0.33818680172469584,
+    "B": 3.5348556726090514,
+    "L": -5.277007250670555,
+    "R": -4.342487363411168
+   }
+  },
+  "moves": "U' U U"
+ },
+ "wall_s": 153.9300229549408
+}

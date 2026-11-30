@@ -1,0 +1,24 @@
+{
+ "seed": 50005,
+ "model": "/home/fwdev/g3pilot_sac/final_model.zip",
+ "gauss_sigma": null,
+ "tail": "p6ramp",
+ "rewards": [],
+ "void_start": "start 50005: ['cube 3.04 mm from nominal at t0']",
+ "episode_spec": {
+  "seed": 50005,
+  "mis_bound_deg": 4.616556285318931,
+  "overrides": {
+   "misalign_override": {
+    "U": -3.5246980670217702,
+    "D": 4.559218798915562,
+    "F": -0.8160838881840555,
+    "B": -1.79790274694238,
+    "L": 4.056799720571379,
+    "R": -3.423777238567757
+   }
+  },
+  "moves": "U U U2"
+ },
+ "wall_s": 168.43064427375793
+}

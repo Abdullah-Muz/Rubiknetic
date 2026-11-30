@@ -1,0 +1,5 @@
+x2_g005: scored 33, void 7, pass 24/33; B0 same seeds 24/33; broken 0, fixed 0; episodes with rollback 0
+x2_g0135: scored 33, void 7, pass 23/33; B0 same seeds 24/33; broken 1, fixed 0; episodes with rollback 0
+x2_g0368: scored 33, void 7, pass 10/33; B0 same seeds 24/33; broken 14, fixed 0; episodes with rollback 0
+x3_sac50k_p6ramp: scored 33, void 7, pass 12/33; B0 same seeds 24/33; broken 13, fixed 1; episodes with rollback 0
+x3_sac50k_zero: scored 33, void 7, pass 12/33; B0 same seeds 24/33; broken 13, fixed 1; episodes with rollback 0
