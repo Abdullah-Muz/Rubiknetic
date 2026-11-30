@@ -41,13 +41,15 @@ def _worker_setup(ignore_sigint: bool) -> None:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
-def build_g3_env(rank: int, n_envs: int, block: str, first_seed: int | None, ignore_sigint: bool = False):
+def build_g3_env(rank: int, n_envs: int, block: str, first_seed: int | None, ignore_sigint: bool = False,
+                 **env_kwargs):
+    """env_kwargs: G3Env's pilot-2 options (tail, per_move_verdict, critic_context); none = pilot 1."""
     _worker_setup(ignore_sigint)
     sys.path.insert(0, str(HERE.parent / "env"))
     import g3_env as E
     lo, hi = E.RA.SEED_BLOCKS[block]
     start = lo + rank if first_seed is None else int(first_seed)
-    return E.G3Env(mode="train", seed_block=block, seeds=range(start, hi + 1, n_envs))
+    return E.G3Env(mode="train", seed_block=block, seeds=range(start, hi + 1, n_envs), **env_kwargs)
 
 
 class ToyG3Env(gym.Env):

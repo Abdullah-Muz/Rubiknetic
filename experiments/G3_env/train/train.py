@@ -26,6 +26,13 @@ PPO (B3)
   B0 data: PPO is on-policy and has no replay buffer, so no B0 pre-fill is collected or used. Its zero-init mean makes
   its deterministic policy B0 at the start; its first rollouts are B0 plus Gaussian exploration.
 
+Pilot-2 options (P-154; defaults reproduce pilot 1; ../PILOT2_CHANGES.md)
+  Environment (SAC and PPO): --tail spec|zero|p6ramp, --per-move-verdict, --critic-context (G3 env only; the toy env
+  ignores them). SAC only (sac_variants.py): --ent-coef-init, --target-entropy, --actor-delay K, --critic-burnin N
+  (CriticFirstSAC when K > 1 or N > 0, also on resume), --prefill-sigma S (pre-fill with B0 + tanh(N(0, S^2)),
+  stateless stream [9, seed, vector step], so a resumed pre-fill draws the same actions). A run saved before these
+  options existed resumes with their defaults.
+
 Pause / resume
   Every --save-every environment transitions (learning timesteps, and separately pre-fill transitions), on SIGINT /
   SIGTERM, at --pause-at, and at the end, the learner atomically writes DIR/resume/ckpt_*/ (model.zip; replay
@@ -101,13 +108,27 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--ppo-epochs", type=int, help="[10]")
     ap.add_argument("--ppo-match", choices=("total", "learn"), help="PPO budget = steps + prefill | steps [total]")
     ap.add_argument("--ppo-vf-ln", action=argparse.BooleanOptionalAction, default=None, help="[on]")
+    # pilot-2 options (P-154); defaults = pilot 1
+    ap.add_argument("--tail", choices=("spec", "zero", "p6ramp"), help="residual after the roll [spec]")
+    ap.add_argument("--per-move-verdict", action=argparse.BooleanOptionalAction, default=None,
+                    help="train: end the episode with -5 when a move fails G2's per-move checks [off]")
+    ap.add_argument("--critic-context", action=argparse.BooleanOptionalAction, default=None,
+                    help="episode context in the critic vector [off]")
+    ap.add_argument("--ent-coef-init", type=float, help="SAC initial entropy coefficient [auto = 1.0]")
+    ap.add_argument("--target-entropy", type=float, help="SAC target entropy [auto = -6]")
+    ap.add_argument("--actor-delay", type=int, help="SAC actor/entropy update every K gradient steps [1]")
+    ap.add_argument("--critic-burnin", type=int, help="SAC: no actor/entropy update in the first N gradient steps [0]")
+    ap.add_argument("--prefill-sigma", type=float, help="SAC pre-fill residual noise sigma [0 = exact B0]")
     return ap.parse_args(argv)
 
 
 DEFAULTS = dict(steps=50_000, prefill=10_000, n_envs=8, seed=0, block="pilot_train", ckpt=25_000, log_std=-1.0,
                 gamma=0.995, save_every=5_000, keep=2, pause_at=None, pause_at_prefill=None, env="g3", vec="subproc",
                 torch_threads=2, buffer_size=300_000, batch_size=256, net_arch=[256, 256], ppo_n_steps=256,
-                ppo_epochs=10, ppo_match="total", ppo_vf_ln=True)
+                ppo_epochs=10, ppo_match="total", ppo_vf_ln=True,
+                tail="spec", per_move_verdict=False, critic_context=False, ent_coef_init=None, target_entropy=None,
+                actor_delay=1, critic_burnin=0, prefill_sigma=0.0)
+ENV_OPTIONS = ("tail", "per_move_verdict", "critic_context")
 
 
 def resolve_args(a: argparse.Namespace) -> tuple[dict, dict | None]:
@@ -128,7 +149,8 @@ def resolve_args(a: argparse.Namespace) -> tuple[dict, dict | None]:
         raise SystemExit(f"on --resume only {RESUMABLE_OVERRIDES} may be given; got {bad or ['--algo/--out']}")
     cfg = json.loads((out / "config.json").read_text())
     # a pause point given to an earlier segment is not inherited (it would pause again at once)
-    args = {**cfg["args"], "pause_at": None, "pause_at_prefill": None, **given, "out": str(out)}
+    # DEFAULTS first: a run saved before the pilot-2 options existed resumes with their defaults (= its behaviour)
+    args = {**DEFAULTS, **cfg["args"], "pause_at": None, "pause_at_prefill": None, **given, "out": str(out)}
     latest = (out / "resume" / "LATEST").read_text().strip()
     state = json.loads((out / "resume" / latest / "state.json").read_text())
     state["_dir"] = str(out / "resume" / latest)
@@ -165,7 +187,9 @@ def make_venv(args: dict, first_seeds: list):
     import train_envs as TE
     n, sub = args["n_envs"], args["vec"] == "subproc"
     if args["env"] == "g3":
-        fns = [functools.partial(TE.build_g3_env, i, n, args["block"], first_seeds[i], sub) for i in range(n)]
+        env_kw = {k: args[k] for k in ENV_OPTIONS}
+        fns = [functools.partial(TE.build_g3_env, i, n, args["block"], first_seeds[i], sub, **env_kw)
+               for i in range(n)]
     else:
         fns = [functools.partial(TE.build_toy_env, i, n, args["block"], first_seeds[i], sub,
                                  args["env"] == "toy_var") for i in range(n)]
@@ -235,16 +259,16 @@ class EpisodeLedger(_ledger_base()):
 # ---------------------------------------------------------------------------------------------------- model
 def build_model(args: dict, venv):
     from torch import nn  # noqa: F401
-    from stable_baselines3 import PPO, SAC
-    from asym_ac import AsymmetricActorCriticPolicy, AsymmetricSACPolicy
+    from stable_baselines3 import PPO
+    from asym_ac import AsymmetricActorCriticPolicy
+    import sac_variants as SV
     arch = list(args["net_arch"])
-    if args["algo"] == "sac":
-        return SAC(AsymmetricSACPolicy, venv, seed=args["seed"], learning_rate=3e-4, buffer_size=args["buffer_size"],
-                   batch_size=args["batch_size"], gamma=args["gamma"], tau=0.005, train_freq=1,
-                   gradient_steps=args["n_envs"], learning_starts=0, ent_coef="auto", device="cpu", verbose=0,
-                   policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"), net_arch=arch,
-                                      critic_layer_norm=True, zero_init_actor_mean=True,
-                                      actor_log_std_bias=args["log_std"]))
+    if args["algo"] == "sac":                       # = train_sac.py's model (same helper); pilot-2 options logged
+        return SV.build_sac(venv, seed=args["seed"], n_envs=args["n_envs"], gamma=args["gamma"],
+                            log_std=args["log_std"], net_arch=arch, buffer_size=args["buffer_size"],
+                            batch_size=args["batch_size"], ent_coef_init=args["ent_coef_init"],
+                            target_entropy=args["target_entropy"], actor_delay=args["actor_delay"],
+                            critic_burnin=args["critic_burnin"])
     return PPO(AsymmetricActorCriticPolicy, venv, seed=args["seed"], learning_rate=3e-4, n_steps=args["ppo_n_steps"],
                batch_size=args["batch_size"], n_epochs=args["ppo_epochs"], gamma=args["gamma"], gae_lambda=0.95,
                clip_range=0.2, ent_coef=0.0, vf_coef=0.5, max_grad_norm=0.5, device="cpu", verbose=0,
@@ -275,15 +299,17 @@ def set_rng_state(model, st: dict) -> None:
     model.action_space.np_random.bit_generator.state = st["action_space"]
 
 
-def prefill_steps(model, venv, obs, n_steps: int):
+def prefill_steps(model, venv, obs, n_steps: int, sigma: float = 0.0, seed: int = 0, step0: int = 0):
     """`n_steps` vector steps of zero-residual (B0) transitions into model.replay_buffer; returns the last obs.
     Same storage as asym_ac.prefill_replay_buffer (scaled action, terminal_observation as next_obs, infos for
-    timeouts); tests/test_g3_train.py checks the buffers are identical."""
-    import numpy as np
+    timeouts); tests/test_g3_train.py checks the buffers are identical. sigma > 0 (pilot 2): the action of vector step
+    step0 + i is sac_variants.prefill_actions(seed, step0 + i, n_envs, sigma), B0 + tanh(N(0, sigma^2)); the stored
+    action is the executed one."""
+    import sac_variants as SV
     n, shape = venv.num_envs, model.action_space.shape
-    for _ in range(n_steps):
-        action = np.zeros((n, *shape), dtype=np.float32)
-        buffer_action = model.policy.scale_action(action)
+    for j in range(n_steps):
+        action = SV.prefill_actions(seed, step0 + j, n, sigma, shape[0])
+        buffer_action = SV.buffer_action(model, action, sigma)       # = scale_action(action) for sigma == 0
         new_obs, rewards, dones, infos = venv.step(action)
         next_obs = deepcopy(new_obs)
         for i, done in enumerate(dones):
@@ -396,7 +422,7 @@ class Run:
         import torch as th
         import gymnasium
         import stable_baselines3 as sb3
-        from stable_baselines3 import PPO, SAC
+        from stable_baselines3 import PPO
         from stable_baselines3.common.logger import configure
         import asym_ac  # noqa: F401  (policy classes for load)
 
@@ -422,6 +448,11 @@ class Run:
             if a["algo"] == "ppo":
                 cfg["ppo_total_timesteps"] = ppo_budget(a)
                 cfg["ppo_note"] = "no replay buffer: B0 pre-fill not collected or used; budget per --ppo-match"
+            else:
+                cfg["sac"] = {"class": type(self.model).__name__, "ent_coef": self.model.ent_coef,
+                              "target_entropy_resolved": float(self.model.target_entropy),
+                              "prefill_noise_stream": "[9, seed, vector step]" if a["prefill_sigma"] else None}
+            cfg["critic_obs_dim"] = int(self.ledger.observation_space["critic"].shape[0])
         else:
             cfg = json.loads((self.out / "config.json").read_text())
             cfg["args"].update({k: a[k] for k in RESUMABLE_OVERRIDES})
@@ -429,7 +460,8 @@ class Run:
                 cfg["ppo_total_timesteps"] = ppo_budget(a)
             self.segment = st["segment"] + 1
             self.t0 = time.time() - st["wall_elapsed"]
-            algo = SAC if a["algo"] == "sac" else PPO
+            import sac_variants as SV
+            algo = SV.sac_class(a["actor_delay"], a["critic_burnin"]) if a["algo"] == "sac" else PPO
             self.model = algo.load(str(Path(st["_dir"]) / "model.zip"), env=self.ledger, device="cpu")
             if a["algo"] == "sac":
                 self.model.load_replay_buffer(str(Path(st["_dir"]) / "replay_buffer.pkl"))
@@ -494,7 +526,8 @@ class Run:
             if pause_due():
                 return "paused"
             while self.prefill_steps_done < total:
-                obs = prefill_steps(self.model, self.ledger, obs, 1)
+                obs = prefill_steps(self.model, self.ledger, obs, 1, a["prefill_sigma"], a["seed"],
+                                    self.prefill_steps_done)
                 self.prefill_steps_done += 1
                 self.prefill_done = self.prefill_steps_done * n
                 self.flush_rows()

@@ -9,6 +9,11 @@
 - Update-to-data ratio 1: gradient_steps = n_envs per vector step.
 - Logs: every finished episode (seed, moves, misalignment bound, G2 pass, return, decisions, early-terminal reason,
   void starts) to episodes.csv; SB3's own CSV log; checkpoints every `--ckpt` steps; run config and versions.
+- Pilot-2 options (P-154; every default reproduces pilot 1; all logged in config.json; ../PILOT2_CHANGES.md):
+  environment: --tail spec|zero|p6ramp, --per-move-verdict, --critic-context;
+  SAC (sac_variants.py): --ent-coef-init X (SB3 "auto_X"), --target-entropy H, --actor-delay K, --critic-burnin N
+  (CriticFirstSAC when K > 1 or N > 0, else stock SAC); pre-fill: --prefill-sigma S (B0 + tanh(N(0, S^2)) residual,
+  stream [9, seed, vector step]; 0 = exactly zero as pilot 1).
 Usage (WSL, repo root):
   OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/train_sac.py --out DIR \
       --steps 50000 --prefill 10000 --n-envs 8 --seed 0 [--block pilot_train]
@@ -28,7 +33,9 @@ sys.path.insert(0, str(HERE.parent / "env"))
 sys.path.insert(0, str(HERE.parent / "deps_probe"))
 
 
-def make_env(rank: int, n_envs: int, block: str):
+def make_env(rank: int, n_envs: int, block: str, env_kwargs: dict | None = None):
+    env_kwargs = dict(env_kwargs or {})
+
     def _init():
         import os
         os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -36,7 +43,7 @@ def make_env(rank: int, n_envs: int, block: str):
         torch.set_num_threads(1)
         import g3_env as E
         lo, hi = E.RA.SEED_BLOCKS[block]
-        return E.G3Env(mode="train", seed_block=block, seeds=range(lo + rank, hi + 1, n_envs))
+        return E.G3Env(mode="train", seed_block=block, seeds=range(lo + rank, hi + 1, n_envs), **env_kwargs)
     return _init
 
 
@@ -53,17 +60,29 @@ def main() -> None:
     ap.add_argument("--gamma", type=float, default=0.995,
                     help="discount; 0.995 (horizon ~200 decisions) because an episode is ~215 decisions and the G2 "
                          "pass/fail reward comes at its end (0.99^215 = 0.11)")
+    # pilot-2 options (P-154); defaults = pilot 1
+    ap.add_argument("--tail", choices=("spec", "zero", "p6ramp"), default="spec",
+                    help="residual after the roll (residual_arm.TAILS); spec = P-146 D2")
+    ap.add_argument("--per-move-verdict", action="store_true",
+                    help="end a training episode with -5 as soon as a move fails G2's per-move checks (D2)")
+    ap.add_argument("--critic-context", action="store_true", help="episode context in the critic vector (D1)")
+    ap.add_argument("--ent-coef-init", type=float, default=None, help="initial entropy coefficient [auto = 1.0]")
+    ap.add_argument("--target-entropy", type=float, default=None, help="SAC target entropy [auto = -6]")
+    ap.add_argument("--actor-delay", type=int, default=1, help="actor/entropy update every K gradient steps [1]")
+    ap.add_argument("--critic-burnin", type=int, default=0, help="no actor/entropy update in the first N gradient steps")
+    ap.add_argument("--prefill-sigma", type=float, default=0.0,
+                    help="pre-fill with B0 + tanh(N(0, S^2)) residual [0 = exact zero, pilot 1]")
     a = ap.parse_args()
 
     import numpy as np
     import torch
     import gymnasium
     import stable_baselines3 as sb3
-    from stable_baselines3 import SAC
     from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback, CallbackList
     from stable_baselines3.common.logger import configure
     from stable_baselines3.common.vec_env import SubprocVecEnv
-    from asym_ac import AsymmetricSACPolicy, prefill_replay_buffer
+    from asym_ac import prefill_replay_buffer
+    import sac_variants as SV
     import mujoco
 
     torch.set_num_threads(2)
@@ -74,12 +93,16 @@ def main() -> None:
            "torch_threads_learner": torch.get_num_threads(), "worker_threads": 1, "started": time.time()}
     (a.out / "config.json").write_text(json.dumps(cfg, indent=1))
 
-    env = SubprocVecEnv([make_env(i, a.n_envs, a.block) for i in range(a.n_envs)], start_method="spawn")
-    model = SAC(AsymmetricSACPolicy, env, seed=a.seed, learning_rate=3e-4, buffer_size=300_000, batch_size=256,
-                gamma=a.gamma, tau=0.005, train_freq=1, gradient_steps=a.n_envs, learning_starts=0,
-                ent_coef="auto", device="cpu", verbose=0,
-                policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"), net_arch=[256, 256],
-                                   critic_layer_norm=True, zero_init_actor_mean=True, actor_log_std_bias=a.log_std))
+    env_kwargs = {"tail": a.tail, "per_move_verdict": a.per_move_verdict, "critic_context": a.critic_context}
+    env = SubprocVecEnv([make_env(i, a.n_envs, a.block, env_kwargs) for i in range(a.n_envs)], start_method="spawn")
+    model = SV.build_sac(env, seed=a.seed, n_envs=a.n_envs, gamma=a.gamma, log_std=a.log_std,
+                         ent_coef_init=a.ent_coef_init, target_entropy=a.target_entropy, actor_delay=a.actor_delay,
+                         critic_burnin=a.critic_burnin)
+    cfg.update({"sac_class": type(model).__name__, "ent_coef": model.ent_coef,
+                "target_entropy_resolved": float(model.target_entropy),
+                "critic_obs_dim": int(env.observation_space["critic"].shape[0]),
+                "prefill_noise_stream": "[9, seed, vector step]" if a.prefill_sigma else None})
+    (a.out / "config.json").write_text(json.dumps(cfg, indent=1))
     model.set_logger(configure(str(a.out / "sb3_log"), ["csv"]))
 
     ep_f = open(a.out / "episodes.csv", "w", newline="")
@@ -107,7 +130,16 @@ def main() -> None:
         log_infos("prefill", 0, rew, dones, infos)
         return obs, rew, dones, infos
     env.step = logged_step
-    n_pre = prefill_replay_buffer(model, a.prefill) if a.prefill > 0 else 0
+    pre_step = [0]
+
+    def prefill_action(_obs):
+        act = SV.prefill_actions(a.seed, pre_step[0], a.n_envs, a.prefill_sigma)
+        pre_step[0] += 1
+        return act
+    if a.prefill_sigma == 0:                         # pilot 1: exact zero, SB3's scale_action storage
+        n_pre = prefill_replay_buffer(model, a.prefill) if a.prefill > 0 else 0
+    else:                                            # stored action = executed action, bit for bit
+        n_pre = prefill_replay_buffer(model, a.prefill, prefill_action, store_executed=True) if a.prefill > 0 else 0
     env.step = orig_step
     returns[:] = 0.0
 

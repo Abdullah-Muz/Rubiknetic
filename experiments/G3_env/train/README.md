@@ -2,7 +2,8 @@
 
 | File | Role |
 | --- | --- |
-| `train_sac.py` | The **pilot's** SAC trainer (P-151). Kept as is; `train.py` does not import or change it. |
+| `train_sac.py` | The **pilot's** SAC trainer (P-151). Pilot-2 options added (defaults = pilot 1); it builds its model with `sac_variants.build_sac`. |
+| `sac_variants.py` | Shared SAC construction and the pilot-2 SAC options (P-154 C1/C3): `--ent-coef-init`, `--target-entropy`, `--actor-delay`, `--critic-burnin` (`CriticFirstSAC`, SB3 2.9.2's update loop with the actor/entropy updates gated; bit-identical to stock SAC at K = 1, N = 0, tested) and `--prefill-sigma` (`prefill_actions`). See `../PILOT2_CHANGES.md`. |
 | `eval_policy.py` | Evaluates a saved SAC or PPO model on given start seeds (eval mode, critic input = NaN). |
 | `train.py` | One trainer for `--algo sac` (B2) and `--algo ppo` (B3), with **pause/resume**. |
 | `train_envs.py` | Environment factories for `train.py`: `build_g3_env` (= train_sac's `make_env`, plus a start seed per environment for resuming) and `ToyG3Env`, a CPU stand-in with the G3 interface used by the tests. The toy env does not model the cube task. |
@@ -113,3 +114,10 @@ snapshots (`checkpoints/sac_<N>_steps.zip`) have the same names. Differences: `l
 (`sb3_log/seg_000/progress.csv` instead of `sb3_log/progress.csv`), and `config.json` holds the arguments under
 `"args"`. A run started with train_sac.py cannot be resumed by train.py (train_sac writes no replay buffer, RNG states
 or seed positions).
+
+## Pilot-2 options (P-154)
+
+Both trainers accept `--tail`, `--per-move-verdict`, `--critic-context` (environment) and `--ent-coef-init`,
+`--target-entropy`, `--actor-delay`, `--critic-burnin`, `--prefill-sigma` (SAC). Every default reproduces pilot 1;
+all are written to `config.json`. `eval_policy.py` now stores the actions per decision and G2's full per-move
+list, and detects a critic-context model from its critic size. Details: `../PILOT2_CHANGES.md`.

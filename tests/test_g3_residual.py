@@ -425,3 +425,15 @@ def test_magnet_counter_and_integrity_under_subclass(runs):
         assert mag["steps"] == mag["sim_steps"] == round(rec["sim_time_s"] / DT) == rec["g3"]["control_steps"], name
         assert TR._integrity_reasons(rec) == [], name
         assert rec["trial"]["model_audit"] == runs["g2"][0]["trial"]["model_audit"], name   # E16: no model change
+
+
+def test_layer_angle_circular_mean_across_the_wrap():
+    """P-156: the U2 end (-180 deg) must not jump when single cubies read +180 instead of -180."""
+    cm = RA.circular_mean_deg
+    assert abs(cm([10.0] * 8) - 10.0) < 1e-9
+    at_target = [-179.5] * 8
+    for k in range(9):
+        a = [179.5] * k + [-179.5] * (8 - k)
+        d = (cm(a) - cm(at_target) + 180.0) % 360.0 - 180.0
+        assert abs(d) <= 1.0 + 1e-9, (k, cm(a))
+    assert abs(float(np.mean([179.5] + [-179.5] * 7)) - (-134.625)) < 1e-9   # the old plain mean: a 45 deg jump

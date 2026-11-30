@@ -7,6 +7,12 @@ the actor provably ignores (deps_probe/test_asym_ac.py). Results are comparable 
 Diagnostics (P-154): `--tail spec|zero|p6ramp` sets what the residual does after the roll (default "spec", P-146 D2);
 `--gauss SIGMA` replaces the model by i.i.d. exploration-like noise a = tanh(N(0, SIGMA^2)) per component and
 decision (SAC's squashed Gaussian with zero mean; stream [8, seed]), with no learning (X2).
+Records (pilot 2, X1 report proposal 3): every ep_*.json also holds the action of every decision ("actions", as sent
+to the environment), G2's full per-move list ("g2_per_move": every number and ok_* flag of rec["per_move"]), G2's
+trial totals ("g2_trial"), the hook's per-move flags ("move_flags") and, if the hook and G2's record disagree,
+"harness_flag_mismatch" (a harness error; counted in summary.json). A model trained with the critic context
+(critic_context=True) is detected from its critic observation size and evaluated in an environment with the same
+critic layout (the actor never reads it).
 Usage (WSL, repo root):
   OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python experiments/G3_env/train/eval_policy.py --model DIR/final_model.zip \
       --seeds 50000 50039 --block pilot --n-par 8 --out EVALDIR
@@ -33,14 +39,19 @@ def one(model_path: str | None, seed: int, block: str, out: Path, tail: str = "s
     from stable_baselines3 import SAC, PPO
     import asym_ac  # noqa: F401  (the policy classes must be importable to load the model)
     import g3_env as E
+    critic_context = False
     if gauss is None:
         algo = PPO if "ppo" in Path(model_path).name.lower() else SAC
         model = algo.load(model_path, device="cpu")
+        cdim = int(model.observation_space["critic"].shape[0])
+        assert cdim in (E.CRITIC_DIM, E.CRITIC_DIM + E.CONTEXT_DIM), f"unknown critic size {cdim}"
+        critic_context = cdim == E.CRITIC_DIM + E.CONTEXT_DIM
     else:
         rng = np.random.default_rng([8, int(seed)])
-    env = E.G3Env(mode="eval", seed_block=block, tail=tail)
+    env = E.G3Env(mode="eval", seed_block=block, tail=tail, critic_context=critic_context)
     t0 = time.time()
-    res = {"seed": seed, "model": model_path, "gauss_sigma": gauss, "tail": tail, "rewards": []}
+    res = {"seed": seed, "model": model_path, "gauss_sigma": gauss, "tail": tail, "critic_context": critic_context,
+           "rewards": [], "actions": []}
     try:
         obs, _ = env.reset(options={"start_seed": seed})
         done = False
@@ -50,9 +61,14 @@ def one(model_path: str | None, seed: int, block: str, out: Path, tail: str = "s
                 act, _ = model.predict(o, deterministic=True)
             else:
                 act = np.tanh(rng.normal(0.0, gauss, 6)).astype(np.float32)
+            res["actions"].append(np.asarray(act, np.float64).reshape(6).tolist())
             obs, r, term, trunc, info = env.step(act)
             res["rewards"].append(float(r))
             done = term or trunc
+        info = dict(info)
+        for k in ("g2_per_move", "g2_trial", "move_flags", "harness_flag_mismatch"):
+            if k in info:
+                res[k] = info.pop(k)
         res.update({"terminated": term, "truncated": trunc, "info": info})
     except E.VoidStart as e:
         res["void_start"] = str(e)
@@ -92,7 +108,8 @@ def main() -> None:
     done = [r for r in res if "g2_pass" in r.get("info", {})]
     summ = {"model": a.model, "gauss_sigma": a.gauss, "tail": a.tail, "episodes": len(res), "scored": len(done), "void": sum(1 for r in res if r.get("void_start")),
             "errors": [r["seed"] for r in res if r.get("error")], "g2_pass": sum(r["info"]["g2_pass"] for r in done),
-            "fail_seeds": [r["seed"] for r in done if not r["info"]["g2_pass"]]}
+            "fail_seeds": [r["seed"] for r in done if not r["info"]["g2_pass"]],
+            "harness_flag_mismatch_seeds": [r["seed"] for r in res if r.get("harness_flag_mismatch")]}
     (a.out / "summary.json").write_text(json.dumps(summ, indent=1))
     print(json.dumps(summ, indent=1))
 

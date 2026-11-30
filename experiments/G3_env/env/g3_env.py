@@ -33,6 +33,16 @@ Termination: "train" mode terminates early (R_end = -5) when G2 failure is certa
 missing, judged contact, cubie penetration > 0.5 mm, guard stop/latch, magnet tilt > 5 deg or a near-perpendicular
 pair); edit-audit / numerical failures end the trial inside G2 and give a failing record. "eval" mode never stops early.
 Harness exceptions are truncated, void episodes (T8). Not implemented yet: the wall-clock watchdog (T9).
+
+Pilot-2 options (P-154; all OFF by default, so the default environment is pilot 1's; experiments/G3_env/PILOT2_CHANGES.md):
+  - G2's per-move verdict: the hook computes G2's per-move ok_* flags as two_arm.run() does and sends them with every
+    move-end snapshot; they are in the terminal info ("move_flags") in every mode, and at a natural end they are
+    compared with G2's record (rec["per_move"]): a mismatch is a harness error (train: void, truncated; eval: flagged
+    in info["harness_flag_mismatch"]).
+  - per_move_verdict=True (D2): in train mode, a move that fails G2's per-move checks (g2_move_ok False: any ok_* flag,
+    a guard stop or per-move core slip > 1 mm) ends the episode at once with R_end = -5; eval mode only records.
+  - critic_context=True (D1, critic only): CONTEXT_FIELDS (9) appended to the critic vector; the actor is unchanged.
+  - tail= (already present): what the residual does after the roll.
 """
 from __future__ import annotations
 
@@ -65,6 +75,10 @@ CRITIC_FIELDS = (("phi_frac", 1), ("remaining_frac", 1), ("drift", 1), ("slip_ve
                  ("tip_force", 1), ("tool_torque", 1), ("pen", 2), ("contacts", 6), ("t0_offset", 1),
                  ("mis_bound", 1), ("tilt", 1))
 CRITIC_DIM = sum(n for _, n in CRITIC_FIELDS)
+# critic_context=True (pilot 2, P-154 D1): appended after CRITIC_FIELDS
+CONTEXT_FIELDS = (("move_index", N_MOVES), ("decisions_left_frac", 1), ("trial_slip", 1), ("trial_rot", 1),
+                  ("max_lattice_misalign", 1), ("earlier_moves", N_MOVES - 1))
+CONTEXT_DIM = sum(n for _, n in CONTEXT_FIELDS)
 _ABORT = "ABORT"
 
 
@@ -94,15 +108,18 @@ def _checks(arm) -> dict:
 class _ChildBridge(RA.ResidualPolicy):
     """Child side: blocks at every decision until the parent sends the action."""
 
-    def __init__(self, conn):
-        self.conn, self.move = conn, None
+    def __init__(self, conn, critic_context: bool = False):
+        self.conn, self.move, self.critic_context = conn, None, critic_context
 
     def reset(self, move: str) -> None:
         self.move = move
 
     def __call__(self, obs):
         arm = RA._LAST[0]
-        self.conn.send(("obs", obs, arm.privileged_observation(), self.move, _checks(arm)))
+        priv = arm.privileged_observation()
+        if self.critic_context:                                   # privileged: critic only (P-154 D1)
+            priv["sched"], priv["trial_ctx"] = arm.schedule_context(), arm.trial_context()
+        self.conn.send(("obs", obs, priv, self.move, _checks(arm)))
         a = self.conn.recv()
         if isinstance(a, str) and a == _ABORT:
             raise EpisodeAbort()
@@ -113,10 +130,11 @@ def child_main(address: str, authkey_hex: str, spec_json: str, block: str) -> No
     conn = Client(address, authkey=bytes.fromhex(authkey_hex))
     spec = json.loads(spec_json)
     try:
-        rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn), spec["overrides"],
-                              tail=spec.get("tail", "spec"),
+        rec, _ = RA.run_trial(spec["moves"], spec["seed"], _ChildBridge(conn, bool(spec.get("critic_context"))),
+                              spec["overrides"], tail=spec.get("tail", "spec"),
                               trace=False, seed_block=block,
-                              on_move_end=lambda arm: conn.send(("move_end", arm.privileged_observation())),
+                              on_move_end=lambda arm, flags: conn.send(("move_end", arm.privileged_observation(),
+                                                                        flags)),
                               fast_magnets=spec.get("fast_magnets"))
         conn.send(("done", rec))
     except EpisodeAbort:
@@ -198,17 +216,49 @@ class _Episode:
             pass
 
 
+def ok_flags(d: dict) -> dict:
+    return {k: bool(v) for k, v in d.items() if k.startswith("ok_")}
+
+
+def flag_mismatches(hook_flags: list, per_move: list) -> list:
+    """Differences between the hook's per-move flags and G2's record (rec["per_move"]); [] = consistent."""
+    out = []
+    if len(hook_flags) != len(per_move):
+        out.append(f"moves: hook {len(hook_flags)}, record {len(per_move)}")
+    for i, (h, pm) in enumerate(zip(hook_flags, per_move)):
+        if h is None:
+            out.append(f"move {i + 1}: no hook flags")
+            continue
+        if "error" in h:
+            out.append(f"move {i + 1}: hook error {h['error']}")
+            continue
+        a, b = ok_flags(h), ok_flags(pm)
+        if a != b:
+            diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+            out.append(f"move {i + 1}: " + ", ".join(f"{k} hook {a.get(k)} record {b.get(k)}" for k in diff))
+        rec_ok = bool(pm.get("ok_all") and pm.get("jam_stop") is None
+                      and pm.get("core_slip_mm", 0.0) <= TR.MOVE_SLIP_MM)
+        if bool(h.get("g2_move_ok")) != rec_ok:
+            out.append(f"move {i + 1}: g2_move_ok hook {h.get('g2_move_ok')} record {rec_ok}")
+    return out
+
+
 class G3Env(gym.Env):
     """mode: "train" (early termination on certain failure) or "eval" (never early). seed_block: a key of
-    RA.SEED_BLOCKS; start seeds are taken in order from `seeds` (an iterable) or, if None, from the block in order."""
+    RA.SEED_BLOCKS; start seeds are taken in order from `seeds` (an iterable) or, if None, from the block in order.
+    Pilot-2 options (default off = pilot 1): per_move_verdict (train: a move failing G2's per-move checks ends the
+    episode with -5; eval: recorded only), critic_context (CONTEXT_FIELDS appended to the critic vector)."""
 
     metadata = {"render_modes": []}
 
     def __init__(self, mode: str = "train", seed_block: str = "dev", seeds=None, weights: dict | None = None,
                  max_void: int = 20, extra_overrides: dict | None = None, fast_magnets: bool | None = None,
-                 tail: str = "spec"):
+                 tail: str = "spec", per_move_verdict: bool = False, critic_context: bool = False):
         assert mode in ("train", "eval") and tail in RA.TAILS
         self.tail = tail                                       # residual after the roll (P-154; "spec" = P-146 D2)
+        self.per_move_verdict = bool(per_move_verdict)         # P-154 D2 (amends spec §5 reward/termination)
+        self.critic_context = bool(critic_context)             # P-154 D1 (critic only)
+        self.critic_dim = CRITIC_DIM + (CONTEXT_DIM if self.critic_context else 0)
         self.mode, self.block = mode, seed_block
         lo, hi = RA.SEED_BLOCKS[seed_block]
         self._seeds = iter(seeds if seeds is not None else range(lo, hi + 1))
@@ -219,10 +269,11 @@ class G3Env(gym.Env):
         self.action_space = spaces.Box(-1.0, 1.0, (6,), np.float32)
         self.observation_space = spaces.Dict({
             "actor": spaces.Box(-RA.OBS_CLIP, RA.OBS_CLIP, (RA.OBS_DIM,), np.float32),
-            "critic": spaces.Box(-np.inf, np.inf, (CRITIC_DIM,), np.float32)})
+            "critic": spaces.Box(-np.inf, np.inf, (self.critic_dim,), np.float32)})
         self._cur: _Episode | None = None
         self._next: _Episode | None = None
         self._move_end: list = []
+        self._move_flags: list = []                            # the hook's per-move G2 verdicts, this episode
         self.void_log: list[dict] = []
         self.episode_info: dict = {}
 
@@ -243,6 +294,8 @@ class G3Env(gym.Env):
             spec["fast_magnets"] = bool(self.fast_magnets)
         if self.tail != "spec":                                # absent = "spec" (pilot 1 and earlier records)
             spec["tail"] = self.tail
+        if self.critic_context:                                # absent = no context computed in the child
+            spec["critic_context"] = True
         return spec
 
     def _prefetch(self) -> None:
@@ -258,11 +311,17 @@ class G3Env(gym.Env):
             self._cur = None
 
     def _recv_decision(self, ep: _Episode):
-        """The next decision / end message; move-end snapshots in between are queued for the reward."""
+        """The next decision / end message; move-end snapshots in between are queued for the reward, their G2 per-move
+        flags kept. train mode with per_move_verdict: a failing move returns ("move_fail", flags) at once."""
         while True:
             msg = ep.recv()
             if msg[0] == "move_end":
                 self._move_end.append(msg[1])
+                flags = msg[2] if len(msg) > 2 else None
+                self._move_flags.append(flags)
+                if (flags is not None and self.per_move_verdict and self.mode == "train"
+                        and not flags.get("g2_move_ok", False)):
+                    return ("move_fail", flags)
                 continue
             return msg
 
@@ -282,6 +341,23 @@ class G3Env(gym.Env):
         self._phi_raw = ang
         return self._phi
 
+    def _context(self, priv: dict) -> list:
+        """CONTEXT_FIELDS (critic only, P-154 D1), from the hook's schedule and trial totals and the per-move flags."""
+        sc, tc = priv["sched"], priv["trial_ctx"]
+        k = int(sc["move_index"])
+        moves = self._spec["moves"].split()
+        per = sc["decisions_per_move"]
+        left = (sc["decisions_this_move"] - sc["decisions_done"]) + sum(per[m] for m in moves[k + 1:])
+        total = sum(per[m] for m in moves)
+        onehot = [float(i == k) for i in range(N_MOVES)]
+        earlier = []
+        for i in range(N_MOVES - 1):                      # +1 passed G2's per-move checks, -1 failed, 0 not yet
+            f = self._move_flags[i] if i < min(k, len(self._move_flags)) else None
+            earlier.append(0.0 if f is None else (1.0 if f.get("g2_move_ok") else -1.0))
+        return [*onehot, left / total, tc["core_slip_total_mm"] / TR.TOTAL_SLIP_MM,
+                tc["core_rot_total_deg"] / TR.TOTAL_ROT_DEG,
+                tc["max_lattice_residual_deg"] / TR.RESIDUAL_END_MAX_DEG, *earlier]
+
     def _critic(self, priv: dict, pot: dict, move: str) -> np.ndarray:
         star = PHI_STAR[move]
         v = [pot["phi"] / abs(star), (star - pot["phi"]) / abs(star), priv["drift_deg"] / 1.0,
@@ -289,8 +365,10 @@ class G3Env(gym.Env):
              priv["tip_force_N"] / 20.0, priv["tool_torque_Nm"] / 0.5,
              priv["pen_cubie_mm"] / 0.5, priv["pen_pad_mm"] / 0.5, *priv["contacts"],
              priv["t0_offset_mm"] / 3.0, (self._spec["mis_bound_deg"] - 4.5) / 1.5, priv["max_near_tilt_deg"] / 5.0]
+        if self.critic_context:
+            v += self._context(priv)
         out = np.asarray(v, np.float32)
-        assert out.shape == (CRITIC_DIM,)
+        assert out.shape == (self.critic_dim,)
         return out
 
     def _shaping(self, p0: dict, p1: dict) -> float:
@@ -321,7 +399,7 @@ class G3Env(gym.Env):
                 if ep is None:
                     ep = _Episode(self._spec_for(next(self._seeds)), self.block)
             s, self._spec = ep.spec["seed"], ep.spec
-            self._move_end = []
+            self._move_end, self._move_flags = [], []
             msg = self._recv_decision(ep)
             if msg[0] != "obs":                                   # ended before any decision: harness fault
                 self.void_log.append({"seed": s, "why": msg[0], "detail": str(msg[1])[:500]})
@@ -373,14 +451,34 @@ class G3Env(gym.Env):
                     return ({"actor": obs, "critic": critic}, r - self.w["end"], True, False,
                             {**self.episode_info, "early_terminal": why, "decisions": self._n})
             return {"actor": obs, "critic": critic}, r, False, False, {}
-        last = {"actor": np.zeros(RA.OBS_DIM, np.float32), "critic": np.zeros(CRITIC_DIM, np.float32)}
+        last = {"actor": np.zeros(RA.OBS_DIM, np.float32), "critic": np.zeros(self.critic_dim, np.float32)}
+        if msg[0] == "move_fail":                                  # train, per_move_verdict: G2 failure is certain
+            self._stop_current()
+            bad = [k for k, v in msg[1].items() if k.startswith("ok_") and k != "ok_all" and not v]
+            bad += ["guard stop"] if msg[1].get("guard_stop") else []
+            bad += ["core slip"] if msg[1].get("core_slip_mm", 0.0) > TR.MOVE_SLIP_MM else []
+            return last, r - self.w["end"], True, False, {
+                **self.episode_info, "early_terminal": ["move_fail"], "decisions": self._n,
+                "move_fail": {"move_index": len(self._move_flags), "move": msg[1].get("move"), "failed": bad},
+                "move_flags": self._move_flags}
         if msg[0] == "done":
             rec = msg[1]
             self._stop_current()
+            mism = flag_mismatches(self._move_flags, rec.get("per_move", []))
+            trial = rec.get("trial") or {}
+            info = {**self.episode_info, "g2_pass": bool(rec["pass"]), "fail_reasons": rec["fail_reasons"],
+                    "decisions": self._n, "final_qpos_sha256": rec.get("final_qpos_sha256"),
+                    "move_flags": self._move_flags, "g2_per_move": rec.get("per_move", []),
+                    "g2_trial": {k: trial.get(k) for k in ("core_slip_total_mm", "core_rot_total_deg",
+                                                          "residual_t0_deg", "residual_end_deg")},
+                    "final_matches_oracle": rec.get("final_matches_oracle")}
+            if mism:                                               # harness error: hook and G2 disagree
+                self.void_log.append({"seed": self.episode_info.get("seed"), "why": "flag_mismatch", "detail": mism})
+                if self.mode == "train":
+                    return last, r, False, True, {**info, "void": "flag_mismatch", "harness_flag_mismatch": mism}
+                info["harness_flag_mismatch"] = mism
             r += self.w["end"] if rec["pass"] else -self.w["end"]
-            return last, r, True, False, {**self.episode_info, "g2_pass": bool(rec["pass"]),
-                                          "fail_reasons": rec["fail_reasons"], "decisions": self._n,
-                                          "final_qpos_sha256": rec.get("final_qpos_sha256")}
+            return last, r, True, False, info
         self._stop_current()
         self.void_log.append({"seed": self.episode_info.get("seed"), "why": msg[0], "detail": str(msg[1])[:500]})
         return last, r, False, True, {**self.episode_info, "void": msg[0], "decisions": self._n}
@@ -410,17 +508,23 @@ def main() -> None:
     ap.add_argument("--block", default="dev", choices=sorted(RA.SEED_BLOCKS))
     ap.add_argument("--magnets", choices=("default", "original", "fast"), default="default",
                     help="G3TwoArm magnet callback (default: residual_arm.FAST_MAGNETS)")
+    ap.add_argument("--tail", choices=RA.TAILS, default="spec")
+    ap.add_argument("--per-move-verdict", action="store_true", help="pilot 2 (P-154 D2)")
+    ap.add_argument("--critic-context", action="store_true", help="pilot 2 (P-154 D1)")
     a = ap.parse_args()
     if a.child:
         child_main(a.child, a.authkey, a.spec, a.block)
         return
     assert a.seed is not None and a.out is not None, "--seed and --out are required"
     env = G3Env(mode=a.mode, seed_block=a.block, extra_overrides={"jam_block": True} if a.jam else None,
-                fast_magnets={"default": None, "original": False, "fast": True}[a.magnets])
+                fast_magnets={"default": None, "original": False, "fast": True}[a.magnets], tail=a.tail,
+                per_move_verdict=a.per_move_verdict, critic_context=a.critic_context)
     t0 = time.perf_counter()
     rng = np.random.default_rng([3, a.seed, 2])
     const = np.array([float(x) for x in a.const.split(",")])
-    out = {"seed": a.seed, "mode": a.mode, "policy": a.policy, "rewards": [], "critic_first": None}
+    out = {"seed": a.seed, "mode": a.mode, "policy": a.policy, "rewards": [], "critic_first": None,
+           "options": {"tail": a.tail, "per_move_verdict": a.per_move_verdict, "critic_context": a.critic_context},
+           "critic": [] if a.critic_context else None}
     try:
         obs, info = env.reset(options={"start_seed": a.seed})
         out["critic_first"] = obs["critic"].tolist()
@@ -429,6 +533,8 @@ def main() -> None:
             act = {"zero": np.zeros(6), "const": const, "random": rng.uniform(-1, 1, 6)}[a.policy]
             obs, r, term, trunc, info = env.step(act)
             out["rewards"].append(r)
+            if a.critic_context:
+                out["critic"].append(obs["critic"].tolist())
             done = term or trunc
         out.update({"terminated": term, "truncated": trunc, "info": info})
     except VoidStart as e:

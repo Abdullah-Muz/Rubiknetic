@@ -42,7 +42,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
+import math
 import sys
 import time
 from collections import deque
@@ -96,8 +98,85 @@ OBS_DIM = sum(n for _, n in OBS_FIELDS)
 assert OBS_DIM == 57
 
 
+def circular_mean_deg(ang) -> float:
+    """Mean of angles (deg) on the circle, in (-180, 180]. The layer's 8 cubies turn together, so their angles are
+    clustered; a plain mean breaks where they straddle +-180 deg (a U2 ends there: one cubie read as +179 among seven at
+    -179 moved the plain mean by 45 deg; P-156, found by diagnostic X1)."""
+    r = np.radians(np.asarray(ang, float))
+    return float(np.degrees(np.arctan2(np.mean(np.sin(r)), np.mean(np.cos(r)))))
+
+
 class G3ActionError(ValueError):
     """A non-finite action: the episode is void (spec §3.2)."""
+
+
+# ---- G2's per-move verdict, replicated for the hook (pilot 2, P-154 D2) ----------------------------------------------
+def g2_move_verdict(pm_raw: dict, mv, prev, expect):
+    """G2's per-move checks for one move, computed EXACTLY as `two_arm.run()` computes them (two_arm.py 868-892, same
+    imported functions and thresholds), from the dict that `TwoArm.move` returned, the readout observation `prev` at
+    the previous move's end (at TwoArm construction for move 1) and G2's expected cube state `expect` before this move.
+    Read-only: `pm_raw` is not changed (run() pops "obs" from the same dict afterwards). Returns (pm, obs, expect'),
+    pm with run()'s keys added. two_arm.py is frozen and not edited; tests/test_g3_env.py checks by source scan that
+    run() still sets the same ok_* keys, and a slow test checks hook flags == G2's record for every move."""
+    pm = dict(pm_raw)
+    obs = pm.pop("obs")
+    observed = None
+    if prev.valid and obs.valid:
+        try:
+            observed = TA.infer_move(prev.cube, obs.cube)
+        except TA.InconsistentTransition as e:
+            pm["inference_error"] = str(e)
+    if observed is not None:
+        expect = expect.apply(observed)
+    T = TA.T
+    pm["observed_move"] = str(observed) if observed else None
+    pm["ok_oracle"] = bool(obs.valid and observed == mv and obs.state == expect)
+    pm["ok_turn_error"] = abs(pm["turn_error_deg"]) <= T["turn_error_deg"]
+    pm["ok_drift"] = pm["nontarget_drift_deg"] <= T["nontarget_drift_deg"]
+    pm["ok_penetration_cubie"] = pm["pen_cubie_mm"] <= T["penetration_mm"]
+    pm["ok_no_nonpad_cube_contact"] = pm["robot_cube_nonpad_max"] == 0
+    pm["ok_no_arm_arm"] = pm["arm_arm_max"] == 0
+    pm["ok_no_table"] = pm["robot_table_max"] == 0
+    pm["ok_no_stand_block"] = (pm["robot_stand_max"] == 0 and pm["robot_block_max"] == 0
+                               and pm["cube_stand_max"] == 0)
+    pm["ok_drive"] = pm["drive_impulse_Nms"] > 0.0 or pm["jam_stop"] is not None
+    pm["ok_rollback"] = pm["rollback_rot_deg"] <= T["nontarget_drift_deg"] and pm["rollback_state_unchanged"]
+    pm["ok_core_rot"] = pm["core_rot_deg"] <= TA.CORE_ROT_MOVE_DEG
+    pm["ok_all"] = all(v for k, v in pm.items() if k.startswith("ok_"))
+    return pm, obs, expect
+
+
+def move_flags(pm: dict) -> dict:
+    """The compact per-move verdict forwarded to the environment: every ok_* flag of run(), plus `g2_move_ok`, the
+    per-move part of G2's sequence classification (trials._seq_reasons: every ok_* flag, no guard stop, per-move core
+    slip <= MOVE_SLIP_MM). A move with g2_move_ok False makes the trial's G2 failure certain."""
+    f = {k: bool(v) for k, v in pm.items() if k.startswith("ok_")}
+    f.update({"move": pm["move"], "guard_stop": pm.get("jam_stop") is not None,
+              "core_slip_mm": float(pm["core_slip_mm"]), "core_rot_deg": float(pm["core_rot_deg"])})
+    f["g2_move_ok"] = bool(f["ok_all"] and not f["guard_stop"] and f["core_slip_mm"] <= TR.MOVE_SLIP_MM)
+    return f
+
+
+def _takes_flags(cb) -> bool:
+    """True if the callback accepts (arm, flags); older callbacks take (arm) only."""
+    try:
+        inspect.signature(cb).bind(None, None)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+_CUBE_ROTS = None
+
+
+def max_lattice_residual_deg(rots) -> float:
+    """max over cubies of `two_arm.lattice_residual_deg` (angle to the nearest of the 24 cube rotations), vectorised
+    (critic context only; equal to G2's value up to rounding: min over arccos == arccos of the max trace)."""
+    global _CUBE_ROTS
+    if _CUBE_ROTS is None:
+        _CUBE_ROTS = np.asarray(TA.CUBE_ROTS, float)
+    tr = np.einsum("qij,cij->cq", _CUBE_ROTS, np.asarray(rots, float))
+    return float(np.degrees(np.arccos(np.clip((tr.max(axis=1) - 1.0) / 2.0, -1.0, 1.0))).max())
 
 
 # ---- policies (the actor side; they see only the observation vector) ------------------------------------------------
@@ -146,7 +225,8 @@ class RunConfig:
     tail: str = "spec"            # "spec": hold in P7, cosine to 0 in P8; "zero": 0 from the open command;
                                   # "p6ramp": cosine to 0 over the P6 hold, 0 from the open command (P-154)
     trace: bool = True            # keep per-step traces (for tests and the npz dump)
-    on_move_end: object = None    # optional callable(arm) at the end of every move (env reward bookkeeping)
+    on_move_end: object = None    # optional callable(arm) or callable(arm, flags) at the end of every move (env reward
+                                  # bookkeeping); flags = move_flags(G2's per-move verdict), also in arm.g2_move_flags
     fast_magnets: bool | None = None   # None = FAST_MAGNETS; True = g3_magnets.FastApply; False = MagnetSystem.apply
 
 
@@ -207,6 +287,10 @@ class G3TwoArm(TA.TwoArm):
         self.ft_force_adr = int(self.m.sensor_adr[self.m.sensor("B_ft_force").id])
         self.ft_torque_adr = int(self.m.sensor_adr[self.m.sensor("B_ft_torque").id])
         self.q_grip = int(self.m.jnt_qposadr[self.m.joint("B_left_driver_joint").id])
+        # G2's per-move verdict in the hook (pilot 2): run() takes `prev` right after building the arm (nothing steps
+        # in between), so the same observation is taken here; `expect` starts at SOLVED as in run(). Read-only.
+        self._g2_prev, self._g2_expect = self.ro.observe(self.d), TA.SOLVED
+        self.g2_move_flags: list[dict] = []
         _LAST[:] = [self]
 
     # ---- schedule (controller-side only: the commanded move, the gripper command, the integral flag, step counts) --
@@ -221,12 +305,52 @@ class G3TwoArm(TA.TwoArm):
         self._priv_move_start()                                           # privileged: critic/diagnostics only
         try:
             out = super().move(mv)
-            if self.cfg.on_move_end is not None:          # after G2's own end-of-move measurements
-                self.cfg.on_move_end(self)
+            flags = self._g2_flags(mv, out)
+            self.g2_move_flags.append(flags)
+            cb = self.cfg.on_move_end
+            if cb is not None:                            # after G2's own end-of-move measurements
+                if _takes_flags(cb):
+                    cb(self, flags)
+                else:
+                    cb(self)
             return out
         finally:
             self._phase = "idle"
             self.moves_log.append({k: v for k, v in self._mv.items() if k not in ("m_step", "w")})
+
+    def _g2_flags(self, mv, out: dict) -> dict:
+        """G2's per-move verdict for the move just ended (as run() will compute it). An error here is recorded, never
+        raised: the hook must not change the trial; the environment then sees a flag mismatch at the end."""
+        try:
+            pm, obs, self._g2_expect = g2_move_verdict(out, mv, self._g2_prev, self._g2_expect)
+            self._g2_prev = obs
+            return move_flags(pm)
+        except Exception as e:  # noqa: BLE001
+            return {"move": str(mv), "error": f"{type(e).__name__}: {e}", "ok_all": False, "g2_move_ok": False}
+
+    # ---- critic context (pilot 2, P-154 D1; privileged, critic only, never passed to the policy) --------------------
+    def schedule_context(self) -> dict:
+        """Schedule numbers for the critic's decisions-left fraction, from the hook's own window schedule: the decision
+        count of the current move and of a U / U' / U2 window with the current move's closing and hold lengths
+        (ceil(window length / POLICY_EVERY): 65 / 65 / 85 in the P-148 format), the index of the current move and the
+        decisions already taken in it (the current decision not counted)."""
+        mv = self._mv
+        b = mv["bounds"]
+        n_close, n_h = b["P3"][1], b["P4"][1] - b["P4"][0]
+        per = {name: math.ceil((n_close + 2 * n_h + self.secs(abs(np.pi / 2 * k) / (np.pi / 2))) / POLICY_EVERY)
+               for name, k in (("U", 1), ("U'", -1), ("U2", 2))}
+        return {"move_index": len(self.moves_log), "decisions_this_move": math.ceil(mv["win_len"] / POLICY_EVERY),
+                "decisions_done": len(mv["calls"]), "decisions_per_move": per}
+
+    def trial_context(self) -> dict:
+        """Trial-level totals since t0 relative to arm A, computed as G2's rec["trial"] (two_arm.run: r.p_t0, r.R_t0),
+        and the largest cubie misalignment from the cube lattice now (G2 checks it after the last move, <= 4 deg)."""
+        from scipy.spatial.transform import Rotation
+        pT, RT = self.rel()
+        rot = Rotation.from_matrix(RT @ self.R_t0.T).as_rotvec()
+        return {"core_slip_total_mm": float(np.linalg.norm(pT - self.p_t0) * 1e3),
+                "core_rot_total_deg": float(np.degrees(np.linalg.norm(rot))),
+                "max_lattice_residual_deg": max_lattice_residual_deg(self.ro.poses(self.d)[1])}
 
     def ramp_grip(self, target: float) -> None:
         mv = self._mv
@@ -423,7 +547,7 @@ class G3TwoArm(TA.TwoArm):
         a = self.acc
         ax = a.get("axis_world")
         st = self.ms.stats
-        return {"layer_angle_deg": float(np.mean(ang)), "core_slip_mm": float(np.linalg.norm(p1 - p0) * 1e3),
+        return {"layer_angle_deg": circular_mean_deg(ang), "core_slip_mm": float(np.linalg.norm(p1 - p0) * 1e3),
                 "core_rot_deg": float(np.degrees(np.linalg.norm(rv))),
                 # the fuller critic set (spec §4.2 subset; see experiments/G3_env/env/README.md)
                 "drift_deg": float(drift.max()), "core_slip_vec_mm": ((p1 - p0) * 1e3).tolist(),
