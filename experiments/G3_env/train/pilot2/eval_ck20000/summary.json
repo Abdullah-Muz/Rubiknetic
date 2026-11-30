@@ -1,0 +1,33 @@
+{
+ "model": "/home/fwdev/g3pilot2_sac/checkpoints/sac_20000_steps.zip",
+ "gauss_sigma": null,
+ "tail": "p6ramp",
+ "episodes": 40,
+ "scored": 33,
+ "void": 7,
+ "errors": [],
+ "g2_pass": 13,
+ "fail_seeds": [
+  50000,
+  50001,
+  50002,
+  50008,
+  50009,
+  50010,
+  50017,
+  50018,
+  50021,
+  50023,
+  50025,
+  50026,
+  50027,
+  50029,
+  50030,
+  50032,
+  50033,
+  50034,
+  50037,
+  50039
+ ],
+ "harness_flag_mismatch_seeds": []
+}

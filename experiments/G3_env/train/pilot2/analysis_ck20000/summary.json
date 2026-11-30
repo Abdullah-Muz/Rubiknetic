@@ -1,0 +1,1182 @@
+{
+ "generated": "2026-11-30 14:39:43",
+ "inputs": {
+  "run": "/home/fwdev/g3pilot2_sac",
+  "eval": "/home/fwdev/g3pilot2_eval_ck20000",
+  "b0": "/mnt/c/dev/Rubiknetic/experiments/G3_env/b0_rate/results",
+  "progress_files": [
+   "/home/fwdev/g3pilot2_sac/sb3_log/progress.csv"
+  ]
+ },
+ "status": {
+  "config_finished": true,
+  "final_model_exists": true,
+  "checkpoints": [
+   "sac_10000_steps.zip",
+   "sac_20000_steps.zip",
+   "sac_30000_steps.zip",
+   "sac_40000_steps.zip",
+   "sac_50000_steps.zip"
+  ],
+  "episodes_csv_mtime": "2026-11-30 11:15:57"
+ },
+ "config": {
+  "out": "/home/fwdev/g3pilot2_sac",
+  "steps": 50000,
+  "prefill": 10000,
+  "n_envs": 8,
+  "seed": 0,
+  "block": "pilot_train",
+  "ckpt": 10000,
+  "log_std": -2.0,
+  "gamma": 0.995,
+  "tail": "p6ramp",
+  "per_move_verdict": true,
+  "critic_context": true,
+  "ent_coef_init": 0.05,
+  "target_entropy": -6.0,
+  "actor_delay": 2,
+  "critic_burnin": 2000,
+  "prefill_sigma": 0.05,
+  "log_std_max": -2.0,
+  "prefetch": 1,
+  "versions": {
+   "python": "3.12.3",
+   "sb3": "2.9.2",
+   "torch": "2.15.0+cpu",
+   "gymnasium": "1.4.0",
+   "numpy": "2.5.4",
+   "mujoco": "4.0.1"
+  },
+  "torch_threads_learner": 2,
+  "worker_threads": 1,
+  "started": 1796019872.3897429,
+  "sac_class": "CriticFirstSAC",
+  "ent_coef": "auto_0.05",
+  "target_entropy_resolved": -6.0,
+  "critic_obs_dim": 31,
+  "prefill_noise_stream": "[9, seed, vector step]",
+  "prefill_transitions": 10000,
+  "finished": 1796066375.44818,
+  "wall_s": 46494.53815531731
+ },
+ "parse_notes": {
+  "dropped_partial_last_line": false,
+  "malformed_rows": 0
+ },
+ "n_envs": 8,
+ "seed_lo": 200000,
+ "seed_lo_source": "config block",
+ "all": {
+  "rows": 317,
+  "scored": 317,
+  "pass": 186,
+  "fail": 131,
+  "rate": 0.5867507886435331,
+  "wilson": [
+   0.5318210966310426,
+   0.6396031332417831
+  ],
+  "early_terminal": 119,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 0,
+   "magnet_validity": 0,
+   "move_fail": 119
+  },
+  "g2_fail_natural_end": 12,
+  "void_mid_episode": 0,
+  "mean_return": 1.8328391167192428,
+  "decisions": 57655
+ },
+ "prefill": {
+  "rows": 47,
+  "scored": 47,
+  "pass": 37,
+  "fail": 10,
+  "rate": 0.7872340425531915,
+  "wilson": [
+   0.6509597317260887,
+   0.8801029205679627
+  ],
+  "early_terminal": 9,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 0,
+   "magnet_validity": 0,
+   "move_fail": 9
+  },
+  "g2_fail_natural_end": 1,
+  "void_mid_episode": 0,
+  "mean_return": 4.684544680851063,
+  "decisions": 8945
+ },
+ "train": {
+  "rows": 270,
+  "scored": 270,
+  "pass": 149,
+  "fail": 121,
+  "rate": 0.5518518518518518,
+  "wilson": [
+   0.4922192681903426,
+   0.6100296758314511
+  ],
+  "early_terminal": 110,
+  "early_reasons": {
+   "magnet_missing": 0,
+   "contact": 0,
+   "pen": 0,
+   "guard": 0,
+   "magnet_validity": 0,
+   "move_fail": 110
+  },
+  "g2_fail_natural_end": 11,
+  "void_mid_episode": 0,
+  "mean_return": 1.336431111111111,
+  "decisions": 48710
+ },
+ "train_quarters": [
+  {
+   "quarter": 1,
+   "ts_lo": 0,
+   "ts_hi": 12500,
+   "scored": 58,
+   "pass": 37,
+   "rate": 0.6379310344827587,
+   "wilson": [
+    0.5092752360284275,
+    0.7494508724663903
+   ],
+   "mean_return": 2.7778655172413793,
+   "early_terminal": 18,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 2,
+   "ts_lo": 12500,
+   "ts_hi": 25000,
+   "scored": 72,
+   "pass": 41,
+   "rate": 0.5694444444444444,
+   "wilson": [
+    0.4544330607846907,
+    0.6774209429159974
+   ],
+   "mean_return": 1.3653125,
+   "early_terminal": 29,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 3,
+   "ts_lo": 25000,
+   "ts_hi": 37500,
+   "scored": 73,
+   "pass": 31,
+   "rate": 0.4246575342465753,
+   "wilson": [
+    0.3178419146526246,
+    0.5390061962481236
+   ],
+   "mean_return": -0.3235438356164384,
+   "early_terminal": 38,
+   "void_mid_episode": 0
+  },
+  {
+   "quarter": 4,
+   "ts_lo": 37500,
+   "ts_hi": 50000,
+   "scored": 67,
+   "pass": 40,
+   "rate": 0.5970149253731343,
+   "wilson": [
+    0.47741328787784765,
+    0.7060950729787967
+   ],
+   "mean_return": 1.8662149253731344,
+   "early_terminal": 25,
+   "void_mid_episode": 0
+  }
+ ],
+ "by_mis_bin": [
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "3-4",
+   "scored": 21,
+   "pass": 16,
+   "pass_rate": 0.7619047619047619,
+   "wilson_lo": 0.5490882614178733,
+   "wilson_hi": 0.8937198704460038,
+   "early_terminal": 4
+  },
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "4-5",
+   "scored": 15,
+   "pass": 12,
+   "pass_rate": 0.8,
+   "wilson_lo": 0.5481455107594471,
+   "wilson_hi": 0.9295245070826608,
+   "early_terminal": 3
+  },
+  {
+   "phase": "prefill",
+   "mis_bin_deg": "5-6",
+   "scored": 11,
+   "pass": 9,
+   "pass_rate": 0.8181818181818182,
+   "wilson_lo": 0.5230194356457672,
+   "wilson_hi": 0.9486323107214162,
+   "early_terminal": 2
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "3-4",
+   "scored": 104,
+   "pass": 61,
+   "pass_rate": 0.5865384615384616,
+   "wilson_lo": 0.49046081053066853,
+   "wilson_hi": 0.6764508780418415,
+   "early_terminal": 40
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "4-5",
+   "scored": 98,
+   "pass": 52,
+   "pass_rate": 0.5306122448979592,
+   "wilson_lo": 0.4325246712911884,
+   "wilson_hi": 0.6263904313193651,
+   "early_terminal": 40
+  },
+  {
+   "phase": "train",
+   "mis_bin_deg": "5-6",
+   "scored": 68,
+   "pass": 36,
+   "pass_rate": 0.5294117647058824,
+   "wilson_lo": 0.41240922000182517,
+   "wilson_hi": 0.6432689366264975,
+   "early_terminal": 30
+  }
+ ],
+ "void_starts": {
+  "total": 37,
+  "by_phase": {
+   "prefill": 5,
+   "boundary": 1,
+   "train": 31
+  },
+  "abandoned": 8,
+  "anomalies": [],
+  "per_env": {
+   "0": {
+    "rows": 42,
+    "void_starts": 3,
+    "abandoned": 1,
+    "last_seed": 200360
+   },
+   "1": {
+    "rows": 38,
+    "void_starts": 9,
+    "abandoned": 1,
+    "last_seed": 200377
+   },
+   "2": {
+    "rows": 41,
+    "void_starts": 3,
+    "abandoned": 1,
+    "last_seed": 200354
+   },
+   "3": {
+    "rows": 38,
+    "void_starts": 5,
+    "abandoned": 1,
+    "last_seed": 200347
+   },
+   "4": {
+    "rows": 41,
+    "void_starts": 5,
+    "abandoned": 1,
+    "last_seed": 200372
+   },
+   "5": {
+    "rows": 40,
+    "void_starts": 4,
+    "abandoned": 1,
+    "last_seed": 200357
+   },
+   "6": {
+    "rows": 39,
+    "void_starts": 3,
+    "abandoned": 1,
+    "last_seed": 200342
+   },
+   "7": {
+    "rows": 38,
+    "void_starts": 5,
+    "abandoned": 1,
+    "last_seed": 200351
+   }
+  }
+ },
+ "throughput": {
+  "train_transitions_per_s_fit": 0.8294929478868889,
+  "prefill_completed_decisions": 8945,
+  "prefill_last_row_wall_s": 3578.8,
+  "prefill_completed_decisions_per_s": 2.49944115345926,
+  "last_row_wall_s": 46276.3
+ },
+ "sac": {
+  "rows": 67,
+  "train/ent_coef": {
+   "n": 67,
+   "first": 0.04999999701976776,
+   "last": 0.0007153982296586037,
+   "min": 0.0007153982296586037,
+   "max": 0.04999999701976776,
+   "first_ts": 1720.0,
+   "last_ts": 48840.0
+  },
+  "train/actor_loss": {
+   "n": 65,
+   "first": 3.0052425265312195,
+   "last": -3.5439509749412537,
+   "min": -3.5763606429100037,
+   "max": 3.6824166774749756,
+   "first_ts": 3280.0,
+   "last_ts": 48840.0
+  },
+  "train/critic_loss": {
+   "n": 67,
+   "first": 0.02350691962055862,
+   "last": 0.031919381115585566,
+   "min": 0.0095606604591012,
+   "max": 0.05918117496185005,
+   "first_ts": 1720.0,
+   "last_ts": 48840.0
+  },
+  "train/ent_coef_loss": {
+   "n": 65,
+   "first": -6.843448758125305,
+   "last": 0.2356434464454651,
+   "min": -7.087107419967651,
+   "max": 4.287412345409393,
+   "first_ts": 3280.0,
+   "last_ts": 48840.0
+  },
+  "time/total_timesteps": {
+   "n": 67,
+   "first": 1720.0,
+   "last": 48840.0,
+   "min": 1720.0,
+   "max": 48840.0,
+   "first_ts": 1720.0,
+   "last_ts": 48840.0
+  },
+  "train/n_updates": {
+   "n": 67,
+   "first": 1712.0,
+   "last": 48832.0,
+   "min": 1712.0,
+   "max": 48832.0,
+   "first_ts": 1720.0,
+   "last_ts": 48840.0
+  }
+ },
+ "slope_pass_per_10k_all": {
+  "n": 270,
+  "slope": -0.02218241044630531,
+  "se": 0.022059445052859155,
+  "lo": -0.06541812860988735,
+  "hi": 0.021053307717276735
+ },
+ "slope_pass_per_10k_second_half": {
+  "n": 140,
+  "slope": 0.1301738982326507,
+  "se": 0.06128172844666537,
+  "lo": 0.01006391661941064,
+  "hi": 0.25028387984589073
+ },
+ "b0_reference": {
+  "scored": 33,
+  "pass": 24,
+  "void_start": 7,
+  "missing": 0,
+  "rate": 0.7272727272727273,
+  "wilson": [
+   0.5578244085793955,
+   0.8493255918679357
+  ]
+ },
+ "paired": {
+  "seeds": [
+   50000,
+   50039
+  ],
+  "n_seeds": 40,
+  "pairs": 33,
+  "a_both_pass": 12,
+  "b_b0_fail_pilot_pass": 1,
+  "c_b0_pass_pilot_fail": 12,
+  "d_both_fail": 8,
+  "mcnemar_p": 0.00341796875,
+  "b0_paired": {
+   "pass": 24,
+   "n": 33,
+   "wilson": [
+    0.5578244085793955,
+    0.8493255918679357
+   ]
+  },
+  "pilot_paired": {
+   "pass": 13,
+   "n": 33,
+   "wilson": [
+    0.24683107337806381,
+    0.5631655930798483
+   ]
+  },
+  "b0_all": {
+   "scored": 33,
+   "pass": 24,
+   "wilson": [
+    0.5578244085793955,
+    0.8493255918679357
+   ],
+   "status_counts": {
+    "scored": 33,
+    "void_start": 7
+   }
+  },
+  "pilot_all": {
+   "scored": 33,
+   "pass": 13,
+   "wilson": [
+    0.24683107337806381,
+    0.5631655930798483
+   ],
+   "status_counts": {
+    "scored": 33,
+    "void_start": 7
+   }
+  },
+  "excluded": [
+   {
+    "seed": 50004,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50005,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50006,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50020,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50024,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50036,
+    "b0": "void_start",
+    "pilot": "void_start"
+   },
+   {
+    "seed": 50038,
+    "b0": "void_start",
+    "pilot": "void_start"
+   }
+  ],
+  "sensitivity_unscored_pilot_as_fail": {
+   "seeds": [],
+   "b": 1,
+   "c": 12,
+   "mcnemar_p": 0.00341796875
+  },
+  "return_diff": {
+   "n": 33,
+   "mean": -3.8722142355486735,
+   "pilot_higher": 6
+  },
+  "by_mis_bin": [
+   {
+    "mis_bin_deg": "3-4",
+    "pairs": 6,
+    "b0_pass": 6,
+    "pilot_pass": 3,
+    "b": 0,
+    "c": 3,
+    "mcnemar_p": 0.25
+   },
+   {
+    "mis_bin_deg": "4-5",
+    "pairs": 14,
+    "b0_pass": 9,
+    "pilot_pass": 6,
+    "b": 1,
+    "c": 4,
+    "mcnemar_p": 0.375
+   },
+   {
+    "mis_bin_deg": "5-6",
+    "pairs": 13,
+    "b0_pass": 9,
+    "pilot_pass": 4,
+    "b": 0,
+    "c": 5,
+    "mcnemar_p": 0.0625
+   }
+  ],
+  "flags": [],
+  "per_seed": [
+   {
+    "seed": 50000,
+    "mis_bound_deg": 4.571450101385148,
+    "mis_bin": "4-5",
+    "moves": "U U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 7.358481849088739,
+    "pilot_return": -3.640279623246826,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_causal",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50001,
+    "mis_bound_deg": 5.3059053835529575,
+    "mis_bin": "5-6",
+    "moves": "U U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.760639187032108,
+    "pilot_return": -5.259066766177272,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; move 2 U': ok_core_rot; total core rotation 2.05 deg",
+    "pilot_fail_reasons": "move 1 U: ok_core_rot; move 2 U': ok_core_rot",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50002,
+    "mis_bound_deg": 4.393626693481018,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -5.5081971666630976,
+    "pilot_return": -5.96789779242329,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.99 deg",
+    "pilot_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.96 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50003,
+    "mis_bound_deg": 4.785990274208213,
+    "mis_bin": "4-5",
+    "moves": "U2 U' U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": true,
+    "b0_return": -4.427840600163818,
+    "pilot_return": 5.83368322837671,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot",
+    "pilot_fail_reasons": "",
+    "pair": "b0_fail_pilot_pass"
+   },
+   {
+    "seed": 50004,
+    "mis_bound_deg": 4.782349851772818,
+    "mis_bin": "4-5",
+    "moves": "U' U U'",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50005,
+    "mis_bound_deg": 4.616556285318931,
+    "mis_bin": "4-5",
+    "moves": "U U U2",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50006,
+    "mis_bound_deg": 5.794082499354625,
+    "mis_bin": "5-6",
+    "moves": "U' U' U2",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50007,
+    "mis_bound_deg": 5.054817669623993,
+    "mis_bin": "5-6",
+    "moves": "U' U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.254271267595941,
+    "pilot_return": 6.580909354102825,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50008,
+    "mis_bound_deg": 5.024449912700668,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.691955092165,
+    "pilot_return": -4.456899156854828,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_causal, ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50009,
+    "mis_bound_deg": 3.0470983428207905,
+    "mis_bin": "3-4",
+    "moves": "U' U U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.691319120345543,
+    "pilot_return": -4.26858671234417,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_causal",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50010,
+    "mis_bound_deg": 4.365753735316763,
+    "mis_bin": "4-5",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.426406789398868,
+    "pilot_return": -5.004267002549877,
+    "b0_fail_reasons": "total core rotation 2.09 deg",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 2.61 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50011,
+    "mis_bound_deg": 4.92509741483042,
+    "mis_bin": "4-5",
+    "moves": "U U U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.675495447218577,
+    "pilot_return": 6.66244228678739,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50012,
+    "mis_bound_deg": 4.329708043070089,
+    "mis_bin": "4-5",
+    "moves": "U U2 U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.031112054324926,
+    "pilot_return": 6.02975361998637,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50013,
+    "mis_bound_deg": 4.191747072076119,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 5.966589145659498,
+    "pilot_return": 6.298475244764057,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50014,
+    "mis_bound_deg": 5.112385144802037,
+    "mis_bin": "5-6",
+    "moves": "U U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.59460913046157,
+    "pilot_return": 6.164567089154315,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50015,
+    "mis_bound_deg": 4.221692772932636,
+    "mis_bin": "4-5",
+    "moves": "U U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.694030349178514,
+    "pilot_return": 6.587133855387856,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50016,
+    "mis_bound_deg": 4.745978354230308,
+    "mis_bin": "4-5",
+    "moves": "U' U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.6160203844088645,
+    "pilot_return": 5.873387554206658,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50017,
+    "mis_bound_deg": 4.367917266969052,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 5.846059013284333,
+    "pilot_return": -5.174298957157074,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50018,
+    "mis_bound_deg": 4.379206391074951,
+    "mis_bin": "4-5",
+    "moves": "U U U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.104403686741186,
+    "pilot_return": -4.660251125648076,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 1 U: ok_core_rot; move 3 U': ok_causal",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50019,
+    "mis_bound_deg": 3.9508737001533065,
+    "mis_bin": "3-4",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 5.572771909280098,
+    "pilot_return": 5.934398080623436,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50020,
+    "mis_bound_deg": 5.199047934302662,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50021,
+    "mis_bound_deg": 4.2568560491101595,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 4.86366521721212,
+    "pilot_return": -5.067477667423781,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50022,
+    "mis_bound_deg": 3.7612888110329212,
+    "mis_bin": "3-4",
+    "moves": "U U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.646903976132081,
+    "pilot_return": 6.668728521523534,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50023,
+    "mis_bound_deg": 5.05580919616262,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.439092612641134,
+    "pilot_return": -4.641027063601921,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_causal, ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50024,
+    "mis_bound_deg": 5.442929805451001,
+    "mis_bin": "5-6",
+    "moves": "U' U U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50025,
+    "mis_bound_deg": 5.580776132095162,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 4.615861545979886,
+    "pilot_return": -5.110954883428743,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot; total core rotation 2.43 deg",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50026,
+    "mis_bound_deg": 3.8626999799629815,
+    "mis_bin": "3-4",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.701131867093248,
+    "pilot_return": -3.8061124291242483,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 3 U2: ok_causal; total core rotation 2.12 deg",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50027,
+    "mis_bound_deg": 5.070820388212674,
+    "mis_bin": "5-6",
+    "moves": "U' U U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -5.200648910591257,
+    "pilot_return": -6.057567086959036,
+    "b0_fail_reasons": "move 1 U': ok_core_rot; move 2 U: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 3.17 deg",
+    "pilot_fail_reasons": "move 1 U': ok_core_rot; move 2 U: ok_core_rot; move 3 U2: ok_causal, ok_core_rot; total core rotation 2.88 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50028,
+    "mis_bound_deg": 5.509373659205417,
+    "mis_bin": "5-6",
+    "moves": "U2 U' U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 6.81467633871268,
+    "pilot_return": 5.711801204686201,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50029,
+    "mis_bound_deg": 5.78530668368255,
+    "mis_bin": "5-6",
+    "moves": "U' U' U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.968820427883203,
+    "pilot_return": -3.1615254071869376,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U': ok_causal",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50030,
+    "mis_bound_deg": 5.761579035595801,
+    "mis_bin": "5-6",
+    "moves": "U2 U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.524866903414771,
+    "pilot_return": -4.408641406725146,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U: ok_core_rot; total core rotation 2.92 deg",
+    "pilot_fail_reasons": "move 1 U2: ok_core_rot; total core rotation 2.58 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50031,
+    "mis_bound_deg": 3.432569629844986,
+    "mis_bin": "3-4",
+    "moves": "U' U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.332348982747109,
+    "pilot_return": 6.194374124041196,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50032,
+    "mis_bound_deg": 4.433652607910847,
+    "mis_bin": "4-5",
+    "moves": "U2 U2 U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.874100000167082,
+    "pilot_return": -5.851940230724356,
+    "b0_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot",
+    "pilot_fail_reasons": "move 1 U2: ok_core_rot; move 2 U2: ok_core_rot",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50033,
+    "mis_bound_deg": 5.778304204229918,
+    "mis_bin": "5-6",
+    "moves": "U U2 U2",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -6.511857036522261,
+    "pilot_return": -6.0386548992528475,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 4.02 deg",
+    "pilot_fail_reasons": "move 1 U: ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 4.00 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50034,
+    "mis_bound_deg": 4.467263959291437,
+    "mis_bin": "4-5",
+    "moves": "U U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": false,
+    "pilot_pass": false,
+    "b0_return": -4.32009726510423,
+    "pilot_return": -5.135253580383571,
+    "b0_fail_reasons": "move 1 U: ok_core_rot; total core rotation 3.50 deg",
+    "pilot_fail_reasons": "move 1 U: ok_core_rot; total core rotation 3.73 deg",
+    "pair": "both_fail"
+   },
+   {
+    "seed": 50035,
+    "mis_bound_deg": 5.6327563696492415,
+    "mis_bin": "5-6",
+    "moves": "U2 U U",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": true,
+    "b0_return": 7.173098399937679,
+    "pilot_return": 6.169702970745569,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "both_pass"
+   },
+   {
+    "seed": 50036,
+    "mis_bound_deg": 5.821701512750414,
+    "mis_bin": "5-6",
+    "moves": "U U2 U'",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50037,
+    "mis_bound_deg": 3.4321994937259217,
+    "mis_bin": "3-4",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.363630369294043,
+    "pilot_return": -4.477785483119254,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   },
+   {
+    "seed": 50038,
+    "mis_bound_deg": 5.008693865273154,
+    "mis_bin": "5-6",
+    "moves": "U U U",
+    "b0_status": "void_start",
+    "pilot_status": "void_start",
+    "b0_pass": null,
+    "pilot_pass": null,
+    "b0_return": null,
+    "pilot_return": null,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "",
+    "pair": "excluded"
+   },
+   {
+    "seed": 50039,
+    "mis_bound_deg": 5.6900647545596055,
+    "mis_bin": "5-6",
+    "moves": "U2 U2 U'",
+    "b0_status": "scored",
+    "pilot_status": "scored",
+    "b0_pass": true,
+    "pilot_pass": false,
+    "b0_return": 6.469762650416732,
+    "pilot_return": -4.372482654415868,
+    "b0_fail_reasons": "",
+    "pilot_fail_reasons": "move 2 U2: ok_core_rot",
+    "pair": "b0_pass_pilot_fail"
+   }
+  ]
+ },
+ "eval_summary_json": {
+  "model": "/home/fwdev/g3pilot2_sac/checkpoints/sac_20000_steps.zip",
+  "gauss_sigma": null,
+  "tail": "p6ramp",
+  "episodes": 40,
+  "scored": 33,
+  "void": 7,
+  "errors": [],
+  "g2_pass": 13,
+  "fail_seeds": [
+   50000,
+   50001,
+   50002,
+   50008,
+   50009,
+   50010,
+   50017,
+   50018,
+   50021,
+   50023,
+   50025,
+   50026,
+   50027,
+   50029,
+   50030,
+   50032,
+   50033,
+   50034,
+   50037,
+   50039
+  ],
+  "harness_flag_mismatch_seeds": []
+ },
+ "min_discordant_for_p05": 6
+}

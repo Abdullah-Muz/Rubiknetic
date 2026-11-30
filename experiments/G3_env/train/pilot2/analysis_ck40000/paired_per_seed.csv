@@ -1,0 +1,41 @@
+seed,mis_bound_deg,mis_bin,moves,b0_status,pilot_status,b0_pass,pilot_pass,b0_return,pilot_return,b0_fail_reasons,pilot_fail_reasons,pair
+50000,4.571450101385148,4-5,U U' U2,scored,scored,True,True,7.358481849088739,6.979925477736989,,,both_pass
+50001,5.3059053835529575,5-6,U U' U,scored,scored,False,False,-4.760639187032108,-4.855033076962815,move 1 U: ok_core_rot; move 2 U': ok_core_rot; total core rotation 2.05 deg,move 1 U: ok_core_rot; move 2 U': ok_core_rot,both_fail
+50002,4.393626693481018,4-5,U2 U2 U',scored,scored,False,False,-5.5081971666630976,-6.412779000272371,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.99 deg,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot; total core rotation 2.98 deg,both_fail
+50003,4.785990274208213,4-5,U2 U' U',scored,scored,False,False,-4.427840600163818,-4.133066505606731,move 1 U2: ok_core_rot,total core rotation 2.18 deg,both_fail
+50004,4.782349851772818,4-5,U' U U',void_start,void_start,,,,,,,excluded
+50005,4.616556285318931,4-5,U U U2,void_start,void_start,,,,,,,excluded
+50006,5.794082499354625,5-6,U' U' U2,void_start,void_start,,,,,,,excluded
+50007,5.054817669623993,5-6,U' U2 U',scored,scored,True,True,6.254271267595941,6.222393558143692,,,both_pass
+50008,5.024449912700668,5-6,U2 U' U2,scored,scored,True,False,5.691955092165,-4.7424565309222855,,move 3 U2: ok_core_rot,b0_pass_pilot_fail
+50009,3.0470983428207905,3-4,U' U U2,scored,scored,True,True,6.691319120345543,5.805401066519353,,,both_pass
+50010,4.365753735316763,4-5,U U2 U2,scored,scored,False,False,-4.426406789398868,-4.208942155498097,total core rotation 2.09 deg,total core rotation 2.11 deg,both_fail
+50011,4.92509741483042,4-5,U U U',scored,scored,True,True,7.675495447218577,7.225381560111286,,,both_pass
+50012,4.329708043070089,4-5,U U2 U,scored,scored,True,True,7.031112054324926,7.060847924849367,,,both_pass
+50013,4.191747072076119,4-5,U2 U2 U2,scored,scored,True,False,5.966589145659498,-4.951180860313662,,move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50014,5.112385144802037,5-6,U U2 U',scored,scored,True,True,6.59460913046157,6.735313956861916,,,both_pass
+50015,4.221692772932636,4-5,U U' U,scored,scored,True,True,7.694030349178514,7.214087316721101,,,both_pass
+50016,4.745978354230308,4-5,U' U2 U',scored,scored,True,True,6.6160203844088645,5.769902892429582,,,both_pass
+50017,4.367917266969052,4-5,U2 U2 U2,scored,scored,True,False,5.846059013284333,-5.1611476874604145,,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50018,4.379206391074951,4-5,U U U',scored,scored,True,True,6.104403686741186,5.8878311305865,,,both_pass
+50019,3.9508737001533065,3-4,U2 U2 U',scored,scored,True,False,5.572771909280098,-4.9782151943127735,,move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50020,5.199047934302662,5-6,U2 U2 U,void_start,void_start,,,,,,,excluded
+50021,4.2568560491101595,4-5,U2 U2 U2,scored,scored,True,False,4.86366521721212,-5.306827961233161,,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50022,3.7612888110329212,3-4,U U U,scored,scored,True,True,7.646903976132081,7.253344423432745,,,both_pass
+50023,5.05580919616262,5-6,U2 U' U2,scored,scored,True,False,6.439092612641134,-4.713510210459365,,move 3 U2: ok_core_rot,b0_pass_pilot_fail
+50024,5.442929805451001,5-6,U' U U,void_start,void_start,,,,,,,excluded
+50025,5.580776132095162,5-6,U2 U2 U2,scored,scored,True,False,4.615861545979886,-5.204256778564472,,move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50026,3.8626999799629815,3-4,U U2 U2,scored,scored,True,True,6.701131867093248,6.795832637250956,,,both_pass
+50027,5.070820388212674,5-6,U' U U2,scored,scored,False,False,-5.200648910591257,-5.580748634265933,move 1 U': ok_core_rot; move 2 U: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 3.17 deg,move 1 U': ok_core_rot; move 2 U: ok_core_rot; total core rotation 2.66 deg,both_fail
+50028,5.509373659205417,5-6,U2 U' U',scored,scored,True,False,6.81467633871268,-4.4373384901959225,,move 1 U2: ok_core_rot,b0_pass_pilot_fail
+50029,5.78530668368255,5-6,U' U' U,scored,scored,True,True,6.968820427883203,6.390434114797799,,,both_pass
+50030,5.761579035595801,5-6,U2 U U,scored,scored,False,False,-4.524866903414771,-4.002191020148333,move 1 U2: ok_core_rot; move 2 U: ok_core_rot; total core rotation 2.92 deg,total core rotation 2.75 deg,both_fail
+50031,3.432569629844986,3-4,U' U U,scored,scored,True,True,7.332348982747109,6.406404806211608,,,both_pass
+50032,4.433652607910847,4-5,U2 U2 U,scored,scored,False,False,-4.874100000167082,-5.8220749814427,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot,move 1 U2: ok_core_rot; move 2 U2: ok_core_rot,both_fail
+50033,5.778304204229918,5-6,U U2 U2,scored,scored,False,False,-6.511857036522261,-5.734143664874731,move 1 U: ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 4.02 deg,move 1 U: ok_core_rot; move 2 U2: ok_core_rot; move 3 U2: ok_core_rot; total core rotation 3.98 deg,both_fail
+50034,4.467263959291437,4-5,U U U,scored,scored,False,False,-4.32009726510423,-4.455375887140112,move 1 U: ok_core_rot; total core rotation 3.50 deg,move 1 U: ok_core_rot; total core rotation 3.42 deg,both_fail
+50035,5.6327563696492415,5-6,U2 U U,scored,scored,True,False,7.173098399937679,-4.034681185990614,,move 2 U: ok_core_rot,b0_pass_pilot_fail
+50036,5.821701512750414,5-6,U U2 U',void_start,void_start,,,,,,,excluded
+50037,3.4321994937259217,3-4,U2 U2 U',scored,scored,True,False,6.363630369294043,-5.218242173933333,,move 2 U2: ok_core_rot,b0_pass_pilot_fail
+50038,5.008693865273154,5-6,U U U,void_start,void_start,,,,,,,excluded
+50039,5.6900647545596055,5-6,U2 U2 U',scored,scored,True,False,6.469762650416732,-5.153341739202166,,move 2 U2: ok_core_rot,b0_pass_pilot_fail

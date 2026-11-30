@@ -1,0 +1,26 @@
+{
+ "seed": 50004,
+ "model": "/home/fwdev/g3pilot2_sac/checkpoints/sac_30000_steps.zip",
+ "gauss_sigma": null,
+ "tail": "p6ramp",
+ "critic_context": true,
+ "rewards": [],
+ "actions": [],
+ "void_start": "start 50004: ['cube 3.03 mm from nominal at t0']",
+ "episode_spec": {
+  "seed": 50004,
+  "mis_bound_deg": 4.782349851772818,
+  "overrides": {
+   "misalign_override": {
+    "U": -0.13715671583621258,
+    "D": 1.2535368244440983,
+    "F": 4.510818073243785,
+    "B": 2.7153543402782523,
+    "L": -1.2928190560510608,
+    "R": -3.1101868108974102
+   }
+  },
+  "moves": "U' U U'"
+ },
+ "wall_s": 119.25848174095154
+}
