@@ -160,7 +160,8 @@ def sac_class(actor_delay: int = 1, critic_burnin: int = 0):
 
 def build_sac(env, *, seed: int, n_envs: int, gamma: float, log_std: float, net_arch=(256, 256),
               buffer_size: int = 300_000, batch_size: int = 256, ent_coef_init: float | None = None,
-              target_entropy: float | None = None, actor_delay: int = 1, critic_burnin: int = 0):
+              target_entropy: float | None = None, actor_delay: int = 1, critic_burnin: int = 0,
+              log_std_max: float | None = None):
     """Pilot 1's SAC (train_sac.py) plus the pilot-2 options; the defaults reproduce pilot 1's constructor call."""
     from asym_ac import AsymmetricSACPolicy
     cls = sac_class(actor_delay, critic_burnin)
@@ -169,6 +170,8 @@ def build_sac(env, *, seed: int, n_envs: int, gamma: float, log_std: float, net_
               ent_coef="auto" if ent_coef_init is None else f"auto_{float(ent_coef_init)!r}", device="cpu", verbose=0,
               policy_kwargs=dict(actor_keys=("actor",), critic_keys=("actor", "critic"), net_arch=list(net_arch),
                                  critic_layer_norm=True, zero_init_actor_mean=True, actor_log_std_bias=log_std))
+    if log_std_max is not None:                       # P-157: cap the exploration spread (None = pilot 1 / 2 run 1)
+        kw["policy_kwargs"]["actor_log_std_max"] = float(log_std_max)
     if target_entropy is not None:
         kw["target_entropy"] = float(target_entropy)
     if cls is CriticFirstSAC:

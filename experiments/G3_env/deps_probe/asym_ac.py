@@ -98,6 +98,20 @@ class LayerNormContinuousCritic(ContinuousCritic):
             self.q_networks.append(q_net)
 
 
+class CappedActor(Actor):
+    """SB3's SAC Actor with the log-std additionally clamped from above at `log_std_max` (P-157): SAC's entropy term
+    otherwise grows the exploration spread after the actor starts updating (pilot 2 run 1: sigma 0.135 -> about 0.4
+    within ~1k actor updates). The hard clamp also stops gradients through log-std above the cap."""
+
+    def __init__(self, *args: Any, log_std_max: float, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        self.log_std_max = float(log_std_max)
+
+    def get_action_dist_params(self, obs):
+        mean_actions, log_std, kwargs = super().get_action_dist_params(obs)
+        return mean_actions, th.clamp(log_std, max=self.log_std_max), kwargs
+
+
 class AsymmetricSACPolicy(SACPolicy):
     """SACPolicy whose actor reads `actor_keys` and whose critics (and targets) read `critic_keys`."""
 
@@ -112,6 +126,7 @@ class AsymmetricSACPolicy(SACPolicy):
         critic_layer_norm: bool = True,
         zero_init_actor_mean: bool = True,
         actor_log_std_bias: float | None = None,
+        actor_log_std_max: float | None = None,
         **kwargs: Any,
     ):
         # Set before super().__init__, because SACPolicy.__init__ calls _build -> make_actor/make_critic.
@@ -120,6 +135,7 @@ class AsymmetricSACPolicy(SACPolicy):
         self.critic_layer_norm = critic_layer_norm
         self.zero_init_actor_mean = zero_init_actor_mean
         self.actor_log_std_bias = actor_log_std_bias
+        self.actor_log_std_max = actor_log_std_max
         if kwargs.get("share_features_extractor", False):
             raise ValueError("asymmetric actor-critic needs share_features_extractor=False")
         if kwargs.get("use_sde", False):
@@ -130,7 +146,10 @@ class AsymmetricSACPolicy(SACPolicy):
     def make_actor(self, features_extractor: BaseFeaturesExtractor | None = None) -> Actor:
         extractor = KeySubsetExtractor(self.observation_space, self.actor_keys)
         actor_kwargs = self._update_features_extractor(self.actor_kwargs, extractor)
-        actor = Actor(**actor_kwargs).to(self.device)
+        if self.actor_log_std_max is None:
+            actor = Actor(**actor_kwargs).to(self.device)
+        else:
+            actor = CappedActor(**actor_kwargs, log_std_max=self.actor_log_std_max).to(self.device)
         if self.zero_init_actor_mean:
             nn.init.zeros_(actor.mu.weight)
             nn.init.zeros_(actor.mu.bias)
@@ -153,6 +172,7 @@ class AsymmetricSACPolicy(SACPolicy):
             critic_layer_norm=self.critic_layer_norm,
             zero_init_actor_mean=self.zero_init_actor_mean,
             actor_log_std_bias=self.actor_log_std_bias,
+            actor_log_std_max=self.actor_log_std_max,
         )
         return data
 

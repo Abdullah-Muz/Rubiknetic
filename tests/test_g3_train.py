@@ -498,3 +498,31 @@ def test_prefetch_argument(sac_reference, tmp_path):
     (old / "config.json").write_text(json.dumps(cfg))
     args, _ = T.resolve_args(T.parse_args(["--resume", str(old)]))
     assert args["prefetch"] == 1
+
+
+def test_log_std_cap_holds_under_entropy_pressure(tmp_path):
+    """P-157: with actor_log_std_max the actor's sigma never exceeds the cap, even with a large fixed entropy
+    coefficient pushing it up; the cap survives save/load; without the cap the same run grows sigma."""
+    sys.path.insert(0, str(TRAIN_DIR.parent / "deps_probe"))
+    from asym_ac import CappedActor
+    cap = -2.0
+
+    def run(log_std_max):
+        env = DummyVecEnv([lambda i=i: TE.ToyG3Env(range(i, 10_000, 2)) for i in range(2)])
+        m = SV.build_sac(env, seed=0, n_envs=2, gamma=0.99, log_std=-2.0, net_arch=(32, 32), buffer_size=2000,
+                         batch_size=32, ent_coef_init=1.0, target_entropy=6.0, log_std_max=log_std_max)
+        m.learn(400)                                         # target entropy +6: SAC itself pushes the spread up
+        obs = {k: th.as_tensor(np.stack([env.observation_space[k].sample() for _ in range(64)]))
+               for k in ("actor", "critic")}
+        with th.no_grad():
+            _, log_std, _ = m.policy.actor.get_action_dist_params(obs)
+        return m, float(log_std.max())
+
+    m, top = run(cap)
+    assert isinstance(m.policy.actor, CappedActor)
+    assert top <= cap + 1e-6, top
+    m.save(tmp_path / "capped")
+    m2 = SAC.load(tmp_path / "capped", device="cpu")
+    assert isinstance(m2.policy.actor, CappedActor) and m2.policy.actor.log_std_max == cap
+    _, top_free = run(None)
+    assert top_free > cap + 0.05, top_free                   # the uncapped actor's spread grows (the pilot-2 problem)

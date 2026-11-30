@@ -72,6 +72,8 @@ def main() -> None:
     ap.add_argument("--critic-burnin", type=int, default=0, help="no actor/entropy update in the first N gradient steps")
     ap.add_argument("--prefill-sigma", type=float, default=0.0,
                     help="pre-fill with B0 + tanh(N(0, S^2)) residual [0 = exact zero, pilot 1]")
+    ap.add_argument("--log-std-max", type=float, default=None,
+                    help="cap on the actor's log-std (P-157; e.g. -2.0 keeps sigma <= 0.135) [none]")
     ap.add_argument("--prefetch", type=int, default=1,
                     help="G3 episodes kept launched ahead per environment (one ~0.5 GB MuJoCo process each; timing "
                          "only, results unchanged)")
@@ -101,7 +103,7 @@ def main() -> None:
     env = SubprocVecEnv([make_env(i, a.n_envs, a.block, env_kwargs) for i in range(a.n_envs)], start_method="spawn")
     model = SV.build_sac(env, seed=a.seed, n_envs=a.n_envs, gamma=a.gamma, log_std=a.log_std,
                          ent_coef_init=a.ent_coef_init, target_entropy=a.target_entropy, actor_delay=a.actor_delay,
-                         critic_burnin=a.critic_burnin)
+                         critic_burnin=a.critic_burnin, log_std_max=a.log_std_max)
     cfg.update({"sac_class": type(model).__name__, "ent_coef": model.ent_coef,
                 "target_entropy_resolved": float(model.target_entropy),
                 "critic_obs_dim": int(env.observation_space["critic"].shape[0]),
