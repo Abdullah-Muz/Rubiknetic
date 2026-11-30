@@ -1,0 +1,14 @@
+tag,seed,counterfactual,oracle,move_index,move,g2_core_rot_deg,ok_core_rot,ok_all,P5_dcore_x,P5_dcore_y,P5_dcore_z,P3P4_dcore_norm
+cf_s50033_m1_KR5,50033,"{""armB_K_R_while_gripping"": 5.0}",,1,U,2.647,False,False,2.451,-1.099,-0.045,0.321
+cf_s50033_m1_alignB,50033,"{""residual_tilt_bound_deg"": 5.0}",align_open,1,U,2.927,False,False,2.55,-1.562,-0.096,0.343
+cf_s50033_m1_alignClosed,50033,"{""residual_tilt_bound_deg"": 15.0}",align_closed,1,U,3.246,False,False,-1.112,-1.138,-0.319,1.988
+cf_s50033_m1_oracleMnull,50033,null,moment_null,1,U,3.024,False,False,2.642,-1.459,-0.079,0.215
+cf_s50033_m1_padAmu2,50033,"{""padA_mu"": 2.0}",,1,U,2.008,False,False,2.35,-0.496,-0.082,0.144
+cf_s50033_m1_padAstiff,50033,"{""padA_solref_timeconst"": 0.002}",,1,U,2.83,False,False,2.723,-1.243,0.139,0.326
+s50011_full,50011,null,,1,U,0.131,True,True,0.115,-0.032,-0.043,0.08
+s50011_full,50011,null,,2,U,0.14,True,True,0.094,-0.072,-0.073,0.05
+s50011_full,50011,null,,3,U',0.219,True,True,-0.114,-0.054,0.027,0.107
+s50030_full,50030,null,,1,U2,3.795,False,False,-3.19,2.159,0.132,0.101
+s50030_full,50030,null,,2,U,2.133,False,False,1.954,0.836,-0.084,0.056
+s50030_full,50030,null,,3,U,0.968,True,True,1.19,0.206,0.013,0.218
+s50033_m1,50033,null,,1,U,2.802,False,False,2.584,-1.333,-0.148,0.251
