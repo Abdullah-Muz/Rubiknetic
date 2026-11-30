@@ -1,0 +1,3 @@
+time/total_timesteps,train/n_updates,train/learning_rate,time/fps,train/n_actor_updates,train/critic_loss,time/time_elapsed,train/ent_coef,time/episodes
+940,936,0.0003,0,0,0.03751020319759846,954,0.04999999701976776,4
+1800,1796,0.0003,0,0,0.04796850215643644,1858,0.04999999701976776,8

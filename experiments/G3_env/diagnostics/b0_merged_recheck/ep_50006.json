@@ -1,0 +1,26 @@
+{
+ "seed": 50006,
+ "model": null,
+ "gauss_sigma": 0.0,
+ "tail": "spec",
+ "critic_context": false,
+ "rewards": [],
+ "actions": [],
+ "void_start": "start 50006: ['start: cubie penetration 0.925 mm']",
+ "episode_spec": {
+  "seed": 50006,
+  "mis_bound_deg": 5.794082499354625,
+  "overrides": {
+   "misalign_override": {
+    "U": 5.764921058925944,
+    "D": -0.9063569300609391,
+    "F": -1.3031568181354816,
+    "B": 3.434714018958431,
+    "L": -4.58468624110862,
+    "R": -2.626272415693759
+   }
+  },
+  "moves": "U' U' U2"
+ },
+ "wall_s": 181.56128358840942
+}

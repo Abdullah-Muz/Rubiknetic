@@ -1,0 +1,22 @@
+{
+ "model": null,
+ "gauss_sigma": 0.0,
+ "tail": "spec",
+ "episodes": 40,
+ "scored": 33,
+ "void": 7,
+ "errors": [],
+ "g2_pass": 24,
+ "fail_seeds": [
+  50001,
+  50002,
+  50003,
+  50010,
+  50027,
+  50030,
+  50032,
+  50033,
+  50034
+ ],
+ "harness_flag_mismatch_seeds": []
+}
