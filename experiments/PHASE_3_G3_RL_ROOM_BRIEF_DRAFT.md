@@ -1,6 +1,9 @@
 # G3: where RL can still be compared honestly if B1 is near-perfect (DECISION BRIEF, DRAFT, 2026-11-30)
 
-**Status:** decision brief only. No simulation was run and no code, specification, pre-registration or decision record
+**Status (2026-12-01):** updated with the P-159 and P-162 results; see "Update 2026-12-01" below. Still a draft:
+nothing in it is decided.
+
+**Original status (2026-11-30):** decision brief only. No simulation was run and no code, specification, pre-registration or decision record
 was changed. The P-159 fresh-seed check of the cage start is **still running**; its partial records were deliberately
 **not read** for this brief (see §3). Every option here is conditional on that check and on the user's approval.
 Labels: `FACT` (repository record or verified source), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. Nothing is a
@@ -16,6 +19,60 @@ Labels: `FACT` (repository record or verified source), `INFERENCE`, `ASSUMPTION`
 **Naming note (`FACT`, needs a decision):** P-146 D5 already defines **B1 = classical + random residual** (negative
 control). RCS/P-158/P-159 use "B1" for the cage-start controller. This brief writes **B1c** for the cage controller and
 keeps B1 for the random-residual control. See question Q7.
+
+## Update 2026-12-01 (after P-159, P-160, P-162). Sections 0–6 below are left as written on 2026-11-30
+
+**What has changed (`FACT`, records cited).**
+- P-159 (`54ca848`): the cage start passed its fresh-seed check, 36/36 against B0's 32/36.
+- P-160 approved the name **B1c** for the cage controller. B1 keeps its P-146 D5 meaning (random-residual control),
+  so **Q7 is settled.**
+- P-160 also asked for the cage's axial offset to be reduced. That fix is **B1c = pre1**: the cage start plus a
+  re-centre of arm A before the stand drop (`85735ec`).
+- P-162 (`d53ddc5`) checked pre1 on fresh seeds: **HOLDS**, 38/38 against B0's 33/38 (5 fixed, 0 broken). It voids
+  the same 12/140 starts as B0, and its t0 offset matches B0's to 0.06 mm.
+- B1c per-move maximum core rotation on the 38 paired episodes: p95 0.64°, max 0.72°, against G2's 2° limit.
+  B0's: p95 2.28°, max 4.22°.
+
+**B1c's failure rate on S is now known, and it is below D1's band.**
+- `FACT`: on S, pre1 has 0 failures in 58 valid full episodes (20 dev, 38 fresh). Adding the P-159 cage (a different
+  start, without the re-centre) gives 0 in 94.
+- `INFERENCE`, exact Clopper–Pearson upper bounds on the failure rate (two-sided 95 %):
+  - 9.3 % from the 38 fresh episodes alone;
+  - 6.2 % from all 58 pre1 episodes;
+  - 3.9 % if the 36 cage episodes are pooled in.
+- For comparison, B0 fails 21 of 127 valid episodes over the same kind of seeds (P-150 9/33, P-159 4/36, P-162 5/38,
+  dev 3/20): ≈ 17 %.
+- So, by §1.3, **an RL vs B1c comparison on S cannot show a gain at any affordable size.** Expected failures in a
+  100-start bank are ≤ 6, and RL would have to fix every one of them with no breaks.
+- Direction (d), core-rotation margin, has little room left too. B1c's worst move uses 0.72° of a 2° limit. Peak
+  F/T and slip under B1c have not yet been summarised; they are in the records.
+
+**Integrity note on §3 item 3 (`FACT`).**
+- §3 item 3 asked for the framing rule ("does B1c leave room on S?") to be fixed **before** B1c's rate was known.
+  That did not happen: Q1 was never answered, and the rate is now known.
+- `INFERENCE`: for S itself this no longer matters. 0/58 sits below any threshold X that §1.3 or D1 could justify
+  (D1's band starts at 10 %), so every reasonable X gives the same answer: **S leaves no room for RL over B1c.**
+- What can still be protected is the **next** choice. Selecting a stress region must be fixed before any B1c stress
+  map is run, and no RL policy may be run on a candidate region (§3 items 2, 4).
+
+**Revised recommendation (`PROPOSAL`; replaces the order in §4).**
+1. **The user answers Q2–Q6 now, before any B1c stress data exists.** That means: the stress axes and their ranges,
+   the comparator, the endpoints, the G3 compute cap, and whether the reduced scored comparison is enough for the gate.
+   Q1 is replaced by the selection rule in step 2.
+2. **Pre-register a B1c stress map** (UNSCORED, pilot seeds, about 2–3 h for 100–125 episodes). It runs B1c and B0
+   only, over the pre-listed axes, with the selection rule written beforehand. The suggested rule re-uses D1: pick
+   the region where B1c fails 10–50 % from causes arm B can reach. If no axis gets there within its listed range,
+   apply (e).
+   - Free pilot seeds: 50540–50599 and 50700–50999. 40000–43099 stay reserved.
+   - Axis code still to write: a1 needs only an override range. a4 (disturbances) needs a P-16-audited force law and
+     tests, about a day. a5 (faster roll) creates a new baseline variant.
+3. **B1c G2-style re-validation**: propose it once B1c is confirmed as the G3 baseline, which is true in every path
+   except a pure B0-only (e). The draft `PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md` still uses the old name "B1" and
+   predates pre1. It needs updating before it is proposed.
+4. Unchanged: continuous secondaries in every path (§4 item 3); the CMA-ES authority oracle before any training on a
+   chosen region (§4 item 2); squaring-stage RL deferred (§4 item 5).
+   - (b) has even less room now. B1c's δ0 is 0.30° median and 0.62° p95 over 140 fresh starts, against B0's 0.55° and
+     2.51°.
 
 ## 0. Summary
 
