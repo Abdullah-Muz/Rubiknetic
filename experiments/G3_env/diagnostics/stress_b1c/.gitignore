@@ -1,0 +1,4 @@
+runs/
+logs/
+validation_runs/
+__pycache__/

@@ -1,0 +1,5 @@
+ref b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs
+dist160 b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs
+dist10 b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs
+mis8 b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs
+ref base 50300 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs

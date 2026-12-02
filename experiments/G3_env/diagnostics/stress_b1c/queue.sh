@@ -1,0 +1,5 @@
+#!/bin/bash
+# usage: queue.sh NPAR JOBFILE   (JOBFILE: one "CELL ARM SEED [extra args]" per line; finished jobs are skipped)
+D=/mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c
+xargs -P $1 -L 1 bash $D/run_job.sh < $2
+echo QUEUE_DONE
