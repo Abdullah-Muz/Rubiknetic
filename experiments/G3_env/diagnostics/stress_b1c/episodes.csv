@@ -1,0 +1,169 @@
+cell,arm,seed,void,void_reasons,pass,reachable_failure,max_core_rot_deg,max_core_slip_mm,guard_stops,peak_force_N,fail_reasons
+dist10,base,50700,False,,False,True,2.1039697570146005,0.3797897714799906,0,9.999922893814706,move 2 U2: ok_core_rot
+dist10,base,50701,False,,False,True,3.1440630099183813,0.5017748841294023,0,9.999922893814706,move 1 U: ok_core_rot | total core rotation 2.75 deg
+dist10,base,50702,False,,True,,0.5794005959391302,0.12412108145806565,0,9.999922893814706,
+dist10,base,50703,False,,True,,1.726634052612305,0.20963396389435965,0,9.999922893814706,
+dist10,base,50704,False,,True,,0.39599059304959716,0.1216929435239168,0,9.999922893814706,
+dist10,base,50705,False,,False,True,2.289164346512215,0.3163873268042736,0,9.999922893814706,move 1 U2: ok_core_rot
+dist10,base,50706,False,,False,True,2.2925232460298126,0.3826235063041695,0,9.999922893814706,move 1 U: ok_core_rot | move 2 U2: ok_core_rot | total core rotation 2.67 deg
+dist10,base,50707,False,,True,,0.48687646825883724,0.16473946477620408,0,9.999922893814706,
+dist10,base,50708,False,,True,,0.36177587436997716,0.07307600956247966,0,9.999922893814706,
+dist10,base,50709,False,,True,,1.318157864870912,0.24489227697804253,0,9.999922893814706,
+dist10,base,50710,False,,True,,1.046670477185076,0.19761476408497294,0,9.999922893814706,
+dist10,base,50711,False,,True,,1.6938918613601328,0.2283978391120526,0,9.999922893814706,
+dist10,b1c,50700,False,,True,,0.2373810184098501,0.13990581311815345,0,9.999922893814706,
+dist10,b1c,50701,False,,True,,0.44758598171388897,0.11398355488093016,0,9.999922893814706,
+dist10,b1c,50702,False,,True,,0.2774858054666295,0.07790895056007043,0,9.999922893814706,
+dist10,b1c,50703,False,,True,,0.24052587776471998,0.08607081735444978,0,9.999922893814706,
+dist10,b1c,50704,False,,True,,0.232551007297346,0.09461835252954084,0,9.999922893814706,
+dist10,b1c,50705,False,,True,,0.3238861634414983,0.09175070129255113,0,9.999922893814706,
+dist10,b1c,50706,False,,True,,0.5568914291809811,0.1749839955475882,0,9.999922893814706,
+dist10,b1c,50707,False,,True,,0.33985563745588704,0.11950006802444214,0,9.999922893814706,
+dist10,b1c,50708,False,,True,,0.46523194260595635,0.13717571280361424,0,9.999922893814706,
+dist10,b1c,50709,False,,True,,0.40750474099709666,0.09490532491017363,0,9.999922893814706,
+dist10,b1c,50710,False,,True,,0.6651723054841293,0.1522959957062995,0,9.999922893814706,
+dist10,b1c,50711,False,,True,,0.6461406773731144,0.1400329540453747,0,9.999922893814706,
+dist20,base,50700,False,,False,True,2.1083979494171894,0.36239676418886435,0,19.99984578762941,move 2 U2: ok_core_rot
+dist20,base,50701,False,,False,True,3.097545549288328,0.4998473186368593,0,19.99984578762941,move 1 U: ok_core_rot | total core rotation 2.60 deg
+dist20,base,50702,False,,True,,0.5840562156002871,0.0940432489587438,0,19.99984578762941,
+dist20,base,50703,False,,True,,1.7370590575556686,0.1975787146150162,0,19.99984578762941,
+dist20,base,50704,False,,True,,0.39504727372518256,0.12092489604470595,0,19.99984578762941,
+dist20,base,50705,False,,False,True,2.380881412281429,0.32670495331528665,0,19.99984578762941,move 1 U2: ok_core_rot
+dist20,base,50706,False,,False,True,2.0950924152426027,0.3749421720496562,0,19.99984578762941,move 1 U: ok_core_rot | total core rotation 2.47 deg
+dist20,base,50707,False,,True,,0.43765418549897783,0.14553849921913886,0,19.99984578762941,
+dist20,base,50708,False,,True,,0.46290700208639524,0.07372987854984708,0,19.99984578762941,
+dist20,base,50709,False,,True,,1.2667007479945898,0.26610360182509224,0,19.99984578762941,
+dist20,base,50710,False,,True,,1.0079316059995855,0.1999442855377671,0,19.99984578762941,
+dist20,base,50711,False,,True,,1.4600480955747774,0.1892067214364412,0,19.99984578762941,
+dist20,b1c,50700,False,,True,,0.42517025951655546,0.13776203704868345,0,19.99984578762941,
+dist20,b1c,50701,False,,True,,0.445857117439116,0.10454087136294905,0,19.99984578762941,
+dist20,b1c,50702,False,,True,,0.2413428200731092,0.06920433105991572,0,19.99984578762941,
+dist20,b1c,50703,False,,True,,0.33515537271548096,0.10333950768639942,0,19.99984578762941,
+dist20,b1c,50704,False,,True,,0.3931094523467075,0.11418907559856001,0,19.99984578762941,
+dist20,b1c,50705,False,,True,,0.4107410153935991,0.0877549043172203,0,19.99984578762941,
+dist20,b1c,50706,False,,True,,0.4996321604955748,0.1568062813673621,0,19.99984578762941,
+dist20,b1c,50707,False,,True,,0.3558250740544173,0.12339422238124068,0,19.99984578762941,
+dist20,b1c,50708,False,,True,,0.45891845327517955,0.13894992613289944,0,19.99984578762941,
+dist20,b1c,50709,False,,True,,0.5460517605822061,0.08615341673898014,0,19.99984578762941,
+dist20,b1c,50710,False,,True,,0.6342999553401711,0.17484695050884302,0,19.99984578762941,
+dist20,b1c,50711,False,,True,,0.5536594847798479,0.109014224267903,0,19.99984578762941,
+dist40,base,50700,False,,False,True,2.06246279114891,0.3713859840344109,0,39.99969157525882,move 2 U2: ok_core_rot
+dist40,base,50701,False,,False,True,2.913922122210676,0.4549791435164143,0,39.99969157525882,move 1 U: ok_core_rot | total core rotation 2.29 deg
+dist40,base,50702,False,,True,,1.0787459468279839,0.10435215077294567,0,39.99969157525882,
+dist40,base,50703,False,,False,True,2.1622367918305274,0.22065225283514275,0,39.99969157525882,move 2 U2: ok_core_rot | move 3 U2: ok_core_rot
+dist40,base,50704,False,,True,,0.8898782242366944,0.10655215233640966,0,39.99969157525882,
+dist40,base,50705,False,,False,True,2.533360991821453,0.5926300553117936,0,39.99969157525882,move 1 U2: ok_core_rot
+dist40,base,50706,False,,False,True,1.7757714717603983,0.3714048260241986,0,39.99969157525882,total core rotation 2.36 deg
+dist40,base,50707,False,,True,,0.41403205850554775,0.15482300543441263,0,39.99969157525882,
+dist40,base,50708,False,,True,,1.1568955724536225,0.1262023600942554,0,39.99969157525882,
+dist40,base,50709,False,,True,,1.2141419492488439,0.2856501151256919,0,39.99969157525882,
+dist40,base,50710,False,,True,,0.9476171154789762,0.24286050620239918,0,39.99969157525882,
+dist40,base,50711,False,,True,,1.328272377485505,0.2003632330590305,0,39.99969157525882,
+dist40,b1c,50700,False,,True,,0.5051449071252245,0.12922671242744813,0,39.99969157525882,
+dist40,b1c,50701,False,,True,,0.8845209129513707,0.1844028303781353,0,39.99969157525882,
+dist40,b1c,50702,False,,True,,1.259136363076881,0.12067742562239547,0,39.99969157525882,
+dist40,b1c,50703,False,,True,,1.8773889696765496,0.12255352470529322,0,39.99969157525882,
+dist40,b1c,50704,False,,True,,0.8908856870569645,0.1352102360276716,0,39.99969157525882,
+dist40,b1c,50705,False,,True,,1.1792205340907755,0.3170722857140987,0,39.99969157525882,
+dist40,b1c,50706,False,,True,,0.8998884782487403,0.252091269138157,0,39.99969157525882,
+dist40,b1c,50707,False,,True,,0.47301439480793667,0.08877609909765263,0,39.99969157525882,
+dist40,b1c,50708,False,,True,,0.9731422750474682,0.14174547278323407,0,39.99969157525882,
+dist40,b1c,50709,False,,True,,0.34884483393117194,0.1389678779055076,0,39.99969157525882,
+dist40,b1c,50710,False,,True,,0.6305003084076879,0.28511897877534975,0,39.99969157525882,
+dist40,b1c,50711,False,,True,,0.6793869012614411,0.13656920636824219,0,39.99969157525882,
+dist80,base,50700,False,,False,True,2.1060356634012183,0.39279324778201846,0,79.99938315051764,move 2 U2: ok_core_rot
+dist80,base,50701,False,,False,True,3.4601908751135504,2.7404958070424565,0,79.99938315051764,"move 1 U: ok_core_rot | move 2 U: ok_core_rot | move 3 U': ok_core_rot, core slip 2.74 mm | total core rotation 2.52 deg"
+dist80,base,50702,False,,False,True,2.228046198549154,4.197346778349854,0,79.99938315051764,move 2 U: core slip 4.20 mm | move 3 U': ok_core_rot | total core slip 3.34 mm
+dist80,base,50703,False,,False,True,3.036312089730261,2.437569797897985,0,79.99938315051764,move 1 U': ok_core_rot | move 2 U2: ok_core_rot | move 3 U2: core slip 2.44 mm
+dist80,base,50704,False,,True,,0.7107641553331464,0.7832917346007133,0,79.99938315051764,
+dist80,base,50705,False,,False,True,3.001390826679022,1.4891948223022637,0,79.99938315051764,"move 1 U2: ok_core_rot | move 2 U: ok_core_rot | move 3 U': ok_core_rot, core slip 1.49 mm"
+dist80,base,50706,False,,False,True,1.3715897032386795,0.9152658336894416,0,79.99938315051764,total core rotation 2.66 deg
+dist80,base,50707,False,,True,,0.7172649757924553,0.6463760354835805,0,79.99938315051764,
+dist80,base,50708,False,,False,True,2.985887828496616,1.0486521966890154,0,79.99938315051764,"move 2 U2: ok_core_rot, core slip 1.05 mm | move 3 U: ok_core_rot"
+dist80,base,50709,False,,True,,1.1130001344042717,0.644966571659255,0,79.99938315051764,
+dist80,base,50710,False,,False,True,1.5528804743354967,1.075761692773138,0,79.99938315051764,move 3 U2: core slip 1.08 mm
+dist80,base,50711,False,,True,,1.4974891314188898,0.4075493355009443,0,79.99938315051764,
+dist80,b1c,50700,False,,True,,0.8499240468218995,0.14122606599915324,0,79.99938315051764,
+dist80,b1c,50701,False,,False,True,3.132192840889709,3.0753060297447514,0,79.99938315051764,"move 3 U': ok_core_rot, core slip 3.08 mm"
+dist80,b1c,50702,False,,False,True,2.0929608005486458,4.308748456993101,0,79.99938315051764,move 2 U: core slip 4.31 mm | move 3 U': ok_core_rot | total core slip 3.52 mm
+dist80,b1c,50703,False,,False,True,2.185997910078183,2.486180112225956,0,79.99938315051764,move 1 U': core slip 1.04 mm | move 2 U2: ok_core_rot | move 3 U2: core slip 2.49 mm
+dist80,b1c,50704,False,,True,,0.9378788422885294,0.7644641793801233,0,79.99938315051764,
+dist80,b1c,50705,False,,False,True,2.5460827445388685,1.2548131248969014,0,79.99938315051764,"move 2 U: ok_core_rot | move 3 U': ok_core_rot, core slip 1.25 mm"
+dist80,b1c,50706,False,,True,,1.2846753281283256,0.8923803217938726,0,79.99938315051764,
+dist80,b1c,50707,False,,True,,0.7257643664484871,0.6261952985294401,0,79.99938315051764,
+dist80,b1c,50708,False,,False,True,2.6224601021071057,0.9774441464148942,0,79.99938315051764,move 2 U2: ok_core_rot | move 3 U: ok_core_rot
+dist80,b1c,50709,False,,True,,0.8235974331501199,0.567093993404905,0,79.99938315051764,
+dist80,b1c,50710,False,,False,True,1.2779085016013527,1.0905178227785306,0,79.99938315051764,move 3 U2: core slip 1.09 mm
+dist80,b1c,50711,False,,True,,1.2626290744886937,0.44683681892988275,0,79.99938315051764,
+dist160,base,50700,False,,False,True,2.0545679174962346,1.3115703267003158,0,159.9987663010353,move 1 U2: ok_core_rot | move 2 U2: ok_core_rot | move 3 U2: core slip 1.31 mm
+dist160,base,50701,False,,False,True,12.63857447912807,15.42206672140446,0,159.9987663010353,"move 1 U: ok_core_rot | move 2 U: ok_core_rot, core slip 3.54 mm | move 3 U': ok_no_arm_arm, ok_rollback, ok_core_rot, core slip 15.42 mm | final state does not match the oracle | total core slip 11.69 mm | total core rotation 2.88 deg | a cubie is misaligned by 41.26 deg at the end"
+dist160,base,50702,False,,False,True,14.094262181832585,12.948206286607165,0,159.9987663010353,"move 2 U: ok_core_rot, core slip 12.95 mm | move 3 U': ok_oracle, ok_turn_error, ok_rollback, ok_core_rot, core slip 5.26 mm | final state does not match the oracle | total core slip 7.75 mm | total core rotation 15.98 deg | a cubie is misaligned by 22.20 deg at the end"
+dist160,base,50703,False,,False,True,14.087623784299746,7.3207975932257705,0,159.9987663010353,"move 1 U': ok_core_rot, core slip 3.84 mm | move 2 U2: ok_core_rot, core slip 6.69 mm | move 3 U2: ok_core_rot, core slip 7.32 mm | total core slip 10.19 mm | total core rotation 5.69 deg"
+dist160,base,50704,False,,False,True,5.584704239333918,4.058613124632013,0,159.9987663010353,"move 1 U: ok_core_rot, core slip 4.06 mm | move 2 U: ok_core_rot, core slip 2.67 mm | move 3 U': core slip 1.53 mm"
+dist160,base,50705,False,,False,False,13.14235450517516,4.108015086141577,0,159.99876630103526,"2/3 moves recorded | move 1 U2: ok_rollback, ok_core_rot, core slip 2.35 mm | move 2 U: ok_oracle, ok_turn_error, ok_rollback, ok_core_rot, core slip 4.11 mm | final state does not match the oracle | total core slip 4.69 mm | total core rotation 12.20 deg | a cubie is misaligned by 12.48 deg at the end"
+dist160,base,50706,False,,False,False,6.067482349492312,5.922662908015053,1,159.9987663010353,"2/3 moves recorded | move 1 U: core slip 5.12 mm | move 2 U2: ok_oracle, ok_turn_error, ok_drift, ok_core_rot, guard stop, core slip 5.92 mm | total core slip 11.00 mm | total core rotation 4.63 deg"
+dist160,base,50707,False,,False,True,1.2705598655690329,8.35643468263166,0,159.9987663010353,move 1 U2: core slip 1.06 mm | move 2 U': core slip 8.36 mm | move 3 U: core slip 2.23 mm | total core slip 9.45 mm | total core rotation 2.28 deg
+dist160,base,50708,False,,False,False,13.30237762910894,13.053378492383311,1,159.9987663010353,"move 1 U2: ok_core_rot, core slip 4.47 mm | move 2 U2: ok_rollback, ok_core_rot, core slip 13.05 mm | move 3 U: ok_oracle, ok_turn_error, ok_no_stand_block, ok_rollback, ok_core_rot, guard stop, core slip 1.07 mm | final state does not match the oracle | total core slip 9.19 mm | total core rotation 7.02 deg | a cubie is misaligned by 21.14 deg at the end"
+dist160,base,50709,False,,False,True,2.5770259294326996,1.172932848448393,0,159.9987663010353,"move 2 U: ok_core_rot, core slip 1.17 mm | total core rotation 2.26 deg"
+dist160,base,50710,False,,False,True,3.8100680494120107,7.803872947651393,0,159.9987663010353,"move 3 U2: ok_core_rot, core slip 7.80 mm | total core slip 6.67 mm | total core rotation 2.99 deg"
+dist160,base,50711,False,,False,True,3.595270387213691,1.540956632793523,0,159.9987663010353,"move 3 U2: ok_drift, ok_core_rot, core slip 1.54 mm | total core rotation 3.50 deg"
+dist160,b1c,50700,False,,False,True,1.1568056831763798,1.600836058230565,0,159.9987663010353,move 3 U2: core slip 1.60 mm
+dist160,b1c,50701,False,,False,True,10.93838878254408,15.100761039171662,0,159.9987663010353,"move 1 U: core slip 1.01 mm | move 2 U: ok_core_rot, core slip 3.37 mm | move 3 U': ok_rollback, ok_core_rot, core slip 15.10 mm | final state does not match the oracle | total core slip 11.46 mm | a cubie is misaligned by 42.53 deg at the end"
+dist160,b1c,50702,False,,False,True,14.7918849218867,13.488204199431552,0,159.9987663010353,"move 2 U: ok_core_rot, core slip 13.49 mm | move 3 U': ok_oracle, ok_turn_error, ok_rollback, ok_core_rot, core slip 5.48 mm | final state does not match the oracle | total core slip 8.09 mm | total core rotation 16.72 deg | a cubie is misaligned by 22.07 deg at the end"
+dist160,b1c,50703,False,,False,True,14.180861717529986,7.360385469684969,0,159.9987663010353,"move 1 U': ok_core_rot, core slip 3.78 mm | move 2 U2: ok_core_rot, core slip 6.60 mm | move 3 U2: ok_core_rot, core slip 7.36 mm | total core slip 10.19 mm | total core rotation 5.33 deg"
+dist160,b1c,50704,False,,False,True,5.519850624643803,3.95500756956899,0,159.9987663010353,"move 1 U: ok_core_rot, core slip 3.96 mm | move 2 U: ok_core_rot, core slip 2.63 mm | move 3 U': core slip 1.47 mm"
+dist160,b1c,50705,False,,False,True,6.148719367231462,1.4092706029860995,0,159.9987663010353,"move 1 U2: ok_core_rot, core slip 1.41 mm | move 2 U: ok_core_rot, core slip 1.39 mm | move 3 U': core slip 1.14 mm | total core rotation 5.76 deg"
+dist160,b1c,50706,False,,False,False,4.710169175065096,5.95486618636038,1,159.9987663010353,"2/3 moves recorded | move 1 U: ok_drift, core slip 5.12 mm | move 2 U2: ok_oracle, ok_turn_error, ok_drift, ok_core_rot, guard stop, core slip 5.95 mm | total core slip 11.01 mm | total core rotation 3.77 deg"
+dist160,b1c,50707,False,,False,True,1.1866402004830856,8.615119904810303,0,159.9987663010353,move 1 U2: core slip 1.11 mm | move 2 U': core slip 8.62 mm | move 3 U: core slip 1.70 mm | total core slip 9.18 mm | total core rotation 2.14 deg
+dist160,b1c,50708,False,,False,False,13.030811876249212,13.098975425518992,1,159.9987663010353,"move 1 U2: ok_core_rot, core slip 4.45 mm | move 2 U2: ok_rollback, ok_core_rot, core slip 13.10 mm | move 3 U: ok_oracle, ok_turn_error, ok_no_stand_block, ok_rollback, ok_core_rot, guard stop, core slip 1.29 mm | final state does not match the oracle | total core slip 9.76 mm | total core rotation 7.30 deg | a cubie is misaligned by 19.23 deg at the end"
+dist160,b1c,50709,False,,False,True,3.023775350172487,1.3310629892863988,0,159.9987663010353,"move 2 U: ok_core_rot, core slip 1.04 mm | move 3 U2: ok_core_rot, core slip 1.33 mm | total core rotation 2.71 deg"
+dist160,b1c,50710,False,,False,True,4.068418251988131,7.654540161135641,0,159.9987663010353,"move 3 U2: ok_core_rot, core slip 7.65 mm | total core slip 6.56 mm | total core rotation 3.24 deg"
+dist160,b1c,50711,False,,False,True,3.9255177728956734,1.6705897122599966,0,159.9987663010353,"move 3 U2: ok_drift, ok_core_rot, core slip 1.67 mm | total core slip 2.26 mm | total core rotation 3.15 deg"
+mis7,base,50700,False,,False,True,2.303221100101097,0.3789842278551471,0,0.0,move 1 U2: ok_core_rot | move 2 U2: ok_core_rot
+mis7,base,50701,True,start: cubie penetration 1.106 mm,,,,,0,,
+mis7,base,50702,True,start: cubie penetration 0.742 mm,,,,,0,,
+mis7,base,50703,True,start: cubie penetration 0.810 mm,,,,,0,,
+mis7,base,50704,True,start: cubie penetration 0.569 mm,,,,,0,,
+mis7,base,50705,False,,False,True,2.4188837760220525,0.2643311408212433,0,0.0,move 1 U2: ok_core_rot | total core rotation 2.27 deg
+mis7,base,50706,False,,False,True,3.3258008244182897,0.4708944359630441,0,0.0,move 1 U: ok_core_rot | move 2 U2: ok_core_rot | total core rotation 3.97 deg
+mis7,base,50707,True,start: cubie penetration 0.654 mm,,,,,0,,
+mis7,base,50708,True,start: cubie penetration 1.190 mm,,,,,0,,
+mis7,base,50709,True,start: cubie penetration 1.510 mm,,,,,0,,
+mis7,base,50710,True,cube 3.04 mm from nominal at t0,,,,,0,,
+mis7,base,50711,True,start: cubie penetration 0.828 mm,,,,,0,,
+mis7,b1c,50700,False,,True,,0.6407123471086238,0.11563077576184617,0,0.0,
+mis7,b1c,50701,True,start: cubie penetration 1.106 mm,,,,,0,,
+mis7,b1c,50702,True,start: cubie penetration 0.742 mm,,,,,0,,
+mis7,b1c,50703,True,start: cubie penetration 0.810 mm,,,,,0,,
+mis7,b1c,50704,True,start: cubie penetration 0.569 mm,,,,,0,,
+mis7,b1c,50705,False,,True,,0.36664137733920876,0.0786206539489139,0,0.0,
+mis7,b1c,50706,False,,True,,0.6438937667837338,0.17180522938683568,0,0.0,
+mis7,b1c,50707,True,start: cubie penetration 0.654 mm | cube 3.13 mm from nominal at t0,,,,,0,,
+mis7,b1c,50708,True,start: cubie penetration 1.190 mm,,,,,0,,
+mis7,b1c,50709,True,start: cubie penetration 1.510 mm,,,,,0,,
+mis7,b1c,50710,False,,True,,0.5237022366756217,0.14977423691689112,0,0.0,
+mis7,b1c,50711,True,start: cubie penetration 0.828 mm,,,,,0,,
+mis8,base,50700,False,,True,,0.7096337847685166,0.1369276014987401,0,0.0,
+mis8,base,50701,True,start: cubie penetration 1.573 mm,,,,,0,,
+mis8,base,50702,True,start: cubie penetration 1.106 mm,,,,,0,,
+mis8,base,50703,True,start: cubie penetration 1.253 mm | cube 285.00 mm from nominal at t0,,,,,0,,
+mis8,base,50704,True,start: cubie penetration 0.973 mm,,,,,0,,
+mis8,base,50705,True,start: cubie penetration 0.564 mm,,,,,0,,
+mis8,base,50706,True,start: cubie penetration 0.727 mm,,,,,0,,
+mis8,base,50707,True,start: cubie penetration 1.065 mm | cube 3.52 mm from nominal at t0,,,,,0,,
+mis8,base,50708,True,start: cubie penetration 1.671 mm,,,,,0,,
+mis8,base,50709,True,start: cubie penetration 2.034 mm,,,,,0,,
+mis8,base,50710,True,cube 3.59 mm from nominal at t0,,,,,0,,
+mis8,base,50711,True,start: cubie penetration 1.260 mm,,,,,0,,
+mis8,b1c,50700,False,,True,,0.7267238428935826,0.14244494302733865,0,0.0,
+mis8,b1c,50701,True,start: cubie penetration 1.573 mm,,,,,0,,
+mis8,b1c,50702,True,start: cubie penetration 1.106 mm,,,,,0,,
+mis8,b1c,50703,True,start: cubie penetration 1.253 mm | cube 285.00 mm from nominal at t0,,,,,0,,
+mis8,b1c,50704,True,start: cubie penetration 0.973 mm,,,,,0,,
+mis8,b1c,50705,True,start: cubie penetration 0.564 mm | cube 3.11 mm from nominal at t0,,,,,0,,
+mis8,b1c,50706,True,start: cubie penetration 0.727 mm,,,,,0,,
+mis8,b1c,50707,True,start: cubie penetration 1.065 mm | cube 3.29 mm from nominal at t0,,,,,0,,
+mis8,b1c,50708,True,start: cubie penetration 1.671 mm,,,,,0,,
+mis8,b1c,50709,True,start: cubie penetration 2.034 mm,,,,,0,,
+mis8,b1c,50710,False,,True,,0.682349619969523,0.1494332789708571,0,0.0,
+mis8,b1c,50711,True,start: cubie penetration 1.260 mm,,,,,0,,

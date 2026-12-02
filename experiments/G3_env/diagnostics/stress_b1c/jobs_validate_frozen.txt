@@ -1,0 +1,2 @@
+ref b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs_frozen
+dist160 b1c 50323 --out /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/stress_b1c/validation_runs_frozen

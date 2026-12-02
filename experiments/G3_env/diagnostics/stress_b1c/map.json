@@ -1,0 +1,283 @@
+{
+ "verdict": "REGION SELECTED: dist80",
+ "missing_jobs": [],
+ "qualifying_cells_in_order": [
+  "dist80"
+ ],
+ "bisection_pairs": [],
+ "cells": {
+  "dist10|base": {
+   "cell": "dist10",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 8,
+   "fail": 4,
+   "reachable_fail": 4,
+   "other_fail": 0,
+   "fail_rate": 0.3333333333333333,
+   "reach_rate": 0.3333333333333333,
+   "reach_wilson95": [
+    0.13811783989736134,
+    0.609382412602386
+   ],
+   "reachable_with_move_slip_gt_3mm": 0
+  },
+  "dist10|b1c": {
+   "cell": "dist10",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 12,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.2425007574992425
+   ],
+   "reachable_with_move_slip_gt_3mm": 0,
+   "qualifies": false
+  },
+  "dist20|base": {
+   "cell": "dist20",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 8,
+   "fail": 4,
+   "reachable_fail": 4,
+   "other_fail": 0,
+   "fail_rate": 0.3333333333333333,
+   "reach_rate": 0.3333333333333333,
+   "reach_wilson95": [
+    0.13811783989736134,
+    0.609382412602386
+   ],
+   "reachable_with_move_slip_gt_3mm": 0
+  },
+  "dist20|b1c": {
+   "cell": "dist20",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 12,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.2425007574992425
+   ],
+   "reachable_with_move_slip_gt_3mm": 0,
+   "qualifies": false
+  },
+  "dist40|base": {
+   "cell": "dist40",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 7,
+   "fail": 5,
+   "reachable_fail": 5,
+   "other_fail": 0,
+   "fail_rate": 0.4166666666666667,
+   "reach_rate": 0.4166666666666667,
+   "reach_wilson95": [
+    0.19325746190524656,
+    0.6804926643446272
+   ],
+   "reachable_with_move_slip_gt_3mm": 0
+  },
+  "dist40|b1c": {
+   "cell": "dist40",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 12,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.2425007574992425
+   ],
+   "reachable_with_move_slip_gt_3mm": 0,
+   "qualifies": false
+  },
+  "dist80|base": {
+   "cell": "dist80",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 4,
+   "fail": 8,
+   "reachable_fail": 8,
+   "other_fail": 0,
+   "fail_rate": 0.6666666666666666,
+   "reach_rate": 0.6666666666666666,
+   "reach_wilson95": [
+    0.3906175873976139,
+    0.8618821601026385
+   ],
+   "reachable_with_move_slip_gt_3mm": 1
+  },
+  "dist80|b1c": {
+   "cell": "dist80",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 6,
+   "fail": 6,
+   "reachable_fail": 6,
+   "other_fail": 0,
+   "fail_rate": 0.5,
+   "reach_rate": 0.5,
+   "reach_wilson95": [
+    0.2537781703934222,
+    0.7462218296065778
+   ],
+   "reachable_with_move_slip_gt_3mm": 2,
+   "qualifies": true
+  },
+  "dist160|base": {
+   "cell": "dist160",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 0,
+   "fail": 12,
+   "reachable_fail": 9,
+   "other_fail": 3,
+   "fail_rate": 1.0,
+   "reach_rate": 0.75,
+   "reach_wilson95": [
+    0.46768966087934005,
+    0.9110599603710386
+   ],
+   "reachable_with_move_slip_gt_3mm": 6
+  },
+  "dist160|b1c": {
+   "cell": "dist160",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 0,
+   "n_valid": 12,
+   "void_rate": 0.0,
+   "pass": 0,
+   "fail": 12,
+   "reachable_fail": 10,
+   "other_fail": 2,
+   "fail_rate": 1.0,
+   "reach_rate": 0.8333333333333334,
+   "reach_wilson95": [
+    0.5519636426153274,
+    0.9530358523851776
+   ],
+   "reachable_with_move_slip_gt_3mm": 6,
+   "qualifies": false
+  },
+  "mis7|base": {
+   "cell": "mis7",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 9,
+   "n_valid": 3,
+   "void_rate": 0.75,
+   "pass": 0,
+   "fail": 3,
+   "reachable_fail": 3,
+   "other_fail": 0,
+   "fail_rate": 1.0,
+   "reach_rate": 1.0,
+   "reach_wilson95": [
+    0.43849391955098227,
+    1.0
+   ],
+   "reachable_with_move_slip_gt_3mm": 0
+  },
+  "mis7|b1c": {
+   "cell": "mis7",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 8,
+   "n_valid": 4,
+   "void_rate": 0.6666666666666666,
+   "pass": 4,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.48990002040399916
+   ],
+   "reachable_with_move_slip_gt_3mm": 0,
+   "qualifies": false
+  },
+  "mis8|base": {
+   "cell": "mis8",
+   "arm": "base",
+   "n_run": 12,
+   "n_void": 11,
+   "n_valid": 1,
+   "void_rate": 0.9166666666666666,
+   "pass": 1,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.7934567085261071
+   ],
+   "reachable_with_move_slip_gt_3mm": 0
+  },
+  "mis8|b1c": {
+   "cell": "mis8",
+   "arm": "b1c",
+   "n_run": 12,
+   "n_void": 10,
+   "n_valid": 2,
+   "void_rate": 0.8333333333333334,
+   "pass": 2,
+   "fail": 0,
+   "reachable_fail": 0,
+   "other_fail": 0,
+   "fail_rate": 0.0,
+   "reach_rate": 0.0,
+   "reach_wilson95": [
+    0.0,
+    0.6576280471103807
+   ],
+   "reachable_with_move_slip_gt_3mm": 0,
+   "qualifies": false
+  }
+ }
+}
