@@ -36,3 +36,27 @@ directory paths are changed. `cmaes.py` is byte-identical. The 80 N files are no
 
 §7 (validation re-run at dist57 on dev seed 50323: V1–V5 as in the 80 N file) and §8 (sha256) are appended before any
 Phase B evaluation. After §8, a bug stops the run; it is not fixed and re-run.
+
+## 7. Validation (dev seed 50323 only; appended 2026-12-02 during Phase A, before any Phase B evaluation)
+
+These are the checks of `../oracle_dist80/FROZEN.md` §7, re-run at dist57 (`validate.sh`,
+`oracle_driver.py --smoke 50323 0 1` and `check_validation.py`). The result is in `validation_checks.json`: **all 9
+checks OK**.
+
+- **V1 (identity at θ = 0 vs `stress_run.py --cell dist57`):** identical in the G2 verdict, fail reasons, every
+  per-move field, trial totals, t0 record, disturbance log and reachable flag. The peak applied force is 56.9996 N
+  (the sampled half-sine).
+- **V2 (truncation after moves 0 and 1):** identical to the full run.
+- **V3 (action law):** decisions 47–52 for onset 4759; the residual changes move-0 core rotation from 0.294° to
+  0.574°; the θ = 0 run's actions are all exactly 0.
+- **V4 (`cmaes.py`, byte-identical):** passed earlier.
+- **V5 (dry run, one generation of 10):** complete.
+- **Note (`INFERENCE`):** dev seed 50323 passes at dist57 under B1c, while it fails at dist80.
+
+## 8. sha256 of the code run (`sha256_frozen.txt`)
+
+- The 20 files of `../stress_b1c/sha256_frozen.txt`.
+- The oracle files `cmaes.py`, `oracle_eval.py`, `oracle_driver.py`, `check_validation.py`, `validate.sh`,
+  `jobs_baseline.txt`, `jobs_heldout.txt` and this file.
+
+They are checked with `sha256sum -c` after each phase.

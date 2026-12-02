@@ -1,0 +1,19 @@
+{
+ "seed": 50323,
+ "k_star": 0,
+ "moves": [
+  {
+   "k": 0,
+   "searched": true,
+   "generations": 1,
+   "evals": 10,
+   "f_min_per_gen": [
+    0.2166081981692444
+   ],
+   "found": false
+  }
+ ],
+ "fixed": false,
+ "incomplete": false,
+ "confirm": null
+}
