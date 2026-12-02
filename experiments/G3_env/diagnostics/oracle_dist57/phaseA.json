@@ -1,0 +1,55 @@
+{
+ "missing": [],
+ "b1c": {
+  "n_run": 40,
+  "n_void": 8,
+  "n_valid": 32,
+  "void_rate": 0.2,
+  "fail": 3,
+  "reachable_fail": 3,
+  "reach_rate": 0.09375,
+  "fail_seeds": [
+   50793,
+   50806,
+   50824
+  ],
+  "reachable_seeds": [
+   50793,
+   50806,
+   50824
+  ]
+ },
+ "base": {
+  "n_run": 40,
+  "n_void": 7,
+  "n_valid": 33,
+  "void_rate": 0.175,
+  "fail": 6,
+  "reachable_fail": 6,
+  "reach_rate": 0.18181818181818182,
+  "fail_seeds": [
+   50793,
+   50802,
+   50806,
+   50814,
+   50824,
+   50825
+  ],
+  "reachable_seeds": [
+   50793,
+   50802,
+   50806,
+   50814,
+   50824,
+   50825
+  ]
+ },
+ "paired": {
+  "n": 32,
+  "b1c_pass_b0_fail": 3,
+  "b1c_fail_b0_pass": 0,
+  "mcnemar_exact_p": 0.25
+ },
+ "gate_pass": false,
+ "verdict": "GATE FAILED: STOP (FROZEN.md \u00a73)"
+}
