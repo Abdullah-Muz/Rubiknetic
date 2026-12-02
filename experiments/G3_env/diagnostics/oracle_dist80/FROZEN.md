@@ -125,3 +125,35 @@ rate, which is too small to show at an affordable held-out size.
   the summaries are tracked).
 - **Seeds used:** 50712–50751, plus 50752–50791 only in Phase C. Validation uses dev seed 50323 only. 40000–43099 stay
   reserved.
+
+## 7. Validation (dev seed 50323 only; appended 2026-12-02 during Phase A, before any Phase B evaluation)
+
+All checks are in `check_validation.py`, run by `validate.sh` and `oracle_driver.py --smoke 50323 0 1`. The
+records are in `validation/` and the result is in `validation_checks.json`: **all 9 checks OK**.
+
+| Check | Result |
+|---|---|
+| V1: oracle at θ = 0 vs `stress_run.py --cell dist80 --arm b1c --seed 50323` (frozen harness) | identical in G2 verdict, fail reasons, every per-move field, trial totals, t0 record, disturbance log and reachable flag |
+| V2: truncation after move 0 and after move 1 (θ = 0) | the moves run are identical to the full run's first 1 and 2 moves; same t0 record |
+| V3: action law, θ_0 = (c = 0.2·1, p = (0.5, 0, 0, 0, 0, 0.9)) on move 0 | the actions equal `clip(c + p·pulse)` at every one of the 65 decisions; pulse decisions 47–52 for onset 4759 and n = 400, the same onset as DistArm's log; the residual changes the run (move-0 core rotation 0.806° → 1.046°); the θ = 0 run's actions are all exactly 0 |
+| V4: `cmaes.py` self-test, a shifted 12-D ellipsoid (condition 10²) from x0 = 0, σ0 = 0.3 | converges to max error 1.2e-9 in 400 generations |
+| V5: driver dry run, one generation of 10 on move 0 of 50323 | complete: 10 records, fitness 0.64–0.93 |
+
+**Notes:**
+- The dry run found a driver bug before the freeze: per-seed output folders were not created. It was fixed, and V5
+  was rerun.
+- `--smoke` does not stop on a pass, so its summary shows `found: false` although all 10 truncated runs pass
+  (`FACT`). This is validation-only behaviour; Phases B and C use `stop_on_pass=True` as §4.
+- `INFERENCE`: dev seed 50323 itself fails at dist80 under B1c. Its full-run fitness is 5.09, a per-move core slip
+  above 1 mm. It is a dev seed and is not part of any phase.
+- The evaluation records carry `passes` (§4 (4): G2 `pass` and not void) and `fixed_conditions` (§4 (6)). Only the
+  confirmation run's `fixed_conditions` decides FIXED.
+
+## 8. sha256 of the code run (`sha256_frozen.txt`)
+
+- The 20 files of `../stress_b1c/sha256_frozen.txt`, unchanged since `ecd6d88`.
+- The oracle files `cmaes.py`, `oracle_eval.py`, `oracle_driver.py`, `check_validation.py`, `validate.sh`,
+  `jobs_baseline.txt`, `jobs_heldout.txt` and this file.
+
+They are checked with `sha256sum -c` after each phase. Phase B starts only after this section is committed and
+Phase A has passed its gate.

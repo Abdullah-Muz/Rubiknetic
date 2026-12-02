@@ -1,0 +1,59 @@
+{
+ "checks": {
+  "V1_identity_theta0_vs_stress_run": true,
+  "V2_truncation_upto0": true,
+  "V2_truncation_upto1": true,
+  "V3_action_law": true,
+  "V3_onset_matches_DistArm": true,
+  "V3_pulse_decisions_cover_pulse": true,
+  "V3_residual_changes_run": true,
+  "V3_zero_run_actions_all_zero": true,
+  "V5_smoke_generation_complete": true
+ },
+ "info": {
+  "n_decisions_move0": 65,
+  "pulse_decisions": [
+   47,
+   48,
+   49,
+   50,
+   51,
+   52
+  ],
+  "onset_w": 4759,
+  "v1_pass": false,
+  "v1_rot": [
+   0.806,
+   0.8636,
+   1.6548
+  ],
+  "v3_rot0": 1.0460724791206817,
+  "v3_slip0": 0.75493931264558,
+  "v1_fitness": 5.087809229903627,
+  "v3_fitness": 0.75493931264558,
+  "v5_fitness": [
+   0.7144,
+   0.6498,
+   0.7757,
+   0.9293,
+   0.7681,
+   0.7287,
+   0.7531,
+   0.6622,
+   0.6768,
+   0.636
+  ],
+  "v5_pass": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ }
+}
