@@ -1,0 +1,2 @@
+RECENTRE=0.78,0.47|--seed 50300 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_dbg_50300
+RECENTRE=0.78,0.47|--seed 50310 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_dbg_50310

@@ -1,0 +1,6 @@
+RECENTRE=0.66,0.45,-0.60|--seed 50300 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50300
+RECENTRE=0.66,0.45,-0.60|--seed 50301 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50301
+RECENTRE=0.66,0.45,-0.60|--seed 50302 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50302
+RECENTRE=0.66,0.45,-0.60|--seed 50303 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50303
+RECENTRE=0.66,0.45,-0.60|--seed 50304 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50304
+RECENTRE=0.66,0.45,-0.60|--seed 50305 --cand cage --qcage 0.30 --shift 0.006 --t0only --tag t0_rc2_50305

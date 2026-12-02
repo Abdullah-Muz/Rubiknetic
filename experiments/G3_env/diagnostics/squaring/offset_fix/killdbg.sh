@@ -1,0 +1,1 @@
+pgrep -af '[o]f_run.py.*t0_dbg_' ; pkill -f '[o]f_run.py.*t0_dbg_'; sleep 1; echo after; pgrep -af '[o]f_run.py.*t0_dbg_'; rm -f /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/squaring/offset_fix/runs/t0_dbg_*; echo ok
