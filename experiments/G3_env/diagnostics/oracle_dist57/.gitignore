@@ -1,0 +1,7 @@
+baseline_runs/
+heldout_runs/
+evals/
+logs/
+__pycache__/
+validation/*.log
+validation/smoke/**/*.log
