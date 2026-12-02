@@ -1,4 +1,70 @@
-# B1 = B0 + cage start: definition, G2-style re-validation and G3 consequences (DRAFT plan)
+# B1c = B0 + cage start + pre-drop re-centre: definition, G2-style re-validation and G3 consequences (DRAFT plan)
+
+## Update 2026-12-01 (after P-159 to P-164). The plan below is left as written on 2026-11-30; this section overrides it where they differ
+
+**Status:** still a DRAFT and NOT DECIDED. Under P-164 (7), this plan is prepared alongside the B1c stress map. Running
+the G2-B1c battery needs its own pre-registration and approval.
+
+**Settled since 2026-11-30 (`FACT`):**
+- **Name (old Q1).** P-160 names the controller **B1c**. B1 keeps its P-146 D5 meaning (random residual), so "RR" below
+  reads as B1. Wherever the plan below says "B1" for the controller, read **B1c**.
+- **Definition (old Q3).**
+  - P-160 asked for the cage's axial offset (about +0.8 mm) to be reduced first.
+  - P-163 makes **B1c = pre1**: the P-159 cage start (table §1.1, steps 1–3c, values unchanged) plus **step 3d**.
+    Step 3d: with the cube gripped and the stand still up, arm A's joint targets += pinv(J₆) · [−0.69, −0.44, +0.44 mm,
+    0, 0, 0]. The move is a cosine over 0.3 s, then a 0.2 s hold, and the targets stay there. After that come B0's
+    0.3 s hold and the stand drop, both unchanged.
+  - t0 is therefore about 2.9 s later than B0's, not 2.4 s.
+  - The frozen values are in P-162 FROZEN.md §2. The code is `squaring/offset_fix/of_run.py` `Cage2Arm` on
+    `sq_run.SquareArm`.
+- **Fresh evidence (P-159, P-162).**
+  - On fresh P-148 seeds B1c passes 38/38 against B0's 33/38: 5 fixed, 0 broken.
+  - It voids the same 12/140 starts as B0, and its median axial t0 offset is within 0.06 mm of B0's.
+- **Headroom (§4.4, old Q9).** P-164 settles the question for S: there is no room. The B1c stress map
+  (`G3_env/diagnostics/stress_b1c/`, frozen `ecd6d88`) decides whether G3 gets a new region or a neutral report.
+
+**Changes to the plan (`PROPOSAL`):**
+1. **§1.4 / §1.5 test 1.** The production module reproduces **pre1**, not the P-159 cage, bit for bit. The references
+   are P-162 records:
+   - `offset_fix/runs/full_pre1_50323.json` (per-move core rotation 0.141435°, 0.173510°, 0.243067°);
+   - `t0_pre1_50300.json` (δ0 0.263578°);
+   - 2 paired fresh records from `fresh_check_b1c/runs/`.
+
+   Add one test: step 3d's commanded displacement of arm A's gripper base, from forward kinematics, equals
+   −(0.69, 0.44, −0.44) mm to within 0.05 mm, and the step reads no cube state.
+2. **§2.3 t0-offset risk: smaller than feared, but unmeasured under G2's draw.**
+   - Under the P-148 draw (misalignment 3–6°), B1c's distance from nominal at t0 is 0.99 mm median and 2.45 mm p95.
+     6/140 starts exceed 2.5 mm, against 5/140 for B0. Both arms have 3 t0-offset voids, on the same seeds (P-162 §4).
+   - G2's draw is milder: misalignment ≤ ±2° and no deliberate offset. There B0 reached at most 2.25 mm in pilot 4 and
+     1.89 mm in the scored run.
+   - Keep step 3: 100 start-only dev starts under G2's draw, to measure B1c's margin before the freeze.
+   - **Dev seeds.** 50300–50323 are used (P-160 tuning), so step 3 uses **50324–50423**.
+3. **§3 seeds.**
+   - Pilot seeds used so far: 50000–50039, 50100–50139, 50200–50299, 50300–50323, 50500–50539, 50600–50699, and
+     50700–50711 (stress map).
+   - 31000–31709 for G2-B1c is unchanged. The seed search over every tracked file is repeated at the freeze.
+4. **§5 steps 7–8 (the fresh B0-vs-B1c comparison on 32000–32119): drop them.**
+   - P-162 already gave the unscored fresh comparison.
+   - P-164 (3) keeps B0 as a reported arm in G3's scored evaluation, which supplies the scored, held-out B0-vs-B1c
+     measure.
+   - Old Q7 and Q8 are therefore settled: B0 is a reported secondary arm.
+5. **Order.**
+   - B1c is the baseline in every remaining G3 path (P-164), so G2-B1c is needed whatever the stress map shows.
+   - Proposed sequence:
+     1. production module and tests (M);
+     2. dev runs (S–M);
+     3. G2-B1c delta pre-registration, with reviews (M–L);
+     4. user approval and freeze;
+     5. the 138-trial battery, about 4 h on 8 workers;
+     6. sign-off.
+   - The battery should not share the WSL machine with a G3 training run (G2-PR throughput item).
+6. **Still open (recommendations unchanged):**
+   - Q2: implementation, A (a mixin with a start hook).
+   - Q4: keep G2's zero-tolerance pre-t0 rule, with no void category in G2-B1c.
+   - Q5: the full 138-trial battery.
+   - Q6: 31000–31709.
+
+## Original draft (2026-11-30)
 
 **Status: DRAFT, NOT DECIDED (2026-11-30).** Documents only: no simulation was run and no code, frozen file or
 decision was edited to write it.
