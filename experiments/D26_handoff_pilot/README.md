@@ -252,3 +252,70 @@ total, with its axial component in brackets.
 2. Online action for A3–A7 (HD's abort responses) instead of log-only, or a decision to keep them log-only in the
    pilot.
 3. Then the 65-trial pilot on 29810–29874, after the user has seen this slice.
+
+## Development slice 4: pilot blocks (reserve seeds 29889–29895; 2026-12-03)
+
+**Straddle recheck first** (P-169 (4); `d22_straddle/README.md`): all 20 handoffs of D22's FIXED tours pass with B's
+grasp at 25 mm. There is a 2.0 mm pad-tip gap at the pilot's grasp pair (watch item).
+
+**New options in `handoff.py`** (pilot blocks, HD §6.3):
+- `--hold straddle`: G2-7's `insertion_u` 0.025.
+- `--start extended`: ±2 mm offset and ±2° whole-cube rotation, from RNG [seed, 2602].
+  - A logged setup write before t0, through a wrapper of G2's setup hook: the core's free-joint quaternion is rotated,
+    and the cubies follow on their ball joints.
+- `--delta D`: after the dwell, B rolls U by D degrees with G2's roll profile and holds 0.5 s. No return stage.
+- New audit metric: the U-minus-D layer offset about U at each phase end.
+
+Records: `dev_runs4/`; `analyze_dev.py dev_runs4`.
+
+### Results (`FACT`; configuration P-169: aniso, clff, dev1, A2/I1 online)
+
+All 9 runs: handoff completed; logical state unchanged; 0 unsupported steps; magnets valid; no void start; A2 and I1
+passed.
+
+| Run | Cube vs B, handoff | Solo hold | Round trip vs A (`clff`) | Rules (dev1) |
+|---|---|---|---|---|
+| straddle 29889 / 29890 | 0.05 mm, 0.23° | 0.004 mm | 0.35 / 0.34 mm (axial 0.03 / 0.07; vertical 0.33–0.35) | **A5-tau** |
+| straddle with `cl` 29889 / 29890 | same | same | 0.67 / 0.71 mm (axial 0.59 / 0.62) | **A5-tau** |
+| extended 29891 / 29892 | 0.06 / 0.04 mm, 0.26 / 0.42° | ≤ 0.003 mm | **0.10 / 0.09 mm** | none |
+| extended + straddle 29893 | 0.06 mm, 0.23° | 0.006 mm | 0.44 mm (vertical 0.43) | **A5-tau** |
+| δ = +6° 29894 | 0.04 mm, 0.46° | 0.001 mm | (no return stage) | none |
+| δ = −4° 29895 | 0.04 mm, 0.68° | 0.000 mm | (no return stage) | none |
+
+**Straddle feed-forward.**
+- With `cl` the straddle's axial drift is 0.59–0.62 mm, the same as the one-layer hold's 0.47 + ~0.1 mm.
+- The 0.55 mm feed-forward leaves 0.03–0.07 mm axially, so the frozen value fits the straddle as well.
+- A different component remains: 0.33–0.35 mm along A's x axis (vertical).
+  - It already appears from t0 to the end of H3 (0.15–0.18 mm), while A still holds. B's straddle close moves the
+    cube vertically in A's grip.
+  - It stays within the per-handoff limit (1 mm). Reported, not corrected.
+
+**Contact-made offset δ** (HD §6.4 signal 3: D + E realign with U to ≤ 0.5° within the 1 s settle):
+
+| δ | U − D offset after the roll (end of H3) | After A's release (end of H4) | End of H6 / solo hold |
+|---|---|---|---|
+| +6° | 6.44° | −0.001° | −0.004° / −0.005° |
+| −4° | −3.72° | −0.44° | −0.44° / −0.44° |
+
+Both meet ≤ 0.5°. The −4° case keeps a stable −0.44° residual, close to the limit.
+
+**A5-tau fires on every straddle run** (`FACT`: |τ_z| 0.23–0.245 N·m against the 0.1 N·m limit; one-layer runs
+0.04–0.10 N·m).
+- Time course (29889, 29893):
+  - τ_z about B's axis builds while B closes the straddle (H2: 0 → −0.20 N·m);
+  - it stays through the dwell (−0.20 to −0.22 N·m);
+  - it decays to 0 during A's release (H4).
+- Nothing turns while it decays: the U − D offset changes by ≤ 0.04° in H4, and the cube moves ≤ 0.23° relative to B.
+- `INFERENCE`: this is a twist preload in E, which both grippers clamp (A's pads 11 mm into E, B's straddle 6 mm). It
+  is not a hanging layer twisting, so the rule as specified (absolute |τ_z| in H4) gives a false alarm with a known
+  cause on every B-block trial.
+- HD §2.2 H3 already specifies **internal-force nulling** before the release. That has not been implemented. Nulling
+  τ_z by B's roll in H3 would remove the preload and keep A5-tau meaningful.
+- Any change here touches P-169 (3)'s frozen set, so it needs the user's decision.
+
+Other signals were within dev1 on all 9 runs:
+- A3 dwell ≤ 3.61 N, end ≤ 2.53 N;
+- A5 rate ≤ 17.7 N/s;
+- A4 ≤ 0.17 mm;
+- A7 0.867–0.911 N;
+- A7e load at separation 0.65–1.64 N (δ = −4°: 0.65 N, close to the 0.58 N limit).

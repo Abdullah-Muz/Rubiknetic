@@ -24,7 +24,10 @@ def main() -> None:
         row = {k: r.get(k) for k in ("seed", "fault", "giver_kp_mode", "regrasp_correct", "regrasp",
                                      "handoff_completed",
                                      "safe_stop", "first_unsupported_t", "state_unchanged", "core_drop_mm",
-                                     "unsupported_steps_total", "residual_end_max_deg", "harness_error")}
+                                     "unsupported_steps_total", "residual_end_max_deg", "harness_error",
+                                     "hold", "start_mode", "delta_deg", "void")}
+        lo = r.get("layer_offset_U_minus_D_deg") or {}
+        row["layer_offset_deg"] = {k: round(v, 3) for k, v in lo.items() if k in ("t0", "H3", "H4", "H6", "HOLD", "R6")}
         row["giver_kp_mode"] = row["giver_kp_mode"] or "iso (pre-flag code)"
         for k in ("cube_rel_A_t0_to_H3", "cube_rel_B_H2_to_H6", "cube_rel_B_H6_to_HOLD", "cube_rel_A_R2_to_R6",
                   "cube_rel_A_t0_to_R6"):
@@ -49,6 +52,8 @@ def main() -> None:
     for tag, row in out.items():
         print(f"== {tag}: fault={row['fault']} kp={row['giver_kp_mode']} corr={row['regrasp'] or row['regrasp_correct']} "
               f"completed={row['handoff_completed']} safe_stop={row['safe_stop']} err={row['harness_error']}")
+        print(f"   hold={row['hold']} start={row['start_mode']} delta={row['delta_deg']} void={row['void']} "
+              f"layer_offset={row['layer_offset_deg']}")
         print(f"   state_unchanged={row['state_unchanged']} drop_mm={row['core_drop_mm']} "
               f"unsupported={row['unsupported_steps_total']} first_unsup_t={row['first_unsupported_t']} "
               f"mag_missing={row['magnets_missing']} resid_end={row['residual_end_max_deg']}")

@@ -28,7 +28,15 @@ keeps the cube, nothing else runs). Fault injections (HD §6.3, --fault), all on
       robot kinematics). HD writes "cube offset"; arm A's centring grasp at the start would remove a cube setup offset
       along this direction (A and B close along the same world axis), so the same relative offset is put on B.
   F5  deliberate unsupported release: A's ramped release runs after H1, before B closes (I1 bypassed by design)
-Usage (WSL): python handoff.py --seed 29875 --out runs/ [--fault F1]
+Pilot blocks (HD §6.3, P-169):
+  --hold straddle    B's C1 grasp at the G2-7 two_layer depth (insertion_u 0.025: across the U/E boundary by 6 mm)
+  --start extended   setup (before t0, logged, as G2's start draw): cube offset +-EXT_OFF per axis and whole-cube
+                     rotation +-EXT_ROT_DEG about each world axis (core free joint; cubies follow on their ball joints),
+                     drawn from RNG [seed, 2602]; the G2 per-face misalignment draw is kept
+  --delta D          contact-made inter-layer offset: after the H3 dwell, B rolls J7 so U turns by D deg about its
+                     outward normal (G2 roll profile and controller), holds 0.5 s, then the handoff continues; no return
+                     stage (A's re-grasp would meet a cube rotated by D about its axis)
+Usage (WSL): python handoff.py --seed 29875 --out runs/ [--fault F1] [--hold straddle] [--start extended] [--delta 4]
 """
 from __future__ import annotations
 
@@ -211,20 +219,59 @@ CL_ITERS = 2
 RETURN = True
 FAULTS = (None, "F1", "F2", "F3", "F4", "F5")
 F1_APERTURE_M, F2_SHORT_M, F3_GRIP_N, F4_OFFSET_M = 0.070, 0.008, 10.0, 0.003
+HOLDS = {"c1": 0.014, "straddle": 0.025}                       # B's insertion (TU.INSERTION_U; G2 / G2-7 two_layer)
+EXT_OFF, EXT_ROT_DEG = 0.002, 2.0                              # HD §6.3 blocks A2/B2
 
 
-def run(seed: int, fault: str | None = None) -> dict:
+def extended_draw(seed: int) -> dict:
+    rng = np.random.default_rng([seed, 2602])
+    return {"cube_offset_m": rng.uniform(-EXT_OFF, EXT_OFF, 3).tolist(),
+            "whole_cube_rot_deg_xyz": rng.uniform(-EXT_ROT_DEG, EXT_ROT_DEG, 3).tolist()}
+
+
+def install_whole_cube_rotation(rot_deg_xyz) -> None:
+    """Wraps G2's logged setup hook (scored.apply_setup_misalignment, called by TwoArm before the first step) so that
+    it also rotates the whole cube about its centre: the core's free-joint quaternion is premultiplied by the world
+    rotation (the cubies hang on ball joints in the core frame). A logged setup write before t0, as G2's start draw."""
+    orig = TA.scored.apply_setup_misalignment
+    if getattr(orig, "_d26", False):
+        orig = orig._orig
+    Rw = Rotation.from_euler("xyz", rot_deg_xyz, degrees=True)
+
+    def wrapped(sim, mis):
+        orig(sim, mis)
+        m, d = sim.m, sim.d
+        adr = m.jnt_qposadr[m.joint("core_free").id]
+        q = d.qpos[adr + 3:adr + 7].copy()                         # MuJoCo (w, x, y, z)
+        R0 = Rotation.from_quat([q[1], q[2], q[3], q[0]])
+        x, y, z, w = (Rw * R0).as_quat()
+        d.qpos[adr + 3:adr + 7] = [w, x, y, z]
+        mujoco.mj_forward(m, d)
+        sim.log_setup({"kind": "whole-cube rotation (D26 extended start)", "rot_deg_xyz": list(rot_deg_xyz)})
+
+    wrapped._d26, wrapped._orig = True, orig
+    TA.scored.apply_setup_misalignment = wrapped
+
+
+def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str = "g2",
+        delta_deg: float | None = None) -> dict:
     assert SEEDS_OK[0] <= seed <= SEEDS_OK[1], seed
     assert fault in FAULTS, fault
+    assert hold in HOLDS and start_mode in ("g2", "extended"), (hold, start_mode)
     SQR.SQ.clear()
     SQR.SQ.update(FR.FROZEN_ARMS["b1c"])
     start = TR.start_draw(seed)
-    TR.configure({}, start)
+    if start_mode == "extended":
+        ext = extended_draw(seed)
+        start = {**start, "cube_offset_m": ext["cube_offset_m"], "whole_cube_rot_deg_xyz": ext["whole_cube_rot_deg_xyz"]}
+        install_whole_cube_rotation(ext["whole_cube_rot_deg_xyz"])
+    TR.configure({"insertion_u": HOLDS[hold]}, start)
     cfg = RA.RunConfig(policy=RA.ZeroResidual(), seed=seed, trace=False)
     FR.FreshArm.ABORT_IF_VOID = False
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "fault": fault, "start_draw": start, "t0": t0rec, "void": bool(t0rec["void_reasons"]),
+           "hold": hold, "start_mode": start_mode, "delta_deg": delta_deg,
            "signals_thresholds": SG.ACTIVE, "giver_kp_mode": GIVER_KP_MODE, "regrasp": REGRASP,
            "ff_axial_mm": FF_AXIAL * 1e3 if REGRASP == "clff" else 0.0}
     if rec["void"]:
@@ -256,7 +303,14 @@ def run(seed: int, fault: str | None = None) -> dict:
     z0 = float(d.xpos[arm.core][2])
     phases, poses = {}, {}
 
+    _, rots_t0 = ro.poses(d)
+    memU, memD = ro.layer_members(d, "U"), ro.layer_members(d, "D")
+    layer_off = {}
+
     def mark(name):
+        _, rots = ro.poses(d)
+        layer_off[name] = float(np.mean(ro.rotation_about_deg(rots_t0, rots, memU, "U"))
+                                - np.mean(ro.rotation_about_deg(rots_t0, rots, memD, "U")))
         pA, RA_ = h.rel(arm.baseA)
         pB, RB_ = h.rel(arm.bodyB)
         poses[name] = {"A": (pA, RA_), "B": (pB, RB_)}
@@ -302,6 +356,18 @@ def run(seed: int, fault: str | None = None) -> dict:
 
     def h3():
         h.step(arm.secs(0.5))
+        if delta_deg is not None:                     # HD §6.2 step 3: B rolls J7 by delta (G2 roll profile), holds
+            dl = np.radians(delta_deg)
+            start_r = arm.roll_cmd()
+            n = arm.secs(max(0.3, abs(dl) / (np.pi / 2)))
+            Aamp, Tn = arm.roll_sign * dl, n * arm.m.opt.timestep
+            for k in range(1, n + 1):
+                ph = np.pi * k / n
+                arm.set_roll(start_r + Aamp * (0.5 - 0.5 * np.cos(ph)), Aamp * np.pi / (2 * Tn) * np.sin(ph),
+                             Aamp * np.pi ** 2 / (2 * Tn ** 2) * np.cos(ph))
+                h.step(1)
+            arm.set_roll(arm.roll_cmd())
+            h.step(arm.secs(0.5))
         kin["B_H3"] = (d.xpos[arm.bodyB].copy(), d.xmat[arm.bodyB].reshape(3, 3).copy())
         kin["A_H3"] = (d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy())
         return {}
@@ -452,7 +518,7 @@ def run(seed: int, fault: str | None = None) -> dict:
                 for name, fn in (("H4", h4), ("H5", h5), ("H6", h6), ("HOLD", hold)):
                     run_phase(name, fn)
                 completed = True
-                if RETURN:
+                if RETURN and delta_deg is None:
                     for name, fn in (("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6)):
                         run_phase(name, fn)
             else:
@@ -480,6 +546,7 @@ def run(seed: int, fault: str | None = None) -> dict:
         "cube_rel_B_H6_to_HOLD": dpose("H6", "HOLD", "B"),
         "cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"), "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A"),
         "core_drop_mm": float((z0 - d.xpos[arm.core][2]) * 1e3),
+        "layer_offset_U_minus_D_deg": layer_off,
         "state_valid_before": bool(obs0.valid), "state_valid_after": bool(obs1.valid),
         "state_unchanged": bool(obs0.valid and obs1.valid and obs0.state == obs1.state),
         "residual_t0_max_deg": float(np.max(np.abs(res0))), "residual_end_max_deg": float(np.max(np.abs(res1))),
@@ -501,13 +568,16 @@ def main() -> None:
     ap.add_argument("--giver-kp", default=GIVER_KP_MODE, choices=["aniso", "iso"])
     ap.add_argument("--regrasp", default=REGRASP, choices=REGRASP_MODES)
     ap.add_argument("--tag", default="", help="suffix for output files (variants)")
+    ap.add_argument("--hold", default="c1", choices=list(HOLDS))
+    ap.add_argument("--start", default="g2", choices=["g2", "extended"])
+    ap.add_argument("--delta", type=float, default=None)
     a = ap.parse_args()
     GIVER_KP_MODE, REGRASP = a.giver_kp, a.regrasp
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()
     try:
-        rec = run(a.seed, a.fault)
+        rec = run(a.seed, a.fault, a.hold, a.start, a.delta)
     except Exception as e:  # noqa: BLE001
         rec = {"seed": a.seed, "harness_error": f"{type(e).__name__}: {e}\n{traceback.format_exc()[-2000:]}"}
     finally:
