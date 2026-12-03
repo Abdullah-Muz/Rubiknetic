@@ -127,3 +127,128 @@ A3 rule should be checked against it.
 - A5's rate limit must sit above the normal release's 26–36 N/s. It must be checked against the F5 fault
   (unsupported release) before it is fixed.
 - The load-transfer signal (A7) is excellent.
+
+## Development slice 3: faults, online A2/I1, threshold calibration, round-trip drift (reserve seeds; 2026-12-03)
+
+**Records and tools:**
+- Records: `dev_runs3/` (`handoff_*.json`, `trace_*.npz`, `signals_*.npz`).
+- `analyze_dev.py dev_runs3` re-evaluates every rule offline from the exported signals and writes
+  `dev_runs3/dev_summary.json`.
+- Seeds used: 29878–29888, all reserve.
+- Tests: `tests/test_d26_handoff.py`, 14 fast tests (signal rules on synthetic logs, calibration and export round trips,
+  static controller-blindness checks).
+
+**Changes:**
+- **Fault injections** F1–F5 (`--fault`; HD §6.3), all on controller targets or parameters.
+  - F4 adaptation: HD writes "cube offset 3 mm along B's closing direction".
+  - Arms A and B close along the same world axis (y), and arm A's centring grasp at the start would remove a cube
+    setup offset along it.
+  - So the same relative offset is put on B's grasp and pre-grasp targets. Its direction comes from B's fingertip
+    positions at t0 (robot kinematics).
+- **A2 and I1 act online** (A→B direction):
+  - a failed A2 or I1 sends B back (it opens and returns to its pre-grasp) for one retry from H1;
+  - a second failure is SAFE_STOP, with arm A still holding.
+  - Every other rule stays log-only.
+- **Thresholds versioned** in `signals.THRESHOLDS`: "hd" (HD §3 as written) and "dev1" (active).
+  - A2 band: HD's shape (−0.5/+1.0 mm) about each gripper's **loaded** closure: B [54.68, 56.18] mm, A
+    [55.01, 56.51] mm.
+  - A1 tracking is judged after the 1 s approach motion.
+  - A3's 8 N peak is judged over the dwell; the close is reported.
+  - A5 rate is taken on 0.1 s means (20 samples). On 20 ms means the 0.1 N noise alone gives about 6 N/s.
+- **New rule A7e** (`PROPOSAL`, not in HD): HD's A7 drop check, moved to the moment the giver's pads separate.
+  - When arm A's aperture passes the calibrated unloaded closure (57.0 mm), B's F/T must already carry the weight. It
+    fires if the load step is below 0.88 − 0.3 N (one-sided).
+  - Reason: HD §6.4 asks for F5 to be flagged within 0.2 s, and HD's A7 at the end of H5 comes about 6 s after the
+    loss.
+  - A first version (separation = +0.5 mm from the release start) fired on every clean trial. Under 20 N the pads are
+    compressed to 55.6–55.8 mm; they open about 1.2 mm before they leave the cube, at 56.9 mm (from the audit's
+    fingertip forces). Corrected before any use.
+- **Giver stiffness** now follows HD §2.2: K_P 1000 N/m **normal to B's axis only**, 4000 N/m along it.
+  - Slice 2 lowered it in all directions, a deviation from HD. The iso runs below are marked.
+- **Arm A's re-grasp** (R1) defaults to `clff`, robot state only (see the drift section).
+
+### Faults (`FACT`, one reserve seed each, iso giver stiffness)
+
+| Fault | Seed | Online | Offline (dev1) | Mechanics |
+|---|---|---|---|---|
+| F1 receiver miss (70 mm) | 29883 | **A2 failed twice (69.99, 70.02 mm) → SAFE_STOP; A never released** | — | state unchanged, 0 unsupported steps |
+| F2 B 8 mm short | 29884 | A2/I1 pass (55.12 mm) | none fire; A4 0.24 mm (limit 0.3), A5 18.5 N/s (limit 20) | clean round trip |
+| F3 B grip 10 N | 29885 | A2/I1 pass (55.79 mm: less pad compression) | none fire | clean round trip |
+| F4 B 3 mm off-centre | 29886 | A2/I1 pass; witness 10.6 N | **A3-end 3.79 N > 3 N** (dwell peak 4.95 N) | clean; cube vs A 0.95 mm / 0.59° over the round trip |
+| F5 A opens before B closes | 29887 | (I1 bypassed by design) | **A7e at 11.271 s, 0.053 s after support was lost (11.218 s; load 0.04 N)**; A7 at 17.04 s; A2/I1 at B's close | cube dropped 30 mm (onto the stand); 5,442 unsupported steps; state unchanged |
+
+- **HD §6.4 fault signals:**
+  - F1 is met: blocked before H4.
+  - F5 is met with A7e: the offline support check plus an online robot-signal flag within 0.2 s. HD's own A7 alone
+    would not meet the 0.2 s.
+- F2 and F3 are tolerated mechanically. F2 brings A4 and A5 near their limits.
+- F4 is seen by A3 (internal force).
+
+### Clean trials under dev1 (`FACT`; 18 clean runs = 6 reserve seeds × variants, so not independent samples)
+
+**No rule fires on any clean run.** Ranges (dev1 statistics):
+
+| Signal | Range | Limit | Note |
+|---|---|---|---|
+| A1 tracking after the approach | 2.18 mm | 3 mm | |
+| A1 \|F − tare\| in H1 | 0.45–0.64 N | 2 N | |
+| A2 aperture, B / A | 55.17–55.25 / 55.50–55.62 mm | bands above | |
+| I1 witness | 6.5–9.0 N | 0.3 N | |
+| A3 dwell peak / end, A→B | 2.30–3.75 / 1.69–**2.76** N | 8 / 3 N | end margin 0.24 N; F4 3.79 N |
+| A3 dwell peak / end, B→A | 2.05–3.41 / 1.04–2.48 N | 8 / 3 N | |
+| A3 close peak (reported) | 6.5–9.0 N | — | |
+| A4 | 0.13–0.16 mm | 0.3 mm | |
+| A5 rate (0.1 s) / \|τ_z\| | 11.8–**17.2** N/s / 0.054–0.074 N·m | 20 N/s / 0.1 N·m | rate margin 2.8 N/s |
+| A7e load at separation | 1.18–1.38 N | ≥ 0.58 N | F5: 0.04 N |
+| A7 B holds alone / B free | 0.86–0.90 / −0.06–0.00 N | 0.88 ± 0.3 / 0 ± 0.3 N | |
+
+`INFERENCE`: A3-end and A5-rate have thin margins: 0.24 N and 2.8 N/s on 6 seeds. The pilot's 0-false-alarm signal
+(HD §6.4) may fail on them. They should be watched, not tuned further on these few seeds.
+
+### Round-trip axial drift: root cause and classical remedy
+
+**Decomposition** (`FACT`, 29878 aniso, from world positions now in the trace). The quantity is the cube centre minus
+arm A's gripper base, along A's approach axis (world x): 173.70 mm at t0, 174.39 mm at the end.
+
+| Step | Change | Mechanism |
+|---|---|---|
+| H4, A releases | −0.27 mm | A's arm springs back 0.17 mm as its load goes; the cube moves −0.10 mm with B |
+| R1, A returns to the same commanded joints | **+0.45 mm** | A's position servo settles 0.45 mm short of its pre-release pose: a path-dependent steady-state error |
+| R2, A closes | **+0.55 mm** | A's closing pads drag the B-held cube +0.59 mm along A's axis (B is pulled +0.53 mm) |
+| R3–R4 | −0.07 mm | |
+
+**Variants** (`FACT`). Each cell is the cube's shift relative to arm A, from t0 to the end of the return, in mm: the
+total, with its axial component in brackets.
+
+| Variant | 29878 | 29879 | 29880 | 29881 | 29882 | 29888 |
+|---|---|---|---|---|---|---|
+| iso giver (slice 2 / pre-flag) | 0.76 (0.72) | 0.69 (0.65) | 0.68 (0.64) | 0.72 (0.69) | 0.87 (0.84) | — |
+| aniso giver (HD §2.2) | 0.73 (0.68) | 0.64 (0.59) | 0.64 (0.59) | | | |
+| + `kin` (A's target follows B's measured motion) | 0.78 (0.78) | 0.74 (0.73) | 0.74 (0.72) | | | |
+| + `cl` (closed loop on A's encoders) | 0.49 (0.49) | 0.48 (0.47) | 0.48 (0.47) | | | |
+| + `clff` (cl + 0.55 mm feed-forward) | **0.08** (−0.07) | **0.10** (−0.08) | **0.10** (−0.08) | **0.12** (−0.07) | **0.10** (0.05) | **0.10** (−0.04) |
+
+- **`kin`** removes only the vertical component. B's encoders show B moved only −0.12 mm axially while A was away, so
+  the cube does not drift with B: the drift is arm A's.
+- **`cl`** converges to ≤ 0.005 mm on A's measured pose in 2 iterations and removes the servo term.
+- **`clff`** adds a 0.55 mm feed-forward along A's axis for the closing drag.
+  - It was calibrated on 29878–29880.
+  - It holds **out of sample** on 29881, 29882 and 29888: 0.10–0.12 mm, against 0.72–0.87 mm without it.
+- Every variant run: logical state unchanged, 0 unsupported steps, magnets valid, no rule fires.
+- `INFERENCE`:
+  - The drift is a classical, robot-side effect: servo steady-state error plus gripper closing kinematics. It is
+    removed classically, so it is **not** an RL candidate under R-3.
+  - The feed-forward is a calibrated constant for this gripper, grip force and grasp. It should be re-checked if any of
+    them changes (e.g. the straddle grasp, D-2).
+  - The chained-handoff pilot (HD §6.6 step 2) remains the test of accumulation.
+
+**Pilot configuration from slice 3:** giver stiffness `aniso`, re-grasp `clff`, thresholds `dev1`, A2/I1 online.
+
+### Next
+1. Block structure still missing for the pilot:
+   - the straddle grasp for the B blocks (D-2), after the D22 straddle recheck;
+   - extended starts (A2/B2);
+   - the contact-made offset δ (A3).
+2. Online action for A3–A7 (HD's abort responses) instead of log-only, or a decision to keep them log-only in the
+   pilot.
+3. Then the 65-trial pilot on 29810–29874, after the user has seen this slice.

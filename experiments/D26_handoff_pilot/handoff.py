@@ -1,4 +1,4 @@
-"""D26 handoff pilot, development slice 1 (UNSCORED; P-168; G4 preparation; no gate).
+"""D26 handoff pilot, development slices 1-3 (UNSCORED; P-168; G4 preparation; no gate).
 
 One A->B handoff after B1c's start (P-163), then B's solo hold, following PHASE_4_G4_HANDOFF_DESIGN.md (HD) §2.2:
   t0  B1c start (G3 fresh_run.FreshArm, settings "b1c"), G2 start draw for the seed
@@ -18,7 +18,17 @@ Metrics (audit channel): support per step (a gripper supports when both of its f
 on cubies), core pose relative to each gripper frame per phase, core height, oracle state before/after, per-cubie
 lattice residual at t0 and end, G2 contact classes, magnet stats; robot-side signals logged next to them: B's wrist
 F/T force (world frame, no noise), both gripper angles.
-Usage (WSL): python handoff.py --seed 29875 --out runs/
+Slice 3: the A2 aperture check and the I1 interlock act online in the A->B direction (signals.py): a failed A2/I1
+sends the receiver back (opens, returns to its pre-grasp) for one retry from H1; a second failure is SAFE_STOP (arm A
+keeps the cube, nothing else runs). Fault injections (HD §6.3, --fault), all on controller targets or parameters:
+  F1  receiver miss: B's gripper target stops at the 70 mm aperture angle (gripper calibration)
+  F2  B's axial grasp target 8 mm short (along B's approach axis, toward its pre-grasp)
+  F3  B's grip force set to 10 N (G2 minimum; TU.set_grip, a parameter set after t0, logged)
+  F4  B's grasp and pre-grasp targets offset 3 mm along B's closing direction (from B's fingertip positions at t0,
+      robot kinematics). HD writes "cube offset"; arm A's centring grasp at the start would remove a cube setup offset
+      along this direction (A and B close along the same world axis), so the same relative offset is put on B.
+  F5  deliberate unsupported release: A's ramped release runs after H1, before B closes (I1 bypassed by design)
+Usage (WSL): python handoff.py --seed 29875 --out runs/ [--fault F1]
 """
 from __future__ import annotations
 
@@ -71,6 +81,7 @@ class Handoff:
         self.min_support = {}
         self.unsupported_steps = {}
         self.mon = None
+        self.first_unsupported_t = None
 
     # ---- audit-channel measurements ----------------------------------------------------------------------------
     def tip_forces(self) -> np.ndarray:
@@ -109,36 +120,44 @@ class Handoff:
                 self.mon.tick(ph)
             self.min_support[ph] = min(self.min_support.get(ph, 9), sup)
             self.unsupported_steps[ph] = self.unsupported_steps.get(ph, 0) + int(sup == 0)
+            if sup == 0 and self.first_unsupported_t is None:
+                self.first_unsupported_t = float(self.d.time)
             if self.k % TRACE_EVERY == 0:
                 pA, _ = self.rel(self.arm.baseA)
                 pB, _ = self.rel(self.arm.bodyB)
                 d = self.d
                 self.trace.append([float(d.time), PHASES.index(ph), sup, *f, *(pA * 1e3), *(pB * 1e3),
                                    float(d.xpos[self.arm.core][2] * 1e3), *self.ft_world(),
-                                   float(d.qpos[self.qgA]), float(d.qpos[self.qgB])])
+                                   float(d.qpos[self.qgA]), float(d.qpos[self.qgB]),
+                                   *(d.xpos[self.arm.baseA] * 1e3), *(d.xpos[self.arm.bodyB] * 1e3),
+                                   *(d.xpos[self.arm.core] * 1e3)])
             self.k += 1
 
     def secs(self, s: float) -> int:
         return self.arm.secs(s)
 
     # ---- arm A (joint-position servo) -------------------------------------------------------------------------
-    def a_retreat_targets(self) -> np.ndarray:
-        """IK for arm A's gripper base moved RETREAT along minus its approach axis, from A's COMMANDED joints (robot
-        state only), on an arm-A-only model (A's base is the world origin, as layout.solve)."""
+    def a_ik_local(self, q0: np.ndarray, dp_local: np.ndarray, dR_local: np.ndarray | None = None) -> np.ndarray:
+        """IK for arm A's gripper base moved by (dp_local, dR_local), expressed in the gripper frame at joints q0, on an
+        arm-A-only model (A's base is the world origin, as layout.solve). Robot state only."""
         mA = H.robot_spec(LY.robot_path()).compile()
         dA = mujoco.MjData(mA)
         qa = np.array([mA.jnt_qposadr[mA.joint(j).id] for j in bm.ARM_JOINTS])
-        q0 = np.array(self.d.ctrl[self.arm.aA], float)
         dA.qpos[qa] = q0
         mujoco.mj_kinematics(mA, dA)
         b = mA.body("xarm_gripper_base_link").id
         R, p = dA.xmat[b].reshape(3, 3).copy(), dA.xpos[b].copy()
-        q1, e, er = LY.ik(mA, dA, "xarm_gripper_base_link", p - RETREAT * R[:, 2], R, [q0])
+        R1 = R if dR_local is None else R @ dR_local
+        q1, e, er = LY.ik(mA, dA, "xarm_gripper_base_link", p + R @ dp_local, R1, [q0])
         assert e < 1e-5 and er < 1e-3, (e, er)
         # hold.robot_spec uninstalls the magnet callback (so it cannot run on a model being compiled); reinstall it,
         # as TwoArm.__init__ does after its own IK model (P-130). The per-step magnet counter checks this.
         self.arm.ms.install()
         return q1
+
+    def a_retreat_targets(self) -> np.ndarray:
+        """IK for arm A's gripper base moved RETREAT along minus its approach axis, from A's COMMANDED joints."""
+        return self.a_ik_local(np.array(self.d.ctrl[self.arm.aA], float), np.array([0.0, 0.0, -RETREAT]))
 
     def move_A(self, q1: np.ndarray, T: float) -> None:
         q0 = np.array(self.d.ctrl[self.arm.aA], float)
@@ -174,13 +193,29 @@ class Handoff:
         return self.release(self.arm.gA, self.qgA)
 
 
-PHASES = ["t0", "H0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD", "R1", "R2", "R3", "R4", "R5", "R6"]
-K_P_GIVER = 1000.0                                             # HD §2.2 H2: B as giver, N/m
+PHASES = ["t0", "H0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD", "R1", "R2", "R3", "R4", "R5", "R6", "BACK"]
+K_P_GIVER = 1000.0                                             # HD §2.2 H2: B as giver, N/m, normal to its axis
+GIVER_KP_MODE = "aniso"     # "aniso": K_P_GIVER normal to B's axis only, the default K_P along it (HD §2.2 H2);
+                            # "iso": K_P_GIVER in all directions (slice 2's implementation, a deviation from HD)
+REGRASP = "clff"            # arm A's re-grasp target in R1 (all robot state only):
+#   "none"  A's commanded grasp joints (slice 2)
+#   "kin"   A's H3 gripper pose carried by B's measured gripper motion since H3 (B's kinematics), open loop
+#   "cl"    "kin", then closed loop on A's own encoders: the measured gripper pose is servoed to that target
+#           (A's position servo settles path-dependently, 0.45 mm short along its axis on dev seeds)
+#   "clff"  "cl" with the target moved FF_AXIAL along A's approach axis (toward the cube): feed-forward for the
+#           axial drag of A's closing pads on a B-held cube (+0.53..0.59 mm on dev seeds 29878-29880). Default since
+#           slice 3: round trip 0.08-0.10 mm on 29878-29880, 0.10-0.12 mm on 29881/29882/29888 (out of sample)
+REGRASP_MODES = ("none", "kin", "cl", "clff")
+FF_AXIAL = 0.00055
+CL_ITERS = 2
 RETURN = True
+FAULTS = (None, "F1", "F2", "F3", "F4", "F5")
+F1_APERTURE_M, F2_SHORT_M, F3_GRIP_N, F4_OFFSET_M = 0.070, 0.008, 10.0, 0.003
 
 
-def run(seed: int) -> dict:
+def run(seed: int, fault: str | None = None) -> dict:
     assert SEEDS_OK[0] <= seed <= SEEDS_OK[1], seed
+    assert fault in FAULTS, fault
     SQR.SQ.clear()
     SQR.SQ.update(FR.FROZEN_ARMS["b1c"])
     start = TR.start_draw(seed)
@@ -189,11 +224,32 @@ def run(seed: int) -> dict:
     FR.FreshArm.ABORT_IF_VOID = False
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
     t0rec = FR.FreshArm.T0
-    rec = {"seed": seed, "start_draw": start, "t0": t0rec, "void": bool(t0rec["void_reasons"])}
+    rec = {"seed": seed, "fault": fault, "start_draw": start, "t0": t0rec, "void": bool(t0rec["void_reasons"]),
+           "signals_thresholds": SG.ACTIVE, "giver_kp_mode": GIVER_KP_MODE, "regrasp": REGRASP,
+           "ff_axial_mm": FF_AXIAL * 1e3 if REGRASP == "clff" else 0.0}
     if rec["void"]:
         return rec
     h = Handoff(arm)
     h.mon = SG.Monitor(h, seed, LY.calib(), TA.FT_NOISE)
+    finfo = {}
+    close_target = bm.DRIVE_RANGE[1]
+    if fault == "F1":
+        close_target = h.mon.angle_for_aperture(F1_APERTURE_M)
+        finfo["gripperB_target_rad"] = close_target
+    elif fault == "F2":
+        ax = (arm.pB_pre - arm.pB_grasp) / np.linalg.norm(arm.pB_pre - arm.pB_grasp)
+        arm.pB_grasp = arm.pB_grasp + F2_SHORT_M * ax
+        finfo["axis_world"] = ax.tolist()
+    elif fault == "F3":
+        TA.TU.set_grip(arm.m, LY.calib(), "B_gripper", F3_GRIP_N)
+        finfo["B_forcerange"] = arm.m.actuator_forcerange[arm.gB].tolist()
+    elif fault == "F4":
+        u = arm.d.geom_xpos[h.tipsB[1]] - arm.d.geom_xpos[h.tipsB[0]]
+        u = u / np.linalg.norm(u)
+        arm.pB_grasp = arm.pB_grasp + F4_OFFSET_M * u
+        arm.pB_pre = arm.pB_pre + F4_OFFSET_M * u
+        finfo["closing_dir_world"] = u.tolist()
+    rec["fault_info"] = finfo
     d, ro = arm.d, arm.ro
     obs0 = ro.observe(d)
     res0 = TA.lattice_residual_deg(ro.poses(d)[1])
@@ -234,7 +290,7 @@ def run(seed: int) -> dict:
     def h2():
         arm.integ = False
         startg = float(d.ctrl[arm.gB])
-        target = bm.DRIVE_RANGE[1]
+        target = close_target
         n = arm.secs(abs(target - startg) / H.CLOSE_RATE)
         for k in range(1, n + 1):
             d.ctrl[arm.gB] = startg + (target - startg) * k / n
@@ -242,8 +298,12 @@ def run(seed: int) -> dict:
         h.step(arm.secs(0.3))
         return {"gripperB_angle_rad": float(d.qpos[h.qgB])}
 
+    kin = {}
+
     def h3():
         h.step(arm.secs(0.5))
+        kin["B_H3"] = (d.xpos[arm.bodyB].copy(), d.xmat[arm.bodyB].reshape(3, 3).copy())
+        kin["A_H3"] = (d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy())
         return {}
 
     def h4():
@@ -269,12 +329,44 @@ def run(seed: int) -> dict:
 
     # ---- return stage (HD §6.2 step 6, D-5): B gives, A receives (stiff), B compliant with a lowered K_P ----
     def r1():                                         # A re-approaches its grasp joints, open
-        h.move_A(q_grasp, 1.0)
+        out = {}
+        q_tgt = q_grasp
+        if REGRASP != "none":
+            # B holds the cube; B's gripper motion since H3 (from B's joint encoders) moves the cube with it. A's target
+            # is A's H3 gripper pose carried by that motion, expressed in A's H3 gripper frame (robot state only).
+            (pB0, RB0), (pB1, RB1) = kin["B_H3"], (d.xpos[arm.bodyB].copy(), d.xmat[arm.bodyB].reshape(3, 3).copy())
+            pA0, RA0 = kin["A_H3"]
+            Rm = RB1 @ RB0.T
+            pA1, RA1 = Rm @ (pA0 - pB0) + pB1, Rm @ RA0
+            if REGRASP == "clff":
+                pA1 = pA1 + FF_AXIAL * RA1[:, 2]
+            dp_local, dR_local = RA0.T @ (pA1 - pA0), RA0.T @ RA1
+            q_tgt = h.a_ik_local(q_grasp, dp_local, dR_local)
+            out["regrasp_dp_local_mm"] = (dp_local * 1e3).round(4).tolist()
+            out["regrasp_drot_deg"] = rotdeg(np.eye(3), dR_local)
+        h.move_A(q_tgt, 1.0)
         h.step(arm.secs(1.0))
-        return {}
+        if REGRASP in ("cl", "clff"):
+            errs = []
+            for _ in range(CL_ITERS):
+                pm, Rm_ = d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy()   # A's encoders (FK)
+                e_loc, eR = Rm_.T @ (pA1 - pm), Rm_.T @ RA1
+                errs.append((e_loc * 1e3).round(4).tolist())
+                q_tgt = h.a_ik_local(np.array(d.ctrl[arm.aA], float), e_loc, eR)
+                h.move_A(q_tgt, 0.3)
+                h.step(arm.secs(0.5))
+            pm = d.xpos[arm.baseA].copy()
+            errs.append((d.xmat[arm.baseA].reshape(3, 3).T @ (pA1 - pm) * 1e3).round(4).tolist())
+            out["cl_err_local_mm"] = errs
+        return out
 
     def r2():                                         # B softens, A force-closes at the G2 rate
-        TA.K_P = K_P_GIVER
+        if GIVER_KP_MODE == "aniso":
+            ax = (arm.pB_pre - arm.pB_grasp) / np.linalg.norm(arm.pB_pre - arm.pB_grasp)
+            assert abs(abs(ax[0]) - 1.0) < 1e-9, ax                    # B's axis is world x (nominal layout)
+            TA.K_P = np.array([TR.DEFAULTS["kp"], K_P_GIVER, K_P_GIVER])
+        else:
+            TA.K_P = K_P_GIVER
         start_g = float(d.ctrl[arm.gA])
         n = arm.secs(abs(bm.DRIVE_RANGE[1] - start_g) / H.CLOSE_RATE)
         for k in range(1, n + 1):
@@ -313,16 +405,67 @@ def run(seed: int) -> dict:
         h.mon.take_tare("H0")
         return {"tare_world_N": None if h.mon.tare is None else h.mon.tare.round(3).tolist()}
 
-    seq = [("H0", h0), ("H1", h1), ("H2", h2), ("H3", h3), ("H4", h4), ("H5", h5), ("H6", h6), ("HOLD", hold)]
-    if RETURN:
-        seq += [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6)]
+    def back():                                       # HD A2 path: the receiver opens and returns to its pre-grasp
+        c0 = float(d.ctrl[arm.gB])
+        n = arm.secs(abs(c0 - arm.th_open) / H.CLOSE_RATE)
+        for k in range(1, n + 1):
+            d.ctrl[arm.gB] = c0 + (arm.th_open - c0) * k / n
+            h.step(1)
+        arm.integ = True
+        n = arm.secs(1.0)
+        p0 = arm.p_d.copy()
+        for k in range(1, n + 1):
+            s = 0.5 - 0.5 * np.cos(np.pi * k / n)
+            arm.p_d = p0 + s * (arm.pB_pre - p0)
+            h.step(1)
+        h.step(arm.secs(0.3))
+        return {}
+
+    def rename_attempt(a):
+        for key in ("H1", "H2", "H3", "BACK"):
+            new = f"{key}_try{a}"
+            for dct in (phases, poses, h.min_support, h.unsupported_steps):
+                if key in dct:
+                    dct[new] = dct.pop(key)
+            h.mon.rename(key, new)
+
+    rec["safe_stop"] = None
+    completed = False
     try:
-        for name, fn in seq:
-            run_phase(name, fn)
+        run_phase("H0", h0)
+        if fault == "F5":                             # deliberate unsupported release (positive control)
+            for name, fn in (("H1", h1), ("H4", h4), ("H2", h2), ("H3", h3), ("H5", h5), ("H6", h6), ("HOLD", hold)):
+                run_phase(name, fn)
+        else:
+            for attempt in (1, 2):
+                run_phase("H1", h1)
+                run_phase("H2", h2)
+                ok = h.mon.a2_now("H2", "apB")["ok"]
+                if ok:
+                    run_phase("H3", h3)
+                    ok = h.mon.i1_now("H2", "apB")["ok"]
+                if ok:
+                    break
+                run_phase("BACK", back)
+                rename_attempt(attempt)
+            if ok:
+                for name, fn in (("H4", h4), ("H5", h5), ("H6", h6), ("HOLD", hold)):
+                    run_phase(name, fn)
+                completed = True
+                if RETURN:
+                    for name, fn in (("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6)):
+                        run_phase(name, fn)
+            else:
+                rec["safe_stop"] = {"reason": "A2/I1 failed twice", "t": float(d.time)}
     finally:
         TA.K_P = TR.DEFAULTS["kp"]
+    rec["handoff_completed"] = completed
+    rec["online_decisions"] = h.mon.online
+    rec["first_unsupported_t"] = h.first_unsupported_t
 
     def dpose(a, b, frame):
+        if a not in poses or b not in poses:
+            return None
         (p0, R0), (p1, R1) = poses[a][frame], poses[b][frame]
         return {"slip_mm": float(np.linalg.norm(p1 - p0) * 1e3), "rot_deg": rotdeg(R0, R1),
                 "delta_mm_in_frame": ((p1 - p0) * 1e3).round(4).tolist()}
@@ -335,8 +478,7 @@ def run(seed: int) -> dict:
         "cube_rel_A_t0_to_H3": dpose("t0", "H3", "A"),
         "cube_rel_B_H2_to_H6": dpose("H2", "H6", "B"),
         "cube_rel_B_H6_to_HOLD": dpose("H6", "HOLD", "B"),
-        **({"cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"), "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A")}
-           if RETURN else {}),
+        "cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"), "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A"),
         "core_drop_mm": float((z0 - d.xpos[arm.core][2]) * 1e3),
         "state_valid_before": bool(obs0.valid), "state_valid_after": bool(obs1.valid),
         "state_unchanged": bool(obs0.valid and obs1.valid and obs0.state == obs1.state),
@@ -346,29 +488,41 @@ def run(seed: int) -> dict:
         "audit_violations": list(getattr(arm.sim, "violations", []) or []),
     })
     rec["_trace"] = np.array(h.trace)
+    rec["_signals"] = h.mon.export()
     return rec
 
 
 def main() -> None:
+    global GIVER_KP_MODE, REGRASP
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", default=str(HERE / "runs"))
+    ap.add_argument("--fault", default=None, choices=[f for f in FAULTS if f])
+    ap.add_argument("--giver-kp", default=GIVER_KP_MODE, choices=["aniso", "iso"])
+    ap.add_argument("--regrasp", default=REGRASP, choices=REGRASP_MODES)
+    ap.add_argument("--tag", default="", help="suffix for output files (variants)")
     a = ap.parse_args()
+    GIVER_KP_MODE, REGRASP = a.giver_kp, a.regrasp
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()
     try:
-        rec = run(a.seed)
+        rec = run(a.seed, a.fault)
     except Exception as e:  # noqa: BLE001
         rec = {"seed": a.seed, "harness_error": f"{type(e).__name__}: {e}\n{traceback.format_exc()[-2000:]}"}
     finally:
         TR.MagnetSystem.uninstall()
     rec["wall_s"] = time.perf_counter() - t
     tr = rec.pop("_trace", None)
+    sig = rec.pop("_signals", None)
+    tag = f"{a.seed}" + (f"_{a.fault}" if a.fault else "") + (f"_{a.tag}" if a.tag else "")
     if tr is not None:
-        np.savez(out / f"trace_{a.seed}.npz", tr=tr, phases=np.array(PHASES))
-    (out / f"handoff_{a.seed}.json").write_text(json.dumps(rec, indent=1, default=float))
-    keys = ("void", "state_unchanged", "core_drop_mm", "unsupported_steps_total", "cube_rel_B_H2_to_H6",
+        np.savez_compressed(out / f"trace_{tag}.npz", tr=tr, phases=np.array(PHASES))
+    if sig is not None:
+        np.savez_compressed(out / f"signals_{tag}.npz", **sig)
+    (out / f"handoff_{tag}.json").write_text(json.dumps(rec, indent=1, default=float))
+    keys = ("fault", "handoff_completed", "safe_stop", "first_unsupported_t", "void", "state_unchanged",
+            "core_drop_mm", "unsupported_steps_total", "cube_rel_B_H2_to_H6",
             "cube_rel_B_H6_to_HOLD", "residual_end_max_deg", "harness_error")
     print("HANDOFF_DONE", json.dumps({k: rec.get(k) for k in keys}, default=float)[:1500])
 
