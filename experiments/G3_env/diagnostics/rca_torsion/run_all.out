@@ -1,0 +1,17 @@
+DONE 0.009 fresh b0 50502 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.005 fresh b0 50502 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.009 fresh b0 50513 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.009 fresh b0 50515 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.009 fresh b0 50518 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.009 fresh b0 50534 fresh_run.py: error: argument --arm: invalid choice: 'b0' (choose from 'base', 'cage', 'b1c')
+DONE 0.009 probe dist80 50701 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 fresh b1c 50534 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 probe dist40 50701 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 fresh b1c 50513 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 fresh b1c 50518 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 fresh b1c 50515 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.005 probe dist80 50712 TORSION_PATCH 0.005 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 probe dist80 50712 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 fresh b1c 50502 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+DONE 0.009 probe dist80 50715 TORSION_PATCH 0.009 ['left_fingertip_c1', 'left_fingertip_p97', 'right_fingertip_c1', 'right_fingertip_p97']
+ALL_DONE

@@ -244,3 +244,16 @@ Four runs, each identical to its original record: 50701 at 40 N (pass) and 80 N 
    3. When a level with a target rate is genuinely needed, pre-register a model-based design (a logistic dose–response
       fit, CRM or BOIN style) in one run, not serial fixed-level gates.
    4. Size every gate with its binomial interval in mind; 12 seeds cannot place a 10–50 % band.
+
+## Addendum 2026-12-02: pad torsion check (P-166 (2)) corrects §2
+
+See `diagnostics/rca_torsion/README.md` (`FACT`):
+- At 0.009 m, no verdict changed in 14 re-runs.
+- Each arm-A pad touches 6 cubies at 24 contact points, at a 12.6–14.0 mm force-weighted lever arm.
+
+**Correction (`INFERENCE`).** §2 says that moments about the pad normal are resisted "only by torsional friction".
+**In this model that is wrong.**
+- The main resistance is in-plane friction at the spread contact points: about 0.19 N·m per pad.
+- The per-point torsional term adds about 0.09 N·m.
+- The pivoting mechanism (closed-chain internal force rotating the cube about arm A's pad normal) stands.
+- The model probably over-states the pinch's twist resistance, by up to about 1.5×. It does not under-state it.
