@@ -319,3 +319,50 @@ Other signals were within dev1 on all 9 runs:
 - A4 ≤ 0.17 mm;
 - A7 0.867–0.911 N;
 - A7e load at separation 0.65–1.64 N (δ = −4°: 0.65 N, close to the 0.58 N limit).
+
+## Development slice 5: H3 torque nulling (P-170; reserve seeds 29896–29898; 2026-12-03)
+
+**Change:** after the H3 dwell, B nulls its wrist torque about its own axis by rolling J7 (`null_tau` in `handoff.py`;
+robot signals only).
+- Order: before the δ roll and before I1.
+- Method: probe and secant.
+  - The sign comes from slice 4's δ runs: the torque falls as U turns positive, at −0.006 to −0.024 N·m/deg.
+  - A 0.25° probe, then secant steps clipped to 2°, up to 3 iterations.
+  - It stops below 0.05 N·m and aborts on an unexpected slope sign.
+- `--no-null` restores slice 4's behaviour.
+
+Records: `dev_runs5/`.
+
+| Run | τ_z before → after nulling | Roll | A5-tau peak in H4 (raw / 0.1 s mean) | Round trip vs A | Rules (dev1) |
+|---|---|---|---|---|---|
+| straddle 29896 | −0.145 → −0.033 N·m (2 steps) | −0.41° | **0.110** / 0.085 N·m | 0.51 mm | A5-tau |
+| straddle 29897 | −0.152 → −0.040 N·m (2 steps) | −0.44° | 0.099 / 0.080 N·m | 0.60 mm | none |
+| one-layer 29898 | −0.033 N·m (below tolerance; no roll) | 0 | 0.062 / 0.043 N·m | 0.10 mm | none |
+
+All three: handoff completed, state unchanged, 0 unsupported steps, magnets valid.
+
+The straddle's slope at the null is −0.13 to −0.36 N·m/deg, 15–60× stiffer than the one-layer hold: E is clamped by
+both grippers.
+
+**What remains** (`FACT`, 0.1 s means of τ_z through H4 on 29896):
+- −0.02 N·m at the start of the release;
+- −0.08 to −0.09 N·m at 0.6–0.9 s, while A's aperture opens from 56.0 to 56.5 mm and its grip on E decays;
+- back to −0.01 N·m by 1.8 s.
+
+Without nulling (29889) the same curve starts at −0.11 and peaks at −0.20 N·m.
+
+`INFERENCE`: nulling removes the static preload. A smaller release transient remains, and single-sample noise
+(σ 0.01 N·m) adds up to about 0.03 N·m to the raw peak.
+
+**A5-tau peak across all development runs** (raw single samples / 0.1 s means):
+
+| Condition | n | Raw | 0.1 s mean |
+|---|---|---|---|
+| one-layer, clean | 20 | 0.054–0.074 | 0.029–0.049 |
+| one-layer, δ = −4° / +6° | 2 | 0.092 / 0.098 | 0.065 / 0.075 |
+| one-layer, faults F2–F5 | 4 | 0.040–0.068 | 0.014–0.047 |
+| straddle, no nulling | 5 | 0.230–0.245 | 0.205–0.227 |
+| straddle, nulled | 2 | 0.099–0.110 | 0.076–0.085 |
+
+Open question, for the user (P-170 "Open"): should A5-tau be judged on 0.1 s means, as A5's rate already is under
+dev1? As frozen (raw samples), the straddle and δ blocks sit at the 0.1 N·m limit.

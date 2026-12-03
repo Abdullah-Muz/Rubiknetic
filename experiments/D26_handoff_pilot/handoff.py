@@ -219,6 +219,8 @@ CL_ITERS = 2
 RETURN = True
 FAULTS = (None, "F1", "F2", "F3", "F4", "F5")
 F1_APERTURE_M, F2_SHORT_M, F3_GRIP_N, F4_OFFSET_M = 0.070, 0.008, 10.0, 0.003
+NULL_TAU = True             # P-170: H3 nulling of the torque about B's axis (HD §2.2 H3 "nulling"; torque only)
+NULL_TOL, NULL_PROBE_DEG, NULL_MAX_STEP_DEG, NULL_ITERS = 0.05, 0.25, 2.0, 3
 HOLDS = {"c1": 0.014, "straddle": 0.025}                       # B's insertion (TU.INSERTION_U; G2 / G2-7 two_layer)
 EXT_OFF, EXT_ROT_DEG = 0.002, 2.0                              # HD §6.3 blocks A2/B2
 
@@ -272,7 +274,7 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "fault": fault, "start_draw": start, "t0": t0rec, "void": bool(t0rec["void_reasons"]),
            "hold": hold, "start_mode": start_mode, "delta_deg": delta_deg,
-           "signals_thresholds": SG.ACTIVE, "giver_kp_mode": GIVER_KP_MODE, "regrasp": REGRASP,
+           "signals_thresholds": SG.ACTIVE, "giver_kp_mode": GIVER_KP_MODE, "regrasp": REGRASP, "null_tau": NULL_TAU,
            "ff_axial_mm": FF_AXIAL * 1e3 if REGRASP == "clff" else 0.0}
     if rec["void"]:
         return rec
@@ -354,23 +356,70 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
 
     kin = {}
 
+    def roll_layer(deg: float, T: float) -> None:
+        """B rolls J7 so that the held layer turns by deg about U's outward normal (G2 roll profile, nominal-layout
+        sign arm.roll_sign), then holds the command."""
+        dl = np.radians(deg)
+        start_r = arm.roll_cmd()
+        n = arm.secs(T)
+        Aamp, Tn = arm.roll_sign * dl, n * arm.m.opt.timestep
+        for k in range(1, n + 1):
+            ph = np.pi * k / n
+            arm.set_roll(start_r + Aamp * (0.5 - 0.5 * np.cos(ph)), Aamp * np.pi / (2 * Tn) * np.sin(ph),
+                         Aamp * np.pi ** 2 / (2 * Tn ** 2) * np.cos(ph))
+            h.step(1)
+        arm.set_roll(arm.roll_cmd())
+
+    def tau_now(n: int = 20) -> float:                 # B's wrist torque about its axis: the monitor's noisy samples
+        return float(np.mean([x["tau"][2] for x in h.mon.samples["H3"][-n:]]))
+
+    def null_tau() -> dict:
+        """P-170: probe-and-secant nulling of B's wrist torque about its axis before the release (robot signals only).
+        Dev runs 29894/29895: the torque falls as the layer turns positive (-0.006..-0.024 N.m/deg), so a correction
+        of the sign of tau reduces |tau|. A probe step measures the local slope; the next step is the secant estimate,
+        clipped to NULL_MAX_STEP_DEG. Stops below NULL_TOL or after NULL_ITERS; aborts on an unexpected slope sign."""
+        log = {"tau0": tau_now(), "steps_deg": [], "tau": [], "slope_Nm_per_deg": [], "stopped": None}
+        tau = log["tau0"]
+        if abs(tau) < NULL_TOL:
+            log["stopped"] = "below tolerance"
+            return log
+        step = NULL_PROBE_DEG * np.sign(tau)
+        total = 0.0
+        for _ in range(NULL_ITERS):
+            roll_layer(step, 0.1)
+            h.step(arm.secs(0.15))
+            total += step
+            t1 = tau_now()
+            slope = (t1 - tau) / step
+            log["steps_deg"].append(float(step))
+            log["tau"].append(t1)
+            log["slope_Nm_per_deg"].append(float(slope))
+            tau = t1
+            if abs(tau) < NULL_TOL:
+                log["stopped"] = "below tolerance"
+                break
+            if slope >= 0:
+                log["stopped"] = "unexpected slope sign"
+                break
+            step = float(np.clip(-tau / slope, -NULL_MAX_STEP_DEG, NULL_MAX_STEP_DEG))
+        else:
+            log["stopped"] = "iterations"
+        log["total_deg"] = float(total)
+        log["tau_end"] = tau
+        return log
+
     def h3():
         h.step(arm.secs(0.5))
+        out = {}
+        if NULL_TAU:
+            out["null_tau"] = null_tau()
+            h.step(arm.secs(0.2))
         if delta_deg is not None:                     # HD §6.2 step 3: B rolls J7 by delta (G2 roll profile), holds
-            dl = np.radians(delta_deg)
-            start_r = arm.roll_cmd()
-            n = arm.secs(max(0.3, abs(dl) / (np.pi / 2)))
-            Aamp, Tn = arm.roll_sign * dl, n * arm.m.opt.timestep
-            for k in range(1, n + 1):
-                ph = np.pi * k / n
-                arm.set_roll(start_r + Aamp * (0.5 - 0.5 * np.cos(ph)), Aamp * np.pi / (2 * Tn) * np.sin(ph),
-                             Aamp * np.pi ** 2 / (2 * Tn ** 2) * np.cos(ph))
-                h.step(1)
-            arm.set_roll(arm.roll_cmd())
+            roll_layer(delta_deg, max(0.3, abs(delta_deg) / 90.0))
             h.step(arm.secs(0.5))
         kin["B_H3"] = (d.xpos[arm.bodyB].copy(), d.xmat[arm.bodyB].reshape(3, 3).copy())
         kin["A_H3"] = (d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy())
-        return {}
+        return out
 
     def h4():
         r = h.release_A()
@@ -560,7 +609,7 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
 
 
 def main() -> None:
-    global GIVER_KP_MODE, REGRASP
+    global GIVER_KP_MODE, REGRASP, NULL_TAU
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", default=str(HERE / "runs"))
@@ -571,8 +620,10 @@ def main() -> None:
     ap.add_argument("--hold", default="c1", choices=list(HOLDS))
     ap.add_argument("--start", default="g2", choices=["g2", "extended"])
     ap.add_argument("--delta", type=float, default=None)
+    ap.add_argument("--no-null", action="store_true", help="disable P-170 torque nulling (slice-4 behaviour)")
     a = ap.parse_args()
     GIVER_KP_MODE, REGRASP = a.giver_kp, a.regrasp
+    NULL_TAU = not a.no_null
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()
