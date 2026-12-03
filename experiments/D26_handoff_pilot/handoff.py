@@ -37,6 +37,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "G3_env" / "diagnostics" / "squaring" / "fresh_check_b1c"))
 import fresh_run as FR  # noqa: E402  (imports sq_run, of_run, residual_arm, two_arm, trials; edits none)
+sys.path.insert(0, str(HERE))
+import signals as SG  # noqa: E402
 
 SQR, RA, TA, TR = FR.SQR, FR.RA, FR.TA, FR.TR
 H, LY, bm = TA.H, TA.LY, TA.bm
@@ -68,6 +70,7 @@ class Handoff:
         self.trace, self.phase, self.k = [], "t0", 0
         self.min_support = {}
         self.unsupported_steps = {}
+        self.mon = None
 
     # ---- audit-channel measurements ----------------------------------------------------------------------------
     def tip_forces(self) -> np.ndarray:
@@ -102,6 +105,8 @@ class Handoff:
             f = self.tip_forces()
             sup = int(f[0] > SUPPORT_N and f[1] > SUPPORT_N) + int(f[2] > SUPPORT_N and f[3] > SUPPORT_N)
             ph = self.phase
+            if self.mon is not None:
+                self.mon.tick(ph)
             self.min_support[ph] = min(self.min_support.get(ph, 9), sup)
             self.unsupported_steps[ph] = self.unsupported_steps.get(ph, 0) + int(sup == 0)
             if self.k % TRACE_EVERY == 0:
@@ -143,28 +148,35 @@ class Handoff:
             self.d.ctrl[self.arm.aA] = q0 + s * (q1 - q0)
             self.step(1)
 
-    def release_A(self) -> dict:
+    def release(self, act: int, qadr: int) -> dict:
+        """Ramped release (HD §2.3) of one gripper: target to (measured angle + RELEASE_PRE) in 0.1 s, down at
+        RELEASE_RATE over RELEASE_SPAN, then open at the G2 rate. Robot state only (its own driver angle)."""
         d, arm = self.d, self.arm
-        qg = float(d.qpos[self.qgA])
+        qg = float(d.qpos[qadr])
         start = qg + RELEASE_PRE
-        c0 = float(d.ctrl[arm.gA])
+        c0 = float(d.ctrl[act])
         n = self.secs(0.1)
         for k in range(1, n + 1):
-            d.ctrl[arm.gA] = c0 + (start - c0) * k / n
+            d.ctrl[act] = c0 + (start - c0) * k / n
             self.step(1)
         n = self.secs(RELEASE_SPAN / RELEASE_RATE)
         for k in range(1, n + 1):
-            d.ctrl[arm.gA] = start - RELEASE_SPAN * k / n
+            d.ctrl[act] = start - RELEASE_SPAN * k / n
             self.step(1)
-        c1 = float(d.ctrl[arm.gA])
+        c1 = float(d.ctrl[act])
         n = self.secs(abs(c1 - arm.th_open) / H.CLOSE_RATE)
         for k in range(1, n + 1):
-            d.ctrl[arm.gA] = c1 + (arm.th_open - c1) * k / n
+            d.ctrl[act] = c1 + (arm.th_open - c1) * k / n
             self.step(1)
-        return {"gripperA_angle_at_release_rad": qg}
+        return {"gripper_angle_at_release_rad": qg}
+
+    def release_A(self) -> dict:
+        return self.release(self.arm.gA, self.qgA)
 
 
-PHASES = ["t0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD"]
+PHASES = ["t0", "H0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD", "R1", "R2", "R3", "R4", "R5", "R6"]
+K_P_GIVER = 1000.0                                             # HD §2.2 H2: B as giver, N/m
+RETURN = True
 
 
 def run(seed: int) -> dict:
@@ -181,6 +193,7 @@ def run(seed: int) -> dict:
     if rec["void"]:
         return rec
     h = Handoff(arm)
+    h.mon = SG.Monitor(h, seed, LY.calib(), TA.FT_NOISE)
     d, ro = arm.d, arm.ro
     obs0 = ro.observe(d)
     res0 = TA.lattice_residual_deg(ro.poses(d)[1])
@@ -238,6 +251,7 @@ def run(seed: int) -> dict:
         h.step(arm.secs(0.3))
         return r
 
+    q_grasp = np.array(d.ctrl[arm.aA], float)        # A's commanded grasp joints (robot state)
     q_ret = h.a_retreat_targets()
 
     def h5():
@@ -253,13 +267,67 @@ def run(seed: int) -> dict:
         h.step(arm.secs(HOLD_S))
         return {}
 
-    for name, fn in (("H1", h1), ("H2", h2), ("H3", h3), ("H4", h4), ("H5", h5), ("H6", h6), ("HOLD", hold)):
-        run_phase(name, fn)
+    # ---- return stage (HD §6.2 step 6, D-5): B gives, A receives (stiff), B compliant with a lowered K_P ----
+    def r1():                                         # A re-approaches its grasp joints, open
+        h.move_A(q_grasp, 1.0)
+        h.step(arm.secs(1.0))
+        return {}
+
+    def r2():                                         # B softens, A force-closes at the G2 rate
+        TA.K_P = K_P_GIVER
+        start_g = float(d.ctrl[arm.gA])
+        n = arm.secs(abs(bm.DRIVE_RANGE[1] - start_g) / H.CLOSE_RATE)
+        for k in range(1, n + 1):
+            d.ctrl[arm.gA] = start_g + (bm.DRIVE_RANGE[1] - start_g) * k / n
+            h.step(1)
+        h.step(arm.secs(0.3))
+        return {"gripperA_angle_rad": float(d.qpos[h.qgA])}
+
+    def r3():
+        h.step(arm.secs(0.5))
+        return {}
+
+    def r4():                                         # B's ramped release, then G2's post-open integral on
+        r = h.release(arm.gB, h.qgB)
+        h.step(arm.secs(0.3))
+        arm.integ = True
+        TA.K_P = TR.DEFAULTS["kp"]
+        return r
+
+    def r5():                                         # B back to its pre-grasp pose (G2 approach reversed)
+        n = arm.secs(1.0)
+        p0 = arm.p_d.copy()
+        for k in range(1, n + 1):
+            s = 0.5 - 0.5 * np.cos(np.pi * k / n)
+            arm.p_d = p0 + s * (arm.pB_pre - p0)
+            h.step(1)
+        h.step(arm.secs(0.3))
+        return {}
+
+    def r6():
+        h.step(arm.secs(1.0))
+        return {}
+
+    def h0():                                         # HD H0 pre-check: B free and parked; F/T tare (as D23)
+        h.step(arm.secs(0.5))
+        h.mon.take_tare("H0")
+        return {"tare_world_N": None if h.mon.tare is None else h.mon.tare.round(3).tolist()}
+
+    seq = [("H0", h0), ("H1", h1), ("H2", h2), ("H3", h3), ("H4", h4), ("H5", h5), ("H6", h6), ("HOLD", hold)]
+    if RETURN:
+        seq += [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6)]
+    try:
+        for name, fn in seq:
+            run_phase(name, fn)
+    finally:
+        TA.K_P = TR.DEFAULTS["kp"]
 
     def dpose(a, b, frame):
         (p0, R0), (p1, R1) = poses[a][frame], poses[b][frame]
-        return {"slip_mm": float(np.linalg.norm(p1 - p0) * 1e3), "rot_deg": rotdeg(R0, R1)}
+        return {"slip_mm": float(np.linalg.norm(p1 - p0) * 1e3), "rot_deg": rotdeg(R0, R1),
+                "delta_mm_in_frame": ((p1 - p0) * 1e3).round(4).tolist()}
 
+    rec["signals"] = h.mon.evaluate()
     obs1 = ro.observe(d)
     res1 = TA.lattice_residual_deg(ro.poses(d)[1])
     rec.update({
@@ -267,6 +335,8 @@ def run(seed: int) -> dict:
         "cube_rel_A_t0_to_H3": dpose("t0", "H3", "A"),
         "cube_rel_B_H2_to_H6": dpose("H2", "H6", "B"),
         "cube_rel_B_H6_to_HOLD": dpose("H6", "HOLD", "B"),
+        **({"cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"), "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A")}
+           if RETURN else {}),
         "core_drop_mm": float((z0 - d.xpos[arm.core][2]) * 1e3),
         "state_valid_before": bool(obs0.valid), "state_valid_after": bool(obs1.valid),
         "state_unchanged": bool(obs0.valid and obs1.valid and obs0.state == obs1.state),
