@@ -73,3 +73,32 @@ Rough capacity per pad, for rotation about its normal:
   move failure rates near the limit: for example, the 57 N failures at 2.09° and 2.18°.
 - Twist resistance in the arm-A pinch is therefore a sensitivity to bracket. This is not a hard calibration blocker.
 - The likely error direction is that the model is optimistic about the grip's twist resistance.
+
+## Zero-torsion bracket (P-167; same 14 runs, fingertip torsional coefficient 0)
+
+**Results (`FACT`, `torsion_summary.json` key `t0.0`; maximum per-move core rotation, record at 0.005 m → 0 m):**
+
+| Run | Verdict | Max rotation |
+|---|---|---|
+| **B1c on S: 50502 / 50513 / 50515 / 50518 / 50534** | **pass → pass (5/5)** | 0.63→0.59, 0.25→0.26, 0.30→0.38, 0.29→0.20, 0.65→0.45 |
+| B0 50502 / 50513 / 50515 / 50518 | fail → fail | 2.35→2.26, 2.27→1.90\*, 4.22→4.62, 1.49→1.64\* |
+| B0 50534 | **fail → pass** | 2.01→1.64 (the record failed by 0.01° on move 0 and 0.06° on total rotation) |
+| probe dist80 50701 / 50712 (pushes) | fail → fail | 3.13→3.67, 2.80→3.14 |
+| probe dist40 50701 / dist80 50715 | pass → pass | 0.89→0.81, 0.66→0.83 |
+
+\* These runs still fail on total core rotation.
+
+## Conclusions (`INFERENCE`)
+
+1. **Under pushes the effect has the expected sign.** With less twist resistance, the failing push runs rotate
+   12–17 % more. With more (0.009 m), they rotate 11–15 % less.
+2. **B1c on S is insensitive to this parameter across the bracket.** Its maximum rotation stays between 0.20° and
+   0.64° at 0, 0.005 and 0.009 m, at least 1.36° below G2's 2° limit. The B1c result (0/58 on S) does not depend on
+   the uncalibrated value.
+3. **B0's start-tilt failures are not monotonic in this parameter.**
+   - The one verdict that changed in 28 sensitivity runs (B0 50534) was marginal: 0.01° over the limit.
+   - It flipped toward *pass* with less twist resistance.
+   - B0's failures come from the start tilt (delta0 1.7–2.7°, P-163), not from pad twist capacity.
+4. **For G4:** the pad twist parameter is not a calibration blocker. P-168's condition is met, and D26 may start.
+   Margins under external pushes are sensitive at the 10–17 % level. Any G4 failure cluster near a 2° limit should be
+   re-checked across this bracket before it is used to choose an RL skill (R-3).

@@ -47,7 +47,7 @@ def load(tag):
     return out
 
 
-res = {t: load(t) for t in ("t0.005", "t0.009")}
+res = {t: load(t) for t in ("t0.005", "t0.009", "t0.0")}
 for t, rows in res.items():
     print(f"=== torsion {t[1:]} m")
     for k, v in rows.items():

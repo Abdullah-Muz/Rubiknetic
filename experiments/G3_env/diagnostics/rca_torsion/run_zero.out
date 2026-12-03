@@ -1,0 +1,15 @@
+ZERO_DONE
+FRESH_DONE full_b1c_50502.json {"void": false, "err": false, "d0": 0.275, "pass": true, "rot": [0.59, 0.43, 0.41]}
+FRESH_DONE full_b1c_50513.json {"void": false, "err": false, "d0": 0.336, "pass": true, "rot": [0.15, 0.26, 0.15]}
+FRESH_DONE full_b1c_50515.json {"void": false, "err": false, "d0": 0.284, "pass": true, "rot": [0.22, 0.26, 0.38]}
+FRESH_DONE full_b1c_50518.json {"void": false, "err": false, "d0": 0.285, "pass": true, "rot": [0.2, 0.2, 0.12]}
+FRESH_DONE full_b1c_50534.json {"void": false, "err": false, "d0": 0.651, "pass": true, "rot": [0.39, 0.36, 0.45]}
+FRESH_DONE full_base_50502.json {"void": false, "err": false, "d0": 1.892, "pass": false, "rot": [2.26, 0.62, 0.16]}
+FRESH_DONE full_base_50513.json {"void": false, "err": false, "d0": 2.309, "pass": false, "rot": [1.9, 1.4, 0.82]}
+FRESH_DONE full_base_50515.json {"void": false, "err": false, "d0": 2.627, "pass": false, "rot": [4.62, 2.43, 0.75]}
+FRESH_DONE full_base_50518.json {"void": false, "err": false, "d0": 1.784, "pass": false, "rot": [1.05, 1.64, 1.32]}
+FRESH_DONE full_base_50534.json {"void": false, "err": false, "d0": 2.463, "pass": true, "rot": [1.22, 0.97, 1.64]}
+PROBE_DONE /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/rca_torsion/runs/t0.0/probe_dist40_50701.npz True []
+PROBE_DONE /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/rca_torsion/runs/t0.0/probe_dist80_50701.npz False ['move 2 U: ok_core_rot', "move 3 U': ok_core_rot, core slip 3.21 mm"]
+PROBE_DONE /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/rca_torsion/runs/t0.0/probe_dist80_50712.npz False ["move 1 U': ok_core_rot, core slip 1.43 mm", 'move 2 U: ok_core_rot', 'move 3 U2: ok_core_rot']
+PROBE_DONE /mnt/c/dev/Rubiknetic/experiments/G3_env/diagnostics/rca_torsion/runs/t0.0/probe_dist80_50715.npz True []
