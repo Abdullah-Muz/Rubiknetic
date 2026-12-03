@@ -1,0 +1,462 @@
+[
+ {
+  "families": "coax",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n-x:y+y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 29.58141245962152,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686869705801131,
+   "grasp_clear_mm": 1.9504439398988724,
+   "margin_holder_deg": 28.930467428024286,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n+y:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 75.5590611198928
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.686531456744895,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 75.5590611198928
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n+y:y+z",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 75.5590611198928,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686531456744895,
+   "grasp_clear_mm": 14.686531456744895,
+   "margin_holder_deg": 75.5590611198928,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n-y:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 71.49064668382024
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.68650815983029,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 71.49064668382024
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n+z:y-y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 80.68306603866871,
+   "margin_recv_deg": 20.674459359284803
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686485317471702,
+   "grasp_clear_mm": 14.686485317471702,
+   "margin_holder_deg": 80.68306603866871,
+   "margin_recv_deg": 26.70711030633281
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+z",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n-x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 20.674459359284803,
+   "margin_recv_deg": 29.58141245962152
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.118011373168432,
+   "grasp_clear_mm": 14.686686223970721,
+   "margin_holder_deg": 26.70711030633281,
+   "margin_recv_deg": 29.58141245962152
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n-x:y+y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 29.58141245962152,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686869705801131,
+   "grasp_clear_mm": 1.9504439398988724,
+   "margin_holder_deg": 28.930467428024286,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n+y:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 75.5590611198928
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.686531456744895,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 75.5590611198928
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n+y:y+z",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 75.5590611198928,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686531456744895,
+   "grasp_clear_mm": 14.686531456744895,
+   "margin_holder_deg": 75.5590611198928,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "coax",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n-y:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 71.49064668382024
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.68650815983029,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 71.49064668382024
+  }
+ },
+ {
+  "families": "all",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n-x:y+y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 29.58141245962152,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686869705801131,
+   "grasp_clear_mm": 1.9504439398988724,
+   "margin_holder_deg": 28.930467428024286,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "all",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "SIDE-p97:n-x:x+y:e+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 28.996429332394506
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.686598406151981,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 28.996429332394506
+  }
+ },
+ {
+  "families": "all",
+  "holder": "A",
+  "hold_grasp": "SIDE-p97:n+z:x+x:e+x",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 82.44967728966438,
+   "margin_recv_deg": 20.674459359284803
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686483011498996,
+   "grasp_clear_mm": 14.686483011498996,
+   "margin_holder_deg": 82.44967728966438,
+   "margin_recv_deg": 26.70711030633281
+  }
+ },
+ {
+  "families": "all",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+z",
+  "receiver": "A",
+  "recv_grasp": "COAX-p97:n-x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 20.674459359284803,
+   "margin_recv_deg": 29.58141245962152
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.118011373168432,
+   "grasp_clear_mm": 14.686686223970721,
+   "margin_holder_deg": 26.70711030633281,
+   "margin_recv_deg": 29.58141245962152
+  }
+ },
+ {
+  "families": "all",
+  "holder": "A",
+  "hold_grasp": "COAX-p97:n-x:y+y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 29.58141245962152,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686869705801131,
+   "grasp_clear_mm": 1.9504439398988724,
+   "margin_holder_deg": 28.930467428024286,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "all",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "SIDE-p97:n-x:x+y:e+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 28.996429332394506
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.686598406151981,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 28.996429332394506
+  }
+ },
+ {
+  "families": "all",
+  "holder": "A",
+  "hold_grasp": "SIDE-p97:n-x:x+y:e+y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 28.996429332394506,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686598406151981,
+   "grasp_clear_mm": 14.686598406151981,
+   "margin_holder_deg": 28.996429332394506,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "all",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "SIDE-p97:n-x:x+y:e-y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 31.55109046587418
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 19.11810404385164,
+   "grasp_clear_mm": 14.686618362920845,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 31.55109046587418
+  }
+ },
+ {
+  "families": "all",
+  "holder": "A",
+  "hold_grasp": "SIDE-p97:n-x:x+y:e-y",
+  "receiver": "B",
+  "recv_grasp": "COAX-c1:n+x:y+y",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 31.55109046587418,
+   "margin_recv_deg": 19.73147384985123
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 14.686618362920845,
+   "grasp_clear_mm": 14.686618362920845,
+   "margin_holder_deg": 31.55109046587418,
+   "margin_recv_deg": 25.013132991025333
+  }
+ },
+ {
+  "families": "all",
+  "holder": "B",
+  "hold_grasp": "COAX-c1:n+x:y+y",
+  "receiver": "A",
+  "recv_grasp": "SIDE-p97:n-x:x+z:e-z",
+  "base14": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 10.0,
+   "grasp_clear_mm": 10.0,
+   "margin_holder_deg": 24.310110514189365,
+   "margin_recv_deg": 31.553004170543186
+  },
+  "straddle25": {
+   "ok": true,
+   "fail": null,
+   "approach_clear_mm": 9.760750769973889,
+   "grasp_clear_mm": 1.9503020671809619,
+   "margin_holder_deg": 25.979292486604102,
+   "margin_recv_deg": 30.575741981672273
+  }
+ }
+]

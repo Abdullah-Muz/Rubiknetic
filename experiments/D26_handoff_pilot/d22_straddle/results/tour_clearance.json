@@ -1,0 +1,22 @@
+[
+ {
+  "scenario": "FIXED",
+  "families": "coax",
+  "steps": []
+ },
+ {
+  "scenario": "FIXED",
+  "families": "all",
+  "steps": []
+ },
+ {
+  "scenario": "SYM",
+  "families": "coax",
+  "steps": []
+ },
+ {
+  "scenario": "SYM",
+  "families": "all",
+  "steps": []
+ }
+]

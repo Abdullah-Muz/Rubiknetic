@@ -1,0 +1,536 @@
+{
+ "meta": {
+  "L": 1.0,
+  "H": 0.3,
+  "cube_centre": [
+   0.5,
+   0.0,
+   0.3
+  ],
+  "half_mm": 28.474999999999998,
+  "tipdist_mm": 173.02439980542698,
+  "margin_mm": 60.0,
+  "tight_mm": 5.0,
+  "sweep_deg": [
+   -180,
+   -150,
+   -120,
+   -90,
+   -60,
+   -30,
+   30,
+   60,
+   90,
+   120,
+   150,
+   180
+  ],
+  "ik_tol": [
+   0.0001,
+   0.01
+  ],
+  "seeds": 24,
+  "keep": 3,
+  "park": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "runtime_s": 566.5472342967987,
+  "mujoco": "4.0.1"
+ },
+ "direction_map": [
+  {
+   "dir": "+x",
+   "turn_A": {
+    "variants": 4,
+    "ik": 0,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 31.5
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 8,
+    "collision_free": 6,
+    "best_margin_deg": 76.6
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 26.7
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 0,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 8,
+    "collision_free": 6,
+    "best_margin_deg": 87.0
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 40,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 0,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": []
+   }
+  },
+  {
+   "dir": "-x",
+   "turn_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 30.4
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 0,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 8,
+    "collision_free": 6,
+    "best_margin_deg": 83.6
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 0,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 27.1
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 8,
+    "collision_free": 6,
+    "best_margin_deg": 80.3
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 0,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": []
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 40,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   }
+  },
+  {
+   "dir": "+y",
+   "turn_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 75.2
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 75.6
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 4,
+    "best_margin_deg": 80.5
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 72.0
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 72.5
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 4,
+    "best_margin_deg": 83.3
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 32,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 32,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   }
+  },
+  {
+   "dir": "-y",
+   "turn_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 75.2
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 75.6
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 4,
+    "best_margin_deg": 79.5
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 72.0
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 72.5
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 4,
+    "best_margin_deg": 83.6
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 32,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 32,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   }
+  },
+  {
+   "dir": "+z",
+   "turn_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 80.1
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 6,
+    "best_margin_deg": 71.4
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 83.9
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 6,
+    "best_margin_deg": 69.7
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 24,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 24,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": [
+     "sweep"
+    ]
+   }
+  },
+  {
+   "dir": "-z",
+   "turn_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_coax_A": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 80.7
+   },
+   "stab_side_A": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 6,
+    "best_margin_deg": 74.1
+   },
+   "turn_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 0,
+    "best_margin_deg": null
+   },
+   "stab_coax_B": {
+    "variants": 4,
+    "ik": 4,
+    "collision_free": 4,
+    "best_margin_deg": 83.3
+   },
+   "stab_side_B": {
+    "variants": 8,
+    "ik": 6,
+    "collision_free": 6,
+    "best_margin_deg": 73.4
+   },
+   "pair_Ahold_Bturn": {
+    "checked": 0,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": []
+   },
+   "pair_Bhold_Aturn": {
+    "checked": 0,
+    "ok": 0,
+    "ok_coax_holder": 0,
+    "half_ok": 0,
+    "best": null,
+    "fails": []
+   }
+  }
+ ],
+ "g2_face_directions": {
+  "U": "+x",
+  "D": "-x",
+  "R": "+y",
+  "L": "-y",
+  "F": "-z",
+  "B": "+z"
+ },
+ "runs": [
+  {
+   "scenario": "FIXED",
+   "families": "coax",
+   "per_face_min": {
+    "U": null,
+    "D": null,
+    "R": null,
+    "L": null,
+    "F": null,
+    "B": null
+   },
+   "tour_cost": null,
+   "tour": [],
+   "no_regrasp_faces": [],
+   "start_orientations_reachable": [
+    "U-z/B+y",
+    "U-z/B-y",
+    "U-y/B-z",
+    "U+y/B+z",
+    "U-y/B+z",
+    "U+y/B-z",
+    "U-z/B-x",
+    "U-z/B+x",
+    "U-y/B-x",
+    "U+y/B-x",
+    "U-y/B+x",
+    "U+y/B+x",
+    "U+x/B-z",
+    "U+x/B+z",
+    "U+x/B-y",
+    "U+x/B+y"
+   ]
+  },
+  {
+   "scenario": "FIXED",
+   "families": "all",
+   "per_face_min": {
+    "U": null,
+    "D": null,
+    "R": null,
+    "L": null,
+    "F": null,
+    "B": null
+   },
+   "tour_cost": null,
+   "tour": [],
+   "no_regrasp_faces": [],
+   "start_orientations_reachable": [
+    "U-z/B+y",
+    "U-z/B-y",
+    "U-y/B-z",
+    "U+y/B+z",
+    "U-y/B+z",
+    "U+y/B-z",
+    "U-z/B-x",
+    "U-z/B+x",
+    "U-y/B-x",
+    "U+y/B-x",
+    "U-y/B+x",
+    "U+y/B+x",
+    "U+x/B-z",
+    "U+x/B+z",
+    "U+x/B-y",
+    "U+x/B+y"
+   ]
+  },
+  {
+   "scenario": "SYM",
+   "families": "coax",
+   "per_face_min": {
+    "U": null,
+    "D": null,
+    "R": null,
+    "L": null,
+    "F": null,
+    "B": null
+   },
+   "tour_cost": null,
+   "tour": [],
+   "no_regrasp_faces": [],
+   "start_orientations_reachable": [
+    "U-z/B+y",
+    "U-z/B-y",
+    "U-y/B-z",
+    "U+y/B+z",
+    "U-y/B+z",
+    "U+y/B-z",
+    "U-z/B-x",
+    "U-z/B+x",
+    "U-y/B-x",
+    "U+y/B-x",
+    "U-y/B+x",
+    "U+y/B+x",
+    "U+x/B-z",
+    "U+x/B+z",
+    "U+x/B-y",
+    "U+x/B+y"
+   ]
+  },
+  {
+   "scenario": "SYM",
+   "families": "all",
+   "per_face_min": {
+    "U": null,
+    "D": null,
+    "R": null,
+    "L": null,
+    "F": null,
+    "B": null
+   },
+   "tour_cost": null,
+   "tour": [],
+   "no_regrasp_faces": [],
+   "start_orientations_reachable": [
+    "U-z/B+y",
+    "U-z/B-y",
+    "U-y/B-z",
+    "U+y/B+z",
+    "U-y/B+z",
+    "U+y/B-z",
+    "U-z/B-x",
+    "U-z/B+x",
+    "U-y/B-x",
+    "U+y/B-x",
+    "U-y/B+x",
+    "U+y/B+x",
+    "U+x/B-z",
+    "U+x/B+z",
+    "U+x/B-y",
+    "U+x/B+y"
+   ]
+  }
+ ]
+}

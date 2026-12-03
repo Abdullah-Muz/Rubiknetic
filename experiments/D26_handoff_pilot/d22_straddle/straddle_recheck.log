@@ -1,0 +1,50 @@
+C1 depth set to 25.0 mm (D22: 14.0 mm)
+IK arm A: 120/144 poses reachable (182 s)
+IK arm B: 120/144 poses reachable (406 s)
+solo checks done (409 s)
+turn checks: 0/256 ok (459 s)
+handoff FIXED: 1904/3952 ok (523 s)
+handoff SYM: 1232/3024 ok (567 s)
+wrote /mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/d22_straddle/results/reach.json (567 s)
+FIXED coax per-face min U:- D:- R:- L:- F:- B:- | tour None | no-regrasp []
+FIXED all  per-face min U:- D:- R:- L:- F:- B:- | tour None | no-regrasp []
+SYM   coax per-face min U:- D:- R:- L:- F:- B:- | tour None | no-regrasp []
+SYM   all  per-face min U:- D:- R:- L:- F:- B:- | tour None | no-regrasp []
+wrote /mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/d22_straddle/results/graph.json
+FIXED coax: 768/768 states reachable from the G2 start
+   from\to         U         D         R         L         F         B   (handoffs best-worst)
+         U         -         -         -         -         -         -
+         D         -         -         -         -         -         -
+         R         -         -         -         -         -         -
+         L         -         -         -         -         -         -
+         F         -         -         -         -         -         -
+         B         -         -         -         -         -         -
+FIXED all: 2304/2304 states reachable from the G2 start
+   from\to         U         D         R         L         F         B   (handoffs best-worst)
+         U         -         -         -         -         -         -
+         D         -         -         -         -         -         -
+         R         -         -         -         -         -         -
+         L         -         -         -         -         -         -
+         F         -         -         -         -         -         -
+         B         -         -         -         -         -         -
+SYM coax: 768/768 states reachable from the G2 start
+   from\to         U         D         R         L         F         B   (handoffs best-worst)
+         U         -         -         -         -         -         -
+         D         -         -         -         -         -         -
+         R         -         -         -         -         -         -
+         L         -         -         -         -         -         -
+         F         -         -         -         -         -         -
+         B         -         -         -         -         -         -
+SYM all: 2304/2304 states reachable from the G2 start
+   from\to         U         D         R         L         F         B   (handoffs best-worst)
+         U         -         -         -         -         -         -
+         D         -         -         -         -         -         -
+         R         -         -         -         -         -         -
+         L         -         -         -         -         -         -
+         F         -         -         -         -         -         -
+         B         -         -         -         -         -         -
+wrote /mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/d22_straddle/results/matrix.json
+== FIXED coax
+== FIXED all
+== SYM coax
+== SYM all
