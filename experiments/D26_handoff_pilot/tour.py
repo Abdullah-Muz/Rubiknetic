@@ -16,6 +16,13 @@ close, dwell, torque nulling), online A2/I1; A releases with the ramp (H4) and r
 B soft normal to its axis (aniso), B releases with the ramp, then retreats to its pre-grasp.
 No guarded touch: step 2 MEASURES the axial drift (HD R3). Before each handoff the holder re-centres its own cube
 estimate on C (`recentre`; `--no-recentre` gives the behaviour of tour_dev3/ and pilot_tour/ 28120-28123).
+Shared estimate (P-176, `fuse`): each arm keeps the cube centre in its own gripper frame. While both arms hold the
+cube (after the receiver's close, before the giver's release), the receiver takes the giver's estimate (giver's FK +
+the giver's in-grip estimate) into its own frame, with the component along its own pad axis set to its nominal (its
+pads centre the cube there). This carries the ~1 mm shift of the cube along the receiver's approach axis during its
+close (tour_dev5 traces: seen by the giver's encoders, not by the receiver's nominal). A's estimate at t0 is the
+nominal cube centre C in A's measured gripper frame; A's re-centre before B receives leaves out world x (B's approach
+axis), which B's own re-centre corrects. `--no-fuse` gives the behaviour of tour_dev5/.
 
 Audit (not used by the controller): per stage, the core's offset in the holder's gripper frame against the nominal
 geometry; cube motion relative to the receiver across each handoff; per-cubie misalignment; state continuity; support
@@ -44,6 +51,7 @@ APPROACH = TA.APPROACH
 REZERO = True                                        # B's impedance target re-zeroed after its close (step 2 dev)
 RECENTRE = True                                      # holder re-centres its cube estimate on C before each handoff
 RECENTRE_MAX = 0.005                                 # m; a larger re-centre error is not acted on (recorded)
+FUSE = True                                          # shared in-grip estimate passed at each handoff (P-176)
 
 
 def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
@@ -62,7 +70,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
-           "recentre": RECENTRE}
+           "recentre": RECENTRE, "fuse": FUSE}
     if rec["void"]:
         return rec
     h = HO.Handoff(arm)
@@ -82,15 +90,32 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
 
     pBn = arm.pB_grasp.copy()                        # B's nominal grasp position (sim's G2 target, hold depth)
 
-    def cube_from_A(nomA):                           # robot state: A's FK + A's nominal grasp geometry
-        pn, Rn = nomA
-        cA = Rn.T @ (C - pn)
-        return d.xpos[arm.baseA] + d.xmat[arm.baseA].reshape(3, 3) @ cA
+    cin = {"B": arm.RB.T @ (C - pBn)}                # each arm's estimate of the cube centre in its gripper frame
 
-    def cube_from_B():                               # robot state: B's FK + B's nominal grasp geometry (on B's axis)
-        RBm = d.xmat[arm.bodyB].reshape(3, 3)
-        cB = arm.RB.T @ (C - pBn)
-        return d.xpos[arm.bodyB] + RBm @ cB
+    def cube_from_A(nomA):                           # robot state: A's FK + A's in-grip estimate (nominal: no fuse)
+        if not FUSE:
+            pn, Rn = nomA
+            cin["A"] = Rn.T @ (C - pn)
+        return d.xpos[arm.baseA] + d.xmat[arm.baseA].reshape(3, 3) @ cin["A"]
+
+    def cube_from_B():                               # robot state: B's FK + B's in-grip estimate
+        return d.xpos[arm.bodyB] + d.xmat[arm.bodyB].reshape(3, 3) @ cin["B"]
+
+    def fuse(giver, receiver, pad_nom):
+        """Both arms hold the cube: the receiver's in-grip estimate becomes the giver's estimate (giver FK + giver
+        in-grip estimate) in the receiver's measured frame, its pad-axis component set to the nominal (the receiver's
+        pads centre the cube there). Robot state only (both arms' encoders and their estimates)."""
+        if not FUSE:
+            return None
+        c = cube_from_A(None) if giver == "A" else cube_from_B()
+        b = arm.baseA if receiver == "A" else arm.bodyB
+        v = d.xmat[b].reshape(3, 3).T @ (c - d.xpos[b])
+        old = cin[receiver].copy()
+        log = {"pad_nominal_minus_giver_mm": float((pad_nom - v[1]) * 1e3)}
+        v[1] = pad_nom
+        cin[receiver] = v
+        log["new_minus_old_mm"] = ((v - old) * 1e3).round(3).tolist()
+        return log
 
     def add_phase(name):
         if name not in HO.PHASES:
@@ -168,6 +193,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         out["A2_ok"], out["I1_ok"] = a2["ok"], i1["ok"]
         if not (a2["ok"] and i1["ok"]):
             return out, False
+        out["fuse"] = fuse("A", "B", float((arm.RB.T @ (C - pBn))[1]))
 
         def h4():
             r = h.release_A()
@@ -298,25 +324,33 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         run_phase(f"R1_{k}", r1)
         run_phase(f"R2_{k}", r2)
         run_phase(f"R3_{k}", lambda: (h.step(arm.secs(0.5)), {})[1])
+        pg, Rg = np.array(c["p_grasp"]), np.array(c["R_grasp"])
+        if FUSE:
+            cin["A"] = Rg.T @ (C - pg)                   # placeholder; replaced by the fused estimate below
+        out["fuse"] = fuse("B", "A", float((Rg.T @ (C - pg))[1]))
         run_phase(f"R4_{k}", r4)
         run_phase(f"R5_{k}", r5)
         run_phase(f"R6_{k}", lambda: (h.step(arm.secs(1.0)), {})[1])
         return out
 
     # ---- holder re-centre (after step 2 dev: world drift) ----------------------------------------------------------
-    def recentre(k, holder, nom):
+    def recentre(k, holder, nom, skip_x=False):
         """Before handoff k, the arm holding the cube (alone; the other arm has retreated) moves its gripper to its
         nominal grasp pose, closed loop on its own encoders, so that its cube estimate (own FK + own nominal grasp
         geometry) is at C. Receivers aim at the giver's estimate, so without this each handoff's grip error is added
         to the next target and the cube's world offset accumulates (tour_dev3: 3.3-3.6 mm by the end). Robot state
-        only; the unobservable in-grip offset (HD R3) is not corrected."""
+        only. With FUSE the target uses the holder's in-grip estimate; skip_x leaves out world x (A before B
+        receives: B approaches along x; tour_dev5 29889 straddle arm-arm contact after A moved 0.8 mm toward B)."""
         def z():
             errs = []
             if holder == "A":
                 pn, Rn = nom
                 for _ in range(HO.CL_ITERS + 1):
                     pm, Rm_ = d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy()
-                    e = Rm_.T @ (pn - pm)
+                    ew = (C - Rn @ cin["A"] if FUSE else pn) - pm
+                    if skip_x:
+                        ew[0] = 0.0
+                    e = Rm_.T @ ew
                     errs.append((e * 1e3).round(3).tolist())
                     if np.linalg.norm(e) > RECENTRE_MAX:
                         return {"err_mm": errs, "skipped": "error above RECENTRE_MAX"}
@@ -335,7 +369,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
                         arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * e
                         h.step(1)
                     h.step(arm.secs(0.3))
-            return {"err_mm": errs}
+            return {"err_mm": errs, "skip_x": skip_x}
 
         run_phase(f"Z_{k}", z)
 
@@ -367,7 +401,9 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         p, R = d.xpos[body], d.xmat[body].reshape(3, 3)
         core = d.xpos[arm.core]                      # audit
         nom_in = Rn.T @ (C - pn)
+        est = cube_from_A(nom) if holder == "A" else cube_from_B()
         stages.append({"k": k, "holder": holder, "t": float(d.time),
+                       "estimate_minus_core_mm": ((est - core) * 1e3).round(3).tolist(),
                        "core_in_holder_minus_nominal_mm": ((R.T @ (core - p) - nom_in) * 1e3).round(3).tolist(),
                        "core_world_minus_C_mm": ((core - C) * 1e3).round(3).tolist(),
                        "residual_max_deg": float(np.max(np.abs(TA.lattice_residual_deg(ro.poses(d)[1]))))})
@@ -378,6 +414,11 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     logs = {}
     try:
         run_phase("H0", lambda: (h.step(arm.secs(0.5)), h.mon.take_tare("H0"), {})[2])
+        pS, RS = nominal_A("start")
+        if FUSE:                                     # prior: the cube at its nominal centre C, in A's measured frame
+            RA0 = d.xmat[arm.baseA].reshape(3, 3)
+            cin["A"] = RA0.T @ (C - d.xpos[arm.baseA])
+            rec["cinA_t0_minus_plan_nominal_mm"] = ((cin["A"] - RS.T @ (C - pS)) * 1e3).round(3).tolist()
         mark_stage(0, "A", nominal_A("start"))
         # B entries carry B's pad axis (D22 tour: y, y, then z after the carry (step 6), then y, y)
         seq = [("B", "y"), ("A", 0), ("B", "y"), ("A", 1), ("carry", None), ("B", "z"), ("A", 2), ("B", "y"),
@@ -393,7 +434,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             if k > stop_after:
                 break
             if RECENTRE:
-                recentre(k, "A" if item == "B" else "B", nomA)
+                recentre(k, "A" if item == "B" else "B", nomA, skip_x=FUSE and item == "B")
                 mark_stage(f"z{k}", "A" if item == "B" else "B", nomA if item == "B" else (pBn, RBn))
             if item == "B":
                 out, ok = b_receive(k, nomA, arg)
@@ -436,10 +477,12 @@ def main() -> None:
     ap.add_argument("--tag", default="")
     ap.add_argument("--no-rezero", action="store_true")
     ap.add_argument("--no-recentre", action="store_true")
+    ap.add_argument("--no-fuse", action="store_true")
     a = ap.parse_args()
-    global REZERO, RECENTRE
+    global REZERO, RECENTRE, FUSE
     REZERO = not a.no_rezero
     RECENTRE = not a.no_recentre
+    FUSE = not a.no_fuse
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()

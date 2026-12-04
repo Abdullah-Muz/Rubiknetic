@@ -58,7 +58,7 @@ THRESHOLDS = {
         "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
         "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0,
     },
-    # dev3 (PROPOSAL after D26 step 2, P-175 (3); NOT active; reserve-seed data only): dev2 plus
+    # dev3 (APPROVED P-176, effective from D26 step 3, not retroactive; reserve-seed data only): dev2 plus
     # - A7e's separation point depends on arm A's pad orientation (A's own FK, sample key padA_z = |world-z component
     #   of A's pad axis|). Pad axis vertical (padA_z > 0.7: pads on the cube's top and bottom faces): A's lower pad
     #   supports the cube until B's grip has sagged, so B carries the weight only at A apertures 57.3-58.0 mm
@@ -69,19 +69,21 @@ THRESHOLDS = {
     # - A1-track judged from 1.5 s into H1 (was 1.0 s, the end of the approach motion): B's tracking lag peaks ~0.2 s
     #   after the motion ends and decays (tour_dev3 handoffs 3 and 9, one-layer: 3.05 mm at 1.2 s, 2.2 mm at 1.5 s,
     #   1.2 mm at 2.0 s); a blocked approach leaves a persistent error, which the later window still sees.
-    # - A5-rate unchanged (reserve-seed clean max 18.9 N/s on 61 B receives; the 20 N/s limit clears them).
+    # - A5-rate 25 N/s (P-176; was 20): reserve-seed clean max 18.9 N/s on 61 B receives, but step-2 pilot tours
+    #   (28120-28123) reach 24.2 N/s (6/85 above 20) and no fault trial was caught by A5-rate. To be confirmed on the
+    #   first fresh seeds before any scored use.
     "dev3": {
         "band": {"apB": (54.68, 56.18), "apA": (55.01, 56.51)},
         "a1_dF": 2.0, "a1_track": 3.0, "a1_track_after_s": 1.5,
         "witness": 0.3,
         "a3_peak": 8.0, "a3_peak_in_close": False, "a3_end": 3.0,
         "a4": 0.3,
-        "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
+        "a5_rate": 25.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
         "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0, "a7e_sep_ap_vert_mm": 58.5,
         "a6_ap_mm": 60.0,
     },
 }
-ACTIVE = "dev2"
+ACTIVE = "dev2"                                      # dev3 from D26 step 3 (P-176); step-2 dev runs stay on dev2
 KEYS = ("t", "f", "tau", "apA", "apB", "track_mm", "padA_z")
 
 
