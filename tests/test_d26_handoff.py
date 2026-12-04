@@ -217,3 +217,13 @@ def test_monitor_reads_robot_signals_only():
     attrs = {n.attr for n in ast.walk(F["sample"]) if isinstance(n, ast.Attribute)}
     assert {"sensordata", "site_xmat", "ft_site", "qgA", "qgB", "p_d", "bodyB"} <= attrs
     assert not attrs & {"xquat", "qvel", "contact", "geom_xpos"}
+
+
+def test_tour_controller_paths_never_name_cube_state():
+    tree = ast.parse((D26 / "tour.py").read_text(encoding="utf-8"))
+    F = _funcs(tree)
+    for name in ("b_receive", "a_receive", "carry", "cube_from_A", "cube_from_B", "null_tau", "tau_now", "roll_B",
+                 "nominal_A"):
+        assert name in F, name
+        bad = _names(F[name]) & FORBIDDEN
+        assert not bad, (name, bad)
