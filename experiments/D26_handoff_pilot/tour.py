@@ -14,7 +14,8 @@ from the GIVER's encoders (forward kinematics) and the giver's nominal grasp geo
 grasp offset; arm A then closes the loop on its own encoders (as `cl`). B receives with the pilot's H1-H3 (approach,
 close, dwell, torque nulling), online A2/I1; A releases with the ramp (H4) and retreats 40 mm (H5). A receives with
 B soft normal to its axis (aniso), B releases with the ramp, then retreats to its pre-grasp.
-No guarded touch: step 2 MEASURES the axial drift (HD R3).
+No guarded touch: step 2 MEASURES the axial drift (HD R3). Before each handoff the holder re-centres its own cube
+estimate on C (`recentre`; `--no-recentre` gives the behaviour of tour_dev3/ and pilot_tour/ 28120-28123).
 
 Audit (not used by the controller): per stage, the core's offset in the holder's gripper frame against the nominal
 geometry; cube motion relative to the receiver across each handoff; per-cubie misalignment; state continuity; support
@@ -41,6 +42,8 @@ TRANSIT_RATE = 0.8
 CARRY_T = 6.0                                        # s, A's carry (joint path from the plan)
 APPROACH = TA.APPROACH
 REZERO = True                                        # B's impedance target re-zeroed after its close (step 2 dev)
+RECENTRE = True                                      # holder re-centres its cube estimate on C before each handoff
+RECENTRE_MAX = 0.005                                 # m; a larger re-centre error is not acted on (recorded)
 
 
 def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
@@ -58,7 +61,8 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
-           "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO}
+           "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
+           "recentre": RECENTRE}
     if rec["void"]:
         return rec
     h = HO.Handoff(arm)
@@ -68,8 +72,8 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     C = np.array([TR.L / 2, 0.0, TR.HC])
     phases, poses, stages = {}, {}, []
 
-    def nominal_A(k):                                # A's nominal grasp pose at stage k (cube at C, nominal)
-        if k == 0:
+    def nominal_A(k):                                # A's nominal grasp pose: "start" (G2), "carry", or transit k
+        if k == "start":
             return h.a_fk(np.array(tr_plans[0]["qA_start"]))
         if k == "carry":
             return h.a_fk(np.array(carry_plan["chosen"]["q_end"]))
@@ -299,6 +303,42 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         run_phase(f"R6_{k}", lambda: (h.step(arm.secs(1.0)), {})[1])
         return out
 
+    # ---- holder re-centre (after step 2 dev: world drift) ----------------------------------------------------------
+    def recentre(k, holder, nom):
+        """Before handoff k, the arm holding the cube (alone; the other arm has retreated) moves its gripper to its
+        nominal grasp pose, closed loop on its own encoders, so that its cube estimate (own FK + own nominal grasp
+        geometry) is at C. Receivers aim at the giver's estimate, so without this each handoff's grip error is added
+        to the next target and the cube's world offset accumulates (tour_dev3: 3.3-3.6 mm by the end). Robot state
+        only; the unobservable in-grip offset (HD R3) is not corrected."""
+        def z():
+            errs = []
+            if holder == "A":
+                pn, Rn = nom
+                for _ in range(HO.CL_ITERS + 1):
+                    pm, Rm_ = d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy()
+                    e = Rm_.T @ (pn - pm)
+                    errs.append((e * 1e3).round(3).tolist())
+                    if np.linalg.norm(e) > RECENTRE_MAX:
+                        return {"err_mm": errs, "skipped": "error above RECENTRE_MAX"}
+                    q = h.a_ik_local(np.array(d.ctrl[arm.aA], float), e, Rm_.T @ Rn)
+                    h.move_A(q, 0.5)
+                    h.step(arm.secs(0.3))
+            else:
+                for _ in range(3):
+                    e = C - cube_from_B()
+                    errs.append((e * 1e3).round(3).tolist())
+                    if np.linalg.norm(e) > RECENTRE_MAX:
+                        return {"err_mm": errs, "skipped": "error above RECENTRE_MAX"}
+                    p0 = arm.p_d.copy()
+                    n = arm.secs(0.5)
+                    for i in range(1, n + 1):
+                        arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * e
+                        h.step(1)
+                    h.step(arm.secs(0.3))
+            return {"err_mm": errs}
+
+        run_phase(f"Z_{k}", z)
+
     # ---- the carry (tour step 5) ------------------------------------------------------------------------------
     def carry():
         def park():
@@ -338,11 +378,11 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     logs = {}
     try:
         run_phase("H0", lambda: (h.step(arm.secs(0.5)), h.mon.take_tare("H0"), {})[2])
-        mark_stage(0, "A", nominal_A(0))
+        mark_stage(0, "A", nominal_A("start"))
         # B entries carry B's pad axis (D22 tour: y, y, then z after the carry (step 6), then y, y)
         seq = [("B", "y"), ("A", 0), ("B", "y"), ("A", 1), ("carry", None), ("B", "z"), ("A", 2), ("B", "y"),
                ("A", 3), ("B", "y"), ("A", 4)]
-        nomA = nominal_A(0)
+        nomA = nominal_A("start")
         for item, arg in seq:
             if item == "carry":
                 carry()
@@ -352,6 +392,9 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             k += 1
             if k > stop_after:
                 break
+            if RECENTRE:
+                recentre(k, "A" if item == "B" else "B", nomA)
+                mark_stage(f"z{k}", "A" if item == "B" else "B", nomA if item == "B" else (pBn, RBn))
             if item == "B":
                 out, ok = b_receive(k, nomA, arg)
                 logs[k] = out
@@ -392,9 +435,11 @@ def main() -> None:
     ap.add_argument("--out", default=str(HERE / "tour_runs"))
     ap.add_argument("--tag", default="")
     ap.add_argument("--no-rezero", action="store_true")
+    ap.add_argument("--no-recentre", action="store_true")
     a = ap.parse_args()
-    global REZERO
+    global REZERO, RECENTRE
     REZERO = not a.no_rezero
+    RECENTRE = not a.no_recentre
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()

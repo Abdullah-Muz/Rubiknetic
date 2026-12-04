@@ -63,9 +63,9 @@ THRESHOLDS = {
     #   of A's pad axis|). Pad axis vertical (padA_z > 0.7: pads on the cube's top and bottom faces): A's lower pad
     #   supports the cube until B's grip has sagged, so B carries the weight only at A apertures 57.3-58.0 mm
     #   (tour_dev2/3, handoffs 3 and 9; 9 cases); separation point 58.5 mm. Pad axis horizontal: 57.0 mm unchanged.
-    # - A6's aperture gate 60.0 mm (was 59.0): at handoff 6 of the tour (A enters n-x, along B's axis) B carries an
-    #   axial preload of ~2 N into its release; the decaying transient exceeds 0.5 N up to B aperture 59.25 mm on
-    #   reserve seeds (tour_dev3), after B's pads have left the cube.
+    # - A6's aperture gate 60.0 mm (was 59.0): at handoff 6 of the tour (A enters n-x, the first A grasp after the
+    #   carry) B starts its release carrying 1.8-2.3 N vertically (cube 0.88 N); the decaying transient exceeds 0.5 N
+    #   up to B aperture 59.25 mm on reserve seeds (tour_dev3), after B's pads have left the cube.
     # - A1-track judged from 1.5 s into H1 (was 1.0 s, the end of the approach motion): B's tracking lag peaks ~0.2 s
     #   after the motion ends and decays (tour_dev3 handoffs 3 and 9, one-layer: 3.05 mm at 1.2 s, 2.2 mm at 1.5 s,
     #   1.2 mm at 2.0 s); a blocked approach leaves a persistent error, which the later window still sees.

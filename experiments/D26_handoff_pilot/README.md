@@ -668,6 +668,33 @@ Results (`FACT`; 28120 one-layer, 28122 straddle; `analyze_tour.py pilot_tour`; 
 - Not yet run: 28121 (one-layer) and 28123 (straddle), from the same assigned block.
 
 
+### Drift slice (P-175 (2); reserve seeds 29899 one-layer, 29889 straddle)
+
+**Cause of the world drift (`FACT`, from the stage offsets in `tour_dev3/`):**
+- Every receiver aims at the cube estimated from the giver's encoders and nominal grasp geometry. No arm ever moves the
+  cube back toward C, so each handoff's grip error enters the next target.
+- B's receives shift the cube +0.5 to +1.9 mm in world y; A's receives push it ~1.5 mm deeper along A's approach axis.
+
+**Remedy under test (robot state only):** before each handoff the holder, alone, moves closed loop on its own encoders
+so that its cube estimate is at C (`recentre`, phase `Z_k`; `--no-recentre` restores the earlier behaviour). The
+unobservable in-grip offset (HD R3) is not corrected, so the expected world error is bounded by the current grip offset
+(about 2 mm), not accumulated.
+
+**First run, `tour_dev4/`: FAILED (negative result, kept); two bugs in the new code:**
+- A's re-centre target came from `nominal_A(0)`, which returned A's START pose (G2) and not transit 0's grasp (`k == 0`
+  was overloaded). Before handoff 3, A drove the cube toward the G2 pose: first error 243 mm.
+- The cube was displaced 13–14 mm in A's grip. Handoff 4 had arm–arm and non-pad contact (cube dropped on 29889, slip
+  288 mm); handoff 5 ended in a safety stop on both seeds; state changed.
+- Earlier runs are not affected by this: they used only the nominal cube-in-gripper vector, which is the same for both
+  grasps.
+- B's re-centre moved B's gripper position to nominal, not its cube estimate to C, so the cube moved further from C.
+
+**Fixes:**
+- `nominal_A("start")` is now distinct from transit 0.
+- B's re-centre drives its cube estimate to C (3 iterations).
+- A re-centre whose first error is above 5 mm is not acted on, only recorded (`RECENTRE_MAX`).
+- Rerun: `tour_dev5/`.
+
 ### Monitor recalibration (P-175 (3); `PROPOSAL`: threshold set `dev3` in `signals.py`, NOT active)
 
 Set on reserve-seed data only; the pilot rows are a check. Reproduce with `python reeval_thresholds.py` (every logged
