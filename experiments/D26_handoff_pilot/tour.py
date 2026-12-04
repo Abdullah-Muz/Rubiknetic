@@ -40,6 +40,7 @@ SEEDS_OK = ((29875, 29899), (28100, 28199))          # used reserve (P-173), fre
 TRANSIT_RATE = 0.8
 CARRY_T = 6.0                                        # s, A's carry (joint path from the plan)
 APPROACH = TA.APPROACH
+REZERO = True                                        # B's impedance target re-zeroed after its close (step 2 dev)
 
 
 def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
@@ -57,7 +58,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
-           "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"]}
+           "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO}
     if rec["void"]:
         return rec
     h = HO.Handoff(arm)
@@ -135,8 +136,17 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             return {}
 
         def h3():
+            # re-zero B's impedance target to its measured gripper position (B's own encoders): after closing on a cube
+            # that A holds stiffly, B has complied onto the cube, off its target; without this, B's spring moves B and
+            # the cube back to the target when A releases (dev tour 29899/29889: world drift +1.2..+2.9 mm per B grasp)
+            off = (d.xpos[arm.bodyB] - arm.p_d).copy()
+            if REZERO:
+                arm.p_d = d.xpos[arm.bodyB].copy()
             h.step(arm.secs(0.5))
-            return {"null_tau": null_tau(f"H3_{k}")} if HO.NULL_TAU else {}
+            out = {"B_comply_offset_mm": (off * 1e3).round(3).tolist(), "rezero": REZERO}
+            if HO.NULL_TAU:
+                out["null_tau"] = null_tau(f"H3_{k}")
+            return out
 
         run_phase(f"H1_{k}", h1)
         run_phase(f"H2_{k}", h2)
@@ -367,7 +377,10 @@ def main() -> None:
     ap.add_argument("--stop-after", type=int, default=10)
     ap.add_argument("--out", default=str(HERE / "tour_runs"))
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-rezero", action="store_true")
     a = ap.parse_args()
+    global REZERO
+    REZERO = not a.no_rezero
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()

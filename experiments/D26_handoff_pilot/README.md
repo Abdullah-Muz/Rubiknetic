@@ -507,3 +507,72 @@ normal, z = A's approach axis):
 ### Step 1 pilot (fresh block, P-174; seeds assigned before use)
 
 `pilot_next.sh`: N1 one-layer 28100–28109, N2 straddle 28110–28119; outputs in `pilot_next/`. UNSCORED.
+
+## Step 2 (P-173; HD §6.6 (2)): the chained FIXED-coax tour without turns
+
+### Plan (`tour_plan.py`; static kinematics; `results/tour_plan.json`)
+
+World-level tour (D22 FIXED coax):
+- B always holds by C1 entering +x. Arm A takes G2 (−x), then +y, then −y.
+- **Carry:** A rotates the cube 180° about (0, 1, −1)/√2 (U+x/B+z → U−x/B−y), and its grasp becomes +z.
+- Then A takes −x, +y and −y again; after the carry, B's pads face the world-z faces.
+
+Every A transit starts from the posture the previous one ended in. The transit candidates are as `transit.py`, plus an
+"over the top" variant. B's IK is seeded from its G2 joints, as in the simulation.
+- A first version that took B's best-margin posture instead found 5.5 mm (B against itself).
+- Acceptance: 15 mm for arm–arm, table and cube; 10 mm for A against itself (D22's margin). Self-clearance depends only
+  on A's own joint tracking, which is sub-millimetre for a stiff servo.
+- The carry is accepted at 10 mm: while A holds the cube, its knuckles sit a constant 14.7 mm from it (D22).
+
+| Transit (A) | B holds | Path | Minimum clearance (`FACT`) |
+|---|---|---|---|
+| −x → +y | n+x:y+y | lift, swing, in | 19.1 mm (robot–cube) |
+| +y → −y | n+x:y+y | back and up, swing, in | 19.1 mm |
+| carry, 180° | parked 40 mm out and 100 mm up | joint path, 36 steps | 14.7 mm (the constant knuckle gap); arm–arm ≥ 60 mm |
+| +z → −x | n+x:y+z | back and up | 12.3 mm (A against itself); 19.1 mm to the cube |
+| −x → +y | n+x:y+y | back and up | 18.6 mm (A against itself) |
+| +y → −y | n+x:y+y | back and up | 19.1 mm |
+
+Further findings from the planning:
+- Pulling A straight back along −x folds it into itself (−14 mm).
+- Walking B out along +x beyond its 40 mm pre-grasp folds B into itself, so B parks by lifting.
+
+### Simulation (`tour.py`; robot state only; the pilot's configuration P-169 to P-171)
+
+- **Receiver targets:** each receiver's target is the cube centre estimated from the giver's encoders and the giver's
+  nominal grasp geometry (D22).
+- **A receives:** it closes the loop on its own encoders.
+- **B receives:** with the pilot's H1–H3, including the torque nulling, and the online A2/I1 checks.
+- **Carry:** B lifts away; A follows the planned joint path over 6 s; B rolls 90° on J7 (checked on its own kinematics).
+- **No guarded touch:** step 2 measures the drift.
+- **Audit:** the core's offset in the holder's frame against the nominal geometry, and its world offset from C, at
+  every stage.
+
+### Development: first half, 5 handoffs plus the carry (used reserve 29899 one-layer, 29889 straddle; `tour_dev/`; `FACT`)
+
+Both runs:
+- 5/5 handoffs and the carry completed; state unchanged; 0 unsupported steps; no judged contact; magnets valid;
+- every online A2/I1 passed;
+- every cubie ≤ 1.2° at every stage.
+
+| Stage | Holder | Core in holder frame vs nominal, mm (29899 / 29889) | Core vs C in the world, mm (29899 / 29889) |
+|---|---|---|---|
+| t0 | A −x | (−0.45, −0.06, 1.78) / (−0.66, −0.04, 0.98) | (0.97, 0.01, 0.47) / (0.18, 0.03, 0.68) |
+| 1 | B | (−0.77, −0.11, −1.61) / (−2.12, −0.09, −1.57) | (0.73, **1.22**, 0.73) / (0.08, 1.01, 0.60) |
+| 2 | A +y | (1.68, −0.06, 0.77) / (2.19, 0.13, 1.31) | (1.18, 0.01, 0.21) / (1.02, −0.74, −0.84) |
+| 3 | B | (−0.04, −0.33, −1.27) / (−0.09, −0.15, −1.56) | (0.94, **2.93**, 0.68) / (0.66, 2.00, −0.29) |
+| 4 | A −y | (−1.30, 0.06, 1.28) / (−1.99, −0.18, 0.98) | (1.18, **4.21**, 0.62) / (1.04, 3.30, −0.65) |
+| carry | A +z | (−0.77, −0.09, 1.83) / (−1.48, −0.31, 1.55) | (−1.14, 0.12, −2.36) / (−1.84, 0.33, −2.08) |
+| 5 | B | (0.75, 0.15, 1.24) / (0.55, 0.20, 1.90) | (−1.37, 0.21, −0.18) / (−1.88, 0.47, 0.05) |
+
+- Relative to its holder, the cube stays within 2.2 mm of nominal.
+- In the world it walks along +y, by 1.0–1.7 mm at each B grasp. The carry moves the world offset because it rotates
+  the cube about C, not about the core.
+
+`INFERENCE` (mechanism): when B closes on a cube that A holds stiffly, B complies onto the cube, away from its impedance
+target. When A releases, B's spring (K_P, integral off) returns B and the cube to that target, so each B grasp moves the
+cube in the world by B's target error.
+
+Remedy (classical, robot state only): after closing, re-zero B's impedance target to B's measured gripper position
+(`REZERO`, on in `tour.py`; `--no-rezero` restores the first-half behaviour). Full 10-handoff tours with it:
+`dev_tour_full.sh`, `tour_dev2/`.
