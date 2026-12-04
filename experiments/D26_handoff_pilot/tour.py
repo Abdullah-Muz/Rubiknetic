@@ -114,14 +114,21 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         pre = tgt + APPROACH * np.array([1.0, 0, 0])
         out = {"B_target_offset_mm": ((tgt - pBn) * 1e3).round(3).tolist()}
 
+        def p1():                                   # to the pre-grasp (its own phase: A1's tracking judgement
+            p0 = arm.p_d.copy()                      # starts 1 s into H1, after the 1 s approach, as in the pilot)
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
+                h.step(1)
+            h.step(arm.secs(0.3))
+            return {}
+
         def h1():
             p0 = arm.p_d.copy()
-            for a_, b_, T in ((p0, pre, 1.0), (pre, tgt, 1.0)):
-                n = arm.secs(T)
-                for i in range(1, n + 1):
-                    s = 0.5 - 0.5 * np.cos(np.pi * i / n)
-                    arm.p_d = a_ + s * (b_ - a_)
-                    h.step(1)
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (tgt - p0)
+                h.step(1)
             h.step(arm.secs(1.0))
             return {}
 
@@ -148,6 +155,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
                 out["null_tau"] = null_tau(f"H3_{k}")
             return out
 
+        run_phase(f"P1_{k}", p1)
         run_phase(f"H1_{k}", h1)
         run_phase(f"H2_{k}", h2)
         a2 = h.mon.a2_now(f"H2_{k}", "apB")
