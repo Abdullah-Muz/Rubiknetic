@@ -706,6 +706,35 @@ unobservable in-grip offset (HD R3) is not corrected, so the expected world erro
 - A re-centre whose first error is above 5 mm is not acted on, only recorded (`RECENTRE_MAX`).
 - Rerun: `tour_dev5/`.
 
+**Rerun, `tour_dev5/` (`FACT`):** both tours completed all 10 handoffs and the final hold; state unchanged; no
+unsupported steps; no re-centre was skipped (first errors ≤2.1 mm; final errors ≤0.8 mm).
+
+| | dev3, no re-centre: end | dev3: max over stages | dev5, re-centre: end | dev5: max over stages |
+|---|---|---|---|---|
+| 29899 one-layer, world offset | 4.91 mm | 4.91 mm | 2.80 mm | 3.33 mm |
+| 29889 straddle, world offset | 4.71 mm | 4.71 mm | 1.64 mm | 3.68 mm |
+| max in-grip offset (both) | 2.27 / 2.59 mm | | 2.70 / 3.32 mm | |
+
+- The accumulation is gone: world z ends at about 0 mm (was −3.4 to −3.6 mm).
+- The <1 mm target is **not met**. What remains is the in-grip offset (HD R3), which the holder cannot observe: the
+  last A receive (n−y) leaves the cube 1.1–2.1 mm deeper along A's approach (world y).
+  - The in-grip offsets lie in the grip plane: depth along the approach and lateral along the pad faces, up to 3.3 mm.
+  - Along the pad axis the pads centre the cube (≤0.4 mm).
+  - Each receiver aims at the giver's estimate, so the giver's in-grip offset becomes the receiver's.
+- **New: arm–arm contact on 29889 (straddle), 2 steps in H2_1** (B's close at handoff 1; penetration 0.72 mm on the
+  pads). It is absent without the re-centre.
+  - A's re-centre before handoff 1 moved A 0.8 mm along its approach, toward B (A's servo sag under load).
+  - B's target followed it (B target offset −0.05 mm, was −0.81 mm).
+  - `INFERENCE`: the straddle hold's finger clearance is tight enough that this shift brings the fingertips into
+    contact. Not verified.
+- Monitor (dev2, log-only): A7e at handoffs 3/9 and 5/9, A3-end at handoff 6 (straddle), A5-tau 0.127 N·m at handoff 9
+  (straddle). A6 and A1-track did not fire.
+
+`INFERENCE`: a re-centre on the holder's own encoders cannot reach <1 mm. The remaining error is the in-grip offset,
+which needs a measurement of the cube: a guarded touch (HD R3), or the receiver's pad-axis centring reported back to
+the giver before release. Decision for the user before step 3 (turns), where B's depth along x decides which layer it
+grips.
+
 ### Monitor recalibration (P-175 (3); `PROPOSAL`: threshold set `dev3` in `signals.py`, NOT active)
 
 Set on reserve-seed data only; the pilot rows are a check. Reproduce with `python reeval_thresholds.py` (every logged
