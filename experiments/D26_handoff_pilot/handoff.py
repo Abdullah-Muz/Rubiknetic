@@ -238,7 +238,7 @@ EXT_OFF, EXT_ROT_DEG = 0.002, 2.0                              # HD §6.3 blocks
 # offline by transit.py (results/transit_plan.json). None = the pilot's return to the same grasp.
 NEXT_GRASP = None
 TRANSIT_RATE = 0.8                                             # rad/s, the fastest joint of each transit segment
-NEXT_SEEDS_OK = (29875, 29899)                                 # development on the used reserve (P-173)
+NEXT_SEEDS_OK = ((29875, 29899), (28100, 28199))               # used reserve (P-173); fresh block (P-174)
 
 
 def load_plan() -> dict:
@@ -277,9 +277,10 @@ def install_whole_cube_rotation(rot_deg_xyz) -> None:
 
 def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str = "g2",
         delta_deg: float | None = None) -> dict:
-    assert SEEDS_OK[0] <= seed <= SEEDS_OK[1], seed
-    if NEXT_GRASP is not None:
-        assert NEXT_SEEDS_OK[0] <= seed <= NEXT_SEEDS_OK[1], seed
+    if NEXT_GRASP is None:
+        assert SEEDS_OK[0] <= seed <= SEEDS_OK[1], seed
+    else:
+        assert any(lo <= seed <= hi for lo, hi in NEXT_SEEDS_OK), seed
     assert fault in FAULTS, fault
     assert hold in HOLDS and start_mode in ("g2", "extended"), (hold, start_mode)
     SQR.SQ.clear()

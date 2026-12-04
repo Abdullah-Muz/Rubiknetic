@@ -1,0 +1,700 @@
+{
+ "seed": 29899,
+ "fault": null,
+ "start_draw": {
+  "cube_offset_m": [
+   0.00038070686199876227,
+   -0.0007851301325486602,
+   0.0006218974212504618
+  ],
+  "misalign_deg": {
+   "U": 0.27461278729432514,
+   "D": -0.7340701873702338,
+   "F": 0.08815009523832029,
+   "B": 0.37780139246846245,
+   "L": -0.3747111893951731,
+   "R": -0.6917943216347395
+  }
+ },
+ "t0": {
+  "delta0_t0_deg": 0.33456153480034817,
+  "pad_split_N": {
+   "pad22_D": 10.559,
+   "pad22_E": 9.509,
+   "pad28_D": 7.987,
+   "pad28_E": 12.078
+  },
+  "split_frac": 0.564052367725959,
+  "t0_offset_world_mm": [
+   0.9772,
+   0.0171,
+   0.4735
+  ],
+  "t0_offset_axial_mm": 0.9772159021381732,
+  "t0_offset_norm_mm": 1.0860424545250904,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8837457500469972,
+   "stand_load_after_grasp_N": 0.1785430377879946,
+   "settle_on_stand_mm": 0.22613718661758897,
+   "settle_rot_deg": 0.1869062312236866,
+   "grasp_shift_mm": 0.987548461118532,
+   "grasp_rot_deg": 0.21306370960919413,
+   "stand_drop_shift_mm": 0.09864167812376042,
+   "stand_drop_rot_deg": 0.017767495874733516,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.0860424545250904
+  },
+  "start_contacts": {
+   "pen_cubie": 0.054368272422074766,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.3023587014909791,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00446,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.5985833459182307
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00386,
+     2e-05
+    ]
+   ],
+   [
+    "move_base",
+    5.6999999999995605,
+    [
+     -0.69,
+     -0.44,
+     0.44
+    ],
+    [
+     -0.495,
+     -0.324,
+     0.134
+    ],
+    [
+     -0.546,
+     -0.291,
+     0.098
+    ]
+   ],
+   [
+    "recentred_pre",
+    5.89999999999945,
+    [
+     0.69,
+     0.44,
+     -0.44
+    ]
+   ]
+  ]
+ },
+ "void": false,
+ "hold": "c1",
+ "start_mode": "g2",
+ "delta_deg": null,
+ "signals_thresholds": "dev2",
+ "giver_kp_mode": "aniso",
+ "regrasp": "clff",
+ "null_tau": true,
+ "ff_axial_mm": 0.55,
+ "next_grasp": "R",
+ "fault_info": {},
+ "safe_stop": null,
+ "handoff_completed": true,
+ "online_decisions": [
+  {
+   "rule": "A2",
+   "phase": "H2",
+   "t": 11.305500000002326,
+   "aperture_end_mm": 55.16939223351398,
+   "band": [
+    54.68,
+    56.18
+   ],
+   "ok": true
+  },
+  {
+   "rule": "I1",
+   "phase": "H2",
+   "t": 11.305500000002326,
+   "aperture_end_mm": 55.16939223351398,
+   "band": [
+    54.68,
+    56.18
+   ],
+   "witness_max_dF_N": 5.745227791415931,
+   "ok": true
+  }
+ ],
+ "first_unsupported_t": null,
+ "signals": {
+  "stats": {
+   "A1": {
+    "max_dF_N": 0.5382153906723817,
+    "max_track_mm_all": 7.47233795184417,
+    "max_track_mm_judged": 2.1752583592409747
+   },
+   "A2_H2": {
+    "aperture_end_mm": 55.16939223351398,
+    "band": [
+     54.68,
+     56.18
+    ],
+    "in_band": true
+   },
+   "I1_H4": {
+    "holds": true,
+    "witness_max_dF_N": 5.745227791415931
+   },
+   "A3_H2H3": {
+    "max_internal_close_N": 5.752056989382522,
+    "max_internal_dwell_N": 3.2103390740322917,
+    "end_internal_N": 1.3178698142874468
+   },
+   "A2_R2": {
+    "aperture_end_mm": 55.63862721458072,
+    "band": [
+     55.01,
+     56.51
+    ],
+    "in_band": true
+   },
+   "I1_R4": {
+    "holds": true,
+    "witness_max_dF_N": 5.0848130621684
+   },
+   "A3_R2R3": {
+    "max_internal_close_N": 2.6489251155024003,
+    "max_internal_dwell_N": 0.8866034046771589,
+    "end_internal_N": 0.6193010987014483
+   },
+   "A4": {
+    "max_apB_change_mm": 0.14480087368387728
+   },
+   "A5": {
+    "max_dFdt_Nps": 18.477424502679924,
+    "max_tau_z_Nm": 0.042688239349104345,
+    "window_samples": 20,
+    "tau_window_samples": 20,
+    "max_tau_z_raw_Nm": 0.06624674136345686
+   },
+   "A7e": {
+    "t_sep": 13.875500000005466,
+    "load_at_sep_N": 1.1405834836617736
+   },
+   "A6": {
+    "steps": 0
+   },
+   "A7_H5": {
+    "load_step_N": 0.8862326358362509,
+    "target_N": 0.88
+   },
+   "A7_R5": {
+    "load_step_N": -0.00489092847424466,
+    "target_N": 0.0
+   }
+  },
+  "fires": []
+ },
+ "phases": {
+  "H0": {
+   "tare_world_N": [
+    0.001,
+    0.028,
+    7.375
+   ],
+   "pen_pad": 0.3909900628041974,
+   "pen_cubie": 0.027070038725482526,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.0250237714603566,
+   "sim_s": 0.4999999999997229,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.0,
+    0.0,
+    7.372
+   ]
+  },
+  "H1": {
+   "final_err_mm": 1.083290843154692,
+   "pen_pad": 0.3896122623935916,
+   "pen_cubie": 0.02721640808663082,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 7.472878276504662,
+   "sim_s": 2.0000000000013785,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.004,
+    -0.001,
+    7.367
+   ]
+  },
+  "H2": {
+   "gripperB_angle_rad": 0.3566628929147168,
+   "pen_pad": 1.03353087892996,
+   "pen_cubie": 0.08629150425711277,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 1.0821089185075927,
+   "sim_s": 1.9085000000023324,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -2.784,
+    1.109,
+    9.197
+   ]
+  },
+  "H3": {
+   "null_tau": {
+    "tau0": -0.037703170683016526,
+    "steps_deg": [],
+    "tau": [],
+    "slope_Nm_per_deg": [],
+    "stopped": "below tolerance"
+   },
+   "pen_pad": 0.6001734828765481,
+   "pen_cubie": 0.0469763870689097,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.8339575974878259,
+   "sim_s": 0.7000000000008555,
+   "min_support": 2,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.224,
+    1.323,
+    9.33
+   ]
+  },
+  "H4": {
+   "gripper_angle_at_release_rad": 0.3513836993585089,
+   "pen_pad": 0.5690786045037621,
+   "pen_cubie": 0.05284517947776409,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.835103600586917,
+   "sim_s": 3.931000000004804,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.0,
+    0.0,
+    8.255
+   ]
+  },
+  "H5": {
+   "pen_pad": 0.5421356083356123,
+   "pen_cubie": 0.04927906970944322,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.49774709985095356,
+   "sim_s": 1.2999999999971834,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.0,
+    0.0,
+    8.255
+   ]
+  },
+  "H6": {
+   "pen_pad": 0.5425876606388899,
+   "pen_cubie": 0.04927819240026928,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.49821001497148015,
+   "sim_s": 0.9999999999976694,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.0,
+    -0.0,
+    8.255
+   ]
+  },
+  "HOLD": {
+   "pen_pad": 0.5464980218754203,
+   "pen_cubie": 0.05037576884847613,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.5003611077105928,
+   "sim_s": 4.999999999988347,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.0,
+    0.0,
+    8.255
+   ]
+  },
+  "T1": {
+   "segments_s": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    5.0044228199709,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "start_dev_rad": 0.0,
+   "pen_pad": 0.5456389184234071,
+   "pen_cubie": 0.049161260923676287,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.5057075644651021,
+   "sim_s": 10.604499999988384,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.0,
+    0.0,
+    8.255
+   ]
+  },
+  "R1": {
+   "cl_err_local_mm": [
+    [
+     0.4632,
+     0.7062,
+     0.8621
+    ],
+    [
+     0.0088,
+     0.0035,
+     0.0245
+    ],
+    [
+     -0.0151,
+     -0.0141,
+     -0.0357
+    ]
+   ],
+   "target_world_mm": [
+    499.473,
+    172.694,
+    300.243
+   ],
+   "pen_pad": 0.5440126441382063,
+   "pen_cubie": 0.04895497774125714,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.5083810914581932,
+   "sim_s": 4.900000000023397,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.0,
+    0.0,
+    8.255
+   ]
+  },
+  "R2": {
+   "gripperA_angle_rad": 0.35081664920797967,
+   "pen_pad": 0.732315887282958,
+   "pen_cubie": 0.0607009049398211,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 1.4832171108181686,
+   "sim_s": 1.9085000000091128,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.219,
+    -0.036,
+    7.951
+   ]
+  },
+  "R3": {
+   "pen_pad": 0.5429038695365149,
+   "pen_cubie": 0.055480570376420665,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 1.4966843469953894,
+   "sim_s": 0.5000000000023874,
+   "min_support": 2,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.371,
+    0.635,
+    7.86
+   ]
+  },
+  "R4": {
+   "gripper_angle_at_release_rad": 0.3553261295446386,
+   "pen_pad": 0.5391171162737357,
+   "pen_cubie": 0.05492714171009228,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 1.502137679513896,
+   "sim_s": 3.939000000018808,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.003,
+    -0.0,
+    7.372
+   ]
+  },
+  "R5": {
+   "pen_pad": 0.39088287008263795,
+   "pen_cubie": 0.03227563973190391,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 5.22013337598289,
+   "sim_s": 1.3000000000062073,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.002,
+    0.001,
+    7.389
+   ]
+  },
+  "R6": {
+   "pen_pad": 0.3919544145016597,
+   "pen_cubie": 0.0322765130330643,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 2.857611494856908,
+   "sim_s": 1.0000000000047748,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    0.001,
+    -0.002,
+    7.373
+   ]
+  },
+  "HOLD2": {
+   "pen_pad": 0.39353440300423836,
+   "pen_cubie": 0.03227927353897273,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0,
+   "track_err_mm": 0.47123235993101914,
+   "sim_s": 5.000000000023874,
+   "min_support": 1,
+   "unsupported_steps": 0,
+   "ft_world_end_N": [
+    -0.0,
+    0.0,
+    7.372
+   ]
+  }
+ },
+ "cube_rel_A_t0_to_H3": {
+  "slip_mm": 0.06659119922782032,
+  "rot_deg": 0.09407778683251045,
+  "delta_mm_in_frame": [
+   0.0085,
+   0.0096,
+   0.0653
+  ]
+ },
+ "cube_rel_B_H2_to_H6": {
+  "slip_mm": 0.04631750752388731,
+  "rot_deg": 0.11555173090777847,
+  "delta_mm_in_frame": [
+   0.0017,
+   -0.0202,
+   -0.0417
+  ]
+ },
+ "cube_rel_B_H6_to_HOLD": {
+  "slip_mm": 0.007910314898314121,
+  "rot_deg": 0.033590715794995576,
+  "delta_mm_in_frame": [
+   0.0029,
+   -0.0014,
+   0.0072
+  ]
+ },
+ "cube_rel_A_R2_to_R6": {
+  "slip_mm": 0.021187471075868287,
+  "rot_deg": 0.08482152716715048,
+  "delta_mm_in_frame": [
+   -0.0119,
+   -0.0054,
+   0.0167
+  ]
+ },
+ "cube_rel_A_t0_to_R6": null,
+ "cube_rel_A_R6_to_HOLD2": {
+  "slip_mm": 0.006573749213137723,
+  "rot_deg": 0.008293644355943368,
+  "delta_mm_in_frame": [
+   -0.0006,
+   -0.0014,
+   0.0064
+  ]
+ },
+ "core_drop_mm": 0.0160931888564253,
+ "layer_offset_U_minus_D_deg": {
+  "t0": -2.672161402388457e-16,
+  "H0": -0.0003293051654768654,
+  "H1": -0.0012488574424281953,
+  "H2": 0.4284606396717892,
+  "H3": 0.4270491191754246,
+  "H4": 0.2533950151552552,
+  "H5": 0.23016599044398686,
+  "H6": 0.21422907643223074,
+  "HOLD": 0.1581010699715871,
+  "T1": 0.1569284069233628,
+  "R1": 0.15701237186151545,
+  "R2": 0.10480062380403385,
+  "R3": 0.09765944951342323,
+  "R4": 0.12238312169939536,
+  "R5": 0.12291707561043161,
+  "R6": 0.12337863834814375,
+  "HOLD2": 0.12537529480777157
+ },
+ "state_valid_before": true,
+ "state_valid_after": true,
+ "state_unchanged": true,
+ "residual_t0_max_deg": 0.7539366351099974,
+ "residual_end_max_deg": 1.1353770655607514,
+ "unsupported_steps_total": 0,
+ "magnets": {
+  "steps": 104783,
+  "steps_without_magnet_force": 0,
+  "force_evaluations": 104786,
+  "sim_steps": 104783,
+  "max_near_tilt_deg": 1.6979999821135947,
+  "near_perpendicular": 0,
+  "clamped_z": 0
+ },
+ "audit_violations": [],
+ "grasp_offset_mm": {
+  "t0": [
+   -0.452,
+   -0.062,
+   1.787
+  ],
+  "H3": [
+   -0.444,
+   -0.053,
+   1.852
+  ],
+  "R6": [
+   1.859,
+   -0.052,
+   0.739
+  ],
+  "HOLD2": [
+   1.858,
+   -0.053,
+   0.746
+  ]
+ },
+ "wall_s": 961.0699093549993
+}

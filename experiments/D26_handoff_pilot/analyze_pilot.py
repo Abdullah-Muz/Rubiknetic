@@ -45,6 +45,11 @@ def trial(r: dict, block: str) -> dict:
     t["return_mm"], t["return_deg"] = rel(r, "cube_rel_A_R2_to_R6")
     t["giver_mm"], t["giver_deg"] = rel(r, "cube_rel_A_t0_to_H3")
     t["roundtrip_mm"], t["roundtrip_deg"] = rel(r, "cube_rel_A_t0_to_R6")
+    t["hold2_mm"], t["hold2_deg"] = rel(r, "cube_rel_A_R6_to_HOLD2")         # P-173 step 1: A alone at the next grasp
+    go = r.get("grasp_offset_mm") or {}
+    t["grasp_offset_mm"] = go
+    t["next_offset_norm_mm"] = None if "HOLD2" not in go else float(np.linalg.norm(go["HOLD2"]))
+    t["next_grasp"] = r.get("next_grasp")
     lo = r.get("layer_offset_U_minus_D_deg") or {}
     t["layer_offset_H3"], t["layer_offset_H6"] = lo.get("H3"), lo.get("H6")
     t["fires"] = sorted({f["rule"] + "@" + f["phase"] for f in fires})
@@ -78,7 +83,7 @@ def mech_ok(t: dict) -> list[str]:
         bad.append("magnets")
     if t["audit_violations"]:
         bad.append("audit violations")
-    for k, lm, ld in (("handoff", 1.0, 2.0), ("return", 1.0, 2.0), ("hold", 1.0, 1.0)):
+    for k, lm, ld in (("handoff", 1.0, 2.0), ("return", 1.0, 2.0), ("hold", 1.0, 1.0), ("hold2", 1.0, 1.0)):
         if t[k + "_mm"] is not None and (t[k + "_mm"] > lm or t[k + "_deg"] > ld):
             bad.append(f"{k} pose")
     if t["resid_end_deg"] is not None and t["resid_end_deg"] > 4.0:
@@ -93,7 +98,7 @@ def main() -> None:
         r = json.loads(f.read_text(encoding="utf-8"))
         block = f.stem.split("_")[-1]
         t = trial(r, block)
-        t["mech_fail"] = mech_ok(t) if block[0] in "AB" else None
+        t["mech_fail"] = mech_ok(t) if block[0] in "ABN" else None
         t["load_ok"] = None if t["load_step_N"] is None else abs(t["load_step_N"] - CUBE_W_N) <= LOAD_TOL_N
         rows.append(t)
     blocks = {}
@@ -108,7 +113,7 @@ def main() -> None:
     for b, ts in sorted(blocks.items()):
         s = {"n": len(ts), "seeds": [t["seed"] for t in ts]}
         for k in ("handoff_mm", "handoff_deg", "hold_mm", "hold_deg", "return_mm", "return_deg", "giver_mm",
-                  "roundtrip_mm", "drop_mm", "resid_end_deg", "a5_tau", "a5_tau_raw", "a5_rate", "a3_end",
+                  "roundtrip_mm", "hold2_mm", "hold2_deg", "next_offset_norm_mm", "drop_mm", "resid_end_deg", "a5_tau", "a5_tau_raw", "a5_rate", "a3_end",
                   "a7e_load", "load_step_N", "wall_s"):
             s[k] = mm([t[k] for t in ts])
         s["growth_deg"] = mm([None if t["resid_end_deg"] is None else t["resid_end_deg"] - t["resid_t0_deg"]
@@ -118,7 +123,7 @@ def main() -> None:
         for t in ts:
             for x in t["fires"]:
                 s["fires"][x] = s["fires"].get(x, 0) + 1
-        if b[0] in "AB":
+        if b[0] in "ABN":
             s["mech_pass"] = sum(not t["mech_fail"] for t in ts)
             s["load_ok"] = sum(bool(t["load_ok"]) for t in ts)
             s["void"] = sum(bool(t["void"]) for t in ts)
@@ -137,7 +142,8 @@ def main() -> None:
     for t in rows:
         print(f"{t['seed']} {t['block']:3s} done={t['completed']} ss={t['safe_stop']} st={t['state_unchanged']} "
               f"uns={t['unsupported']} ho={f3(t['handoff_mm'])}/{f3(t['handoff_deg'])} hold={f3(t['hold_mm'])} "
-              f"ret={f3(t['return_mm'])} rt={f3(t['roundtrip_mm'])} res={f3(t['resid_end_deg'])} "
+              f"ret={f3(t['return_mm'])}/{f3(t['return_deg'])} rt={f3(t['roundtrip_mm'])} h2={f3(t['hold2_mm'])} "
+              f"off={t['grasp_offset_mm'].get('HOLD2')} res={f3(t['resid_end_deg'])} "
               f"lo6={f3(t['layer_offset_H6'])} tau={f3(t['a5_tau'])} load={f3(t['load_step_N'])} "
               f"fires={t['fires']} mech_fail={t['mech_fail']} err={t['harness_error']}")
     for b, s in summ.items():

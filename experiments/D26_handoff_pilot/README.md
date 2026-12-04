@@ -476,3 +476,34 @@ After the pilot's handoff and solo hold, the return stage becomes:
 - **Audit:** the core's offset in A's gripper frame against the nominal geometry (`grasp_offset_mm`), and the cube
   relative to A from R2 to R6 and over HOLD2.
 - Development runs reuse the used reserve 29875–29899 only (`dev_next.sh`, `dev_runs6/`).
+
+### Development results (`FACT`; used reserve 29878, 29881, 29899 one-layer and 29889, 29890 straddle; `dev_runs6/`)
+
+All 5 trials:
+- both handoffs completed; logical state unchanged; 0 unsupported steps; no rule fired (dev2); load step 0.881–0.908 N;
+- the transit started exactly on the plan (A's commanded retreat joints equal the plan's, 0.0 rad); no judged contact;
+- A's closed loop on its encoders reached the target within 0.04 mm (first error 0.46 / 0.71 / 0.86 mm).
+
+| | One-layer (3) | Straddle (2) |
+|---|---|---|
+| A→B handoff, cube vs B | ≤ 0.055 mm / 0.25° | ≤ 0.040 mm / 0.28° |
+| B→A at the next grasp, cube vs A (R2→R6) | ≤ 0.021 mm / 0.085° | 0.227 / 0.239 mm, ≤ 0.13° |
+| A alone at the next grasp, 5 s (HOLD2) | ≤ 0.010 mm | ≤ 0.012 mm |
+| Cubie end max | 0.90–1.14° | 1.00 / 1.37° |
+
+**Cube offset in A's new grip vs D22's nominal geometry** (`grasp_offset_mm`, A's new frame: x = world +x, y = pad
+normal, z = A's approach axis):
+- x 1.06–2.30 mm, y ≤ 0.18 mm, z 0.71–0.90 mm.
+- x matches, trial by trial, the cube's offset along A's G2 axis at t0 (2.21 / 2.40 / 0.99 / 0.72 / 1.79 mm in A's G2
+  frame; 2.30 / 2.24 / 1.44 / 1.06 / 1.86 mm at the new grasp).
+
+`INFERENCE`:
+- The axial offset in A's first grip (the start draw, plus a constant ~0.8 mm by which the P-97 grip seats the cube
+  deeper than D22's nominal geometry) is not observable by A, and it is carried to the next grasp. This is HD's R3.
+- The same ~0.8 mm seat offset appears along A's new axis.
+- For step 2: B's next C1 grasp on U would sit up to ~2.3 mm deeper than nominal, against C1's ±2 mm axial tolerance
+  (P-107). HD's R3 mitigation, a guarded touch with B's F/T, is the candidate.
+
+### Step 1 pilot (fresh block, P-174; seeds assigned before use)
+
+`pilot_next.sh`: N1 one-layer 28100–28109, N2 straddle 28110–28119; outputs in `pilot_next/`. UNSCORED.
