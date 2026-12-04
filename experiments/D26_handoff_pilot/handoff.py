@@ -163,6 +163,16 @@ class Handoff:
         self.arm.ms.install()
         return q1
 
+    def a_fk(self, q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Arm A's gripper-base pose at joints q (arm-A-only model, A's base at the world origin). Robot state only."""
+        mA = H.robot_spec(LY.robot_path()).compile()
+        dA = mujoco.MjData(mA)
+        dA.qpos[[mA.jnt_qposadr[mA.joint(j).id] for j in bm.ARM_JOINTS]] = q
+        mujoco.mj_kinematics(mA, dA)
+        b = mA.body("xarm_gripper_base_link").id
+        self.arm.ms.install()                          # hold.robot_spec uninstalls the magnet callback (P-130)
+        return dA.xpos[b].copy(), dA.xmat[b].reshape(3, 3).copy()
+
     def a_retreat_targets(self) -> np.ndarray:
         """IK for arm A's gripper base moved RETREAT along minus its approach axis, from A's COMMANDED joints."""
         return self.a_ik_local(np.array(self.d.ctrl[self.arm.aA], float), np.array([0.0, 0.0, -RETREAT]))
@@ -201,7 +211,8 @@ class Handoff:
         return self.release(self.arm.gA, self.qgA)
 
 
-PHASES = ["t0", "H0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD", "R1", "R2", "R3", "R4", "R5", "R6", "BACK"]
+PHASES = ["t0", "H0", "H1", "H2", "H3", "H4", "H5", "H6", "HOLD", "R1", "R2", "R3", "R4", "R5", "R6", "BACK", "T1",
+          "HOLD2"]
 K_P_GIVER = 1000.0                                             # HD §2.2 H2: B as giver, N/m, normal to its axis
 GIVER_KP_MODE = "aniso"     # "aniso": K_P_GIVER normal to B's axis only, the default K_P along it (HD §2.2 H2);
                             # "iso": K_P_GIVER in all directions (slice 2's implementation, a deviation from HD)
@@ -223,6 +234,15 @@ NULL_TAU = True             # P-170: H3 nulling of the torque about B's axis (HD
 NULL_TOL, NULL_PROBE_DEG, NULL_MAX_STEP_DEG, NULL_ITERS = 0.05, 0.25, 2.0, 3
 HOLDS = {"c1": 0.014, "straddle": 0.025}                       # B's insertion (TU.INSERTION_U; G2 / G2-7 two_layer)
 EXT_OFF, EXT_ROT_DEG = 0.002, 2.0                              # HD §6.3 blocks A2/B2
+# P-173 step 1 (HD §6.6 (1)): the return goes to FIXED's next grasp (A enters R, pads on B/F), after a transit planned
+# offline by transit.py (results/transit_plan.json). None = the pilot's return to the same grasp.
+NEXT_GRASP = None
+TRANSIT_RATE = 0.8                                             # rad/s, the fastest joint of each transit segment
+NEXT_SEEDS_OK = (29875, 29899)                                 # development on the used reserve (P-173)
+
+
+def load_plan() -> dict:
+    return json.loads((HERE / "results" / "transit_plan.json").read_text(encoding="utf-8"))
 
 
 def extended_draw(seed: int) -> dict:
@@ -258,6 +278,8 @@ def install_whole_cube_rotation(rot_deg_xyz) -> None:
 def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str = "g2",
         delta_deg: float | None = None) -> dict:
     assert SEEDS_OK[0] <= seed <= SEEDS_OK[1], seed
+    if NEXT_GRASP is not None:
+        assert NEXT_SEEDS_OK[0] <= seed <= NEXT_SEEDS_OK[1], seed
     assert fault in FAULTS, fault
     assert hold in HOLDS and start_mode in ("g2", "extended"), (hold, start_mode)
     SQR.SQ.clear()
@@ -275,7 +297,7 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
     rec = {"seed": seed, "fault": fault, "start_draw": start, "t0": t0rec, "void": bool(t0rec["void_reasons"]),
            "hold": hold, "start_mode": start_mode, "delta_deg": delta_deg,
            "signals_thresholds": SG.ACTIVE, "giver_kp_mode": GIVER_KP_MODE, "regrasp": REGRASP, "null_tau": NULL_TAU,
-           "ff_axial_mm": FF_AXIAL * 1e3 if REGRASP == "clff" else 0.0}
+           "ff_axial_mm": FF_AXIAL * 1e3 if REGRASP == "clff" else 0.0, "next_grasp": NEXT_GRASP}
     if rec["void"]:
         return rec
     h = Handoff(arm)
@@ -475,6 +497,64 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
             out["cl_err_local_mm"] = errs
         return out
 
+    plan = load_plan() if NEXT_GRASP is not None else None
+
+    def t1():                                         # A's transit (offline plan; joint-space segments, A open)
+        wps = [np.array(w) for w in plan["chosen"]["waypoints"]]
+        seg = []
+        q = np.array(d.ctrl[arm.aA], float)
+        for w in wps:
+            T = max(0.3, float(np.max(np.abs(w - q))) / TRANSIT_RATE)
+            h.move_A(w, T)
+            seg.append(T)
+            q = w
+        h.step(arm.secs(0.5))
+        return {"segments_s": seg, "start_dev_rad": float(np.max(np.abs(wps[0] - np.array(plan["qA_retreat"]))))}
+
+    def next_target():
+        """A's target at the next grasp, from robot state only: A's H3 gripper pose composed with the nominal transform
+        from the G2 grasp to the next grasp (D22 geometry), carried by B's measured gripper motion since H3."""
+        RA0n, pA0n = np.array(plan["RA_g2"]), np.array(plan["pA_g2"])
+        R1n, p1n = np.array(plan["chosen"]["R_grasp"]), np.array(plan["chosen"]["p_grasp"])
+        R_rel, p_rel = RA0n.T @ R1n, RA0n.T @ (p1n - pA0n)
+        pA0, RA0 = kin["A_H3"]
+        R1, p1 = RA0 @ R_rel, pA0 + RA0 @ p_rel
+        (pB0, RB0), (pB1, RB1) = kin["B_H3"], (d.xpos[arm.bodyB].copy(), d.xmat[arm.bodyB].reshape(3, 3).copy())
+        Rm = RB1 @ RB0.T
+        return Rm @ (p1 - pB0) + pB1, Rm @ R1
+
+    def a_ik_world(q0, p, R):                         # IK for a world gripper pose, expressed in the frame at q0
+        dq = h.a_fk(q0)
+        return h.a_ik_local(q0, dq[1].T @ (p - dq[0]), dq[1].T @ R)
+
+    def r1_next():                                    # approach the next grasp (open), then CL on A's encoders
+        p1, R1 = next_target()
+        q_app = a_ik_world(np.array(plan["chosen"]["q_app"]), p1 - TA.APPROACH * R1[:, 2], R1)
+        h.move_A(q_app, 1.0)
+        h.step(arm.secs(0.3))
+        q = q_app
+        for s_ in np.linspace(0, 1, 6)[1:]:          # Cartesian approach along A's axis (5 IK steps, 1 s)
+            pt = p1 - (1 - s_) * TA.APPROACH * R1[:, 2]
+            q = a_ik_world(q, pt, R1)
+            h.move_A(q, 0.2)
+        h.step(arm.secs(1.0))
+        errs = []
+        for _ in range(CL_ITERS):
+            pm, Rm_ = d.xpos[arm.baseA].copy(), d.xmat[arm.baseA].reshape(3, 3).copy()   # A's encoders (FK)
+            e_loc, eR = Rm_.T @ (p1 - pm), Rm_.T @ R1
+            errs.append((e_loc * 1e3).round(4).tolist())
+            q = h.a_ik_local(np.array(d.ctrl[arm.aA], float), e_loc, eR)
+            h.move_A(q, 0.3)
+            h.step(arm.secs(0.5))
+        pm = d.xpos[arm.baseA].copy()
+        errs.append((d.xmat[arm.baseA].reshape(3, 3).T @ (p1 - pm) * 1e3).round(4).tolist())
+        kin["A_next"] = (p1, R1)
+        return {"cl_err_local_mm": errs, "target_world_mm": (p1 * 1e3).round(3).tolist()}
+
+    def hold2():                                      # A holds the cube alone at the next grasp
+        h.step(arm.secs(HOLD_S))
+        return {}
+
     def r2():                                         # B softens, A force-closes at the G2 rate
         if GIVER_KP_MODE == "aniso":
             ax = (arm.pB_pre - arm.pB_grasp) / np.linalg.norm(arm.pB_pre - arm.pB_grasp)
@@ -568,7 +648,10 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
                     run_phase(name, fn)
                 completed = True
                 if RETURN and delta_deg is None:
-                    for name, fn in (("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6)):
+                    stage = ((("T1", t1), ("R1", r1_next)) if NEXT_GRASP is not None else (("R1", r1),))
+                    stage += (("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6))
+                    stage += ((("HOLD2", hold2),) if NEXT_GRASP is not None else ())
+                    for name, fn in stage:
                         run_phase(name, fn)
             else:
                 rec["safe_stop"] = {"reason": "A2/I1 failed twice", "t": float(d.time)}
@@ -593,7 +676,9 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
         "cube_rel_A_t0_to_H3": dpose("t0", "H3", "A"),
         "cube_rel_B_H2_to_H6": dpose("H2", "H6", "B"),
         "cube_rel_B_H6_to_HOLD": dpose("H6", "HOLD", "B"),
-        "cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"), "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A"),
+        "cube_rel_A_R2_to_R6": dpose("R2", "R6", "A"),
+        "cube_rel_A_t0_to_R6": dpose("t0", "R6", "A") if NEXT_GRASP is None else None,
+        "cube_rel_A_R6_to_HOLD2": dpose("R6", "HOLD2", "A"),
         "core_drop_mm": float((z0 - d.xpos[arm.core][2]) * 1e3),
         "layer_offset_U_minus_D_deg": layer_off,
         "state_valid_before": bool(obs0.valid), "state_valid_after": bool(obs1.valid),
@@ -603,13 +688,22 @@ def run(seed: int, fault: str | None = None, hold: str = "c1", start_mode: str =
         "magnets": arm.magnet_stats(),
         "audit_violations": list(getattr(arm.sim, "violations", []) or []),
     })
+    if NEXT_GRASP is not None and "R6" in poses:
+        # audit: the core's offset in A's gripper frame at the next grasp vs the nominal D22 geometry (cube centre)
+        R1n, p1n = np.array(plan["chosen"]["R_grasp"]), np.array(plan["chosen"]["p_grasp"])
+        C = np.array([TR.L / 2, 0.0, TR.HC])
+        nom1 = R1n.T @ (C - p1n)
+        RA0n, pA0n = np.array(plan["RA_g2"]), np.array(plan["pA_g2"])
+        nom0 = RA0n.T @ (C - pA0n)
+        rec["grasp_offset_mm"] = {ph: ((poses[ph]["A"][0] - (nom1 if ph in ("R6", "HOLD2") else nom0)) * 1e3)
+                                  .round(3).tolist() for ph in ("t0", "H3", "R6", "HOLD2") if ph in poses}
     rec["_trace"] = np.array(h.trace)
     rec["_signals"] = h.mon.export()
     return rec
 
 
 def main() -> None:
-    global GIVER_KP_MODE, REGRASP, NULL_TAU
+    global GIVER_KP_MODE, REGRASP, NULL_TAU, NEXT_GRASP
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", default=str(HERE / "runs"))
@@ -621,9 +715,11 @@ def main() -> None:
     ap.add_argument("--start", default="g2", choices=["g2", "extended"])
     ap.add_argument("--delta", type=float, default=None)
     ap.add_argument("--no-null", action="store_true", help="disable P-170 torque nulling (slice-4 behaviour)")
+    ap.add_argument("--next", default=None, choices=["R"], help="P-173: B->A at FIXED's next grasp (A enters R)")
     a = ap.parse_args()
     GIVER_KP_MODE, REGRASP = a.giver_kp, a.regrasp
     NULL_TAU = not a.no_null
+    NEXT_GRASP = a.next
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()

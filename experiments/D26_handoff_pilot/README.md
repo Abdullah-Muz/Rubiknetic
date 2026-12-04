@@ -427,3 +427,52 @@ Mechanics on all 55 A/B trials:
 - negative contact-made offsets leave about 0.53° against the 0.5° realignment signal.
 
 Neither was tuned. Both are for the user to decide on.
+
+## Step 1 (P-173; HD §6.6 (1)): B→A at FIXED's next grasp
+
+**Target:** the D22 FIXED-coax tour, step 2. B holds the cube by its C1 grasp entering U, and A takes `COAX-p97:n+y:y+z`
+(entering R, pads on the B and F faces; after this, L is turnable by B).
+
+### Transit plan (`transit.py`; static kinematics, D22's scene and code imported read-only; `results/transit_plan.json`)
+
+- Candidates:
+  - the direct joint-space line from A's retreat pose to the new approach pose;
+  - "via" paths: a Cartesian move away from the retreat pose (−x, +z or −x+z, 80 mm), a joint-space swing to 80 mm
+    outside the new approach pose, then a Cartesian move in.
+  - Both 180° roll variants of the grasp, up to 3 IK postures each.
+- Clearances are measured to 60 mm (as D22 `clearance.py`), against B at its grasp for both holds (one-layer 14 mm,
+  straddle 25 mm).
+- **Blocking classes** as D22: arm–arm, robot–table, self, robot–cube. B's finger-mesh hulls touching the cube are
+  reported, not blocking, as in D22.
+
+Results (`FACT`):
+- The direct paths collide (A sweeps through the cube, −6 to −16 mm).
+- Pulling back along −x folds arm A into itself (self −14 mm); −x+z leaves 9.9 mm of self clearance.
+- **Chosen: lift 80 mm (+z), swing, then in along A's new axis.** Grasp variant `y+z`, joint margin 72.0°.
+  - Minimum clearance on the transit: 19.1 mm (robot–cube with the straddle; 29.3 mm with the one-layer hold).
+    Arm–arm ≥ 60 mm, self ≥ 26.9 mm.
+  - The swing segment moves J5 by 4.0 rad (wrist re-orientation); total joint travel 0.5–4.1 rad per joint.
+- Checks at the new grasp:
+
+| Check | One-layer hold | Straddle |
+|---|---|---|
+| A's approach (open), arm–arm / robot–cube | ≥ 23.4 / 14.0 mm | ≥ 19.8 / 14.0 mm |
+| Both closed, arm–arm | 23.4 mm | 19.8 mm |
+| B open, then retreating 40 mm along +x, arm–arm | 13.3 mm | **9.1 mm** |
+| B open / retreating, self–B | 15.8 mm | 19.3 mm |
+
+### Simulation (`handoff.py --next R`)
+
+After the pilot's handoff and solo hold, the return stage becomes:
+- **T1:** A's transit along the planned waypoints (joint space, fastest joint at 0.8 rad/s, A open).
+- **R1:** A's approach.
+  - The target comes from robot state only: A's H3 gripper pose composed with the nominal transform from the G2 grasp
+    to the next grasp (D22 geometry), and carried by B's measured gripper motion since H3.
+  - A moves to the approach pose (IK warm-started from the plan), then in along its axis in 5 Cartesian steps, then
+    two closed-loop corrections on its own encoders (as `cl`). No feed-forward at the new grasp.
+- **R2–R6:** as the pilot's return. B is soft normal to its axis, A closes, dwell, B's ramped release, B back to its
+  pre-grasp.
+- **HOLD2:** A holds the cube alone for 5 s.
+- **Audit:** the core's offset in A's gripper frame against the nominal geometry (`grasp_offset_mm`), and the cube
+  relative to A from R2 to R6 and over HOLD2.
+- Development runs reuse the used reserve 29875–29899 only (`dev_next.sh`, `dev_runs6/`).

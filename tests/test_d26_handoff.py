@@ -193,6 +193,7 @@ def test_controller_paths_never_name_cube_state():
     F = _funcs(tree)
     ctrl = ["h0", "h1", "h2", "h3", "h4", "h5", "h6", "hold", "r1", "r2", "r3", "r4", "r5", "r6", "back",
             "roll_layer", "tau_now", "null_tau", "install_whole_cube_rotation", "extended_draw",
+            "t1", "next_target", "a_ik_world", "r1_next", "hold2", "a_fk", "load_plan",
             "move_A", "release", "release_A", "a_ik_local", "a_retreat_targets"]
     for name in ctrl:
         assert name in F, name
