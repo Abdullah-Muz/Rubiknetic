@@ -621,6 +621,30 @@ Remedy (classical, robot state only): after closing, re-zero B's impedance targe
 - **A1-track** fired at every B grasp in these runs: the move to the pre-grasp was inside H1. Since `17fd04d` it is a
   separate phase.
 
+### Development: full tours after the pad-axis fix (29899 one-layer, 29889 straddle; `tour_dev3/`; `FACT`)
+
+- **Both tours completed all 10 handoffs and the final hold.**
+  - No judged contact (arm–arm, non-pad, table or stand) in any phase; no unsupported steps; no aborts.
+  - Logical state unchanged; magnets present (max near tilt 1.9°).
+  - Cubie residual at the end: 0.96° (one-layer), 0.82° (straddle); every stage ≤1.35°.
+- **Cube slip relative to the receiver:**
+  - B receiving: 0.02–0.08 mm;
+  - A receiving: 0.02–0.06 mm (one-layer), 0.04–0.30 mm (straddle).
+- Online A2/I1 passed at every grasp; A7 load step whenever B received: 0.86–0.93 N (target 0.88 N).
+- **World drift over the tour:** the core ends 3.3–3.6 mm from C in world y and z (one-layer [0.40, 3.35, −3.57] mm;
+  straddle [0.77, 3.22, −3.35] mm). This is the R3 axial offset building up across A's ±y receives and the carry;
+  no stage lost the grasp. `INFERENCE`: a guarded touch (or a stage-wise target correction from A's own encoders)
+  is needed before turns (step 3) are added.
+- **Robot-signal rules (log-only), on clean handoffs:**
+  - A7e at handoffs 3 and 9 (B receiving while A's pads are on the world-z faces; see `tour_dev2/` above).
+  - A1-track at handoffs 3 and 9 in the one-layer tour (inside H1 after the separate P1 phase; same handoffs as A7e).
+  - A6 at handoff 6 in both tours, and A3-end at handoff 6 in the straddle tour. Handoff 6 is the first A receive
+    after the carry, where B gives from the world-z faces (B rolled 90°). A6 tests B's F/T z with B's aperture over
+    59 mm, calibrated with B's pads on the world-y faces. `INFERENCE` (not verified): grasp-dependent, like A7e; the
+    slip at handoff 6 is 0.04–0.06 mm.
+  - No A5 fires (rate up to 18.5 N/s; tau ≤0.08 N·m on 0.1 s means).
+- The fix is confirmed on these two reserve seeds; the first pilot batch below ran with the same code.
+
 ### Step 2 pilot, first batch (fresh block, P-174; assigned before use)
 
 `pilot_tour.sh`: T1 one-layer 28120–28121, T2 straddle 28122–28123; outputs in `pilot_tour/`. These start before the
