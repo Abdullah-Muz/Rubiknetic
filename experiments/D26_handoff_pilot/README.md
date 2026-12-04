@@ -651,3 +651,19 @@ Remedy (classical, robot state only): after closing, re-zero B's impedance targe
 `tour_dev3/` check of the fix completes (time). If that check fails, these runs are reported as failed, not rerun on the
 same seeds.
 
+Results (`FACT`; 28120 one-layer, 28122 straddle; `analyze_tour.py pilot_tour`; the tour_dev3 check passed first):
+
+- **Both tours completed all 10 handoffs and the final hold.**
+  - No judged contact, no unsupported steps, no aborts; logical state unchanged; magnets present (max near tilt 1.8°).
+  - Cubie residual at the end: 0.86° / 0.78°.
+- **Cube slip relative to the receiver:**
+  - B receiving: 0.02–0.07 mm;
+  - A receiving: 0.02–0.05 mm (one-layer), 0.12–0.31 mm (straddle).
+- Online A2/I1 passed at every grasp; A7 load step whenever B received: 0.87–0.92 N.
+- World offset of the core at the final hold: [0.94, 3.15, −3.61] mm / [0.67, 3.27, −3.31] mm (as in `tour_dev3/`).
+- **Robot-signal rules (log-only), all on clean handoffs:**
+  - A5-rate at handoff 1 of 28120 (20.1 N/s): the same false-alarm class as the pilot's A1 block.
+  - A7e at handoffs 3 and 9 (both tours), A1-track at 3 and 9 (one-layer), A6 and A3-end at handoff 6 (straddle).
+  - Same pattern as `tour_dev3/`.
+- Not yet run: 28121 (one-layer) and 28123 (straddle), from the same assigned block.
+
