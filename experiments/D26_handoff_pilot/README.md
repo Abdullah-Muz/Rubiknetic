@@ -781,3 +781,64 @@ B starts its release there with 2.2–3.3 N horizontal (mostly along B's axis) a
 other receives, the horizontal force is 0.2–2.3 N and the vertical force is under 1.7 N. `INFERENCE`: A's close at that
 grasp clamps the cube off where B holds it (A's target error at the first grasp after the carry); to be checked on
 reserve seeds before any control change.
+
+**P-176:** dev3 approved with the A5-rate limit at 25 N/s, effective from step 3 and not retroactive. Step-2
+development runs stay on dev2 (`ACTIVE`). The 25 N/s limit is to be confirmed on the first fresh seeds before any scored
+use.
+
+### Receiver feedback (P-176 (1)-(2); reserve 29899, 29878 one-layer, 29889, 29890 straddle; `tour_dev6/`)
+
+**Cause found in the tour_dev5 traces (`FACT`):** each receiver's close moves the cube about 1 mm along the receiver's
+approach axis relative to the receiver. The trace columns are the core in each gripper frame.
+- B's close (H1→H2): +0.85 to +2.0 mm along B's approach. A holds the cube still; B is compliant and moves.
+- A's close (R1→R2): +0.5 to +1.6 mm along A's approach. B is compliant and moves with the cube (the core in B's frame
+  is unchanged).
+- The giver's encoders see this; the receiver's nominal grasp geometry does not, so it became the "unobservable"
+  in-grip offset of the drift slice.
+- During the giver's release, the cube does not move in the receiver's grip (≤0.06 mm).
+
+A second cause, of the tour_dev5 straddle contact (`FACT`): A's re-centre before handoff 1 moved the cube +0.76 mm
+in world x (toward B) on both seeds. A's estimate at t0 used the plan's start pose (FK of `qA_start`), which differs
+from A's measured start pose by 0.81 mm along A's approach (`cinA_t0_minus_plan_nominal_mm`).
+
+**Change (`tour.py`, `FUSE`; robot state only; `--no-fuse` gives tour_dev5's behaviour):**
+- Each arm keeps an estimate of the cube centre in its own gripper frame.
+- `fuse`: while both arms hold the cube (after the receiver's close and dwell, before the giver's release), the
+  receiver's estimate becomes the giver's estimate (giver's FK plus the giver's in-grip estimate) in the receiver's
+  measured frame. The component along the receiver's pad axis is set to its nominal, because its pads centre the cube
+  there.
+- A's estimate at t0: the nominal cube centre C in A's measured gripper frame.
+- A's re-centre before a receive by B leaves out world x (B's approach axis). B's own re-centre corrects x.
+- The holder's re-centre uses its estimate. A new audit per stage: the estimate minus the true core (not used by the
+  controller).
+
+**Results (`FACT`):** all four tours completed 10/10 handoffs and the hold. State unchanged; no unsupported steps; no
+judged contact (the 29889 straddle arm–arm contact is gone); no re-centre skipped; cubie residual at the end ≤0.82 deg.
+
+| Seed | End world offset, dev5 → dev6 | Estimate error at the end | Max estimate error over the stages | After the last re-centre (z10) |
+|---|---|---|---|---|
+| 29899 one-layer | 2.80 → 1.27 mm | 0.40 mm | 1.15 mm | 0.12 mm |
+| 29889 straddle | 1.64 → 1.49 mm | 0.67 mm | 0.79 mm | 0.50 mm |
+| 29878 one-layer | — → 1.36 mm | 0.85 mm | 1.60 mm | 0.67 mm |
+| 29890 straddle | — → 1.70 mm | 1.13 mm | 1.13 mm | 0.92 mm |
+
+- The estimate now follows the cube: its error along y and z is ≤0.4 mm at every stage.
+- What remains is mostly along world x, the cube's offset at t0 from the start draw (0.1–1.4 mm). No pad axis in this
+  tour is along world x (A's pads: z, z, y, z, z; B's: y, y, z, y, y), so it is never measured. It does not grow.
+- The end offset (the hold, with no re-centre after handoff 10) adds A's last close: ~1.1 mm along world y. A's estimate
+  holds that shift, so a re-centre before the next action (a turn in step 3) would remove it. Not run yet: the expected
+  end offset is the estimate error, 0.4–1.1 mm (`INFERENCE`).
+- After the last re-centre (z10) the world offset is under 1 mm on 4/4 seeds. Before the carry it is not: the start
+  offset along x keeps the post-re-centre offset at up to 2.0 mm (29878, z3). The carry turns the cube 180 deg, after
+  which the post-re-centre offsets are 0.12-1.40 mm.
+
+**Monitor under dev3 (log-only, `FACT`):**
+- A3-end at handoff 6 is gone (it fired in tour_dev5 29889). This supports the `INFERENCE` that it came from A's
+  target error at the first grasp after the carry.
+- **New:** A5-tau at handoff 3 on 3/4 tours (0.114, 0.138, 0.212 N·m against 0.1; same seeds in tour_dev5: 0.042, 0.083).
+  - On 29899 the torque nulling at H3 (P-170) overshot: −0.055 → −0.172 N·m on its third step.
+  - On 29889 and 29890 the torque was small before the release (−0.015, −0.023 N·m; no nulling steps). Cause not found.
+  - The cube did not move in B's grip at that handoff (≤0.01 mm).
+- A7e at handoffs 5 and 7 on 4/4 tours (also on tour_dev5 29889 handoff 5). dev3 was calibrated on tour_dev3, which had
+  no re-centre.
+- A5-rate up to 21.7 N/s (handoff 7, one-layer), below the 25 N/s limit.
