@@ -679,7 +679,8 @@ with A's nominal pad axis at that grasp.
     cube until B's grip has sagged. B carries the weight only at A apertures 57.3–58.0 mm (reserve seeds, 9 cases).
   - Separation point 58.5 mm for a vertical pad axis; 57.0 mm otherwise (unchanged).
 - **A6:** aperture gate 60.0 mm (was 59.0).
-  - At handoff 6 (A enters n−x, along B's axis) B starts its release with ~2 N of axial preload.
+  - At handoff 6 (A enters n−x; the first A grasp after the carry, B's pads on the world-z faces), B starts its
+    release carrying 1.8–2.3 N vertically (world z; the cube weighs 0.88 N).
   - The decaying transient exceeds 0.5 N up to B aperture 59.25 mm (reserve), after B's pads have left the cube.
   - At every other handoff, |dFz| stays ≤0.36 N once B has opened.
 - **A1-track:** judged from 1.5 s into H1 (was 1.0 s, the end of the approach motion).
@@ -709,6 +710,7 @@ tour_dev2 handoffs (code before the pad-axis fix) keep A1-track and A7e fires. T
 pads were wrong at handoffs 5 and 7.
 
 **Not a threshold matter:** A3-end at handoff 6 in the straddle tours (end internal force >3 N; dev 29889, pilot 28122).
-It has the same cause as the A6 transient: A's close at n−x pushes the cube along B's axis, where B is stiff.
-`INFERENCE`: B should be soft along its axis during A's close at that grasp. This is a control change, to be tested on
-reserve seeds.
+B starts its release there with 2.2–3.3 N horizontal (mostly along B's axis) and 1.8–2.3 N vertical force. At A's
+other receives, the horizontal force is 0.2–2.3 N and the vertical force is under 1.7 N. `INFERENCE`: A's close at that
+grasp clamps the cube off where B holds it (A's target error at the first grasp after the carry); to be checked on
+reserve seeds before any control change.
