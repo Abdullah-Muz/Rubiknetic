@@ -25,6 +25,8 @@ def main() -> None:
     d = HERE / (sys.argv[1] if len(sys.argv) > 1 else "tour_dev2")
     out = {}
     for f in sorted(d.glob("tour_*.json")):
+        if f.name == "tour_summary.json":
+            continue
         tag = f.stem[len("tour_"):]
         r = json.loads(f.read_text(encoding="utf-8"))
         row = {k: r.get(k) for k in ("seed", "hold", "rezero", "handoffs_completed", "safe_stop", "state_unchanged",

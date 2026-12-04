@@ -665,7 +665,18 @@ Results (`FACT`; 28120 one-layer, 28122 straddle; `analyze_tour.py pilot_tour`; 
   - A5-rate at handoff 1 of 28120 (20.1 N/s): the same false-alarm class as the pilot's A1 block.
   - A7e at handoffs 3 and 9 (both tours), A1-track at 3 and 9 (one-layer), A6 and A3-end at handoff 6 (straddle).
   - Same pattern as `tour_dev3/`.
-- Not yet run: 28121 (one-layer) and 28123 (straddle), from the same assigned block.
+- **28121 (one-layer) and 28123 (straddle), run 2026-12-04 with the same code (no re-centre; P-175 (1)):** both
+  completed all 10 handoffs and the final hold.
+  - No judged contact, no unsupported steps, state unchanged; cubie residual at the end 0.95° / 0.74°.
+  - Slip relative to the receiver: B 0.01–0.06 mm; A 0.03–0.05 mm (one-layer), 0.11–0.29 mm (straddle).
+  - A7 load step 0.87–0.91 N; world offset at the final hold [0.62, 3.30, −3.63] / [−0.26, 3.15, −3.34] mm.
+  - Robot-signal rules: A5-rate at handoff 1 of 28121 (21.6 N/s, the A1-block class); A5-tau at handoff 3 of 28123
+    (0.108 N·m on 0.1 s means, limit 0.1); otherwise the same pattern as 28120/28122.
+- **Step 2 pilot block, all four tours (`FACT`):** 40/40 handoffs and 4/4 carries completed, with no judged contact,
+  no unsupported steps, no safety stop, and the state unchanged.
+  - The world drift by the end of the tour is the same on all four (3.2–3.6 mm), which the drift slice addresses.
+  - Monitor (log-only), 40 handoffs: dev2 fires A7e 8, A1-track 4, A3-end 2, A5-rate 2, A6 2, A5-tau 1.
+  - Under the dev3 proposal: A3-end 2, A5-rate 2, A5-tau 1 (`reeval_thresholds.py`).
 
 
 ### Drift slice (P-175 (2); reserve seeds 29899 one-layer, 29889 straddle)
@@ -729,7 +740,7 @@ Re-evaluation (`FACT`; rule fires by group):
 | Group | dev2 | dev3 |
 |---|---|---|
 | tour_dev3 handoffs (20, current code) | A1-track 2, A3-end 1, A6 2, A7e 4 | A3-end 1 |
-| pilot_tour handoffs (20; check) | A1-track 2, A3-end 1, A5-rate 1, A6 1, A7e 4 | A3-end 1, A5-rate 1 |
+| pilot_tour handoffs (40; check) | A1-track 4, A3-end 2, A5-rate 2, A5-tau 1, A6 2, A7e 8 | A3-end 2, A5-rate 2, A5-tau 1 |
 | single handoffs, clean (35 reserve, 75 pilot) | unchanged | unchanged |
 | faults F1–F5 (5 reserve, 10 pilot) | — | same fires as dev2 (no detection lost) |
 
