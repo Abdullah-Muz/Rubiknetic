@@ -109,7 +109,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             ro.poses(d)[1]))))}
 
     # ---- B receives (A->B) -------------------------------------------------------------------------------------
-    def b_receive(k, nomA):
+    def b_receive(k, nomA, pad_axis):
         tgt = pBn + (cube_from_A(nomA) - C)
         pre = tgt + APPROACH * np.array([1.0, 0, 0])
         out = {"B_target_offset_mm": ((tgt - pBn) * 1e3).round(3).tolist()}
@@ -121,7 +121,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
                 arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
                 h.step(1)
             h.step(arm.secs(0.3))
-            return {}
+            return {"pads": set_B_pads(pad_axis)}
 
         def h1():
             p0 = arm.p_d.copy()
@@ -179,6 +179,24 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         run_phase(f"H5_{k}", h5)
         run_phase(f"H6_{k}", lambda: (h.step(arm.secs(1.0)), {})[1])
         return out, True
+
+    def set_B_pads(axis):
+        """D22 tour: B's pad normal along world y (n+x:y+y) or world z (n+x:y+z, tour step 6). B rolls J7 by 90 deg at
+        its pre-grasp if its pad normal (its own FK) is not along the axis; the sense is checked on its own FK."""
+        ax = np.array({"y": [0, 1.0, 0], "z": [0, 0, 1.0]}[axis])
+        n0 = d.xmat[arm.bodyB].reshape(3, 3)[:, 1].copy()
+        if abs(n0 @ ax) > 0.99:
+            return {"rolled_deg": 0.0, "pad_normal": n0.round(4).tolist()}
+        roll_B(90.0, 1.5)
+        h.step(arm.secs(0.5))
+        n1 = d.xmat[arm.bodyB].reshape(3, 3)[:, 1]
+        rolled = 90.0
+        if abs(n1 @ ax) < 0.99:
+            roll_B(-180.0, 2.0)
+            h.step(arm.secs(0.5))
+            rolled = -90.0
+            n1 = d.xmat[arm.bodyB].reshape(3, 3)[:, 1]
+        return {"rolled_deg": rolled, "pad_normal": n1.round(4).tolist(), "ok": bool(abs(n1 @ ax) > 0.99)}
 
     def roll_B(deg, T):
         dl = np.radians(deg)
@@ -300,21 +318,8 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             h.step(arm.secs(1.0))
             return {}
 
-        def b_reroll():                              # B rolls 90 deg so that its pads face the world-z faces
-            R0 = d.xmat[arm.bodyB].reshape(3, 3).copy()
-            roll_B(90.0, 1.5)
-            h.step(arm.secs(0.5))
-            R1 = d.xmat[arm.bodyB].reshape(3, 3)
-            ok = abs(R1[:, 1] @ np.array([0, 0, 1.0])) > 0.99    # pad normal now along world z (B's own FK)
-            if not ok:
-                roll_B(-180.0, 2.0)
-                h.step(arm.secs(0.5))
-                R1 = d.xmat[arm.bodyB].reshape(3, 3)
-            return {"pad_normal_world": R1[:, 1].round(4).tolist(), "R0_pad_normal": R0[:, 1].round(4).tolist()}
-
         run_phase("C1_park", park)
         run_phase("C2_carry", turn)
-        run_phase("C3_reroll", b_reroll)
 
     def mark_stage(k, holder, nom):
         pn, Rn = nom
@@ -334,8 +339,9 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     try:
         run_phase("H0", lambda: (h.step(arm.secs(0.5)), h.mon.take_tare("H0"), {})[2])
         mark_stage(0, "A", nominal_A(0))
-        seq = [("B", 0), ("A", 0), ("B", 1), ("A", 1), ("carry", None), ("B", "carry"), ("A", 2), ("B", 2), ("A", 3),
-               ("B", 3), ("A", 4)]
+        # B entries carry B's pad axis (D22 tour: y, y, then z after the carry (step 6), then y, y)
+        seq = [("B", "y"), ("A", 0), ("B", "y"), ("A", 1), ("carry", None), ("B", "z"), ("A", 2), ("B", "y"),
+               ("A", 3), ("B", "y"), ("A", 4)]
         nomA = nominal_A(0)
         for item, arg in seq:
             if item == "carry":
@@ -347,7 +353,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             if k > stop_after:
                 break
             if item == "B":
-                out, ok = b_receive(k, nomA)
+                out, ok = b_receive(k, nomA, arg)
                 logs[k] = out
                 if not ok:
                     rec["safe_stop"] = {"k": k, "reason": "A2/I1 failed", "t": float(d.time)}

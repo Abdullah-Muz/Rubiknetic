@@ -592,3 +592,37 @@ cube in the world by B's target error.
 Remedy (classical, robot state only): after closing, re-zero B's impedance target to B's measured gripper position
 (`REZERO`, on in `tour.py`; `--no-rezero` restores the first-half behaviour). Full 10-handoff tours with it:
 `dev_tour_full.sh`, `tour_dev2/`.
+
+### Development: full tours with the re-zero (29899 one-layer, 29889 straddle; `tour_dev2/`; `analyze_tour.py`; `FACT`)
+
+- **Handoffs 1–7 and the carry: clean on both.** Cube slip relative to the receiver:
+  - B receiving: 0.03–0.13 mm;
+  - A receiving: 0.02–0.07 mm (one-layer), 0.18–0.27 mm (straddle).
+- Online A2/I1 passed at every B grasp; load step 0.85–0.90 N whenever B held.
+- **Handoff 8 (A takes +y again) failed on both.**
+  - Arm–arm contact from A's close (R2_8) onwards.
+  - The cube was pushed 10.9 / 28.6 mm in A's grip; 126 / 405 unsupported steps; cubies up to 5.3°.
+  - Handoff 9: B's online A2/I1 failed on both attempts, so the run ended in a **safety stop** (no hidden reset; state
+    unchanged).
+- **Root cause (bug in `tour.py`):** after the carry, B rolls 90° so that its pads face the world-z faces (D22 tour step
+  6). D22's step 8 has them back on the world-y faces, but the code never rolled B back. At handoff 8, A's pads (on the
+  world-z faces) came down onto B's.
+- **Fix:** before each grasp, B sets its pad axis for that stage (y, y, z, y, y), on its own kinematics, at its pre-grasp
+  (`set_B_pads`). Rerun: `tour_dev3/`.
+- **Re-zero effect on the world drift:** after handoff 1, the world offset in y is 0.54 / 0.50 mm (1.22 / 1.01 mm
+  without). A's receive at −y still moves the cube about +1.5 mm along A's axis, and the core sits 1.4–1.5 mm deeper in
+  A's grip (the closing-pad drag seen in slice 3).
+- **A7e (log-only)** fired at handoffs 3, 5 and 7 (B receiving, while A's pads are horizontal, on the world-z faces).
+  - A7e's separation point (A's aperture > 57 mm) was calibrated with A's pads vertical.
+  - With horizontal pads, A's lower pad still supports the cube from below as it opens.
+  - `INFERENCE`: A7e needs a grasp-dependent separation point; it is not a load loss (the A7 load step at H5 is
+    0.85–0.90 N).
+- **A1-track** fired at every B grasp in these runs: the move to the pre-grasp was inside H1. Since `17fd04d` it is a
+  separate phase.
+
+### Step 2 pilot, first batch (fresh block, P-174; assigned before use)
+
+`pilot_tour.sh`: T1 one-layer 28120–28121, T2 straddle 28122–28123; outputs in `pilot_tour/`. These start before the
+`tour_dev3/` check of the fix completes (time). If that check fails, these runs are reported as failed, not rerun on the
+same seeds.
+

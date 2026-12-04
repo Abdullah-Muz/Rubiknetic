@@ -2,7 +2,7 @@
 # D26 step 2 development: full tours (10 handoffs + carry) with B's target re-zero; used reserve seeds; tour_dev2/
 D=/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot
 P=/home/fwdev/.venvs/rubiknetic/bin/python
-O=$D/tour_dev2
+O=$D/${OUT:-tour_dev2}
 cd $D
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 mkdir -p $O $D/logs
