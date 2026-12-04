@@ -667,3 +667,48 @@ Results (`FACT`; 28120 one-layer, 28122 straddle; `analyze_tour.py pilot_tour`; 
   - Same pattern as `tour_dev3/`.
 - Not yet run: 28121 (one-layer) and 28123 (straddle), from the same assigned block.
 
+
+### Monitor recalibration (P-175 (3); `PROPOSAL`: threshold set `dev3` in `signals.py`, NOT active)
+
+Set on reserve-seed data only; the pilot rows are a check. Reproduce with `python reeval_thresholds.py` (every logged
+export, dev2 vs dev3). Exports recorded before the new sample key `padA_z` (A's pad axis, from A's own FK) are evaluated
+with A's nominal pad axis at that grasp.
+
+- **A7e:** the separation point depends on A's pad orientation.
+  - With A's pad axis vertical (pads on the cube's top and bottom faces: handoffs 3 and 9), A's lower pad supports the
+    cube until B's grip has sagged. B carries the weight only at A apertures 57.3–58.0 mm (reserve seeds, 9 cases).
+  - Separation point 58.5 mm for a vertical pad axis; 57.0 mm otherwise (unchanged).
+- **A6:** aperture gate 60.0 mm (was 59.0).
+  - At handoff 6 (A enters n−x, along B's axis) B starts its release with ~2 N of axial preload.
+  - The decaying transient exceeds 0.5 N up to B aperture 59.25 mm (reserve), after B's pads have left the cube.
+  - At every other handoff, |dFz| stays ≤0.36 N once B has opened.
+- **A1-track:** judged from 1.5 s into H1 (was 1.0 s, the end of the approach motion).
+  - B's tracking lag peaks about 0.2 s after the motion ends and then decays (handoffs 3 and 9, one-layer: 3.05 mm at
+    1.2 s, 2.2 mm at 1.5 s, 1.2 mm at 2.0 s).
+  - A blocked approach leaves a persistent error, which the later window still sees.
+- **A5-rate:** unchanged, because reserve data does not support a change. Clean B receives (`FACT`):
+
+  | Seeds | Clean B receives | Max | Above 20 N/s |
+  |---|---|---|---|
+  | Reserve (dev) | 61 | 18.9 N/s | 0 |
+  | Pilot | 85 | 24.2 N/s | 6 (1 above 22) |
+
+  It caught no fault in the pilot: its one fault-trial fire (F2, 20.8 N/s) is within the clean spread. Decision for the
+  user.
+
+Re-evaluation (`FACT`; rule fires by group):
+
+| Group | dev2 | dev3 |
+|---|---|---|
+| tour_dev3 handoffs (20, current code) | A1-track 2, A3-end 1, A6 2, A7e 4 | A3-end 1 |
+| pilot_tour handoffs (20; check) | A1-track 2, A3-end 1, A5-rate 1, A6 1, A7e 4 | A3-end 1, A5-rate 1 |
+| single handoffs, clean (35 reserve, 75 pilot) | unchanged | unchanged |
+| faults F1–F5 (5 reserve, 10 pilot) | — | same fires as dev2 (no detection lost) |
+
+tour_dev2 handoffs (code before the pad-axis fix) keep A1-track and A7e fires. There the approach was inside H1, and B's
+pads were wrong at handoffs 5 and 7.
+
+**Not a threshold matter:** A3-end at handoff 6 in the straddle tours (end internal force >3 N; dev 29889, pilot 28122).
+It has the same cause as the A6 transient: A's close at n−x pushes the cube along B's axis, where B is stiff.
+`INFERENCE`: B should be soft along its axis during A's close at that grasp. This is a control change, to be tested on
+reserve seeds.

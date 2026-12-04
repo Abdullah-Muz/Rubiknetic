@@ -58,9 +58,31 @@ THRESHOLDS = {
         "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
         "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0,
     },
+    # dev3 (PROPOSAL after D26 step 2, P-175 (3); NOT active; reserve-seed data only): dev2 plus
+    # - A7e's separation point depends on arm A's pad orientation (A's own FK, sample key padA_z = |world-z component
+    #   of A's pad axis|). Pad axis vertical (padA_z > 0.7: pads on the cube's top and bottom faces): A's lower pad
+    #   supports the cube until B's grip has sagged, so B carries the weight only at A apertures 57.3-58.0 mm
+    #   (tour_dev2/3, handoffs 3 and 9; 9 cases); separation point 58.5 mm. Pad axis horizontal: 57.0 mm unchanged.
+    # - A6's aperture gate 60.0 mm (was 59.0): at handoff 6 of the tour (A enters n-x, along B's axis) B carries an
+    #   axial preload of ~2 N into its release; the decaying transient exceeds 0.5 N up to B aperture 59.25 mm on
+    #   reserve seeds (tour_dev3), after B's pads have left the cube.
+    # - A1-track judged from 1.5 s into H1 (was 1.0 s, the end of the approach motion): B's tracking lag peaks ~0.2 s
+    #   after the motion ends and decays (tour_dev3 handoffs 3 and 9, one-layer: 3.05 mm at 1.2 s, 2.2 mm at 1.5 s,
+    #   1.2 mm at 2.0 s); a blocked approach leaves a persistent error, which the later window still sees.
+    # - A5-rate unchanged (reserve-seed clean max 18.9 N/s on 61 B receives; the 20 N/s limit clears them).
+    "dev3": {
+        "band": {"apB": (54.68, 56.18), "apA": (55.01, 56.51)},
+        "a1_dF": 2.0, "a1_track": 3.0, "a1_track_after_s": 1.5,
+        "witness": 0.3,
+        "a3_peak": 8.0, "a3_peak_in_close": False, "a3_end": 3.0,
+        "a4": 0.3,
+        "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
+        "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0, "a7e_sep_ap_vert_mm": 58.5,
+        "a6_ap_mm": 60.0,
+    },
 }
 ACTIVE = "dev2"
-KEYS = ("t", "f", "tau", "apA", "apB", "track_mm")
+KEYS = ("t", "f", "tau", "apA", "apB", "track_mm", "padA_z")
 
 
 class Monitor:
@@ -96,7 +118,9 @@ class Monitor:
         # "f" in the world frame (z vertical, xy horizontal); "tau" in the sensor frame (tau_z = about the tool axis)
         return {"t": float(d.time), "f": R @ f, "tau": np.array(t),
                 "apA": self.aperture_mm(self.h.qgA), "apB": self.aperture_mm(self.h.qgB),
-                "track_mm": float(np.linalg.norm(arm.p_d - d.xpos[arm.bodyB]) * 1e3)}
+                "track_mm": float(np.linalg.norm(arm.p_d - d.xpos[arm.bodyB]) * 1e3),
+                # |world-z component of arm A's pad axis| (A's gripper frame column 1), from A's own kinematics
+                "padA_z": float(abs(d.xmat[arm.baseA].reshape(3, 3)[2, 1]))}
 
     def tick(self, phase: str) -> None:
         if self.k % self.every == 0:
@@ -139,6 +163,8 @@ class Monitor:
         out = {}
         for ph, S in self.samples.items():
             for k in KEYS:
+                if k not in S[0]:
+                    continue
                 out[f"{ph}|{k}"] = np.array([s[k] for s in S])
         out["tare"] = self.tare if self.tare is not None else np.full(3, np.nan)
         return out
@@ -160,8 +186,9 @@ def samples_from_export(z) -> tuple[dict, np.ndarray]:
     return out, (None if np.isnan(tare).any() else tare)
 
 
-def evaluate(S: dict, tare, th: dict) -> dict:
-    """All rules on logged samples (causal). Returns stats per rule and the list of rules that would fire."""
+def evaluate(S: dict, tare, th: dict, padA_z: float | None = None) -> dict:
+    """All rules on logged samples (causal). Returns stats per rule and the list of rules that would fire.
+    padA_z: A's pad-axis z component for exports recorded before the padA_z sample key existed (nominal grasp)."""
     fires: list[dict] = []
 
     def fire(rule, phase, t, value, limit):
@@ -244,11 +271,15 @@ def evaluate(S: dict, tare, th: dict) -> dict:
     # A first version (separation = +0.5 mm from the release start) fired on every clean trial: pad decompression.
     if "H4" in S:
         apA, t, fz = arr("H4", "apA"), arr("H4", "t"), arr("H4", "f")[:, 2] - tare[2]
-        i = np.flatnonzero(apA > th["a7e_sep_ap_mm"])
+        pz = float(arr("H4", "padA_z")[0]) if "padA_z" in S["H4"][0] else padA_z
+        sep = th["a7e_sep_ap_mm"]
+        if "a7e_sep_ap_vert_mm" in th and pz is not None and pz > 0.7:
+            sep = th["a7e_sep_ap_vert_mm"]
+        i = np.flatnonzero(apA > sep)
         if i.size:
             j = i[0]
             load = float(fz[max(0, j - 3):j + 1].mean())
-            st["A7e"] = {"t_sep": float(t[j]), "load_at_sep_N": load}
+            st["A7e"] = {"t_sep": float(t[j]), "load_at_sep_N": load, "sep_ap_mm": sep, "padA_z": pz}
             if load < CUBE_W_N - th["a7_tol"]:
                 fire("A7e", "H4", t[j], load, f"{CUBE_W_N}+-{th['a7_tol']}")
         else:
@@ -256,10 +287,10 @@ def evaluate(S: dict, tare, th: dict) -> dict:
     # A6 (R4, B giver)
     if "R4" in S:
         ap, fz = arr("R4", "apB"), arr("R4", "f")[:, 2] - tare[2]
-        bad = (ap > 59.0) & (np.abs(fz) > 0.5)
+        bad = (ap > th.get("a6_ap_mm", 59.0)) & (np.abs(fz) > 0.5)
         st["A6"] = {"steps": int(bad.sum())}
         if bad.any():
-            fire("A6", "R4", None, int(bad.sum()), "ap>59 & |dFz|>0.5")
+            fire("A6", "R4", None, int(bad.sum()), f"ap>{th.get('a6_ap_mm', 59.0)} & |dFz|>0.5")
     # A7 (H5 end: B holds alone; R5 end: B free)
     for ph, target in (("H5", CUBE_W_N), ("R5", 0.0)):
         if ph in S:
