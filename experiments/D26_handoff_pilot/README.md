@@ -508,6 +508,22 @@ normal, z = A's approach axis):
 
 `pilot_next.sh`: N1 one-layer 28100–28109, N2 straddle 28110–28119; outputs in `pilot_next/`. UNSCORED.
 
+**Result** (`FACT`; 20/20 run; `pilot_next/pilot_summary.json` from `analyze_pilot.py pilot_next`; max / median):
+
+| Block | n | Mechanics | A→B, cube vs B | B→A at R, cube vs A | A alone at R, 5 s | Offset in A's new grip (norm) | Cubie end (growth) | Rules (dev2, log-only) |
+|---|---|---|---|---|---|---|---|---|
+| N1 one-layer | 10 | 10/10 | 0.059 / 0.037 mm, ≤ 0.42° | 0.048 / 0.020 mm, ≤ 0.13° | ≤ 0.013 mm, ≤ 0.025° | 2.64 / 1.82 mm | ≤ 1.17° (≤ 0.46°) | A5-rate ×2 (24.2, 20.9 N/s) |
+| N2 straddle | 10 | 10/10 | 0.096 / 0.057 mm, ≤ 0.39° | 0.250 / 0.198 mm, ≤ 0.12° | ≤ 0.013 mm, ≤ 0.038° | 3.64 / 2.15 mm | ≤ 1.30° (≤ 0.69°) | none |
+
+All 20 trials:
+- both handoffs completed; logical state unchanged; 0 unsupported steps; 0 judged contacts; magnets valid;
+- load step within 0.88 ± 0.3 N; online A2/I1 passed.
+
+The offset in A's new grip lies mainly along world x: 0.7–3.5 mm in x; 0.03–0.21 mm along the pad normal; 0.50–1.03 mm
+along A's axis. This is the R3 carry-over found in development. The straddle trials carry more (up to 3.54 mm).
+
+A5-rate on the one-layer hold again reaches its limit: median 17.9 N/s, and 2/10 above 20 (P-172: 2/30 in A1).
+
 ## Step 2 (P-173; HD §6.6 (2)): the chained FIXED-coax tour without turns
 
 ### Plan (`tour_plan.py`; static kinematics; `results/tour_plan.json`)
