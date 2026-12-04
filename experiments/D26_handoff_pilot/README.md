@@ -595,11 +595,12 @@ Remedy (classical, robot state only): after closing, re-zero B's impedance targe
 
 ### Development: full tours with the re-zero (29899 one-layer, 29889 straddle; `tour_dev2/`; `analyze_tour.py`; `FACT`)
 
-- **Handoffs 1–7 and the carry: clean on both.** Cube slip relative to the receiver:
+- Runs 29878 (one-layer) and 29890 (straddle) were added: the same pattern on all 4.
+- **Handoffs 1–7 and the carry: clean on all 4.** Cube slip relative to the receiver:
   - B receiving: 0.03–0.13 mm;
   - A receiving: 0.02–0.07 mm (one-layer), 0.18–0.27 mm (straddle).
 - Online A2/I1 passed at every B grasp; load step 0.85–0.90 N whenever B held.
-- **Handoff 8 (A takes +y again) failed on both.**
+- **Handoff 8 (A takes +y again) failed on all 4** (29878: slip 10.6 mm; 29890: 30.5 mm; same contact pattern).
   - Arm–arm contact from A's close (R2_8) onwards.
   - The cube was pushed 10.9 / 28.6 mm in A's grip; 126 / 405 unsupported steps; cubies up to 5.3°.
   - Handoff 9: B's online A2/I1 failed on both attempts, so the run ended in a **safety stop** (no hidden reset; state
