@@ -26,6 +26,7 @@ if [ "$1" = "--list" ]; then jobs; jobs | wc -l; exit 0; fi
 mkdir -p $O $D/logs
 one() {
   s=$1; b=$2; shift 2
+  if ls $O/handoff_${s}_*$b.json > /dev/null 2>&1; then echo "$s $b skipped (record exists)"; return; fi
   $P $D/handoff.py --seed $s --out $O --tag $b "$@" > $D/logs/pilot_${s}_$b.log 2>&1
   echo "$s $b exit=$? $(grep -h HANDOFF_DONE $D/logs/pilot_${s}_$b.log | cut -c1-160)"
 }

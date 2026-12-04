@@ -376,3 +376,54 @@ dev1? As frozen (raw samples), the straddle and δ blocks sit at the 0.1 N·m li
   (0.205–0.227 N·m). (`analyze_dev.py dev_runs` fails on slice 1–2 records, which predate the pose-delta fields.)
 - Pilot: `pilot.sh` (65 trials, 8 workers, `pilot_runs/`); `bash pilot.sh --list` prints the seed → block table.
   Configuration: P-169 + P-170 + P-171. Margin crossings are reported, not tuned.
+
+## Pilot results (65 trials, 29810–29874; configuration P-169 + P-170 + P-171; 2026-12-03)
+
+Records: `pilot_runs/` (`handoff_*`, `signals_*`, `trace_*`); summary `pilot_runs/pilot_summary.json` from
+`analyze_pilot.py`. All runs used thresholds `dev2`.
+- The run was interrupted once by the host (Windows memory pressure) after 45 trials, with no records written by the
+  in-flight trials. It was resumed on the same seeds; `pilot.sh` skips seeds that already have a record.
+- Wall time: about 700 s per trial (one-layer and straddle), 300–420 s for F1, F5 and A3 (no return stage).
+
+### Per block (`FACT`; max / median)
+
+| Block | n | Mechanics pass (HD §6.4 (1)) | Handoff vs B, mm / ° | Solo hold, mm | Return vs A, mm | Round trip vs A, mm | Cubie end, ° (growth) | Rules fired (log-only) |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 15 | 15/15 | 0.067 / 0.359 | 0.011 | 0.088 | 0.124 / 0.080 | 1.074 (0.464) | A5-rate ×2 (20.2, 21.3 N/s) |
+| A2 | 10 | 10/10 | 0.059 / 0.425 | 0.014 | 0.089 | 0.151 / 0.115 | 1.065 (0.546) | A5-rate ×1 (21.4 N/s) |
+| A3 | 5 | 5/5 | 0.047 / 0.913 | 0.007 | — | — | 1.122 (0.346) | none |
+| B1 | 15 | 15/15 | 0.097 / 0.336 | 0.007 | 0.242 | 0.725 / 0.558 | 1.190 (0.342) | none |
+| B2 | 10 | 10/10 | 0.076 / 0.377 | 0.008 | 0.233 | 0.812 / 0.584 | 1.382 (0.674) | A5-tau ×1 (0.111 N·m mean) |
+
+Mechanics on all 55 A/B trials:
+- handoff completed; logical state unchanged; 0 unsupported steps; 0 judged contacts; magnets valid (0 steps without
+  force, near-pair tilt ≤ 1.80°, no perpendicular pair); no void start; no audit violations;
+- online A2 and I1 passed on every trial; no trial was blocked;
+- cube pose limits met everywhere: handoff and return ≤ 0.10 mm and ≤ 0.91° (limit 1 mm / 2°); solo hold ≤ 0.014 mm
+  and ≤ 0.12° (limit 1 mm / 1°); every cubie ≤ 1.38° at the end (limit 4°); largest growth 0.674° (G2's 1.064°).
+
+### Pass signals (HD §6.4, `PROPOSAL`s)
+
+1. **A1 + B1:** all mechanical checks pass, 30/30. **"0 aborts fired" is not met: 2/30.** A5-rate fired, log-only, on
+   A1 29815 (20.2 N/s) and 29822 (21.3 N/s) against the 20 N/s limit. B1 had none.
+   - A5-rate on the one-layer hold sits at the limit across the pilot: median 17.2 N/s in A1 and 18.7 in A2, against
+     8.5 in B1. Development had shown a maximum of 17.7 N/s (thin margin, slice 3).
+2. **A2 + B2 (reported):** mechanics 20/20. One A5-rate (A2 29826, 21.4 N/s) and one A5-tau (B2 29855, 0.111 N·m on
+   the 0.1 s mean; raw 0.133).
+3. **A3:** 3/5 realign to ≤ 0.5° within the settle. **δ = −2° (29836) leaves −0.542° and δ = −4° (29838) leaves
+   −0.532°**; +2°, +4° and +6° leave 0.265°, 0.205° and −0.030°. Reported as a finding: negative offsets keep a stable
+   residual of about 0.5° (development, δ = −4°: −0.44°).
+4. **Faults:**
+   - F1: 2/2 blocked by A2/I1 before H4, then SAFE_STOP. ✔
+   - F5: 2/2 flagged offline (5402 and 5387 unsupported steps; drop 30 mm) and online by A7e 0.057 s and 0.044 s after
+     the loss (≤ 0.2 s ✔). HD's A7 at the end of H5 comes 6.0 s after the loss.
+   - F2 (reported): handoff completed on both trials; A5-rate fired once (20.8 N/s).
+   - F3 (reported): handoff completed on both trials; no rule fired.
+   - F4 (reported): both offsets were seen by A3-end (4.12 and 3.08 N against 3 N). 3.08 N is a thin margin.
+5. **Load step:** 55/55 A/B trials within 0.88 ± 0.3 N (0.829–0.915 N). ✔
+
+`INFERENCE`: the handoff mechanics passed on every A and B trial. The signals side has two open items:
+- A5-rate on the one-layer hold runs at about 86–93 % of its limit at the median, so false alarms there are expected;
+- negative contact-made offsets leave about 0.53° against the 0.5° realignment signal.
+
+Neither was tuned. Both are for the user to decide on.
