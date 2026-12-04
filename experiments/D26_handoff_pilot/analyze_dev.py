@@ -71,7 +71,7 @@ def main() -> None:
                 print(f"   {name}: fires {row['rules'][name]['fires']}")
                 print(f"      first: {row['rules'][name]['first_fire']}")
         if "rules" in row:
-            print(f"   dev1 stats: {json.dumps(row['rules']['dev1_stats'], default=float)[:900]}")
+            print(f"   {SG.ACTIVE} stats: {json.dumps(row['rules'][SG.ACTIVE + '_stats'], default=float)[:900]}")
 
 
 if __name__ == "__main__":

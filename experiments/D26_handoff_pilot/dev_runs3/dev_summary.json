@@ -13,6 +13,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.8719064201928425,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.022,
    "rot_deg": 0.081,
@@ -179,7 +184,9 @@
     "A5": {
      "max_dFdt_Nps": 25.909789885971357,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -247,7 +254,79 @@
     "A5": {
      "max_dFdt_Nps": 12.766466364285971,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
+    },
+    "A7e": {
+     "t_sep": 13.64050000000518,
+     "load_at_sep_N": 1.1854277454104478
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8819502468625311,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.008026163496444028,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5399795927515397,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240834
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.177172251980735,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.441928250353342
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.371156382676146,
+     "max_internal_dwell_N": 2.913259770605851,
+     "end_internal_N": 1.7232465366140126
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.50077451081103,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.045471797989138
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 6.938453455520812,
+     "max_internal_dwell_N": 2.0470125155958545,
+     "end_internal_N": 1.0429784989419741
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13052014802062217
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.766466364285971,
+     "max_tau_z_Nm": 0.029031033579599047,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -281,6 +360,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.7842079258330483,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.022,
    "rot_deg": 0.081,
@@ -447,7 +531,9 @@
     "A5": {
      "max_dFdt_Nps": 25.909789885971357,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -515,7 +601,79 @@
     "A5": {
      "max_dFdt_Nps": 12.766466364285971,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
+    },
+    "A7e": {
+     "t_sep": 13.64050000000518,
+     "load_at_sep_N": 1.1854277454104478
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8819502468625311,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.011992402641275213,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5399795927515397,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240834
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.177172251980735,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.441928250353342
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.371156382676146,
+     "max_internal_dwell_N": 2.913259770605851,
+     "end_internal_N": 1.7232465366140126
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.53022271845628,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.145923062916393
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.044788249037997,
+     "max_internal_dwell_N": 3.164345700463217,
+     "end_internal_N": 2.0448001446189505
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13052014802062217
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.766466364285971,
+     "max_tau_z_Nm": 0.029031033579599047,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -556,6 +714,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.856908363617839,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.022,
    "rot_deg": 0.081,
@@ -722,7 +885,9 @@
     "A5": {
      "max_dFdt_Nps": 25.909789885971357,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -790,7 +955,79 @@
     "A5": {
      "max_dFdt_Nps": 12.766466364285971,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
+    },
+    "A7e": {
+     "t_sep": 13.64050000000518,
+     "load_at_sep_N": 1.1854277454104478
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8819502468625311,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.012317165081617176,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5399795927515397,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240834
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.177172251980735,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.441928250353342
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.371156382676146,
+     "max_internal_dwell_N": 2.913259770605851,
+     "end_internal_N": 1.7232465366140126
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.52330052438292,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.401967877027293
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.3465168608638045,
+     "max_internal_dwell_N": 3.0878077812810307,
+     "end_internal_N": 2.082597123579305
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13052014802062217
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.766466364285971,
+     "max_tau_z_Nm": 0.029031033579599047,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -831,6 +1068,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9848390275443363,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.022,
    "rot_deg": 0.081,
@@ -997,7 +1239,9 @@
     "A5": {
      "max_dFdt_Nps": 25.909789885971357,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -1065,7 +1309,79 @@
     "A5": {
      "max_dFdt_Nps": 12.766466364285971,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
+    },
+    "A7e": {
+     "t_sep": 13.64050000000518,
+     "load_at_sep_N": 1.1854277454104478
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8819502468625311,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.018930162149947805,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5399795927515397,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240834
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.177172251980735,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.441928250353342
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.371156382676146,
+     "max_internal_dwell_N": 2.913259770605851,
+     "end_internal_N": 1.7232465366140126
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.53376291144379,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.243333105069066
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.076223145429208,
+     "max_internal_dwell_N": 3.1131189144992093,
+     "end_internal_N": 2.1890073000384405
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13052014802062217
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.766466364285971,
+     "max_tau_z_Nm": 0.029031033579599047,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -1106,6 +1422,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9855624952439326,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.022,
    "rot_deg": 0.081,
@@ -1272,7 +1593,9 @@
     "A5": {
      "max_dFdt_Nps": 25.909789885971357,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -1340,7 +1663,79 @@
     "A5": {
      "max_dFdt_Nps": 12.766466364285971,
      "max_tau_z_Nm": 0.0543857909723171,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0543857909723171
+    },
+    "A7e": {
+     "t_sep": 13.64050000000518,
+     "load_at_sep_N": 1.1854277454104478
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8819502468625311,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.018922409813582952,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5399795927515397,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240834
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.177172251980735,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.441928250353342
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.371156382676146,
+     "max_internal_dwell_N": 2.913259770605851,
+     "end_internal_N": 1.7232465366140126
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.54928567503726,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.293794552862215
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.126842601071762,
+     "max_internal_dwell_N": 3.053495568124495,
+     "end_internal_N": 2.191471086041389
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13052014802062217
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.766466364285971,
+     "max_tau_z_Nm": 0.029031033579599047,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0543857909723171
     },
     "A7e": {
      "t_sep": 13.64050000000518,
@@ -1374,6 +1769,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.8927982175466435,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.011,
    "rot_deg": 0.079,
@@ -1540,7 +1940,9 @@
     "A5": {
      "max_dFdt_Nps": 36.40924903680715,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -1608,7 +2010,79 @@
     "A5": {
      "max_dFdt_Nps": 11.888744859384875,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
+    },
+    "A7e": {
+     "t_sep": 13.625500000005161,
+     "load_at_sep_N": 1.2129798927662803
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8789461312585471,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.00958383969394827,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5318972621639961,
+     "max_track_mm_all": 7.472337951844151,
+     "max_track_mm_judged": 2.1752583592409804
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.16523855927201,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.805673321780116
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.72839547654553,
+     "max_internal_dwell_N": 3.322096478920291,
+     "end_internal_N": 1.796918472053581
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.55654267284131,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.503223803570663
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.474142976983782,
+     "max_internal_dwell_N": 3.406859110728746,
+     "end_internal_N": 2.3851092132958502
+    },
+    "A4": {
+     "max_apB_change_mm": 0.12503875095725903
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.888744859384875,
+     "max_tau_z_Nm": 0.036886366004701146,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -1649,6 +2123,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9279865398736807,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.011,
    "rot_deg": 0.079,
@@ -1815,7 +2294,9 @@
     "A5": {
      "max_dFdt_Nps": 36.40924903680715,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -1883,7 +2364,79 @@
     "A5": {
      "max_dFdt_Nps": 11.888744859384875,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
+    },
+    "A7e": {
+     "t_sep": 13.625500000005161,
+     "load_at_sep_N": 1.2129798927662803
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8789461312585471,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.00968031763779198,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5318972621639961,
+     "max_track_mm_all": 7.472337951844151,
+     "max_track_mm_judged": 2.1752583592409804
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.16523855927201,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.805673321780116
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.72839547654553,
+     "max_internal_dwell_N": 3.322096478920291,
+     "end_internal_N": 1.796918472053581
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.550032842066926,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.766263909274643
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.73483661883557,
+     "max_internal_dwell_N": 3.340742397794263,
+     "end_internal_N": 2.415411500536751
+    },
+    "A4": {
+     "max_apB_change_mm": 0.12503875095725903
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.888744859384875,
+     "max_tau_z_Nm": 0.036886366004701146,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -1924,6 +2477,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9081320199601758,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.011,
    "rot_deg": 0.079,
@@ -2090,7 +2648,9 @@
     "A5": {
      "max_dFdt_Nps": 36.40924903680715,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -2158,7 +2718,79 @@
     "A5": {
      "max_dFdt_Nps": 11.888744859384875,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
+    },
+    "A7e": {
+     "t_sep": 13.625500000005161,
+     "load_at_sep_N": 1.2129798927662803
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8789461312585471,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.02910348918946415,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5318972621639961,
+     "max_track_mm_all": 7.472337951844151,
+     "max_track_mm_judged": 2.1752583592409804
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.16523855927201,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.805673321780116
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.72839547654553,
+     "max_internal_dwell_N": 3.322096478920291,
+     "end_internal_N": 1.796918472053581
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.557178966956926,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.4131884031663695
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.295818468480086,
+     "max_internal_dwell_N": 3.2037530607980678,
+     "end_internal_N": 2.482423268303793
+    },
+    "A4": {
+     "max_apB_change_mm": 0.12503875095725903
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.888744859384875,
+     "max_tau_z_Nm": 0.036886366004701146,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -2199,6 +2831,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9062635168072178,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.011,
    "rot_deg": 0.079,
@@ -2365,7 +3002,9 @@
     "A5": {
      "max_dFdt_Nps": 36.40924903680715,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -2433,7 +3072,79 @@
     "A5": {
      "max_dFdt_Nps": 11.888744859384875,
      "max_tau_z_Nm": 0.0684307666361651,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.0684307666361651
+    },
+    "A7e": {
+     "t_sep": 13.625500000005161,
+     "load_at_sep_N": 1.2129798927662803
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8789461312585471,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.029114225306891228,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5318972621639961,
+     "max_track_mm_all": 7.472337951844151,
+     "max_track_mm_judged": 2.1752583592409804
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.16523855927201,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.805673321780116
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.72839547654553,
+     "max_internal_dwell_N": 3.322096478920291,
+     "end_internal_N": 1.796918472053581
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.57264568931542,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.408846713756247
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.291357605862776,
+     "max_internal_dwell_N": 3.145569441846921,
+     "end_internal_N": 2.440620544071571
+    },
+    "A4": {
+     "max_apB_change_mm": 0.12503875095725903
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.888744859384875,
+     "max_tau_z_Nm": 0.036886366004701146,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.0684307666361651
     },
     "A7e": {
      "t_sep": 13.625500000005161,
@@ -2467,6 +3178,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9137697343147916,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.018,
    "rot_deg": 0.067,
@@ -2633,7 +3349,9 @@
     "A5": {
      "max_dFdt_Nps": 28.08808351864014,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -2701,7 +3419,79 @@
     "A5": {
      "max_dFdt_Nps": 11.757304553985229,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
+    },
+    "A7e": {
+     "t_sep": 13.635500000005173,
+     "load_at_sep_N": 1.1848888808853708
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8823942246425505,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.033108095036785024,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5528071442753612,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18051331063298,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 9.032758898087424
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.988760232656022,
+     "max_internal_dwell_N": 3.196270171110666,
+     "end_internal_N": 1.8492461872090815
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.53010739782544,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.366853888420439
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.29496467129619,
+     "max_internal_dwell_N": 3.2297016884350596,
+     "end_internal_N": 2.1825862592474907
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13812406754706075
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.757304553985229,
+     "max_tau_z_Nm": 0.033137882618006514,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -2742,6 +3532,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.917272385237472,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.018,
    "rot_deg": 0.067,
@@ -2908,7 +3703,9 @@
     "A5": {
      "max_dFdt_Nps": 28.08808351864014,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -2976,7 +3773,79 @@
     "A5": {
      "max_dFdt_Nps": 11.757304553985229,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
+    },
+    "A7e": {
+     "t_sep": 13.635500000005173,
+     "load_at_sep_N": 1.1848888808853708
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8823942246425505,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.033469047660331874,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5528071442753612,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18051331063298,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 9.032758898087424
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.988760232656022,
+     "max_internal_dwell_N": 3.196270171110666,
+     "end_internal_N": 1.8492461872090815
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.52701496800378,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.739472541412606
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.7401927611940895,
+     "max_internal_dwell_N": 3.3380129061992396,
+     "end_internal_N": 2.3358156281026115
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13812406754706075
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.757304553985229,
+     "max_tau_z_Nm": 0.033137882618006514,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -3017,6 +3886,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9424101543733395,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.018,
    "rot_deg": 0.067,
@@ -3183,7 +4057,9 @@
     "A5": {
      "max_dFdt_Nps": 28.08808351864014,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -3251,7 +4127,79 @@
     "A5": {
      "max_dFdt_Nps": 11.757304553985229,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
+    },
+    "A7e": {
+     "t_sep": 13.635500000005173,
+     "load_at_sep_N": 1.1848888808853708
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8823942246425505,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.04871642965535372,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5528071442753612,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18051331063298,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 9.032758898087424
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.988760232656022,
+     "max_internal_dwell_N": 3.196270171110666,
+     "end_internal_N": 1.8492461872090815
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.53857197948153,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.392366746912308
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.254268367874257,
+     "max_internal_dwell_N": 3.225243441373041,
+     "end_internal_N": 2.424727033385977
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13812406754706075
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.757304553985229,
+     "max_tau_z_Nm": 0.033137882618006514,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -3292,6 +4240,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9348634832883627,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.018,
    "rot_deg": 0.067,
@@ -3458,7 +4411,9 @@
     "A5": {
      "max_dFdt_Nps": 28.08808351864014,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -3526,7 +4481,79 @@
     "A5": {
      "max_dFdt_Nps": 11.757304553985229,
      "max_tau_z_Nm": 0.055781215598644934,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.055781215598644934
+    },
+    "A7e": {
+     "t_sep": 13.635500000005173,
+     "load_at_sep_N": 1.1848888808853708
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8823942246425505,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.04870777875556964,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5528071442753612,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18051331063298,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 9.032758898087424
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.988760232656022,
+     "max_internal_dwell_N": 3.196270171110666,
+     "end_internal_N": 1.8492461872090815
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.55492138884707,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.407268830415746
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.268723794690498,
+     "max_internal_dwell_N": 3.267264682024797,
+     "end_internal_N": 2.4492001233022425
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13812406754706075
+    },
+    "A5": {
+     "max_dFdt_Nps": 11.757304553985229,
+     "max_tau_z_Nm": 0.033137882618006514,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.055781215598644934
     },
     "A7e": {
      "t_sep": 13.635500000005173,
@@ -3560,6 +4587,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.8543532527888881,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.029,
    "rot_deg": 0.089,
@@ -3726,7 +4758,9 @@
     "A5": {
      "max_dFdt_Nps": 47.09664054598159,
      "max_tau_z_Nm": 0.06876283806333014,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06876283806333014
     },
     "A7e": {
      "t_sep": 13.655500000005198,
@@ -3794,7 +4828,79 @@
     "A5": {
      "max_dFdt_Nps": 12.219266161888495,
      "max_tau_z_Nm": 0.06876283806333014,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06876283806333014
+    },
+    "A7e": {
+     "t_sep": 13.655500000005198,
+     "load_at_sep_N": 1.1771946242726639
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.89808447154165,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.009185448885394187,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5004685995312419,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.175258359240873
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18953720423505,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.110126888431731
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.057057875393154,
+     "max_internal_dwell_N": 2.296727553338519,
+     "end_internal_N": 1.6921418795737146
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.51261212013735,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.687279666566754
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.580261052642923,
+     "max_internal_dwell_N": 2.1150355252464386,
+     "end_internal_N": 1.2742553890456785
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13784608295886613
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.219266161888495,
+     "max_tau_z_Nm": 0.043490468139504565,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.06876283806333014
     },
     "A7e": {
      "t_sep": 13.655500000005198,
@@ -3835,6 +4941,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9534991168311666,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.029,
    "rot_deg": 0.089,
@@ -4001,7 +5112,9 @@
     "A5": {
      "max_dFdt_Nps": 47.09664054598159,
      "max_tau_z_Nm": 0.06876283806333014,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06876283806333014
     },
     "A7e": {
      "t_sep": 13.655500000005198,
@@ -4069,7 +5182,79 @@
     "A5": {
      "max_dFdt_Nps": 12.219266161888495,
      "max_tau_z_Nm": 0.06876283806333014,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06876283806333014
+    },
+    "A7e": {
+     "t_sep": 13.655500000005198,
+     "load_at_sep_N": 1.1771946242726639
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.89808447154165,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": 0.002258937734874067,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5004685995312419,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.175258359240873
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.18953720423505,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.110126888431731
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.057057875393154,
+     "max_internal_dwell_N": 2.296727553338519,
+     "end_internal_N": 1.6921418795737146
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.545185711948676,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.761669463429393
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.595164920393407,
+     "max_internal_dwell_N": 3.402991278679882,
+     "end_internal_N": 1.6369616851971722
+    },
+    "A4": {
+     "max_apB_change_mm": 0.13784608295886613
+    },
+    "A5": {
+     "max_dFdt_Nps": 12.219266161888495,
+     "max_tau_z_Nm": 0.043490468139504565,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.06876283806333014
     },
     "A7e": {
      "t_sep": 13.655500000005198,
@@ -4103,6 +5288,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.659885690857249,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.075,
    "rot_deg": 0.072,
@@ -4263,7 +5453,9 @@
     "A5": {
      "max_dFdt_Nps": 27.357869341832007,
      "max_tau_z_Nm": 0.07389027275950612,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.07389027275950612
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4331,7 +5523,79 @@
     "A5": {
      "max_dFdt_Nps": 15.704433393959022,
      "max_tau_z_Nm": 0.07389027275950612,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.07389027275950612
+    },
+    "A7e": {
+     "t_sep": 13.620500000005155,
+     "load_at_sep_N": 1.298373118160396
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8607058975872679,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.05710618790006805,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.6374832534554747,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.24804037535422,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 6.519949193856579
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 6.525911795795804,
+     "max_internal_dwell_N": 3.270812962945206,
+     "end_internal_N": 2.103348435822082
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.565308862867234,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.862615919474549
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.664512395846472,
+     "max_internal_dwell_N": 2.169397580238699,
+     "end_internal_N": 1.1289491000623944
+    },
+    "A4": {
+     "max_apB_change_mm": 0.16125727175369775
+    },
+    "A5": {
+     "max_dFdt_Nps": 15.704433393959022,
+     "max_tau_z_Nm": 0.04939505921776496,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.07389027275950612
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4372,6 +5636,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.738219550864053,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.075,
    "rot_deg": 0.072,
@@ -4532,7 +5801,9 @@
     "A5": {
      "max_dFdt_Nps": 27.357869341832007,
      "max_tau_z_Nm": 0.07389027275950612,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.07389027275950612
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4600,7 +5871,79 @@
     "A5": {
      "max_dFdt_Nps": 15.704433393959022,
      "max_tau_z_Nm": 0.07389027275950612,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.07389027275950612
+    },
+    "A7e": {
+     "t_sep": 13.620500000005155,
+     "load_at_sep_N": 1.298373118160396
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8607058975872679,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.049454003478644815,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.6374832534554747,
+     "max_track_mm_all": 7.47233795184415,
+     "max_track_mm_judged": 2.1752583592409813
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.24804037535422,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 6.519949193856579
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 6.525911795795804,
+     "max_internal_dwell_N": 3.270812962945206,
+     "end_internal_N": 2.103348435822082
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.60979209870198,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.889220160136375
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.7934984985983515,
+     "max_internal_dwell_N": 2.927951361538237,
+     "end_internal_N": 1.9066692241104393
+    },
+    "A4": {
+     "max_apB_change_mm": 0.16125727175369775
+    },
+    "A5": {
+     "max_dFdt_Nps": 15.704433393959022,
+     "max_tau_z_Nm": 0.04939505921776496,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.07389027275950612
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4637,6 +5980,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.8201431365754638,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": null,
   "cube_rel_B_H2_to_H6": null,
   "cube_rel_B_H6_to_HOLD": null,
@@ -4677,7 +6025,12 @@
     "fires": [],
     "first_fire": []
    },
-   "dev1_stats": {}
+   "dev1_stats": {},
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {}
   }
  },
  "29884_F2": {
@@ -4694,6 +6047,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.9338356858515889,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.034,
    "rot_deg": 0.132,
@@ -4860,7 +6218,9 @@
     "A5": {
      "max_dFdt_Nps": 31.82915376154228,
      "max_tau_z_Nm": 0.057688603403648495,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.057688603403648495
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4928,7 +6288,79 @@
     "A5": {
      "max_dFdt_Nps": 18.534780544293522,
      "max_tau_z_Nm": 0.057688603403648495,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.057688603403648495
+    },
+    "A7e": {
+     "t_sep": 13.620500000005155,
+     "load_at_sep_N": 0.9880715386639953
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8694662686614105,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": 0.0008124340085284842,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.510380616868914,
+     "max_track_mm_all": 6.689184453985987,
+     "max_track_mm_judged": 1.6818851503289802
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.122238609658325,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 6.481413191184119
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 6.206971206872604,
+     "max_internal_dwell_N": 2.9102680031940094,
+     "end_internal_N": 1.5438729703002545
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.56547586292873,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 8.334055450561223
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 8.318630612532091,
+     "max_internal_dwell_N": 2.7565783636422028,
+     "end_internal_N": 1.244278858385423
+    },
+    "A4": {
+     "max_apB_change_mm": 0.2399654282342496
+    },
+    "A5": {
+     "max_dFdt_Nps": 18.534780544293522,
+     "max_tau_z_Nm": 0.03399751292654105,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.057688603403648495
     },
     "A7e": {
      "t_sep": 13.620500000005155,
@@ -4962,6 +6394,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.8687682206567365,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.072,
    "rot_deg": 0.063,
@@ -5122,7 +6559,9 @@
     "A5": {
      "max_dFdt_Nps": 29.004522365894665,
      "max_tau_z_Nm": 0.05728243979606981,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.05728243979606981
     },
     "A7e": {
      "t_sep": 13.69050000000524,
@@ -5190,7 +6629,79 @@
     "A5": {
      "max_dFdt_Nps": 16.208907520876412,
      "max_tau_z_Nm": 0.05728243979606981,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.05728243979606981
+    },
+    "A7e": {
+     "t_sep": 13.69050000000524,
+     "load_at_sep_N": 1.0673123908300193
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8586598313822824,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.04047232150216473,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.5206183844252398,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.1752583592408614
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.793221899144754,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 6.229658290401965
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 6.111455295597445,
+     "max_internal_dwell_N": 1.6403045846599942,
+     "end_internal_N": 0.9376719699427951
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.525876178574855,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.844425140211634
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.696203691844512,
+     "max_internal_dwell_N": 1.744930734457138,
+     "end_internal_N": 0.7969265161639506
+    },
+    "A4": {
+     "max_apB_change_mm": 0.09380952061588488
+    },
+    "A5": {
+     "max_dFdt_Nps": 16.208907520876412,
+     "max_tau_z_Nm": 0.02919552440200749,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.05728243979606981
     },
     "A7e": {
      "t_sep": 13.69050000000524,
@@ -5224,6 +6735,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.7213579350323795,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.014,
    "rot_deg": 0.052,
@@ -5396,7 +6912,9 @@
     "A5": {
      "max_dFdt_Nps": 25.507968603314495,
      "max_tau_z_Nm": 0.067522532344871,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.067522532344871
     },
     "A7e": {
      "t_sep": 13.605500000005136,
@@ -5472,7 +6990,87 @@
     "A5": {
      "max_dFdt_Nps": 15.217728235118873,
      "max_tau_z_Nm": 0.067522532344871,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.067522532344871
+    },
+    "A7e": {
+     "t_sep": 13.605500000005136,
+     "load_at_sep_N": 1.9207891266136667
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8632253725083814,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.0034443305626075116,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [
+     "A3-end@H3"
+    ],
+    "first_fire": [
+     [
+      "A3-end",
+      "H3",
+      11.805500000002937
+     ]
+    ]
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 1.510036708028795,
+     "max_track_mm_all": 7.207166195727909,
+     "max_track_mm_judged": 2.0772058327390486
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.2546784471227,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 10.612714730132122
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 10.62080639752692,
+     "max_internal_dwell_N": 4.952188306244225,
+     "end_internal_N": 3.7852914270992213
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.570066501984996,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 6.9663703599903455
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 6.683368416190179,
+     "max_internal_dwell_N": 2.684663457985995,
+     "end_internal_N": 1.7039500735332336
+    },
+    "A4": {
+     "max_apB_change_mm": 0.16282540840511217
+    },
+    "A5": {
+     "max_dFdt_Nps": 15.217728235118873,
+     "max_tau_z_Nm": 0.04679815807396186,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.067522532344871
     },
     "A7e": {
      "t_sep": 13.605500000005136,
@@ -5506,6 +7104,11 @@
   "unsupported_steps_total": 5442,
   "residual_end_max_deg": 0.8903514722265716,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 30.191,
    "rot_deg": 0.397,
@@ -5603,7 +7206,9 @@
     "A5": {
      "max_dFdt_Nps": 13.716952070271695,
      "max_tau_z_Nm": 0.040357437836271444,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.040357437836271444
     },
     "A7e": {
      "t_sep": 11.270500000002283,
@@ -5673,7 +7278,81 @@
     "A5": {
      "max_dFdt_Nps": 0.767868168215287,
      "max_tau_z_Nm": 0.040357437836271444,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.040357437836271444
+    },
+    "A7e": {
+     "t_sep": 11.270500000002283,
+     "load_at_sep_N": 0.036358036033899976
+    },
+    "A7_H5": {
+     "load_step_N": 0.4566956864712308,
+     "target_N": 0.88
+    }
+   },
+   "dev2": {
+    "fires": [
+     "A2@H2",
+     "A7@H5",
+     "A7e@H4",
+     "I1@H4"
+    ],
+    "first_fire": [
+     [
+      "A2",
+      "H2",
+      15.235500000007129
+     ],
+     [
+      "I1",
+      "H4",
+      15.235500000007129
+     ],
+     [
+      "A7e",
+      "H4",
+      11.270500000002283
+     ],
+     [
+      "A7",
+      "H5",
+      17.035500000005648
+     ]
+    ]
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.4700412879874235,
+     "max_track_mm_all": 7.47233795184408,
+     "max_track_mm_judged": 2.1752583592408357
+    },
+    "A2_H2": {
+     "aperture_end_mm": 53.24079870920128,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": false
+    },
+    "I1_H4": {
+     "holds": false,
+     "witness_max_dF_N": 2.163301413209448
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 1.5363362437142754,
+     "max_internal_dwell_N": 0.7925973091510727,
+     "end_internal_N": 0.3596910527560887
+    },
+    "A4": {
+     "max_apB_change_mm": 0.0005395354603479063
+    },
+    "A5": {
+     "max_dFdt_Nps": 0.767868168215287,
+     "max_tau_z_Nm": 0.01435285297123155,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.040357437836271444
     },
     "A7e": {
      "t_sep": 11.270500000002283,
@@ -5707,6 +7386,11 @@
   "unsupported_steps_total": 0,
   "residual_end_max_deg": 0.91043106147954,
   "harness_error": null,
+  "hold": null,
+  "start_mode": null,
+  "delta_deg": null,
+  "void": false,
+  "layer_offset_deg": {},
   "cube_rel_A_t0_to_H3": {
    "slip_mm": 0.047,
    "rot_deg": 0.056,
@@ -5873,7 +7557,9 @@
     "A5": {
      "max_dFdt_Nps": 31.756264615706066,
      "max_tau_z_Nm": 0.06359160797057399,
-     "window_samples": 4
+     "window_samples": 4,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06359160797057399
     },
     "A7e": {
      "t_sep": 13.605500000005136,
@@ -5941,7 +7627,79 @@
     "A5": {
      "max_dFdt_Nps": 17.243100020774698,
      "max_tau_z_Nm": 0.06359160797057399,
-     "window_samples": 20
+     "window_samples": 20,
+     "tau_window_samples": 1,
+     "max_tau_z_raw_Nm": 0.06359160797057399
+    },
+    "A7e": {
+     "t_sep": 13.605500000005136,
+     "load_at_sep_N": 1.3751126272126735
+    },
+    "A6": {
+     "steps": 0
+    },
+    "A7_H5": {
+     "load_step_N": 0.8840392884399408,
+     "target_N": 0.88
+    },
+    "A7_R5": {
+     "load_step_N": -0.0395130302333202,
+     "target_N": 0.0
+    }
+   },
+   "dev2": {
+    "fires": [],
+    "first_fire": []
+   },
+   "dev2_stats": {
+    "A1": {
+     "max_dF_N": 0.44857072784513474,
+     "max_track_mm_all": 7.472337951844169,
+     "max_track_mm_judged": 2.175258359240981
+    },
+    "A2_H2": {
+     "aperture_end_mm": 55.20237301954509,
+     "band": [
+      54.68,
+      56.18
+     ],
+     "in_band": true
+    },
+    "I1_H4": {
+     "holds": true,
+     "witness_max_dF_N": 8.782312919477992
+    },
+    "A3_H2H3": {
+     "max_internal_close_N": 8.743752920071373,
+     "max_internal_dwell_N": 3.7498298612627026,
+     "end_internal_N": 2.754850948980472
+    },
+    "A2_R2": {
+     "aperture_end_mm": 55.618418395912016,
+     "band": [
+      55.01,
+      56.51
+     ],
+     "in_band": true
+    },
+    "I1_R4": {
+     "holds": true,
+     "witness_max_dF_N": 7.95795488158151
+    },
+    "A3_R2R3": {
+     "max_internal_close_N": 7.799402554327108,
+     "max_internal_dwell_N": 2.9069935601148598,
+     "end_internal_N": 1.8903905432740316
+    },
+    "A4": {
+     "max_apB_change_mm": 0.14794124365905503
+    },
+    "A5": {
+     "max_dFdt_Nps": 17.243100020774698,
+     "max_tau_z_Nm": 0.03496412151815432,
+     "window_samples": 20,
+     "tau_window_samples": 20,
+     "max_tau_z_raw_Nm": 0.06359160797057399
     },
     "A7e": {
      "t_sep": 13.605500000005136,

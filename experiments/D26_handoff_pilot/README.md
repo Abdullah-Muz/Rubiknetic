@@ -366,3 +366,13 @@ Without nulling (29889) the same curve starts at −0.11 and peaks at −0.20 N�
 
 Open question, for the user (P-170 "Open"): should A5-tau be judged on 0.1 s means, as A5's rate already is under
 dev1? As frozen (raw samples), the straddle and δ blocks sit at the 0.1 N·m limit.
+
+## P-171: A5-tau on 0.1 s means; pilot configuration final (2026-12-03)
+
+- `signals.py` gains the threshold set `dev2`: dev1 with A5's torque judged on non-overlapping 0.1 s means (20 samples,
+  A5's rate windows) instead of single samples. The 0.1 N·m limit is unchanged. `dev2` is ACTIVE; dev1 is kept.
+- Re-check on all 32 development runs with signal exports (`analyze_dev.py dev_runs3|4|5`, `FACT`): dev2 changes one
+  result, 29896 (nulled straddle, raw 0.110 → mean 0.085 N·m; no longer fires). Unnulled straddle runs still fire
+  (0.205–0.227 N·m). (`analyze_dev.py dev_runs` fails on slice 1–2 records, which predate the pose-delta fields.)
+- Pilot: `pilot.sh` (65 trials, 8 workers, `pilot_runs/`); `bash pilot.sh --list` prints the seed → block table.
+  Configuration: P-169 + P-170 + P-171. Margin crossings are reported, not tuned.

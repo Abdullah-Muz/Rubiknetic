@@ -13,7 +13,8 @@ Signals (robot side only; never cube state):
   track     arm B's Cartesian tracking error |p_d - p| (proprioception)
 
 Rules and thresholds: THRESHOLDS below. "hd" is HD §3 as written; "dev1" is the development calibration from the clean
-reserve-seed trials 29875-29880 (README slice 2/3). The active set is ACTIVE.
+reserve-seed trials 29875-29880 (README slice 2/3); "dev2" is dev1 with A5-tau on 0.1 s means (P-171). The active set
+is ACTIVE.
 """
 from __future__ import annotations
 
@@ -46,8 +47,19 @@ THRESHOLDS = {
         "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1,
         "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0,
     },
+    # dev2 (P-171): dev1 with A5's torque also judged on 0.1 s means (a5_tau_win samples, the same non-overlapping
+    # windows as A5's rate) instead of single 5 ms samples. The 0.1 N.m limit is unchanged.
+    "dev2": {
+        "band": {"apB": (54.68, 56.18), "apA": (55.01, 56.51)},
+        "a1_dF": 2.0, "a1_track": 3.0, "a1_track_after_s": 1.0,
+        "witness": 0.3,
+        "a3_peak": 8.0, "a3_peak_in_close": False, "a3_end": 3.0,
+        "a4": 0.3,
+        "a5_rate": 20.0, "a5_win": 20, "a5_tau": 0.1, "a5_tau_win": 20,
+        "a7_tol": 0.3, "a7e_sep_ap_mm": 57.0,
+    },
 }
-ACTIVE = "dev1"
+ACTIVE = "dev2"
 KEYS = ("t", "f", "tau", "apA", "apB", "track_mm")
 
 
@@ -215,8 +227,11 @@ def evaluate(S: dict, tare, th: dict) -> dict:
         k = th["a5_win"]
         fm = np.array([f[i:i + k].mean(0) for i in range(0, len(f) - k + 1, k)])
         rate = np.linalg.norm(np.diff(fm, axis=0), axis=1) * FT_RATE / k if len(fm) > 1 else np.zeros(1)
-        tz = np.abs(arr("H4", "tau")[:, 2])
-        st["A5"] = {"max_dFdt_Nps": float(rate.max()), "max_tau_z_Nm": float(tz.max()), "window_samples": k}
+        kt = th.get("a5_tau_win", 1)                     # 1 = single samples (hd, dev1)
+        tz_raw = arr("H4", "tau")[:, 2]
+        tz = np.abs(np.array([tz_raw[i:i + kt].mean() for i in range(0, len(tz_raw) - kt + 1, kt)]))
+        st["A5"] = {"max_dFdt_Nps": float(rate.max()), "max_tau_z_Nm": float(tz.max()), "window_samples": k,
+                    "tau_window_samples": kt, "max_tau_z_raw_Nm": float(np.abs(tz_raw).max())}
         if rate.max() > th["a5_rate"]:
             fire("A5-rate", "H4", None, rate.max(), th["a5_rate"])
         if tz.max() > th["a5_tau"]:

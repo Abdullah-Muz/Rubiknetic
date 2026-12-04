@@ -59,9 +59,10 @@ def rules(ev):
     return sorted({f["rule"] for f in ev["fires"]})
 
 
-def test_clean_log_fires_nothing_under_dev1():
-    ev = SG.evaluate(clean_log(np.random.default_rng(1)), TARE, SG.THRESHOLDS["dev1"])
-    assert rules(ev) == [], ev["fires"]
+def test_clean_log_fires_nothing_under_dev1_and_dev2():
+    for name in ("dev1", "dev2"):
+        ev = SG.evaluate(clean_log(np.random.default_rng(1)), TARE, SG.THRESHOLDS[name])
+        assert rules(ev) == [], (name, ev["fires"])
 
 
 def test_hd_thresholds_fire_on_the_clean_patterns():
@@ -109,6 +110,21 @@ def test_a5_fires_on_a_force_step():
     for s in S["H4"][400:]:
         s["f"] = s["f"] + np.array([0.0, 4.0, 0.0])
     assert "A5-rate" in rules(SG.evaluate(S, TARE, SG.THRESHOLDS["dev1"]))
+
+
+def test_a5_tau_judged_on_samples_under_dev1_and_on_0p1s_means_under_dev2():
+    # P-171: a single 5 ms spike over the limit fires under dev1 only; a sustained 0.1 s excess fires under both
+    S = clean_log()
+    S["H4"][401]["tau"] = np.array([0.0, 0.0, 0.15])
+    assert "A5-tau" in rules(SG.evaluate(S, TARE, SG.THRESHOLDS["dev1"]))
+    ev = SG.evaluate(S, TARE, SG.THRESHOLDS["dev2"])
+    assert "A5-tau" not in rules(ev)
+    assert ev["stats"]["A5"]["tau_window_samples"] == 20
+    assert ev["stats"]["A5"]["max_tau_z_raw_Nm"] == pytest.approx(0.15)
+    for s in S["H4"][400:420]:
+        s["tau"] = np.array([0.0, 0.0, -0.12])
+    assert "A5-tau" in rules(SG.evaluate(S, TARE, SG.THRESHOLDS["dev2"]))
+    assert SG.ACTIVE == "dev2"
 
 
 def test_a7e_fires_on_missing_load_and_not_on_extra_load():
