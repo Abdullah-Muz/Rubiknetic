@@ -23,6 +23,15 @@ pads centre the cube there). This carries the ~1 mm shift of the cube along the 
 close (tour_dev5 traces: seen by the giver's encoders, not by the receiver's nominal). A's estimate at t0 is the
 nominal cube centre C in A's measured gripper frame; A's re-centre before B receives leaves out world x (B's approach
 axis), which B's own re-centre corrects. `--no-fuse` gives the behaviour of tour_dev5/.
+Turns (HD §6.6 (3), P-173/P-176; `--turns K:MOVE,...`, default none): after A has received at handoff K (K = 0: at t0),
+A re-centres and B turns the face at +x with G2's move (two_arm.move: settle, grip ramp, roll profile, F/T stop, open,
+roll back), then retreats to its pre-grasp. B's grasp target is its nominal C1 grasp at the cube estimated from A's
+encoders and in-grip estimate (as B's receive). +x turns (D22 FIXED-coax tour: U at t0, D after handoff 6) use B's
+handoff pose. ±y turns (L after 2, R after 4, B after 8, F after 10): B follows the joint path planned offline
+(turn_plan.py, results/turn_plan.json; impedance targets = the sim's FK of the interpolated joints, posture reference =
+the joints, J7 = the joint's roll) to the nominal turn approach pose, approaches the turn grasp at the estimated cube,
+turns (G2's move; J7 rolled back to its value at the turn's start), backs out and follows the path reversed. Audit (not used by the controller): G2's per-move checks and the
+independent oracle (cube_logic.infer_move: the observed move equals the commanded one; the state equals the expected).
 
 Audit (not used by the controller): per stage, the core's offset in the holder's gripper frame against the nominal
 geometry; cube motion relative to the receiver across each handoff; per-cubie misalignment; state continuity; support
@@ -52,6 +61,10 @@ REZERO = True                                        # B's impedance target re-z
 RECENTRE = True                                      # holder re-centres its cube estimate on C before each handoff
 RECENTRE_MAX = 0.005                                 # m; a larger re-centre error is not acted on (recorded)
 FUSE = True                                          # shared in-grip estimate passed at each handoff (P-176)
+TURNS: dict = {}                                     # {K: move}: B turns the +x face after A receives at K (0 = t0)
+TURN_OK = {0: "U", 2: "L", 4: "R", 6: "D", 8: "B", 10: "F"}   # D22 FIXED-coax tour: the face A stabilises after K
+TURN_SIDE = {0: "+x", 2: "-y", 4: "+y", 6: "+x", 8: "-y", 10: "+y"}
+B_RATE = 0.6                                         # rad/s, B's joint-path speed (max joint) in the ±y transits
 
 
 def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
@@ -70,7 +83,7 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
-           "recentre": RECENTRE, "fuse": FUSE}
+           "recentre": RECENTRE, "fuse": FUSE, "turns": {str(k): v for k, v in TURNS.items()}}
     if rec["void"]:
         return rec
     h = HO.Handoff(arm)
@@ -373,6 +386,181 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
 
         run_phase(f"Z_{k}", z)
 
+    # ---- a turn by B while A holds (D22 FIXED-coax tour; +x faces: B's handoff pose, G2's U turn pose) ---------
+    tplan = None
+    if any(TURN_SIDE[k_] != "+x" for k_ in TURNS):
+        tplan = json.loads((HERE / "results" / "turn_plan.json").read_text(encoding="utf-8"))
+        q_sim = np.array(arm.q0B, float)
+        q_plan = np.array(tplan["meta"]["B_start"]["q_pre"])
+        assert np.max(np.abs(q_sim - q_plan)) < 2e-3, ("B's start posture differs from the plan's", q_sim, q_plan)
+    d2 = HO.mujoco.MjData(arm.m)
+
+    def b_fk(q):                                     # robot kinematics of B at joints q (the sim's model, a copy)
+        d2.qpos[:] = d.qpos
+        for i_, a_ in enumerate(arm.qB):
+            d2.qpos[a_] = q[i_]
+        HO.mujoco.mj_kinematics(arm.m, d2)
+        return d2.xpos[arm.bodyB].copy(), d2.xmat[arm.bodyB].reshape(3, 3)[:, 2].copy()
+
+    def b_follow(path):
+        """B along joint waypoints: per step, impedance target = FK of the interpolated joints, posture reference =
+        the joints, J7 = their roll (cosine profile per segment, B_RATE on the largest joint)."""
+        for qa, qb in zip(path[:-1], path[1:]):
+            n = arm.secs(max(0.3, float(np.max(np.abs(qb - qa))) / B_RATE))
+            for i in range(1, n + 1):
+                q = qa + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (qb - qa)
+                arm.p_d, arm.a_d = b_fk(q)
+                arm.q0B[:6] = q[:6]
+                arm.set_roll(float(q[6]))
+                h.step(1)
+
+    def b_line(p1, T):
+        p0 = arm.p_d.copy()
+        n = arm.secs(T)
+        for i in range(1, n + 1):
+            arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (p1 - p0)
+            h.step(1)
+
+    def turn(tag, face, nomA):
+        if TURN_SIDE[int(tag[1:])] != "+x":
+            return turn_y(tag, face, nomA)
+        # one-layer (C1) depth whatever the handoff hold: a straddle-depth grip spans two layers and cannot turn one
+        tgt = pBn + (HO.HOLDS[hold] - HO.HOLDS["c1"]) * np.array([1.0, 0, 0]) + (cube_from_A(nomA) - C)
+        pre = tgt + APPROACH * np.array([1.0, 0, 0])
+        out = {"face": face, "B_target_offset_mm": ((tgt - pBn) * 1e3).round(3).tolist()}
+
+        def tp():
+            p0 = arm.p_d.copy()
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
+                h.step(1)
+            h.step(arm.secs(0.3))
+            return {"pads": set_B_pads("y")}
+
+        def ta():
+            p0 = arm.p_d.copy()
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (tgt - p0)
+                h.step(1)
+            h.step(arm.secs(1.0))
+            return {}
+
+        def tt():
+            arm.step = h.step                        # G2's move, stepped through the handoff wrapper (support, trace,
+            try:                                     # monitor); h keeps the original arm.step
+                out["move"] = arm.move(TA.parse(face)[0])
+            finally:
+                del arm.step
+            return {}
+
+        def tr_():
+            p0 = arm.p_d.copy()
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
+                h.step(1)
+            h.step(arm.secs(0.3))
+            return {}
+
+        run_phase(f"TP_{tag}", tp)
+        run_phase(f"TA_{tag}", ta)
+        run_phase(f"TURN_{tag}", tt)
+        run_phase(f"TR_{tag}", tr_)
+        return out
+
+    def turn_y(tag, face, nomA):
+        sd = tplan["sides"][TURN_SIDE[int(tag[1:])]]
+        ch = sd["chosen"]
+        path = [np.array(q) for q in ch["waypoints"]]
+        pg, Rg = np.array(ch["p_grasp"]), np.array(ch["R_grasp"])
+        off = cube_from_A(nomA) - C
+        tgt = pg + off
+        app = tgt - APPROACH * Rg[:, 2]
+        out = {"face": face, "side": TURN_SIDE[int(tag[1:])], "B_target_offset_mm": (off * 1e3).round(3).tolist()}
+        saved = {"q0B": np.array(arm.q0B, float).copy(), "a_d": np.array(arm.a_d, float).copy(), "roll0": arm.roll0}
+
+        def tp():                                    # to the path start (B's +x pre-grasp, plan posture), then along it
+            b_follow([np.array([d.qpos[a_] for a_ in arm.qB]), path[0]])
+            b_follow(path)
+            h.step(arm.secs(0.5))
+            arm.Ip[:] = 0.0
+            arm.Ir[:] = 0.0
+            return {"end_err_mm": ((d.xpos[arm.bodyB] - arm.p_d) * 1e3).round(3).tolist()}
+
+        def ta():                                    # to the approach pose at the estimated cube, then in to the grasp
+            b_line(app, 0.5)
+            b_line(tgt, 1.0)
+            h.step(arm.secs(1.0))
+            return {}
+
+        def tt():
+            arm.roll0 = arm.roll_cmd()               # G2's move rolls J7 back to roll0: here, to its value now
+            arm.step = h.step
+            try:
+                out["move"] = arm.move(TA.parse(face)[0])
+            finally:
+                del arm.step
+                arm.roll0 = saved["roll0"]
+            return {}
+
+        def tr_():                                   # back out to the approach pose, then the path reversed
+            b_line(app, 1.0)
+            b_line(pg - APPROACH * Rg[:, 2], 0.5)
+            b_follow([np.array([d.qpos[a_] for a_ in arm.qB])] + path[::-1])
+            arm.q0B[:] = saved["q0B"]
+            arm.a_d = saved["a_d"]
+            h.step(arm.secs(0.5))
+            return {"end_err_mm": ((d.xpos[arm.bodyB] - arm.p_d) * 1e3).round(3).tolist()}
+
+        run_phase(f"TP_{tag}", tp)
+        run_phase(f"TA_{tag}", ta)
+        run_phase(f"TURN_{tag}", tt)
+        run_phase(f"TR_{tag}", tr_)
+        return out
+
+    expect = {"state": obs0.state if obs0.valid else None}
+
+    def turn_audit(prev, out):
+        """G2's per-move checks (two_arm.run) and the independent oracle; audit only."""
+        pm = out["move"]
+        obs = pm.pop("obs")
+        mv = TA.parse(out["face"])[0]
+        observed = None
+        if prev.valid and obs.valid:
+            try:
+                observed = TA.infer_move(prev.cube, obs.cube)
+            except TA.InconsistentTransition as e:
+                pm["inference_error"] = str(e)
+        if expect["state"] is not None:
+            expect["state"] = expect["state"].apply(mv)
+        T_ = TA.T
+        pm["observed_move"] = str(observed) if observed else None
+        pm["ok_oracle"] = bool(obs.valid and observed == mv and obs.state == expect["state"])
+        pm["ok_turn_error"] = abs(pm["turn_error_deg"]) <= T_["turn_error_deg"]
+        pm["ok_drift"] = pm["nontarget_drift_deg"] <= T_["nontarget_drift_deg"]
+        pm["ok_penetration_cubie"] = pm["pen_cubie_mm"] <= T_["penetration_mm"]
+        pm["ok_no_nonpad_cube_contact"] = pm["robot_cube_nonpad_max"] == 0
+        pm["ok_no_arm_arm"] = pm["arm_arm_max"] == 0
+        pm["ok_no_table"] = pm["robot_table_max"] == 0
+        pm["ok_no_stand_block"] = (pm["robot_stand_max"] == 0 and pm["robot_block_max"] == 0
+                                   and pm["cube_stand_max"] == 0)
+        pm["ok_drive"] = pm["drive_impulse_Nms"] > 0.0 or pm["jam_stop"] is not None
+        pm["ok_rollback"] = pm["rollback_rot_deg"] <= T_["nontarget_drift_deg"] and pm["rollback_state_unchanged"]
+        pm["ok_core_rot"] = pm["core_rot_deg"] <= TA.CORE_ROT_MOVE_DEG
+        pm["ok_all"] = all(v for k_, v in pm.items() if k_.startswith("ok_"))
+        return pm
+
+    def do_turn(k, nomA):
+        recentre(f"t{k}", "A", nomA, skip_x=FUSE)
+        mark_stage(f"zt{k}", "A", nomA)
+        prev = ro.observe(d)                         # audit
+        out = turn(f"t{k}", TURNS[k], nomA)
+        turn_audit(prev, out)
+        mark_stage(f"turn{k}", "A", nomA)
+        return out
+
     # ---- the carry (tour step 5) ------------------------------------------------------------------------------
     def carry():
         def park():
@@ -420,11 +608,18 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
             cin["A"] = RA0.T @ (C - d.xpos[arm.baseA])
             rec["cinA_t0_minus_plan_nominal_mm"] = ((cin["A"] - RS.T @ (C - pS)) * 1e3).round(3).tolist()
         mark_stage(0, "A", nominal_A("start"))
+        turns = {}
         # B entries carry B's pad axis (D22 tour: y, y, then z after the carry (step 6), then y, y)
         seq = [("B", "y"), ("A", 0), ("B", "y"), ("A", 1), ("carry", None), ("B", "z"), ("A", 2), ("B", "y"),
                ("A", 3), ("B", "y"), ("A", 4)]
         nomA = nominal_A("start")
+        if 0 in TURNS:
+            turns[0] = do_turn(0, nomA)
+            if not turns[0]["move"]["ok_oracle"]:
+                rec["safe_stop"] = {"k": 0, "reason": "turn oracle failed", "t": float(d.time)}
         for item, arg in seq:
+            if rec["safe_stop"]:
+                break
             if item == "carry":
                 carry()
                 nomA = nominal_A("carry")
@@ -447,6 +642,12 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
                 logs[k] = a_receive(k, arg)
                 nomA = nominal_A(arg)
                 mark_stage(k, "A", nomA)
+                if k in TURNS:
+                    turns[k] = do_turn(k, nomA)
+                    if not turns[k]["move"]["ok_oracle"]:
+                        rec["safe_stop"] = {"k": k, "reason": "turn oracle failed", "t": float(d.time)}
+                        completed = k
+                        break
             completed = k
         if completed == 10:
             run_phase("HOLD_end", lambda: (h.step(arm.secs(HO.HOLD_S)), {})[1])
@@ -456,6 +657,8 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
     obs1 = ro.observe(d)
     rec.update({
         "handoffs_completed": completed, "handoff_logs": logs, "stages": stages, "phases": phases,
+        "turn_logs": {str(k): v for k, v in turns.items()},
+        "state_matches_expected": bool(obs1.valid and expect["state"] is not None and obs1.state == expect["state"]),
         "online_decisions": h.mon.online, "first_unsupported_t": h.first_unsupported_t,
         "unsupported_steps_total": int(sum(h.unsupported_steps.values())),
         "state_valid_after": bool(obs1.valid), "state_unchanged": bool(obs0.valid and obs1.valid and
@@ -478,8 +681,14 @@ def main() -> None:
     ap.add_argument("--no-rezero", action="store_true")
     ap.add_argument("--no-recentre", action="store_true")
     ap.add_argument("--no-fuse", action="store_true")
+    ap.add_argument("--turns", default="", help="K:MOVE,... e.g. 2:L,6:D (B turns a face after A receives at K)")
     a = ap.parse_args()
-    global REZERO, RECENTRE, FUSE
+    global REZERO, RECENTRE, FUSE, TURNS
+    TURNS = {}
+    for x in filter(None, a.turns.split(",")):
+        kk, mvs = x.split(":")
+        assert int(kk) in TURN_OK and mvs[0] == TURN_OK[int(kk)], (x, TURN_OK)
+        TURNS[int(kk)] = mvs
     REZERO = not a.no_rezero
     RECENTRE = not a.no_recentre
     FUSE = not a.no_fuse
@@ -501,8 +710,8 @@ def main() -> None:
     if sig is not None:
         np.savez_compressed(out / f"signals_{tag}.npz", **sig)
     (out / f"tour_{tag}.json").write_text(json.dumps(rec, indent=1, default=float), encoding="utf-8")
-    keys = ("handoffs_completed", "safe_stop", "state_unchanged", "unsupported_steps_total", "residual_end_max_deg",
-            "harness_error")
+    keys = ("handoffs_completed", "safe_stop", "state_unchanged", "state_matches_expected", "unsupported_steps_total",
+            "residual_end_max_deg", "harness_error")
     print("TOUR_DONE", json.dumps({k: rec.get(k) for k in keys}, default=float)[:2500])
     for s in rec.get("stages", []):
         print("  stage", s)

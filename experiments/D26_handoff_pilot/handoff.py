@@ -76,6 +76,7 @@ def rotdeg(Ra, Rb) -> float:
 class Handoff:
     def __init__(self, arm):
         self.arm, self.m, self.d = arm, arm.m, arm.d
+        self._arm_step = arm.step                  # bound original: arm.step may be routed through self.step (tour turns)
         m = self.m
         self.tipsA, self.tipsB = list(arm.tipsA), list(arm.tipsB)
         self.cub = set(arm.cubie.tolist())
@@ -120,7 +121,7 @@ class Handoff:
     # ---- stepping ----------------------------------------------------------------------------------------------
     def step(self, n: int = 1) -> None:
         for _ in range(n):
-            self.arm.step(1)
+            self._arm_step(1)
             f = self.tip_forces()
             sup = int(f[0] > SUPPORT_N and f[1] > SUPPORT_N) + int(f[2] > SUPPORT_N and f[3] > SUPPORT_N)
             ph = self.phase

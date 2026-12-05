@@ -842,3 +842,65 @@ judged contact (the 29889 straddle arm–arm contact is gone); no re-centre skip
 - A7e at handoffs 5 and 7 on 4/4 tours (also on tour_dev5 29889 handoff 5). dev3 was calibrated on tour_dev3, which had
   no re-centre.
 - A5-rate up to 21.7 N/s (handoff 7, one-layer), below the 25 N/s limit.
+
+## Step 3 (P-173/P-176; HD §6.6 (3)): turns in the tour
+
+D22's FIXED-coax tour has one turn per face. A always stabilises and B always turns:
+
+| After | A holds (tour grasp) | B turns | Side | B's pose |
+|---|---|---|---|---|
+| t0 | G2 (n−x) | U | +x | B's handoff pose (G2's U turn) |
+| handoff 2 | n+y (transit 0) | L | −y | planned transit |
+| handoff 4 | n−y (transit 1) | R | +y | planned transit |
+| handoff 6 | n−x (transit 2) | D | +x | B's handoff pose |
+| handoff 8 | n+y (transit 3) | B | −y | planned transit |
+| handoff 10 | n−y (transit 4) | F | +y | planned transit |
+
+### Turn controller (`tour.py --turns K:MOVE,...`; robot state only)
+- Before the turn, A re-centres (as before a receive by B; world x left out).
+- B's grasp target is its nominal one-layer (C1, 14 mm) turn grasp at the cube estimated from A's encoders and A's
+  in-grip estimate, whatever the handoff hold.
+- The turn is G2's move (`two_arm.move`, imported unchanged): settle, grip ramp, roll profile, F/T stop at 1.0 N·m,
+  open, roll back. It is stepped through the handoff wrapper (support count, trace, monitor; `handoff.Handoff` keeps
+  the original `arm.step`). J7 rolls back to its value at the start of the turn.
+- ±y turns: B follows the joint path from `turn_plan.py`. Per step, the impedance target is the sim's FK of the
+  interpolated joints (a copy of the model data), the posture reference is the joints, and J7 is the joints' roll. B
+  then approaches the turn grasp at the estimated cube, turns, backs out and follows the path reversed.
+- Audit only: G2's per-move checks (two_arm.run) and the independent oracle (`cube_logic.infer_move`: the observed
+  move equals the commanded one, and the state equals the expected state). A failed oracle stops the tour.
+
+### B's transits for the ±y turns (`turn_plan.py`; static kinematics; `results/turn_plan.json`; `FACT`)
+- Two plans cover the four ±y turns (L and B from −y; R and F from +y: the same world grasps).
+- Start: B's handoff pre-grasp at +x in the sim's posture (`SIM_QB_PRE`, TwoArm.q0B at t0, layout only). The
+  planner's own IK lands in the other elbow branch for the same pose; `tour.py` asserts the sim's posture equals the
+  plan's start (2e-3 rad) before following a plan.
+- Path: move up 80 mm, joint-space swing to 80 mm outside the turn approach pose, Cartesian move in to the approach
+  pose (40 mm out). The return is the same path reversed.
+- Clearance rule: per class, min(15 mm, A's holding grasp alone). A's holding grasp alone has robot–cube 14.7 mm (A's
+  non-pad finger parts near the cube), whatever B does. The straight moves out of and into the pre-grasp poses are also
+  judged against their end poses.
+
+| Side | Turn grasp | Joint margin | Swing: arm–arm / self_B / robot–cube | Quarter-turn sweep (±90°) |
+|---|---|---|---|---|
+| −y | COAX-c1:n−y:y+x | 65.6° | 60 (cap) / 20.8 / 14.7 (A's grasp) mm | 14.7 mm (A's grasp); margin 65.6° |
+| +y | COAX-c1:n+y:y+x | 66.8° | 60 (cap) / 20.8 / 14.7 (A's grasp) mm | 14.7 mm (A's grasp); margin 66.8° |
+
+### First turns (reserve seed 29899 and `turn_dev1/`; `FACT`)
+- **Smoke runs (`turn_smoke/`, 29899 one-layer):**
+  - U at t0: the oracle observed U; all G2 per-move checks pass; turn error −0.06°.
+  - L after handoff 2 (the first ±y transit): the oracle observed L; all checks pass; turn error −0.14°; core rotation
+    in A's grip 0.58°; no judged contact; state matches the expected state.
+- **D after handoff 6, four tours (`turn_dev1/`):**
+
+  | Seed | Result | Turn error | Core rotation in A's grip | End world offset |
+  |---|---|---|---|---|
+  | 29899 one-layer | 10/10, state as expected | −0.06° | 0.40° | 1.96 mm |
+  | 29878 one-layer | 10/10, state as expected | +0.02° | 0.42° | 1.99 mm |
+  | 29889 straddle | **stopped at the turn** | — | 1.32° | — |
+  | 29890 straddle | **stopped at the turn** | — | 1.57° | — |
+
+  - Straddle (negative result, my error): B's turn grasp used the handoff hold depth (25 mm, across two layers).
+    G2's F/T stop fired 2.6° into the turn (|τz| 1.10–1.11 N·m against 1.0). Safe stop; no judged contact; no
+    unsupported steps.
+  - Fix (in `tour.py` since this run): B's turn grasp is always at one-layer depth.
+  - No judged contact on any tour; no unsupported steps.
