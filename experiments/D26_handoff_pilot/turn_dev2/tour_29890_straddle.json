@@ -1,0 +1,5 @@
+{
+ "seed": 29890,
+ "harness_error": "AssertionError: (\"B's start posture differs from the plan's\", array([ 0.20962658, -0.23981198, -0.24542229,  0.04370732,  3.11144216,\n        1.292646  , -0.04948468]), array([ 0.20740961, -0.28427693, -0.25519326,  0.00652158,  3.1021451 ,\n        1.2862602 , -0.05982914]))\nTraceback (most recent call last):\n  File \"/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/tour.py\", line 699, in main\n    rec = run(a.seed, a.hold, a.stop_after)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/tour.py\", line 395, in run\n    assert np.max(np.abs(q_sim - q_plan)) < 2e-3, (\"B's start posture differs from the plan's\", q_sim, q_plan)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (\"B's start posture differs from the plan's\", array([ 0.20962658, -0.23981198, -0.24542229,  0.04370732,  3.11144216,\n        1.292646  , -0.04948468]), array([ 0.20740961, -0.28427693, -0.25519326,  0.00652158,  3.1021451 ,\n        1.2862602 , -0.05982914]))\n",
+ "wall_s": 100.29702900000848
+}
