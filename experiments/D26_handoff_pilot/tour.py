@@ -392,7 +392,10 @@ def run(seed: int, hold: str = "c1", stop_after: int = 10) -> dict:
         tplan = json.loads((HERE / "results" / "turn_plan.json").read_text(encoding="utf-8"))
         q_sim = np.array(arm.q0B, float)
         q_plan = np.array(tplan["meta"]["B_start"]["q_pre"])
-        assert np.max(np.abs(q_sim - q_plan)) < 2e-3, ("B's start posture differs from the plan's", q_sim, q_plan)
+        # same IK branch as the plan (the other elbow branch differs by ~0.4 rad in joints 1, 3); the straddle hold's
+        # pre-grasp is 11 mm deeper than the plan's one-layer start (0.044 rad), which the first path segment covers
+        assert np.max(np.abs(q_sim - q_plan)) < 0.1, ("B's start posture is not in the plan's IK branch", q_sim, q_plan)
+        rec["B_start_posture_minus_plan_rad"] = (q_sim - q_plan).round(4).tolist()
     d2 = HO.mujoco.MjData(arm.m)
 
     def b_fk(q):                                     # robot kinematics of B at joints q (the sim's model, a copy)

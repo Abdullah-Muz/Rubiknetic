@@ -872,8 +872,10 @@ D22's FIXED-coax tour has one turn per face. A always stabilises and B always tu
 ### B's transits for the ±y turns (`turn_plan.py`; static kinematics; `results/turn_plan.json`; `FACT`)
 - Two plans cover the four ±y turns (L and B from −y; R and F from +y: the same world grasps).
 - Start: B's handoff pre-grasp at +x in the sim's posture (`SIM_QB_PRE`, TwoArm.q0B at t0, layout only). The
-  planner's own IK lands in the other elbow branch for the same pose; `tour.py` asserts the sim's posture equals the
-  plan's start (2e-3 rad) before following a plan.
+  planner's own IK lands in the other elbow branch for the same pose; `tour.py` asserts the sim's posture is in the
+  plan's IK branch (within 0.1 rad; the straddle hold's pre-grasp, 11 mm deeper, differs by 0.044 rad) before
+  following a plan. A first check at 2e-3 rad stopped both straddle tours of `turn_dev2/` at the start (harness error,
+  no simulation step).
 - Path: move up 80 mm, joint-space swing to 80 mm outside the turn approach pose, Cartesian move in to the approach
   pose (40 mm out). The return is the same path reversed.
 - Clearance rule: per class, min(15 mm, A's holding grasp alone). A's holding grasp alone has robot–cube 14.7 mm (A's
