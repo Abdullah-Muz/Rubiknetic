@@ -906,3 +906,20 @@ D22's FIXED-coax tour has one turn per face. A always stabilises and B always tu
     unsupported steps.
   - Fix (in `tour.py` since this run): B's turn grasp is always at one-layer depth.
   - No judged contact on any tour; no unsupported steps.
+
+### D after handoff 6 with the one-layer turn grasp (`turn_dev3/`, reserve seeds; `FACT`)
+- `turn_dev2/`: both straddle tours stopped at B's posture check (harness error, no simulation step; check loosened to
+  0.1 rad). Its one-layer tours were killed by host memory pressure and not saved.
+- First `turn_dev3/` launch died at start-up (processes started from a `wsl ... &` call end when that call ends); rerun
+  detached (`setsid nohup`). Records are from the rerun only.
+
+| Seed | Result | Turn error | Core rotation in A's grip | Non-target drift | Cubie pen. | End world offset (x, y, z) |
+|---|---|---|---|---|---|---|
+| 29889 straddle | 10/10, state as expected, all G2 checks pass | +0.12° | 0.82° | 0.26° | 0.12 mm | 0.56, 1.81, −0.18 mm |
+| 29899 one-layer | 10/10, state as expected, all G2 checks pass | −0.06° | 0.40° | 0.11° | 0.10 mm | 0.02, 1.96, −0.01 mm |
+
+- Both: oracle observed D; peak |τz| at B's F/T 0.15–0.16 N·m (guard 1.0); no judged contact; no unsupported steps;
+  no audit violations; online A2/I1 pass at every handoff; no safe stop. ~65–69 min wall each.
+- The straddle fix holds on this seed: core rotation in A's grip 0.82° (turn_dev1 stopped at 1.32–1.57°).
+- Not yet extracted: log-only monitor fires (A3–A7) for these tours.
+- Limits: two reserve seeds (used before), one turn per tour; not a pilot.
