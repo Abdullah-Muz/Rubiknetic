@@ -921,5 +921,15 @@ D22's FIXED-coax tour has one turn per face. A always stabilises and B always tu
 - Both: oracle observed D; peak |τz| at B's F/T 0.15–0.16 N·m (guard 1.0); no judged contact; no unsupported steps;
   no audit violations; online A2/I1 pass at every handoff; no safe stop. ~65–69 min wall each.
 - The straddle fix holds on this seed: core rotation in A's grip 0.82° (turn_dev1 stopped at 1.32–1.57°).
-- Not yet extracted: log-only monitor fires (A3–A7) for these tours.
+- Log-only monitor fires (`analyze_tour.py turn_dev3`, `turn_dev3/tour_summary.json`; thresholds as recorded in each tour):
+  | Handoff | 29889 straddle | 29899 one-layer |
+  |---|---|---|
+  | 3 (B receives) | A5-tau 0.114 N·m, A7e | A5-tau 0.212 N·m, A7e |
+  | 5 | A7e | A7e |
+  | 7 (first after the turn) | A1-track @H1 | A5-rate 20.8 N/s |
+  | 8 | A3-end @R3 | — |
+  | 9 | A7e | A7e |
+  - Handoffs 1–5 come before the turn; the A5-tau values at 3 equal tour_dev6's for these seeds (same run up to then).
+  - A5-rate 20.8 N/s fires against the 20 N/s limit in the recorded thresholds; under P-176's 25 N/s it would not.
+  - New after the turn, straddle only: A1-track at handoff 7 and A3-end at handoff 8 (one seed; not investigated).
 - Limits: two reserve seeds (used before), one turn per tour; not a pilot.
