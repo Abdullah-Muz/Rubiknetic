@@ -933,3 +933,24 @@ D22's FIXED-coax tour has one turn per face. A always stabilises and B always tu
   - A5-rate 20.8 N/s fires against the 20 N/s limit in the recorded thresholds; under P-176's 25 N/s it would not.
   - New after the turn, straddle only: A1-track at handoff 7 and A3-end at handoff 8 (one seed; not investigated).
 - Limits: two reserve seeds (used before), one turn per tour; not a pilot.
+
+### Full tour with six turns (`turn_dev4/`, `--turns 0:U,2:L,4:R,6:D,8:B,10:F`, reserve seeds; `FACT`)
+Both tours: 10/10 handoffs, 6/6 turns, oracle observed each commanded move, final state as expected, all G2 per-move
+checks pass on every turn, no safe stop, no unsupported steps, no judged contact, no audit violations, no jam stop.
+
+| Turn (after K) | Side | 29889 straddle: error / core rot. in A / non-target drift / peak \|τz\| | 29899 one-layer: same |
+|---|---|---|---|
+| U (0) | +x | −0.01° / 0.32° / 0.10° / 0.11 N·m | −0.06° / 0.21° / 0.12° / 0.18 N·m |
+| L (2) | −y | −0.21° / 1.11° / 0.48° / 0.28 N·m | −0.09° / 0.80° / 0.21° / 0.22 N·m |
+| R (4) | +y | −0.04° / 0.59° / 0.30° / 0.41 N·m | +0.28° / 0.86° / 0.40° / 0.43 N·m |
+| D (6) | +x | −0.18° / 0.35° / 0.08° / 0.13 N·m | −0.02° / 0.15° / 0.10° / 0.12 N·m |
+| B (8) | −y | −0.01° / 0.77° / 0.20° / 0.20 N·m | +0.08° / 0.66° / 0.19° / 0.16 N·m |
+| F (10) | +y | +0.21° / 0.55° / 0.29° / 0.36 N·m | +0.21° / 0.37° / 0.14° / 0.36 N·m |
+
+- ±y turns (B on a planned transit) have larger core rotation in A's grip (0.37–1.11°) and peak |τz| (0.16–0.43 N·m)
+  than +x turns (0.15–0.35°, 0.11–0.18 N·m). Guard 1.0 N·m.
+- End world offset (x, y, z): straddle 0.97, −0.13, −0.67 mm; one-layer 0.06, 0.14, −0.82 mm. Wall 121 / 109 min.
+- Log-only fires (`turn_dev4/tour_summary.json`): straddle A1-track @H1 at handoffs 1 and 7, A7e at 3, 5, 9;
+  one-layer A7e at 3, 7, 9. No A5-tau, A5-rate, A3-end. (The U turn at t0 changes the path, so handoff 3 differs from
+  turn_dev3.)
+- Limits: two used reserve seeds, development only; not a pilot or a pre-registered result.
