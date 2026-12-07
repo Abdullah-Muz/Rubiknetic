@@ -124,7 +124,8 @@ def test_a5_tau_judged_on_samples_under_dev1_and_on_0p1s_means_under_dev2():
     for s in S["H4"][400:420]:
         s["tau"] = np.array([0.0, 0.0, -0.12])
     assert "A5-tau" in rules(SG.evaluate(S, TARE, SG.THRESHOLDS["dev2"]))
-    assert SG.ACTIVE == "dev2"
+    assert "A5-tau" in rules(SG.evaluate(S, TARE, SG.THRESHOLDS["dev3"]))   # dev3 keeps dev2's A5-tau rule
+    assert SG.ACTIVE == "dev3"                                              # P-176/P-177: dev3 from D26 step 3
 
 
 def test_a7e_fires_on_missing_load_and_not_on_extra_load():
