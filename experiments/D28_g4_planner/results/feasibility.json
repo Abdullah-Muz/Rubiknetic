@@ -1,0 +1,1281 @@
+{
+ "meta": {
+  "n_per_length": 1000,
+  "lengths": "6,8,10",
+  "seed0": 178000,
+  "wall_s_model": {
+   "handoff": 375.0,
+   "reorient": 375.0,
+   "turn": 470.0
+  },
+  "run_edges": [
+   [
+    "handoff",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "B",
+    "COAX-c1:n+x:y+y"
+   ],
+   [
+    "handoff",
+    "A",
+    "COAX-p97:n+z:y-y",
+    "B",
+    "COAX-c1:n+x:y+z"
+   ],
+   [
+    "handoff",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "B",
+    "COAX-c1:n+x:y+y"
+   ],
+   [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+y",
+    "A",
+    "COAX-p97:n+y:y+z"
+   ],
+   [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+y",
+    "A",
+    "COAX-p97:n-y:y+z"
+   ],
+   [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+z",
+    "A",
+    "COAX-p97:n-x:y+y"
+   ],
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    1
+   ],
+   [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    1
+   ],
+   [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    2
+   ],
+   [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    3
+   ],
+   [
+    "turn",
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    1
+   ]
+  ],
+  "note": "static kinematics only (D22); UNSCORED; P-178",
+  "runtime_s": 10783.5
+ },
+ "sanity": {
+  "coax": {
+   "d26_tour_cost": [
+    10,
+    1
+   ],
+   "d26_tour_new_edges": []
+  },
+  "all": {
+   "d26_tour_cost": [
+    10,
+    1
+   ],
+   "d26_tour_new_edges": [
+    [
+     "handoff",
+     "A",
+     "SIDE-p97:n+z:x-x:e+x",
+     "B",
+     "COAX-c1:n+x:y+z"
+    ],
+    [
+     "handoff",
+     "A",
+     "SIDE-p97:n-x:x+y:e+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    [
+     "handoff",
+     "A",
+     "SIDE-p97:n-x:x+y:e-y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    [
+     "handoff",
+     "A",
+     "SIDE-p97:n-x:x+z:e-z",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "SIDE-p97:n-x:x+y:e+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "SIDE-p97:n-x:x+y:e-y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+z",
+     "A",
+     "SIDE-p97:n-x:x+z:e-z"
+    ],
+    [
+     "reorient",
+     "A",
+     "SIDE-p97:n-x:x+y:e-y",
+     "SIDE-p97:n+z:x-x:e+x"
+    ],
+    [
+     "turn",
+     "SIDE-p97:n-x:x+y:e+y",
+     "COAX-c1:n-y:y+x",
+     "1"
+    ],
+    [
+     "turn",
+     "SIDE-p97:n-x:x+y:e-y",
+     "COAX-c1:n+y:y+x",
+     "1"
+    ],
+    [
+     "turn",
+     "SIDE-p97:n-x:x+z:e-z",
+     "COAX-c1:n+z:y+x",
+     "1"
+    ]
+   ]
+  }
+ },
+ "results": {
+  "coax_L6": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 11.648,
+    "p50": 12.0,
+    "p95": 12.0,
+    "max": 12.0
+   },
+   "reorients": {
+    "mean": 2.057,
+    "p50": 2.0,
+    "p95": 3.0,
+    "max": 3.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.941,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 132.656,
+    "p50": 134.5,
+    "p95": 140.75,
+    "max": 140.75
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 90,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 1982,
+    "handoff": 5140,
+    "turn_new_pose": 589,
+    "turn_new_sweep": 2049
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     1474
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     932
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     558
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "2"
+     ],
+     536
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     495
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     460
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     302
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     297
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n-y:y+x"
+     ],
+     268
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     265
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y-x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     253
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n+y:y+x"
+     ],
+     216
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+y",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     178
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     154
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-x:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     144
+    ]
+   ]
+  },
+  "coax_L8": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 15.648,
+    "p50": 16.0,
+    "p95": 16.0,
+    "max": 16.0
+   },
+   "reorients": {
+    "mean": 2.692,
+    "p50": 3.0,
+    "p95": 4.0,
+    "max": 4.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.956,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 177.292,
+    "p50": 181.41666666666666,
+    "p95": 187.66666666666666,
+    "max": 187.66666666666666
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 90,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 2601,
+    "handoff": 6873,
+    "turn_new_pose": 756,
+    "turn_new_sweep": 2755
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     1984
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1286
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     728
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "2"
+     ],
+     722
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     661
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     644
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     416
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     413
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n-y:y+x"
+     ],
+     338
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     331
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y-x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     321
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n+y:y+x"
+     ],
+     281
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+y",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     261
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-x:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     196
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     182
+    ]
+   ]
+  },
+  "coax_L10": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 19.648,
+    "p50": 20.0,
+    "p95": 20.0,
+    "max": 20.0
+   },
+   "reorients": {
+    "mean": 3.342,
+    "p50": 3.0,
+    "p95": 4.0,
+    "max": 5.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.965,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 222.021,
+    "p50": 222.08333333333334,
+    "p95": 228.33333333333334,
+    "max": 234.58333333333334
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 90,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 3210,
+    "handoff": 8602,
+    "turn_new_pose": 918,
+    "turn_new_sweep": 3459
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     2506
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1643
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     893
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      "2"
+     ],
+     884
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     844
+    ],
+    [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     838
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     539
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y+x",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     511
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y-x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     417
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n-y:y+x"
+     ],
+     405
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+x",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     394
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+z",
+      "A",
+      "COAX-p97:n+y:y+x"
+     ],
+     343
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+z:y+y",
+      "B",
+      "COAX-c1:n+x:y+z"
+     ],
+     318
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n-x:y+z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     220
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "COAX-p97:n+y:y-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     218
+    ]
+   ]
+  },
+  "all_L6": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 11.648,
+    "p50": 12.0,
+    "p95": 12.0,
+    "max": 12.0
+   },
+   "reorients": {
+    "mean": 1.254,
+    "p50": 1.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.941,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 127.638,
+    "p50": 128.25,
+    "p95": 134.5,
+    "max": 134.5
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 130,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 1254,
+    "handoff": 10153,
+    "turn_new_pose": 4618
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y"
+     ],
+     1407
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y"
+     ],
+     1370
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z"
+     ],
+     1320
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     1145
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1138
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1076
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     992
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "1"
+     ],
+     577
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     532
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "3"
+     ],
+     520
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "1"
+     ],
+     512
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     503
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "1"
+     ],
+     501
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     499
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "2"
+     ],
+     489
+    ]
+   ]
+  },
+  "all_L8": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 15.648,
+    "p50": 16.0,
+    "p95": 16.0,
+    "max": 16.0
+   },
+   "reorients": {
+    "mean": 1.601,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 3.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.956,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 170.473,
+    "p50": 175.16666666666666,
+    "p95": 175.16666666666666,
+    "max": 181.41666666666666
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 131,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 1601,
+    "handoff": 13704,
+    "turn_new_pose": 6146
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y"
+     ],
+     1872
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y"
+     ],
+     1843
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z"
+     ],
+     1789
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1593
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     1573
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1477
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1395
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "1"
+     ],
+     750
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "3"
+     ],
+     708
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     707
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "1"
+     ],
+     689
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "2"
+     ],
+     667
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "2"
+     ],
+     664
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     664
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     652
+    ]
+   ]
+  },
+  "all_L10": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_examples": [],
+   "handoffs": {
+    "mean": 19.648,
+    "p50": 20.0,
+    "p95": 20.0,
+    "max": 20.0
+   },
+   "reorients": {
+    "mean": 1.949,
+    "p50": 2.0,
+    "p95": 3.0,
+    "max": 4.0
+   },
+   "handoffs_per_move": {
+    "mean": 1.965,
+    "p50": 2.0,
+    "p95": 2.0,
+    "max": 2.0
+   },
+   "est_wall_min": {
+    "mean": 213.315,
+    "p50": 215.83333333333334,
+    "p95": 222.08333333333334,
+    "max": 228.33333333333334
+   },
+   "seqs_needing_unrun_edges": 1000,
+   "distinct_unrun_edges": 131,
+   "unrun_edge_uses_by_kind": {
+    "reorient": 1949,
+    "handoff": 17292,
+    "turn_new_pose": 7685
+   },
+   "top_unrun_edges": [
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y"
+     ],
+     2332
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y"
+     ],
+     2326
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z"
+     ],
+     2254
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+z:e-z",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     2018
+    ],
+    [
+     [
+      "handoff",
+      "B",
+      "COAX-c1:n+x:y+y",
+      "A",
+      "COAX-p97:n-x:y+y"
+     ],
+     1994
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e-y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1910
+    ],
+    [
+     [
+      "handoff",
+      "A",
+      "SIDE-p97:n-x:x+y:e+y",
+      "B",
+      "COAX-c1:n+x:y+y"
+     ],
+     1801
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "1"
+     ],
+     915
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "3"
+     ],
+     878
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "1"
+     ],
+     862
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "3"
+     ],
+     859
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+z:e-z",
+      "COAX-c1:n+z:y+x",
+      "2"
+     ],
+     853
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "2"
+     ],
+     835
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e-y",
+      "COAX-c1:n+y:y+x",
+      "3"
+     ],
+     830
+    ],
+    [
+     [
+      "turn",
+      "SIDE-p97:n-x:x+y:e+y",
+      "COAX-c1:n-y:y+x",
+      "2"
+     ],
+     829
+    ]
+   ]
+  }
+ }
+}
