@@ -963,3 +963,34 @@ checks pass on every turn, no safe stop, no unsupported steps, no judged contact
   steps, core rotation in A's grip, end world offset, dev3 log-only fires (incl. A5-rate max: P-176's first-fresh-seed
   check of 25 N/s).
 - Any oracle failure, safe stop, harness error or judged contact is reported to the user before more fresh seeds are used.
+
+#### Result (`turn_pilot/`, all four tours; `FACT`)
+Every tour: 10/10 handoffs, 6/6 turns, oracle observed each commanded move (U L R D B F), final state as expected and
+valid, all G2 per-move checks pass on every turn, no safe stop, no jam stop, no unsupported steps, no judged contact,
+no audit violations, no harness error, online A2/I1 pass at every handoff. The stop rule did not trigger.
+
+| Seed | Turn errors (U, L, R, D, B, F) | Max core rot. in A's grip | Max non-target drift | Max peak \|τz\| | Max cubie pen. | End world offset (x, y, z) | Wall |
+|---|---|---|---|---|---|---|---|
+| 28124 one-layer | −0.15, +0.12, +0.31, +0.08, +0.07, +0.16° | 0.77° | 0.34° | 0.45 N·m | 0.15 mm | 0.34, 0.05, −0.68 mm | 95 min |
+| 28125 straddle | −0.01, −0.05, +0.02, −0.13, +0.08, +0.09° | 0.67° | 0.50° | 0.39 N·m | 0.14 mm | 0.39, −0.26, −0.78 mm | 99 min |
+| 28126 one-layer | +0.05, +0.10, +0.17, +0.12, +0.02, +0.09° | 0.83° | 0.22° | 0.37 N·m | 0.14 mm | −1.09, 0.17, −0.67 mm | 98 min |
+| 28127 straddle | −0.08, −0.12, −0.11, −0.25, −0.07, −0.02° | 0.72° | 0.47° | 0.42 N·m | 0.15 mm | 1.33, −0.19, −0.70 mm | 102 min |
+
+- Same pattern as turn_dev4: ±y turns (B on a planned transit) have core rotation in A's grip 0.30–0.83° and peak
+  |τz| 0.15–0.45 N·m; +x turns 0.10–0.58° and 0.09–0.24 N·m. Guard 1.0 N·m.
+- End offsets: |x| 1.09–1.33 mm on 28126/28127, 0.34–0.39 mm on 28124/28125; within the range of tour_dev6 and
+  turn_dev4 (|x| up to 1.15 mm, |y| up to 1.27 mm). No criterion is registered for it.
+- Log-only fires (dev3, as logged):
+  | Handoff | 28124 one-layer | 28125 straddle | 28126 one-layer | 28127 straddle |
+  |---|---|---|---|---|
+  | 1 | — | A7e | — | A7e |
+  | 3 | — | — | — | A5-tau 0.103 N·m |
+  | 5 | — | A7e | — | A7e |
+  | 7 | — | — | A7e | — |
+  | 8 | — | — | — | A3-end @R3 |
+  | 9 | — | A5-tau 0.104 N·m | — | — |
+- A5-rate maximum over the 40 handoffs: 20.9 N/s (28126; next 18.7, 17.1, 15.7). Under dev3's 25 N/s no fire; under
+  dev2's 20 N/s it would have fired once. This is P-176's first-fresh-seed check: it agrees with 25 N/s.
+- A5-tau fires only on straddle tours, at 0.103–0.104 N·m against 0.1 (turn_dev3: 0.114–0.212 at handoff 3).
+- Limits: four seeds, one fixed tour (D22 FIXED-coax, one turn per face, quarter turns only); unscored pilot, not a
+  pre-registered result.
