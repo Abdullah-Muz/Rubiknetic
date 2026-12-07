@@ -66,3 +66,20 @@ the first k (every k). 2 min on 12 workers.
 - Wall model (`INFERENCE`): k = 8 about 163 min per sequence (unrestricted 133 min); k = 2 about 228 min.
 - Limits: static only; reorient paths are not collision-checked in D22 (each needs a planned carry, as D26's carry);
   0/1000 excluded at k = 8 on this draw (95% upper bound on the excluded share ~0.3%).
+
+## Step 3b: compiler and executor for planner plans (P-179; `FACT` unless marked)
+- `compile.py`: turns a planner plan into executable ops (turn, B receive, A receive, carry) using D26's methods
+  (tour_plan transits, 15 mm; carries, 10 mm; turn_plan for the ±y turn poses; J7 sweeps as D22). Pose checks
+  (B receive, +x turn line, turn sweeps) use D22's verdict criterion, clearance >= 0, and record the clearance:
+  D26's run B receive has arm-to-arm clearance 13.3/9.1 mm, below 15 mm, and ran without contact. An edge that fails
+  to compile is reported (`fail`), so the caller can drop it and replan.
+- `seq_tour.py`: D26 `tour.py` generalised to execute compiled ops (`--plan`), with `--stop-after` counting handoffs.
+- Static regression (`regress_d22.py`): compiling the D22 tour (U L R D B F, run edges only) reproduces D26's
+  tour_plan/turn_plan exactly: 5 transits, the carry and the 4 ±y turn paths, max |dq| = 0; op order equals
+  `tour.py`'s. Compile 221.5 s (`results/compiled/d22_tour.json`).
+- Simulation regression (`seq_dev/regress/`): `seq_tour.py` on that plan, seed 29899 (hold c1, already used in
+  turn_dev4; dev reuse, no new seed), stop after 5 handoffs: 9 ops, 5 handoffs, state matches expected, no audit
+  violations, no safe stop, 2,438 s. Its trace (36,765 x 28) and 75 phase entries equal the first rows of
+  `D26_handoff_pilot/turn_dev4/trace_29899_c1.npz` bit for bit, and all 409 signal arrays equal turn_dev4's prefixes.
+- `compile_batch.py`: plans random six-move sequences with the 12 run edges plus the k = 8 edges of step 3a, then
+  compiles them. Smoke test 2/2 compiled (U' D R2 B' R2 B2: 10 handoffs, 6 reorients; D' F' R2 D2 B' L: 14, 5).

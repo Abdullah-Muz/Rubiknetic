@@ -120,7 +120,8 @@ def _steps(B, prev, node):
                                                     info["recv_grasp"])})
         else:
             out.append({"kind": "reorient", "edge": ("reorient", arm, gid, B["lut"][oj][ck2]),
-                        "to": GR.oname(B["rots"][oj])})
+                        "to": GR.oname(B["rots"][oj]), "R_before": B["rots"][oi].tolist(),
+                        "R_after": B["rots"][oj].tolist()})
         node = p
     return out[::-1]
 
