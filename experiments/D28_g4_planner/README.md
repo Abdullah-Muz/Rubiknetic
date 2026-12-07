@@ -48,13 +48,13 @@ the first k (every k). 2 min on 12 workers.
 | k | Exact coverage | Handoffs mean | Reorients mean | Edge added at k |
 |---|---|---|---|---|
 | 0 | 29/1000 | 26.9 | 5.7 | — (run edges only) |
-| 1 | 87/1000 | 25.3 | 5.5 | turn L-pose (A `n-y:y+z`), half turn |
+| 1 | 87/1000 | 25.3 | 5.5 | turn at B side +y (A `n-y:y+z`), half turn |
 | 2 | 1000/1000 | 24.5 | 7.4 | reorient A `n-x:y+y` -> `n+z:y-y` |
 | 3 | 1000/1000 | 18.1 | 6.4 | reorient A `n-y:y+z` -> `n-x:y+y` |
-| 4 | 1000/1000 | 17.6 | 5.7 | turn R-pose (A `n+y:y+z`), reverse turn |
-| 5 | 1000/1000 | 17.6 | 5.2 | turn L-pose, reverse turn |
+| 4 | 1000/1000 | 17.6 | 5.7 | turn at B side −y (A `n+y:y+z`), reverse turn |
+| 5 | 1000/1000 | 17.6 | 5.2 | turn at B side +y, reverse turn |
 | 6 | 1000/1000 | 14.9 | 4.9 | reorient A `n+y:y+z` -> `n-x:y+y` |
-| 7 | 1000/1000 | 14.7 | 4.6 | turn R-pose, half turn |
+| 7 | 1000/1000 | 14.7 | 4.6 | turn at B side −y, half turn |
 | 8 | 1000/1000 | 13.4 | 5.2 | reorient A `n-x:y+y` -> `n+y:y+z` |
 | all 90 | 1000/1000 | 11.6 | 2.1 | (feasibility.json, unrestricted) |
 
