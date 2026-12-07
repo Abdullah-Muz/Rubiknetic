@@ -921,17 +921,16 @@ D22's FIXED-coax tour has one turn per face. A always stabilises and B always tu
 - Both: oracle observed D; peak |τz| at B's F/T 0.15–0.16 N·m (guard 1.0); no judged contact; no unsupported steps;
   no audit violations; online A2/I1 pass at every handoff; no safe stop. ~65–69 min wall each.
 - The straddle fix holds on this seed: core rotation in A's grip 0.82° (turn_dev1 stopped at 1.32–1.57°).
-- Log-only monitor fires (`analyze_tour.py turn_dev3`, `turn_dev3/tour_summary.json`; thresholds as recorded in each tour):
+- Log-only monitor fires, re-evaluated under dev3 (P-177; the run itself logged under dev2 because `signals.ACTIVE` was
+  not switched at step 3; `turn_dev3/tour_summary.json` is the dev3 evaluation):
   | Handoff | 29889 straddle | 29899 one-layer |
   |---|---|---|
-  | 3 (B receives) | A5-tau 0.114 N·m, A7e | A5-tau 0.212 N·m, A7e |
+  | 3 (B receives) | A5-tau 0.114 N·m | A5-tau 0.212 N·m |
   | 5 | A7e | A7e |
-  | 7 (first after the turn) | A1-track @H1 | A5-rate 20.8 N/s |
-  | 8 | A3-end @R3 | — |
-  | 9 | A7e | A7e |
+  | 8 (after the turn) | A3-end @R3 | — |
   - Handoffs 1–5 come before the turn; the A5-tau values at 3 equal tour_dev6's for these seeds (same run up to then).
-  - A5-rate 20.8 N/s fires against the 20 N/s limit in the recorded thresholds; under P-176's 25 N/s it would not.
-  - New after the turn, straddle only: A1-track at handoff 7 and A3-end at handoff 8 (one seed; not investigated).
+  - Under dev2 (as logged) there were also A7e at 3 and 9, A1-track at 7 (straddle) and A5-rate 20.8 N/s at 7
+    (one-layer); dev3's A7e vertical-pad point, A1-track window and 25 N/s limit remove them.
 - Limits: two reserve seeds (used before), one turn per tour; not a pilot.
 
 ### Full tour with six turns (`turn_dev4/`, `--turns 0:U,2:L,4:R,6:D,8:B,10:F`, reserve seeds; `FACT`)
@@ -950,7 +949,17 @@ checks pass on every turn, no safe stop, no unsupported steps, no judged contact
 - ±y turns (B on a planned transit) have larger core rotation in A's grip (0.37–1.11°) and peak |τz| (0.16–0.43 N·m)
   than +x turns (0.15–0.35°, 0.11–0.18 N·m). Guard 1.0 N·m.
 - End world offset (x, y, z): straddle 0.97, −0.13, −0.67 mm; one-layer 0.06, 0.14, −0.82 mm. Wall 121 / 109 min.
-- Log-only fires (`turn_dev4/tour_summary.json`): straddle A1-track @H1 at handoffs 1 and 7, A7e at 3, 5, 9;
-  one-layer A7e at 3, 7, 9. No A5-tau, A5-rate, A3-end. (The U turn at t0 changes the path, so handoff 3 differs from
-  turn_dev3.)
+- Log-only fires under dev3 (P-177; logged under dev2; `turn_dev4/tour_summary.json` is the dev3 evaluation): A7e at
+  handoff 5 (straddle) and 7 (one-layer); nothing else. Under dev2 there were also A1-track @H1 at 1 and 7 (straddle)
+  and A7e at 3 and 9 on both. No A5-tau (the U turn at t0 changes the path, so handoff 3 differs from turn_dev3).
 - Limits: two used reserve seeds, development only; not a pilot or a pre-registered result.
+
+### Step-3 pilot on fresh seeds (P-177; UNSCORED; assignment recorded before use)
+- Seeds (P-174 block, extended to step 3 for these four only): 28124 one-layer, 28125 straddle, 28126 one-layer,
+  28127 straddle. Unused anywhere before this entry.
+- Code: as turn_dev4 (`0d06de0`) with `signals.ACTIVE = "dev3"`; `--turns 0:U,2:L,4:R,6:D,8:B,10:F`; output
+  `turn_pilot/`. Two tours at a time.
+- Reported per tour: handoffs, turns (oracle, G2 per-move checks), final state, safe stop, judged contact, unsupported
+  steps, core rotation in A's grip, end world offset, dev3 log-only fires (incl. A5-rate max: P-176's first-fresh-seed
+  check of 25 N/s).
+- Any oracle failure, safe stop, harness error or judged contact is reported to the user before more fresh seeds are used.

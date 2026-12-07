@@ -83,7 +83,7 @@ THRESHOLDS = {
         "a6_ap_mm": 60.0,
     },
 }
-ACTIVE = "dev2"                                      # dev3 from D26 step 3 (P-176); step-2 dev runs stay on dev2
+ACTIVE = "dev3"                                      # P-176: from D26 step 3 (switched late, P-177; turn_dev1-4 ran on dev2)
 KEYS = ("t", "f", "tau", "apA", "apB", "track_mm", "padA_z")
 
 
