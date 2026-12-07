@@ -39,3 +39,30 @@ among the 12 D26 has run. With all grasp families the cost is the same but the p
   (D26's tour plans each one offline).
 - Random sequences are uniform over `random_scramble` (no immediate same-face repeats); not solves.
 - Wall times are a linear model, not measurements.
+
+## Step 3a: coverage with few new edges (P-179; `coverage.py`, `results/coverage_coax_L6.json`; `FACT`)
+Coax grasps, the same 1,000 six-move draws (seeds 178000–178999). Per sequence, the plan with the fewest uses of
+unrun edges; greedy order of unrun edges; then exact coverage with the planner restricted to the 12 run edges plus
+the first k (every k). 2 min on 12 workers.
+
+| k | Exact coverage | Handoffs mean | Reorients mean | Edge added at k |
+|---|---|---|---|---|
+| 0 | 29/1000 | 26.9 | 5.7 | — (run edges only) |
+| 1 | 87/1000 | 25.3 | 5.5 | turn L-pose (A `n-y:y+z`), half turn |
+| 2 | 1000/1000 | 24.5 | 7.4 | reorient A `n-x:y+y` -> `n+z:y-y` |
+| 3 | 1000/1000 | 18.1 | 6.4 | reorient A `n-y:y+z` -> `n-x:y+y` |
+| 4 | 1000/1000 | 17.6 | 5.7 | turn R-pose (A `n+y:y+z`), reverse turn |
+| 5 | 1000/1000 | 17.6 | 5.2 | turn L-pose, reverse turn |
+| 6 | 1000/1000 | 14.9 | 4.9 | reorient A `n+y:y+z` -> `n-x:y+y` |
+| 7 | 1000/1000 | 14.7 | 4.6 | turn R-pose, half turn |
+| 8 | 1000/1000 | 13.4 | 5.2 | reorient A `n-x:y+y` -> `n+y:y+z` |
+| all 90 | 1000/1000 | 11.6 | 2.1 | (feasibility.json, unrestricted) |
+
+- The first 8 edges contain **no new handoff**: 4 new turn sweeps (reverse and half turns at the two ±y turn poses
+  D26 has run with quarter turns; their half turns passed D22's check) and 4 new reorients of A (carries between
+  A grasps D26 has run). Every sequence then needs at most 4 of them (min new edges per sequence: 0 for 29, 1 for
+  228, 2 for 465, 3 for 256, 4 for 22).
+- The lower bound from step 1 reached 1000 at k = 8; exact coverage reached 1000 at k = 2 (longer plans).
+- Wall model (`INFERENCE`): k = 8 about 163 min per sequence (unrestricted 133 min); k = 2 about 228 min.
+- Limits: static only; reorient paths are not collision-checked in D22 (each needs a planned carry, as D26's carry);
+  0/1000 excluded at k = 8 on this draw (95% upper bound on the excluded share ~0.3%).

@@ -55,9 +55,24 @@ def load(families: str = "coax"):
     return B, G, starts[0]
 
 
-def plan(B, G, start, moves: list[Move]):
-    """Least-(handoffs, reorients) plan for `moves` from `start`; None if no plan exists. Returns
-    {"cost": (handoffs, reorients), "steps": [{"kind": "handoff"|"reorient"|"turn", ...}]}."""
+def edge_key(B, s, how, s2=None):
+    """World edge key of a step from state s (as in `_steps`): handoff (holder, hold gid, receiver, recv gid),
+    reorient (arm, gid before, gid after), turn (hold gid, turn gid, quarter turns)."""
+    kind, info = how
+    arm, ck, oi = s
+    gid = B["lut"][oi][ck]
+    if kind == "turn":
+        mv, t = info
+        return ("turn", gid, t["turn_grasp"], mv.quarter_turns)
+    if kind == "handoff":
+        return ("handoff", info["holder"], info["hold_grasp"], info["receiver"], info["recv_grasp"])
+    return ("reorient", arm, gid, B["lut"][s2[2]][s2[1]])
+
+
+def plan(B, G, start, moves: list[Move], allowed: set | None = None, known: set | None = None, new_cost: int = 0):
+    """Least-cost plan for `moves` from `start`; None if no plan exists. Cost: handoffs * HCOST + reorients, plus
+    `new_cost` per use of an edge not in `known` (P-179 3a: fewest uses of unrun edges first). With `allowed`, only
+    edges in `allowed` are used. Returns {"cost": (handoffs, reorients), "steps": [{"kind": ..., "edge": ...}]}."""
     n = len(moves)
     s0 = (start, 0)
     dist, prev, pq, k = {s0: 0}, {}, [(0, 0, s0)], 0
@@ -67,13 +82,21 @@ def plan(B, G, start, moves: list[Move]):
             continue
         s, i = node
         if i == n:
-            return {"cost": (c // GR.HCOST, c % GR.HCOST), "steps": _steps(B, prev, node)}
+            steps = _steps(B, prev, node)
+            kinds = Counter(st["kind"] for st in steps)
+            return {"cost": (kinds["handoff"], kinds["reorient"]), "steps": steps}
         f, t = GR.turnable(B, G, s)
         cand = []
         if f == moves[i].face and (moves[i].quarter_turns != 2 or t["half_ok"]):
             cand.append((0, ("turn", (moves[i], t)), (s, i + 1)))
         cand += [(w, how, (s2, i)) for w, how, s2 in GR.neighbours(B, G, s)]
         for w, how, n2 in cand:
+            if allowed is not None or new_cost:
+                e = edge_key(B, s, how, n2[0])
+                if allowed is not None and e not in allowed:
+                    continue
+                if new_cost and e not in known:
+                    w += new_cost
             if c + w < dist.get(n2, 1 << 60):
                 dist[n2] = c + w
                 prev[n2] = (node, how)
