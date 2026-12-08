@@ -13,7 +13,26 @@ and the offline paths come from the compiled plan:
 The audit (G2 per-move checks, independent oracle, stages, support, magnets) is unchanged. For D22's own tour the
 compiled plan reproduces tour_plan.json / turn_plan.json, and this executor runs the same operations as tour.py.
 
+G4 step 4 (P-181, P-182; UNSCORED): robot-signal stops and injected faults.
+- R1: the controller stops on robot signals only. After a turn: G2's `jam_stop` (wrist F/T tau_z or J7 stall) or R2.
+  At a handoff: A2/I1 (one retry from H1 per handoff, at most RETRY_MAX_TOUR per tour; a second failure is SAFE_STOP
+  with the state KNOWN) and A7d. The turn oracle and G2's per-move checks are audit only. A failed audit that no robot
+  rule saw is recorded in `missed_detections`, and the tour goes on as the controller would.
+- R2 (online, P-181): during the commanded roll (G2's `acc["rolling"]`), B's measured aperture > R2_AP_MM on R2_N
+  consecutive 200 Hz monitor samples: the roll is frozen where it is (J7 held at its measured angle for the rest of the
+  roll profile); G2's move then holds, opens and rolls back as usual. SAFE_STOP, state UNKNOWN.
+- A7d (online, P-182): B's mean tared vertical F/T load over the A7D_WIN_S after A's pad separation (dev3 separation
+  points) below A7D_MIN_N: drop suspected, SAFE_STOP, state UNKNOWN, no retry.
+- Both rules read only the monitor's samples (no extra noise draws), so clean tours run bit-identically to 19abe86.
+- Faults (`--fault TFn --fault-op I`, I = index into the plan's ops; P-181: after at least one turn):
+    TF1  b_receive: B's close target stops at the 70 mm aperture on the first attempt only (A2/I1 retry succeeds)
+    TF2  b_receive: as TF1 on both attempts (D26 F1): SAFE_STOP, KNOWN
+    TF3  turn: B's turn grasp at the G2 two_layer depth (insertion 0.025 m, pads across the layer boundary by 6 mm)
+    TF4  turn: B opens halfway through the roll (G2's OPEN_MIDTURN)
+    TF5  b_receive: A's ramped release runs after H1, before B closes (D26 F5)
+
 Usage (WSL): python seq_tour.py --seed S [--hold c1|straddle] --plan results/compiled/X.json --out DIR [--stop-after K]
+             [--fault TF1..TF5 --fault-op I]
 """
 from __future__ import annotations
 
@@ -41,6 +60,13 @@ RECENTRE = True                                      # holder re-centres its cub
 RECENTRE_MAX = 0.005                                 # m; a larger re-centre error is not acted on (recorded)
 FUSE = True                                          # shared in-grip estimate passed at each handoff (P-176)
 B_RATE = 0.6                                         # rad/s, B's joint-path speed (max joint) in the ±y transits
+# G4 step 4 (P-181, P-182)
+FAULTS = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}
+FAULT, FAULT_OP = None, None
+R2_AP_MM, R2_N = 58.5, 2                             # P-181 R2 calibration (aa70b8c): clean roll window 54.62-56.92 mm
+A7D_WIN_S, A7D_MIN_N = 0.15, 0.11                    # P-182: clean min 0.216 N (n = 87), F5 max 0.013 N (n = 3)
+RETRY_MAX_TOUR = 3                                   # HD §3 recovery limits
+TF3_INSERTION = 0.025                                # G2-7 two_layer (trials.py: insertion_u 0.025)
 
 
 def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict:
@@ -61,11 +87,76 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
            "recentre": RECENTRE, "fuse": FUSE, "plan": str(plan_path), "plan_meta": plan["meta"],
            "moves": plan["meta"]["moves"], "ops": [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in ops]}
+    if FAULT is not None:                            # P-181: the fault's operation kind, after at least one turn
+        assert FAULT in FAULTS and FAULT_OP is not None and 0 <= FAULT_OP < len(ops), (FAULT, FAULT_OP)
+        assert ops[FAULT_OP]["op"] == FAULTS[FAULT], (FAULT, FAULT_OP, ops[FAULT_OP]["op"])
+        assert any(o["op"] == "turn" for o in ops[:FAULT_OP]), "P-181: the fault must follow at least one turn"
+        if FAULT == "TF4":
+            assert hasattr(TA, "OPEN_MIDTURN")
+    rec.update({"stop_mode": "robot signals (P-181 R1); oracle audit only",
+                "fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]},
+                "online_rules": {"A2/I1": SG.ACTIVE, "jam_stop": "two_arm FT_STOP / stall", "R2": [R2_AP_MM, R2_N],
+                                 "A7d": [A7D_WIN_S, A7D_MIN_N], "retry_max_tour": RETRY_MAX_TOUR}})
     if rec["void"]:
         return rec
     h = HO.Handoff(arm)
     h.mon = SG.Monitor(h, seed, LY.calib(), TA.FT_NOISE)
     d, ro = arm.d, arm.ro
+
+    # ---- online robot-signal rules R2 and A7d (P-181, P-182): checked on each new monitor sample ------------------
+    ctl = {"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None, "r2_log": {},
+           "a7d": None, "a7d_log": [], "retries": 0, "seen": (None, 0)}
+    step_raw = h.step
+
+    def on_sample(s):
+        ph = h.phase
+        if ph.startswith("TURN_") and arm.acc.get("rolling"):            # R2: only while the roll is commanded
+            ap = s["apB"]
+            ctl["r2_ap_max"] = ap if ctl["r2_ap_max"] is None else max(ctl["r2_ap_max"], ap)
+            ctl["r2_n"] = ctl["r2_n"] + 1 if ap > R2_AP_MM else 0
+            if ctl["r2"] is None and ctl["r2_n"] >= R2_N:
+                ctl["r2_frozen"] = float(d.qpos[arm.qB[6]])                # B's own J7 encoder
+                ctl["r2"] = {"t": s["t"], "apB_mm": ap, "phase": ph, "j7_frozen_rad": ctl["r2_frozen"]}
+        a = ctl["a7d"]
+        if a is not None and a.get("result") is None:                    # A7d: armed for one release
+            if a.get("t_sep") is None:
+                if a.get("sep_mm") is None:
+                    a["sep_mm"] = (SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_vert_mm"] if s["padA_z"] > 0.7
+                                   else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
+                if s["apA"] > a["sep_mm"]:
+                    a["t_sep"], a["fz"] = s["t"], []
+            if a.get("t_sep") is not None:
+                if s["t"] < a["t_sep"] + A7D_WIN_S - 1e-9:
+                    a["fz"].append(float(s["f"][2] - h.mon.tare[2]))
+                else:
+                    a["mean_N"] = float(np.mean(a["fz"]))
+                    a["t_decision"] = s["t"]
+                    a["result"] = "drop" if a["mean_N"] < A7D_MIN_N else "ok"
+                    a.pop("fz")
+
+    def step_hooked(n: int = 1) -> None:
+        for _ in range(n):
+            if ctl["r2_frozen"] is not None and arm.acc.get("rolling"):
+                arm.set_roll(ctl["r2_frozen"])                             # R2: hold the roll where it was frozen
+            step_raw(1)
+            S = h.mon.samples.get(h.phase)
+            if S and (h.phase, len(S)) != ctl["seen"]:
+                ctl["seen"] = (h.phase, len(S))
+                on_sample(S[-1])
+
+    h.step = step_hooked
+
+    def a7d_arm(k):
+        ctl["a7d"] = {"k": k, "result": None}
+
+    def a7d_finish():
+        """End of the release (and its settle): the A7d decision, if the window has closed."""
+        a = ctl["a7d"]
+        ctl["a7d"] = None
+        if a is not None:
+            a.pop("fz", None)
+            ctl["a7d_log"].append(a)
+        return a
     obs0 = ro.observe(d)
     C = np.array([TR.L / 2, 0.0, TR.HC])
     phases, poses, stages = {}, {}, []
@@ -125,12 +216,15 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         pB, RB_ = h.rel(arm.bodyB)
         poses[name] = {"A": (pA, RA_), "B": (pB, RB_), "res": float(np.max(np.abs(TA.lattice_residual_deg(
             ro.poses(d)[1]))))}
+        return name
 
     # ---- B receives (A->B) -------------------------------------------------------------------------------------
-    def b_receive(k, nomA, pad_axis):
+    def b_receive(k, nomA, pad_axis, fault=None):
+        """Returns (log, stop): stop None = handoff done; otherwise the SAFE_STOP reason (robot signals only)."""
         tgt = pBn + (cube_from_A(nomA) - C)
         pre = tgt + APPROACH * np.array([1.0, 0, 0])
         out = {"B_target_offset_mm": ((tgt - pBn) * 1e3).round(3).tolist()}
+        miss = h.mon.angle_for_aperture(HO.F1_APERTURE_M)       # TF1/TF2: B's close target at the 70 mm aperture
 
         def p1():                                   # to the pre-grasp (its own phase: A1's tracking judgement
             p0 = arm.p_d.copy()                      # starts 1 s into H1, after the 1 s approach, as in the pilot)
@@ -150,12 +244,29 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             h.step(arm.secs(1.0))
             return {}
 
-        def h2():
-            arm.integ = False
-            g0 = float(d.ctrl[arm.gB])
-            n = arm.secs(abs(bm.DRIVE_RANGE[1] - g0) / H.CLOSE_RATE)
+        def h2_to(target):
+            def h2():
+                arm.integ = False
+                g0 = float(d.ctrl[arm.gB])
+                n = arm.secs(abs(target - g0) / H.CLOSE_RATE)
+                for i in range(1, n + 1):
+                    d.ctrl[arm.gB] = g0 + (target - g0) * i / n
+                    h.step(1)
+                h.step(arm.secs(0.3))
+                return {"close_target_rad": float(target)}
+            return h2
+
+        def back():                                  # HD A2 path (handoff.back): B opens, returns to its pre-grasp
+            c0 = float(d.ctrl[arm.gB])
+            n = arm.secs(abs(c0 - arm.th_open) / H.CLOSE_RATE)
             for i in range(1, n + 1):
-                d.ctrl[arm.gB] = g0 + (bm.DRIVE_RANGE[1] - g0) * i / n
+                d.ctrl[arm.gB] = c0 + (arm.th_open - c0) * i / n
+                h.step(1)
+            arm.integ = True
+            p0 = arm.p_d.copy()
+            n = arm.secs(1.0)
+            for i in range(1, n + 1):
+                arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
                 h.step(1)
             h.step(arm.secs(0.3))
             return {}
@@ -170,19 +281,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             h.step(arm.secs(0.5))
             out = {"B_comply_offset_mm": (off * 1e3).round(3).tolist(), "rezero": REZERO}
             if HO.NULL_TAU:
-                out["null_tau"] = null_tau(f"H3_{k}")
+                out["null_tau"] = null_tau(h.phase)  # the phase's own name (H3_k, or H3_k#2 on a retry)
             return out
-
-        run_phase(f"P1_{k}", p1)
-        run_phase(f"H1_{k}", h1)
-        run_phase(f"H2_{k}", h2)
-        a2 = h.mon.a2_now(f"H2_{k}", "apB")
-        run_phase(f"H3_{k}", h3)
-        i1 = h.mon.i1_now(f"H2_{k}", "apB")
-        out["A2_ok"], out["I1_ok"] = a2["ok"], i1["ok"]
-        if not (a2["ok"] and i1["ok"]):
-            return out, False
-        out["fuse"] = fuse("A", "B", float((arm.RB.T @ (C - pBn))[1]))
 
         def h4():
             r = h.release_A()
@@ -194,10 +294,49 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             h.step(arm.secs(0.3))
             return {}
 
-        run_phase(f"H4_{k}", h4)
+        def release_checked():                       # H4 with A7d armed (P-182); robot signals only
+            a7d_arm(k)
+            run_phase(f"H4_{k}", h4)
+            a = a7d_finish()
+            out.setdefault("A7d", []).append(a)
+            return a is not None and a.get("result") == "drop"
+
+        run_phase(f"P1_{k}", p1)
+        attempts, released_early = [], False
+        for attempt in (1, 2):
+            run_phase(f"H1_{k}", h1)
+            if fault == "TF5" and attempt == 1:      # deliberate unsupported release before B closes (D26 F5)
+                released_early = True
+                if release_checked():
+                    run_phase(f"BACK_{k}", back)     # B is open beside the cube: retreat to its pre-grasp
+                    out["attempts"] = attempts
+                    return out, "A7d: drop suspected"
+            target = miss if (fault == "TF2" or (fault == "TF1" and attempt == 1)) else bm.DRIVE_RANGE[1]
+            n2 = run_phase(f"H2_{k}", h2_to(target))
+            a2 = h.mon.a2_now(n2, "apB")
+            ok, i1 = a2["ok"], None
+            if ok:
+                run_phase(f"H3_{k}", h3)
+                i1 = h.mon.i1_now(n2, "apB")
+                ok = i1["ok"]
+            attempts.append({"attempt": attempt, "A2_ok": a2["ok"], "I1_ok": None if i1 is None else i1["ok"],
+                             "aperture_end_mm": a2["aperture_end_mm"]})
+            if ok:
+                break
+            run_phase(f"BACK_{k}", back)             # receiver opens, retreats; one retry per handoff, RETRY_MAX_TOUR
+            if attempt == 2 or ctl["retries"] >= RETRY_MAX_TOUR:
+                break
+            ctl["retries"] += 1
+        out["attempts"] = attempts
+        out["A2_ok"], out["I1_ok"] = attempts[-1]["A2_ok"], attempts[-1]["I1_ok"]
+        if not ok:
+            return out, "A2/I1 failed"               # SAFE_STOP: A still holds, B has retreated; state KNOWN
+        out["fuse"] = fuse("A", "B", float((arm.RB.T @ (C - pBn))[1]))
+        if not released_early and release_checked():
+            return out, "A7d: drop suspected"        # SAFE_STOP: B keeps its grip, no retry; state UNKNOWN
         run_phase(f"H5_{k}", h5)
         run_phase(f"H6_{k}", lambda: (h.step(arm.secs(1.0)), {})[1])
-        return out, True
+        return out, None
 
     def set_B_pads(axis):
         """D22 tour: B's pad normal along world y (n+x:y+y) or world z (n+x:y+z, tour step 6). B rolls J7 by 90 deg at
@@ -398,12 +537,24 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (p1 - p0)
             h.step(1)
 
-    def turn(tag, op, nomA):
+    def tt_move(face, fault):
+        """G2's move, stepped through the handoff wrapper (support, trace, monitor, R2); TF4 = G2's OPEN_MIDTURN."""
+        if fault == "TF4":
+            TA.OPEN_MIDTURN = True
+        try:
+            return arm.move(TA.parse(face)[0])
+        finally:
+            if fault == "TF4":
+                TA.OPEN_MIDTURN = False
+
+    def turn(tag, op, nomA, fault=None):
         face = op["move"]
         if op["side"] != "+x":
-            return turn_y(tag, op, nomA)
-        # one-layer (C1) depth whatever the handoff hold: a straddle-depth grip spans two layers and cannot turn one
-        tgt = pBn + (HO.HOLDS[hold] - HO.HOLDS["c1"]) * np.array([1.0, 0, 0]) + (cube_from_A(nomA) - C)
+            return turn_y(tag, op, nomA, fault)
+        # one-layer (C1) depth whatever the handoff hold: a straddle-depth grip spans two layers and cannot turn one.
+        # TF3: the G2 two_layer depth on purpose
+        depth = TF3_INSERTION if fault == "TF3" else HO.HOLDS["c1"]
+        tgt = pBn + (HO.HOLDS[hold] - depth) * np.array([1.0, 0, 0]) + (cube_from_A(nomA) - C)
         pre = tgt + APPROACH * np.array([1.0, 0, 0])
         out = {"face": face, "B_target_offset_mm": ((tgt - pBn) * 1e3).round(3).tolist()}
 
@@ -428,7 +579,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         def tt():
             arm.step = h.step                        # G2's move, stepped through the handoff wrapper (support, trace,
             try:                                     # monitor); h keeps the original arm.step
-                out["move"] = arm.move(TA.parse(face)[0])
+                out["move"] = tt_move(face, fault)
             finally:
                 del arm.step
             return {}
@@ -448,13 +599,15 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         run_phase(f"TR_{tag}", tr_)
         return out
 
-    def turn_y(tag, op, nomA):
+    def turn_y(tag, op, nomA, fault=None):
         face = op["move"]
         ch = op["plan"]["chosen"]
         path = [np.array(q) for q in ch["waypoints"]]
         pg, Rg = np.array(ch["p_grasp"]), np.array(ch["R_grasp"])
         off = cube_from_A(nomA) - C
         tgt = pg + off
+        if fault == "TF3":                           # deeper along B's approach axis (the plan's grasp is one-layer)
+            tgt = tgt + (TF3_INSERTION - HO.HOLDS["c1"]) * Rg[:, 2]
         app = tgt - APPROACH * Rg[:, 2]
         out = {"face": face, "side": op["side"], "B_target_offset_mm": (off * 1e3).round(3).tolist()}
         saved = {"q0B": np.array(arm.q0B, float).copy(), "a_d": np.array(arm.a_d, float).copy(), "roll0": arm.roll0}
@@ -478,7 +631,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             arm.roll0 = arm.roll_cmd()               # G2's move rolls J7 back to roll0: here, to its value now
             arm.step = h.step
             try:
-                out["move"] = arm.move(TA.parse(face)[0])
+                out["move"] = tt_move(face, fault)
             finally:
                 del arm.step
                 arm.roll0 = saved["roll0"]
@@ -531,11 +684,15 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         pm["ok_all"] = all(v for k_, v in pm.items() if k_.startswith("ok_"))
         return pm
 
-    def do_turn(tag, op, nomA):
+    def do_turn(tag, op, nomA, fault=None):
         recentre(tag, "A", nomA, skip_x=FUSE)
         mark_stage(f"z{tag}", "A", nomA)
         prev = ro.observe(d)                         # audit
-        out = turn(tag, op, nomA)
+        ctl.update({"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None})
+        out = turn(tag, op, nomA, fault)
+        out["fault"] = fault
+        out["R2"] = {"fired": ctl["r2"], "roll_apB_max_mm": ctl["r2_ap_max"]}
+        ctl["r2_frozen"] = None
         turn_audit(prev, out)
         mark_stage(f"turn{tag[1:]}", "A", nomA)
         return out
@@ -590,6 +747,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     RBn = arm.RB
     completed, k = 0, 0
     rec["safe_stop"] = None
+    rec["missed_detections"] = []
     logs = {}
     try:
         run_phase("H0", lambda: (h.step(arm.secs(0.5)), h.mon.take_tare("H0"), {})[2])
@@ -609,10 +767,17 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 tag = f"t{k}"
                 while tag in turns:                  # several turns after the same handoff
                     tag += "+"
-                turns[tag] = do_turn(tag, op, nomA)
-                if not turns[tag]["move"]["ok_oracle"]:
-                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": "turn oracle failed", "t": float(d.time)}
+                turns[tag] = do_turn(tag, op, nomA, FAULT if i_op == FAULT_OP else None)
+                pm = turns[tag]["move"]
+                robot = [r for r, v in (("jam_stop", pm["jam_stop"]), ("R2", turns[tag]["R2"]["fired"])) if v]
+                if robot:                            # R1: robot signals decide; B has retreated (TR phase), A holds
+                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": "+".join(robot), "t": float(d.time),
+                                        "state": "UNKNOWN"}
                     break
+                if not pm["ok_oracle"] or not pm["ok_all"]:   # audit only: what the controller did not see
+                    rec["missed_detections"].append({"k": k, "op": i_op, "turn": tag, "ok_oracle": pm["ok_oracle"],
+                                                     "failed": [x for x, v in pm.items()
+                                                                if x.startswith("ok_") and not v]})
                 n_ops_done += 1
                 continue
             if op["op"] == "carry":
@@ -631,10 +796,11 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 recentre(k, "A" if item == "B" else "B", nomA, skip_x=FUSE and item == "B")
                 mark_stage(f"z{k}", "A" if item == "B" else "B", nomA if item == "B" else (pBn, RBn))
             if item == "B":
-                out, ok = b_receive(k, nomA, op["pad_axis"])
+                out, stop = b_receive(k, nomA, op["pad_axis"], FAULT if i_op == FAULT_OP else None)
                 logs[k] = out
-                if not ok:
-                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": "A2/I1 failed", "t": float(d.time)}
+                if stop:
+                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": stop, "t": float(d.time),
+                                        "state": "KNOWN" if stop == "A2/I1 failed" else "UNKNOWN"}
                     break
                 mark_stage(k, "B", (pBn, RBn))
             else:
@@ -649,7 +815,14 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             mark_stage("hold", "A", nomA)
     finally:
         TA.K_P = TR.DEFAULTS["kp"]
+        TA.OPEN_MIDTURN = False
+        h.step = step_raw
+    if rec["safe_stop"]:                             # SAFE_STOP: no further commands; settle 1 s for the audit
+        run_phase("SAFE_STOP", lambda: (h.step(arm.secs(1.0)), {})[1])
     obs1 = ro.observe(d)
+    rec.update({"retries": ctl["retries"], "A7d_log": ctl["a7d_log"],
+                # audit: the expected state at the stop (turns applied so far) vs the observed one
+                "state_label": None if not rec["safe_stop"] else rec["safe_stop"]["state"]})
     rec.update({
         "handoffs_completed": completed, "handoff_logs": logs, "stages": stages, "phases": phases,
         "turn_logs": {str(k): v for k, v in turns.items()},
@@ -677,11 +850,16 @@ def main() -> None:
     ap.add_argument("--no-rezero", action="store_true")
     ap.add_argument("--no-recentre", action="store_true")
     ap.add_argument("--no-fuse", action="store_true")
+    ap.add_argument("--fault", default=None, choices=list(FAULTS), help="G4 step 4 injected fault (P-181)")
+    ap.add_argument("--fault-op", type=int, default=None, help="index into the plan's ops for --fault")
     a = ap.parse_args()
-    global REZERO, RECENTRE, FUSE
+    global REZERO, RECENTRE, FUSE, FAULT, FAULT_OP
     REZERO = not a.no_rezero
     RECENTRE = not a.no_recentre
     FUSE = not a.no_fuse
+    FAULT, FAULT_OP = a.fault, a.fault_op
+    if (FAULT is None) != (FAULT_OP is None):
+        ap.error("--fault and --fault-op go together")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()
@@ -700,8 +878,9 @@ def main() -> None:
     if sig is not None:
         np.savez_compressed(out / f"signals_{tag}.npz", **sig)
     (out / f"tour_{tag}.json").write_text(json.dumps(rec, indent=1, default=float), encoding="utf-8")
-    keys = ("ops_completed", "handoffs_completed", "safe_stop", "state_unchanged", "state_matches_expected", "unsupported_steps_total",
-            "residual_end_max_deg", "harness_error")
+    keys = ("fault", "ops_completed", "handoffs_completed", "safe_stop", "retries", "missed_detections",
+            "state_unchanged", "state_matches_expected", "unsupported_steps_total", "residual_end_max_deg",
+            "harness_error")
     print("TOUR_DONE", json.dumps({k: rec.get(k) for k in keys}, default=float)[:2500])
     for s in rec.get("stages", []):
         print("  stage", s)
