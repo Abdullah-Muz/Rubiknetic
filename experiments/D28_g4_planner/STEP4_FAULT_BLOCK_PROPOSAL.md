@@ -1,6 +1,6 @@
-# G4 step 4: injected-fault block inside tours with turns (`PROPOSAL`; NOT IN FORCE; UNSCORED)
+# G4 step 4: injected-fault block inside tours with turns (design approved P-181; UNSCORED)
 
-Status: draft for the user's decisions, 2026-12-08. Nothing here has run. Scope: P-178 step (4), "an injected-fault
+Status: APPROVED as recommended (P-181, 2026-12-08); not yet implemented. Nothing here has run. Scope: P-178 step (4), "an injected-fault
 block inside tours with turns (bounded stop, no hidden reset)". It addresses VALIDATION_PLAN G4 item 5: "Failed
 manipulations trigger bounded retry/replan/stop, not a hidden reset."
 
