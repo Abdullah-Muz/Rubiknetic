@@ -90,7 +90,7 @@ Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run ed
 | Compiler | Compiled | Failures |
 |---|---|---|
 | greedy (tour_plan's best transit / carry at each step) | 36/100 | 36 carry (`n-y:y+z -> n+z:y-y`, run edge: no IK; `n-x:y+y -> n+y:y+z`, new: self 8.9 mm < 10 mm); 28 A receive (no transit >= 15 mm) |
-| depth-first over A's IK branches (stopped at 55) | 31/55 | 24 A receive, 20 of them `n-x:y+y` from B `y+z` after the second D26 carry (best 12.9 mm, self_A) |
+| depth-first over A's IK branches (stopped at 55) | 31/55 | 24 A receive: 22 at `n-x:y+y` from B `y+z` after a D26 carry (e.g. best 12.9 mm, self_A), 2 at `n-y:y+z` |
 | depth-first + unwound ±2π joint variants | **100/100** | none |
 
 - Cause of the greedy failures: a step's feasibility depends on which IK branch A is in (same grasp, joint postures
