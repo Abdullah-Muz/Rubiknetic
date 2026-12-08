@@ -173,3 +173,16 @@ Its readings of the proposal's §4, recorded now so they cannot drift after resu
 - Timing (reported only): TF3 counts from the start of the TURN phase, not the roll start, which is not logged. TF4
   counts from B's opening start, derived from apB. TF5 is A7d's decision time minus `first_unsupported_t`, against HD's
   0.2 s.
+
+**Pre-fault checks (`FACT`, 2026-12-08):**
+- Clean-path regression (`cmp_prefix.py`, with a negative control against turn_dev3, which differs as expected): the
+  step-4 executor's prefix to handoff 5 is bitwise equal to the 19abe86 runs. Trace and all 407 signal arrays match on
+  29899 c1 against turn_dev4; trace and all 421 match on 28129 straddle against 3c. Records: `seq_dev/s4_regress/`.
+- Control-flow independence (`indep_check.py`; D22 tour prefix to handoff 2, used reserve 29899): with every audit
+  reader corrupted (cubie poses behind the oracle and layer membership, lattice residual, fingertip support forces,
+  gripper-frame cube poses), the d.ctrl hash matches the clean run on all 193,262 physics steps, and all 7 online
+  decisions are equal. The corruption reached the audit: the poisoned run recorded 2 missed detections (both turns
+  failed the oracle and G2 checks) and `state_matches_expected = False`, but the controller did not react. The pre-P-181
+  executor would have stopped at t0. Records: `seq_dev/indep/`.
+  Limit: this shows the audit readers are not consumed. A direct read of cube arrays inside control code is not covered
+  (seq_tour reads `arm.core` only in `mark_stage`, an audit record).
