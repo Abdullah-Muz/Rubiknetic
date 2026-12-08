@@ -116,6 +116,28 @@ Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run ed
 Plans: `results/compiled/dev/seq_178000.json`, `seq_178046.json`. Executor `seq_tour.py`, full tours, out
 `seq_dev/c3/`. Wall model 2.5 h and 2.1 h (`INFERENCE`), run in parallel.
 
+### 3c result (`seq_dev/c3/`; `analyze_c3.py` → `results/c3/analyze_c3.json`; `FACT`)
+Code: `seq_tour.py` at `19abe86` (unchanged by 3c). The 2026-12-07 launch died at startup (no output; `setsid nohup`
+launcher exited). Rerun 2026-12-08 11:35 with `logs/c3_wait.sh`, which waits on both runs.
+
+| Seed | Sequence | Ops | Handoffs | Turns oracle + G2 checks | Final state | Safe stop / jam | Unsupported / contact | Wall |
+|---|---|---|---|---|---|---|---|---|
+| 28128 c1 | U' D R2 B' R2 B2 | 22/22 | 10/10 | 6/6 | as expected | none / none | 0 / none | 135 min |
+| 28129 straddle | U R' B' D2 U F | 19/19 | 10/10 | 6/6 | as expected | none / none | 0 / none | 134 min |
+
+- **All 8 new edges ran and passed:** 28128 covered 1, 2, 3, 4, 6, 8 and 28129 covered 3, 5, 7. Each matches
+  `dev_selection.json`. Reorients have no per-operation oracle. A reorient counts as passed when it completed with no
+  judged contact and no unsupported steps in its phases.
+- **Thin margin: core rotation in A's grip** on 28129's two runs of new edge 5 (R' and B', +y turns): 1.973° and 1.975°,
+  against G2's per-move 2.0°. The next highest is 1.389° (28128, B2). Turn errors are at most 0.32° and peak |τz| at
+  most 0.51 N·m (guard 1.0 N·m).
+- **World offset** peaks at the carry stages (2.9 mm and 4.8 mm); the end offsets are 0.7 mm and 1.1 mm.
+- **Log-only monitor (dev3):** A1-track, A7e and A3-end fire on clean handoffs: 6 fires on 28129, 8 on 28128.
+  A5-rate max is 18.5 N/s.
+- **New step-4 rules on these clean tours** (offline, as a false-alarm check): R2 0/12 turns, roll-window apB max
+  56.87 mm (limit 58.5); A7d 0/10 B receives, minimum 0.258 N (limit 0.11 N). A7e fired on 5 of these 10.
+- Limits: two development tours on P-180 seeds, not a pilot.
+
 ## Step 4 (P-178 (4), P-181, P-182): injected-fault block, development (UNSCORED)
 
 Design: `STEP4_FAULT_BLOCK_PROPOSAL.md` (approved P-181; A7d P-182). Executor changes in `seq_tour.py`: robot-signal
