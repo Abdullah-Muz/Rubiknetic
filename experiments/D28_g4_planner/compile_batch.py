@@ -31,6 +31,15 @@ def _init(k):
 
 
 def _one(args):
+    try:
+        return _one_inner(args)
+    except Exception as ex:                       # record, do not kill the batch
+        import traceback
+        return {"j": args[0], "moves": " ".join(map(str, random_scramble(args[1], args[2] + args[0]))),
+                "fail": {"kind": "harness", "why": repr(ex), "tb": traceback.format_exc()[-800:]}, "s": 0.0}
+
+
+def _one_inner(args):
     j, L, seed0, keep = args
     t = time.perf_counter()
     mv = random_scramble(L, seed0 + j)
@@ -41,7 +50,9 @@ def _one(args):
     c = W["C"].compile(p["steps"])
     rec = {"j": j, "moves": moves, "cost": p["cost"], "n_ops": len(c["ops"]), "fail": c["fail"],
            "unrun_edges": [list(map(str, s["edge"])) for s in p["steps"] if s["edge"] not in W["RUN"]],
-           "min_pose_clear_m": _min_pose(c["ops"]), "s": round(time.perf_counter() - t, 1)}
+           "min_pose_clear_m": _min_pose(c["ops"]), "search": c.get("search"),
+           "branches": [o["plan"].get("branch") for o in c["ops"] if "branch" in o["plan"]],
+           "s": round(time.perf_counter() - t, 1)}
     if keep:
         out = {"meta": {"moves": moves, "allowed": "k8", "seed": seed0 + j, "note": "compile_batch; static; P-179 3b"},
                "plan_cost": p["cost"], "steps": p["steps"], "unrun_edges": rec["unrun_edges"], **c}

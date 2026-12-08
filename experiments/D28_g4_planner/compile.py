@@ -57,6 +57,21 @@ def _roll(gid):
     return head + ":" + {**TP.ROLL, **TN.ROLL}[r]
 
 
+JLIM = 2 * np.pi - 0.01                                           # xArm7 J1/J3/J5/J7 limits +-2 pi
+BRANCH_TOL = 0.2                                                 # rad; end postures closer than this are one branch
+MAX_ALTS = 4
+
+
+def _branches(passing, qkey):
+    """Passing candidates (best first) reduced to one per distinct end posture (IK branch); A's later steps depend
+    on which branch it ends in, so compile() may backtrack over these."""
+    out = []
+    for r in passing:
+        if all(np.max(np.abs(np.array(r[qkey]) - np.array(o[qkey]))) > BRANCH_TOL for o in out):
+            out.append(r)
+    return out[:MAX_ALTS]
+
+
 class Compiler:
     def __init__(self):
         self.G = RC.geometry(L, HC)
@@ -179,6 +194,13 @@ class Compiler:
                 if app is not None:
                     cands.append({"gid": gid, "q_grasp": s["q"], "q_app": app["q"], "margin_deg": s["margin_deg"],
                                   "p": g["p"], "R": g["R"]})
+        for c in list(cands):                       # the same grasp posture with the +-2 pi joints unwound
+            sh = np.zeros(7)                        # towards A's present posture (tried after tour_plan's candidates)
+            for j_ in (0, 2, 4, 6):
+                sh[j_] = 2 * np.pi * np.round((qret[j_] - c["q_grasp"][j_]) / (2 * np.pi))
+            qg, qa = c["q_grasp"] + sh, c["q_app"] + sh
+            if np.any(sh) and np.all(np.abs(qg[[0, 2, 4, 6]]) < JLIM) and np.all(np.abs(qa[[0, 2, 4, 6]]) < JLIM):
+                cands.append({**c, "q_grasp": qg, "q_app": qa, "near": True})
         results = []
         for c in cands:
             papp = c["p"] - RC.APPROACH * c["R"][:, 2]
@@ -199,16 +221,19 @@ class Compiler:
                     clr = min(TT.worst(per[k])[0] for k in TT.DEPTHS)
                     score = min(min(per[k][c_] + (TP.SELF_CREDIT if c_.startswith("self") else 0.0)
                                     for c_ in TT.BLOCKING) for k in TT.DEPTHS)
-                    results.append({"gid": c["gid"], "path": name, "margin_deg": c["margin_deg"], "clear_m": clr,
+                    results.append({"gid": c["gid"], "path": name, "near": c.get("near", False),
+                                    "margin_deg": c["margin_deg"], "clear_m": clr,
                                     "score_m": score,
                                     "per_class_min": {c_: float(min(per[k][c_] for k in TT.DEPTHS)) for c_ in TT.CLASSES},
                                     "worst_class": {k: TT.worst(per[k])[1] for k in TT.DEPTHS},
                                     "waypoints": [q.tolist() for q in path], "q_grasp": c["q_grasp"].tolist(),
                                     "q_app": c["q_app"].tolist(), "p_grasp": c["p"].tolist(),
                                     "R_grasp": c["R"].tolist()})
-        results.sort(key=lambda r: -r["score_m"])
-        chosen = results[0] if results and results[0]["score_m"] >= TT.MIN_CLEAR else None
-        return {"to": ta, "B": gb, "qA_start": q_start.tolist(), "qA_retreat": qret.tolist(),
+        results.sort(key=lambda r: (r["near"], -r["score_m"]))    # tour_plan's candidates first
+        passing = [r for r in results if r["score_m"] >= TT.MIN_CLEAR]
+        chosen = passing[0] if passing else None
+        alts = _branches(passing, "q_grasp")
+        return {"to": ta, "B": gb, "qA_start": q_start.tolist(), "qA_retreat": qret.tolist(), "alts": alts,
                 "qB": {k: v["q"].tolist() for k, v in qB.items()}, "n_candidates": len(results),
                 "top5": [{k: r[k] for k in ("gid", "path", "margin_deg", "clear_m", "score_m", "worst_class")}
                          for r in results[:5]],
@@ -278,7 +303,9 @@ class Compiler:
                         "q_end": qs[-1].tolist()})
         ok = sorted([r for r in res if r.get("ik") and r["max_step_rad"] < 0.5], key=lambda r: -r["clear_m"])
         chosen = ok[0] if ok and ok[0]["clear_m"] >= TP.CARRY_MIN_CLEAR else None
-        return {"from": gid_from, "to": gid_to, "Qc": Qc.tolist(), "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1],
+        alts = _branches([r for r in ok if r["clear_m"] >= TP.CARRY_MIN_CLEAR], "q_end")
+        return {"from": gid_from, "to": gid_to, "Qc": Qc.tolist(), "alts": alts,
+                "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1],
                 "candidates": [{k: v for k, v in r.items() if k != "waypoints"} for r in res], "chosen": chosen,
                 "fail": None if chosen else "no carry above CARRY_MIN_CLEAR"}
 
@@ -416,43 +443,75 @@ class Compiler:
 
     # ---- the whole plan --------------------------------------------------------------------------------------------
     def compile(self, steps):
-        """steps: planner.plan(...)["steps"]. Returns {"ops": [...], "fail": None | {...}}."""
+        """steps: planner.plan(...)["steps"]. Returns {"ops": [...], "fail": None | {...}, "search": {...}}.
+
+        Depth-first over A's IK branches: at each A receive and carry the passing alternatives (distinct end postures,
+        same thresholds) are tried best first, so the first branch tried is the greedy (tour_plan) choice. A step's
+        feasibility depends on A's branch, not only on the planner's edge. Failed (step, branch) pairs are memoised."""
         qA = np.array(self.sol["A"]["q"])            # A at G2 (the sim's arm-A posture)
-        ops, nomA = [], {"kind": "fk", "q": qA.tolist()}
-        for i, st in enumerate(steps):
-            e = st["edge"]
-            if st["kind"] == "turn":
-                _, a_gid, t_gid, q = e
-                side = st["face_dir"]
-                r = self.turn_x(qA, t_gid, q) if side == "+x" else self.turn_y(qA, side, t_gid, q)
-                ops.append({"op": "turn", "move": st["move"], "side": side, "A_gid": a_gid, "nomA": nomA, "plan": r})
-            elif st["kind"] == "handoff" and e[1] == "A":
-                r = self.b_receive(qA, e[4])
-                ops.append({"op": "b_receive", "pad_axis": r["pad_axis"], "A_gid": e[2], "B_gid": e[4], "nomA": nomA,
-                            "plan": r})
-                if not r["ok"]:
-                    return {"ops": ops, "fail": {"step": i, "kind": "b_receive", "why": r["fail"]}}
-                continue
-            elif st["kind"] == "handoff":
-                r = self.transit(qA, e[4], e[2])
-                if r["chosen"] is not None:
-                    qA = np.array(r["chosen"]["q_grasp"])
-                    nomA = {"kind": "pose", "p": r["chosen"]["p_grasp"], "R": r["chosen"]["R_grasp"]}
-                ops.append({"op": "a_receive", "A_gid": e[4], "B_gid": e[2], "nomA": nomA, "plan": r})
-            elif st["kind"] == "reorient":
-                if e[1] != "A":
-                    return {"ops": ops, "fail": {"step": i, "kind": "reorient", "why": "only A carries (D26)"}}
-                Qc = np.array(st["R_after"]) @ np.array(st["R_before"]).T
-                r = self.carry(qA, e[2], e[3], Qc)
-                if r["chosen"] is not None:
-                    qA = np.array(r["chosen"]["q_end"])
-                    nomA = {"kind": "fk", "q": qA.tolist()}
-                ops.append({"op": "carry", "A_gid": e[3], "nomA": nomA, "plan": r})
-            else:
-                raise ValueError(st)
-            if ops[-1]["plan"]["chosen"] is None:
-                return {"ops": ops, "fail": {"step": i, "kind": ops[-1]["op"], "why": ops[-1]["plan"]["fail"]}}
-        return {"ops": ops, "fail": None}
+        self._memo, self._deep, self._nodes = set(), None, 0
+        res = self._dfs(steps, 0, qA, {"kind": "fk", "q": qA.tolist()}, [])
+        if res is None:
+            i, ops, fail = self._deep
+            res = {"ops": ops, "fail": fail}
+        res["search"] = {"expansions": self._nodes, "dead_ends": len(self._memo)}
+        return res
+
+    def _dead(self, i, ops, fail, key):
+        self._memo.add(key)
+        if fail is not None and (self._deep is None or i >= self._deep[0]):
+            self._deep = (i, ops, fail)
+        return None
+
+    def _dfs(self, steps, i, qA, nomA, ops):
+        if i == len(steps):
+            return {"ops": ops, "fail": None}
+        key = (i, tuple(np.round(qA, 1)))
+        if key in self._memo or self._nodes >= MAX_EXPANSIONS:
+            return None
+        self._nodes += 1
+        st = steps[i]
+        e = st["edge"]
+        if st["kind"] == "turn":
+            _, a_gid, t_gid, q = e
+            side = st["face_dir"]
+            r = self.turn_x(qA, t_gid, q) if side == "+x" else self.turn_y(qA, side, t_gid, q)
+            op = {"op": "turn", "move": st["move"], "side": side, "A_gid": a_gid, "nomA": nomA, "plan": r}
+            if r["chosen"] is None:
+                return self._dead(i, ops + [op], {"step": i, "kind": "turn", "why": r["fail"]}, key)
+            return self._dfs(steps, i + 1, qA, nomA, ops + [op]) or self._dead(i, ops, None, key)
+        if st["kind"] == "handoff" and e[1] == "A":
+            r = self.b_receive(qA, e[4])
+            op = {"op": "b_receive", "pad_axis": r["pad_axis"], "A_gid": e[2], "B_gid": e[4], "nomA": nomA, "plan": r}
+            if not r["ok"]:
+                return self._dead(i, ops + [op], {"step": i, "kind": "b_receive", "why": r["fail"]}, key)
+            return self._dfs(steps, i + 1, qA, nomA, ops + [op]) or self._dead(i, ops, None, key)
+        if st["kind"] == "handoff":
+            r = self.transit(qA, e[4], e[2])
+            kind, qk = "a_receive", "q_grasp"
+            mk = lambda c: {"op": "a_receive", "A_gid": e[4], "B_gid": e[2],
+                            "nomA": {"kind": "pose", "p": c["p_grasp"], "R": c["R_grasp"]} if c else nomA}
+        elif st["kind"] == "reorient":
+            if e[1] != "A":
+                return self._dead(i, ops, {"step": i, "kind": "reorient", "why": "only A carries (D26)"}, key)
+            Qc = np.array(st["R_after"]) @ np.array(st["R_before"]).T
+            r = self.carry(qA, e[2], e[3], Qc)
+            kind, qk = "carry", "q_end"
+            mk = lambda c: {"op": "carry", "A_gid": e[3], "nomA": {"kind": "fk", "q": c["q_end"]} if c else nomA}
+        else:
+            raise ValueError(st)
+        alts = r.pop("alts", [])
+        if r["chosen"] is None:
+            return self._dead(i, ops + [{**mk(None), "plan": r}], {"step": i, "kind": kind, "why": r["fail"]}, key)
+        for n, c in enumerate(alts):
+            op = {**mk(c), "plan": {**r, "chosen": c, "branch": n, "n_branches": len(alts)}}
+            out = self._dfs(steps, i + 1, np.array(c[qk]), op["nomA"], ops + [op])
+            if out is not None:
+                return out
+        return self._dead(i, ops, None, key)
+
+
+MAX_EXPANSIONS = 400
 
 
 def plan_for(moves: str, allowed: str | None):

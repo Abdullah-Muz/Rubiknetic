@@ -1,0 +1,80 @@
+{
+ "meta": {
+  "note": "P-179 3c selection; static; UNSCORED"
+ },
+ "new_edges": [
+  [
+   "turn",
+   "COAX-p97:n-y:y+z",
+   "COAX-c1:n+y:y+x",
+   "2"
+  ],
+  [
+   "reorient",
+   "A",
+   "COAX-p97:n-x:y+y",
+   "COAX-p97:n+z:y-y"
+  ],
+  [
+   "reorient",
+   "A",
+   "COAX-p97:n-y:y+z",
+   "COAX-p97:n-x:y+y"
+  ],
+  [
+   "turn",
+   "COAX-p97:n+y:y+z",
+   "COAX-c1:n-y:y+x",
+   "3"
+  ],
+  [
+   "turn",
+   "COAX-p97:n-y:y+z",
+   "COAX-c1:n+y:y+x",
+   "3"
+  ],
+  [
+   "reorient",
+   "A",
+   "COAX-p97:n+y:y+z",
+   "COAX-p97:n-x:y+y"
+  ],
+  [
+   "turn",
+   "COAX-p97:n+y:y+z",
+   "COAX-c1:n-y:y+x",
+   "2"
+  ],
+  [
+   "reorient",
+   "A",
+   "COAX-p97:n-x:y+y",
+   "COAX-p97:n+y:y+z"
+  ]
+ ],
+ "selected": [
+  {
+   "j": 0,
+   "seq_seed": 178000,
+   "moves": "U' D R2 B' R2 B2",
+   "new_edge_idx": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+   ]
+  },
+  {
+   "j": 46,
+   "seq_seed": 178046,
+   "moves": "U R' B' D2 U F",
+   "new_edge_idx": [
+    3,
+    5,
+    7
+   ]
+  }
+ ]
+}

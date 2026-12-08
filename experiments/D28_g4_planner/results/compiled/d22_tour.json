@@ -3,7 +3,7 @@
   "moves": "U L R D B F",
   "allowed": "",
   "note": "static kinematics; UNSCORED; P-179 3b",
-  "runtime_s": 221.5
+  "runtime_s": 617.7
  },
  "plan_cost": [
   10,
@@ -447,7 +447,7 @@
       0.022990561147170137
      ]
     },
-    "n_candidates": 48,
+    "n_candidates": 96,
     "top5": [
      {
       "gid": "COAX-p97:n+y:y+z",
@@ -508,6 +508,7 @@
     "chosen": {
      "gid": "COAX-p97:n+y:y+z",
      "path": "via+z",
+     "near": false,
      "margin_deg": 72.00581083771624,
      "clear_m": 0.01911730541873191,
      "score_m": 0.01911730541873191,
@@ -728,7 +729,9 @@
       ]
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 4
    }
   },
   {
@@ -1227,7 +1230,7 @@
       0.022990561147170137
      ]
     },
-    "n_candidates": 48,
+    "n_candidates": 72,
     "top5": [
      {
       "gid": "COAX-p97:n-y:y+z",
@@ -1288,6 +1291,7 @@
     "chosen": {
      "gid": "COAX-p97:n-y:y+z",
      "path": "via-x+z",
+     "near": false,
      "margin_deg": 70.26981319147272,
      "clear_m": 0.01911730541873191,
      "score_m": 0.01911730541873191,
@@ -1508,7 +1512,9 @@
       ]
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 4
    }
   },
   {
@@ -2314,7 +2320,9 @@
       5.858476270384412
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 1
    }
   },
   {
@@ -2434,7 +2442,7 @@
       -1.5436513700685497
      ]
     },
-    "n_candidates": 56,
+    "n_candidates": 72,
     "top5": [
      {
       "gid": "COAX-p97:n-x:y-y",
@@ -2495,6 +2503,7 @@
     "chosen": {
      "gid": "COAX-p97:n-x:y-y",
      "path": "via-x+z",
+     "near": false,
      "margin_deg": 31.05419118202345,
      "clear_m": 0.012344519725674491,
      "score_m": 0.017344519725674492,
@@ -2715,7 +2724,9 @@
       ]
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 2
    }
   },
   {
@@ -2962,7 +2973,7 @@
       0.022990561147170137
      ]
     },
-    "n_candidates": 48,
+    "n_candidates": 64,
     "top5": [
      {
       "gid": "COAX-p97:n+y:y+z",
@@ -3023,6 +3034,7 @@
     "chosen": {
      "gid": "COAX-p97:n+y:y+z",
      "path": "via-x+z",
+     "near": false,
      "margin_deg": 75.5590611198928,
      "clear_m": 0.018569982369738752,
      "score_m": 0.01911730541873191,
@@ -3243,7 +3255,9 @@
       ]
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 4
    }
   },
   {
@@ -3803,6 +3817,7 @@
     "chosen": {
      "gid": "COAX-p97:n-y:y+z",
      "path": "via-x+z",
+     "near": false,
      "margin_deg": 62.09348746450617,
      "clear_m": 0.01911730541873191,
      "score_m": 0.01911730541873191,
@@ -4023,7 +4038,9 @@
       ]
      ]
     },
-    "fail": null
+    "fail": null,
+    "branch": 0,
+    "n_branches": 2
    }
   },
   {
@@ -4393,5 +4410,9 @@
    }
   }
  ],
- "fail": null
+ "fail": null,
+ "search": {
+  "expansions": 17,
+  "dead_ends": 0
+ }
 }

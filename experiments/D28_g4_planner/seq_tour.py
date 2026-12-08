@@ -32,7 +32,7 @@ import handoff as HO  # noqa: E402
 H, LY, TA, TR, FR, RA, SQR, bm, SG = HO.H, HO.LY, HO.TA, HO.TR, HO.FR, HO.RA, HO.SQR, HO.bm, HO.SG
 HERE = Path(__file__).resolve().parent
 SIM_QB_PRE = np.array([0.2074, -0.2843, -0.2552, 0.0065, 3.1021, 1.2863, -0.0598])   # turn_plan.py (B's +x pre-grasp)
-SEEDS_OK = ((29875, 29899), (28100, 28199))          # used reserve (P-173), fresh block (P-174)
+SEEDS_OK = ((29875, 29899), (28100, 28199))          # used reserve (P-173), fresh block (P-174); 28128-28199 for G4 3c (P-180)
 TRANSIT_RATE = 0.8
 CARRY_T = 6.0                                        # s, A's carry (joint path from the plan)
 APPROACH = TA.APPROACH

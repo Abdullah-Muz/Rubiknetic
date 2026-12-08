@@ -83,3 +83,35 @@ the first k (every k). 2 min on 12 workers.
   `D26_handoff_pilot/turn_dev4/trace_29899_c1.npz` bit for bit, and all 409 signal arrays equal turn_dev4's prefixes.
 - `compile_batch.py`: plans random six-move sequences with the 12 run edges plus the k = 8 edges of step 3a, then
   compiles them. Smoke test 2/2 compiled (U' D R2 B' R2 B2: 10 handoffs, 6 reorients; D' F' R2 D2 B' L: 14, 5).
+
+### Step 3b batch: compile 100 random sequences (k = 8; `compile_batch.py`; `FACT`)
+Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run edges plus the 8 step-3a edges.
+
+| Compiler | Compiled | Failures |
+|---|---|---|
+| greedy (tour_plan's best transit / carry at each step) | 36/100 | 36 carry (`n-y:y+z -> n+z:y-y`, run edge: no IK; `n-x:y+y -> n+y:y+z`, new: self 8.9 mm < 10 mm); 28 A receive (no transit >= 15 mm) |
+| depth-first over A's IK branches (stopped at 55) | 31/55 | 24 A receive, 20 of them `n-x:y+y` from B `y+z` after the second D26 carry (best 12.9 mm, self_A) |
+| depth-first + unwound ±2π joint variants | **100/100** | none |
+
+- Cause of the greedy failures: a step's feasibility depends on which IK branch A is in (same grasp, joint postures
+  differing by a shoulder flip or ±360° on J1/J3/J5/J7), which depends on path history. Each failing step passed
+  from other branches (`analyze_batch.py`). The compiler now tries the passing alternatives (distinct end postures,
+  same 15 mm / 10 mm thresholds) best first and backtracks (memoised; max 45 expansions per sequence here).
+- Cause of the remaining failures: tour_plan's IK candidates are wrapped to ±π on the ±2π joints, so after a carry
+  had wound J3/J7 the transit swept ~360° on a joint (self_A 12.9 mm). The same grasp posture with those joints left
+  near A's present posture (candidates tried after tour_plan's) passes at 17.3 mm, as D26's run transit.
+- D22 regression unchanged (tour_plan's candidates first): static PASS, max |dq| = 0.
+- Over the 100 plans: smallest recorded pose clearances (D22 criterion >= 0): arm-arm 9.2 mm, self_A 16.1 mm,
+  robot-cube 10.5 mm, sweep 14.7 mm, finger hull-cube 0.02 mm (grasp contact region). Compile median 799 s (11 workers).
+- Limits: static kinematics only; unwound and non-first-branch postures have not been run in simulation.
+
+## Step 3c: development tours (P-179 3c, seeds P-180; UNSCORED)
+`select_dev.py` -> `results/dev_selection.json`: the fewest compiled sequences that together use all 8 new edges.
+
+| Seed | Hold | Sequence (draw) | Moves | Handoffs, reorients | New edges (step-3a index) | Notes |
+|---|---|---|---|---|---|---|
+| 28128 | c1 | 178000 | U' D R2 B' R2 B2 | 10, 6 | 1, 2, 3, 4, 6, 8 | greedy branches only |
+| 28129 | straddle | 178046 | U R' B' D2 U F | 10, 3 | 3, 5, 7 | 1 unwound transit, 1 non-first branch |
+
+Plans: `results/compiled/dev/seq_178000.json`, `seq_178046.json`. Executor `seq_tour.py`, full tours, out
+`seq_dev/c3/`. Wall model 2.5 h and 2.1 h (`INFERENCE`), run in parallel.
