@@ -115,3 +115,21 @@ Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run ed
 
 Plans: `results/compiled/dev/seq_178000.json`, `seq_178046.json`. Executor `seq_tour.py`, full tours, out
 `seq_dev/c3/`. Wall model 2.5 h and 2.1 h (`INFERENCE`), run in parallel.
+
+## Step 4 (P-178 (4), P-181, P-182): injected-fault block, development (UNSCORED)
+
+Design: `STEP4_FAULT_BLOCK_PROPOSAL.md` (approved P-181; A7d P-182). Executor changes in `seq_tour.py`: robot-signal
+stops (oracle audit only, `missed_detections`), A2/I1 retry (1 per handoff, 3 per tour), R2 and A7d online, faults
+TF1–TF5 (`--fault`, `--fault-op`). Before any fault tour: clean-path regression (prefix to handoff 5, bitwise against
+turn_dev4 29899 and 3c 28129) and the control-flow independence check (`indep_check.py`, used reserve 29899).
+
+**Fault-development assignment (seeds 28130–28134, P-181; recorded before use):** plan `results/compiled/dev/seq_178000.json`
+(3c's c1 sequence: ops 0 turn U' +x, 1 carry, 2 b_receive, 3 a_receive, 4 turn D +y, …), hold c1, `--stop-after 3`.
+
+| Seed | Fault | `--fault-op` | Operation | Expected decision |
+|---|---|---|---|---|
+| 28130 | TF1 | 2 | first B receive (after U') | A2/I1 fails, one retry succeeds, tour continues to handoff 3 |
+| 28131 | TF2 | 2 | same | A2/I1 fails twice → SAFE_STOP, KNOWN |
+| 28132 | TF3 | 4 | turn D (+y, B on its planned transit) | jam_stop → SAFE_STOP, UNKNOWN |
+| 28133 | TF4 | 4 | same | R2 → SAFE_STOP, UNKNOWN |
+| 28134 | TF5 | 2 | first B receive | A7d → SAFE_STOP, UNKNOWN |
