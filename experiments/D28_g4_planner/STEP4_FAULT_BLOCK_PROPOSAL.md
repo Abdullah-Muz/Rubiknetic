@@ -121,3 +121,31 @@ Per fault tour:
   with no replanning in G4.
 - **Q4.** Seeds as §5 (or another block).
 - **Order:** start once 3c has finished and been reported, so `seq_tour.py` is not changed under running tours.
+
+## 7. Finding after P-181: A7e cannot act online as it stands (2026-12-08; needs a user decision)
+
+- `FACT` (D26 README, step-3 pilot table): under dev3, A7e fired (log-only) on 6 of the 40 **clean** handoffs in the
+  step-3 pilot (28125 and 28127 at handoffs 1 and 5, 28126 at 7). The proposal's Q2 ("A7e online for TF5") was written
+  without checking this. Online, A7e would have stopped three of the four clean pilot tours.
+- `FACT` (recomputed from the signal logs; every clean handoff whose record has A's pad orientation `padA_z`:
+  tour_dev5/6, turn_smoke, turn_dev1/3/4, turn_pilot; n = 87): A7e (mean B load over the 4 samples up to A's pad
+  separation, below 0.58 N) fires on **18/87**. The lowest clean values sit at the separation instant (down to
+  −0.16 N, 28127 handoff 5), and the load recovers within 0.1–0.2 s.
+- `FACT`: mean B load over a window starting at A's pad separation (the same separation points as dev3):
+
+  | Window after separation | Clean minimum (n = 87) | F5 (29887, 29873, 29874) |
+  |---|---|---|
+  | 0.10 s | 0.169 N | −0.027 to 0.005 N |
+  | 0.15 s | 0.216 N | −0.028 to 0.013 N |
+  | 0.20 s | 0.293 N | −0.015 to 0.006 N |
+
+- `INFERENCE`: with the assumed 0.1 N F/T noise per sample, a 0.15 s mean (30 samples) has σ ≈ 0.018 N. A threshold of
+  0.11 N leaves about 0.10 N, or 5σ, on each side.
+- Limits: there are only 3 F5 runs, all single handoffs at the start grasp with no turns. Records without `padA_z`
+  (pilot_tour, tour_dev3/4) are left out because their separation point cannot be set from the record.
+- **Proposal A7d ("drop", online, robot signals only):** fire if B's mean vertical load over the 0.15 s after A's pad
+  separation is below 0.11 N. Action as HD A7's drop case: SAFE_STOP, `UNKNOWN`, no retry. Detection comes 0.15 s
+  after separation, inside HD §6.4's 0.2 s. A7e (instant, 0.58 N) stays log-only.
+- Options: (1) A7d online in place of A7e (recommended); (2) A7e online as approved, which would stop about 1 in 5 clean
+  handoffs and is not workable; (3) no online drop rule, with TF5 judged by the offline support check only. Option 3
+  leaves G4 item 5 without an online check for drops.
