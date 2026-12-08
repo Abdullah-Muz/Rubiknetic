@@ -155,3 +155,21 @@ turn_dev4 29899 and 3c 28129) and the control-flow independence check (`indep_ch
 | 28132 | TF3 | 4 | turn D (+y, B on its planned transit) | jam_stop → SAFE_STOP, UNKNOWN |
 | 28133 | TF4 | 4 | same | R2 → SAFE_STOP, UNKNOWN |
 | 28134 | TF5 | 2 | first B receive | A7d → SAFE_STOP, UNKNOWN |
+
+**Fault checker (`analyze_faults.py`, tests `tests/test_g4_fault_analysis.py`, 24 synthetic cases; written by a
+separate agent from the proposal and the record format, not from the executor's logic; fixed before any fault tour).**
+Its readings of the proposal's §4, recorded now so they cannot drift after results:
+- Signal 1 (decision) also needs the audit to confirm it. TF2: `state_matches_expected`. TF3/TF4: the faulted turn
+  fails the oracle or a G2 check. TF5: support was lost (`first_unsupported_t` set). TF1: left to signal 6. TF4 must be
+  stopped by R2, as §3 names; a stop by `jam_stop` alone fails signal 1. TF3 passes on `jam_stop` (alone or with R2).
+- Signal 2 (bounded) is judged by phase order: after the stopped operation, only its retreat phase (TR or BACK) and one
+  `SAFE_STOP` settle may follow. Times are reported, not judged.
+- Signal 3 passes only when `audit_violations` is empty. The independence check is judged separately (`indep_check.py`).
+- Signal 4 (holding): zero unsupported steps after the decision phase and in `SAFE_STOP`; TF5 is exempt.
+- Signal 5 (state label): judged on `jam_stop`, R2 and A7d, the only online stop rules in this executor.
+- Signal 6 (TF1): exactly one retry at the faulted handoff and `retries == 1`. The turns after it pass the oracle and
+  every G2 check, `handoffs_completed == stop_after`, `state_matches_expected` holds (the state with the turns run so far
+  under `--stop-after`), there is no judged contact, no missed detection, no unsupported step and no harness error.
+- Timing (reported only): TF3 counts from the start of the TURN phase, not the roll start, which is not logged. TF4
+  counts from B's opening start, derived from apB. TF5 is A7d's decision time minus `first_unsupported_t`, against HD's
+  0.2 s.
