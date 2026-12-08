@@ -49,6 +49,22 @@ gripper joint). The band is calibrated from the clean turns already recorded (tu
 fault runs. Without R2, a mid-turn release (TF4) has no online witness: τ_z then falls to friction level, which is
 too close to noise to act on (HD §3 "limits", `INFERENCE`).
 
+**R2 calibration (2026-12-08, after P-181; `r2_calib.py`, `results/r2/r2_calib_d26.json`):**
+- `FACT`: B's aperture (`apB`, 200 Hz) was taken over all 38 recorded clean turns (turn_dev3/4, turn_pilot), in the
+  closed stretch with 1.0 s dropped after the close and 0.4 s before the open. That leaves about 1.36 s, which
+  approximates the 1 s roll plus its 0.3 s hold (`INFERENCE`: the roll start is not logged in these records). Range
+  54.62–56.92 mm, median of the per-turn medians 55.27 mm. The t4 and t10 turns sit about 1 mm higher (medians
+  56.1–56.4 mm) than the others.
+- `FACT`: with only 0.4 s dropped after the close, the range reaches 58.34 mm. All 38 peaks then lie at the start of
+  the window, which is the grasp ringing, not the roll. **R2 must therefore be active only while the roll is
+  commanded** (inside `arm.move`'s roll loop), not from the close.
+- `FACT` (the normal open after the roll, as a stand-in for TF4's release): from the start of the opening, the
+  aperture crosses 58.5 mm after 60–95 ms (median 90 ms), and 60 mm after 90–125 ms.
+- **Starting value (`PROPOSAL`, [pilot]):** stop when apB > 58.5 mm on 2 consecutive samples during the roll. This
+  leaves 1.58 mm of margin over the clean maximum and detects in about 0.1 s. To be confirmed: zero false alarms on the
+  roll-window values that the implemented rule logs in the 3c turns and the clean parts of the fault-development
+  tours.
+
 ## 3. Fault conditions (all on controller targets or parameters, as F1–F5; no state edits)
 
 One injected fault per tour, at a stated operation index **after at least one completed turn**, so that the fault

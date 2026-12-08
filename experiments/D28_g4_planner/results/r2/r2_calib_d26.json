@@ -1,0 +1,394 @@
+{
+ "summary": {
+  "turns": 38,
+  "closed": 38,
+  "apB_min_mm": 54.619,
+  "apB_max_mm": 56.924,
+  "median_of_medians_mm": 55.273,
+  "closed_mm": 60.0,
+  "trim_start_s": 1.0,
+  "trim_end_s": 0.4
+ },
+ "rows": [
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.93,
+   "max": 55.485,
+   "median": 55.258
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.909,
+   "max": 55.521,
+   "median": 55.29
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.82,
+   "max": 55.482,
+   "median": 55.237
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.655,
+   "max": 55.74,
+   "median": 55.295
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 273,
+   "dur_s": 1.365,
+   "min": 55.48,
+   "max": 56.776,
+   "median": 56.133
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.903,
+   "max": 55.433,
+   "median": 55.227
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.671,
+   "max": 55.689,
+   "median": 55.242
+  },
+  {
+   "file": "signals_29889_straddle.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 271,
+   "dur_s": 1.355,
+   "min": 55.638,
+   "max": 56.845,
+   "median": 56.332
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.854,
+   "max": 55.552,
+   "median": 55.283
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.701,
+   "max": 55.693,
+   "median": 55.271
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.495,
+   "max": 56.685,
+   "median": 56.212
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.825,
+   "max": 55.397,
+   "median": 55.199
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.648,
+   "max": 55.652,
+   "median": 55.253
+  },
+  {
+   "file": "signals_29899_c1.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.728,
+   "max": 56.871,
+   "median": 56.373
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.845,
+   "max": 55.546,
+   "median": 55.275
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.758,
+   "max": 55.757,
+   "median": 55.314
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.541,
+   "max": 56.742,
+   "median": 56.278
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.923,
+   "max": 55.462,
+   "median": 55.268
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.643,
+   "max": 55.602,
+   "median": 55.237
+  },
+  {
+   "file": "signals_28124_c1.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 271,
+   "dur_s": 1.355,
+   "min": 55.669,
+   "max": 56.811,
+   "median": 56.355
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.842,
+   "max": 55.562,
+   "median": 55.28
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.684,
+   "max": 55.663,
+   "median": 55.235
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 271,
+   "dur_s": 1.355,
+   "min": 55.521,
+   "max": 56.851,
+   "median": 56.235
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.836,
+   "max": 55.412,
+   "median": 55.201
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.656,
+   "max": 55.704,
+   "median": 55.25
+  },
+  {
+   "file": "signals_28125_straddle.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.657,
+   "max": 56.917,
+   "median": 56.327
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.883,
+   "max": 55.611,
+   "median": 55.311
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.619,
+   "max": 55.587,
+   "median": 55.21
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.4,
+   "max": 56.659,
+   "median": 56.114
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.773,
+   "max": 55.352,
+   "median": 55.156
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.657,
+   "max": 55.658,
+   "median": 55.254
+  },
+  {
+   "file": "signals_28126_c1.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 273,
+   "dur_s": 1.365,
+   "min": 55.724,
+   "max": 56.924,
+   "median": 56.411
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t0",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.781,
+   "max": 55.529,
+   "median": 55.255
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t2",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.683,
+   "max": 55.696,
+   "median": 55.25
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t4",
+   "closed": true,
+   "n": 272,
+   "dur_s": 1.36,
+   "min": 55.58,
+   "max": 56.808,
+   "median": 56.278
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t6",
+   "closed": true,
+   "n": 278,
+   "dur_s": 1.39,
+   "min": 54.904,
+   "max": 55.443,
+   "median": 55.236
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t8",
+   "closed": true,
+   "n": 277,
+   "dur_s": 1.385,
+   "min": 54.674,
+   "max": 55.676,
+   "median": 55.24
+  },
+  {
+   "file": "signals_28127_straddle.npz",
+   "phase": "TURN_t10",
+   "closed": true,
+   "n": 271,
+   "dur_s": 1.355,
+   "min": 55.572,
+   "max": 56.804,
+   "median": 56.262
+  }
+ ]
+}
