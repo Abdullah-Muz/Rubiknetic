@@ -190,3 +190,40 @@ Its readings of the proposal's §4, recorded now so they cannot drift after resu
   executor would have stopped at t0. Records: `seq_dev/indep/`.
   Limit: this shows the audit readers are not consumed. A direct read of cube arrays inside control code is not covered
   (seq_tour reads `arm.core` only in `mark_stage`, an audit record).
+
+### Fault-development result (seeds 28130–28134; `seq_dev/faults/`; `analyze_faults.py` → `results/faults/analyze_faults.json`; `FACT`)
+Code `cc87808`. Runs: 28131 ran in a two-at-a-time wave. That wave was stopped by Claude Code's memory-pressure reaper
+(another project's training jobs were using most of the RAM). 28130 was killed partway with no record and was rerun on
+the same seed. The other runs went one at a time (user, 2026-12-08), with `logs/s4_faults_seq.sh`.
+
+| Seed | Fault | Online decision (robot signals) | State label | Checker S1–S6 |
+|---|---|---|---|---|
+| 28130 | TF1 | A2/I1 failed (70 mm target), one retry succeeded, run continued through turn D (+y) to handoff 3 | — (no stop); state as expected | PASS (S6 PASS) |
+| 28131 | TF2 | A2/I1 failed twice → SAFE_STOP at handoff 1; A holds | KNOWN; oracle state = expected | PASS |
+| 28132 | TF3 | `jam_stop` by F/T, τz 1.09 N·m after 1.4° of roll; R2 silent (roll apB max 57.84 mm) | UNKNOWN | PASS |
+| 28133 | TF4 | R2 at 58.86 mm, 0.070 s after B's opening start; roll frozen | UNKNOWN (layer part-turned, residual 28.9°) | PASS |
+| 28134 | TF5 | A7d: B's mean load −0.033 N over 0.15 s after A's pad separation → SAFE_STOP | UNKNOWN | PASS (S4 exempt) |
+
+All five: no missed detection, no audit violation, no retry beyond the bound, and nothing after SAFE_STOP but its
+settle phase. Together with the pre-fault checks (regression, independence, static tests), this is development
+evidence for G4 item 5. It is not a scored result.
+
+**Notes (`FACT` unless marked):**
+- **TF4 stop reason "jam_stop+R2":** R2 fired first (87.1555 s). G2's J7 stall rule followed 0.0375 s later (following
+  error 3.47°). It was set off by R2's freeze: with B open, J7 overran the frozen command. The detection was R2's.
+- **TF5 timing.** The checker reports 0.98 s from the audit's first unsupported step to A7d's decision, against HD's
+  0.2 s, and flags `within_limit = False`. That figure is a limit of the audit's support definition, not a late
+  detection:
+  - A's pad axis is vertical at this grasp (padA_z = 1.0, separation point 58.5 mm). The audit counts a gripper as
+    supporting only with both fingertips above SUPPORT_N.
+  - From 35.48 s, A's lower fingertip carried 0.88 N, the cube's full weight, while the upper one carried nothing. The
+    audit calls this "unsupported", but the cube was resting on A's lower pad and moving down with it as A opened.
+  - Every fingertip force went below 0.3 N only at 37.97 s, when the cube fell. A7d decided at 36.445 s (0.150 s after
+    separation), about 1.5 s before the cube left all contact.
+  - D26 F5 (pads horizontal) gave 0.044–0.057 s on the same audit, consistent with this reading.
+  - `INFERENCE`: for vertical-pad grasps the audit needs a support definition that counts a single loaded pad under the
+    cube, or a "last contact" time. Timing is reported only (checker readings), so no verdict changes. The audit fix
+    is a pre-freeze item for G4.
+- `unsupported_steps_total = 8938` on TF5 is inflated by the same definition, from the single-pad rest. S4 exempts TF5.
+- Limits: one run per fault, one plan, c1 hold, faults at the first eligible operation. This is development, not the
+  fault pilot (28135–28144, approved P-181).
