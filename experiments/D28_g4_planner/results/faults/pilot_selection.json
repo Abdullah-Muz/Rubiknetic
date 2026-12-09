@@ -1,0 +1,122 @@
+[
+ {
+  "seed": 28135,
+  "fault": "TF1",
+  "hold": "c1",
+  "seq_seed": 178002,
+  "moves": "U2 R F U2 R' D'",
+  "plan": "results/compiled/batch/seq_178002.json",
+  "fault_op": 1,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 3
+ },
+ {
+  "seed": 28136,
+  "fault": "TF1",
+  "hold": "straddle",
+  "seq_seed": 178003,
+  "moves": "L2 D2 U2 F U F",
+  "plan": "results/compiled/batch/seq_178003.json",
+  "fault_op": 4,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 5
+ },
+ {
+  "seed": 28137,
+  "fault": "TF2",
+  "hold": "c1",
+  "seq_seed": 178001,
+  "moves": "D' F' R2 D2 B' L",
+  "plan": "results/compiled/batch/seq_178001.json",
+  "fault_op": 6,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 7
+ },
+ {
+  "seed": 28138,
+  "fault": "TF2",
+  "hold": "straddle",
+  "seq_seed": 178005,
+  "moves": "B2 U2 L R2 F R",
+  "plan": "results/compiled/batch/seq_178005.json",
+  "fault_op": 7,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 7
+ },
+ {
+  "seed": 28139,
+  "fault": "TF3",
+  "hold": "c1",
+  "seq_seed": 178006,
+  "moves": "U' L2 U L2 B2 U",
+  "plan": "results/compiled/batch/seq_178006.json",
+  "fault_op": 3,
+  "fault_op_kind": "turn",
+  "turn_side": "-y",
+  "stop_after": 5
+ },
+ {
+  "seed": 28140,
+  "fault": "TF3",
+  "hold": "straddle",
+  "seq_seed": 178008,
+  "moves": "R U2 R' U D F",
+  "plan": "results/compiled/batch/seq_178008.json",
+  "fault_op": 9,
+  "fault_op_kind": "turn",
+  "turn_side": "+y",
+  "stop_after": 9
+ },
+ {
+  "seed": 28141,
+  "fault": "TF4",
+  "hold": "c1",
+  "seq_seed": 178007,
+  "moves": "R2 F' R2 D2 F2 R",
+  "plan": "results/compiled/batch/seq_178007.json",
+  "fault_op": 6,
+  "fault_op_kind": "turn",
+  "turn_side": "-y",
+  "stop_after": 7
+ },
+ {
+  "seed": 28142,
+  "fault": "TF4",
+  "hold": "straddle",
+  "seq_seed": 178009,
+  "moves": "B2 D F' D2 L2 U2",
+  "plan": "results/compiled/batch/seq_178009.json",
+  "fault_op": 9,
+  "fault_op_kind": "turn",
+  "turn_side": "+y",
+  "stop_after": 9
+ },
+ {
+  "seed": 28143,
+  "fault": "TF5",
+  "hold": "c1",
+  "seq_seed": 178010,
+  "moves": "L2 U F U2 B' R",
+  "plan": "results/compiled/batch/seq_178010.json",
+  "fault_op": 5,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 5
+ },
+ {
+  "seed": 28144,
+  "fault": "TF5",
+  "hold": "straddle",
+  "seq_seed": 178011,
+  "moves": "D2 F' L' F' B U",
+  "plan": "results/compiled/batch/seq_178011.json",
+  "fault_op": 5,
+  "fault_op_kind": "b_receive",
+  "turn_side": null,
+  "stop_after": 5
+ }
+]
