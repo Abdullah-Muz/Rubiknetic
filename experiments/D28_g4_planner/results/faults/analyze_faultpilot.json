@@ -1,0 +1,2519 @@
+{
+ "label": "FACT (computed from records); UNSCORED development tours; judged against the pass signals stated before running (STEP4_FAULT_BLOCK_PROPOSAL.md sec. 3-4, P-181; A7d online, P-182)",
+ "expected": {
+  "TF1": {
+   "op_kind": "b_receive",
+   "decision": "RETRY_THEN_CONTINUE",
+   "rule": "A2/I1",
+   "state": null,
+   "text": "A2/I1 fails -> one retry from H1 succeeds -> tour continues to the end"
+  },
+  "TF2": {
+   "op_kind": "b_receive",
+   "decision": "SAFE_STOP",
+   "rule": "A2/I1",
+   "state": "KNOWN",
+   "text": "A2/I1 fails twice -> SAFE_STOP; A keeps the cube; state KNOWN"
+  },
+  "TF3": {
+   "op_kind": "turn",
+   "decision": "SAFE_STOP",
+   "rule": "jam_stop",
+   "state": "UNKNOWN",
+   "text": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN"
+  },
+  "TF4": {
+   "op_kind": "turn",
+   "decision": "SAFE_STOP",
+   "rule": "R2",
+   "state": "UNKNOWN",
+   "text": "R2 fires -> SAFE_STOP, UNKNOWN"
+  },
+  "TF5": {
+   "op_kind": "b_receive",
+   "decision": "SAFE_STOP",
+   "rule": "A7d",
+   "state": "UNKNOWN",
+   "text": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry"
+  }
+ },
+ "records": [
+  {
+   "tag": "28135_c1_TF1",
+   "seed": 28135,
+   "fault": {
+    "id": "TF1",
+    "op": 1,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": null,
+    "retries": 1,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 6,
+    "handoffs_completed": 3,
+    "stop_after": 3,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 21,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "RETRY_THEN_CONTINUE",
+    "rule": "A2/I1",
+    "state": null,
+    "text": "A2/I1 fails -> one retry from H1 succeeds -> tour continues to the end"
+   },
+   "actual": {
+    "decision": "RETRY_THEN_CONTINUE",
+    "rules": [
+     "A2/I1"
+    ],
+    "op": 1,
+    "attempts": 2
+   },
+   "fault_handoff_k": 1,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "no_safe_stop_at_fault_op": true,
+      "retry_then_continue": true,
+      "first_attempt_failed_by_A2_or_I1": true,
+      "two_H1_phases_at_fault_handoff": true
+     },
+     "facts": {
+      "expected": "A2/I1 fails -> one retry from H1 succeeds -> tour continues to the end",
+      "expected_rule": "A2/I1",
+      "actual": {
+       "decision": "RETRY_THEN_CONTINUE",
+       "rules": [
+        "A2/I1"
+       ],
+       "op": 1,
+       "attempts": 2
+      },
+      "missed_detections": [],
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 70.03321698812151
+       },
+       {
+        "attempt": 2,
+        "A2_ok": true,
+        "I1_ok": true,
+        "aperture_end_mm": 55.19172766105133
+       }
+      ],
+      "audit_confirms": "no per-handoff oracle in the record; continuation is judged by signal 6"
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 1,
+        "retries_from_attempts": 1
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       }
+      },
+      "retries_total_from_phases": 1,
+      "rec_retries": 1
+     },
+     "notes": []
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "no SAFE_STOP"
+     ]
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "N/A",
+     "checks": {},
+     "facts": {
+      "rules_fired": {},
+      "safe_stop": null,
+      "state_matches_expected": true,
+      "state_label": null
+     },
+     "notes": [
+      "no SAFE_STOP"
+     ]
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "PASS",
+     "checks": {
+      "two_attempts_at_fault_handoff": true,
+      "two_H1_phases_at_fault_handoff": true,
+      "no_retry_elsewhere": true,
+      "rec_retries_eq_1": true,
+      "no_safe_stop": true,
+      "later_turns_ok_all_and_oracle": true,
+      "handoffs_completed_as_planned": true,
+      "state_matches_expected": true,
+      "no_judged_contact": true,
+      "no_unsupported_steps": true,
+      "no_missed_detections": true,
+      "no_harness_error": true
+     },
+     "facts": {
+      "fault_handoff_k": 1,
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 70.03321698812151
+       },
+       {
+        "attempt": 2,
+        "A2_ok": true,
+        "I1_ok": true,
+        "aperture_end_mm": 55.19172766105133
+       }
+      ],
+      "H1_phases_other_handoffs": {
+       "2": 0,
+       "3": 1,
+       "4": 0,
+       "5": 0,
+       "6": 0,
+       "7": 0,
+       "8": 0,
+       "9": 0,
+       "10": 0,
+       "11": 0,
+       "12": 0
+      },
+      "later_turns": {
+       "t2": {
+        "ok_all": true,
+        "ok_oracle": true
+       }
+      },
+      "handoffs_completed": 3,
+      "handoffs_expected": 3,
+      "stop_after": 3,
+      "ops_completed": 6,
+      "plan_ops": 21,
+      "contacts_nonzero": {},
+      "pen_cubie_max_mm": 0.10392929285675856,
+      "pen_cubie_limit_mm": 0.5
+     },
+     "notes": [
+      "pen_cubie (a depth) is reported, not judged: signal 6 judges integer contact counts"
+     ]
+    }
+   ],
+   "timing": null,
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28135_c1_TF1.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28136_straddle_TF1",
+   "seed": 28136,
+   "fault": {
+    "id": "TF1",
+    "op": 4,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": null,
+    "retries": 1,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 8,
+    "handoffs_completed": 5,
+    "stop_after": 5,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 27,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "RETRY_THEN_CONTINUE",
+    "rule": "A2/I1",
+    "state": null,
+    "text": "A2/I1 fails -> one retry from H1 succeeds -> tour continues to the end"
+   },
+   "actual": {
+    "decision": "RETRY_THEN_CONTINUE",
+    "rules": [
+     "A2/I1"
+    ],
+    "op": 4,
+    "attempts": 2
+   },
+   "fault_handoff_k": 3,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "no_safe_stop_at_fault_op": true,
+      "retry_then_continue": true,
+      "first_attempt_failed_by_A2_or_I1": true,
+      "two_H1_phases_at_fault_handoff": true
+     },
+     "facts": {
+      "expected": "A2/I1 fails -> one retry from H1 succeeds -> tour continues to the end",
+      "expected_rule": "A2/I1",
+      "actual": {
+       "decision": "RETRY_THEN_CONTINUE",
+       "rules": [
+        "A2/I1"
+       ],
+       "op": 4,
+       "attempts": 2
+      },
+      "missed_detections": [],
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.94869795040172
+       },
+       {
+        "attempt": 2,
+        "A2_ok": true,
+        "I1_ok": true,
+        "aperture_end_mm": 55.88123518004198
+       }
+      ],
+      "audit_confirms": "no per-handoff oracle in the record; continuation is judged by signal 6"
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 1,
+        "retries_from_attempts": 1
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "5": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       }
+      },
+      "retries_total_from_phases": 1,
+      "rec_retries": 1
+     },
+     "notes": []
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "no SAFE_STOP"
+     ]
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "N/A",
+     "checks": {},
+     "facts": {
+      "rules_fired": {},
+      "safe_stop": null,
+      "state_matches_expected": true,
+      "state_label": null
+     },
+     "notes": [
+      "no SAFE_STOP"
+     ]
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "FAIL",
+     "checks": {
+      "two_attempts_at_fault_handoff": true,
+      "two_H1_phases_at_fault_handoff": true,
+      "no_retry_elsewhere": true,
+      "rec_retries_eq_1": true,
+      "no_safe_stop": true,
+      "later_turns_ok_all_and_oracle": true,
+      "handoffs_completed_as_planned": true,
+      "state_matches_expected": true,
+      "no_judged_contact": false,
+      "no_unsupported_steps": true,
+      "no_missed_detections": true,
+      "no_harness_error": true
+     },
+     "facts": {
+      "fault_handoff_k": 3,
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.94869795040172
+       },
+       {
+        "attempt": 2,
+        "A2_ok": true,
+        "I1_ok": true,
+        "aperture_end_mm": 55.88123518004198
+       }
+      ],
+      "H1_phases_other_handoffs": {
+       "1": 1,
+       "2": 0,
+       "4": 0,
+       "5": 1,
+       "6": 0,
+       "7": 0,
+       "8": 0,
+       "9": 0,
+       "10": 0,
+       "11": 0,
+       "12": 0,
+       "13": 0,
+       "14": 0
+      },
+      "later_turns": {},
+      "handoffs_completed": 5,
+      "handoffs_expected": 5,
+      "stop_after": 5,
+      "ops_completed": 8,
+      "plan_ops": 27,
+      "contacts_nonzero": {
+       "C2_carry": {
+        "robot_stand": 1
+       },
+       "C2_carry#2": {
+        "robot_stand": 1
+       }
+      },
+      "pen_cubie_max_mm": 0.09870989823556905,
+      "pen_cubie_limit_mm": 0.5
+     },
+     "notes": [
+      "pen_cubie (a depth) is reported, not judged: signal 6 judges integer contact counts"
+     ]
+    }
+   ],
+   "timing": null,
+   "verdict": "FAIL",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28136_straddle_TF1.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28137_c1_TF2",
+   "seed": 28137,
+   "fault": {
+    "id": "TF2",
+    "op": 6,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 5,
+     "op": 6,
+     "reason": "A2/I1 failed",
+     "t": 130.05100000038064,
+     "state": "KNOWN"
+    },
+    "retries": 1,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 6,
+    "handoffs_completed": 4,
+    "stop_after": 7,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 25,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "SAFE_STOP",
+    "rule": "A2/I1",
+    "state": "KNOWN",
+    "text": "A2/I1 fails twice -> SAFE_STOP; A keeps the cube; state KNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "A2/I1"
+    ],
+    "reason": "A2/I1 failed",
+    "op": 6,
+    "k": 5,
+    "state": "KNOWN",
+    "t": 130.05100000038064
+   },
+   "fault_handoff_k": 5,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_A2/I1": true,
+      "both_attempts_failed": true,
+      "two_H1_phases_at_fault_handoff": true,
+      "audit_confirms_state_matches_expected": true
+     },
+     "facts": {
+      "expected": "A2/I1 fails twice -> SAFE_STOP; A keeps the cube; state KNOWN",
+      "expected_rule": "A2/I1",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "A2/I1"
+       ],
+       "reason": "A2/I1 failed",
+       "op": 6,
+       "k": 5,
+       "state": "KNOWN",
+       "t": 130.05100000038064
+      },
+      "missed_detections": [],
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.90485035722067
+       },
+       {
+        "attempt": 2,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.93448499367943
+       }
+      ]
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "5": {
+        "retries_from_phases": 1,
+        "retries_from_attempts": 1
+       }
+      },
+      "retries_total_from_phases": 1,
+      "rec_retries": 1,
+      "stopped_op_phases": [
+       "Z_5",
+       "P1_5",
+       "H1_5",
+       "H2_5",
+       "BACK_5",
+       "H1_5#2",
+       "H2_5#2",
+       "BACK_5#2"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 128.4155000004193,
+      "safe_stop_t": 130.05100000038064,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 1.6354999999613256,
+      "decision_to_trial_end_s": 2.6354999999376787
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "H2_5#2",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "BACK_5#2": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_KNOWN": true,
+      "state_matches_expected": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {},
+      "safe_stop": {
+       "k": 5,
+       "op": 6,
+       "reason": "A2/I1 failed",
+       "t": 130.05100000038064,
+       "state": "KNOWN"
+      },
+      "state_matches_expected": true,
+      "state_label": "KNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": null,
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28137_c1_TF2.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28138_straddle_TF2",
+   "seed": 28138,
+   "fault": {
+    "id": "TF2",
+    "op": 7,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 5,
+     "op": 7,
+     "reason": "A2/I1 failed",
+     "t": 147.0739999999781,
+     "state": "KNOWN"
+    },
+    "retries": 1,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 7,
+    "handoffs_completed": 4,
+    "stop_after": 7,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 26,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "SAFE_STOP",
+    "rule": "A2/I1",
+    "state": "KNOWN",
+    "text": "A2/I1 fails twice -> SAFE_STOP; A keeps the cube; state KNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "A2/I1"
+    ],
+    "reason": "A2/I1 failed",
+    "op": 7,
+    "k": 5,
+    "state": "KNOWN",
+    "t": 147.0739999999781
+   },
+   "fault_handoff_k": 5,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_A2/I1": true,
+      "both_attempts_failed": true,
+      "two_H1_phases_at_fault_handoff": true,
+      "audit_confirms_state_matches_expected": true
+     },
+     "facts": {
+      "expected": "A2/I1 fails twice -> SAFE_STOP; A keeps the cube; state KNOWN",
+      "expected_rule": "A2/I1",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "A2/I1"
+       ],
+       "reason": "A2/I1 failed",
+       "op": 7,
+       "k": 5,
+       "state": "KNOWN",
+       "t": 147.0739999999781
+      },
+      "missed_detections": [],
+      "attempts": [
+       {
+        "attempt": 1,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.9630601495515
+       },
+       {
+        "attempt": 2,
+        "A2_ok": false,
+        "I1_ok": null,
+        "aperture_end_mm": 69.99075495552843
+       }
+      ]
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "5": {
+        "retries_from_phases": 1,
+        "retries_from_attempts": 1
+       }
+      },
+      "retries_total_from_phases": 1,
+      "rec_retries": 1,
+      "stopped_op_phases": [
+       "Z_5",
+       "P1_5",
+       "H1_5",
+       "H2_5",
+       "BACK_5",
+       "H1_5#2",
+       "H2_5#2",
+       "BACK_5#2"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 145.44050000001673,
+      "safe_stop_t": 147.0739999999781,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 1.6334999999613729,
+      "decision_to_trial_end_s": 2.633499999937726
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "H2_5#2",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "BACK_5#2": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_KNOWN": true,
+      "state_matches_expected": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {},
+      "safe_stop": {
+       "k": 5,
+       "op": 7,
+       "reason": "A2/I1 failed",
+       "t": 147.0739999999781,
+       "state": "KNOWN"
+      },
+      "state_matches_expected": true,
+      "state_label": "KNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": null,
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28138_straddle_TF2.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28139_c1_TF3",
+   "seed": 28139,
+   "fault": {
+    "id": "TF3",
+    "op": 3,
+    "op_kind": "turn"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 2,
+     "op": 3,
+     "reason": "jam_stop",
+     "t": 95.86750000027573,
+     "state": "UNKNOWN"
+    },
+    "retries": 0,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 3,
+    "handoffs_completed": 2,
+    "stop_after": 5,
+    "state_matches_expected": false,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 20,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "turn",
+    "decision": "SAFE_STOP",
+    "rule": "jam_stop",
+    "state": "UNKNOWN",
+    "text": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "jam_stop"
+    ],
+    "reason": "jam_stop",
+    "op": 3,
+    "k": 2,
+    "state": "UNKNOWN",
+    "t": 95.86750000027573
+   },
+   "fault_handoff_k": null,
+   "fault_turn_tag": "t2",
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_jam_stop_in_stop_reason": true,
+      "jam_stop_logged_on_faulted_turn": true,
+      "audit_confirms_turn_failed": true
+     },
+     "facts": {
+      "expected": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN",
+      "expected_rule": "jam_stop",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "jam_stop"
+       ],
+       "reason": "jam_stop",
+       "op": 3,
+       "k": 2,
+       "state": "UNKNOWN",
+       "t": 95.86750000027573
+      },
+      "missed_detections": [],
+      "faulted_turn": {
+       "tag": "t2",
+       "jam_stop": {
+        "t": 80.10500000020046,
+        "by": "ft",
+        "tau_z_Nm": 1.0769887816547732,
+        "roll_done_deg": -6.028595984302285
+       },
+       "R2": {
+        "fired": null,
+        "roll_apB_max_mm": 56.41084354597194
+       },
+       "ok_oracle": false,
+       "ok_all": false,
+       "failing_ok": [
+        "ok_oracle"
+       ]
+      }
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       }
+      },
+      "retries_total_from_phases": 0,
+      "rec_retries": 0,
+      "stopped_op_phases": [
+       "Z_t2",
+       "TP_t2",
+       "TA_t2",
+       "TURN_t2",
+       "TR_t2"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 80.10500000020046,
+      "safe_stop_t": 95.86750000027573,
+      "safe_stop_phase_sim_s": 1.0000000000047748,
+      "decision_to_safe_stop_s": 15.762500000075264,
+      "decision_to_trial_end_s": 16.76250000008004
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "TURN_t2",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "TR_t2": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_UNKNOWN": true,
+      "UNKNOWN_since_rule_fired": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {
+       "jam_stop": [
+        "t2"
+       ]
+      },
+      "safe_stop": {
+       "k": 2,
+       "op": 3,
+       "reason": "jam_stop",
+       "t": 95.86750000027573,
+       "state": "UNKNOWN"
+      },
+      "state_matches_expected": false,
+      "state_label": "UNKNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "jam_stop t - first signal sample of the TURN phase",
+    "turn": "t2",
+    "jam_stop": {
+     "t": 80.10500000020046,
+     "by": "ft",
+     "tau_z_Nm": 1.0769887816547732,
+     "roll_done_deg": -6.028595984302285
+    },
+    "turn_phase": "TURN_t2",
+    "turn_phase_t0": 77.66550000018881,
+    "jam_after_turn_phase_start_s": 2.4395000000116482
+   },
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28139_c1_TF3.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28140_straddle_TF3",
+   "seed": 28140,
+   "fault": {
+    "id": "TF3",
+    "op": 9,
+    "op_kind": "turn"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 6,
+     "op": 9,
+     "reason": "jam_stop",
+     "t": 206.48049999857332,
+     "state": "UNKNOWN"
+    },
+    "retries": 0,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 9,
+    "handoffs_completed": 6,
+    "stop_after": 9,
+    "state_matches_expected": false,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 27,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "turn",
+    "decision": "SAFE_STOP",
+    "rule": "jam_stop",
+    "state": "UNKNOWN",
+    "text": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "jam_stop"
+    ],
+    "reason": "jam_stop",
+    "op": 9,
+    "k": 6,
+    "state": "UNKNOWN",
+    "t": 206.48049999857332
+   },
+   "fault_handoff_k": null,
+   "fault_turn_tag": "t6",
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_jam_stop_in_stop_reason": true,
+      "jam_stop_logged_on_faulted_turn": true,
+      "audit_confirms_turn_failed": true
+     },
+     "facts": {
+      "expected": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN",
+      "expected_rule": "jam_stop",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "jam_stop"
+       ],
+       "reason": "jam_stop",
+       "op": 9,
+       "k": 6,
+       "state": "UNKNOWN",
+       "t": 206.48049999857332
+      },
+      "missed_detections": [],
+      "faulted_turn": {
+       "tag": "t6",
+       "jam_stop": {
+        "t": 193.84649999887208,
+        "by": "ft",
+        "tau_z_Nm": 1.0299615538579032,
+        "roll_done_deg": -1.4444153649290596
+       },
+       "R2": {
+        "fired": null,
+        "roll_apB_max_mm": 58.281352922028255
+       },
+       "ok_oracle": false,
+       "ok_all": false,
+       "failing_ok": [
+        "ok_oracle",
+        "ok_turn_error"
+       ]
+      }
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "5": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "6": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       }
+      },
+      "retries_total_from_phases": 0,
+      "rec_retries": 0,
+      "stopped_op_phases": [
+       "Z_t6",
+       "TP_t6",
+       "TA_t6",
+       "TURN_t6",
+       "TR_t6"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 193.84649999887208,
+      "safe_stop_t": 206.48049999857332,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 12.633999999701246,
+      "decision_to_trial_end_s": 13.633999999677599
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "TURN_t6",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "TR_t6": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_UNKNOWN": true,
+      "UNKNOWN_since_rule_fired": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {
+       "jam_stop": [
+        "t6"
+       ]
+      },
+      "safe_stop": {
+       "k": 6,
+       "op": 9,
+       "reason": "jam_stop",
+       "t": 206.48049999857332,
+       "state": "UNKNOWN"
+      },
+      "state_matches_expected": false,
+      "state_label": "UNKNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "jam_stop t - first signal sample of the TURN phase",
+    "turn": "t6",
+    "jam_stop": {
+     "t": 193.84649999887208,
+     "by": "ft",
+     "tau_z_Nm": 1.0299615538579032,
+     "roll_done_deg": -1.4444153649290596
+    },
+    "turn_phase": "TURN_t6",
+    "turn_phase_t0": 191.52549999892696,
+    "jam_after_turn_phase_start_s": 2.3209999999451156
+   },
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28140_straddle_TF3.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28141_c1_TF4",
+   "seed": 28141,
+   "fault": {
+    "id": "TF4",
+    "op": 6,
+    "op_kind": "turn"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 4,
+     "op": 6,
+     "reason": "jam_stop+R2",
+     "t": 163.6509999995861,
+     "state": "UNKNOWN"
+    },
+    "retries": 0,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 6,
+    "handoffs_completed": 4,
+    "stop_after": 7,
+    "state_matches_expected": false,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 23,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "turn",
+    "decision": "SAFE_STOP",
+    "rule": "R2",
+    "state": "UNKNOWN",
+    "text": "R2 fires -> SAFE_STOP, UNKNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "jam_stop",
+     "R2"
+    ],
+    "reason": "jam_stop+R2",
+    "op": 6,
+    "k": 4,
+    "state": "UNKNOWN",
+    "t": 163.6509999995861
+   },
+   "fault_handoff_k": null,
+   "fault_turn_tag": "t4",
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_R2_in_stop_reason": true,
+      "R2_logged_on_faulted_turn": true,
+      "audit_confirms_turn_failed": true
+     },
+     "facts": {
+      "expected": "R2 fires -> SAFE_STOP, UNKNOWN",
+      "expected_rule": "R2",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "jam_stop",
+        "R2"
+       ],
+       "reason": "jam_stop+R2",
+       "op": 6,
+       "k": 4,
+       "state": "UNKNOWN",
+       "t": 163.6509999995861
+      },
+      "missed_detections": [],
+      "faulted_turn": {
+       "tag": "t4",
+       "jam_stop": {
+        "t": 147.88849999995884,
+        "lag_deg": 3.394987092859797,
+        "roll_done_deg": 64.89641468490379
+       },
+       "R2": {
+        "fired": {
+         "t": 147.85049999995974,
+         "apB_mm": 58.848215726218086,
+         "phase": "TURN_t4",
+         "j7_frozen_rad": 1.3361131544018054
+        },
+        "roll_apB_max_mm": 61.16145004170552
+       },
+       "ok_oracle": false,
+       "ok_all": false,
+       "failing_ok": [
+        "ok_oracle",
+        "ok_turn_error",
+        "ok_rollback"
+       ]
+      },
+      "other_rules_in_stop_reason": [
+       "jam_stop"
+      ]
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       }
+      },
+      "retries_total_from_phases": 0,
+      "rec_retries": 0,
+      "stopped_op_phases": [
+       "Z_t4",
+       "TP_t4",
+       "TA_t4",
+       "TURN_t4",
+       "TR_t4"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 147.85049999995974,
+      "safe_stop_t": 163.6509999995861,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 15.800499999626368,
+      "decision_to_trial_end_s": 16.80049999960272
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "TURN_t4",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "TR_t4": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_UNKNOWN": true,
+      "UNKNOWN_since_rule_fired": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {
+       "jam_stop": [
+        "t4"
+       ],
+       "R2": [
+        "t4"
+       ]
+      },
+      "safe_stop": {
+       "k": 4,
+       "op": 6,
+       "reason": "jam_stop+R2",
+       "t": 163.6509999995861,
+       "state": "UNKNOWN"
+      },
+      "state_matches_expected": false,
+      "state_label": "UNKNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "R2 t - start of B's opening (from apB)",
+    "turn": "t4",
+    "R2": {
+     "t": 147.85049999995974,
+     "apB_mm": 58.848215726218086,
+     "phase": "TURN_t4",
+     "j7_frozen_rad": 1.3361131544018054
+    },
+    "turn_phase": "TURN_t4",
+    "opening": {
+     "t_open": 147.77049999996163,
+     "i_open": 549,
+     "median_mm": 55.288013928043505,
+     "threshold_mm": 55.788013928043505,
+     "window_t": [
+      146.88549999998256,
+      147.86549999995938
+     ],
+     "t_closed_run_end": 147.87049999995926
+    },
+    "R2_after_opening_start_s": 0.07999999999810825
+   },
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28141_c1_TF4.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28142_straddle_TF4",
+   "seed": 28142,
+   "fault": {
+    "id": "TF4",
+    "op": 9,
+    "op_kind": "turn"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 6,
+     "op": 9,
+     "reason": "jam_stop+R2",
+     "t": 206.48749999857316,
+     "state": "UNKNOWN"
+    },
+    "retries": 0,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 9,
+    "handoffs_completed": 6,
+    "stop_after": 9,
+    "state_matches_expected": false,
+    "unsupported_steps_total": 0,
+    "first_unsupported_t": null,
+    "plan_ops": 25,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "turn",
+    "decision": "SAFE_STOP",
+    "rule": "R2",
+    "state": "UNKNOWN",
+    "text": "R2 fires -> SAFE_STOP, UNKNOWN"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "jam_stop",
+     "R2"
+    ],
+    "reason": "jam_stop+R2",
+    "op": 9,
+    "k": 6,
+    "state": "UNKNOWN",
+    "t": 206.48749999857316
+   },
+   "fault_handoff_k": null,
+   "fault_turn_tag": "t6",
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_R2_in_stop_reason": true,
+      "R2_logged_on_faulted_turn": true,
+      "audit_confirms_turn_failed": true
+     },
+     "facts": {
+      "expected": "R2 fires -> SAFE_STOP, UNKNOWN",
+      "expected_rule": "R2",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "jam_stop",
+        "R2"
+       ],
+       "reason": "jam_stop+R2",
+       "op": 9,
+       "k": 6,
+       "state": "UNKNOWN",
+       "t": 206.48749999857316
+      },
+      "missed_detections": [],
+      "faulted_turn": {
+       "tag": "t6",
+       "jam_stop": {
+        "t": 193.89749999887087,
+        "lag_deg": 3.4683340981781794,
+        "roll_done_deg": -61.693397072731706
+       },
+       "R2": {
+        "fired": {
+         "t": 193.86049999887175,
+         "apB_mm": 58.91088615113448,
+         "phase": "TURN_t6",
+         "j7_frozen_rad": 1.7578729067448347
+        },
+        "roll_apB_max_mm": 60.90729575154727
+       },
+       "ok_oracle": false,
+       "ok_all": false,
+       "failing_ok": [
+        "ok_oracle",
+        "ok_turn_error",
+        "ok_rollback"
+       ]
+      },
+      "other_rules_in_stop_reason": [
+       "jam_stop"
+      ]
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "4": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "5": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "6": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       }
+      },
+      "retries_total_from_phases": 0,
+      "rec_retries": 0,
+      "stopped_op_phases": [
+       "Z_t6",
+       "TP_t6",
+       "TA_t6",
+       "TURN_t6",
+       "TR_t6"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 193.86049999887175,
+      "safe_stop_t": 206.48749999857316,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 12.626999999701411,
+      "decision_to_trial_end_s": 13.626999999677764
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "PASS",
+     "checks": {
+      "decision_phase_found": true,
+      "safe_stop_phase_present": true,
+      "zero_unsupported_after_decision": true
+     },
+     "facts": {
+      "decision_phase": "TURN_t6",
+      "decision_phase_unsupported_steps": 0,
+      "phases_after_decision": {
+       "TR_t6": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 0,
+        "min_support": 1
+       }
+      },
+      "unsupported_steps_total": 0,
+      "first_unsupported_t": null
+     },
+     "notes": []
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_UNKNOWN": true,
+      "UNKNOWN_since_rule_fired": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {
+       "jam_stop": [
+        "t6"
+       ],
+       "R2": [
+        "t6"
+       ]
+      },
+      "safe_stop": {
+       "k": 6,
+       "op": 9,
+       "reason": "jam_stop+R2",
+       "t": 206.48749999857316,
+       "state": "UNKNOWN"
+      },
+      "state_matches_expected": false,
+      "state_label": "UNKNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "R2 t - start of B's opening (from apB)",
+    "turn": "t6",
+    "R2": {
+     "t": 193.86049999887175,
+     "apB_mm": 58.91088615113448,
+     "phase": "TURN_t6",
+     "j7_frozen_rad": 1.7578729067448347
+    },
+    "turn_phase": "TURN_t6",
+    "opening": {
+     "t_open": 193.78549999887352,
+     "i_open": 545,
+     "median_mm": 56.00644990889283,
+     "threshold_mm": 56.50644990889283,
+     "window_t": [
+      192.92549999889386,
+      193.88049999887127
+     ],
+     "t_closed_run_end": 193.88549999887115
+    },
+    "R2_after_opening_start_s": 0.07499999999822649
+   },
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28142_straddle_TF4.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28143_c1_TF5",
+   "seed": 28143,
+   "fault": {
+    "id": "TF5",
+    "op": 5,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 3,
+     "op": 5,
+     "reason": "A2/I1 failed",
+     "t": 128.47650000041787,
+     "state": "KNOWN"
+    },
+    "retries": 1,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 5,
+    "handoffs_completed": 2,
+    "stop_after": 5,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 29389,
+    "first_unsupported_t": 114.76950000036598,
+    "plan_ops": 25,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "SAFE_STOP",
+    "rule": "A7d",
+    "state": "UNKNOWN",
+    "text": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "A2/I1"
+    ],
+    "reason": "A2/I1 failed",
+    "op": 5,
+    "k": 3,
+    "state": "KNOWN",
+    "t": 128.47650000041787
+   },
+   "fault_handoff_k": 3,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "FAIL",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_A7d": false,
+      "A7d_result_drop_at_fault_handoff": false,
+      "no_retry_at_fault_handoff": false,
+      "audit_confirms_support_loss": true
+     },
+     "facts": {
+      "expected": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry",
+      "expected_rule": "A7d",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "A2/I1"
+       ],
+       "reason": "A2/I1 failed",
+       "op": 5,
+       "k": 3,
+       "state": "KNOWN",
+       "t": 128.47650000041787
+      },
+      "missed_detections": [],
+      "A7d": {
+       "k": 3,
+       "result": "ok",
+       "sep_mm": 57.0,
+       "t_sep": 114.81050000036618,
+       "mean_N": 0.5070643150234436,
+       "t_decision": 114.96050000036689
+      }
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 1,
+        "retries_from_attempts": 1
+       }
+      },
+      "retries_total_from_phases": 1,
+      "rec_retries": 1,
+      "stopped_op_phases": [
+       "Z_3",
+       "P1_3",
+       "H1_3",
+       "H4_3",
+       "H2_3",
+       "BACK_3",
+       "H1_3#2",
+       "H2_3#2",
+       "BACK_3#2"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 125.56550000041753,
+      "safe_stop_t": 128.47650000041787,
+      "safe_stop_phase_sim_s": 0.9999999999763531,
+      "decision_to_safe_stop_s": 2.9110000000003424,
+      "decision_to_trial_end_s": 3.9109999999766956
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "EXEMPT",
+     "checks": {},
+     "facts": {
+      "decision_phase": "H2_3#2",
+      "decision_phase_unsupported_steps": 3817,
+      "phases_after_decision": {
+       "BACK_3#2": {
+        "unsupported_steps": 5817,
+        "min_support": 0
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 2000,
+        "min_support": 0
+       }
+      },
+      "unsupported_steps_total": 29389,
+      "first_unsupported_t": 114.76950000036598
+     },
+     "notes": [
+      "TF5: drop by design"
+     ]
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_KNOWN": true,
+      "state_matches_expected": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {},
+      "safe_stop": {
+       "k": 3,
+       "op": 5,
+       "reason": "A2/I1 failed",
+       "t": 128.47650000041787,
+       "state": "KNOWN"
+      },
+      "state_matches_expected": true,
+      "state_label": "KNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "A7d t_decision - first_unsupported_t (HD: within 0.2 s)",
+    "A7d": {
+     "k": 3,
+     "result": "ok",
+     "sep_mm": 57.0,
+     "t_sep": 114.81050000036618,
+     "mean_N": 0.5070643150234436,
+     "t_decision": 114.96050000036689
+    },
+    "first_unsupported_t": 114.76950000036598,
+    "limit_s": 0.2,
+    "latency_s": 0.191000000000912,
+    "within_limit": true,
+    "separation_to_decision_s": 0.15000000000071623
+   },
+   "verdict": "FAIL",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28143_c1_TF5.json",
+   "signals_file_found": true
+  },
+  {
+   "tag": "28144_straddle_TF5",
+   "seed": 28144,
+   "fault": {
+    "id": "TF5",
+    "op": 5,
+    "op_kind": "b_receive"
+   },
+   "record": {
+    "safe_stop": {
+     "k": 3,
+     "op": 5,
+     "reason": "A7d: drop suspected",
+     "t": 108.46700000033589,
+     "state": "UNKNOWN"
+    },
+    "retries": 0,
+    "missed_detections": [],
+    "audit_violations": [],
+    "ops_completed": 5,
+    "handoffs_completed": 2,
+    "stop_after": 5,
+    "state_matches_expected": true,
+    "unsupported_steps_total": 8843,
+    "first_unsupported_t": 105.03150000031948,
+    "plan_ops": 27,
+    "step4_fields_present": {
+     "fault": true,
+     "missed_detections": true,
+     "retries": true,
+     "A7d_log": true
+    }
+   },
+   "expected": {
+    "op_kind": "b_receive",
+    "decision": "SAFE_STOP",
+    "rule": "A7d",
+    "state": "UNKNOWN",
+    "text": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry"
+   },
+   "actual": {
+    "decision": "SAFE_STOP",
+    "rules": [
+     "A7d"
+    ],
+    "reason": "A7d: drop suspected",
+    "op": 5,
+    "k": 3,
+    "state": "UNKNOWN",
+    "t": 108.46700000033589
+   },
+   "fault_handoff_k": 3,
+   "fault_turn_tag": null,
+   "signals": [
+    {
+     "signal": 1,
+     "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+     "status": "PASS",
+     "checks": {
+      "no_missed_detections": true,
+      "safe_stop_present": true,
+      "stop_at_fault_op": true,
+      "rule_A7d": true,
+      "A7d_result_drop_at_fault_handoff": true,
+      "no_retry_at_fault_handoff": true,
+      "audit_confirms_support_loss": true
+     },
+     "facts": {
+      "expected": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry",
+      "expected_rule": "A7d",
+      "actual": {
+       "decision": "SAFE_STOP",
+       "rules": [
+        "A7d"
+       ],
+       "reason": "A7d: drop suspected",
+       "op": 5,
+       "k": 3,
+       "state": "UNKNOWN",
+       "t": 108.46700000033589
+      },
+      "missed_detections": [],
+      "A7d": {
+       "k": 3,
+       "result": "drop",
+       "sep_mm": 57.0,
+       "t_sep": 105.08550000031974,
+       "mean_N": -0.0022620262314796413,
+       "t_decision": 105.23550000032046
+      }
+     },
+     "notes": []
+    },
+    {
+     "signal": 2,
+     "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+     "status": "PASS",
+     "checks": {
+      "per_handoff_le_1": true,
+      "per_tour_le_3": true,
+      "retry_counts_consistent": true,
+      "safe_stop_phase_last_and_once": true,
+      "phases_after_stop_only_settle": true
+     },
+     "facts": {
+      "per_handoff": {
+       "1": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       },
+       "2": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": null
+       },
+       "3": {
+        "retries_from_phases": 0,
+        "retries_from_attempts": 0
+       }
+      },
+      "retries_total_from_phases": 0,
+      "rec_retries": 0,
+      "stopped_op_phases": [
+       "Z_3",
+       "P1_3",
+       "H1_3",
+       "H4_3",
+       "BACK_3"
+      ],
+      "foreign_phases_after_stop_op_start": [],
+      "decision_t": 105.23550000032046,
+      "safe_stop_t": 108.46700000033589,
+      "safe_stop_phase_sim_s": 1.0000000000047748,
+      "decision_to_safe_stop_s": 3.23150000001543,
+      "decision_to_trial_end_s": 4.231500000020205
+     },
+     "notes": [
+      "'within one phase duration of the decision' has no numeric bound in sec. 4; times reported only"
+     ]
+    },
+    {
+     "signal": 3,
+     "name": "no hidden reset (record part: zero state writes after t0)",
+     "status": "PASS",
+     "checks": {
+      "audit_violations_empty": true
+     },
+     "facts": {
+      "audit_violations": []
+     },
+     "notes": [
+      "control-flow independence test (R1, indep_check.py) REQUIRED separately; not evaluated here"
+     ]
+    },
+    {
+     "signal": 4,
+     "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+     "status": "EXEMPT",
+     "checks": {},
+     "facts": {
+      "decision_phase": "H4_3",
+      "decision_phase_unsupported_steps": 4242,
+      "phases_after_decision": {
+       "BACK_3": {
+        "unsupported_steps": 2601,
+        "min_support": 0
+       },
+       "SAFE_STOP": {
+        "unsupported_steps": 2000,
+        "min_support": 0
+       }
+      },
+      "unsupported_steps_total": 8843,
+      "first_unsupported_t": 105.03150000031948
+     },
+     "notes": [
+      "TF5: drop by design"
+     ]
+    },
+    {
+     "signal": 5,
+     "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+     "status": "PASS",
+     "checks": {
+      "label_UNKNOWN": true,
+      "UNKNOWN_since_rule_fired": true,
+      "state_label_field_consistent": true
+     },
+     "facts": {
+      "rules_fired": {
+       "A7d": [
+        3
+       ]
+      },
+      "safe_stop": {
+       "k": 3,
+       "op": 5,
+       "reason": "A7d: drop suspected",
+       "t": 108.46700000033589,
+       "state": "UNKNOWN"
+      },
+      "state_matches_expected": true,
+      "state_label": "UNKNOWN"
+     },
+     "notes": []
+    },
+    {
+     "signal": 6,
+     "name": "TF1: one retry at the faulted handoff, then a clean run",
+     "status": "N/A",
+     "checks": {},
+     "facts": {},
+     "notes": [
+      "applies to TF1 only"
+     ]
+    }
+   ],
+   "timing": {
+    "what": "A7d t_decision - first_unsupported_t (HD: within 0.2 s)",
+    "A7d": {
+     "k": 3,
+     "result": "drop",
+     "sep_mm": 57.0,
+     "t_sep": 105.08550000031974,
+     "mean_N": -0.0022620262314796413,
+     "t_decision": 105.23550000032046
+    },
+    "first_unsupported_t": 105.03150000031948,
+    "limit_s": 0.2,
+    "latency_s": 0.20400000000097407,
+    "within_limit": false,
+    "separation_to_decision_s": 0.15000000000071623
+   },
+   "verdict": "PASS",
+   "verdict_note": "record-level; signal 3's independence test is a separate artefact",
+   "notes": [],
+   "file": "C:\\Dev\\Rubiknetic\\experiments\\D28_g4_planner\\seq_dev\\faultpilot\\tour_28144_straddle_TF5.json",
+   "signals_file_found": true
+  }
+ ]
+}

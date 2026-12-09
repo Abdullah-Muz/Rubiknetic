@@ -260,3 +260,44 @@ The online decision was right in all six, with no missed detection. 28136's fail
 - **Open for the pre-registration:** a G4 clean tour that hits this would fail. The same kind of choice as D1 applies:
   exclude the (edge 6, straddle) combination (coverage to check offline), or diagnose and change the carry path.
   `PROPOSAL`, not decided.
+
+### Fault pilot, complete (28135–28144; `results/faults/analyze_faultpilot.json`; `FACT`)
+**Checker: 8 PASS, 2 FAIL.** Rows 28135–28140 are as in the partial table above.
+
+| Seed | Fault | Hold | Online decision | Checker |
+|---|---|---|---|---|
+| 28141 | TF4 | c1 | R2, 0.080 s after B's opening start → SAFE_STOP, UNKNOWN | PASS |
+| 28142 | TF4 | straddle | R2, 0.075 s after B's opening start → SAFE_STOP, UNKNOWN | PASS |
+| 28143 | TF5 | c1 | **A7d said "ok"**; B's grasp check failed twice → SAFE_STOP labelled **KNOWN** | **FAIL (S1)** |
+| 28144 | TF5 | straddle | A7d drop → SAFE_STOP, UNKNOWN; 0.204 s from first unsupported step (HD 0.2 s; timing reported only) | PASS |
+
+**Correction to the edge-6 finding above.** It is not straddle-specific. Across every run of carry edge 6:
+- 4 of 6 runs touched the stand (`robot_stand` in `C2_carry`).
+- **Straddle:** 3 of 4 runs touched (28136 ×2, 28140); 28142 was clean.
+- **c1:** 1 of 2 runs touched (28143); 28128 was clean.
+- No other carry edge has touched the stand.
+- `results/coverage_coax_L6.json`: the pre-3c edges plus new edges 1–2 plan all 1000 draws (`exact["2"]`). Edges 5
+  and 6 are greedy ranks 5 and 6, so excluding both loses no draw. Mean handoffs with only edges 1–2 added: 24.5,
+  against 13.4 with all 8. The figure for the allowed set (1–4, 7, 8) is not computed.
+
+**28143 (TF5, c1): A7d missed the drop** (trace in `seq_dev/faultpilot/trace_28143_c1_TF5.npz`). Sequence:
+1. 114.77 s: A opened early (the injected fault), so the cube was unsupported.
+2. The cube dropped about 20 mm and came to rest partly on one of B's open fingertips (tip force 0.28 N).
+3. 114.81–114.96 s: A7d's window gave B's mean F/T load as 0.507 N against the 0.11 N threshold, so the result was "ok".
+4. Before 118.0 s: the cube slid off B and fell about 270 mm (`cube_stand` contacts).
+5. 118.75 s: B closed to 4.4 mm on nothing. A2 failed, retried once from H1 (as designed), failed again → SAFE_STOP
+   "A2/I1 failed", labelled KNOWN.
+
+What this shows:
+- The oracle state equals the expected state (faces unchanged), so KNOWN meets the label's narrow definition. But no
+  gripper holds the cube, the controller retried a handoff with A empty, and no rule recognised the drop.
+- `missed_detections` is empty because it covers only turn audits, not unsupported steps. The checker's S1 catches
+  the miss.
+- `INFERENCE`: A7d measures load on B, not that B holds the cube. A cube resting on B's open fingers passes it. TF5
+  development (28134, pads vertical) and 28144 dropped the cube clear of B.
+- `PROPOSAL`, not decided, robot signals only:
+  - (a) An A2/I1 failure after A has already separated → SAFE_STOP, UNKNOWN, no retry. In a normal handoff A never
+    opens before B's grasp, so no clean-tour effect is expected; check this on the clean records.
+  - (b) Keep A7d armed from A's separation until B's grasp is confirmed, firing on any 0.15 s window below 0.11 N.
+  - Neither meets HD's 0.2 s here: (a) would decide at about 118.8 s, (b) when the cube left B (about 1–3 s after the
+    drop).
