@@ -227,3 +227,36 @@ evidence for G4 item 5. It is not a scored result.
 - `unsupported_steps_total = 8938` on TF5 is inflated by the same definition, from the single-pad rest. S4 exempts TF5.
 - Limits: one run per fault, one plan, c1 hold, faults at the first eligible operation. This is development, not the
   fault pilot (28135–28144, approved P-181).
+
+### Fault pilot, partial (seeds 28135–28140 of 28135–28144; `seq_dev/faultpilot/`; `FACT`)
+Plans from `select_faultpilot.py` (`419eac7`), run one at a time. The first run was stopped after 6 tours by Claude
+Code's memory-pressure reaper (28141 was mid-run and left no record). It was resumed on the user's word (2026-12-09)
+for 28141–28144.
+
+| Seed | Fault | Hold | Online decision | Checker |
+|---|---|---|---|---|
+| 28135 | TF1 | c1 | one A2/I1 retry, then clean to stop-after | PASS |
+| 28136 | TF1 | straddle | one A2/I1 retry, then clean to stop-after | **FAIL (S6: robot–stand contact)** |
+| 28137 | TF2 | c1 | A2/I1 failed twice → SAFE_STOP, KNOWN | PASS |
+| 28138 | TF2 | straddle | A2/I1 failed twice → SAFE_STOP, KNOWN | PASS |
+| 28139 | TF3 | c1 | jam_stop → SAFE_STOP, UNKNOWN | PASS |
+| 28140 | TF3 | straddle | jam_stop → SAFE_STOP, UNKNOWN | PASS (S6 not applicable; same contact, below) |
+
+The online decision was right in all six, with no missed detection. 28136's failure is unrelated to the fault.
+
+**Finding: new carry edge 6 touches the stand with the straddle hold.**
+- **What was recorded:** the audit's `robot_stand` count is non-zero in the `C2_carry` phase of carry edge
+  `["reorient", "A", "COAX-p97:n+y:y+z", "COAX-p97:n-x:y+y"]` (3c new edge 6). It fired in all 3 runs with the straddle
+  hold: 28136 carry 1, 28136 carry 2 (the one before the fault, the other after it), and 28140 carry 2.
+- **Only other run:** 28128 carry 4, on c1 (3c), with no contact.
+- **Comparison:** no other carry edge has ever touched the stand (all 59 recorded carry phases, D26 and D28).
+- **Coverage gap:** step 3c ran each new edge on one hold only, so the straddle combination was first run in this
+  pilot.
+- **Scale:** 67 of the 100 compiled sequences (`results/compiled/batch`) use this edge, 100 uses in all.
+- **Not recorded:** which robot body touched the stand, and how deep or hard the contact was. The record holds counts
+  only.
+- `INFERENCE`: the straddle hold puts the cube (and so arm A's carry path) about 11–12 mm from c1's. On this edge the
+  change is enough to reach the stand.
+- **Open for the pre-registration:** a G4 clean tour that hits this would fail. The same kind of choice as D1 applies:
+  exclude the (edge 6, straddle) combination (coverage to check offline), or diagnose and change the carry path.
+  `PROPOSAL`, not decided.
