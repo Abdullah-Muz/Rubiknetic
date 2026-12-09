@@ -86,6 +86,14 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   those 20 edges, coax grasps, start state solved. The excluded fraction is reported for the scored draws (§3.3).
   If D1 (§9) excludes edge 5, the coverage must be recomputed offline with 19 edges before the freeze (not computed
   today).
+- **Update (P-183 D1, P-184 (1); 2026-12-09):** edges 5 (turn COAX-p97:n-y:y+z / COAX-c1:n+y:y+x, prime; core rotation
+  1.973/1.975° against 2.0°) and 6 (reorient A COAX-p97:n+y:y+z → n-x:y+y; arm-stand contact in 4 of 6 runs, fault pilot)
+  are **excluded**. The allowed set is the 12 run edges plus greedy ranks 1-4, 7 and 8 (18 edges). `FACT`
+  (`D28_g4_planner/results/coverage_x56_533000.json`, planner only): on the scored draws 533000-533999 this set plans
+  **1000/1000**, with mean 14.57 handoffs and 5.87 reorients per sequence (max 18 and 10). With edges 5 and 6 kept, the
+  figures are 13.39 and 5.19. Edges 5 and 6 and the reasons for excluding them are disclosed with any G4 result.
+  Still to do: the exclusion makes no claim about other unrun (edge, hold) combinations. Edge 6's contact was seen on
+  both holds, and 3c had run it on one hold only.
 
 ### 3.2 Holds and grasps (`PROPOSAL`)
 - Coax grasp families only (P-179 (1)).
@@ -331,6 +339,10 @@ as `verdict_runs/VERDICT_<UTC time, microseconds>.md/.json` in exclusive-create 
   (D10) need the user's approval and a new revision before the freeze.
 
 ## 9. Open decisions for the user (each with a recommendation; none decided here)
+**Decided 2026-12-08/09 (`docs/DECISION_LOG.md` P-183, P-184):** every item as recommended below, except D1. D1 became (b),
+exclude edge 5, after the offline investigation (`D28_g4_planner/EDGE5_CORE_ROTATION_NOTE.md`); edge 6 was excluded
+as well (P-184). D10's pilot plans are compiled (`D28_g4_planner/results/compiled/pilot_d10/`, draws 528145-528150, 6/6).
+The items are kept below as written, for the record.
 1. **D1 — New edge 5 and the 2.0° core-rotation limit.** 28129's two runs of edge 5 (reverse turn at B's +y pose,
    straddle hold) gave 1.973° and 1.975° against 2.0°. Options: (a) keep edge 5 and the limit as is; (b) exclude edge 5
    from the eligible set (coverage to be recomputed offline); (c) investigate first: trace-based RCA of the two turns and
@@ -384,6 +396,11 @@ as `verdict_runs/VERDICT_<UTC time, microseconds>.md/.json` in exclusive-create 
 6. Peak memory per tour measured; free-memory threshold set (§7.3).
 7. The pre-freeze pilot (D10), if approved, and its report.
 8. Reviews (one reviewer per round, as G2) until "ACCEPTABLE AS IS"; the user's approval; the freeze commit.
+9. (Added 2026-12-09.) P-184's TF5 changes verified: 28143 rerun, bitwise clean-path regression, `indep_check.py`
+   (`D28_g4_planner/logs/p184_chain.sh`). The fault block's expected decisions for TF5 restated to include the A7d watch.
+10. (Added 2026-12-09.) Audit support definition for vertical-pad grasps. The audit counts a single loaded pad under the
+    cube as "unsupported" (TF5 development, 28134: 0.98 s checker latency against a real 1.5 s rest on A's lower pad).
+    A definition that counts it, or a last-contact time, is needed before any HD 0.2 s latency is judged.
 
 ## 11. Gaps and contradictions found in the sources (2026-12-08)
 1. `docs/DECISION_LOG.md` P-177 (3) says the sample size comes "from VALIDATION_PLAN G4"; `docs/VALIDATION_PLAN.md` G4
