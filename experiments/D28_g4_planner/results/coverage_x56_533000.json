@@ -1,0 +1,74 @@
+{
+ "meta": {
+  "seed0": 533000,
+  "n": 1000,
+  "draws": "533000-533999",
+  "length": 6,
+  "k": 8,
+  "exclude_ranks": [
+   5,
+   6
+  ],
+  "run_edges": 12,
+  "allowed_edges": 18,
+  "allowed_non_run": [
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "2"
+   ],
+   [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "3"
+   ],
+   [
+    "turn",
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    "2"
+   ]
+  ],
+  "runtime_s": 221.9,
+  "workers": 2,
+  "note": "planner only (graph plan, no compile); static kinematics (D22); UNSCORED; P-184 (1)"
+ },
+ "allowed": {
+  "planned": 1000,
+  "n": 1000,
+  "unplannable_draws": [],
+  "handoffs_mean": 14.572,
+  "reorients_mean": 5.871,
+  "handoffs_max": 18,
+  "reorients_max": 10
+ },
+ "reference_no_exclusion": {
+  "planned": 1000,
+  "n": 1000,
+  "unplannable_draws": [],
+  "handoffs_mean": 13.394,
+  "reorients_mean": 5.192,
+  "handoffs_max": 18,
+  "reorients_max": 9
+ }
+}
