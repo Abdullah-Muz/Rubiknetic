@@ -23,6 +23,10 @@ G4 step 4 (P-181, P-182; UNSCORED): robot-signal stops and injected faults.
   roll profile); G2's move then holds, opens and rolls back as usual. SAFE_STOP, state UNKNOWN.
 - A7d (online, P-182): B's mean tared vertical F/T load over the A7D_WIN_S after A's pad separation (dev3 separation
   points) below A7D_MIN_N: drop suspected, SAFE_STOP, state UNKNOWN, no retry.
+- P-184 (after fault pilot 28143): (b) if A separates before B's A2/I1 check has passed, A7d stays armed ("watch")
+  until that check passes and fires on any A7D_WIN_S window mean below A7D_MIN_N (B stops closing; SAFE_STOP, UNKNOWN);
+  (a) an A2/I1 failure while A's pads are apart (A7d's separation test) -> SAFE_STOP "A2/I1 failed (A separated)",
+  state UNKNOWN, no retry. Neither changes the clean path (no A2/I1 failure there; A closed at every H2 end).
 - Both rules read only the monitor's samples (no extra noise draws), so clean tours run bit-identically to 19abe86.
 - Faults (`--fault TFn --fault-op I`, I = index into the plan's ops; P-181: after at least one turn):
     TF1  b_receive: B's close target stops at the 70 mm aperture on the first attempt only (A2/I1 retry succeeds)
@@ -105,7 +109,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
     # ---- online robot-signal rules R2 and A7d (P-181, P-182): checked on each new monitor sample ------------------
     ctl = {"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None, "r2_log": {},
-           "a7d": None, "a7d_log": [], "retries": 0, "seen": (None, 0)}
+           "a7d": None, "a7d_log": [], "a7d_watch": None, "retries": 0, "seen": (None, 0)}
     step_raw = h.step
 
     def on_sample(s):
@@ -133,6 +137,16 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     a["t_decision"] = s["t"]
                     a["result"] = "drop" if a["mean_N"] < A7D_MIN_N else "ok"
                     a.pop("fz")
+        w = ctl["a7d_watch"]
+        if w is not None and w.get("result") is None:                    # A7d watch (P-184 (b)): every 0.15 s window
+            w["buf"].append((s["t"], float(s["f"][2] - h.mon.tare[2])))  # until B's A2/I1 check has passed
+            while w["buf"] and w["buf"][0][0] < s["t"] - A7D_WIN_S + 1e-9:
+                w["buf"].pop(0)
+            if s["t"] - w["t0"] >= A7D_WIN_S - 1e-9:
+                m = float(np.mean([v for _, v in w["buf"]]))
+                w["min_mean_N"] = m if w.get("min_mean_N") is None else min(w["min_mean_N"], m)
+                if m < A7D_MIN_N:
+                    w.update({"result": "drop", "mean_N": m, "t_decision": s["t"], "phase": ph})
 
     def step_hooked(n: int = 1) -> None:
         for _ in range(n):
@@ -157,6 +171,32 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             a.pop("fz", None)
             ctl["a7d_log"].append(a)
         return a
+
+    def watch_arm(k):
+        ctl["a7d_watch"] = {"k": k, "mode": "watch", "result": None, "t0": float(d.time), "buf": [], "min_mean_N": None}
+
+    def watch_fired():
+        w = ctl["a7d_watch"]
+        return w is not None and w.get("result") == "drop"
+
+    def watch_finish():
+        w = ctl["a7d_watch"]
+        ctl["a7d_watch"] = None
+        if w is not None:
+            w.pop("buf", None)
+            w["result"] = w["result"] or "ok"
+            ctl["a7d_log"].append(w)
+        return w
+
+    def a_separated():
+        """P-184 (a): A's pads apart (A7d's separation test) on the latest monitor sample; robot signals only."""
+        S = h.mon.samples.get(h.phase)
+        if not S:
+            return None
+        s = S[-1]
+        sep = (SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_vert_mm"] if s["padA_z"] > 0.7
+               else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
+        return bool(s["apA"] > sep)
     obs0 = ro.observe(d)
     C = np.array([TR.L / 2, 0.0, TR.HC])
     phases, poses, stages = {}, {}, []
@@ -250,6 +290,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 g0 = float(d.ctrl[arm.gB])
                 n = arm.secs(abs(target - g0) / H.CLOSE_RATE)
                 for i in range(1, n + 1):
+                    if watch_fired():                # P-184 (b): A7d watch fired, stop closing where B is
+                        return {"close_target_rad": float(target), "stopped_by_A7d_watch": True}
                     d.ctrl[arm.gB] = g0 + (target - g0) * i / n
                     h.step(1)
                 h.step(arm.secs(0.3))
@@ -311,18 +353,39 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     run_phase(f"BACK_{k}", back)     # B is open beside the cube: retreat to its pre-grasp
                     out["attempts"] = attempts
                     return out, "A7d: drop suspected"
+                watch_arm(k)                         # P-184 (b): A let go before B's check: keep A7d armed
             target = miss if (fault == "TF2" or (fault == "TF1" and attempt == 1)) else bm.DRIVE_RANGE[1]
             n2 = run_phase(f"H2_{k}", h2_to(target))
+            if watch_fired():
+                out["attempts"] = attempts
+                out.setdefault("A7d", []).append(watch_finish())
+                run_phase(f"BACK_{k}", back)
+                return out, "A7d: drop suspected"
             a2 = h.mon.a2_now(n2, "apB")
             ok, i1 = a2["ok"], None
             if ok:
                 run_phase(f"H3_{k}", h3)
                 i1 = h.mon.i1_now(n2, "apB")
                 ok = i1["ok"]
+                if watch_fired():
+                    attempts.append({"attempt": attempt, "A2_ok": a2["ok"], "I1_ok": i1["ok"],
+                                     "aperture_end_mm": a2["aperture_end_mm"]})
+                    out["attempts"] = attempts
+                    out.setdefault("A7d", []).append(watch_finish())
+                    run_phase(f"BACK_{k}", back)
+                    return out, "A7d: drop suspected"
             attempts.append({"attempt": attempt, "A2_ok": a2["ok"], "I1_ok": None if i1 is None else i1["ok"],
                              "aperture_end_mm": a2["aperture_end_mm"]})
             if ok:
+                if ctl["a7d_watch"] is not None:
+                    out.setdefault("A7d", []).append(watch_finish())
                 break
+            if a_separated():                        # P-184 (a): nothing holds the cube; no retry, state UNKNOWN
+                out["attempts"] = attempts
+                if ctl["a7d_watch"] is not None:
+                    out.setdefault("A7d", []).append(watch_finish())
+                run_phase(f"BACK_{k}", back)
+                return out, "A2/I1 failed (A separated)"
             run_phase(f"BACK_{k}", back)             # receiver opens, retreats; one retry per handoff, RETRY_MAX_TOUR
             if attempt == 2 or ctl["retries"] >= RETRY_MAX_TOUR:
                 break

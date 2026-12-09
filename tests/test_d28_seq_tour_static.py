@@ -23,7 +23,8 @@ AUDIT_VERDICTS = {"ok_oracle", "ok_all", "observed_move", "state_matches_expecte
 CONTROLLER = ["nominal_A", "cube_from_A", "cube_from_B", "fuse", "b_receive", "p1", "h1", "h2_to", "h2", "h3", "h4",
               "h5", "back", "release_checked", "set_B_pads", "roll_B", "tau_now", "null_tau", "a_receive", "t1", "r1",
               "r2", "r4", "r5", "recentre", "z", "b_fk", "b_follow", "b_line", "tt_move", "turn", "turn_y", "tp", "ta",
-              "tt", "tr_", "carry", "park", "on_sample", "step_hooked", "a7d_arm", "a7d_finish"]
+              "tt", "tr_", "carry", "park", "on_sample", "step_hooked", "a7d_arm", "a7d_finish",
+              "watch_arm", "watch_fired", "watch_finish", "a_separated"]
 
 
 def _tree():
@@ -109,3 +110,11 @@ def test_online_rules_read_monitor_samples_and_b_encoder_only():
     attrs = {n.attr for n in ast.walk(on_sample) if isinstance(n, ast.Attribute)}
     assert not attrs & {"xquat", "xpos", "contact", "geom_xpos", "sensordata"}, attrs
     assert "qB" in attrs                             # B's own J7 encoder for the R2 freeze
+
+
+def test_p184_a_separated_reads_monitor_sample_only():
+    F = _funcs(_tree())
+    (fn,) = F["a_separated"]
+    subs = {n.slice.value for n in ast.walk(fn)
+            if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, str)}
+    assert {"apA", "padA_z"} <= subs and subs <= {"apA", "padA_z", "a7e_sep_ap_vert_mm", "a7e_sep_ap_mm"}, subs
