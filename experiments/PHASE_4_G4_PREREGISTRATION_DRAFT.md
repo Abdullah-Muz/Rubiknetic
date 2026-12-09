@@ -1,6 +1,9 @@
 # Phase 4 (G4) Pre-registration DRAFT: multi-move bimanual autonomy on random six-move sequences
 
 **Status: DRAFT PROPOSAL — NOT IN FORCE; needs user decisions, reviews and a freeze (as G2).**
+- **2026-12-08: §9's D1-D11 answered by the user (P-183).** All as recommended in §9, except D1: (b), exclude edge 5,
+  after the offline investigation in `experiments/D28_g4_planner/EDGE5_CORE_ROTATION_NOTE.md`. The body below is not yet
+  revised to match; still NOT IN FORCE (code of §10, reviews and freeze outstanding).
 - Written 2026-12-08 as P-178 step (5). Documents only: no simulation was run for this draft, no code, frozen file,
   README or DECISION_LOG entry was changed, and no seed is approved by it.
 - Nothing here is scored. Everything marked `PROPOSAL` needs the user's decision. Placeholders marked
