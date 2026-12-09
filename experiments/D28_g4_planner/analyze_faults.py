@@ -50,6 +50,7 @@ PEN_CUBIE_MM = 0.5                       # scored.THRESHOLDS["penetration_mm"] (
 RETRY_MAX_HANDOFF, RETRY_MAX_TOUR = 1, 3  # HD §3, proposal §4 signal 2
 UNKNOWN_RULES = ("jam_stop", "R2", "A7d")
 TF5_MAX_LATENCY_S = 0.2                  # HD §6.4 / proposal §3 TF5
+CONTACT_N, CONTACT_GONE_S = 0.05, 0.1     # TF5 last-contact time (reported only; P-184 / draft §10 item 10)
 # TF4 opening start from apB (as asked; closed threshold and grasp-ringing trim as r2_calib.py / analyze_c3.py)
 OPEN_CLOSED_MM, OPEN_TRIM_START_S, OPEN_RISE_MM = 60.0, 1.0, 0.5
 
@@ -547,7 +548,27 @@ def _turn_signal(S: dict | None, tag: str) -> tuple[str | None, dict | None]:
     return (c[-1], S[c[-1]]) if c else (None, None)
 
 
-def timing(rec: dict, S: dict | None) -> dict | None:
+def last_contact_t(tr, t_from: float) -> float | None:
+    """First trace time after t_from from which every fingertip force (A1, A2, B1, B2; trace columns 3-6) stays below
+    CONTACT_N for CONTACT_GONE_S: the cube has left all gripper contact. Reported only: the audit's own support test
+    needs both tips of one gripper above 0.5 N, which calls a cube resting on one pad 'unsupported' (TF5 28134)."""
+    if tr is None or len(tr) == 0:
+        return None
+    t = tr[:, 0]
+    free = np.max(tr[:, 3:7], axis=1) < CONTACT_N
+    i0 = int(np.searchsorted(t, t_from))
+    run_start = None
+    for i in range(i0, len(t)):
+        if free[i]:
+            run_start = i if run_start is None else run_start
+            if t[i] - t[run_start] >= CONTACT_GONE_S - 1e-9:
+                return float(t[run_start])
+        else:
+            run_start = None
+    return None
+
+
+def timing(rec: dict, S: dict | None, tr=None) -> dict | None:
     """Detection timing for TF3/TF4/TF5 (None for other faults)."""
     ctx = context(rec)
     fid, tag = ctx["fault"], ctx["fault_tag"]
@@ -596,6 +617,10 @@ def timing(rec: dict, S: dict | None) -> dict | None:
                 out["separation_to_decision_s"] = float(a["t_decision"]) - float(a["t_sep"])
             if lat < 0:
                 out["note"] = "decision before the first unsupported step"
+            tl = last_contact_t(tr, float(fu))
+            out["t_all_contact_lost"] = tl
+            if tl is not None:
+                out["decision_before_all_contact_lost_s"] = tl - float(a["t_decision"])
         return out
     return None
 
@@ -607,7 +632,7 @@ SIGNALS = (signal1_decision, signal2_bounded, signal3_no_hidden_reset, signal4_h
            signal6_tf1_continuation)
 
 
-def analyze_record(rec: dict, S: dict | None = None, tag: str = "") -> dict:
+def analyze_record(rec: dict, S: dict | None = None, tag: str = "", tr=None) -> dict:
     out: dict = {"tag": tag, "seed": rec.get("seed"), "fault": rec.get("fault")}
     if rec.get("harness_error"):
         out.update(verdict="HARNESS_ERROR", harness_error=str(rec["harness_error"])[:500])
@@ -634,7 +659,7 @@ def analyze_record(rec: dict, S: dict | None = None, tag: str = "") -> dict:
     out["fault_handoff_k"], out["fault_turn_tag"] = ctx["fault_k"], ctx["fault_tag"]
     sigs = [f(rec) for f in SIGNALS]
     out["signals"] = sigs
-    out["timing"] = timing(rec, S)
+    out["timing"] = timing(rec, S, tr)
     st = [s["status"] for s in sigs]
     out["verdict"] = ("FAIL" if "FAIL" in st else "NOT_CHECKABLE" if "NOT_CHECKABLE" in st else "PASS")
     out["verdict_note"] = "record-level; signal 3's independence test is a separate artefact"
@@ -646,7 +671,9 @@ def analyze_path(path: Path) -> dict:
     rec = json.loads(path.read_text(encoding="utf-8"))
     tag = path.stem[len("tour_"):] if path.stem.startswith("tour_") else path.stem
     S = load_signals(path.with_name(f"signals_{tag}.npz"))
-    o = analyze_record(rec, S, tag)
+    tp = path.with_name(f"trace_{tag}.npz")
+    tr = np.load(tp, allow_pickle=True)["tr"] if tp.exists() else None
+    o = analyze_record(rec, S, tag, tr)
     o["file"] = str(path)
     o["signals_file_found"] = S is not None
     return o
@@ -678,6 +705,7 @@ def report(o: dict) -> None:
     tm = o.get("timing")
     if tm:
         keys = ("jam_after_turn_phase_start_s", "R2_after_opening_start_s", "latency_s", "within_limit",
+                "decision_before_all_contact_lost_s",
                 "separation_to_decision_s", "error", "note")
         print(f"  timing: {tm['what']}: " + ", ".join(f"{k}={tm[k]}" for k in keys if k in tm))
     for n in o.get("notes", []):

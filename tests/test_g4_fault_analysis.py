@@ -349,3 +349,27 @@ def test_clean_pre_step4_record():
 def test_harness_error():
     o = AF.analyze_record({"seed": 9, "harness_error": "RuntimeError: boom"})
     assert o["verdict"] == "HARNESS_ERROR"
+
+
+def test_tf5_last_contact_time_reported_from_trace():
+    # cube rests on one A pad (0.9 N) until 41.0 s, then no fingertip force: last contact 41.0 s, after the decision
+    t = np.arange(39.9, 41.5, 0.005)
+    tr = np.zeros((len(t), 13))
+    tr[:, 0] = t
+    tr[t < 41.0, 4] = 0.9
+    r = tf5_record()
+    tm = AF.timing(r, None, tr)
+    assert tm["t_all_contact_lost"] == pytest.approx(41.0, abs=0.006)
+    assert tm["decision_before_all_contact_lost_s"] == pytest.approx(41.0 - r["A7d_log"][0]["t_decision"], abs=0.006)
+    assert AF.timing(r, None)["latency_s"] == tm["latency_s"]          # without a trace: unchanged, no new keys
+    assert "t_all_contact_lost" not in AF.timing(r, None) or AF.timing(r, None)["t_all_contact_lost"] is None
+
+
+def test_last_contact_needs_a_sustained_gap():
+    t = np.arange(0.0, 1.0, 0.005)
+    tr = np.zeros((len(t), 13))
+    tr[:, 0] = t
+    tr[:, 5] = 0.3
+    tr[(t > 0.2) & (t < 0.25), 5] = 0.0                                 # 0.05 s gap: not "gone"
+    tr[t >= 0.6, 5] = 0.0
+    assert AF.last_contact_t(tr, 0.0) == pytest.approx(0.6, abs=0.006)
