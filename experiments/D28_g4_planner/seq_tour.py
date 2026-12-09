@@ -109,7 +109,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
     # ---- online robot-signal rules R2 and A7d (P-181, P-182): checked on each new monitor sample ------------------
     ctl = {"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None, "r2_log": {},
-           "a7d": None, "a7d_log": [], "a7d_watch": None, "retries": 0, "seen": (None, 0)}
+           "a7d": None, "a7d_log": [], "a7d_watch": None, "chain_watch": False, "retries": 0, "seen": (None, 0)}
     step_raw = h.step
 
     def on_sample(s):
@@ -137,6 +137,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     a["t_decision"] = s["t"]
                     a["result"] = "drop" if a["mean_N"] < A7D_MIN_N else "ok"
                     a.pop("fz")
+                    if a["result"] == "ok" and ctl["chain_watch"]:       # P-184 (b): A let go before B's check:
+                        watch_arm(a["k"], s["t"])                         # watch from this sample on, no gap
         w = ctl["a7d_watch"]
         if w is not None and w.get("result") is None:                    # A7d watch (P-184 (b)): every 0.15 s window
             w["buf"].append((s["t"], float(s["f"][2] - h.mon.tare[2])))  # until B's A2/I1 check has passed
@@ -172,8 +174,9 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             ctl["a7d_log"].append(a)
         return a
 
-    def watch_arm(k):
-        ctl["a7d_watch"] = {"k": k, "mode": "watch", "result": None, "t0": float(d.time), "buf": [], "min_mean_N": None}
+    def watch_arm(k, t0=None):
+        ctl["a7d_watch"] = {"k": k, "mode": "watch", "result": None, "t0": float(d.time) if t0 is None else float(t0),
+                            "buf": [], "min_mean_N": None}
 
     def watch_fired():
         w = ctl["a7d_watch"]
@@ -349,11 +352,20 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             run_phase(f"H1_{k}", h1)
             if fault == "TF5" and attempt == 1:      # deliberate unsupported release before B closes (D26 F5)
                 released_early = True
-                if release_checked():
+                ctl["chain_watch"] = True            # P-184 (b): an A7d "ok" here starts the watch at once
+                dropped = release_checked()
+                ctl["chain_watch"] = False
+                if dropped:
                     run_phase(f"BACK_{k}", back)     # B is open beside the cube: retreat to its pre-grasp
                     out["attempts"] = attempts
                     return out, "A7d: drop suspected"
-                watch_arm(k)                         # P-184 (b): A let go before B's check: keep A7d armed
+                if ctl["a7d_watch"] is None:         # no separation seen in H4: watch from here
+                    watch_arm(k)
+                if watch_fired():                    # fired during the rest of the release phase
+                    out["attempts"] = attempts
+                    out.setdefault("A7d", []).append(watch_finish())
+                    run_phase(f"BACK_{k}", back)
+                    return out, "A7d: drop suspected"
             target = miss if (fault == "TF2" or (fault == "TF1" and attempt == 1)) else bm.DRIVE_RANGE[1]
             n2 = run_phase(f"H2_{k}", h2_to(target))
             if watch_fired():
