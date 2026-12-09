@@ -125,6 +125,10 @@ launcher exited). Rerun 2026-12-08 11:35 with `logs/c3_wait.sh`, which waits on 
 | 28128 c1 | U' D R2 B' R2 B2 | 22/22 | 10/10 | 6/6 | as expected | none / none | 0 / none | 135 min |
 | 28129 straddle | U R' B' D2 U F | 19/19 | 10/10 | 6/6 | as expected | none / none | 0 / none | 134 min |
 
+- **Correction (2026-12-08):** "G2 checks" here, and "all G2 per-move checks" in the D26 README, mean the executor's
+  `ok_all`. `ok_all` leaves out G2's per-move core slip limit of 1.0 mm, which G2's analysis judged
+  (`E8_scored_g2/analyze.py:113`). Recomputed from the records, the largest core slip over all 56 recorded clean turns
+  (turn_dev3/4, turn_pilot, 3c) is 0.32 mm. No conclusion changes. The check must be in the G4 verdict script.
 - **All 8 new edges ran and passed:** 28128 covered 1, 2, 3, 4, 6, 8 and 28129 covered 3, 5, 7. Each matches
   `dev_selection.json`. Reorients have no per-operation oracle. A reorient counts as passed when it completed with no
   judged contact and no unsupported steps in its phases.

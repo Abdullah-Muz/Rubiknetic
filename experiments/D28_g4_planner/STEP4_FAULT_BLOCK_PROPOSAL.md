@@ -1,6 +1,7 @@
 # G4 step 4: injected-fault block inside tours with turns (design approved P-181; UNSCORED)
 
-Status: APPROVED as recommended (P-181, 2026-12-08); not yet implemented. Nothing here has run. Scope: P-178 step (4), "an injected-fault
+Status: APPROVED as recommended (P-181, 2026-12-08), with A7e replaced online by A7d (P-182, §7). Implemented in
+`seq_tour.py` (`cc87808`); pre-fault checks and the fault-development runs are recorded in the D28 README. Scope: P-178 step (4), "an injected-fault
 block inside tours with turns (bounded stop, no hidden reset)". It addresses VALIDATION_PLAN G4 item 5: "Failed
 manipulations trigger bounded retry/replan/stop, not a hidden reset."
 
@@ -76,7 +77,7 @@ meets a cube whose state has already changed.
 | TF2 | Receiver miss on **both** attempts (F1 as in D26) | a B receive after a turn | A2/I1 fails twice → SAFE_STOP; A keeps the cube; state stays `KNOWN` (no layer moved) | bounded **stop**, retry limit |
 | TF3 | B's turn grasp inserted deeper so its pads cross the layer boundary by 6 mm (G2's `two_layer`, `insertion_u` 0.025 m, `trials.py:248`) | a turn | `jam_stop` (τ_z or stall) → freeze, open → SAFE_STOP, `UNKNOWN` | online detection of a blocked turn. Expected from G2 (2/2 F/T stops at 3.4–3.7°); a miss inside a tour (other grasps and poses) is a **finding**, not a tuning target |
 | TF4 | B opens mid-turn (G2's `open_midturn`) | a turn | R2 fires → SAFE_STOP, `UNKNOWN` | the new rule R2 |
-| TF5 | A opens before B closes (F5 as in D26) | a handoff after a turn | A7e flags support loss within 0.2 s → drop suspected → SAFE_STOP, `UNKNOWN`, no retry | drop path (requires A7e **online** for this block; it is log-only today) |
+| TF5 | A opens before B closes (F5 as in D26) | a handoff after a turn | A7d (P-182; was A7e, see §7) flags support loss within 0.2 s → drop suspected → SAFE_STOP, `UNKNOWN`, no retry | drop path (requires A7e **online** for this block; it is log-only today) |
 
 Not included: world obstacles (G2's `jam` block) because that is a scene change inside a tour, and G2 already covered
 it with 2/2 online stops. Also not included: replanning after a failure. HD §3 ends the Phase 4 trial when the state
