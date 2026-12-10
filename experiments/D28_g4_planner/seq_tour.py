@@ -35,6 +35,19 @@ G4 step 4 (P-181, P-182; UNSCORED): robot-signal stops and injected faults.
     TF4  turn: B opens halfway through the roll (G2's OPEN_MIDTURN)
     TF5  b_receive: A's ramped release runs after H1, before B closes (D26 F5)
 
+P-185 (UNSCORED; record/runner interface, controller unchanged):
+- `scored_tour` returns (record, arrays) to the E9 runner (experiments/E9_scored_g4/run.py) instead of writing files;
+  `main` writes the same three files as before (tour_<tag>.json, trace_<tag>.npz, signals_<tag>.npz). The seed guard
+  admits the manifest's scored seeds (SCORED_SEEDS) only inside a runner worker (RUNNER_ENV set); the command line
+  keeps SEEDS_OK. `reset_phase` / `simulation_started` give the runner two_arm's first-control-step flag.
+- Audit-only record fields for the independent criteria (E9_scored_g4/criteria.py §5.1, §5.4): `model_audit` (two_arm's
+  model audit, computed when the arm was built), `t0_solved` and `t0_observed_state` (from the t0 oracle reading obs0),
+  per turn `move.observed_state` (from the oracle reading turn_audit already uses), `final_observed_state` (from obs1),
+  `sim_time_s` (d.time, read next to the magnet counters) and `numerical_failures`. They are computed from readings
+  the code already takes, after them, in non-controller code (audit_t0_fields, audit_end_fields, cubie_state): no
+  extra step, no mj_forward, no RNG draw. Cube states are CubieCube lists {cp, co, ep, eo}; cube_logic rebuilds them
+  with CubieCube(**{k: tuple(v)}).
+
 Usage (WSL): python seq_tour.py --seed S [--hold c1|straddle] --plan results/compiled/X.json --out DIR [--stop-after K]
              [--fault TF1..TF5 --fault-op I]
 """
@@ -42,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import traceback
@@ -56,6 +70,8 @@ H, LY, TA, TR, FR, RA, SQR, bm, SG = HO.H, HO.LY, HO.TA, HO.TR, HO.FR, HO.RA, HO
 HERE = Path(__file__).resolve().parent
 SIM_QB_PRE = np.array([0.2074, -0.2843, -0.2552, 0.0065, 3.1021, 1.2863, -0.0598])   # turn_plan.py (B's +x pre-grasp)
 SEEDS_OK = ((29875, 29899), (28100, 28199))          # used reserve (P-173), fresh block (P-174); 28128-28199 for G4 3c (P-180)
+SCORED_SEEDS: frozenset = frozenset()               # G4 scored seeds: set only by scored_tour (E9 runner worker; P-185)
+RUNNER_ENV = "E9_SCORED_G4_RESULTS"                # set by experiments/E9_scored_g4/run.py in its workers only
 TRANSIT_RATE = 0.8
 CARRY_T = 6.0                                        # s, A's carry (joint path from the plan)
 APPROACH = TA.APPROACH
@@ -73,8 +89,48 @@ RETRY_MAX_TOUR = 3                                   # HD §3 recovery limits
 TF3_INSERTION = 0.025                                # G2-7 two_layer (trials.py: insertion_u 0.025)
 
 
+# ---- audit-only record fields (P-185; E9_scored_g4/criteria.py). Never called by controller code: they take readings
+# the tour has already made (oracle observations, the arm's model audit, d.time) and only format them. --------------
+def phase_end_core_pose(poses: dict, pose_t: dict) -> dict:
+    """P-185 / D8: the core pose in A's and B's gripper-base frames at the end of every phase, exactly the h.rel
+    readings run_phase already takes (unrounded floats): {phase: {"t", "A": {"p_mm", "R"}, "B": {"p_mm", "R"}}}."""
+    out = {}
+    for name, v in poses.items():
+        e = {"t": pose_t.get(name)}
+        for side in ("A", "B"):
+            p, R = v[side]
+            e[side] = {"p_mm": [float(x) * 1e3 for x in p], "R": [[float(x) for x in row] for row in R]}
+        out[name] = e
+    return out
+
+
+def cubie_state(state) -> dict | None:
+    """A cube_logic CubieCube as plain lists (JSON); None when the oracle reading is invalid (state unknown).
+    cube_logic.CubieCube(**{k: tuple(v) for k, v in x.items()}) rebuilds it."""
+    if state is None:
+        return None
+    return {"cp": [int(v) for v in state.cp], "co": [int(v) for v in state.co],
+            "ep": [int(v) for v in state.ep], "eo": [int(v) for v in state.eo]}
+
+
+def audit_t0_fields(arm, obs0) -> dict:
+    """§5.1: model audit (two_arm.model_audit, computed once when the arm was built) and the cube solved at t0 (the
+    t0 oracle reading obs0, as G2's run: obs.valid and obs.state == SOLVED)."""
+    st = obs0.state if obs0.valid else None
+    return {"model_audit": arm.model_audit, "t0_solved": bool(obs0.valid and obs0.state == TA.SOLVED),
+            "t0_observed_state": cubie_state(st)}
+
+
+def audit_end_fields(arm, obs1) -> dict:
+    """§5.1 / §5.4: simulated time (read where the magnet counters are read: magnets.steps == round(sim_time_s / dt)),
+    the simulator's numerical-failure log, and the observed final state (the end oracle reading obs1)."""
+    return {"sim_time_s": float(arm.d.time),
+            "numerical_failures": list(getattr(arm.sim, "numerical_failures", []) or []),
+            "final_observed_state": cubie_state(obs1.state if obs1.valid else None)}
+
+
 def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict:
-    assert any(lo <= seed <= hi for lo, hi in SEEDS_OK), seed
+    assert any(lo <= seed <= hi for lo, hi in SEEDS_OK) or seed in SCORED_SEEDS, seed
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
     assert plan.get("fail") is None and plan.get("ops"), ("compiled plan failed or empty", plan.get("fail"))
     ops = plan["ops"]
@@ -101,7 +157,11 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 "fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]},
                 "online_rules": {"A2/I1": SG.ACTIVE, "jam_stop": "two_arm FT_STOP / stall", "R2": [R2_AP_MM, R2_N],
                                  "A7d": [A7D_WIN_S, A7D_MIN_N], "retry_max_tour": RETRY_MAX_TOUR}})
-    if rec["void"]:
+    if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
+        obs_v = arm.ro.observe(arm.d)
+        rec.update(audit_t0_fields(arm, obs_v))
+        rec.update(audit_end_fields(arm, obs_v))
+        rec.update({"magnets": arm.magnet_stats(), "audit_violations": list(getattr(arm.sim, "violations", []) or [])})
         return rec
     h = HO.Handoff(arm)
     h.mon = SG.Monitor(h, seed, LY.calib(), TA.FT_NOISE)
@@ -201,8 +261,10 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
         return bool(s["apA"] > sep)
     obs0 = ro.observe(d)
+    rec.update(audit_t0_fields(arm, obs0))           # P-185, audit: formats obs0 and the build-time model audit
     C = np.array([TR.L / 2, 0.0, TR.HC])
     phases, poses, stages = {}, {}, []
+    pose_t = {}                                       # P-185 audit: sim time of each phase-end pose
 
     def nominal_A(nom):                              # A's nominal grasp pose from the compiled plan
         if nom["kind"] == "fk":                      # G2 start, after a carry: FK of the planned joints (as tour.py)
@@ -259,6 +321,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         pB, RB_ = h.rel(arm.bodyB)
         poses[name] = {"A": (pA, RA_), "B": (pB, RB_), "res": float(np.max(np.abs(TA.lattice_residual_deg(
             ro.poses(d)[1]))))}
+        pose_t[name] = float(d.time)                 # audit (P-185, D8)
         return name
 
     # ---- B receives (A->B) -------------------------------------------------------------------------------------
@@ -744,6 +807,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             expect["state"] = expect["state"].apply(mv)
         T_ = TA.T
         pm["observed_move"] = str(observed) if observed else None
+        pm["observed_state"] = cubie_state(obs.state if obs.valid else None)   # P-185: the same reading, as lists
         pm["ok_oracle"] = bool(obs.valid and observed == mv and obs.state == expect["state"])
         pm["ok_turn_error"] = abs(pm["turn_error_deg"]) <= T_["turn_error_deg"]
         pm["ok_drift"] = pm["nontarget_drift_deg"] <= T_["nontarget_drift_deg"]
@@ -900,6 +964,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 "state_label": None if not rec["safe_stop"] else rec["safe_stop"]["state"]})
     rec.update({
         "handoffs_completed": completed, "handoff_logs": logs, "stages": stages, "phases": phases,
+        "phase_end_core_pose": phase_end_core_pose(poses, pose_t),   # P-185 audit (D8), from the readings above
         "turn_logs": {str(k): v for k, v in turns.items()},
         "state_matches_expected": bool(obs1.valid and expect["state"] is not None and obs1.state == expect["state"]),
         "online_decisions": h.mon.online, "first_unsupported_t": h.first_unsupported_t,
@@ -909,9 +974,62 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         "magnets": arm.magnet_stats(), "audit_violations": list(getattr(arm.sim, "violations", []) or []),
         "residual_end_max_deg": float(np.max(np.abs(TA.lattice_residual_deg(ro.poses(d)[1])))),
     })
+    rec.update(audit_end_fields(arm, obs1))          # P-185, audit: d.time read beside the magnet counters, obs1
     rec["_trace"] = np.array(h.trace)
     rec["_signals"] = h.mon.export()
     return rec
+
+
+# ---- E9 runner interface (P-185; experiments/E9_scored_g4/SEQ_TOUR_PATCH_PROPOSAL.md) --------------------------------
+def reset_phase() -> None:
+    """E9 runner: clears two_arm's first-control-step flag before each attempt (load-error rule, draft §7.3)."""
+    TA.SIM_STARTED = False
+
+
+def simulation_started() -> bool:
+    """E9 runner: True once the first control step ran (set by two_arm's ctrl_step)."""
+    return bool(TA.SIM_STARTED)
+
+
+def split_arrays(rec: dict) -> dict:
+    """Pops `_trace` / `_signals` from a run record: {"trace": {"tr", "phases"}, "signals": {...}}, the arrays main
+    stores in trace_<tag>.npz and signals_<tag>.npz (absent entries are left out)."""
+    tr, sig = rec.pop("_trace", None), rec.pop("_signals", None)
+    arrays = {}
+    if tr is not None:
+        arrays["trace"] = {"tr": tr, "phases": np.array(HO.PHASES)}
+    if sig is not None:
+        arrays["signals"] = dict(sig)
+    return arrays
+
+
+def write_outputs(out: Path, tag: str, rec: dict, arrays: dict) -> None:
+    """Command-line output (development runs): trace_<tag>.npz, signals_<tag>.npz, tour_<tag>.json."""
+    for name in ("trace", "signals"):
+        if name in arrays:
+            np.savez_compressed(out / f"{name}_{tag}.npz", **arrays[name])
+    (out / f"tour_{tag}.json").write_text(json.dumps(rec, indent=1, default=float), encoding="utf-8")
+
+
+def scored_tour(seed: int, hold: str, plan_path: str, fault: str | None = None, fault_op: int | None = None,
+                scored_seeds=None) -> tuple[dict, dict]:
+    """E9 runner entry, called in the runner's spawned worker (one tour per process). Runs `run` with the module
+    defaults (REZERO, RECENTRE, FUSE as main's defaults) and returns (record, arrays) without writing any file: the
+    runner writes the record and the .npz files (temporary file, fsync, os.link) and ledgers them.
+    `scored_seeds` (the manifest's scored seeds) widens the seed guard only inside a runner worker (RUNNER_ENV set);
+    without it the guard is SEEDS_OK alone. `main` never sets it, so the command line keeps the development guard."""
+    global FAULT, FAULT_OP, SCORED_SEEDS
+    if scored_seeds is not None:
+        if not os.environ.get(RUNNER_ENV):
+            raise RuntimeError("scored seeds are accepted only in an E9 runner worker")
+        SCORED_SEEDS = frozenset(int(s) for s in scored_seeds)
+    else:
+        SCORED_SEEDS = frozenset()
+    if (fault is None) != (fault_op is None):
+        raise ValueError("fault and fault_op go together")
+    FAULT, FAULT_OP = fault, fault_op
+    rec = run(seed, hold, plan_path)
+    return rec, split_arrays(rec)
 
 
 def main() -> None:
@@ -945,14 +1063,8 @@ def main() -> None:
     finally:
         TR.MagnetSystem.uninstall()
     rec["wall_s"] = time.perf_counter() - t
-    tr = rec.pop("_trace", None)
-    sig = rec.pop("_signals", None)
     tag = f"{a.seed}" + (f"_{a.tag}" if a.tag else "")
-    if tr is not None:
-        np.savez_compressed(out / f"trace_{tag}.npz", tr=tr, phases=np.array(HO.PHASES))
-    if sig is not None:
-        np.savez_compressed(out / f"signals_{tag}.npz", **sig)
-    (out / f"tour_{tag}.json").write_text(json.dumps(rec, indent=1, default=float), encoding="utf-8")
+    write_outputs(out, tag, rec, split_arrays(rec))
     keys = ("fault", "ops_completed", "handoffs_completed", "safe_stop", "retries", "missed_detections",
             "state_unchanged", "state_matches_expected", "unsupported_steps_total", "residual_end_max_deg",
             "harness_error")

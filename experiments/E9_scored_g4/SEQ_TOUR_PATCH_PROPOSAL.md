@@ -1,5 +1,7 @@
 # Proposal: the minimal `seq_tour.py` change for the G4 scored runner (NOT APPLIED)
 
+**Status (2026-12-10): APPLIED under P-185 on branch p185-seqtour; bitwise clean-path regression and indep_check pending.**
+
 **Status: `PROPOSAL`, not applied.** `experiments/D28_g4_planner/seq_tour.py` is unchanged. This file only describes the
 change. It was written while a verification chain was running from the D28/D26/D18 files, so nothing under those
 folders was edited. Applying the change needs the user's approval and the checks in "Before use" below.

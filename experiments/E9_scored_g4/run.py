@@ -292,9 +292,14 @@ def is_void(rec: dict) -> bool:
 
 # ---- the executor adapter (worker side) ----------------------------------------------------------------------------
 class SeqTourExecutor:
-    """Adapter to experiments/D28_g4_planner/seq_tour.py, imported only in the worker process. It needs the interface
-    of SEQ_TOUR_PATCH_PROPOSAL.md (reset_phase, simulation_started, scored_tour); without it every attempt is a load
-    error, so the run is interrupted (never recorded)."""
+    """Adapter to experiments/D28_g4_planner/seq_tour.py, imported only in the worker process. It uses the interface
+    of SEQ_TOUR_PATCH_PROPOSAL.md, applied by P-185 (reset_phase, simulation_started, scored_tour, RUNNER_ENV):
+    scored_tour runs one tour and returns (record, {"trace": {...}, "signals": {...}}) without writing a file; it
+    widens seq_tour's seed guard to the manifest's scored seeds only when this runner's worker marker RUNNER_ENV is
+    in the environment (set by execute() for its spawned workers). The record carries the P-185 audit fields the
+    criteria need (sim_time_s, model_audit, t0_solved, observed states). Without the interface, or with a different
+    worker marker, every attempt fails before the first control step: a load error, so the run is interrupted (never
+    recorded)."""
 
     @staticmethod
     def _mod():
@@ -302,9 +307,12 @@ class SeqTourExecutor:
         if p not in sys.path:
             sys.path.insert(0, p)
         import seq_tour
-        missing = [f for f in ("reset_phase", "simulation_started", "scored_tour") if not hasattr(seq_tour, f)]
+        missing = [f for f in ("reset_phase", "simulation_started", "scored_tour", "RUNNER_ENV")
+                   if not hasattr(seq_tour, f)]
         if missing:
             raise RuntimeError(f"seq_tour lacks {missing}: SEQ_TOUR_PATCH_PROPOSAL.md is not applied")
+        if seq_tour.RUNNER_ENV != RUNNER_ENV:
+            raise RuntimeError(f"seq_tour.RUNNER_ENV {seq_tour.RUNNER_ENV!r} != runner's {RUNNER_ENV!r}")
         return seq_tour
 
     @staticmethod
