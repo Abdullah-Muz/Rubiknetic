@@ -280,8 +280,32 @@ def test_segments():
     assert [(s["holder"], s["ends_at_handoff"]) for s in segs] == [("A", 1), ("B", 2), ("A", None)]
     assert segs[1]["translation_mm"] == pytest.approx(0.4) and segs[2]["translation_mm"] == pytest.approx(0.3)
     assert all(s["rotation_deg"] is None for s in segs)
-    rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive"], "fault": {"id": "TF1", "op": 1}}
-    assert [s["holder"] for s in HP.analyse(rec, tr, names)["segments"]] == ["A"]
+    rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive"], "fault": {"id": "TF2", "op": 1}}
+    assert [s["holder"] for s in HP.analyse(rec, tr, names)["segments"]] == ["A"]     # stops at the fault op
+    rec["fault"] = {"id": "TF1", "op": 0, "op_kind": "b_receive"}       # TF1: only the faulted handoff's segment goes
+    assert [(s["holder"], s["ends_at_handoff"]) for s in HP.analyse(rec, tr, names)["segments"]] == \
+        [("B", 2), ("A", None)]
+
+
+def test_tf1_counts_every_handoff_except_the_faulted_one():
+    """Draft §5.5 S6 (TF1: one retry at the faulted handoff, then the rest of the tour passes §5.2-§5.4) and
+    criteria.py's §5.3 on the whole TF1 record: every handoff except the faulted one counts (contradiction 5 of the
+    freeze-readiness proposal)."""
+    tr, names = ab_ba_trace(dB=(0.0, 0.0, 3.0), dA=(0.0, 0.2, 0.0), retry=True)    # faulted handoff 1 would fail
+    ops = ["turn:U", "b_receive", "a_receive", "turn:R"]
+    rec = {"seed": 1, "hold": "c1", "ops": ops, "fault": {"id": "TF1", "op": 1, "op_kind": "b_receive"}}
+    r = HP.analyse(rec, tr, names)
+    assert [h["k"] for h in r["handoffs"]] == [2] and r["n_handoffs_excluded_fault"] == 1
+    assert r["fault_handoff_excluded"] == 1 and "TF1" in r["clean_rule"]
+    assert r["handoffs"][0]["translation_mm"] == pytest.approx(0.2)
+    assert HP.handoff_selection(rec) == (None, 1, r["clean_rule"])
+    rec["fault"] = {"id": "TF1", "op": 2, "op_kind": "a_receive"}           # the faulted handoff is k = 2
+    assert [h["k"] for h in HP.analyse(rec, tr, names)["handoffs"]] == [1]
+    rec["fault"] = {"id": "TF1", "op": 3, "op_kind": "turn"}                # not a handoff op: before-op rule
+    assert HP.handoff_selection(rec)[:2] == (2, None)
+    for fid in ("TF2", "TF5"):                                              # stopping faults: before the fault op
+        rec["fault"] = {"id": fid, "op": 2, "op_kind": "b_receive"}
+        assert HP.handoff_selection(rec)[:2] == (1, None)
 
 
 def test_cli_on_synthetic_files(tmp_path):
@@ -297,6 +321,29 @@ def test_cli_on_synthetic_files(tmp_path):
     assert res["summary"]["over_limit"] == []
 
 
+def test_runner_file_naming(tmp_path):
+    """E9_scored_g4/run.py writes <tid>.json and <tid>.trace.npz (contradiction 6 of the freeze-readiness proposal);
+    the CLI naming tour_<tag>.json / trace_<tag>.npz still works; the runner's file wins when both exist."""
+    tr, names = ab_ba_trace(dB=(0.0, 0.0, 0.25))
+    rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive"], "fault": None}
+    (tmp_path / "s1.json").write_text(json.dumps(rec), encoding="utf-8")
+    np.savez_compressed(tmp_path / "s1.trace.npz", tr=tr, phases=np.array(names))
+    np.savez_compressed(tmp_path / "s1.signals.npz", t=np.zeros(3))
+    (tmp_path / "MANIFEST.json").write_text("{}", encoding="utf-8")            # no trace: not a record
+    assert HP.trace_path(tmp_path / "s1.json") == tmp_path / "s1.trace.npz"
+    assert HP.trace_path(tmp_path / "tour_7_c1.json") == tmp_path / "trace_7_c1.npz"
+    assert HP.collect([str(tmp_path)]) == [tmp_path / "s1.json"]
+    r = HP.analyse_file(tmp_path / "s1.json")
+    assert r["trace"].endswith("s1.trace.npz") and r["format"] == "seq_tour"
+    assert r["handoffs"][0]["translation_mm"] == pytest.approx(0.25)
+    # both namings present for one record: the runner's trace is used
+    (tmp_path / "tour_s2.json").write_text(json.dumps(rec), encoding="utf-8")
+    np.savez_compressed(tmp_path / "tour_s2.trace.npz", tr=tr, phases=np.array(names))
+    np.savez_compressed(tmp_path / "trace_s2.npz", tr=tr[:, :20], phases=np.array(names))
+    assert HP.trace_path(tmp_path / "tour_s2.json") == tmp_path / "tour_s2.trace.npz"
+    assert not HP.analyse_file(tmp_path / "tour_s2.json")["errors"]
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # recorded data (read only; skipped if the committed record is absent)
 # ---------------------------------------------------------------------------------------------------------------------
@@ -308,6 +355,102 @@ def test_recorded_c3_tour_has_no_rotation_and_is_not_checkable():
     assert len(r["handoffs"]) == 10 and not r["errors"]
     assert all(h["status"] == "NOT_CHECKABLE" and h["rotation_deg"] is None for h in r["handoffs"])
     assert all(0 <= h["translation_mm"] < HP.LIMIT_TRANSLATION_MM for h in r["handoffs"])
+
+
+# P-185 (1) post-merge regression record (seq_tour at the merged code, 29899 c1 to handoff 5; written by the P-185
+# verification chain, logs/p185_chain.sh). It carries phase_end_core_pose, so rotation is computable. Read only.
+P185_REC = REPO / "experiments" / "D28_g4_planner" / "seq_dev" / "p185" / "regress" / "tour_29899_c1.json"
+# values from this record (FACT, computed 2026-12-10 by both implementations; pinned to 1e-6)
+P185_EXPECTED = {                     # k: (receiver, close phase, settle phase, translation mm, rotation deg)
+    1: ("B", "H2_1", "H6_1", 0.026834863, 0.608429210), 2: ("A", "R2_2", "R6_2", 0.034258891, 0.073933410),
+    3: ("B", "H2_3", "H6_3", 0.018760096, 0.535399017), 4: ("A", "R2_4", "R6_4", 0.037468155, 0.062328148),
+    5: ("B", "H2_5", "H6_5", 0.037804392, 0.090585123)}
+
+
+def _p185():
+    if not (P185_REC.exists() and HP.trace_path(P185_REC).exists()):
+        pytest.skip("P-185 regression record or its trace absent")
+    return P185_REC
+
+
+def test_p185_record_rotation_is_computable():
+    r = HP.analyse_file(_p185())
+    assert r["pose_field_present"] and not r["errors"] and r["record_status"] == "PASS"
+    assert [h["k"] for h in r["handoffs"]] == [1, 2, 3, 4, 5]
+    for h in r["handoffs"]:
+        recv, c, s, t, d = P185_EXPECTED[h["k"]]
+        assert (h["receiver"], h["close_phase"], h["settle_phase"], h["status"]) == (recv, c, s, "PASS")
+        assert h["rotation_source"].startswith(HP.POSE_FIELD) and h["translation_source"].startswith(HP.POSE_FIELD)
+        assert h["translation_mm"] == pytest.approx(t, abs=1e-6) and h["rotation_deg"] == pytest.approx(d, abs=1e-6)
+        # the trace's last-sample translation (<= 5 ms before the phase end) is close to the phase-end value
+        assert abs(h["translation_mm_trace"] - h["translation_mm"]) < 0.01
+
+
+def test_p185_record_under_runner_naming(tmp_path):
+    """The same record and trace copied under the runner's names <tid>.json / <tid>.trace.npz give the same result."""
+    src = _p185()
+    (tmp_path / "s29899.json").write_bytes(src.read_bytes())
+    (tmp_path / "s29899.trace.npz").write_bytes(HP.trace_path(src).read_bytes())
+    a, b = HP.analyse_file(src), HP.analyse_file(tmp_path / "s29899.json")
+    assert b["trace"].endswith("s29899.trace.npz")
+    assert [(h["k"], h["translation_mm"], h["rotation_deg"]) for h in a["handoffs"]] == \
+        [(h["k"], h["translation_mm"], h["rotation_deg"]) for h in b["handoffs"]]
+
+
+def _criteria():
+    return _load("g4_criteria", E9 / "criteria.py")
+
+
+def test_p185_record_criteria_agrees():
+    """criteria.py's own D8 computation (from phase_end_core_pose alone, chordal rotation formula, no import of this
+    module) agrees with handoff_pose.py (trace phase runs + the field, atan2 formula) on the real record."""
+    C = _criteria()
+    rec = json.loads(_p185().read_text(encoding="utf-8"))
+    a = HP.analyse_file(P185_REC)
+    c = C.handoff_pose_changes(rec)
+    assert [(h["k"], h["receiver"], h["close_phase"], h["settle_phase"], h["status"]) for h in c["handoffs"]] == \
+        [(h["k"], h["receiver"], h["close_phase"], h["settle_phase"], h["status"]) for h in a["handoffs"]]
+    for hc, ha in zip(c["handoffs"], a["handoffs"]):
+        assert hc["translation_mm"] == pytest.approx(ha["translation_mm"], abs=1e-9)
+        assert hc["rotation_deg"] == pytest.approx(ha["rotation_deg"], abs=1e-9)
+    assert C.handoff_pose_failures(rec) == []
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_criteria_agrees_on_synthetic_records(seed):
+    """Random poses, a retried close, and both receivers: the two independent implementations agree."""
+    C = _criteria()
+    rng = np.random.default_rng(seed)
+    tr, names = ab_ba_trace(retry=bool(seed % 2))
+    t, f = 0.0, {}
+    for ph in ("H2_1", "H2_1#2", "H6_1", "R2_2", "R6_2"):
+        t += 1.0
+        f[ph] = {"t": t}
+        for arm in ("A", "B"):
+            R = rot(rng.normal(size=3), rng.uniform(0, 40))
+            f[ph][arm] = {"p_mm": list(rng.normal(size=3) * 0.7 + [0, 0, 200]), "R": R.tolist()}
+    if not seed % 2:
+        del f["H2_1#2"]
+    rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive"], "ops_completed": 2, "fault": None,
+           HP.POSE_FIELD: f}
+    a, c = HP.analyse(rec, tr, names), C.handoff_pose_changes(rec)
+    assert [h["close_phase"] for h in c["handoffs"]] == [h["close_phase"] for h in a["handoffs"]]
+    for hc, ha in zip(c["handoffs"], a["handoffs"]):
+        assert hc["status"] == ha["status"]
+        assert hc["translation_mm"] == pytest.approx(ha["translation_mm"], abs=1e-9)
+        assert hc["rotation_deg"] == pytest.approx(ha["rotation_deg"], abs=1e-9)
+
+
+def test_criteria_and_handoff_pose_select_the_same_handoffs():
+    """Contradiction 5: both apply the same handoff rule to TF1 (all but the faulted handoff) and to clean records."""
+    C = _criteria()
+    ops = ["turn:U", "b_receive", "a_receive", "turn:R", "b_receive", "a_receive", "turn:F"]
+    for fault, want in ((None, [1, 2, 3, 4]), ({"id": "TF1", "op": 1, "op_kind": "b_receive"}, [2, 3, 4]),
+                        ({"id": "TF1", "op": 4, "op_kind": "b_receive"}, [1, 2, 4])):
+        rec = {"ops": ops, "ops_completed": len(ops), "fault": fault}
+        assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == want
+        n, skip, _ = HP.handoff_selection(rec)
+        assert [k for k in range(1, 5) if (n is None or k <= n) and k != skip] == want
 
 
 # ---------------------------------------------------------------------------------------------------------------------

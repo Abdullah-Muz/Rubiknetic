@@ -17,7 +17,9 @@ Criterion ids:
                      core-rot, guard (jam_stop / R2 in a clean tour), state (the turn's observed_state equals solved
                      + the observed moves of all turns so far, recomputed with cube_logic)
   5.3 per handoff    support, contacts, penetration, retries (D4 (a): a successful retry is allowed and reported),
-                     A7d-drop (clean), handoff-pose (D8; judged only if decided, see TBD)
+                     A7d-drop (clean), handoff-pose (D8: core pose change relative to the receiver <= 1 mm / 2 deg per
+                     handoff, computed by handoff_pose_changes() from the record field phase_end_core_pose; judged
+                     only if JUDGE_HANDOFF_POSE is set True, see TBD; reported meanwhile)
   5.4 tour (clean)   ops-completed, safe-stop, missed-detections, sequence (draw recomputed with cube_logic), final-state
                      (expected state recomputed from the move string with cube_logic; final_observed_state == solved +
                      drawn sequence), residual-end
@@ -38,6 +40,10 @@ are {cp, co, ep, eo} int lists (cube_logic.CubieCube rebuilt here), None when th
 that is absent, or a state that is None, cannot be confirmed (NOT_CHECKABLE) and is a failure, never a silent pass.
 TF5 records also need their trace array (passed beside the record, not read from disk here): without it TF5's judged
 latency is NOT_CHECKABLE, which is a failure.
+`phase_end_core_pose` (P-185, seq_tour `ecdc647`, audit only): {phase name: {"t", "A": {"p_mm", "R"}, "B": {...}}}, the
+core pose in each gripper-base frame at the end of every phase. The D8 per-handoff pose change is computed from it
+alone (no trace needed), with this module's own geometry; it does not import E9_scored_g4/handoff_pose.py (which
+computes the same quantity from the trace's phase runs; tests/test_g4_handoff_pose.py checks that the two agree).
 """
 from __future__ import annotations
 
@@ -83,6 +89,9 @@ RETRY_MAX_TOUR = 3
 CLEAN_RETRY_ALLOWED = True             # P-183 D4 (a): a successful A2/I1 retry is allowed in a clean tour, reported
 HANDOFF_POSE_MAX_MM = 1.0              # HD §6.4 signal 1, pose change relative to the receiver per handoff
 HANDOFF_POSE_MAX_DEG = 2.0
+POSE_FIELD = "phase_end_core_pose"     # P-185 audit record field read by handoff_pose_changes() (D8)
+POSE_ORTHO_TOL = 1e-6                  # a stored rotation must satisfy max|R R^T - I| <= this and det R > 0 (validity
+                                       # of the reading, not a margin; same value as handoff_pose.py's check)
 
 # ---- §5.4 tour level ------------------------------------------------------------------------------------------------
 RESIDUAL_END_MAX_DEG = 4.0
@@ -129,17 +138,19 @@ FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "
 FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}
 
 # ---- TBD: left open by the draft or not yet decided (never guessed; aggregate() reports them as unresolved) ----------
-N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending step-4 results]"
-JUDGE_HANDOFF_POSE = None              # D8: judged only if the computation exists and was checked on all clean tours
-                                       # before the freeze; no record field exists today (§11 item 5)
+N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending: §9.2 Q6]"
+JUDGE_HANDOFF_POSE = None              # D8: judged only if the computation is in place and checked on all recorded clean
+                                       # tours before the freeze; computed by handoff_pose_changes() from the P-185
+                                       # field phase_end_core_pose (absent from records written before it)
 TF5_EXPECTED_RESTATED = None           # §10 item 9: TF5's expected decision to be restated for P-184's A7d watch / A2/I1
                                        # while A separated; analyze_faults.EXPECTED (A7d only) is used until then
 FAULT_PREFAULT_TURNS_JUDGED = None     # the draft does not say whether §5.2 applies to the turns BEFORE the fault in a
                                        # fault tour (§5.5 lists §5.1 and penetration only); reported, not judged
 
 TBD = {
-    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending step-4 results])",
-    "JUDGE_HANDOFF_POSE": "D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (no record field today)",
+    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6])",
+    "JUDGE_HANDOFF_POSE": "D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from "
+                          "phase_end_core_pose; reported until decided)",
     "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
     "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent)",
 }
@@ -615,8 +626,126 @@ def handoff_criteria(rec: dict, clean: bool = True) -> list[str]:
         if drops:
             out.append(_f("5.3 A7d-drop", f"A7d drop decision in a clean tour: {drops[:2]}"))
     if JUDGE_HANDOFF_POSE:
-        out.append(_f("5.3 handoff-pose", "D8 judged, but the record has no per-handoff pose change relative to "
-                                          "the receiver (draft §11 item 5): not computable"))
+        out += handoff_pose_failures(rec)
+    return out
+
+
+# ---- D8: per-handoff pose change relative to the receiver (HD §6.4 signal 1; own implementation, see docstring) ----
+def _pose_vec(x) -> list[float] | None:
+    if not isinstance(x, (list, tuple)) or len(x) != 3 or not all(_num(v) for v in x):
+        return None
+    return [float(v) for v in x]
+
+
+def _pose_rot(x) -> list[list[float]] | None:
+    """A 3x3 rotation (nested lists) or None if not finite, not orthonormal within POSE_ORTHO_TOL or det <= 0."""
+    if not isinstance(x, (list, tuple)) or len(x) != 3:
+        return None
+    rows = [_pose_vec(r) for r in x]
+    if any(r is None for r in rows):
+        return None
+    for i in range(3):
+        for j in range(3):
+            if abs(sum(rows[i][m] * rows[j][m] for m in range(3)) - (1.0 if i == j else 0.0)) > POSE_ORTHO_TOL:
+                return None
+    a, b, c = rows
+    det = (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+           + a[2] * (b[0] * c[1] - b[1] * c[0]))
+    return rows if det > 0 else None
+
+
+def _rot_change_deg(R0, R1) -> float:
+    """Angle of the relative rotation between two rotation matrices from the chordal distance:
+    ||R1 - R0||_F = ||R1 R0^T - I||_F = 2 sqrt(2) sin(theta / 2)."""
+    fro = math.sqrt(sum((R1[i][j] - R0[i][j]) ** 2 for i in range(3) for j in range(3)))
+    return math.degrees(2.0 * math.asin(min(1.0, fro / (2.0 * math.sqrt(2.0)))))
+
+
+def _phase_attempts(field: dict, base: str) -> list[tuple[int, str]]:
+    """(attempt number, phase name) of base and base#n (seq_tour's retry suffix) present in the pose field."""
+    out = []
+    for name in field:
+        m = re.fullmatch(re.escape(base) + r"(?:#(\d+))?", str(name))
+        if m:
+            out.append((int(m.group(1)) if m.group(1) else 1, str(name)))
+    return sorted(out)
+
+
+def handoffs_judged_for_pose(rec: dict) -> tuple[list[tuple[int, str]], str]:
+    """(handoff number k, receiver) of every completed handoff op the D8 pose criterion applies to, and the rule used.
+    Completed: op index < ops_completed. In a TF1 record every completed handoff except the faulted one (draft §5.5
+    S6: "exactly one retry at the faulted handoff, then the rest of the tour passes every §5.2-§5.4 criterion"; this
+    module applies §5.3 to the whole TF1 record, so the pre-fault handoffs count as well; the faulted handoff is judged
+    by S1/S2). Other fault tours are not judged under §5.3 (§5.5)."""
+    kinds = op_kinds(rec)
+    oc = rec.get("ops_completed")
+    n_done = oc if _int(oc) else len(kinds)
+    hk = handoff_numbers(rec)
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else None
+    skip, rule = None, "every completed handoff"
+    if f is not None and f.get("id") == "TF1" and _int(f.get("op")) and f["op"] in hk:
+        skip = hk[f["op"]]
+        rule = f"TF1 at op {f['op']}: every completed handoff except the faulted handoff k={skip}"
+    out = [(k, "B" if kinds[i] == "b_receive" else "A") for i, k in sorted(hk.items()) if i < n_done and k != skip]
+    return out, rule
+
+
+def handoff_pose_changes(rec: dict) -> dict:
+    """Per handoff: the core pose in the RECEIVER's gripper-base frame at the end of the receiver's last close attempt
+    (B receives: H2_k / H2_k#n; A receives: R2_k / R2_k#n) and at the end of the settle (H6_k / R6_k), from the record
+    field phase_end_core_pose. translation_mm = |p1 - p0|; rotation_deg = angle of R1 R0^T (chordal form). status:
+    FAIL if an available component exceeds its limit; PASS only if both are available and within (<=); otherwise
+    NOT_CHECKABLE (a missing or invalid entry is never a pass)."""
+    field = rec.get(POSE_FIELD)
+    hs, rule = handoffs_judged_for_pose(rec)
+    out = {"rule": rule, "field_present": isinstance(field, dict), "handoffs": []}
+    for k, recv in hs:
+        pre = "H" if recv == "B" else "R"
+        r = {"k": k, "receiver": recv, "close_phase": None, "settle_phase": None, "translation_mm": None,
+             "rotation_deg": None, "problems": []}
+        if not isinstance(field, dict):
+            r["problems"].append(f"{POSE_FIELD} not recorded")
+        else:
+            close, settle = _phase_attempts(field, f"{pre}2_{k}"), _phase_attempts(field, f"{pre}6_{k}")
+            if not close or not settle:
+                r["problems"].append(f"no {pre}2_{k} / {pre}6_{k} entry in {POSE_FIELD}")
+            else:
+                r["close_phase"], r["settle_phase"] = close[-1][1], settle[-1][1]
+                e0, e1 = field[r["close_phase"]], field[r["settle_phase"]]
+                e0, e1 = (e0 if isinstance(e0, dict) else {}), (e1 if isinstance(e1, dict) else {})
+                t0, t1 = e0.get("t"), e1.get("t")
+                if not (_num(t0) and _num(t1) and t1 > t0):
+                    r["problems"].append(f"phase-end times {t0} -> {t1} not increasing")
+                s0 = e0.get(recv) if isinstance(e0.get(recv), dict) else {}
+                s1 = e1.get(recv) if isinstance(e1.get(recv), dict) else {}
+                p0, p1 = _pose_vec(s0.get("p_mm")), _pose_vec(s1.get("p_mm"))
+                R0, R1 = _pose_rot(s0.get("R")), _pose_rot(s1.get("R"))
+                if p0 is None or p1 is None:
+                    r["problems"].append("core position in the receiver frame missing or not finite")
+                else:
+                    r["translation_mm"] = math.sqrt(sum((p1[i] - p0[i]) ** 2 for i in range(3)))
+                if R0 is None or R1 is None:
+                    r["problems"].append("core orientation in the receiver frame missing or not a rotation")
+                else:
+                    r["rotation_deg"] = _rot_change_deg(R0, R1)
+        over = []
+        if r["translation_mm"] is not None and r["translation_mm"] > HANDOFF_POSE_MAX_MM:
+            over.append(f"translation {r['translation_mm']:.6g} mm > {HANDOFF_POSE_MAX_MM}")
+        if r["rotation_deg"] is not None and r["rotation_deg"] > HANDOFF_POSE_MAX_DEG:
+            over.append(f"rotation {r['rotation_deg']:.6g} deg > {HANDOFF_POSE_MAX_DEG}")
+        r["status"] = "FAIL" if over else ("NOT_CHECKABLE" if r["problems"] else "PASS")
+        r["problems"] = over + r["problems"]
+        out["handoffs"].append(r)
+    return out
+
+
+def handoff_pose_failures(rec: dict) -> list[str]:
+    """[5.3 handoff-pose] failures of every judged handoff (FAIL or NOT_CHECKABLE)."""
+    out = []
+    for h in handoff_pose_changes(rec)["handoffs"]:
+        if h["status"] != "PASS":
+            out.append(_f("5.3 handoff-pose", f"handoff {h['k']} (receiver {h['receiver']}, {h['close_phase']} -> "
+                                              f"{h['settle_phase']}): {h['status']}: {'; '.join(h['problems'])}"))
     return out
 
 
@@ -929,6 +1058,11 @@ def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | Non
                 all_turns(rec, clean=True, before_op=fop)
             if fid == "TF5" and TF5_EXPECTED_RESTATED is None:
                 info["tf5_note"] = "TF5 judged against analyze_faults.EXPECTED (A7d); restatement per §10 item 9 TBD"
+    if kind == "clean" or fid == "TF1":                  # the records §5.3 applies to (clean; TF1 via S6)
+        hp = handoff_pose_changes(rec)
+        info["handoff_pose"] = {"judged": bool(JUDGE_HANDOFF_POSE), "rule": hp["rule"],
+                                "handoffs": [{x: h[x] for x in ("k", "receiver", "translation_mm", "rotation_deg",
+                                                                "status")} for h in hp["handoffs"]]}
     info["stages"] = _stage_summary(rec)
     return {"kind": kind, "pass": not failures, "failures": failures, "info": info}
 
@@ -1050,9 +1184,18 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
     a7 = [a["mean_N"] for rec in clean_recs for a in _a7d_entries(rec)
           if a.get("mode") != "watch" and _num(a.get("mean_N"))]
     ret = [v["from_phases"] for rec in clean_recs for v in retry_counts(rec).values()]
+    hps = [h for rec in clean_recs for h in handoff_pose_changes(rec)["handoffs"]]
     res["per_handoff (G4-1)"] = {"n_handoffs": len(ret), "retries_max": max(ret, default=None),
                                  "retries_total": sum(ret), "A7d_mean_N_min": min(a7, default=None),
-                                 "pose_change": "not judged (JUDGE_HANDOFF_POSE TBD; no record field)"}
+                                 "pose_change": {
+                                     "judged": bool(JUDGE_HANDOFF_POSE) if JUDGE_HANDOFF_POSE is not None else
+                                     "reported only (JUDGE_HANDOFF_POSE TBD)", "n": len(hps),
+                                     "statuses": {s: sum(h["status"] == s for h in hps)
+                                                  for s in ("PASS", "FAIL", "NOT_CHECKABLE")},
+                                     "max_translation_mm": max((h["translation_mm"] for h in hps
+                                                                if h["translation_mm"] is not None), default=None),
+                                     "max_rotation_deg": max((h["rotation_deg"] for h in hps
+                                                              if h["rotation_deg"] is not None), default=None)}}
     res["plans"] = {"excluded": excluded, "compile_failures": compile_failures, "draws": n_draws}
     if n_draws and excluded is not None and compile_failures is not None:
         fr = (excluded + compile_failures) / n_draws

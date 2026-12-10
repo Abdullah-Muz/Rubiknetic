@@ -24,11 +24,13 @@ D28 seq_tour.py): trace_*.npz "tr" has 28 columns sampled every 10 physics steps
   7-9 core position in A's gripper-base frame (mm) | 10-12 core position in B's gripper-base frame (mm)
   13 core world z (mm) | 14-16 B's wrist F/T force, world | 17 A gripper angle | 18 B gripper angle
   19-21 A gripper-base world position (mm) | 22-24 B gripper-base world position (mm) | 25-27 core world position (mm)
-No orientation of the core or of either gripper is recorded (handoff.py rel() computes R_g^T R_core but the trace keeps
-only the position). signals_*.npz hold robot-side signals (F/T, apertures, tracking) only. So from the current records:
+No orientation of the core or of either gripper is in the trace (handoff.py rel() computes R_g^T R_core but the trace
+keeps only the position). signals_*.npz hold robot-side signals (F/T, apertures, tracking) only. So from the trace alone:
   translation: computable from columns 7-12 at the last trace sample of each phase (<= 5 ms before the phase end);
-  rotation:    NOT computable  ->  every handoff is NOT_CHECKABLE unless its translation already fails.
-The record field that would make rotation computable is read here if present (POSE_FIELD below):
+  rotation:    NOT computable  ->  a record without POSE_FIELD has every handoff NOT_CHECKABLE unless its translation
+               already fails.
+Rotation comes from the record field POSE_FIELD (P-185 audit field, seq_tour `ecdc647`, merged in `de6b231`; records
+written before it lack it), read when present; translation then comes from the same field (the phase end itself):
   rec["phase_end_core_pose"][<phase name as in the trace's phase list, incl. "#n" retry suffix>] =
       {"t": <sim time, s>, "A": {"p_mm": [3], "R": [[3], [3], [3]]}, "B": {"p_mm": [3], "R": [[3], [3], [3]]}}
   with p_mm = R_g^T (x_core - x_g) * 1e3 and R = R_g^T R_core (g = that arm's gripper-base body), taken right after the
@@ -39,9 +41,17 @@ from the first trace sample (initial holder A) or from the end of the close at w
 trace sample before the holder's own release phase starts (H4_k: A releases; R4_k: B releases), or to the record end.
 (`PROPOSAL`: G2's trial totals were relative to arm A over the whole trial; draft §5.4 reports them per holding segment.)
 
-Fault records: only the clean part counts: handoffs (and segments ending in them) before the fault operation, i.e. the
-first n handoffs where n = number of b_receive/a_receive operations in ops[:fault.op] (seq_tour records). A D26
-single-handoff fault record (fault acts in the handoff itself) has no clean handoff.
+Fault records (seq_tour records; rule as draft §5.5, which judges §5.3 only in TF1, via S6):
+  TF1: every handoff except the faulted handoff (the handoff at fault.op). S6: "exactly one retry at the faulted
+       handoff, then the rest of the tour passes every §5.2-§5.4 criterion"; criteria.py applies §5.3 to the whole TF1
+       record, so the handoffs before the fault count as well. Segments: all but the one ending at the faulted handoff.
+  TF2-TF5 (the tour stops at the fault op): only the handoffs (and segments ending in them) before the fault
+       operation, i.e. the first n handoffs, n = number of b_receive/a_receive operations in ops[:fault.op].
+  A D26 single-handoff fault record (fault acts in the handoff itself) has no clean handoff.
+
+Files: a record <name>.json with its trace either in the scored runner's naming (E9_scored_g4/run.py: <tid>.json,
+<tid>.trace.npz) or in seq_tour's / D26's CLI naming (tour_<tag>.json / handoff_<tag>.json, trace_<tag>.npz); the
+runner's name is used when that file exists.
 
 Usage:  python handoff_pose.py [record.json | dir ...] [--json OUT]
         (no paths: the default set of committed records, DEFAULT_SETS; arrays are loaded one file at a time)
@@ -201,15 +211,21 @@ def find_handoffs(runs: list[tuple[str, int, int]]) -> list[dict]:
 # ---------------------------------------------------------------------------------------------------------------------
 # one record
 # ---------------------------------------------------------------------------------------------------------------------
-def clean_handoff_count(rec: dict) -> tuple[int | None, str]:
-    """None = every handoff is clean; else the number of leading handoffs before the fault operation."""
+def handoff_selection(rec: dict) -> tuple[int | None, int | None, str]:
+    """(n_before, skip_k, rule): n_before None = no upper bound, else only handoffs k <= n_before count; skip_k = a
+    handoff number that does not count (TF1's faulted handoff), else None. See the module docstring."""
     fault = rec.get("fault")
     if not fault:
-        return None, "no fault: every handoff counts"
+        return None, None, "no fault: every handoff counts"
     if isinstance(fault, dict) and isinstance(fault.get("op"), int) and isinstance(rec.get("ops"), list):
-        n = sum(1 for o in rec["ops"][:fault["op"]] if str(o).split(":")[0] in HANDOFF_OPS)
-        return n, f"fault {fault.get('id')} at op {fault['op']}: the {n} handoff(s) before it count"
-    return 0, f"fault {fault!r} without an operation index: the fault acts in the handoff itself; no clean handoff"
+        op, ops = fault["op"], rec["ops"]
+        n = sum(1 for o in ops[:op] if str(o).split(":")[0] in HANDOFF_OPS)
+        if fault.get("id") == "TF1" and 0 <= op < len(ops) and str(ops[op]).split(":")[0] in HANDOFF_OPS:
+            return None, n + 1, (f"fault TF1 at op {op}: every handoff except the faulted handoff k={n + 1} "
+                                 f"(draft §5.5 S6)")
+        return n, None, f"fault {fault.get('id')} at op {op}: the {n} handoff(s) before it count"
+    return 0, None, (f"fault {fault!r} without an operation index: the fault acts in the handoff itself; "
+                     f"no clean handoff")
 
 
 def _pose_entry(rec: dict, phase: str, arm: str):
@@ -239,8 +255,8 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
     """Per-handoff pose change (clean handoffs only) and holding-segment totals for one record."""
     out = {"seed": rec.get("seed"), "hold": rec.get("hold"), "fault": rec.get("fault"), "errors": [],
            "pose_field_present": isinstance(rec.get(POSE_FIELD), dict), "handoffs": [], "segments": []}
-    n_clean, rule = clean_handoff_count(rec)
-    out["clean_rule"] = rule
+    n_clean, skip_k, rule = handoff_selection(rec)
+    out["clean_rule"], out["fault_handoff_excluded"] = rule, skip_k
     if tr is None or names is None:
         out["errors"].append("no trace array: per-handoff translation and segments NOT_CHECKABLE")
         out["record_status"] = NOT_CHECKABLE
@@ -262,7 +278,7 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
     if len(set(ks)) != len(ks):
         out["errors"].append(f"handoff numbers repeat across H and R phases: {ks}")
     out["n_handoffs_in_trace"] = len(hs)
-    clean = [h for h in hs if n_clean is None or h["k"] <= n_clean]
+    clean = [h for h in hs if (n_clean is None or h["k"] <= n_clean) and h["k"] != skip_k]
     out["n_handoffs_excluded_fault"] = len(hs) - len(clean)
     t = tr[:, COL_T]
     for h in clean:
@@ -304,7 +320,7 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
         if st is not None:
             r["executor_stored_not_judged"] = st
         out["handoffs"].append(r)
-    out["segments"] = _segments(tr, hs, n_clean)
+    out["segments"] = _segments(tr, hs, n_clean, skip_k)
     st = [h["status"] for h in out["handoffs"]]
     out["counts"] = {s: st.count(s) for s in (PASS, FAIL, NOT_CHECKABLE)}
     if out["errors"]:
@@ -318,8 +334,9 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
     return out
 
 
-def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None) -> list[dict]:
-    """Holding segments (reported only): net change of the core position in the holder's frame."""
+def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None, skip_k: int | None = None) -> list[dict]:
+    """Holding segments (reported only): net change of the core position in the holder's frame. The segment ending
+    at handoff skip_k (TF1's faulted handoff) is not reported; the chain continues after it."""
     segs, holder, start, start_label = [], (hs[0]["giver"] if hs else "A"), 0, "record start"
     t = tr[:, COL_T]
 
@@ -337,7 +354,7 @@ def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None) -> list[dict]
         if n_clean is not None and h["k"] > n_clean:
             return segs                      # this segment runs into the fault operation
         end = h["release"][1] - 1
-        if end > start:
+        if end > start and h["k"] != skip_k:
             segs.append(seg(end, f"before {h['release'][0]} (holder's release)", h["k"]))
         holder, start, start_label = h["receiver"], h["close"][2], f"end of {h['close'][0]} (both closed)"
     if n_clean is None and len(tr) - 1 > start:
@@ -348,8 +365,16 @@ def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None) -> list[dict]
 # ---------------------------------------------------------------------------------------------------------------------
 # files
 # ---------------------------------------------------------------------------------------------------------------------
+RUNNER_TRACE_SUFFIX = ".trace.npz"     # E9_scored_g4/run.py array_path: <tid>.<array name>.npz beside <tid>.json
+
+
 def trace_path(rec_path: Path) -> Path:
+    """The record's trace file: the scored runner's <tid>.trace.npz if it exists, else the CLI's trace_<tag>.npz."""
+    rec_path = Path(rec_path)
     stem = rec_path.stem
+    runner = rec_path.with_name(stem + RUNNER_TRACE_SUFFIX)
+    if runner.exists():
+        return runner
     for pre in ("tour_", "handoff_"):
         if stem.startswith(pre):
             return rec_path.with_name("trace_" + stem[len(pre):] + ".npz")
@@ -387,7 +412,9 @@ def collect(paths: list[str]) -> list[Path]:
     for p in paths:
         p = Path(p)
         if p.is_dir():
-            out += sorted(list(p.glob("tour_*.json")) + list(p.glob("handoff_*.json")))
+            out += sorted(set(list(p.glob("tour_*.json")) + list(p.glob("handoff_*.json"))
+                              + [q for q in p.glob("*.json")                  # runner records: <tid>.json
+                                 if q.with_name(q.stem + RUNNER_TRACE_SUFFIX).exists()]))
         else:
             out.append(p)
     return [p for p in out if "summary" not in p.name]

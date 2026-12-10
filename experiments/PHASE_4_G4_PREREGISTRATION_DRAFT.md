@@ -1,6 +1,9 @@
 # Phase 4 (G4) Pre-registration DRAFT: multi-move bimanual autonomy on random six-move sequences
 
 **Status: DRAFT PROPOSAL — NOT IN FORCE; needs the open questions of §9.2, the code of §10, reviews and a freeze (as G2).**
+- **2026-12-10 (latest), revision 2a (mechanical; no decision changed):** see the change note below. No criterion,
+  threshold, seed, sample size or decided item changed; every §9.2 question and every TBD constant of `criteria.py`
+  stays open.
 - **2026-12-10 (later), status note; no criterion or decision changed:** the P-185 (1) patch is merged to main
   (`de6b231`; branch commits `c8f1eaa` and `ecdc647`, the latter adding the audit-only field `phase_end_core_pose`);
   `criteria.py`'s P-185 field reading and TF5 last-contact latency are committed (`ff6148d`); the D8 pose script
@@ -23,6 +26,21 @@
   with reproducible state traces." RL is not part of this gate (P-168 R-3; `experiments/PHASE_4_G4_RL_PLAN_PROPOSAL.md`).
 - **Labels:** `FACT` (from a record, code or approved decision; source path given), `INFERENCE`, `ASSUMPTION`,
   `PROPOSAL`. No number below is a validated result.
+
+**Change note, revision 2a (2026-12-10; mechanical; no decision changed).** Resolves mechanical items of
+`E9_scored_g4/FREEZE_READINESS_PROPOSAL.md` §9 (contradictions 3, 4, 5, 6, 8, 10, 11, 13; 9 documented only):
+1. §7.1 record schema names `phase_end_core_pose` (P-185, `ecdc647`), the field D8's rotation needs (contradiction 13).
+2. D8 computation (§5.3, §10 item 3, §11 item 5; contradictions 3, 4): `criteria.py` computes the per-handoff pose
+   change from `phase_end_core_pose` with its own geometry (no import of `handoff_pose.py`); a test checks that the two
+   implementations agree on the P-185 regression record 29899 c1. `JUDGE_HANDOFF_POSE` stays TBD (D8's condition "checked
+   on all recorded clean tours before the freeze" is not yet met; the user decides).
+3. Handoffs the pose criterion applies to in a TF1 tour: every handoff except the faulted one, in both scripts
+   (contradiction 5; reading of §5.5 S6, stated in §5.3). `handoff_pose.py` reads the runner's file names (contradiction 6).
+4. Frozen-path coverage: a static scan test of every module the scored path may load; `run.py` `FROZEN_PATHS` extended
+   (still PROVISIONAL; §2, §10 item 3; contradiction 8).
+5. "Uncommitted at the time of writing" statements corrected to the commits (contradiction 10); `criteria.py`'s TBD text
+   points to §9.2 Q6 (contradiction 11). §7.6 notes the file-name mismatch between `cmp_prefix.py` and the runner
+   (contradiction 9; no code changed).
 
 **Change note, revision 2 (2026-12-10).** What changed against `1e452bf`:
 1. P-183 D1-D11 folded into the body: §3.1 (edges 5 and 6 excluded), §3.2 (D9), §3.3 (D6: 5 %), §3.4 (D3 block,
@@ -111,8 +129,12 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
 - Scored runner `experiments/E9_scored_g4/run.py` (`f2544bf`), run-integrity check `integrity.py` and independent
   criteria `criteria.py` (`a1c2a7e`; §7.5).
 - The exact frozen path list is set by coverage tests as in G2 §6 (every loaded module and every opened file frozen or
-  a hashed artifact). `FACT`: the runner holds a frozen-path list (`run.py`); the coverage test is not yet written
-  (§10 item 3).
+  a hashed artifact). `FACT` (revision 2a): the runner holds a frozen-path list (`run.py`, still PROVISIONAL); a
+  static coverage test (`tests/test_scored_g4_runner.py`, ast scan, nothing imported) checks that it covers every repo
+  module `run.py`, `criteria.py` and `integrity.py` may load. The scan is conservative (modules reached only inside
+  functions count), and it reaches far beyond the G4 files: through `layout.py` → D17 `hold.py` → D16 `grip_probe.py`
+  the G4 worker loads E7's runner and with it the E4/E5/E1 runners and D8/D10/D11/D13/ER7/ER9 modules (all listed).
+  Opened data files are covered by the manifest's artifact hashes, not by this test.
 
 ## 3. Task distribution
 ### 3.1 Eligible sequence set (`FACT` basis; rule decided by P-183 D1 and P-184 (1))
@@ -230,7 +252,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 - every planned operation is recorded, or the record shows an online stop that the fault rules allow.
 - `FACT` (2026-12-10): `sim_time_s`, `model_audit`, `t0_solved`, `t0_observed_state` and `numerical_failures` are not
   fields of the records on main; P-185 (1) adds them (committed on branch `p185-seqtour`, `c8f1eaa`, not yet merged).
-  `criteria.py` (uncommitted at the time of writing) judges `t0_observed_state` == solved and an empty
+  `criteria.py` (committed in `ff6148d`) judges `t0_observed_state` == solved and an empty
   `numerical_failures`; an absent field is NOT_CHECKABLE and fails the record (missing is never a pass).
 
 ### 5.2 Every turn (G2 §4.1 per-move table, applied in the tour)
@@ -260,8 +282,14 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 - no A7d drop decision and no SAFE_STOP in a clean tour (either fails it);
 - cube pose change relative to the receiver <= 1 mm / 2° per handoff (HD §6.4 signal 1). **Decided (P-183 D8):**
   judged only if its computation is in place and checked on all recorded clean tours before the freeze, otherwise
-  reported only. `FACT` (2026-12-10): not a field of the seq_tour record and not computed by any script (§11 item 5);
-  so, as things stand, reported only. Segment totals are reported only (D8).
+  reported only. `FACT` (revision 2a): seq_tour records written since the P-185 merge carry `phase_end_core_pose`
+  (§7.1); `E9_scored_g4/handoff_pose.py` and, independently, `criteria.py` (`handoff_pose_changes`) compute the
+  per-handoff change from it (end of the receiver's last close attempt to the end of the settle, receiver's frame), and
+  the two agree on the P-185 regression record 29899 c1 (5 handoffs, at most 0.038 mm and 0.61°). Records written before
+  the merge lack the field (rotation NOT_CHECKABLE). Not yet checked on any recorded clean tour with the field, so, as
+  things stand, reported only (`JUDGE_HANDOFF_POSE` TBD). Reading of §5.5 S6 used by both scripts: in a TF1 tour the
+  criterion applies to every handoff except the faulted one (judged by S1/S2); TF2-TF5 tours are not judged under
+  §5.3. Segment totals are reported only (D8).
 - a reorient passes when it completes with no judged contact and no unsupported steps in its phases (the 3c rule;
   there is no per-reorient oracle, but the next turn's oracle and the final state check that no layer moved).
 
@@ -291,8 +319,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   Last contact = the first trace time after `first_unsupported_t` from which all four fingertip forces stay below
   0.05 N for 0.1 s. A decision before last contact passes. A missing trace, decision, `first_unsupported_t` or
   last-contact time makes the item NOT_CHECKABLE, which fails the trial. **Disclosed:** this reference was chosen after
-  seeing 28134/28143/28144 (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, 2026-12-10, uncommitted at the time
-  of writing): both implement it, `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records
+  seeing 28134/28143/28144 (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both
+  implement it, `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records
   they give -1.745 s (28134), +0.04 s (28143) and -0.05 s (28144).
 - reported only: TF5's latency from the first unsupported step (0.98, 2.58, 0.204 s on the same records); TF3's
   `jam_stop` time from TURN start; TF4's R2 time from B's opening.
@@ -364,7 +392,9 @@ reported as descriptive counts only.
   state_matches_expected, magnets, audit_violations, residual_end_max_deg, wall_s); **plus, under P-185 (1)**
   (`c8f1eaa` field names): `sim_time_s`, `model_audit`, `t0_solved`, `numerical_failures`, `t0_observed_state`,
   per turn `move.observed_state`, `final_observed_state` (cube states as {cp, co, ep, eo} int lists, null when the
-  oracle reading was invalid); **plus the runner's fields** (`FACT`, `run.py` `metadata`/`run_job`): experiment, trial ID, spec, scored /
+  oracle reading was invalid); and (`ecdc647`, audit only) `phase_end_core_pose`: per phase name (incl. the `#n`
+  retry suffix) the sim time `t` and the core pose in A's and B's gripper-base frames (`p_mm`, 3x3 `R`) at the phase
+  end, the readings the tour already takes, used by D8 (§5.3); **plus the runner's fields** (`FACT`, `run.py` `metadata`/`run_job`): experiment, trial ID, spec, scored /
   smoke, manifest commit, the start's HEAD and start number, sequence draw seed and replacement index r, plan SHA-256,
   load average and free memory at the tour's start, peak RSS, load retries, wall time, failure reason. The trace and
   signal `.npz` files of each record are ledgered with it. (The earlier citation `seq_tour.py:86-99, 823-836` was
@@ -423,7 +453,10 @@ verdict run kept as `verdict_runs/VERDICT_<UTC time, microseconds>.md/.json` in 
 ### 7.6 Reproducible state traces
 - `PROPOSAL`: after the scored run, re-run 2 pre-listed scored trials (one clean per hold) in a separate folder at the
   frozen commit and require the trace and every signal array to be bitwise equal (`cmp_prefix.py`). A mismatch makes
-  the run INVALID (the pass line requires reproducible traces).
+  the run INVALID (the pass line requires reproducible traces). `FACT` (code, revision 2a): `cmp_prefix.py` opens
+  `<dir>/trace_<TAG>.npz` and `signals_<TAG>.npz` (seq_tour CLI names), while the runner writes `<tid>.trace.npz`,
+  `<tid>.signals.npz` and `<tid>.json`; the re-run needs a name adapter (or a runner re-run mode) before it can use
+  `cmp_prefix.py` (freeze-readiness proposal N2; not changed here).
 - Before the freeze, `selfcheck`: physics identity of a prefix against committed records (the step-4 regression
   against turn_dev4 29899 and 3c 28129 is the model; D28 README "Pre-fault checks"). `FACT`: no G4 `selfcheck` exists
   yet (§10 item 3).
@@ -526,11 +559,13 @@ excluded as well (P-184). D10's pilot plans are compiled (`D28_g4_planner/result
 2. The user's answers to D1-D11. **Done:** P-183 (`5a62bf9`); D1's offline RCA note (`8f16997`).
 3. Code. **Done:** scored runner (`f2544bf`, 54 tests), read-only `integrity.py` (`f2544bf`), independent criteria and
    tests (`a1c2a7e`), core-slip judging (in `criteria.py`), static controller-blindness test (`d3e5454`, `e521af9`);
-   `criteria.py` reads the P-185 (1) fields (uncommitted at the time of writing). **Open:** the seq_tour record/runner
-   interface and seed guard (P-185 (1): committed on branch `p185-seqtour` `c8f1eaa`, not merged to main; bitwise
-   regression and `indep_check.py` on it pending); `selfcheck` (§7.6); D8 per-handoff pose computation (or report only); frozen-path coverage
-   tests; the kill-and-resume smoke run (the D10 pilot, P-185 (1)); all tests with 0 skipped (`G2_REQUIRE_SCENE=1`);
-   code changes that follow §9.2's answers.
+   `criteria.py` reads the P-185 (1) fields (`ff6148d`); revision 2a: D8 per-handoff pose computation in
+   `handoff_pose.py` and `criteria.py` (agreement test on 29899 c1), frozen-path module coverage test (§2).
+   **Open:** the seq_tour record/runner interface and seed guard (P-185 (1): committed on branch `p185-seqtour`
+   `c8f1eaa`, not merged to main; bitwise regression and `indep_check.py` on it pending); `selfcheck` (§7.6); D8's
+   check on recorded clean tours with `phase_end_core_pose` and the judge/report decision (`JUDGE_HANDOFF_POSE`);
+   the final frozen-path list at the freeze review; the kill-and-resume smoke run (the D10 pilot, P-185 (1)); all
+   tests with 0 skipped (`G2_REQUIRE_SCENE=1`); code changes that follow §9.2's answers.
 4. All scored plans compiled and hashed (§3.3); exclusions and compile failures listed. **Partly:** scored draws
    533000-533999 plan 1000/1000 (planner only, `a01ce92`). **Open:** compiling the scored list.
 5. `indep_check.py` and the clean-path regression re-run at the final code. **Done at the P-184 code:** regression
@@ -545,7 +580,7 @@ excluded as well (P-184). D10's pilot plans are compiled (`D28_g4_planner/result
    this revision). **Open:** `indep_check.py` at the P-184 code (item 5); `analyze_faults.py` and `criteria.py` to
    accept branch (ii) once §4.1 is approved (§9.2 Q5).
 10. (Added 2026-12-09.) Support definition for the TF5 latency. **Decided:** last contact (P-185 (2), `3bcec6f`).
-    **Done in code, uncommitted at the time of writing:** judged in `analyze_faults.py` (record verdict) and
+    **Done in code, committed in `ff6148d`:** judged in `analyze_faults.py` (record verdict) and
     `criteria.py` (§5.5 TF5-latency) with tests for the exact 0.2 s boundary, a decision before last contact and a
     missing trace (NOT_CHECKABLE, never a pass).
 
@@ -558,8 +593,10 @@ excluded as well (P-184). D10's pilot plans are compiled (`D28_g4_planner/result
    G2 judged it). `criteria.py` judges it from the raw value.
 4. `analyze_c3.py` does not judge the magnet checks; `analyze_faults.py` reports cubie penetration only. G2 judged
    both; `criteria.py` judges both.
-5. HD §6.4's per-handoff pose change relative to the receiver is not a field of the seq_tour record (`handoff_logs`
-   hold `B_target_offset_mm`, `A2_ok`, `I1_ok`, `fuse`; stages hold `core_in_holder_minus_nominal_mm`).
+5. *Partly resolved (revision 2a):* HD §6.4's per-handoff pose change relative to the receiver is not a field of the
+   seq_tour record (`handoff_logs` hold `B_target_offset_mm`, `A2_ok`, `I1_ok`, `fuse`; stages hold
+   `core_in_holder_minus_nominal_mm`); it is computed from `phase_end_core_pose` (P-185) by `handoff_pose.py` and
+   `criteria.py` (§5.3). Open: D8's check on recorded clean tours and the judge/report decision.
 6. *Partly resolved:* the scored runner exists (`f2544bf`); `seq_tour.py` still writes records itself and has a
    development seed guard until the P-185 (1) patch is applied.
 7. `tests/test_g4_frames.py` pins D22 and D26 `tour.py` tables, not the turn directions in `compile.py` plans (the
@@ -584,8 +621,7 @@ excluded as well (P-184). D10's pilot plans are compiled (`D28_g4_planner/result
 16. (2026-12-10) §5.2 did not say whether pre-fault turns of fault tours are judged (§9.2 Q4).
 17. (2026-12-10) Records on main lack `sim_time_s`, model audit, solved-at-t0 flag, `numerical_failures` and the
     t0 / per-turn / end cube states, which `criteria.py` needs; added under P-185 (1) on branch `p185-seqtour`
-    (`c8f1eaa`, not merged); `criteria.py` reads them under the branch's field names (uncommitted at the time of
-    writing).
+    (`c8f1eaa`, not merged); `criteria.py` reads them under the branch's field names (`ff6148d`).
 18. (2026-12-10) §7.1's line citation for the record schema was stale (now cited by field); `analyze_faults.py` S1
     (TF3/TF4) and S6 read `ok_*` flags, against §7.5; resolved by naming `criteria.py` as the scored verdict (§5.5,
     §7.5).

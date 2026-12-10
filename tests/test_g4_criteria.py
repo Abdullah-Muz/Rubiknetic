@@ -703,6 +703,132 @@ def test_prefault_turns_reported_not_judged_while_tbd():
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# §5.3 D8 per-handoff pose change (computed from phase_end_core_pose; judged only if JUDGE_HANDOFF_POSE is set)
+# ---------------------------------------------------------------------------------------------------------------------
+def _rot(axis, deg):
+    a = np.asarray(axis, float) / np.linalg.norm(axis)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    t = np.radians(deg)
+    return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
+
+
+def _with_pose(rec, change=None):
+    """Adds phase_end_core_pose (P-185 format) for every handoff of the plan; change: {k: (d_mm 3-vector, deg)} moves
+    the core in the receiver's frame between the end of the close and the end of the settle."""
+    f, t = {}, 0.0
+    R0 = _rot((0.3, -0.2, 0.9), 25.0)
+    for i, k in sorted(C.handoff_numbers(rec).items()):
+        pre, recv = ("H", "B") if rec["ops"][i] == "b_receive" else ("R", "A")
+        d, deg = (change or {}).get(k, ((0.0, 0.0, 0.0), 0.0))
+        p0 = np.array([0.4, -0.1, 226.0 if recv == "B" else 173.0])
+        for ph, p, R in ((f"{pre}2_{k}", p0, R0), (f"{pre}6_{k}", p0 + d, _rot((1, 2, -0.5), deg) @ R0)):
+            t += 1.0
+            other = "A" if recv == "B" else "B"
+            f[ph] = {"t": t, recv: {"p_mm": list(map(float, p)), "R": R.tolist()},
+                     other: {"p_mm": [9.0, 9.0, 9.0], "R": np.eye(3).tolist()}}
+    rec[C.POSE_FIELD] = f
+    return rec
+
+
+def test_pose_field_name_and_content_pinned_to_writer_source():
+    """The field read here is the one seq_tour writes, from handoff.py's rel() readings (source text, no import)."""
+    seq = (D28 / "seq_tour.py").read_text(encoding="utf-8")
+    assert f'"{C.POSE_FIELD}": phase_end_core_pose(poses, pose_t)' in seq
+    assert 'e[side] = {"p_mm": [float(x) * 1e3 for x in p], "R": [[float(x) for x in row] for row in R]}' in seq
+    hof = (EXP / "D26_handoff_pilot" / "handoff.py").read_text(encoding="utf-8")
+    assert "return R.T @ (d.xpos[self.arm.core] - p), R.T @ d.xmat[self.arm.core].reshape(3, 3)" in hof
+
+
+@pytest.mark.parametrize("deg", [0.0, 1e-4, 0.3, 1.999, 2.0, 45.0, 179.0])
+def test_rotation_change_known_angle(deg):
+    R0 = _rot((0.2, 0.9, -0.1), 33.0)
+    R1 = _rot((0.3, -0.5, 0.8), deg) @ R0
+    assert C._rot_change_deg(C._pose_rot(R0.tolist()), C._pose_rot(R1.tolist())) == pytest.approx(deg, abs=1e-7)
+
+
+def test_handoff_pose_reported_not_judged_while_tbd():
+    rec = clean_record()
+    assert C.JUDGE_HANDOFF_POSE is None
+    res = _ev(rec)                                         # no pose field: reported NOT_CHECKABLE, the record passes
+    assert res["pass"] and res["info"]["handoff_pose"]["judged"] is False
+    assert {h["status"] for h in res["info"]["handoff_pose"]["handoffs"]} == {"NOT_CHECKABLE"}
+    res = _ev(_with_pose(clean_record(), {3: ((0.0, 0.0, 1.5), 0.0)}))
+    assert res["pass"] and [h["status"] for h in res["info"]["handoff_pose"]["handoffs"]].count("FAIL") == 1
+    agg = C.aggregate(_entries([_with_pose(clean_record())]))["per_handoff (G4-1)"]["pose_change"]
+    assert agg["n"] == 10 and agg["statuses"]["PASS"] == 10 and agg["judged"].startswith("reported only")
+
+
+@pytest.mark.parametrize("change,ok", [
+    ({}, True),
+    ({3: ((0.0, 0.0, 1.0), 0.0)}, True),                      # exactly 1.0 mm (226 -> 227, exact floats): inclusive
+    ({3: ((0.0, 0.0, 1.0 + 1e-6), 0.0)}, False),
+    ({2: ((0.0, 0.0, 0.0), 1.999)}, True),
+    ({2: ((0.0, 0.0, 0.0), 2.001)}, False),
+])
+def test_handoff_pose_judged_when_set(monkeypatch, change, ok):
+    monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", True)
+    res = _ev(_with_pose(clean_record(), change))
+    bad = [f for f in res["failures"] if f.startswith("[5.3 handoff-pose]")]
+    assert (not bad) is ok and res["pass"] is ok, bad
+    if not ok:
+        assert len(bad) == 1 and "FAIL" in bad[0] and f"handoff {next(iter(change))} " in bad[0]
+
+
+def test_handoff_pose_missing_or_invalid_never_passes(monkeypatch):
+    monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", True)
+    bad = [f for f in _ev(clean_record())["failures"] if f.startswith("[5.3 handoff-pose]")]
+    assert len(bad) == 10 and all("NOT_CHECKABLE" in f for f in bad)
+    for mutate in (lambda f: f.pop("H6_1"),
+                   lambda f: f["H2_1"]["B"].update(R=(np.eye(3) * 1.01).tolist()),
+                   lambda f: f["H2_1"]["B"].update(R=np.diag([1.0, 1.0, -1.0]).tolist()),
+                   lambda f: f["H2_1"]["B"].update(p_mm=[0.0, float("nan"), 0.0]),
+                   lambda f: f["H2_1"].pop("B"),
+                   lambda f: f["H6_1"].update(t=f["H2_1"]["t"])):
+        rec = _with_pose(clean_record())
+        mutate(rec[C.POSE_FIELD])
+        bad = [f for f in _ev(rec)["failures"] if f.startswith("[5.3 handoff-pose]")]
+        assert len(bad) == 1 and "handoff 1 " in bad[0] and "NOT_CHECKABLE" in bad[0], bad
+    rec = _with_pose(clean_record())                         # translation over the limit fails even without rotation
+    rec[C.POSE_FIELD]["H6_1"]["B"]["p_mm"][2] += 2.0
+    rec[C.POSE_FIELD]["H6_1"]["B"]["R"] = None
+    bad = [f for f in _ev(rec)["failures"] if f.startswith("[5.3 handoff-pose]")]
+    assert len(bad) == 1 and ": FAIL:" in bad[0]
+
+
+def test_handoff_pose_uses_the_last_close_attempt(monkeypatch):
+    monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", True)
+    rec = _with_pose(clean_record())
+    f = rec[C.POSE_FIELD]
+    f["H2_1#2"] = copy.deepcopy(f["H2_1"])                 # the retry's close end equals the settle's pose
+    f["H2_1"]["B"]["p_mm"][0] += 5.0                         # the failed first attempt is 5 mm away
+    f["H2_1#2"]["t"] = f["H2_1"]["t"] + 0.5
+    h = C.handoff_pose_changes(rec)["handoffs"][0]
+    assert h["close_phase"] == "H2_1#2" and h["status"] == "PASS" and h["translation_mm"] == pytest.approx(0.0)
+
+
+def test_handoff_pose_in_tf1_excludes_only_the_faulted_handoff(monkeypatch):
+    """Draft §5.5 S6: the faulted handoff is judged by S1/S2; every other handoff of a TF1 tour under §5.3."""
+    monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", True)
+    assert _ev(_with_pose(tf1_record()))["pass"]
+    rec = _with_pose(tf1_record(), {3: ((0.0, 0.0, 3.0), 0.0)})            # the faulted handoff (op 4 = k 3)
+    hs, rule = C.handoffs_judged_for_pose(rec)
+    assert [k for k, _ in hs] == [1, 2, 4, 5, 6, 7, 8, 9, 10] and "k=3" in rule
+    assert C.handoff_pose_failures(rec) == [] and _ev(rec)["pass"]
+    rec = _with_pose(tf1_record(), {4: ((0.0, 0.0, 3.0), 0.0)})            # the next handoff: judged via S6
+    res = _ev(rec)
+    assert not res["pass"]
+    assert [f for f in res["failures"] if "handoff-pose" in f][0].startswith("[5.5 S6 / 5.3 handoff-pose] handoff 4 ")
+    rec = _with_pose(tf1_record(), {1: ((0.0, 0.0, 3.0), 0.0)})            # a handoff before the fault: judged
+    assert not _ev(rec)["pass"]
+    assert C.handoffs_judged_for_pose(dict(rec, fault=None))[0][2] == (3, "B")
+
+
+def test_handoff_pose_only_completed_handoffs():
+    rec = _truncate(_with_pose(clean_record()), 5, "H6_3", ["t0", "t2"], [1, 2, 3])
+    assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == [1, 2, 3]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # §5.6 aggregate verdict
 # ---------------------------------------------------------------------------------------------------------------------
 def _entries(recs):
@@ -878,9 +1004,11 @@ DOCUMENTED_ONLY = {
     "FAULT_BLOCK": "draft §4 table",
     "TRACE_T_COL": "D26 handoff.Handoff.step trace row layout (no named constant; analyze_faults reads column 0)",
     "TRACE_TIP_FORCE_COLS": "D26 handoff.Handoff.step trace row layout (analyze_faults slices columns 3:7)",
+    "POSE_ORTHO_TOL": "validity tolerance of a stored rotation (not a margin; handoff_pose.py uses the same 1e-6)",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
-              "SOLVED"}                      # SOLVED: cube_logic's solved state, imported
+              "SOLVED",                      # SOLVED: cube_logic's solved state, imported
+              "POSE_FIELD"}                  # record field name (seq_tour.phase_end_core_pose, P-185)
 
 
 @pytest.mark.parametrize("name", sorted(CHECKED))

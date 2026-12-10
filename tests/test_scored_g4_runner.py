@@ -194,6 +194,257 @@ def test_runner_holds_no_seed_values():
         assert bad not in src, bad
 
 
+# ---- frozen-path coverage (draft §2 / §10 item 3, as G2 §6; FREEZE_READINESS_PROPOSAL §9 contradiction 8) ------------
+# Static only: every source file is parsed with ast, nothing from the executor is imported or run. The scan follows
+#   * import / from-import statements anywhere in a file (module level or inside functions), resolved against the
+#     directories the file puts on sys.path (sys.path.insert/append of a path expression built from __file__), the
+#     file's own directory, the directories any scanned file put on sys.path, and src/ (the rubiknetic package);
+#   * files loaded from a path: any absolute path expression ending in ".py" that the scan can evaluate (an assigned
+#     value or a call argument, e.g. spec_from_file_location(name, REPO / "x.py"), exec of a module constant), and a
+#     repo-relative string literal ending in ".py" passed as a call argument (e.g. _load(name, "experiments/x.py"));
+#   * __import__ / importlib.import_module with a literal name.
+# A loader call (spec_from_file_location, exec, run_path, ...) whose path the scan cannot evaluate must be a reviewed
+# site below, with the files it loads; a sys.path entry it cannot evaluate fails the test. Data files the scored path
+# opens (robot model, calibration, meshes, magnet table, plans) are hashed artifacts of the manifest (run.artifacts),
+# not checked here.
+SCORED_PATH_ENTRIES = ("experiments/E9_scored_g4/run.py",          # runner; its worker imports seq_tour
+                       "experiments/E9_scored_g4/criteria.py",     # verdict; executes analyze_faults.py from source
+                       "experiments/E9_scored_g4/integrity.py")    # run-integrity check
+LOADER_CALLS = {"spec_from_file_location", "import_module", "run_path", "exec", "__import__", "load_source",
+                "SourceFileLoader"}
+_CALLERS = "path parameter; every call passes an evaluable path or a repo-relative literal (followed)"
+# (file, enclosing function) -> (why the unevaluated path is covered, files it loads that the scan cannot see)
+REVIEWED_LOADER_SITES = {
+    ("experiments/E7_scored_m7/run.py", "_exec"): (_CALLERS, ()),
+    ("experiments/E9_scored_g4/criteria.py", "analyze_faults"): ("exec of ANALYZE_FAULTS_PATH (a constant)", ()),
+    ("experiments/D13_rest_slip_mechanism/d13_analyze.py", "_load"): (_CALLERS, ()),
+    ("experiments/D13_rest_slip_mechanism/d13_run.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER9_anchored_core_layouts/er9g_layouts.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER9_anchored_core_layouts/er9g_run.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER7_core_magnet_rehearsal/er7_analyze.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER7_core_magnet_rehearsal/er7_run.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER9_anchored_core_layouts/er9g_scan.py", "_load"): (_CALLERS, ()),
+    ("experiments/ER9_anchored_core_layouts/er9_probe.py", "_load"): (_CALLERS, ()),
+    ("experiments/E7_scored_m7/analyze.py", "_exec"): (_CALLERS, ()),
+    ("experiments/ER9_anchored_core_layouts/er9g_stats.py", "load"): (
+        "here / f'{name}.py' with name in ('er9g_layouts', 'er9g_scan') (gs6 d part)",
+        ("experiments/ER9_anchored_core_layouts/er9g_layouts.py", "experiments/ER9_anchored_core_layouts/er9g_scan.py")),
+}
+
+
+class _Scan(ast.NodeVisitor):
+    """One source file: sys.path entries, imports, evaluable .py paths and unevaluated loader calls."""
+
+    def __init__(self, path: Path, repo: Path):
+        self.path, self.repo, self.env, self.func = path, repo, {}, "<module>"
+        self.sys_path, self.imports, self.py_paths, self.problems, self.loader_sites = [], [], [], [], set()
+
+    def ev(self, n):
+        """Value of a path expression built from __file__, Path(), .resolve(), .parent, .parents[i], '/', str(),
+        string literals and names assigned such values; None otherwise."""
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return n.value
+        if isinstance(n, ast.Name):
+            return str(self.path) if n.id == "__file__" else self.env.get(n.id)
+        if isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name) and f.id in ("Path", "str") and len(n.args) == 1 and not n.keywords:
+                v = self.ev(n.args[0])
+                return None if v is None else (Path(v) if f.id == "Path" else str(v))
+            if isinstance(f, ast.Attribute) and f.attr in ("resolve", "absolute") and not n.args:
+                v = self.ev(f.value)
+                return None if v is None else Path(v).resolve()
+            return None
+        if isinstance(n, ast.Attribute) and n.attr == "parent":
+            v = self.ev(n.value)
+            return None if v is None else Path(v).parent
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Attribute) and n.value.attr == "parents" \
+                and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, int):
+            v = self.ev(n.value.value)
+            return None if v is None else Path(v).parents[n.slice.value]
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+            a, b = self.ev(n.left), self.ev(n.right)
+            return None if a is None or b is None else Path(a) / b
+        return None
+
+    def _py(self, v, literal_ok: bool = False) -> bool:
+        if v is None or not str(v).endswith(".py"):
+            return False
+        if Path(v).is_absolute():
+            self.py_paths.append(Path(v).resolve())
+            return True
+        if literal_ok and isinstance(v, str) and (self.repo / v).is_file():      # repo-relative literal
+            self.py_paths.append((self.repo / v).resolve())
+            return True
+        return False
+
+    def visit_FunctionDef(self, node):
+        """Function scope: parameters shadow module names; local assignments do not leak out."""
+        outer, saved, self.func = self.func, dict(self.env), node.name
+        a = node.args
+        for arg in a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]:
+            self.env.pop(arg.arg, None)
+        self.generic_visit(node)
+        self.func, self.env = outer, saved
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Assign(self, node):
+        self.generic_visit(node)
+        v = self.ev(node.value)
+        self._py(v)
+        for t in node.targets:
+            if isinstance(t, ast.Name):
+                if v is None:
+                    self.env.pop(t.id, None)
+                else:
+                    self.env[t.id] = v
+
+    def visit_Call(self, node):
+        f = node.func
+        name = f.attr if isinstance(f, ast.Attribute) else (f.id if isinstance(f, ast.Name) else None)
+        if isinstance(f, ast.Attribute) and f.attr in ("insert", "append") and isinstance(f.value, ast.Attribute) \
+                and f.value.attr == "path" and isinstance(f.value.value, ast.Name) and f.value.value.id == "sys":
+            v = self.ev(node.args[-1]) if node.args else None
+            if v is None:
+                self.problems.append(f"{self.func}: sys.path entry not evaluable: {ast.unparse(node)}")
+            else:
+                self.sys_path.append(Path(v).resolve())
+        followed = [self._py(self.ev(a), literal_ok=True) for a in list(node.args) + [k.value for k in node.keywords]]
+        if name in ("__import__", "import_module") and node.args and isinstance(node.args[0], ast.Constant):
+            self.imports.append((str(node.args[0].value), [], 0))
+        elif name in LOADER_CALLS and not any(followed):
+            self.loader_sites.add(self.func)
+        self.generic_visit(node)
+
+    def visit_Import(self, node):
+        self.imports += [(a.name, [], 0) for a in node.names]
+
+    def visit_ImportFrom(self, node):
+        self.imports.append((node.module or "", [a.name for a in node.names], node.level))
+
+
+def _module_file(d: Path, dotted: str) -> Path | None:
+    p = d.joinpath(*dotted.split("."))
+    if p.with_suffix(".py").is_file():
+        return p.with_suffix(".py")
+    return p / "__init__.py" if (p / "__init__.py").is_file() else None
+
+
+def static_closure(entries, repo: Path = REPO, reviewed: dict | None = None) -> tuple[set[str], list[str],
+                                                                                    set[tuple[str, str]]]:
+    """(repo files the entries may load, problems, unevaluated loader sites (file, function)). Modules outside the
+    repo (stdlib, numpy, mujoco, ...) are not followed. reviewed: {(file, function): (reason, files it loads)}."""
+    files, problems, sites, global_dirs = {}, [], set(), []
+    todo = [(repo / e).resolve() for e in entries]
+    src = (repo / "src").resolve()
+    reviewed = REVIEWED_LOADER_SITES if reviewed is None else reviewed
+
+    def rel(p: Path) -> str:
+        return p.resolve().relative_to(repo.resolve()).as_posix()
+
+    while todo:
+        f = todo.pop()
+        if f in files or not f.is_file() or not f.resolve().is_relative_to(repo.resolve()):
+            continue
+        s = _Scan(f, repo.resolve())
+        s.visit(ast.parse(f.read_text(encoding="utf-8")))
+        files[f] = s
+        global_dirs += [d for d in s.sys_path if d not in global_dirs]
+        problems += [f"{rel(f)}: {p}" for p in s.problems]
+        sites |= {(rel(f), fn) for fn in s.loader_sites}
+        todo += s.py_paths
+        todo += [(repo / x).resolve() for fn in s.loader_sites for x in reviewed.get((rel(f), fn), ("", ()))[1]]
+        for mod, names, level in s.imports:
+            if level:                                       # relative import inside a package
+                base = f.parent
+                for _ in range(level - 1):
+                    base = base.parent
+                hits = [_module_file(base, mod)] if mod else [base / "__init__.py"]
+                pkg = base.joinpath(*mod.split(".")) if mod else base
+                hits += [_module_file(pkg, n) for n in names]
+                todo += [h for h in hits if h]
+                continue
+            local = list(reversed(s.sys_path)) + [f.parent]
+            search = local + [d for d in reversed(global_dirs) if d not in local] + [src]
+            d = next((d for d in search if _module_file(d, mod.split(".")[0])), None)
+            if d is None:
+                continue                                    # not a repo module
+            parts = mod.split(".")
+            todo += [m for m in (_module_file(d, ".".join(parts[:i])) for i in range(1, len(parts) + 1)) if m]
+            todo += [m for m in (_module_file(d, f"{mod}.{n}") for n in names) if m]
+    return {rel(f) for f in files}, problems, sites
+
+
+def _covered(path: str, frozen) -> bool:
+    return any(path == p or path.startswith(p.rstrip("/") + "/") for p in frozen)
+
+
+def test_frozen_paths_cover_the_scored_path_static_closure():
+    closure, problems, sites = static_closure(SCORED_PATH_ENTRIES)
+    assert not problems, problems
+    assert sites == set(REVIEWED_LOADER_SITES), sites ^ set(REVIEWED_LOADER_SITES)
+    missing = sorted(p for p in closure if not _covered(p, R.FROZEN_PATHS))
+    assert not missing, f"loaded by the scored path but not frozen: {missing}"
+
+
+def test_static_closure_finds_the_known_chain():
+    """Positive control on the real tree: the scan reaches the executor chain and the source-loaded files."""
+    closure, _, _ = static_closure(SCORED_PATH_ENTRIES)
+    for p in ("experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/handoff.py",
+              "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py",
+              "experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py",
+              "experiments/D18_two_arm_m7/two_arm.py", "experiments/D17_real_holder_m7/hold.py",
+              "experiments/E7_scored_m7/run.py",                  # loaded from a path by D16 grip_probe.load_e7
+              "experiments/D28_g4_planner/analyze_faults.py",     # executed from source by criteria.py
+              "src/rubiknetic/cube_physics/rig.py", "src/rubiknetic/cube_logic/cubie.py"):
+        assert p in closure, p
+
+
+def test_static_closure_on_a_synthetic_tree(tmp_path):
+    """Each resolution rule, and the two failure modes (unevaluable sys.path entry, unreviewed loader call)."""
+    (tmp_path / "src" / "pkg").mkdir(parents=True)
+    (tmp_path / "src" / "pkg" / "__init__.py").write_text("from . import sub\n", encoding="utf-8")
+    (tmp_path / "src" / "pkg" / "sub.py").write_text("", encoding="utf-8")
+    (tmp_path / "a" / "lib").mkdir(parents=True)
+    (tmp_path / "b").mkdir()
+    (tmp_path / "a" / "main.py").write_text(
+        "import sys, json\nfrom pathlib import Path\nHERE = Path(__file__).resolve().parent\n"
+        "sys.path.insert(0, str(HERE / 'lib'))\nimport helper\nimport pkg.sub\n"
+        "def f():\n    import importlib.util as u\n"
+        "    s = u.spec_from_file_location('x', HERE.parent / 'b' / 'loaded.py')\n"
+        "    _load('y', 'b/rel.py')\n", encoding="utf-8")
+    (tmp_path / "b").mkdir(exist_ok=True)
+    (tmp_path / "b" / "rel.py").write_text("", encoding="utf-8")
+    (tmp_path / "a" / "lib" / "helper.py").write_text("import sibling\n__import__('dyn')\n", encoding="utf-8")
+    (tmp_path / "a" / "lib" / "sibling.py").write_text("", encoding="utf-8")
+    (tmp_path / "a" / "lib" / "dyn.py").write_text("", encoding="utf-8")
+    (tmp_path / "b" / "loaded.py").write_text("import os\n", encoding="utf-8")
+    (tmp_path / "b" / "unused.py").write_text("", encoding="utf-8")
+    closure, problems, sites = static_closure(["a/main.py"], repo=tmp_path)
+    assert closure == {"a/main.py", "a/lib/helper.py", "a/lib/sibling.py", "a/lib/dyn.py", "b/loaded.py", "b/rel.py",
+                       "src/pkg/__init__.py", "src/pkg/sub.py"}
+    assert not problems and not sites
+    (tmp_path / "b" / "loaded.py").write_text(
+        "import sys, os\nsys.path.insert(0, os.environ['X'])\n"
+        "def g(p):\n    exec(open(p).read())\n", encoding="utf-8")
+    closure, problems, sites = static_closure(["a/main.py"], repo=tmp_path)
+    assert len(problems) == 1 and "sys.path entry not evaluable" in problems[0] and sites == {("b/loaded.py", "g")}
+    assert "b/unused.py" not in closure
+    closure, _, _ = static_closure(["a/main.py"], repo=tmp_path,
+                                   reviewed={("b/loaded.py", "g"): ("test", ("b/unused.py",))})
+    assert "b/unused.py" in closure                          # a reviewed site's listed files are followed
+    assert not _covered("b/unused.py", ["b/loaded.py"]) and _covered("src/pkg/sub.py", ["src/pkg"])
+    assert not _covered("src/pkgx/a.py", ["src/pkg"])
+
+
+def test_frozen_paths_exist_and_keep_the_provisional_note():
+    for p in R.FROZEN_PATHS:
+        assert (REPO / p).exists(), p
+    assert len(set(R.FROZEN_PATHS)) == len(R.FROZEN_PATHS)
+    assert "PROVISIONAL" in (E9 / "run.py").read_text(encoding="utf-8").split("FROZEN_PATHS = [", 1)[0][-800:]
+
+
 # ---- trial file validation ----------------------------------------------------------------------------------------------
 def _refused(raw, root, match):
     with pytest.raises(SystemExit, match=match) as e:

@@ -70,17 +70,55 @@ ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu")
 RUNNER_ENV = "E9_SCORED_G4_RESULTS"                  # marks this runner's workers (leftover-worker stop, §7.3)
 FROZEN = False                                       # set True only when the G4 pre-registration is frozen
 # PROVISIONAL (draft §2, §10 item 3): the exact list is set by frozen-path coverage tests (every loaded module and every
-# opened file frozen or a hashed artifact), as G2 §6. These are the files the draft names; the coverage test is not
-# written yet.
+# opened file frozen or a hashed artifact), as G2 §6. Module coverage is tested (tests/test_scored_g4_runner.py
+# test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py and
+# integrity.py may load; conservative, it includes modules reached only inside functions). Opened data files are the
+# manifest's hashed artifacts (artifacts()). The list stays provisional until the freeze review.
 FROZEN_PATHS = [
     "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",
     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
+    "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
     "tests/test_scored_g4_runner.py", "tests/test_g4_criteria.py",
+    "tests/test_g4_handoff_pose.py",                     # D8 tests incl. the criteria.py agreement check
+    "tests/test_g4_fault_analysis.py",                   # tests of analyze_faults.py, which criteria.py executes
+    "tests/test_d28_seq_tour_static.py",                 # draft §7.7: controller-blindness test rerun at the frozen code
     "experiments/D28_g4_planner/seq_tour.py",
+    "experiments/D28_g4_planner/analyze_faults.py",      # executed from source by criteria.py (§5.5 signals)
     "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
-    "experiments/D26_handoff_pilot/tour.py",
+    "experiments/D26_handoff_pilot/tour.py",             # named by draft §2; not in the static import scan
     "experiments/D18_two_arm_m7/two_arm.py", "experiments/D18_two_arm_m7/layout.py",
+    "experiments/D17_real_holder_m7/hold.py",            # imported by layout.py
+    "experiments/D17_real_holder_m7/turn.py",            # imported by layout.py
+    "experiments/D16_free_core_m7/grip_probe.py",        # imported by hold.py (load_e7)
+    "experiments/P2_robot_model/build_model.py",         # imported by hold.py
+    "experiments/E7_scored_m7/run.py",                   # loaded from source by grip_probe.load_e7 (hold.py import)
+    "experiments/E7_scored_m7/analyze.py",               # loaded from source by E7 run.py
+    "experiments/E5_scored_m5/run.py",                   # loaded from source by E7 run.py
+    "experiments/E5_scored_m5/analyze.py",               # loaded from source by E7 analyze.py
+    "experiments/E4_scored_m4/run.py",                   # loaded from source by E7 run.py
+    "experiments/E1_scored/run.py",                      # loaded from source by E4 run.py
+    "experiments/D8_alignment/d8_1b_stage1.py",          # imported by E4 run.py
+    "experiments/D8_alignment/magnets.py",               # imported by d8_1b_stage1.py
+    "experiments/D10_m5_rest_diagnostic/d10_rest.py",    # loaded from source by E7 run.py
+    "experiments/D13_rest_slip_mechanism/d13_run.py",    # loaded from source by E7 run.py
+    "experiments/D13_rest_slip_mechanism/d13_analyze.py",  # loaded from source by E7 run.py
+    "experiments/D11_rest_slip_count/d11_analyze.py",    # loaded from source by d13_analyze.py
+    "experiments/ER9_anchored_core_layouts/er9g_run.py",     # loaded from source in an E7 run.py function
+    "experiments/ER9_anchored_core_layouts/er9g_layouts.py",  # loaded from source by d13_run.py / er9g_run.py
+    "experiments/ER9_anchored_core_layouts/er9g_stats.py",   # loaded from source by d13_run.py / er9g_run.py
+    "experiments/ER9_anchored_core_layouts/er9g_scan.py",    # loaded from source by er9g_stats.py (reviewed site)
+    "experiments/ER9_anchored_core_layouts/er9g_replay.py",  # loaded from source by er9g_run.py
+    "experiments/ER9_anchored_core_layouts/er9_probe.py",    # loaded from source by er9g_layouts.py
+    "experiments/ER9_anchored_core_layouts/er9_layout.py",   # loaded from source by er9_probe.py
+    "experiments/ER7_core_magnet_rehearsal/er7_run.py",      # loaded from source by er9_probe.py
+    "experiments/ER7_core_magnet_rehearsal/er7_analyze.py",  # loaded from source by er9g_run.py
     "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py",
+    "experiments/G3_env/diagnostics/squaring/sq_run.py",  # imported by fresh_run.py
+    "experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py",  # imported by fresh_run.py
+    "experiments/G3_env/diagnostics/rca_core_physics/rca_run.py",  # imported by sq_run.py
+    "experiments/G3_env/residual/residual_arm.py",       # imported by rca_run.py
+    "experiments/G3_env/residual/g3_magnets.py",         # imported by residual_arm.py
+    "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
 ]
 MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
