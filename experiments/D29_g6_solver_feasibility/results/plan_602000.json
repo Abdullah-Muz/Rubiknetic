@@ -1,0 +1,2873 @@
+{
+ "meta": {
+  "N": 50,
+  "seed0": 602000,
+  "K": 20,
+  "allowed_edges": 18,
+  "wall_s_model": {
+   "handoff": 375.0,
+   "reorient": 375.0,
+   "turn": 470.0
+  },
+  "runtime_s": 2237.9,
+  "peak_rss_mb": 110.12890625
+ },
+ "repro_533000": {
+  "n": 1000,
+  "planned": 1000,
+  "handoffs_mean": 14.572,
+  "reorients_mean": 5.871
+ },
+ "rows": [
+  {
+   "seed": 602000,
+   "first": {
+    "len": 22,
+    "moves": "F' D R' B2 U2 F' R B R F2 D B2 D2 F2 D B2 D' L2 D R2 B2 L2",
+    "cost": [
+     58,
+     21
+    ],
+    "solve_s": 1.76,
+    "wall_h": 11.1
+   },
+   "t22": {
+    "len": 22,
+    "moves": "F' D R' B2 U2 F' R B R F2 D B2 D2 F2 D B2 D' L2 D R2 B2 L2",
+    "cost": [
+     58,
+     21
+    ],
+    "solve_s": 0.13,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 19,
+    "moves": "D R2 B2 U2 R' U2 B' R2 D2 L B D' F2 U2 R2 F2 R2 U' F2",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 1.33,
+    "wall_h": 9.77
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     54,
+     22
+    ],
+    "wall_h": 10.66,
+    "moves": "F' D R' D2 B2 U2 F R B R' B2 L2 F2 D L2 B2 D F2 U' D' R2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     54,
+     22
+    ],
+    "wall_h": 10.66,
+    "moves": "F' D R' D2 B2 U2 F R B R' B2 L2 F2 D L2 B2 D F2 U' D' R2"
+   }
+  },
+  {
+   "seed": 602001,
+   "first": {
+    "len": 22,
+    "moves": "L2 B U' R' U' D F R U' B2 U2 F2 L2 U F2 U' F2 D2 F2 R2 D' L2",
+    "cost": [
+     60,
+     22
+    ],
+    "solve_s": 0.15,
+    "wall_h": 11.41
+   },
+   "t22": {
+    "len": 22,
+    "moves": "L2 B U' R' U' D F R U' B2 U2 F2 L2 U F2 U' F2 D2 F2 R2 D' L2",
+    "cost": [
+     60,
+     22
+    ],
+    "solve_s": 0.15,
+    "wall_h": 11.41,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F' R2 U B R U F2 R' B U' L' B' L2 U2 L2 U F2 D' R2 D",
+    "cost": [
+     52,
+     20
+    ],
+    "solve_s": 16.58,
+    "wall_h": 10.11
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.4,
+    "moves": "B U' R' D F2 U' F R' L2 U' F2 L2 D' F2 U2 F2 L2 D' F2 R2 D' F2 U2"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.4,
+    "moves": "B U' R' D F2 U' F R' L2 U' F2 L2 D' F2 U2 F2 L2 D' F2 R2 D' F2 U2"
+   }
+  },
+  {
+   "seed": 602002,
+   "first": {
+    "len": 24,
+    "moves": "U F' U F' U2 D' L2 U L' B U L2 U L2 B2 R2 U2 F2 U' F2 D F2 U F2",
+    "cost": [
+     56,
+     22
+    ],
+    "solve_s": 0.15,
+    "wall_h": 11.26
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U2 B2 R2 B U' R' L2 F2 U' F L2 U B2 U R2 D2 F2 U' F2 D' L2 B2",
+    "cost": [
+     58,
+     20
+    ],
+    "solve_s": 0.31,
+    "wall_h": 11.0,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F' B D L' F2 D' F' R2 F D' F D2 L2 D L2 B2 U R2 F2 B2",
+    "cost": [
+     50,
+     21
+    ],
+    "solve_s": 1.85,
+    "wall_h": 10.01
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U' F' D2 L2 D' F2 B D' R' F D' F2 D R2 U B2 U F2 D2 R2 B2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U' F' D2 L2 D' F2 B D' R' F D' F2 D R2 U B2 U F2 D2 R2 B2"
+   }
+  },
+  {
+   "seed": 602003,
+   "first": {
+    "len": 25,
+    "moves": "R L' D' F' U' L B' D2 L B U R2 U L2 U D F2 L2 U F2 D R2 D2 L2 D2",
+    "cost": [
+     64,
+     26
+    ],
+    "solve_s": 0.23,
+    "wall_h": 12.64
+   },
+   "t22": {
+    "len": 22,
+    "moves": "B' U2 F' L' F B R D' L F' R2 B2 D2 B2 R2 D R2 U2 R2 B2 D' B2",
+    "cost": [
+     58,
+     23
+    ],
+    "solve_s": 0.51,
+    "wall_h": 11.31,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "F R' F2 U2 B U' F L U' D' B2 L D' F2 L2 D' B2 D' R2 L2 D",
+    "cost": [
+     52,
+     22
+    ],
+    "solve_s": 14.15,
+    "wall_h": 10.45
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.48,
+    "moves": "U2 B' L D2 R' D' R F' D2 F' R' U D R2 D F2 R2 L2 U2 B2 R2 U2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.48,
+    "moves": "U2 B' L D2 R' D' R F' D2 F' R' U D R2 D F2 R2 L2 U2 B2 R2 U2"
+   }
+  },
+  {
+   "seed": 602004,
+   "first": {
+    "len": 23,
+    "moves": "U' R F' U' D L U2 F' R D2 R2 D R2 L2 B2 D' R2 F2 U' L2 B2 D' R2",
+    "cost": [
+     54,
+     25
+    ],
+    "solve_s": 0.14,
+    "wall_h": 11.23
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U' R' D' L' B' U' R' L F' U L2 B2 U' B2 D2 F2 R2 B2 R2 F2 U L2",
+    "cost": [
+     54,
+     21
+    ],
+    "solve_s": 0.28,
+    "wall_h": 10.68,
+    "cost_unrestricted": [
+     42,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R' B' L F D' F2 L2 B D F U' D' R2 L2 B2 D F2 L2 U' F2",
+    "cost": [
+     50,
+     19
+    ],
+    "solve_s": 0.49,
+    "wall_h": 9.8
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.14,
+    "moves": "U R F' D' B U R U2 L' B U' D2 L2 B2 L2 F2 U L2 U F2 B2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.14,
+    "moves": "U R F' D' B U R U2 L' B U' D2 L2 B2 L2 F2 U L2 U F2 B2"
+   }
+  },
+  {
+   "seed": 602005,
+   "first": {
+    "len": 23,
+    "moves": "B2 R F' B' D B U' D' L U2 L2 D L2 D' R2 U B2 D' R2 U' R2 D' B2",
+    "cost": [
+     60,
+     23
+    ],
+    "solve_s": 0.08,
+    "wall_h": 11.65
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U B' U2 B' U F' L F R F U2 F2 U2 D R2 B2 R2 F2 D' B2 L2 U",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 0.15,
+    "wall_h": 10.79,
+    "cost_unrestricted": [
+     42,
+     6
+    ]
+   },
+   "t20": {
+    "len": 17,
+    "moves": "L U2 L' D' R' F D R2 D2 F2 B' R L2 D2 R2 L2 B2",
+    "cost": [
+     42,
+     21
+    ],
+    "solve_s": 22.73,
+    "wall_h": 8.78
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.35,
+    "moves": "U B' U2 B' U F' L F R F' U2 R2 D' B2 D2 R2 B2 D F2 U' L2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.35,
+    "moves": "U B' U2 B' U F' L F R F' U2 R2 D' B2 D2 R2 B2 D F2 U' L2"
+   }
+  },
+  {
+   "seed": 602006,
+   "first": {
+    "len": 24,
+    "moves": "U B L2 F2 B' D2 R D L' B U' R2 U B2 L2 D R2 L2 F2 R2 U F2 B2 U2",
+    "cost": [
+     58,
+     24
+    ],
+    "solve_s": 0.31,
+    "wall_h": 11.68
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U2 B' U2 B R2 F' U' L' F R B2 U B2 U F2 U L2 F2 U2 R2 D F2",
+    "cost": [
+     52,
+     20
+    ],
+    "solve_s": 0.53,
+    "wall_h": 10.37,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "U R L' D' R2 U2 F' R' F2 U R L2 D R2 D' B2 U' R2 L2 B2",
+    "cost": [
+     46,
+     17
+    ],
+    "solve_s": 0.74,
+    "wall_h": 9.17
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.37,
+    "moves": "U2 B' U2 B R2 F' U' L' F R B2 U B2 U F2 U L2 F2 U2 R2 D F2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.35,
+    "moves": "F U2 B R2 F' B L U R' B U' F2 U' L2 F2 D2 F2 U D2 R2 B2"
+   }
+  },
+  {
+   "seed": 602007,
+   "first": {
+    "len": 23,
+    "moves": "D' B' U' R U2 B' R2 D' L B R2 U D2 R2 L2 B2 D' R2 B2 L2 U2 B2 L2",
+    "cost": [
+     56,
+     26
+    ],
+    "solve_s": 0.2,
+    "wall_h": 11.54
+   },
+   "t22": {
+    "len": 21,
+    "moves": "D' B' U' R U2 B' R2 D' L B' R2 D2 F2 B2 D' F2 B2 L2 U' B2 R2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 0.23,
+    "wall_h": 10.66,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "D' B' U' R U2 B' R2 D' L B' R2 D2 F2 B2 D' F2 B2 L2 U' B2 R2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 16.84,
+    "wall_h": 10.66
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     52,
+     24
+    ],
+    "wall_h": 10.66,
+    "moves": "D' B' U' R U2 B' R2 D' L B' R2 D2 F2 B2 D' F2 B2 L2 U' B2 R2"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     56,
+     15
+    ],
+    "wall_h": 10.4,
+    "moves": "U B U D2 F R2 L' U' R' F' L' B U2 F2 U2 B2 L2 D2 R2 D B2 U' R2"
+   }
+  },
+  {
+   "seed": 602008,
+   "first": {
+    "len": 24,
+    "moves": "U2 R2 L' D' B' R' U2 F U R L2 U2 L2 U F2 D L2 B2 D B2 D' B2 R2 D2",
+    "cost": [
+     56,
+     26
+    ],
+    "solve_s": 0.13,
+    "wall_h": 11.68
+   },
+   "t22": {
+    "len": 22,
+    "moves": "B' U' B2 L' B' D R B R' F D2 R2 U R2 F2 U2 D F2 U' R2 L2 D'",
+    "cost": [
+     58,
+     21
+    ],
+    "solve_s": 0.6,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "R' B2 R U B' R2 L F U' F' B' D' R2 U R2 D2 B2 L2 D' R2 U",
+    "cost": [
+     52,
+     19
+    ],
+    "solve_s": 17.48,
+    "wall_h": 10.14
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     24
+    ],
+    "wall_h": 10.79,
+    "moves": "U2 D' L U' L' B D F2 R U2 F' L2 U B2 D2 B2 D' F2 U' B2 R2 D2"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     54,
+     18
+    ],
+    "wall_h": 10.5,
+    "moves": "U2 R B L B R' U D2 L' D F' U2 B2 U' B2 R2 U' R2 D F2 D' F2 R2"
+   }
+  },
+  {
+   "seed": 602009,
+   "first": {
+    "len": 24,
+    "moves": "F R2 U' L2 F' U' D L' B U2 B2 U' L2 U' R2 D F2 L2 U L2 F2 U' B2 U2",
+    "cost": [
+     62,
+     30
+    ],
+    "solve_s": 0.21,
+    "wall_h": 12.72
+   },
+   "t22": {
+    "len": 22,
+    "moves": "F R2 U' L2 F' U' D L' B' U R2 U' B2 L2 U F2 U2 F2 D' B2 L2 D'",
+    "cost": [
+     56,
+     26
+    ],
+    "solve_s": 0.22,
+    "wall_h": 11.41,
+    "cost_unrestricted": [
+     44,
+     9
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F2 U' F R F R' B R' F' U F' U R2 D F2 D L2 U2 R2 U",
+    "cost": [
+     50,
+     22
+    ],
+    "solve_s": 1.73,
+    "wall_h": 10.11
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     52,
+     23
+    ],
+    "wall_h": 10.82,
+    "moves": "U2 F' U R F B2 U B2 R' B' U' R2 L2 B2 D2 B2 D2 R2 U' R2 L2 U' F2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     56,
+     18
+    ],
+    "wall_h": 10.58,
+    "moves": "U' D2 F D' R2 D2 F' D R B' U F2 R2 B2 D2 B2 U' R2 D B2 L2 B2"
+   }
+  },
+  {
+   "seed": 602010,
+   "first": {
+    "len": 25,
+    "moves": "U' R2 U R2 F' L2 B U D2 L F2 R2 U L2 B2 U' B2 U B2 U' L2 U2 B2 D' F2",
+    "cost": [
+     60,
+     25
+    ],
+    "solve_s": 0.41,
+    "wall_h": 12.12
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R' F' R F2 D2 F' L2 B' D F2 R B2 D' L2 D R2 D F2 R2 D' L2 B2",
+    "cost": [
+     54,
+     23
+    ],
+    "solve_s": 2.38,
+    "wall_h": 10.89,
+    "cost_unrestricted": [
+     44,
+     9
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "U D' B' L2 B2 U F2 B' D' L' U' F L2 U' D L2 F2 U B2 D F2",
+    "cost": [
+     48,
+     20
+    ],
+    "solve_s": 27.27,
+    "wall_h": 9.82
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     56,
+     24
+    ],
+    "wall_h": 11.34,
+    "moves": "R B' L2 U R L2 U2 B' U2 F U R2 B2 R2 D' L2 U R2 U2 B2 D' B2 D"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     56,
+     24
+    ],
+    "wall_h": 11.34,
+    "moves": "R B' L2 U R L2 U2 B' U2 F U R2 B2 R2 D' L2 U R2 U2 B2 D' B2 D"
+   }
+  },
+  {
+   "seed": 602011,
+   "first": {
+    "len": 23,
+    "moves": "R2 B' L' F' U2 B' R U' R2 B U B2 U2 D' F2 U' B2 D' R2 L2 B2 U' B2",
+    "cost": [
+     60,
+     21
+    ],
+    "solve_s": 0.1,
+    "wall_h": 11.44
+   },
+   "t22": {
+    "len": 22,
+    "moves": "L2 F B2 L' U B' D2 R' F R D' R2 U' F2 D2 R2 L2 F2 U2 L2 D' B2",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 0.2,
+    "wall_h": 10.79,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B2 D' F L2 B' R' L' D R D' R' F U' F2 L2 U' R2 U R2 D'",
+    "cost": [
+     52,
+     19
+    ],
+    "solve_s": 20.88,
+    "wall_h": 10.01
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     50,
+     18
+    ],
+    "wall_h": 9.96,
+    "moves": "U F D2 R' F B2 U B' R2 D' L' U R2 F2 U B2 R2 F2 R2 D B2 U'"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     50,
+     18
+    ],
+    "wall_h": 9.96,
+    "moves": "U F D2 R' F B2 U B' R2 D' L' U R2 F2 U B2 R2 F2 R2 D B2 U'"
+   }
+  },
+  {
+   "seed": 602012,
+   "first": {
+    "len": 23,
+    "moves": "D B U' L2 D F D R' B U R2 D L2 D F2 L2 U R2 B2 U R2 B2 R2",
+    "cost": [
+     58,
+     22
+    ],
+    "solve_s": 0.19,
+    "wall_h": 11.34
+   },
+   "t22": {
+    "len": 22,
+    "moves": "D B U' L2 D F D R' B' D' F2 D' F2 R2 U R2 D' F2 U L2 F2 R2",
+    "cost": [
+     58,
+     21
+    ],
+    "solve_s": 0.29,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "U' L2 D F B D R' L2 D' B D F2 U B2 R2 D F2 U2 R2 B2",
+    "cost": [
+     46,
+     18
+    ],
+    "solve_s": 0.59,
+    "wall_h": 9.28
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     48,
+     23
+    ],
+    "wall_h": 10.14,
+    "moves": "B U' B U' B' R D F B' U B2 U2 B2 U' L2 F2 U R2 U B2 D2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     48,
+     23
+    ],
+    "wall_h": 10.14,
+    "moves": "B U' B U' B' R D F B' U B2 U2 B2 U' L2 F2 U R2 U B2 D2"
+   }
+  },
+  {
+   "seed": 602013,
+   "first": {
+    "len": 21,
+    "moves": "U R D2 L F2 D' F U R F L2 U L2 F2 L2 F2 U' D' F2 U2 B2",
+    "cost": [
+     54,
+     19
+    ],
+    "solve_s": 0.01,
+    "wall_h": 10.35
+   },
+   "t22": {
+    "len": 21,
+    "moves": "U R D2 L F2 D' F U R F L2 U L2 F2 L2 F2 U' D' F2 U2 B2",
+    "cost": [
+     54,
+     19
+    ],
+    "solve_s": 0.02,
+    "wall_h": 10.35,
+    "cost_unrestricted": [
+     40,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F2 R B' U2 B D2 F R2 B2 U' R L' D L2 F2 L2 D' B2 D2 B2",
+    "cost": [
+     52,
+     21
+    ],
+    "solve_s": 8.46,
+    "wall_h": 10.22
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.5,
+    "moves": "U R D2 L D2 F2 D' F U R F' R2 U2 L2 B2 R2 U L2 U D F2 L2 B2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     54,
+     18
+    ],
+    "wall_h": 10.24,
+    "moves": "U R D2 L F2 D' F U R F' U2 R2 U2 R2 U F2 D' F2 L2 B2 U"
+   }
+  },
+  {
+   "seed": 602014,
+   "first": {
+    "len": 24,
+    "moves": "F U' R F2 L' U2 F U R U2 R2 B2 U' R2 D R2 F2 D B2 U B2 R2 U2 R2",
+    "cost": [
+     60,
+     22
+    ],
+    "solve_s": 0.29,
+    "wall_h": 11.68
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R2 U L U2 D' B' R2 F D L' F2 U F2 L2 D2 B2 U B2 D L2 U' B2",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 0.49,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "D R U L2 B' R B2 U2 L D2 B' L' U R2 F2 U' D' B2 U D'",
+    "cost": [
+     50,
+     21
+    ],
+    "solve_s": 16.13,
+    "wall_h": 10.01
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.48,
+    "moves": "F U' D2 F D R' L2 B R' L' U B2 U F2 U R2 D2 L2 D' F2 U D2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.48,
+    "moves": "F U' D2 F D R' L2 B R' L' U B2 U F2 U R2 D2 L2 D' F2 U D2"
+   }
+  },
+  {
+   "seed": 602015,
+   "first": {
+    "len": 21,
+    "moves": "R L' U2 B' D2 L' U' F' R U2 R2 U2 F2 R2 U R2 U R2 U' B2 D",
+    "cost": [
+     48,
+     22
+    ],
+    "solve_s": 0.0,
+    "wall_h": 10.03
+   },
+   "t22": {
+    "len": 21,
+    "moves": "R L' U2 B' D2 L' U' F' R U2 R2 U2 F2 R2 U R2 U R2 U' B2 D",
+    "cost": [
+     48,
+     22
+    ],
+    "solve_s": 0.0,
+    "wall_h": 10.03,
+    "cost_unrestricted": [
+     42,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B' L D2 B' L' D' F' L D2 F U' L' U R2 D' F2 B2 U' F2 B2",
+    "cost": [
+     50,
+     20
+    ],
+    "solve_s": 17.38,
+    "wall_h": 9.9
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     48,
+     22
+    ],
+    "wall_h": 10.03,
+    "moves": "R L' U2 B' D2 L' U' F' R U2 R2 U2 F2 R2 U R2 U R2 U' B2 D"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     48,
+     22
+    ],
+    "wall_h": 10.03,
+    "moves": "R L' U2 B' D2 L' U' F' R U2 R2 U2 F2 R2 U R2 U R2 U' B2 D"
+   }
+  },
+  {
+   "seed": 602016,
+   "first": {
+    "len": 22,
+    "moves": "L F' B R2 L F2 U F' D' R D2 L2 D F2 L2 D F2 D' R2 U L2 D2",
+    "cost": [
+     56,
+     25
+    ],
+    "solve_s": 0.08,
+    "wall_h": 11.31
+   },
+   "t22": {
+    "len": 22,
+    "moves": "L F' B R2 L F2 U F' D' R D2 L2 D F2 L2 D F2 D' R2 U L2 D2",
+    "cost": [
+     56,
+     25
+    ],
+    "solve_s": 0.07,
+    "wall_h": 11.31,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "L2 D' R' U' R L F2 B' L' F D F2 L2 U D2 F2 L2 F2 R2 U2 L2",
+    "cost": [
+     54,
+     21
+    ],
+    "solve_s": 16.4,
+    "wall_h": 10.55
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 10.06,
+    "moves": "U2 F' R D R2 B U' R2 D2 L B' U D R2 U' L2 F2 D F2 D R2 B2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 10.06,
+    "moves": "U2 F' R D R2 B U' R2 D2 L B' U D R2 U' L2 F2 D F2 D R2 B2"
+   }
+  },
+  {
+   "seed": 602017,
+   "first": {
+    "len": 20,
+    "moves": "L' D' L B L U2 B D B2 D2 B2 D R2 B2 R2 F2 L2 D' B2 D'",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 0.24,
+    "wall_h": 9.9
+   },
+   "t22": {
+    "len": 20,
+    "moves": "L' D' L B L U2 B D B2 D2 B2 D R2 B2 R2 F2 L2 D' B2 D'",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 0.25,
+    "wall_h": 9.9,
+    "cost_unrestricted": [
+     40,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "L' D' L B L U2 B D B2 D2 B2 D R2 B2 R2 F2 L2 D' B2 D'",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 0.22,
+    "wall_h": 9.9
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 19,
+    "cost": [
+     50,
+     17
+    ],
+    "wall_h": 9.46,
+    "moves": "L' U2 D R F R U2 F U' B2 R2 F2 U' R2 U' L2 B2 D R2"
+   },
+   "best_wall": {
+    "len": 19,
+    "cost": [
+     50,
+     17
+    ],
+    "wall_h": 9.46,
+    "moves": "L' U2 D R F R U2 F U' B2 R2 F2 U' R2 U' L2 B2 D R2"
+   }
+  },
+  {
+   "seed": 602018,
+   "first": {
+    "len": 23,
+    "moves": "R L U2 R' B' D2 B2 R F R2 D R2 D2 B2 D' F2 L2 U' F2 B2 L2 D F2",
+    "cost": [
+     58,
+     23
+    ],
+    "solve_s": 0.07,
+    "wall_h": 11.44
+   },
+   "t22": {
+    "len": 22,
+    "moves": "F2 L2 F2 L B' D2 B2 R F' L2 U' R2 U R2 U' F2 U R2 U2 L2 F2 D2",
+    "cost": [
+     56,
+     21
+    ],
+    "solve_s": 0.15,
+    "wall_h": 10.89,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "L2 B' L2 F2 L U B2 R U' R U' F U' F2 B2 U' L2 B2 D2 B2",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 25.34,
+    "wall_h": 10.53
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.27,
+    "moves": "F R2 F B2 L B U2 F B2 R D' L2 U2 F2 D' F2 D2 L2 F2 R2 B2 D2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     52,
+     19
+    ],
+    "wall_h": 10.27,
+    "moves": "F R2 F B2 L B U2 F B2 R D' L2 U2 F2 D' F2 D2 L2 F2 R2 B2 D2"
+   }
+  },
+  {
+   "seed": 602019,
+   "first": {
+    "len": 23,
+    "moves": "U R U' D2 R F' R' L2 F L D R2 U' L2 D' F2 D2 F2 L2 U' R2 B2 D'",
+    "cost": [
+     58,
+     22
+    ],
+    "solve_s": 0.03,
+    "wall_h": 11.34
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U R U B' R B U2 B' L' U2 B' D' R2 U2 B2 R2 F2 R2 U2 R2 D' L2",
+    "cost": [
+     56,
+     20
+    ],
+    "solve_s": 0.14,
+    "wall_h": 10.79,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 22,
+    "moves": "U R U B' R B U2 B' L' U2 B' D' R2 U2 B2 R2 F2 R2 U2 R2 D' L2",
+    "cost": [
+     56,
+     20
+    ],
+    "solve_s": 17.57,
+    "wall_h": 10.79
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     54,
+     18
+    ],
+    "wall_h": 10.5,
+    "moves": "U R F2 B' L' U B' U' R2 D' R B2 U' R2 B2 L2 F2 U B2 L2 D R2 U'"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     54,
+     18
+    ],
+    "wall_h": 10.5,
+    "moves": "U R F2 B' L' U B' U' R2 D' R B2 U' R2 B2 L2 F2 U B2 L2 D R2 U'"
+   }
+  },
+  {
+   "seed": 602020,
+   "first": {
+    "len": 24,
+    "moves": "U F' L' F L' B' U D L2 B U' R2 U' F2 R2 D2 F2 R2 U' L2 U2 B2 D' F2",
+    "cost": [
+     58,
+     22
+    ],
+    "solve_s": 0.03,
+    "wall_h": 11.47
+   },
+   "t22": {
+    "len": 21,
+    "moves": "B R2 F2 R' D2 R U' D' R2 B U D2 R2 L2 U R2 F2 R2 D' L2 B2",
+    "cost": [
+     54,
+     23
+    ],
+    "solve_s": 0.41,
+    "wall_h": 10.76,
+    "cost_unrestricted": [
+     42,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F' L2 F2 R2 U' R2 F' B L D2 L' U' F2 U F2 B2 D' L2 B2 R2",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 1.31,
+    "wall_h": 9.9
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.37,
+    "moves": "B L2 B2 L' B2 L U' D' R2 F' B2 U2 R2 F2 R2 D B2 D R2 B2 R2 D"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.37,
+    "moves": "B L2 B2 L' B2 L U' D' R2 F' B2 U2 R2 F2 R2 D B2 D R2 B2 R2 D"
+   }
+  },
+  {
+   "seed": 602021,
+   "first": {
+    "len": 23,
+    "moves": "F2 L2 D2 L B2 U' D' B L' F L2 D L2 D2 F2 B2 D' R2 U L2 U L2 B2",
+    "cost": [
+     54,
+     23
+    ],
+    "solve_s": 0.41,
+    "wall_h": 11.02
+   },
+   "t22": {
+    "len": 20,
+    "moves": "R2 F' R U' L2 D B D F U L' D2 F2 U' B2 U' R2 L2 D R2",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 1.0,
+    "wall_h": 9.9,
+    "cost_unrestricted": [
+     40,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R2 F' R U' L2 D B D F U L' D2 F2 U' B2 U' R2 L2 D R2",
+    "cost": [
+     52,
+     18
+    ],
+    "solve_s": 0.91,
+    "wall_h": 9.9
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     48,
+     19
+    ],
+    "wall_h": 9.72,
+    "moves": "U D2 L D2 F' B U D2 B2 R2 L B' L2 D' L2 B2 U R2 B2 D R2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     48,
+     19
+    ],
+    "wall_h": 9.72,
+    "moves": "U D2 L D2 F' B U D2 B2 R2 L B' L2 D' L2 B2 U R2 B2 D R2"
+   }
+  },
+  {
+   "seed": 602022,
+   "first": {
+    "len": 24,
+    "moves": "U R B2 L2 U' B2 U2 B2 L' F U B2 R2 U2 L2 U2 B2 L2 D' R2 F2 R2 B2 U2",
+    "cost": [
+     60,
+     19
+    ],
+    "solve_s": 0.45,
+    "wall_h": 11.36
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U' D2 R F2 R2 U B2 U2 L' F' U2 B2 U D2 L2 F2 R2 L2 D F2 U2 F2",
+    "cost": [
+     48,
+     19
+    ],
+    "solve_s": 0.83,
+    "wall_h": 9.85,
+    "cost_unrestricted": [
+     42,
+     7
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "L F2 U2 R D' L' B2 U D2 F' B2 U2 R2 L2 U' F2 D B2 D' L2 B2",
+    "cost": [
+     52,
+     17
+    ],
+    "solve_s": 29.47,
+    "wall_h": 9.93
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     48,
+     19
+    ],
+    "wall_h": 9.85,
+    "moves": "U' D2 R F2 R2 U B2 U2 L' F' U2 B2 U D2 L2 F2 R2 L2 D F2 U2 F2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     48,
+     19
+    ],
+    "wall_h": 9.85,
+    "moves": "U' D2 R F2 R2 U B2 U2 L' F' U2 B2 U D2 L2 F2 R2 L2 D F2 U2 F2"
+   }
+  },
+  {
+   "seed": 602023,
+   "first": {
+    "len": 23,
+    "moves": "U2 L B R2 F U L2 B' U' R B2 U R2 B2 R2 L2 D B2 R2 B2 R2 D F2",
+    "cost": [
+     56,
+     25
+    ],
+    "solve_s": 0.13,
+    "wall_h": 11.44
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R F2 R F2 D' B R2 F D' L U' L2 D F2 D F2 L2 F2 D' L2 B2 U'",
+    "cost": [
+     56,
+     21
+    ],
+    "solve_s": 0.24,
+    "wall_h": 10.89,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 19,
+    "moves": "U2 L B R2 F2 R2 F' U L2 B' U' R' B2 R2 U D2 F2 U2 R2",
+    "cost": [
+     44,
+     20
+    ],
+    "solve_s": 2.56,
+    "wall_h": 9.15
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U2 R' B2 U2 B' L D' R' U2 F' R' F2 D R2 U B2 U R2 F2 R2 D2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U2 R' B2 U2 B' L D' R' U2 F' R' F2 D R2 U B2 U R2 F2 R2 D2"
+   }
+  },
+  {
+   "seed": 602024,
+   "first": {
+    "len": 25,
+    "moves": "U D B' D' L2 D R' U' R2 B U B2 D' R2 D' F2 L2 F2 U' F2 U2 F2 U L2 B2",
+    "cost": [
+     62,
+     23
+    ],
+    "solve_s": 3.02,
+    "wall_h": 12.12
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U2 B2 D' B L2 B' R2 F U2 R L2 U2 R2 B2 U L2 U F2 D' L2 D' F2",
+    "cost": [
+     56,
+     21
+    ],
+    "solve_s": 3.86,
+    "wall_h": 10.89,
+    "cost_unrestricted": [
+     42,
+     9
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "D R' B U2 R2 U2 R2 B L2 B R' F2 U D2 F2 U F2 R2 U' B2",
+    "cost": [
+     48,
+     21
+    ],
+    "solve_s": 4.34,
+    "wall_h": 9.8
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     52,
+     22
+    ],
+    "wall_h": 10.45,
+    "moves": "F U' F U' L2 B2 D' F D R' F2 R2 U L2 D R2 D R2 U' F2 D'"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.35,
+    "moves": "U2 B2 D' B L2 B' R2 F U2 R' D' B2 D R2 U' F2 D2 F2 L2 U B2"
+   }
+  },
+  {
+   "seed": 602025,
+   "first": {
+    "len": 24,
+    "moves": "U' R2 L' F2 R B2 U2 D2 B' L U R2 D2 R2 F2 D2 R2 D' R2 L2 F2 D' L2 U",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 0.26,
+    "wall_h": 11.36
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U' F' R2 F2 D' R' D L F R' U2 B2 R2 U L2 B2 U' B2 R2 B2 R2 U",
+    "cost": [
+     56,
+     19
+    ],
+    "solve_s": 0.3,
+    "wall_h": 10.68,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "U2 F R2 L U R B' L2 F' L B' L2 U' F2 D B2 L2 D L2 F2 D2",
+    "cost": [
+     50,
+     18
+    ],
+    "solve_s": 23.33,
+    "wall_h": 9.82
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     54,
+     21
+    ],
+    "wall_h": 10.82,
+    "moves": "U' R2 L' F2 R B2 U2 D2 B' L' U2 R2 U2 L2 U' B2 D R2 L2 B2 U' B2 D"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     56,
+     19
+    ],
+    "wall_h": 10.68,
+    "moves": "U' F' R2 F2 D' R' D L F R' U2 B2 R2 U L2 B2 U' B2 R2 B2 R2 U"
+   }
+  },
+  {
+   "seed": 602026,
+   "first": {
+    "len": 22,
+    "moves": "R2 L' F U2 L F2 B' D' B D B2 U' R2 D' F2 R2 L2 U B2 U R2 D'",
+    "cost": [
+     54,
+     25
+    ],
+    "solve_s": 0.13,
+    "wall_h": 11.1
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R2 L' F U2 L F2 B' D' B D B2 U' R2 D' F2 R2 L2 U B2 U R2 D'",
+    "cost": [
+     54,
+     25
+    ],
+    "solve_s": 0.12,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R2 L' F U2 L F2 B' D' B' U2 F2 L2 B2 U' R2 B2 R2 F2 D F2",
+    "cost": [
+     50,
+     23
+    ],
+    "solve_s": 0.13,
+    "wall_h": 10.22
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 19,
+    "cost": [
+     46,
+     22
+    ],
+    "wall_h": 9.56,
+    "moves": "R L U D' R' U' R' L2 F L' U F2 D2 F2 D2 L2 F2 L2 F2"
+   },
+   "best_wall": {
+    "len": 19,
+    "cost": [
+     46,
+     22
+    ],
+    "wall_h": 9.56,
+    "moves": "R L U D' R' U' R' L2 F L' U F2 D2 F2 D2 L2 F2 L2 F2"
+   }
+  },
+  {
+   "seed": 602027,
+   "first": {
+    "len": 24,
+    "moves": "R2 L' U R F2 R2 F L2 F U2 R2 U' B2 U' L2 U F2 L2 U' R2 U2 B2 D' F2",
+    "cost": [
+     64,
+     23
+    ],
+    "solve_s": 0.35,
+    "wall_h": 12.2
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R2 L' U R L2 U2 F U2 F R2 U L2 U B2 R2 U R2 U' L2 U2 B2 U",
+    "cost": [
+     54,
+     25
+    ],
+    "solve_s": 0.64,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     5
+    ]
+   },
+   "t20": {
+    "len": 19,
+    "moves": "F2 L' B D F2 B U2 D L U F2 D B2 D2 F2 L2 U2 R2 D2",
+    "cost": [
+     48,
+     18
+    ],
+    "solve_s": 0.65,
+    "wall_h": 9.36
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 19,
+    "cost": [
+     48,
+     18
+    ],
+    "wall_h": 9.36,
+    "moves": "F2 L' B D F2 B U2 D L U F2 D B2 D2 F2 L2 U2 R2 D2"
+   },
+   "best_wall": {
+    "len": 19,
+    "cost": [
+     48,
+     18
+    ],
+    "wall_h": 9.36,
+    "moves": "F2 L' B D F2 B U2 D L U F2 D B2 D2 F2 L2 U2 R2 D2"
+   }
+  },
+  {
+   "seed": 602028,
+   "first": {
+    "len": 24,
+    "moves": "F2 R L2 D' B' U F' L2 D' L B2 U2 D' R2 F2 D' B2 U F2 R2 U R2 D2 B2",
+    "cost": [
+     58,
+     22
+    ],
+    "solve_s": 0.22,
+    "wall_h": 11.47
+   },
+   "t22": {
+    "len": 20,
+    "moves": "F2 D2 L F2 B2 U' B D F L U B2 R2 D' R2 L2 B2 U' B2 L2",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 0.21,
+    "wall_h": 10.53,
+    "cost_unrestricted": [
+     40,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F2 D2 L F2 B2 U' B D F L U B2 R2 D' R2 L2 B2 U' B2 L2",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 0.23,
+    "wall_h": 10.53
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     46,
+     19
+    ],
+    "wall_h": 9.51,
+    "moves": "F' L B' L2 U D' F R2 F2 R' B' U' L2 F2 U' B2 U L2 D' B2 U'"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     46,
+     19
+    ],
+    "wall_h": 9.51,
+    "moves": "F' L B' L2 U D' F R2 F2 R' B' U' L2 F2 U' B2 U L2 D' B2 U'"
+   }
+  },
+  {
+   "seed": 602029,
+   "first": {
+    "len": 25,
+    "moves": "R2 B R' L2 F2 B D L U2 F U B2 R2 L2 D' L2 U' L2 D' F2 U B2 D' B2 D2",
+    "cost": [
+     60,
+     28
+    ],
+    "solve_s": 0.75,
+    "wall_h": 12.43
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U L2 F2 L' D L U2 F2 R' L2 F U2 B2 L2 U2 L2 D L2 D2 F2 D' R2",
+    "cost": [
+     54,
+     19
+    ],
+    "solve_s": 2.0,
+    "wall_h": 10.48,
+    "cost_unrestricted": [
+     42,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R' U2 F' D2 F D B U' B2 L' B' D2 F2 R2 U2 B2 U L2 B2 U",
+    "cost": [
+     52,
+     20
+    ],
+    "solve_s": 2.5,
+    "wall_h": 10.11
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.48,
+    "moves": "U L2 F2 L' D L U2 F2 R' L2 F U2 B2 L2 U2 L2 D L2 D2 F2 D' R2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.48,
+    "moves": "U L2 F2 L' D L U2 F2 R' L2 F U2 B2 L2 U2 L2 D L2 D2 F2 D' R2"
+   }
+  },
+  {
+   "seed": 602030,
+   "first": {
+    "len": 24,
+    "moves": "F R U2 F' U' F U2 F2 R B U R2 U B2 D' R2 F2 R2 L2 U' B2 U2 R2 F2",
+    "cost": [
+     60,
+     23
+    ],
+    "solve_s": 0.2,
+    "wall_h": 11.78
+   },
+   "t22": {
+    "len": 22,
+    "moves": "F R U2 F' U' F U2 F2 R B' D' R2 D2 L2 U' R2 F2 U' R2 D2 F2 D",
+    "cost": [
+     60,
+     18
+    ],
+    "solve_s": 0.2,
+    "wall_h": 11.0,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R U' L F R' L' F2 R' B' D R U2 B2 U' B2 R2 B2 U' L2 U",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 0.49,
+    "wall_h": 10.53
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     23
+    ],
+    "wall_h": 10.68,
+    "moves": "U' B U' L2 F2 D2 F' R2 U' L B' U D2 R2 U' B2 L2 U B2 L2 B2 D"
+   },
+   "best_wall": {
+    "len": 20,
+    "cost": [
+     54,
+     22
+    ],
+    "wall_h": 10.53,
+    "moves": "R U' L F R' L' F2 R' B' D R U2 B2 U' B2 R2 B2 U' L2 U"
+   }
+  },
+  {
+   "seed": 602031,
+   "first": {
+    "len": 24,
+    "moves": "R L2 F' D L B' U R2 F' L U F2 L2 D2 L2 D F2 B2 L2 F2 U' L2 U2 R2",
+    "cost": [
+     62,
+     24
+    ],
+    "solve_s": 0.34,
+    "wall_h": 12.09
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R B L' U R' U F2 L' D' F B' D' F2 U2 R2 U' F2 B2 U R2 F2 L2",
+    "cost": [
+     54,
+     19
+    ],
+    "solve_s": 0.71,
+    "wall_h": 10.48,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B' U2 L D2 L2 B' U' R2 F D2 L2 B D2 R2 D' R2 U F2 R2 D'",
+    "cost": [
+     54,
+     22
+    ],
+    "solve_s": 13.1,
+    "wall_h": 10.53
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.48,
+    "moves": "R B L' U R' U F2 L' D' F B' D' F2 U2 R2 U' F2 B2 U R2 F2 L2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     54,
+     19
+    ],
+    "wall_h": 10.48,
+    "moves": "R B L' U R' U F2 L' D' F B' D' F2 U2 R2 U' F2 B2 U R2 F2 L2"
+   }
+  },
+  {
+   "seed": 602032,
+   "first": {
+    "len": 22,
+    "moves": "B' D' B2 R L2 U' L' F U' F2 B2 L2 D L2 D2 B2 U' L2 F2 B2 U' R2",
+    "cost": [
+     52,
+     23
+    ],
+    "solve_s": 0.12,
+    "wall_h": 10.68
+   },
+   "t22": {
+    "len": 22,
+    "moves": "B' D' B2 R L2 U' L' F U' F2 B2 L2 D L2 D2 B2 U' L2 F2 B2 U' R2",
+    "cost": [
+     52,
+     23
+    ],
+    "solve_s": 0.1,
+    "wall_h": 10.68,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B' L D' R' U2 D R2 U F U' F2 D2 L2 U2 F2 R2 D F2 L2 D'",
+    "cost": [
+     50,
+     24
+    ],
+    "solve_s": 0.24,
+    "wall_h": 10.32
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     20
+    ],
+    "wall_h": 10.03,
+    "moves": "B' U2 D F2 R2 L U' R' B D' B2 D B2 L2 D2 B2 L2 U' B2 D' R2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     20
+    ],
+    "wall_h": 10.03,
+    "moves": "B' U2 D F2 R2 L U' R' B D' B2 D B2 L2 D2 B2 L2 U' B2 D' R2"
+   }
+  },
+  {
+   "seed": 602033,
+   "first": {
+    "len": 23,
+    "moves": "L' D B L U2 B R' L B U B2 D R2 B2 U R2 U' L2 F2 D R2 D R2",
+    "cost": [
+     62,
+     23
+    ],
+    "solve_s": 0.11,
+    "wall_h": 11.86
+   },
+   "t22": {
+    "len": 22,
+    "moves": "L' D B L U2 B R' L B' U2 F2 U F2 D2 R2 F2 U R2 D L2 D' B2",
+    "cost": [
+     56,
+     21
+    ],
+    "solve_s": 0.13,
+    "wall_h": 10.89,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 19,
+    "moves": "F B R F' R L' B2 U2 F' U R L U' F2 R2 D' R2 L2 F2",
+    "cost": [
+     44,
+     17
+    ],
+    "solve_s": 7.98,
+    "wall_h": 8.83
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     52,
+     23
+    ],
+    "wall_h": 10.55,
+    "moves": "U2 L' B D' F' R2 F' U L' F' D2 B2 D2 R2 U L2 F2 R2 B2 D B2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     52,
+     23
+    ],
+    "wall_h": 10.55,
+    "moves": "U2 L' B D' F' R2 F' U L' F' D2 B2 D2 R2 U L2 F2 R2 B2 D B2"
+   }
+  },
+  {
+   "seed": 602034,
+   "first": {
+    "len": 23,
+    "moves": "L' B L2 F' R B' R2 L' B L2 U' R2 F2 B2 U R2 F2 B2 D2 F2 D L2 U",
+    "cost": [
+     56,
+     22
+    ],
+    "solve_s": 0.51,
+    "wall_h": 11.13
+   },
+   "t22": {
+    "len": 22,
+    "moves": "L' D R' U2 B' U2 F' R L' F D' R2 D R2 D2 R2 F2 B2 D F2 U2 R2",
+    "cost": [
+     56,
+     20
+    ],
+    "solve_s": 0.7,
+    "wall_h": 10.79,
+    "cost_unrestricted": [
+     44,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B U' R U' R2 F' D2 B' U2 R B2 U2 D F2 D' L2 U' R2 L2 U",
+    "cost": [
+     50,
+     21
+    ],
+    "solve_s": 0.81,
+    "wall_h": 10.01
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     56,
+     20
+    ],
+    "wall_h": 10.79,
+    "moves": "L' D R' U2 B' U2 F' R L' F D' R2 D R2 D2 R2 F2 B2 D F2 U2 R2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     56,
+     20
+    ],
+    "wall_h": 10.79,
+    "moves": "L' D R' U2 B' U2 F' R L' F D' R2 D R2 D2 R2 F2 B2 D F2 U2 R2"
+   }
+  },
+  {
+   "seed": 602035,
+   "first": {
+    "len": 24,
+    "moves": "U L2 U F' R B' L U2 F' L U' B2 L2 D2 F2 U R2 F2 R2 F2 D' R2 U' B2",
+    "cost": [
+     58,
+     26
+    ],
+    "solve_s": 0.57,
+    "wall_h": 11.88
+   },
+   "t22": {
+    "len": 22,
+    "moves": "D2 F2 U2 R L D F D' B L U R2 U L2 F2 U L2 U2 F2 U B2 U",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 0.96,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R L' B' U' D R2 L U' D' L' B U2 R2 B2 U2 R2 D' R2 F2 U",
+    "cost": [
+     44,
+     18
+    ],
+    "solve_s": 1.47,
+    "wall_h": 9.07
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     54,
+     24
+    ],
+    "wall_h": 11.0,
+    "moves": "D2 F2 U2 R L D F D' B L' U F2 R2 U' D' B2 U' F2 U' R2 L2 B2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     54,
+     24
+    ],
+    "wall_h": 11.0,
+    "moves": "D2 F2 U2 R L D F D' B L' U F2 R2 U' D' B2 U' F2 U' R2 L2 B2"
+   }
+  },
+  {
+   "seed": 602036,
+   "first": {
+    "len": 24,
+    "moves": "U2 L D R L U2 B R U2 F U R2 U B2 U2 L2 U B2 D' L2 D R2 B2 D'",
+    "cost": [
+     62,
+     21
+    ],
+    "solve_s": 0.04,
+    "wall_h": 11.78
+   },
+   "t22": {
+    "len": 22,
+    "moves": "R L U D2 B U' F L B D' F U D2 F2 U F2 D' L2 U B2 U' R2",
+    "cost": [
+     56,
+     19
+    ],
+    "solve_s": 0.5,
+    "wall_h": 10.68,
+    "cost_unrestricted": [
+     44,
+     6
+    ]
+   },
+   "t20": {
+    "len": 19,
+    "moves": "R' L2 U' R B' U D2 F U2 L' F' R B2 R2 B2 D B2 U2 D'",
+    "cost": [
+     46,
+     16
+    ],
+    "solve_s": 7.47,
+    "wall_h": 8.94
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.61,
+    "moves": "U2 R' B' R' F U' R F U2 F' L F2 U' L2 F2 U B2 R2 D B2 U D2 R2"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     52,
+     21
+    ],
+    "wall_h": 10.61,
+    "moves": "U2 R' B' R' F U' R F U2 F' L F2 U' L2 F2 U B2 R2 D B2 U D2 R2"
+   }
+  },
+  {
+   "seed": 602037,
+   "first": {
+    "len": 21,
+    "moves": "D2 B L2 U' R B2 L B R2 F2 U' B2 R2 F2 B2 D R2 D L2 D L2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 0.28,
+    "wall_h": 10.66
+   },
+   "t22": {
+    "len": 21,
+    "moves": "D2 B L2 U' R B2 L B R2 F2 U' B2 R2 F2 B2 D R2 D L2 D L2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 0.21,
+    "wall_h": 10.66,
+    "cost_unrestricted": [
+     42,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "D2 B L2 U' R B2 L F2 B' R2 B2 U' F2 R2 D R2 D L2 D L2",
+    "cost": [
+     48,
+     21
+    ],
+    "solve_s": 0.3,
+    "wall_h": 9.8
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 20,
+    "cost": [
+     48,
+     21
+    ],
+    "wall_h": 9.8,
+    "moves": "D2 B L2 U' R B2 L F2 B' R2 B2 U' F2 R2 D R2 D L2 D L2"
+   },
+   "best_wall": {
+    "len": 20,
+    "cost": [
+     48,
+     21
+    ],
+    "wall_h": 9.8,
+    "moves": "D2 B L2 U' R B2 L F2 B' R2 B2 U' F2 R2 D R2 D L2 D L2"
+   }
+  },
+  {
+   "seed": 602038,
+   "first": {
+    "len": 23,
+    "moves": "U L F U B' U B2 D' R F2 D' L2 B2 U' B2 U L2 B2 L2 U' B2 U' L2",
+    "cost": [
+     62,
+     21
+    ],
+    "solve_s": 0.54,
+    "wall_h": 11.65
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U2 F2 B R' D R F2 B2 L F' L2 U B2 U2 L2 U B2 R2 U' F2 R2 D2",
+    "cost": [
+     54,
+     21
+    ],
+    "solve_s": 0.6,
+    "wall_h": 10.68,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "B2 R D B2 R' F2 D' R D F' B' R2 U2 F2 U F2 L2 U F2 U'",
+    "cost": [
+     54,
+     20
+    ],
+    "solve_s": 3.78,
+    "wall_h": 10.32
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     54,
+     21
+    ],
+    "wall_h": 10.68,
+    "moves": "U2 F2 B R' D R F2 B2 L F' L2 U B2 U2 L2 U B2 R2 U' F2 R2 D2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     54,
+     21
+    ],
+    "wall_h": 10.68,
+    "moves": "U2 F2 B R' D R F2 B2 L F' L2 U B2 U2 L2 U B2 R2 U' F2 R2 D2"
+   }
+  },
+  {
+   "seed": 602039,
+   "first": {
+    "len": 22,
+    "moves": "U B' D L F' B R' L' U' R F2 R2 B2 U L2 B2 U' R2 B2 U D2 R2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 0.03,
+    "wall_h": 10.79
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U B' D L F' B R' L' U' R F2 R2 B2 U L2 B2 U' R2 B2 U D2 R2",
+    "cost": [
+     52,
+     24
+    ],
+    "solve_s": 0.03,
+    "wall_h": 10.79,
+    "cost_unrestricted": [
+     42,
+     8
+    ]
+   },
+   "t20": {
+    "len": 18,
+    "moves": "U' F2 R2 U R' U2 B D L' U' F U' D F2 D L2 U2 R2",
+    "cost": [
+     46,
+     16
+    ],
+    "solve_s": 0.34,
+    "wall_h": 8.81
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 9.93,
+    "moves": "U B' D L F' B R' L' U' R' B2 D' B2 L2 U R2 U F2 D2 L2 B2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 9.93,
+    "moves": "U B' D L F' B R' L' U' R' B2 D' B2 L2 U R2 U F2 D2 L2 B2"
+   }
+  },
+  {
+   "seed": 602040,
+   "first": {
+    "len": 22,
+    "moves": "U' L' D B' D2 F R F R F2 L2 U' L2 U' F2 U F2 L2 B2 R2 U' R2",
+    "cost": [
+     60,
+     22
+    ],
+    "solve_s": 0.08,
+    "wall_h": 11.41
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U' L' D B' D2 F R F R F2 L2 U' L2 U' F2 U F2 L2 B2 R2 U' R2",
+    "cost": [
+     60,
+     22
+    ],
+    "solve_s": 0.09,
+    "wall_h": 11.41,
+    "cost_unrestricted": [
+     42,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R' F2 U2 R2 F' D2 F2 D F2 L F' R D F2 U R2 U' D2 B2 D",
+    "cost": [
+     54,
+     21
+    ],
+    "solve_s": 13.42,
+    "wall_h": 10.42
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.27,
+    "moves": "U D' R F2 R F B' R' B' R' L2 B2 U F2 D F2 B2 R2 B2 U2 D' F2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.27,
+    "moves": "U D' R F2 R F B' R' B' R' L2 B2 U F2 D F2 B2 R2 B2 U2 D' F2"
+   }
+  },
+  {
+   "seed": 602041,
+   "first": {
+    "len": 23,
+    "moves": "F2 L U2 R2 D F' L U' B L2 B2 D L2 D' L2 D F2 D2 F2 B2 L2 U' F2",
+    "cost": [
+     58,
+     28
+    ],
+    "solve_s": 0.14,
+    "wall_h": 11.96
+   },
+   "t22": {
+    "len": 22,
+    "moves": "F2 L U2 R2 D F' L U' B' D2 R2 F2 D B2 U R2 U' B2 D B2 R2 L2",
+    "cost": [
+     50,
+     19
+    ],
+    "solve_s": 0.14,
+    "wall_h": 10.06,
+    "cost_unrestricted": [
+     44,
+     9
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "F2 R' B2 D2 R' L' U F' R D' B U' L2 D' R2 F2 R2 B2 U' L2 D'",
+    "cost": [
+     52,
+     20
+    ],
+    "solve_s": 16.88,
+    "wall_h": 10.24
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 10.06,
+    "moves": "F2 L U2 R2 D F' L U' B' D2 R2 F2 D B2 U R2 U' B2 D B2 R2 L2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     50,
+     19
+    ],
+    "wall_h": 10.06,
+    "moves": "F2 L U2 R2 D F' L U' B' D2 R2 F2 D B2 U R2 U' B2 D B2 R2 L2"
+   }
+  },
+  {
+   "seed": 602042,
+   "first": {
+    "len": 23,
+    "moves": "R2 F' L2 D R' D B2 D' F D2 L2 D F2 L2 D R2 D' F2 D L2 B2 D2 L2",
+    "cost": [
+     56,
+     22
+    ],
+    "solve_s": 0.1,
+    "wall_h": 11.13
+   },
+   "t22": {
+    "len": 21,
+    "moves": "U' L2 F2 B2 U B' D B' L D' F U B2 U' F2 U F2 R2 D' F2 U2",
+    "cost": [
+     50,
+     21
+    ],
+    "solve_s": 1.03,
+    "wall_h": 10.14,
+    "cost_unrestricted": [
+     40,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R2 L2 D F R F2 R B2 R D' F D B2 R2 B2 R2 U F2 U' F2",
+    "cost": [
+     50,
+     20
+    ],
+    "solve_s": 1.31,
+    "wall_h": 9.9
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U' L2 F2 B2 U B' D B' L D' F U B2 U' F2 U F2 R2 D' F2 U2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     21
+    ],
+    "wall_h": 10.14,
+    "moves": "U' L2 F2 B2 U B' D B' L D' F U B2 U' F2 U F2 R2 D' F2 U2"
+   }
+  },
+  {
+   "seed": 602043,
+   "first": {
+    "len": 23,
+    "moves": "U D' F L' U2 B' D F2 B' L F2 U' F2 U' R2 U2 F2 U B2 D R2 D' R2",
+    "cost": [
+     56,
+     26
+    ],
+    "solve_s": 0.03,
+    "wall_h": 11.54
+   },
+   "t22": {
+    "len": 21,
+    "moves": "U' R2 B' D R' F2 D R2 L2 B L B2 U2 B2 L2 D L2 F2 L2 F2 D",
+    "cost": [
+     50,
+     23
+    ],
+    "solve_s": 0.22,
+    "wall_h": 10.35,
+    "cost_unrestricted": [
+     40,
+     8
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "U' R2 B' D R' F2 D R2 L2 B L B2 U2 B2 L2 D L2 F2 L2 F2 D",
+    "cost": [
+     50,
+     23
+    ],
+    "solve_s": 11.99,
+    "wall_h": 10.35
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     50,
+     23
+    ],
+    "wall_h": 10.35,
+    "moves": "U' R2 B' D R' F2 D R2 L2 B L B2 U2 B2 L2 D L2 F2 L2 F2 D"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     50,
+     23
+    ],
+    "wall_h": 10.35,
+    "moves": "U' R2 B' D R' F2 D R2 L2 B L B2 U2 B2 L2 D L2 F2 L2 F2 D"
+   }
+  },
+  {
+   "seed": 602044,
+   "first": {
+    "len": 22,
+    "moves": "B D2 R F' B2 R B L' F U2 R2 U B2 U F2 B2 U' D2 B2 U' F2 L2",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 0.03,
+    "wall_h": 11.1
+   },
+   "t22": {
+    "len": 22,
+    "moves": "B D2 R F' B2 R B L' F U2 R2 U B2 U F2 B2 U' D2 B2 U' F2 L2",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 0.03,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     7
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "B' D R2 D B D F D' R' L' F' R2 D L2 F2 U' F2 U F2 U2 R2",
+    "cost": [
+     50,
+     24
+    ],
+    "solve_s": 20.58,
+    "wall_h": 10.45
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 23,
+    "cost": [
+     52,
+     24
+    ],
+    "wall_h": 10.92,
+    "moves": "U F' B' R B L U2 R2 U R2 F B2 D L2 F2 R2 D2 B2 U' F2 B2 R2 D"
+   },
+   "best_wall": {
+    "len": 23,
+    "cost": [
+     52,
+     24
+    ],
+    "wall_h": 10.92,
+    "moves": "U F' B' R B L U2 R2 U R2 F B2 D L2 F2 R2 D2 B2 U' F2 B2 R2 D"
+   }
+  },
+  {
+   "seed": 602045,
+   "first": {
+    "len": 23,
+    "moves": "U' F' B2 L' U2 B' D2 L B U' L2 F2 L2 U' B2 R2 U2 L2 D' B2 U' B2 L2",
+    "cost": [
+     54,
+     23
+    ],
+    "solve_s": 0.43,
+    "wall_h": 11.02
+   },
+   "t22": {
+    "len": 21,
+    "moves": "U' F' B2 L' U2 B' D2 L B' R2 L2 U' F2 R2 U' R2 D' R2 L2 B2 U'",
+    "cost": [
+     48,
+     22
+    ],
+    "solve_s": 0.5,
+    "wall_h": 10.03,
+    "cost_unrestricted": [
+     40,
+     7
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "U' D2 B2 L F D' B R' U2 L2 D' B' U2 B2 R2 D F2 B2 D L2",
+    "cost": [
+     44,
+     17
+    ],
+    "solve_s": 8.14,
+    "wall_h": 8.97
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     48,
+     22
+    ],
+    "wall_h": 10.03,
+    "moves": "U' F' B2 L' U2 B' D2 L B' R2 L2 U' F2 R2 U' R2 D' R2 L2 B2 U'"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     48,
+     22
+    ],
+    "wall_h": 10.03,
+    "moves": "U' F' B2 L' U2 B' D2 L B' R2 L2 U' F2 R2 U' R2 D' R2 L2 B2 U'"
+   }
+  },
+  {
+   "seed": 602046,
+   "first": {
+    "len": 22,
+    "moves": "U' F' U2 R D2 F R L B2 U2 R2 D F2 D L2 D2 R2 U' B2 L2 D L2",
+    "cost": [
+     50,
+     16
+    ],
+    "solve_s": 0.13,
+    "wall_h": 9.75
+   },
+   "t22": {
+    "len": 22,
+    "moves": "U' F' U2 R D2 F R L B2 U2 R2 D F2 D L2 D2 R2 U' B2 L2 D L2",
+    "cost": [
+     50,
+     16
+    ],
+    "solve_s": 0.13,
+    "wall_h": 9.75,
+    "cost_unrestricted": [
+     42,
+     9
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "R' F' R U2 L D' R2 F2 U2 L' B L' D' R2 B2 R2 L2 U B2 R2",
+    "cost": [
+     50,
+     23
+    ],
+    "solve_s": 26.23,
+    "wall_h": 10.22
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 21,
+    "cost": [
+     48,
+     18
+    ],
+    "wall_h": 9.62,
+    "moves": "U' F' U2 R D2 F R L' U B2 U D2 F2 R2 U' F2 R2 U2 R2 D' L2"
+   },
+   "best_wall": {
+    "len": 21,
+    "cost": [
+     48,
+     18
+    ],
+    "wall_h": 9.62,
+    "moves": "U' F' U2 R D2 F R L' U B2 U D2 F2 R2 U' F2 R2 U2 R2 D' L2"
+   }
+  },
+  {
+   "seed": 602047,
+   "first": {
+    "len": 23,
+    "moves": "D2 F' R B D' L2 D2 F R F2 U F2 B2 L2 F2 D F2 D' B2 U2 L2 U L2",
+    "cost": [
+     62,
+     24
+    ],
+    "solve_s": 0.08,
+    "wall_h": 11.96
+   },
+   "t22": {
+    "len": 22,
+    "moves": "D2 F' R B D' L2 D2 F R' F2 U2 B2 D' B2 U' F2 L2 U' L2 F2 U' R2",
+    "cost": [
+     60,
+     24
+    ],
+    "solve_s": 0.09,
+    "wall_h": 11.62,
+    "cost_unrestricted": [
+     44,
+     9
+    ]
+   },
+   "t20": {
+    "len": 21,
+    "moves": "B R D' B D F' R L2 U B2 L B2 U B2 U F2 B2 R2 F2 D' F2",
+    "cost": [
+     56,
+     25
+    ],
+    "solve_s": 20.83,
+    "wall_h": 11.18
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     46,
+     21
+    ],
+    "wall_h": 9.85,
+    "moves": "D R' F' D' B2 D B L F2 L' U' R2 U2 B2 D' F2 R2 L2 D' F2 B2 D'"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     46,
+     21
+    ],
+    "wall_h": 9.85,
+    "moves": "D R' F' D' B2 D B L F2 L' U' R2 U2 B2 D' F2 R2 L2 D' F2 B2 D'"
+   }
+  },
+  {
+   "seed": 602048,
+   "first": {
+    "len": 24,
+    "moves": "U' F2 D2 B' L B R F L U' R2 U' L2 D' L2 U R2 U' L2 D2 F2 U' F2 U",
+    "cost": [
+     60,
+     28
+    ],
+    "solve_s": 0.27,
+    "wall_h": 12.3
+   },
+   "t22": {
+    "len": 21,
+    "moves": "U R' D2 L' D2 L' F' L2 B' L U' L2 B2 R2 D' B2 U' B2 D' R2 D'",
+    "cost": [
+     56,
+     22
+    ],
+    "solve_s": 0.75,
+    "wall_h": 10.87,
+    "cost_unrestricted": [
+     40,
+     6
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "F L' U R U' F' B' D L2 U' L U D' B2 D' L2 U2 D' F2 R2",
+    "cost": [
+     48,
+     21
+    ],
+    "solve_s": 1.77,
+    "wall_h": 9.8
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     54,
+     21
+    ],
+    "wall_h": 10.68,
+    "moves": "R B U' B' L' U2 F' B' D L D' F2 B2 D2 R2 U' R2 F2 U L2 B2 L2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     54,
+     21
+    ],
+    "wall_h": 10.68,
+    "moves": "R B U' B' L' U2 F' B' D L D' F2 B2 D2 R2 U' R2 F2 U L2 B2 L2"
+   }
+  },
+  {
+   "seed": 602049,
+   "first": {
+    "len": 24,
+    "moves": "F2 D F R U' D' B U2 L U2 D B2 R2 D' F2 R2 L2 U L2 D' B2 R2 L2 U",
+    "cost": [
+     58,
+     30
+    ],
+    "solve_s": 0.91,
+    "wall_h": 12.3
+   },
+   "t22": {
+    "len": 22,
+    "moves": "B2 U F L U' D' B D2 R U2 R2 F2 R2 D' L2 U' R2 D R2 U' F2 U",
+    "cost": [
+     56,
+     23
+    ],
+    "solve_s": 1.26,
+    "wall_h": 11.1,
+    "cost_unrestricted": [
+     44,
+     8
+    ]
+   },
+   "t20": {
+    "len": 20,
+    "moves": "U D2 B U2 L2 F D B' R L U' L' D2 R2 U2 B2 R2 F2 U' L2",
+    "cost": [
+     48,
+     17
+    ],
+    "solve_s": 2.91,
+    "wall_h": 9.38
+   },
+   "n_alternatives": 20,
+   "n_alt_planned": 20,
+   "best_handoffs": {
+    "len": 22,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.37,
+    "moves": "U2 L U B' D F2 D F' D R' U F2 R2 U' L2 U' R2 U R2 U2 F2 B2"
+   },
+   "best_wall": {
+    "len": 22,
+    "cost": [
+     52,
+     20
+    ],
+    "wall_h": 10.37,
+    "moves": "U2 L U B' D F2 D F' D R' U F2 R2 U' L2 U' R2 U R2 U2 F2 B2"
+   }
+  }
+ ]
+}

@@ -1,0 +1,3440 @@
+{
+ "meta": {
+  "N": 100,
+  "seed0": 601000,
+  "scramble_len": 30,
+  "build_s": 3.5766918200001783,
+  "table_stats": {
+   "move_tables_s": 0.357,
+   "build_s": 3.568,
+   "max_depth": {
+    "p1_twist_slice": 9,
+    "p1_flip_slice": 9,
+    "p2_cperm_sperm": 14,
+    "p2_udep_sperm": 12
+   }
+  },
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "configs": {
+   "first": {
+    "max_length": 30,
+    "timeout_s": 30.0
+   },
+   "t22_10s": {
+    "max_length": 30,
+    "target_length": 22,
+    "timeout_s": 10.0
+   },
+   "t20_30s": {
+    "max_length": 30,
+    "target_length": 20,
+    "timeout_s": 30.0
+   }
+  },
+  "peak_rss_mb": 95.69921875
+ },
+ "rows": [
+  {
+   "seed": 601000,
+   "scramble": "F2 D' B' L2 F R2 U B' U F2 D' L' R' U2 L2 B2 D2 R L2 D2 B' U2 L2 F' B U F' B R2 B",
+   "first": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.025,
+    "timed_out": false,
+    "nodes": 1089,
+    "verified": true,
+    "moves": "B' U' F L2 D' F' U' L' F U R2 D F2 U2 B2 D' F2 D L2 U F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.028,
+    "timed_out": false,
+    "nodes": 1089,
+    "verified": true,
+    "moves": "B' U' F L2 D' F' U' L' F U R2 D F2 U2 B2 D' F2 D L2 U F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.153,
+    "timed_out": false,
+    "nodes": 11113,
+    "verified": true,
+    "moves": "L2 B2 D R' B' D F2 L2 D F L2 U' F2 U' L2 U L2 B2 U2 R2"
+   }
+  },
+  {
+   "seed": 601001,
+   "scramble": "B' F U2 B' D2 R L2 D U2 B F' U B2 L R F2 L B D' L2 F' R' L' D' B2 F2 L R' F2 B",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.081,
+    "timed_out": false,
+    "nodes": 9541,
+    "verified": true,
+    "moves": "U' B' L' U2 R2 F D B' U' B U2 F2 U B2 U2 R2 D' L2 U B2 U' F2 R2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.371,
+    "timed_out": false,
+    "nodes": 53394,
+    "verified": true,
+    "moves": "R2 U' L F R2 B D' R' U2 R' U R2 U' F2 U2 F2 B2 U' R2 U' L2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.789,
+    "timed_out": false,
+    "nodes": 142690,
+    "verified": true,
+    "moves": "F D L B' L2 F2 R F L D R' L2 F2 B2 U' B2 U2 D' F2 U'"
+   }
+  },
+  {
+   "seed": 601002,
+   "scramble": "U' F2 L R U B U B' D2 U2 R2 B2 F' U2 F' R' F U' R' U' B' L' D' L B2 F' L B2 R B2",
+   "first": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.027,
+    "timed_out": false,
+    "nodes": 1281,
+    "verified": true,
+    "moves": "U' F2 B2 U' F2 B L F' B R U' L2 F2 D2 L2 B2 U' R2 D' R2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.028,
+    "timed_out": false,
+    "nodes": 1281,
+    "verified": true,
+    "moves": "U' F2 B2 U' F2 B L F' B R U' L2 F2 D2 L2 B2 U' R2 D' R2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.969,
+    "timed_out": false,
+    "nodes": 49786,
+    "verified": true,
+    "moves": "F' U' B' L D2 F B L D' B2 L B2 D L2 B2 U2 F2 U' R2 U2"
+   }
+  },
+  {
+   "seed": 601003,
+   "scramble": "R D2 R2 U R' D F' B U D2 R U2 F' U2 R' B U' R2 F R L2 F' L' B2 D2 B2 D2 L' U2 B2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 0.551,
+    "timed_out": false,
+    "nodes": 49295,
+    "verified": true,
+    "moves": "R2 D' R F R L2 D B U2 B2 U L2 U' F2 U2 F2 R2 D' F2 D2 R2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 0.332,
+    "timed_out": false,
+    "nodes": 49295,
+    "verified": true,
+    "moves": "R2 D' R F R L2 D B U2 B2 U L2 U' F2 U2 F2 R2 D' F2 D2 R2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.454,
+    "timed_out": false,
+    "nodes": 143526,
+    "verified": true,
+    "moves": "R B2 R F R L2 F2 B U B2 R U F2 L2 U2 L2 F2 U' L2 F2"
+   }
+  },
+  {
+   "seed": 601004,
+   "scramble": "R' B' U' R B U' D' B' F L B' U2 B U D B2 F2 R' D R' U' B2 R' U B' L B2 U' B L'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.348,
+    "timed_out": false,
+    "nodes": 36522,
+    "verified": true,
+    "moves": "U F B2 R B U2 D F2 R' B L2 F2 U2 F2 D' L2 U' B2 D2 L2 U L2 D' B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 1.354,
+    "timed_out": false,
+    "nodes": 128345,
+    "verified": true,
+    "moves": "R' D F2 D B R L2 F2 D' B R D' R2 U' L2 D' F2 D' L2 U F2 D2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 17.154,
+    "timed_out": false,
+    "nodes": 1218350,
+    "verified": true,
+    "moves": "R2 D2 B' D2 R' U' B2 L F R L F' U L2 U' F2 D R2 D' B2 U'"
+   }
+  },
+  {
+   "seed": 601005,
+   "scramble": "U' B' L2 U F' B2 L U' F' U' B D2 F L R2 D F R F' L' R' U' L2 R2 D2 U2 F' L' B L2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.016,
+    "timed_out": false,
+    "nodes": 1962,
+    "verified": true,
+    "moves": "R2 B2 L2 U' L B' L' U F U F2 U' B2 U' R2 D2 F2 D L2 F2 D' F2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.023,
+    "timed_out": false,
+    "nodes": 3721,
+    "verified": true,
+    "moves": "R2 B' R' F' U' F R L2 F R2 U F2 D' R2 F2 U2 R2 B2 D L2 D B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 11.667,
+    "timed_out": false,
+    "nodes": 903759,
+    "verified": true,
+    "moves": "U' B2 L F' L' B D F' L2 F U' B U2 R2 U B2 U' L2 F2 D"
+   }
+  },
+  {
+   "seed": 601006,
+   "scramble": "L' D F2 R2 D L B2 R' U2 B' U L' F L U R L2 U' F' L F B2 U L F B' L F2 U2 B'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.161,
+    "timed_out": false,
+    "nodes": 26203,
+    "verified": true,
+    "moves": "D F2 R B2 D2 L' B U R F2 U2 L2 D' F2 L2 U' R2 B2 D2 F2 D' F2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.169,
+    "timed_out": false,
+    "nodes": 26717,
+    "verified": true,
+    "moves": "D F2 R B2 D2 L' B U R' U2 L2 B2 D F2 L2 D' F2 D2 L2 U F2 U"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 24.383,
+    "timed_out": false,
+    "nodes": 1589324,
+    "verified": true,
+    "moves": "F2 D F2 B' L' B2 D B D R2 D R U2 R2 B2 D2 B2 R2 U B2 U'"
+   }
+  },
+  {
+   "seed": 601007,
+   "scramble": "U' L B' D L' R2 B2 U2 F2 D2 B' F2 L2 D2 B2 D2 L B D2 F2 R' D' L2 B U B R' L' D R'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.089,
+    "timed_out": false,
+    "nodes": 10828,
+    "verified": true,
+    "moves": "R U R B D' R2 F' D B2 L U2 L2 U2 F2 D L2 D R2 U B2 L2 F2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.188,
+    "timed_out": false,
+    "nodes": 25616,
+    "verified": true,
+    "moves": "D2 L U2 F U B2 D2 R F' L' U' F2 B2 R2 D' B2 U F2 B2 U D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 15.448,
+    "timed_out": false,
+    "nodes": 986391,
+    "verified": true,
+    "moves": "D2 L U2 F U B2 D2 R F' L' U' F2 B2 R2 D' B2 U F2 B2 U D"
+   }
+  },
+  {
+   "seed": 601008,
+   "scramble": "B2 L2 B' L D2 L B U2 L' F2 U D2 B F R2 L' F' L2 U2 F2 D' L2 D L F' D2 L F' D' U2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.18,
+    "timed_out": false,
+    "nodes": 23960,
+    "verified": true,
+    "moves": "U' F R2 F' D' L' B R U B D' F2 U2 L2 F2 U B2 U L2 U F2 L2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.253,
+    "timed_out": false,
+    "nodes": 37123,
+    "verified": true,
+    "moves": "D' L F2 L' U' L' B R U B D' F2 B2 L2 F2 U R2 D' R2 B2 U F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 18,
+    "p1": 12,
+    "s": 5.741,
+    "timed_out": false,
+    "nodes": 430516,
+    "verified": true,
+    "moves": "R D' F2 D' F U' F D' L' U' F' R U2 L2 U' F2 U F2"
+   }
+  },
+  {
+   "seed": 601009,
+   "scramble": "U D B' R F2 B' L2 F' D L' B2 R2 L' F' D2 U2 F R2 L F R' D2 R F R2 B D2 L2 B2 R2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.072,
+    "timed_out": false,
+    "nodes": 13596,
+    "verified": true,
+    "moves": "R B' R2 L U2 B L2 U F U2 R2 D2 B2 D' B2 U F2 L2 F2 D' F2 L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.099,
+    "timed_out": false,
+    "nodes": 13596,
+    "verified": true,
+    "moves": "R B' R2 L U2 B L2 U F U2 R2 D2 B2 D' B2 U F2 L2 F2 D' F2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.044,
+    "timed_out": false,
+    "nodes": 86474,
+    "verified": true,
+    "moves": "R B' L B U2 B' U R2 B L2 F U' L2 U' R2 U' L2 U F2 D"
+   }
+  },
+  {
+   "seed": 601010,
+   "scramble": "D2 F' U2 D F B2 U' F U2 D' R2 D2 L R U L' F' B U' D2 F' R L' F R2 U2 L2 B' R D",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.156,
+    "timed_out": false,
+    "nodes": 20459,
+    "verified": true,
+    "moves": "U' D' L B' R U2 F' D2 R B U F2 U' B2 R2 U' F2 R2 L2 U L2 U' F2 U R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.41,
+    "timed_out": false,
+    "nodes": 52367,
+    "verified": true,
+    "moves": "D2 R2 U L' D F' R' L2 B' L' U' B2 U F2 D' B2 L2 D2 L2 U L2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 10.523,
+    "timed_out": false,
+    "nodes": 720575,
+    "verified": true,
+    "moves": "R' U2 F' U' R2 F B L2 U' L2 D2 R D B2 U' F2 U2 L2 D L2"
+   }
+  },
+  {
+   "seed": 601011,
+   "scramble": "R F' U D' L2 B' L2 F2 U R2 U L B L2 U' R' F2 B R2 U2 F' U' F2 D B F' D B U B",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.321,
+    "timed_out": false,
+    "nodes": 50226,
+    "verified": true,
+    "moves": "U L' U' F D' B' L U2 F' R U F2 B2 U' L2 D F2 D' F2 L2 D' F2 U B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.513,
+    "timed_out": false,
+    "nodes": 74138,
+    "verified": true,
+    "moves": "L' F2 D' F' B' R' L2 D' F2 L' B2 D2 F2 D' L2 F2 L2 U R2 U F2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 16.185,
+    "timed_out": false,
+    "nodes": 1229177,
+    "verified": true,
+    "moves": "U2 L' D R2 F' U2 R' L' U' B R U D' R2 L2 U' L2 D' F2 R2 D"
+   }
+  },
+  {
+   "seed": 601012,
+   "scramble": "U2 R U F' R2 U2 R2 L U2 D L2 B2 D2 R U2 D2 L' B' L2 D' R' B2 D B2 R2 B' R' D L F'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.125,
+    "timed_out": false,
+    "nodes": 20128,
+    "verified": true,
+    "moves": "F B2 U' L D2 F' D' B U L F2 R2 B2 D' R2 B2 D' F2 U' B2 R2 D' L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.616,
+    "timed_out": false,
+    "nodes": 71607,
+    "verified": true,
+    "moves": "D F R' D2 F D L F' L' F2 B' U D R2 D R2 F2 U B2 D F2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 18,
+    "p1": 12,
+    "s": 6.472,
+    "timed_out": false,
+    "nodes": 514886,
+    "verified": true,
+    "moves": "D2 F D R' F L' D' R' U2 B R F L2 D' L2 D2 R2 U"
+   }
+  },
+  {
+   "seed": 601013,
+   "scramble": "B' L U' D B2 D B' U2 R2 D' R2 B2 R2 L2 D' F2 L2 D2 U R' F U' R U B2 U2 F U R2 L'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 0.942,
+    "timed_out": false,
+    "nodes": 144403,
+    "verified": true,
+    "moves": "L F2 U B2 D2 B R D F U' R2 U2 D R2 U2 F2 L2 B2 R2 D' L2 U2 R2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 1.132,
+    "timed_out": false,
+    "nodes": 156312,
+    "verified": true,
+    "moves": "L B2 D' B2 D2 B U L F L2 U2 B2 U' B2 U2 L2 D' R2 D2 L2 F2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 1.132,
+    "timed_out": false,
+    "nodes": 160779,
+    "verified": true,
+    "moves": "R2 L F2 U B2 D2 B R D F U B2 R2 F2 B2 U D2 L2 D' R2"
+   }
+  },
+  {
+   "seed": 601014,
+   "scramble": "D' U' L' B F2 L' U B2 R' F2 L2 F' R2 F' L U R B' R' L' D' U' R F2 L B L' R2 U' D'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.483,
+    "timed_out": false,
+    "nodes": 62659,
+    "verified": true,
+    "moves": "R2 D2 R2 F' R' B L F' R U L2 U R2 D' B2 L2 D' R2 U2 L2 U' B2 D2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.706,
+    "timed_out": false,
+    "nodes": 83727,
+    "verified": true,
+    "moves": "R2 D2 R2 F' R' B L F' R' D' R2 F2 U2 B2 D2 R2 L2 D' L2 U F2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.883,
+    "timed_out": false,
+    "nodes": 117602,
+    "verified": true,
+    "moves": "U2 D' F' R B' R2 D R D' L' F U D F2 B2 R2 U' D2 F2 D'"
+   }
+  },
+  {
+   "seed": 601015,
+   "scramble": "L U' R2 D U' L' U' D' R B' F U R' F' R2 D F D' F' D' R' D F2 D' B' U L' D B' R2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.188,
+    "timed_out": false,
+    "nodes": 28318,
+    "verified": true,
+    "moves": "R D R' B' L' U' R2 B2 L' B U L2 F2 L2 B2 D' F2 R2 U2 F2 R2 U2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.596,
+    "timed_out": false,
+    "nodes": 85153,
+    "verified": true,
+    "moves": "B' U2 D R L2 D R2 F' D L' U D' F2 U F2 U2 R2 F2 U' F2 B2 U"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 18.422,
+    "timed_out": false,
+    "nodes": 1213247,
+    "verified": true,
+    "moves": "B' R2 U2 D' F' R' L2 F D2 L' U' F2 U' R2 D2 F2 L2 B2 U F2 D'"
+   }
+  },
+  {
+   "seed": 601016,
+   "scramble": "F L D L' R2 U F B2 D R' U2 F' D2 B2 F' U2 L' F2 R' D' B' D' L U' F' L D2 U2 L2 F2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.358,
+    "timed_out": false,
+    "nodes": 55954,
+    "verified": true,
+    "moves": "U B2 D' B' L U' L2 F R' B U2 R2 B2 L2 U' F2 D' R2 U R2 F2 U2 F2 B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.549,
+    "timed_out": false,
+    "nodes": 81017,
+    "verified": true,
+    "moves": "R F2 D' R L D F' D B' L' D F2 U2 B2 D B2 U F2 B2 R2 U' F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 30.012,
+    "timed_out": true,
+    "nodes": 2179072,
+    "verified": true,
+    "moves": "F U L' B' R' B R U' R' B' L' B2 R2 U' L2 U D2 L2 D' R2 D'"
+   }
+  },
+  {
+   "seed": 601017,
+   "scramble": "D2 F' L' R2 B L2 U B2 D L2 D' L B2 R2 U2 L' D U2 L' D F D' R2 L' U' L2 R' U B2 L'",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.414,
+    "timed_out": false,
+    "nodes": 66987,
+    "verified": true,
+    "moves": "U F B U2 R' F U R' U2 L U R2 L2 U' B2 D' R2 L2 F2 U L2 D' B2 L2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.898,
+    "timed_out": false,
+    "nodes": 139596,
+    "verified": true,
+    "moves": "F L' F' B' L' U' L2 B R' F' R2 U L2 U' R2 B2 L2 F2 L2 U' R2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 13.314,
+    "timed_out": false,
+    "nodes": 1065136,
+    "verified": true,
+    "moves": "F' L2 B' R2 F L D' L2 B' R U2 F U2 L2 U' R2 U2 R2 F2 D' L2"
+   }
+  },
+  {
+   "seed": 601018,
+   "scramble": "B L U' R F L' R B' L F B U' F2 R D L2 B L' F2 L' D F U2 D2 R L2 F D U2 B",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.27,
+    "timed_out": false,
+    "nodes": 39180,
+    "verified": true,
+    "moves": "D' F' D' R U F' R L' D' B R2 D L2 F2 D' B2 D R2 U' R2 D F2 B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 12,
+    "s": 2.477,
+    "timed_out": false,
+    "nodes": 241306,
+    "verified": true,
+    "moves": "U' F2 D F' R2 L' U' D F R' D2 B' L2 U F2 D' L2 U F2 R2 U F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 2.929,
+    "timed_out": false,
+    "nodes": 264014,
+    "verified": true,
+    "moves": "U' L' U2 D B2 U F' L U2 B U2 L' U' D B2 U R2 D L2 D'"
+   }
+  },
+  {
+   "seed": 601019,
+   "scramble": "D B' F U2 B' R2 D L U R' L' B2 F' U2 L B F' L B F2 L' U2 B U' R2 U B2 R' U D2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.024,
+    "timed_out": false,
+    "nodes": 3351,
+    "verified": true,
+    "moves": "U' F L' B2 D' R F' U' L2 B R2 U' L2 U2 B2 U' F2 D F2 B2 D B2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.565,
+    "timed_out": false,
+    "nodes": 52826,
+    "verified": true,
+    "moves": "R' B2 D' L2 F' U B U' L D R' F2 U2 F2 D2 R2 U' B2 R2 F2 B2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 14.208,
+    "timed_out": false,
+    "nodes": 1121065,
+    "verified": true,
+    "moves": "D L U' R U2 R2 L D2 F B R' B2 U' R2 B2 R2 U2 B2 L2 U2 F2"
+   }
+  },
+  {
+   "seed": 601020,
+   "scramble": "F2 D B' U' B' D F2 U2 D R' F2 D U' R' F' D' B D2 F D2 L B2 L2 D' R2 F2 L2 R D' F'",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.041,
+    "timed_out": false,
+    "nodes": 5017,
+    "verified": true,
+    "moves": "F B U' B' L D F2 L D R F2 U2 L2 F2 B2 U B2 D' L2 U' R2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.048,
+    "timed_out": false,
+    "nodes": 5017,
+    "verified": true,
+    "moves": "F B U' B' L D F2 L D R F2 U2 L2 F2 B2 U B2 D' L2 U' R2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.019,
+    "timed_out": false,
+    "nodes": 84114,
+    "verified": true,
+    "moves": "B' L D R' D2 F' U2 L' F U' B' D2 F2 D2 L2 U' F2 B2 U' B2"
+   }
+  },
+  {
+   "seed": 601021,
+   "scramble": "B' U R' B' R L2 U2 R' U2 B2 U R' B2 F2 U2 R' U F B' L' R B' U L F' D F2 R2 D B",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 11,
+    "s": 0.092,
+    "timed_out": false,
+    "nodes": 10844,
+    "verified": true,
+    "moves": "U2 R U' L F U D' R' L' D' B U L2 D' R2 U B2 D' B2 D L2 U F2 R2 U'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 12,
+    "s": 3.923,
+    "timed_out": false,
+    "nodes": 362541,
+    "verified": true,
+    "moves": "R D2 B' U2 L D B U' B R' D B U B2 U2 D R2 L2 F2 D' B2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 12.309,
+    "timed_out": false,
+    "nodes": 1023717,
+    "verified": true,
+    "moves": "D R' B D' B2 D' L2 F2 L2 B U L' D2 F2 R2 F2 R2 B2 U2 D B2"
+   }
+  },
+  {
+   "seed": 601022,
+   "scramble": "U' F B' R' U' B2 R U' B' F' D2 U L2 U2 D L2 U2 L' F2 U F L B2 R2 F' R2 L U2 B D",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.029,
+    "timed_out": false,
+    "nodes": 2999,
+    "verified": true,
+    "moves": "U' D2 F L D' B' D B2 U' L U R2 F2 D' L2 B2 R2 L2 D' F2 U R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.226,
+    "timed_out": false,
+    "nodes": 36108,
+    "verified": true,
+    "moves": "R' U' L2 D' F' R2 D2 R2 B R U' L2 D F2 D2 B2 D B2 U R2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 18,
+    "p1": 11,
+    "s": 0.905,
+    "timed_out": false,
+    "nodes": 88118,
+    "verified": true,
+    "moves": "R' U D B' D2 R2 F U2 R2 F' L U B2 D2 B2 U' B2 R2"
+   }
+  },
+  {
+   "seed": 601023,
+   "scramble": "D U2 L2 D F D' L2 D2 L' B' R2 B2 U' L B U' R2 B R2 L' B' U2 R D F U R D R2 D",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.06,
+    "timed_out": false,
+    "nodes": 8378,
+    "verified": true,
+    "moves": "F U L2 U B2 R U L2 B L U2 L2 U' R2 U B2 U' B2 L2 D' L2 U' R2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.177,
+    "timed_out": false,
+    "nodes": 30972,
+    "verified": true,
+    "moves": "F R F2 U' B U2 D' B' D2 R B2 U' L2 U' F2 U D2 L2 U' F2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 15.555,
+    "timed_out": false,
+    "nodes": 1207117,
+    "verified": true,
+    "moves": "F R F2 U' B U2 D' B' D2 R B2 U' L2 U' F2 U D2 L2 U' F2 U'"
+   }
+  },
+  {
+   "seed": 601024,
+   "scramble": "R B' D' R' F L U2 D' R2 L D2 L R F D2 L D R U' L F2 U2 D2 R2 L2 D2 B2 L' B2 L",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.005,
+    "timed_out": false,
+    "nodes": 584,
+    "verified": true,
+    "moves": "U F' U' L U F2 R' B' L U2 F2 L2 U2 R2 U F2 U B2 U' L2 D L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.004,
+    "timed_out": false,
+    "nodes": 584,
+    "verified": true,
+    "moves": "U F' U' L U F2 R' B' L U2 F2 L2 U2 R2 U F2 U B2 U' L2 D L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 18.671,
+    "timed_out": false,
+    "nodes": 1352203,
+    "verified": true,
+    "moves": "R B U F R2 B' L U B R' B2 U F2 D B2 U R2 D L2 B2 D"
+   }
+  },
+  {
+   "seed": 601025,
+   "scramble": "B2 L2 U B2 D2 F D B R D U2 B' R F' R' B' F2 L R' F' R B' U' D' R2 F R' B2 F' R",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.145,
+    "timed_out": false,
+    "nodes": 21892,
+    "verified": true,
+    "moves": "U2 L2 F2 L B L F B R D2 R2 B2 D' F2 D' R2 F2 U2 R2 D B2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.157,
+    "timed_out": false,
+    "nodes": 21892,
+    "verified": true,
+    "moves": "U2 L2 F2 L B L F B R D2 R2 B2 D' F2 D' R2 F2 U2 R2 D B2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.464,
+    "timed_out": false,
+    "nodes": 54559,
+    "verified": true,
+    "moves": "L2 F U' L F U' F' R2 F2 R' U2 D R2 L2 B2 D' B2 D' L2 D2"
+   }
+  },
+  {
+   "seed": 601026,
+   "scramble": "R' D B2 R L2 F' L B2 L2 R2 D2 U' L2 B L F2 D2 L B' D F' B2 U2 R' L2 F2 R2 L2 F2 R'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.337,
+    "timed_out": false,
+    "nodes": 51061,
+    "verified": true,
+    "moves": "B2 L F' D' R U2 F U B U B2 D2 B2 R2 D2 L2 D L2 U F2 L2 B2 L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.491,
+    "timed_out": false,
+    "nodes": 78933,
+    "verified": true,
+    "moves": "B2 L F' D' R D2 B U F U L2 D' B2 D F2 R2 U L2 D2 R2 D F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 16.478,
+    "timed_out": false,
+    "nodes": 1271540,
+    "verified": true,
+    "moves": "B2 R L' B' D' F' U' B2 D2 F' R' B2 L2 D F2 D F2 D B2 D' L2"
+   }
+  },
+  {
+   "seed": 601027,
+   "scramble": "R2 L' F U' D B' R2 F2 D2 R2 U B2 L2 B' F' L2 B' R D U2 F U2 D2 R U R' D' U' F U",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.092,
+    "timed_out": false,
+    "nodes": 16123,
+    "verified": true,
+    "moves": "R D L' U' D R B L' F' R U' L2 D2 L2 F2 U B2 R2 U' R2 D F2 D' B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.345,
+    "timed_out": false,
+    "nodes": 62348,
+    "verified": true,
+    "moves": "U2 R' L2 B' U' F' R2 F2 R B L' U2 L2 U L2 B2 U2 D' R2 F2 B2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.146,
+    "timed_out": false,
+    "nodes": 119317,
+    "verified": true,
+    "moves": "L F' R2 L' U2 L' U' D F' D' R F2 U2 R2 U R2 F2 U D2 B2"
+   }
+  },
+  {
+   "seed": 601028,
+   "scramble": "U' R' U F2 B' R D B2 F U2 D2 L U' R2 L' U F' R D' R' L B2 U2 D' B' R F2 B' R' U",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.08,
+    "timed_out": false,
+    "nodes": 12429,
+    "verified": true,
+    "moves": "U2 D B2 L U2 L F' R' D2 F U L2 D F2 L2 U2 L2 U L2 D F2 B2 D2 B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.194,
+    "timed_out": false,
+    "nodes": 22083,
+    "verified": true,
+    "moves": "R2 F L' U B2 R2 F U' D2 F U F2 U2 D R2 F2 U' F2 D F2 U2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.778,
+    "timed_out": false,
+    "nodes": 69323,
+    "verified": true,
+    "moves": "R2 U D' L2 B R2 L B R' D' R L2 U' F2 R2 D F2 U B2 U"
+   }
+  },
+  {
+   "seed": 601029,
+   "scramble": "D2 R2 B2 L' R D' B' D R2 D R2 B' L2 F2 D' B2 F U' D' R' D2 F' U2 R' B R' F' L B L",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.149,
+    "timed_out": false,
+    "nodes": 23003,
+    "verified": true,
+    "moves": "F' R U' B D2 R2 U' B2 R L2 F2 D B2 U' F2 R2 B2 U L2 D' L2 D2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.157,
+    "timed_out": false,
+    "nodes": 23003,
+    "verified": true,
+    "moves": "F' R U' B D2 R2 U' B2 R L2 F2 D B2 U' F2 R2 B2 U L2 D' L2 D2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 14.36,
+    "timed_out": false,
+    "nodes": 1069019,
+    "verified": true,
+    "moves": "F' R U' F2 B D' R2 U2 B2 R2 D2 R' F2 D B2 L2 F2 D R2 D2"
+   }
+  },
+  {
+   "seed": 601030,
+   "scramble": "B D2 B2 D' L2 U D L R' D R2 B D' L2 B' U2 L U B D' U B' U2 F' D' B L2 F L B2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.073,
+    "timed_out": false,
+    "nodes": 9364,
+    "verified": true,
+    "moves": "R2 U2 R D2 F R D L U' B R2 U B2 U B2 D' R2 U' B2 U F2 U B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.742,
+    "timed_out": false,
+    "nodes": 83310,
+    "verified": true,
+    "moves": "R2 D F' U2 D2 F' L U' R' D' B D2 L2 F2 U' B2 U' F2 U2 F2 R2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 13.322,
+    "timed_out": false,
+    "nodes": 1054317,
+    "verified": true,
+    "moves": "D' B' D' B2 L2 D' R B L' U' D' F' L2 U D' L2 U2 L2 F2 U"
+   }
+  },
+  {
+   "seed": 601031,
+   "scramble": "D U2 B2 R2 F2 R2 B D2 F' U2 D' R D2 R F' R' L' F' U' L2 R' D2 F' B2 L' F U L2 F R",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 2.017,
+    "timed_out": false,
+    "nodes": 314366,
+    "verified": true,
+    "moves": "D' B L' F2 B R' L D F L2 B2 L2 F2 U L2 U' F2 B2 L2 U2 B2 D F2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 2.31,
+    "timed_out": false,
+    "nodes": 316610,
+    "verified": true,
+    "moves": "D' B L' F2 B R' L D F' D' F2 U' F2 D' F2 L2 U' R2 D B2 R2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 10.934,
+    "timed_out": false,
+    "nodes": 892074,
+    "verified": true,
+    "moves": "R' F U' B' U2 L2 D' F B2 U' B R' F2 R2 D2 F2 R2 D2 L2 D'"
+   }
+  },
+  {
+   "seed": 601032,
+   "scramble": "L2 F2 D' U F U D2 R F2 D L U F' D' R B D2 U F' L' B2 F' R F2 U F' D2 F' L' F2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 1.302,
+    "timed_out": false,
+    "nodes": 195617,
+    "verified": true,
+    "moves": "U2 B2 R D B U2 F' U' R U2 F2 B2 L2 F2 U L2 U' R2 D' B2 R2 L2 D2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 2.123,
+    "timed_out": false,
+    "nodes": 306194,
+    "verified": true,
+    "moves": "L F2 U B L D2 B D' B R2 U2 D L2 D' R2 D B2 U' F2 L2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 12,
+    "s": 10.499,
+    "timed_out": false,
+    "nodes": 839024,
+    "verified": true,
+    "moves": "R U B2 L B' L U' D' L2 F D' L D2 B2 R2 U' L2 U2 F2"
+   }
+  },
+  {
+   "seed": 601033,
+   "scramble": "F U2 R L2 D' L B D' F2 B2 L U D R' L' F' B2 U F2 R2 U' L B' L' R2 F' B D L F2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.172,
+    "timed_out": false,
+    "nodes": 27947,
+    "verified": true,
+    "moves": "L U2 D L2 D2 F R' D2 F U R2 L2 D' R2 D2 L2 F2 D' L2 U F2 U2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.292,
+    "timed_out": false,
+    "nodes": 42566,
+    "verified": true,
+    "moves": "L U2 D L2 D2 F R' D2 F' R2 U2 F2 R2 D L2 B2 U R2 L2 B2 D2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 30.016,
+    "timed_out": true,
+    "nodes": 2225152,
+    "verified": true,
+    "moves": "L U R2 B' U' R' B' U D' B U' R2 F2 B2 D2 F2 L2 B2 U F2 D2"
+   }
+  },
+  {
+   "seed": 601034,
+   "scramble": "D' U' F D2 B2 U2 D' L2 R' U L' R' D2 B R2 U' B2 R2 D F' R' U' D' B2 D2 F2 B L R D2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 8,
+    "s": 1.389,
+    "timed_out": false,
+    "nodes": 233158,
+    "verified": true,
+    "moves": "D2 L2 D' F' U F2 R F U2 B2 R2 F2 L2 D' L2 B2 U2 B2 U R2 U' F2 L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 1.527,
+    "timed_out": false,
+    "nodes": 251331,
+    "verified": true,
+    "moves": "D2 L2 D' F' U F2 R F' U2 B2 U' L2 B2 D2 F2 U' F2 L2 F2 L2 U B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 1.934,
+    "timed_out": false,
+    "nodes": 303894,
+    "verified": true,
+    "moves": "L2 D L2 U F U' F U R F D B2 R2 D2 R2 D' L2 D B2 D"
+   }
+  },
+  {
+   "seed": 601035,
+   "scramble": "L2 U' R F U2 L U L' D2 B2 U2 R L2 B' U F' B2 D2 B2 D U2 R2 U B2 R F2 D R U' B2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.262,
+    "timed_out": false,
+    "nodes": 43528,
+    "verified": true,
+    "moves": "B2 R F R' U' D2 R2 L2 F L2 U2 R2 D' L2 U L2 D2 B2 U' B2 R2 F2 L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.454,
+    "timed_out": false,
+    "nodes": 79607,
+    "verified": true,
+    "moves": "R L2 F R D' R2 D' F2 D B' U2 D B2 D B2 L2 U R2 F2 U2 R2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.865,
+    "timed_out": false,
+    "nodes": 113450,
+    "verified": true,
+    "moves": "U2 D2 B' U F2 U' B L B L F' R2 L2 F2 D2 B2 U R2 F2 U"
+   }
+  },
+  {
+   "seed": 601036,
+   "scramble": "U D2 F R L2 F L' B2 U' F2 D R F2 L' F2 D L' B' U F' R' F' L' U' F' D F' D2 L D2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.368,
+    "timed_out": false,
+    "nodes": 52960,
+    "verified": true,
+    "moves": "U R' F2 R B R L2 D' L D2 F2 R2 F2 B2 U' B2 D B2 R2 U' R2 U2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.386,
+    "timed_out": false,
+    "nodes": 64360,
+    "verified": true,
+    "moves": "U R' F2 R B R L2 D' L' F2 B2 U B2 D2 F2 U2 L2 U' R2 D L2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.647,
+    "timed_out": false,
+    "nodes": 101534,
+    "verified": true,
+    "moves": "U B' U2 R' U2 B2 R U' D2 R' U R2 L2 U2 R2 U D L2 B2 D'"
+   }
+  },
+  {
+   "seed": 601037,
+   "scramble": "F2 R2 F R L' F B D' U2 B' D2 F R' U F2 U B L R' D' R' U R B2 F2 R2 F R2 B' F'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.227,
+    "timed_out": false,
+    "nodes": 27793,
+    "verified": true,
+    "moves": "F2 B D2 R D' R L2 D B L F2 U' R2 U2 R2 B2 R2 D B2 U F2 B2 L2 U'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.249,
+    "timed_out": false,
+    "nodes": 40711,
+    "verified": true,
+    "moves": "B L U' F2 R' D F L U2 F U L2 F2 L2 F2 D L2 B2 U2 L2 U' L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 15.156,
+    "timed_out": false,
+    "nodes": 1194940,
+    "verified": true,
+    "moves": "B L U' F2 R' D F L U2 F' R2 D' R2 F2 L2 F2 U2 B2 U R2 D'"
+   }
+  },
+  {
+   "seed": 601038,
+   "scramble": "U2 B' R2 F2 B U2 R B' R U' R2 B2 F' R2 U' R F2 R L' B L R F D R' F2 L' U' F' U2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.084,
+    "timed_out": false,
+    "nodes": 12996,
+    "verified": true,
+    "moves": "R2 B2 R' F U R' U R2 B L F2 D2 L2 D F2 U' F2 L2 D' R2 U R2 B2 U'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.368,
+    "timed_out": false,
+    "nodes": 57105,
+    "verified": true,
+    "moves": "L' B' R U F' B2 U2 R' L F R2 U' B2 U' B2 L2 U' R2 D F2 B2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.641,
+    "timed_out": false,
+    "nodes": 154576,
+    "verified": true,
+    "moves": "B' U2 D2 L' B2 U B U F R B' U F2 U' B2 L2 B2 U F2 U'"
+   }
+  },
+  {
+   "seed": 601039,
+   "scramble": "R2 U' F U R' D U2 F D U2 L' F' L D R D2 B L2 F' U' F2 U2 L' F2 U' F' U2 F2 B' U'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.189,
+    "timed_out": false,
+    "nodes": 28477,
+    "verified": true,
+    "moves": "U2 R2 L F' L2 B' U R2 F L U2 B2 D2 F2 D F2 R2 B2 U' R2 D' B2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.357,
+    "timed_out": false,
+    "nodes": 50040,
+    "verified": true,
+    "moves": "L' F' L2 B2 D F2 B D F2 L U' R2 L2 F2 R2 U' R2 U F2 D2 R2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 19.833,
+    "timed_out": false,
+    "nodes": 1484821,
+    "verified": true,
+    "moves": "F B2 L2 D2 L F' D' R2 B D L' F2 U' L2 D B2 U2 L2 B2 U R2"
+   }
+  },
+  {
+   "seed": 601040,
+   "scramble": "D B U' D2 R2 L2 B R' F U2 F D' U2 R2 D' U' R' U' B' U R' D R2 D R2 L2 F D2 R' B2",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.586,
+    "timed_out": false,
+    "nodes": 92515,
+    "verified": true,
+    "moves": "R2 D' L D B' R' U' B2 L' F U' L2 U' B2 U' R2 U2 B2 D' F2 L2 D2 B2 L2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 1.014,
+    "timed_out": false,
+    "nodes": 164176,
+    "verified": true,
+    "moves": "R' B U L' B2 U R' U2 R2 F L2 F2 U' D2 B2 D L2 D R2 U' B2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 17.746,
+    "timed_out": false,
+    "nodes": 1365515,
+    "verified": true,
+    "moves": "R' B U L' B2 U R L2 D2 R2 B U' L2 B2 D2 L2 U F2 U2 B2 L2"
+   }
+  },
+  {
+   "seed": 601041,
+   "scramble": "U L F L U2 L2 B2 R' L2 D2 B2 U2 L' F U F B2 D' F2 U' L R2 F2 U2 R2 U2 R' F' B' D'",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.324,
+    "timed_out": false,
+    "nodes": 45012,
+    "verified": true,
+    "moves": "U2 L U2 L' B2 D' F2 B' R' F U L2 U B2 D R2 F2 U2 R2 F2 U' B2 U' R2 U'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 3.231,
+    "timed_out": false,
+    "nodes": 364776,
+    "verified": true,
+    "moves": "B2 R' U2 R U2 D' F2 B' R' F' R2 D' F2 B2 U' B2 U' R2 D2 R2 F2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 11.967,
+    "timed_out": false,
+    "nodes": 1037749,
+    "verified": true,
+    "moves": "D F R2 D R B2 R2 F R D L F U D' F2 U' B2 L2 F2 R2"
+   }
+  },
+  {
+   "seed": 601042,
+   "scramble": "R2 B2 U' D' R B' U L' R2 U2 B2 R B2 U B R2 U2 R' U' D B' U D F2 D L2 D2 F U2 F",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.068,
+    "timed_out": false,
+    "nodes": 8153,
+    "verified": true,
+    "moves": "R L U B2 D F2 D L' B L2 D R2 B2 U' B2 U' D' L2 F2 D' B2 D2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.057,
+    "timed_out": false,
+    "nodes": 8153,
+    "verified": true,
+    "moves": "R L U B2 D F2 D L' B L2 D R2 B2 U' B2 U' D' L2 F2 D' B2 D2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 12,
+    "s": 16.121,
+    "timed_out": false,
+    "nodes": 1126646,
+    "verified": true,
+    "moves": "F U2 B2 R U' F' U' B D2 R F B' D' R2 D F2 D' L2 U2"
+   }
+  },
+  {
+   "seed": 601043,
+   "scramble": "R' L2 F2 D R' B2 L B' D2 B D B' L2 D U2 B' R2 U' F2 R2 L2 D2 L2 F L2 U L B R F2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.03,
+    "timed_out": false,
+    "nodes": 3930,
+    "verified": true,
+    "moves": "R2 L2 B D' B' R' F' U2 R U R2 U2 L2 F2 U R2 U' B2 R2 B2 U R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.028,
+    "timed_out": false,
+    "nodes": 3930,
+    "verified": true,
+    "moves": "R2 L2 B D' B' R' F' U2 R U R2 U2 L2 F2 U R2 U' B2 R2 B2 U R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 22.181,
+    "timed_out": false,
+    "nodes": 1577647,
+    "verified": true,
+    "moves": "U2 L' D R2 F D2 B2 D' L' B D' F' U D2 R2 U2 L2 F2 D' F2 L2"
+   }
+  },
+  {
+   "seed": 601044,
+   "scramble": "U2 F2 D' F B' R2 F' L' B' L2 F R L D2 U' R U2 F U2 D2 B' R L U F' L2 U B2 R2 L",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.584,
+    "timed_out": false,
+    "nodes": 89654,
+    "verified": true,
+    "moves": "U L F R' U2 L2 U B' U2 L F2 D' F2 U B2 U' R2 D R2 D B2 U L2 B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.809,
+    "timed_out": false,
+    "nodes": 122970,
+    "verified": true,
+    "moves": "F' U R F R' D2 F' B2 D R D2 F2 B2 U' F2 U' F2 D' B2 D' L2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 22.98,
+    "timed_out": false,
+    "nodes": 1479717,
+    "verified": true,
+    "moves": "F2 U' R' B D F2 D' L' F2 D' R F' U F2 U B2 D' R2 U' R2 L2"
+   }
+  },
+  {
+   "seed": 601045,
+   "scramble": "B F' L D U B2 L U D' F' D2 B R' B L2 B' U' B2 R D R2 B2 L' F L D B' R2 D2 U'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.551,
+    "timed_out": false,
+    "nodes": 66608,
+    "verified": true,
+    "moves": "L D2 F' L2 B' D' R' B' L U R2 U2 L2 F2 B2 D2 R2 B2 U R2 L2 U' B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.58,
+    "timed_out": false,
+    "nodes": 75856,
+    "verified": true,
+    "moves": "L D2 F' L2 B' D' R' B' L' U D F2 D' R2 L2 D' L2 F2 B2 D L2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 20.962,
+    "timed_out": false,
+    "nodes": 1312671,
+    "verified": true,
+    "moves": "U B' D2 L U F' L2 U' F2 U L D2 B2 U F2 L2 D' R2 B2 D2 B2"
+   }
+  },
+  {
+   "seed": 601046,
+   "scramble": "U2 R F2 B D R' L2 D' B U L' D2 L' U F2 B2 U' D2 B R' L B F' L' B2 U' R2 D2 U' R'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.303,
+    "timed_out": false,
+    "nodes": 42913,
+    "verified": true,
+    "moves": "U' L B2 R F R2 B' L F U' B2 U F2 D F2 L2 U2 R2 U' F2 U' F2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 1.117,
+    "timed_out": false,
+    "nodes": 144307,
+    "verified": true,
+    "moves": "U L' U L2 U' F' U2 L B' R B2 L2 D' R2 F2 U2 D' B2 U' L2 U L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 2.347,
+    "timed_out": false,
+    "nodes": 256673,
+    "verified": true,
+    "moves": "F B R L D2 B' U' R2 L D' F' R2 U2 R2 L2 U2 B2 L2 D L2"
+   }
+  },
+  {
+   "seed": 601047,
+   "scramble": "D R2 F U2 B F' L' D B2 U' B2 F' U L2 U' L F R U B D2 R2 B' L2 F2 L2 R' B R2 B",
+   "first": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.011,
+    "timed_out": false,
+    "nodes": 1366,
+    "verified": true,
+    "moves": "U' R' D' L' D' F R F B R2 U2 B2 U' F2 U' R2 B2 U B2 U' F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.01,
+    "timed_out": false,
+    "nodes": 1366,
+    "verified": true,
+    "moves": "U' R' D' L' D' F R F B R2 U2 B2 U' F2 U' R2 B2 U B2 U' F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.317,
+    "timed_out": false,
+    "nodes": 94010,
+    "verified": true,
+    "moves": "B2 L B' U D' B L' B U2 R B' R2 F2 U' B2 U F2 L2 F2 D2"
+   }
+  },
+  {
+   "seed": 601048,
+   "scramble": "R2 L2 F' D F2 R' B2 F' R U2 L2 U2 B' D L' D F U R L D L2 B2 U2 D2 L B L2 R' U'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.069,
+    "timed_out": false,
+    "nodes": 10697,
+    "verified": true,
+    "moves": "R U' D2 L2 F' D2 B R L2 F U L2 U F2 D2 R2 D L2 U' B2 D L2 U' F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.18,
+    "timed_out": false,
+    "nodes": 25207,
+    "verified": true,
+    "moves": "R B L2 D R2 U L2 F2 L F D' R2 U B2 U2 F2 U' L2 U R2 F2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 8.027,
+    "timed_out": false,
+    "nodes": 594550,
+    "verified": true,
+    "moves": "R' U' L F' R B L B R B L' B U2 D R2 B2 U2 B2 U F2"
+   }
+  },
+  {
+   "seed": 601049,
+   "scramble": "U2 L' D' F B' L U2 B R' D' R' D2 B U2 R' B D U' R2 L U2 F2 D2 R D' U' F' R2 B F",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.171,
+    "timed_out": false,
+    "nodes": 21773,
+    "verified": true,
+    "moves": "L2 D' F L' D2 L2 U F2 B L U R2 L2 U B2 L2 U2 L2 D F2 D R2 B2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.302,
+    "timed_out": false,
+    "nodes": 40032,
+    "verified": true,
+    "moves": "L' D R' U2 B' U2 R' L' F' L D' R2 L2 U L2 F2 U B2 D B2 U R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 15.692,
+    "timed_out": false,
+    "nodes": 1124167,
+    "verified": true,
+    "moves": "R F' R' F' B U2 L D L U2 R F' B2 R2 L2 U L2 U D2 B2 U'"
+   }
+  },
+  {
+   "seed": 601050,
+   "scramble": "L2 F2 D' B D' B' R F2 L B R2 L' U R' U2 D' R U' L2 F D L2 F' R2 L D U2 L R B2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.277,
+    "timed_out": false,
+    "nodes": 38202,
+    "verified": true,
+    "moves": "U L F2 D R' U2 R' F2 B L U' D F2 D L2 D' F2 D B2 L2 F2 R2 U2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.322,
+    "timed_out": false,
+    "nodes": 49657,
+    "verified": true,
+    "moves": "U' L' F2 D' L2 U L F' D2 L' F2 B2 D B2 D L2 U L2 U2 L2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 11,
+    "s": 1.847,
+    "timed_out": false,
+    "nodes": 144008,
+    "verified": true,
+    "moves": "L D B D2 L' F2 L' U2 F' B2 R' U F2 L2 U L2 U' R2 B2"
+   }
+  },
+  {
+   "seed": 601051,
+   "scramble": "U' F2 L2 U2 F D2 F2 R' L2 U' B U F2 R2 D2 U L' R B' R2 D2 F2 B' U D B' L2 R U2 F2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.046,
+    "timed_out": false,
+    "nodes": 4767,
+    "verified": true,
+    "moves": "R2 B R' F' L B2 U B D F U F2 U' R2 U' L2 U2 L2 B2 L2 U R2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.73,
+    "timed_out": false,
+    "nodes": 63961,
+    "verified": true,
+    "moves": "F' U2 F' U D F B2 U' L' B R L2 B2 L2 D' B2 U' F2 D L2 D' L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 12.618,
+    "timed_out": false,
+    "nodes": 926409,
+    "verified": true,
+    "moves": "L2 B' R' L' U' B D F' D B2 U2 L D F2 L2 U' F2 D' R2 U'"
+   }
+  },
+  {
+   "seed": 601052,
+   "scramble": "B L' B2 R L D2 R L B2 L' F' R L' B U' D' L F2 R' D L D' B' R D B2 F U F' R2",
+   "first": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.011,
+    "timed_out": false,
+    "nodes": 1036,
+    "verified": true,
+    "moves": "U2 B' U L' D B' U F' R U2 D B2 U L2 B2 L2 U L2 B2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.009,
+    "timed_out": false,
+    "nodes": 1036,
+    "verified": true,
+    "moves": "U2 B' U L' D B' U F' R U2 D B2 U L2 B2 L2 U L2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.009,
+    "timed_out": false,
+    "nodes": 1036,
+    "verified": true,
+    "moves": "U2 B' U L' D B' U F' R U2 D B2 U L2 B2 L2 U L2 B2 D"
+   }
+  },
+  {
+   "seed": 601053,
+   "scramble": "U2 B' F2 U' L' F B U' B' L' D2 F2 D F' B' U' F B2 L U L2 D2 U2 F U F2 R B' R F'",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.621,
+    "timed_out": false,
+    "nodes": 94329,
+    "verified": true,
+    "moves": "R2 B2 U2 L' D F R2 F' R B U F2 R2 L2 D' B2 U R2 U2 R2 B2 D' L2 D R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.802,
+    "timed_out": false,
+    "nodes": 115655,
+    "verified": true,
+    "moves": "R' L2 F B2 L U2 D F R' F' U D R2 F2 D R2 D R2 D L2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 11.641,
+    "timed_out": false,
+    "nodes": 865940,
+    "verified": true,
+    "moves": "D L D' B2 R2 L F' D2 R' F D F L2 U2 R2 U F2 U2 B2 U'"
+   }
+  },
+  {
+   "seed": 601054,
+   "scramble": "R F' B2 R2 U' L2 R' D2 R' L2 U B L R D' F2 R U D' L' D' L2 D B2 L2 D2 B' U' F B2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.061,
+    "timed_out": false,
+    "nodes": 12490,
+    "verified": true,
+    "moves": "B' U' F D2 B2 R F' D2 R U2 R2 F2 D' L2 U2 L2 F2 U' F2 B2 R2 D B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 1.202,
+    "timed_out": false,
+    "nodes": 160689,
+    "verified": true,
+    "moves": "U' L' B' D2 R F L U F R F' U F2 D' L2 U' F2 U' R2 L2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 12.292,
+    "timed_out": false,
+    "nodes": 924659,
+    "verified": true,
+    "moves": "F2 R2 B D2 R' L2 B' U' D2 B D B D F2 U' R2 F2 D' R2 U"
+   }
+  },
+  {
+   "seed": 601055,
+   "scramble": "D' B U L D' L B L U' R' B L F D R' U F' L' R2 F B U' D2 B2 R U' D F' B U'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.303,
+    "timed_out": false,
+    "nodes": 42748,
+    "verified": true,
+    "moves": "R2 D L' B2 L2 B' L D' B U2 B2 L2 D2 L2 D F2 U' R2 B2 D2 L2 B2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.728,
+    "timed_out": false,
+    "nodes": 112937,
+    "verified": true,
+    "moves": "U D R' U2 B2 D' F D F2 L U2 B2 D R2 F2 R2 L2 D2 B2 R2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.85,
+    "timed_out": false,
+    "nodes": 116701,
+    "verified": true,
+    "moves": "U B2 R U B R' D2 B2 R2 F U L2 F2 L2 D' B2 U' L2 F2 B2"
+   }
+  },
+  {
+   "seed": 601056,
+   "scramble": "B F2 L D' U' F U D F2 R2 F' B D F U F2 U F' L U2 B2 L2 D' F' D' L2 R D' R2 U'",
+   "first": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.019,
+    "timed_out": false,
+    "nodes": 1574,
+    "verified": true,
+    "moves": "F2 D2 B' U' R2 F' R U2 F R2 U R2 U D2 L2 F2 D R2 U B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.02,
+    "timed_out": false,
+    "nodes": 1574,
+    "verified": true,
+    "moves": "F2 D2 B' U' R2 F' R U2 F R2 U R2 U D2 L2 F2 D R2 U B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 0.022,
+    "timed_out": false,
+    "nodes": 1574,
+    "verified": true,
+    "moves": "F2 D2 B' U' R2 F' R U2 F R2 U R2 U D2 L2 F2 D R2 U B2"
+   }
+  },
+  {
+   "seed": 601057,
+   "scramble": "R' F2 L F R2 F2 D2 L B F2 D B' U2 R' B2 F' R D2 U2 R2 D U2 F B2 D2 F2 U' D2 B L",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 8,
+    "s": 0.194,
+    "timed_out": false,
+    "nodes": 25653,
+    "verified": true,
+    "moves": "U2 B' U L2 D2 B' R B U R2 U' R2 B2 U' R2 U2 F2 R2 U' B2 U' F2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.815,
+    "timed_out": false,
+    "nodes": 122556,
+    "verified": true,
+    "moves": "U2 B2 U R B L F2 U' L' U' B2 U2 D' B2 L2 U' B2 U' L2 F2 D' R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 9,
+    "s": 1.544,
+    "timed_out": false,
+    "nodes": 208086,
+    "verified": true,
+    "moves": "B' R2 U R U F2 L2 D2 B U' B2 U F2 L2 U2 B2 U R2 U' B2"
+   }
+  },
+  {
+   "seed": 601058,
+   "scramble": "F L B2 D2 F B D' F2 D' L' B F' L2 B' U L R B' U B' R L B2 D R L2 U B' R2 B2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.13,
+    "timed_out": false,
+    "nodes": 22588,
+    "verified": true,
+    "moves": "B D2 L' U' F' R' B U B U2 B2 D' F2 L2 F2 B2 U F2 U F2 R2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.151,
+    "timed_out": false,
+    "nodes": 22588,
+    "verified": true,
+    "moves": "B D2 L' U' F' R' B U B U2 B2 D' F2 L2 F2 B2 U F2 U F2 R2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 26.976,
+    "timed_out": false,
+    "nodes": 1672649,
+    "verified": true,
+    "moves": "U' D F D2 L' D R U' R2 F2 B R' B2 R2 U' R2 D F2 D L2 D2"
+   }
+  },
+  {
+   "seed": 601059,
+   "scramble": "B L' D2 F2 B U' D' R' B D' F' D2 B2 L B2 L F2 D F' B' R2 F' R2 U B' U' R B F L'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.04,
+    "timed_out": false,
+    "nodes": 3123,
+    "verified": true,
+    "moves": "U D F D B U F2 L2 U L U2 L2 D' R2 U' B2 U2 R2 U F2 L2 U B2 D2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.552,
+    "timed_out": false,
+    "nodes": 63679,
+    "verified": true,
+    "moves": "F2 D2 F2 L2 U F' L U D B' L2 U F2 R2 L2 U' R2 U2 F2 D R2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 15.12,
+    "timed_out": false,
+    "nodes": 1037767,
+    "verified": true,
+    "moves": "F2 R2 D2 L2 D F' U B' D' R2 D R U2 F2 R2 U D' L2 D' B2"
+   }
+  },
+  {
+   "seed": 601060,
+   "scramble": "R U' F U F L' R2 D F L' F2 U B' D2 L R2 D B' F' R' L2 B2 R' F2 L' D' L R B' D",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.15,
+    "timed_out": false,
+    "nodes": 22667,
+    "verified": true,
+    "moves": "R2 B' L' D' B U D R L2 F R2 B2 L2 D2 L2 D F2 U2 R2 L2 D R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 1.619,
+    "timed_out": false,
+    "nodes": 161615,
+    "verified": true,
+    "moves": "L' D2 F' L2 U' F R' B D2 F2 L U D L2 U F2 B2 U F2 D2 B2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 20.036,
+    "timed_out": false,
+    "nodes": 1438510,
+    "verified": true,
+    "moves": "L' F2 U' R2 F2 U2 L' B D' F B R' U D2 L2 D B2 U F2 R2 L2"
+   }
+  },
+  {
+   "seed": 601061,
+   "scramble": "L' R2 B2 U L R B2 L2 D2 L2 F2 L F R2 L2 D2 U2 L' R2 D' U2 R U D' B' F U2 F' L2 F",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.052,
+    "timed_out": false,
+    "nodes": 6260,
+    "verified": true,
+    "moves": "U' F L' B' U' F2 R F L U L2 U' F2 B2 U L2 D2 B2 U' B2 U' L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.052,
+    "timed_out": false,
+    "nodes": 6260,
+    "verified": true,
+    "moves": "U' F L' B' U' F2 R F L U L2 U' F2 B2 U L2 D2 B2 U' B2 U' L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 11,
+    "s": 2.115,
+    "timed_out": false,
+    "nodes": 158820,
+    "verified": true,
+    "moves": "F2 L2 B R' L2 D' L2 F2 D' R2 F L2 U2 D' F2 U R2 D2 L2"
+   }
+  },
+  {
+   "seed": 601062,
+   "scramble": "U F' B' D L' F' L2 F2 D R2 D B' R B2 R2 F' R2 L2 U2 F2 U D2 B R2 L B' F' U' B U",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.039,
+    "timed_out": false,
+    "nodes": 4760,
+    "verified": true,
+    "moves": "U D' L U F2 B R2 D2 B' R U' L2 U F2 U F2 R2 B2 R2 D' L2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.045,
+    "timed_out": false,
+    "nodes": 4760,
+    "verified": true,
+    "moves": "U D' L U F2 B R2 D2 B' R U' L2 U F2 U F2 R2 B2 R2 D' L2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.253,
+    "timed_out": false,
+    "nodes": 94924,
+    "verified": true,
+    "moves": "B2 U' B R2 D R' F B' L' F' R D R2 U2 R2 U' L2 F2 R2 L2"
+   }
+  },
+  {
+   "seed": 601063,
+   "scramble": "U' D' B F2 L' U2 D' F2 L2 F2 B' L' U2 D' F2 D R B R' U D R2 F2 U' R' F' L B2 F2 D2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.054,
+    "timed_out": false,
+    "nodes": 7532,
+    "verified": true,
+    "moves": "U2 F2 B R' L2 D' F' D F U2 B2 U' R2 F2 B2 D L2 D2 F2 D' B2 R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.182,
+    "timed_out": false,
+    "nodes": 30117,
+    "verified": true,
+    "moves": "U2 F' U2 F D2 B' L2 F L' B2 L2 U' R2 U B2 L2 U2 L2 D F2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 2.065,
+    "timed_out": false,
+    "nodes": 156713,
+    "verified": true,
+    "moves": "R' F L2 D2 F' R B' R2 U2 R2 L D F2 R2 D' F2 B2 R2 U' D'"
+   }
+  },
+  {
+   "seed": 601064,
+   "scramble": "F2 B' L2 U R2 U B F L B F' U2 F' R' U R L2 B' D R' F U' D' B L' B' U' B L' F",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.051,
+    "timed_out": false,
+    "nodes": 9811,
+    "verified": true,
+    "moves": "D R L2 U2 B' D F R' F U' B2 D R2 U R2 F2 D F2 R2 U F2 D' L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.078,
+    "timed_out": false,
+    "nodes": 13665,
+    "verified": true,
+    "moves": "U F U2 L' F' R F' U B' L' U2 B2 U R2 U D2 L2 D F2 D B2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.219,
+    "timed_out": false,
+    "nodes": 25416,
+    "verified": true,
+    "moves": "D L2 U R U2 B' D F R' F U2 F2 R2 F2 U' R2 D' F2 U' F2"
+   }
+  },
+  {
+   "seed": 601065,
+   "scramble": "D2 B L' U B2 R' B L' U' D F2 D2 U F' L2 D' L R D2 U' B F L2 R' U2 D2 B D2 B2 F2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.055,
+    "timed_out": false,
+    "nodes": 6596,
+    "verified": true,
+    "moves": "U B D R' L B' L2 F' U' R U' F2 D R2 F2 B2 D B2 U' F2 U R2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.069,
+    "timed_out": false,
+    "nodes": 9378,
+    "verified": true,
+    "moves": "U B D R' L B' L2 F' U' R' D B2 R2 U R2 U' D2 L2 F2 D2 L2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 0.19,
+    "timed_out": false,
+    "nodes": 18955,
+    "verified": true,
+    "moves": "L B R' U2 F L' F2 U' R' L U' F2 D2 B2 D' L2 D2 F2 L2 U2"
+   }
+  },
+  {
+   "seed": 601066,
+   "scramble": "F' B L B R B2 D' U' L2 D' F2 L' F' B U' L2 R' F2 R D U2 R U B R' U' R2 F' B2 L'",
+   "first": {
+    "status": "solved",
+    "len": 19,
+    "p1": 9,
+    "s": 0.005,
+    "timed_out": false,
+    "nodes": 823,
+    "verified": true,
+    "moves": "U2 D' B' U2 D F2 R' U2 R B2 U L2 F2 U D B2 R2 D2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 9,
+    "s": 0.005,
+    "timed_out": false,
+    "nodes": 823,
+    "verified": true,
+    "moves": "U2 D' B' U2 D F2 R' U2 R B2 U L2 F2 U D B2 R2 D2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 9,
+    "s": 0.005,
+    "timed_out": false,
+    "nodes": 823,
+    "verified": true,
+    "moves": "U2 D' B' U2 D F2 R' U2 R B2 U L2 F2 U D B2 R2 D2 R2"
+   }
+  },
+  {
+   "seed": 601067,
+   "scramble": "U' L2 U B' L2 U2 F2 D2 F2 U' F L D R2 U2 R' F' R2 F2 L U' B2 D' B' L U2 F R' D2 B2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.057,
+    "timed_out": false,
+    "nodes": 8390,
+    "verified": true,
+    "moves": "U2 D' L' B' R D2 B2 D B R U L2 D2 B2 R2 D' L2 B2 U' R2 B2 L2 B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.148,
+    "timed_out": false,
+    "nodes": 22141,
+    "verified": true,
+    "moves": "F' R2 D' R' L' D F' U' R' B' L2 F2 B2 U R2 U' D2 R2 U' F2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 17.382,
+    "timed_out": false,
+    "nodes": 1290818,
+    "verified": true,
+    "moves": "F' R2 D' R' L' D F' U' R' B' L2 F2 B2 U R2 U' D2 R2 U' F2 L2"
+   }
+  },
+  {
+   "seed": 601068,
+   "scramble": "D' L F' D B2 F D F D R' B R B R B L2 R F2 U' R F' L' D' L' R2 F2 L2 F U2 R2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.036,
+    "timed_out": false,
+    "nodes": 4286,
+    "verified": true,
+    "moves": "F D' R D R U2 L D F R B2 U2 F2 D' F2 B2 L2 U' L2 D F2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.036,
+    "timed_out": false,
+    "nodes": 4286,
+    "verified": true,
+    "moves": "F D' R D R U2 L D F R B2 U2 F2 D' F2 B2 L2 U' L2 D F2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 6.181,
+    "timed_out": false,
+    "nodes": 466090,
+    "verified": true,
+    "moves": "F R' D2 R2 U2 F' B2 D' B2 L' D' R F2 B2 D R2 L2 F2 L2 D2"
+   }
+  },
+  {
+   "seed": 601069,
+   "scramble": "B2 U R' F2 B U B R D R B L' F2 L D2 B' R' L' D2 B U' F' D L' F' U2 F U2 B L'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.1,
+    "timed_out": false,
+    "nodes": 15186,
+    "verified": true,
+    "moves": "U' D R U' F2 R2 F2 D B R U' B2 U' R2 D L2 F2 L2 F2 U2 R2 L2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.192,
+    "timed_out": false,
+    "nodes": 27583,
+    "verified": true,
+    "moves": "U' D' L D L F' R' F2 D R U R2 U' F2 L2 B2 L2 U' B2 U D2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.594,
+    "timed_out": false,
+    "nodes": 63202,
+    "verified": true,
+    "moves": "R U B' D2 R' U2 D2 B2 L2 B' R' U' R2 U' D L2 B2 R2 B2 U2"
+   }
+  },
+  {
+   "seed": 601070,
+   "scramble": "B2 F' U L' D2 B2 D F2 U' L R2 F2 D2 U R' D2 L B2 D U2 L D2 U' R B2 L2 B2 D' B' L",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.796,
+    "timed_out": false,
+    "nodes": 123005,
+    "verified": true,
+    "moves": "R U2 B R' U2 F' L2 D L B U' F2 B2 U L2 B2 R2 F2 D' L2 U D2 L2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 2.036,
+    "timed_out": false,
+    "nodes": 309907,
+    "verified": true,
+    "moves": "F2 L F' U' R' B R2 U R' B U' F2 L2 U' L2 B2 D F2 R2 D R2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 4.262,
+    "timed_out": false,
+    "nodes": 513383,
+    "verified": true,
+    "moves": "U2 R2 D2 L' U2 F R L' B L D L D L2 F2 R2 F2 D' R2 U2"
+   }
+  },
+  {
+   "seed": 601071,
+   "scramble": "F' L B U L2 U2 B' D2 U2 R2 D2 R L B L' F' B' R' U' R' B' U' B' U' D L2 R' U' D' B2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 0.836,
+    "timed_out": false,
+    "nodes": 138924,
+    "verified": true,
+    "moves": "U2 R' D2 F D R2 F L B R2 U2 F2 U L2 F2 L2 U2 B2 D' L2 D R2 U R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 1.388,
+    "timed_out": false,
+    "nodes": 213266,
+    "verified": true,
+    "moves": "U' L F U R L' D L2 F R2 B2 R2 D R2 B2 U' R2 L2 U L2 D L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 28.884,
+    "timed_out": false,
+    "nodes": 2109578,
+    "verified": true,
+    "moves": "D' L D2 R F' D2 L' F R' L' F R' F2 D R2 F2 D' B2 R2 U2"
+   }
+  },
+  {
+   "seed": 601072,
+   "scramble": "R2 F2 L2 B R2 B2 L2 F D2 L2 U' D F2 D' B' L2 F L B2 U' L2 D' F2 B2 U F' R2 F B D2",
+   "first": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.026,
+    "timed_out": false,
+    "nodes": 4148,
+    "verified": true,
+    "moves": "U' R2 U2 B' R2 U' D' F L U' F2 D' F2 D' B2 R2 U B2 R2 F2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.028,
+    "timed_out": false,
+    "nodes": 4148,
+    "verified": true,
+    "moves": "U' R2 U2 B' R2 U' D' F L U' F2 D' F2 D' B2 R2 U B2 R2 F2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.591,
+    "timed_out": false,
+    "nodes": 121290,
+    "verified": true,
+    "moves": "B D' F2 B2 L' F2 R' F2 D2 L F' U F2 B2 D L2 U' F2 L2 D'"
+   }
+  },
+  {
+   "seed": 601073,
+   "scramble": "L F D R B2 L2 F L2 D2 R2 D2 F L U' D' B2 U B' F2 U L2 D' L2 R2 F R' F' L2 D' F'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.071,
+    "timed_out": false,
+    "nodes": 7170,
+    "verified": true,
+    "moves": "R2 U' R2 U R' L' F2 D R B U2 D' F2 L2 D2 L2 D' B2 L2 U' R2 F2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.374,
+    "timed_out": false,
+    "nodes": 42524,
+    "verified": true,
+    "moves": "L F R D R' F' U2 D2 F L' U' R2 L2 U' F2 D2 F2 U2 R2 F2 R2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 19.344,
+    "timed_out": false,
+    "nodes": 1416944,
+    "verified": true,
+    "moves": "L2 U2 L' U' F2 U B2 L D2 L D' F' L2 B2 L2 D2 B2 U L2 U2"
+   }
+  },
+  {
+   "seed": 601074,
+   "scramble": "R' B U D F U L' U R L D2 F2 D' F2 B' U' B2 D' R2 L' B F L2 R2 U L B2 L2 D2 B",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 1.28,
+    "timed_out": false,
+    "nodes": 179845,
+    "verified": true,
+    "moves": "U2 L2 U2 B2 U' R2 L D B U F2 D B2 U2 R2 L2 U B2 D2 B2 L2 U R2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 1.563,
+    "timed_out": false,
+    "nodes": 259677,
+    "verified": true,
+    "moves": "F B' D' F R' B' U F R U R2 F2 U' B2 D2 B2 D R2 B2 U' F2 D'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 4.501,
+    "timed_out": false,
+    "nodes": 473418,
+    "verified": true,
+    "moves": "D' R B' R' F2 U L2 F R' L2 F' D2 B2 U' D' L2 D' B2 U' F2"
+   }
+  },
+  {
+   "seed": 601075,
+   "scramble": "U2 B2 R B R2 U' F U L' R2 U2 R2 F R2 B' R L' D L U' B2 F2 U L' U' D' F2 B' L2 F2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.022,
+    "timed_out": false,
+    "nodes": 2187,
+    "verified": true,
+    "moves": "U' B R B' R B' U' D2 F' R F2 U' B2 L2 D2 R2 U L2 F2 D L2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.025,
+    "timed_out": false,
+    "nodes": 2187,
+    "verified": true,
+    "moves": "U' B R B' R B' U' D2 F' R F2 U' B2 L2 D2 R2 U L2 F2 D L2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 5.604,
+    "timed_out": false,
+    "nodes": 413717,
+    "verified": true,
+    "moves": "R L F2 D L' B' L D2 R2 B' L' B R2 D2 F2 U' F2 U' L2 D"
+   }
+  },
+  {
+   "seed": 601076,
+   "scramble": "R2 F' B D' U F L' R D2 L2 U D L' R' U2 D' L B L2 U' L B' U F' R2 D2 B D R' F'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.063,
+    "timed_out": false,
+    "nodes": 7617,
+    "verified": true,
+    "moves": "F2 D R F' D' L2 F' D2 L' B R2 D' B2 L2 U' R2 U R2 D L2 D2 L2 B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.15,
+    "timed_out": false,
+    "nodes": 13246,
+    "verified": true,
+    "moves": "L D' L D R' B' L2 U D2 F U' R2 F2 U2 R2 D' B2 D' R2 U2 B2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.825,
+    "timed_out": false,
+    "nodes": 134463,
+    "verified": true,
+    "moves": "L' F' U2 F D2 L' B L2 U F2 R U D2 F2 R2 F2 U B2 U' D'"
+   }
+  },
+  {
+   "seed": 601077,
+   "scramble": "U B L D' L2 B' R' L2 U' F R2 F' R' D U2 R' D R2 D2 B D' L' D' L U D' B L2 D R'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.139,
+    "timed_out": false,
+    "nodes": 23610,
+    "verified": true,
+    "moves": "U2 B2 R F L2 D' L B U' F U2 L2 F2 U R2 U R2 D' R2 D F2 L2 B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.445,
+    "timed_out": false,
+    "nodes": 57154,
+    "verified": true,
+    "moves": "R L F2 B R2 B U L B2 U B U L2 U R2 F2 R2 B2 L2 D' F2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 16.956,
+    "timed_out": false,
+    "nodes": 1238949,
+    "verified": true,
+    "moves": "B D' R F L' B U' L' F U2 R F2 U2 L2 D' B2 U2 D F2 D B2"
+   }
+  },
+  {
+   "seed": 601078,
+   "scramble": "F' R2 D R B R2 D' F U2 F2 B R B' R B D2 R' F' U2 F2 L U2 D2 F2 D2 R U D2 F' U2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.302,
+    "timed_out": false,
+    "nodes": 29908,
+    "verified": true,
+    "moves": "U' L B' R U' R2 L' D F B U' B2 D F2 U' L2 B2 U2 R2 B2 U F2 U2 B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.79,
+    "timed_out": false,
+    "nodes": 73539,
+    "verified": true,
+    "moves": "R D F2 U F' B' U B2 D2 R' D' L2 U F2 B2 D F2 U B2 D' F2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.278,
+    "timed_out": false,
+    "nodes": 131785,
+    "verified": true,
+    "moves": "D B2 R' D F2 U R' U2 F' R' B' D R2 D2 R2 U2 F2 R2 F2 R2"
+   }
+  },
+  {
+   "seed": 601079,
+   "scramble": "D2 U2 B R D' L2 D F' U' R' U' B2 L2 B2 D' R2 U2 D B' L2 B' U' D' R L' F2 L2 R2 F U",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.083,
+    "timed_out": false,
+    "nodes": 12383,
+    "verified": true,
+    "moves": "U' R' F' L' B' R' D R' F R2 D' R2 U2 L2 F2 R2 D' B2 R2 U2 R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.082,
+    "timed_out": false,
+    "nodes": 12383,
+    "verified": true,
+    "moves": "U' R' F' L' B' R' D R' F R2 D' R2 U2 L2 F2 R2 D' B2 R2 U2 R2 U"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 2.492,
+    "timed_out": false,
+    "nodes": 214497,
+    "verified": true,
+    "moves": "U' R2 U2 R2 B' R' L' U' B' R2 F L' U D L2 D' B2 L2 B2 U'"
+   }
+  },
+  {
+   "seed": 601080,
+   "scramble": "L D' R' D U2 R' U' L2 U2 R L2 D F D2 L' R' D2 R F U F2 B2 R' D' B' L' B U' L R2",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 2.717,
+    "timed_out": false,
+    "nodes": 447495,
+    "verified": true,
+    "moves": "U' L D2 B U L U' B L2 U2 D' L2 U R2 F2 U' R2 U' R2 L2 F2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 3.872,
+    "timed_out": false,
+    "nodes": 447495,
+    "verified": true,
+    "moves": "U' L D2 B U L U' B L2 U2 D' L2 U R2 F2 U' R2 U' R2 L2 F2 R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 8,
+    "s": 2.959,
+    "timed_out": false,
+    "nodes": 450844,
+    "verified": true,
+    "moves": "U' L D2 B U L U' B' U B2 U R2 D B2 R2 L2 U F2 L2 B2"
+   }
+  },
+  {
+   "seed": 601081,
+   "scramble": "B2 D U' L' U' F2 L U2 F B2 D' U' R2 L F R D R2 F2 D R L' U2 F U' D R U F' D'",
+   "first": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 0.107,
+    "timed_out": false,
+    "nodes": 15850,
+    "verified": true,
+    "moves": "U2 R U2 B' U L U F U B2 U2 B2 L2 D L2 D B2 D2 F2 R2 U L2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 8,
+    "s": 0.096,
+    "timed_out": false,
+    "nodes": 15850,
+    "verified": true,
+    "moves": "U2 R U2 B' U L U F U B2 U2 B2 L2 D L2 D B2 D2 F2 R2 U L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.555,
+    "timed_out": false,
+    "nodes": 63116,
+    "verified": true,
+    "moves": "U F' U' F R' B' R2 L U2 R2 F D F2 U D B2 L2 D R2 D2"
+   }
+  },
+  {
+   "seed": 601082,
+   "scramble": "L R B2 F' D B F2 U' F R' B' U' R' B2 U B L' B' L2 R' F2 D' B2 L U L2 B R' L U",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.057,
+    "timed_out": false,
+    "nodes": 6306,
+    "verified": true,
+    "moves": "R D2 F D' F' U L' F2 U' B U' B2 U' F2 D F2 D2 B2 L2 U B2 R2 U' B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.809,
+    "timed_out": false,
+    "nodes": 77153,
+    "verified": true,
+    "moves": "F2 R U' F L2 U D' L F' L2 B D2 B2 D2 R2 U' F2 R2 B2 U2 R2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 14.441,
+    "timed_out": false,
+    "nodes": 1142002,
+    "verified": true,
+    "moves": "L' D L2 D B' U' D' R B D2 L U' L2 D L2 D F2 U' L2 D2 B2"
+   }
+  },
+  {
+   "seed": 601083,
+   "scramble": "R2 U2 B2 L' D2 B2 D B L' D R F D' R' F' R2 D' F2 B2 D' U L F2 B' L2 U2 D' L2 B L'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.203,
+    "timed_out": false,
+    "nodes": 29328,
+    "verified": true,
+    "moves": "F2 U' B D R U' B D' L F2 D2 R2 U F2 D L2 D' B2 D R2 L2 U2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 0.187,
+    "timed_out": false,
+    "nodes": 32025,
+    "verified": true,
+    "moves": "F2 U' B D R U' B D' L' F2 U R2 B2 D2 B2 U' D2 L2 F2 U' B2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 14.544,
+    "timed_out": false,
+    "nodes": 1129172,
+    "verified": true,
+    "moves": "F2 B' R B2 D2 F' L' U F' R' D L' U2 R2 F2 R2 L2 D2 L2 D' L2"
+   }
+  },
+  {
+   "seed": 601084,
+   "scramble": "R2 L D' L D2 F2 R2 F2 L F U' D' B F2 D U2 R' F2 B D2 B' F D2 L F L' D' R D F2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.055,
+    "timed_out": false,
+    "nodes": 9835,
+    "verified": true,
+    "moves": "B2 L' U2 D F L2 U2 D2 F U' F2 L2 U' L2 U R2 D' F2 B2 L2 U R2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.407,
+    "timed_out": false,
+    "nodes": 65429,
+    "verified": true,
+    "moves": "R' F D B U' R' D2 F' B' L D' L2 F2 D F2 U R2 U' L2 U2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.561,
+    "timed_out": false,
+    "nodes": 147152,
+    "verified": true,
+    "moves": "D F U B R2 B' L' B U' R2 L' F2 U2 B2 U D2 F2 L2 U R2"
+   }
+  },
+  {
+   "seed": 601085,
+   "scramble": "F2 B2 L' D' L D L2 B' R B' F' D F U2 L F2 U2 F B R' U F L D2 U L2 F U B2 F'",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.063,
+    "timed_out": false,
+    "nodes": 6867,
+    "verified": true,
+    "moves": "B' U2 B2 D2 B2 L' U' L2 F U L2 U2 F2 U R2 D L2 F2 U B2 D' L2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.195,
+    "timed_out": false,
+    "nodes": 24660,
+    "verified": true,
+    "moves": "F U' L2 D' F' B' R' D' R2 F U F2 D R2 U2 L2 U' L2 U' R2 F2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 30.008,
+    "timed_out": true,
+    "nodes": 2292736,
+    "verified": true,
+    "moves": "F2 L2 F' D B' U F' L' D F' U' L2 D B2 D2 R2 L2 U B2 D2 L2"
+   }
+  },
+  {
+   "seed": 601086,
+   "scramble": "F R B F L2 D' B F' U L B' L2 U L U' R' L' B2 U2 F2 R B2 R' B' D U L2 F R' D",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.251,
+    "timed_out": false,
+    "nodes": 37983,
+    "verified": true,
+    "moves": "B' R B D F' L U B2 L U2 F2 R2 L2 D F2 U' L2 D2 F2 R2 B2 U B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 9,
+    "s": 0.239,
+    "timed_out": false,
+    "nodes": 40189,
+    "verified": true,
+    "moves": "B' R B D F' L U B2 L' B2 L2 U2 F2 L2 D F2 U' F2 R2 U' B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 7.622,
+    "timed_out": false,
+    "nodes": 572912,
+    "verified": true,
+    "moves": "F L2 U D R U2 B2 L2 F L2 B' L B2 U L2 U B2 R2 U2 F2"
+   }
+  },
+  {
+   "seed": 601087,
+   "scramble": "R B D F2 B2 D F2 R2 D L2 R' F' R' F2 R F R' B F' D R2 F' U F' L' F2 L2 F' U F'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 9,
+    "s": 1.434,
+    "timed_out": false,
+    "nodes": 237196,
+    "verified": true,
+    "moves": "F U R2 U' F2 D L U2 B U2 F2 D' B2 D' L2 D R2 D' F2 D R2 D F2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 9,
+    "s": 1.746,
+    "timed_out": false,
+    "nodes": 253196,
+    "verified": true,
+    "moves": "F U R2 U' F2 D L U2 B' L2 D' B2 D' R2 F2 L2 U2 F2 U L2 B2 U2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 10,
+    "s": 1.857,
+    "timed_out": false,
+    "nodes": 309655,
+    "verified": true,
+    "moves": "F U D' F2 L2 U F2 R' D2 B' U2 L2 U2 F2 U L2 U' R2 L2 U'"
+   }
+  },
+  {
+   "seed": 601088,
+   "scramble": "D' F' R L2 U B U D' F' U2 F2 D' L2 F D2 B2 L' R2 F' D U R L D' U2 B' F2 R' U L",
+   "first": {
+    "status": "solved",
+    "len": 25,
+    "p1": 10,
+    "s": 0.511,
+    "timed_out": false,
+    "nodes": 92278,
+    "verified": true,
+    "moves": "R D L F U R2 B' R' L F R2 U2 B2 U' R2 F2 D' R2 F2 D' B2 R2 D' B2 U2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.708,
+    "timed_out": false,
+    "nodes": 116140,
+    "verified": true,
+    "moves": "D' B' R B2 L2 D' B2 L U F R2 U' R2 D2 B2 D F2 B2 U F2 U' B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.851,
+    "timed_out": false,
+    "nodes": 126708,
+    "verified": true,
+    "moves": "U2 L F' U' B' R2 F D2 R U L' B2 R2 D' R2 B2 D' F2 L2 D'"
+   }
+  },
+  {
+   "seed": 601089,
+   "scramble": "U' F2 U2 R2 B L' D' R' B' U' R' F' U L' D' U2 B2 U' L2 D2 U R2 F U2 F2 R' D R2 D' F2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.016,
+    "timed_out": false,
+    "nodes": 3348,
+    "verified": true,
+    "moves": "U F L' D2 F2 B' D' L' U' B U2 B2 U' F2 D F2 D' L2 D2 B2 R2 B2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.031,
+    "timed_out": false,
+    "nodes": 4921,
+    "verified": true,
+    "moves": "U F L' D2 F2 B' D' L' U' B' U B2 U D2 R2 B2 U' B2 D2 F2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 7.961,
+    "timed_out": false,
+    "nodes": 558286,
+    "verified": true,
+    "moves": "F2 B' R2 F' R F' D B' D L2 U2 R' B2 D R2 D' R2 F2 U D"
+   }
+  },
+  {
+   "seed": 601090,
+   "scramble": "D2 L D U L2 D B' D' R2 D' L2 F2 R2 F' R2 B2 D2 U2 R2 D U2 F B R U L2 F2 B' L2 D2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.35,
+    "timed_out": false,
+    "nodes": 51887,
+    "verified": true,
+    "moves": "U' R' U B R D L2 F R B R2 F2 R2 L2 U R2 D' L2 B2 L2 F2 U' B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.582,
+    "timed_out": false,
+    "nodes": 76639,
+    "verified": true,
+    "moves": "U L' F D2 L' D B U' L2 F' R B2 D2 F2 D' L2 U F2 D L2 F2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 12,
+    "s": 15.024,
+    "timed_out": false,
+    "nodes": 1037408,
+    "verified": true,
+    "moves": "D L D L2 F L U2 R' D' R D B U2 L2 F2 U L2 U2 B2 L2 U'"
+   }
+  },
+  {
+   "seed": 601091,
+   "scramble": "D' U2 L2 B' R L F2 R B2 L2 R2 B' L' U2 F2 D U2 L B L' D' B2 L' U' B2 R' B2 D B2 L'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.259,
+    "timed_out": false,
+    "nodes": 39192,
+    "verified": true,
+    "moves": "F2 D B L D' R F' U L F U F2 L2 U B2 U F2 R2 F2 L2 U' B2 U2 F2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 10,
+    "s": 0.75,
+    "timed_out": false,
+    "nodes": 96498,
+    "verified": true,
+    "moves": "F2 B' D' L D R F' L U F D2 R2 L2 D' L2 U' F2 U2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 19,
+    "p1": 10,
+    "s": 0.587,
+    "timed_out": false,
+    "nodes": 96498,
+    "verified": true,
+    "moves": "F2 B' D' L D R F' L U F D2 R2 L2 D' L2 U' F2 U2 F2"
+   }
+  },
+  {
+   "seed": 601092,
+   "scramble": "R2 D' U B' F' R' D' R' F' L2 R' D R2 F2 D' F R' F2 R' F2 D' U L B U2 B F' R D' R2",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 10,
+    "s": 0.139,
+    "timed_out": false,
+    "nodes": 22622,
+    "verified": true,
+    "moves": "U D2 F' R2 D' F' L F' L' B D B2 D R2 D2 R2 F2 D' L2 B2 R2 F2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.394,
+    "timed_out": false,
+    "nodes": 64151,
+    "verified": true,
+    "moves": "D2 R' U' R U' F' R2 D F B' L2 F2 U' F2 U L2 B2 D' B2 U' R2 F2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 0.804,
+    "timed_out": false,
+    "nodes": 101374,
+    "verified": true,
+    "moves": "U' D' R2 F' L2 F' B2 L D2 L' F D2 L2 U2 F2 U B2 R2 F2 U2"
+   }
+  },
+  {
+   "seed": 601093,
+   "scramble": "U' B U L B' R B' D2 R' U R2 F' B' U' D R' F2 R' F' U' D L' D' U L U' B U2 R' L",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.214,
+    "timed_out": false,
+    "nodes": 33006,
+    "verified": true,
+    "moves": "F2 D' R2 L' D2 B R2 U' B R F2 R2 B2 U B2 U' L2 D' B2 U2 F2 R2 D' B2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.669,
+    "timed_out": false,
+    "nodes": 101582,
+    "verified": true,
+    "moves": "U2 L' F U' R2 D' F L U' B' R U' L2 F2 B2 U2 D' R2 F2 L2 B2 D"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 14.553,
+    "timed_out": false,
+    "nodes": 1213533,
+    "verified": true,
+    "moves": "F2 R2 D R U' D B D R U2 L' U B2 U' F2 B2 R2 U B2 U' F2"
+   }
+  },
+  {
+   "seed": 601094,
+   "scramble": "U' D' F' L R2 F' U2 L2 F' L2 F2 D2 F' D2 R2 D R2 F D2 R2 B' R U' D F R2 F' U2 B' U'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.046,
+    "timed_out": false,
+    "nodes": 3742,
+    "verified": true,
+    "moves": "R' B2 R' F U' R' D' B U F U2 F2 U' R2 D2 B2 U R2 U2 F2 D F2 R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.805,
+    "timed_out": false,
+    "nodes": 120845,
+    "verified": true,
+    "moves": "B L U D' B' L2 F' U' R L' U2 B2 D' L2 B2 U' R2 U B2 D R2 B2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 18.354,
+    "timed_out": false,
+    "nodes": 1369277,
+    "verified": true,
+    "moves": "B L U D' B' L2 F' U' R L' U2 B2 D' L2 B2 U' R2 U B2 D R2 B2"
+   }
+  },
+  {
+   "seed": 601095,
+   "scramble": "D L R' D2 L' D2 L' B' L' R' B' F U' R' B' F' D' F2 U' R' B' L' R2 F2 U2 B2 R B F2 R",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.166,
+    "timed_out": false,
+    "nodes": 22660,
+    "verified": true,
+    "moves": "F R' F' U B' L2 B2 U F' R U2 R2 L2 D' F2 U B2 D2 B2 L2 U F2 R2 U"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 1.382,
+    "timed_out": false,
+    "nodes": 162740,
+    "verified": true,
+    "moves": "D L2 F R2 B2 R' B' R2 D' L2 B U B2 U' B2 D F2 D B2 R2 L2 D2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 11,
+    "s": 19.07,
+    "timed_out": false,
+    "nodes": 1460352,
+    "verified": true,
+    "moves": "B' R2 F2 U' B R U2 B' R2 D2 B' R2 U B2 U' R2 B2 R2 D2 F2 R2"
+   }
+  },
+  {
+   "seed": 601096,
+   "scramble": "R F' D2 R L2 D' R' F D R2 D L' D' U L2 U L' B' L2 D' U2 R' U' D2 F' B' L2 R2 B' U",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.208,
+    "timed_out": false,
+    "nodes": 30476,
+    "verified": true,
+    "moves": "F2 R2 D B' R' L D' F R U2 B2 U F2 U L2 U2 F2 D F2 L2 F2 L2 U'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 10,
+    "s": 0.463,
+    "timed_out": false,
+    "nodes": 64459,
+    "verified": true,
+    "moves": "F U2 D F2 U B R F' U' L' U R2 U' R2 U' R2 U' R2 D2 F2 U' R2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 1.777,
+    "timed_out": false,
+    "nodes": 171055,
+    "verified": true,
+    "moves": "U R2 F' D F B2 U F' L' U' B R D R2 U L2 D R2 B2 U2"
+   }
+  },
+  {
+   "seed": 601097,
+   "scramble": "L2 B L2 B2 D R2 L' B U2 R' L' B R' D2 R' L2 U L2 F B2 R B2 D' U B D2 F2 D2 L U'",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.514,
+    "timed_out": false,
+    "nodes": 81188,
+    "verified": true,
+    "moves": "U' R F2 L F' U2 R F2 B' R B2 U' B2 D' R2 U L2 U2 F2 D R2 U2 B2 R2"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.978,
+    "timed_out": false,
+    "nodes": 140220,
+    "verified": true,
+    "moves": "R2 F2 B U D' F2 L' F2 R B R U' L2 B2 U2 B2 U L2 U' F2 L2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 11,
+    "s": 1.303,
+    "timed_out": false,
+    "nodes": 165522,
+    "verified": true,
+    "moves": "L F' B R2 D2 L' D B2 U L' B' L2 D F2 R2 U R2 U2 L2 D'"
+   }
+  },
+  {
+   "seed": 601098,
+   "scramble": "F B' R' B R L2 U2 R' F2 B L' U' R2 L D R' D2 F D B' R2 F' D R' D2 F2 L2 D' L' U2",
+   "first": {
+    "status": "solved",
+    "len": 24,
+    "p1": 10,
+    "s": 0.248,
+    "timed_out": false,
+    "nodes": 29082,
+    "verified": true,
+    "moves": "R B2 U D B' L2 U2 D' R' B U2 R2 L2 B2 R2 D R2 B2 U F2 U2 B2 R2 D"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 22,
+    "p1": 11,
+    "s": 0.62,
+    "timed_out": false,
+    "nodes": 80296,
+    "verified": true,
+    "moves": "U' F' R U' F2 B2 D' R L U' F D2 B2 L2 F2 U F2 D F2 B2 R2 U'"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 8.688,
+    "timed_out": false,
+    "nodes": 667823,
+    "verified": true,
+    "moves": "R' L' B2 D L' B U L2 D2 B2 D' F D2 L2 B2 U' B2 L2 D B2"
+   }
+  },
+  {
+   "seed": 601099,
+   "scramble": "R' L U' R2 L' U L B L' B' R' L D R' L2 U2 F' R L2 B' F' D2 F' B2 D F2 B2 R' U' F",
+   "first": {
+    "status": "solved",
+    "len": 23,
+    "p1": 9,
+    "s": 0.151,
+    "timed_out": false,
+    "nodes": 25725,
+    "verified": true,
+    "moves": "B D F B2 U2 L2 U' B2 R B2 D' R2 U B2 R2 D R2 U' L2 F2 D2 F2 D'"
+   },
+   "t22_10s": {
+    "status": "solved",
+    "len": 21,
+    "p1": 10,
+    "s": 0.387,
+    "timed_out": false,
+    "nodes": 60538,
+    "verified": true,
+    "moves": "F B2 U B' U R2 D F' D R' U L2 D2 F2 L2 B2 R2 U D2 R2 L2"
+   },
+   "t20_30s": {
+    "status": "solved",
+    "len": 20,
+    "p1": 12,
+    "s": 22.241,
+    "timed_out": false,
+    "nodes": 1728865,
+    "verified": true,
+    "moves": "B' D F D' B2 L D2 L U2 R' D' R U L2 U2 D B2 D F2 R2"
+   }
+  }
+ ]
+}
