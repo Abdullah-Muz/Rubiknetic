@@ -1,0 +1,5320 @@
+{
+ "meta": {
+  "script": "experiments/D31_rl_qualification/ledger.py",
+  "unscored": true,
+  "r3": "P-168 R-3: failure rate >= 10 % with Wilson 95 % lower bound > 5 %, failures inside the residual's authority (CMA-ES oracle design reused). The 'inside' category here is a screening PROPOSAL (README \u00a72), not the oracle.",
+  "limits": {
+   "G2_per_move_and_trial": {
+    "turn_error_deg": 2.0,
+    "drift_deg": 1.0,
+    "pen_mm": 0.5,
+    "move_slip_mm": 1.0,
+    "move_rot_deg": 2.0,
+    "rollback_deg": 1.0,
+    "total_slip_mm": 2.0,
+    "total_rot_deg": 2.0,
+    "residual_end_deg": 4.0,
+    "hold_slip_mm": 1.0,
+    "hold_rot_deg": 1.0,
+    "drop_shift_mm": 1.0,
+    "t0_offset_mm": 3.0,
+    "magnet_tilt_deg": 5.0
+   },
+   "HD_handoff": {
+    "handoff_mm": 1.0,
+    "handoff_deg": 2.0,
+    "hold_mm": 1.0,
+    "hold_deg": 1.0,
+    "core_drop_mm": 1.0
+   },
+   "G3_residual_bounds": {
+    "pos_mm": 3.0,
+    "axis_deg": 2.0,
+    "j7_deg": 1.5
+   }
+  },
+  "catalog": [
+   {
+    "id": "G2-1",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-1",
+    "role": "rate"
+   },
+   {
+    "id": "G2-2",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-2",
+    "role": "rate"
+   },
+   {
+    "id": "G2-3",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-3",
+    "role": "rate"
+   },
+   {
+    "id": "G2-4",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-4",
+    "role": "rate"
+   },
+   {
+    "id": "G2-6",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-6",
+    "role": "stress",
+    "why": "G2-6 sensitivity screen: one changed setting per trial, reported only (G2 prereg \u00a73)"
+   },
+   {
+    "id": "G2-7",
+    "source": "G2_scored",
+    "kind": "g2",
+    "path": "E8_scored_g2/results/G2-7",
+    "role": "fault",
+    "why": "G2-7 negative cases (injected faults, G2 prereg \u00a74.3)"
+   },
+   {
+    "id": "dev_runs",
+    "source": "D26_dev",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/dev_runs",
+    "role": "config",
+    "why": "D26 slices 1-2, before the pilot configuration (P-169-P-171)"
+   },
+   {
+    "id": "dev_runs3",
+    "source": "D26_dev",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/dev_runs3",
+    "role": "config",
+    "why": "D26 slice 3: controller variants iso/aniso/cl/clff compared before P-169 fixed the configuration"
+   },
+   {
+    "id": "dev_runs4",
+    "source": "D26_dev",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/dev_runs4",
+    "role": "config",
+    "why": "D26 slice 4: before H3 torque nulling (P-170)"
+   },
+   {
+    "id": "dev_runs5",
+    "source": "D26_dev",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/dev_runs5",
+    "role": "rate"
+   },
+   {
+    "id": "pilot_runs",
+    "source": "D26_pilot",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/pilot_runs",
+    "role": "rate",
+    "block_roles": {
+     "A1": "rate",
+     "B1": "rate",
+     "A2": "stress",
+     "B2": "stress",
+     "A3": "stress",
+     "F": "fault"
+    },
+    "why": "P-172 pilot; A2/B2 extended starts and A3 contact-made offsets are designed stresses, F1-F5 faults"
+   },
+   {
+    "id": "dev_runs6",
+    "source": "D26_dev",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/dev_runs6",
+    "role": "rate"
+   },
+   {
+    "id": "pilot_next",
+    "source": "D26_pilot",
+    "kind": "d26_single",
+    "path": "D26_handoff_pilot/pilot_next",
+    "role": "rate"
+   },
+   {
+    "id": "tour_dev",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev",
+    "role": "rate"
+   },
+   {
+    "id": "tour_dev2",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev2",
+    "role": "defect",
+    "why": "B's pad axis not reset after the carry (bug in tour.py; fixed by set_B_pads, D26 README step 2)"
+   },
+   {
+    "id": "tour_dev3",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev3",
+    "role": "rate"
+   },
+   {
+    "id": "pilot_tour",
+    "source": "D26_pilot",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/pilot_tour",
+    "role": "rate"
+   },
+   {
+    "id": "tour_dev4",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev4",
+    "role": "defect",
+    "why": "two re-centre bugs (nominal_A(0) overload; B re-centre target), fixed before tour_dev5 (D26 README)"
+   },
+   {
+    "id": "tour_dev5",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev5",
+    "role": "rate"
+   },
+   {
+    "id": "tour_dev6",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/tour_dev6",
+    "role": "rate"
+   },
+   {
+    "id": "turn_smoke",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_smoke",
+    "role": "rate"
+   },
+   {
+    "id": "turn_dev1",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_dev1",
+    "role": "defect",
+    "why": "B's turn grasp used the straddle handoff depth (fixed: turn grasp always one-layer, D26 README step 3)"
+   },
+   {
+    "id": "turn_dev2",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_dev2",
+    "role": "defect",
+    "why": "posture check too tight: harness error before the first step (D26 README step 3)"
+   },
+   {
+    "id": "turn_dev3",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_dev3",
+    "role": "rate"
+   },
+   {
+    "id": "turn_dev4",
+    "source": "D26_dev",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_dev4",
+    "role": "rate"
+   },
+   {
+    "id": "turn_pilot",
+    "source": "D26_pilot",
+    "kind": "tour",
+    "path": "D26_handoff_pilot/turn_pilot",
+    "role": "rate"
+   },
+   {
+    "id": "regress",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/regress",
+    "role": "rerun",
+    "why": "seq_tour regression: D22 prefix on used seed 29899, bitwise equal to turn_dev4 (D28 README 3b)"
+   },
+   {
+    "id": "c3",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/c3",
+    "role": "rate"
+   },
+   {
+    "id": "s4_regress",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/s4_regress",
+    "role": "rerun",
+    "why": "step-4 clean-path regression, bitwise prefix-equal (D28 README step 4)"
+   },
+   {
+    "id": "faults",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/faults",
+    "role": "fault"
+   },
+   {
+    "id": "faultpilot",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/faultpilot",
+    "role": "fault"
+   },
+   {
+    "id": "p184_v1",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/p184_v1",
+    "role": "fault",
+    "why": "first P-184 version of the 28143 rerun (kept; superseded by p184/faults)"
+   },
+   {
+    "id": "p184_regress",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/p184/regress",
+    "role": "rerun",
+    "why": "P-184 clean-path regression, bitwise prefix-equal (D28 README)"
+   },
+   {
+    "id": "p184_faults",
+    "source": "D28_dev",
+    "kind": "tour",
+    "path": "D28_g4_planner/seq_dev/p184/faults",
+    "role": "fault"
+   }
+  ],
+  "not_read": {
+   "D28_g4_planner/seq_dev/indep": "control-flow independence check (audit readers deliberately corrupted in the poison run)",
+   "D28_g4_planner/seq_dev/p184/indep": "control-flow independence check",
+   "D28_g4_planner/seq_dev/p185": "P-185 regression/independence reruns being written on 2026-12-10 (in flight, not reported)",
+   "D26_handoff_pilot/d22_straddle": "static kinematics recheck, no simulation records",
+   "E8_scored_g2/pilot*, smoke*": "G2 pilots and runner smoke tests (pre-freeze development, not the scored run)",
+   "G3_env/*": "G3 records: U-family turns under stress or B0/B1c start checks; outside this ledger's G2/G4 scope"
+  },
+  "runners": [],
+  "records_read": 332,
+  "records_by_role": {
+   "config": 33,
+   "defect": 12,
+   "fault": 45,
+   "rate": 204,
+   "rerun": 5,
+   "stress": 33
+  },
+  "delta0_over_1p5_deg": {
+   "D26_dev": {
+    "n": 8,
+    "over": 0,
+    "max": 0.3885788918377216
+   },
+   "D26_pilot": {
+    "n": 58,
+    "over": 0,
+    "max": 0.70640267016468
+   },
+   "D28_dev": {
+    "n": 2,
+    "over": 0,
+    "max": 0.3380157041460621
+   }
+  }
+ },
+ "rows": [
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "G2_scored",
+   "scope": "all recorded edges",
+   "n": 120,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.031019166418703486
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 120,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.031019166418703486
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 120,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.031019166418703486
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 120,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.031019166418703486
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 120,
+   "failures": [],
+   "seeds": 120
+  },
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 58,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.062117855787202914
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 58,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.062117855787202914
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 58,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.062117855787202914
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 58,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.062117855787202914
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 58,
+   "failures": [],
+   "seeds": 58
+  },
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 8,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 8
+  },
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 2,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.6576197724933469
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576197724933469
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576197724933469
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.6576197724933469
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2
+  },
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 68,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.053471336520070537
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 68,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.053471336520070537
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 68,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.053471336520070537
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 68,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.053471336520070537
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 68,
+   "failures": [],
+   "seeds": 68
+  },
+  {
+   "skill": "t0",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 188,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02002413265781392
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 188,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02002413265781392
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 188,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02002413265781392
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 188,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02002413265781392
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 188,
+   "failures": [],
+   "seeds": 188
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "G2_scored",
+   "scope": "all recorded edges",
+   "n": 360,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.010558056888693507
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 360,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.010558056888693507
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 360,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.010558056888693507
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 360,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.010558056888693507
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 360,
+   "failures": [],
+   "seeds": 100,
+   "core_rot_max_deg": 1.2366030531111347,
+   "core_slip_max_mm": 0.2597997366682072,
+   "core_rot_over_1p5_deg": 0
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 24,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.13797620467498017
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 24,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.13797620467498017
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 24,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.13797620467498017
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 24,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.13797620467498017
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 4,
+   "core_rot_max_deg": 0.8270327028035968,
+   "core_slip_max_mm": 0.26195956224158207,
+   "core_rot_over_1p5_deg": 0
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 15,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.20388330103584862
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 15,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.20388330103584862
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 15,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.20388330103584862
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 15,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.20388330103584862
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "core_rot_max_deg": 1.114761834922305,
+   "core_slip_max_mm": 0.2478378727689759,
+   "core_rot_over_1p5_deg": 0
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 12,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.24249400665524085
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 12,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.24249400665524085
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 12,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.24249400665524085
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 12,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.24249400665524085
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "core_rot_max_deg": 1.9751168826713084,
+   "core_slip_max_mm": 0.25797624932570523,
+   "core_rot_over_1p5_deg": 2
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+   "n": 10,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2775327998628892
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "core_rot_max_deg": 1.3892292141679132,
+   "core_slip_max_mm": 0.25797624932570523,
+   "core_rot_over_1p5_deg": 0
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 51,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.07004661989853143
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 51,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.07004661989853143
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 51,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.07004661989853143
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 51,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.07004661989853143
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 51,
+   "failures": [],
+   "seeds": 8,
+   "core_rot_max_deg": 1.9751168826713084,
+   "core_slip_max_mm": 0.26195956224158207,
+   "core_rot_over_1p5_deg": 2
+  },
+  {
+   "skill": "turn",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 411,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.009260064873010943
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 411,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.009260064873010943
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 411,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.009260064873010943
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 411,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.009260064873010943
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 411,
+   "failures": [],
+   "seeds": 108,
+   "core_rot_max_deg": 1.9751168826713084,
+   "core_slip_max_mm": 0.26195956224158207,
+   "core_rot_over_1p5_deg": 2
+  },
+  {
+   "skill": "handoff",
+   "sub": "A->B",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 90,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.04093562556432678
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 90,
+   "failures": [],
+   "seeds": 58,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.04093562556432678
+   ],
+   "pose_translation_checked": 90,
+   "pose_rotation_checked": 50,
+   "pose_translation_max_mm": 0.07144786869579842
+  },
+  {
+   "skill": "handoff",
+   "sub": "A->B",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 42,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.08379879086570391
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 42,
+   "failures": [],
+   "seeds": 8,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.08379879086570391
+   ],
+   "pose_translation_checked": 42,
+   "pose_rotation_checked": 8,
+   "pose_translation_max_mm": 0.11890728097461045
+  },
+  {
+   "skill": "handoff",
+   "sub": "A->B",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 10,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2775327998628892
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.2775327998628892
+   ],
+   "pose_translation_checked": 10,
+   "pose_rotation_checked": 0,
+   "pose_translation_max_mm": 0.11577058611275905
+  },
+  {
+   "skill": "handoff",
+   "sub": "A->B",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 142,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 142,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "pose_translation_checked": 142,
+   "pose_rotation_checked": 58,
+   "pose_translation_max_mm": 0.11890728097461045
+  },
+  {
+   "skill": "handoff",
+   "sub": "A->B",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 142,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 142,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "pose_translation_checked": 142,
+   "pose_rotation_checked": 58,
+   "pose_translation_max_mm": 0.11890728097461045
+  },
+  {
+   "skill": "handoff",
+   "sub": "B->A",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 90,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.04093562556432678
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 90,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04093562556432678
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 90,
+   "failures": [],
+   "seeds": 58,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.04093562556432678
+   ],
+   "pose_translation_checked": 90,
+   "pose_rotation_checked": 50,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "handoff",
+   "sub": "B->A",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 42,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.08379879086570391
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 42,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.08379879086570391
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 42,
+   "failures": [],
+   "seeds": 8,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.08379879086570391
+   ],
+   "pose_translation_checked": 42,
+   "pose_rotation_checked": 8,
+   "pose_translation_max_mm": 0.2989588967488043
+  },
+  {
+   "skill": "handoff",
+   "sub": "B->A",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 10,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2775327998628892
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 10,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775327998628892
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.2775327998628892
+   ],
+   "pose_translation_checked": 10,
+   "pose_rotation_checked": 0,
+   "pose_translation_max_mm": 0.2762151192964726
+  },
+  {
+   "skill": "handoff",
+   "sub": "B->A",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 142,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 142,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "pose_translation_checked": 142,
+   "pose_rotation_checked": 58,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "handoff",
+   "sub": "B->A",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 142,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 142,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02633996431300811
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 142,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.02633996431300811
+   ],
+   "pose_translation_checked": 142,
+   "pose_rotation_checked": 58,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "handoff",
+   "sub": "all",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 180,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02089549792161305
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 180,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02089549792161305
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 180,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02089549792161305
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 180,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02089549792161305
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 180,
+   "failures": [],
+   "seeds": 58,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.02089549792161305
+   ],
+   "pose_translation_checked": 180,
+   "pose_rotation_checked": 100,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "handoff",
+   "sub": "all",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 84,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.04373172841465989
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 84,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04373172841465989
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 84,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04373172841465989
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 84,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04373172841465989
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 84,
+   "failures": [],
+   "seeds": 8,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.04373172841465989
+   ],
+   "pose_translation_checked": 84,
+   "pose_rotation_checked": 16,
+   "pose_translation_max_mm": 0.2989588967488043
+  },
+  {
+   "skill": "handoff",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 20,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.16112515805281938
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.16112515805281938
+   ],
+   "pose_translation_checked": 20,
+   "pose_rotation_checked": 0,
+   "pose_translation_max_mm": 0.2762151192964726
+  },
+  {
+   "skill": "handoff",
+   "sub": "all",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 284,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.01334574538509095
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 284,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.01334574538509095
+   ],
+   "pose_translation_checked": 284,
+   "pose_rotation_checked": 116,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "handoff",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 284,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.01334574538509095
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 284,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.01334574538509095
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 284,
+   "failures": [],
+   "seeds": 68,
+   "first_attempt_failures": 0,
+   "retried": 0,
+   "unrecovered": 0,
+   "first_attempt_wilson95": [
+    0.0,
+    0.01334574538509095
+   ],
+   "pose_translation_checked": 284,
+   "pose_rotation_checked": 116,
+   "pose_translation_max_mm": 0.31457343067220916
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 8,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 8,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 8,
+    "max_mm": 1.023739429595856,
+    "min_mm": 0.9982634173458598,
+    "over_1mm": 7,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 6,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.3903342879021653
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 4,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 6,
+    "max_mm": 1.028383370022969,
+    "min_mm": 1.0029883481612243,
+    "over_1mm": 6,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 9,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2991450484195441
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 9,
+    "max_mm": 1.8262311540569987,
+    "min_mm": 1.0513045726035908,
+    "over_1mm": 9,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+   "n": 8,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 8,
+    "max_mm": 1.8262311540569987,
+    "min_mm": 1.0513045726035908,
+    "over_1mm": 8,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 23,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.14311661845042686
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 14,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 23,
+    "max_mm": 1.8262311540569987,
+    "min_mm": 0.9982634173458598,
+    "over_1mm": 22,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "reorient",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 23,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.14311661845042686
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 14,
+   "in_grip_displacement_reported_only": {
+    "n_measured": 23,
+    "max_mm": 1.8262311540569987,
+    "min_mm": 0.9982634173458598,
+    "over_1mm": 22,
+    "what": "max |core - core at C1_park start| in A's gripper frame over the carry phases (trace translation); not a criterion"
+   }
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "D26_pilot",
+   "scope": "all recorded edges",
+   "n": 8,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 8
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "D26_dev",
+   "scope": "all recorded edges",
+   "n": 6,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.3903342879021653
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 6,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 4
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "all recorded edges",
+   "n": 9,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2991450484195441
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 9,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2991450484195441
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "D28_dev",
+   "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+   "n": 8,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 8,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.32440756488388023
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 2
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+   "n": 23,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.14311661845042686
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 14
+  },
+  {
+   "skill": "carry",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 23,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.14311661845042686
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 23,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.14311661845042686
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 14
+  },
+  {
+   "skill": "hold",
+   "sub": "all",
+   "source": "G2_scored",
+   "scope": "all recorded edges",
+   "n": 20,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.16112515805281938
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 20
+  },
+  {
+   "skill": "hold",
+   "sub": "all",
+   "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev)",
+   "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+   "n": 20,
+   "k": 0,
+   "k_inside": 0,
+   "k_undetermined": 0,
+   "k_outside": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.16112515805281938
+   ],
+   "r3_flag": false,
+   "r3_all_failures": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_only": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "r3_inside_plus_undetermined": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "rate_ge_10pct": false,
+    "lb_gt_5pct": false,
+    "passes": false
+   },
+   "n_total_to_exclude_10pct": 35,
+   "failures": [],
+   "seeds": 20
+  }
+ ],
+ "sequence_rows": [
+  {
+   "skill": "sequence",
+   "source": "G2_scored",
+   "n": 100,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.03699349820698568
+   ],
+   "failures": []
+  },
+  {
+   "skill": "sequence",
+   "source": "D26_pilot",
+   "n": 8,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "failures": []
+  },
+  {
+   "skill": "sequence",
+   "source": "D26_dev",
+   "n": 8,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.32440756488388023
+   ],
+   "failures": []
+  },
+  {
+   "skill": "sequence",
+   "source": "D28_dev",
+   "n": 2,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.6576197724933469
+   ],
+   "failures": []
+  }
+ ],
+ "excluded_listing": [
+  {
+   "role": "fault",
+   "skill": "t0",
+   "sub": "all",
+   "n": 40,
+   "k": 1,
+   "failures": [
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/offcentre_s30703.json",
+     "op_index": null,
+     "sub": "G2 start (B0)",
+     "reasons": [
+      "t0 offset"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "fault",
+   "skill": "turn",
+   "sub": "all",
+   "n": 33,
+   "k": 14,
+   "failures": [
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/collision_s30704.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "contact arm_arm_max",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/collision_s30705.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "contact arm_arm_max",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/jam_s30708.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/jam_s30709.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/open_midturn_s30706.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back"
+     ],
+     "authority": "inside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/open_midturn_s30707.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back"
+     ],
+     "authority": "inside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/two_layer_s30700.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/E8_scored_g2/results/G2-7/two_layer_s30701.json",
+     "op_index": 0,
+     "sub": "U-family (G2)",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faults/tour_28132_c1_TF3.json",
+     "op_index": 4,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faults/tour_28133_c1_TF4.json",
+     "op_index": 4,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back",
+      "guard stop (jam_stop)",
+      "R2 (B's aperture left its grip band)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28139_c1_TF3.json",
+     "op_index": 3,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json",
+     "op_index": 9,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28141_c1_TF4.json",
+     "op_index": 6,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back",
+      "guard stop (jam_stop)",
+      "R2 (B's aperture left its grip band)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json",
+     "op_index": 9,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "roll-back",
+      "guard stop (jam_stop)",
+      "R2 (B's aperture left its grip band)"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "fault",
+   "skill": "handoff",
+   "sub": "A->B",
+   "n": 45,
+   "k": 12,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/dev_runs3/handoff_29883_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/dev_runs3/handoff_29887_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4223",
+      "H2 cube_stand",
+      "H2 unsupported steps 1219",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29865_F1_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29866_F1_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29873_F5_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4205",
+      "H2 cube_stand",
+      "H2 unsupported steps 1197",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29874_F5_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4167",
+      "H2 cube_stand",
+      "H2 unsupported steps 1220",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28131_c1_TF2.json",
+     "op_index": 2,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28134_c1_TF5.json",
+     "op_index": 2,
+     "sub": "A->B",
+     "reasons": [
+      "H4_1 unsupported steps 4337",
+      "BACK_1 cube_stand",
+      "BACK_1 unsupported steps 2601",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json",
+     "op_index": 6,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json",
+     "op_index": 7,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json",
+     "op_index": 5,
+     "sub": "A->B",
+     "reasons": [
+      "H4_3 cube_stand",
+      "H4_3 unsupported steps 4121",
+      "H2_3 cube_stand",
+      "H2_3 unsupported steps 1006",
+      "BACK_3 cube_stand",
+      "BACK_3 unsupported steps 3606",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28144_straddle_TF5.json",
+     "op_index": 5,
+     "sub": "A->B",
+     "reasons": [
+      "H4_3 cube_stand",
+      "H4_3 unsupported steps 4242",
+      "BACK_3 cube_stand",
+      "BACK_3 unsupported steps 2601",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "fault",
+   "skill": "handoff",
+   "sub": "B->A",
+   "n": 30,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "fault",
+   "skill": "handoff",
+   "sub": "all",
+   "n": 75,
+   "k": 12,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/dev_runs3/handoff_29883_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/dev_runs3/handoff_29887_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4223",
+      "H2 cube_stand",
+      "H2 unsupported steps 1219",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29865_F1_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29866_F1_F1.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed twice"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29873_F5_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4205",
+      "H2 cube_stand",
+      "H2 unsupported steps 1197",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/pilot_runs/handoff_29874_F5_F5.json",
+     "op_index": null,
+     "sub": "A->B",
+     "reasons": [
+      "H4 cube_stand",
+      "H4 unsupported steps 4167",
+      "H2 cube_stand",
+      "H2 unsupported steps 1220",
+      "H3 cube_stand",
+      "H5 cube_stand",
+      "H6 cube_stand",
+      "HOLD cube_stand",
+      "not completed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28131_c1_TF2.json",
+     "op_index": 2,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28134_c1_TF5.json",
+     "op_index": 2,
+     "sub": "A->B",
+     "reasons": [
+      "H4_1 unsupported steps 4337",
+      "BACK_1 cube_stand",
+      "BACK_1 unsupported steps 2601",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json",
+     "op_index": 6,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json",
+     "op_index": 7,
+     "sub": "A->B",
+     "reasons": [
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json",
+     "op_index": 5,
+     "sub": "A->B",
+     "reasons": [
+      "H4_3 cube_stand",
+      "H4_3 unsupported steps 4121",
+      "H2_3 cube_stand",
+      "H2_3 unsupported steps 1006",
+      "BACK_3 cube_stand",
+      "BACK_3 unsupported steps 3606",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28144_straddle_TF5.json",
+     "op_index": 5,
+     "sub": "A->B",
+     "reasons": [
+      "H4_3 cube_stand",
+      "H4_3 unsupported steps 4242",
+      "BACK_3 cube_stand",
+      "BACK_3 unsupported steps 2601",
+      "not completed: A7d: drop suspected"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "fault",
+   "skill": "reorient",
+   "sub": "all",
+   "n": 21,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "fault",
+   "skill": "carry",
+   "sub": "all",
+   "n": 21,
+   "k": 4,
+   "failures": [
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "op_index": 3,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "op_index": 6,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry#2 robot_stand"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json",
+     "op_index": 6,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry#2 robot_stand"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json",
+     "op_index": 3,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "t0",
+   "sub": "all",
+   "n": 23,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.14311661845042686
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "turn",
+   "sub": "all",
+   "n": 15,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.20388330103584862
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "handoff",
+   "sub": "A->B",
+   "n": 18,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.17587922364665765
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "handoff",
+   "sub": "B->A",
+   "n": 18,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.17587922364665765
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "handoff",
+   "sub": "all",
+   "n": 36,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.09641862859446367
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "reorient",
+   "sub": "all",
+   "n": 18,
+   "k": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.17587922364665765
+   ],
+   "failures": []
+  },
+  {
+   "role": "fault_prefix (ops before the injected fault; NOT in rates)",
+   "skill": "carry",
+   "sub": "all",
+   "n": 18,
+   "k": 3,
+   "rate": 0.16666666666666666,
+   "wilson95": [
+    0.05836576805861446,
+    0.39222038103915724
+   ],
+   "failures": [
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "op_index": 3,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json",
+     "op_index": 6,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry#2 robot_stand"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json",
+     "op_index": 3,
+     "sub": "carry op: collision-free transport",
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "edge-6 check (rate + fault records, deduplicated)",
+   "skill": "carry",
+   "sub": "carry edge 6 only, all runs incl. fault runs",
+   "n": 6,
+   "k": 4,
+   "wilson95": [
+    0.299993315138392,
+    0.9032285888942195
+   ],
+   "note": "edge 6 is excluded from the G4 set (P-184 (1)); counted on every recorded run of the edge, fault runs included, so NOT a rate",
+   "runs": [
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json",
+     "op_index": 13,
+     "fail": false,
+     "reasons": [],
+     "pre_fault": true
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "op_index": 3,
+     "fail": true,
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "pre_fault": true
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "op_index": 6,
+     "fail": true,
+     "reasons": [
+      "C2_carry#2 robot_stand"
+     ],
+     "pre_fault": false
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json",
+     "op_index": 6,
+     "fail": true,
+     "reasons": [
+      "C2_carry#2 robot_stand"
+     ],
+     "pre_fault": true
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json",
+     "op_index": 2,
+     "fail": false,
+     "reasons": [],
+     "pre_fault": true
+    },
+    {
+     "file": "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json",
+     "op_index": 3,
+     "fail": true,
+     "reasons": [
+      "C2_carry robot_stand"
+     ],
+     "pre_fault": true
+    }
+   ]
+  },
+  {
+   "role": "stress",
+   "skill": "t0",
+   "sub": "all",
+   "n": 33,
+   "k": 1,
+   "failures": [
+    {
+     "file": "experiments/E8_scored_g2/results/G2-6/offset2mm_s30607.json",
+     "op_index": null,
+     "sub": "G2 start (B0)",
+     "reasons": [
+      "t0 offset"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "stress",
+   "skill": "turn",
+   "sub": "all",
+   "n": 40,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "stress",
+   "skill": "handoff",
+   "sub": "A->B",
+   "n": 25,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "stress",
+   "skill": "handoff",
+   "sub": "B->A",
+   "n": 20,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "stress",
+   "skill": "handoff",
+   "sub": "all",
+   "n": 45,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "defect",
+   "skill": "t0",
+   "sub": "all",
+   "n": 4,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "defect",
+   "skill": "turn",
+   "sub": "all",
+   "n": 4,
+   "k": 2,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/turn_dev1/tour_29889_straddle.json",
+     "op_index": 7,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "drift",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/turn_dev1/tour_29890_straddle.json",
+     "op_index": 7,
+     "sub": "tour turn",
+     "reasons": [
+      "oracle: observed move != commanded",
+      "turn error",
+      "drift",
+      "guard stop (jam_stop)"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "defect",
+   "skill": "handoff",
+   "sub": "A->B",
+   "n": 24,
+   "k": 4,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "undetermined"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "H3_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 robot_cube_nonpad",
+      "H2_9 arm_arm",
+      "H3_9 robot_cube_nonpad",
+      "H3_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "undetermined"
+    }
+   ]
+  },
+  {
+   "role": "defect",
+   "skill": "handoff",
+   "sub": "B->A",
+   "n": 20,
+   "k": 4,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 130",
+      "pose vs receiver 10.645 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 405",
+      "pose vs receiver 28.604 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 421",
+      "pose vs receiver 30.541 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 126",
+      "pose vs receiver 10.895 mm > 1.0"
+     ],
+     "authority": "outside"
+    }
+   ]
+  },
+  {
+   "role": "defect",
+   "skill": "handoff",
+   "sub": "all",
+   "n": 44,
+   "k": 8,
+   "failures": [
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 130",
+      "pose vs receiver 10.645 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "undetermined"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 405",
+      "pose vs receiver 28.604 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "H3_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 421",
+      "pose vs receiver 30.541 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 robot_cube_nonpad",
+      "H2_9 arm_arm",
+      "H3_9 robot_cube_nonpad",
+      "H3_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json",
+     "op_index": 8,
+     "sub": "B->A",
+     "reasons": [
+      "R2_8 arm_arm",
+      "R3_8 arm_arm",
+      "R4_8 arm_arm",
+      "R5_8 arm_arm",
+      "R5_8 unsupported steps 126",
+      "pose vs receiver 10.895 mm > 1.0"
+     ],
+     "authority": "outside"
+    },
+    {
+     "file": "experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json",
+     "op_index": 9,
+     "sub": "A->B",
+     "reasons": [
+      "H2_9 arm_arm",
+      "not completed: A2/I1 failed"
+     ],
+     "authority": "undetermined"
+    }
+   ]
+  },
+  {
+   "role": "defect",
+   "skill": "reorient",
+   "sub": "all",
+   "n": 4,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "defect",
+   "skill": "carry",
+   "sub": "all",
+   "n": 4,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "config",
+   "skill": "t0",
+   "sub": "all",
+   "n": 16,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "config",
+   "skill": "handoff",
+   "sub": "A->B",
+   "n": 32,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "config",
+   "skill": "handoff",
+   "sub": "B->A",
+   "n": 30,
+   "k": 0,
+   "failures": []
+  },
+  {
+   "role": "config",
+   "skill": "handoff",
+   "sub": "all",
+   "n": 62,
+   "k": 0,
+   "failures": []
+  }
+ ],
+ "integrity_excluded": [
+  {
+   "file": "experiments/D26_handoff_pilot/turn_dev2/tour_29889_straddle.json",
+   "role": "defect",
+   "problems": [
+    "harness_error",
+    "magnets not acting at every step"
+   ]
+  },
+  {
+   "file": "experiments/D26_handoff_pilot/turn_dev2/tour_29890_straddle.json",
+   "role": "defect",
+   "problems": [
+    "harness_error",
+    "magnets not acting at every step"
+   ]
+  }
+ ],
+ "duplicates": [
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "dropped": "experiments/D26_handoff_pilot/dev_runs6/handoff_29889_nextst.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/dev_runs6/handoff_29899_nextc1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": false,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29878, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/dev_runs6/handoff_29878_nextc1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": false,
+   "dropped_fail_reasons": [
+    "H2_1 arm_arm"
+   ]
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receiv",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29890, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/dev_runs6/handoff_29890_nextst.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D",
+   "kept": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smoke.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smoke.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29889, 'straddle', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('b_receive', 'D22'), ('a_receive', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('carry', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29889, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_dev3/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D26_handoff_pilot/turn_smoke/tour_29899_smoke.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', ",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22'), ('carry', 'D",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 28129, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'),))",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\"",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\"",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', ",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22'), ('carry', 'D",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/s4_regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 28129, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'),))",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\"",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\"",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 28129, 'straddle', (('turn', 'U', 'plan', '[\"turn\", \"COAX-p97:n-x:y+y\", \"COAX-c1:n+x:y+y\", 1]'), ('b_receive', 'plan', '[\"handoff\", \"A\", \"COAX-p97:n-x:y+y\", \"B\", \"COAX-c1:n+x:y+y\"]",
+   "kept": "experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_28129_straddle.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('t0', 29899, ('t0', 'g2-b1c'))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'),))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'B->A', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('turn', 'tour turn', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22')))",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('reorient', 'carry op: grip and cube', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', ",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('carry', 'carry op: collision-free transport', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  },
+  {
+   "key": "('handoff', 'A->B', 29899, 'c1', (('turn', 'U', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'L', 'D22'), ('b_receive', 'D22'), ('a_receive', 'D22'), ('turn', 'R', 'D22'), ('carry', 'D",
+   "kept": "experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json",
+   "dropped": "experiments/D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json",
+   "outcomes_agree": true,
+   "dropped_fail_reasons": []
+  }
+ ],
+ "claims_check": {
+  "P-173_0_of_55": {
+   "n_trials": 55,
+   "mech_failures": 0,
+   "per_block": {
+    "A1": {
+     "n": 15,
+     "mech_fail": 0,
+     "first_attempt_fail": 0,
+     "files": []
+    },
+    "A2": {
+     "n": 10,
+     "mech_fail": 0,
+     "first_attempt_fail": 0,
+     "files": []
+    },
+    "A3": {
+     "n": 5,
+     "mech_fail": 0,
+     "first_attempt_fail": 0,
+     "files": []
+    },
+    "B1": {
+     "n": 15,
+     "mech_fail": 0,
+     "first_attempt_fail": 0,
+     "files": []
+    },
+    "B2": {
+     "n": 10,
+     "mech_fail": 0,
+     "first_attempt_fail": 0,
+     "files": []
+    }
+   },
+   "natural_blocks_A1_B1": {
+    "n": 30,
+    "k": 0,
+    "wilson95": [
+     0.0,
+     0.11351339317396876
+    ]
+   },
+   "wilson95": [
+    0.0,
+    0.06528490111708637
+   ],
+   "agrees": true,
+   "note": "trial = A->B handoff, its solo hold and (A1/A2/B1/B2) the B->A return; A2/B2 extended starts and A3 offsets included as P-172 counted them"
+  },
+  "D28_README_correction_56_clean_turns_max_core_slip_0.32mm": {
+   "stated_folders": {
+    "entries": [
+     "turn_dev3",
+     "turn_dev4",
+     "turn_pilot",
+     "c3"
+    ],
+    "n_turns": 50,
+    "max_core_slip_mm": 0.26195956224158207,
+    "turns_failing_here": []
+   },
+   "with_turn_dev1_and_turn_smoke": {
+    "entries": [
+     "turn_dev1",
+     "turn_smoke",
+     "turn_dev3",
+     "turn_dev4",
+     "turn_pilot",
+     "c3"
+    ],
+    "n_turns": 56,
+    "max_core_slip_mm": 0.324516737993142,
+    "turns_failing_here": [
+     {
+      "file": "experiments/D26_handoff_pilot/turn_dev1/tour_29889_straddle.json",
+      "reasons": [
+       "oracle: observed move != commanded",
+       "turn error",
+       "drift",
+       "guard stop (jam_stop)"
+      ]
+     },
+     {
+      "file": "experiments/D26_handoff_pilot/turn_dev1/tour_29890_straddle.json",
+      "reasons": [
+       "oracle: observed move != commanded",
+       "turn error",
+       "drift",
+       "guard stop (jam_stop)"
+      ]
+     }
+    ]
+   }
+  },
+  "P-184_(3)_no_clean_record_has_an_A2/I1_failure": {
+   "first_attempt_A2/I1_failures_by_role": {
+    "fault": [
+     "experiments/D26_handoff_pilot/dev_runs3/handoff_29883_F1.json",
+     "experiments/D26_handoff_pilot/pilot_runs/handoff_29865_F1_F1.json",
+     "experiments/D26_handoff_pilot/pilot_runs/handoff_29866_F1_F1.json",
+     "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json",
+     "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json",
+     "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json",
+     "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json",
+     "experiments/D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json",
+     "experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json",
+     "experiments/D28_g4_planner/seq_dev/faults/tour_28131_c1_TF2.json",
+     "experiments/D28_g4_planner/seq_dev/p184/faults/tour_28131_c1_TF2.json"
+    ],
+    "defect": [
+     "experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json",
+     "experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json",
+     "experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json",
+     "experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json",
+     "experiments/D26_handoff_pilot/tour_dev4/tour_29889_straddle.json",
+     "experiments/D26_handoff_pilot/tour_dev4/tour_29899_c1.json"
+    ]
+   }
+  }
+ },
+ "sample_size": {
+  "rule": "Wilson 95 %. (a) exclusion: smallest total n whose upper bound is < 10 % if the observed proportion continues (0 failures: none further); (b) qualification, expected-count design: smallest n with floor(p n)/n >= 10 % and lower bound > 5 % if the true rate is p; (c) 80 % power: smallest n (stable for the next 10 n) at which the screen passes, or the upper bound falls below 10 %, with probability >= 0.8 under Binomial(n, p)",
+  "exclude_from_zero_failures": 35,
+  "qualify_if_true_rate_expected_count": {
+   "0.10": 80,
+   "0.12": 42,
+   "0.15": 20,
+   "0.20": 10,
+   "0.30": 7
+  },
+  "qualify_80pct_power": {
+   "0.12": 222,
+   "0.15": 59,
+   "0.20": 33,
+   "0.30": 14
+  },
+  "exclude_80pct_power": {
+   "0.00": 35,
+   "0.01": 53,
+   "0.02": 84,
+   "0.05": 242
+  }
+ }
+}
