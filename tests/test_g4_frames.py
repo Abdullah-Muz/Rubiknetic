@@ -173,10 +173,13 @@ def test_planned_turn_direction_holds_named_face():
 
 # ---- scene: simulator frames equal the planner's ------------------------------------------------------------------
 @NEEDS_SCENE
-def test_scene_frames_match_planner():
+def test_scene_frames_match_planner(monkeypatch):
     import mujoco
     sys.path.insert(0, str(EXP / "D18_two_arm_m7"))
     import two_arm as TA
+    # the nominal scene: E8 trials.py sets the module global TA.CUBE_OFF (a start offset) and an earlier test in the
+    # same process can leave it set (found 2026-12-10: 0.39/0.26/-0.14 mm in a full-suite run)
+    monkeypatch.setattr(TA, "CUBE_OFF", np.zeros(3))
     meta = json.loads(GRAPH_JSON.read_text(encoding="utf-8"))["meta"]
     L, H = meta["L"], meta["H"]
     m = TA.build(L, H, TA.PAD_MU)[0]

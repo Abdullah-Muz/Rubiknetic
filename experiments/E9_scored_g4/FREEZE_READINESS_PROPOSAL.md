@@ -253,3 +253,15 @@ No contradiction was found between the decision log (P-168, P-181-P-185) and the
 exclusions, TF5 last-contact rule, shared-machine rule): the draft text carries them as recorded. P-168 R-5's compute
 cap (about 5 days for classical G4 pilots and RCA) is not affected by the D10 pilot's about 0.7 day (`INFERENCE`); the
 scored run is not named there (draft §6).
+
+## Addendum 2026-12-10: full-suite test-order failures (`FACT`)
+A full `pytest tests/` run at `02d101b` (log `experiments/D28_g4_planner/logs/fullsuite_2026-12-10.log`, not tracked)
+gave 12 failed and 11 errors in two files that pass on their own (`test_scored_m7.py` 35/35, `test_g4_frames.py` 26/26):
+- `test_g4_frames.py::test_scene_frames_match_planner`: `E8_scored_g2/trials.py:84` sets the module global
+  `TA.CUBE_OFF` and an earlier test leaves it set, so the scene is built with a start offset. Fixed in the test
+  (monkeypatch to zero). No effect on runs: every tour runs in its own process.
+- `test_scored_m7.py` (11 failed, 11 errors, `('rest_s24000', 24000)`): `E7_scored_m7/run.py` caches its M4 module in
+  `sys.modules` and takes "M5's" seed values from it at import; when `E8_scored_g2/run.py` has already loaded E7's
+  runner, the cached module is already shifted and the +7000 seed map is applied twice. Not fixed: both files are
+  frozen G1 paths. Workaround: run `tests/test_scored_m7.py` in its own pytest process. `PROPOSAL`: §10 item 3's
+  "all tests with 0 skipped" is checked as one process per frozen G1/G2 test file plus one for the rest.
