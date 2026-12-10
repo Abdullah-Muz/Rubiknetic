@@ -1,6 +1,13 @@
 # Phase 4 (G4) Pre-registration DRAFT: multi-move bimanual autonomy on random six-move sequences
 
 **Status: DRAFT PROPOSAL — NOT IN FORCE; needs the open questions of §9.2, the code of §10, reviews and a freeze (as G2).**
+- **2026-12-10 (later), status note; no criterion or decision changed:** the P-185 (1) patch is merged to main
+  (`de6b231`; branch commits `c8f1eaa` and `ecdc647`, the latter adding the audit-only field `phase_end_core_pose`);
+  `criteria.py`'s P-185 field reading and TF5 last-contact latency are committed (`ff6148d`); the D8 pose script
+  `E9_scored_g4/handoff_pose.py` exists (`ef7d350`); `indep_check.py` at the P-184 code PASSED (`ec99c3d`);
+  `analyze_faults.py` S5 expects UNKNOWN for "A2/I1 failed (A separated)" (`90abc34`, P-184 (a)); the D10 trial list
+  is committed (`734e6ad`). The P-185 (1) reruns at the merged code are running. Text below that says "uncommitted"
+  or "not merged" for these items is superseded by this note. Open items: `E9_scored_g4/FREEZE_READINESS_PROPOSAL.md`.
 - **2026-12-10: revision 2 (this text), see the change note below.** The body now carries the decisions P-183 (D1-D11),
   P-184 and P-185. It is still a proposal: nothing here is scored, frozen or validated.
 - 2026-12-08: §9's D1-D11 answered by the user (P-183). All as recommended in §9, except D1: (b), exclude edge 5,

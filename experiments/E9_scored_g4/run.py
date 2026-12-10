@@ -745,11 +745,12 @@ def _zombie(pid: int) -> bool:
 def memory_problems(cfg: dict, free_gb: float | None) -> list[str]:
     need = cfg.get("min_free_mem_gb")
     if need is None:
-        return ["config min_free_mem_gb is not set (§7.3: measured peak RSS x workers + margin)"]
+        return ["config min_free_mem_gb is not set (§7.3: measured peak RSS per tour + margin; one worker, P-183 D11)"]
     if free_gb is None:
         return ["free memory cannot be read (/proc/meminfo MemAvailable)"]
     if free_gb < need:
-        return [f"{free_gb:.2f} GB memory available < min_free_mem_gb {need} GB (§7.3: no other WSL jobs)"]
+        return [f"{free_gb:.2f} GB memory available < min_free_mem_gb {need} GB (§7.3; other WSL jobs may "
+                f"be running, P-185 (3): start again when memory is free)"]
     return []
 
 
