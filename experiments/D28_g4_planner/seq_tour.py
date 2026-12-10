@@ -91,6 +91,19 @@ TF3_INSERTION = 0.025                                # G2-7 two_layer (trials.py
 
 # ---- audit-only record fields (P-185; E9_scored_g4/criteria.py). Never called by controller code: they take readings
 # the tour has already made (oracle observations, the arm's model audit, d.time) and only format them. --------------
+def phase_end_core_pose(poses: dict, pose_t: dict) -> dict:
+    """P-185 / D8: the core pose in A's and B's gripper-base frames at the end of every phase, exactly the h.rel
+    readings run_phase already takes (unrounded floats): {phase: {"t", "A": {"p_mm", "R"}, "B": {"p_mm", "R"}}}."""
+    out = {}
+    for name, v in poses.items():
+        e = {"t": pose_t.get(name)}
+        for side in ("A", "B"):
+            p, R = v[side]
+            e[side] = {"p_mm": [float(x) * 1e3 for x in p], "R": [[float(x) for x in row] for row in R]}
+        out[name] = e
+    return out
+
+
 def cubie_state(state) -> dict | None:
     """A cube_logic CubieCube as plain lists (JSON); None when the oracle reading is invalid (state unknown).
     cube_logic.CubieCube(**{k: tuple(v) for k, v in x.items()}) rebuilds it."""
@@ -251,6 +264,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     rec.update(audit_t0_fields(arm, obs0))           # P-185, audit: formats obs0 and the build-time model audit
     C = np.array([TR.L / 2, 0.0, TR.HC])
     phases, poses, stages = {}, {}, []
+    pose_t = {}                                       # P-185 audit: sim time of each phase-end pose
 
     def nominal_A(nom):                              # A's nominal grasp pose from the compiled plan
         if nom["kind"] == "fk":                      # G2 start, after a carry: FK of the planned joints (as tour.py)
@@ -307,6 +321,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         pB, RB_ = h.rel(arm.bodyB)
         poses[name] = {"A": (pA, RA_), "B": (pB, RB_), "res": float(np.max(np.abs(TA.lattice_residual_deg(
             ro.poses(d)[1]))))}
+        pose_t[name] = float(d.time)                 # audit (P-185, D8)
         return name
 
     # ---- B receives (A->B) -------------------------------------------------------------------------------------
@@ -949,6 +964,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 "state_label": None if not rec["safe_stop"] else rec["safe_stop"]["state"]})
     rec.update({
         "handoffs_completed": completed, "handoff_logs": logs, "stages": stages, "phases": phases,
+        "phase_end_core_pose": phase_end_core_pose(poses, pose_t),   # P-185 audit (D8), from the readings above
         "turn_logs": {str(k): v for k, v in turns.items()},
         "state_matches_expected": bool(obs1.valid and expect["state"] is not None and obs1.state == expect["state"]),
         "online_decisions": h.mon.online, "first_unsupported_t": h.first_unsupported_t,
