@@ -1,0 +1,36 @@
+{
+ "mode": "poison",
+ "steps": 193262,
+ "harness_error": null,
+ "wall_s": 1848.517040189,
+ "safe_stop": null,
+ "handoffs_completed": 2,
+ "state_matches_expected": false,
+ "missed_detections": [
+  {
+   "k": 0,
+   "op": 0,
+   "turn": "t0",
+   "ok_oracle": false,
+   "failed": [
+    "ok_oracle",
+    "ok_drift",
+    "ok_rollback",
+    "ok_all"
+   ]
+  },
+  {
+   "k": 2,
+   "op": 3,
+   "turn": "t2",
+   "ok_oracle": false,
+   "failed": [
+    "ok_oracle",
+    "ok_turn_error",
+    "ok_drift",
+    "ok_rollback",
+    "ok_all"
+   ]
+  }
+ ]
+}

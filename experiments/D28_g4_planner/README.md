@@ -301,3 +301,18 @@ What this shows:
   - (b) Keep A7d armed from A's separation until B's grasp is confirmed, firing on any 0.15 s window below 0.11 N.
   - Neither meets HD's 0.2 s here: (a) would decide at about 118.8 s, (b) when the cube left B (about 1–3 s after the
     drop).
+
+### P-184 verification at `9fa5483` (`seq_dev/p184/`; `FACT`)
+P-184 decided (a) and (b) above and excluded carry edge 6. Checks of the changed executor, one run at a time
+(`logs/p184_chain.sh`; the chain was paused on 2026-12-10 and only the poisoned independence run was resumed, with
+the executor code unchanged since `9fa5483`):
+- 28143 TF5 c1 rerun: PASS. The A7d watch fired at 117.35 s in H2_3 as the cube left B; SAFE_STOP UNKNOWN, no retry
+  (`49c989a`; the first-version run with a 1.9 s unwatched gap is kept in `seq_dev/p184_v1`).
+- Clean-path regression to handoff 5: 29899 c1 and 28129 straddle bitwise prefix-equal to `seq_dev/s4_regress`
+  (407 / 421 signal arrays, 0 differences; `874558e`).
+- TF2 28131 bitwise prefix-equal to `seq_dev/faults` (120 arrays) and checker PASS (`874558e`); TF5 reruns 28144
+  straddle and 28134 c1 PASS and bitwise prefix-equal to their pre-P-184 records (`0e77962`).
+- Control-flow independence (`indep_check.py`, D22 prefix to handoff 2, 29899): the d.ctrl hash of the poisoned run
+  equals the clean run on all 193,262 physics steps (first difference: none) and all 7 online decisions are equal. The
+  poisoned audit recorded 2 missed detections (t0, t2) and `state_matches_expected = False`; the controller did not
+  react. Wall time 1,779 s clean, 1,849 s poison. Records `seq_dev/p184/indep/`, log `logs/p184_indep_compare.log`.
