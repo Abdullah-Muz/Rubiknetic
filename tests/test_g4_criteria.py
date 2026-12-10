@@ -18,9 +18,10 @@ import sys
 import warnings
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from rubiknetic.cube_logic import random_scramble, to_string
+from rubiknetic.cube_logic import SOLVED, parse, random_scramble, to_string
 
 REPO = Path(__file__).resolve().parents[1]
 E9 = REPO / "experiments" / "E9_scored_g4"
@@ -68,6 +69,11 @@ def _pm(move):
             "ok_core_rot": True, "ok_all": True}
 
 
+def _state(c) -> dict:
+    """A CubieCube as the record's {cp, co, ep, eo} int lists (P-185 (1) format)."""
+    return {k: [int(v) for v in getattr(c, k)] for k in ("cp", "co", "ep", "eo")}
+
+
 def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
     ds = seed + 500000 + 1000 * r
     moves = to_string(random_scramble(6, ds)).split()
@@ -78,6 +84,7 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
         ops.append(f"turn:{m}")
     phases, turn_logs, handoff_logs, a7d, decisions = {"H0": _ph()}, {}, {}, [], []
     k, carries = 0, 0
+    cube = SOLVED
     for op in ops:
         kind = op.split(":")[0]
         if kind == "turn":
@@ -87,7 +94,9 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
             for b in ("Z", "TP", "TA", "TURN", "TR"):
                 phases[f"{b}_{tag}"] = _ph()
             mv = op.split(":", 1)[1]
-            turn_logs[tag] = {"face": mv, "side": "+y", "B_target_offset_mm": [0.7, 0.0, 0.2], "move": _pm(mv),
+            cube = cube.apply_all(parse(mv))
+            turn_logs[tag] = {"face": mv, "side": "+y", "B_target_offset_mm": [0.7, 0.0, 0.2],
+                              "move": dict(_pm(mv), observed_state=_state(cube)),
                               "fault": None, "R2": {"fired": None, "roll_apB_max_mm": 55.4}}
         elif kind == "b_receive":
             k += 1
@@ -137,7 +146,8 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
                     "sim_steps": N_STEPS, "max_near_tilt_deg": 2.0, "near_perpendicular": 0, "clamped_z": 0},
         "audit_violations": [], "residual_end_max_deg": 1.0, "wall_s": 6000.0,
         # fields the scored runner must add (§5.1; not in today's seq_tour record)
-        "sim_time_s": N_STEPS * 0.0005, "t0_solved": True,
+        "sim_time_s": N_STEPS * 0.0005, "t0_solved": True, "numerical_failures": [],
+        "t0_observed_state": _state(SOLVED), "final_observed_state": _state(cube),
         "model_audit": {"actuators_on_cube": [], "equalities_on_cube": [], "tendons_on_cube": [],
                         "gravcomp_on_cube": []},
     }
@@ -168,7 +178,7 @@ def tf3_record() -> dict:
     tl = rec["turn_logs"]["t2"]
     tl["fault"] = "TF3"
     tl["move"].update(jam_stop={"t": 49.0, "by": "ft", "tau_z_Nm": 1.08, "roll_done_deg": -6.0}, observed_move=None,
-                      ok_oracle=False, ok_all=False)
+                      observed_state=None, ok_oracle=False, ok_all=False)
     rec["phases"]["SAFE_STOP"] = _ph()
     rec["safe_stop"] = {"k": 2, "op": 3, "reason": "jam_stop", "t": 50.0, "state": "UNKNOWN"}
     rec["state_label"] = "UNKNOWN"
@@ -256,8 +266,25 @@ def tf5_record() -> dict:
     return rec
 
 
-def _ev(rec):
-    return C.evaluate_record(rec)
+def tf5_trace(t_last: float = 40.3, t_start: float = 39.5, t_end: float = 41.0, dt: float = 0.005):
+    """Trace rows in the D26 layout (t, phase, sup, f A1, A2, B1, B2, ...): the cube rests on pad A2 (0.9 N) until
+    t_last, then no fingertip force (last contact t_last). Default: tf5_record's decision (40.15 s) 0.15 s before."""
+    t = np.round(np.arange(t_start, t_end, dt), 6)
+    tr = np.zeros((len(t), 13))
+    tr[:, 0] = t
+    tr[t < t_last - 1e-9, 4] = 0.9
+    return tr
+
+
+_AUTO = object()
+
+
+def _ev(rec, trace=_AUTO):
+    """TF5 records get the synthetic trace unless a trace (or None) is given."""
+    if trace is _AUTO:
+        f = rec.get("fault") if isinstance(rec, dict) else None
+        trace = tf5_trace() if isinstance(f, dict) and f.get("id") == "TF5" else None
+    return C.evaluate_record(rec, trace=trace)
 
 
 def _ids(res):
@@ -339,6 +366,11 @@ TAMPER = [
     ("near perpendicular", _set(("magnets", "near_perpendicular"), 1), "5.1 magnet-validity"),
     ("t0 not solved", _set(("t0_solved",), False), "5.1 t0-solved"),
     ("t0_solved missing", _set(("t0_solved",), _DEL), "5.1 t0-solved"),
+    ("t0 observed state missing", _set(("t0_observed_state",), _DEL), "5.1 t0-solved"),
+    ("t0 observed state None", _set(("t0_observed_state",), None), "5.1 t0-solved"),
+    ("t0 observed state not solved", _set(("t0_observed_state",), lambda v: _state(SOLVED.apply_all(parse("U")))),
+     "5.1 t0-solved"),
+    ("numerical failures missing", _set(("numerical_failures",), _DEL), "5.1 numerical"),
     ("void", _set(("void",), True), "5.1 pre-t0"),
     ("void reasons", _set(("t0", "void_reasons"), ["start stand drop shift"]), "5.1 pre-t0"),
     ("stand drop shift", _set(("t0", "start", "stand_drop_shift_mm"), 1.01), "5.1 pre-t0"),
@@ -366,6 +398,11 @@ TAMPER = [
     ("core slip", _set(T + ("core_slip_mm",), 1.01), "5.2 core-slip"),
     ("core rotation", _set(T + ("core_rot_deg",), 2.01), "5.2 core-rot"),
     ("core slip missing", _set(T + ("core_slip_mm",), _DEL), "5.2 fields"),
+    ("turn state missing", _set(T + ("observed_state",), _DEL), "5.2 state"),
+    ("turn state None", _set(T + ("observed_state",), None), "5.2 state"),
+    ("turn state wrong", _set(T + ("observed_state",), lambda v: _state(SOLVED)), "5.2 state"),
+    ("turn state not a cube state", _set(T + ("observed_state",), lambda v: dict(v, co=[1] + v["co"][1:])),
+     "5.2 state"),
     ("jam_stop in clean tour", _set(T + ("jam_stop",), {"t": 1.0, "by": "ft", "tau_z_Nm": 1.1}), "5.2 guard"),
     ("R2 in clean tour", _set(("turn_logs", "t2", "R2", "fired"), {"t": 1.0, "apB_mm": 58.9}), "5.2 guard"),
 ] + [(f"turn contact {k}", _set(T + (k,), 1), "5.2 contacts") for k in C.TURN_CONTACT_KEYS] + [
@@ -388,6 +425,9 @@ TAMPER = [
     ("five moves", _set(("moves",), lambda v: " ".join(v.split()[:5])), "5.4 sequence"),
     ("physical state", _set(("state_matches_expected",), False), "5.4 final-state"),
     ("state valid", _set(("state_valid_after",), False), "5.4 final-state"),
+    ("final observed state missing", _set(("final_observed_state",), _DEL), "5.4 final-state"),
+    ("final observed state None", _set(("final_observed_state",), None), "5.4 final-state"),
+    ("final observed state wrong", _set(("final_observed_state",), lambda v: _state(SOLVED)), "5.4 final-state"),
     ("residual end", _set(("residual_end_max_deg",), 4.01), "5.4 residual-end"),
     ("ops completed", _set(("ops_completed",), lambda v: v - 1), "5.4 ops-completed"),
     # §8
@@ -410,6 +450,31 @@ def test_single_field_tamper_fails_its_criterion(name, mut, cid):
     res = _ev(rec)
     assert not res["pass"]
     assert f"[{cid}]" in _ids(res), (cid, res["failures"])
+
+
+def test_turn_state_follows_the_observed_moves_and_needs_a_valid_chain():
+    """P-185 fields: each turn's observed_state is compared with solved + the observed moves so far; an invalid
+    observed move earlier makes the later expectations NOT_CHECKABLE (failures), never a pass."""
+    rec = clean_record()
+    tags = _tags(rec)
+    rec["turn_logs"][tags[1]]["move"]["observed_move"] = None
+    fails = [f for f in _ev(rec)["failures"] if f.startswith("[5.2 state]")]
+    assert len(fails) == len(tags) - 1 and all("NOT_CHECKABLE" in f for f in fails), fails
+    rec = clean_record()
+    ok = _ev(rec)
+    assert ok["pass"] and not any(f.startswith("[5.2 state]") for f in ok["failures"])
+
+
+def test_old_records_without_p185_fields_fail_not_checkable():
+    rec = clean_record()
+    for k in ("t0_observed_state", "final_observed_state", "numerical_failures"):
+        del rec[k]
+    for tl in rec["turn_logs"].values():
+        del tl["move"]["observed_state"]
+    res = _ev(rec)
+    ids = _ids(res)
+    assert {"[5.1 t0-solved]", "[5.1 numerical]", "[5.2 state]", "[5.4 final-state]"} <= set(ids)
+    assert all("NOT_CHECKABLE" in f for f in res["failures"]), res["failures"]
 
 
 def test_final_state_recomputed_from_observed_moves():
@@ -564,6 +629,67 @@ def test_safe_stop_not_allowed_in_tf1_or_clean():
     rec = tf1_record()
     rec["safe_stop"] = {"k": 3, "op": 4, "reason": "A2/I1 failed", "state": "KNOWN"}
     assert "[5.1 ops-recorded]" in _ids(_ev(rec))
+
+
+# ---- TF5 latency (P-185 (2)): judged from the last-contact time -----------------------------------------------------
+def test_tf5_latency_decision_before_last_contact_passes():
+    res = _assert_pass(tf5_record())                                     # decision 40.15 s, last contact 40.30 s
+    lat = res["info"]["tf5_latency"]
+    assert lat["status"] == "PASS" and lat["latency_last_contact_s"] == pytest.approx(-0.15, abs=1e-6)
+    assert lat["latency_first_unsupported_s (reported)"] == pytest.approx(0.20)
+    assert lat["t_last_contact"] == pytest.approx(40.30, abs=1e-6)
+
+
+@pytest.mark.parametrize("t_last, ok", [(39.95, True), (39.945, False)])
+def test_tf5_latency_boundary_exactly_0_2_s(t_last, ok):
+    rec = tf5_record()
+    rec["first_unsupported_t"] = 39.80
+    rows = tf5_trace(t_last).tolist()                                    # plain lists work as well as arrays
+    res = _ev(rec, rows)
+    assert res["info"]["tf5_latency"]["latency_last_contact_s"] == pytest.approx(40.15 - t_last, abs=1e-6)
+    assert res["pass"] is ok, res["failures"]
+    assert ("[5.5 TF5-latency]" in _ids(res)) is (not ok)
+
+
+def test_tf5_latency_first_unsupported_is_reported_not_judged():
+    rec = tf5_record()
+    rec["first_unsupported_t"] = 39.50                                   # 0.65 s before the decision
+    res = _assert_pass(rec)
+    assert res["info"]["tf5_latency"]["latency_first_unsupported_s (reported)"] == pytest.approx(0.65)
+
+
+def test_tf5_latency_missing_trace_or_last_contact_is_not_checkable_and_fails():
+    for res in (C.evaluate_record(tf5_record()), _ev(tf5_record(), None), _ev(tf5_record(), np.zeros((0, 13))),
+                _ev(tf5_record(), tf5_trace(t_last=99.0))):
+        assert not res["pass"]
+        assert any(f.startswith("[5.5 TF5-latency] NOT_CHECKABLE") for f in res["failures"]), res["failures"]
+        assert res["info"]["tf5_latency"]["status"] == "NOT_CHECKABLE"
+    assert "trace missing" in " ".join(C.evaluate_record(tf5_record())["failures"])
+
+
+def test_tf5_latency_needs_a_drop_decision_and_first_unsupported():
+    rec = tf5_record()
+    rec["first_unsupported_t"] = None
+    assert "first_unsupported_t = None" in " ".join(_ev(rec)["failures"])
+    rec = tf5_record()
+    for a in rec["A7d_log"] + rec["handoff_logs"]["3"]["A7d"]:
+        a["result"] = "ok"
+    assert "no A7d drop decision" in " ".join(_ev(rec)["failures"])
+
+
+def test_tf5_latency_uses_criteria_own_constants(monkeypatch):
+    monkeypatch.setattr(C, "TF5_MAX_LATENCY_S", 0.1)                     # the copy, not analyze_faults', is used
+    rec = tf5_record()
+    rec["first_unsupported_t"] = 39.80
+    assert "[5.5 TF5-latency]" in _ids(_ev(rec, tf5_trace(39.95)))
+    monkeypatch.setattr(C, "TF5_CONTACT_N", 1.0)                         # 0.9 N now counts as no contact
+    assert C.tf5_last_contact_t(tf5_trace(40.3), 39.8) == pytest.approx(39.8, abs=1e-6)
+
+
+def test_tf5_latency_not_applied_to_other_faults():
+    for build in (tf1_record, tf2_record, tf3_record, tf4_record):
+        assert "[5.5 TF5-latency]" not in _ids(_ev(build()))
+        assert "tf5_latency" not in _ev(build())["info"]
 
 
 def test_prefault_turns_reported_not_judged_while_tbd():
@@ -726,7 +852,10 @@ CHECKED = {
     "CORE_SLIP_MOVE_MAX_MM": (G2T["MOVE_SLIP_MM"], "E8_scored_g2/trials.py (seq_tour does not judge it, §11.3)"),
     # analyze_faults.py (§5.5 is defined as its signals)
     "RETRY_MAX_HANDOFF": (AFC["RETRY_MAX_HANDOFF"], "analyze_faults.py (no named executor constant)"),
-    "TF5_MAX_LATENCY_S": (AFC["TF5_MAX_LATENCY_S"], "analyze_faults.py (reported only)"),
+    "TF5_MAX_LATENCY_S": (AFC["TF5_MAX_LATENCY_S"], "analyze_faults.py (judged from last contact, P-185 (2))"),
+    "TF5_CONTACT_N": (AFC["CONTACT_N"], "analyze_faults.py CONTACT_N (TF5 last contact, P-185 (2))"),
+    "TF5_CONTACT_GONE_S": (AFC["CONTACT_GONE_S"], "analyze_faults.py CONTACT_GONE_S (TF5 last contact, P-185 (2))"),
+    "TIME_EPS_S": (AFC["TIME_EPS_S"], "analyze_faults.py (float tolerance of time comparisons)"),
     "CONTACT_KEYS": (tuple(AFC["COUNT_KEYS"]), "analyze_faults.py COUNT_KEYS"),
 }
 # no executor counterpart: the value comes from the draft text / decision log only
@@ -747,6 +876,8 @@ DOCUMENTED_ONLY = {
     "VOID_START_FAILS": "P-183 D5 (a)",
     "CLEAN_RETRY_ALLOWED": "P-183 D4 (a)",
     "FAULT_BLOCK": "draft §4 table",
+    "TRACE_T_COL": "D26 handoff.Handoff.step trace row layout (no named constant; analyze_faults reads column 0)",
+    "TRACE_TIP_FORCE_COLS": "D26 handoff.Handoff.step trace row layout (analyze_faults slices columns 3:7)",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
               "SOLVED"}                      # SOLVED: cube_logic's solved state, imported
@@ -781,7 +912,8 @@ def test_real_records_run_without_exceptions():
     lines, entries = [], []
     for p in REAL:
         rec = json.loads(Path(p).read_text(encoding="utf-8"))
-        res = C.evaluate_record(rec)
+        tp = Path(p).with_name("trace_" + Path(p).stem[len("tour_"):] + ".npz")
+        res = C.evaluate_record(rec, trace=np.load(tp, allow_pickle=True)["tr"] if tp.exists() else None)
         assert isinstance(res["failures"], list) and isinstance(res["pass"], bool)
         ids = {}
         for f in res["failures"]:
@@ -789,7 +921,8 @@ def test_real_records_run_without_exceptions():
             ids[i] = ids.get(i, 0) + 1
         lines.append(f"{Path(p).parent.name}/{Path(p).name}: kind={res['kind']} pass={res['pass']} "
                      f"failures={len(res['failures'])} {ids}")
-        common = ("model_audit not recorded", "sim_time_s not recorded", "t0_solved not recorded")
+        common = ("model_audit not recorded", "sim_time_s not recorded", "t0_solved not recorded",
+                  "numerical_failures not recorded", "observed_state not recorded")
         lines += [f"    {f[:170]}" for f in res["failures"] if not any(c in f for c in common)]
         entries.append({"id": Path(p).name, "record": rec})
     agg = C.aggregate(entries)

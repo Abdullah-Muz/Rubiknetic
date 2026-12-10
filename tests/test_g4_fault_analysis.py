@@ -299,20 +299,78 @@ def tf5_record():
     }
 
 
+def tf5_trace(t_last: float, t_start: float = 39.5, t_end: float = 41.5, dt: float = 0.005):
+    """Trace rows (t, phase, sup, f A1 A2 B1 B2, ...): the cube rests on A's pad A2 (0.9 N) until t_last, then no
+    fingertip force: last contact at t_last."""
+    t = np.round(np.arange(t_start, t_end, dt), 6)
+    tr = np.zeros((len(t), 13))
+    tr[:, 0] = t
+    tr[t < t_last - 1e-9, 4] = 0.9
+    return tr
+
+
 def test_tf5_pass_latency():
-    o = AF.analyze_record(tf5_record())
+    # decision 40.15 s, last contact 41.0 s: decision 0.85 s BEFORE last contact -> within (P-185 (2))
+    o = AF.analyze_record(tf5_record(), tr=tf5_trace(41.0))
     assert statuses(o) == {1: "PASS", 2: "PASS", 3: "PASS", 4: "EXEMPT", 5: "PASS", 6: "N/A"}
     tm = o["timing"]
-    assert tm["latency_s"] == pytest.approx(0.10) and tm["within_limit"] is True
+    assert tm["latency_last_contact_s"] == pytest.approx(-0.85, abs=1e-6)
+    assert tm["within_limit"] is True and tm["status"] == "PASS"
+    assert tm["latency_first_unsupported_s"] == pytest.approx(0.10)            # reported only
     assert tm["separation_to_decision_s"] == pytest.approx(0.15)
     assert o["verdict"] == "PASS"
 
 
-def test_tf5_late_decision_reported():
+@pytest.mark.parametrize("t_last, within", [(39.95, True), (39.945, False)])
+def test_tf5_judged_boundary_at_exactly_0_2_s(t_last, within):
+    # decision 40.15 s: last contact 39.95 s -> exactly 0.2 s (within, inclusive); 39.945 s -> 0.205 s (FAIL)
+    r = tf5_record()
+    r["first_unsupported_t"] = 39.8
+    o = AF.analyze_record(r, tr=tf5_trace(t_last))
+    tm = o["timing"]
+    assert tm["latency_last_contact_s"] == pytest.approx(40.15 - t_last, abs=1e-6)
+    assert tm["within_limit"] is within and tm["status"] == ("PASS" if within else "FAIL")
+    assert o["verdict"] == ("PASS" if within else "FAIL")
+    assert all(s["status"] != "FAIL" for s in o["signals"])                    # not an S-signal
+
+
+def test_tf5_late_first_unsupported_latency_is_reported_not_judged():
+    # 0.25 s after the first unsupported step (> 0.2 s) but 0.05 s after last contact: judged PASS
     r = tf5_record()
     r["first_unsupported_t"] = 39.9
-    tm = AF.timing(r, None)
-    assert tm["latency_s"] == pytest.approx(0.25) and tm["within_limit"] is False
+    tm = AF.timing(r, None, tf5_trace(40.10))
+    assert tm["latency_first_unsupported_s"] == pytest.approx(0.25)
+    assert tm["latency_last_contact_s"] == pytest.approx(0.05, abs=1e-6) and tm["status"] == "PASS"
+
+
+def test_tf5_missing_trace_is_not_checkable():
+    o = AF.analyze_record(tf5_record())
+    tm = o["timing"]
+    assert tm["status"] == "NOT_CHECKABLE" and tm["within_limit"] is None and "trace missing" in tm["error"]
+    assert tm["latency_first_unsupported_s"] == pytest.approx(0.10)            # still reported
+    assert o["verdict"] == "NOT_CHECKABLE"
+    tm0 = AF.timing(tf5_record(), None, np.zeros((0, 13)))
+    assert tm0["status"] == "NOT_CHECKABLE"
+
+
+def test_tf5_no_last_contact_or_no_first_unsupported_is_not_checkable():
+    tr = tf5_trace(99.0)                                                       # contact never lost in the trace
+    tm = AF.timing(tf5_record(), None, tr)
+    assert tm["status"] == "NOT_CHECKABLE" and tm["t_all_contact_lost"] is None and "no last-contact" in tm["error"]
+    r = tf5_record()
+    r["first_unsupported_t"] = None
+    tm = AF.timing(r, None, tf5_trace(41.0))
+    assert tm["status"] == "NOT_CHECKABLE" and "first_unsupported_t is None" in tm["error"]
+    r = tf5_record()
+    r["A7d_log"], r["handoff_logs"]["1"]["A7d"] = [], []
+    tm = AF.timing(r, None, tf5_trace(41.0))
+    assert tm["status"] == "NOT_CHECKABLE" and "no A7d decision" in tm["error"]
+
+
+def test_tf3_tf4_timing_not_judged():
+    for fid, kw in (("TF3", {"jam": {"t": 112.5, "by": "ft"}}), ("TF4", {"r2": {"t": 112.5, "apB_mm": 59.0}})):
+        tm = AF.timing(turn_stop_record(fid, "jam_stop" if fid == "TF3" else "R2", **kw), None)
+        assert "status" not in tm and "within_limit" not in tm
 
 
 def test_tf5_with_retry_fails():
@@ -351,7 +409,7 @@ def test_harness_error():
     assert o["verdict"] == "HARNESS_ERROR"
 
 
-def test_tf5_last_contact_time_reported_from_trace():
+def test_tf5_last_contact_time_from_trace():
     # cube rests on one A pad (0.9 N) until 41.0 s, then no fingertip force: last contact 41.0 s, after the decision
     t = np.arange(39.9, 41.5, 0.005)
     tr = np.zeros((len(t), 13))
@@ -361,8 +419,10 @@ def test_tf5_last_contact_time_reported_from_trace():
     tm = AF.timing(r, None, tr)
     assert tm["t_all_contact_lost"] == pytest.approx(41.0, abs=0.006)
     assert tm["decision_before_all_contact_lost_s"] == pytest.approx(41.0 - r["A7d_log"][0]["t_decision"], abs=0.006)
-    assert AF.timing(r, None)["latency_s"] == tm["latency_s"]          # without a trace: unchanged, no new keys
-    assert "t_all_contact_lost" not in AF.timing(r, None) or AF.timing(r, None)["t_all_contact_lost"] is None
+    assert tm["latency_last_contact_s"] == pytest.approx(-tm["decision_before_all_contact_lost_s"])
+    no_tr = AF.timing(r, None)
+    assert no_tr["latency_first_unsupported_s"] == tm["latency_first_unsupported_s"]
+    assert no_tr["t_all_contact_lost"] is None and no_tr["latency_last_contact_s"] is None
 
 
 def test_last_contact_needs_a_sustained_gap():

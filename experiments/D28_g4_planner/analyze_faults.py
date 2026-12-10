@@ -4,7 +4,8 @@ Read-only: reads tour_<seed>_<tag>.json (+ signals_<seed>_<tag>.npz beside it, f
 simulation and imports nothing from the executor. Each record is judged against the pass signals stated BEFORE any
 fault tour ran (STEP4_FAULT_BLOCK_PROPOSAL.md §4; expected decisions §3; A7d in place of A7e online, §7 / P-182).
 Every number printed is computed from the records (FACT). The verdicts are the stated rules applied mechanically;
-they are not a scored result.
+they are not a scored result. Exception, disclosed: TF5's judged latency reference (last contact, P-185 (2)) was chosen
+after seeing TF5 records 28134, 28143 and 28144.
 
 Per fault record:
   S1 decision     the expected decision of §3 for the record's fault, made by the named robot-signal rule, at the
@@ -23,10 +24,17 @@ Per fault record:
                   handoffs) (and ops_completed == plan length if the plan was not cut by stop_after),
                   state_matches_expected True, integer contact counts zero in every phase, no unsupported steps,
                   no missed detections
-  Timing          TF3: jam_stop t - TURN phase's first signal sample; TF4: R2 t - start of B's opening (from apB);
-                  TF5: A7d t_decision - first_unsupported_t, compared with 0.2 s (HD)
+  Timing          TF3: jam_stop t - TURN phase's first signal sample; TF4: R2 t - start of B's opening (from apB)
+                  (both reported only). TF5 (P-185 (2)): JUDGED against HD's 0.2 s as A7d t_decision - last-contact
+                  time (the first trace time after first_unsupported_t from which all four fingertip forces stay
+                  below 0.05 N for 0.1 s): within if the decision is no later than last contact + 0.2 s (a decision
+                  before last contact is within). A7d t_decision - first_unsupported_t is reported only. No trace,
+                  no first_unsupported_t, no A7d decision or no last-contact time -> NOT_CHECKABLE (never a pass).
+                  The TF5 timing status is not one of S1-S6 (the signals stated before the fault tours ran); it is
+                  a separate judged item of the record verdict (P-185 (2)).
 
 Statuses per signal: PASS, FAIL, N/A (does not apply), EXEMPT (TF5 for S4), NOT_CHECKABLE (field missing).
+Record verdict: FAIL if any S-signal or the TF5 timing status is FAIL; else NOT_CHECKABLE if any is; else PASS.
 
 Usage: python analyze_faults.py [tour_*.json or glob ...] [--json OUT]
        (default: seq_dev/faults/tour_*.json; default OUT results/faults/analyze_faults.json)
@@ -49,8 +57,9 @@ COUNT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand", "rob
 PEN_CUBIE_MM = 0.5                       # scored.THRESHOLDS["penetration_mm"] (reported only, as analyze_c3.py)
 RETRY_MAX_HANDOFF, RETRY_MAX_TOUR = 1, 3  # HD §3, proposal §4 signal 2
 UNKNOWN_RULES = ("jam_stop", "R2", "A7d")
-TF5_MAX_LATENCY_S = 0.2                  # HD §6.4 / proposal §3 TF5
-CONTACT_N, CONTACT_GONE_S = 0.05, 0.1     # TF5 last-contact time (reported only; P-184 / draft §10 item 10)
+TF5_MAX_LATENCY_S = 0.2                  # HD §6.4 / proposal §3 TF5; judged from the last-contact time (P-185 (2))
+CONTACT_N, CONTACT_GONE_S = 0.05, 0.1     # TF5 last-contact time (P-185 (2); draft §10 item 10)
+TIME_EPS_S = 1e-9                        # float rounding tolerance of time comparisons (not a margin)
 # TF4 opening start from apB (as asked; closed threshold and grasp-ringing trim as r2_calib.py / analyze_c3.py)
 OPEN_CLOSED_MM, OPEN_TRIM_START_S, OPEN_RISE_MM = 60.0, 1.0, 0.5
 
@@ -550,8 +559,9 @@ def _turn_signal(S: dict | None, tag: str) -> tuple[str | None, dict | None]:
 
 def last_contact_t(tr, t_from: float) -> float | None:
     """First trace time after t_from from which every fingertip force (A1, A2, B1, B2; trace columns 3-6) stays below
-    CONTACT_N for CONTACT_GONE_S: the cube has left all gripper contact. Reported only: the audit's own support test
-    needs both tips of one gripper above 0.5 N, which calls a cube resting on one pad 'unsupported' (TF5 28134)."""
+    CONTACT_N for CONTACT_GONE_S: the cube has left all gripper contact. TF5's judged reference time (P-185 (2)); the
+    audit's own support test needs both tips of one gripper above 0.5 N, which calls a cube resting on one pad
+    'unsupported' (TF5 28134), so first_unsupported_t is reported only."""
     if tr is None or len(tr) == 0:
         return None
     t = tr[:, 0]
@@ -561,7 +571,7 @@ def last_contact_t(tr, t_from: float) -> float | None:
     for i in range(i0, len(t)):
         if free[i]:
             run_start = i if run_start is None else run_start
-            if t[i] - t[run_start] >= CONTACT_GONE_S - 1e-9:
+            if t[i] - t[run_start] >= CONTACT_GONE_S - TIME_EPS_S:
                 return float(t[run_start])
         else:
             run_start = None
@@ -600,29 +610,51 @@ def timing(rec: dict, S: dict | None, tr=None) -> dict | None:
             out["R2_after_opening_start_s"] = float(r2["t"]) - o["t_open"]
         return out
     if fid == "TF5":
-        k = ctx["fault_k"]
-        a = a7d_entry(rec, k)
-        fu = rec.get("first_unsupported_t")
-        out = {"what": "A7d t_decision - first_unsupported_t (HD: within 0.2 s)", "A7d": a,
-               "first_unsupported_t": fu, "limit_s": TF5_MAX_LATENCY_S}
-        if a is None or a.get("t_decision") is None:
-            out["error"] = "no A7d decision at the faulted handoff"
-        elif fu is None:
-            out["error"] = "first_unsupported_t is None (no support loss recorded)"
-        else:
-            lat = float(a["t_decision"]) - float(fu)
-            out["latency_s"] = lat
-            out["within_limit"] = lat <= TF5_MAX_LATENCY_S
-            if a.get("t_sep") is not None:
-                out["separation_to_decision_s"] = float(a["t_decision"]) - float(a["t_sep"])
-            if lat < 0:
-                out["note"] = "decision before the first unsupported step"
-            tl = last_contact_t(tr, float(fu))
-            out["t_all_contact_lost"] = tl
-            if tl is not None:
-                out["decision_before_all_contact_lost_s"] = tl - float(a["t_decision"])
-        return out
+        return tf5_timing(rec, ctx, tr)
     return None
+
+
+def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
+    """TF5 (P-185 (2)). Judged: latency_last_contact_s = A7d t_decision - last-contact time; within_limit if
+    <= TF5_MAX_LATENCY_S (a decision before last contact is within); status PASS / FAIL, or NOT_CHECKABLE when the
+    A7d decision, first_unsupported_t (the search start), the trace or a last-contact time is missing. Reported
+    only: latency_first_unsupported_s = A7d t_decision - first_unsupported_t."""
+    a = a7d_entry(rec, ctx["fault_k"])
+    td = None if a is None or a.get("t_decision") is None else float(a["t_decision"])
+    fu = rec.get("first_unsupported_t")
+    out = {"what": (f"judged: A7d t_decision - last contact (all fingertip forces < {CONTACT_N} N for "
+                    f"{CONTACT_GONE_S} s, from first_unsupported_t) <= {TF5_MAX_LATENCY_S} s (HD, P-185 (2)); "
+                    "reported: A7d t_decision - first_unsupported_t"),
+           "A7d": a, "first_unsupported_t": fu, "limit_s": TF5_MAX_LATENCY_S, "t_all_contact_lost": None,
+           "latency_last_contact_s": None, "within_limit": None, "status": "NOT_CHECKABLE"}
+    errs = []
+    if td is None:
+        errs.append("no A7d decision at the faulted handoff")
+    if fu is None:
+        errs.append("first_unsupported_t is None (no support loss recorded): no start for the last-contact search")
+    if tr is None or len(tr) == 0:
+        errs.append("trace missing: last-contact time not computable")
+    if td is not None and fu is not None:
+        out["latency_first_unsupported_s"] = td - float(fu)
+        if td < float(fu):
+            out["note"] = "decision before the first unsupported step"
+    if td is not None and a.get("t_sep") is not None:
+        out["separation_to_decision_s"] = td - float(a["t_sep"])
+    if fu is not None and tr is not None and len(tr):
+        tl = last_contact_t(tr, float(fu))
+        out["t_all_contact_lost"] = tl
+        if tl is None:
+            errs.append(f"no last-contact time in the trace after first_unsupported_t (fingertip forces never all "
+                        f"below {CONTACT_N} N for {CONTACT_GONE_S} s)")
+        elif td is not None:
+            lat = td - tl
+            out["latency_last_contact_s"] = lat
+            out["decision_before_all_contact_lost_s"] = tl - td
+            out["within_limit"] = lat <= TF5_MAX_LATENCY_S + TIME_EPS_S
+            out["status"] = "PASS" if out["within_limit"] else "FAIL"
+    if errs:
+        out["error"] = "; ".join(errs)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -661,8 +693,11 @@ def analyze_record(rec: dict, S: dict | None = None, tag: str = "", tr=None) -> 
     out["signals"] = sigs
     out["timing"] = timing(rec, S, tr)
     st = [s["status"] for s in sigs]
+    if fid == "TF5":                     # P-185 (2): TF5's latency is judged (a separate item, not an S-signal)
+        st.append(out["timing"]["status"])
     out["verdict"] = ("FAIL" if "FAIL" in st else "NOT_CHECKABLE" if "NOT_CHECKABLE" in st else "PASS")
-    out["verdict_note"] = "record-level; signal 3's independence test is a separate artefact"
+    out["verdict_note"] = ("record-level: S1-S6, plus TF5's last-contact latency for TF5 (P-185 (2)); signal 3's "
+                           "independence test is a separate artefact")
     out["notes"] = ctx["notes"]
     return out
 
@@ -704,8 +739,8 @@ def report(o: dict) -> None:
             print(f"      note: {n}")
     tm = o.get("timing")
     if tm:
-        keys = ("jam_after_turn_phase_start_s", "R2_after_opening_start_s", "latency_s", "within_limit",
-                "decision_before_all_contact_lost_s",
+        keys = ("jam_after_turn_phase_start_s", "R2_after_opening_start_s", "status", "latency_last_contact_s",
+                "within_limit", "decision_before_all_contact_lost_s", "latency_first_unsupported_s",
                 "separation_to_decision_s", "error", "note")
         print(f"  timing: {tm['what']}: " + ", ".join(f"{k}={tm[k]}" for k in keys if k in tm))
     for n in o.get("notes", []):

@@ -10,16 +10,20 @@ of failure strings "[<criterion id>] <detail>"; an empty list is a pass. A requi
 failure (it cannot be confirmed), never a silent pass.
 
 Criterion ids:
-  5.1 integrity      harness / numerical / edit-audit / model-audit / magnets / magnet-validity / t0-solved / pre-t0
-                     (void, stand-drop shift, t0 offset, start contacts) / ops-recorded
+  5.1 integrity      harness / numerical / edit-audit / model-audit / magnets / magnet-validity / t0-solved (flag and
+                     t0_observed_state == solved) / pre-t0 (void, stand-drop shift, t0 offset, start contacts) /
+                     ops-recorded
   5.2 per turn       oracle, turn-error, drift, penetration, causality, drive, rollback, contacts, core-slip,
-                     core-rot, guard (jam_stop / R2 in a clean tour)
+                     core-rot, guard (jam_stop / R2 in a clean tour), state (the turn's observed_state equals solved
+                     + the observed moves of all turns so far, recomputed with cube_logic)
   5.3 per handoff    support, contacts, penetration, retries (D4 (a): a successful retry is allowed and reported),
                      A7d-drop (clean), handoff-pose (D8; judged only if decided, see TBD)
   5.4 tour (clean)   ops-completed, safe-stop, missed-detections, sequence (draw recomputed with cube_logic), final-state
-                     (expected state recomputed from the move string with cube_logic), residual-end
+                     (expected state recomputed from the move string with cube_logic; final_observed_state == solved +
+                     drawn sequence), residual-end
   5.5 fault tours    fault-definition, S1-S6 (analyze_faults.py's signals; its two ok_*-based checks are replaced by raw
-                     recomputation), penetration
+                     recomputation), penetration, TF5-latency (P-185 (2): A7d decision no later than last contact
+                     + 0.2 s, recomputed here from the trace with this module's own constants; no trace -> failure)
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
                      thresholds of §8 (none retuned)
   5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima
@@ -27,8 +31,13 @@ Criterion ids:
 Values the draft leaves TBD or to a decision not yet taken are explicit constants set to None (TBD) and are reported by
 aggregate() as unresolved; they are never guessed.
 
-Record fields this module needs that the seq_tour record does not carry today (FACT, committed records): `sim_time_s`
-(§5.1 magnets: steps == round(sim_time / dt)), `model_audit` (§5.1), `t0_solved` (§5.1). Their absence is a failure.
+Record fields added by P-185 (1) (seq_tour branch p185-seqtour; FACT: absent from records written before it):
+`sim_time_s` (§5.1 magnets: steps == round(sim_time / dt)), `model_audit` (§5.1), `t0_solved` and `t0_observed_state`
+(§5.1), `numerical_failures` (§5.1), per turn `move.observed_state` (§5.2), `final_observed_state` (§5.4). Cube states
+are {cp, co, ep, eo} int lists (cube_logic.CubieCube rebuilt here), None when the oracle reading was invalid. A field
+that is absent, or a state that is None, cannot be confirmed (NOT_CHECKABLE) and is a failure, never a silent pass.
+TF5 records also need their trace array (passed beside the record, not read from disk here): without it TF5's judged
+latency is NOT_CHECKABLE, which is a failure.
 """
 from __future__ import annotations
 
@@ -39,7 +48,7 @@ import sys
 import types
 from pathlib import Path
 
-from rubiknetic.cube_logic import SOLVED, parse, random_scramble, to_string
+from rubiknetic.cube_logic import SOLVED, CubieCube, parse, random_scramble, to_string
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -108,7 +117,12 @@ A7D_WIN_S = 0.15                       # B's mean tared vertical load over 0.15 
 A7D_MIN_N = 0.11                       # < 0.11 N -> drop
 A7D_SEP_MM = 57.0                      # A's pad separation aperture
 A7D_SEP_VERT_MM = 58.5                 # ... when A's pad axis is vertical
-TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; reported only (§5.5)
+TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; judged from the last-contact time (P-185 (2); §5.5 TF5-latency)
+TF5_CONTACT_N = 0.05                   # last contact: every fingertip force < 0.05 N ...
+TF5_CONTACT_GONE_S = 0.1               # ... for 0.1 s (P-185 (2); analyze_faults CONTACT_N, CONTACT_GONE_S)
+TIME_EPS_S = 1e-9                      # float rounding tolerance of time comparisons (not a margin)
+TRACE_T_COL = 0                        # trace row (D26 handoff.Handoff.step): t, phase, sup, f A1, A2, B1, B2, ...
+TRACE_TIP_FORCE_COLS = (3, 4, 5, 6)    # the four fingertip forces
 
 # ---- §4 / §5.5 faults --------------------------------------------------------------------------------------------------
 FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}
@@ -235,6 +249,27 @@ def _attempt_ok(a: dict) -> bool:
     return a.get("A2_ok") is True and a.get("I1_ok") is True
 
 
+_MISSING = object()
+
+
+def observed_cube(d: dict, key: str):
+    """(CubieCube, None) from a recorded {cp, co, ep, eo} state d[key], or (None, reason) when the field is absent
+    (NOT_CHECKABLE), None (oracle reading invalid) or not a valid cubie state."""
+    if not isinstance(d, dict) or key not in d:
+        return None, f"NOT_CHECKABLE: {key} not recorded"
+    x = d[key]
+    if x is None:
+        return None, f"{key} is None (oracle reading invalid: state unknown)"
+    try:
+        c = CubieCube(**{k: tuple(int(v) for v in x[k]) for k in ("cp", "co", "ep", "eo")})
+    except (TypeError, ValueError, KeyError, IndexError) as e:
+        return None, f"{key} is not a cubie state ({type(e).__name__}: {e}): {str(x)[:120]}"
+    bad = c.invariant_violations()
+    if bad:
+        return None, f"{key} is not in the cube group: {bad}"
+    return c, None
+
+
 # =====================================================================================================================
 # §5.1 integrity
 # =====================================================================================================================
@@ -243,8 +278,11 @@ def integrity(rec: dict) -> list[str]:
     for k in ("harness_exception", "harness_error", "aborted"):
         if rec.get(k):
             out.append(_f("5.1 harness", f"{k}: {str(rec[k])[:200]}"))
-    if rec.get("numerical_failures"):
-        out.append(_f("5.1 numerical", f"numerical_failures: {str(rec['numerical_failures'])[:200]}"))
+    nf = rec.get("numerical_failures", _MISSING)
+    if nf is _MISSING:
+        out.append(_f("5.1 numerical", "NOT_CHECKABLE: numerical_failures not recorded"))
+    elif nf:
+        out.append(_f("5.1 numerical", f"numerical_failures: {str(nf)[:200]}"))
     av = rec.get("audit_violations")
     if not isinstance(av, list):
         out.append(_f("5.1 edit-audit", "audit_violations not recorded"))
@@ -263,6 +301,11 @@ def integrity(rec: dict) -> list[str]:
     if rec.get("t0_solved") is not True:
         out.append(_f("5.1 t0-solved", "t0_solved not recorded" if "t0_solved" not in rec else
                       f"cube not solved at t0 ({rec['t0_solved']})"))
+    st0, why = observed_cube(rec, "t0_observed_state")
+    if st0 is None:
+        out.append(_f("5.1 t0-solved", why))
+    elif st0 != SOLVED:
+        out.append(_f("5.1 t0-solved", f"t0_observed_state is not the solved state: {rec['t0_observed_state']}"))
     out += _pre_t0(rec)
     out += _ops_recorded(rec)
     return out
@@ -504,12 +547,31 @@ def turn_criteria(tl: dict, commanded: str | None, tag: str = "", clean: bool = 
     return out
 
 
-def all_turns(rec: dict, clean: bool = True, after_op: int | None = None) -> list[str]:
+def all_turns(rec: dict, clean: bool = True, after_op: int | None = None, before_op: int | None = None) -> list[str]:
+    """§5.2 for the recorded turns with op index > after_op and < before_op (None: no bound), incl. the per-turn
+    state check: move.observed_state == solved + the observed moves of every turn so far (cube_logic)."""
     out = []
+    expected, chain_ok = SOLVED, True
     for i, mv, tag, tl in turn_entries(rec):
-        if after_op is not None and (i is None or i <= after_op):
+        pm = tl.get("move") if isinstance(tl.get("move"), dict) else {}
+        obs = _norm_move(pm.get("observed_move"))
+        if chain_ok and obs is not None:
+            expected = expected.apply_all(parse(obs))
+        else:
+            chain_ok = False
+        if (after_op is not None and (i is None or i <= after_op)) or \
+                (before_op is not None and (i is None or i >= before_op)):
             continue
         out += turn_criteria(tl, mv, tag, clean)
+        pfx = f"{tag} {mv}: "
+        got, why = observed_cube(pm, "observed_state")
+        if got is None:
+            out.append(_f("5.2 state", pfx + why))
+        elif not chain_ok:
+            out.append(_f("5.2 state", pfx + "NOT_CHECKABLE: an observed move up to this turn is invalid, so the "
+                                              "expected state is not computable"))
+        elif got != expected:
+            out.append(_f("5.2 state", pfx + "observed_state != solved + observed moves so far"))
     return out
 
 
@@ -668,6 +730,11 @@ def sequence_and_final_state(rec: dict, draw_seed: int | None = None, expected_m
         if got != exp:
             out.append(_f("5.4 final-state", f"state from observed moves {' '.join(obs_norm)!r} != symbolic "
                                              f"application of {s!r}"))
+    fin, why = observed_cube(rec, "final_observed_state")
+    if fin is None:
+        out.append(_f("5.4 final-state", why))
+    elif fin != exp:
+        out.append(_f("5.4 final-state", f"final_observed_state != symbolic application of {s!r} to the solved state"))
     if rec.get("state_valid_after") is not True:
         out.append(_f("5.4 final-state", f"state_valid_after = {rec.get('state_valid_after')}"))
     if rec.get("state_matches_expected") is not True:
@@ -737,11 +804,75 @@ def fault_signals(rec: dict) -> tuple[list[dict], list[str]]:
     return sigs, notes
 
 
-def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str | None = None) -> list[str]:
+def tf5_last_contact_t(trace, t_from: float) -> float | None:
+    """First trace time at or after t_from from which every fingertip force stays below TF5_CONTACT_N for
+    TF5_CONTACT_GONE_S (P-185 (2)). `trace`: rows (sequence or 2-D array) in the D26 trace layout. Pure Python."""
+    run_start = None
+    for row in trace:
+        t = float(row[TRACE_T_COL])
+        if t < t_from:
+            continue
+        if max(float(row[c]) for c in TRACE_TIP_FORCE_COLS) < TF5_CONTACT_N:
+            run_start = t if run_start is None else run_start
+            if t - run_start >= TF5_CONTACT_GONE_S - TIME_EPS_S:
+                return run_start
+        else:
+            run_start = None
+    return None
+
+
+def _a7d_decision_at(rec: dict, k) -> dict | None:
+    """The A7d drop decision (incl. P-184 (3) watch) at handoff k, the last if several."""
+    drops = [a for a in _a7d_entries(rec) if str(a.get("k")) == str(k) and a.get("result") == "drop"]
+    return drops[-1] if drops else None
+
+
+def tf5_latency(rec: dict, trace=None) -> dict:
+    """P-185 (2): judged latency = A7d t_decision - last-contact time (searched from first_unsupported_t); pass if
+    <= TF5_MAX_LATENCY_S (a decision before last contact passes). Reported: t_decision - first_unsupported_t.
+    status PASS / FAIL / NOT_CHECKABLE (missing decision, first_unsupported_t, trace or last-contact time)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    k = handoff_numbers(rec).get(f.get("op")) if _int(f.get("op")) else None
+    a = _a7d_decision_at(rec, k) if k is not None else None
+    td = a.get("t_decision") if a else None
+    fu = rec.get("first_unsupported_t")
+    out = {"status": "NOT_CHECKABLE", "fault_handoff_k": k, "t_decision": td, "first_unsupported_t": fu,
+           "t_last_contact": None, "latency_last_contact_s": None, "limit_s": TF5_MAX_LATENCY_S, "problems": []}
+    if not _num(td):
+        out["problems"].append(f"no A7d drop decision with t_decision at the faulted handoff k={k}")
+    if not _num(fu):
+        out["problems"].append(f"first_unsupported_t = {fu}: no start for the last-contact search")
+    if trace is None or len(trace) == 0:
+        out["problems"].append("trace missing: last-contact time not computable")
+    if _num(td) and _num(fu):
+        out["latency_first_unsupported_s (reported)"] = td - fu
+    if _num(fu) and trace is not None and len(trace):
+        tl = tf5_last_contact_t(trace, fu)
+        out["t_last_contact"] = tl
+        if tl is None:
+            out["problems"].append(f"no last-contact time after first_unsupported_t (fingertip forces never all < "
+                                   f"{TF5_CONTACT_N} N for {TF5_CONTACT_GONE_S} s)")
+        elif _num(td):
+            lat = td - tl
+            out["latency_last_contact_s"] = lat
+            out["status"] = "PASS" if lat <= TF5_MAX_LATENCY_S + TIME_EPS_S else "FAIL"
+    return out
+
+
+def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str | None = None,
+                   trace=None) -> list[str]:
+    """`trace`: the record's trace rows (needed for TF5's judged latency; its absence fails a TF5 record)."""
     out = fault_definition(rec)
     fid = (rec.get("fault") or {}).get("id") if isinstance(rec.get("fault"), dict) else None
     if out and fid not in FAULT_OP_KIND:
         return out
+    if fid == "TF5":
+        lat = tf5_latency(rec, trace)
+        if lat["status"] == "FAIL":
+            out.append(_f("5.5 TF5-latency", f"A7d decision {lat['latency_last_contact_s']:.4f} s after last contact "
+                                             f"> {TF5_MAX_LATENCY_S} s"))
+        elif lat["status"] != "PASS":
+            out.append(_f("5.5 TF5-latency", "NOT_CHECKABLE: " + "; ".join(lat["problems"])))
     sigs, _ = fault_signals(rec)
     for s in sigs:
         if s["status"] in ("FAIL", "NOT_CHECKABLE"):
@@ -762,17 +893,16 @@ def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str 
         out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in handoff_criteria(rec, clean=True)]
         out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in tour_clean(rec, draw_seed, expected_moves)]
     if FAULT_PREFAULT_TURNS_JUDGED:
-        fop = rec["fault"]["op"]
-        out += [x for i, mv, tag, tl in turn_entries(rec) if i is not None and i < fop
-                for x in turn_criteria(tl, mv, tag, clean=True)]
+        out += all_turns(rec, clean=True, before_op=rec["fault"]["op"])
     return out
 
 
 # =====================================================================================================================
 # one record
 # =====================================================================================================================
-def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None) -> dict:
-    """{'kind', 'pass', 'failures', 'info'}. kind: 'clean' or the fault id."""
+def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None, trace=None) -> dict:
+    """{'kind', 'pass', 'failures', 'info'}. kind: 'clean' or the fault id. `trace`: the record's trace rows (the
+    ledgered trace array; required for TF5's judged latency, §5.5)."""
     if not isinstance(rec, dict):
         return {"kind": None, "pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "info": {}}
     f = rec.get("fault")
@@ -788,14 +918,15 @@ def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | Non
         info["retries_possible_false_alarms"] = {k: v["from_phases"] for k, v in retry_counts(rec).items()
                                                  if v["from_phases"]}
     else:
-        failures += fault_criteria(rec, draw_seed, expected_moves)
+        failures += fault_criteria(rec, draw_seed, expected_moves, trace)
+        if fid == "TF5":
+            info["tf5_latency"] = tf5_latency(rec, trace)
         if fid in FAULT_OP_KIND:
             info["d7_first_eligible_op"] = first_eligible_fault_op(rec, fid)
             info["fault_op"] = f.get("op")
             fop = f.get("op") if _int(f.get("op")) else -1
-            info["prefault_turn_5.2_failures (reported; FAULT_PREFAULT_TURNS_JUDGED TBD)"] = [
-                x for i, mv, tag, tl in turn_entries(rec) if i is not None and i < fop
-                for x in turn_criteria(tl, mv, tag, clean=True)]
+            info["prefault_turn_5.2_failures (reported; FAULT_PREFAULT_TURNS_JUDGED TBD)"] = \
+                all_turns(rec, clean=True, before_op=fop)
             if fid == "TF5" and TF5_EXPECTED_RESTATED is None:
                 info["tf5_note"] = "TF5 judged against analyze_faults.EXPECTED (A7d); restatement per §10 item 9 TBD"
     info["stages"] = _stage_summary(rec)
@@ -858,7 +989,8 @@ TURN_MAX_KEYS = ("turn_error_deg", "nontarget_drift_deg", "pen_cubie_mm", "pen_p
 def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, n_starts: int | None = None,
               excluded: int | None = None, compile_failures: int | None = None, n_draws: int | None = None) -> dict:
     """entries: one dict per manifest trial: {'id', 'record' (dict, or None if no record, or a non-dict if it did not
-    parse), optional 'block' (G4-1..G4-6), 'scored' (default True), 'draw_seed', 'moves'}.
+    parse), optional 'block' (G4-1..G4-6), 'scored' (default True), 'draw_seed', 'moves', 'trace' (the record's
+    trace rows; required for TF5)}.
     integrity_problems: the run-integrity findings of §5.6 / §7.4 (manifest, ledger, files, hashes, metadata), computed
     elsewhere; any makes the run INVALID."""
     problems = list(integrity_problems or [])
@@ -872,7 +1004,7 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
         if not isinstance(rec, dict):
             problems.append(f"record {tid} does not parse")
             continue
-        r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"))
+        r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"), e.get("trace"))
         r["block"] = block_of(e)
         r["scored"] = e.get("scored", True)
         if "pass" in rec and bool(rec["pass"]) != r["pass"]:
