@@ -1,0 +1,933 @@
+"""G4 independent per-record criteria (experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md §5, §7.5, §8; DRAFT, NOT IN FORCE).
+
+Written from the draft text, the decisions P-183 / P-184 (docs/DECISION_LOG.md) and the seq_tour RECORD FORMAT (as seen in
+committed records), not from the executor's logic (§7.5). It imports nothing from the executor (seq_tour, handoff,
+signals, two_arm, or anything importing them) and keeps its OWN copy of every limit of §5 and §8 as named constants
+below (tests/test_g4_criteria.py checks each copy against the executor's value, or lists it as documented-only).
+
+Every criterion is recomputed from raw record values. Stored `ok_*` flags are never read. Each function returns a list
+of failure strings "[<criterion id>] <detail>"; an empty list is a pass. A required raw field that is missing is a
+failure (it cannot be confirmed), never a silent pass.
+
+Criterion ids:
+  5.1 integrity      harness / numerical / edit-audit / model-audit / magnets / magnet-validity / t0-solved / pre-t0
+                     (void, stand-drop shift, t0 offset, start contacts) / ops-recorded
+  5.2 per turn       oracle, turn-error, drift, penetration, causality, drive, rollback, contacts, core-slip,
+                     core-rot, guard (jam_stop / R2 in a clean tour)
+  5.3 per handoff    support, contacts, penetration, retries (D4 (a): a successful retry is allowed and reported),
+                     A7d-drop (clean), handoff-pose (D8; judged only if decided, see TBD)
+  5.4 tour (clean)   ops-completed, safe-stop, missed-detections, sequence (draw recomputed with cube_logic), final-state
+                     (expected state recomputed from the move string with cube_logic), residual-end
+  5.5 fault tours    fault-definition, S1-S6 (analyze_faults.py's signals; its two ok_*-based checks are replaced by raw
+                     recomputation), penetration
+  8   thresholds     the recorded online settings and every recorded online decision agree with the registered
+                     thresholds of §8 (none retuned)
+  5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima
+
+Values the draft leaves TBD or to a decision not yet taken are explicit constants set to None (TBD) and are reported by
+aggregate() as unresolved; they are never guessed.
+
+Record fields this module needs that the seq_tour record does not carry today (FACT, committed records): `sim_time_s`
+(§5.1 magnets: steps == round(sim_time / dt)), `model_audit` (§5.1), `t0_solved` (§5.1). Their absence is a failure.
+"""
+from __future__ import annotations
+
+import ast
+import math
+import re
+import sys
+import types
+from pathlib import Path
+
+from rubiknetic.cube_logic import SOLVED, parse, random_scramble, to_string
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+ANALYZE_FAULTS_PATH = REPO / "experiments" / "D28_g4_planner" / "analyze_faults.py"
+EXECUTOR_MODULES = ("seq_tour", "handoff", "signals", "two_arm")
+
+# =====================================================================================================================
+# Own copy of every limit (draft §5, §8; decisions P-183, P-184). Source given per constant.
+# =====================================================================================================================
+# ---- §5.1 integrity (as G2 §4.1) -------------------------------------------------------------------------------------
+SIM_DT_S = 0.0005                      # magnets.steps == round(sim_time / 0.0005)
+MAGNET_TILT_MAX_DEG = 5.0              # largest near-pair tilt <= 5 deg
+STAND_DROP_SHIFT_MAX_MM = 1.0          # G2's stand-drop shift <= 1 mm
+T0_OFFSET_MAX_MM = 3.0                 # t0 offset <= 3 mm
+PEN_CUBIE_MAX_MM = 0.5                 # cubie-cubie penetration <= 0.5 mm (§5.2, §5.3, §5.5)
+CONTACT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand", "robot_block", "cube_stand")
+START_CONTACT_KEYS = CONTACT_KEYS[:-1]  # at the start the cube sits on the stand: cube_stand not judged (as G2)
+MODEL_AUDIT_KEYS = ("actuators_on_cube", "equalities_on_cube", "tendons_on_cube", "gravcomp_on_cube")
+VOID_START_FAILS = True                # P-183 D5 (a): a failed pre-t0 check fails the trial (as G2)
+
+# ---- §5.2 every turn (G2 §4.1 per-move table) -------------------------------------------------------------------------
+TURN_ERROR_MAX_DEG = 2.0
+NONTARGET_DRIFT_MAX_DEG = 1.0
+ROLLBACK_ROT_MAX_DEG = 1.0
+CORE_SLIP_MOVE_MAX_MM = 1.0            # G2; recorded by seq_tour but not in its ok_all (draft §11 item 3)
+CORE_ROT_MOVE_MAX_DEG = 2.0            # CORE_ROT_MOVE_DEG; unchanged by P-183 D1
+TURN_CONTACT_KEYS = tuple(k + "_max" for k in CONTACT_KEYS)
+
+# ---- §5.3 every handoff and reorient ---------------------------------------------------------------------------------
+RETRY_MAX_HANDOFF = 1
+RETRY_MAX_TOUR = 3
+CLEAN_RETRY_ALLOWED = True             # P-183 D4 (a): a successful A2/I1 retry is allowed in a clean tour, reported
+HANDOFF_POSE_MAX_MM = 1.0              # HD §6.4 signal 1, pose change relative to the receiver per handoff
+HANDOFF_POSE_MAX_DEG = 2.0
+
+# ---- §5.4 tour level ------------------------------------------------------------------------------------------------
+RESIDUAL_END_MAX_DEG = 4.0
+MOVES_PER_TOUR = 6
+
+# ---- §3.3 / §3.4 sequence draws (P-183 D3) ---------------------------------------------------------------------------
+SCORED_SEED_RANGE = (33000, 33999)
+DRAW_OFFSET = 500000                   # random_scramble(6, s_i + 500000)
+DRAW_REPLACEMENT_STEP = 1000           # replacement draws s_i + 500000 + 1000 r
+HOLDS = ("c1", "straddle")
+
+# ---- §5.6 / §6 verdict ----------------------------------------------------------------------------------------------
+N_CLEAN = 20                           # P-183 D2
+N_CLEAN_PER_HOLD = 10
+CP_CONFIDENCE = 0.95                   # one-sided Clopper-Pearson upper bound (G2's form)
+MAX_STARTS = 6                         # §7.3: at most 5 resumes (6 starts)
+EXCLUSION_STOP_FRACTION = 0.05         # P-183 D6: stop before freeze above 5 % excluded + compile failures
+N_FAULT_MIN = 2                        # §4 sizing rule floor (n_TFk >= 2)
+
+# ---- §8 monitor thresholds in force -----------------------------------------------------------------------------------
+SIGNALS_ACTIVE = "dev3"
+A2_BAND_APB_MM = (54.68, 56.18)
+A2_BAND_APA_MM = (55.01, 56.51)
+I1_WITNESS_N = 0.3
+JAM_FT_STOP_NM = 1.0                   # |tau_z| > 1.0 N m on 2 consecutive 200 Hz samples
+JAM_FT_N = 2
+JAM_STALL_LAG_DEG = 2.0                # J7 lag > 2 deg for 0.02 s
+JAM_STALL_HOLD_S = 0.02
+R2_AP_MM = 58.5                        # apB > 58.5 mm on 2 consecutive samples while the roll is commanded
+R2_N = 2
+A7D_WIN_S = 0.15                       # B's mean tared vertical load over 0.15 s after A's pad separation
+A7D_MIN_N = 0.11                       # < 0.11 N -> drop
+A7D_SEP_MM = 57.0                      # A's pad separation aperture
+A7D_SEP_VERT_MM = 58.5                 # ... when A's pad axis is vertical
+TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; reported only (§5.5)
+
+# ---- §4 / §5.5 faults --------------------------------------------------------------------------------------------------
+FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}
+FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}
+
+# ---- TBD: left open by the draft or not yet decided (never guessed; aggregate() reports them as unresolved) ----------
+N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending step-4 results]"
+JUDGE_HANDOFF_POSE = None              # D8: judged only if the computation exists and was checked on all clean tours
+                                       # before the freeze; no record field exists today (§11 item 5)
+TF5_EXPECTED_RESTATED = None           # §10 item 9: TF5's expected decision to be restated for P-184's A7d watch / A2/I1
+                                       # while A separated; analyze_faults.EXPECTED (A7d only) is used until then
+FAULT_PREFAULT_TURNS_JUDGED = None     # the draft does not say whether §5.2 applies to the turns BEFORE the fault in a
+                                       # fault tour (§5.5 lists §5.1 and penetration only); reported, not judged
+
+TBD = {
+    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending step-4 results])",
+    "JUDGE_HANDOFF_POSE": "D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (no record field today)",
+    "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+    "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent)",
+}
+
+
+def unresolved() -> list[str]:
+    """Every TBD constant still None, with what it stands for."""
+    return [f"{k}: {v}" for k, v in TBD.items() if globals()[k] is None]
+
+
+# =====================================================================================================================
+# analyze_faults.py (§5.5 is defined as its signals). Loaded from source without writing bytecode next to it, after
+# checking that it imports nothing from the executor.
+# =====================================================================================================================
+_AF_ALLOWED_IMPORTS = {"__future__", "argparse", "glob", "json", "re", "pathlib", "numpy"}
+_AF = None
+
+
+def module_imports(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    out: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            out.add((node.module or "").split(".")[0] if node.level == 0 else "." * node.level)
+    return out
+
+
+def analyze_faults():
+    global _AF
+    if _AF is None:
+        bad = module_imports(ANALYZE_FAULTS_PATH) - _AF_ALLOWED_IMPORTS
+        if bad:
+            raise ImportError(f"analyze_faults.py imports {sorted(bad)}: not allowed in the independent verdict")
+        mod = types.ModuleType("g4crit_analyze_faults")
+        mod.__file__ = str(ANALYZE_FAULTS_PATH)
+        sys.modules[mod.__name__] = mod          # dataclass / typing resolution needs the module registered
+        exec(compile(ANALYZE_FAULTS_PATH.read_text(encoding="utf-8"), str(ANALYZE_FAULTS_PATH), "exec"), mod.__dict__)
+        _AF = mod
+    return _AF
+
+
+# =====================================================================================================================
+# helpers (record format only)
+# =====================================================================================================================
+def _f(cid: str, msg: str) -> str:
+    return f"[{cid}] {msg}"
+
+
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def op_kinds(rec: dict) -> list[str]:
+    return [str(o).split(":")[0] for o in (rec.get("ops") or [])]
+
+
+def turn_op_moves(rec: dict) -> list[tuple[int, str]]:
+    """(op index, commanded move) for every 'turn:<move>' op of the plan, in order."""
+    return [(i, str(o).split(":", 1)[1] if ":" in str(o) else "") for i, o in enumerate(rec.get("ops") or [])
+            if str(o).split(":")[0] == "turn"]
+
+
+def n_handoffs_in(kinds: list[str]) -> int:
+    return sum(k in ("b_receive", "a_receive") for k in kinds)
+
+
+def handoff_numbers(rec: dict) -> dict[int, int]:
+    """Op index -> handoff number k (1-based count of b_receive/a_receive ops), the record's handoff_logs keys."""
+    out, k = {}, 0
+    for i, kd in enumerate(op_kinds(rec)):
+        if kd in ("b_receive", "a_receive"):
+            k += 1
+            out[i] = k
+    return out
+
+
+def turn_entries(rec: dict) -> list[tuple[int | None, str | None, str, dict]]:
+    """(op index, commanded move, tag, turn log) for every recorded turn: turn logs are matched to the plan's turn ops
+    in order (the record keeps them in execution order)."""
+    tops = turn_op_moves(rec)
+    out = []
+    for j, (tag, tl) in enumerate((rec.get("turn_logs") or {}).items()):
+        i, mv = tops[j] if j < len(tops) else (None, None)
+        out.append((i, mv, tag, tl if isinstance(tl, dict) else {}))
+    return out
+
+
+def _phase_matches(name: str, base: str) -> bool:
+    return name == base or re.fullmatch(re.escape(base) + r"#\d+", name) is not None
+
+
+def _norm_move(s) -> str | None:
+    try:
+        m = parse(str(s))
+    except (ValueError, IndexError):
+        return None
+    return to_string(m) if len(m) == 1 else None
+
+
+def _attempt_ok(a: dict) -> bool:
+    return a.get("A2_ok") is True and a.get("I1_ok") is True
+
+
+# =====================================================================================================================
+# §5.1 integrity
+# =====================================================================================================================
+def integrity(rec: dict) -> list[str]:
+    out = []
+    for k in ("harness_exception", "harness_error", "aborted"):
+        if rec.get(k):
+            out.append(_f("5.1 harness", f"{k}: {str(rec[k])[:200]}"))
+    if rec.get("numerical_failures"):
+        out.append(_f("5.1 numerical", f"numerical_failures: {str(rec['numerical_failures'])[:200]}"))
+    av = rec.get("audit_violations")
+    if not isinstance(av, list):
+        out.append(_f("5.1 edit-audit", "audit_violations not recorded"))
+    elif av:
+        out.append(_f("5.1 edit-audit", f"{len(av)} violation(s): {str(av)[:200]}"))
+    ma = rec.get("model_audit")
+    if not isinstance(ma, dict):
+        out.append(_f("5.1 model-audit", "model_audit not recorded"))
+    else:
+        for k in MODEL_AUDIT_KEYS:
+            if k not in ma:
+                out.append(_f("5.1 model-audit", f"{k} not recorded"))
+            elif ma[k]:
+                out.append(_f("5.1 model-audit", f"{k}: {ma[k]}"))
+    out += _magnets(rec)
+    if rec.get("t0_solved") is not True:
+        out.append(_f("5.1 t0-solved", "t0_solved not recorded" if "t0_solved" not in rec else
+                      f"cube not solved at t0 ({rec['t0_solved']})"))
+    out += _pre_t0(rec)
+    out += _ops_recorded(rec)
+    return out
+
+
+def _magnets(rec: dict) -> list[str]:
+    out = []
+    mag = rec.get("magnets")
+    if not isinstance(mag, dict):
+        return [_f("5.1 magnets", "magnets not recorded")]
+    st, swf, ss = mag.get("steps"), mag.get("steps_without_magnet_force"), mag.get("sim_steps")
+    if not (_int(st) and st > 0):
+        out.append(_f("5.1 magnets", f"steps = {st} (must be > 0)"))
+    if swf != 0:
+        out.append(_f("5.1 magnets", f"steps_without_magnet_force = {swf} (must be 0)"))
+    if ss != st:
+        out.append(_f("5.1 magnets", f"steps {st} != sim_steps {ss}"))
+    t = rec.get("sim_time_s")
+    if not _num(t):
+        out.append(_f("5.1 magnets", "sim_time_s not recorded: steps == round(sim_time / dt) not checkable"))
+    elif _int(st) and st != round(t / SIM_DT_S):
+        out.append(_f("5.1 magnets", f"steps {st} != round(sim_time_s / {SIM_DT_S}) = {round(t / SIM_DT_S)}"))
+    tilt = mag.get("max_near_tilt_deg")
+    if not _num(tilt) or tilt > MAGNET_TILT_MAX_DEG:
+        out.append(_f("5.1 magnet-validity", f"max_near_tilt_deg {tilt} (limit {MAGNET_TILT_MAX_DEG})"))
+    if mag.get("near_perpendicular") != 0:
+        out.append(_f("5.1 magnet-validity", f"near_perpendicular = {mag.get('near_perpendicular')} (must be 0)"))
+    return out
+
+
+def _pre_t0(rec: dict) -> list[str]:
+    out = []
+    if rec.get("void") is not False:
+        out.append(_f("5.1 pre-t0", f"void = {rec.get('void')} (D5 (a): a failed pre-t0 check fails the trial)"))
+    t0 = rec.get("t0")
+    if not isinstance(t0, dict):
+        return out + [_f("5.1 pre-t0", "t0 block not recorded")]
+    vr = t0.get("void_reasons")
+    if not isinstance(vr, list):
+        out.append(_f("5.1 pre-t0", "void_reasons not recorded"))
+    elif vr:
+        out.append(_f("5.1 pre-t0", f"void_reasons {vr}"))
+    start = t0.get("start") if isinstance(t0.get("start"), dict) else {}
+    drop = start.get("stand_drop_shift_mm")
+    if not _num(drop) or drop > STAND_DROP_SHIFT_MAX_MM:
+        out.append(_f("5.1 pre-t0", f"stand_drop_shift_mm {drop} (limit {STAND_DROP_SHIFT_MAX_MM})"))
+    off = start.get("core_offset_from_nominal_mm")
+    if not _num(off) or off > T0_OFFSET_MAX_MM:
+        out.append(_f("5.1 pre-t0", f"t0 offset core_offset_from_nominal_mm {off} (limit {T0_OFFSET_MAX_MM})"))
+    sc = t0.get("start_contacts")
+    if not isinstance(sc, dict):
+        out.append(_f("5.1 start-contacts", "start_contacts not recorded"))
+    else:
+        for k in START_CONTACT_KEYS:
+            if sc.get(k) != 0:
+                out.append(_f("5.1 start-contacts", f"{k} = {sc.get(k)}"))
+        p = sc.get("pen_cubie")
+        if not _num(p) or p > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.1 start-contacts", f"pen_cubie {p} mm (limit {PEN_CUBIE_MAX_MM})"))
+    return out
+
+
+def _ops_recorded(rec: dict) -> list[str]:
+    """Every planned operation is recorded, or the record shows an online stop that the fault rules allow."""
+    cid = "5.1 ops-recorded"
+    ops = rec.get("ops")
+    if not isinstance(ops, list) or not ops:
+        return [_f(cid, "plan ops not recorded")]
+    kinds = op_kinds(rec)
+    out = []
+    oc, ss, fault = rec.get("ops_completed"), rec.get("safe_stop"), rec.get("fault")
+    sa = rec.get("stop_after")
+    if sa is not None and (not _int(sa) or sa < n_handoffs_in(kinds)):
+        out.append(_f(cid, f"stop_after = {sa} cuts the plan ({n_handoffs_in(kinds)} handoffs)"))
+    if not _int(oc):
+        return out + [_f(cid, f"ops_completed = {oc}")]
+    stopped_turn = 0
+    if ss:
+        sop = ss.get("op") if isinstance(ss, dict) else None
+        allowed = (isinstance(fault, dict) and fault.get("id") in FAULT_OP_KIND and fault.get("id") != "TF1"
+                   and _int(sop) and sop == fault.get("op"))
+        if not allowed:
+            out.append(_f(cid, f"SAFE_STOP {ss} is not a stop the fault rules allow (fault {fault})"))
+        if oc != sop:
+            out.append(_f(cid, f"ops_completed {oc} != stopped op {sop}"))
+        if _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "turn":
+            stopped_turn = 1
+    elif oc != len(ops):
+        out.append(_f(cid, f"ops_completed {oc} of {len(ops)} planned, no SAFE_STOP"))
+    n_exec_turns = kinds[:oc].count("turn") + stopped_turn
+    tl = rec.get("turn_logs")
+    if not isinstance(tl, dict):
+        out.append(_f(cid, "turn_logs not recorded"))
+    elif len(tl) != n_exec_turns:
+        out.append(_f(cid, f"{len(tl)} turn logs for {n_exec_turns} executed turn ops"))
+    else:
+        for i, mv, tag, t in turn_entries(rec):
+            if t.get("face") != mv:
+                out.append(_f(cid, f"turn log {tag} face {t.get('face')} != op {i} 'turn:{mv}'"))
+    hc = rec.get("handoffs_completed")
+    if hc != n_handoffs_in(kinds[:oc]):
+        out.append(_f(cid, f"handoffs_completed {hc} != {n_handoffs_in(kinds[:oc])} handoff ops completed"))
+    return out
+
+
+# =====================================================================================================================
+# §8 thresholds in force (the recorded online settings and decisions agree with the registered values)
+# =====================================================================================================================
+def thresholds_in_force(rec: dict) -> list[str]:
+    cid = "8 thresholds"
+    out = []
+    if rec.get("signals_thresholds") != SIGNALS_ACTIVE:
+        out.append(_f(cid, f"signals_thresholds {rec.get('signals_thresholds')} != {SIGNALS_ACTIVE}"))
+    orl = rec.get("online_rules")
+    if not isinstance(orl, dict):
+        out.append(_f(cid, "online_rules not recorded"))
+    else:
+        want = {"A2/I1": SIGNALS_ACTIVE, "R2": [R2_AP_MM, R2_N], "A7d": [A7D_WIN_S, A7D_MIN_N],
+                "retry_max_tour": RETRY_MAX_TOUR}
+        for k, v in want.items():
+            got = orl.get(k)
+            if (list(got) if isinstance(got, (list, tuple)) else got) != v:
+                out.append(_f(cid, f"online_rules[{k}] = {got} != registered {v}"))
+    bands = {tuple(A2_BAND_APB_MM), tuple(A2_BAND_APA_MM)}
+    for o in rec.get("online_decisions") or []:
+        rule, band, ap = o.get("rule"), o.get("band"), o.get("aperture_end_mm")
+        if rule in ("A2", "I1"):
+            if not isinstance(band, (list, tuple)) or tuple(band) not in bands:
+                out.append(_f(cid, f"{rule} at {o.get('phase')}: band {band} not a registered band"))
+            elif rule == "A2":
+                inside = _num(ap) and band[0] <= ap <= band[1]
+                if o.get("ok") is not inside:
+                    out.append(_f(cid, f"A2 at {o.get('phase')}: ok={o.get('ok')} but aperture {ap} vs band {band}"))
+    for a in _a7d_entries(rec):
+        res = a.get("result")
+        if a.get("mode") == "watch":                         # P-184 (3): any window mean below A7D_MIN_N
+            m = a.get("min_mean_N")
+            if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
+                out.append(_f(cid, f"A7d watch k={a.get('k')}: result {res}, min_mean_N {m} vs {A7D_MIN_N}"))
+            continue
+        m, ts, td, sep = a.get("mean_N"), a.get("t_sep"), a.get("t_decision"), a.get("sep_mm")
+        if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
+            out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
+        if sep not in (A7D_SEP_MM, A7D_SEP_VERT_MM):
+            out.append(_f(cid, f"A7d k={a.get('k')}: separation aperture {sep} not {A7D_SEP_MM}/{A7D_SEP_VERT_MM}"))
+        if not (_num(ts) and _num(td)) or abs(td - ts - A7D_WIN_S) > SIM_DT_S:
+            out.append(_f(cid, f"A7d k={a.get('k')}: window t_decision - t_sep = "
+                               f"{(td - ts) if _num(ts) and _num(td) else None} != {A7D_WIN_S} s"))
+    for _, _, tag, tl in turn_entries(rec):
+        fired = (tl.get("R2") or {}).get("fired") if isinstance(tl.get("R2"), dict) else None
+        if fired is not None and not (_num(fired.get("apB_mm")) and fired["apB_mm"] > R2_AP_MM):
+            out.append(_f(cid, f"R2 at {tag}: fired with apB {fired.get('apB_mm')} (threshold {R2_AP_MM})"))
+        jam = (tl.get("move") or {}).get("jam_stop") if isinstance(tl.get("move"), dict) else None
+        if jam is not None:
+            tau, lag = jam.get("tau_z_Nm"), jam.get("lag_deg")
+            if not ((_num(tau) and abs(tau) > JAM_FT_STOP_NM) or (_num(lag) and lag > JAM_STALL_LAG_DEG)):
+                out.append(_f(cid, f"jam_stop at {tag}: tau_z {tau} / lag {lag} below {JAM_FT_STOP_NM} N m / "
+                                   f"{JAM_STALL_LAG_DEG} deg"))
+    return out
+
+
+def _a7d_entries(rec: dict) -> list[dict]:
+    ents = [a for a in rec.get("A7d_log") or [] if isinstance(a, dict)]
+    for h in (rec.get("handoff_logs") or {}).values():
+        for a in (h or {}).get("A7d") or []:
+            if isinstance(a, dict) and a not in ents:
+                ents.append(a)
+    return ents
+
+
+# =====================================================================================================================
+# §5.2 every turn
+# =====================================================================================================================
+def turn_criteria(tl: dict, commanded: str | None, tag: str = "", clean: bool = True) -> list[str]:
+    """One turn log; `commanded` is the plan op's move. `clean`: jam_stop / R2 firing fails the turn (§5.2 last row)."""
+    pfx = f"{tag} {commanded}: "
+    pm = tl.get("move")
+    if not isinstance(pm, dict):
+        return [_f("5.2 oracle", pfx + "turn record (move) missing")]
+    out = []
+    mv, obs = pm.get("move"), pm.get("observed_move")
+    if commanded is None or _norm_move(commanded) is None:
+        out.append(_f("5.2 oracle", pfx + "no commanded turn op for this turn log"))
+    elif _norm_move(mv) != _norm_move(commanded):
+        out.append(_f("5.2 oracle", pfx + f"executed move {mv} != commanded {commanded}"))
+    if obs is None or _norm_move(obs) is None or _norm_move(obs) != _norm_move(mv):
+        out.append(_f("5.2 oracle", pfx + f"observed move {obs} != commanded {mv}"))
+
+    def need(key):
+        v = pm.get(key)
+        if not _num(v):
+            out.append(_f("5.2 fields", pfx + f"{key} = {v} not recorded"))
+            return None
+        return v
+
+    v = need("turn_error_deg")
+    if v is not None and abs(v) > TURN_ERROR_MAX_DEG:
+        out.append(_f("5.2 turn-error", pfx + f"|{v:.3f}| deg > {TURN_ERROR_MAX_DEG}"))
+    v = need("nontarget_drift_deg")
+    if v is not None and v > NONTARGET_DRIFT_MAX_DEG:
+        out.append(_f("5.2 drift", pfx + f"{v:.3f} deg > {NONTARGET_DRIFT_MAX_DEG}"))
+    v = need("pen_cubie_mm")
+    if v is not None and v > PEN_CUBIE_MAX_MM:
+        out.append(_f("5.2 penetration", pfx + f"{v:.3f} mm > {PEN_CUBIE_MAX_MM}"))
+    if "t_tip_force_s" not in pm or "t_layer_motion_rel_core_s" not in pm:
+        out.append(_f("5.2 causality", pfx + "t_tip_force_s / t_layer_motion_rel_core_s not recorded"))
+    else:
+        tf, tm = pm["t_tip_force_s"], pm["t_layer_motion_rel_core_s"]
+        if not (tm is None or (_num(tf) and _num(tm) and tf <= tm)):
+            out.append(_f("5.2 causality", pfx + f"layer moved at {tm} s before tip force at {tf} s"))
+    if "jam_stop" not in pm:
+        out.append(_f("5.2 fields", pfx + "jam_stop not recorded"))
+    jam = pm.get("jam_stop")
+    v = need("drive_impulse_Nms")
+    if v is not None and not (v > 0.0 or jam is not None):
+        out.append(_f("5.2 drive", pfx + f"drive impulse {v} N m s not positive"))
+    v = need("rollback_rot_deg")
+    if v is not None and v > ROLLBACK_ROT_MAX_DEG:
+        out.append(_f("5.2 rollback", pfx + f"{v:.3f} deg > {ROLLBACK_ROT_MAX_DEG}"))
+    if pm.get("rollback_state_unchanged") is not True:
+        out.append(_f("5.2 rollback", pfx + f"rollback_state_unchanged = {pm.get('rollback_state_unchanged')}"))
+    for k in TURN_CONTACT_KEYS:
+        if pm.get(k) != 0:
+            out.append(_f("5.2 contacts", pfx + f"{k} = {pm.get(k)}"))
+    v = need("core_slip_mm")
+    if v is not None and v > CORE_SLIP_MOVE_MAX_MM:
+        out.append(_f("5.2 core-slip", pfx + f"{v:.3f} mm > {CORE_SLIP_MOVE_MAX_MM}"))
+    v = need("core_rot_deg")
+    if v is not None and v > CORE_ROT_MOVE_MAX_DEG:
+        out.append(_f("5.2 core-rot", pfx + f"{v:.3f} deg > {CORE_ROT_MOVE_MAX_DEG}"))
+    if clean:
+        if jam is not None:
+            out.append(_f("5.2 guard", pfx + f"jam_stop fired in a clean tour: {jam}"))
+        r2 = tl.get("R2")
+        if not isinstance(r2, dict) or "fired" not in r2:
+            out.append(_f("5.2 guard", pfx + "R2 log not recorded"))
+        elif r2["fired"] is not None:
+            out.append(_f("5.2 guard", pfx + f"R2 fired in a clean tour: {r2['fired']}"))
+    return out
+
+
+def all_turns(rec: dict, clean: bool = True, after_op: int | None = None) -> list[str]:
+    out = []
+    for i, mv, tag, tl in turn_entries(rec):
+        if after_op is not None and (i is None or i <= after_op):
+            continue
+        out += turn_criteria(tl, mv, tag, clean)
+    return out
+
+
+def _audit_turn_failed(tl: dict, commanded: str | None) -> bool | None:
+    """Raw-value audit of a faulted turn (replaces analyze_faults' ok_oracle/ok_all reading): the oracle-type checks
+    (observed move, turn error, non-target drift) show that the commanded turn was not completed correctly."""
+    pm = tl.get("move") if isinstance(tl.get("move"), dict) else None
+    if pm is None:
+        return None
+    bad = [x for x in turn_criteria(tl, commanded, clean=False)
+           if x.startswith(("[5.2 oracle]", "[5.2 turn-error]", "[5.2 drift]"))]
+    return bool(bad)
+
+
+# =====================================================================================================================
+# §5.3 every handoff and reorient
+# =====================================================================================================================
+def handoff_criteria(rec: dict, clean: bool = True) -> list[str]:
+    out = []
+    ust, fu = rec.get("unsupported_steps_total"), rec.get("first_unsupported_t", "missing")
+    if ust != 0:
+        out.append(_f("5.3 support", f"unsupported_steps_total = {ust}"))
+    if fu is not None:
+        out.append(_f("5.3 support", f"first_unsupported_t = {fu}"))
+    P = rec.get("phases")
+    if not isinstance(P, dict) or not P:
+        return out + [_f("5.3 support", "phases not recorded")]
+    for name, p in P.items():
+        p = p if isinstance(p, dict) else {}
+        if p.get("unsupported_steps") != 0:
+            out.append(_f("5.3 support", f"phase {name}: unsupported_steps = {p.get('unsupported_steps')}"))
+        for k in CONTACT_KEYS:
+            if p.get(k) != 0:
+                out.append(_f("5.3 contacts", f"phase {name}: {k} = {p.get(k)}"))
+        pc = p.get("pen_cubie")
+        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.3 penetration", f"phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    out += _retries(rec, clean)
+    if clean:
+        drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop"]
+        if drops:
+            out.append(_f("5.3 A7d-drop", f"A7d drop decision in a clean tour: {drops[:2]}"))
+    if JUDGE_HANDOFF_POSE:
+        out.append(_f("5.3 handoff-pose", "D8 judged, but the record has no per-handoff pose change relative to "
+                                          "the receiver (draft §11 item 5): not computable"))
+    return out
+
+
+def retry_counts(rec: dict) -> dict:
+    """Per handoff k: retries from the H1_k phase names and from handoff_logs[k].attempts."""
+    names = list((rec.get("phases") or {}).keys())
+    HL = rec.get("handoff_logs") or {}
+    per = {}
+    for k in sorted(set(handoff_numbers(rec).values())):
+        n_ph = sum(_phase_matches(n, f"H1_{k}") for n in names)
+        hl = HL.get(str(k))
+        att = (hl or {}).get("attempts") if isinstance(hl, dict) else None
+        if hl is None and n_ph == 0:
+            continue
+        per[k] = {"from_phases": max(n_ph - 1, 0), "from_attempts": None if att is None else max(len(att) - 1, 0),
+                  "last_attempt_ok": None if not att else _attempt_ok(att[-1])}
+    return per
+
+
+def _retries(rec: dict, clean: bool) -> list[str]:
+    out = []
+    per = retry_counts(rec)
+    tot = 0
+    for k, v in per.items():
+        r = v["from_phases"]
+        tot += r
+        if v["from_attempts"] is not None and v["from_attempts"] != r:
+            out.append(_f("5.3 retries", f"handoff {k}: attempts log {v['from_attempts']} retries, H1 phases {r}"))
+        if r > RETRY_MAX_HANDOFF:
+            out.append(_f("5.3 retries", f"handoff {k}: {r} retries > {RETRY_MAX_HANDOFF}"))
+        if clean and r and (not CLEAN_RETRY_ALLOWED or v["last_attempt_ok"] is not True):
+            out.append(_f("5.3 retries", f"handoff {k}: retry in a clean tour not followed by a passing attempt"))
+    if tot > RETRY_MAX_TOUR:
+        out.append(_f("5.3 retries", f"{tot} retries in the tour > {RETRY_MAX_TOUR}"))
+    if rec.get("retries") != tot:
+        out.append(_f("5.3 retries", f"rec.retries = {rec.get('retries')} != {tot} counted from H1 phases"))
+    return out
+
+
+# =====================================================================================================================
+# §5.4 tour level (clean tours)
+# =====================================================================================================================
+def tour_clean(rec: dict, draw_seed: int | None = None, expected_moves: str | None = None) -> list[str]:
+    """`draw_seed` / `expected_moves`: from the manifest when available; otherwise the record's plan_meta.seed."""
+    out = []
+    ops = rec.get("ops") or []
+    kinds = op_kinds(rec)
+    if rec.get("ops_completed") != len(ops) or not ops:
+        out.append(_f("5.4 ops-completed", f"{rec.get('ops_completed')} of {len(ops)} planned operations"))
+    if rec.get("handoffs_completed") != n_handoffs_in(kinds):
+        out.append(_f("5.4 ops-completed", f"handoffs_completed {rec.get('handoffs_completed')} of "
+                                           f"{n_handoffs_in(kinds)} planned"))
+    if rec.get("safe_stop", "missing") is not None:
+        out.append(_f("5.4 safe-stop", f"safe_stop = {rec.get('safe_stop', 'not recorded')}"))
+    md = rec.get("missed_detections")
+    if not isinstance(md, list) or md:
+        out.append(_f("5.4 missed-detections", f"missed_detections = {md}"))
+    out += sequence_and_final_state(rec, draw_seed, expected_moves)
+    r = rec.get("residual_end_max_deg")
+    if not _num(r) or r > RESIDUAL_END_MAX_DEG:
+        out.append(_f("5.4 residual-end", f"residual_end_max_deg {r} (limit {RESIDUAL_END_MAX_DEG})"))
+    return out
+
+
+def expected_state(moves: str):
+    return SOLVED.apply_all(parse(moves))
+
+
+def sequence_and_final_state(rec: dict, draw_seed: int | None = None, expected_moves: str | None = None) -> list[str]:
+    out = []
+    moves = rec.get("moves")
+    try:
+        seq = parse(str(moves)) if moves is not None else None
+    except (ValueError, IndexError):
+        seq = None
+    if not seq or len(seq) != MOVES_PER_TOUR:
+        return [_f("5.4 sequence", f"moves {moves!r} is not a {MOVES_PER_TOUR}-move sequence")]
+    s = to_string(seq)
+    pm = rec.get("plan_meta") if isinstance(rec.get("plan_meta"), dict) else {}
+    if "moves" in pm and _norm_seq(pm["moves"]) != s:
+        out.append(_f("5.4 sequence", f"plan_meta.moves {pm['moves']!r} != moves {moves!r}"))
+    if expected_moves is not None and _norm_seq(expected_moves) != s:
+        out.append(_f("5.4 sequence", f"moves {moves!r} != manifest sequence {expected_moves!r}"))
+    ds = draw_seed if draw_seed is not None else pm.get("seed")
+    if not _int(ds):
+        out.append(_f("5.4 sequence", "no sequence draw seed: random_scramble draw not recomputable"))
+    else:
+        drawn = to_string(random_scramble(MOVES_PER_TOUR, ds))
+        if drawn != s:
+            out.append(_f("5.4 sequence", f"random_scramble({MOVES_PER_TOUR}, {ds}) = {drawn!r} != moves {moves!r}"))
+        seed = rec.get("seed")
+        if _int(seed) and SCORED_SEED_RANGE[0] <= seed <= SCORED_SEED_RANGE[1]:
+            d = ds - seed - DRAW_OFFSET
+            if d < 0 or d % DRAW_REPLACEMENT_STEP:
+                out.append(_f("5.4 sequence", f"draw seed {ds} != seed {seed} + {DRAW_OFFSET} + "
+                                              f"{DRAW_REPLACEMENT_STEP} r"))
+    planned = [_norm_move(m) for _, m in turn_op_moves(rec)]
+    if planned != [str(m) for m in seq]:
+        out.append(_f("5.4 sequence", f"plan turn ops {planned} != drawn sequence {s!r}"))
+    # final state recomputed with cube_logic from the move string, and from the moves the oracle observed
+    exp = expected_state(s)
+    obs_moves = [((tl.get("move") or {}) if isinstance(tl.get("move"), dict) else {}).get("observed_move")
+                 for _, _, _, tl in turn_entries(rec)]
+    obs_norm = [_norm_move(m) for m in obs_moves]
+    if any(m is None for m in obs_norm) or len(obs_norm) != len(seq):
+        out.append(_f("5.4 final-state", f"observed moves {obs_moves} do not form a {MOVES_PER_TOUR}-move sequence"))
+    else:
+        got = SOLVED.apply_all(parse(" ".join(obs_norm)))
+        if got.invariant_violations():
+            out.append(_f("5.4 final-state", f"observed state not in the cube group: {got.invariant_violations()}"))
+        if got != exp:
+            out.append(_f("5.4 final-state", f"state from observed moves {' '.join(obs_norm)!r} != symbolic "
+                                             f"application of {s!r}"))
+    if rec.get("state_valid_after") is not True:
+        out.append(_f("5.4 final-state", f"state_valid_after = {rec.get('state_valid_after')}"))
+    if rec.get("state_matches_expected") is not True:
+        out.append(_f("5.4 final-state", f"physical state_matches_expected = {rec.get('state_matches_expected')}"))
+    return out
+
+
+def _norm_seq(s) -> str | None:
+    try:
+        return to_string(parse(str(s)))
+    except (ValueError, IndexError):
+        return None
+
+
+# =====================================================================================================================
+# §5.5 fault tours
+# =====================================================================================================================
+def fault_definition(rec: dict) -> list[str]:
+    f = rec.get("fault")
+    cid = "5.5 fault-definition"
+    if not isinstance(f, dict) or f.get("id") not in FAULT_OP_KIND:
+        return [_f(cid, f"unknown fault {f}")]
+    kinds, op = op_kinds(rec), f.get("op")
+    out = []
+    if not _int(op) or not 0 <= op < len(kinds):
+        return [_f(cid, f"fault op {op} outside the plan")]
+    if kinds[op] != FAULT_OP_KIND[f["id"]] or f.get("op_kind") != FAULT_OP_KIND[f["id"]]:
+        out.append(_f(cid, f"{f['id']} on op {op} kind {kinds[op]} (op_kind {f.get('op_kind')}), registered "
+                           f"{FAULT_OP_KIND[f['id']]}"))
+    if "turn" not in kinds[:op]:
+        out.append(_f(cid, f"fault op {op} does not follow a turn (P-181)"))
+    return out
+
+
+def first_eligible_fault_op(rec: dict, fid: str) -> int | None:
+    """P-183 D7: the first operation of the fault's kind after the first turn (reported; the trial list fixes it)."""
+    kinds = op_kinds(rec)
+    if "turn" not in kinds:
+        return None
+    t0 = kinds.index("turn")
+    return next((i for i in range(t0 + 1, len(kinds)) if kinds[i] == FAULT_OP_KIND.get(fid)), None)
+
+
+def fault_signals(rec: dict) -> tuple[list[dict], list[str]]:
+    """analyze_faults' S1-S6 with its two ok_*-based checks replaced by raw recomputation."""
+    AF = analyze_faults()
+    sigs = [dict(s, checks=dict(s["checks"])) for s in (fn(rec) for fn in AF.SIGNALS)]
+    ctx = AF.context(rec)
+    tmap_moves = {i: mv for i, mv, _, _ in turn_entries(rec)}
+    notes = []
+    s1 = sigs[0]
+    if "audit_confirms_turn_failed" in s1["checks"]:
+        tag = ctx["fault_tag"]
+        tl = (rec.get("turn_logs") or {}).get(tag) if tag is not None else None
+        s1["checks"]["audit_confirms_turn_failed"] = (None if tl is None else
+                                                     _audit_turn_failed(tl, tmap_moves.get(ctx["fault_op"])))
+        s1["status"] = AF._status(s1["checks"])
+        notes.append("S1 audit_confirms_turn_failed recomputed from raw values (observed move, turn error, drift)")
+    s6 = sigs[5]
+    if "later_turns_ok_all_and_oracle" in s6["checks"]:
+        later = all_turns(rec, clean=True, after_op=ctx["fault_op"])
+        del s6["checks"]["later_turns_ok_all_and_oracle"]
+        s6["checks"]["later_turns_pass_5.2_raw"] = not later
+        s6["raw_failures"] = later
+        s6["status"] = AF._status(s6["checks"])
+        notes.append("S6 later turns judged by §5.2 raw recomputation, not ok_all/ok_oracle")
+    return sigs, notes
+
+
+def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str | None = None) -> list[str]:
+    out = fault_definition(rec)
+    fid = (rec.get("fault") or {}).get("id") if isinstance(rec.get("fault"), dict) else None
+    if out and fid not in FAULT_OP_KIND:
+        return out
+    sigs, _ = fault_signals(rec)
+    for s in sigs:
+        if s["status"] in ("FAIL", "NOT_CHECKABLE"):
+            bad = [k for k, v in s["checks"].items() if v is not True]
+            out.append(_f(f"5.5 S{s['signal']}", f"{s['status']}: {bad}"))
+        for x in s.get("raw_failures", []):
+            out.append(_f(f"5.5 S{s['signal']}", x))
+    # penetration judged in fault tours (draft §5.5; analyze_faults reports it only)
+    for name, p in (rec.get("phases") or {}).items():
+        pc = (p or {}).get("pen_cubie")
+        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.5 penetration", f"phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    for _, mv, tag, tl in turn_entries(rec):
+        pc = (tl.get("move") or {}).get("pen_cubie_mm") if isinstance(tl.get("move"), dict) else None
+        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.5 penetration", f"{tag} {mv}: pen_cubie_mm {pc} (limit {PEN_CUBIE_MAX_MM})"))
+    if fid == "TF1":            # S6: the rest of the tour passes every §5.3 and §5.4 criterion
+        out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in handoff_criteria(rec, clean=True)]
+        out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in tour_clean(rec, draw_seed, expected_moves)]
+    if FAULT_PREFAULT_TURNS_JUDGED:
+        fop = rec["fault"]["op"]
+        out += [x for i, mv, tag, tl in turn_entries(rec) if i is not None and i < fop
+                for x in turn_criteria(tl, mv, tag, clean=True)]
+    return out
+
+
+# =====================================================================================================================
+# one record
+# =====================================================================================================================
+def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None) -> dict:
+    """{'kind', 'pass', 'failures', 'info'}. kind: 'clean' or the fault id."""
+    if not isinstance(rec, dict):
+        return {"kind": None, "pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "info": {}}
+    f = rec.get("fault")
+    fid = f.get("id") if isinstance(f, dict) else None
+    kind = "clean" if f is None else (fid or "unknown-fault")
+    failures = integrity(rec) + thresholds_in_force(rec)
+    info: dict = {"seed": rec.get("seed"), "hold": rec.get("hold"), "moves": rec.get("moves")}
+    if rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
+        return {"kind": kind, "pass": False, "failures": failures, "info": info}
+    if kind == "clean":
+        failures += all_turns(rec, clean=True) + handoff_criteria(rec, clean=True)
+        failures += tour_clean(rec, draw_seed, expected_moves)
+        info["retries_possible_false_alarms"] = {k: v["from_phases"] for k, v in retry_counts(rec).items()
+                                                 if v["from_phases"]}
+    else:
+        failures += fault_criteria(rec, draw_seed, expected_moves)
+        if fid in FAULT_OP_KIND:
+            info["d7_first_eligible_op"] = first_eligible_fault_op(rec, fid)
+            info["fault_op"] = f.get("op")
+            fop = f.get("op") if _int(f.get("op")) else -1
+            info["prefault_turn_5.2_failures (reported; FAULT_PREFAULT_TURNS_JUDGED TBD)"] = [
+                x for i, mv, tag, tl in turn_entries(rec) if i is not None and i < fop
+                for x in turn_criteria(tl, mv, tag, clean=True)]
+            if fid == "TF5" and TF5_EXPECTED_RESTATED is None:
+                info["tf5_note"] = "TF5 judged against analyze_faults.EXPECTED (A7d); restatement per §10 item 9 TBD"
+    info["stages"] = _stage_summary(rec)
+    return {"kind": kind, "pass": not failures, "failures": failures, "info": info}
+
+
+def _stage_summary(rec: dict) -> dict:
+    """D8: segment totals are reported only."""
+    out: dict = {}
+    for s in rec.get("stages") or []:
+        v = s.get("core_in_holder_minus_nominal_mm")
+        if isinstance(v, list) and all(_num(x) for x in v):
+            h = str(s.get("holder"))
+            out[h] = max(out.get(h, 0.0), math.sqrt(sum(x * x for x in v)))
+    return {"core_in_holder_minus_nominal_max_mm (reported)": out}
+
+
+# =====================================================================================================================
+# §5.6 verdict over a list of records
+# =====================================================================================================================
+def cp_upper(k: int, n: int, conf: float = CP_CONFIDENCE) -> float:
+    """One-sided exact (Clopper-Pearson) upper bound on a binomial rate: the p with P(X <= k | n, p) = 1 - conf."""
+    if n <= 0:
+        raise ValueError("n must be positive")
+    if k >= n:
+        return 1.0
+    alpha = 1.0 - conf
+    if k == 0:
+        return 1.0 - alpha ** (1.0 / n)
+
+    def cdf(p):
+        return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    lo, hi = 0.0, 1.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if cdf(mid) > alpha:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def block_of(entry: dict) -> str | None:
+    if entry.get("block"):
+        return entry["block"]
+    rec = entry.get("record")
+    if not isinstance(rec, dict):
+        return None
+    f = rec.get("fault")
+    if f is None:
+        return "G4-1"
+    return FAULT_BLOCK.get(f.get("id")) if isinstance(f, dict) else None
+
+
+TURN_MAX_KEYS = ("turn_error_deg", "nontarget_drift_deg", "pen_cubie_mm", "pen_pad_mm", "core_slip_mm", "core_rot_deg",
+                 "rollback_rot_deg", "ft_tau_z_max_Nm", "max_tool_torque_on_layer_Nm", "grasp_err_mm",
+                 "armB_track_err_mm", "j7_lag_max_deg")
+
+
+def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, n_starts: int | None = None,
+              excluded: int | None = None, compile_failures: int | None = None, n_draws: int | None = None) -> dict:
+    """entries: one dict per manifest trial: {'id', 'record' (dict, or None if no record, or a non-dict if it did not
+    parse), optional 'block' (G4-1..G4-6), 'scored' (default True), 'draw_seed', 'moves'}.
+    integrity_problems: the run-integrity findings of §5.6 / §7.4 (manifest, ledger, files, hashes, metadata), computed
+    elsewhere; any makes the run INVALID."""
+    problems = list(integrity_problems or [])
+    results, missing = {}, []
+    for e in entries:
+        tid = str(e.get("id"))
+        rec = e.get("record")
+        if rec is None:
+            missing.append(tid)
+            continue
+        if not isinstance(rec, dict):
+            problems.append(f"record {tid} does not parse")
+            continue
+        r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"))
+        r["block"] = block_of(e)
+        r["scored"] = e.get("scored", True)
+        if "pass" in rec and bool(rec["pass"]) != r["pass"]:
+            problems.append(f"record {tid}: stored pass {rec['pass']} != independent recomputation {r['pass']}")
+        results[tid] = r
+    res: dict = {"unresolved": unresolved()}
+    res["final"] = not res["unresolved"]
+    if problems:
+        res.update(status="INVALID", problems=problems)
+    elif missing:
+        res.update(status="INCOMPLETE", problems=[f"{len(missing)} trials without a record: {missing[:10]}"])
+        if n_starts is not None and n_starts >= MAX_STARTS:
+            res["status"] = "NOT PASSED"
+            res["problems"].append(f"incomplete after {MAX_STARTS} starts")
+    else:
+        scored = {k: r for k, r in results.items() if r["scored"]}
+        failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
+        res.update(status="PASS" if scored and not failed else "NOT PASSED", problems=[], failed=failed)
+    res["records"] = {k: {"block": r["block"], "kind": r["kind"], "pass": r["pass"], "n_failures": len(r["failures"])}
+                      for k, r in results.items()}
+    blocks: dict = {}
+    for r in results.values():
+        b = blocks.setdefault(str(r["block"]), {"n": 0, "pass": 0})
+        b["n"] += 1
+        b["pass"] += bool(r["pass"])
+    res["blocks"] = blocks
+    clean = [r for r in results.values() if r["block"] == "G4-1" and r["scored"]]
+    k_fail = sum(not r["pass"] for r in clean)
+    res["clean"] = {"n": len(clean), "failures": k_fail,
+                    "per_hold": {h: sum(r["info"].get("hold") == h for r in clean) for h in HOLDS},
+                    "registered_n": N_CLEAN, "registered_per_hold": N_CLEAN_PER_HOLD,
+                    "failure_rate_upper95": cp_upper(k_fail, len(clean)) if clean else None}
+    res["fault_blocks_note"] = (f"sizes TBD (N_FAULT_PER_TF); floor n >= {N_FAULT_MIN} per fault" if
+                                N_FAULT_PER_TF is None else f"registered n = {N_FAULT_PER_TF} per fault")
+    recs = [e["record"] for e in entries if isinstance(e.get("record"), dict)]
+    clean_recs = [e["record"] for e in entries if isinstance(e.get("record"), dict) and block_of(e) == "G4-1"]
+    pms = [tl["move"] for rec in clean_recs for _, _, _, tl in turn_entries(rec) if isinstance(tl.get("move"), dict)]
+
+    def mx(key):
+        v = [abs(pm[key]) for pm in pms if _num(pm.get(key))]
+        return max(v) if v else None
+    res["per_turn_max (G4-1)"] = {"n_turns": len(pms), **{k: mx(k) for k in TURN_MAX_KEYS}}
+    a7 = [a["mean_N"] for rec in clean_recs for a in _a7d_entries(rec)
+          if a.get("mode") != "watch" and _num(a.get("mean_N"))]
+    ret = [v["from_phases"] for rec in clean_recs for v in retry_counts(rec).values()]
+    res["per_handoff (G4-1)"] = {"n_handoffs": len(ret), "retries_max": max(ret, default=None),
+                                 "retries_total": sum(ret), "A7d_mean_N_min": min(a7, default=None),
+                                 "pose_change": "not judged (JUDGE_HANDOFF_POSE TBD; no record field)"}
+    res["plans"] = {"excluded": excluded, "compile_failures": compile_failures, "draws": n_draws}
+    if n_draws and excluded is not None and compile_failures is not None:
+        fr = (excluded + compile_failures) / n_draws
+        res["plans"]["fraction"] = fr
+        res["plans"]["above_stop_fraction"] = fr > EXCLUSION_STOP_FRACTION
+    rtf = sorted(r["sim_time_s"] / r["wall_s"] for r in recs if _num(r.get("sim_time_s")) and _num(r.get("wall_s"))
+                 and r["wall_s"] > 0)
+    res["throughput (G4-7, reported)"] = {"n": len(rtf), "rtf_median": rtf[len(rtf) // 2] if rtf else None,
+                                          "wall_s": [r.get("wall_s") for r in recs]}
+    return res
