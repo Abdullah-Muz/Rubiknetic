@@ -1,0 +1,328 @@
+"""Tests for experiments/E9_scored_g4/verdict.py (G4 verdict driver, draft §5.6, §7.4, §7.6; freeze-readiness N1; NOT IN
+FORCE). No simulation: results folders are written by run.py's own execute() with a fake executor that returns
+criteria-passing synthetic seq_tour records (tests/test_g4_criteria.py clean_record) and small arrays.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import importlib
+import importlib.util
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+R = importlib.import_module("experiments.E9_scored_g4.run")
+I = importlib.import_module("experiments.E9_scored_g4.integrity")
+V = importlib.import_module("experiments.E9_scored_g4.verdict")
+C = V.C
+
+
+def _load_helpers():
+    name = "g4_verdict_criteria_helpers"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / "test_g4_criteria.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+H = _load_helpers()                                  # clean_record(seed, hold): a record passing every criterion
+
+ENV = {"mujoco": "x", "numpy": "x", "scipy": "x", "python": "3", "cpu": "test"}
+CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
+       "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "seed_ranges": [[1, 99]]}
+OPS = [{"op": "b_receive"}, {"op": "turn"}]
+NOW = datetime(2026, 12, 10, 1, 2, 3, 456789, tzinfo=timezone.utc)
+
+
+def _arrays(seed):
+    return {"trace": {"tr": np.arange(12.0).reshape(3, 4) * seed, "phases": np.array(["H0", "T"])},
+            "signals": {"apB": np.full(5, 55.0 + seed), "t": np.linspace(0, 1, 5)}}
+
+
+def make_exec(mutate=None, interrupt_seed=None):
+    """Fake executor: clean_record for the trial; `mutate(rec, trial)` edits it; `interrupt_seed` raises MemoryError
+    (an interruption, §7.3) for that seed."""
+    class Exec:
+        started = False
+
+        @classmethod
+        def reset_phase(cls):
+            cls.started = False
+
+        @classmethod
+        def simulation_started(cls):
+            return cls.started
+
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            cls.started = True
+            if trial["seed"] == interrupt_seed:
+                raise MemoryError("synthetic")
+            rec = H.clean_record(trial["seed"], trial["hold"])
+            if mutate:
+                mutate(rec, trial)
+            return rec, _arrays(trial["seed"])
+
+        @staticmethod
+        def teardown():
+            pass
+    return Exec
+
+
+def _doc(root: Path, n=4, mode="smoke", exps=None):
+    root.mkdir(parents=True, exist_ok=True)
+    trials = []
+    for i, s in enumerate(range(1, n + 1)):
+        ds = s + R.DRAW_OFFSET
+        seq = R.scramble_string(ds)
+        plan = root / "plans" / f"seq_{ds}.json"
+        plan.parent.mkdir(exist_ok=True)
+        plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds}, "ops": OPS, "fail": None}))
+        trials.append({"exp": exps[i] if exps else ("G4-1" if mode == "scored" else "SMOKE"), "tid": f"tour_s{s}",
+                       "seed": s, "hold": ("c1", "straddle")[i % 2], "sequence": seq, "plan": f"plans/seq_{ds}.json",
+                       "fault": None, "fault_op": None, "scored": mode == "scored", "draw_seed": ds, "r": 0})
+    return {"mode": mode, "config": dict(CFG), "skipped_draws": [], "trials": trials}
+
+
+def _run(tmp_path, n=4, mode="smoke", executor=None, starts=1):
+    root = tmp_path / "repo"
+    raw = _doc(root, n=n, mode=mode)
+    doc = R.load_trials(raw, plan_root=root)
+    (root / "model.xml").write_text("<mujoco/>")
+    arts = {"model.xml": R._sha((root / "model.xml").read_bytes()), **doc["plan_hashes"]}
+    out = tmp_path / "run" / "results"
+    for _ in range(starts):
+        try:
+            R.execute(out, doc, "abc", ENV, "abc", executor=executor or make_exec(), arts=arts, check_git=False,
+                      log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
+        except R.Interrupted:
+            pass
+    return root, raw, out
+
+
+def _kw(root, raw, mode="smoke", **kw):
+    base = dict(mode=mode, registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    if mode == "scored":
+        base["frozen_paths"] = R.FROZEN_PATHS
+    return {**base, **kw}
+
+
+def _snapshot(d: Path) -> dict:
+    return {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in d.rglob("*") if p.is_file()}
+
+
+def _rewrite_ledger(out, keep):
+    (out / R.LEDGER).write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in keep))
+
+
+# ---- PASS paths, read-only, kept files --------------------------------------------------------------------------------
+def test_smoke_pass_is_provisional_read_only_and_kept(tmp_path):
+    root, raw, out = _run(tmp_path)
+    before = _snapshot(out)
+    res, text, md, js = V.run_and_keep(out, now=NOW, **_kw(root, raw))
+    assert res["status"] == "PASS", res.get("problems") or res.get("failed")
+    assert res["integrity"]["status"] is None and res["clean"]["n"] == 4 and res["clean"]["failures"] == 0
+    assert res["blocks"] == {"G4-1": {"n": 4, "pass": 4}}              # smoke: block from the record (no fault)
+    assert res["final"] is False and "smoke" in res["final_note"]
+    assert _snapshot(out) == before                                   # read-only on the results folder
+    assert md.parent == out.parent / "verdict_runs" and md.name == "VERDICT_20261210T010203.456789Z.md"
+    assert json.loads(js.read_text())["status"] == "PASS"
+    assert "PASS (PROVISIONAL)" in md.read_text()
+
+
+def test_scored_pass_judges_manifest_blocks_and_is_not_final_while_draft(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    res = V.verdict(out, **_kw(root, raw, mode="scored"))
+    assert res["status"] == "PASS", res.get("problems") or res.get("failed")
+    assert res["blocks"] == {"G4-1": {"n": 2, "pass": 2}} and res["clean"]["per_hold"] == {"c1": 1, "straddle": 1}
+    assert res["runner_frozen"] is False and res["final"] is False and "FROZEN" in res["final_note"]
+    assert res["plans"]["draws"] == 2 and res["plans"]["skipped_draws_listed"] == 0
+
+
+def test_failing_record_is_not_passed(tmp_path):
+    def slip(rec, trial):
+        if trial["seed"] == 2:
+            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+    root, raw, out = _run(tmp_path, executor=make_exec(slip))
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "NOT PASSED" and list(res["failed"]) == ["SMOKE/tour_s2"]
+    assert any("core-slip" in f for f in res["failed"]["SMOKE/tour_s2"])
+    assert "SMOKE/tour_s2" in V.report(res)
+
+
+# ---- integrity: tampered / missing / extra records ------------------------------------------------------------------
+@pytest.mark.parametrize("tamper", ["record_edit", "array_edit", "extra_record", "extra_file", "orphan_tmp",
+                                    "ledger_line_dropped", "record_unparsable"])
+def test_tampered_or_extra_records_are_invalid(tmp_path, tamper):
+    root, raw, out = _run(tmp_path)
+    k = ("SMOKE", "tour_s2")
+    rp = R.record_path(out, k)
+    if tamper == "record_edit":
+        rp.write_text(rp.read_text().replace('"hold": "straddle"', '"hold": "c1"'))
+    elif tamper == "array_edit":
+        R.array_path(out, k, "signals").write_bytes(b"x")
+    elif tamper == "extra_record":                                   # a record no manifest trial names
+        (out / "SMOKE" / "tour_s9.json").write_bytes(rp.read_bytes())
+    elif tamper == "extra_file":
+        (out / "notes.txt").write_text("x")
+    elif tamper == "orphan_tmp":
+        (out / "SMOKE" / ".tour_s1.json.tmp").write_text("{}")
+    elif tamper == "ledger_line_dropped":
+        _rewrite_ledger(out, [x for x in R.read_lines(out / R.LEDGER) if x["tid"] != k[1]])
+    elif tamper == "record_unparsable":
+        rp.write_text("{not json")
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "INVALID", (tamper, res)
+    assert res["integrity"]["status"] == "INVALID" and res["problems"]
+    assert res["final"] is False
+
+
+def test_missing_record_is_incomplete(tmp_path):
+    root, raw, out = _run(tmp_path)
+    k = ("SMOKE", "tour_s3")
+    R.record_path(out, k).unlink()
+    for n in R.ARRAY_NAMES:
+        R.array_path(out, k, n).unlink()
+    _rewrite_ledger(out, [x for x in R.read_lines(out / R.LEDGER) if x["tid"] != k[1]])
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "INCOMPLETE" and res["integrity"]["status"] == "INCOMPLETE"
+    assert "SMOKE/tour_s3" in res["problems"][0]
+
+
+def test_incomplete_after_max_starts_is_not_passed(tmp_path):
+    root, raw, out = _run(tmp_path, executor=make_exec(interrupt_seed=4), starts=R.MAX_STARTS)
+    assert len(R.read_lines(out / R.STARTS)) == R.MAX_STARTS
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "NOT PASSED" and res["n_starts"] == R.MAX_STARTS
+
+
+def test_no_manifest_is_invalid_and_main_keeps_it(tmp_path):
+    out = tmp_path / "run" / "results"
+    out.mkdir(parents=True)
+    rc = V.main([str(out), "--mode", "smoke", "--trials", str(tmp_path / "none.json")])
+    assert rc == V.EXIT["INVALID"] == 4
+    runs = list((tmp_path / "run" / "verdict_runs").iterdir())
+    assert len(runs) == 2 and not any(out.iterdir())
+
+
+def test_missing_registered_list_is_invalid(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    res = V.verdict(out, mode="scored", trials_file=tmp_path / "scored_trials.json", plan_root=root, repo=root,
+                    check_code=False, frozen_paths=R.FROZEN_PATHS)
+    assert res["status"] == "INVALID" and "no registered trial list given" in res["problems"]
+    assert res["integrity"]["note"] == "the registered trial list file does not exist"
+
+
+def test_integrity_that_does_not_reproduce_is_rerun_required(tmp_path, monkeypatch):
+    root, raw, out = _run(tmp_path, n=2)
+    real = I.integrity
+    seq = iter([lambda o, **kw: ("INVALID", ["record x does not parse"], {}, {}), real])
+    monkeypatch.setattr(V.I, "integrity", lambda o, **kw: next(seq)(o, **kw))
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "RERUN_REQUIRED" and res["final"] is False
+    assert V.EXIT[res["status"]] == 4
+
+
+# ---- exclusive create --------------------------------------------------------------------------------------------------
+def test_verdict_files_are_exclusive_create_never_overwritten(tmp_path):
+    root, raw, out = _run(tmp_path, n=2)
+    _, _, md, js = V.run_and_keep(out, now=NOW, **_kw(root, raw))
+    first = (md.read_text(), js.read_text())
+    with pytest.raises(FileExistsError):
+        V.run_and_keep(out, now=NOW, **_kw(root, raw))
+    assert (md.read_text(), js.read_text()) == first
+    V.run_and_keep(out, now=NOW.replace(microsecond=456790), **_kw(root, raw))
+    assert len(list(md.parent.iterdir())) == 4
+    assert not (out.parent / "VERDICT.md").exists() and not (out.parent / "verdict.json").exists()
+
+
+# ---- unresolved items --------------------------------------------------------------------------------------------------
+def test_every_tbd_and_unresolved_input_is_reported(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    res = V.verdict(out, **_kw(root, raw, mode="scored"))
+    assert res["unresolved"] == C.unresolved() and len(res["unresolved"]) == len(C.TBD)
+    assert res["unresolved_inputs"] == list(V.UNRESOLVED_INPUTS.values())
+    text = V.report(res)
+    assert "PASS (PROVISIONAL)" in text
+    for name in C.TBD:
+        assert name in text
+    for item in V.UNRESOLVED_INPUTS.values():
+        assert item in text
+
+
+def test_resolving_tbds_and_inputs_shrinks_the_lists(tmp_path, monkeypatch):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    for name, value in (("N_FAULT_PER_TF", 2), ("JUDGE_HANDOFF_POSE", False), ("TF5_EXPECTED_RESTATED", True),
+                        ("FAULT_PREFAULT_TURNS_JUDGED", False)):
+        monkeypatch.setattr(C, name, value)
+    res = V.verdict(out, excluded=0, compile_failures=0, **_kw(root, raw, mode="scored"))
+    assert res["status"] == "PASS" and res["unresolved"] == []
+    assert V.UNRESOLVED_INPUTS["plan_counts"] not in res["unresolved_inputs"]
+    assert V.UNRESOLVED_INPUTS["selfcheck"] in res["unresolved_inputs"]
+    assert res["final"] is False                                      # inputs still open, FROZEN False
+    res = V.verdict(out, excluded=1, compile_failures=0, **_kw(root, raw, mode="scored"))
+    assert "count_note" in res["plans"]                               # 1 + 0 != 0 skipped draws listed
+
+
+# ---- §7.6 selfcheck results --------------------------------------------------------------------------------------------
+def _sc(tmp_path, out, name, **kw):
+    body = {"kind": V.SELFCHECK_KIND, "manifest_sha256": V.sha256_file(out / R.MANIFEST), "comparison_mode": "full",
+            "key": "G4-1/tour_s1", "identical": True}
+    body.update(kw)
+    p = tmp_path / name
+    p.write_text(json.dumps(body))
+    return p
+
+
+def test_selfcheck_results_are_used_only_for_this_manifest_and_full_mode(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    good = _sc(tmp_path, out, "good.json")
+    res = V.verdict(out, selfchecks=[good], **_kw(root, raw, mode="scored"))
+    assert res["status"] == "PASS" and res["selfcheck"]["accepted"][0]["identical"] is True
+    assert V.UNRESOLVED_INPUTS["selfcheck"] not in res["unresolved_inputs"]
+    assert any("not registered" in u for u in res["unresolved_inputs"])
+    bad = _sc(tmp_path, out, "bad.json", identical=False)
+    res = V.verdict(out, selfchecks=[good, bad], **_kw(root, raw, mode="scored"))
+    assert res["status"] == "INVALID" and any("§7.6" in p for p in res["problems"])
+    other = _sc(tmp_path, out, "other.json", identical=False, manifest_sha256="0" * 64)
+    prefix = _sc(tmp_path, out, "prefix.json", identical=False, comparison_mode="prefix")
+    junk = tmp_path / "junk.json"
+    junk.write_text("{")
+    res = V.verdict(out, selfchecks=[other, prefix, junk], **_kw(root, raw, mode="scored"))
+    assert res["status"] == "PASS" and len(res["selfcheck"]["ignored"]) == 3
+    assert V.UNRESOLVED_INPUTS["selfcheck"] in res["unresolved_inputs"]
+
+
+# ---- TF5 traces -------------------------------------------------------------------------------------------------------
+def test_entries_load_the_trace_for_tf5_records_only(tmp_path):
+    out = tmp_path / "results"
+    (out / "G4-6").mkdir(parents=True)
+    tr = np.arange(56.0).reshape(2, 28)
+    np.savez_compressed(out / "G4-6" / "t5.trace.npz", tr=tr, phases=np.array(["H0"]))
+    np.savez_compressed(out / "G4-6" / "t1.trace.npz", tr=tr, phases=np.array(["H0"]))
+    man = {"trials": [{"exp": "G4-6", "tid": "t5", "draw_seed": 5, "sequence": "U", "scored": True},
+                      {"exp": "G4-6", "tid": "t1", "draw_seed": 6, "sequence": "R", "scored": True},
+                      {"exp": "G4-6", "tid": "t9", "draw_seed": 7, "sequence": "F", "scored": True}]}
+    recs = {("G4-6", "t5"): {"fault": {"id": "TF5"}}, ("G4-6", "t1"): {"fault": {"id": "TF1"}}}
+    ents = V.entries(out, man, recs, "scored")
+    assert np.array_equal(ents[0]["trace"], tr) and "trace" not in ents[1] and ents[2]["record"] is None
+    assert [e["block"] for e in ents] == ["G4-6"] * 3 and ents[0]["moves"] == "U" and ents[0]["draw_seed"] == 5
+    assert V.load_trace(out / "G4-6" / "missing.trace.npz") is None
+    assert "block" not in V.entries(out, man, recs, "smoke")[0]
+
+
+def test_verdict_imports_nothing_from_the_executor():
+    imps = C.module_imports(Path(V.__file__))
+    assert not imps & set(C.EXECUTOR_MODULES)
+    assert "run" not in imps and not any("seq_tour" in x for x in imps)
