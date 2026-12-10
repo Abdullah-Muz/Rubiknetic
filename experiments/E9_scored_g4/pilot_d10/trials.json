@@ -1,0 +1,100 @@
+{
+ "mode": "smoke",
+ "config": {
+  "min_free_mem_gb": 2.0,
+  "min_free_disk_gb": 5.0,
+  "void_policy": "fail",
+  "failure_reason_map": {
+   "harness_exception": "OTHER",
+   "void_start": "OTHER"
+  },
+  "seed_ranges": [
+   [
+    28145,
+    28150
+   ]
+  ],
+  "workers": 1
+ },
+ "skipped_draws": [],
+ "trials": [
+  {
+   "exp": "D10",
+   "tid": "s28145",
+   "seed": 28145,
+   "hold": "c1",
+   "sequence": "L R2 F2 L2 U2 D",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528145,
+   "r": 0
+  },
+  {
+   "exp": "D10",
+   "tid": "s28146",
+   "seed": 28146,
+   "hold": "straddle",
+   "sequence": "F' B R B2 R2 F2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528146,
+   "r": 0
+  },
+  {
+   "exp": "D10",
+   "tid": "s28147",
+   "seed": 28147,
+   "hold": "c1",
+   "sequence": "R2 L B2 F R B'",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528147,
+   "r": 0
+  },
+  {
+   "exp": "D10",
+   "tid": "s28148",
+   "seed": 28148,
+   "hold": "straddle",
+   "sequence": "L B L2 F2 U' F",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528148,
+   "r": 0
+  },
+  {
+   "exp": "D10",
+   "tid": "s28149",
+   "seed": 28149,
+   "hold": "c1",
+   "sequence": "U2 R' F B2 R B",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528149,
+   "r": 0
+  },
+  {
+   "exp": "D10",
+   "tid": "s28150",
+   "seed": 28150,
+   "hold": "straddle",
+   "sequence": "B L2 D' F2 U' L'",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528150,
+   "r": 0
+  }
+ ]
+}
