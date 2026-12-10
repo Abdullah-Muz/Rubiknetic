@@ -169,6 +169,16 @@ def test_tf2_fail_phase_after_stop():
     assert s2["status"] == "FAIL" and s2["facts"]["foreign_phases_after_stop_op_start"] == ["Z_2"]
 
 
+@pytest.mark.parametrize("label,ok", [("UNKNOWN", True), ("KNOWN", False)])
+def test_a2i1_failed_with_a_separated_expects_unknown(label, ok):
+    # P-184 (a): "A2/I1 failed (A separated)" -> SAFE_STOP labelled UNKNOWN (a plain A2/I1 stop stays KNOWN)
+    r = tf2_record()
+    r["safe_stop"] = dict(r["safe_stop"], reason="A2/I1 failed (A separated)", state=label)
+    r["state_label"] = label
+    c = AF.signal5_state_label(r)["checks"]
+    assert "label_KNOWN" not in c and c["label_UNKNOWN"] is ok
+
+
 def test_tf2_fail_unsupported_after_decision():
     r = tf2_record()
     r["phases"]["SAFE_STOP"]["unsupported_steps"] = 5

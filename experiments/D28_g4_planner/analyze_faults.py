@@ -433,7 +433,9 @@ def signal5_state_label(rec: dict) -> dict:
         return _sig(5, name, "N/A", facts=facts, notes=["no SAFE_STOP"])
     label, rules = ss.get("state"), stop_rules(ss)
     c: dict = {}
-    if rules == ["A2/I1"]:
+    if rules == ["A2/I1"] and "(A separated)" in str(ss.get("reason") or ""):
+        c["label_UNKNOWN"] = label == "UNKNOWN"        # P-184 (a): A2/I1 failed with A's pads apart -> UNKNOWN
+    elif rules == ["A2/I1"]:
         c["label_KNOWN"] = label == "KNOWN"
         sme = rec.get("state_matches_expected")
         c["state_matches_expected"] = None if sme is None else sme is True
