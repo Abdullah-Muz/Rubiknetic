@@ -1,0 +1,963 @@
+"""Scored G4 runner (experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md §7.1-§7.3; DRAFT, NOT IN FORCE: scored starts are
+refused until the pre-registration is frozen, see FROZEN below). Modelled on the G2 runner (E8_scored_g2/run.py).
+
+Run procedure (as G2 §6, with the G4 additions of draft §7):
+  * the trial list comes from an input JSON file (see TRIALS FILE below); this module holds no seed values (draft §3.4:
+    no seed is approved yet). A scored run reads only the registered file SCORED_TRIALS_FILE;
+  * record key (exp, tid); one first start with an empty folder writes MANIFEST.json (trial list with each plan's
+    SHA-256, config, environment, frozen paths, commit, artifact SHA-256s incl. every compiled plan), linked
+    atomically; a manifest that exists means every later start is a resume;
+  * STARTS.txt (append-only start log; each start's plan is logged before it is applied), LEDGER.txt (one line per
+    record file with its SHA-256 and the SHA-256 of each of its .npz array files);
+  * every file is written by the parent only: temporary file, fsync, os.link to the final name (never overwritten),
+    unlink. Array files (<tid>.trace.npz, <tid>.signals.npz) are linked first, then the record (<tid>.json, which lists
+    the arrays and their SHA-256), then the ledger line. A record's presence means the trial is done;
+  * one tour per spawned worker process (spawn, max_tasks_per_child=1): module settings never carry over (§7.3);
+  * exceptions before the tour's first control step are load errors: retried in the same worker at most LOAD_ATTEMPTS
+    times, then an interruption, never a failing record. After it: MemoryError, OSError and a broken pool are
+    interruptions (exit 3); any other exception is a failing record (§7.3);
+  * resume: trial list, config, environment, artifact SHA-256s and frozen paths must equal the manifest's; leftover
+    workers of an earlier start (marked by RUNNER_ENV in their environment) are stopped; in-flight temporary files of
+    manifest trials and array files without their record move to _interrupted/ (logged); records without a ledger
+    line are reconciled; anything else that a verdict would count as INVALID stops the resume; every start logs the
+    records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
+  * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
+  * the runner refuses to start with less free memory (MemAvailable) than the config's min_free_mem_gb (§7.3; a
+    required value, not set here: it is to be measured before the freeze, §10 item 6);
+  * location check: no path in a OneDrive folder; the rubiknetic package from this repository.
+
+TRIALS FILE (JSON):
+  {"mode": "scored" | "smoke",
+   "config": {"min_free_mem_gb": float > 0,           # §7.3, required, no default
+              "min_free_disk_gb": float > 0,          # disk refusal (G2 used 2.0; required here, traces are larger)
+              "void_policy": "fail",                  # §7.2 / P-183 D5
+              "failure_reason_map": {"harness_exception": T, "void_start": T},   # T in TAXONOMY (VALIDATION_PLAN)
+              "seed_ranges": [[lo, hi], ...],          # the approved range(s) of this mode's seeds (scored: D3)
+              "workers": int >= 1 (optional, default 1; P-183 D11: one at a time)},
+   "skipped_draws": [{...}, ...],                    # §3.3 (3): every excluded / compile-failed draw with its reason
+   "trials": [{"exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r"}]}
+
+Usage (WSL, repo root):
+  python experiments/E9_scored_g4/run.py scored [--dry-run]
+  python experiments/E9_scored_g4/run.py smoke --trials FILE --smoke-dir DIR [--stop-after N --stop-point P]
+Exit codes: 0 complete, 2 refused, 3 interrupted.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import multiprocessing
+import os
+import re
+import signal
+import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+
+OUT = HERE / "results"
+SCORED_TRIALS_FILE = HERE / "scored_trials.json"     # the registered scored list; written at the freeze (not yet)
+MANIFEST, STARTS, LEDGER, INTERRUPTED = "MANIFEST.json", "STARTS.txt", "LEDGER.txt", "_interrupted"
+ARRAY_NAMES = ("trace", "signals")                   # §7.1: the trace and signal .npz files of each record
+ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu")
+RUNNER_ENV = "E9_SCORED_G4_RESULTS"                  # marks this runner's workers (leftover-worker stop, §7.3)
+FROZEN = False                                       # set True only when the G4 pre-registration is frozen
+# PROVISIONAL (draft §2, §10 item 3): the exact list is set by frozen-path coverage tests (every loaded module and every
+# opened file frozen or a hashed artifact), as G2 §6. These are the files the draft names; the coverage test is not
+# written yet.
+FROZEN_PATHS = [
+    "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",
+    "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
+    "tests/test_scored_g4_runner.py", "tests/test_g4_criteria.py",
+    "experiments/D28_g4_planner/seq_tour.py",
+    "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
+    "experiments/D26_handoff_pilot/tour.py",
+    "experiments/D18_two_arm_m7/two_arm.py", "experiments/D18_two_arm_m7/layout.py",
+    "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py",
+    "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
+]
+MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
+LOAD_ATTEMPTS = 3                                    # §7.3: load errors retried at most 3 times
+TAXONOMY = ("ILLEGAL_CUBE_STATE", "WRONG_LAYER_TURN", "INCOMPLETE_FACE_TURN", "CUBIE_DETACHED", "CUBIE_PENETRATION",
+            "CONSTRAINT_IMPULSE", "CONTACT_SLIP", "EXCESS_FORCE", "ROBOT_COLLISION", "UNREACHABLE_GRASP",
+            "HANDOFF_FAILURE", "CAMERA_AMBIGUOUS", "STATE_ESTIMATION_ERROR", "PLANNER_FAILURE", "POLICY_FAILURE",
+            "SIM_NUMERICAL_ERROR", "CPU_TIMEOUT", "OTHER")      # docs/VALIDATION_PLAN.md "Failure taxonomy"
+HOLDS = ("c1", "straddle")                           # D26 handoff.py HOLDS (a test checks the copy)
+FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # seq_tour
+SCORED_EXP_FAULT = {"G4-1": None, "G4-2": "TF1", "G4-3": "TF2", "G4-4": "TF3", "G4-5": "TF4", "G4-6": "TF5"}  # §4
+DRAW_OFFSET, DRAW_STEP, SEQ_LEN = 500000, 1000, 6    # §3.3 (1), (3): draw seed = s + 500000 + 1000 r, six moves
+TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r")
+CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
+RUNNER_FAILURES = ("harness_exception", "void_start")
+STOP_POINTS = ("after_array_tmp", "after_array_link", "after_tmp", "after_link", "after_ledger")
+
+
+class Interrupted(Exception):
+    """The run stopped before completing; resume with the same command."""
+
+
+class Refusal(SystemExit):
+    """A refused start (exit code 2). str() gives the reason."""
+
+    def __init__(self, msg: str):
+        super().__init__(2)
+        self.msg = msg
+
+    def __str__(self) -> str:
+        return self.msg
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _norm(x):
+    return json.loads(json.dumps(x, sort_keys=True, default=list))
+
+
+def _jd(x):
+    """JSON default for tour records (numpy scalars and arrays)."""
+    if hasattr(x, "tolist"):
+        return x.tolist()
+    if hasattr(x, "item"):
+        return x.item()
+    if isinstance(x, (set, tuple)):
+        return list(x)
+    return float(x)
+
+
+# ---- trial list (input file) ---------------------------------------------------------------------------------------
+def _in_ranges(s: int, ranges) -> bool:
+    return any(int(lo) <= s <= int(hi) for lo, hi in ranges)
+
+
+def scramble_string(draw_seed: int) -> str:
+    """§3.3 (1): the independent symbolic generator (rubiknetic.cube_logic; not the executor)."""
+    from rubiknetic.cube_logic.scramble import random_scramble
+    return " ".join(map(str, random_scramble(SEQ_LEN, draw_seed)))
+
+
+def config_problems(cfg: dict) -> list[str]:
+    probs = [f"config: {k} is required and not set" for k in CONFIG_REQUIRED if cfg.get(k) is None]
+    for k in ("min_free_mem_gb", "min_free_disk_gb"):
+        v = cfg.get(k)
+        if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0):
+            probs.append(f"config: {k} must be a number > 0, got {v!r}")
+    vp = cfg.get("void_policy")
+    if vp is not None and vp not in VOID_POLICIES:
+        probs.append(f"config: void_policy {vp!r} is not implemented ({sorted(VOID_POLICIES)}; P-183 D5 chose 'fail')")
+    fm = cfg.get("failure_reason_map")
+    if fm is not None:
+        if not isinstance(fm, dict) or set(fm) != set(RUNNER_FAILURES):
+            probs.append(f"config: failure_reason_map must have exactly the keys {list(RUNNER_FAILURES)}")
+        else:
+            probs += [f"config: failure_reason_map[{k}] = {v!r} is not in the VALIDATION_PLAN taxonomy"
+                      for k, v in fm.items() if v not in TAXONOMY]
+    sr = cfg.get("seed_ranges")
+    if sr is not None and (not isinstance(sr, list) or not sr
+                           or not all(isinstance(r, list) and len(r) == 2 and r[0] <= r[1] for r in sr)):
+        probs.append("config: seed_ranges must be a non-empty list of [lo, hi]")
+    w = cfg.get("workers", 1)
+    if not isinstance(w, int) or isinstance(w, bool) or w < 1:
+        probs.append(f"config: workers must be an integer >= 1, got {w!r}")
+    return probs
+
+
+def load_trials(src, plan_root: Path = REPO, check_scramble: bool = True) -> dict:
+    """Reads and checks the input trial file (path or already-parsed dict). Returns the normalized document with each
+    trial's plan SHA-256 added (`plan_sha256`) and `plan_hashes` {plan path: SHA-256}. Raises Refusal on any problem."""
+    if isinstance(src, (str, Path)):
+        doc = json.loads(Path(src).read_text(encoding="utf-8"))
+    else:
+        doc = json.loads(json.dumps(src))
+    probs = []
+    mode = doc.get("mode")
+    if mode not in ("scored", "smoke"):
+        raise Refusal(f"trials file: mode must be 'scored' or 'smoke', got {mode!r}")
+    cfg = doc.get("config") or {}
+    probs += config_problems(cfg)
+    if not isinstance(doc.get("skipped_draws"), list):
+        probs.append("trials file: skipped_draws (§3.3 (3)) must be a list (empty if none)")
+    trials = doc.get("trials")
+    if not isinstance(trials, list) or not trials:
+        raise Refusal("trials file: no trials")
+    keys, seeds, hashes = set(), set(), {}
+    for i, t in enumerate(trials):
+        tag = f"trial {i} ({t.get('exp')}/{t.get('tid')})"
+        if set(t) != set(TRIAL_FIELDS):
+            probs.append(f"{tag}: fields {sorted(t)} != {sorted(TRIAL_FIELDS)}")
+            continue
+        if not all(isinstance(t[k], str) and t[k] for k in ("exp", "tid", "hold", "sequence", "plan")):
+            probs.append(f"{tag}: exp, tid, hold, sequence, plan must be non-empty strings")
+            continue
+        if not (re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*", t["exp"])
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_+\-]*", t["tid"])):
+            probs.append(f"{tag}: exp / tid must start alphanumeric and use only [A-Za-z0-9_.+-] ([A-Za-z0-9_+-])")
+        ints = ("seed", "draw_seed", "r")
+        if not all(isinstance(t[k], int) and not isinstance(t[k], bool) for k in ints):
+            probs.append(f"{tag}: seed, draw_seed, r must be integers")
+            continue
+        if (t["exp"], t["tid"]) in keys:
+            probs.append(f"{tag}: duplicate key")
+        keys.add((t["exp"], t["tid"]))
+        if t["seed"] in seeds:
+            probs.append(f"{tag}: seed {t['seed']} used twice")
+        seeds.add(t["seed"])
+        if t["scored"] is not (mode == "scored"):
+            probs.append(f"{tag}: scored {t['scored']!r} does not match the file's mode {mode!r}")
+        if cfg.get("seed_ranges") and not _in_ranges(t["seed"], cfg["seed_ranges"]):
+            probs.append(f"{tag}: seed {t['seed']} outside the config's seed_ranges")
+        if t["hold"] not in HOLDS:
+            probs.append(f"{tag}: hold {t['hold']!r} not in {HOLDS}")
+        if t["r"] < 0 or t["draw_seed"] != t["seed"] + DRAW_OFFSET + DRAW_STEP * t["r"]:
+            probs.append(f"{tag}: draw_seed {t['draw_seed']} != seed + {DRAW_OFFSET} + {DRAW_STEP} r (§3.3)")
+        if mode == "scored":
+            if t["exp"] not in SCORED_EXP_FAULT:
+                probs.append(f"{tag}: experiment {t['exp']} is not a scored G4 condition (§4)")
+            elif SCORED_EXP_FAULT[t["exp"]] != t["fault"]:
+                probs.append(f"{tag}: {t['exp']} requires fault {SCORED_EXP_FAULT[t['exp']]} (§4)")
+        if t["fault"] is None:
+            if t["fault_op"] is not None:
+                probs.append(f"{tag}: fault_op without fault")
+        elif t["fault"] not in FAULT_OP_KIND or not isinstance(t["fault_op"], int) or isinstance(t["fault_op"], bool):
+            probs.append(f"{tag}: fault {t['fault']!r} / fault_op {t['fault_op']!r} invalid")
+        if check_scramble and t["sequence"] != scramble_string(t["draw_seed"]):
+            probs.append(f"{tag}: sequence differs from random_scramble({SEQ_LEN}, {t['draw_seed']}) (§3.3 (1))")
+        pp = Path(t["plan"])
+        full = (plan_root / pp).resolve()
+        if pp.is_absolute() or not full.is_relative_to(plan_root.resolve()):
+            probs.append(f"{tag}: plan path must be relative to {plan_root}")
+            continue
+        try:
+            data = full.read_bytes()
+            plan = json.loads(data)
+        except (OSError, ValueError) as e:
+            probs.append(f"{tag}: plan {t['plan']} unreadable: {type(e).__name__}: {e}")
+            continue
+        hashes[t["plan"]] = _sha(data)
+        meta, ops = plan.get("meta") or {}, plan.get("ops") or []
+        if plan.get("fail") is not None or not ops:
+            probs.append(f"{tag}: plan {t['plan']} failed or empty")
+            continue
+        if meta.get("moves") != t["sequence"] or meta.get("seed") != t["draw_seed"]:
+            probs.append(f"{tag}: plan meta (moves {meta.get('moves')!r}, seed {meta.get('seed')}) != trial")
+        if t["fault"] in FAULT_OP_KIND and isinstance(t["fault_op"], int):
+            fo = t["fault_op"]
+            if not 0 <= fo < len(ops) or ops[fo].get("op") != FAULT_OP_KIND[t["fault"]]:
+                probs.append(f"{tag}: fault_op {fo} is not a {FAULT_OP_KIND[t['fault']]} op of the plan")
+            elif not any(o.get("op") == "turn" for o in ops[:fo]):
+                probs.append(f"{tag}: the fault must follow at least one turn (P-181)")
+    if probs:
+        raise Refusal("trials file problems:\n  " + "\n  ".join(probs))
+    for t in trials:
+        t["plan_sha256"] = hashes[t["plan"]]
+    doc["plan_hashes"] = dict(sorted(hashes.items()))
+    return doc
+
+
+def key_of(t: dict) -> tuple[str, str]:
+    return t["exp"], t["tid"]
+
+
+def manifest_trial(t: dict) -> dict:
+    return {k: t[k] for k in TRIAL_FIELDS + ("plan_sha256",)}
+
+
+# ---- void starts (§7.2) ----------------------------------------------------------------------------------------------
+def void_fail(rec: dict, cfg: dict) -> dict:
+    """P-183 D5 (a): a failed pre-t0 check fails the trial (as G2). The record is kept as the tour returned it; the
+    void is flagged and given the configured taxonomy reason. No replacement draw."""
+    rec["void_start"] = True
+    rec["failure_reason"] = cfg["failure_reason_map"]["void_start"]
+    return rec
+
+
+VOID_POLICIES = {"fail": void_fail}   # D5 (b) "replace from a reserve" was not chosen (P-183) and is not implemented
+
+
+def is_void(rec: dict) -> bool:
+    return rec.get("void") is True
+
+
+# ---- the executor adapter (worker side) ----------------------------------------------------------------------------
+class SeqTourExecutor:
+    """Adapter to experiments/D28_g4_planner/seq_tour.py, imported only in the worker process. It needs the interface
+    of SEQ_TOUR_PATCH_PROPOSAL.md (reset_phase, simulation_started, scored_tour); without it every attempt is a load
+    error, so the run is interrupted (never recorded)."""
+
+    @staticmethod
+    def _mod():
+        p = str(REPO / "experiments" / "D28_g4_planner")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import seq_tour
+        missing = [f for f in ("reset_phase", "simulation_started", "scored_tour") if not hasattr(seq_tour, f)]
+        if missing:
+            raise RuntimeError(f"seq_tour lacks {missing}: SEQ_TOUR_PATCH_PROPOSAL.md is not applied")
+        return seq_tour
+
+    @staticmethod
+    def reset_phase() -> None:
+        try:
+            SeqTourExecutor._mod().reset_phase()
+        except Exception:  # noqa: BLE001  (an import failure surfaces again in run_tour, before the first step)
+            pass
+
+    @staticmethod
+    def simulation_started() -> bool:
+        try:
+            return bool(SeqTourExecutor._mod().simulation_started())
+        except Exception:  # noqa: BLE001
+            return False
+
+    @staticmethod
+    def run_tour(trial: dict, scored_seeds: list[int] | None) -> tuple[dict, dict]:
+        st = SeqTourExecutor._mod()
+        return st.scored_tour(seed=trial["seed"], hold=trial["hold"], plan_path=str(REPO / trial["plan"]),
+                              fault=trial["fault"], fault_op=trial["fault_op"], scored_seeds=scored_seeds)
+
+    @staticmethod
+    def teardown() -> None:
+        try:
+            SeqTourExecutor._mod().TR.MagnetSystem.uninstall()
+        except Exception:  # noqa: BLE001
+            pass
+
+    @staticmethod
+    def artifact_paths() -> list[str]:
+        """Files the executor loads outside git (G2's choice: the magnet near-field table in use). To be completed by
+        the opened-files coverage test (§2)."""
+        st = SeqTourExecutor._mod()
+        mp = st.TA.H.R.magnet_params_for({})
+        return [str(st.TA.H.M4.table_path(mp))]
+
+
+# ---- one tour (worker side) ------------------------------------------------------------------------------------------
+def mem_available_gb() -> float | None:
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1024 ** 2
+    except OSError:
+        pass
+    return None
+
+
+def peak_rss_mb() -> float | None:
+    try:
+        import resource
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0      # Linux: kB
+    except (ImportError, OSError):
+        return None
+
+
+def npz_bytes(arrays: dict) -> bytes:
+    import numpy as np
+    buf = io.BytesIO()
+    np.savez_compressed(buf, **arrays)
+    return buf.getvalue()
+
+
+def metadata(j: dict) -> dict:
+    """§7.1 record schema additions (failure_reason, load average, free memory, peak RSS are set by run_job)."""
+    return {"experiment": j["exp"], "trial_id": j["tid"], "spec": manifest_trial(j), "scored": j["scored"],
+            "smoke": not j["scored"], "manifest_commit": j["commit"], "start_head": j["head"], "start_k": j["start_k"],
+            "draw_seed": j["draw_seed"], "replacement_r": j["r"], "plan_sha256": j["plan_sha256"],
+            "runner": "experiments/E9_scored_g4/run.py"}
+
+
+def exception_record(j: dict, exc: BaseException) -> dict:
+    return {"harness_exception": "".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
+            "fail_reasons": [f"harness exception: {type(exc).__name__}: {exc}"],
+            "failure_reason": j["failure_reason_map"]["harness_exception"]}
+
+
+def run_job(j: dict, executor=SeqTourExecutor) -> tuple[tuple, dict, dict]:
+    """Runs one tour in this (fresh) worker and returns (key, record, {array name: npz bytes}). See §7.3 above."""
+    load0 = list(os.getloadavg()) if hasattr(os, "getloadavg") else None
+    free0 = mem_available_gb()
+    retries: list[str] = []
+    arrays: dict = {}
+    t0 = time.perf_counter()
+    for attempt in range(1, LOAD_ATTEMPTS + 1):
+        executor.reset_phase()
+        try:
+            t0 = time.perf_counter()
+            rec, arr = executor.run_tour(manifest_trial(j), j.get("scored_seeds"))
+            if not isinstance(rec, dict) or not isinstance(arr, dict) or set(arr) - set(ARRAY_NAMES):
+                raise TypeError(f"executor returned {type(rec).__name__}/{sorted(arr) if isinstance(arr, dict) else arr}")
+            rec = json.loads(json.dumps(rec, default=_jd))      # a record that cannot be saved is a failing record
+            arrays = {k: npz_bytes(v) for k, v in sorted(arr.items()) if v is not None}
+            rec.setdefault("failure_reason", None)              # assigned by the verdict from the criteria (§5)
+            break
+        except MemoryError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            if not executor.simulation_started():
+                retries.append(f"{type(e).__name__}: {e}")
+                if attempt < LOAD_ATTEMPTS:
+                    time.sleep(2.0)
+                    continue
+                raise OSError(f"model load failed {LOAD_ATTEMPTS} times: {retries}") from e
+            if isinstance(e, OSError):
+                raise
+            rec, arrays = exception_record(j, e), {}
+            break
+        finally:
+            executor.teardown()
+    meta = metadata(j)
+    clash = sorted(set(meta) & set(rec))
+    if clash:                                                   # the tour record may not carry runner fields
+        rec = exception_record(j, ValueError(f"tour record carries runner fields {clash}"))
+        arrays = {}
+    rec.update(meta)
+    rec.update({"loadavg_start": load0, "free_mem_gb_start": free0, "peak_rss_mb": peak_rss_mb(),
+                "load_retries": retries, "wall_s": time.perf_counter() - t0})
+    return key_of(j), rec, arrays
+
+
+# ---- files (parent only) ---------------------------------------------------------------------------------------------
+def _append_line(path: Path, obj: dict) -> None:
+    with open(path, "a") as f:
+        f.write(json.dumps(obj, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def read_lines(path: Path) -> list[dict]:
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+
+
+def record_path(out: Path, key: tuple) -> Path:
+    return out / key[0] / f"{key[1]}.json"
+
+
+def array_path(out: Path, key: tuple, name: str) -> Path:
+    return out / key[0] / f"{key[1]}.{name}.npz"
+
+
+def _fsync_dir(d: Path) -> None:
+    try:
+        fd = os.open(d, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+def _link_new(final: Path, data: bytes, kill=None, at_tmp=None, at_link=None) -> None:
+    """Temporary file (exclusive create), fsync, os.link to the final name (fails if it exists), unlink."""
+    tmp = final.parent / f".{final.name}.tmp"
+    with open(tmp, "xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    if at_tmp:
+        kill()
+    os.link(tmp, final)
+    if at_link:
+        kill()
+    os.unlink(tmp)
+    _fsync_dir(final.parent)
+
+
+def write_trial_files(out: Path, key: tuple, rec: dict, arrays: dict, start_k: int, stop_point: str | None = None,
+                      kill=None) -> dict:
+    """Arrays first, then the record (listing the arrays' SHA-256), then one ledger line. `kill` simulates a crash at
+    `stop_point` (default: os._exit(3))."""
+    kill = kill or (lambda: os._exit(3))
+    d = out / key[0]
+    d.mkdir(parents=True, exist_ok=True)
+    if record_path(out, key).exists():
+        raise FileExistsError(record_path(out, key))
+    files = {}
+    names = sorted(arrays)
+    for i, name in enumerate(names):
+        last = i == len(names) - 1
+        p = array_path(out, key, name)
+        _link_new(p, arrays[name], kill, at_tmp=stop_point == "after_array_tmp" and last,
+                  at_link=stop_point == "after_array_link" and last)
+        files[name] = {"file": p.name, "sha256": _sha(arrays[name])}
+    rec = {**rec, "array_files": files}
+    data = json.dumps(rec, indent=1, default=_jd).encode()
+    _link_new(record_path(out, key), data, kill, at_tmp=stop_point == "after_tmp", at_link=stop_point == "after_link")
+    line = {"start": start_k, "exp": key[0], "tid": key[1], "sha256": _sha(data),
+            "arrays": {n: f["sha256"] for n, f in files.items()}, "reconciled": False}
+    _append_line(out / LEDGER, line)
+    if stop_point == "after_ledger":
+        kill()
+    return line
+
+
+# ---- manifest, artifacts, resume -------------------------------------------------------------------------------------
+def artifacts(executor=SeqTourExecutor, plan_hashes: dict | None = None) -> dict:
+    """SHA-256 of the physics-defining files git cannot see (§7.1, as G2): the generated robot model, its gripper
+    calibration, every mesh it references, the executor's magnet table, the V3 check records; plus every compiled
+    plan. The executor's paths are found in a spawned process so the parent never loads the executor."""
+    import glob
+    gen = REPO / "third_party_cad" / "robot" / "generated"
+    xml_p = gen / "xarm7_g2_1305+.xml"
+    files = [xml_p, gen / "xarm7_g2_1305+_gripper_calibration.json"]
+    txt = xml_p.read_text()
+    m = re.search(r'meshdir="([^"]+)"', txt)
+    meshdir = (xml_p.parent / m.group(1)).resolve() if m else xml_p.parent
+    files += [(meshdir / f).resolve() for f in sorted(set(re.findall(r'<mesh[^>]*file="([^"]+)"', txt)))]
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as ex:
+        files += [Path(x) for x in ex.submit(executor.artifact_paths).result()]
+    files += [Path(x) for x in sorted(glob.glob(str(REPO / "experiments/D8_alignment/results/d8_1b_checks*.json")))]
+    out = {}
+    for f in files:
+        f = Path(f).resolve()
+        out[str(f.relative_to(REPO)) if f.is_relative_to(REPO) else str(f)] = _sha(f.read_bytes())
+    for p, h in (plan_hashes or {}).items():
+        out[p] = h
+    return out
+
+
+def manifest_body(doc: dict, commit: str, env: dict, arts: dict | None = None) -> dict:
+    return {"gate": "G4", "mode": doc["mode"], "commit": commit, "environment": env,
+            "environment_compared": list(ENV_COMPARED), "frozen_paths": FROZEN_PATHS, "artifacts": arts or {},
+            "config": doc["config"], "skipped_draws": doc["skipped_draws"],
+            "trials": [manifest_trial(t) for t in doc["trials"]]}
+
+
+def write_manifest(out: Path, body: dict) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    data = json.dumps({**body, "created": _now()}, indent=1, sort_keys=True, default=list).encode()
+    tmp = out.parent / f".{out.name}.{MANIFEST}.tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.link(tmp, out / MANIFEST)                  # fails if a manifest exists: one first start only
+    os.unlink(tmp)
+
+
+def _git(*args: str) -> str:
+    import subprocess
+    cmd = ["git", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def ledger_problems(out: Path, manifest: dict) -> list[str]:
+    seen: dict = {}
+    for x in read_lines(out / LEDGER):
+        k = (x["exp"], x["tid"])
+        seen[k] = seen.get(k, 0) + 1
+    keys = {key_of(t) for t in manifest["trials"]}
+    probs = [f"ledger key {k} has {n} lines" for k, n in seen.items() if n > 1]
+    probs += [f"ledger key {k} has no record" for k in seen if not record_path(out, k).exists()]
+    probs += [f"ledger key {k} is not a manifest trial" for k in seen if k not in keys]
+    return probs
+
+
+def ledger_hash_problems(out: Path) -> list[str]:
+    """A ledgered record or array file that is missing or differs from its ledger SHA-256 makes the run INVALID; the
+    resume refuses it."""
+    probs = []
+    for x in read_lines(out / LEDGER):
+        k = (x["exp"], x["tid"])
+        p = record_path(out, k)
+        if not p.exists():
+            continue                                          # reported by ledger_problems
+        if _sha(p.read_bytes()) != x["sha256"]:
+            probs.append(f"record {k}: SHA-256 differs from the ledger")
+        for n, h in (x.get("arrays") or {}).items():
+            ap = array_path(out, k, n)
+            if not ap.exists() or _sha(ap.read_bytes()) != h:
+                probs.append(f"record {k}: array {n} missing or differs from the ledger")
+    return probs
+
+
+def resume_problems(manifest: dict, body: dict, head: str, check_git: bool = True) -> list[str]:
+    probs = []
+    for field in ("mode", "trials", "config", "skipped_draws"):
+        if _norm(manifest.get(field)) != _norm(body[field]):
+            probs.append(f"{field} differ from the manifest")
+    ma, ba = manifest.get("artifacts", {}), body.get("artifacts", {})
+    if _norm(ma) != _norm(ba):
+        changed = sorted(k for k in set(ma) | set(ba) if ma.get(k) != ba.get(k))
+        probs.append(f"artifact SHA-256s differ from the manifest: {changed}")
+    for k in ENV_COMPARED:
+        if manifest.get("environment", {}).get(k) != body["environment"].get(k):
+            probs.append(f"environment field {k} differs from the manifest")
+    base = manifest["commit"].split("+")[0]
+    if check_git and base != head:
+        diff = _git("diff", "--name-only", base, head, "--", *manifest["frozen_paths"])
+        if diff:
+            probs.append(f"frozen paths differ between the manifest commit and HEAD: {diff}")
+    return probs
+
+
+TMP_SUFFIXES = (".json.tmp",) + tuple(f".{n}.npz.tmp" for n in ARRAY_NAMES)
+
+
+def is_inflight_tmp(rel: str, manifest: dict) -> bool:
+    """The only temporary files the procedure leaves: <exp>/.<tid>.json.tmp and <exp>/.<tid>.<array>.npz.tmp of a
+    manifest trial."""
+    keys = {key_of(t) for t in manifest["trials"]}
+    parts = Path(rel).parts
+    if len(parts) != 2 or not parts[1].startswith("."):
+        return False
+    for suf in TMP_SUFFIXES:
+        if parts[1].endswith(suf) and (parts[0], parts[1][1:-len(suf)]) in keys:
+            return True
+    return False
+
+
+def orphan_arrays(out: Path, manifest: dict) -> list[Path]:
+    """Array files linked before a crash whose record was never linked."""
+    return [array_path(out, key_of(t), n) for t in manifest["trials"] for n in ARRAY_NAMES
+            if array_path(out, key_of(t), n).exists() and not record_path(out, key_of(t)).exists()]
+
+
+def foreign_files(out: Path, starts: list[dict], manifest: dict) -> list[str]:
+    logged = {o["moved_to"] for s in starts for o in s.get("orphans", [])}
+    keys = {key_of(t) for t in manifest["trials"]}
+    allowed = {record_path(out, k) for k in keys} | {array_path(out, k, n) for k in keys for n in ARRAY_NAMES}
+    exps = {t["exp"] for t in manifest["trials"]}
+    bad = []
+    for p in sorted(out.iterdir()):
+        if p.is_file():
+            if p.name not in (MANIFEST, STARTS, LEDGER):
+                bad.append(p.name)
+        elif p.name == INTERRUPTED:
+            bad += [str(f.relative_to(out)) for f in sorted(p.iterdir()) if str(f.relative_to(out)) not in logged]
+        elif p.name not in exps:
+            bad.append(f"{p.name}/ (directory not in the manifest)")
+        else:
+            for f in sorted(p.iterdir()):
+                rel = str(f.relative_to(out))
+                if not (f in allowed or is_inflight_tmp(rel, manifest)):
+                    bad.append(rel)
+    return bad
+
+
+def plan_resume(out: Path, manifest: dict, start_k: int) -> dict:
+    orphans, reconciled, probs = [], [], []
+    tmps = sorted(p for p in out.glob("*/.*.tmp") if is_inflight_tmp(str(p.relative_to(out)), manifest))
+    for f in tmps + orphan_arrays(out, manifest):
+        dest = out / INTERRUPTED / f"k{start_k}__{f.parent.name}__{f.name}"
+        orphans.append({"path": str(f.relative_to(out)), "moved_to": str(dest.relative_to(out)),
+                        "sha256": _sha(f.read_bytes())})
+    ledger = {(x["exp"], x["tid"]) for x in read_lines(out / LEDGER)}
+    for t in manifest["trials"]:
+        key = key_of(t)
+        p = record_path(out, key)
+        if p.exists() and key not in ledger:
+            data = p.read_bytes()
+            try:
+                rec = json.loads(data)
+            except ValueError:
+                probs.append(f"record {key} without a ledger line does not parse")
+                continue
+            arr = {}
+            for n, f in (rec.get("array_files") or {}).items():
+                ap = array_path(out, key, n)
+                if f.get("file") != ap.name or not ap.exists() or _sha(ap.read_bytes()) != f.get("sha256"):
+                    probs.append(f"record {key}: array {n} missing or differs from the record")
+                arr[n] = f.get("sha256")
+            reconciled.append({"key": list(key), "sha256": _sha(data), "arrays": arr})
+    return {"orphans": orphans, "reconciled": reconciled, "problems": probs}
+
+
+def apply_resume(out: Path, plan: dict, start_k: int) -> None:
+    for o in plan["orphans"]:
+        src, dest = out / o["path"], out / o["moved_to"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.link(src, dest)
+        os.unlink(src)
+    for r in plan["reconciled"]:
+        _append_line(out / LEDGER, {"start": start_k, "exp": r["key"][0], "tid": r["key"][1], "sha256": r["sha256"],
+                                    "arrays": r["arrays"], "reconciled": True})
+
+
+def leftover_workers(out: Path) -> list[dict]:
+    """Processes (other than this one) whose environment carries RUNNER_ENV=<this results folder>: workers left by an
+    earlier start of this run (§7.3). Linux /proc only; elsewhere nothing is found."""
+    mark = f"{RUNNER_ENV}={out.resolve()}".encode()
+    found = []
+    proc = Path("/proc")
+    if not proc.is_dir():
+        return found
+    for p in proc.iterdir():
+        if not p.name.isdigit() or int(p.name) == os.getpid():
+            continue
+        try:
+            env = (p / "environ").read_bytes().split(b"\0")
+            if mark in env:
+                cmd = (p / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
+                found.append({"pid": int(p.name), "cmdline": cmd[:300]})
+        except OSError:
+            continue
+    return found
+
+
+def stop_workers(found: list[dict], wait_s: float = 5.0) -> list[dict]:
+    for w in found:
+        try:
+            os.kill(w["pid"], signal.SIGTERM)
+        except OSError:
+            pass
+    t_end = time.time() + wait_s
+    for w in found:
+        while time.time() < t_end and Path(f"/proc/{w['pid']}").exists() and not _zombie(w["pid"]):
+            time.sleep(0.05)
+        if Path(f"/proc/{w['pid']}").exists() and not _zombie(w["pid"]):
+            try:
+                os.kill(w["pid"], signal.SIGKILL)
+            except OSError:
+                pass
+        w["stopped"] = True
+    return found
+
+
+def _zombie(pid: int) -> bool:
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().split(")")[-1].split()[0] == "Z"
+    except (OSError, IndexError):
+        return True
+
+
+def memory_problems(cfg: dict, free_gb: float | None) -> list[str]:
+    need = cfg.get("min_free_mem_gb")
+    if need is None:
+        return ["config min_free_mem_gb is not set (§7.3: measured peak RSS x workers + margin)"]
+    if free_gb is None:
+        return ["free memory cannot be read (/proc/meminfo MemAvailable)"]
+    if free_gb < need:
+        return [f"{free_gb:.2f} GB memory available < min_free_mem_gb {need} GB (§7.3: no other WSL jobs)"]
+    return []
+
+
+def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor=SeqTourExecutor,
+            n_workers: int | None = None, arts: dict | None = None, check_git: bool = True, log=print,
+            stop_after: int | None = None, stop_point: str | None = None, kill=None, in_process: bool = False,
+            mem_available=mem_available_gb, find_workers=leftover_workers) -> int:
+    """Runs (or resumes) the trial list `doc` (from load_trials) into `out`. Returns the number of records written by
+    this start. `in_process` (unit tests only) calls the executor in this process; real tours always use spawned
+    workers."""
+    cfg = doc["config"]
+    probs = config_problems(cfg) + memory_problems(cfg, mem_available())
+    if probs:
+        raise Refusal("refusing start: " + "; ".join(probs))
+    body = manifest_body(doc, commit, env, arts)
+    man = out / MANIFEST
+    stopped: list[dict] = []
+    if not man.exists():
+        if out.exists() and any(out.iterdir()):
+            raise Refusal(f"refusing first start: {out} is not empty and has no manifest")
+        write_manifest(out, body)
+        manifest = json.loads(man.read_text())
+        start_k, plan = 1, {"orphans": [], "reconciled": [], "problems": []}
+    else:
+        manifest = json.loads(man.read_text())
+        starts = read_lines(out / STARTS)
+        if len(starts) >= MAX_STARTS:
+            raise Refusal(f"refusing resume: {len(starts)} starts used (the first and {MAX_STARTS - 1} resumes); "
+                          "G4 is not passed by this pre-registration (§7.3)")
+        probs = resume_problems(manifest, body, head, check_git)
+        probs += [f"file that would make the run INVALID: {f}" for f in foreign_files(out, starts, manifest)
+                  if not is_inflight_tmp(f, manifest)]
+        probs += ledger_problems(out, manifest) + ledger_hash_problems(out)
+        if probs:
+            raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
+        stopped = stop_workers(find_workers(out))                # before the plan: they may hold temporary files
+        commit = manifest["commit"]
+        start_k = len(starts) + 1
+        plan = plan_resume(out, manifest, start_k)
+        if plan["problems"]:
+            raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
+    present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if record_path(out, key_of(t)).exists())
+    _append_line(out / STARTS, {"k": start_k, "time": _now(), "head": head, "present": present,
+                                "orphans": plan["orphans"], "reconciled": plan["reconciled"],
+                                "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                                "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None})
+    if start_k > 1:
+        apply_resume(out, plan, start_k)
+    scored_seeds = sorted(t["seed"] for t in doc["trials"]) if doc["mode"] == "scored" else None
+    jobs = [{**t, "commit": commit, "head": head, "start_k": start_k, "scored_seeds": scored_seeds,
+             "failure_reason_map": cfg["failure_reason_map"]} for t in doc["trials"]]
+    todo = [j for j in jobs if not record_path(out, key_of(j)).exists()]
+    log(f"start {start_k}: commit {commit}; {len(todo)} of {len(jobs)} trials to run; orphans moved "
+        f"{len(plan['orphans'])}; ledger lines reconciled {len(plan['reconciled'])}; workers stopped {len(stopped)}")
+    written = 0
+    void_policy = VOID_POLICIES[cfg["void_policy"]]
+
+    def _write(key, rec, arrays):
+        nonlocal written
+        if is_void(rec):
+            rec = void_policy(rec, cfg)
+        sp = stop_point if (stop_after is not None and written + 1 == stop_after) else None
+        write_trial_files(out, key, rec, arrays, start_k, sp, kill)
+        written += 1
+        log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
+            f"exception={bool(rec.get('harness_exception'))}")
+        if stop_after is not None and written >= stop_after:
+            raise Interrupted(f"stopped after {written} records (--stop-after)")
+
+    if in_process:
+        for j in todo:
+            try:
+                key, rec, arrays = run_job(j, executor)
+            except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
+                raise Interrupted(f"{type(e).__name__}: {e}") from e
+            _write(key, rec, arrays)
+        return written
+    workers = n_workers or cfg.get("workers", 1)
+    old = os.environ.get(RUNNER_ENV)
+    os.environ[RUNNER_ENV] = str(out.resolve())                   # inherited by the spawned workers only
+    ex = ProcessPoolExecutor(max_workers=max(1, workers), mp_context=multiprocessing.get_context("spawn"),
+                             max_tasks_per_child=1)               # §7.3: one tour per spawned process, always
+    try:
+        futs = [ex.submit(run_job, j, executor) for j in todo]
+        for fut in as_completed(futs):
+            try:
+                key, rec, arrays = fut.result()
+            except BaseException as e:  # noqa: BLE001  (BrokenProcessPool, MemoryError, OSError)
+                if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                    raise
+                raise Interrupted(f"{type(e).__name__}: {e}") from e
+            _write(key, rec, arrays)
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+        if old is None:
+            os.environ.pop(RUNNER_ENV, None)
+        else:
+            os.environ[RUNNER_ENV] = old
+    return written
+
+
+# ---- environment and location ----------------------------------------------------------------------------------------
+ONEDRIVE_DIR = re.compile(r"(?i)^onedrive\b")
+
+
+def location_problems(paths: dict) -> list[str]:
+    probs = []
+    for label, path in paths.items():
+        real = Path(path).resolve()
+        hits = [c for c in real.parts if ONEDRIVE_DIR.match(c)]
+        if hits:
+            probs.append(f"{label} {real} is inside a OneDrive folder ({hits[0]!r})")
+    import rubiknetic
+    if not Path(rubiknetic.__file__).resolve().is_relative_to((REPO / "src").resolve()):
+        probs.append(f"the rubiknetic package is imported from {rubiknetic.__file__}, not from {REPO / 'src'}")
+    return probs
+
+
+def environment() -> dict:
+    import platform
+
+    import mujoco
+    import numpy
+    import scipy
+    cpu = platform.processor() or platform.machine()
+    try:
+        cpu = next(x.split(":", 1)[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines()
+                   if x.startswith("model name"))
+    except (OSError, StopIteration):
+        pass
+    return {"mujoco": mujoco.__version__, "numpy": numpy.__version__, "scipy": scipy.__version__,
+            "python": platform.python_version(), "cpu": cpu, "os": platform.platform(), "n_cpu": os.cpu_count(),
+            "mem_total_gb": _mem_total_gb()}
+
+
+def _mem_total_gb() -> float | None:
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                return int(line.split()[1]) / 1024 ** 2
+    except OSError:
+        pass
+    return None
+
+
+def require_clean_commit() -> str:
+    dirty = _git("status", "--porcelain", "--", *FROZEN_PATHS)
+    if dirty:
+        raise Refusal("refusing to run scored trials: uncommitted changes in frozen paths:\n" + dirty)
+    return _git("rev-parse", "HEAD")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("experiment", choices=["scored", "smoke"])
+    ap.add_argument("--trials", type=Path, help="trial list (smoke only; a scored run reads SCORED_TRIALS_FILE)")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--smoke-dir", type=Path)
+    ap.add_argument("--stop-after", type=int)
+    ap.add_argument("--stop-point", choices=STOP_POINTS, default="after_ledger")
+    a = ap.parse_args(argv)
+    try:
+        _main(a)
+    except Refusal as e:
+        print(f"REFUSED: {e}", file=sys.stderr, flush=True)
+        raise
+
+
+def _main(a) -> None:
+    smoke = a.experiment == "smoke"
+    if smoke != (a.smoke_dir is not None) or smoke != (a.trials is not None):
+        raise Refusal("'smoke' requires --trials and --smoke-dir; 'scored' takes neither (it reads "
+                      f"{SCORED_TRIALS_FILE.relative_to(REPO)})")
+    if a.stop_after is not None and not smoke:
+        raise Refusal("--stop-after is for the smoke test only")
+    if not smoke and not FROZEN:
+        raise Refusal("refusing scored start: the G4 pre-registration is not frozen (FROZEN = False)")
+    if smoke:
+        sd = a.smoke_dir.resolve()
+        if sd == OUT.resolve() or sd.is_relative_to(OUT.resolve()):
+            raise Refusal(f"refusing: --smoke-dir {a.smoke_dir} would write into the scored folder")
+    doc = load_trials(a.trials if smoke else SCORED_TRIALS_FILE)
+    if doc["mode"] != a.experiment:
+        raise Refusal(f"the trials file is a {doc['mode']} list, not {a.experiment}")
+    if a.dry_run:
+        by: dict = {}
+        for t in doc["trials"]:
+            by.setdefault(t["exp"], []).append(t)
+        for e, ts in sorted(by.items()):
+            print(f"{e}: {len(ts)} trials (holds {sorted({t['hold'] for t in ts})})")
+        print(f"{len(doc['trials'])} trials; {len(doc['skipped_draws'])} skipped draws listed")
+        return
+    out = a.smoke_dir / "results" if smoke else OUT
+    probs = location_problems({"repository": REPO, "results folder": out.parent})
+    if probs:
+        raise Refusal("refusing: " + "; ".join(probs))
+    head = _git("rev-parse", "HEAD")
+    commit = head + "+smoke" if smoke else require_clean_commit()
+    env = environment()
+    import shutil
+    free_disk = shutil.disk_usage(out.parent if out.parent.exists() else REPO).free / 1e9
+    if free_disk < doc["config"]["min_free_disk_gb"]:
+        raise Refusal(f"refusing: {free_disk:.1f} GB disk free < {doc['config']['min_free_disk_gb']} GB")
+    try:
+        arts = artifacts(plan_hashes=doc["plan_hashes"])
+    except Exception as e:  # noqa: BLE001  (e.g. the seq_tour patch not applied, a model file unreadable)
+        raise Refusal(f"refusing: artifact SHA-256s cannot be computed: {type(e).__name__}: {e}") from e
+    t0 = time.perf_counter()
+    try:
+        n = execute(out, doc, commit, env, head, arts=arts, stop_after=a.stop_after,
+                    stop_point=a.stop_point if a.stop_after else None, log=lambda s: print(s, flush=True))
+    except Interrupted as e:
+        print(f"INTERRUPTED after {time.perf_counter() - t0:.0f} s: {e}. Resume with the same command.", flush=True)
+        sys.exit(3)
+    print(f"complete: {n} records written this start in {time.perf_counter() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
