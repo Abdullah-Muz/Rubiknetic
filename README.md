@@ -6,7 +6,7 @@
 
 ### Learning-Enabled Bimanual Robotic Manipulation for Physically Solving a Rubik's Cube
 
-**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · No cube solve claimed**
+**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development · No cube solve claimed**
 
 <img src="docs/media/g2_two_arm_u_turn.gif" alt="Two simulated xArm7 arms: arm A holds the cube's lower layers, arm B grips the top layer and turns it a quarter turn by contact" width="480">
 
@@ -19,7 +19,7 @@ on, pilot seed 29001). Close-up: <a href="docs/media/g2_u_turn_closeup.gif">g2_u
 
 **Rubiknetic** is an independent, simulation-first robotics project studying how two robotic manipulators can cooperatively perceive, grasp, reorient, and **physically turn** a 3×3 Rubik's Cube. The puzzle is a demanding test case for contact-rich manipulation, hierarchical autonomy, and long-horizon task-and-motion planning—not merely a software cube solver or a preanimated demonstration.
 
-The proposed platform uses **two UFACTORY xArm7 seven-axis manipulators**, parallel-jaw grippers with **research-informed custom fingertips**, and **MuJoCo** physics. A mathematical cube solver determines legal moves; a manipulation planner chooses feasible arm roles, grasps, transfers, and trajectories. **Residual reinforcement learning** improves selected contact-intensive skills on top of classical Cartesian and impedance-aware control.
+The proposed platform uses **two UFACTORY xArm7 seven-axis manipulators**, parallel-jaw grippers with **research-informed custom fingertips**, and **MuJoCo** physics. A mathematical cube solver determines legal moves; a manipulation planner chooses feasible arm roles, grasps, transfers, and trajectories. **Residual reinforcement learning** is intended to improve selected contact-intensive skills on top of classical Cartesian and impedance-aware control.
 
 The final system aims to infer cube state from **simulated cameras**, execute its solution by simulated **contact forces**, verify each result, and recover from selected failures. All capabilities are *targets*, not results, until tested and documented.
 
@@ -41,7 +41,7 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | Cube | **M7**: 26 cubies on fixed-radius ball joints with 48 modelled N35 magnets, 2.5 mm rounded piece edges, 0.05 mm clearance; layers turn only through contact forces (no switched constraints, no hidden actuator) |
 | Low-level control | Cartesian target tracking with impedance/force-aware safeguards |
 | Learning | Hierarchical task execution + bounded residual RL (SAC candidate; PPO comparison) |
-| Coordination | Initially one classical stabilizer and one RL-assisted turning arm; later handoffs and role switching |
+| Coordination | One classical stabilizer and one classical turning arm (residual RL was piloted in Phase 3 and not adopted; see Current status); handoffs in development; role switching planned |
 | Planning | Independent symbolic cube state, two-phase solver, task/motion planning |
 | Perception | Simulator state for early debugging; final RGB camera-based observation and verification |
 | Evaluation | Classical-vs-RL comparisons, randomized legal scrambles, held-out seeds and disturbances |
@@ -53,9 +53,9 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | **0 — Research** | Literature, cube mechanism and fingertip feasibility | Verified reports, comparative design decision, documented open risks | Conditional pass (2026-11-12) |
 | **1 — Cube physics** | Mechanically credible cubie simulation | Verified one-turn and cross-axis consecutive turns driven by external physical torque | **Passed for M7** (2026-11-26), with stated limitations |
 | **2 — Robot integration** | Two xArm7s, grippers, classical controllers | Contact-driven face turn with one arm stabilizing and the other turning | **Passed for M7** (2026-11-28): 128/128 scored trials, with stated limitations |
-| **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | Not started |
-| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | Not started |
-| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started |
+| **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored development; pre-registration drafted, not in force; no scored result |
+| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started (two unscored preparatory studies and a draft plan only) |
 | **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started |
 | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
 
@@ -84,7 +84,7 @@ A valid solve requires robot-actuated grippers to generate the contact forces/to
 - [Decision log](docs/DECISION_LOG.md).
 - [Phase-by-phase plans](phases/PHASE_0_RESEARCH.md).
 
-## Current status (2026-11-28)
+## Current status (2026-12-10)
 
 Everything below is **simulation only**. Nothing here establishes sim-to-real transfer.
 
@@ -111,8 +111,8 @@ Everything below is **simulation only**. Nothing here establishes sim-to-real tr
     a gripper opening mid-turn are caught.
 - **A bug found by review:** the cube's magnets had been switched off in every earlier two-arm run. They were restored,
   every trial now proves they acted at every step, and all pilots were repeated before the scored run.
-- Limitations include: simulation only; U-family turns from one grasp (no regrasps, no other faces yet); modelled
-  friction, turning torque and force sensor.
+- Limitations include: simulation only; U-family turns from one grasp (no regrasps or other faces in the scored
+  battery); modelled friction, turning torque and force sensor.
 - **Stickers:** the cube carries coloured stickers in the viewer. They are visual only (no mass, no collision), and the
   physics is bit-identical with and without them.
 
@@ -121,8 +121,42 @@ Everything below is **simulation only**. Nothing here establishes sim-to-real tr
 ~/.venvs/rubiknetic/bin/python experiments/D18_two_arm_m7/two_arm.py --view
 ```
 
-**Not yet done:** reinforcement learning (Phase 3), regrasps and other faces (Phase 4), camera perception (Phase 5)
-and complete solves (Phase 6). No autonomous cube solve is claimed.
+**Phase 3 — reinforcement learning: closed as a neutral comparison (2026-12-02)**
+([root-cause review](experiments/G3_env/G3_RCA_AND_PRACTICE_REVIEW.md)). This is a negative result, not a pass of the
+G3 checklist.
+- Two unscored 50k-step SAC residual pilots did not beat the classical G2 controller (pilot 2: 22/33 against 24/33 on
+  paired seeds).
+- Root-cause analysis attributed the failures to the cube tilting in arm A's grip (an inference from two independent
+  analyses). A classical fix to arm A's grasp start (B1c) then had 0 failures in 58 valid episodes on the task
+  distribution, leaving no failure region where a residual could help.
+- Harder stress settings did not give the 10–50 % classical failure rate the comparison needed (80 N: too many
+  failures; 57 N: too few). No SAC policy was trained and evaluated on held-out seeds; no scored comparison exists.
+- RL is carried into later phases by a measurement rule: a skill qualifies only if the best classical controller still
+  fails it at least 10 % of the time, with failures within the residual's authority. The first candidate (the
+  two-arm phase of a handoff) did not qualify: 0 mechanical failures in 55 handoff pilot trials.
+
+**Phase 4 — bimanual autonomy: in progress, unscored development only.** No G4 result is scored or claimed.
+- Handoffs between the arms ([D26](experiments/D26_handoff_pilot/README.md)): a pilot on 4 fresh seeds ran full tours
+  of 10 handoffs and 6 turns (U L R D B F); all 24 turns matched the independent cube-state oracle.
+- A planner and compiler for random move sequences ([D28](experiments/D28_g4_planner/README.md)): 1,000/1,000 random
+  six-move sequences planned (static kinematics only). Two development tours of compiled random sequences each
+  completed 10/10 handoffs and 6/6 turns with the expected final state.
+- An injected-fault block (missed receive, repeated failed receive, wrong turn grasp, gripper opening mid-turn, early
+  release): 5/5 development faults handled as designed by decisions on robot signals only (a retry or a safe stop);
+  in a 10-tour fault pilot 8 passed and 2 failed (a carry motion touched the robot stand; one cube drop was missed).
+  The motion was excluded and the drop rule fixed; the failed drop case passes on rerun. All of this is development
+  evidence.
+- The G4 [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft (revision 2), not yet
+  reviewed, frozen or in force. Limits so far: only arm A holds for turns and only arm B turns (no turner/stabiliser
+  swap); no replanning.
+
+**Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
+[camera placement study](experiments/D21_camera_placement/README.md) and a
+[colour reader prototype](experiments/D27_colour_reader/README.md)); no camera feeds any controller. A
+[G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) is a draft, not approved.
+
+**Not yet done:** any scored G4 run, camera-based state (Phase 5), complete solves (Phase 6) and the evaluation
+release (Phase 7). No autonomous cube solve is claimed.
 
 ## License
 
