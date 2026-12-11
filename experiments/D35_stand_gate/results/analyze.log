@@ -1,0 +1,35 @@
+sim records 30; edges 20 (allowed 18)
+kind      edge                                                       status                     paths  uses  noHull min/max  hull min/max  cube sim runs/stand  min at
+carry     A COAX-p97:n-x:y+y COAX-p97:n+y:y+z                        allowed (greedy rank 8)       13   117    0.9/  1.2     -4.4/ -4.4  11.1      11/0       carry[c1] ['left_inner_knuckle', 0.628]
+carry     A COAX-p97:n+y:y+z COAX-p97:n-x:y+y                        EXCLUDED (greedy rank 6)       7   212    1.2/  1.2     -4.4/ -4.4  11.1       8/6       carry[c1] ['right_inner_knuckle', 0.378]
+carry     A COAX-p97:n-y:y+z COAX-p97:n+z:y-y                        run                            3   187   31.8/ 31.8     31.8/ 31.8   9.7       7/0       carry[c1] ['right_outer_knuckle', 0.151]
+carry     A COAX-p97:n-y:y+z COAX-p97:n-x:y+y                        allowed (greedy rank 3)       10   388   35.2/ 35.2     35.2/ 35.2  11.2      18/0       carry[c1] ['right_outer_knuckle', 0.0]
+carry     A COAX-p97:n-x:y+y COAX-p97:n+z:y-y                        allowed (greedy rank 2)       11   193   53.4/ 53.8     53.4/ 53.8  10.0       5/0       carry[c1] ['xarm_gripper_base_link', 0.118]
+a_receive B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z                       run                           48   671   12.1/ 12.1      0.6/  0.6  30.1      29/0       grasp_open[c1] ['right_finger', 'grasp_open']
+a_receive B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z                       run                           22   363   12.1/ 12.1      0.6/  0.6  30.1      15/0       grasp_open[c1] ['right_finger', 'grasp_open']
+a_receive B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y                       run                           11   334   35.5/ 53.1     35.5/ 53.1  30.1       4/0       transit[c1] ['left_outer_knuckle', 'transit']
+b_receive A COAX-p97:n+y:y+z B COAX-c1:n+x:y+y                       run                           20   220   35.2/ 35.2     35.2/ 35.2  30.1      16/0       b_line[c1] ['right_outer_knuckle', 'b_line']
+b_receive A COAX-p97:n+z:y-y B COAX-c1:n+x:y+z                       run                           11   380   46.0/ 46.0     46.0/ 46.0  30.1      12/0       b_line[straddle] ['B_left_inner_knuckle', 'b_line']
+b_receive A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y                       run                           20   820   60.0/ 60.0     60.0/ 60.0  30.1      42/0       b_line[c1] None
+turn      COAX-p97:n-y:y+z COAX-c1:n+y:y+x 1                         run                            9   242   24.9/ 24.9     19.5/ 19.5  18.3      12/0       sweep ['B_right_finger', 'sweep 54 deg']
+turn      COAX-p97:n-y:y+z COAX-c1:n+y:y+x 2                         allowed (greedy rank 1)       10   163   24.9/ 24.9     19.5/ 19.5  18.3       7/0       sweep ['B_right_finger', 'sweep 54 deg']
+turn      COAX-p97:n+y:y+z COAX-c1:n-y:y+x 3                         allowed (greedy rank 4)        6    93   24.9/ 24.9     19.6/ 19.6  18.3       2/0       sweep ['B_right_finger', 'sweep -54 deg']
+turn      COAX-p97:n-y:y+z COAX-c1:n+y:y+x 3                         EXCLUDED (greedy rank 5)       7   150   24.9/ 24.9     19.5/ 19.5  18.3       8/0       sweep ['B_right_finger', 'sweep 54 deg']
+turn      COAX-p97:n+y:y+z COAX-c1:n-y:y+x 2                         allowed (greedy rank 7)        5   108   24.9/ 24.9     19.5/ 19.5  18.3       6/0       sweep ['B_left_finger', 'sweep 126 deg']
+turn      COAX-p97:n+y:y+z COAX-c1:n-y:y+x 1                         run                            6   114   24.9/ 24.9     19.6/ 19.6  18.3       4/0       sweep ['B_right_finger', 'sweep -54 deg']
+turn      COAX-p97:n-x:y+y COAX-c1:n+x:y+y 3                         run                            9   131   60.0/ 60.0     60.0/ 60.0  18.5      11/0       approach None
+turn      COAX-p97:n-x:y+y COAX-c1:n+x:y+y 2                         run                            7   102   60.0/ 60.0     60.0/ 60.0  18.5       3/0       approach None
+turn      COAX-p97:n-x:y+y COAX-c1:n+x:y+y 1                         run                            7   119   60.0/ 60.0     60.0/ 60.0  18.5       9/0       approach None
+no_hull/carry/5mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+no_hull/carry/10mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+no_hull/carry/15mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+no_hull/all/5mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+no_hull/all/10mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+no_hull/all/15mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y', 'B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z', 'B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z'] | some paths: []
+hull/carry/5mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+hull/carry/10mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+hull/carry/15mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y'] | some paths: []
+hull/all/5mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y', 'B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z', 'B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z'] | some paths: []
+hull/all/10mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y', 'B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z', 'B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z'] | some paths: []
+hull/all/15mm fail(all paths): ['A COAX-p97:n-x:y+y COAX-p97:n+y:y+z', 'A COAX-p97:n+y:y+z COAX-p97:n-x:y+y', 'B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z', 'B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z'] | some paths: []
+wall 0.94 s maxrss 15688 kB

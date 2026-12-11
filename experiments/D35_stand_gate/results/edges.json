@@ -1,0 +1,6028 @@
+{
+ "meta": {
+  "source": "results/stand_clear.json",
+  "sim_records": 30,
+  "gates_mm": [
+   5,
+   10,
+   15
+  ],
+  "allowed_edges": 18,
+  "note": "UNSCORED; static kinematics; robot = min over arms A and B; values capped at 60 mm"
+ },
+ "edges": [
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "kind": "carry",
+   "status": "allowed (greedy rank 8)",
+   "greedy_rank": 8,
+   "distinct_paths": 13,
+   "compiled_uses": 117,
+   "robot_no_hull_min_mm": 0.9,
+   "robot_no_hull_max_mm": 1.2,
+   "robot_hull_min_mm": -4.4,
+   "robot_hull_max_mm": -4.4,
+   "A_no_hull_min_mm": 0.9,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": -4.4,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 11.1,
+   "min_segment_no_hull": "carry[c1]",
+   "nearest_no_hull": [
+    "left_inner_knuckle",
+    0.628
+   ],
+   "sim_runs": 11,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 0.9,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 0.9,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.628
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 0.9,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 0.9,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.628
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178027#22",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 1.0,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.625
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178011#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 1.0,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.625
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178020#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 47,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 11,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#1",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#11",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 25,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.656
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178008#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.656
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#21",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#16",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#22",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_inner_knuckle",
+      0.656
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178039#4",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.622
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_greedy/seq_178027#22",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "kind": "carry",
+   "status": "EXCLUDED (greedy rank 6)",
+   "greedy_rank": 6,
+   "distinct_paths": 7,
+   "compiled_uses": 212,
+   "robot_no_hull_min_mm": 1.2,
+   "robot_no_hull_max_mm": 1.2,
+   "robot_hull_min_mm": -4.4,
+   "robot_hull_max_mm": -4.4,
+   "A_no_hull_min_mm": 1.2,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": -4.4,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 11.1,
+   "min_segment_no_hull": "carry[c1]",
+   "nearest_no_hull": [
+    "right_inner_knuckle",
+    0.378
+   ],
+   "sim_runs": 8,
+   "sim_robot_stand_phases": 6,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 154,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 2,
+     "sim_robot_stand_phases": 1,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#13",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 1,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 1,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#6",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 42,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 3,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#4",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#11",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 1.2,
+     "robot_hull_mm": -4.4,
+     "A_no_hull_mm": 1.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": -4.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_inner_knuckle",
+      0.378
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_greedy/seq_178003#6",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "kind": "carry",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 3,
+   "compiled_uses": 187,
+   "robot_no_hull_min_mm": 31.8,
+   "robot_no_hull_max_mm": 31.8,
+   "robot_hull_min_mm": 31.8,
+   "robot_hull_max_mm": 31.8,
+   "A_no_hull_min_mm": 31.8,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 31.8,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 9.7,
+   "min_segment_no_hull": "carry[c1]",
+   "nearest_no_hull": [
+    "right_outer_knuckle",
+    0.151
+   ],
+   "sim_runs": 7,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 123,
+     "robot_no_hull_mm": 31.8,
+     "robot_hull_mm": 31.8,
+     "A_no_hull_mm": 31.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 31.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 9.8,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.151
+     ],
+     "sim_runs": 6,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#2",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 63,
+     "robot_no_hull_mm": 31.8,
+     "robot_hull_mm": 31.8,
+     "A_no_hull_mm": 31.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 31.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 9.7,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      0.147
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#10",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 31.8,
+     "robot_hull_mm": 31.8,
+     "A_no_hull_mm": 31.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 31.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 9.8,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.151
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178075#15",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "kind": "carry",
+   "status": "allowed (greedy rank 3)",
+   "greedy_rank": 3,
+   "distinct_paths": 10,
+   "compiled_uses": 388,
+   "robot_no_hull_min_mm": 35.2,
+   "robot_no_hull_max_mm": 35.2,
+   "robot_hull_min_mm": 35.2,
+   "robot_hull_max_mm": 35.2,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 11.2,
+   "min_segment_no_hull": "carry[c1]",
+   "nearest_no_hull": [
+    "right_outer_knuckle",
+    0.0
+   ],
+   "sim_runs": 18,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 241,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 18,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#5",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 98,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#9",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#10",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#6",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 15,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#15",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178026#11",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#21",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#15",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#18",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 11.2,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      0.0
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#18",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "kind": "carry",
+   "status": "allowed (greedy rank 2)",
+   "greedy_rank": 2,
+   "distinct_paths": 11,
+   "compiled_uses": 193,
+   "robot_no_hull_min_mm": 53.4,
+   "robot_no_hull_max_mm": 53.8,
+   "robot_hull_min_mm": 53.4,
+   "robot_hull_max_mm": 53.8,
+   "A_no_hull_min_mm": 53.4,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 53.4,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 10.0,
+   "min_segment_no_hull": "carry[c1]",
+   "nearest_no_hull": [
+    "xarm_gripper_base_link",
+    0.118
+   ],
+   "sim_runs": 5,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 56,
+     "robot_no_hull_mm": 53.4,
+     "robot_hull_mm": 53.4,
+     "A_no_hull_mm": 53.4,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.118
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#0",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 53.4,
+     "robot_hull_mm": 53.4,
+     "A_no_hull_mm": 53.4,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.4,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.118
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178006#5",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 39,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#18",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 11,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#23",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#9",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 7,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178037#12",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 53.7,
+     "robot_hull_mm": 53.7,
+     "A_no_hull_mm": 53.7,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.7,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.154
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178044#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 61,
+     "robot_no_hull_mm": 53.8,
+     "robot_hull_mm": 53.8,
+     "A_no_hull_mm": 53.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.0,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.172
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#14",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 53.8,
+     "robot_hull_mm": 53.8,
+     "A_no_hull_mm": 53.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.0,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.172
+     ],
+     "sim_runs": 3,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#5",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 53.8,
+     "robot_hull_mm": 53.8,
+     "A_no_hull_mm": 53.8,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 53.8,
+     "B_hull_mm": 60.0,
+     "cube_mm": 10.1,
+     "min_segment_no_hull": "carry[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "xarm_gripper_base_link",
+      0.172
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#8",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+y",
+    "A",
+    "COAX-p97:n-y:y+z"
+   ],
+   "kind": "a_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 48,
+   "compiled_uses": 671,
+   "robot_no_hull_min_mm": 12.1,
+   "robot_no_hull_max_mm": 12.1,
+   "robot_hull_min_mm": 0.6,
+   "robot_hull_max_mm": 0.6,
+   "A_no_hull_min_mm": 12.1,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 0.6,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "grasp_open[c1]",
+   "nearest_no_hull": [
+    "right_finger",
+    "grasp_open"
+   ],
+   "sim_runs": 29,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 46,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 6,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#3",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 124,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 7,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#7",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 96,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 9,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#1",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 40,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#7",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 46,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#15",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 13,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#15",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 59,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178005#15",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#14",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 19,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178008#21",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 29,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178009#4",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178009#19",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 9,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178010#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178010#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178010#23",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178011#21",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 11,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#4",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#23",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 32,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#18",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 17,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178019#4",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178020#10",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 15,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "retreat"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178023#11",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#19",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#24",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 14,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178037#17",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178039#6",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178047#11",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178048#1",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178048#10",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178049#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#15",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178056#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178069#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178075#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178082#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178085#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#21",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178097#21",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178035#18",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "pilot_d10/seq_528146#25",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "pilot_d10/seq_528149#16",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+y",
+    "A",
+    "COAX-p97:n+y:y+z"
+   ],
+   "kind": "a_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 22,
+   "compiled_uses": 363,
+   "robot_no_hull_min_mm": 12.1,
+   "robot_no_hull_max_mm": 12.1,
+   "robot_hull_min_mm": 0.6,
+   "robot_hull_max_mm": 0.6,
+   "A_no_hull_min_mm": 12.1,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 0.6,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "grasp_open[c1]",
+   "nearest_no_hull": [
+    "right_finger",
+    "grasp_open"
+   ],
+   "sim_runs": 15,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 93,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#11",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 53,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#11",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#1",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 46,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178004#17",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 59,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 9,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 13,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 43,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178014#12",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 11,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178017#23",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178023#22",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178026#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178030#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#17",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#12",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178056#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "grasp_open[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "grasp_open"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178099#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178023#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 12.1,
+     "robot_hull_mm": 0.6,
+     "A_no_hull_mm": 12.1,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 0.6,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "approach[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_finger",
+      "approach"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178035#15",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "B",
+    "COAX-c1:n+x:y+z",
+    "A",
+    "COAX-p97:n-x:y+y"
+   ],
+   "kind": "a_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 11,
+   "compiled_uses": 334,
+   "robot_no_hull_min_mm": 35.5,
+   "robot_no_hull_max_mm": 53.1,
+   "robot_hull_min_mm": 35.5,
+   "robot_hull_max_mm": 53.1,
+   "A_no_hull_min_mm": 35.5,
+   "B_no_hull_min_mm": 53.1,
+   "A_hull_min_mm": 35.5,
+   "B_hull_min_mm": 53.1,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "transit[c1]",
+   "nearest_no_hull": [
+    "left_outer_knuckle",
+    "transit"
+   ],
+   "sim_runs": 4,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 61,
+     "robot_no_hull_mm": 35.5,
+     "robot_hull_mm": 35.5,
+     "A_no_hull_mm": 35.5,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 35.5,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "transit[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "transit"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 46,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 123,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#4",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 54,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#12",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 12,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#21",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#7",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 7,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#11",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 22,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#10",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178075#17",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 53.1,
+     "robot_hull_mm": 53.1,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 53.1,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 53.1,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "retreat[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_outer_knuckle",
+      "retreat"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178006#7",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "B",
+    "COAX-c1:n+x:y+y"
+   ],
+   "kind": "b_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 20,
+   "compiled_uses": 220,
+   "robot_no_hull_min_mm": 35.2,
+   "robot_no_hull_max_mm": 35.2,
+   "robot_hull_min_mm": 35.2,
+   "robot_hull_max_mm": 35.2,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "b_line[c1]",
+   "nearest_no_hull": [
+    "right_outer_knuckle",
+    "b_line"
+   ],
+   "sim_runs": 16,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 2,
+   "paths": [
+    {
+     "uses": 47,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 11,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 2,
+     "first_src": "batch/seq_178000#2",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#12",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 74,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178005#14",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 25,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178008#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178011#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#22",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#17",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 17,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178019#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178020#9",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#23",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178039#5",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#15",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#14",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178056#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178082#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_greedy/seq_178027#23",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "left_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178027#23",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 35.2,
+     "robot_hull_mm": 35.2,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": [
+      "right_outer_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178035#17",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "A",
+    "COAX-p97:n+z:y-y",
+    "B",
+    "COAX-c1:n+x:y+z"
+   ],
+   "kind": "b_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 11,
+   "compiled_uses": 380,
+   "robot_no_hull_min_mm": 46.0,
+   "robot_no_hull_max_mm": 46.0,
+   "robot_hull_min_mm": 46.0,
+   "robot_hull_max_mm": 46.0,
+   "A_no_hull_min_mm": 60.0,
+   "B_no_hull_min_mm": 46.0,
+   "A_hull_min_mm": 60.0,
+   "B_hull_min_mm": 46.0,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "b_line[straddle]",
+   "nearest_no_hull": [
+    "B_left_inner_knuckle",
+    "b_line"
+   ],
+   "sim_runs": 12,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 8,
+   "paths": [
+    {
+     "uses": 61,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#15",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 46,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 123,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 6,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 63,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#11",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 12,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 3,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 8,
+     "first_src": "batch/seq_178006#6",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 7,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#10",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 56,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#1",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#9",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178075#16",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 46.0,
+     "robot_hull_mm": 46.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 46.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 46.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[straddle]",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_inner_knuckle",
+      "b_line"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178006#6",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "handoff",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "B",
+    "COAX-c1:n+x:y+y"
+   ],
+   "kind": "b_receive",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 20,
+   "compiled_uses": 820,
+   "robot_no_hull_min_mm": 60.0,
+   "robot_no_hull_max_mm": 60.0,
+   "robot_hull_min_mm": 60.0,
+   "robot_hull_max_mm": 60.0,
+   "A_no_hull_min_mm": 60.0,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 60.0,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 30.1,
+   "min_segment_no_hull": "b_line[c1]",
+   "nearest_no_hull": null,
+   "sim_runs": 42,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 4,
+   "paths": [
+    {
+     "uses": 232,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 18,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 4,
+     "first_src": "batch/seq_178000#6",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 161,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 19,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#0",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 99,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#6",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 96,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#10",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 93,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#14",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 21,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#14",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#4",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#13",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 33,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178009#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 28,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178009#18",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178010#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178023#21",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 8,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178026#12",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 11,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178030#15",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#12",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#16",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#19",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 30.1,
+     "min_segment_no_hull": "b_line[c1]",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_greedy/seq_178003#7",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    "1"
+   ],
+   "kind": "turn",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 9,
+   "compiled_uses": 242,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.5,
+   "robot_hull_max_mm": 19.5,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.5,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_right_finger",
+    "sweep 54 deg"
+   ],
+   "sim_runs": 12,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 120,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 11,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#4",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 35,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 61,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178008#22",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178016#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#23",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178028#25",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#14",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178086#19",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178089#17",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    "2"
+   ],
+   "kind": "turn",
+   "status": "allowed (greedy rank 1)",
+   "greedy_rank": 1,
+   "distinct_paths": 10,
+   "compiled_uses": 163,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.5,
+   "robot_hull_max_mm": 19.5,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.5,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_right_finger",
+    "sweep 54 deg"
+   ],
+   "sim_runs": 7,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 88,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 7,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#9",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 18,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#14",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 40,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178005#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178027#25",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178031#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#17",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 7,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178062#19",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178075#14",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "3"
+   ],
+   "kind": "turn",
+   "status": "allowed (greedy rank 4)",
+   "greedy_rank": 4,
+   "distinct_paths": 6,
+   "compiled_uses": 93,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.6,
+   "robot_hull_max_mm": 19.6,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.6,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_right_finger",
+    "sweep -54 deg"
+   ],
+   "sim_runs": 2,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 75,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 2,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#12",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178043#14",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 8,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178051#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 4,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178056#6",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178099#6",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    "3"
+   ],
+   "kind": "turn",
+   "status": "EXCLUDED (greedy rank 5)",
+   "greedy_rank": 5,
+   "distinct_paths": 7,
+   "compiled_uses": 150,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.5,
+   "robot_hull_max_mm": 19.5,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.5,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_right_finger",
+    "sweep 54 deg"
+   ],
+   "sim_runs": 8,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 42,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#8",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 78,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 8,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 14,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#16",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 8,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178018#14",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 6,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178026#5",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178028#20",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep 54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178044#24",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "2"
+   ],
+   "kind": "turn",
+   "status": "allowed (greedy rank 7)",
+   "greedy_rank": 7,
+   "distinct_paths": 5,
+   "compiled_uses": 108,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.5,
+   "robot_hull_max_mm": 19.5,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.5,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_left_finger",
+    "sweep 126 deg"
+   ],
+   "sim_runs": 6,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 79,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_finger",
+      "sweep 126 deg"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#12",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_finger",
+      "sweep 126 deg"
+     ],
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 20,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_finger",
+      "sweep 126 deg"
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#3",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_finger",
+      "sweep 126 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178012#6",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.5,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.5,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_left_finger",
+      "sweep 126 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#9",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "1"
+   ],
+   "kind": "turn",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 6,
+   "compiled_uses": 114,
+   "robot_no_hull_min_mm": 24.9,
+   "robot_no_hull_max_mm": 24.9,
+   "robot_hull_min_mm": 19.6,
+   "robot_hull_max_mm": 19.6,
+   "A_no_hull_min_mm": 35.2,
+   "B_no_hull_min_mm": 24.9,
+   "A_hull_min_mm": 35.2,
+   "B_hull_min_mm": 19.6,
+   "cube_min_mm": 18.3,
+   "min_segment_no_hull": "sweep",
+   "nearest_no_hull": [
+    "B_right_finger",
+    "sweep -54 deg"
+   ],
+   "sim_runs": 4,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 87,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#24",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 21,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 4,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178014#2",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 3,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#6",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178032#10",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178053#13",
+     "joint_linear_approx": []
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 24.9,
+     "robot_hull_mm": 19.6,
+     "A_no_hull_mm": 35.2,
+     "B_no_hull_mm": 24.9,
+     "A_hull_mm": 35.2,
+     "B_hull_mm": 19.6,
+     "cube_mm": 18.3,
+     "min_segment_no_hull": "sweep",
+     "min_arm_no_hull": "B",
+     "nearest_no_hull": [
+      "B_right_finger",
+      "sweep -54 deg"
+     ],
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch_dfs_nowrap_partial/seq_178035#16",
+     "joint_linear_approx": []
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    "3"
+   ],
+   "kind": "turn",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 9,
+   "compiled_uses": 131,
+   "robot_no_hull_min_mm": 60.0,
+   "robot_no_hull_max_mm": 60.0,
+   "robot_hull_min_mm": 60.0,
+   "robot_hull_max_mm": 60.0,
+   "A_no_hull_min_mm": 60.0,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 60.0,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 18.5,
+   "min_segment_no_hull": "approach",
+   "nearest_no_hull": null,
+   "sim_runs": 11,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 26,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 10,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#0",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 56,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178001#5",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 12,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 20,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178011#18",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178020#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178023#20",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 9,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178029#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "pilot_d10/seq_528149#4",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 1,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "pilot_d10/seq_528150#13",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    "2"
+   ],
+   "kind": "turn",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 7,
+   "compiled_uses": 102,
+   "robot_no_hull_min_mm": 60.0,
+   "robot_no_hull_max_mm": 60.0,
+   "robot_hull_min_mm": 60.0,
+   "robot_hull_max_mm": 60.0,
+   "A_no_hull_min_mm": 60.0,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 60.0,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 18.5,
+   "min_segment_no_hull": "approach",
+   "nearest_no_hull": null,
+   "sim_runs": 3,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 48,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#17",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 16,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178000#21",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#0",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 19,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178002#13",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#12",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178020#3",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178035#27",
+     "joint_linear_approx": false
+    }
+   ]
+  },
+  {
+   "edge": [
+    "turn",
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    "1"
+   ],
+   "kind": "turn",
+   "status": "run",
+   "greedy_rank": null,
+   "distinct_paths": 7,
+   "compiled_uses": 119,
+   "robot_no_hull_min_mm": 60.0,
+   "robot_no_hull_max_mm": 60.0,
+   "robot_hull_min_mm": 60.0,
+   "robot_hull_max_mm": 60.0,
+   "A_no_hull_min_mm": 60.0,
+   "B_no_hull_min_mm": 60.0,
+   "A_hull_min_mm": 60.0,
+   "B_hull_min_mm": 60.0,
+   "cube_min_mm": 18.5,
+   "min_segment_no_hull": "approach",
+   "nearest_no_hull": null,
+   "sim_runs": 9,
+   "sim_robot_stand_phases": 0,
+   "sim_cube_stand_phases": 0,
+   "paths": [
+    {
+     "uses": 19,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 1,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#18",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 5,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178003#22",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 66,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178005#25",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178006#8",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 2,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178029#7",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 10,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 0,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178030#26",
+     "joint_linear_approx": false
+    },
+    {
+     "uses": 7,
+     "robot_no_hull_mm": 60.0,
+     "robot_hull_mm": 60.0,
+     "A_no_hull_mm": 60.0,
+     "B_no_hull_mm": 60.0,
+     "A_hull_mm": 60.0,
+     "B_hull_mm": 60.0,
+     "cube_mm": 18.5,
+     "min_segment_no_hull": "approach",
+     "min_arm_no_hull": "A",
+     "nearest_no_hull": null,
+     "sim_runs": 8,
+     "sim_robot_stand_phases": 0,
+     "sim_cube_stand_phases": 0,
+     "first_src": "batch/seq_178046#0",
+     "joint_linear_approx": false
+    }
+   ]
+  }
+ ],
+ "gates": {
+  "no_hull/carry/5mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "no_hull/carry/10mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "no_hull/carry/15mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "no_hull/all/5mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "no_hull/all/10mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "no_hull/all/15mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/carry/5mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/carry/10mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/carry/15mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/all/5mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/all/10mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  },
+  "hull/all/15mm": {
+   "edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "allowed_edges_all_paths_fail": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ]
+   ],
+   "edges_some_paths_fail": [],
+   "allowed_edges_some_paths_fail": []
+  }
+ }
+}

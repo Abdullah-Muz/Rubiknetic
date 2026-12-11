@@ -1,0 +1,37 @@
+{
+ "P184_allowed": {
+  "edges": 18,
+  "removed_from_P184": []
+ },
+ "P184_minus_rank8": {
+  "edges": 17,
+  "removed_from_P184": [
+   "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z"
+  ]
+ },
+ "P184_minus_gate[no_hull/all/15mm]": {
+  "edges": 15,
+  "removed_from_P184": [
+   "handoff B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z",
+   "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+   "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z"
+  ]
+ }
+}
+six P184_allowed {'planned': 1000, 'n': 1000, 'handoffs_mean': 14.572, 'reorients_mean': 5.871, 'handoffs_max': 18, 'reorients_max': 10, 'hours_mean_planned': 2.9128} 0
+six P184_minus_rank8 {'planned': 1000, 'n': 1000, 'handoffs_mean': 17.262, 'reorients_mean': 5.216, 'handoffs_max': 24, 'reorients_max': 9, 'hours_mean_planned': 3.1248, 'paired_vs_base': {'n_both': 1000, 'handoffs_delta_mean': 2.69, 'reorients_delta_mean': -0.655, 'hours_delta_mean': 0.212, 'draws_costlier': 732}} 0
+six P184_minus_gate[no_hull/all/15mm] {'planned': 0, 'n': 1000, 'handoffs_mean': None, 'reorients_mean': None, 'handoffs_max': None, 'reorients_max': None, 'hours_mean_planned': None, 'paired_vs_base': {'n_both': 0, 'handoffs_delta_mean': None, 'reorients_delta_mean': None, 'hours_delta_mean': None, 'draws_costlier': 0}} 1000
+pools dev_610000 P184_allowed {'t20': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.9425, 'handoffs_mean': 49.85, 'reorients_mean': 20.5}, 'pool_all': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.4621, 'handoffs_mean': 47.15, 'reorients_mean': 18.4}}
+pools dev_610000 P184_minus_rank8 {'t20': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 10.6248, 'handoffs_mean': 58.7, 'reorients_mean': 18.2, 'paired_vs_base': {'n_both': 40, 'hours_delta_mean': 0.6823, 'hours_delta_max': 2.2917, 'scrambles_costlier': 32, 'handoffs_delta_mean': 8.85, 'reorients_delta_mean': -2.3}}, 'pool_all': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.8829, 'handoffs_mean': 52.6, 'reorients_mean': 16.175, 'paired_vs_base': {'n_both': 40, 'hours_delta_mean': 0.4208, 'hours_delta_max': 1.6417, 'scrambles_costlier': 33, 'handoffs_delta_mean': 5.45, 'reorients_delta_mean': -2.225}}}
+pools dev_610000 P184_minus_gate[no_hull/all/15mm] {'t20': {'n': 40, 'plannable': 0, 'unplannable_seeds': [610000, 610001, 610002, 610003, 610004, 610005, 610006, 610007, 610008, 610009, 610010, 610011, 610012, 610013, 610014, 610015, 610016, 610017, 610018, 610019, 610020, 610021, 610022, 610023, 610024, 610025, 610026, 610027, 610028, 610029, 610030, 610031, 610032, 610033, 610034, 610035, 610036, 610037, 610038, 610039], 'hours_mean': None, 'handoffs_mean': None, 'reorients_mean': None, 'paired_vs_base': {'n_both': 0, 'hours_delta_mean': None, 'hours_delta_max': None, 'scrambles_costlier': 0, 'handoffs_delta_mean': None, 'reorients_delta_mean': None}}, 'pool_all': {'n': 40, 'plannable': 0, 'unplannable_seeds': [610000, 610001, 610002, 610003, 610004, 610005, 610006, 610007, 610008, 610009, 610010, 610011, 610012, 610013, 610014, 610015, 610016, 610017, 610018, 610019, 610020, 610021, 610022, 610023, 610024, 610025, 610026, 610027, 610028, 610029, 610030, 610031, 610032, 610033, 610034, 610035, 610036, 610037, 610038, 610039], 'hours_mean': None, 'handoffs_mean': None, 'reorients_mean': None, 'paired_vs_base': {'n_both': 0, 'hours_delta_mean': None, 'hours_delta_max': None, 'scrambles_costlier': 0, 'handoffs_delta_mean': None, 'reorients_delta_mean': None}}}
+pools heldout_620000 P184_allowed {'t20': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.99, 'handoffs_mean': 50.7, 'reorients_mean': 20.2}, 'pool_all': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.4783, 'handoffs_mean': 47.7, 'reorients_mean': 18.35}}
+pools heldout_620000 P184_minus_rank8 {'t20': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 10.7296, 'handoffs_mean': 59.15, 'reorients_mean': 18.85, 'paired_vs_base': {'n_both': 40, 'hours_delta_mean': 0.7396, 'hours_delta_max': 1.7708, 'scrambles_costlier': 36, 'handoffs_delta_mean': 8.45, 'reorients_delta_mean': -1.35}}, 'pool_all': {'n': 40, 'plannable': 40, 'unplannable_seeds': [], 'hours_mean': 9.9531, 'handoffs_mean': 52.7, 'reorients_mean': 17.0, 'paired_vs_base': {'n_both': 40, 'hours_delta_mean': 0.4749, 'hours_delta_max': 1.5375, 'scrambles_costlier': 38, 'handoffs_delta_mean': 5.0, 'reorients_delta_mean': -1.35}}}
+pools heldout_620000 P184_minus_gate[no_hull/all/15mm] {'t20': {'n': 40, 'plannable': 0, 'unplannable_seeds': [620000, 620001, 620002, 620003, 620004, 620005, 620006, 620007, 620008, 620009, 620010, 620011, 620012, 620013, 620014, 620015, 620016, 620017, 620018, 620019, 620020, 620021, 620022, 620023, 620024, 620025, 620026, 620027, 620028, 620029, 620030, 620031, 620032, 620033, 620034, 620035, 620036, 620037, 620038, 620039], 'hours_mean': None, 'handoffs_mean': None, 'reorients_mean': None, 'paired_vs_base': {'n_both': 0, 'hours_delta_mean': None, 'hours_delta_max': None, 'scrambles_costlier': 0, 'handoffs_delta_mean': None, 'reorients_delta_mean': None}}, 'pool_all': {'n': 40, 'plannable': 0, 'unplannable_seeds': [620000, 620001, 620002, 620003, 620004, 620005, 620006, 620007, 620008, 620009, 620010, 620011, 620012, 620013, 620014, 620015, 620016, 620017, 620018, 620019, 620020, 620021, 620022, 620023, 620024, 620025, 620026, 620027, 620028, 620029, 620030, 620031, 620032, 620033, 620034, 620035, 620036, 620037, 620038, 620039], 'hours_mean': None, 'handoffs_mean': None, 'reorients_mean': None, 'paired_vs_base': {'n_both': 0, 'hours_delta_mean': None, 'hours_delta_max': None, 'scrambles_costlier': 0, 'handoffs_delta_mean': None, 'reorients_delta_mean': None}}}
+pilot s28145 L R2 F2 L2 U2 D [14, 2] 0 {'P184_allowed': ((14, 2), (14, 2), 0, 2.45), 'P184_minus_rank8': ((14, 2), (14, 2), 0, 2.45), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+pilot s28146 F' B R B2 R2 F2 [16, 8] 2 {'P184_allowed': ((16, 8), (16, 8), 2, 3.2833), 'P184_minus_rank8': ((18, 7), (18, 7), 0, 3.3875), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+pilot s28147 R2 L B2 F R B' [14, 5] 1 {'P184_allowed': ((14, 5), (14, 5), 1, 2.7625), 'P184_minus_rank8': ((18, 4), (18, 4), 0, 3.075), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+pilot s28148 L B L2 F2 U' F [16, 5] 0 {'P184_allowed': ((16, 5), (16, 5), 0, 2.9708), 'P184_minus_rank8': ((16, 5), (16, 5), 0, 2.9708), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+pilot s28149 U2 R' F B2 R B [12, 4] 0 {'P184_allowed': ((12, 4), (12, 4), 0, 2.45), 'P184_minus_rank8': ((12, 4), (12, 4), 0, 2.45), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+pilot s28150 B L2 D' F2 U' L' [14, 4] 0 {'P184_allowed': ((14, 4), (14, 4), 0, 2.6583), 'P184_minus_rank8': ((14, 4), (14, 4), 0, 2.6583), 'P184_minus_gate[no_hull/all/15mm]': (None, None, 0, None)}
+DONE 29.8 s peak RSS 53.2 MB
+wall 30.74 s maxrss 54436 kB

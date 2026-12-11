@@ -1,0 +1,12 @@
+harvest files 264 ops 5107 distinct 242 {'turn': 66, 'carry': 44, 'b_receive': 51, 'a_receive': 81}
+25 a_receive handoff B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y {'robot_stand_A_m': 60.0, 'robot_stand_A_no_hull_m': 60.0, 'robot_stand_B_m': 53.1, 'robot_stand_B_no_hull_m': 53.1, 'cube_stand_m': 30.1} 41 s VmHWM 592
+50 turn turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 2 {'robot_stand_A_m': 35.2, 'robot_stand_A_no_hull_m': 35.2, 'robot_stand_B_m': 19.5, 'robot_stand_B_no_hull_m': 24.9, 'cube_stand_m': 18.3} 71 s VmHWM 592
+75 turn turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 2 {'robot_stand_A_m': 35.2, 'robot_stand_A_no_hull_m': 35.2, 'robot_stand_B_m': 19.5, 'robot_stand_B_no_hull_m': 24.9, 'cube_stand_m': 18.3} 99 s VmHWM 592
+100 carry reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z {'robot_stand_A_m': -4.4, 'robot_stand_A_no_hull_m': 1.0, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 11.1} 129 s VmHWM 592
+125 a_receive handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z {'robot_stand_A_m': 0.6, 'robot_stand_A_no_hull_m': 12.1, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 30.1} 161 s VmHWM 592
+150 carry reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z {'robot_stand_A_m': -4.4, 'robot_stand_A_no_hull_m': 1.2, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 11.1} 189 s VmHWM 592
+175 a_receive handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z {'robot_stand_A_m': 0.6, 'robot_stand_A_no_hull_m': 12.1, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 30.1} 218 s VmHWM 592
+200 a_receive handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z {'robot_stand_A_m': 0.6, 'robot_stand_A_no_hull_m': 12.1, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 30.1} 252 s VmHWM 592
+225 carry reorient A COAX-p97:n+y:y+z COAX-p97:n-x:y+y {'robot_stand_A_m': -4.4, 'robot_stand_A_no_hull_m': 1.2, 'robot_stand_B_m': 60.0, 'robot_stand_B_no_hull_m': 60.0, 'cube_stand_m': 11.1} 279 s VmHWM 592
+DONE 296.3 s VmHWM 592.328125
+wall 308.90 s maxrss 610416 kB
