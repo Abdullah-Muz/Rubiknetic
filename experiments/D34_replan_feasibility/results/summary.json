@@ -1,0 +1,353 @@
+{
+ "planner": {
+  "A": {
+   "n_fault_cases": 78,
+   "by_fault": {
+    "CF1": 50,
+    "CF2": 28
+   },
+   "tight_solution_equals_explicit_fix": 67,
+   "canon_minus_mid_handoffs": {
+    "n": 78,
+    "mean": 2.205,
+    "min": -2.0,
+    "p50": 2.0,
+    "max": 4.0
+   },
+   "canon_minus_mid_negative": 2,
+   "canon_plus_return_minus_mid_handoffs": {
+    "n": 78,
+    "mean": 6.667,
+    "min": 0.0,
+    "p50": 6.0,
+    "max": 14.0
+   },
+   "mid_replan_model_tour_s": {
+    "n": 78,
+    "mean": 5761.09,
+    "min": 1690.0,
+    "p50": 6005.0,
+    "max": 11070.0
+   },
+   "t20_len_minus_tight_len": {
+    "n": 78,
+    "mean": 4.09,
+    "min": 0.0,
+    "p50": 6.0,
+    "max": 13.0
+   },
+   "mid_cost_by_next_op": {
+    "b_receive": {
+     "n": 31,
+     "mean": 7.935,
+     "min": 2.0,
+     "p50": 8.0,
+     "max": 14.0
+    },
+    "carry": {
+     "n": 47,
+     "mean": 7.064,
+     "min": 2.0,
+     "p50": 8.0,
+     "max": 14.0
+    }
+   }
+  },
+  "B": {
+   "n_fault_cases": 30,
+   "by_fault": {
+    "CF1": 17,
+    "CF2": 13
+   },
+   "tight_solution_equals_explicit_fix": 30,
+   "canon_minus_mid_handoffs": {
+    "n": 30,
+    "mean": 2.4,
+    "min": -2.0,
+    "p50": 2.0,
+    "max": 6.0
+   },
+   "canon_minus_mid_negative": 1,
+   "canon_plus_return_minus_mid_handoffs": {
+    "n": 30,
+    "mean": 7.733,
+    "min": 0.0,
+    "p50": 8.0,
+    "max": 16.0
+   },
+   "mid_replan_model_tour_s": {
+    "n": 30,
+    "mean": 18392.0,
+    "min": 7225.0,
+    "p50": 17920.0,
+    "max": 29740.0
+   },
+   "t20_len_minus_tight_len": {
+    "n": 30,
+    "mean": 1.0,
+    "min": 0.0,
+    "p50": 0.0,
+    "max": 4.0
+   },
+   "mid_cost_by_next_op": {
+    "": {
+     "n": 30,
+     "mean": 25.267,
+     "min": 8.0,
+     "p50": 25.0,
+     "max": 42.0
+    }
+   }
+  },
+  "A_nominal_canon_minus_mid_handoffs": {
+   "n": 232,
+   "mean": 1.332,
+   "min": -2.0,
+   "p50": 2.0,
+   "max": 6.0
+  },
+  "A_nominal_canon_minus_mid_negative": 29
+ },
+ "compile": [
+  {
+   "file": "compile_c1_528146_k25_nom.json",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+   "k": 25,
+   "case": "nom",
+   "boundary": {
+    "after": "handoff",
+    "holder": "B",
+    "turns_done": 5,
+    "state": "B holds COAX-c1 entering face R, pads on D/U; cube U+y/B-z [COAX-c1:n+x:y+y; holder margin 24.3 deg, clearance 10.0 mm]",
+    "orig_next_op": "a_receive",
+    "remaining_planned": "F2"
+   },
+   "moves": "F2",
+   "solver": null,
+   "plan_cost": [
+    3,
+    1
+   ],
+   "planner_s": 0.0023,
+   "n_ops": 5,
+   "op_kinds": {
+    "a_receive": 2,
+    "carry": 1,
+    "b_receive": 1,
+    "turn": 1
+   },
+   "fail": null,
+   "timed_out": false,
+   "compile_s": 146.5,
+   "compiler_init_s": 3.96,
+   "total_s": 153.5,
+   "VmHWM_MB": 579.1,
+   "search": {
+    "expansions": 5,
+    "dead_ends": 0
+   },
+   "branches": [
+    0,
+    0,
+    0
+   ],
+   "posture_check_vs_orig_op_k": {
+    "qA_start": 0.0
+   },
+   "steps_equal_orig_suffix": true,
+   "regression_max_dq": 0.0,
+   "carry_precondition_pass_fraction": null,
+   "min_pose_clear_m": {
+    "arm_arm": 0.06,
+    "robot_table": 0.06,
+    "self_A": 0.03852,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "sweep_any": 0.01469
+   },
+   "compile_s_per_op": 29.3
+  },
+  {
+   "file": "compile_c2_528149_k18_CF2.json",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+   "k": 18,
+   "case": "CF2",
+   "boundary": {
+    "after": "turn",
+    "holder": "A",
+    "turns_done": 5,
+    "state": "A holds COAX-p97 entering face L, pads on B/F; cube U+x/B+z [COAX-p97:n-y:y+z; holder margin 71.5 deg, clearance 10.0 mm]",
+    "orig_next_op": "carry",
+    "remaining_planned": "B"
+   },
+   "moves": "R' B",
+   "solver": {
+    "moves": "R' B",
+    "len": 2,
+    "solve_s": 0.0,
+    "timed_out": false,
+    "fault_turn": "R"
+   },
+   "plan_cost": [
+    2,
+    1
+   ],
+   "planner_s": 0.004,
+   "n_ops": 5,
+   "op_kinds": {
+    "carry": 1,
+    "turn": 2,
+    "b_receive": 1,
+    "a_receive": 1
+   },
+   "fail": null,
+   "timed_out": false,
+   "compile_s": 67.4,
+   "compiler_init_s": 3.75,
+   "total_s": 73.6,
+   "VmHWM_MB": 582.6,
+   "search": {
+    "expansions": 5,
+    "dead_ends": 0
+   },
+   "branches": [
+    0,
+    0
+   ],
+   "posture_check_vs_orig_op_k": {},
+   "steps_equal_orig_suffix": null,
+   "regression_max_dq": null,
+   "carry_precondition_pass_fraction": {
+    "gid": "COAX-p97:n-y:y+z",
+    "0.0001": 1.0,
+    "0.0005": 0.93,
+    "0.001": 0.375,
+    "0.002": 0.09,
+    "0.005": 0.01
+   },
+   "min_pose_clear_m": {
+    "arm_arm": 0.06,
+    "robot_table": 0.06,
+    "self_A": 0.03852,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "compile_s_per_op": 13.5
+  },
+  {
+   "file": "compile_c3_178054_k19_CF2.json",
+   "plan": "experiments/D28_g4_planner/results/compiled/batch/seq_178054.json",
+   "k": 19,
+   "case": "CF2",
+   "boundary": {
+    "after": "turn",
+    "holder": "A",
+    "turns_done": 5,
+    "state": "A holds COAX-p97 entering face U, pads on L/R; cube U-x/B+z [COAX-p97:n-x:y+y; holder margin 29.6 deg, clearance 10.0 mm]",
+    "orig_next_op": "b_receive",
+    "remaining_planned": "L"
+   },
+   "moves": "D' L",
+   "solver": {
+    "moves": "D' L",
+    "len": 2,
+    "solve_s": 0.0,
+    "timed_out": false,
+    "fault_turn": "D"
+   },
+   "plan_cost": [
+    2,
+    0
+   ],
+   "planner_s": 0.002,
+   "n_ops": 4,
+   "op_kinds": {
+    "turn": 2,
+    "b_receive": 1,
+    "a_receive": 1
+   },
+   "fail": null,
+   "timed_out": false,
+   "compile_s": 80.5,
+   "compiler_init_s": 3.83,
+   "total_s": 86.6,
+   "VmHWM_MB": 583.1,
+   "search": {
+    "expansions": 4,
+    "dead_ends": 0
+   },
+   "branches": [
+    0
+   ],
+   "posture_check_vs_orig_op_k": {},
+   "steps_equal_orig_suffix": null,
+   "regression_max_dq": null,
+   "carry_precondition_pass_fraction": {
+    "gid": "COAX-p97:n-x:y+y",
+    "0.0001": 1.0,
+    "0.0005": 0.96,
+    "0.001": 0.37,
+    "0.002": 0.075,
+    "0.005": 0.0
+   },
+   "min_pose_clear_m": {
+    "arm_arm": 0.06,
+    "robot_table": 0.06,
+    "self_A": 0.03658,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "compile_s_per_op": 20.1
+  }
+ ],
+ "latency": {
+  "solver_tables_build_s": 1.73,
+  "solver_tight_s_A": {
+   "n": 78,
+   "mean": 0.015,
+   "min": 0.0,
+   "p50": 0.001,
+   "max": 0.384
+  },
+  "solver_tight_s_B": {
+   "n": 30,
+   "mean": 0.022,
+   "min": 0.0,
+   "p50": 0.001,
+   "max": 0.272
+  },
+  "planner_s_A": {
+   "n": 78,
+   "mean": 0.078,
+   "min": 0.001,
+   "p50": 0.06,
+   "max": 0.246
+  },
+  "planner_s_B": {
+   "n": 30,
+   "mean": 0.286,
+   "min": 0.107,
+   "p50": 0.277,
+   "max": 0.537
+  },
+  "compile_s_per_op_measured": {
+   "n": 3,
+   "mean": 20.967,
+   "min": 13.5,
+   "p50": 20.1,
+   "max": 29.3
+  },
+  "compiler_init_s": {
+   "n": 3,
+   "mean": 3.847,
+   "min": 3.75,
+   "p50": 3.83,
+   "max": 3.96
+  },
+  "note": "compile per op is from <= 3 single-process compiles; INFERENCE when extrapolated"
+ }
+}

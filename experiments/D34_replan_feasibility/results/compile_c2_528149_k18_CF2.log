@@ -1,0 +1,1 @@
+CASE CF2 experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json k 18 moves R' B cost (2, 1) ops 5 fail None compile_s 67.4 VmHWM_MB 582.6 regression_max_dq None

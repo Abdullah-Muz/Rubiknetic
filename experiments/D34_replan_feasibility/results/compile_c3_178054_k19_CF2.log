@@ -1,0 +1,1 @@
+CASE CF2 experiments/D28_g4_planner/results/compiled/batch/seq_178054.json k 19 moves D' L cost (2, 0) ops 4 fail None compile_s 80.5 VmHWM_MB 583.1 regression_max_dq None
