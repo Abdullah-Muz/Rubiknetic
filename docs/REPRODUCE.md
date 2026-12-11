@@ -368,12 +368,13 @@ Two more places to look:
 2. **The near-field tables are git-ignored caches.** Rebuilding them is documented (about 8 min). Byte identity with
    the G2 manifest SHA-256 is unlikely (`INFERENCE`, §4.2), so a clean-machine G2 verdict needs either the original
    files or a documented `check_artifacts=False`.
-3. **The frozen-path drift at HEAD:**
-   - G2's frozen paths include all of `src/rubiknetic/cube_logic`, which has changed since the freeze (`INFERENCE`,
-     §4.2).
-   - The documented G2 verdict and self-check therefore need a worktree at `a3e4c98` (verdict) or `5aab69d` (frozen
-     code).
-   - Using that worktree needs the `PYTHONPATH` step, because of the editable install.
+3. **Frozen-path drift at HEAD** (updated 2026-12-11):
+   - G2: resolved in `a49d119` (solver/facelets moved to `src/rubiknetic/cube_solve`); every G2 `FROZEN_PATHS` entry
+     equals `a3e4c98`, and `tools/verify_g2.py` checks it read-only.
+   - G1: its frozen set covers all of `src/`, `pyproject.toml` and `uv.lock`, so `src/rubiknetic/cube_solve` and the
+     P-149 lock change (`4ce7c7a`) show as drift. G1's `analyze.py` has no code check; `tools/verify_g1.py` reports the
+     drift only. Whether to accept it as additive (like P-149) is an open user decision.
+   - If a frozen path ever differs, use a worktree at the manifest commit with the `PYTHONPATH` step (editable install).
 4. **Bit-identity has been shown on one host only** (AMD Ryzen 7 250, WSL2 kernel 6.18.58.1, system Python 3.12.3). It
    has not been tested on another CPU, OS or Python build. The documented environment creation (§1.3) has not been
    run on a clean machine.

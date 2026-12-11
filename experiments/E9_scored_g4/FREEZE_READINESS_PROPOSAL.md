@@ -124,9 +124,9 @@ All five required config values live in the trials file (`run.py:29-38, 97`); th
 - `INFERENCE`: one tour needs well under the 2.0 GB floor, but this is unmeasured until the pilot; the real risk is the
   other project's growth during a 2-3 h tour, which no start-time threshold prevents. Hence the floor (headroom for
   growth) and the per-tour wait (no start consumed).
-- `PROPOSAL` (procedure): launch the pilot and the scored run from a WSL terminal (e.g. `setsid nohup`), not from a
-  Claude Code background shell; `INFERENCE`: this avoids the reaper that stopped two G4 runs. An interruption is still
-  handled by §7.3.
+- `PROPOSAL` (procedure): launch the pilot and the scored run in the foreground of the user's own WSL terminal, not
+  from a Claude Code background shell (corrected 2026-12-11: `setsid nohup` launched from Claude Code was reaped too;
+  see the decision brief). An interruption is still handled by §7.3.
 - `PROPOSAL`: G3's §6.7 cites G2's `MIN_FREE_GB` 2.0 as a free-memory floor; in `E8_scored_g2/run.py:613-615` it is a
   free-**disk** check. The 2.0 GB memory floor above is therefore an `ASSUMPTION` chosen here, not a G2 precedent.
 

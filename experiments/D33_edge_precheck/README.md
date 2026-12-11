@@ -52,8 +52,9 @@ A's gripper deviates up to 1.99 mm from its planned path during the carry (p95 �
    and is the cheapest way to get 3 more observations; decide the G4 allowed set after it.
 2. Add a static stand-clearance gate (e.g. ≥ 10 mm, no hull) to carry compilation for G4/G6, which would exclude
    rank 8 and edge 6 and keep everything else run so far.
-3. D30 validation order: rank 2 (identical margins to a run edge) → rank 3 (needs the downstream branch issue
-   resolved or the planner made branch-aware) → rank 1 (restrict to the 6 start postures with a transit) → rank 4.
+3. D30 validation order: rank 2 (identical margins to a run edge) → rank 3 (its downstream failures are the
+   compiler's 1e-6 end-grasp tolerance, not IK branches — corrected 2026-12-11 by D37/D38; an end atol of 1e-4
+   removes them) → rank 1 (restrict to the 6 start postures with a transit) → rank 4.
    Seeds to be assigned by the user.
 
 ## Limits
