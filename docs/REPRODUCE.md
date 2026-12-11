@@ -195,11 +195,11 @@ The documented command is `python experiments/E8_scored_g2/analyze.py`. Two caut
   Those are committed files.
 - **It checks that the frozen code is unchanged.** It runs `git diff` between the manifest commit `a3e4c98` and HEAD,
   and `git status`, over `run.FROZEN_PATHS`. Those paths include the whole of `src/rubiknetic/cube_logic`.
-  - `INFERENCE` (git not run for this document): at today's HEAD this check probably reports INVALID. In this working
-    copy, `src/rubiknetic/cube_logic/solver.py` (D29, written 2026-12-10) and `facelets.py` have modification times
-    of 2026-12-10, after the G2 freeze.
-  - To confirm: `git diff --name-only a3e4c98 HEAD -- src/rubiknetic/cube_logic`.
-  - For the documented verdict, use a separate worktree at the manifest commit
+  - 2026-12-10: `solver.py` and `facelets.py` had been added to `src/rubiknetic/cube_logic` after the G2 freeze, so
+    this check would have reported INVALID at HEAD. Fixed in `a49d119`: both moved to `src/rubiknetic/cube_solve/`.
+    `git diff --name-only a3e4c98 HEAD -- <every G2 FROZEN_PATHS entry>` is empty at `a49d119` (`FACT`).
+  - Rule for future work: add nothing under a frozen path of a signed-off gate; new modules go in new packages.
+  - If HEAD ever differs on a frozen path, use a separate worktree at the manifest commit
     (`git worktree add ../rubiknetic-g2 a3e4c98`, outside OneDrive). Copy the §1.4 inputs into it and set
     `PYTHONPATH=$PWD/src` so that worktree's package is imported, not the editable install.
 
