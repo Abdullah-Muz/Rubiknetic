@@ -1,0 +1,37 @@
+dev pool_all k 1 {'t20': 8.8227, 'k20': 9.0249, 'pool_all': 8.5194} 20 s
+dev pool_all k 2 {'t20': 8.4972, 'k20': 8.6532, 'pool_all': 8.186} 29 s
+dev pool_all k 3 {'t20': 8.268, 'k20': 8.4494, 'pool_all': 7.9353} 38 s
+dev pool_all k 4 {'t20': 8.1456, 'k20': 8.3264, 'pool_all': 7.8299} 51 s
+dev pool_all k 5 {'t20': 8.1456, 'k20': 8.3264, 'pool_all': 7.8299} 61 s
+dev pool_all k 6 {'t20': 7.906, 'k20': 8.1558, 'pool_all': 7.6599} 72 s
+dev pool_all k 7 {'t20': 7.906, 'k20': 8.1558, 'pool_all': 7.6599} 86 s
+dev pool_all k 8 {'t20': 7.7732, 'k20': 8.0809, 'pool_all': 7.5681} 99 s
+dev t20 k 1 {'t20': 8.8227, 'k20': 9.0249, 'pool_all': 8.5194} 107 s
+dev t20 k 2 {'t20': 8.4972, 'k20': 8.6532, 'pool_all': 8.186} 119 s
+dev t20 k 3 {'t20': 8.268, 'k20': 8.4494, 'pool_all': 7.9353} 128 s
+dev t20 k 4 {'t20': 8.268, 'k20': 8.4494, 'pool_all': 7.9353} 137 s
+dev t20 k 5 {'t20': 7.9685, 'k20': 8.2189, 'pool_all': 7.7211} 148 s
+dev t20 k 6 {'t20': 7.8826, 'k20': 8.1564, 'pool_all': 7.6521} 163 s
+dev t20 k 7 {'t20': 7.8826, 'k20': 8.1564, 'pool_all': 7.6521} 176 s
+dev t20 k 8 {'t20': 7.7576, 'k20': 8.0464, 'pool_all': 7.5655} 193 s
+dev k0 {'first': 11.2632, 't22': 10.6299, 't20': 9.9425, 'k20': 10.0803, 'k20_plus_t20': 9.7968, 'short': 9.5485, 'big_first5': 10.0717, 'big_first20': 9.7097, 'big_first50': 9.5742, 'big_first100': 9.4823, 'pool_all': 9.4621}
+dev ceiling {'first': 8.5444, 't22': 8.0179, 't20': 7.4633, 'k20': 7.7736, 'k20_plus_t20': 7.4451, 'short': 7.2927, 'big_first5': 7.726, 'big_first20': 7.4451, 'big_first50': 7.3617, 'big_first100': 7.3122, 'pool_all': 7.2907} 373 s
+heldout pool_all k 1 {'t20': 8.8884, 'k20': 9.0823, 'pool_all': 8.5584} 19 s
+heldout pool_all k 2 {'t20': 8.4796, 'k20': 8.7613, 'pool_all': 8.2036} 31 s
+heldout pool_all k 3 {'t20': 8.2035, 'k20': 8.4846, 'pool_all': 7.9828} 40 s
+heldout pool_all k 4 {'t20': 8.0916, 'k20': 8.4006, 'pool_all': 7.8786} 49 s
+heldout pool_all k 5 {'t20': 8.0916, 'k20': 8.4006, 'pool_all': 7.8786} 62 s
+heldout pool_all k 6 {'t20': 7.8416, 'k20': 8.1649, 'pool_all': 7.6494} 73 s
+heldout pool_all k 7 {'t20': 7.8416, 'k20': 8.1649, 'pool_all': 7.6494} 84 s
+heldout pool_all k 8 {'t20': 7.7452, 'k20': 8.0933, 'pool_all': 7.5589} 100 s
+heldout t20 k 1 {'t20': 8.8884, 'k20': 9.0823, 'pool_all': 8.5584} 109 s
+heldout t20 k 2 {'t20': 8.4796, 'k20': 8.7613, 'pool_all': 8.2036} 117 s
+heldout t20 k 3 {'t20': 8.2035, 'k20': 8.4846, 'pool_all': 7.9828} 127 s
+heldout t20 k 4 {'t20': 8.2035, 'k20': 8.4846, 'pool_all': 7.9828} 139 s
+heldout t20 k 5 {'t20': 7.9223, 'k20': 8.2672, 'pool_all': 7.723} 150 s
+heldout t20 k 6 {'t20': 7.8337, 'k20': 8.1929, 'pool_all': 7.6579} 161 s
+heldout t20 k 7 {'t20': 7.8337, 'k20': 8.1929, 'pool_all': 7.6579} 177 s
+heldout t20 k 8 {'t20': 7.7504, 'k20': 8.1174, 'pool_all': 7.583} 190 s
+heldout k0 {'first': 11.4214, 't22': 10.7966, 't20': 9.99, 'k20': 10.2392, 'k20_plus_t20': 9.8606, 'short': 9.5524, 'big_first5': 10.1166, 'big_first20': 9.7226, 'big_first50': 9.518, 'big_first100': 9.4828, 'pool_all': 9.4783}
+heldout ceiling {'first': 8.6115, 't22': 8.0961, 't20': 7.4588, 'k20': 7.7834, 'k20_plus_t20': 7.423, 'short': 7.2672, 'big_first5': 7.6647, 'big_first20': 7.4289, 'big_first50': 7.2966, 'big_first100': 7.2698, 'pool_all': 7.2672} 380 s
+done 753.9 s; peak 59.6 MB

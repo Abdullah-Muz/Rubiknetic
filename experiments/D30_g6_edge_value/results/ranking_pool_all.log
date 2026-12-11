@@ -1,0 +1,12 @@
+scrambles 40 candidates 752 policy pool_all
+ceiling top-M done 204.9
+k=0 {'k': 0, 'added': None, 'wall_h_mean': 9.4621, 'handoffs_mean': 47.15, 'reorients_mean': 18.4, 'moves_mean': 20.175}
+k=1 single {'k': 1, 'added': ['handoff', 'B', 'COAX-c1:n+x:y+y', 'A', 'COAX-p97:n-x:y+y'], 'wall_h_mean': 8.5194, 'handoffs_mean': 43.15, 'reorients_mean': 13.35, 'moves_mean': 20.175} step 272 s
+k=2 single {'k': 2, 'added': ['handoff', 'A', 'COAX-p97:n-y:y+z', 'B', 'COAX-c1:n+x:y+y'], 'wall_h_mean': 8.186, 'handoffs_mean': 42.4, 'reorients_mean': 11.025, 'moves_mean': 20.075} step 271 s
+k=3 single {'k': 3, 'added': ['reorient', 'A', 'COAX-p97:n-x:y+y', 'COAX-p97:n-y:y+z'], 'wall_h_mean': 7.9353, 'handoffs_mean': 40.05, 'reorients_mean': 11.0, 'moves_mean': 20.05} step 256 s
+k=4 single {'k': 4, 'added': ['reorient', 'A', 'COAX-p97:n+y:y+z', 'COAX-p97:n-y:y+z'], 'wall_h_mean': 7.8299, 'handoffs_mean': 39.4, 'reorients_mean': 10.575, 'moves_mean': 20.1} step 270 s
+k=5 pair {'k': 5, 'added': ['handoff', 'B', 'COAX-c1:n-y:y-z', 'A', 'COAX-p97:n-x:y+y'], 'wall_h_mean': 7.8299, 'handoffs_mean': 39.4, 'reorients_mean': 10.575, 'moves_mean': 20.1} step 266 s
+k=6 pair {'k': 6, 'added': ['reorient', 'B', 'COAX-c1:n+x:y+y', 'COAX-c1:n-y:y-z'], 'wall_h_mean': 7.6599, 'handoffs_mean': 38.95, 'reorients_mean': 9.675, 'moves_mean': 19.875} step 280 s
+k=7 pair {'k': 7, 'added': ['handoff', 'B', 'COAX-c1:n+z:y+x', 'A', 'COAX-p97:n+y:y+z'], 'wall_h_mean': 7.6599, 'handoffs_mean': 38.95, 'reorients_mean': 9.675, 'moves_mean': 19.875} step 312 s
+k=8 pair {'k': 8, 'added': ['reorient', 'B', 'COAX-c1:n+x:y+y', 'COAX-c1:n+z:y+x'], 'wall_h_mean': 7.5681, 'handoffs_mean': 38.95, 'reorients_mean': 8.825, 'moves_mean': 19.85} step 325 s
+done 1888.3 s; peak 70.1 MB
