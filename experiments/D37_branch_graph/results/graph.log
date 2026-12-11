@@ -1,0 +1,4 @@
+[       6 s] init; cached step results: 0 edges: 22
+[       9 s] history plans 267 seeded {"COAX-p97:n-x:y+y": {"postures": 2320, "classes": 15}, "COAX-p97:n+y:y+z": {"postures": 967, "classes": 16}, "COAX-p97:n-y:y+z": {"postures": 1162, "classes": 9}, "COAX-p97:n+z:y-y": {"postures": 760, "classes": 10}}
+[     219 s] expanded N0 dev 0 depth 0 n_hist 650 transits 2 new [] 210 s; classes 50 frontier 49 VmHWM 563 MB MemAvail 10.5 GB
+[     388 s] expanded X0 dev 0 depth 0 n_hist 544 transits 2 new ['Z10', 'N9', 'P16', 'N10'] 169 s; classes 54 frontier 52 VmHWM 563 MB MemAvail 10.5 GB
