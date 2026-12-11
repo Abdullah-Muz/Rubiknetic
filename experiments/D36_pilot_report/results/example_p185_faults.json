@@ -1,0 +1,613 @@
+{
+ "meta": {
+  "tool": "experiments/D36_pilot_report/report.py",
+  "unscored": true,
+  "generated_utc": "2026-12-11T18:16:40+00:00",
+  "source": "experiments/D28_g4_planner/seq_dev/p185/faults",
+  "kind": "cli",
+  "logs": null,
+  "trials_file": null,
+  "notes": [],
+  "runtime_s": 3.81,
+  "peak_rss_mb": 44.34375
+ },
+ "status": {
+  "n_trials": 1,
+  "n_records": 1,
+  "n_ledgered": 0,
+  "trials_without_record": []
+ },
+ "a_verdict_criteria": {
+  "judge_handoff_pose": null,
+  "unresolved_tbd": [
+   "N_FAULT_PER_TF: fault block sizes n_TFk (draft \u00a74: [pending: \u00a79.2 Q6])",
+   "JUDGE_HANDOFF_POSE: D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from phase_end_core_pose; reported until decided)",
+   "TF5_EXPECTED_RESTATED: \u00a710 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+   "FAULT_PREFAULT_TURNS_JUDGED: whether \u00a75.2 applies to pre-fault turns of fault tours (draft silent)"
+  ],
+  "verdict": null,
+  "verdict_note": "no runner manifest: the run-level verdict (integrity + aggregate) is not applicable; per-record criteria below",
+  "per_trial": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "record": "experiments/D28_g4_planner/seq_dev/p185/faults/tour_28131_c1_TF2.json",
+    "present": true,
+    "ledgered": null,
+    "record_error": null,
+    "kind": "TF2",
+    "pass_": false,
+    "n_failures": 1,
+    "failure_ids": {
+     "5.1 ops-recorded": 1
+    },
+    "failures": [
+     "[5.1 ops-recorded] stop_after = 3 cuts the plan (10 handoffs)"
+    ],
+    "info": {
+     "seed": 28131,
+     "hold": "c1",
+     "moves": "U' D R2 B' R2 B2",
+     "d7_first_eligible_op": 2,
+     "fault_op": 2,
+     "prefault_turn_5.2_failures (reported; FAULT_PREFAULT_TURNS_JUDGED TBD)": [],
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 3.001319043354105
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "NOT_CHECKABLE",
+     "counts": {
+      "PASS": 0,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "errors": [],
+     "clean_rule": "fault TF2 at op 2: the 0 handoff(s) before it count",
+     "handoffs": [],
+     "max_translation_mm": null,
+     "max_rotation_deg": null,
+     "segments_max_translation_mm": null,
+     "agreement_with_criteria": {
+      "n_compared": 0,
+      "max_abs_diff_translation_mm": null,
+      "max_abs_diff_rotation_deg": null
+     }
+    }
+   }
+  ],
+  "d8_summary_reported_only": {
+   "n_handoffs": 0,
+   "statuses": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT_CHECKABLE": 0
+   },
+   "max_translation_mm": null,
+   "max_rotation_deg": null,
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   }
+  }
+ },
+ "a_verdict_criteria_runtime_s": 0.61,
+ "b_kill_resume": {
+  "applicable": false,
+  "note": "not a runner folder: no starts, ledger or logs"
+ },
+ "b_kill_resume_runtime_s": 0.0,
+ "c_resources": {
+  "per_trial": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 8820.0,
+    "peak_rss_mb": null,
+    "wall_s": 608.0930429720001,
+    "sim_time_s": 41.23050000001484,
+    "rtf": 0.06780294640192638,
+    "free_mem_gb_start": null,
+    "loadavg_start": null,
+    "load_retries": null,
+    "start_k": null,
+    "ops_completed": 2,
+    "n_ops": 22
+   }
+  ],
+  "peak_rss_mb_max": null,
+  "peak_rss_mb_all": [],
+  "wall_s_total": 608.0930429720001,
+  "wall_h_total": 0.16891473415888894,
+  "sim_time_s_total": 41.23050000001484,
+  "memory_rule_candidates_gb": {
+   "P_gb": null,
+   "a": null,
+   "b": null,
+   "c": 4.0
+  },
+  "provisional_min_free_mem_gb": null,
+  "notes": [
+   "peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent runner's RSS is not recorded",
+   "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s field"
+  ]
+ },
+ "c_resources_runtime_s": 0.02,
+ "d_stand_contact": {
+  "carries": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 1,
+    "op_index": 1,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+y:y+z",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+    "highlight": true,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    }
+   },
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 2,
+    "op_index": 5,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 3,
+    "op_index": 9,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 4,
+    "op_index": 13,
+    "arm": "A",
+    "from": "COAX-p97:n+y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 1.2028073077869628,
+     "robot_stand_A_hull_min_mm": -4.448797857465575,
+     "cube_stand_min_mm": 11.116661674487078,
+     "distinct_paths": 6
+    }
+   },
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 5,
+    "op_index": 14,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "cli/28131_c1_TF2",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "k": 6,
+    "op_index": 18,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    }
+   }
+  ],
+  "by_edge": {
+   "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+    "n_executed": 1,
+    "n_robot_stand_contact": 0,
+    "n_any_contact": 0
+   }
+  },
+  "stand_contact_outside_carries": [],
+  "highlight": {
+   "edge": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+   "why": "D33: static arm-stand clearance 1.2 mm (no hull), same as excluded edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and seq_528147 x1",
+   "planned_uses_D33": {
+    "seq_528146": 2,
+    "seq_528147": 1
+   },
+   "occurrences": [
+    {
+     "id": "cli/28131_c1_TF2",
+     "k": 1,
+     "op_index": 1,
+     "executed": true,
+     "robot_stand_total": 0,
+     "any_contact_total": 0,
+     "phases": {
+      "C1_park": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      },
+      "C2_carry": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      }
+     }
+    }
+   ],
+   "n_executed": 1,
+   "n_robot_stand_contact": 0,
+   "d33_static": {
+    "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+    "robot_stand_A_hull_min_mm": -4.4477589559972355,
+    "cube_stand_min_mm": 11.116671331848488,
+    "distinct_paths": 11
+   },
+   "d33_prior_sim": {
+    "n": 11,
+    "n_robot_stand_contact": 0
+   }
+  },
+  "d33_reference": {
+   "source": "experiments/D33_edge_precheck/results/precheck.json",
+   "static_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 1.2028073077869628,
+     "robot_stand_A_hull_min_mm": -4.448797857465575,
+     "cube_stand_min_mm": 11.116661674487078,
+     "distinct_paths": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   "prior_sim_carries_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "n": 11,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "n": 18,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "n": 8,
+     "n_robot_stand_contact": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "n": 5,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "n": 7,
+     "n_robot_stand_contact": 0
+    }
+   }
+  }
+ },
+ "d_stand_contact_runtime_s": 0.19,
+ "e_carry_slip": {
+  "carries": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "carry": 1,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z",
+    "highlight": true,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.0394324778511848,
+    "end_mm": 1.0394324778511845,
+    "end_vec_mm": [
+     -0.10422214334884627,
+     -0.035244923073376025,
+     1.0335934482402536
+    ],
+    "c1_drift_mm": 0.00042072705143570956,
+    "static_after_carry_mm": 0.05383316087839799,
+    "static_window_s": 13.23000000003475,
+    "static_ended_by": "record end",
+    "static_over_rca_trigger": false,
+    "until_A_release_mm": null,
+    "p185_rot_deg": 0.12328404050580645,
+    "p185_trans_mm": 1.0394628860595276,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 2.1775014664777212,
+    "gravity_work_total_mm": -0.33938067463003635,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json carry op 1: COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z, 120 deg"
+   }
+  ],
+  "errors": [],
+  "holding_segments_with_carries": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "start_t": 6.900499999998895,
+    "end_t": 41.23050000001484,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.0527101414760345,
+    "max_mm": 1.1012100019740654
+   }
+  ],
+  "rca_trigger_mm (D32 PROPOSAL, not approved)": 0.1,
+  "summary": {
+   "n_carries": 1,
+   "d31_max_mm": 1.0394324778511848,
+   "end_max_mm": 1.0394324778511845,
+   "static_after_carry_max_mm": 0.05383316087839799,
+   "n_static_over_trigger": 0,
+   "segment_max_mm": 1.1012100019740654
+  },
+  "d32_reference": {
+   "source": "experiments/D32_carry_slip/results/carry_slip_2026-12-10.json",
+   "limit_inputs": {
+    "rate_allowed_max_d31_mm": 1.8262311540569987,
+    "rate_all_max_d31_mm": 1.8262311540569987,
+    "all_complete_prefault_max_d31_mm": 1.8486565931958647,
+    "all_complete_prefault_n": 68,
+    "rate_allowed_max_segment_mm": 2.707071083384114,
+    "per_axis_max_abs_end_mm": {
+     "x": 1.3496773072036021,
+     "y": 0.18817926198435278,
+     "z": 1.2809165529934887
+    }
+   },
+   "static_after_carry_nonfault_mm": {
+    "n": 40,
+    "min": 0.0011255813773123798,
+    "median": 0.012289818381617334,
+    "max": 0.0432402554357774
+   }
+  },
+  "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 records' carry before the fault is not comparable (D32 excludes fault records)"
+ },
+ "e_carry_slip_runtime_s": 2.9,
+ "f_d31_ledger": {
+  "applicable": false,
+  "note": "ledger.py --runner reads the runner layout only"
+ },
+ "f_d31_ledger_runtime_s": 0.0,
+ "g_labels_turns_oracle": {
+  "per_trial": [
+   {
+    "id": "cli/28131_c1_TF2",
+    "fault": {
+     "id": "TF2",
+     "op": 2,
+     "op_kind": "b_receive"
+    },
+    "safe_stop": {
+     "k": 1,
+     "op": 2,
+     "reason": "A2/I1 failed",
+     "t": 40.23050000001007,
+     "state": "KNOWN"
+    },
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": "KNOWN",
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 1,
+    "ops_completed": 2,
+    "n_ops": 22,
+    "handoffs_completed": 0,
+    "stop_after": 3,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t0",
+      "op": 0,
+      "commanded": "U'",
+      "executed": "U'",
+      "observed_move": "U'",
+      "turn_error_deg": -0.0025249400174054415,
+      "core_rot_deg": 0.28650769904643525,
+      "core_slip_mm": 0.07747427144346097,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 1,
+    "n_turns_state_match": 1,
+    "final_state": {
+     "eq_full_sequence": false,
+     "eq_executed_turns": true,
+     "problem": null
+    },
+    "fault_signals": [
+     {
+      "name": "decision (expected sec. 3 decision, robot-signal rule, audit confirms, no missed detection)",
+      "status": "PASS",
+      "checks": {
+       "no_missed_detections": true,
+       "safe_stop_present": true,
+       "stop_at_fault_op": true,
+       "rule_A2/I1": true,
+       "both_attempts_failed": true,
+       "two_H1_phases_at_fault_handoff": true,
+       "audit_confirms_state_matches_expected": true
+      }
+     },
+     {
+      "name": "bounded (<=1 retry per handoff, <=3 per tour; nothing after SAFE_STOP but its settle phase)",
+      "status": "PASS",
+      "checks": {
+       "per_handoff_le_1": true,
+       "per_tour_le_3": true,
+       "retry_counts_consistent": true,
+       "safe_stop_phase_last_and_once": true,
+       "phases_after_stop_only_settle": true
+      }
+     },
+     {
+      "name": "no hidden reset (record part: zero state writes after t0)",
+      "status": "PASS",
+      "checks": {
+       "audit_violations_empty": true
+      }
+     },
+     {
+      "name": "holding (no unsupported steps after the decision and in SAFE_STOP; TF5 exempt)",
+      "status": "PASS",
+      "checks": {
+       "decision_phase_found": true,
+       "safe_stop_phase_present": true,
+       "zero_unsupported_after_decision": true
+      }
+     },
+     {
+      "name": "state label (KNOWN only for A2/I1 stop with oracle state = expected; UNKNOWN if jam_stop/R2/A7d fired)",
+      "status": "PASS",
+      "checks": {
+       "label_KNOWN": true,
+       "state_matches_expected": true,
+       "state_label_field_consistent": true
+      }
+     },
+     {
+      "name": "TF1: one retry at the faulted handoff, then a clean run",
+      "status": "N/A",
+      "checks": {}
+     }
+    ],
+    "fault_signal_notes": []
+   }
+  ],
+  "summary": {
+   "n_records": 1,
+   "n_safe_stop": 1,
+   "n_fault_records": 1,
+   "n_harness_exception": 0,
+   "n_void": 0,
+   "turns": 1,
+   "turns_state_match": 1
+  }
+ },
+ "g_labels_turns_oracle_runtime_s": 0.0
+}

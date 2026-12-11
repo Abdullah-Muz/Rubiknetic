@@ -1,0 +1,384 @@
+"""Tests of experiments/D36_pilot_report/report.py (run from the repo root, WSL):
+
+    python -m pytest -q -p no:cacheprovider experiments/D36_pilot_report/test_report.py
+
+Real records: the committed P-185 seq_tour records (experiments/D28_g4_planner/seq_dev/p185/regress and /faults).
+Synthetic runner folder: built in this folder (_fixture_tmp/, removed afterwards) by E9_scored_g4/run.py's OWN
+execute() (in_process=True, the unit-test path run.py provides) with a stand-in executor that returns those committed
+P-185 records and their arrays instead of simulating. Start 1 is killed by run.py's own stop mechanism at
+--stop-point after_link (record linked, no ledger line, temporary hard link left), exactly as run_pilot.sh does; start
+2 resumes (orphan moved, ledger reconciled, a fake leftover worker 'stopped'). Logs are written in the format of
+run.py's prints plus run_pilot.sh's 'startN exit X' lines (synthetic text). No physics, no MuJoCo.
+"""
+from __future__ import annotations
+
+import sys
+
+sys.dont_write_bytecode = True
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pytest  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import report as RP  # noqa: E402
+
+REPO = RP.REPO
+P185 = REPO / "experiments" / "D28_g4_planner" / "seq_dev" / "p185"
+COMPILED = "experiments/D28_g4_planner/results/compiled"
+FAKE_PID = 2 ** 31 - 2           # above Linux PID_MAX_LIMIT (2^22): never a real process
+
+TRIALS = [  # (trial, source record): the committed P-185 records' own seeds, holds, plans, sequences
+    ({"exp": "D10", "tid": "s28129", "seed": 28129, "hold": "straddle", "sequence": "U R' B' D2 U F",
+      "plan": f"{COMPILED}/dev/seq_178046.json", "fault": None, "fault_op": None, "scored": False,
+      "draw_seed": 178046, "r": 0}, P185 / "regress" / "tour_28129_straddle.json"),
+    ({"exp": "D10", "tid": "s28131", "seed": 28131, "hold": "c1", "sequence": "U' D R2 B' R2 B2",
+      "plan": f"{COMPILED}/dev/seq_178000.json", "fault": "TF2", "fault_op": 2, "scored": False,
+      "draw_seed": 178000, "r": 0}, P185 / "faults" / "tour_28131_c1_TF2.json"),
+    ({"exp": "D10", "tid": "s29899", "seed": 29899, "hold": "c1", "sequence": "U L R D B F",
+      "plan": f"{COMPILED}/d22_tour.json", "fault": None, "fault_op": None, "scored": False,
+      "draw_seed": 529899, "r": 0}, P185 / "regress" / "tour_29899_c1.json"),
+]
+SRC = {t["tid"]: p for t, p in TRIALS}
+CONFIG = {"min_free_mem_gb": 2.0, "min_free_disk_gb": 5.0, "void_policy": "fail",
+          "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},
+          "seed_ranges": [[28129, 29899]], "workers": 1}
+
+
+class KillSim(Exception):
+    """Stands in for os._exit(3) at run.py's --stop-point."""
+
+
+class StandInExecutor:
+    """Returns a committed P-185 record and its arrays (no simulation)."""
+
+    @staticmethod
+    def reset_phase():
+        pass
+
+    @staticmethod
+    def simulation_started():
+        return True
+
+    @staticmethod
+    def run_tour(trial, scored_seeds):
+        src = SRC[trial["tid"]]
+        rec = json.loads(src.read_text(encoding="utf-8"))
+        arrays = {}
+        for name in ("trace", "signals"):
+            p = src.with_name(src.name.replace("tour_", f"{name}_").replace(".json", ".npz"))
+            with np.load(p, allow_pickle=False) as z:
+                arrays[name] = {k: np.array(z[k]) for k in z.files}
+        return rec, arrays
+
+    @staticmethod
+    def teardown():
+        pass
+
+
+def build_fixture(root: Path, resume: bool) -> Path:
+    """root/trials.json, root/run/results (run.py layout), root/logs/start*.log. Returns the results folder."""
+    R = RP.mod("run")
+    out = root / "run" / "results"
+    logs = root / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    (root / "run").mkdir(parents=True, exist_ok=True)
+    trials = [dict(t) for t, _ in TRIALS]
+    (root / "trials.json").write_text(json.dumps({"mode": "smoke", "config": CONFIG, "skipped_draws": [],
+                                                  "trials": trials}, indent=1), encoding="utf-8")
+    hashes = {t["plan"]: hashlib.sha256((REPO / t["plan"]).read_bytes()).hexdigest() for t in trials}
+    doc = {"mode": "smoke", "config": CONFIG, "skipped_draws": [],
+           "trials": [{**t, "plan_sha256": hashes[t["plan"]]} for t in trials], "plan_hashes": hashes}
+    head = RP._git_ro("rev-parse", "HEAD")
+    env = {"mujoco": "stand-in", "numpy": np.__version__, "scipy": "stand-in", "python": "stand-in", "cpu": "stand-in"}
+    kw = dict(executor=StandInExecutor, arts=dict(hashes), check_git=False, in_process=True,
+              mem_available=lambda: 12.0)
+
+    def kill():
+        raise KillSim()
+    if not (out / "MANIFEST.json").exists():
+        lines: list[str] = []
+        with pytest.raises(KillSim):
+            R.execute(out, doc, head + "+smoke", env, head, log=lines.append, stop_after=1, stop_point="after_link",
+                      kill=kill, find_workers=lambda o: [], **kw)
+        (logs / "start1.log").write_text("\n".join(lines + ["start1 exit 3"]) + "\n", encoding="utf-8")
+    if resume:
+        lines = []
+        n = R.execute(out, doc, head + "+smoke", env, head, log=lines.append,
+                      find_workers=lambda o: [{"pid": FAKE_PID, "cmdline": "stand-in leftover worker"}], **kw)
+        lines.append(f"complete: {n} records written this start in 1 s")
+        (logs / "start2.log").write_text("\n".join(lines + ["start2 exit 0"]) + "\n", encoding="utf-8")
+        (logs / "PILOT_DONE").write_text("DONE\n", encoding="utf-8")
+    return out
+
+
+def snapshot(root: Path) -> dict:
+    return {str(p.relative_to(root)): (p.stat().st_size, p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest())
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture(scope="module")
+def fixture_root():
+    base = HERE / "_fixture_tmp"
+    base.mkdir(exist_ok=True)
+    root = Path(tempfile.mkdtemp(prefix="run_", dir=base))
+    yield root
+    shutil.rmtree(base, ignore_errors=True)
+
+
+@pytest.fixture(scope="module")
+def partial(fixture_root):
+    """Report on the folder after start 1 only (killed after linking the first record)."""
+    out = build_fixture(fixture_root, resume=False)
+    before = snapshot(fixture_root)
+    rep = RP.build_report(out, name=f"_test_partial_{os.getpid()}", ledger=True, carry_slip=True)
+    after = snapshot(fixture_root)
+    yield rep, before, after
+    (RP.RESULTS / f"_test_partial_{os.getpid()}_d31_ledger.json").unlink(missing_ok=True)
+
+
+@pytest.fixture(scope="module")
+def resumed(partial, fixture_root):
+    out = build_fixture(fixture_root, resume=True)
+    before = snapshot(fixture_root)
+    name = f"_test_resumed_{os.getpid()}"
+    rep = RP.build_report(out, name=name, ledger=True, carry_slip=True)
+    after = snapshot(fixture_root)
+    yield rep, before, after
+    (RP.RESULTS / f"{name}_d31_ledger.json").unlink(missing_ok=True)
+
+
+@pytest.fixture(scope="module")
+def cli_regress():
+    return RP.build_report(P185 / "regress", name="_test_cli", ledger=False)
+
+
+@pytest.fixture(scope="module")
+def cli_fault():
+    return RP.build_report(P185 / "faults", name="_test_cli_f", ledger=False)
+
+
+def _no_errors(rep):
+    return [k for k, v in rep.items() if isinstance(v, dict) and "error" in v]
+
+
+# ---- real committed records (seq_tour command-line layout) ----------------------------------------------------------
+def test_cli_regress_runs_all_sections(cli_regress):
+    assert cli_regress["meta"]["kind"] == "cli"
+    assert _no_errors(cli_regress) == []
+    assert cli_regress["status"]["n_records"] == 2
+
+
+def test_cli_criteria_flag_the_prefix_runs(cli_regress):
+    per = {r["id"]: r for r in cli_regress["a_verdict_criteria"]["per_trial"]}
+    r = per["cli/28129_straddle"]
+    assert r["kind"] == "clean" and r["pass_"] is False          # a stop_after prefix run cannot pass a full tour
+    assert r["failure_ids"].get("5.1 ops-recorded") and r["failure_ids"].get("5.4 ops-completed")
+    assert not any(k.startswith("5.2") or k.startswith("5.3") for k in r["failure_ids"])
+
+
+def test_cli_d8_reported_only_and_agrees_with_criteria(cli_regress):
+    a = cli_regress["a_verdict_criteria"]
+    assert a["judge_handoff_pose"] is None
+    for r in a["per_trial"]:
+        d8 = r["d8_reported_only"]
+        assert d8["counts"]["NOT_CHECKABLE"] == 0                  # P-185 pose field present: rotation computable
+        ag = d8["agreement_with_criteria"]
+        assert ag["n_compared"] == len(d8["handoffs"]) > 0
+        assert ag["max_abs_diff_translation_mm"] < 1e-9 and ag["max_abs_diff_rotation_deg"] < 1e-6
+
+
+def test_cli_carry_slip_matches_committed_d32(cli_regress, cli_fault):
+    d32 = json.loads(RP.D32_RESULTS.read_text(encoding="utf-8"))
+    want = {(Path(c["file"]).stem, c["carry"]): c["d31_mm"] for c in d32["carries"] if "/p185/" in c["file"]}
+    got = {}
+    for rep in (cli_regress, cli_fault):
+        for c in rep["e_carry_slip"]["carries"]:
+            got[("tour_" + c["id"].split("/", 1)[1], c["carry"])] = c["d31_mm"]
+    assert set(got) == set(want) and len(want) == 4
+    for k in want:
+        assert abs(got[k] - want[k]) < 1e-9
+
+
+def test_cli_stand_contacts_join_plan_edges(cli_regress):
+    d = cli_regress["d_stand_contact"]
+    rows = [r for r in d["carries"] if r["id"] == "cli/28129_straddle"]
+    assert [r["executed"] for r in rows] == [True, True, False]   # 2 of 3 planned carries before stop_after
+    assert all(r["robot_stand_total"] == 0 for r in rows)
+    assert rows[0]["edge_key"] == "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y"
+    assert abs(rows[0]["d33_static"]["robot_stand_A_no_hull_min_mm"] - 35.18) < 0.01   # D33 README: 35.2 mm
+    hl = d["highlight"]
+    assert hl["d33_prior_sim"] == {"n": 11, "n_robot_stand_contact": 0}                # D33 README: 0/11
+    assert abs(hl["d33_static"]["robot_stand_A_no_hull_min_mm"] - 0.87) < 0.01
+
+
+def test_cli_turns_vs_oracle(cli_regress):
+    g = cli_regress["g_labels_turns_oracle"]
+    assert g["summary"]["turns"] == 6 and g["summary"]["turns_state_match"] == 6
+    for r in g["per_trial"]:
+        assert r["final_state"]["eq_executed_turns"] is True and r["final_state"]["eq_full_sequence"] is False
+
+
+def test_cli_fault_record_labels(cli_fault):
+    g = cli_fault["g_labels_turns_oracle"]["per_trial"][0]
+    assert g["fault"]["id"] == "TF2" and g["safe_stop"]["reason"] == "A2/I1 failed"
+    assert isinstance(g["fault_signals"], list) and len(g["fault_signals"]) == 6
+    a = cli_fault["a_verdict_criteria"]["per_trial"][0]
+    assert a["kind"] == "TF2"
+
+
+# ---- synthetic runner folder: partial (after the deliberate kill) ---------------------------------------------------
+def test_partial_runs_without_crash_and_reads_only(partial):
+    rep, before, after = partial
+    assert rep["meta"]["kind"] == "runner"
+    assert _no_errors(rep) == []
+    assert before == after                                         # nothing written, nothing touched
+    assert rep["status"]["n_records"] == 1 and rep["status"]["n_ledgered"] == 0
+
+
+def test_partial_verdict_reports_in_flight_state(partial):
+    rep, _, _ = partial
+    v = rep["a_verdict_criteria"]["verdict"]
+    assert v["status"] == "INVALID"                                # record without ledger line + temporary file
+    probs = " ".join(p for p in v["integrity"]["problems"] if isinstance(p, str))
+    assert "has no ledger line" in probs and "temporary file at verdict time" in probs
+    b = rep["b_kill_resume"]
+    assert b["n_starts"] == 1 and b["records_without_ledger_line"] == ["D10/s28129"]
+    pr = b["runner_checks_now"]["plan_resume_if_resumed_now"]
+    assert [r["key"] for r in pr["reconciled"]] == [["D10", "s28129"]]
+    assert [o["path"] for o in pr["orphans"]] == ["D10/.s28129.json.tmp"]
+    assert b["logs"]["files"][0]["exit"] == 3 and b["logs"]["files"][0]["records"] == []
+    assert b["logs"]["pilot_done"] is False
+
+
+def test_partial_ledger_reads_unledgered_record_without_ledger_file(partial):
+    """FACT (D31 ledger.py read_runner): it skips unledgered records only when LEDGER.txt exists. After the deliberate
+    kill at after_link no ledger line was ever written, so the record is read; the report warns."""
+    f = partial[0]["f_d31_ledger"]
+    assert f["runners"][0]["records"] == 1 and f["runners"][0]["skipped"] == []
+    assert f["warnings"] and "D10/s28129" in f["warnings"][0]
+
+
+# ---- synthetic runner folder: resumed and complete ------------------------------------------------------------------
+def test_resumed_reads_only_and_no_errors(resumed):
+    rep, before, after = resumed
+    assert _no_errors(rep) == []
+    assert before == after
+    assert rep["status"]["n_records"] == 3 and rep["status"]["n_ledgered"] == 3
+
+
+def test_resume_reconciled_not_rerun(resumed):
+    b = resumed[0]["b_kill_resume"]
+    assert b["n_starts"] == 2
+    (x,) = b["interrupted_trials"]
+    assert x["key"] == "D10/s28129" and x["reconciled_at_start"] == 2 and x["record_start_k"] == 1
+    assert x["written_by_earlier_start"] and x["in_present_list_of_resume"]
+    assert x["re_run_on_resume"] is False and x["RECORD_log_lines"] == []
+    assert x["ledger_line"] == {"start": 2, "reconciled": True} and x["ledger_sha_equals_reconciled_sha"]
+    assert x["resume_todo_line"]["todo"] == 2 and x["resume_todo_line"]["of"] == 3
+    (o,) = x["orphans_of_this_key"]
+    assert o["moved_to"] == "_interrupted/k2__D10__.s28129.json.tmp" and o["sha_equals_record"] is True
+    assert b["interrupted_dir"] == ["k2__D10__.s28129.json.tmp"]
+    assert b["workers_stopped_total"] == 1
+    rc = b["runner_checks_now"]
+    assert rc["ledger_problems"] == [] and rc["ledger_hash_problems"] == [] and rc["foreign_files"] == []
+    assert rc["plan_resume_if_resumed_now"]["reconciled"] == [] and rc["plan_resume_if_resumed_now"]["orphans"] == []
+    fz = b["frozen_paths"]
+    assert fz["runner_resume_check"] == "passed at starts [2]" and fz["refusals_in_logs"] == []
+    assert all(v == [] for v in fz["diff_by_head"].values())
+
+
+def test_resumed_verdict_and_criteria(resumed):
+    a = resumed[0]["a_verdict_criteria"]
+    v = a["verdict"]
+    assert v["integrity"]["status"] is None and v["status"] == "NOT PASSED"   # integrity holds; prefix tours fail
+    assert v["final"] is False and v["final_note"].startswith("smoke run")
+    per = {r["id"]: r for r in a["per_trial"]}
+    assert per["D10/s28131"]["kind"] == "TF2" and per["D10/s28129"]["kind"] == "clean"
+    assert all(r["ledgered"] for r in per.values())
+
+
+def test_resumed_resources_and_memory_rule(resumed):
+    c = resumed[0]["c_resources"]
+    pk = c["peak_rss_mb_max"]
+    assert pk is not None and pk > 0
+    assert c["memory_rule_candidates_gb"]["a"] == RP.memory_rule(pk)["a"]
+    sims = {r["id"]: r["sim_time_s"] for r in c["per_trial"]}
+    assert abs(sims["D10/s28129"] - 191.1054999989369) < 1e-9     # P-185 field carried through the runner
+
+
+def test_resumed_ledger_includes_runner_source(resumed):
+    f = resumed[0]["f_d31_ledger"]
+    assert f["runners"][0]["records"] == 3 and f["runners"][0]["skipped"] == []
+    assert any(r["source"] == "D10_pilot" for r in f["rows_with_source"])
+    assert (RP.RESULTS / Path(f["output"]).name).exists()
+
+
+def test_resumed_carry_slip_runner_naming(resumed):
+    e = resumed[0]["e_carry_slip"]
+    assert e["errors"] == [] and e["summary"]["n_carries"] == 4
+    d = {(c["id"], c["carry"]): c["d31_mm"] for c in e["carries"]}
+    assert abs(d[("D10/s28129", 1)] - 1.311527) < 1e-6
+
+
+def test_markdown_renders(resumed, partial, cli_regress):
+    for rep in (resumed[0], partial[0], cli_regress):
+        md = RP.render_md(rep)
+        assert "## a." in md and "## g." in md and "Section error" not in md
+
+
+# ---- units ----------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("mb,a", [(500, 2.0), (1365.3, 2.0), (1366.4, 2.5), (1536, 2.5), (2048, 3.0), (3000, 4.5)])
+def test_memory_rule(mb, a):
+    assert RP.memory_rule(mb)["a"] == a
+    assert RP.memory_rule(None)["a"] is None
+
+
+def test_output_guard(tmp_path):
+    with pytest.raises(PermissionError):
+        RP._guard_output(tmp_path / "x.json", tmp_path)            # outside results/
+    with pytest.raises(PermissionError):
+        RP._guard_output(RP.PILOT / "x.json", RP.PILOT)
+    RP._guard_output(RP.RESULTS / "x.json", RP.PILOT / "run" / "results")
+
+
+def test_empty_results_dir_no_manifest(fixture_root):
+    d = fixture_root / "empty" / "run" / "results"
+    d.mkdir(parents=True)
+    rep = RP.build_report(d, name="_test_empty", ledger=False, carry_slip=False)
+    assert rep["status"]["n_trials"] == 0
+    assert any("no MANIFEST.json" in n for n in rep["meta"]["notes"])
+    assert RP.render_md(rep)
+
+
+def test_log_parser_refusal_and_interruption(tmp_path):
+    (tmp_path / "start1.log").write_text(
+        "start 1: commit abc+smoke; 6 of 6 trials to run; orphans moved 0; ledger lines reconciled 0; workers stopped 0\n"
+        "RECORD D10/s1 void=False safe_stop=None exception=False\n"
+        "INTERRUPTED after 5 s: MemoryError: x. Resume with the same command.\nstart1 exit 3\n", encoding="utf-8")
+    (tmp_path / "start2.log").write_text("REFUSED: refusing resume:\n  frozen paths differ between the manifest commit "
+                                         "and HEAD: run.py\nstart2 exit 2\n", encoding="utf-8")
+    lg = RP.parse_logs(tmp_path)
+    f1, f2 = lg["files"]
+    assert f1["start_lines"][0]["todo"] == 6 and f1["records"][0]["key"] == "D10/s1" and f1["exit"] == 3
+    assert len(f1["interrupted"]) == 1
+    assert f2["exit"] == 2 and len(f2["refused"]) == 2 and "frozen paths differ" in f2["refused"][1]
+
+
+def test_live_pilot_partial_read_only():
+    """The live D10 pilot folder, if it exists: the report runs on whatever is there and creates nothing in it."""
+    res = RP.DEFAULT_SOURCE
+    if not (res / "MANIFEST.json").exists():
+        pytest.skip("no pilot manifest")
+    rep = RP.build_report(res, name="_test_live", ledger=False, carry_slip=False)
+    assert rep["meta"]["kind"] == "runner"
+    assert not (RP.PILOT / "run" / "verdict_runs").exists()
+    assert not list(RP.PILOT.rglob("__pycache__"))
+    assert rep["status"]["n_trials"] == 6

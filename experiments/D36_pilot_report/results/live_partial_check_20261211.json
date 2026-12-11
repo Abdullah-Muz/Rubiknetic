@@ -1,0 +1,474 @@
+{
+ "meta": {
+  "tool": "experiments/D36_pilot_report/report.py",
+  "unscored": true,
+  "generated_utc": "2026-12-11T18:16:44+00:00",
+  "source": "experiments/E9_scored_g4/pilot_d10/run/results",
+  "kind": "runner",
+  "logs": "experiments/E9_scored_g4/pilot_d10/logs",
+  "trials_file": "experiments/E9_scored_g4/pilot_d10/trials.json",
+  "notes": [],
+  "runtime_s": 18.63,
+  "peak_rss_mb": 73.3203125
+ },
+ "status": {
+  "n_trials": 6,
+  "n_records": 0,
+  "n_ledgered": 0,
+  "trials_without_record": [
+   "D10/s28145",
+   "D10/s28146",
+   "D10/s28147",
+   "D10/s28148",
+   "D10/s28149",
+   "D10/s28150"
+  ]
+ },
+ "a_verdict_criteria": {
+  "judge_handoff_pose": null,
+  "unresolved_tbd": [
+   "N_FAULT_PER_TF: fault block sizes n_TFk (draft \u00a74: [pending: \u00a79.2 Q6])",
+   "JUDGE_HANDOFF_POSE: D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from phase_end_core_pose; reported until decided)",
+   "TF5_EXPECTED_RESTATED: \u00a710 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+   "FAULT_PREFAULT_TURNS_JUDGED: whether \u00a75.2 applies to pre-fault turns of fault tours (draft silent)"
+  ],
+  "verdict": {
+   "gate": "G4",
+   "mode": "smoke",
+   "results": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results",
+   "integrity": {
+    "status": "INCOMPLETE",
+    "problems": [
+     "6 trials without a record: ['D10/s28145', 'D10/s28146', 'D10/s28147', 'D10/s28148', 'D10/s28149', 'D10/s28150']"
+    ]
+   },
+   "runner_frozen": false,
+   "manifest_sha256": "5dd97a645aac7abb6f595e13d7b6f6577215da7e64f40e4d4e2164c48645f6eb",
+   "unresolved": [
+    "N_FAULT_PER_TF: fault block sizes n_TFk (draft \u00a74: [pending: \u00a79.2 Q6])",
+    "JUDGE_HANDOFF_POSE: D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from phase_end_core_pose; reported until decided)",
+    "TF5_EXPECTED_RESTATED: \u00a710 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+    "FAULT_PREFAULT_TURNS_JUDGED: whether \u00a75.2 applies to pre-fault turns of fault tours (draft silent)"
+   ],
+   "final": false,
+   "status": "INCOMPLETE",
+   "problems": [
+    "6 trials without a record: ['D10/s28145', 'D10/s28146', 'D10/s28147', 'D10/s28148', 'D10/s28149', 'D10/s28150']"
+   ],
+   "records": {},
+   "blocks": {},
+   "clean": {
+    "n": 0,
+    "failures": 0,
+    "per_hold": {
+     "c1": 0,
+     "straddle": 0
+    },
+    "registered_n": 20,
+    "registered_per_hold": 10,
+    "failure_rate_upper95": null
+   },
+   "fault_blocks_note": "sizes TBD (N_FAULT_PER_TF); floor n >= 2 per fault",
+   "per_turn_max (G4-1)": {
+    "n_turns": 0,
+    "turn_error_deg": null,
+    "nontarget_drift_deg": null,
+    "pen_cubie_mm": null,
+    "pen_pad_mm": null,
+    "core_slip_mm": null,
+    "core_rot_deg": null,
+    "rollback_rot_deg": null,
+    "ft_tau_z_max_Nm": null,
+    "max_tool_torque_on_layer_Nm": null,
+    "grasp_err_mm": null,
+    "armB_track_err_mm": null,
+    "j7_lag_max_deg": null
+   },
+   "per_handoff (G4-1)": {
+    "n_handoffs": 0,
+    "retries_max": null,
+    "retries_total": 0,
+    "A7d_mean_N_min": null,
+    "pose_change": {
+     "judged": "reported only (JUDGE_HANDOFF_POSE TBD)",
+     "n": 0,
+     "statuses": {
+      "PASS": 0,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "max_translation_mm": null,
+     "max_rotation_deg": null
+    }
+   },
+   "plans": {
+    "excluded": null,
+    "compile_failures": null,
+    "draws": 6,
+    "skipped_draws_listed": 0,
+    "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))"
+   },
+   "throughput (G4-7, reported)": {
+    "n": 0,
+    "rtf_median": null,
+    "wall_s": []
+   },
+   "n_starts": 1,
+   "selfcheck": {
+    "accepted": [],
+    "ignored": []
+   },
+   "unresolved_inputs": [
+    "\u00a77.6 reproducibility re-run: the pre-listed re-run trials are not registered and no identical selfcheck result for this manifest was supplied (--selfcheck)",
+    "\u00a73.3 (3) / P-183 D6: excluded and compile-failure counts not given (--excluded, --compile-failures); the manifest's skipped_draws reasons have no registered vocabulary",
+    "\u00a79.2 Q2: no registered criterion-id -> taxonomy table; failing records' failure_reason is not assigned by this verdict",
+    "\u00a79.2 Q1: the 'stored pass' clause is open; criteria.aggregate compares a stored 'pass' only if a record carries one (none does)"
+   ],
+   "final_note": "smoke run: not a G4 verdict (unscored)"
+  },
+  "verdict_note": "verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict.",
+  "per_trial": [
+   {
+    "id": "D10/s28145",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "D10/s28146",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "D10/s28147",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "D10/s28148",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "D10/s28149",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "D10/s28150",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   }
+  ],
+  "d8_summary_reported_only": {
+   "n_handoffs": 0,
+   "statuses": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT_CHECKABLE": 0
+   },
+   "max_translation_mm": null,
+   "max_rotation_deg": null,
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   }
+  }
+ },
+ "a_verdict_criteria_runtime_s": 1.96,
+ "b_kill_resume": {
+  "applicable": true,
+  "n_starts": 1,
+  "logs": {
+   "logs_dir": "experiments/E9_scored_g4/pilot_d10/logs",
+   "files": [
+    {
+     "file": "start1.log",
+     "start_lines": [
+      {
+       "k": 1,
+       "commit": "4c8a818b4f7d3ab67d9473d2db4cd1ea248ac401+smoke",
+       "todo": 6,
+       "of": 6,
+       "orphans_moved": 0,
+       "reconciled": 0,
+       "workers_stopped": 0
+      }
+     ],
+     "records": [],
+     "exit": null,
+     "interrupted": [],
+     "refused": [],
+     "complete": [],
+     "tracebacks": 0,
+     "warnings": 1,
+     "n_lines": 5
+    }
+   ],
+   "pilot_done": false,
+   "pilot_done_mtime_utc": null
+  },
+  "starts": [
+   {
+    "k": 1,
+    "time": "2026-12-11T17:58:48+00:00",
+    "head": "4c8a818b4f7d3ab67d9473d2db4cd1ea248ac401",
+    "n_present": 0,
+    "present": [],
+    "orphans": [],
+    "reconciled": [],
+    "stopped_workers": [],
+    "free_mem_gb": 13.690570831298828,
+    "loadavg": [
+     1.13916015625,
+     1.70947265625,
+     1.931640625
+    ]
+   }
+  ],
+  "ledger": [],
+  "interrupted_trials": [],
+  "orphans_moved_total": 0,
+  "workers_stopped_total": 0,
+  "interrupted_dir": [],
+  "records_without_ledger_line": [],
+  "runner_checks_now": {
+   "ledger_problems": [],
+   "ledger_hash_problems": [],
+   "foreign_files": [],
+   "orphan_arrays": [],
+   "plan_resume_if_resumed_now": {
+    "orphans": [],
+    "reconciled": [],
+    "problems": []
+   }
+  },
+  "frozen_paths": {
+   "manifest_commit": "4c8a818b4f7d3ab67d9473d2db4cd1ea248ac401+smoke",
+   "n_frozen_paths": 52,
+   "runner_resume_check": "no resume yet",
+   "refusals_in_logs": [],
+   "head_now": "4c8a818b4f7d3ab67d9473d2db4cd1ea248ac401",
+   "diff_by_head": {
+    "4c8a818b4f7d3ab67d9473d2db4cd1ea248ac401": []
+   },
+   "integrity_code_problems_now": []
+  }
+ },
+ "b_kill_resume_runtime_s": 0.89,
+ "c_resources": {
+  "per_trial": [
+   {
+    "id": "D10/s28145",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 8820.0
+   },
+   {
+    "id": "D10/s28146",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 11820.0
+   },
+   {
+    "id": "D10/s28147",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 9945.0
+   },
+   {
+    "id": "D10/s28148",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 10695.0
+   },
+   {
+    "id": "D10/s28149",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 8820.0
+   },
+   {
+    "id": "D10/s28150",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 9570.0
+   }
+  ],
+  "peak_rss_mb_max": null,
+  "peak_rss_mb_all": [],
+  "wall_s_total": null,
+  "wall_h_total": null,
+  "sim_time_s_total": null,
+  "memory_rule_candidates_gb": {
+   "P_gb": null,
+   "a": null,
+   "b": null,
+   "c": 4.0
+  },
+  "provisional_min_free_mem_gb": 2.0,
+  "notes": [
+   "peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent runner's RSS is not recorded",
+   "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s field"
+  ]
+ },
+ "c_resources_runtime_s": 0.09,
+ "d_stand_contact": {
+  "carries": [],
+  "by_edge": {},
+  "stand_contact_outside_carries": [],
+  "highlight": {
+   "edge": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+   "why": "D33: static arm-stand clearance 1.2 mm (no hull), same as excluded edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and seq_528147 x1",
+   "planned_uses_D33": {
+    "seq_528146": 2,
+    "seq_528147": 1
+   },
+   "occurrences": [],
+   "n_executed": 0,
+   "n_robot_stand_contact": 0,
+   "d33_static": {
+    "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+    "robot_stand_A_hull_min_mm": -4.4477589559972355,
+    "cube_stand_min_mm": 11.116671331848488,
+    "distinct_paths": 11
+   },
+   "d33_prior_sim": {
+    "n": 11,
+    "n_robot_stand_contact": 0
+   }
+  },
+  "d33_reference": {
+   "source": "experiments/D33_edge_precheck/results/precheck.json",
+   "static_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 1.2028073077869628,
+     "robot_stand_A_hull_min_mm": -4.448797857465575,
+     "cube_stand_min_mm": 11.116661674487078,
+     "distinct_paths": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   "prior_sim_carries_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "n": 11,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "n": 18,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "n": 8,
+     "n_robot_stand_contact": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "n": 5,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "n": 7,
+     "n_robot_stand_contact": 0
+    }
+   }
+  }
+ },
+ "d_stand_contact_runtime_s": 0.03,
+ "e_carry_slip": {
+  "carries": [],
+  "errors": [],
+  "holding_segments_with_carries": [],
+  "rca_trigger_mm (D32 PROPOSAL, not approved)": 0.1,
+  "summary": {
+   "n_carries": 0,
+   "d31_max_mm": null,
+   "end_max_mm": null,
+   "static_after_carry_max_mm": null,
+   "n_static_over_trigger": 0,
+   "segment_max_mm": null
+  },
+  "d32_reference": {
+   "source": "experiments/D32_carry_slip/results/carry_slip_2026-12-10.json",
+   "limit_inputs": {
+    "rate_allowed_max_d31_mm": 1.8262311540569987,
+    "rate_all_max_d31_mm": 1.8262311540569987,
+    "all_complete_prefault_max_d31_mm": 1.8486565931958647,
+    "all_complete_prefault_n": 68,
+    "rate_allowed_max_segment_mm": 2.707071083384114,
+    "per_axis_max_abs_end_mm": {
+     "x": 1.3496773072036021,
+     "y": 0.18817926198435278,
+     "z": 1.2809165529934887
+    }
+   },
+   "static_after_carry_nonfault_mm": {
+    "n": 40,
+    "min": 0.0011255813773123798,
+    "median": 0.012289818381617334,
+    "max": 0.0432402554357774
+   }
+  },
+  "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 records' carry before the fault is not comparable (D32 excludes fault records)"
+ },
+ "e_carry_slip_runtime_s": 0.08,
+ "f_d31_ledger": {
+  "output": "experiments/D36_pilot_report/results/live_partial_check_20261211_d31_ledger.json",
+  "runtime_s": 15.486391913000261,
+  "runners": [
+   {
+    "source": "D10_pilot",
+    "folder": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results",
+    "ledger_lines": 0,
+    "skipped": [],
+    "records": 0
+   }
+  ],
+  "warnings": [],
+  "rows_with_source": [],
+  "sequence_rows_with_source": [],
+  "n_rows_all_sources": 42,
+  "stdout_tail": "R3in=False\nhandoff   all    D26_dev                                  all recorded edges           n=  84 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.044] R3in=False\nhandoff   all    D28_dev                                  all recorded edges           n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nhandoff   all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n= 284 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.013] R3in=False\nhandoff   all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n= 284 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.013] R3in=False\nreorient  all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\nreorient  all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\nreorient  all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\nreorient  all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\ncarry     all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\ncarry     all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\ncarry     all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\ncarry     all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\nhold      all    G2_scored                                all recorded edges           n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nhold      all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nsequence  G2_scored    n=100 k=0\nsequence  D26_pilot    n=8 k=0\nsequence  D26_dev      n=8 k=0\nsequence  D28_dev      n=2 k=0\nwrote /mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/live_partial_check_20261211_d31_ledger.json\n"
+ },
+ "f_d31_ledger_runtime_s": 15.54,
+ "g_labels_turns_oracle": {
+  "per_trial": [],
+  "summary": {
+   "n_records": 0,
+   "n_safe_stop": 0,
+   "n_fault_records": 0,
+   "n_harness_exception": 0,
+   "n_void": 0,
+   "turns": 0,
+   "turns_state_match": 0
+  }
+ },
+ "g_labels_turns_oracle_runtime_s": 0.0
+}
