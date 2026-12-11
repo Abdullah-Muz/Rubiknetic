@@ -118,7 +118,7 @@ evidence basis; **Unblocks** what the answer releases. "Merged" means that one a
 | 29 | G5-Q3 | Camera set | a) D27's 3 cameras plus views across regrasps, with a 4th camera decided after S3; b) a 4th camera now | **a**: 9/24 held-out states could not be identified at one instant (D27). S3 measures what regrasps recover | G5 S3 |
 | 30 | G5-Q9 | Clean-tour rule for camera actions | a) a camera-triggered REOBSERVE is allowed and reported; a camera-triggered SAFE_STOP fails a clean tour; b) any camera action fails it | **a**: mirrors P-183 D4 | G5 pre-registration |
 | 31 | G5-Q10 | Pass reading | a) zero confident-wrong states, a registered maximum abstention, and zero missed injected faults; b) other | **a**: abstention is safe but must be capped and reported | G5 pre-registration |
-| 32 | G5-Q11 | Location of the facelet validator | a) keep `src/rubiknetic/cube_logic/facelets.py` (exists, `02d101b`, provisional), shared with G6; b) an experiment folder | **a**: written apart from D27 and cross-checked against the geometric model | G5 §7.2 |
+| 32 | G5-Q11 | Location of the facelet validator | a) keep `src/rubiknetic/cube_solve/facelets.py` (exists, `02d101b`, provisional), shared with G6; b) an experiment folder | **a**: written apart from D27 and cross-checked against the geometric model | G5 §7.2 |
 | 33 | G5-Q12 | Evaluation split | a) a large offline classification battery plus a small closed-loop block, sized after the pilots; b) closed-loop only | **a**: offline re-renders are cheap; tours cost hours each | G5 pre-registration |
 | 34 | G5-Q14 | Who sets the visual variation ranges | a) drafted from S2 and approved by you before any held-out render; b) fixed now | **a**: D27's rule (freeze before held-out data) | G5 S2 onward |
 | 35 | **Merged:** G5-Q13, G6-Q7, G4 §11.8; conflict C5 | Seed handling after G4 | a) one tracked seed registry that includes the offline symbolic draws: 178000-178999, 533000-533999, 600000-602999, 699000-699004, 900000-900399. Each gate gets a draw-offset rule checked against it. G5 development reuses D27 29800-29809 and re-simulations of 28128/28129. You assign fresh blocks at each pre-registration; b) per-gate ad hoc, as now | **a**: G4's s + 500000 rule maps trial seeds 100000-102049 into D29's draws, inside G3's training range 100000-209999 (D29 seed note) | G5 S3; G5 and G6 pre-registrations |
@@ -214,7 +214,7 @@ recommendation.
 29. Camera set: **a 3 cameras, 4th decided after S3** / b 4th now
 30. Clean-tour camera rule (REOBSERVE ok, SAFE_STOP fails): **yes** / no
 31. G5 pass = 0 confident-wrong + abstention cap + 0 missed faults: **yes** / no
-32. Validator stays in `cube_logic/facelets.py`: **yes** / no
+32. Validator stays in `cube_solve/facelets.py`: **yes** / no
 33. Offline battery + small closed-loop block: **yes** / no
 34. Variation ranges drafted from S2, approved before held-out: **yes** / no
 35. Seed registry incl. offline draws; G5 development reuse of 29800-29809 and 28128/28129: **yes** / no

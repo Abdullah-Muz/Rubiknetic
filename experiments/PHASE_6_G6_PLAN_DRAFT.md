@@ -7,7 +7,7 @@
   AUTHORISED for design and unscored pilots (P-168), no scored run**.
 - What was done for this draft (all offline, single process, WSL `~/.venvs/rubiknetic`, `OMP_NUM_THREADS=1`; no MuJoCo
   simulation, no compile, no package installed, no existing file modified):
-  1. a bounded two-phase solver, `src/rubiknetic/cube_logic/solver.py`, and its tests,
+  1. a bounded two-phase solver, `src/rubiknetic/cube_solve/solver.py`, and its tests,
      `tests/test_cube_logic_solver.py` (§5);
   2. solver measurements on 100 offline scramble draws (§5.3);
   3. D28 `planner.py` (static kinematics only) run **planner-only** on 50 full solutions per solver setting, with the
@@ -88,7 +88,7 @@ and passes; robustness outside the scramble, camera and pose distribution actual
   The solver here accepts an arbitrary legal state, so REPLAN after a confident camera reading of a legal state is a
   solver call (§8.2); G5 draft §9.4's "in-house bounded search" can be this solver if the user agrees (Q3).
 
-## 5. Solver (`src/rubiknetic/cube_logic/solver.py`)
+## 5. Solver (`src/rubiknetic/cube_solve/solver.py`)
 
 ### 5.1 Method (`FACT`: what the code does)
 - Two-phase reduction: phase 1 to G1 = ⟨U, D, R2, L2, F2, B2⟩, phase 2 to solved within G1; the search continues for

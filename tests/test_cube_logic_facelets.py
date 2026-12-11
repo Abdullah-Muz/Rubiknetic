@@ -1,4 +1,4 @@
-"""Facelet layer of the logical cube (``cube_logic.facelets``).
+"""Facelet layer of the logical cube (``cube_solve.facelets``).
 
 Independence: the reference facelets in these tests are rendered from the
 *geometric* model (``GeometricCube``: integer positions and rotations, no move
@@ -28,7 +28,7 @@ from rubiknetic.cube_logic import (
     random_scramble,
 )
 from rubiknetic.cube_logic.cubie import CORNERS, EDGES
-from rubiknetic.cube_logic.facelets import (
+from rubiknetic.cube_solve.facelets import (
     CENTRE_FACELET,
     CORNER_FACELETS,
     EDGE_FACELETS,

@@ -8,7 +8,7 @@ from rubiknetic.cube_logic.notation import parse, to_string
 from rubiknetic.cube_logic.scramble import random_scramble
 from rubiknetic.cube_logic.cubie import SOLVED
 from rubiknetic.cube_logic.geometric import GeometricCube
-from rubiknetic.cube_logic.solver import solve, solve_many
+from rubiknetic.cube_solve.solver import solve, solve_many
 N, SEED0, K, out = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 HERE = "experiments/D28_g4_planner"
 B, G, start = PL.load("coax"); RUN = PL.run_edges()

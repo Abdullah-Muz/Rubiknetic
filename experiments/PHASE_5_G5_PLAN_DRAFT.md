@@ -192,7 +192,7 @@ audit):
   `HOME_POSITIONS`, `notation.py`), not from D27 code; tests: round trip on random reachable scrambles
   (`random_scramble`), rejection of twisted corners, flipped edges, parity swaps, mirrored corners, duplicated and
   missing cubies (as D27 `selftest.py`).
-- Where it would live (`src/rubiknetic/cube_logic/facelets.py` or an experiment folder) is a code decision for later
+- Where it would live (`src/rubiknetic/cube_solve/facelets.py` or an experiment folder) is a code decision for later
   (§18 Q11); nothing is added now.
 - Additional runtime consistency checks: centre colours consistent with the core orientation implied by the robot
   state; colour counts; agreement with the belief propagated by accepted moves.

@@ -2,7 +2,7 @@
 import json, platform, resource, sys, time
 sys.path.insert(0, "src")
 import numpy as np
-from rubiknetic.cube_logic.solver import tables, solve
+from rubiknetic.cube_solve.solver import tables, solve
 from rubiknetic.cube_logic.cubie import SOLVED
 from rubiknetic.cube_logic.geometric import GeometricCube
 from rubiknetic.cube_logic.notation import to_string

@@ -88,8 +88,8 @@ from typing import Any, Hashable, Mapping, Sequence
 
 import numpy as np
 
-from .cubie import CORNERS, EDGES, CubieCube
-from .notation import FACE_NORMAL, FACES
+from ..cube_logic.cubie import CORNERS, EDGES, CubieCube
+from ..cube_logic.notation import FACE_NORMAL, FACES
 
 # ------------------------------------------------------------------ layout
 

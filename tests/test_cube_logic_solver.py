@@ -1,4 +1,4 @@
-"""Two-phase solver (src/rubiknetic/cube_logic/solver.py; G6 preparation, UNSCORED).
+"""Two-phase solver (src/rubiknetic/cube_solve/solver.py; G6 preparation, UNSCORED).
 
 Every returned solution is checked by applying it, never by trusting the solver: (1) with CubieCube's move
 application, and (2) independently of cubie.py's move tables, with the exact-geometry model (GeometricCube), the
@@ -20,7 +20,7 @@ from rubiknetic.cube_logic.cubie import SOLVED, CubieCube
 from rubiknetic.cube_logic.geometric import GeometricCube
 from rubiknetic.cube_logic.notation import ALL_MOVES, Move, parse, to_string
 from rubiknetic.cube_logic.scramble import random_scramble
-from rubiknetic.cube_logic import solver as S
+from rubiknetic.cube_solve import solver as S
 
 SEED0 = 600000                      # offline test draws (cube_logic.scramble only; not simulation seeds)
 SLOW = pytest.mark.skipif(os.environ.get("RUBIKNETIC_SLOW") != "1", reason="long batch; set RUBIKNETIC_SLOW=1")

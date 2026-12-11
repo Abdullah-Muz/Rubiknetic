@@ -1,0 +1,392 @@
+# Reproducing Rubiknetic's recorded results
+
+**Status (2026-12-10):** groundwork for G7 ([`VALIDATION_PLAN.md`](VALIDATION_PLAN.md) §G7,
+[`../phases/PHASE_7_EVALUATION.md`](../phases/PHASE_7_EVALUATION.md)). This is **not** a G7 pass. It covers the two
+passed gates (G1 for M7, P-95; G2 128/128, P-144) and where the unscored development work since then is kept. Section 7
+lists every command and whether it was run on 2026-12-10. Section 8 lists what still blocks a reproduction on a clean
+machine.
+
+**Labels** (as in `CLAUDE.md`):
+- `FACT`: read from a committed file or record, or measured on 2026-12-10 as stated.
+- `INFERENCE`: a reading of those facts.
+- `PROPOSAL`: a procedure that has not been run.
+- `NOT MEASURED`: no record gives the number.
+
+---
+
+## 1. Environment
+
+### 1.1 Recorded environment (`FACT`)
+Every record and manifest under `experiments/E7_scored_m7/results*` (G1, 504 JSON files) and
+`experiments/E8_scored_g2/results` (G2, 139 JSON files) carries the same environment block:
+
+| Item | Value |
+|---|---|
+| OS | WSL2 Ubuntu 24.04 (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39`) on Windows 11 |
+| CPU | AMD Ryzen 7 250 w/ Radeon 780M Graphics, 16 logical CPUs (G2 records `n_cpu: 16`) |
+| Python | 3.12.3 |
+| MuJoCo | 4.0.1 |
+| NumPy | 2.5.4 |
+| SciPy | 1.18.1 |
+
+RAM visible to WSL on 2026-12-10: 14.8 GB, plus 4 GB swap.
+
+The records name only these four packages. Runners compare them on resume (`ENV_COMPARED`: mujoco, numpy, scipy,
+python, cpu). They do not record pytest or any other package.
+
+### 1.2 Dependency lock (`FACT`)
+- The lock is **`pyproject.toml` + `uv.lock`** (uv lock format revision 5, `requires-python ==3.12.*`).
+- CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) installs with uv **0.13.5** and `uv sync --locked`.
+- There is no `requirements*.txt` and none was added: `uv.lock` is the single source.
+  - `PROPOSAL`: if a pip-only path is ever wanted, generate the file from the lock with
+    `uv export --locked --format requirements-txt`. This was not run.
+
+**The venv the records were produced in, `~/.venvs/rubiknetic` (WSL), inspected read-only on 2026-12-10:**
+- `pyvenv.cfg`: created by uv 0.13.5 from `/usr/bin` (the Ubuntu 24.04 system Python 3.12.3).
+- It has no pip. The packages were listed with `importlib.metadata`.
+- 29 distributions are installed. **They equal the Linux resolution of `uv.lock` exactly.** `colorama` is the one
+  package in the lock that is not installed; the lock lists it for Windows only.
+- `rubiknetic` is an editable install pointing at `file:///mnt/c/dev/Rubiknetic`.
+- Install dates in `site-packages` (`FACT`) and their reading:
+  - 2026-11-12: the core and dev packages.
+  - 2026-11-28: the `rl` group (P-149: `uv sync --locked --group rl --inexact`) and the re-installed editable
+    `rubiknetic`.
+  - `INFERENCE`: the G1 run (2026-11-26) and the G2 run had the core and dev packages only. The RL packages were added
+    afterwards and are not imported by the G1/G2 code paths.
+
+| Group | Packages (pinned in `uv.lock`) | Needed for |
+|---|---|---|
+| core (`[project] dependencies`) | `mujoco==4.0.1` (pulls `mujoco-core`, `mujoco-studio`, `mujoco-studio-wasm` 4.0.1, `glfw` 2.11.0, `pyopengl` 3.1.10, `websockets` 17.4), `numpy==2.5.4`, `scipy==1.18.1` | every simulation, every runner and verdict script, D26–D31 analysis |
+| `dev` (installed by a default `uv sync`) | `pytest==9.2.0` (`iniconfig` 2.3.1, `packaging` 26.3, `pluggy` 1.7.0, `pygments` 2.21.0; `colorama` 0.4.6 on Windows only) | the test suite |
+| `rl` (only with `--group rl`) | `stable-baselines3==2.9.2`, `gymnasium==1.4.0`, `torch==2.15.0+cpu` (CPU index), with `cloudpickle` 3.1.3, `farama-notifications` 0.0.6, `filelock` 4.3.2, `fsspec` 2026.9.0, `jinja2` 3.1.6, `markupsafe` 3.0.4, `mpmath` 1.3.0, `networkx` 3.7, `setuptools` 84.2.1, `sympy` 1.14.0, `typing-extensions` 4.16.0 | G3 only (`experiments/G3_env`, `tests/test_g3_*`) |
+| **not in the lock** | `trimesh` 5.2.1, `pycollada` 0.9.3 (robot G2 mesh conversion); `cascadio` 0.1.1 (gripper STEP measurement); `matplotlib`, `trimesh` and others in some early diagnostics (D3, D4, D5, ER4, ER9 side checks, a G3 plot) | regenerating the robot model (§1.4); old diagnostics. **Not needed for the G1/G2 verdicts or the tests** |
+
+The analysis and verdict scripts for G1, G2 and D31 import only numpy, scipy and the standard library, plus
+repository code.
+
+### 1.3 Creating the environment on a clean machine (`PROPOSAL`; not run, since nothing may be installed)
+Ubuntu 24.04 (native or WSL2). Clone to a path that is **not** inside a OneDrive folder.
+
+```bash
+# uv 0.13.5, the version CI and the existing venv use
+curl -LsSf https://astral.sh/uv/0.13.5/install.sh | sh
+
+cd ~/src/Rubiknetic                   # a clone outside OneDrive
+# core + dev (pytest), from the committed lock, with the system Python 3.12.3 as on the record host
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --python /usr/bin/python3.12
+# only if G3 work is to be reproduced:
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --group rl --python /usr/bin/python3.12
+```
+
+- **Warning:** `uv sync` is exact by default. A later plain `uv sync --locked` against a venv that has the `rl` group
+  **uninstalls** the RL packages. Add `--group rl` (or `--inexact`, as P-149 did) to keep them.
+- Every command below uses `~/.venvs/rubiknetic/bin/python` from the repository root in WSL.
+
+### 1.4 Inputs that are not in the repository (git-ignored; `FACT` from `.gitignore` and the files named)
+| Input | Used by | How to obtain |
+|---|---|---|
+| `third_party_cad/robot/generated/xarm7_g2_1305+.xml` and `_gripper_calibration.json`, the `g2_meshes/*_g2.stl`, and the Menagerie and xarm_ros2 meshes the XML references | every G2 trial; 4 scene tests in `tests/test_scored_g2.py`; the G2 verdict's artifact check | Sources: MuJoCo Menagerie `ufactory_xarm7` (HEAD `370c43965323…`) and xArm-Developer `xarm_ros2` branch `humble` (HEAD `ac736c92b02d…`); BSD-3-Clause © UFACTORY. Steps: convert the G2 `.dae` meshes with `experiments/P2_robot_model/convert_g2_meshes.py` (needs trimesh/pycollada, not locked), then run `experiments/P2_robot_model/build_model.py --revision 1305+`. The exact URLs, revisions and hashes are in `third_party_cad/robot/SOURCES.md`, which is itself git-ignored. The commit hashes also appear in [`../experiments/P2_robot_model/README.md`](../experiments/P2_robot_model/README.md). The UFACTORY G2 STEP files have no licence; they were used for measurements only and must not be redistributed. |
+| `experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz` (magnet near-field table) | every M7 trial with magnets (G1, G2, D26, D28); `tests/test_scored_m7.py::test_counts` | `python experiments/D8_alignment/d8_1b_checks.py --tables-only` rebuilds the nominal 4×2 N35 tables. The D8 README gives about 8 min. Other sizes use `--size TAG --scale S`. |
+| `third_party_cad/*.glb`, `m3_hulls_*.json`, `*.snapshot.*.zip` (GrabCAD cube) | M3 prototype work only (D3) | GrabCAD terms; not redistributable. Not needed for M7, G1 or G2 (`INFERENCE`: no G1/G2 frozen path or artifact names them). |
+
+The G2 manifest (`experiments/E8_scored_g2/results/MANIFEST.json`, key `artifacts`) stores the SHA-256 of 41 files.
+35 of them are these git-ignored inputs; the other 6 are the committed `experiments/D8_alignment/results/d8_1b_checks*.json`.
+Check a rebuilt copy against it (§4.2).
+
+---
+
+## 2. WSL launch rules (from incidents recorded in the project)
+1. **Use a repository path outside OneDrive.** The G1/G2 runners refuse to start if any path they read or write
+   resolves into a folder named `OneDrive…`, or if `rubiknetic` is imported from another checkout (`location_problems`
+   in `E5_scored_m5/run.py` and `E8_scored_g2/run.py`). The working copy is `C:\dev\Rubiknetic`, which is
+   `/mnt/c/dev/Rubiknetic` in WSL. The OneDrive copy is stale.
+2. **Run long jobs in the foreground of your own WSL terminal.** Do not run them in a Claude Code background shell:
+   - D28 lost runs 28131, 28141 and 28129 to Claude Code's memory-pressure reaper (`D28_g4_planner/README.md`, lines
+     198, 236, 326).
+   - The rest of those runs went through from the user's own WSL terminal.
+   - Do not detach with `setsid`/`nohup` either. That is the current rule, although `D26` `turn_dev3` once used
+     `setsid nohup`, and `D28`'s `run_feasibility.sh` says "detached".
+   - A process started from a `wsl ... &` call ends when that call ends (D26 README, line 914).
+3. **From Git Bash, prefix `MSYS_NO_PATHCONV=1`** so `/mnt/...` arguments are not rewritten into Windows paths. Put
+   multi-line logic in a script file rather than inline `bash -c` with escaped `$` variables, for example:
+   `MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/path/to/script.sh`.
+4. **Memory is shared with everything else in WSL and Windows.**
+   - Pilot 4 of G2 had three `OSError: [Errno 12] Cannot allocate memory` while another project ran.
+   - D26's pilot was interrupted once by Windows memory pressure.
+   - The G2 runner refuses to start with less than 2 GB free memory. The G1 runner refuses with less than 3 GB of free
+     disk.
+   - The scored G1 and G2 runs were made with other WSL jobs stopped (P-93; G2 pre-registration §6).
+   - P-185 (2026-12-10) lets other WSL jobs keep running for G4 work.
+
+---
+
+## 3. Test suite
+
+**Collection (`FACT`, 2026-12-10, `pytest --collect-only -q`):** 1,183 tests in 32 files; 16 s wall, 338 MB peak RSS.
+
+| File | Tests | File | Tests | File | Tests |
+|---|---|---|---|---|---|
+| test_cube_logic | 59 | test_g3_residual | 14 | test_m2_harness | 18 |
+| test_cube_logic_facelets | 52 | test_g3_screen | 9 | test_magnets | 9 |
+| test_cube_logic_solver | 73 | test_g3_train | 17 | test_magnets_composite | 17 |
+| test_d12 | 77 | test_g4_criteria | 217 | test_rl_ledger | 27 |
+| test_d26_handoff | 16 | test_g4_fault_analysis | 33 | test_scored_g2 | 63 |
+| test_d28_compile_batch_allowed | 4 | test_g4_frames | 26 | test_scored_g4_runner | 58 |
+| test_d28_seq_tour_static | 14 | test_g4_handoff_pose | 84 | test_scored_harness | 6 |
+| test_edge_profile | 13 | test_g4_selfcheck | 19 | test_scored_m4 | 17 |
+| test_g3_env | 27 | test_g4_verdict | 21 | test_scored_m5 | 83 |
+| test_g3_magnets | 6 | test_m1_physics_smoke | 5 | test_scored_m6 | 45 |
+| test_g3_pilot_analysis | 19 | | | test_scored_m7 | 35 |
+
+**Known test-order issue (`FACT`, `experiments/E9_scored_g4/FREEZE_READINESS_PROPOSAL.md`, addendum 2026-12-10):**
+- A single `pytest tests/` run at `02d101b` gave 12 failed and 11 errors in `test_scored_m7.py`.
+- Cause: when `E8_scored_g2/run.py` has already loaded E7's runner, the cached M4 module is already seed-shifted, and
+  the +7000 seed map is applied twice.
+- The file passes on its own (35/35).
+- It cannot be fixed in place, because the modules involved are frozen G1/G2 paths.
+- **Run `tests/test_scored_m7.py` in its own process.**
+
+Commands (WSL, repository root; one process each):
+```bash
+PY=~/.venvs/rubiknetic/bin/python
+$PY -m pytest tests/test_scored_m7.py                      # G1 runner; own process (order issue)
+G2_REQUIRE_SCENE=1 $PY -m pytest -rs tests/test_scored_g2.py   # G2; own process; needs third_party_cad (§1.4)
+$PY -m pytest -rs tests/test_g3_residual.py tests/test_g3_env.py   # own process, as CI; needs the rl group
+$PY -m pytest --ignore=tests/test_scored_m7.py --ignore=tests/test_scored_g2.py \
+              --ignore=tests/test_g3_residual.py --ignore=tests/test_g3_env.py
+```
+
+| Command | Expected | Runtime / memory |
+|---|---|---|
+| `test_scored_g2.py` with `G2_REQUIRE_SCENE=1` | 63 passed, 0 skipped (freeze evidence) | `FACT`: 191 s and 197 s (`rev7_evidence_2026-11-28.log`, `freeze_check_2026-11-28.log`); memory `NOT MEASURED` |
+| `test_scored_m7.py` alone | 35 passed (addendum) | `NOT MEASURED` |
+| the rest | `NOT MEASURED` at HEAD | `NOT MEASURED` (the only full-suite log, `D28_g4_planner/logs/fullsuite_2026-12-10.log`, is untracked and has no timing line) |
+
+Notes:
+- Without the git-ignored inputs, the four G2 scene tests skip themselves; with `G2_REQUIRE_SCENE=1` they fail.
+- `tests/test_scored_m7.py::test_counts` needs the near-field tables; CI deselects it.
+- The resume tests resolve earlier commits by hash, so they need the full git history (CI uses `fetch-depth: 0`).
+- `INFERENCE` (not checked): CI's first pytest step runs `test_scored_m7.py` in the same process as the G4 tests. The
+  addendum's failure mode would then apply in CI too. The workflow predates the addendum.
+
+---
+
+## 4. Re-checking the G1 and G2 verdicts from committed records (no simulation)
+
+### 4.1 G1 (M7): `experiments/E7_scored_m7/analyze.py`
+- The script reads records only; it never re-runs a trial.
+- Without `--print` it **rewrites the committed `RESULTS.md`**. Use `--print` and compare the output instead:
+
+```bash
+~/.venvs/rubiknetic/bin/python -B experiments/E7_scored_m7/analyze.py --print > /tmp/g1.md
+diff experiments/E7_scored_m7/RESULTS.md /tmp/g1.md      # expected: only one extra trailing blank line from print()
+```
+
+- **Verified (`FACT`, 2026-12-10, `/mnt/c/dev/Rubiknetic`):** exit 0.
+  - The output equals the committed `RESULTS.md` apart from that trailing newline.
+  - Verdict "Option A … PASS"; 501 trials, 2 registered not run.
+  - 1 min 34 s wall, **2.08 GB peak RSS**. It reads 819 MB of records in `results/`.
+- Per the M5 verdict script's docstring (`FACT`), the git-ignored near-field tables are never read. `INFERENCE`: the
+  G1 re-check should therefore work on a clean clone. It was run only in this working copy.
+
+### 4.2 G2: `experiments/E8_scored_g2/analyze.py`
+The documented command is `python experiments/E8_scored_g2/analyze.py`. Two cautions before running it:
+- **It writes** `VERDICT.md`, `verdict.json` and a new `verdict_runs/VERDICT_<time>.{md,json}` pair next to `results/`.
+  Those are committed files.
+- **It checks that the frozen code is unchanged.** It runs `git diff` between the manifest commit `a3e4c98` and HEAD,
+  and `git status`, over `run.FROZEN_PATHS`. Those paths include the whole of `src/rubiknetic/cube_logic`.
+  - `INFERENCE` (git not run for this document): at today's HEAD this check probably reports INVALID. In this working
+    copy, `src/rubiknetic/cube_logic/solver.py` (D29, written 2026-12-10) and `facelets.py` have modification times
+    of 2026-12-10, after the G2 freeze.
+  - To confirm: `git diff --name-only a3e4c98 HEAD -- src/rubiknetic/cube_logic`.
+  - For the documented verdict, use a separate worktree at the manifest commit
+    (`git worktree add ../rubiknetic-g2 a3e4c98`, outside OneDrive). Copy the §1.4 inputs into it and set
+    `PYTHONPATH=$PWD/src` so that worktree's package is imported, not the editable install.
+
+**Read-only re-check used on 2026-12-10.**
+- It calls the verdict functions without `main()`, so nothing is written.
+- It skips only the git check, `check_code=False`, a parameter `verdict()` already has.
+- Save it **outside the repository** (for example `~/g2_verdict_check.py`) and run it from the repository root:
+  `~/.venvs/rubiknetic/bin/python -B ~/g2_verdict_check.py "$PWD"`.
+
+```python
+import json, sys
+from pathlib import Path
+REPO = Path(sys.argv[1]).resolve(); E8 = REPO / "experiments" / "E8_scored_g2"
+sys.path.insert(0, str(E8))
+import analyze as A
+res = A.verdict(A.R.OUT, "scored", check_artifacts=True, check_code=False)
+text = A.report(res); print(text)
+print("equal to verdict.json:", json.loads(json.dumps(res, default=list)) == json.loads((E8 / "verdict.json").read_text()))
+print("equal to VERDICT.md:", (E8 / "VERDICT.md").read_text(encoding="utf-8") == text + "\n")
+```
+
+- **Verified (`FACT`, 2026-12-10):** exit 0; **PASS**, 128 scored and 10 reported only; 100 turn trials, 0 failures.
+  - The result dict equals the committed `verdict.json`, and the report text equals `VERDICT.md`.
+  - The artifact SHA-256 check passed against this machine's git-ignored files.
+  - 12 s wall, 122 MB peak RSS.
+- **On a clean clone the artifact check needs the 35 git-ignored files with the manifest's SHA-256s.**
+  - `artifacts()` reads them and fails if they are missing.
+  - `INFERENCE`: a rebuilt `.npz` table will probably not match byte for byte, because NumPy's `savez` writes zip
+    entries with the current time.
+  - Without the original files, run with `check_artifacts=False`, and state that the artifact check was not done.
+
+---
+
+## 5. Re-running simulations
+
+**None of these was run for this document.** Each one uses MuJoCo and several GB of shared memory over hours. Run them
+only from your own WSL terminal (§2), with other jobs accounted for.
+
+### 5.1 G2 self-check (documented: pre-registration §7, `experiments/E8_scored_g2/selfcheck.py`)
+```bash
+~/.venvs/rubiknetic/bin/python experiments/E8_scored_g2/selfcheck.py --jobs 3
+```
+- **What it does:** re-runs three **pilot-4** trials: `P4-U/U_s29500`, `P4-neg/jam_s29610` and
+  `P4-rand/rand10_s29660`.
+- **What it compares:** the "physics identity" against the committed `pilot4_magnets/results/` records. That is the
+  final qpos SHA-256, the magnet step counts, the start sequence, and each move's observed move, guard stop and F/T
+  peak.
+- **Expected output** (freeze check at `5aab69d`, `freeze_check_2026-11-28.log`): `IDENTICAL` three times, with
+  qpos SHA prefixes `b84094de2cb6`, `2cea5024d1a4` and `1dfd1ff91b97`, then `self-check: 3/3 physics-identical`, exit
+  0.
+- It prints HEAD and whether the frozen paths are clean. At today's HEAD it reports uncommitted or changed frozen
+  paths if §4.2's inference holds.
+- It writes no files.
+- **Runtime:** `NOT MEASURED` for the self-check itself.
+  - `FACT`: the reference records took 292 s, 221 s and 2,429 s wall.
+  - `INFERENCE`: with 3 workers, expect about 40 min, set by `rand10`.
+- **Memory:** `NOT MEASURED`.
+
+### 5.2 One scored G2 trial (`PROPOSAL`)
+The pre-registration documents the self-check (5.1), not a re-run of a scored trial. The scored records carry the same
+physics-identity fields (`final_qpos_sha256`, `per_move`, `start`, `trial.magnets`), so the self-check's comparison
+applies unchanged.
+- Run it in a worktree at the manifest commit `a3e4c98` with the §1.4 inputs and `PYTHONPATH=$PWD/src` (§4.2).
+- One trial per spawned process, as the runner does.
+- Write the new record **outside** `results/`. A stray file there makes the G2 verdict INVALID ("foreign or orphan
+  file").
+
+```python
+# ~/g2_rerun_one.py  (outside the repository); run from the worktree root:
+#   PYTHONPATH=$PWD/src ~/.venvs/rubiknetic/bin/python ~/g2_rerun_one.py G2-2 U_s30100 ~/U_s30100_rerun.json
+import json, multiprocessing, sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "experiments" / "E8_scored_g2"))
+import run as R, selfcheck as SC
+if __name__ == "__main__":
+    key, out = (sys.argv[1], sys.argv[2]), Path(sys.argv[3])
+    job = {R.key_of(j): j for j in R.build_jobs()}[key]
+    job["smoke"] = True                                   # never a scored record
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as ex:
+        _, rec = ex.submit(R.run_job, job).result()
+    new = json.loads(json.dumps(rec, default=list))
+    ref = json.loads((R.OUT / key[0] / f"{key[1]}.json").read_text())
+    d = SC.diff(SC.physics(ref, ref), SC.physics(new, ref))
+    print("IDENTICAL" if not d else "DIFFERS", *d[:10], sep="\n")
+    print("pass", new.get("pass"), "| committed pass", ref.get("pass"))
+    out.write_text(json.dumps(new, indent=1))
+```
+
+- **Pass criterion:** `IDENTICAL`, as for the self-check. The volatile fields (`wall_s`, `loadavg_start`,
+  `source_commit`, `environment`, `smoke`, `scored`) are expected to differ.
+- `INFERENCE`: bit-identity has been shown only on the record host's CPU and kernel. On different hardware, a
+  `DIFFERS` with a passing trial is a portability finding, not a refutation of G2.
+- **Expected wall time per trial** (`FACT`, G2 records, 8 trials in parallel; median, min–max):
+
+  | Experiment | Median | Range |
+  |---|---|---|
+  | G2-1 hold | 1,229 s | 1,156–1,276 s |
+  | G2-2 U/U′ | 233 s | 219–247 s |
+  | G2-3 U2 | 267 s | 256–278 s |
+  | G2-4 sequences | 1,022 s | 750–1,580 s |
+  | G2-6 | 763 s | 581–786 s |
+  | G2-7 | 187 s | 166–228 s |
+
+  A single process on an idle host is probably faster (`INFERENCE`).
+- **Memory per trial process:** `NOT MEASURED`.
+
+### 5.3 G1 self-check (documented: `experiments/E7_scored_m7/run.py selfcheck`)
+- Re-runs 17 trials on rehearsal seeds and compares them with the committed D15 rehearsal records. The committed run
+  is `results_selfcheck/selfcheck.json`: pass, 17 trials, at `1b5c758`.
+- **It overwrites `results_selfcheck/selfcheck.json`**, so run it in a separate worktree:
+  `~/.venvs/rubiknetic/bin/python experiments/E7_scored_m7/run.py selfcheck --jobs 6`.
+- Runtime and memory: `NOT MEASURED`. The G1 records give 11–600 s per trial depending on kind (60 s rests about
+  250 s).
+
+### 5.4 Full scored batteries (reference only)
+- **G1:** `run.py all --jobs 6` wrote 501 records in 9,789 s, about 2.7 h (`run_log.txt`, P-93).
+- **G2:** `run.py all --jobs 8` wrote 138 records in 11,519 s, about 3.2 h (`G2_REPORT.md` §5).
+- **Throughput** (E1-8, `results_E1-8/bench.json`): M7 turning runs at 645 steps/s, real-time factor 0.32, in one
+  process. The G2 two-arm trials ran at a median real-time factor of 0.043 per process.
+- **Re-running a battery is not a supported reproduction path with the current tooling:**
+  - the runners write to the committed `results/` folders, where a manifest means "resume";
+  - they refuse scored starts with uncommitted frozen paths.
+- A rerun would need its own pre-registered procedure. Not attempted.
+
+---
+
+## 6. Unscored development results (where they live; none is a gate result)
+| Folder | What | Results | Re-run notes (`FACT` from each README unless marked) |
+|---|---|---|---|
+| [`experiments/D26_handoff_pilot/`](../experiments/D26_handoff_pilot/README.md) | G4 handoff pilot, tours, turns (P-168 to P-179) | `dev_runs*/`, `pilot_runs/`, `pilot_next/`, `pilot_tour/`, `tour_dev*/`, `turn_dev*/`, `turn_pilot/`, `turn_smoke/`, `results/*_plan.json`; `logs/` | Simulation. About 4–5 min per handoff trial (slice 1). About 700 s per pilot trial. Tours take hours. Shell scripts `*.sh`. Memory `NOT MEASURED`. |
+| [`experiments/D28_g4_planner/`](../experiments/D28_g4_planner/README.md) | G4 sequence planner (static kinematics), compiler/executor, development tours, fault block | `results/` (`feasibility.json`, `coverage_*.json`, `c3/`, `faults/`, …). Git-ignored: `results/compiled/batch*/`, `*.log` | `planner.py --n 1000 --lengths 6,8,10 --seed0 178000`: 3.0 h, single thread. `coverage.py`: 2 min on 12 workers. Tours are simulation (hours). The README's wall-time model is an `INFERENCE`. |
+| [`experiments/D29_g6_solver_feasibility/`](../experiments/D29_g6_solver_feasibility/README.md) | Two-phase solver and full-solve planning; no MuJoCo | `results/measure_601000.json`, `plan_602000.json`, `measure.log` | Commands in the README table (`measure.py 100 601000 OUT.json`, `plan_solves.py 50 602000 20 OUT.json 1000`). Runtime and memory `NOT MEASURED` in the README. |
+| [`experiments/D30_g6_edge_value/`](../experiments/D30_g6_edge_value/README.md) | Edge value and solution choice for full solves; planner only | `results/*.json` with `.log`s | Single process each, peak RSS ≤ 97 MB (README). Hours in the README are modelled, not measured. |
+| [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. |
+
+Two more places to look:
+- G4 scored work is a draft that is not in force (`experiments/E9_scored_g4/`). Its pilot folder `pilot_d10/` holds no
+  gate result.
+- G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
+
+---
+
+## 7. Verification log for this document (2026-12-10, WSL Ubuntu-24.04, `~/.venvs/rubiknetic`, `/mnt/c/dev/Rubiknetic`)
+| Command | Status | Result |
+|---|---|---|
+| `python -V`; package list via `importlib.metadata` (no pip in the venv); `pyvenv.cfg` | **verified** | Python 3.12.3; 29 distributions equal to `uv.lock` (Linux); uv 0.13.5 |
+| Scan of every `environment` block in E7/E8 records | **verified** | one block per gate, equal to §1.1 |
+| `pytest --collect-only -q -p no:cacheprovider` | **verified** | 1,183 tests, 32 files, 16 s, 338 MB |
+| `E7_scored_m7/analyze.py --print` + diff with `RESULTS.md` | **verified** | identical except the trailing newline; PASS; 94 s, 2.08 GB |
+| G2 read-only wrapper (§4.2), `check_code=False` | **verified** | PASS 128/128; equal to `verdict.json` and `VERDICT.md`; 12 s, 122 MB |
+| `E8_scored_g2/analyze.py` as documented | **not run** | it writes committed files and calls git |
+| `D31_rl_qualification/ledger.py --out <scratch>` | **verified** | identical to the committed ledger; 17 s, 64 MB |
+| any pytest execution; `selfcheck.py`; `run.py selfcheck`; §5.2 | **not run** | simulations and the suite were out of scope |
+| §1.3 environment creation | **not run** | nothing was installed |
+
+---
+
+## 8. Gaps that block a clean-machine reproduction (input for G7)
+1. **The robot model and its meshes are not in the repository.**
+   - Rebuilding them needs two third-party downloads at the stated commits and a mesh-conversion venv (trimesh 5.2.1,
+     pycollada 0.9.3) that is not locked.
+   - The provenance file `third_party_cad/robot/SOURCES.md` is itself git-ignored. Only the commit hashes survive in
+     the P2 README.
+   - Nobody has rebuilt the model from scratch and compared it with the manifest SHA-256s.
+2. **The near-field tables are git-ignored caches.** Rebuilding them is documented (about 8 min). Byte identity with
+   the G2 manifest SHA-256 is unlikely (`INFERENCE`, §4.2), so a clean-machine G2 verdict needs either the original
+   files or a documented `check_artifacts=False`.
+3. **The frozen-path drift at HEAD:**
+   - G2's frozen paths include all of `src/rubiknetic/cube_logic`, which has changed since the freeze (`INFERENCE`,
+     §4.2).
+   - The documented G2 verdict and self-check therefore need a worktree at `a3e4c98` (verdict) or `5aab69d` (frozen
+     code).
+   - Using that worktree needs the `PYTHONPATH` step, because of the editable install.
+4. **Bit-identity has been shown on one host only** (AMD Ryzen 7 250, WSL2 kernel 6.18.58.1, system Python 3.12.3). It
+   has not been tested on another CPU, OS or Python build. The documented environment creation (§1.3) has not been
+   run on a clean machine.
+5. **Memory per trial process was never recorded** for G1, G2 or D26/D28. The G4 draft plans a peak-RSS measurement
+   (P-185).
+6. **Test suite:**
+   - Order-dependent failures need several processes (§3).
+   - Full-suite runtime has never been recorded.
+   - CI may currently hit the `test_scored_m7.py` order failure (`INFERENCE`).
+7. **Verdict scripts write into committed folders** when run as documented: G1 `RESULTS.md`; G2 `VERDICT.md`,
+   `verdict.json`, `verdict_runs/`; G1 self-check `results_selfcheck/`. A release needs read-only re-check commands.
+   §4 gives workarounds.
+8. **Licences (G7 item):**
+   - The GrabCAD cube and the UFACTORY STEP files are not redistributable.
+   - The Menagerie and xarm_ros2 material is BSD-3-Clause and would need its notice if vendored.
+   - The packages outside the lock (§1.2) have not had a licence review.

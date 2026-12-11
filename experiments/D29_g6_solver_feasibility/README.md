@@ -1,7 +1,7 @@
 # D29 — G6 solver and full-solve handoff feasibility (offline; UNSCORED; no MuJoCo)
 
 Measurements behind `experiments/PHASE_6_G6_PLAN_DRAFT.md` §5.3 and §6 (draft, not approved). Solver:
-`src/rubiknetic/cube_logic/solver.py` (two-phase; tests `tests/test_cube_logic_solver.py`). Written 2026-12-10.
+`src/rubiknetic/cube_solve/solver.py` (two-phase; tests `tests/test_cube_logic_solver.py`). Written 2026-12-10.
 
 | Script | What | Command (WSL, repo root, one process) | Output |
 |---|---|---|---|

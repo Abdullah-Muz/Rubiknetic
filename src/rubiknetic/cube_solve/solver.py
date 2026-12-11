@@ -30,8 +30,8 @@ from math import factorial
 
 import numpy as np
 
-from .cubie import BASIC, CubieCube
-from .notation import FACES, Move
+from ..cube_logic.cubie import BASIC, CubieCube
+from ..cube_logic.notation import FACES, Move
 
 N_MOVES = 18                     # move index m = face_index * 3 + (quarter_turns - 1), faces in notation.FACES order
 N_TWIST, N_FLIP, N_SLICE = 2187, 2048, 495

@@ -26,7 +26,7 @@ from rubiknetic.cube_logic.cubie import SOLVED  # noqa: E402
 from rubiknetic.cube_logic.geometric import GeometricCube  # noqa: E402
 from rubiknetic.cube_logic.notation import to_string  # noqa: E402
 from rubiknetic.cube_logic.scramble import random_scramble  # noqa: E402
-from rubiknetic.cube_logic.solver import solve, solve_many, tables  # noqa: E402
+from rubiknetic.cube_solve.solver import solve, solve_many, tables  # noqa: E402
 
 N, SEED0, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 K_SHORT, T_SHORT, K_BIG, T_BIG = (int(sys.argv[4]), float(sys.argv[5]), int(sys.argv[6]), float(sys.argv[7])) \
