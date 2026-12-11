@@ -385,8 +385,9 @@ Two more places to look:
    - CI may currently hit the `test_scored_m7.py` order failure (`INFERENCE`).
 7. **Verdict scripts write into committed folders** when run as documented: G1 `RESULTS.md`; G2 `VERDICT.md`,
    `verdict.json`, `verdict_runs/`; G1 self-check `results_selfcheck/`. A release needs read-only re-check commands.
-   §4 gives workarounds.
-8. **Licences (G7 item):**
+   §4 gives workarounds. Resolved 2026-12-11: `tools/verify_g1.py` and `tools/verify_g2.py` re-check both verdicts
+   read-only (exit 0 identical, 1 different, 2 inputs missing; verified G1 PASS 501, G2 PASS 128/128).
+8. **Licences (G7 item; inventory draft in `docs/THIRD_PARTY_LICENSES.md`):**
    - The GrabCAD cube and the UFACTORY STEP files are not redistributable.
    - The Menagerie and xarm_ros2 material is BSD-3-Clause and would need its notice if vendored.
    - The packages outside the lock (§1.2) have not had a licence review.
