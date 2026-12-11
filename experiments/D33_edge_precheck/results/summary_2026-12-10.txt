@@ -1,0 +1,208 @@
+## meta
+{'runtime_s': {'init_s': 5.367700392000188, 'harvest_s': 7.546707285999219, 'rank1_s': 677.4107254859991, 'rank2_s': 680.2861477719998, 'carries_s': 732.2909359309997, 'downstream_s': 817.1641168459992, 'calibration_s': 863.8980323919986, 'total_s': 865.8956361949986}, 'vm_hwm_mb': 679.7421875, 'standscene_equivalence_max_abs_diff_m': 0.0, 'standscene_equivalence_cases': 46, 'stand_box': {'pos_m': [0.4905125, 0.0, 0.11071250000000002], 'half_size_m': [0.01648749999999999, 0.02, 0.1307125], 'top_z_m': 0.24142500000000003, 'cube_bottom_z_m': 0.271525, 'STAND_DROP': 0.03, 'STAND_GAP': 0.0001}}
+harvest {'plan_files': 109, 'postures_per_A_grasp': {'COAX-p97:n-x:y+y': {'uses': 1176, 'branches': 15}, 'COAX-p97:n+y:y+z': {'uses': 499, 'branches': 13}, 'COAX-p97:n-y:y+z': {'uses': 585, 'branches': 9}, 'COAX-p97:n+z:y-y': {'uses': 408, 'branches': 9}}, 'carry_paths': 553}
+recorded allowed minima {'a_receive_score_min_m': '15.4', 'b_receive_min_m': '9.1', 'b_receive_arm_arm_min_m': '9.1', 'carry_clear_min_m': '14.7'}
+
+## rank 1 (Compiler.transit)
+uses  295 ok True score 17.3 clear 12.3 path via-x+z near False margin 31.1 branches 1 end_known True completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 99s
+uses  114 ok True score 17.3 clear 12.3 path via-x+z near False margin 31.1 branches 2 end_known True completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 69s
+uses  111 ok True score 17.3 clear 12.3 path via-x near False margin 31.1 branches 2 end_known True completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 93s
+uses  105 ok False score n/a clear n/a path None near None margin None branches 0 end_known None completion_min None t 84s
+uses   68 ok True score 17.3 clear 12.3 path via+z near True margin 31.1 branches 1 end_known False completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 74s
+uses   60 ok True score 17.3 clear 12.3 path via+z near False margin 31.1 branches 1 end_known True completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 82s
+uses   47 ok True score 17.3 clear 12.3 path via+z near True margin 31.1 branches 1 end_known False completion_min ('straddle', 'both_closed', '1.9', 'arm_arm') t 95s
+uses   47 ok False score n/a clear n/a path None near None margin None branches 0 end_known None completion_min None t 72s
+counterpart recorded {"same_receive_grasp": {"n": 204, "score_min_m": 0.017120775532208754, "score_median_m": 0.01734451972567452, "near_used": 98, "per_class_min_m": {"arm_arm": 0.06, "robot_table": 0.06, "self_A": 0.012344519725674491, "self_B": 0.028229111424158265, "robot_cube": 0.017120775532208754, "finger_hull_cube": 2.4862429829505817e-05}}}
+  run-edge completion B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y [(106, '14.0'), (66, '14.0'), (32, '14.0')]
+  run-edge completion B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z [(175, '9.1'), (69, '9.1'), (60, '9.1')]
+  run-edge completion B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z [(140, '9.1'), (26, '9.1'), (8, '9.1')]
+
+## rank 2 (Compiler.b_receive)
+results uses  295 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses  114 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses  111 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses   27 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses   23 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses    6 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses    4 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+results uses    3 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+recomputed_mirror_run_edge uses  277 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+recomputed_mirror_run_edge uses   58 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+recomputed_mirror_run_edge uses   38 ok True line_min 9.1 {'c1': {'arm_arm': '13.3', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '9.1', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 14.0
+recomputed_G2_run_edge uses  247 ok True line_min 10.5 {'c1': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 1.9
+recomputed_G2_run_edge uses  211 ok True line_min 10.5 {'c1': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 1.9
+recomputed_G2_run_edge uses  197 ok True line_min 10.5 {'c1': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '13.5'}, 'straddle': {'arm_arm': '60.0', 'self_B': '15.7', 'robot_cube': '10.5'}} completion_min 1.9
+counterpart recorded {"mirror": {"n": 119, "min_m": 0.009146155201244788, "median_m": 0.009146962219950636, "worst": ["straddle", "arm_arm"], "arm_arm_min_m": 0.009146155201244788}, "G2_start": {"n": 407, "min_m": 0.010507092837311242, "median_m": 0.010507092837311242, "worst": ["straddle", "robot_cube"], "arm_arm_min_m": 0.06}, "reverse_a_receive": {"n": 343, "score_min_m": 0.015366505110702058, "score_median_m": 0.01911730541873191, "near_used": 4, "per_class_min_m": {"arm_arm": 0.022008327118182403, "robot_table": 0.06, "self_A": 0.010366505110702057, "self_B": 0.028053131409154775, "robot_cube": 0.01911730541873191, "finger_hull_cube": 2.4853652616382838e-05}}}
+
+## carries
+-- rank3 A p97:n-x:y+y p97:n-y:y+z rot 120 deg; Qc matches graph [True]; start branches 15; recorded {'n': 0}
+   uses  247 ok True clear 14.7 (robot_cube) step 0.098 margin_end 37.9 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (left_outer_knuckle @ 1.0) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses  211 ok True clear 14.7 (robot_cube) step 0.109 margin_end 70.1 end_known True senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 1.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses  197 ok True clear 14.7 (robot_cube) step 0.108 margin_end 48.6 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 1.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses  128 ok True clear 14.7 (robot_cube) step 0.098 margin_end 37.9 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (left_outer_knuckle @ 1.0) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses  120 ok True clear 14.7 (robot_cube) step 0.109 margin_end 48.2 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 1.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses   95 ok True clear 14.7 (robot_cube) step 0.097 margin_end 62.0 end_known True senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 1.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses   80 ok True clear 14.7 (robot_cube) step 0.098 margin_end 8.2 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (left_outer_knuckle @ 1.0) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   29 ok True clear 14.7 (robot_cube) step 0.114 margin_end 38.0 end_known False senses_ik 1/1
+      sense 0 axis [0.577, 0.577, 0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 1.0) cube_stand 11.2 fine_block 14.7 robot_cube
+-- rank4 A p97:n+y:y+z p97:n-y:y+z rot 180 deg; Qc matches graph [True]; start branches 13; recorded {'n': 0}
+   uses  277 ok True clear 14.7 (robot_cube) step 0.179 margin_end 50.5 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.291) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   58 ok True clear 14.7 (robot_cube) step 0.18 margin_end 46.2 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.291) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   38 ok False clear n/a (None) step None margin_end None end_known None senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen False stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.291) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   26 ok True clear 14.7 (robot_cube) step 0.169 margin_end 20.6 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.0 no_hull 22.0 (left_outer_knuckle @ 0.707) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   24 ok True clear 14.7 (robot_cube) step 0.16 margin_end 62.9 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.0 no_hull 22.0 (left_outer_knuckle @ 0.292) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   18 ok True clear 14.7 (robot_cube) step 0.179 margin_end 59.9 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.709) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   13 ok True clear 14.7 (robot_cube) step 0.179 margin_end 66.7 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.708) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses   12 ok True clear 14.7 (robot_cube) step 0.169 margin_end 20.6 end_known False senses_ik 1/2
+      sense 0 axis [0.0, 0.0, 1.0] chosen True stand_A 22.0 no_hull 22.0 (left_outer_knuckle @ 0.707) cube_stand 30.1 fine_block 14.7 robot_cube
+-- edge6 A p97:n+y:y+z p97:n-x:y+y rot 120 deg; Qc matches graph [True]; start branches 13; recorded {'n': 101, 'clear_min_m': 0.014686412376757538, 'clear_median_m': 0.014686528641441154, 'worst_classes': ['robot_cube'], 'max_step_rad_max': 0.1055188773634641}
+   uses  277 ok True clear 14.7 (robot_cube) step 0.098 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (right_inner_knuckle @ 0.378) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   58 ok True clear 14.7 (robot_cube) step 0.106 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (right_inner_knuckle @ 0.378) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   38 ok False clear n/a (None) step None margin_end None end_known None senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen False stand_A -4.4 no_hull 1.2 (right_inner_knuckle @ 0.378) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   26 ok True clear 14.7 (robot_cube) step 0.092 margin_end 31.1 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (left_inner_knuckle @ 0.344) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   24 ok True clear 14.7 (robot_cube) step 0.077 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 0.9 (left_inner_knuckle @ 0.372) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   18 ok True clear 14.7 (robot_cube) step 0.074 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (right_inner_knuckle @ 0.378) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   13 ok True clear 14.7 (robot_cube) step 0.079 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (right_inner_knuckle @ 0.378) cube_stand 11.1 fine_block 14.7 robot_cube
+   uses   12 ok True clear 14.7 (robot_cube) step 0.092 margin_end 31.1 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, 0.577, 0.577] chosen True stand_A -4.4 no_hull 1.2 (left_inner_knuckle @ 0.344) cube_stand 11.1 fine_block 14.7 robot_cube
+-- rank3_reverse_edge3 A p97:n-y:y+z p97:n-x:y+y rot 120 deg; Qc matches graph [True]; start branches 9; recorded {'n': 185, 'clear_min_m': 0.01468638226691979, 'clear_median_m': 0.014686417995669207, 'worst_classes': ['robot_cube'], 'max_step_rad_max': 0.10892512489395405}
+   uses  295 ok True clear 14.7 (robot_cube) step 0.109 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, -0.577, -0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 0.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses  114 ok True clear 14.7 (robot_cube) step 0.097 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, -0.577, -0.577] chosen True stand_A 35.2 no_hull 35.2 (left_outer_knuckle @ 0.0) cube_stand 11.2 fine_block 14.7 robot_cube
+   uses  111 ok True clear 14.7 (robot_cube) step 0.097 margin_end 28.9 end_known True senses_ik 1/1
+      sense 0 axis [-0.577, -0.577, -0.577] chosen True stand_A 35.2 no_hull 35.2 (right_outer_knuckle @ 0.0) cube_stand 11.2 fine_block 14.7 robot_cube
+-- rank4_reverse A p97:n-y:y+z p97:n+y:y+z rot 180 deg; Qc matches graph [True]; start branches 9; recorded {'n': 0}
+   uses  295 ok True clear 14.7 (robot_cube) step 0.182 margin_end 40.2 end_known False senses_ik 1/2
+      sense 1 axis [-0.0, -0.0, -1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.292) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses  114 ok True clear 14.7 (robot_cube) step 0.178 margin_end 64.6 end_known False senses_ik 1/2
+      sense 1 axis [-0.0, -0.0, -1.0] chosen True stand_A 22.1 no_hull 22.1 (left_outer_knuckle @ 0.708) cube_stand 30.1 fine_block 14.7 robot_cube
+   uses  111 ok True clear 14.7 (robot_cube) step 0.178 margin_end 65.6 end_known False senses_ik 1/2
+      sense 1 axis [-0.0, -0.0, -1.0] chosen True stand_A 22.1 no_hull 22.1 (right_outer_knuckle @ 0.708) cube_stand 30.1 fine_block 14.7 robot_cube
+
+## downstream (branch continuity)
+COAX-p97:n-x:y+y ['rank1'] uses 1 known False
+    A p97:n-x:y+y B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '10.5'}
+    A p97:n-x:y+y p97:n+y:y+z ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '-4.4', 'robot_stand_A_no_hull_m': '1.2'}
+    A p97:n-x:y+y p97:n+z:y-y ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '53.7', 'robot_stand_A_no_hull_m': '53.7'}
+    A p97:n-x:y+y p97:n-y:y+z ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-x:y+y c1:n+x:y+y 1 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+    p97:n-x:y+y c1:n+x:y+y 2 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+    p97:n-x:y+y c1:n+x:y+y 3 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+COAX-p97:n-x:y+y ['rank1'] uses 1 known False
+    A p97:n-x:y+y B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '10.5'}
+    A p97:n-x:y+y p97:n+y:y+z ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '-4.4', 'robot_stand_A_no_hull_m': '1.2'}
+    A p97:n-x:y+y p97:n+z:y-y ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '53.7', 'robot_stand_A_no_hull_m': '53.7'}
+    A p97:n-x:y+y p97:n-y:y+z ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-x:y+y c1:n+x:y+y 1 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+    p97:n-x:y+y c1:n+x:y+y 2 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+    p97:n-x:y+y c1:n+x:y+y 3 ok True None relaxed_ok None {'sweep_min_m': '14.7'}
+COAX-p97:n-y:y+z ['rank3', 'rank4'] uses 2 known False
+    A p97:n-y:y+z B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '9.1'}
+    A p97:n-y:y+z p97:n+z:y-y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '31.9', 'robot_stand_A_no_hull_m': '31.9'}
+    A p97:n-y:y+z p97:n-x:y+y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-y:y+z c1:n+y:y+x 1 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+    p97:n-y:y+z c1:n+y:y+x 2 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+COAX-p97:n-y:y+z ['rank3'] uses 1 known False
+    A p97:n-y:y+z B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '9.1'}
+    A p97:n-y:y+z p97:n+z:y-y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '31.8', 'robot_stand_A_no_hull_m': '31.8'}
+    A p97:n-y:y+z p97:n-x:y+y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-y:y+z c1:n+y:y+x 1 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+    p97:n-y:y+z c1:n+y:y+x 2 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+COAX-p97:n-y:y+z ['rank3'] uses 1 known True
+    A p97:n-y:y+z B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '9.1'}
+    A p97:n-y:y+z p97:n+z:y-y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '31.8', 'robot_stand_A_no_hull_m': '31.8'}
+    A p97:n-y:y+z p97:n-x:y+y ok False carry does not end at the plan's grasp relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-y:y+z c1:n+y:y+x 1 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+    p97:n-y:y+z c1:n+y:y+x 2 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+COAX-p97:n-y:y+z ['rank3'] uses 1 known False
+    A p97:n-y:y+z B c1:n+x:y+y ok True None relaxed_ok None {'line_min_m': '9.1'}
+    A p97:n-y:y+z p97:n+z:y-y ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '31.9', 'robot_stand_A_no_hull_m': '31.9'}
+    A p97:n-y:y+z p97:n-x:y+y ok True None relaxed_ok True {'fine_blocking_min_m': '14.7', 'robot_stand_A_m': '35.2', 'robot_stand_A_no_hull_m': '35.2'}
+    p97:n-y:y+z c1:n+y:y+x 1 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+    p97:n-y:y+z c1:n+y:y+x 2 ok True None relaxed_ok None {'sweep_min_m': '14.7', 'path_score_m': '25.8'}
+
+## simulated carries (records) vs static stand clearance of the executed planned path
+A p97:n+y:y+z p97:n-x:y+y: runs 8 (c1 4, straddle 4); robot_stand>0 in 6; static stand_A min -4.4 no_hull min 1.2 max 1.2; grip dev max 1.99 mm; core off max 3.63 mm
+    seq_dev/c3/tour_28128_c1.json C2_carry#4 hold c1 stand 0 static_no_hull 1.2 dev 1.99 p95 1.00 core 3.37
+    seq_dev/faultpilot/tour_28136_straddle_TF1.json C2_carry hold straddle stand 1 static_no_hull 1.2 dev 1.22 p95 1.10 core 3.63
+    seq_dev/faultpilot/tour_28136_straddle_TF1.json C2_carry#2 hold straddle stand 1 static_no_hull 1.2 dev 1.08 p95 1.08 core 2.93
+    seq_dev/faultpilot/tour_28140_straddle_TF3.json C2_carry#2 hold straddle stand 1 static_no_hull 1.2 dev 1.00 p95 1.00 core 3.35
+    seq_dev/faultpilot/tour_28142_straddle_TF4.json C2_carry hold straddle stand 0 static_no_hull 1.2 dev 0.90 p95 0.90 core 2.73
+    seq_dev/faultpilot/tour_28143_c1_TF5.json C2_carry hold c1 stand 1 static_no_hull 1.2 dev 1.77 p95 0.90 core 3.16
+    seq_dev/p184/faults/tour_28143_c1_TF5.json C2_carry hold c1 stand 1 static_no_hull 1.2 dev 1.77 p95 0.90 core 3.16
+    seq_dev/p184_v1/tour_28143_c1_TF5.json C2_carry hold c1 stand 1 static_no_hull 1.2 dev 1.77 p95 0.90 core 3.16
+A p97:n-x:y+y p97:n+y:y+z: runs 11 (c1 9, straddle 2); robot_stand>0 in 0; static stand_A min -4.4 no_hull min 1.2 max 1.2; grip dev max 1.06 mm; core off max 3.87 mm
+    seq_dev/c3/tour_28128_c1.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.94 p95 0.74 core 2.81
+    seq_dev/faultpilot/tour_28144_straddle_TF5.json C2_carry hold straddle stand 0 static_no_hull 1.2 dev 0.85 p95 0.73 core 2.27
+    seq_dev/faults/tour_28130_c1_TF1.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 1.06 p95 0.76 core 3.85
+    seq_dev/faults/tour_28131_c1_TF2.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.97 p95 0.75 core 3.02
+    seq_dev/faults/tour_28132_c1_TF3.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.93 p95 0.74 core 2.42
+    seq_dev/faults/tour_28133_c1_TF4.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.88 p95 0.74 core 3.87
+    seq_dev/faults/tour_28134_c1_TF5.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.85 p95 0.74 core 2.00
+    seq_dev/p184/faults/tour_28131_c1_TF2.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.97 p95 0.75 core 3.02
+    seq_dev/p184/faults/tour_28134_c1_TF5.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.85 p95 0.74 core 2.00
+    seq_dev/p184/faults/tour_28144_straddle_TF5.json C2_carry hold straddle stand 0 static_no_hull 1.2 dev 0.85 p95 0.73 core 2.27
+    seq_dev/p185/faults/tour_28131_c1_TF2.json C2_carry hold c1 stand 0 static_no_hull 1.2 dev 0.97 p95 0.75 core 3.02
+A p97:n-x:y+y p97:n+z:y-y: runs 5 (c1 5, straddle 0); robot_stand>0 in 0; static stand_A min 53.7 no_hull min 53.7 max 53.8; grip dev max 1.24 mm; core off max 5.06 mm
+    seq_dev/c3/tour_28128_c1.json C2_carry#5 hold c1 stand 0 static_no_hull 53.8 dev 1.24 p95 1.06 core 5.06
+    seq_dev/c3/tour_28128_c1.json C2_carry#6 hold c1 stand 0 static_no_hull 53.7 dev 1.07 p95 0.71 core 2.38
+    seq_dev/faultpilot/tour_28143_c1_TF5.json C2_carry#2 hold c1 stand 0 static_no_hull 53.8 dev 1.14 p95 1.03 core 4.34
+    seq_dev/p184/faults/tour_28143_c1_TF5.json C2_carry#2 hold c1 stand 0 static_no_hull 53.8 dev 1.14 p95 1.03 core 4.34
+    seq_dev/p184_v1/tour_28143_c1_TF5.json C2_carry#2 hold c1 stand 0 static_no_hull 53.8 dev 1.14 p95 1.03 core 4.34
+A p97:n-y:y+z p97:n+z:y-y: runs 7 (c1 6, straddle 1); robot_stand>0 in 0; static stand_A min 31.8 no_hull min 31.8 max 31.8; grip dev max 1.32 mm; core off max 5.63 mm
+    seq_dev/c3/tour_28129_straddle.json C2_carry#3 hold straddle stand 0 static_no_hull 31.8 dev 1.16 p95 1.04 core 5.63
+    seq_dev/faultpilot/tour_28135_c1_TF1.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 1.32 p95 0.72 core 4.22
+    seq_dev/faultpilot/tour_28137_c1_TF2.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 0.88 p95 0.75 core 3.11
+    seq_dev/p184/regress/tour_29899_c1.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 0.84 p95 0.71 core 3.85
+    seq_dev/p185/regress/tour_29899_c1.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 0.84 p95 0.71 core 3.85
+    seq_dev/regress/tour_29899_c1.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 0.84 p95 0.71 core 3.85
+    seq_dev/s4_regress/tour_29899_c1.json C2_carry hold c1 stand 0 static_no_hull 31.8 dev 0.84 p95 0.71 core 3.85
+A p97:n-y:y+z p97:n-x:y+y: runs 18 (c1 4, straddle 14); robot_stand>0 in 0; static stand_A min 35.2 no_hull min 35.2 max 35.2; grip dev max 2.03 mm; core off max 2.93 mm
+    seq_dev/c3/tour_28128_c1.json C2_carry#2 hold c1 stand 0 static_no_hull 35.2 dev 0.91 p95 0.85 core 1.18
+    seq_dev/c3/tour_28128_c1.json C2_carry#3 hold c1 stand 0 static_no_hull 35.2 dev 0.93 p95 0.86 core 2.66
+    seq_dev/c3/tour_28129_straddle.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 0.93 p95 0.86 core 2.05
+    seq_dev/c3/tour_28129_straddle.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.65 p95 0.91 core 2.85
+    seq_dev/faultpilot/tour_28138_straddle_TF2.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 0.95 p95 0.86 core 2.84
+    seq_dev/faultpilot/tour_28138_straddle_TF2.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 2.03 p95 0.93 core 2.93
+    seq_dev/faultpilot/tour_28140_straddle_TF3.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 1.37 p95 0.92 core 2.12
+    seq_dev/faultpilot/tour_28141_c1_TF4.json C2_carry hold c1 stand 0 static_no_hull 35.2 dev 0.95 p95 0.87 core 2.00
+    seq_dev/faultpilot/tour_28142_straddle_TF4.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.09 p95 0.87 core 2.47
+    seq_dev/faultpilot/tour_28144_straddle_TF5.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.23 p95 0.91 core 2.04
+    seq_dev/faults/tour_28130_c1_TF1.json C2_carry#2 hold c1 stand 0 static_no_hull 35.2 dev 2.03 p95 0.96 core 2.23
+    seq_dev/p184/faults/tour_28144_straddle_TF5.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.23 p95 0.91 core 2.04
+    seq_dev/p184/regress/tour_28129_straddle.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 0.93 p95 0.86 core 2.05
+    seq_dev/p184/regress/tour_28129_straddle.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.65 p95 0.91 core 2.85
+    seq_dev/p185/regress/tour_28129_straddle.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 0.93 p95 0.86 core 2.05
+    seq_dev/p185/regress/tour_28129_straddle.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.65 p95 0.91 core 2.85
+    seq_dev/s4_regress/tour_28129_straddle.json C2_carry hold straddle stand 0 static_no_hull 35.2 dev 0.93 p95 0.86 core 2.05
+    seq_dev/s4_regress/tour_28129_straddle.json C2_carry#2 hold straddle stand 0 static_no_hull 35.2 dev 1.65 p95 0.91 core 2.85
+
+## every distinct compiled carry path, by edge
+A p97:n-x:y+y p97:n+y:y+z: paths 11 stand_A -4.4..-4.4 no_hull min 0.9 cube_stand min 11.1 ['left_finger', 'right_finger']
+A p97:n+y:y+z p97:n-x:y+y: paths 6 stand_A -4.4..-4.4 no_hull min 1.2 cube_stand min 11.1 ['right_finger']
+A p97:n-y:y+z p97:n+z:y-y: paths 3 stand_A 31.8..31.8 no_hull min 31.8 cube_stand min 9.7 ['left_outer_knuckle', 'right_outer_knuckle']
+A p97:n-y:y+z p97:n-x:y+y: paths 10 stand_A 35.2..35.2 no_hull min 35.2 cube_stand min 11.2 ['left_outer_knuckle', 'right_outer_knuckle']
+A p97:n-x:y+y p97:n+z:y-y: paths 10 stand_A 53.4..53.8 no_hull min 53.4 cube_stand min 10.0 ['xarm_gripper_base_link']
+D26 carry [('31.8', '31.8')]

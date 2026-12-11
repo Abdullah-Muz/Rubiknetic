@@ -1,0 +1,1 @@
+harvest {"plan_files": 109, "postures_per_A_grasp": {"COAX-p97:n-x:y+y": {"uses": 1176, "branches": 15}, "COAX-p97:n+y:y+z": {"uses": 499, "branches": 13}, "COAX-p97:n-y:y+z": {"uses": 585, "branches": 9}, "COAX-p97:n+z:y-y": {"uses": 408, "branches": 9}}, "carry_paths": 553} 9 s
