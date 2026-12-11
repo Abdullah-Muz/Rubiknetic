@@ -9,6 +9,11 @@ This repository includes third-party material that keeps its own licence:
   robogym repository (https://github.com/openai/robogym), MIT License, Copyright (c) 2020 OpenAI. The licence text is
   in experiments/D9_openai_baseline/robogym/LICENSE; provenance in SOURCE.md in the same folder.
 
+- docs/media/*.gif and experiments/D27_colour_reader/png/*.png: renders of the UFACTORY xArm7 and gripper models
+  from MuJoCo Menagerie (ufactory_xarm7, https://github.com/google-deepmind/mujoco_menagerie) and UFACTORY xarm_ros2
+  (https://github.com/xArm-Developer/xarm_ros2), BSD-3-Clause, Copyright (c) 2018, UFACTORY Inc. The model files
+  themselves are not in this repository; see docs/THIRD_PARTY_LICENSES.md.
+
 Third-party CAD used during development (for example from GrabCAD) is not part of this repository and is not covered
 by this licence. Dependencies installed from pyproject.toml / uv.lock (MuJoCo, NumPy, SciPy and others) are under their
 own licences.
