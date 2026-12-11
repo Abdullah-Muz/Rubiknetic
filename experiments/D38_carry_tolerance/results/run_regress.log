@@ -1,0 +1,6 @@
+init 4.6 s
+files 264 carry ops 1133 distinct inputs 47 cached 0 todo 47
+20 39 s hwm 546.88671875
+40 81 s hwm 546.88671875
+done this run 47 left 0 88 s hwm 546.88671875
+phase regress total 92 s VmHWM_MB 546.88671875

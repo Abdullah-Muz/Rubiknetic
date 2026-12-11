@@ -1,0 +1,145 @@
+{
+ "plan_files": 264,
+ "carry_ops": 1133,
+ "distinct_inputs": 47,
+ "inputs_pass_1e-6": 44,
+ "inputs_pass_1e-4": 44,
+ "ops_pass_1e-6": 1097,
+ "ops_pass_1e-4": 1097,
+ "passing_1e-6_full_result_identical_at_1e-4": "44/44",
+ "passing_1e-6_chosen_max_dq_zero": "44/44",
+ "passing_1e-6_chosen_max_dq_max": 0.0,
+ "failing_1e-6_inputs": [
+  {
+   "from": "COAX-p97:n-y:y+z",
+   "to": "COAX-p97:n+z:y-y",
+   "n_ops": 22,
+   "fail_1e-6": "no carry above CARRY_MIN_CLEAR",
+   "ok_1e-4": false,
+   "fail_1e-4": "no carry above CARRY_MIN_CLEAR",
+   "full_result_identical": true,
+   "gate": {
+    "max_entry": 5.788046392520312e-07,
+    "frobenius": 9.79824199055058e-07,
+    "angle_deg": 3.969682710186846e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   }
+  },
+  {
+   "from": "COAX-p97:n-x:y+y",
+   "to": "COAX-p97:n+y:y+z",
+   "n_ops": 9,
+   "fail_1e-6": "no carry above CARRY_MIN_CLEAR",
+   "ok_1e-4": false,
+   "fail_1e-4": "no carry above CARRY_MIN_CLEAR",
+   "full_result_identical": true,
+   "gate": {
+    "max_entry": 5.249574246787069e-07,
+    "frobenius": 1.1597761908094994e-06,
+    "angle_deg": 4.698744424543617e-05,
+    "target": "COAX-p97:n+y:y+z R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   }
+  },
+  {
+   "from": "COAX-p97:n-y:y+z",
+   "to": "COAX-p97:n+z:y-y",
+   "n_ops": 5,
+   "fail_1e-6": "no carry above CARRY_MIN_CLEAR",
+   "ok_1e-4": false,
+   "fail_1e-4": "no carry above CARRY_MIN_CLEAR",
+   "full_result_identical": true,
+   "gate": {
+    "max_entry": 6.960431225833119e-07,
+    "frobenius": 1.0625976335780273e-06,
+    "angle_deg": 4.3050329415911286e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   }
+  }
+ ],
+ "fail_counts_1e-6": {
+  "no carry above CARRY_MIN_CLEAR": 3
+ },
+ "fail_counts_1e-4": {
+  "no carry above CARRY_MIN_CLEAR": 3
+ },
+ "all_inputs_full_result_identical": "47/47",
+ "reproduction_vs_record": {
+  "ops_qc_matches_record": "1133/1133",
+  "ops_ok_matches": "1133/1133",
+  "ops_fail_matches": "1133/1133",
+  "recorded_ok_ops_n_branches_matches": "1097/1097",
+  "recorded_ok_ops_waypoints_max_dq_zero": "1097/1097",
+  "recorded_ok_ops_waypoints_max_dq_max": 0.0
+ },
+ "gate_residuals_over_inputs": {
+  "max_entry_max": 9.866807085186812e-07,
+  "angle_deg_max": 6.799607822152262e-05,
+  "max_entry_p50": 5.481578227020249e-07,
+  "inputs_gate_pass": {
+   "1e-06": 47,
+   "1e-05": 47,
+   "0.0001": 47,
+   "0.001": 47
+  }
+ },
+ "by_edge": {
+  "COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y": {
+   "inputs": 11,
+   "ops": 193,
+   "pass_1e-6": 11,
+   "pass_1e-4": 11,
+   "identical": 11,
+   "gate_max_entry_max": 9.204204140171802e-07
+  },
+  "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y": {
+   "inputs": 10,
+   "ops": 388,
+   "pass_1e-6": 10,
+   "pass_1e-4": 10,
+   "identical": 10,
+   "gate_max_entry_max": 9.701093965364116e-07
+  },
+  "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z": {
+   "inputs": 14,
+   "ops": 126,
+   "pass_1e-6": 13,
+   "pass_1e-4": 13,
+   "identical": 14,
+   "gate_max_entry_max": 9.866807085186812e-07
+  },
+  "COAX-p97:n+y:y+z -> COAX-p97:n-x:y+y": {
+   "inputs": 7,
+   "ops": 212,
+   "pass_1e-6": 7,
+   "pass_1e-4": 7,
+   "identical": 7,
+   "gate_max_entry_max": 5.860468136886787e-07
+  },
+  "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y": {
+   "inputs": 5,
+   "ops": 214,
+   "pass_1e-6": 3,
+   "pass_1e-4": 3,
+   "identical": 5,
+   "gate_max_entry_max": 9.701093965364116e-07
+  }
+ }
+}

@@ -1,0 +1,6 @@
+init 5.3 s
+1e-06 {'min_admitted_deg_over_axes': 5.729635247660778e-05, 'max_admitted_deg_over_axes': 9.924014395736182e-05, 'small_angle_bounds_deg': [5.729577951308232e-05, 9.923920117592256e-05]}
+1e-05 {'min_admitted_deg_over_axes': 0.0005729635247756193, 'max_admitted_deg_over_axes': 0.0009923969738185228, 'small_angle_bounds_deg': [0.0005729577951308233, 0.0009923920117592257]}
+0.0001 {'min_admitted_deg_over_axes': 0.005729635257210292, 'max_admitted_deg_over_axes': 0.009923523251080701, 'small_angle_bounds_deg': [0.005729577951308232, 0.009923920117592256]}
+0.001 {'min_admitted_deg_over_axes': 0.05729636202619446, 'max_admitted_deg_over_axes': 0.09919067205374263, 'small_angle_bounds_deg': [0.057295779513082325, 0.09923920117592257]}
+phase admit total 9 s VmHWM_MB 538.234375

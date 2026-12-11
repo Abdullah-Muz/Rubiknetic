@@ -1,0 +1,3682 @@
+{
+ "meta": {
+  "note": "D38 downstream of D33 ranks 3/4 at several end-grasp atol; static kinematics; UNSCORED",
+  "argv": [
+   "experiments/D38_carry_tolerance/d38.py",
+   "--phase",
+   "down",
+   "--budget-s",
+   "420"
+  ],
+  "atols": [
+   1e-06,
+   1e-05,
+   0.0001,
+   0.001
+  ],
+  "next_edges": [
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ]
+  ],
+  "runtime_s": 62.41736542400031,
+  "vm_hwm_mb": 540.6328125
+ },
+ "patched_source": "def carry(self, q0, gid_from, gid_to, Qc):\n    mA, dA, sc, C = self.mA, self.dA, self.sc, self.G[\"C\"]\n    p0, Rq0 = TT.fk(mA, dA, q0)\n    R0 = self.grasps[gid_from][\"R\"]\n    if not (np.allclose(Rq0, R0, atol=1e-3) or np.allclose(Rq0, R0 @ LY.ROLL180, atol=1e-3)):\n        return {\"from\": gid_from, \"to\": gid_to, \"chosen\": None, \"fail\": \"A is not at the plan's grasp\"}\n    rv = Rotation.from_matrix(Qc).as_rotvec()\n    R_end = Qc @ Rq0\n    gid = [k for k in (gid_to, _roll(gid_to))\n           if np.allclose(self.grasps[k][\"R\"], R_end, atol=self.end_atol)\n           or np.allclose(self.grasps[k][\"R\"] @ LY.ROLL180, R_end, atol=self.end_atol)]\n    if not gid:\n        return {\"from\": gid_from, \"to\": gid_to, \"chosen\": None, \"fail\": \"carry does not end at the plan's grasp\"}\n    gid = gid[0]\n    half = abs(np.linalg.norm(rv) - np.pi) < 1e-6\n    res = []\n    for sense, rvs in enumerate([rv, -rv] if half else [rv]):\n        qs, q, ok = [q0], q0, True\n        for s_ in np.linspace(0, 1, 37)[1:]:\n            Qs = Rotation.from_rotvec(s_ * rvs).as_matrix()\n            q = TT.ik1(mA, dA, C + Qs @ (p0 - C), Qs @ Rq0, [q])\n            if q is None:\n                ok = False\n                break\n            qs.append(q)\n        if not ok:\n            res.append({\"gid\": gid, \"sense\": sense, \"angle_deg\": float(np.degrees(np.linalg.norm(rvs))), \"ik\": False})\n            continue\n        best = {c: RC.MARGIN for c in TT.CLASSES}\n        for kk, dep in TT.DEPTHS.items():\n            qb, _ = self.b_away(dep)\n            sc.set_arm(\"B\", qb, \"open\")\n            for j, qq in enumerate(qs):\n                Qs = Rotation.from_rotvec(np.linspace(0, 1, 37)[j] * rvs).as_matrix()\n                sc.set_cube(\"full\")\n                sc.d.mocap_quat[sc.mocap[\"cube_full\"]] = RC.quat_of(Qs)\n                sc.set_arm(\"A\", qq, \"closed\")\n                r = sc.check({\"A\": \"grasp\", \"B\": \"free\"})\n                best = {c: min(best[c], r[c]) for c in TT.CLASSES}\n        sc.set_cube(\"full\")\n        jump = float(np.max(np.abs(np.diff(np.array(qs), axis=0))))\n        res.append({\"gid\": gid, \"sense\": sense, \"angle_deg\": float(np.degrees(np.linalg.norm(rvs))),\n                    \"ik\": True, \"clear_m\": TT.worst(best)[0], \"worst_class\": TT.worst(best)[1],\n                    \"per_class\": {c: float(v) for c, v in best.items()}, \"max_step_rad\": jump,\n                    \"margin_end_deg\": RC.margin_deg(mA, qs[-1]), \"waypoints\": [x.tolist() for x in qs],\n                    \"q_end\": qs[-1].tolist()})\n    ok = sorted([r for r in res if r.get(\"ik\") and r[\"max_step_rad\"] < 0.5], key=lambda r: -r[\"clear_m\"])\n    chosen = ok[0] if ok and ok[0][\"clear_m\"] >= TP.CARRY_MIN_CLEAR else None\n    alts = _branches([r for r in ok if r[\"clear_m\"] >= TP.CARRY_MIN_CLEAR], \"q_end\")\n    return {\"from\": gid_from, \"to\": gid_to, \"Qc\": Qc.tolist(), \"alts\": alts,\n            \"B_away_reached_m\": self.b_away(TT.DEPTHS[\"c1\"])[1],\n            \"candidates\": [{k: v for k, v in r.items() if k != \"waypoints\"} for r in res], \"chosen\": chosen,\n            \"fail\": None if chosen else \"no carry above CARRY_MIN_CLEAR\"}\n",
+ "checks": {
+  "orig_equals_patched_1e-6": "30/30",
+  "d33_recorded_verdict_reproduced": "8/8"
+ },
+ "counts": {
+  "1e-06": {
+   "rank3": {
+    "pass": 5,
+    "n": 16,
+    "fails": {
+     "carry does not end at the plan's grasp": 10,
+     "no carry above CARRY_MIN_CLEAR": 1
+    }
+   },
+   "rank4": {
+    "pass": 11,
+    "n": 14,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 3
+    }
+   },
+   "all": {
+    "pass": 16,
+    "n": 30,
+    "fails": {
+     "carry does not end at the plan's grasp": 10,
+     "no carry above CARRY_MIN_CLEAR": 4
+    }
+   }
+  },
+  "1e-05": {
+   "rank3": {
+    "pass": 14,
+    "n": 16,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 2
+    }
+   },
+   "rank4": {
+    "pass": 11,
+    "n": 14,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 3
+    }
+   },
+   "all": {
+    "pass": 25,
+    "n": 30,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 5
+    }
+   }
+  },
+  "0.0001": {
+   "rank3": {
+    "pass": 14,
+    "n": 16,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 2
+    }
+   },
+   "rank4": {
+    "pass": 11,
+    "n": 14,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 3
+    }
+   },
+   "all": {
+    "pass": 25,
+    "n": 30,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 5
+    }
+   }
+  },
+  "0.001": {
+   "rank3": {
+    "pass": 14,
+    "n": 16,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 2
+    }
+   },
+   "rank4": {
+    "pass": 11,
+    "n": 14,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 3
+    }
+   },
+   "all": {
+    "pass": 25,
+    "n": 30,
+    "fails": {
+     "no carry above CARRY_MIN_CLEAR": 5
+    }
+   }
+  }
+ },
+ "landings": [
+  {
+   "from": "rank3",
+   "start_index": 0,
+   "start_uses": 247,
+   "q": [
+    0.143797450949809,
+    1.0646559005800764,
+    -0.9810261386427716,
+    1.5157208388400003,
+    -4.5783726450214575,
+    2.4808911300730707,
+    -0.9880571183453334
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 1.2540466348687218e-06,
+    "frobenius": 2.0246963300362076e-06,
+    "angle_deg": 8.20290213537825e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": 1
+  },
+  {
+   "from": "rank3",
+   "start_index": 1,
+   "start_uses": 211,
+   "q": [
+    -1.015206065625871,
+    0.8708921100126089,
+    0.6292387004370514,
+    1.4583851033519095,
+    0.8477275122968893,
+    1.629126360631223,
+    2.3829596357418334
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 1.0579691291923154e-06,
+    "frobenius": 1.5015689102263495e-06,
+    "angle_deg": 6.083491453699909e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": 2
+  },
+  {
+   "from": "rank3",
+   "start_index": 2,
+   "start_uses": 197,
+   "q": [
+    -3.1564233147536256,
+    -0.9143606548117301,
+    2.425516075977763,
+    1.5178215336012923,
+    1.5082778881196957,
+    2.2937906350696355,
+    2.146207503033657
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.47540843755477e-07,
+    "frobenius": 1.0570770633516492e-06,
+    "angle_deg": 4.2826667740692796e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": 3
+  },
+  {
+   "from": "rank3",
+   "start_index": 3,
+   "start_uses": 128,
+   "q": [
+    0.14379745094980934,
+    1.0646559005800769,
+    5.302159168536814,
+    1.5157208388400005,
+    -4.5783726450214575,
+    2.480891130073071,
+    5.295128188834253
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 1.2540466350907664e-06,
+    "frobenius": 2.0246963299584796e-06,
+    "angle_deg": 8.202902135063343e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank3",
+   "start_index": 4,
+   "start_uses": 120,
+   "q": [
+    -0.007682608413634019,
+    0.919385202810538,
+    -0.7271175698415874,
+    1.5179434700867729,
+    -4.767978209711448,
+    2.300866969921898,
+    2.145779340434551
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 1.4287983750582711e-06,
+    "frobenius": 2.352785253258023e-06,
+    "angle_deg": 9.532129283650227e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": 0
+  },
+  {
+   "from": "rank3",
+   "start_index": 5,
+   "start_uses": 95,
+   "q": [
+    2.833264205496453,
+    -0.7882325637595538,
+    2.843143457144321,
+    1.5069041207739942,
+    1.2887180642687932,
+    2.0600401446434375,
+    2.184928318058819
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 6.217009741927492e-07,
+    "frobenius": 1.0599292627024028e-06,
+    "angle_deg": 4.2942222413251536e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank3",
+   "start_index": 6,
+   "start_uses": 80,
+   "q": [
+    -6.139387856229777,
+    1.0646559005800784,
+    5.302159168536813,
+    1.5157208388400016,
+    -4.578372645021455,
+    2.4808911300730725,
+    -0.988057118345332
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 1.2540466352017887e-06,
+    "frobenius": 2.024696330539354e-06,
+    "angle_deg": 8.202902137416712e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank3",
+   "start_index": 7,
+   "start_uses": 29,
+   "q": [
+    -1.2012707890359533,
+    1.0079676903073969,
+    0.890001083268891,
+    1.4362723105760855,
+    -5.6199915540227865,
+    1.4971755072941335,
+    2.4972101425455486
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 7.529493519940762e-07,
+    "frobenius": 1.2294160888575924e-06,
+    "angle_deg": 4.9808851386506104e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 0,
+   "start_uses": 277,
+   "q": [
+    -0.05068639312196631,
+    0.8909716446472997,
+    -0.6615735585866618,
+    1.5170358682845144,
+    -4.807958445004809,
+    2.259660546186944,
+    2.148940788866683
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 4.5497143094347284e-07,
+    "frobenius": 9.230102030056979e-07,
+    "angle_deg": 3.739505155854875e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 1,
+   "start_uses": 58,
+   "q": [
+    -3.116540257361541,
+    -0.9441187735332833,
+    2.363056373219489,
+    1.5183375262164474,
+    -4.734543798228901,
+    2.334597419701176,
+    2.1444163898037503
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.901962549237361e-07,
+    "frobenius": 9.762670391178566e-07,
+    "angle_deg": 3.9552711490989534e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 3,
+   "start_uses": 26,
+   "q": [
+    0.29894640493153846,
+    1.375668043626428,
+    -1.3230496570558767,
+    1.4734171016771591,
+    -4.110878071194978,
+    2.7825503331254957,
+    -0.8257325527713728
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.684844210547991e-07,
+    "frobenius": 8.64922122092131e-07,
+    "angle_deg": 3.504165744261539e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 4,
+   "start_uses": 24,
+   "q": [
+    -1.1901430875656616,
+    0.9970808338265326,
+    0.8737322519600966,
+    1.4378093226789597,
+    0.6766677754567801,
+    1.505647251897105,
+    -0.6531351541750919
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.368714264819552e-07,
+    "frobenius": 8.502449805839886e-07,
+    "angle_deg": 3.444702429377063e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 5,
+   "start_uses": 18,
+   "q": [
+    -3.868189198725963,
+    -0.7760457781688014,
+    -2.8926601933226324,
+    1.482520230160272,
+    -5.237883512787792,
+    1.8062320287231508,
+    2.2780986154168987
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 7.264808959616172e-07,
+    "frobenius": 1.2441401792627725e-06,
+    "angle_deg": 5.040538663396219e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 6,
+   "start_uses": 13,
+   "q": [
+    -3.6611985910220652,
+    -0.7621097375159221,
+    -3.1611095010661585,
+    1.4956730228675366,
+    -5.118417978773937,
+    1.9275844041689294,
+    2.2265705120471675
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.761780555118649e-07,
+    "frobenius": 1.2110771800576748e-06,
+    "angle_deg": 4.9065864539917315e-05,
+    "target": "COAX-p97:n-y:y+z R"
+   },
+   "d33_downstream_rep": null
+  },
+  {
+   "from": "rank4",
+   "start_index": 7,
+   "start_uses": 12,
+   "q": [
+    0.29894640493153735,
+    1.3756680436264248,
+    4.960135650123713,
+    1.4734171016771604,
+    -4.110878071194984,
+    2.7825503331254926,
+    5.457452754408211
+   ],
+   "residual_vs_grasp": {
+    "max_entry": 5.68484420819285e-07,
+    "frobenius": 8.649221212639672e-07,
+    "angle_deg": 3.504165740906297e-05,
+    "target": "COAX-p97:n-y:y+z R@ROLL180"
+   },
+   "d33_downstream_rep": null
+  }
+ ],
+ "cases": [
+  {
+   "landing": 0,
+   "from": "rank3",
+   "start_index": 0,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466348687218e-06,
+    "frobenius": 2.0246963300362076e-06,
+    "angle_deg": 8.20290213537825e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      1.221120045415204,
+      1.0418258142035854,
+      -1.7140580704530164,
+      1.2581923044928371,
+      -5.25744542301028,
+      1.532876207455196,
+      2.4510494645517533
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      1.221120045415204,
+      1.0418258142035854,
+      -1.7140580704530164,
+      1.2581923044928371,
+      -5.25744542301028,
+      1.532876207455196,
+      2.4510494645517533
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      1.221120045415204,
+      1.0418258142035854,
+      -1.7140580704530164,
+      1.2581923044928371,
+      -5.25744542301028,
+      1.532876207455196,
+      2.4510494645517533
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 0,
+   "from": "rank3",
+   "start_index": 0,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466348687218e-06,
+    "frobenius": 2.0246963300362076e-06,
+    "angle_deg": 8.20290213537825e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552568,
+      "margin_end_deg": 31.01153548173265
+     },
+     "q_end": [
+      1.7321489062514732,
+      1.0209837921813296,
+      -1.3801736834916867,
+      0.3492734002552806,
+      -2.834221646275956,
+      1.098518735468792,
+      -2.231165961037143
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552568,
+      "margin_end_deg": 31.01153548173265
+     },
+     "q_end": [
+      1.7321489062514732,
+      1.0209837921813296,
+      -1.3801736834916867,
+      0.3492734002552806,
+      -2.834221646275956,
+      1.098518735468792,
+      -2.231165961037143
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468661800855682,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552568,
+      "margin_end_deg": 31.01153548173265
+     },
+     "q_end": [
+      1.7321489062514732,
+      1.0209837921813296,
+      -1.3801736834916867,
+      0.3492734002552806,
+      -2.834221646275956,
+      1.098518735468792,
+      -2.231165961037143
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 1,
+   "from": "rank3",
+   "start_index": 1,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 1.0579691291923154e-06,
+    "frobenius": 1.5015689102263495e-06,
+    "angle_deg": 6.083491453699909e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686410147440626,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2012505031262366,
+      "margin_end_deg": 24.7308627175088
+     },
+     "q_end": [
+      -1.9008880660533507,
+      -0.5600268457481721,
+      1.689562871665209,
+      1.2081457040145214,
+      0.6007205360215978,
+      1.2031611153739443,
+      5.8515550187207594
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686410147440626,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2012505031262366,
+      "margin_end_deg": 24.7308627175088
+     },
+     "q_end": [
+      -1.9008880660533507,
+      -0.5600268457481721,
+      1.689562871665209,
+      1.2081457040145214,
+      0.6007205360215978,
+      1.2031611153739443,
+      5.8515550187207594
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686410147440626,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2012505031262366,
+      "margin_end_deg": 24.7308627175088
+     },
+     "q_end": [
+      -1.9008880660533507,
+      -0.5600268457481721,
+      1.689562871665209,
+      1.2081457040145214,
+      0.6007205360215978,
+      1.2031611153739443,
+      5.8515550187207594
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 1,
+   "from": "rank3",
+   "start_index": 1,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 1.0579691291923154e-06,
+    "frobenius": 1.5015689102263493e-06,
+    "angle_deg": 6.083491453699909e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686407759771813,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11099175449446066,
+      "margin_end_deg": 28.912838569102544
+     },
+     "q_end": [
+      -1.103857225366943,
+      0.018503577162477518,
+      1.0983124531508655,
+      0.31264422912844536,
+      3.135709577227344,
+      1.2664857645690901,
+      -0.014713203782939903
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686407759771813,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11099175449446066,
+      "margin_end_deg": 28.912838569102544
+     },
+     "q_end": [
+      -1.103857225366943,
+      0.018503577162477518,
+      1.0983124531508655,
+      0.31264422912844536,
+      3.135709577227344,
+      1.2664857645690901,
+      -0.014713203782939903
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686407759771813,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11099175449446066,
+      "margin_end_deg": 28.912838569102544
+     },
+     "q_end": [
+      -1.103857225366943,
+      0.018503577162477518,
+      1.0983124531508655,
+      0.31264422912844536,
+      3.135709577227344,
+      1.2664857645690901,
+      -0.014713203782939903
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 2,
+   "from": "rank3",
+   "start_index": 2,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.47540843755477e-07,
+    "frobenius": 1.0570770633516492e-06,
+    "angle_deg": 4.2826667740692796e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686523079668348,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29949296747699794,
+      "margin_end_deg": 1.004081616680412
+     },
+     "q_end": [
+      -2.9824651316820603,
+      -0.12526228290429214,
+      2.97548223632551,
+      1.1748506588538112,
+      0.023798518622270916,
+      1.0514164868897173,
+      6.2656654698301795
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686523079668348,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29949296747699794,
+      "margin_end_deg": 1.004081616680412
+     },
+     "q_end": [
+      -2.9824651316820603,
+      -0.12526228290429214,
+      2.97548223632551,
+      1.1748506588538112,
+      0.023798518622270916,
+      1.0514164868897173,
+      6.2656654698301795
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686523079668348,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29949296747699794,
+      "margin_end_deg": 1.004081616680412
+     },
+     "q_end": [
+      -2.9824651316820603,
+      -0.12526228290429214,
+      2.97548223632551,
+      1.1748506588538112,
+      0.023798518622270916,
+      1.0514164868897173,
+      6.2656654698301795
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686523079668348,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29949296747699794,
+      "margin_end_deg": 1.004081616680412
+     },
+     "q_end": [
+      -2.9824651316820603,
+      -0.12526228290429214,
+      2.97548223632551,
+      1.1748506588538112,
+      0.023798518622270916,
+      1.0514164868897173,
+      6.2656654698301795
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": true,
+    "fail": null,
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 2,
+   "from": "rank3",
+   "start_index": 2,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.47540843755477e-07,
+    "frobenius": 1.0570770633516492e-06,
+    "angle_deg": 4.2826667740692796e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686584848234097,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10875086427980629,
+      "margin_end_deg": 28.912416738553116
+     },
+     "q_end": [
+      -2.3027939769738124,
+      -0.01250505133188989,
+      2.3059151040125943,
+      0.31263686679647246,
+      3.144904686278831,
+      1.2665182396948025,
+      0.00828319083240949
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686584848234097,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10875086427980629,
+      "margin_end_deg": 28.912416738553116
+     },
+     "q_end": [
+      -2.3027939769738124,
+      -0.01250505133188989,
+      2.3059151040125943,
+      0.31263686679647246,
+      3.144904686278831,
+      1.2665182396948025,
+      0.00828319083240949
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686584848234097,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10875086427980629,
+      "margin_end_deg": 28.912416738553116
+     },
+     "q_end": [
+      -2.3027939769738124,
+      -0.01250505133188989,
+      2.3059151040125943,
+      0.31263686679647246,
+      3.144904686278831,
+      1.2665182396948025,
+      0.00828319083240949
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686584848234097,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10875086427980629,
+      "margin_end_deg": 28.912416738553116
+     },
+     "q_end": [
+      -2.3027939769738124,
+      -0.01250505133188989,
+      2.3059151040125943,
+      0.31263686679647246,
+      3.144904686278831,
+      1.2665182396948025,
+      0.00828319083240949
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": true,
+    "fail": null,
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 3,
+   "from": "rank3",
+   "start_index": 3,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466350907664e-06,
+    "frobenius": 2.0246963299584796e-06,
+    "angle_deg": 8.202902135063343e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.0001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    }
+   },
+   "passing_results_identical_across_atols": null,
+   "d33_recorded": null
+  },
+  {
+   "landing": 3,
+   "from": "rank3",
+   "start_index": 3,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466350907664e-06,
+    "frobenius": 2.02469632995848e-06,
+    "angle_deg": 8.202902135063343e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008556723,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732643
+     },
+     "q_end": [
+      1.7321489062514739,
+      1.020983792181329,
+      4.903011623687898,
+      0.3492734002552805,
+      -2.8342216462759575,
+      1.098518735468791,
+      4.052019346142443
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008556723,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732643
+     },
+     "q_end": [
+      1.7321489062514739,
+      1.020983792181329,
+      4.903011623687898,
+      0.3492734002552805,
+      -2.8342216462759575,
+      1.098518735468791,
+      4.052019346142443
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008556723,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732643
+     },
+     "q_end": [
+      1.7321489062514739,
+      1.020983792181329,
+      4.903011623687898,
+      0.3492734002552805,
+      -2.8342216462759575,
+      1.098518735468791,
+      4.052019346142443
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 4,
+   "from": "rank3",
+   "start_index": 4,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 1.4287983750582711e-06,
+    "frobenius": 2.352785253258023e-06,
+    "angle_deg": 9.532129283650227e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686417286784756,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29890952069157084,
+      "margin_end_deg": 1.048450375856797
+     },
+     "q_end": [
+      0.16602528965369018,
+      0.12541178757363713,
+      -0.17331738473240718,
+      1.1748564152695105,
+      -6.258333983999445,
+      1.051437778062255,
+      6.264891088897527
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686417286784756,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29890952069157084,
+      "margin_end_deg": 1.048450375856797
+     },
+     "q_end": [
+      0.16602528965369018,
+      0.12541178757363713,
+      -0.17331738473240718,
+      1.1748564152695105,
+      -6.258333983999445,
+      1.051437778062255,
+      6.264891088897527
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686417286784756,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29890952069157084,
+      "margin_end_deg": 1.048450375856797
+     },
+     "q_end": [
+      0.16602528965369018,
+      0.12541178757363713,
+      -0.17331738473240718,
+      1.1748564152695105,
+      -6.258333983999445,
+      1.051437778062255,
+      6.264891088897527
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 4,
+   "from": "rank3",
+   "start_index": 4,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 1.4287983750582711e-06,
+    "frobenius": 2.352785253258023e-06,
+    "angle_deg": 9.532129283650227e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686484752675338,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10939924357267228,
+      "margin_end_deg": 28.912448720877617
+     },
+     "q_end": [
+      0.8676283094563884,
+      0.012923946970721328,
+      -0.8643195723997287,
+      0.3126374249933374,
+      -3.1380805773239424,
+      1.2665180040240585,
+      0.008778972176816868
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686484752675338,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10939924357267228,
+      "margin_end_deg": 28.912448720877617
+     },
+     "q_end": [
+      0.8676283094563884,
+      0.012923946970721328,
+      -0.8643195723997287,
+      0.3126374249933374,
+      -3.1380805773239424,
+      1.2665180040240585,
+      0.008778972176816868
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686484752675338,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10939924357267228,
+      "margin_end_deg": 28.912448720877617
+     },
+     "q_end": [
+      0.8676283094563884,
+      0.012923946970721328,
+      -0.8643195723997287,
+      0.3126374249933374,
+      -3.1380805773239424,
+      1.2665180040240585,
+      0.008778972176816868
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": {
+    "ok": false,
+    "fail": "carry does not end at the plan's grasp",
+    "relaxed_ok": true
+   }
+  },
+  {
+   "landing": 5,
+   "from": "rank3",
+   "start_index": 5,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 6.217009741927492e-07,
+    "frobenius": 1.0599292627024028e-06,
+    "angle_deg": 4.2942222413251536e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "no carry above CARRY_MIN_CLEAR",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.0001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    }
+   },
+   "passing_results_identical_across_atols": null,
+   "d33_recorded": null
+  },
+  {
+   "landing": 5,
+   "from": "rank3",
+   "start_index": 5,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 6.217009741927492e-07,
+    "frobenius": 1.0599292627024028e-06,
+    "angle_deg": 4.2942222413251536e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686389805231986,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09749319646747368,
+      "margin_end_deg": 28.912274577482968
+     },
+     "q_end": [
+      3.281564799644783,
+      -0.00845499029051181,
+      3.002016423729069,
+      0.3126343856177302,
+      3.1420125003693484,
+      1.2665333681846538,
+      0.001050342660893759
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686389805231986,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09749319646747368,
+      "margin_end_deg": 28.912274577482968
+     },
+     "q_end": [
+      3.281564799644783,
+      -0.00845499029051181,
+      3.002016423729069,
+      0.3126343856177302,
+      3.1420125003693484,
+      1.2665333681846538,
+      0.001050342660893759
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686389805231986,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09749319646747368,
+      "margin_end_deg": 28.912274577482968
+     },
+     "q_end": [
+      3.281564799644783,
+      -0.00845499029051181,
+      3.002016423729069,
+      0.3126343856177302,
+      3.1420125003693484,
+      1.2665333681846538,
+      0.001050342660893759
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686389805231986,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09749319646747368,
+      "margin_end_deg": 28.912274577482968
+     },
+     "q_end": [
+      3.281564799644783,
+      -0.00845499029051181,
+      3.002016423729069,
+      0.3126343856177302,
+      3.1420125003693484,
+      1.2665333681846538,
+      0.001050342660893759
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 6,
+   "from": "rank3",
+   "start_index": 6,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466352017887e-06,
+    "frobenius": 2.024696330539354e-06,
+    "angle_deg": 8.202902137416712e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      -5.062065261764381,
+      1.0418258142035854,
+      4.569127236726568,
+      1.258192304492835,
+      -5.25744542301028,
+      1.5328762074551965,
+      2.4510494645517524
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      -5.062065261764381,
+      1.0418258142035854,
+      4.569127236726568,
+      1.258192304492835,
+      -5.25744542301028,
+      1.5328762074551965,
+      2.4510494645517524
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.1328299736669838,
+      "margin_end_deg": 58.770835119942916
+     },
+     "q_end": [
+      -5.062065261764381,
+      1.0418258142035854,
+      4.569127236726568,
+      1.258192304492835,
+      -5.25744542301028,
+      1.5328762074551965,
+      2.4510494645517524
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 6,
+   "from": "rank3",
+   "start_index": 6,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 1.2540466352017887e-06,
+    "frobenius": 2.0246963305393545e-06,
+    "angle_deg": 8.202902137416712e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": false,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "carry does not end at the plan's grasp",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "carry does not end at the plan's grasp",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732626
+     },
+     "q_end": [
+      -4.551036400928109,
+      1.0209837921813352,
+      4.903011623687899,
+      0.3492734002552801,
+      -2.8342216462759553,
+      1.0985187354687886,
+      -2.2311659610371377
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732626
+     },
+     "q_end": [
+      -4.551036400928109,
+      1.0209837921813352,
+      4.903011623687899,
+      0.3492734002552801,
+      -2.8342216462759553,
+      1.0985187354687886,
+      -2.2311659610371377
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686618008557042,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09843186079552613,
+      "margin_end_deg": 31.011535481732626
+     },
+     "q_end": [
+      -4.551036400928109,
+      1.0209837921813352,
+      4.903011623687899,
+      0.3492734002552801,
+      -2.8342216462759553,
+      1.0985187354687886,
+      -2.2311659610371377
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 7,
+   "from": "rank3",
+   "start_index": 7,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 7.529493519940762e-07,
+    "frobenius": 1.2294160888575924e-06,
+    "angle_deg": 4.9808851386506104e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468642102924296,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.15786460123416113,
+      "margin_end_deg": 34.13471162251617
+     },
+     "q_end": [
+      -1.8922147209617606,
+      -0.8349845506334035,
+      1.5341628810943515,
+      1.2374733414725736,
+      -5.4273369765204675,
+      1.3756123486506906,
+      5.687426892968317
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468642102924296,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.15786460123416113,
+      "margin_end_deg": 34.13471162251617
+     },
+     "q_end": [
+      -1.8922147209617606,
+      -0.8349845506334035,
+      1.5341628810943515,
+      1.2374733414725736,
+      -5.4273369765204675,
+      1.3756123486506906,
+      5.687426892968317
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468642102924296,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.15786460123416113,
+      "margin_end_deg": 34.13471162251617
+     },
+     "q_end": [
+      -1.8922147209617606,
+      -0.8349845506334035,
+      1.5341628810943515,
+      1.2374733414725736,
+      -5.4273369765204675,
+      1.3756123486506906,
+      5.687426892968317
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468642102924296,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.15786460123416113,
+      "margin_end_deg": 34.13471162251617
+     },
+     "q_end": [
+      -1.8922147209617606,
+      -0.8349845506334035,
+      1.5341628810943515,
+      1.2374733414725736,
+      -5.4273369765204675,
+      1.3756123486506906,
+      5.687426892968317
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 7,
+   "from": "rank3",
+   "start_index": 7,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 7.529493519940762e-07,
+    "frobenius": 1.2294160888575924e-06,
+    "angle_deg": 4.9808851386506104e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686438621215936,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11522872111258387,
+      "margin_end_deg": 28.91292039710132
+     },
+     "q_end": [
+      -2.0121489312362555,
+      -0.01948616319310512,
+      2.0180613666169775,
+      0.3126456572964444,
+      -3.1353189122343594,
+      1.2664800503064366,
+      0.015690018785188036
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686438621215936,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11522872111258387,
+      "margin_end_deg": 28.91292039710132
+     },
+     "q_end": [
+      -2.0121489312362555,
+      -0.01948616319310512,
+      2.0180613666169775,
+      0.3126456572964444,
+      -3.1353189122343594,
+      1.2664800503064366,
+      0.015690018785188036
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686438621215936,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11522872111258387,
+      "margin_end_deg": 28.91292039710132
+     },
+     "q_end": [
+      -2.0121489312362555,
+      -0.01948616319310512,
+      2.0180613666169775,
+      0.3126456572964444,
+      -3.1353189122343594,
+      1.2664800503064366,
+      0.015690018785188036
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686438621215936,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11522872111258387,
+      "margin_end_deg": 28.91292039710132
+     },
+     "q_end": [
+      -2.0121489312362555,
+      -0.01948616319310512,
+      2.0180613666169775,
+      0.3126456572964444,
+      -3.1353189122343594,
+      1.2664800503064366,
+      0.015690018785188036
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 8,
+   "from": "rank4",
+   "start_index": 0,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 4.5497143094347284e-07,
+    "frobenius": 9.230102030056979e-07,
+    "angle_deg": 3.739505155854875e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468644307643556,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.30088334326730326,
+      "margin_end_deg": 0.7658219094764996
+     },
+     "q_end": [
+      0.12181642569125965,
+      0.12457096163079427,
+      -0.1271413554595381,
+      1.1748274655572182,
+      -6.2650349973203445,
+      1.0513227149438726,
+      6.269823886195725
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468644307643556,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.30088334326730326,
+      "margin_end_deg": 0.7658219094764996
+     },
+     "q_end": [
+      0.12181642569125965,
+      0.12457096163079427,
+      -0.1271413554595381,
+      1.1748274655572182,
+      -6.2650349973203445,
+      1.0513227149438726,
+      6.269823886195725
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468644307643556,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.30088334326730326,
+      "margin_end_deg": 0.7658219094764996
+     },
+     "q_end": [
+      0.12181642569125965,
+      0.12457096163079427,
+      -0.1271413554595381,
+      1.1748274655572182,
+      -6.2650349973203445,
+      1.0513227149438726,
+      6.269823886195725
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.01468644307643556,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.30088334326730326,
+      "margin_end_deg": 0.7658219094764996
+     },
+     "q_end": [
+      0.12181642569125965,
+      0.12457096163079427,
+      -0.1271413554595381,
+      1.1748274655572182,
+      -6.2650349973203445,
+      1.0513227149438726,
+      6.269823886195725
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 8,
+   "from": "rank4",
+   "start_index": 0,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 4.5497143094347284e-07,
+    "frobenius": 9.230102030056979e-07,
+    "angle_deg": 3.739505155854875e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686505340119421,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10582630601456366,
+      "margin_end_deg": 28.91235453334665
+     },
+     "q_end": [
+      0.7115167645498149,
+      0.011042982510092577,
+      -0.7090973801926236,
+      0.3126357811108077,
+      -3.1390253537865616,
+      1.266525028244313,
+      0.006422087768033271
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686505340119421,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10582630601456366,
+      "margin_end_deg": 28.91235453334665
+     },
+     "q_end": [
+      0.7115167645498149,
+      0.011042982510092577,
+      -0.7090973801926236,
+      0.3126357811108077,
+      -3.1390253537865616,
+      1.266525028244313,
+      0.006422087768033271
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686505340119421,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10582630601456366,
+      "margin_end_deg": 28.91235453334665
+     },
+     "q_end": [
+      0.7115167645498149,
+      0.011042982510092577,
+      -0.7090973801926236,
+      0.3126357811108077,
+      -3.1390253537865616,
+      1.266525028244313,
+      0.006422087768033271
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686505340119421,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.10582630601456366,
+      "margin_end_deg": 28.91235453334665
+     },
+     "q_end": [
+      0.7115167645498149,
+      0.011042982510092577,
+      -0.7090973801926236,
+      0.3126357811108077,
+      -3.1390253537865616,
+      1.266525028244313,
+      0.006422087768033271
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 9,
+   "from": "rank4",
+   "start_index": 1,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.901962549237361e-07,
+    "frobenius": 9.762670391178569e-07,
+    "angle_deg": 3.9552711490989534e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686337767029795,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29868931870482385,
+      "margin_end_deg": 1.2320114852973918
+     },
+     "q_end": [
+      -2.9471876668937043,
+      -0.12609380469009682,
+      2.9386173515258114,
+      1.1748785811389928,
+      -6.253981525535077,
+      1.0515304590315284,
+      6.261687343159175
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686337767029795,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29868931870482385,
+      "margin_end_deg": 1.2320114852973918
+     },
+     "q_end": [
+      -2.9471876668937043,
+      -0.12609380469009682,
+      2.9386173515258114,
+      1.1748785811389928,
+      -6.253981525535077,
+      1.0515304590315284,
+      6.261687343159175
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686337767029795,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29868931870482385,
+      "margin_end_deg": 1.2320114852973918
+     },
+     "q_end": [
+      -2.9471876668937043,
+      -0.12609380469009682,
+      2.9386173515258114,
+      1.1748785811389928,
+      -6.253981525535077,
+      1.0515304590315284,
+      6.261687343159175
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686337767029795,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.29868931870482385,
+      "margin_end_deg": 1.2320114852973918
+     },
+     "q_end": [
+      -2.9471876668937043,
+      -0.12609380469009682,
+      2.9386173515258114,
+      1.1748785811389928,
+      -6.253981525535077,
+      1.0515304590315284,
+      6.261687343159175
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 9,
+   "from": "rank4",
+   "start_index": 1,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.901962549237361e-07,
+    "frobenius": 9.762670391178566e-07,
+    "angle_deg": 3.9552711490989534e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014685864745440397,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2022676471999384,
+      "margin_end_deg": 28.912633136776197
+     },
+     "q_end": [
+      -2.1291224180813324,
+      -0.01574958946410164,
+      2.133604081192856,
+      0.3126406436579606,
+      -3.1368380927269297,
+      1.266502242643649,
+      0.011896262206314822
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014685864745440397,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2022676471999384,
+      "margin_end_deg": 28.912633136776197
+     },
+     "q_end": [
+      -2.1291224180813324,
+      -0.01574958946410164,
+      2.133604081192856,
+      0.3126406436579606,
+      -3.1368380927269297,
+      1.266502242643649,
+      0.011896262206314822
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014685864745440397,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2022676471999384,
+      "margin_end_deg": 28.912633136776197
+     },
+     "q_end": [
+      -2.1291224180813324,
+      -0.01574958946410164,
+      2.133604081192856,
+      0.3126406436579606,
+      -3.1368380927269297,
+      1.266502242643649,
+      0.011896262206314822
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014685864745440397,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.2022676471999384,
+      "margin_end_deg": 28.912633136776197
+     },
+     "q_end": [
+      -2.1291224180813324,
+      -0.01574958946410164,
+      2.133604081192856,
+      0.3126406436579606,
+      -3.1368380927269297,
+      1.266502242643649,
+      0.011896262206314822
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 10,
+   "from": "rank4",
+   "start_index": 3,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.684844210547991e-07,
+    "frobenius": 8.649221220921311e-07,
+    "angle_deg": 3.504165744261539e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686621643001982,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11462432089897812,
+      "margin_end_deg": 46.39794720176743
+     },
+     "q_end": [
+      1.16039561213676,
+      1.2846030551626684,
+      -1.8478424554116595,
+      1.2785319882434165,
+      -5.071066359374482,
+      1.741550936886812,
+      2.3677290494861896
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686621643001982,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11462432089897812,
+      "margin_end_deg": 46.39794720176743
+     },
+     "q_end": [
+      1.16039561213676,
+      1.2846030551626684,
+      -1.8478424554116595,
+      1.2785319882434165,
+      -5.071066359374482,
+      1.741550936886812,
+      2.3677290494861896
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686621643001982,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11462432089897812,
+      "margin_end_deg": 46.39794720176743
+     },
+     "q_end": [
+      1.16039561213676,
+      1.2846030551626684,
+      -1.8478424554116595,
+      1.2785319882434165,
+      -5.071066359374482,
+      1.741550936886812,
+      2.3677290494861896
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.014686621643001982,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11462432089897812,
+      "margin_end_deg": 46.39794720176743
+     },
+     "q_end": [
+      1.16039561213676,
+      1.2846030551626684,
+      -1.8478424554116595,
+      1.2785319882434165,
+      -5.071066359374482,
+      1.741550936886812,
+      2.3677290494861896
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 10,
+   "from": "rank4",
+   "start_index": 3,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.684844210547991e-07,
+    "frobenius": 8.64922122092131e-07,
+    "angle_deg": 3.504165744261539e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465637,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.08195567288542138,
+      "margin_end_deg": 32.97658398982612
+     },
+     "q_end": [
+      1.8337117283672586,
+      1.4737715879764548,
+      -1.291144772213238,
+      0.383569966682914,
+      -2.7750929316560295,
+      0.9463949996267947,
+      -1.8105324695097151
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465637,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.08195567288542138,
+      "margin_end_deg": 32.97658398982612
+     },
+     "q_end": [
+      1.8337117283672586,
+      1.4737715879764548,
+      -1.291144772213238,
+      0.383569966682914,
+      -2.7750929316560295,
+      0.9463949996267947,
+      -1.8105324695097151
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465637,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.08195567288542138,
+      "margin_end_deg": 32.97658398982612
+     },
+     "q_end": [
+      1.8337117283672586,
+      1.4737715879764548,
+      -1.291144772213238,
+      0.383569966682914,
+      -2.7750929316560295,
+      0.9463949996267947,
+      -1.8105324695097151
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465637,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.08195567288542138,
+      "margin_end_deg": 32.97658398982612
+     },
+     "q_end": [
+      1.8337117283672586,
+      1.4737715879764548,
+      -1.291144772213238,
+      0.383569966682914,
+      -2.7750929316560295,
+      0.9463949996267947,
+      -1.8105324695097151
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 11,
+   "from": "rank4",
+   "start_index": 4,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.368714264819552e-07,
+    "frobenius": 8.502449805839886e-07,
+    "angle_deg": 3.444702429377063e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.0146864938674664,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.16014890184778174,
+      "margin_end_deg": 70.97616774411418
+     },
+     "q_end": [
+      -1.8911139468209819,
+      -0.8202321824174115,
+      1.5418030794153894,
+      1.2359155644386235,
+      0.8431188596560942,
+      1.3652119747537632,
+      2.5534920178383413
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.0146864938674664,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.16014890184778174,
+      "margin_end_deg": 70.97616774411418
+     },
+     "q_end": [
+      -1.8911139468209819,
+      -0.8202321824174115,
+      1.5418030794153894,
+      1.2359155644386235,
+      0.8431188596560942,
+      1.3652119747537632,
+      2.5534920178383413
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.0146864938674664,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.16014890184778174,
+      "margin_end_deg": 70.97616774411418
+     },
+     "q_end": [
+      -1.8911139468209819,
+      -0.8202321824174115,
+      1.5418030794153894,
+      1.2359155644386235,
+      0.8431188596560942,
+      1.3652119747537632,
+      2.5534920178383413
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n+z:y-y",
+      "sense": 0,
+      "angle_deg": 180.0,
+      "clear_m": 0.0146864938674664,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.16014890184778174,
+      "margin_end_deg": 70.97616774411418
+     },
+     "q_end": [
+      -1.8911139468209819,
+      -0.8202321824174115,
+      1.5418030794153894,
+      1.2359155644386235,
+      0.8431188596560942,
+      1.3652119747537632,
+      2.5534920178383413
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 11,
+   "from": "rank4",
+   "start_index": 4,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.368714264819552e-07,
+    "frobenius": 8.502449805839886e-07,
+    "angle_deg": 3.444702429377063e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686456599370484,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11217567855846067,
+      "margin_end_deg": 28.91279309864178
+     },
+     "q_end": [
+      -2.056240154892288,
+      -0.017857227360580215,
+      2.0615386341495294,
+      0.31264343551919277,
+      3.1472139576361853,
+      1.266488742632913,
+      -3.1275269289774545
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686456599370484,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11217567855846067,
+      "margin_end_deg": 28.91279309864178
+     },
+     "q_end": [
+      -2.056240154892288,
+      -0.017857227360580215,
+      2.0615386341495294,
+      0.31264343551919277,
+      3.1472139576361853,
+      1.266488742632913,
+      -3.1275269289774545
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686456599370484,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11217567855846067,
+      "margin_end_deg": 28.91279309864178
+     },
+     "q_end": [
+      -2.056240154892288,
+      -0.017857227360580215,
+      2.0615386341495294,
+      0.31264343551919277,
+      3.1472139576361853,
+      1.266488742632913,
+      -3.1275269289774545
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686456599370484,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.11217567855846067,
+      "margin_end_deg": 28.91279309864178
+     },
+     "q_end": [
+      -2.056240154892288,
+      -0.017857227360580215,
+      2.0615386341495294,
+      0.31264343551919277,
+      3.1472139576361853,
+      1.266488742632913,
+      -3.1275269289774545
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 12,
+   "from": "rank4",
+   "start_index": 5,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 7.264808959616172e-07,
+    "frobenius": 1.2441401792627723e-06,
+    "angle_deg": 5.040538663396219e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "no carry above CARRY_MIN_CLEAR",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.0001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    }
+   },
+   "passing_results_identical_across_atols": null,
+   "d33_recorded": null
+  },
+  {
+   "landing": 12,
+   "from": "rank4",
+   "start_index": 5,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 7.264808959616172e-07,
+    "frobenius": 1.2441401792627723e-06,
+    "angle_deg": 5.040538663396219e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468640434703608,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09302770009431649,
+      "margin_end_deg": 28.91229943515235
+     },
+     "q_end": [
+      -3.665299431646982,
+      -0.009662735975589115,
+      -2.619507890511391,
+      0.31263481946590527,
+      -3.1433148968658178,
+      1.2665297384804017,
+      -0.004302112053912222
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468640434703608,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09302770009431649,
+      "margin_end_deg": 28.91229943515235
+     },
+     "q_end": [
+      -3.665299431646982,
+      -0.009662735975589115,
+      -2.619507890511391,
+      0.31263481946590527,
+      -3.1433148968658178,
+      1.2665297384804017,
+      -0.004302112053912222
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468640434703608,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09302770009431649,
+      "margin_end_deg": 28.91229943515235
+     },
+     "q_end": [
+      -3.665299431646982,
+      -0.009662735975589115,
+      -2.619507890511391,
+      0.31263481946590527,
+      -3.1433148968658178,
+      1.2665297384804017,
+      -0.004302112053912222
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.01468640434703608,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09302770009431649,
+      "margin_end_deg": 28.91229943515235
+     },
+     "q_end": [
+      -3.665299431646982,
+      -0.009662735975589115,
+      -2.619507890511391,
+      0.31263481946590527,
+      -3.1433148968658178,
+      1.2665297384804017,
+      -0.004302112053912222
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 13,
+   "from": "rank4",
+   "start_index": 6,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.761780555118649e-07,
+    "frobenius": 1.2110771800576748e-06,
+    "angle_deg": 4.9065864539917315e-05,
+    "target": "COAX-p97:n+z:y-y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "no carry above CARRY_MIN_CLEAR",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.0001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    }
+   },
+   "passing_results_identical_across_atols": null,
+   "d33_recorded": null
+  },
+  {
+   "landing": 13,
+   "from": "rank4",
+   "start_index": 6,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.761780555118649e-07,
+    "frobenius": 1.2110771800576748e-06,
+    "angle_deg": 4.9065864539917315e-05,
+    "target": "COAX-p97:n-x:y+y R",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686447097910282,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09423184931924478,
+      "margin_end_deg": 28.912253803549962
+     },
+     "q_end": [
+      -3.342742987091839,
+      -0.008543208275662259,
+      -2.941015748747534,
+      0.3126340230442007,
+      -3.142202134218099,
+      1.2665333442247075,
+      -0.0015194553114206944
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686447097910282,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09423184931924478,
+      "margin_end_deg": 28.912253803549962
+     },
+     "q_end": [
+      -3.342742987091839,
+      -0.008543208275662259,
+      -2.941015748747534,
+      0.3126340230442007,
+      -3.142202134218099,
+      1.2665333442247075,
+      -0.0015194553114206944
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686447097910282,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09423184931924478,
+      "margin_end_deg": 28.912253803549962
+     },
+     "q_end": [
+      -3.342742987091839,
+      -0.008543208275662259,
+      -2.941015748747534,
+      0.3126340230442007,
+      -3.142202134218099,
+      1.2665333442247075,
+      -0.0015194553114206944
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686447097910282,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.09423184931924478,
+      "margin_end_deg": 28.912253803549962
+     },
+     "q_end": [
+      -3.342742987091839,
+      -0.008543208275662259,
+      -2.941015748747534,
+      0.3126340230442007,
+      -3.142202134218099,
+      1.2665333442247075,
+      -0.0015194553114206944
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  },
+  {
+   "landing": 14,
+   "from": "rank4",
+   "start_index": 7,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "gate": {
+    "max_entry": 5.68484420819285e-07,
+    "frobenius": 8.649221212639672e-07,
+    "angle_deg": 3.504165740906297e-05,
+    "target": "COAX-p97:n+z:y-y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": false,
+   "orig_fail": "no carry above CARRY_MIN_CLEAR",
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "1e-05": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.0001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    },
+    "0.001": {
+     "ok": false,
+     "fail": "no carry above CARRY_MIN_CLEAR",
+     "chosen": null,
+     "q_end": null,
+     "n_alts": 0
+    }
+   },
+   "passing_results_identical_across_atols": null,
+   "d33_recorded": null
+  },
+  {
+   "landing": 14,
+   "from": "rank4",
+   "start_index": 7,
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "gate": {
+    "max_entry": 5.68484420819285e-07,
+    "frobenius": 8.649221212639671e-07,
+    "angle_deg": 3.504165740906297e-05,
+    "target": "COAX-p97:n-x:y+y R@ROLL180",
+    "pass": {
+     "1e-06": true,
+     "1e-05": true,
+     "0.0001": true,
+     "0.001": true
+    }
+   },
+   "orig_ok": true,
+   "orig_fail": null,
+   "orig_equals_patched_1e-6": true,
+   "per_atol": {
+    "1e-06": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465651,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.0819556728854205,
+      "margin_end_deg": 32.9765839898261
+     },
+     "q_end": [
+      1.833711728367257,
+      1.473771587976452,
+      4.992040534966348,
+      0.3835699666829138,
+      -2.7750929316560295,
+      0.9463949996267977,
+      4.472652837669869
+     ],
+     "n_alts": 1
+    },
+    "1e-05": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465651,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.0819556728854205,
+      "margin_end_deg": 32.9765839898261
+     },
+     "q_end": [
+      1.833711728367257,
+      1.473771587976452,
+      4.992040534966348,
+      0.3835699666829138,
+      -2.7750929316560295,
+      0.9463949996267977,
+      4.472652837669869
+     ],
+     "n_alts": 1
+    },
+    "0.0001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465651,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.0819556728854205,
+      "margin_end_deg": 32.9765839898261
+     },
+     "q_end": [
+      1.833711728367257,
+      1.473771587976452,
+      4.992040534966348,
+      0.3835699666829138,
+      -2.7750929316560295,
+      0.9463949996267977,
+      4.472652837669869
+     ],
+     "n_alts": 1
+    },
+    "0.001": {
+     "ok": true,
+     "fail": null,
+     "chosen": {
+      "gid": "COAX-p97:n-x:y+y",
+      "sense": 0,
+      "angle_deg": 119.99999999999999,
+      "clear_m": 0.014686616827465651,
+      "worst_class": "robot_cube",
+      "max_step_rad": 0.0819556728854205,
+      "margin_end_deg": 32.9765839898261
+     },
+     "q_end": [
+      1.833711728367257,
+      1.473771587976452,
+      4.992040534966348,
+      0.3835699666829138,
+      -2.7750929316560295,
+      0.9463949996267977,
+      4.472652837669869
+     ],
+     "n_alts": 1
+    }
+   },
+   "passing_results_identical_across_atols": true,
+   "d33_recorded": null
+  }
+ ]
+}

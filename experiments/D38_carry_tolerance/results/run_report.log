@@ -1,0 +1,83 @@
+init 4.7 s
+{
+ "plan_files": 264,
+ "carry_ops": 1133,
+ "distinct_inputs": 47,
+ "inputs_pass_1e-6": 44,
+ "inputs_pass_1e-4": 44,
+ "ops_pass_1e-6": 1097,
+ "ops_pass_1e-4": 1097,
+ "passing_1e-6_full_result_identical_at_1e-4": "44/44",
+ "passing_1e-6_chosen_max_dq_zero": "44/44",
+ "passing_1e-6_chosen_max_dq_max": 0.0,
+ "fail_counts_1e-6": {
+  "no carry above CARRY_MIN_CLEAR": 3
+ },
+ "fail_counts_1e-4": {
+  "no carry above CARRY_MIN_CLEAR": 3
+ },
+ "all_inputs_full_result_identical": "47/47",
+ "reproduction_vs_record": {
+  "ops_qc_matches_record": "1133/1133",
+  "ops_ok_matches": "1133/1133",
+  "ops_fail_matches": "1133/1133",
+  "recorded_ok_ops_n_branches_matches": "1097/1097",
+  "recorded_ok_ops_waypoints_max_dq_zero": "1097/1097",
+  "recorded_ok_ops_waypoints_max_dq_max": 0.0
+ },
+ "gate_residuals_over_inputs": {
+  "max_entry_max": 9.866807085186812e-07,
+  "angle_deg_max": 6.799607822152262e-05,
+  "max_entry_p50": 5.481578227020249e-07,
+  "inputs_gate_pass": {
+   "1e-06": 47,
+   "1e-05": 47,
+   "0.0001": 47,
+   "0.001": 47
+  }
+ },
+ "by_edge": {
+  "COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y": {
+   "inputs": 11,
+   "ops": 193,
+   "pass_1e-6": 11,
+   "pass_1e-4": 11,
+   "identical": 11,
+   "gate_max_entry_max": 9.204204140171802e-07
+  },
+  "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y": {
+   "inputs": 10,
+   "ops": 388,
+   "pass_1e-6": 10,
+   "pass_1e-4": 10,
+   "identical": 10,
+   "gate_max_entry_max": 9.701093965364116e-07
+  },
+  "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z": {
+   "inputs": 14,
+   "ops": 126,
+   "pass_1e-6": 13,
+   "pass_1e-4": 13,
+   "identical": 14,
+   "gate_max_entry_max": 9.866807085186812e-07
+  },
+  "COAX-p97:n+y:y+z -> COAX-p97:n-x:y+y": {
+   "inputs": 7,
+   "ops": 212,
+   "pass_1e-6": 7,
+   "pass_1e-4": 7,
+   "identical": 7,
+   "gate_max_entry_max": 5.860468136886787e-07
+  },
+  "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y": {
+   "inputs": 5,
+   "ops": 214,
+   "pass_1e-6": 3,
+   "pass_1e-4": 3,
+   "identical": 5,
+   "gate_max_entry_max": 9.701093965364116e-07
+  }
+ }
+}
+failing_1e-6_inputs 3
+phase report total 8 s VmHWM_MB 542.37890625
