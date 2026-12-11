@@ -129,6 +129,9 @@ launcher exited). Rerun 2026-12-08 11:35 with `logs/c3_wait.sh`, which waits on 
   `ok_all`. `ok_all` leaves out G2's per-move core slip limit of 1.0 mm, which G2's analysis judged
   (`E8_scored_g2/analyze.py:113`). Recomputed from the records, the largest core slip over all 56 recorded clean turns
   (turn_dev3/4, turn_pilot, 3c) is 0.32 mm. No conclusion changes. The check must be in the G4 verdict script.
+  **Correction (2026-12-10, D31 ledger):** those four folders hold 50 turns with a largest core slip of 0.262 mm. The
+  56 turns and 0.32 mm include `turn_dev1` and `turn_smoke`; the 0.323 / 0.325 mm values are the two `turn_dev1`
+  straddle turns stopped by the F/T guard, which are not clean turns. All values remain under 1.0 mm.
 - **All 8 new edges ran and passed:** 28128 covered 1, 2, 3, 4, 6, 8 and 28129 covered 3, 5, 7. Each matches
   `dev_selection.json`. Reorients have no per-operation oracle. A reorient counts as passed when it completed with no
   judged contact and no unsupported steps in its phases.
@@ -316,3 +319,19 @@ the executor code unchanged since `9fa5483`):
   equals the clean run on all 193,262 physics steps (first difference: none) and all 7 online decisions are equal. The
   poisoned audit recorded 2 missed detections (t0, t2) and `state_matches_expected = False`; the controller did not
   react. Wall time 1,779 s clean, 1,849 s poison. Records `seq_dev/p184/indep/`, log `logs/p184_indep_compare.log`.
+
+### P-185 (1) verification at the merged code `de6b231` (`seq_dev/p185/`; `FACT`)
+The seq_tour runner interface, seed guard and audit-only record fields (branch `p185-seqtour`, merged `de6b231`) were
+checked as P-185 (1) requires, one run at a time (`logs/p185_chain.sh`). The first attempt was stopped by Claude
+Code's memory reaper during 28129 (no record; 29899 kept); the rest ran from the user's own WSL terminal.
+- Clean-path regression to handoff 5, bitwise prefix-equal to `seq_dev/p184/regress` (9fa5483): 29899 c1 trace and
+  407/407 signal arrays, 28129 straddle trace and 421/421, 0 differences.
+- TF2 28131 c1 (retry branch), bitwise prefix-equal to `seq_dev/p184/faults`: trace and 120/120 arrays.
+- Control-flow independence (`indep_check.py`, D22 prefix to handoff 2, 29899): poisoned d.ctrl hash equals clean on
+  all 193,262 steps, 7/7 decisions equal. The clean run's per-step ctrl hashes and decisions are also identical to the
+  P-184 clean run (`seq_dev/p184/indep/indep_clean.npz`): the controller is unchanged by the merge on this path.
+- Static, runner, criteria, fault-checker and handoff-pose tests at the end of the chain: pytest exit 0.
+- New record fields present (29899 record): `sim_time_s`, `model_audit`, `t0_solved`, `numerical_failures`,
+  `t0_observed_state`, per-turn `turn_logs[k].move.observed_state` (3/3), `final_observed_state`,
+  `phase_end_core_pose` (58 phases). Per-handoff pose change from it (E9 `criteria.py` and `handoff_pose.py` agree):
+  5/5 handoffs 0.019-0.038 mm and 0.06-0.61 deg.

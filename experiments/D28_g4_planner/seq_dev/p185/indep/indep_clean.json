@@ -1,0 +1,10 @@
+{
+ "mode": "clean",
+ "steps": 193262,
+ "harness_error": null,
+ "wall_s": 1425.6420876889997,
+ "safe_stop": null,
+ "handoffs_completed": 2,
+ "state_matches_expected": true,
+ "missed_detections": []
+}
