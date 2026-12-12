@@ -260,7 +260,8 @@ def test_fault_record_counts_only_handoffs_before_the_fault_op():
     ops = ["turn:U", "b_receive", "a_receive", "turn:R"]
     rec = {"seed": 1, "hold": "c1", "ops": ops, "fault": {"id": "TF2", "op": 2, "op_kind": "b_receive"}}
     r = HP.analyse(rec, tr, names)
-    assert [h["k"] for h in r["handoffs"]] == [1] and r["n_handoffs_excluded_fault"] == 1
+    assert [h["k"] for h in r["handoffs"]] == [1] and r["n_trace_handoffs_not_selected"] == 1
+    assert r["selected_handoffs"] == [1] and "P-188 D-2 a" in r["clean_rule"]
     assert r["record_status"] == "NOT_CHECKABLE"
     rec["fault"] = None
     assert HP.analyse(rec, tr, names)["record_status"] == "FAIL"
@@ -282,30 +283,32 @@ def test_segments():
     assert all(s["rotation_deg"] is None for s in segs)
     rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive"], "fault": {"id": "TF2", "op": 1}}
     assert [s["holder"] for s in HP.analyse(rec, tr, names)["segments"]] == ["A"]     # stops at the fault op
-    rec["fault"] = {"id": "TF1", "op": 0, "op_kind": "b_receive"}       # TF1: only the faulted handoff's segment goes
+    rec["fault"] = {"id": "TF1", "op": 0, "op_kind": "b_receive"}       # TF1: every segment (N-R3-1 b selection)
     assert [(s["holder"], s["ends_at_handoff"]) for s in HP.analyse(rec, tr, names)["segments"]] == \
-        [("B", 2), ("A", None)]
+        [("A", 1), ("B", 2), ("A", None)]
 
 
-def test_tf1_counts_every_handoff_except_the_faulted_one():
-    """Draft §5.5 S6 (TF1: one retry at the faulted handoff, then the rest of the tour passes §5.2-§5.4) and
-    criteria.py's §5.3 on the whole TF1 record: every handoff except the faulted one counts (contradiction 5 of the
-    freeze-readiness proposal)."""
-    tr, names = ab_ba_trace(dB=(0.0, 0.0, 3.0), dA=(0.0, 0.2, 0.0), retry=True)    # faulted handoff 1 would fail
+def test_tf1_counts_every_completed_handoff_incl_the_faulted_one():
+    """P-187 N-R3-1 b (extending P-186 (4)): in a TF1 record every completed handoff counts, the faulted handoff
+    included, judged on its last close attempt (the failed attempt is outside the window)."""
+    tr, names = ab_ba_trace(dB=(0.0, 0.0, 3.0), dA=(0.0, 0.2, 0.0), retry=True)    # faulted handoff 1 moves 3 mm
     ops = ["turn:U", "b_receive", "a_receive", "turn:R"]
     rec = {"seed": 1, "hold": "c1", "ops": ops, "fault": {"id": "TF1", "op": 1, "op_kind": "b_receive"}}
     r = HP.analyse(rec, tr, names)
-    assert [h["k"] for h in r["handoffs"]] == [2] and r["n_handoffs_excluded_fault"] == 1
-    assert r["fault_handoff_excluded"] == 1 and "TF1" in r["clean_rule"]
-    assert r["handoffs"][0]["translation_mm"] == pytest.approx(0.2)
-    assert HP.handoff_selection(rec) == (None, 1, r["clean_rule"])
-    rec["fault"] = {"id": "TF1", "op": 2, "op_kind": "a_receive"}           # the faulted handoff is k = 2
-    assert [h["k"] for h in HP.analyse(rec, tr, names)["handoffs"]] == [1]
-    rec["fault"] = {"id": "TF1", "op": 3, "op_kind": "turn"}                # not a handoff op: before-op rule
-    assert HP.handoff_selection(rec)[:2] == (2, None)
-    for fid in ("TF2", "TF5"):                                              # stopping faults: before the fault op
-        rec["fault"] = {"id": fid, "op": 2, "op_kind": "b_receive"}
-        assert HP.handoff_selection(rec)[:2] == (1, None)
+    assert [h["k"] for h in r["handoffs"]] == [1, 2] and r["n_trace_handoffs_not_selected"] == 0
+    assert "k=1 included" in r["clean_rule"] and "N-R3-1 b" in r["clean_rule"]
+    h1, h2 = r["handoffs"]
+    assert h1["close_phase"] == "H2_1#2" and h1["status"] == "FAIL" and h1["translation_mm"] == pytest.approx(3.0)
+    assert h2["translation_mm"] == pytest.approx(0.2)
+    assert HP.handoff_selection(rec)["handoffs"] == [(1, "B"), (2, "A")]
+    rec["fault"] = {"id": "TF1", "op": 2, "op_kind": "a_receive"}           # the faulted handoff is k = 2: counted
+    assert [h["k"] for h in HP.analyse(rec, tr, names)["handoffs"]] == [1, 2]
+    rec["ops_completed"] = 2                                                # only completed handoffs count
+    assert HP.handoff_selection(rec)["handoffs"] == [(1, "B")]
+    for fid, op, want in (("TF2", 2, [(1, "B")]), ("TF5", 2, [(1, "B")]), ("TF3", 3, [(1, "B"), (2, "A")]),
+                          ("TF4", 0, [])):                                 # stopping faults: before the fault op
+        rec = {"ops": ops, "fault": {"id": fid, "op": op}}
+        assert HP.handoff_selection(rec)["handoffs"] == want, fid
 
 
 def test_cli_on_synthetic_files(tmp_path):
@@ -441,21 +444,29 @@ def test_criteria_agrees_on_synthetic_records(seed):
         assert hc["rotation_deg"] == pytest.approx(ha["rotation_deg"], abs=1e-9)
 
 
-def test_criteria_and_handoff_pose_select_the_same_handoffs():
-    """Clean records: both select every handoff. TF1 (P-187 N-R3-1 b): criteria.py (the judged path) also selects the
-    faulted handoff, judged on its retry; handoff_pose.py (the D8 reference script, not changed with N-R3-1 b) still
-    skips it, so the selections differ by exactly that handoff (a known, documented difference: handoff_pose.py's
-    TF1 rule follows N-R3-1 a until it is updated)."""
+SEL_OPS = ["turn:U", "b_receive", "a_receive", "turn:R", "carry", "b_receive", "a_receive", "turn:F", "b_receive",
+           "a_receive", "turn:D"]
+SEL_FAULTS = [None, "F1", {}, {"id": "TF9", "op": 5}, {"id": "TF2", "op": "5"}, {"id": "TF1"},
+              *({"id": "TF1", "op": op, "op_kind": "b_receive"} for op in (1, 5, 8)),
+              *({"id": fid, "op": op} for fid in ("TF2", "TF3", "TF4", "TF5") for op in range(len(SEL_OPS) + 1))]
+
+
+@pytest.mark.parametrize("ops_completed", [None, len(SEL_OPS), 7, 5, 4, 0])
+@pytest.mark.parametrize("fault", SEL_FAULTS, ids=[repr(f) for f in SEL_FAULTS])
+def test_criteria_and_handoff_pose_select_the_same_handoffs(fault, ops_completed):
+    """handoff_pose.py (the D8 reference) selects exactly the handoffs criteria.py judges (handoffs_judged_for_pose):
+    clean: every completed handoff; TF1: every completed handoff, the faulted one included (P-187 N-R3-1 b); TF2-TF5:
+    the completed handoffs before the fault op (P-188 D-2 a); any other fault: none. Same (k, receiver) list."""
     C = _criteria()
-    ops = ["turn:U", "b_receive", "a_receive", "turn:R", "b_receive", "a_receive", "turn:F"]
-    for fault, skipped in ((None, None), ({"id": "TF1", "op": 1, "op_kind": "b_receive"}, 1),
-                           ({"id": "TF1", "op": 4, "op_kind": "b_receive"}, 3)):
-        rec = {"ops": ops, "ops_completed": len(ops), "fault": fault}
-        assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == [1, 2, 3, 4]
-        n, skip, _ = HP.handoff_selection(rec)
-        assert skip == skipped
-        assert [k for k in range(1, 5) if (n is None or k <= n) and k != skip] == [k for k in [1, 2, 3, 4]
-                                                                                    if k != skipped]
+    rec = {"ops": SEL_OPS, "fault": fault}
+    if ops_completed is not None:
+        rec["ops_completed"] = ops_completed
+    crit = C.handoffs_judged_for_pose(rec)[0]
+    assert HP.handoff_selection(rec)["handoffs"] == crit
+    if fault is None or (isinstance(fault, dict) and fault.get("id") == "TF1"):
+        n = len(SEL_OPS) if ops_completed is None else ops_completed
+        assert crit == [(k, r) for k, r, i in ((1, "B", 1), (2, "A", 2), (3, "B", 5), (4, "A", 6), (5, "B", 8),
+                                               (6, "A", 9)) if i < n]
 
 
 def test_criteria_judges_tf1_faulted_handoff_on_the_retry_and_agrees_with_handoff_pose_values():
@@ -476,10 +487,69 @@ def test_criteria_judges_tf1_faulted_handoff_on_the_retry_and_agrees_with_handof
     c = {h["k"]: h for h in C.handoff_pose_changes(tf1)["handoffs"]}
     assert c[1]["close_phase"] == "H2_1#2" and c[1]["status"] == "PASS"
     assert c[1]["translation_mm"] == pytest.approx(0.4, abs=1e-9)
-    a = {h["k"]: h for h in HP.analyse(dict(tf1, fault=None), tr, names)["handoffs"]}
-    assert a[1]["close_phase"] == "H2_1#2"
-    assert c[1]["translation_mm"] == pytest.approx(a[1]["translation_mm"], abs=1e-9)
-    assert 1 not in {h["k"] for h in HP.analyse(tf1, tr, names)["handoffs"]}   # the reference still skips it
+    a = {h["k"]: h for h in HP.analyse(tf1, tr, names)["handoffs"]}             # the reference selects it too
+    assert sorted(a) == sorted(c) == [1, 2]
+    for k in (1, 2):
+        assert (a[k]["close_phase"], a[k]["settle_phase"], a[k]["status"]) == \
+            (c[k]["close_phase"], c[k]["settle_phase"], c[k]["status"])
+        assert c[k]["translation_mm"] == pytest.approx(a[k]["translation_mm"], abs=1e-9)
+        assert c[k]["rotation_deg"] == pytest.approx(a[k]["rotation_deg"], abs=1e-9)
+    assert a[1]["close_phase"] == "H2_1#2" and a[1]["translation_mm"] == pytest.approx(0.4, abs=1e-9)
+
+
+def _stopped_trace():
+    """Handoffs 1 (A -> B) and 2 (B -> A) complete, then handoff 3 (A -> B) started and stopped in B's close (the
+    TF2 / TF5 fault op) followed by SAFE_STOP."""
+    pB, pA = np.array([0.0, 0.0, 226.0]), np.array([0.0, 0.0, 173.0])
+    return make_trace([("H0", 3, pA, Z3), ("H1_1", 3, pA, Z3), ("H2_1", 3, pA, pB), ("H3_1", 3, pA, pB),
+                       ("H4_1", 3, pA, pB), ("H5_1", 3, Z3, pB), ("H6_1", 3, Z3, pB), ("T1_2", 3, Z3, pB),
+                       ("R1_2", 3, Z3, pB), ("R2_2", 3, pA, pB), ("R3_2", 3, pA, pB), ("R4_2", 3, pA, pB),
+                       ("R5_2", 3, pA, Z3), ("R6_2", 3, pA, Z3), ("Z_t2", 3, pA, Z3), ("TURN_t2", 3, pA, Z3),
+                       ("H1_3", 3, pA, Z3), ("H2_3", 3, pA, pB), ("H4_3", 3, Z3, Z3), ("SAFE_STOP", 3, Z3, Z3)])
+
+
+@pytest.mark.parametrize("fid,op,oc", [("TF2", 4, 4), ("TF5", 4, 4), ("TF3", 3, 3), ("TF4", 3, 3), ("TF1", 4, 5),
+                                       (None, None, 5)])
+@pytest.mark.parametrize("seed", range(3))
+def test_criteria_and_handoff_pose_agree_on_fault_records(fid, op, oc, seed):
+    """Identical selection AND values (status, phases, translation, rotation) on TF2-TF5 records stopped at the fault
+    op, on TF1 and on a clean record, with random poses: the pre-fault handoffs 1, 2 of TF2-TF5 are judged (D-2 a),
+    the faulted handoff 3 (TF2 / TF5) and the turn t2 (TF3 / TF4) are not; where a selected handoff is missing from
+    the trace and the pose field (handoff 3 of TF1 / clean, completed per ops_completed = 5 but without its settle),
+    both say NOT_CHECKABLE."""
+    C = _criteria()
+    rng = np.random.default_rng(100 + seed)
+    tr, names = _stopped_trace()
+    f, t = {}, 0.0
+    for ph in ("H2_1", "H6_1", "R2_2", "R6_2", "H2_3"):         # the stopped handoff 3 has no settle (H6_3)
+        t += 1.0
+        f[ph] = {"t": t}
+        for arm in ("A", "B"):
+            R = rot(rng.normal(size=3), rng.uniform(0, 40))
+            f[ph][arm] = {"p_mm": list(rng.normal(size=3) * 0.7 + [0, 0, 200]), "R": R.tolist()}
+    ops = ["turn:U", "b_receive", "a_receive", "turn:R", "b_receive", "a_receive", "turn:F"]
+    rec = {"seed": 1, "hold": "c1", "ops": ops, "ops_completed": oc, HP.POSE_FIELD: f,
+           "fault": None if fid is None else {"id": fid, "op": op}}
+    a, c = HP.analyse(rec, tr, names), C.handoff_pose_changes(rec)
+    want = [1, 2] if fid not in ("TF1", None) else [1, 2, 3]
+    assert [h["k"] for h in a["handoffs"]] == [h["k"] for h in c["handoffs"]] == want
+    for hc, ha in zip(c["handoffs"], a["handoffs"]):
+        assert (hc["receiver"], hc["status"]) == (ha["receiver"], ha["status"])
+        if hc["k"] == 3:                     # TF1 / clean only: no settle of handoff 3 in the trace or the field
+            assert ha["status"] == hc["status"] == "NOT_CHECKABLE"
+            continue
+        assert (hc["close_phase"], hc["settle_phase"]) == (ha["close_phase"], ha["settle_phase"])
+        assert hc["translation_mm"] == pytest.approx(ha["translation_mm"], abs=1e-9)
+        assert hc["rotation_deg"] == pytest.approx(ha["rotation_deg"], abs=1e-9)
+
+
+def test_selected_handoff_missing_from_the_trace_is_not_checkable():
+    """A selected handoff that the trace does not hold is listed NOT_CHECKABLE (never skipped, never a pass)."""
+    tr, names = ab_ba_trace()
+    rec = {"seed": 1, "hold": "c1", "ops": ["b_receive", "a_receive", "b_receive"], "fault": None}
+    r = HP.analyse(rec, tr, names)
+    assert [h["k"] for h in r["handoffs"]] == [1, 2, 3] and r["handoffs"][2]["status"] == "NOT_CHECKABLE"
+    assert "not found in the trace" in r["handoffs"][2]["reasons"][0] and r["record_status"] == "NOT_CHECKABLE"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

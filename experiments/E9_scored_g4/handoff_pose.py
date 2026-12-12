@@ -41,13 +41,18 @@ from the first trace sample (initial holder A) or from the end of the close at w
 trace sample before the holder's own release phase starts (H4_k: A releases; R4_k: B releases), or to the record end.
 (`PROPOSAL`: G2's trial totals were relative to arm A over the whole trial; draft §5.4 reports them per holding segment.)
 
-Fault records (seq_tour records; rule as draft §5.5, which judges §5.3 only in TF1, via S6):
-  TF1: every handoff except the faulted handoff (the handoff at fault.op). S6: "exactly one retry at the faulted
-       handoff, then the rest of the tour passes every §5.2-§5.4 criterion"; criteria.py applies §5.3 to the whole TF1
-       record, so the handoffs before the fault count as well. Segments: all but the one ending at the faulted handoff.
-  TF2-TF5 (the tour stops at the fault op): only the handoffs (and segments ending in them) before the fault
-       operation, i.e. the first n handoffs, n = number of b_receive/a_receive operations in ops[:fault.op].
-  A D26 single-handoff fault record (fault acts in the handoff itself) has no clean handoff.
+Handoff selection (records with an `ops` list): exactly the handoffs criteria.py judges for D8
+(criteria.handoffs_judged_for_pose; own implementation here, tests/test_g4_handoff_pose.py asserts identical selection
+and values). A handoff is completed if its op index < ops_completed (every op if ops_completed is not an integer).
+  no fault (fault is None): every completed handoff.
+  TF1: every completed handoff, the faulted handoff included: judged on its last close attempt (H2_k#n), so the failed
+       attempt is outside the window (P-187 N-R3-1 b, extending P-186 (4)). Segments: all.
+  TF2-TF5 (P-188 D-2 a): the completed handoffs whose op index is below fault.op (the tour stops at the fault op);
+       segments ending in them only (the next one runs into the fault op).
+  any other fault (unknown id, TF2-TF5 without an integer op): no handoff.
+  A selected handoff absent from the trace is listed as NOT_CHECKABLE (never skipped).
+D26 records without an `ops` list (outside criteria.py's domain): every handoff found in the trace when the record has
+no fault; none for a D26 single-handoff fault record (the fault acts in the handoff itself).
 
 Files: a record <name>.json with its trace either in the scored runner's naming (E9_scored_g4/run.py: <tid>.json,
 <tid>.trace.npz) or in seq_tour's / D26's CLI naming (tour_<tag>.json / handoff_<tag>.json, trace_<tag>.npz); the
@@ -81,6 +86,8 @@ COLS_CORE_IN = {"A": slice(7, 10), "B": slice(10, 13)}
 POSE_FIELD = "phase_end_core_pose"
 HANDOFF_OPS = ("b_receive", "a_receive")
 OP_RECEIVER = {"b_receive": "B", "a_receive": "A"}
+FAULT_ALL_COMPLETED = ("TF1",)                       # P-187 N-R3-1 b: every completed handoff, the faulted one included
+FAULT_BEFORE_OP = ("TF2", "TF3", "TF4", "TF5")       # P-188 D-2 a: the completed handoffs before the fault op
 
 EXECUTOR_MODULES = ("seq_tour", "handoff", "signals", "two_arm", "tour", "transit", "fresh_run", "trials", "mujoco",
                     "turn_plan", "tour_plan", "compile", "planner", "scored", "run_arm")
@@ -211,21 +218,43 @@ def find_handoffs(runs: list[tuple[str, int, int]]) -> list[dict]:
 # ---------------------------------------------------------------------------------------------------------------------
 # one record
 # ---------------------------------------------------------------------------------------------------------------------
-def handoff_selection(rec: dict) -> tuple[int | None, int | None, str]:
-    """(n_before, skip_k, rule): n_before None = no upper bound, else only handoffs k <= n_before count; skip_k = a
-    handoff number that does not count (TF1's faulted handoff), else None. See the module docstring."""
-    fault = rec.get("fault")
-    if not fault:
-        return None, None, "no fault: every handoff counts"
-    if isinstance(fault, dict) and isinstance(fault.get("op"), int) and isinstance(rec.get("ops"), list):
-        op, ops = fault["op"], rec["ops"]
-        n = sum(1 for o in ops[:op] if str(o).split(":")[0] in HANDOFF_OPS)
-        if fault.get("id") == "TF1" and 0 <= op < len(ops) and str(ops[op]).split(":")[0] in HANDOFF_OPS:
-            return None, n + 1, (f"fault TF1 at op {op}: every handoff except the faulted handoff k={n + 1} "
-                                 f"(draft §5.5 S6)")
-        return n, None, f"fault {fault.get('id')} at op {op}: the {n} handoff(s) before it count"
-    return 0, None, (f"fault {fault!r} without an operation index: the fault acts in the handoff itself; "
-                     f"no clean handoff")
+def _is_int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def handoff_selection(rec: dict) -> dict:
+    """{"handoffs": [(k, receiver), ...] in k order, or None (= every handoff found in the trace: a D26 record without
+    an ops list and without a fault), "to_record_end": whether the last holding segment runs to the record end,
+    "rule": text}. See the module docstring (the same handoffs as criteria.handoffs_judged_for_pose)."""
+    fault, ops = rec.get("fault"), rec.get("ops")
+    if not isinstance(ops, list):                    # D26 records (no plan): outside criteria.py's domain
+        if not fault:
+            return {"handoffs": None, "to_record_end": True, "rule": "no fault, no ops list: every handoff in the trace"}
+        return {"handoffs": [], "to_record_end": False,
+                "rule": f"fault {fault!r:.80} without an ops list: the fault acts in the handoff itself; no handoff"}
+    kinds = [str(o).split(":")[0] for o in ops]
+    oc = rec.get("ops_completed")
+    n_done = oc if _is_int(oc) else len(kinds)
+    hidx = [i for i, kd in enumerate(kinds) if kd in HANDOFF_OPS]            # handoff k = position in hidx + 1
+    fd = fault if isinstance(fault, dict) else {}
+    fid, fop = fd.get("id"), fd.get("op")
+    to_end = True
+    if fault is None:
+        limit, rule = n_done, "no fault: every completed handoff"
+    elif fid in FAULT_ALL_COMPLETED:
+        limit = n_done
+        k_f = hidx.index(fop) + 1 if _is_int(fop) and fop in hidx else None
+        rule = (f"fault TF1 at op {fop}: every completed handoff, the faulted handoff k={k_f} included, judged on its "
+                f"last close attempt (P-187 N-R3-1 b)" if k_f is not None else
+                f"fault TF1 at op {fop}: every completed handoff")
+    elif fid in FAULT_BEFORE_OP and _is_int(fop):
+        limit, to_end = min(n_done, fop), False
+        rule = f"fault {fid} at op {fop}: the completed handoffs before the fault op (P-188 D-2 a)"
+    else:
+        limit, to_end = 0, False
+        rule = f"fault {fault!r:.80}: no handoff (not a registered fault with an integer op index)"
+    sel = [(j + 1, OP_RECEIVER[kinds[i]]) for j, i in enumerate(hidx) if i < limit]
+    return {"handoffs": sel, "to_record_end": to_end, "rule": rule}
 
 
 def _pose_entry(rec: dict, phase: str, arm: str):
@@ -252,11 +281,12 @@ def _executor_stored(rec: dict, h: dict) -> dict | None:
 
 
 def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
-    """Per-handoff pose change (clean handoffs only) and holding-segment totals for one record."""
+    """Per-handoff pose change (the selected handoffs, handoff_selection) and holding-segment totals for one record."""
     out = {"seed": rec.get("seed"), "hold": rec.get("hold"), "fault": rec.get("fault"), "errors": [],
            "pose_field_present": isinstance(rec.get(POSE_FIELD), dict), "handoffs": [], "segments": []}
-    n_clean, skip_k, rule = handoff_selection(rec)
-    out["clean_rule"], out["fault_handoff_excluded"] = rule, skip_k
+    sel = handoff_selection(rec)
+    out["clean_rule"] = sel["rule"]
+    out["selected_handoffs"] = None if sel["handoffs"] is None else [k for k, _ in sel["handoffs"]]
     if tr is None or names is None:
         out["errors"].append("no trace array: per-handoff translation and segments NOT_CHECKABLE")
         out["record_status"] = NOT_CHECKABLE
@@ -270,24 +300,38 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
     hs = find_handoffs(runs)
     # consistency with the recorded operation list (seq_tour records)
     if isinstance(rec.get("ops"), list):
-        recv = [OP_RECEIVER[str(o).split(":")[0]] for o in rec["ops"] if str(o).split(":")[0] in HANDOFF_OPS]
+        recv_ops = [OP_RECEIVER[str(o).split(":")[0]] for o in rec["ops"] if str(o).split(":")[0] in HANDOFF_OPS]
         for h in hs:
-            if h["k"] > len(recv) or recv[h["k"] - 1] != h["receiver"]:
+            if h["k"] > len(recv_ops) or recv_ops[h["k"] - 1] != h["receiver"]:
                 out["errors"].append(f"handoff {h['k']} (receiver {h['receiver']}) does not match the ops list")
     ks = [h["k"] for h in hs]
     if len(set(ks)) != len(ks):
         out["errors"].append(f"handoff numbers repeat across H and R phases: {ks}")
     out["n_handoffs_in_trace"] = len(hs)
-    clean = [h for h in hs if (n_clean is None or h["k"] <= n_clean) and h["k"] != skip_k]
-    out["n_handoffs_excluded_fault"] = len(hs) - len(clean)
+    if sel["handoffs"] is None:
+        chosen = [(h["k"], h["receiver"], h) for h in hs]
+    else:
+        by_k = {}
+        for h in hs:
+            by_k.setdefault(h["k"], h)
+        chosen = [(k, recv, by_k.get(k)) for k, recv in sel["handoffs"]]
+    picked = {k for k, _, h in chosen if h is not None}
+    out["n_trace_handoffs_not_selected"] = sum(h["k"] not in picked for h in hs)
     t = tr[:, COL_T]
-    for h in clean:
+    for k, recv, h in chosen:
+        if h is None:                                # selected but not in the trace: never skipped, never a pass
+            out["handoffs"].append({"k": k, "receiver": recv, "giver": "A" if recv == "B" else "B",
+                                    "close_phase": None, "settle_phase": None, "n_close_attempts": 0,
+                                    "translation_mm": None, "rotation_deg": None, "delta_mm_in_receiver": None,
+                                    "translation_source": None, "rotation_source": None, "status": NOT_CHECKABLE,
+                                    "reasons": [f"handoff {k} selected but not found in the trace"]})
+            continue
         r = {"k": h["k"], "receiver": h["receiver"], "giver": h["giver"],
              "close_phase": h["close"][0] if h["close"] else None,
              "settle_phase": h["settle"][0] if h["settle"] else None, "n_close_attempts": h["n_close_attempts"],
              "translation_mm": None, "rotation_deg": None, "delta_mm_in_receiver": None,
              "translation_source": None, "rotation_source": None}
-        why = []
+        why = []                                     # (a receiver that disagrees with the ops list is an error above)
         if not h["close"] or not h["settle"]:
             why.append("handoff incomplete in the trace (close or settle phase missing)")
         elif not h["dwell_after_close"]:
@@ -320,7 +364,7 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
         if st is not None:
             r["executor_stored_not_judged"] = st
         out["handoffs"].append(r)
-    out["segments"] = _segments(tr, hs, n_clean, skip_k)
+    out["segments"] = _segments(tr, hs, None if sel["handoffs"] is None else picked, sel["to_record_end"])
     st = [h["status"] for h in out["handoffs"]]
     out["counts"] = {s: st.count(s) for s in (PASS, FAIL, NOT_CHECKABLE)}
     if out["errors"]:
@@ -334,9 +378,10 @@ def analyse(rec: dict, tr: np.ndarray | None, names: list[str] | None) -> dict:
     return out
 
 
-def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None, skip_k: int | None = None) -> list[dict]:
-    """Holding segments (reported only): net change of the core position in the holder's frame. The segment ending
-    at handoff skip_k (TF1's faulted handoff) is not reported; the chain continues after it."""
+def _segments(tr: np.ndarray, hs: list[dict], selected: set | None, to_end: bool) -> list[dict]:
+    """Holding segments (reported only): net change of the core position in the holder's frame, one ending at each
+    selected handoff (selected None: every handoff in the trace); the chain stops at the first handoff that is not
+    selected; the last segment runs to the record end only if to_end (not in a tour stopped at its fault op)."""
     segs, holder, start, start_label = [], (hs[0]["giver"] if hs else "A"), 0, "record start"
     t = tr[:, COL_T]
 
@@ -351,13 +396,13 @@ def _segments(tr: np.ndarray, hs: list[dict], n_clean: int | None, skip_k: int |
     for h in hs:
         if h["giver"] != holder or h["release"] is None or h["close"] is None:
             return segs                      # incomplete or inconsistent chain: no further segment is reported
-        if n_clean is not None and h["k"] > n_clean:
-            return segs                      # this segment runs into the fault operation
+        if selected is not None and h["k"] not in selected:
+            return segs                      # this segment runs into the fault operation (or an unselected handoff)
         end = h["release"][1] - 1
-        if end > start and h["k"] != skip_k:
+        if end > start:
             segs.append(seg(end, f"before {h['release'][0]} (holder's release)", h["k"]))
         holder, start, start_label = h["receiver"], h["close"][2], f"end of {h['close'][0]} (both closed)"
-    if n_clean is None and len(tr) - 1 > start:
+    if to_end and len(tr) - 1 > start:
         segs.append(seg(len(tr) - 1, "record end", None))
     return segs
 

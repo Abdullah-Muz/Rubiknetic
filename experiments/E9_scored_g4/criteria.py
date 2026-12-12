@@ -20,8 +20,13 @@ Criterion ids:
                      A7d-drop (clean), handoff-pose (D8: core pose change relative to the receiver <= 1 mm / 2 deg per
                      handoff, computed by handoff_pose_changes() from the record field phase_end_core_pose; judged
                      in clean tours and in every completed handoff of a TF1 tour, P-186 (4), the faulted handoff
-                     included on its successful retry (window from the last close attempt), P-187 N-R3-1 b;
-                     JUDGE_HANDOFF_POSE)
+                     included on its successful retry (window from the last close attempt), P-187 N-R3-1 b; and in
+                     the completed handoffs before the fault op of a TF2-TF5 tour, P-188 D-2 a; JUDGE_HANDOFF_POSE)
+  5.3 pre-fault      TF2-TF5 (P-188 D-2 a, FAULT_PREFAULT_HANDOFFS_JUDGED): the operations whose op index is below
+                     the fault op (handoffs, reorients, carries, and the turn phases) are judged under §5.3 as in a
+                     clean tour: support, contacts and penetration in every phase recorded before the fault op's first
+                     phase; retries (D4 (a)) and A7d-drop at the handoffs before the fault op; handoff-pose. The faulted
+                     op stays with S1-S6; later ops are not judged under §5.3 (prefault_handoff_failures())
   5.3 carries        reported only (P-187 N-R3-2 A; D32): per carry the D31 displacement in A's frame, the end vector,
                      the rotation from phase_end_core_pose and the holding-segment totals; pre-registered RCA trigger:
                      a post-carry static drift (end of the carry to B's first fingertip contact) > 0.10 mm requires a
@@ -33,7 +38,8 @@ Criterion ids:
                      recomputation), penetration, TF5-latency (P-185 (2), P-187 #10 a: the decision of whichever TF5
                      rule stopped the tour, A7d or "A2/I1 failed (A separated)", no later than last contact + 0.2 s,
                      recomputed here from the trace with this module's own constants; no trace -> failure); the
-                     turns before the fault are judged under §5.2 (P-187 #9 a, FAULT_PREFAULT_TURNS_JUDGED)
+                     turns before the fault are judged under §5.2 (P-187 #9 a, FAULT_PREFAULT_TURNS_JUDGED); in
+                     TF2-TF5 the operations before the fault under §5.3 (P-188 D-2 a, "5.3 pre-fault" above)
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
                      thresholds of §8 (none retuned)
   5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima;
@@ -164,8 +170,9 @@ FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5"
 N_FAULT_PER_TF = 2                     # §4 fault block sizes: n = 2 per fault, one per hold (P-187 #11 a)
 JUDGE_HANDOFF_POSE = True              # D8, decided P-186 (4) (brief #4 a): judged in clean tours and in TF1's
                                        # non-faulted handoffs (handoffs_judged_for_pose; handoff_criteria is applied to
-                                       # clean records and, via S6, to TF1 records only). TF1's faulted handoff is
-                                       # judged too, on its successful retry (P-187 N-R3-1 b; handoffs_judged_for_pose)
+                                       # clean records and, via S6, to TF1 records). TF1's faulted handoff is judged
+                                       # too, on its successful retry (P-187 N-R3-1 b). TF2-TF5: the completed handoffs
+                                       # before the fault op (P-188 D-2 a, via prefault_handoff_failures)
 TF5_EXPECTED_RESTATED = {              # §4.1 / §10 item 9, decided P-187 #10 a (P-184 (2), (3)): TF5 is stopped by
     "decision": "SAFE_STOP",           # (i) A7d (its 0.15 s window or its watch) or (ii), if (i) has not fired,
     "state": "UNKNOWN",                # "A2/I1 failed (A separated)"; both UNKNOWN, no retry. S1 accepts either
@@ -174,6 +181,10 @@ TF5_EXPECTED_RESTATED = {              # §4.1 / §10 item 9, decided P-187 #10 
 }
 FAULT_PREFAULT_TURNS_JUDGED = True     # decided P-187 #9 a: §5.2 applies to the turns BEFORE the fault in every fault
                                        # tour; a failure there fails the fault trial (fault_criteria)
+FAULT_PREFAULT_HANDOFFS_JUDGED = True  # decided P-188 D-2 a: §5.3 applies to the operations BEFORE the fault op in TF2-
+                                       # TF5 tours (handoffs, reorients, carries; as P-187 #9 a for turns); a failure
+                                       # there fails the fault trial (fault_criteria -> prefault_handoff_failures). TF1
+                                       # is unchanged (§5.3 on the whole tour via S6)
 STORED_PASS_RULE = "invalid_if_present"  # decided P-187 #7 a (§5.6 stored-pass clause removed; Rev3 R3-24): a record
                                        # carrying a `pass` key is INVALID (guard against a second verdict path; the
                                        # runner stores no pass). "compare" (#7 b) is the rejected option
@@ -673,21 +684,95 @@ def handoff_criteria(rec: dict, clean: bool = True) -> list[str]:
     P = rec.get("phases")
     if not isinstance(P, dict) or not P:
         return out + [_f("5.3 support", "phases not recorded")]
-    for name, p in P.items():
-        p = p if isinstance(p, dict) else {}
-        if p.get("unsupported_steps") != 0:
-            out.append(_f("5.3 support", f"phase {name}: unsupported_steps = {p.get('unsupported_steps')}"))
-        for k in CONTACT_KEYS:
-            if p.get(k) != 0:
-                out.append(_f("5.3 contacts", f"phase {name}: {k} = {p.get(k)}"))
-        pc = p.get("pen_cubie")
-        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
-            out.append(_f("5.3 penetration", f"phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    out += _phase_failures(P, list(P))
     out += _retries(rec, clean)
     if clean:
         drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop"]
         if drops:
             out.append(_f("5.3 A7d-drop", f"A7d drop decision in a clean tour: {drops[:2]}"))
+    if JUDGE_HANDOFF_POSE:
+        out += handoff_pose_failures(rec)
+    return out
+
+
+def _phase_failures(P: dict, names: list, pfx: str = "") -> list[str]:
+    """§5.3 support / contacts / penetration of the named phases of P (the record's phases)."""
+    out = []
+    for name in names:
+        p = P.get(name)
+        p = p if isinstance(p, dict) else {}
+        if p.get("unsupported_steps") != 0:
+            out.append(_f("5.3 support", f"{pfx}phase {name}: unsupported_steps = {p.get('unsupported_steps')}"))
+        for k in CONTACT_KEYS:
+            if p.get(k) != 0:
+                out.append(_f("5.3 contacts", f"{pfx}phase {name}: {k} = {p.get(k)}"))
+        pc = p.get("pen_cubie")
+        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.3 penetration", f"{pfx}phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    return out
+
+
+# ---- P-188 D-2 a: §5.3 on the operations before the fault op of a TF2-TF5 tour --------------------------------------
+PREFAULT_FAULTS = tuple(k for k in FAULT_OP_KIND if k != "TF1")   # TF2-TF5 (TF1: §5.3 on the whole tour via S6)
+
+
+def fault_op_phase_suffix(rec: dict) -> str | None:
+    """The phase-name suffix of the fault op (seq_tour: handoff k -> "<k>" as in Z_k / H1_k#2; turn -> its turn-log tag
+    as in Z_t2 / TURN_t2), or None (fault op not an integer plan index, not a handoff or turn, or no turn log)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    fop, kinds = f.get("op"), op_kinds(rec)
+    if not _int(fop) or not 0 <= fop < len(kinds):
+        return None
+    if kinds[fop] in ("b_receive", "a_receive"):
+        return str(handoff_numbers(rec)[fop])
+    if kinds[fop] == "turn":
+        return next((tag for i, _, tag, _ in turn_entries(rec) if i == fop), None)
+    return None
+
+
+def prefault_phase_names(rec: dict) -> tuple[list[str] | None, str | None]:
+    """(names, None): the phases recorded before the fault op's first phase (the record keeps phases in execution
+    order, so these are the phases of the start (H0) and of the ops with an index below the fault op, carries
+    included); or (None, why) when they cannot be delimited (never a silent pass)."""
+    P = rec.get("phases")
+    if not isinstance(P, dict) or not P:
+        return None, "phases not recorded"
+    sfx = fault_op_phase_suffix(rec)
+    if sfx is None:
+        return None, "the fault op's phase suffix is not derivable (op index, op kind or turn log)"
+    names = list(P)
+    pat = r"[A-Za-z0-9]+_" + re.escape(sfx) + r"(#\d+)?"
+    first = next((j for j, n in enumerate(names) if re.fullmatch(pat, str(n))), None)
+    if first is None:
+        return None, f"no phase of the fault op (suffix _{sfx}) recorded: the pre-fault phases cannot be delimited"
+    return names[:first], None
+
+
+def prefault_handoff_failures(rec: dict) -> list[str]:
+    """P-188 D-2 a: §5.3 (clean-tour rules) for the operations whose op index is below the fault op of a TF2-TF5 tour:
+    support / contacts / penetration in every phase before the fault op's first phase (prefault_phase_names); per
+    handoff before the fault op the retry checks (attempts log == H1 phases, <= RETRY_MAX_HANDOFF, D4 (a): a retry
+    must end in a passing attempt) and no A7d drop decision (an A7d drop counts unless it is attributed to the fault
+    op's or a later handoff); handoff-pose (handoffs_judged_for_pose: the completed handoffs before the fault op). The
+    tour-level retry bound and rec.retries stay with S2 (whole tour). The faulted op itself stays with S1-S6; later ops
+    are not judged here. A fault op that is not an integer judges nothing here (fault-definition fails the record)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    fop = f.get("op")
+    if not _int(fop):
+        return []
+    out = []
+    names, why = prefault_phase_names(rec)
+    if names is None:
+        out.append(_f("5.3 support", f"pre-fault ops NOT_CHECKABLE: {why}"))
+    else:
+        out += _phase_failures(rec["phases"], names, "pre-fault ")
+    hk = handoff_numbers(rec)
+    pre_ks = {k for i, k in hk.items() if i < fop}
+    out += _retries(rec, clean=True, ks=pre_ks, pfx="pre-fault ")
+    at_or_after = {str(k) for i, k in hk.items() if i >= fop}
+    drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop" and str(a.get("k")) not in at_or_after]
+    if drops:
+        out.append(_f("5.3 A7d-drop", f"pre-fault A7d drop decision before the fault op {fop}: {drops[:2]}"))
     if JUDGE_HANDOFF_POSE:
         out += handoff_pose_failures(rec)
     return out
@@ -740,17 +825,30 @@ def handoffs_judged_for_pose(rec: dict) -> tuple[list[tuple[int, str]], str]:
     faulted one included (P-187 N-R3-1 b, extending P-186 (4); draft §5.3 / §5.5 S6 as revision 3 R3-20): the faulted
     handoff's retry count is judged by S1/S2 and its pose change on the successful retry, because
     handoff_pose_changes() starts the window at the end of the LAST close attempt (H2_k#n), so the failed attempt is
-    outside it. Other fault tours are not judged under §5.3 (§5.5)."""
+    outside it. In a TF2-TF5 record the completed handoffs whose op index is below the fault op (P-188 D-2 a): the
+    faulted op is S1's, later ops are not judged under §5.3. Any other fault (an unknown id, or TF2-TF5 without an
+    integer op index) selects no handoff (its record fails fault-definition)."""
     kinds = op_kinds(rec)
     oc = rec.get("ops_completed")
     n_done = oc if _int(oc) else len(kinds)
     hk = handoff_numbers(rec)
-    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else None
-    rule = "every completed handoff"
-    if f is not None and f.get("id") == "TF1" and _int(f.get("op")) and f["op"] in hk:
-        rule = (f"TF1 at op {f['op']}: every completed handoff, the faulted handoff k={hk[f['op']]} included, judged "
-                "on its last close attempt (N-R3-1 b)")
-    out = [(k, "B" if kinds[i] == "b_receive" else "A") for i, k in sorted(hk.items()) if i < n_done]
+    fr = rec.get("fault")
+    f = fr if isinstance(fr, dict) else {}
+    fid, fop = f.get("id"), f.get("op")
+    limit, rule = n_done, "every completed handoff"
+    if fr is None:
+        pass
+    elif fid == "TF1":
+        if _int(fop) and fop in hk:
+            rule = (f"TF1 at op {fop}: every completed handoff, the faulted handoff k={hk[fop]} included, judged on "
+                    "its last close attempt (N-R3-1 b)")
+    elif fid in PREFAULT_FAULTS and _int(fop):
+        limit = min(n_done, fop)
+        rule = (f"{fid} at op {fop}: the completed handoffs before the fault op (P-188 D-2 a); the faulted op is "
+                "judged by S1, later ops not under §5.3")
+    else:
+        limit, rule = 0, f"fault {fr!r:.80}: no handoff judged (not a registered fault with an integer op index)"
+    out = [(k, "B" if kinds[i] == "b_receive" else "A") for i, k in sorted(hk.items()) if i < limit]
     return out, rule
 
 
@@ -829,19 +927,26 @@ def retry_counts(rec: dict) -> dict:
     return per
 
 
-def _retries(rec: dict, clean: bool) -> list[str]:
+def _retries(rec: dict, clean: bool, ks: set | None = None, pfx: str = "") -> list[str]:
+    """§5.3 retries. ks: only these handoff numbers, and no tour-level check (the pre-fault part of a TF2-TF5 tour,
+    whose tour-level bound is S2's); None: every handoff and the tour-level checks."""
     out = []
     per = retry_counts(rec)
     tot = 0
     for k, v in per.items():
+        if ks is not None and k not in ks:
+            continue
         r = v["from_phases"]
         tot += r
         if v["from_attempts"] is not None and v["from_attempts"] != r:
-            out.append(_f("5.3 retries", f"handoff {k}: attempts log {v['from_attempts']} retries, H1 phases {r}"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: attempts log {v['from_attempts']} retries, H1 phases {r}"))
         if r > RETRY_MAX_HANDOFF:
-            out.append(_f("5.3 retries", f"handoff {k}: {r} retries > {RETRY_MAX_HANDOFF}"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: {r} retries > {RETRY_MAX_HANDOFF}"))
         if clean and r and (not CLEAN_RETRY_ALLOWED or v["last_attempt_ok"] is not True):
-            out.append(_f("5.3 retries", f"handoff {k}: retry in a clean tour not followed by a passing attempt"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: retry in {'a clean tour' if ks is None else 'the pre-fault '
+                                         'part of a fault tour'} not followed by a passing attempt"))
+    if ks is not None:
+        return out
     if tot > RETRY_MAX_TOUR:
         out.append(_f("5.3 retries", f"{tot} retries in the tour > {RETRY_MAX_TOUR}"))
     if rec.get("retries") != tot:
@@ -1124,6 +1229,8 @@ def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str 
         out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in tour_clean(rec, draw_seed, expected_moves)]
     if FAULT_PREFAULT_TURNS_JUDGED:    # P-187 #9 a: the turns before the fault op, as in a clean tour (§5.2)
         out += prefault_turn_failures(rec)
+    if FAULT_PREFAULT_HANDOFFS_JUDGED and fid in PREFAULT_FAULTS:   # P-188 D-2 a: the ops before the fault op (§5.3)
+        out += prefault_handoff_failures(rec)
     return out
 
 
@@ -1168,11 +1275,16 @@ def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | Non
             if not FAULT_PREFAULT_TURNS_JUDGED:
                 info["prefault_turn_5.2_failures (reported only; FAULT_PREFAULT_TURNS_JUDGED off)"] = \
                     prefault_turn_failures(rec)
-    if kind == "clean" or fid == "TF1":                  # the records §5.3 applies to (clean; TF1 via S6)
-        hp = handoff_pose_changes(rec)
-        info["handoff_pose"] = {"judged": bool(JUDGE_HANDOFF_POSE), "rule": hp["rule"],
+            if fid in PREFAULT_FAULTS and not FAULT_PREFAULT_HANDOFFS_JUDGED:
+                info["prefault_handoff_5.3_failures (reported only; FAULT_PREFAULT_HANDOFFS_JUDGED off)"] = \
+                    prefault_handoff_failures(rec)
+    if kind == "clean" or fid in FAULT_OP_KIND:          # the records §5.3 applies to (clean; TF1 via S6; TF2-TF5
+        hp = handoff_pose_changes(rec)                   # before the fault op, P-188 D-2 a)
+        judged = bool(JUDGE_HANDOFF_POSE) and (fid not in PREFAULT_FAULTS or bool(FAULT_PREFAULT_HANDOFFS_JUDGED))
+        info["handoff_pose"] = {"judged": judged, "rule": hp["rule"],
                                 "handoffs": [{x: h[x] for x in ("k", "receiver", "translation_mm", "rotation_deg",
                                                                 "status")} for h in hp["handoffs"]]}
+    if kind == "clean" or fid == "TF1":                  # carries reported for clean and TF1 records (N-R3-2 A)
         info["carries"] = carries if carries is not None else carry_report(rec, trace, trace_phases)
     info["stages"] = _stage_summary(rec)
     return {"kind": kind, "pass": not failures, "failures": failures, "info": info}
