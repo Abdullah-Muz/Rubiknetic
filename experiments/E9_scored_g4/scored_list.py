@@ -1,0 +1,334 @@
+"""Rules of the registered scored G4 trial list, experiments/E9_scored_g4/scored_trials.json (pre-registration DRAFT
+§3.2-§4, §7.6; NOT IN FORCE). Pre-review B4 (docs/G4_PREREVIEW_2026-12-11.md).
+
+run.py refuses a scored start (first start and every resume) unless `undecided()` and `list_problems()` are both empty.
+verdict.py runs the same checks again on the registered list: a broken rule makes the run INVALID; a rule whose
+parameter is not decided yet keeps the verdict PROVISIONAL ("final": false). The verdict-time check guards against a
+list that was not checked at the start; it is the same code, not an independent implementation (this file and the list
+are frozen paths, so integrity.code_problems pins both to the manifest commit).
+
+Imports only the standard library: neither the executor nor the runner. Copies of the runner's and criteria's values
+(SCORED_EXP_FAULT, FAULT_OP_KIND, HOLDS, N_CLEAN, ...) are checked against them by tests.
+
+Rules (R-ids are this module's; sources cited):
+  R1 seed range     every scored seed in 33000-33999 (P-183 D3; draft §3.4)                                  decided
+  R2 blocks         exactly the six scored conditions G4-1..G4-6 with their faults (draft §4); G4-1 has N_CLEAN = 20
+                    trials (P-183 D2); each fault block has n_TFk = N_FAULT_PER_TF trials (draft §4 "[pending: §9.2
+                    Q6]"; brief #11)                                                                N_FAULT_PER_TF undecided
+  R3 hold balance   each hold gets half of each block (draft §3.2, P-183 D9; G4-1 10 c1 / 10 straddle, P-183 D2). An
+                    odd block size cannot meet this rule; no rounding is chosen here                         decided
+  R4 hold parity    each trial's hold follows its seed's parity (brief #12 a: even c1, odd straddle; Rev3 R3-13)
+                                                                                           HOLD_BY_SEED_PARITY undecided
+  R5 sub-blocks     the seeds of each block lie in that block's registered sub-range (draft §3.4 PROPOSAL "clean tours
+                    from 33000, fault tours from 33500"; brief #12 a: clean 33000-33019, faults 33500-33509 in the
+                    order TF1 c1, TF1 straddle, ..., TF5 straddle; Rev3 R3-13)                 SEED_SUB_BLOCKS undecided
+  R6 D7 fault op    fault_op = the first operation of the fault's kind after the first turn of the trial's plan (P-183
+                    D7; draft §4 "Fault placement"); a draw without one cannot be a fault trial (brief #13 a: it is
+                    skipped as `no_eligible_fault_op`, Rev3 R3-11)                                           decided
+  R7 skipped draws  every draw a trial skipped (r' < r of its seed) is listed in skipped_draws, and nothing else
+                    (draft §3.3 (3): "every skipped draw is listed in the manifest with its reason"). Entry format
+                    {"seed": int, "r": int, "reason": str[, "draw_seed": seed + 500000 + 1000 r]} (this module's
+                    reading of §3.3 (3); `PROPOSAL`, no format is registered). Reasons from the registered vocabulary
+                    when the D6 counts come from the manifest (N-R3-8 a; Rev3 R3-12)
+                                                                  D6_COUNT_SOURCE / SKIPPED_DRAW_REASONS undecided
+  R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
+                    counts come from the manifest (R7)                                                  as R7
+  R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
+                    B1), naming exactly the trials whose seeds are the registered re-run seeds (brief #12 a: 33000,
+                    33001; Rev3 R3-34)                                                             RERUN_SEEDS undecided
+
+Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for.
+
+Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
+Exit codes: 0 no problem and nothing undecided, 1 otherwise.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+SCORED_TRIALS_FILE = HERE / "scored_trials.json"
+
+# ---- copies (tests check them against run.py and criteria.py) --------------------------------------------------------
+SCORED_EXP_FAULT = {"G4-1": None, "G4-2": "TF1", "G4-3": "TF2", "G4-4": "TF3", "G4-5": "TF4", "G4-6": "TF5"}  # §4
+FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}
+HOLDS = ("c1", "straddle")
+DRAW_OFFSET, DRAW_STEP = 500000, 1000                # §3.3 (1), (3)
+
+# ---- decided ----------------------------------------------------------------------------------------------------------
+SCORED_SEED_RANGE = (33000, 33999)                   # R1: P-183 D3
+N_CLEAN = 20                                         # R2: P-183 D2 (10 c1 / 10 straddle, R3)
+N_FAULT_MIN = 2                                      # draft §4 sizing rule floor (n_TFk >= 2): a registered n below it
+                                                     # is reported as a problem, not corrected
+EXCLUSION_STOP_FRACTION = 0.05                       # R8: P-183 D6
+
+# ---- undecided (None until the decision is recorded; never guessed) --------------------------------------------------
+N_FAULT_PER_TF = None          # R2: fault tours per fault (brief #11; a: 2, b: 3, c: 4). criteria.N_FAULT_PER_TF is the
+                               # verdict's copy of the same value (a test checks they agree)
+HOLD_BY_SEED_PARITY = None     # R4: {"even": hold, "odd": hold} (brief #12; a: even c1, odd straddle; b: swapped)
+SEED_SUB_BLOCKS = None         # R5: {exp: [lo, hi]} for every block (brief #12)
+RERUN_SEEDS = None             # R9: the §7.6 re-run trials' seeds (brief #12; a: [33000, 33001])
+D6_COUNT_SOURCE = None         # R7/R8: where the D6 counts come from (N-R3-8; a: "manifest", b: "cli")
+SKIPPED_DRAW_REASONS = None    # R7: with "manifest": {reason: D6 category} where the category is "excluded",
+                               # "compile_failure" or None (listed, not counted toward D6) (N-R3-8 a names the reasons
+                               # not_plannable, compile_failure, no_eligible_fault_op; brief #13 and R3-11 say how the
+                               # last one counts)
+
+UNDECIDED = {                  # rule parameter -> the decision it waits for
+    "n_fault_per_tf": "R2 fault block size n_TFk (brief #11; draft §4 [pending: §9.2 Q6]; Rev3 R3-14)",
+    "hold_by_seed_parity": "R4 hold by seed parity (brief #12; Rev3 R3-13)",
+    "seed_sub_blocks": "R5 seed sub-blocks inside 33000-33999 (brief #12; draft §3.4; Rev3 R3-13)",
+    "rerun_seeds": "R9 §7.6 re-run trials (brief #12; Rev3 R3-34)",
+    "d6_count_source": "R7/R8 source of the D6 counts, manifest or command line (N-R3-8; Rev3 R3-12)",
+    "skipped_draw_reasons": "R7 skipped-draw reason vocabulary and D6 categories (N-R3-8 a, brief #13; Rev3 R3-11, "
+                            "R3-12)",
+}
+D6_SOURCES = ("manifest", "cli")
+D6_CATEGORIES = ("excluded", "compile_failure", None)
+
+
+def current_rules() -> dict:
+    """The registered rules (read at call time, so a recorded decision is a one-line change of a constant above)."""
+    return {"seed_range": tuple(SCORED_SEED_RANGE), "blocks": dict(SCORED_EXP_FAULT), "n_clean": N_CLEAN,
+            "n_fault_per_tf": N_FAULT_PER_TF, "hold_by_seed_parity": HOLD_BY_SEED_PARITY,
+            "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS, "d6_count_source": D6_COUNT_SOURCE,
+            "skipped_draw_reasons": SKIPPED_DRAW_REASONS, "stop_fraction": EXCLUSION_STOP_FRACTION}
+
+
+def undecided(rules: dict | None = None) -> list[str]:
+    """Every rule parameter still undecided, with the decision it waits for. A scored start is refused while any is."""
+    r = current_rules() if rules is None else rules
+    out = [f"{k}: {UNDECIDED[k]}" for k in ("n_fault_per_tf", "hold_by_seed_parity", "seed_sub_blocks", "rerun_seeds",
+                                             "d6_count_source") if r.get(k) is None]
+    if r.get("d6_count_source") in (None, "manifest") and r.get("skipped_draw_reasons") is None:
+        out.append(f"skipped_draw_reasons: {UNDECIDED['skipped_draw_reasons']}")
+    return out
+
+
+def _int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def rule_value_problems(r: dict) -> list[str]:
+    """A registered (non-None) parameter that cannot be applied as written. Reported, never corrected."""
+    probs = []
+    n = r.get("n_fault_per_tf")
+    if n is not None and (not _int(n) or n < N_FAULT_MIN):
+        probs.append(f"rule R2: n_fault_per_tf {n!r} is not an integer >= {N_FAULT_MIN} (draft §4 sizing rule)")
+    par = r.get("hold_by_seed_parity")
+    if par is not None and (not isinstance(par, dict) or set(par) != {"even", "odd"}
+                            or sorted(par.values()) != sorted(HOLDS)):
+        probs.append(f"rule R4: hold_by_seed_parity {par!r} must map 'even' and 'odd' to the two holds {HOLDS}")
+    sub = r.get("seed_sub_blocks")
+    lo, hi = r["seed_range"]
+    if sub is not None:
+        if not isinstance(sub, dict) or set(sub) != set(r["blocks"]):
+            probs.append(f"rule R5: seed_sub_blocks must give a range for exactly the blocks {sorted(r['blocks'])}")
+        else:
+            for b, rg in sub.items():
+                if not (isinstance(rg, (list, tuple)) and len(rg) == 2 and all(_int(x) for x in rg)
+                        and lo <= rg[0] <= rg[1] <= hi):
+                    probs.append(f"rule R5: sub-block {b} {rg!r} is not a range inside {lo}-{hi}")
+    rs = r.get("rerun_seeds")
+    if rs is not None and (not isinstance(rs, (list, tuple)) or not rs or not all(_int(s) for s in rs)):
+        probs.append(f"rule R9: rerun_seeds {rs!r} must be a non-empty list of seeds")
+    src = r.get("d6_count_source")
+    if src is not None and src not in D6_SOURCES:
+        probs.append(f"rule R7: d6_count_source {src!r} not in {D6_SOURCES}")
+    voc = r.get("skipped_draw_reasons")
+    if voc is not None and (not isinstance(voc, dict) or not voc
+                            or not all(isinstance(k, str) and k and v in D6_CATEGORIES for k, v in voc.items())):
+        probs.append(f"rule R7: skipped_draw_reasons {voc!r} must map reason strings to one of {D6_CATEGORIES}")
+    return probs
+
+
+def plan_kinds(plan_root: Path, rel: str) -> tuple[list | None, str | None]:
+    """The operation kinds of a compiled plan (its ops' "op"), or (None, why)."""
+    try:
+        plan = json.loads((Path(plan_root) / rel).read_bytes())
+    except (OSError, ValueError, TypeError) as e:
+        return None, f"plan {rel} unreadable ({type(e).__name__})"
+    ops = plan.get("ops") if isinstance(plan, dict) else None
+    if not isinstance(ops, list) or not ops:
+        return None, f"plan {rel} has no ops"
+    return [o.get("op") if isinstance(o, dict) else None for o in ops], None
+
+
+def first_eligible_fault_op(kinds: list, fault: str) -> int | None:
+    """P-183 D7: the first operation of the fault's kind after the first turn (as criteria.first_eligible_fault_op)."""
+    if "turn" not in kinds:
+        return None
+    t0 = kinds.index("turn")
+    return next((i for i in range(t0 + 1, len(kinds)) if kinds[i] == FAULT_OP_KIND.get(fault)), None)
+
+
+def rerun_keys(doc: dict | None) -> list[str] | None:
+    """The list's registered §7.6 re-run keys ("<exp>/<tid>"), or None if the list registers none."""
+    keys = doc.get("selfcheck_rerun") if isinstance(doc, dict) else None
+    return list(keys) if isinstance(keys, list) and keys else None
+
+
+def d6_counts(skipped: list, rules: dict | None = None) -> dict | None:
+    """R7/R8 with the counts taken from the manifest: {"excluded", "compile_failures", "not_counted", "unknown_reasons"}
+    from the listed skipped draws and the registered vocabulary; None unless d6_count_source is "manifest" and the
+    vocabulary is registered."""
+    r = current_rules() if rules is None else rules
+    voc = r.get("skipped_draw_reasons")
+    if r.get("d6_count_source") != "manifest" or not isinstance(voc, dict):
+        return None
+    out = {"excluded": 0, "compile_failures": 0, "not_counted": 0, "unknown_reasons": []}
+    for s in skipped or []:
+        reason = s.get("reason") if isinstance(s, dict) else None
+        if reason not in voc:
+            out["unknown_reasons"].append(reason)
+        elif voc[reason] == "excluded":
+            out["excluded"] += 1
+        elif voc[reason] == "compile_failure":
+            out["compile_failures"] += 1
+        else:
+            out["not_counted"] += 1
+    return out
+
+
+def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) -> list[str]:
+    """Problems of the decided rules R1-R9 on a scored list (parsed JSON). Undecided rules are skipped here (see
+    `undecided`). Each problem names its rule."""
+    r = current_rules() if rules is None else rules
+    probs = rule_value_problems(r)
+    if not isinstance(doc, dict) or doc.get("mode") != "scored":
+        return probs + ["the list is not a scored list (mode != 'scored')"]
+    trials = doc.get("trials")
+    if not isinstance(trials, list) or not trials or not all(isinstance(t, dict) for t in trials):
+        return probs + ["the list has no trials"]
+    lo, hi = r["seed_range"]
+    by: dict = {}
+    seed_r: dict = {}
+    for t in trials:
+        tag = f"{t.get('exp')}/{t.get('tid')}"
+        s = t.get("seed")
+        by.setdefault(t.get("exp"), []).append(t)
+        if not _int(s) or not lo <= s <= hi:
+            probs.append(f"R1 {tag}: seed {s!r} outside the scored block {lo}-{hi} (P-183 D3)")
+        if _int(s):
+            seed_r[s] = t.get("r")
+    # R2 blocks and sizes
+    blocks = r["blocks"]
+    for b in sorted(set(by) - set(blocks), key=str):
+        probs.append(f"R2: {b} is not a scored condition (draft §4)")
+    for b, fault in blocks.items():
+        ts = by.get(b, [])
+        want = r["n_clean"] if fault is None else r.get("n_fault_per_tf")
+        if want is not None and len(ts) != want:
+            probs.append(f"R2: {b} has {len(ts)} trials, registered {want}")
+        for t in ts:
+            if t.get("fault") != fault:
+                probs.append(f"R2 {b}/{t.get('tid')}: fault {t.get('fault')!r}, the condition registers {fault!r}")
+    # R3 hold balance; R4 parity; R5 sub-blocks
+    par, sub = r.get("hold_by_seed_parity"), r.get("seed_sub_blocks")
+    for b, ts in sorted(by.items(), key=lambda kv: str(kv[0])):
+        n = {h: sum(t.get("hold") == h for t in ts) for h in HOLDS}
+        if n[HOLDS[0]] != n[HOLDS[1]] or sum(n.values()) != len(ts):
+            probs.append(f"R3: {b} holds {n} of {len(ts)}: each hold must get half of the block (draft §3.2, P-183 D9)")
+        for t in ts:
+            tag, s = f"{b}/{t.get('tid')}", t.get("seed")
+            if isinstance(par, dict) and _int(s) and t.get("hold") != par.get("even" if s % 2 == 0 else "odd"):
+                probs.append(f"R4 {tag}: hold {t.get('hold')!r} for seed {s}, parity rule {par}")
+            if isinstance(sub, dict) and b in sub and _int(s):
+                slo, shi = sub[b]
+                if not slo <= s <= shi:
+                    probs.append(f"R5 {tag}: seed {s} outside the {b} sub-block {slo}-{shi}")
+    # R6 D7 first eligible fault op
+    for t in trials:
+        f = t.get("fault")
+        if f is None:
+            continue
+        tag = f"{t.get('exp')}/{t.get('tid')}"
+        kinds, why = plan_kinds(plan_root, str(t.get("plan")))
+        if kinds is None:
+            probs.append(f"R6 {tag}: {why}: the D7 fault operation cannot be checked")
+            continue
+        fe = first_eligible_fault_op(kinds, f)
+        if fe is None:
+            probs.append(f"R6 {tag}: the plan has no {FAULT_OP_KIND.get(f)} operation after its first turn: not a "
+                         "fault trial (brief #13: skip the draw)")
+        elif t.get("fault_op") != fe:
+            probs.append(f"R6 {tag}: fault_op {t.get('fault_op')!r} is not the first eligible operation {fe} "
+                         "(P-183 D7)")
+    # R7 skipped draws: exactly the draws the trials skipped
+    skipped = doc.get("skipped_draws")
+    if not isinstance(skipped, list):
+        probs.append("R7: skipped_draws is not a list")
+        skipped = []
+    listed: dict = {}
+    for i, s in enumerate(skipped):
+        if not (isinstance(s, dict) and _int(s.get("seed")) and _int(s.get("r")) and s["r"] >= 0
+                and isinstance(s.get("reason"), str) and s["reason"]):
+            probs.append(f"R7: skipped draw {i} {s!r} is not {{seed, r, reason}}")
+            continue
+        if "draw_seed" in s and s["draw_seed"] != s["seed"] + DRAW_OFFSET + DRAW_STEP * s["r"]:
+            probs.append(f"R7: skipped draw {i}: draw_seed {s['draw_seed']} != seed + {DRAW_OFFSET} + "
+                         f"{DRAW_STEP} r")
+        listed.setdefault(s["seed"], []).append(s["r"])
+    for seed, rs in sorted(listed.items()):
+        if len(set(rs)) != len(rs):
+            probs.append(f"R7: seed {seed}: a skipped draw is listed twice")
+        tr = seed_r.get(seed)
+        if not _int(tr) or any(x >= tr for x in rs):
+            probs.append(f"R7: seed {seed}: skipped draws r={sorted(rs)} are not draws before a trial's draw r={tr}")
+    for seed, tr in sorted(seed_r.items()):
+        if _int(tr) and set(range(tr)) - set(listed.get(seed, [])):
+            probs.append(f"R7: seed {seed}: draws r={sorted(set(range(tr)) - set(listed.get(seed, [])))} were skipped "
+                         "but are not listed (draft §3.3 (3))")
+    counts = d6_counts(skipped, r)
+    if counts is not None:
+        if counts["unknown_reasons"]:
+            probs.append(f"R7: skipped-draw reasons {sorted(map(str, counts['unknown_reasons']))} are not in the "
+                         f"registered vocabulary {sorted(r['skipped_draw_reasons'])}")
+        n_draws = len(trials) + len(skipped)
+        frac = (counts["excluded"] + counts["compile_failures"]) / n_draws
+        if frac > r["stop_fraction"]:
+            probs.append(f"R8: {counts['excluded'] + counts['compile_failures']} of {n_draws} draws excluded or failed "
+                         f"to compile ({frac:.1%} > {r['stop_fraction']:.0%}): the pre-registration does not freeze "
+                         "(P-183 D6)")
+    # R9 the §7.6 re-run trials
+    keys = doc.get("selfcheck_rerun")
+    names = {f"{t.get('exp')}/{t.get('tid')}": t for t in trials}
+    if keys is not None or r.get("rerun_seeds") is not None:
+        if not (isinstance(keys, list) and keys and all(isinstance(k, str) for k in keys)):
+            probs.append(f"R9: selfcheck_rerun {keys!r} must be a non-empty list of '<exp>/<tid>' keys")
+        else:
+            if len(set(keys)) != len(keys):
+                probs.append("R9: selfcheck_rerun names a trial twice")
+            bad = [k for k in keys if k not in names]
+            if bad:
+                probs.append(f"R9: selfcheck_rerun names {bad}, not trials of the list")
+            rs = r.get("rerun_seeds")
+            if isinstance(rs, (list, tuple)) and not bad \
+                    and sorted(names[k].get("seed") for k in set(keys)) != sorted(set(rs)):
+                probs.append(f"R9: selfcheck_rerun seeds {sorted(names[k].get('seed') for k in set(keys))} != the "
+                             f"registered re-run seeds {sorted(set(rs))}")
+    return probs
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file", type=Path, nargs="?", default=SCORED_TRIALS_FILE)
+    ap.add_argument("--plan-root", type=Path, default=REPO)
+    a = ap.parse_args(argv)
+    try:
+        doc = json.loads(Path(a.file).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"cannot read {a.file}: {type(e).__name__}: {e}")
+        return 1
+    und, probs = undecided(), list_problems(doc, a.plan_root)
+    print("undecided:" + "".join(f"\n- {u}" for u in und) if und else "undecided: none")
+    print("problems:" + "".join(f"\n- {p}" for p in probs) if probs else "problems: none")
+    return 1 if und or probs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

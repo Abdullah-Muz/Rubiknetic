@@ -19,7 +19,7 @@ Criterion ids:
   5.3 per handoff    support, contacts, penetration, retries (D4 (a): a successful retry is allowed and reported),
                      A7d-drop (clean), handoff-pose (D8: core pose change relative to the receiver <= 1 mm / 2 deg per
                      handoff, computed by handoff_pose_changes() from the record field phase_end_core_pose; judged
-                     only if JUDGE_HANDOFF_POSE is set True, see TBD; reported meanwhile)
+                     in clean tours and in TF1's non-faulted handoffs, P-186 (4); JUDGE_HANDOFF_POSE)
   5.4 tour (clean)   ops-completed, safe-stop, missed-detections, sequence (draw recomputed with cube_logic), final-state
                      (expected state recomputed from the move string with cube_logic; final_observed_state == solved +
                      drawn sequence), residual-end
@@ -28,7 +28,10 @@ Criterion ids:
                      + 0.2 s, recomputed here from the trace with this module's own constants; no trace -> failure)
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
                      thresholds of §8 (none retuned)
-  5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima
+  5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima;
+                     block-kind (a registered block whose record carries another fault: INVALID, pre-review B2);
+                     stored-pass (STORED_PASS_RULE, brief #7); failure reasons, report only (FAILURE_REASON_TABLE,
+                     brief #8)
 
 Values the draft leaves TBD or to a decision not yet taken are explicit constants set to None (TBD) and are reported by
 aggregate() as unresolved; they are never guessed.
@@ -139,20 +142,32 @@ FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5"
 
 # ---- TBD: left open by the draft or not yet decided (never guessed; aggregate() reports them as unresolved) ----------
 N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending: §9.2 Q6]"
-JUDGE_HANDOFF_POSE = None              # D8: judged only if the computation is in place and checked on all recorded clean
-                                       # tours before the freeze; computed by handoff_pose_changes() from the P-185
-                                       # field phase_end_core_pose (absent from records written before it)
+JUDGE_HANDOFF_POSE = True              # D8, decided P-186 (4) (brief #4 a): judged in clean tours and in TF1's
+                                       # non-faulted handoffs (handoffs_judged_for_pose; handoff_criteria is applied to
+                                       # clean records and, via S6, to TF1 records only). Whether TF1's faulted handoff
+                                       # after its retry is also judged is open (N-R3-1); it is not judged here
 TF5_EXPECTED_RESTATED = None           # §10 item 9: TF5's expected decision to be restated for P-184's A7d watch / A2/I1
                                        # while A separated; analyze_faults.EXPECTED (A7d only) is used until then
 FAULT_PREFAULT_TURNS_JUDGED = None     # the draft does not say whether §5.2 applies to the turns BEFORE the fault in a
                                        # fault tour (§5.5 lists §5.1 and penetration only); reported, not judged
+STORED_PASS_RULE = None                # §5.6 "stored pass differs" clause (§9.2 Q1, brief #7; Rev3 R3-24): "invalid_if_
+                                       # present" (#7 a: a record carrying a `pass` key is INVALID) or "compare" (#7 b:
+                                       # a stored pass differing from the recomputation is INVALID). Until decided a
+                                       # stored pass is compared when a record carries one (none does)
+STORED_PASS_RULES = ("invalid_if_present", "compare")
+FAILURE_REASON_TABLE = None            # §7.1 failure reason (§9.2 Q2, brief #8; Rev3 R3-29; FRP Q2's table is the
+                                       # recommendation): an ordered list of [criterion-id regex, taxonomy reason]. The
+                                       # reason of a failing record is that of the FIRST row (registered order) that
+                                       # fully matches one of its failing criterion ids; [] = no reason (#8 c). Report
+                                       # only, never part of pass/fail
 
 TBD = {
-    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6])",
-    "JUDGE_HANDOFF_POSE": "D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from "
-                          "phase_end_core_pose; reported until decided)",
-    "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
-    "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent)",
+    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6]; brief #11)",
+    "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3) (brief #10)",
+    "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent; brief #9)",
+    "STORED_PASS_RULE": "§5.6 stored-pass clause removed (a record with a pass key is INVALID) or compared (§9.2 Q1; "
+                        "brief #7)",
+    "FAILURE_REASON_TABLE": "criterion id -> taxonomy table for failing records' reasons (§9.2 Q2; brief #8)",
 }
 
 
@@ -1103,6 +1118,34 @@ def cp_upper(k: int, n: int, conf: float = CP_CONFIDENCE) -> float:
     return (lo + hi) / 2
 
 
+def record_block(rec) -> str | None:
+    """The block the record's own `fault` belongs to (clean -> G4-1)."""
+    if not isinstance(rec, dict):
+        return None
+    f = rec.get("fault")
+    if f is None:
+        return "G4-1"
+    return FAULT_BLOCK.get(f.get("id")) if isinstance(f, dict) else None
+
+
+def criterion_id(failure: str) -> str:
+    return failure.split("]", 1)[0].lstrip("[")
+
+
+def failure_reason(failures: list[str], table=None):
+    """§7.1 (brief #8): the reason of a failing record from FAILURE_REASON_TABLE (or `table`): the first row, in
+    registered order, whose regex fully matches one of the failing criterion ids; None if no row matches. Raises
+    ValueError while the table is undecided."""
+    rows = FAILURE_REASON_TABLE if table is None else table
+    if rows is None:
+        raise ValueError("FAILURE_REASON_TABLE is undecided (brief #8)")
+    ids = [criterion_id(f) for f in failures]
+    for pattern, reason in rows:
+        if any(re.fullmatch(pattern, i) for i in ids):
+            return reason
+    return None
+
+
 def block_of(entry: dict) -> str | None:
     if entry.get("block"):
         return entry["block"]
@@ -1141,7 +1184,15 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
         r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"), e.get("trace"))
         r["block"] = block_of(e)
         r["scored"] = e.get("scored", True)
-        if "pass" in rec and bool(rec["pass"]) != r["pass"]:
+        if e.get("block") and record_block(rec) != e["block"]:       # pre-review B2: never judged as another kind
+            problems.append(f"record {tid}: registered block {e['block']} but the record's fault "
+                            f"{rec.get('fault')!r} belongs to {record_block(rec)}")
+        if STORED_PASS_RULE not in (None,) + STORED_PASS_RULES:
+            raise ValueError(f"STORED_PASS_RULE {STORED_PASS_RULE!r} not in {STORED_PASS_RULES}")
+        if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
+            problems.append(f"record {tid}: carries a stored pass ({rec['pass']!r}); the runner stores none (brief "
+                            "#7 a)")
+        elif "pass" in rec and bool(rec["pass"]) != r["pass"]:
             problems.append(f"record {tid}: stored pass {rec['pass']} != independent recomputation {r['pass']}")
         results[tid] = r
     res: dict = {"unresolved": unresolved()}
@@ -1157,6 +1208,11 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
         scored = {k: r for k, r in results.items() if r["scored"]}
         failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
         res.update(status="PASS" if scored and not failed else "NOT PASSED", problems=[], failed=failed)
+        if FAILURE_REASON_TABLE is None:
+            res["failure_reasons"] = "not assigned: FAILURE_REASON_TABLE undecided (brief #8)"
+        else:
+            res["failure_reasons"] = {k: {"reason": failure_reason(v), "criteria": sorted({criterion_id(f) for f in v})}
+                                      for k, v in failed.items()}
     res["records"] = {k: {"block": r["block"], "kind": r["kind"], "pass": r["pass"], "n_failures": len(r["failures"])}
                       for k, r in results.items()}
     blocks: dict = {}

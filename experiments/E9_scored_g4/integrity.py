@@ -11,7 +11,10 @@ INVALID     no manifest or an unparsable one; a record or ledger/start line that
             _interrupted/ file; an inconsistent STARTS.txt; more than MAX_STARTS starts; the manifest's trial list
             differing from the registered list; (scored) frozen paths differing from run.py's, or differing between the
             manifest commit and HEAD, or uncommitted; an artifact or plan SHA-256 differing from the manifest; a record's
-            metadata differing from its manifest entry or from its start; a config without the required values.
+            metadata differing from its manifest entry or from its start; a config without the required values; the
+            manifest's config or skipped_draws differing from the registered list's (when the list document is given);
+            a record whose tour-written fault, ops or plan differ from its manifest entry and the hashed plan
+            (binding_problems, pre-review B2).
 INCOMPLETE  a manifest trial without a record; NOT PASSED once MAX_STARTS starts are used.
 None        integrity holds: the criteria (criteria.py, §5) decide PASS / NOT PASSED.
 
@@ -42,6 +45,7 @@ MAX_STARTS = 6
 TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r")
 CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
 TMP_SUFFIXES = (".json.tmp",) + tuple(f".{n}.npz.tmp" for n in ARRAY_NAMES)
+FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # run.py copy
 
 
 def sha256(data: bytes) -> str:
@@ -110,9 +114,74 @@ def code_problems(manifest: dict, git=_git) -> list[str]:
     return probs
 
 
+def registered_doc(trials_file: Path) -> dict:
+    return json.loads(Path(trials_file).read_text(encoding="utf-8"))
+
+
 def registered_trials(trials_file: Path) -> tuple[str, list[dict]]:
-    doc = json.loads(Path(trials_file).read_text(encoding="utf-8"))
+    doc = registered_doc(trials_file)
     return doc.get("mode"), [{k: t.get(k) for k in TRIAL_FIELDS} for t in doc.get("trials", [])]
+
+
+def op_label(o) -> str:
+    """seq_tour's record encoding of a compiled-plan op (rec["ops"]): "turn:<move>" for a turn, else the op kind (own
+    copy; a test pins it to seq_tour.py's source)."""
+    o = o if isinstance(o, dict) else {}
+    return str(o.get("op")) + (":" + str(o.get("move")) if o.get("op") == "turn" else "")
+
+
+def plan_binding(plan_root: Path, t: dict) -> tuple[list[str] | None, str | None]:
+    """(the record ops the manifest's hashed plan implies, None) or (None, why not)."""
+    try:
+        data = (Path(plan_root) / t["plan"]).read_bytes()
+    except (OSError, TypeError, KeyError) as e:
+        return None, f"plan {t.get('plan')} unreadable ({type(e).__name__})"
+    if sha256(data) != t.get("plan_sha256"):
+        return None, f"plan {t.get('plan')} differs from the manifest's SHA-256"
+    try:
+        ops = json.loads(data).get("ops")
+        assert isinstance(ops, list)
+    except (ValueError, AttributeError, AssertionError):
+        return None, f"plan {t.get('plan')} has no ops list"
+    return [op_label(o) for o in ops], None
+
+
+def _same_plan(recorded, registered: str) -> bool:
+    """The record's plan path (seq_tour writes the absolute path it opened) names the manifest's repo-relative plan."""
+    if not isinstance(recorded, str) or not recorded:
+        return False
+    r = recorded.replace("\\", "/")
+    return r == registered or r.endswith("/" + registered)
+
+
+def binding_problems(k: tuple, rec: dict, t: dict, plan_ops: list[str] | None, plan_why: str | None) -> list[str]:
+    """Pre-review B2: the tour-written fields must be those of the trial the manifest registers, so a fault trial is
+    never judged as another kind (criteria takes the kind from the record's own `fault`):
+      * rec["fault"] == the manifest's fault: None for a clean trial, else {"id": fault, "op": fault_op, "op_kind":
+        FAULT_OP_KIND[fault]} (seq_tour's format); a missing field cannot be confirmed and is a problem;
+      * rec["ops"] == the ops of the manifest's hashed plan, in seq_tour's encoding (op_label);
+      * rec["plan"] names the manifest's plan file.
+    Not applied to a runner exception record (harness_exception set by run.exception_record: the tour returned
+    nothing, so these fields do not exist); criteria fails such a record ([5.1 harness]), so it can never pass."""
+    if rec.get("harness_exception"):
+        return []
+    bad = []
+    want = None if t.get("fault") is None else {"id": t["fault"], "op": t.get("fault_op"),
+                                                 "op_kind": FAULT_OP_KIND.get(t["fault"])}
+    if "fault" not in rec:
+        bad.append("fault not recorded")
+    else:
+        f = rec["fault"]
+        got = None if f is None else ({x: f.get(x) for x in ("id", "op", "op_kind")} if isinstance(f, dict) else f)
+        if canon(got) != canon(want):
+            bad.append(f"fault {f!r} != registered {want!r}")
+    if plan_ops is None:
+        bad.append(f"ops cannot be checked: {plan_why}")
+    elif rec.get("ops") != plan_ops:
+        bad.append("ops differ from the manifest's hashed plan")
+    if not _same_plan(rec.get("plan"), t.get("plan")):
+        bad.append(f"plan {rec.get('plan')!r} is not the manifest's {t.get('plan')!r}")
+    return [f"record {k}: does not carry its registered trial (B2): {'; '.join(bad)}"] if bad else []
 
 
 def _is_tmp_of(rel_parts: tuple, keys: set) -> bool:
@@ -239,8 +308,8 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
               plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
               frozen_paths: list | None = None, git=_git, repo: Path = REPO):
     """Returns (status, problems, manifest, records). status: "INVALID", "INCOMPLETE", "NOT PASSED" (incomplete after
-    MAX_STARTS starts) or None (integrity holds). The registered list comes from `trials_file` (or `registered`, a list
-    of trial dicts, for tests)."""
+    MAX_STARTS starts) or None (integrity holds). The registered list comes from `trials_file` (or `registered`: the
+    list document as a dict, or for tests a list of trial dicts, which skips the config / skipped_draws comparison)."""
     out = Path(out)
     man_p = out / MANIFEST
     if not man_p.exists():
@@ -256,14 +325,26 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
 
     if manifest.get("gate") != "G4" or manifest.get("mode") != mode:
         probs.append(f"manifest gate/mode {manifest.get('gate')}/{manifest.get('mode')} != G4/{mode}")
+    reg_doc = None
     if registered is None:
         if trials_file is None:
             probs.append("no registered trial list given")
             registered = []
         else:
-            reg_mode, registered = registered_trials(trials_file)
-            if reg_mode != mode:
-                probs.append(f"registered list mode {reg_mode} != {mode}")
+            try:
+                reg_doc = registered_doc(trials_file)
+                assert isinstance(reg_doc, dict) and isinstance(reg_doc.get("trials", []), list)
+            except (OSError, ValueError, AssertionError):
+                return "INVALID", ["the registered trial list does not parse"], manifest, {}
+    elif isinstance(registered, dict):
+        reg_doc = registered
+    if reg_doc is not None:
+        if reg_doc.get("mode") != mode:
+            probs.append(f"registered list mode {reg_doc.get('mode')} != {mode}")
+        registered = reg_doc.get("trials") or []
+        for field in ("config", "skipped_draws"):            # pre-review B4 (a resume compares them; the verdict too)
+            if canon(manifest.get(field)) != canon(reg_doc.get(field)):
+                probs.append(f"manifest {field} differs from the registered {mode} list")
     man_trials = [{k: t.get(k) for k in TRIAL_FIELDS} for t in manifest["trials"]]
     if canon(man_trials) != canon([{k: t.get(k) for k in TRIAL_FIELDS} for t in registered]):
         probs.append(f"manifest trial list differs from the registered {mode} list")
@@ -289,7 +370,7 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
     probs += starts_problems(out, starts, ledger)
     probs += ledger_problems(out, manifest, ledger)
     led = {(x.get("exp"), x.get("tid")): x for x in ledger}
-    recs, missing = {}, []
+    recs, missing, plans = {}, [], {}
     for t in manifest["trials"]:
         k = (t["exp"], t["tid"])
         p = rec_path(out, k)
@@ -333,6 +414,10 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         if line is not None and set(line.get("arrays") or {}) != set(files):
             probs.append(f"record {k}: ledger arrays {sorted(line.get('arrays') or {})} != record {sorted(files)}")
         probs += record_problems(k, rec, t, manifest, starts, mode)
+        pk = (t.get("plan"), t.get("plan_sha256"))
+        if pk not in plans:
+            plans[pk] = plan_binding(plan_root, t)
+        probs += binding_problems(k, rec, t, *plans[pk])
         recs[k] = rec
     if probs:
         return "INVALID", probs, manifest, recs

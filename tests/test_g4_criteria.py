@@ -123,7 +123,7 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
             sfx = "" if carries == 1 else f"#{carries}"
             phases[f"C1_park{sfx}"] = _ph()
             phases[f"C2_carry{sfx}"] = _ph()
-    return {
+    rec = {
         "seed": seed, "hold": hold,
         "t0": {"delta0_t0_deg": 0.3, "t0_offset_norm_mm": 0.52,
                "start": {"stand": True, "stand_drop_shift_mm": 0.09, "core_offset_from_nominal_mm": 0.52},
@@ -151,6 +151,7 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
         "model_audit": {"actuators_on_cube": [], "equalities_on_cube": [], "tendons_on_cube": [],
                         "gravcomp_on_cube": []},
     }
+    return _with_pose(rec)          # P-185 phase_end_core_pose, no pose change (judged since P-186 (4))
 
 
 def _tags(rec):
@@ -746,16 +747,35 @@ def test_rotation_change_known_angle(deg):
     assert C._rot_change_deg(C._pose_rot(R0.tolist()), C._pose_rot(R1.tolist())) == pytest.approx(deg, abs=1e-7)
 
 
-def test_handoff_pose_reported_not_judged_while_tbd():
-    rec = clean_record()
-    assert C.JUDGE_HANDOFF_POSE is None
-    res = _ev(rec)                                         # no pose field: reported NOT_CHECKABLE, the record passes
+def _no_pose(rec):
+    rec.pop(C.POSE_FIELD)
+    return rec
+
+
+def test_handoff_pose_judged_as_decided_p186():
+    """P-186 (4) (brief #4 a): judged in clean tours and in TF1's non-faulted handoffs; no other fault tour."""
+    assert C.JUDGE_HANDOFF_POSE is True and "JUDGE_HANDOFF_POSE" not in C.TBD
+    assert not any(u.startswith("JUDGE_HANDOFF_POSE") for u in C.unresolved())
+    res = _ev(_no_pose(clean_record()))                    # no pose field: NOT_CHECKABLE, the record fails
+    assert not res["pass"] and res["info"]["handoff_pose"]["judged"] is True
+    assert sum(f.startswith("[5.3 handoff-pose]") for f in res["failures"]) == 10
+    res = _ev(_with_pose(clean_record(), {3: ((0.0, 0.0, 1.5), 0.0)}))
+    assert not res["pass"] and [f for f in res["failures"] if "handoff-pose" in f][0].startswith(
+        "[5.3 handoff-pose] handoff 3 ")
+    agg = C.aggregate(_entries([clean_record()]))["per_handoff (G4-1)"]["pose_change"]
+    assert agg["n"] == 10 and agg["statuses"]["PASS"] == 10 and agg["judged"] is True
+    for build in (tf2_record, tf3_record, tf4_record, tf5_record):  # not judged in TF2-TF5, even with a 3 mm change
+        rec = _with_pose(build(), {1: ((0.0, 0.0, 3.0), 0.0)})
+        assert not any("handoff-pose" in f for f in _ev(rec)["failures"]), build.__name__
+    rec = _no_pose(tf1_record())                           # TF1: the non-faulted handoffs are judged
+    assert any(f.startswith("[5.5 S6 / 5.3 handoff-pose] handoff 1 ") for f in _ev(rec)["failures"])
+
+
+def test_handoff_pose_reported_only_when_not_judged(monkeypatch):
+    monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", None)
+    res = _ev(_no_pose(clean_record()))                    # the pre-decision behaviour: reported, not judged
     assert res["pass"] and res["info"]["handoff_pose"]["judged"] is False
     assert {h["status"] for h in res["info"]["handoff_pose"]["handoffs"]} == {"NOT_CHECKABLE"}
-    res = _ev(_with_pose(clean_record(), {3: ((0.0, 0.0, 1.5), 0.0)}))
-    assert res["pass"] and [h["status"] for h in res["info"]["handoff_pose"]["handoffs"]].count("FAIL") == 1
-    agg = C.aggregate(_entries([_with_pose(clean_record())]))["per_handoff (G4-1)"]["pose_change"]
-    assert agg["n"] == 10 and agg["statuses"]["PASS"] == 10 and agg["judged"].startswith("reported only")
 
 
 @pytest.mark.parametrize("change,ok", [
@@ -776,7 +796,7 @@ def test_handoff_pose_judged_when_set(monkeypatch, change, ok):
 
 def test_handoff_pose_missing_or_invalid_never_passes(monkeypatch):
     monkeypatch.setattr(C, "JUDGE_HANDOFF_POSE", True)
-    bad = [f for f in _ev(clean_record())["failures"] if f.startswith("[5.3 handoff-pose]")]
+    bad = [f for f in _ev(_no_pose(clean_record()))["failures"] if f.startswith("[5.3 handoff-pose]")]
     assert len(bad) == 10 and all("NOT_CHECKABLE" in f for f in bad)
     for mutate in (lambda f: f.pop("H6_1"),
                    lambda f: f["H2_1"]["B"].update(R=(np.eye(3) * 1.01).tolist()),
@@ -839,7 +859,7 @@ def test_verdict_pass_not_passed_incomplete_invalid():
     recs = [clean_record(33000 + i, "c1" if i % 2 == 0 else "straddle") for i in range(4)] + [tf3_record()]
     res = C.aggregate(_entries(recs))
     assert res["status"] == "PASS" and res["clean"]["n"] == 4 and res["clean"]["failures"] == 0
-    assert res["final"] is False and len(res["unresolved"]) == 4
+    assert res["final"] is False and len(res["unresolved"]) == len(C.TBD) == 5
     assert res["clean"]["failure_rate_upper95"] == pytest.approx(1 - 0.05 ** 0.25)
     assert res["blocks"] == {"G4-1": {"n": 4, "pass": 4}, "G4-4": {"n": 1, "pass": 1}}
     bad = copy.deepcopy(recs)
@@ -856,6 +876,56 @@ def test_verdict_pass_not_passed_incomplete_invalid():
     assert C.aggregate(_entries(stored))["status"] == "INVALID"
     stored[0]["pass"] = True
     assert C.aggregate(_entries(stored))["status"] == "PASS"
+
+
+def test_stored_pass_rule(monkeypatch):
+    """Brief #7: until decided a stored pass is compared; a) any stored pass is INVALID; b) compared."""
+    assert C.STORED_PASS_RULE is None and any(u.startswith("STORED_PASS_RULE") for u in C.unresolved())
+    agree = dict(clean_record(), **{"pass": True})
+    monkeypatch.setattr(C, "STORED_PASS_RULE", "invalid_if_present")
+    res = C.aggregate(_entries([agree]))
+    assert res["status"] == "INVALID" and "carries a stored pass" in res["problems"][0]
+    assert C.aggregate(_entries([clean_record()]))["status"] == "PASS"
+    assert not any(u.startswith("STORED_PASS_RULE") for u in C.unresolved())
+    monkeypatch.setattr(C, "STORED_PASS_RULE", "compare")
+    assert C.aggregate(_entries([agree]))["status"] == "PASS"
+    assert C.aggregate(_entries([dict(agree, **{"pass": False})]))["status"] == "INVALID"
+    monkeypatch.setattr(C, "STORED_PASS_RULE", "drop")
+    with pytest.raises(ValueError, match="STORED_PASS_RULE"):
+        C.aggregate(_entries([clean_record()]))
+
+
+def test_failure_reason_table(monkeypatch):
+    """Brief #8: reasons are not assigned while the table is undecided; once registered, the first matching row (in
+    registered order) gives the reason; [] means no reason. Report only: the status is unchanged."""
+    bad = clean_record()
+    bad["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+    bad["phases"]["C2_carry"]["robot_stand"] = 1
+    res = C.aggregate(_entries([bad]))
+    assert res["status"] == "NOT PASSED" and "undecided" in res["failure_reasons"]
+    with pytest.raises(ValueError, match="brief #8"):
+        C.failure_reason(res["failed"]["T0"])
+    table = [[r"5\.1 .*", "OTHER"], [r"(5\.5 S6 / )?5\.3 contacts", "ROBOT_COLLISION"],
+             [r"5\.2 core-(slip|rot)", "CONTACT_SLIP"]]
+    monkeypatch.setattr(C, "FAILURE_REASON_TABLE", table)
+    res = C.aggregate(_entries([bad]))
+    assert res["status"] == "NOT PASSED"
+    assert res["failure_reasons"]["T0"] == {"reason": "ROBOT_COLLISION",
+                                            "criteria": ["5.2 core-slip", "5.3 contacts"]}
+    assert C.failure_reason(res["failed"]["T0"], table[2:]) == "CONTACT_SLIP"
+    monkeypatch.setattr(C, "FAILURE_REASON_TABLE", [])
+    assert C.aggregate(_entries([bad]))["failure_reasons"]["T0"]["reason"] is None
+    assert not any(u.startswith("FAILURE_REASON_TABLE") for u in C.unresolved())
+
+
+def test_registered_block_must_match_the_records_fault():
+    """Pre-review B2: a scored entry is never judged as another kind (G4-4 entry, record without its fault)."""
+    ent = [{"id": "G4-4/t1", "record": clean_record(), "block": "G4-4"}]
+    res = C.aggregate(ent)
+    assert res["status"] == "INVALID" and "registered block G4-4" in res["problems"][0]
+    assert C.aggregate([{"id": "G4-4/t1", "record": tf3_record(), "block": "G4-4"}])["status"] == "PASS"
+    assert C.aggregate([{"id": "G4-5/t1", "record": tf3_record(), "block": "G4-5"}])["status"] == "INVALID"
+    assert C.aggregate([{"id": "G4-1/t1", "record": clean_record(), "block": "G4-1"}])["status"] == "PASS"
 
 
 def test_verdict_reports_plans_and_maxima():
@@ -876,10 +946,10 @@ def test_cp_upper():
 
 
 def test_unresolved_lists_every_tbd():
-    assert set(C.TBD) == {"N_FAULT_PER_TF", "JUDGE_HANDOFF_POSE", "TF5_EXPECTED_RESTATED",
-                          "FAULT_PREFAULT_TURNS_JUDGED"}
+    assert set(C.TBD) == {"N_FAULT_PER_TF", "TF5_EXPECTED_RESTATED", "FAULT_PREFAULT_TURNS_JUDGED",
+                          "STORED_PASS_RULE", "FAILURE_REASON_TABLE"}
     assert all(getattr(C, k) is None for k in C.TBD)
-    assert len(C.unresolved()) == 4
+    assert len(C.unresolved()) == 5
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1005,6 +1075,8 @@ DOCUMENTED_ONLY = {
     "TRACE_T_COL": "D26 handoff.Handoff.step trace row layout (no named constant; analyze_faults reads column 0)",
     "TRACE_TIP_FORCE_COLS": "D26 handoff.Handoff.step trace row layout (analyze_faults slices columns 3:7)",
     "POSE_ORTHO_TOL": "validity tolerance of a stored rotation (not a margin; handoff_pose.py uses the same 1e-6)",
+    "JUDGE_HANDOFF_POSE": "P-186 (4) (brief #4 a): judged in clean tours and TF1's non-faulted handoffs",
+    "STORED_PASS_RULES": "brief #7 options a / b (the decided value is the TBD STORED_PASS_RULE)",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
               "SOLVED",                      # SOLVED: cube_logic's solved state, imported

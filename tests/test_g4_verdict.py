@@ -41,7 +41,22 @@ H = _load_helpers()                                  # clean_record(seed, hold):
 ENV = {"mujoco": "x", "numpy": "x", "scipy": "x", "python": "3", "cpu": "test"}
 CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
        "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "seed_ranges": [[1, 99]]}
-OPS = [{"op": "b_receive"}, {"op": "turn"}]
+# scored_list rules for the synthetic lists below (seeds 1..n, G4-1 only unless a test adds blocks); every parameter
+# decided. _rules(x=None) leaves x undecided.
+TEST_RULES = {"seed_range": (1, 99), "blocks": {"G4-1": None}, "n_clean": 2, "n_fault_per_tf": 2,
+              "hold_by_seed_parity": {"odd": "c1", "even": "straddle"}, "seed_sub_blocks": {"G4-1": [1, 99]},
+              "rerun_seeds": [1], "d6_count_source": "manifest",
+              "skipped_draw_reasons": {"not_plannable": "excluded", "compile_failure": "compile_failure"},
+              "stop_fraction": 0.05}
+
+
+def _rules(**over):
+    return {**TEST_RULES, **over}
+
+
+def _plan_ops(rec_ops):
+    """The compiled-plan ops a record's ops come from (seq_tour encodes turn ops as "turn:<move>")."""
+    return [{"op": "turn", "move": o.split(":", 1)[1]} if o.startswith("turn:") else {"op": o} for o in rec_ops]
 NOW = datetime(2026, 12, 10, 1, 2, 3, 456789, tzinfo=timezone.utc)
 
 
@@ -70,6 +85,9 @@ def make_exec(mutate=None, interrupt_seed=None):
             if trial["seed"] == interrupt_seed:
                 raise MemoryError("synthetic")
             rec = H.clean_record(trial["seed"], trial["hold"])
+            rec["plan"] = "/abs/repo/" + trial["plan"]               # seq_tour writes the absolute path it opened
+            if trial["fault"] is not None:
+                rec["fault"] = {"id": trial["fault"], "op": trial["fault_op"], "op_kind": C.FAULT_OP_KIND[trial["fault"]]}
             if mutate:
                 mutate(rec, trial)
             return rec, _arrays(trial["seed"])
@@ -80,7 +98,7 @@ def make_exec(mutate=None, interrupt_seed=None):
     return Exec
 
 
-def _doc(root: Path, n=4, mode="smoke", exps=None):
+def _doc(root: Path, n=4, mode="smoke", exps=None, faults=None):
     root.mkdir(parents=True, exist_ok=True)
     trials = []
     for i, s in enumerate(range(1, n + 1)):
@@ -88,16 +106,22 @@ def _doc(root: Path, n=4, mode="smoke", exps=None):
         seq = R.scramble_string(ds)
         plan = root / "plans" / f"seq_{ds}.json"
         plan.parent.mkdir(exist_ok=True)
-        plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds}, "ops": OPS, "fail": None}))
+        hold = ("c1", "straddle")[i % 2]
+        ops = _plan_ops(H.clean_record(s, hold)["ops"])
+        plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds}, "ops": ops, "fail": None}))
+        f, fo = faults[i] if faults else (None, None)
         trials.append({"exp": exps[i] if exps else ("G4-1" if mode == "scored" else "SMOKE"), "tid": f"tour_s{s}",
-                       "seed": s, "hold": ("c1", "straddle")[i % 2], "sequence": seq, "plan": f"plans/seq_{ds}.json",
-                       "fault": None, "fault_op": None, "scored": mode == "scored", "draw_seed": ds, "r": 0})
-    return {"mode": mode, "config": dict(CFG), "skipped_draws": [], "trials": trials}
+                       "seed": s, "hold": hold, "sequence": seq, "plan": f"plans/seq_{ds}.json",
+                       "fault": f, "fault_op": fo, "scored": mode == "scored", "draw_seed": ds, "r": 0})
+    doc = {"mode": mode, "config": dict(CFG), "skipped_draws": [], "trials": trials}
+    if mode == "scored":
+        doc["selfcheck_rerun"] = ["G4-1/tour_s1"]
+    return doc
 
 
-def _run(tmp_path, n=4, mode="smoke", executor=None, starts=1):
+def _run(tmp_path, n=4, mode="smoke", executor=None, starts=1, **dkw):
     root = tmp_path / "repo"
-    raw = _doc(root, n=n, mode=mode)
+    raw = _doc(root, n=n, mode=mode, **dkw)
     doc = R.load_trials(raw, plan_root=root)
     (root / "model.xml").write_text("<mujoco/>")
     arts = {"model.xml": R._sha((root / "model.xml").read_bytes()), **doc["plan_hashes"]}
@@ -112,9 +136,10 @@ def _run(tmp_path, n=4, mode="smoke", executor=None, starts=1):
 
 
 def _kw(root, raw, mode="smoke", **kw):
-    base = dict(mode=mode, registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    base = dict(mode=mode, registered=raw, plan_root=root, repo=root, check_code=False)
     if mode == "scored":
-        base["frozen_paths"] = R.FROZEN_PATHS
+        base.update(frozen_paths=R.FROZEN_PATHS, list_rules=_rules(rerun_seeds=None, d6_count_source=None,
+                                                                   skipped_draw_reasons=None))
     return {**base, **kw}
 
 
@@ -250,29 +275,137 @@ def test_verdict_files_are_exclusive_create_never_overwritten(tmp_path):
 # ---- unresolved items --------------------------------------------------------------------------------------------------
 def test_every_tbd_and_unresolved_input_is_reported(tmp_path):
     root, raw, out = _run(tmp_path, n=2, mode="scored")
-    res = V.verdict(out, **_kw(root, raw, mode="scored"))
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=None))   # the registered (real) rules
+    assert res["status"] == "INVALID"                                 # seeds 1-2 are outside 33000-33999 (R1)
+    assert any(p.startswith("scored list: R1 ") for p in res["problems"])
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules(
+        n_fault_per_tf=None, hold_by_seed_parity=None, seed_sub_blocks=None, rerun_seeds=None, d6_count_source=None,
+        skipped_draw_reasons=None)))
+    assert res["status"] == "PASS"
     assert res["unresolved"] == C.unresolved() and len(res["unresolved"]) == len(C.TBD)
-    assert res["unresolved_inputs"] == list(V.UNRESOLVED_INPUTS.values())
+    assert len(res["unresolved_inputs"]) == len(V.UNRESOLVED_INPUTS) == 3
     text = V.report(res)
     assert "PASS (PROVISIONAL)" in text
     for name in C.TBD:
         assert name in text
     for item in V.UNRESOLVED_INPUTS.values():
         assert item in text
+    for u in V.SL.undecided(V.SL.current_rules()):                    # each undecided rule names its decision
+        assert u.split(":")[0] in text
 
 
-def test_resolving_tbds_and_inputs_shrinks_the_lists(tmp_path, monkeypatch):
+def test_registered_list_rules_are_rechecked_at_verdict_time(tmp_path):
+    """Pre-review B4: a broken decided rule is INVALID even when the run itself is intact."""
     root, raw, out = _run(tmp_path, n=2, mode="scored")
-    for name, value in (("N_FAULT_PER_TF", 2), ("JUDGE_HANDOFF_POSE", False), ("TF5_EXPECTED_RESTATED", True),
-                        ("FAULT_PREFAULT_TURNS_JUDGED", False)):
+    assert V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))["status"] == "PASS"
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules(n_clean=3)))
+    assert res["status"] == "INVALID" and any("R2: G4-1 has 2 trials, registered 3" in p for p in res["problems"])
+    res = V.verdict(out, **_kw(root, raw, mode="scored",
+                                list_rules=_rules(hold_by_seed_parity={"odd": "straddle", "even": "c1"})))
+    assert res["status"] == "INVALID" and any(p.startswith("scored list: R4 ") for p in res["problems"])
+
+
+def test_manifest_config_and_skipped_draws_compared_with_the_registered_list(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    for field, value in (("config", {**CFG, "min_free_mem_gb": 9.0}), ("skipped_draws", [{"seed": 1, "r": 0}])):
+        reg = copy.deepcopy(raw)
+        reg[field] = value
+        res = V.verdict(out, **_kw(root, raw, mode="scored", registered=reg))
+        assert res["status"] == "INVALID" and f"manifest {field} differs from the registered scored list" in \
+            res["problems"], res["problems"]
+
+
+def test_plan_counts_clear_only_when_known_and_consistent(tmp_path):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    pc = V.UNRESOLVED_INPUTS["plan_counts"]
+
+    def pending(**kw):
+        res = V.verdict(out, **{**_kw(root, raw, mode="scored"), **kw})
+        return [u for u in res["unresolved_inputs"] if u.startswith(pc)], res
+    p, res = pending(excluded=0, compile_failures=0)                 # source undecided (N-R3-8): stays pending
+    assert p
+    p, res = pending(list_rules=_rules(d6_count_source="manifest"))   # derived from the manifest: 0 / 0
+    assert not p and (res["plans"]["excluded"], res["plans"]["compile_failures"]) == (0, 0)
+    p, res = pending(list_rules=_rules(d6_count_source="manifest"), excluded=1, compile_failures=0)
+    assert p and "command line excluded 1" in p[0] and "count_note" in res["plans"]
+    p, _ = pending(list_rules=_rules(d6_count_source="cli", skipped_draw_reasons=None))
+    assert p                                                          # cli: counts not given
+    p, _ = pending(list_rules=_rules(d6_count_source="cli", skipped_draw_reasons=None), excluded=0, compile_failures=0)
+    assert not p
+    p, res = pending(list_rules=_rules(d6_count_source="cli", skipped_draw_reasons=None), excluded=1,
+                     compile_failures=0)
+    assert p and "count_note" in res["plans"]                         # 1 + 0 != 0 skipped draws listed
+
+
+def _decide_all(monkeypatch):
+    for name, value in (("N_FAULT_PER_TF", 2), ("TF5_EXPECTED_RESTATED", True), ("FAULT_PREFAULT_TURNS_JUDGED", True),
+                        ("STORED_PASS_RULE", "invalid_if_present"), ("FAILURE_REASON_TABLE", [])):
         monkeypatch.setattr(C, name, value)
-    res = V.verdict(out, excluded=0, compile_failures=0, **_kw(root, raw, mode="scored"))
-    assert res["status"] == "PASS" and res["unresolved"] == []
-    assert V.UNRESOLVED_INPUTS["plan_counts"] not in res["unresolved_inputs"]
-    assert V.UNRESOLVED_INPUTS["selfcheck"] in res["unresolved_inputs"]
-    assert res["final"] is False                                      # inputs still open, FROZEN False
-    res = V.verdict(out, excluded=1, compile_failures=0, **_kw(root, raw, mode="scored"))
-    assert "count_note" in res["plans"]                               # 1 + 0 != 0 skipped draws listed
+    monkeypatch.setattr(V, "runner_frozen_flag", lambda runner=None: True)
+
+
+@pytest.mark.parametrize("slip", [False, True])
+def test_complete_frozen_fully_decided_run_is_final(tmp_path, monkeypatch, slip):
+    """Pre-review B1: with every TBD decided, every rule parameter registered, the registered re-run covered by an
+    identical selfcheck result and run.py FROZEN, a scored PASS (or NOT PASSED) is final."""
+    def mutate(rec, trial):
+        if slip and trial["seed"] == 2:
+            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+    root, raw, out = _run(tmp_path, n=2, mode="scored", executor=make_exec(mutate))
+    tf = tmp_path / "scored_trials.json"
+    tf.write_text(json.dumps(raw))
+    _decide_all(monkeypatch)
+    kw = {**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None, "trials_file": tf}
+    sc = _sc(tmp_path, out, "sc.json", key="G4-1/tour_s1")
+    res = V.verdict(out, selfchecks=[sc], **kw)
+    assert res["status"] == ("NOT PASSED" if slip else "PASS"), res.get("problems")
+    assert res["unresolved"] == [] and res["unresolved_inputs"] == [] and res["final"] is True
+    assert "(PROVISIONAL)" not in V.report(res)
+    if slip:
+        assert res["failure_reasons"] == {"G4-1/tour_s2": {"reason": None, "criteria": ["5.2 core-slip"]}}
+
+
+@pytest.mark.parametrize("gap", ["no_selfcheck", "selfcheck_other_key", "tbd_open", "rule_open", "not_frozen",
+                                 "rerun_not_registered"])
+def test_any_open_item_keeps_the_verdict_provisional(tmp_path, monkeypatch, gap):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    reg = copy.deepcopy(raw)
+    if gap == "rerun_not_registered":
+        del reg["selfcheck_rerun"]
+    tf = tmp_path / "scored_trials.json"
+    tf.write_text(json.dumps(reg))
+    _decide_all(monkeypatch)
+    rules = _rules()
+    if gap == "tbd_open":
+        monkeypatch.setattr(C, "FAILURE_REASON_TABLE", None)
+    elif gap == "rule_open":
+        rules = _rules(seed_sub_blocks=None)
+    elif gap == "not_frozen":
+        monkeypatch.setattr(V, "runner_frozen_flag", lambda runner=None: False)
+    sc = [] if gap == "no_selfcheck" else [_sc(tmp_path, out, "sc.json", key="G4-1/tour_s2" if gap ==
+                                               "selfcheck_other_key" else "G4-1/tour_s1")]
+    kw = {**_kw(root, raw, mode="scored", list_rules=rules), "registered": None, "trials_file": tf}
+    res = V.verdict(out, selfchecks=sc, **kw)
+    assert res["final"] is False, gap
+    assert res["status"] == ("INVALID" if gap == "rerun_not_registered" else "PASS"), res.get("problems")  # R9
+    assert res["unresolved"] or res["unresolved_inputs"] or gap == "not_frozen"
+
+
+def test_fault_entry_whose_record_lacks_its_fault_is_invalid(tmp_path):
+    """Pre-review B2 end to end: a G4-4 (TF3) trial whose record says fault null is INVALID, not a clean pass."""
+    def drop_fault(rec, trial):
+        if trial["fault"] == "TF3":
+            rec["fault"] = None
+    kw = dict(n=2, mode="scored", exps=["G4-1", "G4-4"], faults=[(None, None), ("TF3", 3)])
+    root, raw, out = _run(tmp_path, executor=make_exec(drop_fault), **kw)
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules(rerun_seeds=None, d6_count_source=None,
+                                                                          skipped_draw_reasons=None,
+                                                                          blocks={"G4-1": None, "G4-4": "TF3"},
+                                                                          n_clean=1, n_fault_per_tf=None,
+                                                                          hold_by_seed_parity=None,
+                                                                          seed_sub_blocks=None)))
+    assert res["status"] == "INVALID" and res["integrity"]["status"] == "INVALID"
+    assert any("does not carry its registered trial (B2)" in p and "tour_s2" in p for p in res["problems"])
 
 
 # ---- §7.6 selfcheck results --------------------------------------------------------------------------------------------
@@ -291,7 +424,9 @@ def test_selfcheck_results_are_used_only_for_this_manifest_and_full_mode(tmp_pat
     res = V.verdict(out, selfchecks=[good], **_kw(root, raw, mode="scored"))
     assert res["status"] == "PASS" and res["selfcheck"]["accepted"][0]["identical"] is True
     assert V.UNRESOLVED_INPUTS["selfcheck"] not in res["unresolved_inputs"]
-    assert any("not registered" in u for u in res["unresolved_inputs"])
+    assert any("not registered" in u for u in res["unresolved_inputs"])          # rerun_seeds undecided
+    res = V.verdict(out, selfchecks=[good], **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert not any(u.startswith("§7.6") for u in res["unresolved_inputs"])      # registered and covered: cleared
     bad = _sc(tmp_path, out, "bad.json", identical=False)
     res = V.verdict(out, selfchecks=[good, bad], **_kw(root, raw, mode="scored"))
     assert res["status"] == "INVALID" and any("§7.6" in p for p in res["problems"])

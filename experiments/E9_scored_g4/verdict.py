@@ -13,9 +13,12 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      every judged trial passes (zero tolerance); NOT PASSED otherwise.
   4. §5.6 / §7.6: a supplied selfcheck result (selfcheck.py rerun output) for this manifest that is not identical
      makes the run INVALID.
-  5. Every unresolved item is reported: criteria.py's TBD constants (criteria.unresolved()) and the inputs this driver
-     cannot settle (below). A verdict with any unresolved item is PROVISIONAL ("final": false); a smoke run is never a
-     G4 verdict.
+  5. (scored) the registered list's rules are checked again (scored_list.py, pre-review B4): a broken rule makes the
+     run INVALID; an undecided rule parameter keeps the verdict pending.
+  6. Every unresolved item is reported: criteria.py's TBD constants (criteria.unresolved()) and the inputs this driver
+     settles (UNRESOLVED_INPUTS, each cleared only by the condition named in pending_inputs()). A verdict with any
+     unresolved item is PROVISIONAL ("final": false); a smoke run is never a G4 verdict. "final" is true only for a
+     scored run with run.py FROZEN, nothing unresolved and status PASS, NOT PASSED or INVALID.
 
 Modes: "scored" judges trials whose manifest entry is scored; "smoke" (the D10 pilot) judges every trial as if scored
 (the record's `scored: false` is runner metadata), and its verdict is labelled unscored.
@@ -48,21 +51,23 @@ if str(REPO) not in sys.path:
 # package path (experiments/ is a namespace package), as tests/test_scored_g4_runner.py imports the runner
 I = importlib.import_module("experiments.E9_scored_g4.integrity")
 C = importlib.import_module("experiments.E9_scored_g4.criteria")
+SL = importlib.import_module("experiments.E9_scored_g4.scored_list")
 
 SCORED_TRIALS_FILE = HERE / "scored_trials.json"   # run.py's registered scored list (written at the freeze; not yet)
 SELFCHECK_KIND = "G4 selfcheck rerun (draft §7.6)"   # selfcheck.py's result "kind"
 SELFCHECK_MODE = "full"                             # §7.6: whole arrays bitwise equal (not a prefix)
 
-# Inputs this driver cannot settle; reported as unresolved (never guessed). Each is cleared only by the input named.
+# Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
+# (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py TBD constants:
+# STORED_PASS_RULE, FAILURE_REASON_TABLE; they clear when the decision is registered there.)
 UNRESOLVED_INPUTS = {
-    "selfcheck": "§7.6 reproducibility re-run: the pre-listed re-run trials are not registered and no identical "
-                 "selfcheck result for this manifest was supplied (--selfcheck)",
-    "plan_counts": "§3.3 (3) / P-183 D6: excluded and compile-failure counts not given (--excluded, "
-                   "--compile-failures); the manifest's skipped_draws reasons have no registered vocabulary",
-    "failure_reasons": "§9.2 Q2: no registered criterion-id -> taxonomy table; failing records' failure_reason is "
-                       "not assigned by this verdict",
-    "stored_pass": "§9.2 Q1: the 'stored pass' clause is open; criteria.aggregate compares a stored 'pass' only if a "
-                   "record carries one (none does)",
+    "selfcheck": "§7.6 reproducibility re-run: cleared when the registered list names its re-run trials "
+                 "(selfcheck_rerun; scored_list R9, brief #12) and an identical full-mode selfcheck result for this "
+                 "manifest is supplied (--selfcheck) for every one of them",
+    "plan_counts": "§3.3 (3) / P-183 D6: cleared when the D6 counts are known and agree with the manifest's "
+                   "skipped_draws: from the manifest by the registered vocabulary (N-R3-8 a), or from --excluded / "
+                   "--compile-failures summing to the skipped draws listed (N-R3-8 b); the source is undecided",
+    "list_rules": "scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided",
 }
 
 
@@ -133,11 +138,85 @@ def selfcheck_findings(paths: list[Path], manifest_sha: str) -> tuple[list[str],
     return probs, ok, notes
 
 
-def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None, registered: list | None = None,
+def _registered_doc(trials_file: Path | None, registered) -> dict | None:
+    """The registered list document (None when only a trial list was given, or the file does not parse)."""
+    if trials_file is not None:
+        try:
+            doc = I.registered_doc(trials_file)
+        except (OSError, ValueError):
+            return None
+        return doc if isinstance(doc, dict) else None
+    return registered if isinstance(registered, dict) else None
+
+
+def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict | None, sc_ok: list,
+                   sc_probs: list, excluded: int | None, compile_failures: int | None) -> tuple[dict, dict]:
+    """(the UNRESOLVED_INPUTS still pending, with the reason each is pending; D6 plan counts {"excluded",
+    "compile_failures", "source", "note"}). Each input is cleared only by the explicit condition below."""
+    pending = dict(UNRESOLVED_INPUTS)
+    skipped = (manifest or {}).get("skipped_draws") or []
+    # scored list rules: no undecided rule parameter (violations of decided rules are INVALID, in verdict())
+    und = SL.undecided(rules)
+    if mode == "scored" and reg_doc is not None and not und:
+        pending.pop("list_rules")
+    elif und:
+        pending["list_rules"] = UNRESOLVED_INPUTS["list_rules"] + "; undecided: " + "; ".join(und)
+    elif reg_doc is None:
+        pending["list_rules"] = UNRESOLVED_INPUTS["list_rules"] + "; the registered list document was not given"
+    # §7.6 selfcheck coverage of the registered re-run trials
+    keys = SL.rerun_keys(reg_doc)
+    identical = {str(x["key"]) for x in sc_ok if x["identical"]}
+    if mode == "scored" and keys and rules.get("rerun_seeds") is not None:
+        missing = [k for k in keys if k not in identical]
+        if not missing and not sc_probs:
+            pending.pop("selfcheck")
+        else:
+            pending["selfcheck"] = (f"§7.6: no identical selfcheck result for the registered re-run trials "
+                                    f"{missing}" + ("; a supplied result is not identical" if sc_probs else ""))
+    elif sc_ok:
+        pending["selfcheck"] = (f"§7.6: results supplied for {sorted(identical)}, but the re-run trials are not "
+                                "registered (selfcheck_rerun / rerun_seeds, brief #12)")
+    # D6 plan counts (P-183 D6; N-R3-8)
+    counts = {"excluded": excluded, "compile_failures": compile_failures, "source": rules.get("d6_count_source")}
+    src = rules.get("d6_count_source")
+    cli = excluded is not None and compile_failures is not None
+    if src == "manifest":
+        d = SL.d6_counts(skipped, rules)
+        if d is None:
+            pending["plan_counts"] += "; the skipped-draw vocabulary is not registered"
+        elif d["unknown_reasons"]:
+            pending["plan_counts"] += f"; reasons outside the vocabulary: {d['unknown_reasons']}"
+        else:
+            counts.update(excluded=d["excluded"], compile_failures=d["compile_failures"])
+            if cli and (excluded, compile_failures) != (d["excluded"], d["compile_failures"]):
+                counts["note"] = (f"command line excluded {excluded} / compile failures {compile_failures} != "
+                                  f"manifest {d['excluded']} / {d['compile_failures']}")
+                pending["plan_counts"] += "; " + counts["note"]
+            elif mode == "scored":
+                pending.pop("plan_counts")
+    elif src == "cli":
+        if cli and excluded + compile_failures == len(skipped):
+            if mode == "scored":
+                pending.pop("plan_counts")
+        elif cli:
+            counts["note"] = (f"excluded {excluded} + compile failures {compile_failures} != {len(skipped)} skipped "
+                              "draws listed in the manifest")
+            pending["plan_counts"] += "; " + counts["note"]
+    elif cli and excluded + compile_failures != len(skipped):
+        counts["note"] = (f"excluded {excluded} + compile failures {compile_failures} != {len(skipped)} skipped draws "
+                          "listed in the manifest")
+    return pending, counts
+
+
+def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None, registered: list | dict | None = None,
             plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
             frozen_paths: list | None = None, git=I._git, repo: Path = REPO, excluded: int | None = None,
-            compile_failures: int | None = None, selfchecks: list[Path] | None = None) -> dict:
+            compile_failures: int | None = None, selfchecks: list[Path] | None = None,
+            list_rules: dict | None = None) -> dict:
+    """`registered`: the registered list document (dict) or, for tests, its trial list; `list_rules`: scored_list
+    rules (default: the registered ones, scored_list.current_rules())."""
     out = Path(out)
+    rules = SL.current_rules() if list_rules is None else list_rules
     missing_list = trials_file is not None and not Path(trials_file).is_file()
     if missing_list:
         trials_file = None                       # integrity reports "no registered trial list given": INVALID
@@ -160,24 +239,23 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     n_draws = len(manifest.get("trials", [])) + n_skipped if manifest else None
     integ_probs = list(p1) if s1 == "INVALID" else []
     sc_probs, sc_ok, sc_notes = selfcheck_findings(list(selfchecks or []), manifest_sha)
-    agg = C.aggregate(entries(out, manifest, recs, mode) if manifest else [], integrity_problems=integ_probs + sc_probs,
-                      n_starts=len(starts), excluded=excluded, compile_failures=compile_failures, n_draws=n_draws)
+    reg_doc = _registered_doc(trials_file, registered)
+    list_probs = []
+    if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
+        list_probs = [f"scored list: {p}" for p in SL.list_problems(reg_doc, plan_root, rules)]
+    pending, counts = pending_inputs(mode, rules, reg_doc, manifest, sc_ok, sc_probs, excluded, compile_failures)
+    agg = C.aggregate(entries(out, manifest, recs, mode) if manifest else [],
+                      integrity_problems=integ_probs + list_probs + sc_probs, n_starts=len(starts),
+                      excluded=counts["excluded"], compile_failures=counts["compile_failures"], n_draws=n_draws)
     res.update(agg)
     if s1 == "NOT PASSED" and res["status"] == "INCOMPLETE":     # integrity counts starts the same way; keep agreement
         res["status"] = "NOT PASSED"
     res["n_starts"] = len(starts)
-    res["plans"].update(skipped_draws_listed=n_skipped, draws_note="draws = trials + skipped draws listed (§3.3 (3))")
-    if excluded is not None and compile_failures is not None and n_skipped is not None \
-            and excluded + compile_failures != n_skipped:
-        res["plans"]["count_note"] = (f"excluded {excluded} + compile failures {compile_failures} != "
-                                      f"{n_skipped} skipped draws listed in the manifest")
-    res["selfcheck"] = {"accepted": sc_ok, "ignored": sc_notes}
-    pending = dict(UNRESOLVED_INPUTS)
-    if mode == "scored" and sc_ok and not sc_probs:
-        pending["selfcheck"] = ("§7.6: identical re-runs supplied for " + ", ".join(str(x["key"]) for x in sc_ok)
-                                + "; the pre-listed re-run trials are not registered, so coverage cannot be confirmed")
-    if excluded is not None and compile_failures is not None:
-        pending.pop("plan_counts")
+    res["plans"].update(skipped_draws_listed=n_skipped, draws_note="draws = trials + skipped draws listed (§3.3 (3))",
+                        counts_source=counts["source"])
+    if counts.get("note"):
+        res["plans"]["count_note"] = counts["note"]
+    res["selfcheck"] = {"accepted": sc_ok, "ignored": sc_notes, "registered": SL.rerun_keys(reg_doc)}
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))

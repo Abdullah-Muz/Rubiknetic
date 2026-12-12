@@ -31,7 +31,11 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory recovers the tour starts
     and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the start is already logged,
     so it counts against MAX_STARTS), no record is written for that tour and no tour is in flight or queued;
-  * location check: no path in a OneDrive folder; the rubiknetic package from this repository.
+  * location check: no path in a OneDrive folder; the rubiknetic package from this repository;
+  * scored list rules (pre-review B4): a scored start (first and every resume) is refused unless the registered list
+    SCORED_TRIALS_FILE exists and scored_list.py finds no undecided rule parameter and no broken rule (D3 range, block
+    sizes, hold balance and parity, seed sub-blocks, D7 first eligible fault op, skipped draws and D6, §7.6 re-run
+    keys). The list is a frozen path, so it must be committed (require_clean_commit) and cannot change between starts.
 
 TRIALS FILE (JSON):
   {"mode": "scored" | "smoke",
@@ -86,7 +90,11 @@ FROZEN_PATHS = [
     "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",
     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
     "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
+    "experiments/E9_scored_g4/scored_list.py",           # rules of the registered scored list (pre-review B4)
+    "experiments/E9_scored_g4/scored_trials.json",       # the registered scored list (pre-review B4); written at the
+                                                         # freeze: until then it does not exist (WRITTEN_AT_FREEZE)
     "tests/test_scored_g4_runner.py", "tests/test_g4_criteria.py",
+    "tests/test_g4_scored_list.py",                      # tests of scored_list.py (pre-review B4)
     "tests/test_g4_handoff_pose.py",                     # D8 tests incl. the criteria.py agreement check
     "tests/test_g4_fault_analysis.py",                   # tests of analyze_faults.py, which criteria.py executes
     "tests/test_d28_seq_tour_static.py",                 # draft §7.7: controller-blindness test rerun at the frozen code
@@ -129,6 +137,9 @@ FROZEN_PATHS = [
     "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
 ]
+WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",)   # frozen paths that do not exist before the
+                                                     # freeze; a scored start is refused while one is missing
+SCORED_LIST = HERE / "scored_list.py"                # loaded from source by scored_list_rules() (frozen path above)
 MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
 LOAD_ATTEMPTS = 3                                    # §7.3: load errors retried at most 3 times
 MEM_POLL_S = 60.0                                    # P-186 (3): low memory before a tour: re-read every 60 s,
@@ -312,6 +323,27 @@ def load_trials(src, plan_root: Path = REPO, check_scramble: bool = True) -> dic
         t["plan_sha256"] = hashes[t["plan"]]
     doc["plan_hashes"] = dict(sorted(hashes.items()))
     return doc
+
+
+def scored_list_rules():
+    """scored_list.py (the registered list's rules), loaded once per process under its package name (the module
+    verdict.py imports), so both use the same module object."""
+    name = "experiments.E9_scored_g4.scored_list"
+    mod = sys.modules.get(name)
+    if mod is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(name, SCORED_LIST)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def scored_list_problems(doc: dict, plan_root: Path = REPO) -> list[str]:
+    """Pre-review B4: every undecided rule parameter and every broken rule of a scored list (empty: the list may
+    start). Run before every scored start; verdict.py re-checks the registered list."""
+    SL = scored_list_rules()
+    return [f"undecided: {u}" for u in SL.undecided()] + SL.list_problems(doc, plan_root)
 
 
 def key_of(t: dict) -> tuple[str, str]:
@@ -1046,9 +1078,16 @@ def _main(a) -> None:
         sd = a.smoke_dir.resolve()
         if sd == OUT.resolve() or sd.is_relative_to(OUT.resolve()):
             raise Refusal(f"refusing: --smoke-dir {a.smoke_dir} would write into the scored folder")
+    if not smoke and not SCORED_TRIALS_FILE.is_file():
+        raise Refusal(f"refusing scored start: the registered list {SCORED_TRIALS_FILE} does not exist")
     doc = load_trials(a.trials if smoke else SCORED_TRIALS_FILE)
     if doc["mode"] != a.experiment:
         raise Refusal(f"the trials file is a {doc['mode']} list, not {a.experiment}")
+    if not smoke:
+        probs = scored_list_problems(doc, REPO)
+        if probs:
+            raise Refusal("refusing scored start: the registered list breaks or lacks its rules (scored_list.py):\n  "
+                          + "\n  ".join(probs))
     if a.dry_run:
         by: dict = {}
         for t in doc["trials"]:

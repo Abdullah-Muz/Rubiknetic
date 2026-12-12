@@ -29,7 +29,9 @@ I = importlib.import_module("experiments.E9_scored_g4.integrity")
 ENV = {"mujoco": "x", "numpy": "x", "scipy": "x", "python": "3", "cpu": "test"}
 CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
        "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "seed_ranges": [[1, 99]]}
-OPS = [{"op": "b_receive"}, {"op": "turn"}, {"op": "carry"}, {"op": "b_receive"}, {"op": "turn"}]
+OPS = [{"op": "b_receive"}, {"op": "turn", "move": "U"}, {"op": "carry"}, {"op": "b_receive"},
+       {"op": "turn", "move": "R2"}]
+OPS_REC = ["b_receive", "turn:U", "carry", "b_receive", "turn:R2"]     # seq_tour's rec["ops"] encoding of OPS
 
 
 class _Killed(BaseException):
@@ -41,6 +43,13 @@ def _kill():
 
 
 # ---- fake executors ---------------------------------------------------------------------------------------------------
+def _tour(trial):
+    """The fields seq_tour writes that bind a record to its trial (pre-review B2): fault, ops, plan."""
+    f = trial["fault"]
+    return {"fault": None if f is None else {"id": f, "op": trial["fault_op"], "op_kind": R.FAULT_OP_KIND[f]},
+            "ops": list(OPS_REC), "plan": "/mnt/c/dev/Rubiknetic/" + trial["plan"]}
+
+
 def _arrays(seed):
     return {"trace": {"tr": np.arange(12.0).reshape(3, 4) * seed, "phases": np.array(["H0", "T"])},
             "signals": {"apB": np.full(5, 55.0 + seed), "t": np.linspace(0, 1, 5)}}
@@ -69,7 +78,8 @@ def make_exec(behaviour=None):
                 return behaviour(trial, cls.calls, cls)
             cls.started = True
             return {"seed": trial["seed"], "hold": trial["hold"], "void": False, "safe_stop": None,
-                    "turn_logs": {"t1": {"move": {"core_rot_deg": np.float64(0.5)}}}}, _arrays(trial["seed"])
+                    "turn_logs": {"t1": {"move": {"core_rot_deg": np.float64(0.5)}}}, **_tour(trial)}, \
+                _arrays(trial["seed"])
 
         @staticmethod
         def teardown():
@@ -93,7 +103,7 @@ class SpawnExec:
     def run_tour(cls, trial, scored_seeds):
         cls.started = True
         return {"seed": trial["seed"], "hold": trial["hold"], "void": False, "worker_pid": os.getpid(),
-                "worker_env_mark": os.environ.get(R.RUNNER_ENV)}, _arrays(trial["seed"])
+                "worker_env_mark": os.environ.get(R.RUNNER_ENV), **_tour(trial)}, _arrays(trial["seed"])
 
     @staticmethod
     def teardown():
@@ -439,8 +449,14 @@ def test_static_closure_on_a_synthetic_tree(tmp_path):
 
 
 def test_frozen_paths_exist_and_keep_the_provisional_note():
+    """Every frozen path exists, except the registered scored list, which is written at the freeze (pre-review B4).
+    Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not
+    exist matches nothing in `git diff` / `git status`, and an uncommitted list is refused by require_clean_commit."""
+    assert set(R.WRITTEN_AT_FREEZE) <= set(R.FROZEN_PATHS)
+    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),)
+    assert "experiments/E9_scored_g4/scored_list.py" in R.FROZEN_PATHS
     for p in R.FROZEN_PATHS:
-        assert (REPO / p).exists(), p
+        assert (REPO / p).exists() or p in R.WRITTEN_AT_FREEZE, p
     assert len(set(R.FROZEN_PATHS)) == len(R.FROZEN_PATHS)
     assert "PROVISIONAL" in (E9 / "run.py").read_text(encoding="utf-8").split("FROZEN_PATHS = [", 1)[0][-800:]
 
@@ -642,7 +658,7 @@ def test_other_exception_after_start_is_a_failing_record(tmp_path):
         cls.started = True
         if trial["seed"] == 2:
             raise ValueError("a genuine bug")
-        return {"seed": trial["seed"]}, _arrays(trial["seed"])
+        return {"seed": trial["seed"], **_tour(trial)}, _arrays(trial["seed"])
     ex = make_exec(bug)
     assert _ex(out, doc, root, ex) == 2 and ex.calls["n"] == 2          # not retried
     rec = json.loads(R.record_path(out, ("SMOKE", "tour_s2")).read_text())
@@ -670,8 +686,8 @@ def test_void_start_fails_the_trial(tmp_path):
     def void(trial, calls, cls):
         cls.started = True
         if trial["seed"] == 1:
-            return {"seed": 1, "void": True, "t0": {"void_reasons": ["t0 offset"]}}, {}
-        return {"seed": trial["seed"], "void": False}, _arrays(trial["seed"])
+            return {"seed": 1, "void": True, "t0": {"void_reasons": ["t0 offset"]}, **_tour(trial)}, {}
+        return {"seed": trial["seed"], "void": False, **_tour(trial)}, _arrays(trial["seed"])
     ex = make_exec(void)
     assert _ex(out, doc, root, ex) == 2 and ex.calls["n"] == 2
     rec = json.loads(R.record_path(out, ("SMOKE", "tour_s1")).read_text())
@@ -946,9 +962,31 @@ def test_frozen_scored_main_refuses_nonempty_results(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "artifacts", lambda **kw: {})
     monkeypatch.setattr(R, "mem_available_gb", lambda: 64.0)
     monkeypatch.setattr(R.load_trials, "__defaults__", (root, True))
+    with pytest.raises(SystemExit, match="breaks or lacks its rules") as e:   # B4: the registered rules first
+        R.main(["scored"])
+    assert e.value.code == 2 and "undecided: n_fault_per_tf" in str(e.value)
+    assert any("R1 G4-1/tour_s1: seed 1 outside the scored block 33000-33999" in x for x in str(e.value).split("\n"))
+    monkeypatch.setattr(R, "scored_list_problems", lambda doc, plan_root=None: [])
     with pytest.raises(SystemExit, match="not empty") as e:
         R.main(["scored"])
     assert e.value.code == 2 and [p.name for p in out.iterdir()] == ["leftover.json"]
+
+
+def test_scored_start_needs_the_registered_list(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "FROZEN", True)
+    monkeypatch.setattr(R, "SCORED_TRIALS_FILE", tmp_path / "scored_trials.json")
+    with pytest.raises(SystemExit, match="registered list .* does not exist") as e:
+        R.main(["scored"])
+    assert e.value.code == 2
+
+
+def test_scored_list_module_is_loaded_once_under_its_package_name():
+    SL = R.scored_list_rules()
+    assert SL is R.scored_list_rules() and SL is importlib.import_module("experiments.E9_scored_g4.scored_list")
+    assert Path(SL.__file__).resolve() == R.SCORED_LIST.resolve()
+    assert SL.SCORED_EXP_FAULT == R.SCORED_EXP_FAULT and SL.FAULT_OP_KIND == R.FAULT_OP_KIND == I.FAULT_OP_KIND
+    assert SL.HOLDS == R.HOLDS and (SL.DRAW_OFFSET, SL.DRAW_STEP) == (R.DRAW_OFFSET, R.DRAW_STEP)
+    assert SL.SCORED_TRIALS_FILE == R.SCORED_TRIALS_FILE
 
 
 def test_scored_start_refused_until_frozen(monkeypatch):
@@ -1149,6 +1187,87 @@ def test_missing_record_is_detected(tmp_path, how):
             R.array_path(out, k, n).unlink()
     status, probs, _, _ = _integrity(out, raw, root)
     assert status == "INVALID" and any("tour_s3" in p for p in probs), probs
+
+
+def test_op_label_and_fault_format_pinned_to_seq_tour_source():
+    """integrity's copies of seq_tour's record encoding (source text, no import)."""
+    src = (REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
+    assert '"ops": [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in ops]' in src
+    assert '"fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]}' in src
+    assert '"plan": str(plan_path)' in src
+    assert [I.op_label(o) for o in OPS] == OPS_REC
+
+
+@pytest.mark.parametrize("tamper", ["match", "fault_null", "fault_missing", "wrong_fault_op", "wrong_fault_id",
+                                    "ops_differ", "ops_missing", "plan_other", "plan_hash", "clean_given_fault",
+                                    "exception_record"])
+def test_fault_and_plan_binding(tmp_path, tamper):
+    """Pre-review B2: a record must carry the fault its manifest entry registers and the ops of the hashed plan."""
+    root, raw, doc = _setup(tmp_path, n=2, faults=[(None, None), ("TF3", 4)])
+
+    def tour(trial, calls, cls):
+        cls.started = True
+        rec = {"seed": trial["seed"], "hold": trial["hold"], **_tour(trial)}
+        fault_trial = trial["fault"] is not None
+        if tamper == "fault_null" and fault_trial:
+            rec["fault"] = None
+        elif tamper == "fault_missing" and fault_trial:
+            del rec["fault"]
+        elif tamper == "wrong_fault_op" and fault_trial:
+            rec["fault"]["op"] = 1                                    # the other turn op
+        elif tamper == "wrong_fault_id" and fault_trial:
+            rec["fault"].update(id="TF4")
+        elif tamper == "ops_differ" and fault_trial:
+            rec["ops"] = rec["ops"][:-1] + ["turn:R"]
+        elif tamper == "ops_missing" and fault_trial:
+            del rec["ops"]
+        elif tamper == "plan_other" and fault_trial:
+            rec["plan"] = "/mnt/c/dev/Rubiknetic/plans/seq_500001.json"
+        elif tamper == "clean_given_fault" and not fault_trial:
+            rec["fault"] = {"id": "TF3", "op": 4, "op_kind": "turn"}
+        elif tamper == "exception_record" and fault_trial:
+            raise ValueError("a bug after the first step")             # runner exception record: no tour fields
+        return rec, _arrays(trial["seed"])
+    out = tmp_path / "results"
+    _ex(out, doc, root, make_exec(tour))
+    if tamper == "plan_hash":                                          # the plan changed after the manifest
+        p = root / raw["trials"][1]["plan"]
+        p.write_text(p.read_text() + " ")
+    status, probs, _, recs = _integrity(out, raw, root, check_artifacts=False)
+    if tamper in ("match", "exception_record"):
+        assert status is None, probs
+        if tamper == "exception_record":
+            assert "harness_exception" in recs[("SMOKE", "tour_s2")]
+        return
+    assert status == "INVALID", (tamper, probs)
+    b2 = [p for p in probs if "does not carry its registered trial (B2)" in p]
+    assert len(b2) == 1, probs
+    assert ("tour_s1" in b2[0]) is (tamper == "clean_given_fault")
+    want = {"fault_null": "fault None != registered", "fault_missing": "fault not recorded",
+            "wrong_fault_op": "'op': 1", "wrong_fault_id": "'id': 'TF4'", "ops_differ": "ops differ",
+            "ops_missing": "ops differ", "plan_other": "is not the manifest's", "plan_hash": "differs from the "
+            "manifest's SHA-256", "clean_given_fault": "!= registered None"}[tamper]
+    assert want in b2[0], b2
+
+
+def test_registered_config_and_skipped_draws_are_compared(tmp_path):
+    """Pre-review B4: with the list document, the verdict compares config and skipped_draws with the manifest (each
+    resume already does, run.resume_problems)."""
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    assert _integrity(out, raw, root)[0] is None                      # a trial list: trials compared only
+    kw = dict(mode="smoke", plan_root=root, repo=root, check_code=False)
+    assert I.integrity(out, registered=raw, **kw)[0] is None
+    tf = tmp_path / "trials.json"
+    tf.write_text(json.dumps(raw))
+    assert I.integrity(out, trials_file=tf, **kw)[0] is None
+    for field, value in (("config", {**CFG, "workers": 2}), ("skipped_draws", [{"seed": 1, "r": 0, "reason": "x"}])):
+        tf.write_text(json.dumps({**raw, field: value}))
+        st, probs, _, _ = I.integrity(out, trials_file=tf, **kw)
+        assert st == "INVALID" and f"manifest {field} differs from the registered smoke list" in probs, probs
+    tf.write_text("{")
+    assert I.integrity(out, trials_file=tf, **kw)[:2] == ("INVALID", ["the registered trial list does not parse"])
 
 
 def test_scored_integrity_checks_frozen_paths_and_code(tmp_path):
