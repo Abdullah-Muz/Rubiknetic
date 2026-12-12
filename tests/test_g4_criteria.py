@@ -828,6 +828,170 @@ def test_prefault_turns_reported_only_when_switched_off(monkeypatch):
     assert any("[5.2 core-rot]" in x for x in res["info"][key])
 
 
+# ---- P-188 D-2 a: §5.3 on the operations before the fault op of a TF2-TF5 tour ---------------------------------------
+# tf2/tf5: fault op 4 = b_receive k3 (first phase Z_3); tf3/tf4: fault op 3 = turn t2 (first phase Z_t2). Before the
+# fault op in every one: H0, turn t0 (op 0), handoff 1 (op 1, B receives), handoff 2 (op 2, A receives).
+PREFAULT_BUILDS = [tf2_record, tf3_record, tf4_record, tf5_record]
+
+
+def _a7d_watch_drop(rec, k):
+    rec["A7d_log"].append({"k": k, "mode": "watch", "result": "drop", "min_mean_N": 0.05, "mean_N": 0.05})
+
+
+@pytest.mark.parametrize("build", PREFAULT_BUILDS)
+@pytest.mark.parametrize("what,mut,cid", [
+    ("contact in B's close", lambda r: r["phases"]["H3_1"].update(robot_stand=1), "5.3 contacts"),
+    ("arm-arm contact in A's receive", lambda r: r["phases"]["R4_2"].update(arm_arm=2), "5.3 contacts"),
+    ("contact in a pre-fault turn's phase", lambda r: r["phases"]["TP_t0"].update(robot_table=1), "5.3 contacts"),
+    ("unsupported steps", lambda r: r["phases"]["H5_1"].update(unsupported_steps=3), "5.3 support"),
+    ("support field missing", lambda r: r["phases"]["R2_2"].pop("unsupported_steps"), "5.3 support"),
+    ("penetration", lambda r: r["phases"]["H4_1"].update(pen_cubie=0.51), "5.3 penetration"),
+    ("pose change", lambda r: _with_pose(r, {2: ((0.0, 0.8, 0.8), 0.0)}), "5.3 handoff-pose"),
+    ("pose rotation", lambda r: _with_pose(r, {1: ((0.0, 0.0, 0.0), 2.5)}), "5.3 handoff-pose"),
+    ("pose field missing", lambda r: _no_pose(r), "5.3 handoff-pose"),
+    ("A7d drop", lambda r: _a7d_watch_drop(r, 1), "5.3 A7d-drop"),
+])
+def test_prefault_handoff_failure_fails_the_fault_trial(build, what, mut, cid):
+    """P-188 D-2 a: §5.3 applies to the operations before the fault op in TF2-TF5; a failure there fails the trial
+    with the plain §5.3 id (as P-187 #9 a's pre-fault turns keep their §5.2 ids)."""
+    assert C.FAULT_PREFAULT_HANDOFFS_JUDGED is True and C.PREFAULT_FAULTS == ("TF2", "TF3", "TF4", "TF5")
+    assert _ev(build())["pass"]
+    rec = build()
+    mut(rec)
+    res = _ev(rec)
+    assert not res["pass"] and f"[{cid}]" in _ids(res), res["failures"]
+    assert any(f.startswith(f"[{cid}]") for f in C.prefault_handoff_failures(rec))
+    if cid in ("5.3 contacts", "5.3 support", "5.3 penetration"):
+        assert all("pre-fault phase" in f for f in res["failures"] if f.startswith(f"[{cid}]"))
+
+
+@pytest.mark.parametrize("build", PREFAULT_BUILDS)
+def test_prefault_retries_judged_as_in_a_clean_tour(build):
+    """D4 (a) in the pre-fault part: a successful retry at handoff 1 is allowed; a retry that does not end in a passing
+    attempt, or an attempts log that disagrees with the H1 phases, fails [5.3 retries]."""
+    def with_retry(last_ok=True):
+        rec = build()
+        _receive_fail_phases(rec, 1, second_ok=True, upto_back=False)
+        hl = rec["handoff_logs"]["1"]
+        hl["attempts"] = [{"attempt": 1, "A2_ok": False, "I1_ok": None, "aperture_end_mm": 70.0},
+                          dict(hl["attempts"][0], attempt=2) if last_ok else
+                          {"attempt": 2, "A2_ok": False, "I1_ok": None, "aperture_end_mm": 70.0}]
+        rec["online_decisions"].insert(0, _fail_decision(1))
+        rec["retries"] += 1
+        return rec
+    res = _ev(with_retry())
+    assert res["pass"], res["failures"]
+    res = _ev(with_retry(last_ok=False))
+    assert [f for f in res["failures"] if f.startswith("[5.3 retries]")] == [
+        "[5.3 retries] pre-fault handoff 1: retry in the pre-fault part of a fault tour not followed by a passing "
+        "attempt"]
+    rec = with_retry()
+    rec["handoff_logs"]["1"]["attempts"] = rec["handoff_logs"]["1"]["attempts"][1:]
+    assert "[5.3 retries]" in _ids(_ev(rec))
+
+
+@pytest.mark.parametrize("build", PREFAULT_BUILDS)
+def test_faulted_op_and_later_ops_not_judged_under_5_3(build):
+    """The faulted op stays with S1-S6 and the ops after it are not judged under §5.3: contacts, support and
+    penetration in the faulted op's phases or in SAFE_STOP, an A7d drop or a pose change at the faulted handoff or a
+    later one give no [5.3 ...] failure (penetration stays judged by [5.5 penetration] in every phase)."""
+    rec = build()
+    fsfx = "t2" if build in (tf3_record, tf4_record) else "3"
+    pre, why = C.prefault_phase_names(rec)
+    assert why is None and pre == list(rec["phases"])[:list(rec["phases"]).index(f"Z_{fsfx}")]
+    assert pre[0] == "H0" and pre[-1] == ("R6_2" if fsfx == "t2" else "TR_t2")
+    for n in list(rec["phases"])[len(pre):]:                    # the faulted op's phases and SAFE_STOP
+        rec["phases"][n].update(robot_stand=1, robot_block=1)
+    _a7d_watch_drop(rec, 3)
+    _a7d_watch_drop(rec, 4)
+    _with_pose(rec, {3: ((0.0, 0.0, 3.0), 0.0), 4: ((0.0, 0.0, 3.0), 0.0)})
+    res = _ev(rec)
+    assert not any(f.startswith("[5.3 ") for f in res["failures"]), res["failures"]
+    assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == [1, 2]
+    assert "P-188 D-2 a" in C.handoffs_judged_for_pose(rec)[1]
+    rec = build()
+    rec["phases"][f"Z_{fsfx}"]["pen_cubie"] = 0.6
+    ids = _ids(_ev(rec))
+    assert "[5.5 penetration]" in ids and "[5.3 penetration]" not in ids
+
+
+def test_prefault_boundary_not_delimitable_fails_not_checkable():
+    """Without a phase of the fault op the pre-fault phases cannot be delimited: a failure, never a silent pass."""
+    rec = tf3_record()
+    rec["phases"] = {n: p for n, p in rec["phases"].items() if not n.endswith("_t2")}
+    got = C.prefault_handoff_failures(rec)
+    assert any(f.startswith("[5.3 support] pre-fault ops NOT_CHECKABLE: no phase of the fault op (suffix _t2)")
+               for f in got), got
+    rec = tf2_record()
+    del rec["turn_logs"]["t2"]                                  # irrelevant to a handoff fault op: still delimited
+    assert C.prefault_phase_names(rec)[1] is None
+    rec = tf3_record()
+    rec["turn_logs"] = {"t0": rec["turn_logs"]["t0"]}           # the faulted turn's log missing: suffix unknown
+    assert C.fault_op_phase_suffix(rec) is None
+    assert any("NOT_CHECKABLE" in f for f in C.prefault_handoff_failures(rec))
+    rec = tf3_record()
+    rec["fault"]["op"] = "3"                                    # not an integer: fault-definition fails the record
+    assert C.prefault_handoff_failures(rec) == [] and C.handoffs_judged_for_pose(rec)[0] == []
+
+
+def test_tf1_and_clean_unchanged_by_d2():
+    """TF1 keeps §5.3 on the whole tour through S6 ([5.5 S6 / 5.3 ...] ids, no plain pre-fault ids); a clean tour keeps
+    the plain §5.3 on every phase."""
+    rec = tf1_record()
+    rec["phases"]["H3_1"]["robot_stand"] = 1                     # before TF1's fault op 4
+    ids = _ids(_ev(rec))
+    assert "[5.5 S6 / 5.3 contacts]" in ids and "[5.3 contacts]" not in ids
+    rec = clean_record()
+    rec["phases"]["H3_1"]["robot_stand"] = 1
+    assert "[5.3 contacts]" in _ids(_ev(rec))
+    assert [k for k, _ in C.handoffs_judged_for_pose(tf1_record())[0]] == list(range(1, 11))
+    assert [k for k, _ in C.handoffs_judged_for_pose(clean_record())[0]] == list(range(1, 11))
+    for fault in ({"id": "TF9", "op": 4}, "TF2"):               # not a registered fault: no handoff selected
+        assert C.handoffs_judged_for_pose(dict(clean_record(), fault=fault))[0] == []
+
+
+def test_prefault_handoffs_reported_only_when_switched_off(monkeypatch):
+    monkeypatch.setattr(C, "FAULT_PREFAULT_HANDOFFS_JUDGED", False)
+    rec = tf2_record()
+    rec["phases"]["H3_1"]["robot_stand"] = 1
+    res = _ev(rec)
+    assert res["pass"] and res["info"]["handoff_pose"]["judged"] is False
+    key = [k for k in res["info"] if k.startswith("prefault_handoff")][0]
+    assert any(x.startswith("[5.3 contacts] pre-fault phase H3_1") for x in res["info"][key])
+
+
+def test_prefault_handoff_failure_reason():
+    """FRP Q2 order: a pre-fault contact in a TF2 tour is 5.3 (before 5.5) -> ROBOT_COLLISION."""
+    rec = tf2_record()
+    rec["phases"]["H3_1"]["robot_stand"] = 1
+    res = C.aggregate(_entries([rec]))
+    assert res["failure_reasons"]["T0"]["reason"] == "ROBOT_COLLISION"
+    assert res["failure_reasons"]["T0"]["first_failing"] == "5.3 contacts"
+
+
+def test_prefault_phases_delimited_on_committed_fault_records():
+    """Real seq_tour fault records (read only): the fault op's first phase is found, and every phase before it belongs
+    to the start (H0), a carry or an op whose index is below the fault op."""
+    paths = sorted(glob.glob(str(D28 / "seq_dev" / "p184" / "faults" / "tour_*.json")) +
+                   glob.glob(str(D28 / "seq_dev" / "faultpilot" / "tour_*.json")))
+    n = 0
+    for p in paths:
+        rec = json.loads(Path(p).read_text(encoding="utf-8"))
+        if (rec.get("fault") or {}).get("id") not in C.PREFAULT_FAULTS:
+            continue
+        pre, why = C.prefault_phase_names(rec)
+        assert why is None, (p, why)
+        fop = rec["fault"]["op"]
+        later = {str(k) for i, k in C.handoff_numbers(rec).items() if i >= fop}
+        later |= {tag for i, _, tag, _ in C.turn_entries(rec) if i is not None and i >= fop}
+        for name in pre:
+            sfx = name.split("_", 1)[1].split("#")[0] if "_" in name else None
+            assert name == "H0" or name.startswith(("C1_park", "C2_carry", "C3_unpark")) or sfx not in later, (p, name)
+        n += 1
+    if not n:
+        pytest.skip("no committed TF2-TF5 records")
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # §5.3 D8 per-handoff pose change (computed from phase_end_core_pose; judged only if JUDGE_HANDOFF_POSE is set)
 # ---------------------------------------------------------------------------------------------------------------------
@@ -878,7 +1042,8 @@ def _no_pose(rec):
 
 
 def test_handoff_pose_judged_as_decided_p186():
-    """P-186 (4) (brief #4 a): judged in clean tours and in TF1's non-faulted handoffs; no other fault tour."""
+    """P-186 (4) (brief #4 a): judged in clean tours and in TF1's non-faulted handoffs; P-188 D-2 a: in TF2-TF5 the
+    handoffs before the fault op only."""
     assert C.JUDGE_HANDOFF_POSE is True and "JUDGE_HANDOFF_POSE" not in C.TBD
     assert not any(u.startswith("JUDGE_HANDOFF_POSE") for u in C.unresolved())
     res = _ev(_no_pose(clean_record()))                    # no pose field: NOT_CHECKABLE, the record fails
@@ -889,9 +1054,12 @@ def test_handoff_pose_judged_as_decided_p186():
         "[5.3 handoff-pose] handoff 3 ")
     agg = C.aggregate(_entries([clean_record()]))["per_handoff (G4-1)"]["pose_change"]
     assert agg["n"] == 10 and agg["statuses"]["PASS"] == 10 and agg["judged"] is True
-    for build in (tf2_record, tf3_record, tf4_record, tf5_record):  # not judged in TF2-TF5, even with a 3 mm change
-        rec = _with_pose(build(), {1: ((0.0, 0.0, 3.0), 0.0)})
+    for build in (tf2_record, tf3_record, tf4_record, tf5_record):  # TF2-TF5: only the handoffs before the fault op
+        rec = _with_pose(build(), {3: ((0.0, 0.0, 3.0), 0.0), 4: ((0.0, 0.0, 3.0), 0.0)})   # (P-188 D-2 a)
         assert not any("handoff-pose" in f for f in _ev(rec)["failures"]), build.__name__
+        rec = _with_pose(build(), {1: ((0.0, 0.0, 3.0), 0.0)})
+        assert [f for f in _ev(rec)["failures"] if "handoff-pose" in f][0].startswith(
+            "[5.3 handoff-pose] handoff 1 "), build.__name__
     rec = _no_pose(tf1_record())                           # TF1: the non-faulted handoffs are judged
     assert any(f.startswith("[5.5 S6 / 5.3 handoff-pose] handoff 1 ") for f in _ev(rec)["failures"])
 
@@ -1467,7 +1635,10 @@ DOCUMENTED_ONLY = {
     "TRACE_T_COL": "D26 handoff.Handoff.step trace row layout (no named constant; analyze_faults reads column 0)",
     "TRACE_TIP_FORCE_COLS": "D26 handoff.Handoff.step trace row layout (analyze_faults slices columns 3:7)",
     "POSE_ORTHO_TOL": "validity tolerance of a stored rotation (not a margin; handoff_pose.py uses the same 1e-6)",
-    "JUDGE_HANDOFF_POSE": "P-186 (4) (brief #4 a): judged in clean tours and TF1's non-faulted handoffs",
+    "JUDGE_HANDOFF_POSE": "P-186 (4) (brief #4 a): judged in clean tours and TF1's non-faulted handoffs; TF1's faulted "
+                          "handoff (P-187 N-R3-1 b); TF2-TF5's handoffs before the fault op (P-188 D-2 a)",
+    "FAULT_PREFAULT_HANDOFFS_JUDGED": "P-188 D-2 a (test_prefault_handoff_failure_fails_the_fault_trial)",
+    "PREFAULT_FAULTS": "P-188 D-2 a: TF2-TF5 (derived from FAULT_OP_KIND without TF1)",
     "STORED_PASS_RULES": "brief #7 options a / b (the decided value is the TBD STORED_PASS_RULE)",
     "FAILURE_REASON_SECTIONS": "FRP Q2 / P-187 #8 a section order (test_failure_reason_table_is_frp_q2)",
     "TF5_A7D_REASON": "seq_tour's 'A7d: drop suspected' stop reason (test_tf5_expected_restated_as_decided)",
