@@ -9,6 +9,11 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     atomically; a manifest that exists means every later start is a resume;
   * STARTS.txt (append-only start log; each start's plan is logged before it is applied), LEDGER.txt (one line per
     record file with its SHA-256 and the SHA-256 of each of its .npz array files);
+  * dirty frozen paths (P-188 D-4 a): every start, first or resume, scored or smoke, reads
+    `git --no-optional-locks status --porcelain -- FROZEN_PATHS` (read-only: the index of the tree is never rewritten)
+    and is refused (exit 2, no start used) if it lists anything, untracked files under a frozen path included; each
+    STARTS line logs the lines read as `frozen_porcelain` (STARTS lines of earlier runners lack the key; a resume does
+    not need it). A development run that needs a dirty tree uses the seq_tour command line, not this runner;
   * every file is written by the parent only: temporary file, fsync, os.link to the final name (never overwritten),
     unlink. Array files (<tid>.trace.npz, <tid>.signals.npz) are linked first, then the record (<tid>.json, which lists
     the arrays and their SHA-256), then the ledger line. A record's presence means the trial is done;
@@ -660,9 +665,17 @@ def write_manifest(out: Path, body: dict) -> None:
 
 
 def _git(*args: str) -> str:
+    """Read-only git: --no-optional-locks, so `git status` never refreshes (rewrites) the index of the tree a run or a
+    pilot works from (P-188 D-4 a). Trailing newlines are stripped, leading blanks kept (porcelain's status columns)."""
     import subprocess
-    cmd = ["git", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
-    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    cmd = ["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.rstrip("\n")
+
+
+def frozen_status() -> list[str]:
+    """`git status --porcelain -- FROZEN_PATHS`, one entry per line (untracked files under a frozen path included); an
+    empty list means the frozen paths are clean (P-188 D-4 a)."""
+    return [x for x in _git("status", "--porcelain", "--", *FROZEN_PATHS).splitlines() if x.strip()]
 
 
 def ledger_problems(out: Path, manifest: dict) -> list[str]:
@@ -929,18 +942,32 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
             n_workers: int | None = None, arts: dict | None = None, check_git: bool = True, log=print,
             stop_after: int | None = None, stop_point: str | None = None, kill=None, in_process: bool = False,
             mem_available=mem_available_gb, find_workers=leftover_workers, mem_poll_s: float = MEM_POLL_S,
-            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, compute_cap_h: float | None = None) -> int:
+            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, compute_cap_h: float | None = None,
+            tree_status=None) -> int:
     """Runs (or resumes) the trial list `doc` (from load_trials) into `out`. Returns the number of records written by
     this start. `in_process` (unit tests only) calls the executor in this process; real tours always use spawned
     workers. Free memory is checked at the start (refusal) and before each tour (wait_for_memory; `mem_poll_s`,
     `mem_wait_max_s`, `sleep`, `clock` are for tests). A scored run refuses more than SCORED_WORKERS workers and logs
     the compute used against the cap (compute_line; `compute_cap_h` default COMPUTE_CAP_H) at the start and after each
-    record."""
+    record. P-188 D-4 a: `git status --porcelain -- FROZEN_PATHS` is read once (`tree_status`, default frozen_status;
+    not read when check_git is False and no `tree_status` is given: unit tests only); any line refuses the start (first
+    start or resume, either mode) before a file is written, and the lines read are logged in the STARTS line
+    (`frozen_porcelain`: [] when clean, None when not read; absent in STARTS lines of older runners)."""
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     probs = config_problems(cfg) + memory_problems(cfg, mem_available())
     if doc["mode"] == "scored" and workers != SCORED_WORKERS:
         probs.append(f"{workers} workers: a scored run uses {SCORED_WORKERS} (scored concurrency 1, P-187 #15 a)")
+    status_fn = tree_status if tree_status is not None else (frozen_status if check_git else None)
+    porcelain = None
+    if status_fn is not None:
+        try:
+            porcelain = [str(x) for x in status_fn()]
+        except Exception as e:  # noqa: BLE001  (git missing, not a repository, ...)
+            raise Refusal(f"refusing start: the git status of the frozen paths cannot be read: "
+                          f"{type(e).__name__}: {e}") from e
+        if porcelain:
+            probs.append("uncommitted changes in frozen paths (P-188 D-4 a): " + "; ".join(porcelain))
     if probs:
         raise Refusal("refusing start: " + "; ".join(probs))
     body = manifest_body(doc, commit, env, arts)
@@ -974,7 +1001,8 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
     _append_line(out / STARTS, {"k": start_k, "time": _now(), "head": head, "present": present,
                                 "orphans": plan["orphans"], "reconciled": plan["reconciled"],
                                 "stopped_workers": stopped, "free_mem_gb": mem_available(),
-                                "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None})
+                                "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                                "frozen_porcelain": porcelain})
     if start_k > 1:
         apply_resume(out, plan, start_k)
     scored_seeds = sorted(t["seed"] for t in doc["trials"]) if doc["mode"] == "scored" else None
@@ -1110,10 +1138,19 @@ def _mem_total_gb() -> float | None:
 
 
 def require_clean_commit() -> str:
-    dirty = _git("status", "--porcelain", "--", *FROZEN_PATHS)
+    dirty = frozen_status()
     if dirty:
-        raise Refusal("refusing to run scored trials: uncommitted changes in frozen paths:\n" + dirty)
+        raise Refusal("refusing to run scored trials: uncommitted changes in frozen paths:\n" + "\n".join(dirty))
     return _git("rev-parse", "HEAD")
+
+
+def require_clean_frozen(what: str) -> list[str]:
+    """P-188 D-4 a: a start (first or resume, either mode) is refused while a frozen path is dirty. Returns the (empty)
+    status it read."""
+    dirty = frozen_status()
+    if dirty:
+        raise Refusal(f"refusing {what}: uncommitted changes in frozen paths (P-188 D-4 a):\n" + "\n".join(dirty))
+    return dirty
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1168,7 +1205,11 @@ def _main(a) -> None:
     if probs:
         raise Refusal("refusing: " + "; ".join(probs))
     head = _git("rev-parse", "HEAD")
-    commit = head + "+smoke" if smoke else require_clean_commit()
+    if smoke:                                    # P-188 D-4 a: refused before any import or file read (execute checks
+        require_clean_frozen("smoke start or resume")       # again and logs the status it read in the STARTS line)
+        commit = head + "+smoke"
+    else:
+        commit = require_clean_commit()
     env = environment()
     import shutil
     free_disk = shutil.disk_usage(out.parent if out.parent.exists() else REPO).free / 1e9

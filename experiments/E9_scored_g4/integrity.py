@@ -19,6 +19,8 @@ INVALID     no manifest or an unparsable one; a record or ledger/start line that
             (binding_problems, pre-review B2).
 INCOMPLETE  a manifest trial without a record; NOT PASSED once MAX_STARTS starts are used.
 None        integrity holds: the criteria (criteria.py, §5) decide PASS / NOT PASSED.
+Report only (P-188 D-4 a: the runner refuses a start with a dirty frozen path; option b, an integrity finding, was not
+chosen): each STARTS line's `frozen_porcelain` (starts_tree_notes; check_reproduced's "starts_tree_notes").
 
 §7.4: a file-read INVALID must reproduce: `check_reproduced` runs the checks twice and reports RERUN_REQUIRED when the
 two runs disagree. Every verdict run is kept by `keep_verdict_run` as verdict_runs/VERDICT_<UTC, microseconds>.md/.json
@@ -103,8 +105,30 @@ def runner_frozen_paths(runner: Path = RUNNER) -> list[str]:
 
 
 def _git(*args: str) -> str:
-    cmd = ["git", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
+    """Read-only git (--no-optional-locks: `git status` never rewrites the index of the tree it reads)."""
+    cmd = ["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def starts_tree_notes(starts: list[dict]) -> list[str]:
+    """REPORT ONLY (P-188 D-4 a, not an integrity finding): what each STARTS line logged as `frozen_porcelain` (run.py's
+    `git status --porcelain -- FROZEN_PATHS` at that start). D-4 a makes the runner refuse a start with a dirty frozen
+    path; option b (a dirty frozen path as an integrity finding) was not chosen, so these notes never change a status.
+    A line that lists paths means the start was not made by a D-4 runner (or the check was bypassed): reported so the
+    reader sees it. A line without the key comes from a runner before D-4 (e.g. the D10 pilot at e3fa63b); null means
+    the runner did not read git (unit-test runs only)."""
+    notes = []
+    for s in starts:
+        k = s.get("k")
+        if "frozen_porcelain" not in s:
+            notes.append(f"start {k}: frozen-path git status not logged (runner before P-188 D-4 a)")
+        elif s["frozen_porcelain"] is None:
+            notes.append(f"start {k}: frozen-path git status not read (check_git off)")
+        elif s["frozen_porcelain"]:
+            lines = s["frozen_porcelain"] if isinstance(s["frozen_porcelain"], list) else [s["frozen_porcelain"]]
+            notes.append(f"start {k}: frozen paths dirty at the start (refused by a D-4 runner): "
+                         + "; ".join(str(x) for x in lines))
+    return notes
 
 
 def code_problems(manifest: dict, git=_git) -> list[str]:
@@ -450,10 +474,11 @@ def check_reproduced(out: Path, **kw) -> dict:
     read on /mnt/c) gives RERUN_REQUIRED, never a verdict."""
     s1, p1, _, r1 = integrity(out, **kw)
     s2, p2, _, r2 = integrity(out, **kw)
+    notes = starts_tree_notes(_lines(Path(out) / STARTS, "STARTS.txt", []))    # report only (P-188 D-4 a)
     if (s1, p1) != (s2, p2):
         return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
-                "reproduced": False}
-    return {"status": s1, "problems": p1, "reproduced": True, "n_records": len(r1)}
+                "reproduced": False, "starts_tree_notes": notes}
+    return {"status": s1, "problems": p1, "reproduced": True, "n_records": len(r1), "starts_tree_notes": notes}
 
 
 def keep_verdict_run(results_dir: Path, text: str, obj: dict, now: datetime | None = None) -> tuple[Path, Path]:
@@ -487,6 +512,9 @@ def main() -> None:
     res["mode"] = a.mode
     text = (f"# G4 run integrity ({a.mode}): **{res['status'] or 'INTEGRITY OK (criteria decide)'}**\n\n"
             + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
+    if res.get("starts_tree_notes"):
+        text += ("\n\nFrozen-path git status per start (P-188 D-4 a; reported, not an integrity finding):\n"
+                 + "\n".join(f"- {n}" for n in res["starts_tree_notes"]))
     print(text)
     if a.keep:
         md, js = keep_verdict_run(a.results, text, res)
