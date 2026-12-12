@@ -49,7 +49,17 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
   * compute cap (P-187 #18 a): a scored start logs the compute used (the D10 pilot's D10_COMPUTE_H plus the summed
     wall_s of the run's records over all starts; a lower bound) against COMPUTE_CAP_H = 120 h at the start and after
     each record; above the cap the line reads STOP-AND-REPORT: the operator stops the run and reports to the user
-    (a trigger, not a target; the runner does not stop itself).
+    (a trigger, not a target; the runner does not stop itself);
+  * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
+    start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
+    spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
+    with other values is refused) and in each STARTS line;
+  * python -O (§7.3, addendum R3-74): both modes refuse to run when sys.flags.optimize is set (exit 2): it would strip
+    seq_tour's seed guard and its plan / fault-op asserts;
+  * STARTS hash chain (§7.3, addendum R3-69): each STARTS line carries `manifest_sha256` (SHA-256 of MANIFEST.json)
+    and `prev_starts_sha256` (SHA-256 of the STARTS.txt bytes before the line; the first line: of the empty file);
+    a resume refuses a broken chain (starts_chain_problems), and integrity.py checks it. STARTS lines of earlier
+    runners lack both keys; they are accepted in smoke mode only, before the first chained line (a note).
 
 TRIALS FILE (JSON):
   {"mode": "scored" | "smoke",
@@ -92,17 +102,41 @@ OUT = HERE / "results"
 SCORED_TRIALS_FILE = HERE / "scored_trials.json"     # the registered scored list; written at the freeze (not yet)
 MANIFEST, STARTS, LEDGER, INTERRUPTED = "MANIFEST.json", "STARTS.txt", "LEDGER.txt", "_interrupted"
 ARRAY_NAMES = ("trace", "signals")                   # §7.1: the trace and signal .npz files of each record
-ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu")
+ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu", "threads")
+THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")   # §7.3 (R3-64): pinned to THREAD_PIN
+THREAD_PIN = "1"
+CHAIN_KEYS = ("manifest_sha256", "prev_starts_sha256")   # §7.3 (R3-69): the STARTS hash chain of each STARTS line
 RUNNER_ENV = "E9_SCORED_G4_RESULTS"                  # marks this runner's workers (leftover-worker stop, §7.3)
 FROZEN = False                                       # set True only when the G4 pre-registration is frozen
 # PROVISIONAL (draft §2, §10 item 3): the exact list is set by frozen-path coverage tests (every loaded module and every
 # opened file frozen or a hashed artifact), as G2 §6. Module coverage is tested (tests/test_scored_g4_runner.py
-# test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py and
-# integrity.py may load; conservative, it includes modules reached only inside functions). Opened data files are the
-# manifest's hashed artifacts (artifacts()). The list stays provisional until the freeze review.
+# test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py,
+# integrity.py, verdict.py and selfcheck.py may load; conservative, it includes modules reached only inside functions;
+# test_frozen_paths_cover_the_frozen_tests_and_compiler: the same scan from compile.py, planner.py, indep_check.py and
+# every frozen test file). Opened files: tests/test_g4_opened_files.py runs the offline scored path (runner parent with a
+# fake executor, load_trials, scored-list rules, integrity, criteria, verdict) under sys.addaudithook and requires every
+# repository file it opens to be frozen, and every other data file to be a run file or a manifest-hashed artifact
+# (artifacts()); the real-worker run of that hook rides on the pre-freeze smoke runs (P-188 D-3 a). The list stays
+# provisional until the freeze review.
 FROZEN_PATHS = [
     "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",
     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
+    "experiments/E9_scored_g4/verdict.py",               # verdict driver (§7.4); a coverage-scan root (§2, R3-10)
+    "experiments/E9_scored_g4/selfcheck.py",             # §7.6 re-run tool; a coverage-scan root (§2, R3-10)
+    "tests/test_g4_verdict.py", "tests/test_g4_selfcheck.py",   # their tests (§2, R3-10)
+    "tests/test_g4_opened_files.py",                     # opened-files audit-hook test (§2, R3-59)
+    "tests/test_g4_frames.py",                           # §1 row 1 (§2, R3-58)
+    "experiments/D28_g4_planner/indep_check.py",         # §7.7 control-flow independence check (§2, R3-58)
+    "experiments/D28_g4_planner/compile.py",             # the compiler of the scored plans (§2, R3-58; the G-1 c stand
+    "experiments/D28_g4_planner/planner.py",             # gate and the module it calls are added with its code, NB1)
+    "experiments/D22_face_reach/graph.py",               # imported by planner.py (and tests/test_g4_frames.py)
+    "experiments/D22_face_reach/reach.py",               # imported by D26 transit.py
+    "experiments/D26_handoff_pilot/tour_plan.py",        # imported by compile.py
+    "experiments/D26_handoff_pilot/transit.py",          # imported by compile.py
+    "experiments/D26_handoff_pilot/turn_plan.py",        # imported by compile.py
+    "experiments/D28_g4_planner/cmp_prefix.py",          # executed by tests/test_g4_selfcheck.py (prefix-rule copy check)
+    "experiments/D32_carry_slip/carry_slip.py",          # loaded by tests/test_g4_criteria.py (carry cross-check)
+    "experiments/D31_rl_qualification/ledger.py",        # loaded from source by carry_slip.py
     "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
     "experiments/E9_scored_g4/scored_list.py",           # rules of the registered scored list (pre-review B4)
     "experiments/E9_scored_g4/scored_trials.json",       # the registered scored list (pre-review B4); written at the
@@ -555,6 +589,50 @@ def read_lines(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
 
 
+def starts_chain_problems(starts_bytes: bytes, manifest_bytes: bytes | None, mode: str) -> tuple[list[str], list[str]]:
+    """§7.3 (R3-69) STARTS hash chain: (problems, notes). A line with the chain must carry `manifest_sha256` = SHA-256
+    of MANIFEST.json and `prev_starts_sha256` = SHA-256 of every STARTS.txt byte before it (the first line: of the
+    empty file), so a changed, removed or inserted earlier line breaks every later line. A line without both keys
+    (a runner before R3-69, e.g. the D10 pilot at e3fa63b) is a problem in scored mode, and in smoke mode once a
+    chained line has appeared (a runner never drops the chain); otherwise it is accepted with a note. A cut tail
+    (trailing lines deleted) is not visible here (review 1 NM1). integrity.py holds a copy (a test checks they agree)."""
+    probs: list[str] = []
+    notes: list[str] = []
+    man_sha = None if manifest_bytes is None else _sha(manifest_bytes)
+    prefix, n, chained = b"", 0, False
+    for raw in starts_bytes.splitlines(keepends=True):
+        if not raw.strip():
+            prefix += raw
+            continue
+        n += 1
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict):
+            probs.append(f"STARTS line {n}: not a JSON object (hash chain not checkable)")
+            prefix += raw
+            continue
+        has = [k for k in CHAIN_KEYS if k in obj]
+        if len(has) < len(CHAIN_KEYS):
+            if has or mode == "scored" or chained:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): hash chain keys missing "
+                             f"({[k for k in CHAIN_KEYS if k not in obj]}; §7.3)")
+            else:
+                notes.append(f"start {obj.get('k')}: STARTS line without the hash chain (runner before §7.3 R3-69); "
+                             "accepted in smoke mode")
+        else:
+            chained = True
+            if obj["prev_starts_sha256"] != _sha(prefix):
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): prev_starts_sha256 is not the SHA-256 of the "
+                             "STARTS content before it (an earlier line was changed, removed or inserted)")
+            if obj["manifest_sha256"] != man_sha:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): manifest_sha256 is not the SHA-256 of "
+                             "MANIFEST.json")
+        prefix += raw
+    return probs, notes
+
+
 def record_path(out: Path, key: tuple) -> Path:
     return out / key[0] / f"{key[1]}.json"
 
@@ -989,6 +1067,8 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         probs += [f"file that would make the run INVALID: {f}" for f in foreign_files(out, starts, manifest)
                   if not is_inflight_tmp(f, manifest)]
         probs += ledger_problems(out, manifest) + ledger_hash_problems(out)
+        sp = out / STARTS
+        probs += starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), doc["mode"])[0]
         if probs:
             raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
         stopped = stop_workers(find_workers(out))                # before the plan: they may hold temporary files
@@ -998,11 +1078,14 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         if plan["problems"]:
             raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
     present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if record_path(out, key_of(t)).exists())
-    _append_line(out / STARTS, {"k": start_k, "time": _now(), "head": head, "present": present,
-                                "orphans": plan["orphans"], "reconciled": plan["reconciled"],
-                                "stopped_workers": stopped, "free_mem_gb": mem_available(),
-                                "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
-                                "frozen_porcelain": porcelain})
+    sp = out / STARTS
+    _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
+                      "orphans": plan["orphans"], "reconciled": plan["reconciled"],
+                      "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                      "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                      "frozen_porcelain": porcelain, "threads": thread_env(),
+                      "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain
+                      "prev_starts_sha256": _sha(sp.read_bytes() if sp.exists() else b"")})
     if start_k > 1:
         apply_resume(out, plan, start_k)
     scored_seeds = sorted(t["seed"] for t in doc["trials"]) if doc["mode"] == "scored" else None
@@ -1052,7 +1135,9 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
             _write(key, rec, arrays)
         return written
     old = os.environ.get(RUNNER_ENV)
+    old_threads = thread_env()
     os.environ[RUNNER_ENV] = str(out.resolve())                   # inherited by the spawned workers only
+    pin_threads()                                                 # §7.3 (R3-64): before any worker is spawned
     ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              max_tasks_per_child=1)               # §7.3: one tour per spawned process, always
     try:
@@ -1090,6 +1175,11 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
             os.environ.pop(RUNNER_ENV, None)
         else:
             os.environ[RUNNER_ENV] = old
+        for v, x in old_threads.items():                          # main() pinned them already: a no-op there
+            if x is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = x
     return written
 
 
@@ -1124,7 +1214,33 @@ def environment() -> dict:
         pass
     return {"mujoco": mujoco.__version__, "numpy": numpy.__version__, "scipy": scipy.__version__,
             "python": platform.python_version(), "cpu": cpu, "os": platform.platform(), "n_cpu": os.cpu_count(),
-            "mem_total_gb": _mem_total_gb()}
+            "mem_total_gb": _mem_total_gb(), "threads": thread_env()}
+
+
+def thread_env(environ=None) -> dict:
+    """§7.3 (R3-64): the thread variables as set in this process (None: unset)."""
+    environ = os.environ if environ is None else environ
+    return {v: environ.get(v) for v in THREAD_VARS}
+
+
+def pin_threads(environ=None) -> dict:
+    """§7.3 (R3-64): sets OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to THREAD_PIN ("1"); spawned
+    workers inherit them. Returns thread_env()."""
+    environ = os.environ if environ is None else environ
+    for v in THREAD_VARS:
+        environ[v] = THREAD_PIN
+    return thread_env(environ)
+
+
+def optimize_problems(flags=None) -> list[str]:
+    """§7.3 (R3-74): python -O / PYTHONOPTIMIZE would strip seq_tour's seed guard and its plan and fault-op asserts;
+    both modes refuse it."""
+    flags = sys.flags if flags is None else flags
+    level = getattr(flags, "optimize", 0)
+    if level:
+        return [f"python runs optimised (sys.flags.optimize = {level}: -O or PYTHONOPTIMIZE), which strips seq_tour's "
+                "seed guard and its plan and fault-op asserts (§7.3); run without -O and with PYTHONOPTIMIZE unset"]
+    return []
 
 
 def _mem_total_gb() -> float | None:
@@ -1170,6 +1286,10 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def _main(a) -> None:
+    probs = optimize_problems()                  # §7.3 (R3-74): both modes, before anything else
+    if probs:
+        raise Refusal("refusing: " + "; ".join(probs))
+    pin_threads()                                # §7.3 (R3-64): before numpy is imported and before any worker spawns
     smoke = a.experiment == "smoke"
     if smoke != (a.smoke_dir is not None) or smoke != (a.trials is not None):
         raise Refusal("'smoke' requires --trials and --smoke-dir; 'scored' takes neither (it reads "
