@@ -1412,3 +1412,167 @@ def test_smoke_run_logs_no_compute_line(tmp_path):
     R.execute(tmp_path / "results", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
               check_git=False, log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
     assert not any(x.startswith(("COMPUTE", "STOP-AND-REPORT")) for x in logs)
+
+
+# ---- P-188 D-4 a: dirty frozen paths refuse every start; STARTS logs the porcelain --------------------------------------
+DIRTY = [" M experiments/D28_g4_planner/seq_tour.py", "?? src/rubiknetic/cube_physics/new.py"]
+
+
+def _starts(out):
+    return R.read_lines(out / R.STARTS)
+
+
+@pytest.mark.parametrize("mode", ["smoke", "scored"])
+def test_dirty_frozen_path_refuses_first_start(tmp_path, mode):
+    kw = dict(mode="scored", exps=["G4-1", "G4-1"]) if mode == "scored" else {}
+    root, raw, doc = _setup(tmp_path, n=2, **kw)
+    out = tmp_path / "results"
+    with pytest.raises(SystemExit, match="uncommitted changes in frozen paths .P-188 D-4 a.") as e:
+        _ex(out, doc, root, tree_status=lambda: list(DIRTY))
+    assert e.value.code == 2 and DIRTY[0] in str(e.value) and DIRTY[1] in str(e.value)
+    assert not out.exists()                                           # nothing written: no manifest, no start used
+
+
+def test_dirty_frozen_path_refuses_smoke_resume_and_clean_tree_is_logged(tmp_path):
+    root, raw, doc = _setup(tmp_path)
+    out = tmp_path / "results"
+    with pytest.raises(R.Interrupted):
+        _ex(out, doc, root, stop_after=1, tree_status=lambda: [])
+    assert [s["frozen_porcelain"] for s in _starts(out)] == [[]]      # clean tree accepted and logged
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit, match="refusing start: uncommitted changes in frozen paths") as e:
+        _ex(out, doc, root, tree_status=lambda: DIRTY[:1])
+    assert e.value.code == 2
+    assert {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} == before   # no start used, nothing moved
+    assert _ex(out, doc, root, tree_status=lambda: []) == 3
+    assert [s["frozen_porcelain"] for s in _starts(out)] == [[], []]
+    assert _integrity(out, raw, root)[0] is None
+
+
+def test_unreadable_git_status_refuses_the_start(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=1)
+
+    def broken():
+        raise OSError("git not found")
+    with pytest.raises(SystemExit, match="git status of the frozen paths cannot be read: OSError") as e:
+        _ex(out := tmp_path / "results", doc, root, tree_status=broken)
+    assert e.value.code == 2 and not out.exists()
+
+
+def test_default_status_reader_follows_check_git(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=1)
+    calls = []
+    monkeypatch.setattr(R, "frozen_status", lambda: calls.append(1) or [])
+    _ex(tmp_path / "a", doc, root)                                    # check_git=False, no reader: git not read
+    assert calls == [] and _starts(tmp_path / "a")[0]["frozen_porcelain"] is None
+    R.execute(tmp_path / "b", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc), log=lambda s: None,
+              in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])   # check_git=True (default)
+    assert calls == [1] and _starts(tmp_path / "b")[0]["frozen_porcelain"] == []
+
+
+def test_resume_of_a_run_whose_starts_lack_the_key(tmp_path):
+    """Backward compatibility: STARTS lines of an earlier runner (no frozen_porcelain key) do not block a resume, and
+    integrity only reports them."""
+    root, raw, doc = _setup(tmp_path)
+    out = tmp_path / "results"
+    with pytest.raises(R.Interrupted):
+        _ex(out, doc, root, stop_after=1, tree_status=lambda: [])
+    old = [{k: v for k, v in s.items() if k != "frozen_porcelain"} for s in _starts(out)]
+    (out / R.STARTS).write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in old))
+    assert _ex(out, doc, root, tree_status=lambda: []) == 3
+    assert ["frozen_porcelain" in s for s in _starts(out)] == [False, True]
+    assert _integrity(out, raw, root)[0] is None
+    res = I.check_reproduced(out, mode="smoke", registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    assert res["status"] is None
+    assert res["starts_tree_notes"] == ["start 1: frozen-path git status not logged (runner before P-188 D-4 a)"]
+
+
+def test_dirty_starts_line_is_reported_not_an_integrity_finding(tmp_path):
+    """D-4 a (refusal) was chosen over b (integrity finding): a STARTS line listing dirty frozen paths is reported by
+    starts_tree_notes and never changes the integrity status."""
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    _ex(out, doc, root, tree_status=lambda: [])
+    lines = _starts(out)
+    lines[0]["frozen_porcelain"] = DIRTY[:1]
+    (out / R.STARTS).write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in lines))
+    assert _integrity(out, raw, root)[0] is None
+    res = I.check_reproduced(out, mode="smoke", registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    assert res["status"] is None and len(res["starts_tree_notes"]) == 1
+    assert "frozen paths dirty at the start" in res["starts_tree_notes"][0] and DIRTY[0] in res["starts_tree_notes"][0]
+    assert I.starts_tree_notes([{"k": 1, "frozen_porcelain": []}, {"k": 2, "frozen_porcelain": None}]) == [
+        "start 2: frozen-path git status not read (check_git off)"]
+
+
+def test_smoke_main_refuses_dirty_frozen_paths_before_loading_anything(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=1, cfg={**CFG, "min_free_disk_gb": 0.001})
+    tf = tmp_path / "smoke_trials.json"
+    tf.write_text(json.dumps(raw))
+    sd = tmp_path / "smoke"
+    monkeypatch.setattr(R.load_trials, "__defaults__", (root, True))
+    monkeypatch.setattr(R, "location_problems", lambda paths: [])
+    monkeypatch.setattr(R, "_git", lambda *a: "\n".join(DIRTY) if a[0] == "status" else "abc")
+
+    def no_env():
+        raise AssertionError("environment() called before the frozen-path check")
+    monkeypatch.setattr(R, "environment", no_env)
+    for resume in (False, True):
+        if resume:                                                    # a folder with a manifest: a resume
+            (sd / "results").mkdir(parents=True)
+            (sd / "results" / R.MANIFEST).write_text("{}")
+        with pytest.raises(SystemExit, match=r"refusing smoke start or resume: uncommitted changes in frozen paths") \
+                as e:
+            R.main(["smoke", "--trials", str(tf), "--smoke-dir", str(sd)])
+        assert e.value.code == 2 and DIRTY[0] in str(e.value)
+
+
+def _git_env_free(monkeypatch):
+    for v in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(v, raising=False)
+
+
+def test_frozen_status_reads_real_git_without_rewriting_the_index(tmp_path, monkeypatch):
+    """Real git in a scratch repository: porcelain lines keep their status columns, untracked files under a frozen path
+    count, other paths do not, and the read never rewrites the index (--no-optional-locks), unlike a plain
+    `git status` (control)."""
+    _git_env_free(monkeypatch)
+    repo = tmp_path / "repo"
+    (repo / "fz").mkdir(parents=True)
+    (repo / "fz" / "a.py").write_text("a = 1\n")
+    (repo / "other.txt").write_text("x\n")
+
+    def git(*a):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(repo), *a],
+                              capture_output=True, text=True, check=True).stdout
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    monkeypatch.setattr(R, "REPO", repo)
+    monkeypatch.setattr(R, "FROZEN_PATHS", ["fz"])
+    assert R.frozen_status() == []
+    (repo / "other.txt").write_text("changed\n")                       # not a frozen path
+    assert R.frozen_status() == []
+    idx = repo / ".git" / "index"
+    t = time.time() + 1000
+    os.utime(repo / "fz" / "a.py", (t, t))                            # stat changes, content does not
+    before = (idx.stat().st_mtime_ns, idx.read_bytes())
+    assert R.frozen_status() == []
+    assert R.require_clean_frozen("x") == [] and R.require_clean_commit() == git("rev-parse", "HEAD").strip()
+    assert (idx.stat().st_mtime_ns, idx.read_bytes()) == before       # read-only
+    git("status", "--porcelain")                                      # control: plain git status refreshes the index
+    assert idx.read_bytes() != before[1]
+    (repo / "fz" / "a.py").write_text("a = 2\n")
+    (repo / "fz" / "b.py").write_text("b = 1\n")
+    assert R.frozen_status() == [" M fz/a.py", "?? fz/b.py"]
+    with pytest.raises(SystemExit, match=r"refusing smoke: uncommitted changes in frozen paths \(P-188 D-4 a\):\n M fz/a"):
+        R.require_clean_frozen("smoke")
+    root, raw, doc = _setup(tmp_path / "t", n=1)
+    with pytest.raises(SystemExit, match="refusing start: uncommitted changes"):
+        R.execute(tmp_path / "res", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
+                  log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
+
+
+def test_integrity_git_is_read_only():
+    src = (E9 / "integrity.py").read_text(encoding="utf-8")
+    assert '"git", "--no-optional-locks"' in src and '"git", "--no-optional-locks"' in (E9 / "run.py").read_text(
+        encoding="utf-8")
