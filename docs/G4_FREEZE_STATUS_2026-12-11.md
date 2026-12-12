@@ -1,5 +1,68 @@
 # G4 freeze status, 2026-12-11: what stands between now and the scored G4 run
 
+## Update 2026-12-12 evening
+
+Written against `main` `0d94393` by static reading and read-only git only; no simulation or test of the G4 code. The
+older updates and the original sheet below are kept as written; where they say "the pilot", the D10 pilot is meant.
+Labels as `CLAUDE.md`.
+
+- **Decisions since the last update (`FACT`, `docs/DECISION_LOG.md`):** P-186 (tier-1 #1-#6), P-187 (tier-2 #7-#18,
+  N-R3-1..9, G-3, list formats), P-188 (D-1..D-6, R3-79, G-1 c rank-8 stand gate, G-4 a, MEM rule, X-1..X-3, T-split,
+  F-order, O-2), P-189 (`min_free_disk_gb` 5.0), P-190 (D36 tests in the freeze run), P-191 (TF2-TF5 pre-fault
+  handoffs pose-judged), P-192 (review 1 NR1 a: a stopped scored run with a failed record is NOT PASSED; NR2 a: plan
+  provenance R10 and `plan_provenance.py`), P-193 (below).
+- **D10 pre-freeze pilot: closed, negative** (`FACT`, P-193; `experiments/D36_pilot_report/results/d10_pilot_final.md`,
+  records `e522e44`): 6 smoke tours 28145-28150 at `e3fa63b`, run state COMPLETE; smoke verdict NOT PASSED, **2 of 6
+  tours passed**. Four safe stops: three A7d "drop suspected" at A→B handoffs (s28147 k13, s28148 k7, s28150 k5) and
+  one cube loss in a carry (s28149 carry 3, then "A2/I1 failed"). Also: D8 pose PASS on 60 judged handoffs (max 0.330
+  mm / 0.534°); 24/24 turns matched the `cube_logic` oracle; kill and resume worked; rank-8 carry touched the stand in
+  1 of 3 executions (disclosure; already excluded by G-1 c); the carry RCA trigger fired once (s28149 carry 3, 11.0
+  mm); peak RSS 1138 MB; 8.95 h wall.
+- **Root causes (D40 RCA, read-only; `experiments/D40_pilot_rca/{a7d,carry_s28149,changes}/REPORT.md`):**
+  (i) the A7d stops were **false positives**: B held the cube (about 19 N per pad, 0 unsupported steps); on the
+  A-from-above receive (edge E_z) A's opening pads still pressed at the 57.0 mm separation point and dragged the cube
+  up into B, so B's tared vertical load read 0.06, −0.65 and −0.62 N against the 0.11 N threshold; A7d became an online
+  stop (`cc87808`, P-182) after all 142 earlier A→B handoffs, with only about 12 distinct E_z releases behind its
+  margin. (ii) the carry loss was a **compiler defect**: a 2π joint-3 wrap mismatch between an `a_receive`'s `q_app`
+  and `q_grasp`, executed by a carry with no start-continuity check and no speed limit (360° in 0.167 s); about 13 %
+  of compiled plans carry the mismatch (P-193; D40 estimates 8-9 % of tours would hit it); no carry-loss rule existed.
+  (iii) No physics, magnet, grasp or threshold change since the earlier runs (`3ed79b6`; `INFERENCE`: newly exposed,
+  not newly caused).
+- **P-193 decisions (`FACT`):** D10 preserved as a negative pre-freeze feasibility result (not re-run or re-judged to a
+  different outcome); scored `min_free_mem_gb` = **2.0 GB** (P = 1.111 GB; holds for six-move tours only, since peak
+  memory grows about 1.16 MB per simulated second, `docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md`); seeds 28145-28150
+  and every D40/D41 seed are development data; the next pre-freeze pilot uses a fresh, disjoint seed range committed
+  before it runs; carry fixes **P1** (compiler continuity), **P2** (executor start-continuity guard and carry speed
+  limit), **P4** (carry-loss rule; an empty closed gripper does not count as holding) approved, each requiring a new
+  pre-freeze pilot after merge; the **A7d change waits** for the D41 replays and a separate user decision; the
+  zero-diff base moves from `e3fa63b` to the next pilot's commit; **at most 2** fix-and-re-pilot rounds before the
+  freeze (D10 = round 1); every pilot reported.
+- **Fix path (status, `FACT` where marked):** carry fixes on branch `g4-carry-fixes` (at `67a8405`, no commit of its
+  own when read; in progress), to be merged into `g4-prereview-fixes` (which already holds the review-1 branches and
+  P-192, `67a8405`); D41 audit-only replays R1/R2/R2c/R3 (`experiments/D41_rca_replay/`, uncommitted, not run; the
+  user runs them); then the A7d decision and its code; then the fresh seed range commit, the new pilot's plans compiled
+  with the gate, the P1 compiler and a P1 continuity check, and the new pre-freeze pilot (round 2). After it: the old
+  critical-path steps (merge to `main`, re-judge, revision 3 application, D-3 fault smoke tours, scored list, reviews,
+  freeze, scored launch) against the new pilot. Ordered in `docs/G4_POST_PILOT_RUNBOOK.md` "Update 2026-12-12
+  (evening)"; the revision-3 candidate (`experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md`) carries D10 as `FACT`
+  and its `PILOT` markers now refer to the new pilot.
+- **Open decisions (none decided here):**
+  1. **A7d: latency vs false alarms.** `FACT` (D40 offline, 193 clean releases, 6 recorded drops): every variant tested
+     that removes the three false alarms keeps 5/6 drops detected but at about 0.5-0.9 s, against the 0.2 s HD §6.4
+     latency TF5 is judged against; a separation point specific to E_z would confine the delay to that class, where no
+     recorded drop exists; untested options (A's actuator effort as the separation signal; opening A faster on E_z)
+     need replays or a regression. Decision after the D41 replays.
+  2. **The next pilot's seed range and size.** `INFERENCE` (`docs/research/HANDOFF_DROP_DETECTION_PRACTICE_2026-12-12.md`
+     P3.2, P3.5): a range derived after the fixes are committed; six tours give about 34 handoffs, a zero-failure bound
+     of about 9 % per handoff; 59 consecutive handoff successes are needed for a 5 % bound. `FACT`: `seq_tour.py`'s
+     `SEEDS_OK` admits 28100-28199 and 29875-29899 only in smoke runs, so a range outside them needs a controller-path
+     or runner change before the pilot's commit.
+  3. Whether the new pilot re-derives `min_free_mem_gb`; whether it and the D41 replays count against P-187 #18 a's
+     ~5 machine-day cap; what follows if round 2 also fails; which pilot record the freeze's real-simulation selfcheck
+     uses (P-187 N-R3-4 a names a D10 record).
+- **Not changed:** the scored block 33000-33999, its sub-blocks, N = 20 clean + 10 fault tours, the criteria and the
+  pass rule; no scored run exists.
+
 ## Update 2026-12-11 evening
 
 Written about 20:30 PST against `main` `5f61d85`. The original sheet below is kept; statuses it gives that are now

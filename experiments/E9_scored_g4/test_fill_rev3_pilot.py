@@ -294,7 +294,10 @@ def test_real_candidate_keys_are_all_mapped():
     text = F.CANDIDATE.read_text(encoding="utf-8")
     keys = [m.group("key") for m in F.MARKER.finditer(text) if not F.is_example(text, m.start())]
     assert keys and all(keys) and set(keys) <= set(F.FIELDS)
-    assert len(keys) == 13 and len(set(keys)) == 11
+    # P-193 (2026-12-12): the two mem_rule markers were filled by hand with the recorded 2.0 GB; the other markers now
+    # refer to the pre-freeze pilot of record (round 2), so 11 markers over 10 keys remain.
+    assert len(keys) == 11 and len(set(keys)) == 10
+    assert "mem_rule" not in keys
     stray = [m.group(0) for m in F.ANY_PILOT.finditer(text)
              if not F.MARKER.fullmatch(m.group(0)) and not F.is_example(text, m.start())]
     assert stray == []
@@ -322,7 +325,7 @@ def test_real_candidate_fills_from_synthetic_complete_report(tmp_path):
     assert F.main([str(rp), "--out", str(tmp_path / "o.md"), "--list-json", str(tmp_path / "l.json")]) == 0
     lst = json.loads((tmp_path / "l.json").read_text(encoding="utf-8"))
     assert lst["unfilled"] == []
-    assert len(lst["filled"]) == 13
+    assert len(lst["filled"]) == 11
     out = (tmp_path / "o.md").read_text(encoding="utf-8")
     assert len([m for m in F.MARKER.finditer(out) if not F.is_example(out, m.start())]) == 0
 

@@ -15,6 +15,77 @@ pilot state and the next step number of this runbook. Run it before each of step
 cd /mnt/c/dev/Rubiknetic && ~/.venvs/rubiknetic/bin/python -B tools/post_pilot_check.py
 ```
 
+## Update 2026-12-12 (evening): the path after the D10 pilot failed
+
+Written against `main` `0d94393` by static reading and read-only git only (no simulation, no test of the G4 code, no
+git write). It decides nothing: it orders what P-193 authorises and marks what still needs the user. The original step
+list below is kept; steps it supersedes are marked there.
+
+**Where things stand (`FACT`).**
+- D10 is **closed and negative**: run state COMPLETE (P-188 O-2), UNSCORED smoke verdict NOT PASSED, 2 of 6 tours
+  passed; three A7d "drop suspected" stops (s28147, s28148, s28150) and one cube loss in a carry (s28149 carry 3)
+  (`experiments/D36_pilot_report/results/d10_pilot_final.md`). Old steps 1-5 are done: report and records committed
+  in `e522e44`; DECISION_LOG row P-193 in `0d94393`.
+- Root causes (D40, read-only; `experiments/D40_pilot_rca/{a7d,carry_s28149,changes}/REPORT.md`, commits `14ae883`,
+  `3ed79b6`, `4e60eaf`, `5097a8c`): the A7d stops were false positives (B held the cube; A's opening pads still pressed
+  at the 57.0 mm separation point on the A-from-above edge E_z); the carry loss was a compiler 2π wrap defect on A's
+  J3, executed by a carry with no start-continuity check and no speed limit; no physics or controller change since
+  the earlier runs.
+- P-193 decided: D10 recorded as negative and preserved; scored `min_free_mem_gb` = 2.0 GB (six-move tours only);
+  D10 seeds 28145-28150 and every D40/D41 seed are development data; a fresh, disjoint seed range for the next
+  pre-freeze pilot, committed before it runs; carry fixes P1/P2/P4 approved; the A7d change waits for the D41 replays
+  and a separate user decision; zero-diff base moves from `e3fa63b` to the next pilot's commit; at most 2
+  fix-and-re-pilot rounds (D10 = round 1); every pilot reported.
+- Branch `g4-carry-fixes` exists at `67a8405` (= `g4-prereview-fixes` head, which already contains the review-1
+  branches and P-192) with no commit of its own when read (`git rev-list --count g4-prereview-fixes..g4-carry-fixes`
+  = 0); work on it is in progress in worktree `C:\dev\Rubiknetic_wt_carryfix`. D41 (`experiments/D41_rca_replay/`)
+  is uncommitted; its replays have not been run.
+
+**New step list (`PROPOSAL` order; steps marked "new" are not in the original list).**
+
+| # | Step | Who | Authorised by | Status |
+|---|---|---|---|---|
+| N1 | D10 closed negative (old steps 1-5) | A, U | P-188 O-2; P-193 | **done** (`e522e44`, `0d94393`) |
+| N2 | Carry fixes P1 (compiler continuity), P2 (executor start-continuity guard + carry speed limit), P4 (carry-loss rule; empty closed gripper not "holding") on `g4-carry-fixes`, with tests; merge into `g4-prereview-fixes` | A (U approves the merge) | P-193 (c) | **in progress** (no commit yet) |
+| N3 | D41 audit-only replays R1, R2, R2c, R3 of D10 tours (`experiments/D41_rca_replay/README.md` "Commands"), one at a time, foreground | **U runs**, A prepares and analyses | P-193 (c) ("waits for the D41 replays"); D40 proposals | not run (new) |
+| N4 | User decision on A7d: latency against false alarms (options in D40 `a7d/REPORT.md` and cand. §9.2) | **U decides** (DECISION_LOG row) | P-193 (c) | **open** (new) |
+| N5 | A7d implementation per N4, on a branch, with tests; merge into `g4-prereview-fixes` | A | the N4 row | blocked by N4 (new) |
+| N6 | Fresh seed range and size of the next pilot: decision, then a commit of the seed list and trial list **before** it runs; seed-guard change if the range lies outside `SEEDS_OK` 28100-28199 (`seq_tour.py:72`, a controller path; cand. §11 item 31) | **U decides**, A commits | P-193 (b) | **open**: range and size not decided (new) |
+| N7 | Old step 6 (finish and merge the code branches into `main`; tests), now with the carry fixes and A7d | A (U approves the merge set) | as old step 6; P-193 (c) | changed: see below |
+| N8 | Compile the new pilot's plans with the final allowed set, the G-1 c gate and the P1 compiler; P1 continuity check (`wrap_scan.py`-style: 0 J1/J3/J5/J7 wrap mismatches, every op starting within 0.2 rad of the previous op's end) as a gate; plan provenance (R10) recorded | U runs the compile, A prepares | P-193 (b), (c); P-188 G-1 c; P-192 NR2 a | not started (new) |
+| N9 | New pre-freeze pilot (round 2 of at most 2), smoke mode, foreground in U's terminal, own launcher and results folder (not `pilot_d10/`) | **U runs**, A prepares | P-193 (b)-(e); P-186 (5) | not started (new) |
+| N10 | D36 report on the new pilot; close it (O-2 rule applied to it, `INFERENCE`); report it whatever the outcome (P-193 (e)); if it fails, back to U (what follows a failed round 2 is not decided) | A, U | P-193 (e); P-188 O-2 | – |
+| N11+ | Old steps 7-14 against the new pilot (below) | as listed | as listed | – |
+
+**Old steps re-used, changed or superseded.**
+- **Steps 1-5: done for D10** (superseded for the new pilot by N9-N10, which repeat steps 1-3 for it). Step 4's MEM
+  row is **done**: P-193 recorded 2.0 GB; whether the new pilot's peak RSS re-derives it is not decided (cand. §9.2).
+  Step 5's commit pattern is re-used for the new pilot's records, logs and report.
+- **Step 6: changed.** The merge set now also contains `g4-carry-fixes` (P1/P2/P4) and the A7d branch (after N4), and
+  P2/P4 change `seq_tour.py`, a controller path. The "a controller-path change is not allowed" line of step 6 no
+  longer holds: controller paths may change **until the new pilot's commit**, and must not change after it. The merge
+  into `main` must precede N8-N9 (the pilot runs the code to be frozen).
+- **Step 7: changed.** The zero-diff base is the new pilot's commit, not `e3fa63b` (P-193 (d)): replace `e3fa63b` in
+  the first `git diff` by that commit. `INFERENCE`: the second diff (`de6b231` → HEAD) will list `seq_tour.py` (P2),
+  so by P-187 #14 a the `indep_check` and bitwise regression are rerun at the freeze commit (~+2 h). Re-judge the
+  **new** pilot's records; D10's verdict stands as recorded (P-193 (a)); a re-judge of D10 at the merged code is for
+  information only and does not change its outcome.
+- **Step 8: re-used, input changed.** Run `fill_rev3_pilot.py` on the new pilot's D36 report. The candidate now has 11
+  `PILOT` markers (10 keys) referring to the pilot of record; `mem_rule` is already filled (2.0 GB). The helper's
+  output guard covers `pilot_d10/` only (`PILOT_DIR`); a guard for the new folder is a small pending change.
+- **Step 9 (D-3 fault smoke tours): re-used, later.** "At the code to be frozen" now means after N2-N5 (`INFERENCE`;
+  cand. Appendix Z item 25); whether before or after N9 is not stated. Seeds unchanged (P-188 D-3 a).
+- **Step 10 (scored list): re-used, changed input.** Compile with the P1 compiler and run its continuity check on
+  every scored plan as well; `min_free_mem_gb` = 2.0 GB (P-193).
+- **Steps 11-14: re-used.** Step 13's real-simulation selfcheck default (`pilot_d10/run/results`, key `D10/s28145`)
+  must point at a record of the new pilot (`INFERENCE`: a D10 record re-run after P2 would not be bit-identical;
+  cand. Appendix Z item 24); not decided. Step 14 unchanged.
+- **Not on the critical path:** D32's four-arm replay (unchanged); the D41 replays are now on it (N3).
+
+**Open decisions for U (none decided here):** A7d latency vs false alarms (N4); the new pilot's seed range and number
+of tours (N6); MEM re-derivation; whether the new pilot and D41 count against P-187 #18 a's ~5 machine-day cap; what
+follows a failed round 2; which record the freeze selfcheck uses.
+
 ## Conventions
 
 - **Shell.** Every command runs in WSL Ubuntu-24.04 from `/mnt/c/dev/Rubiknetic` with
@@ -62,6 +133,12 @@ Sources, short names: **sheet** = `docs/G4_FREEZE_STATUS_2026-12-11.md` (§2 cri
 | 12 | Review rounds until "ACCEPTABLE AS IS" | U + reviewer | days (G2: 7 rounds) | sheet step 10; FRP 10.8 |
 | 13 | Freeze commit; freeze tests incl. real-sim selfcheck; zero-diff recorded | U approves + runs tests, A commits | ~3 h+ tests | sheet steps 12-13; P-187 #16 a, N-R3-4 a; P-188 D-5 a, T-split; P-190 |
 | 14 | Scored launch | U | ~78-84 h serial | sheet step 14; P-186 (5); P-187 #15 a, #18 a |
+
+**Status 2026-12-12 (evening; see the update section above):** steps 1-5 **done for D10** (`e522e44`, `0d94393`);
+D10 failed, so steps 6-14 now run against the **new pre-freeze pilot** (round 2), after N2-N10. Step 6 and step 7
+are **changed** (controller paths may change until the new pilot's commit; zero-diff base = that commit, P-193 (d));
+steps 8-14 are re-used with the inputs noted above. Where a step below says `e3fa63b` as the base, `pilot_d10/` as
+the pilot folder or "the pilot", read the new pilot (superseded for D10).
 
 ---
 
@@ -225,9 +302,14 @@ $PY -B -m pytest -p no:cacheprovider -o addopts="" -q -rsf tools/test_post_pilot
 - **Success:** dry run reports no partition problem and no unknown env gate; every process passes; skips only the
   env-gated tests (they run at step 13). Durations: G2 file 191-197 s (`FACT`, REPRODUCE §2 table); the rest
   **NOT MEASURED** (REPRODUCE §2).
-- **On failure:** fix on a branch, merge again; a controller-path change is not allowed (step 7).
+- **On failure:** fix on a branch, merge again; a controller-path change is not allowed (step 7). **Superseded
+  2026-12-12 (P-193):** controller-path changes (P2/P4, A7d) are allowed until the new pilot's commit, not after it.
 
 ## 7. Re-judge the pilot records at the merged code; zero-diff check
+
+> **Changed 2026-12-12 (P-193 (d)):** the base is the new pre-freeze pilot's commit, not `e3fa63b`, and the records
+> re-judged are the new pilot's (`pilot_d10/` paths below are D10's, kept as written). D10's smoke verdict stands
+> (P-193 (a)).
 
 **Who:** A. **Duration:** 15-30 min (**UNVERIFIED**: no timing of `verdict.py` on 6 full records exists).
 **Authorised by:** P-187 N-R3-6 a (runner, criteria and verdict code may change; the pilot records are re-judged;
