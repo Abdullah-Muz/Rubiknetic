@@ -24,25 +24,35 @@ C = importlib.import_module("experiments.E9_scored_g4.criteria")
 KINDS = ["turn", "b_receive", "a_receive", "turn", "b_receive", "a_receive", "turn"]
 FIRST = {"TF1": 1, "TF2": 1, "TF3": 3, "TF4": 3, "TF5": 1}      # D7: first op of the kind after the first turn
 FAULTS = ["TF1", "TF2", "TF3", "TF4", "TF5"]
-RULES = SL.current_rules()                      # the registered rules (P-187)
+RULES = SL.current_rules()                      # the registered rules (P-187; R10 G4 review 1 NR2)
+# R10 compile provenance: synthetic test values (not a real compile commit or note)
+TAG, NOTE, COMMIT = "k8-x568-sg10", "test compile", "a" * 40
+PROV = {"compiler_commit": COMMIT, "allowed_set": SL.ALLOWED_SET_LABEL,
+        "args": {**SL.COMPILE_ARGS, "allowed_tag": TAG, "note": NOTE}}
 
 
 def _rules(**over):
     return {**RULES, **over}
 
 
-def _plan(root: Path, name: str, kinds=KINDS) -> str:
+def _plan_doc(kinds=KINDS, draw_seed=None, moves="U") -> dict:
+    """A synthetic compiled plan: op kinds plus the meta and gate R10 reads (compile_batch writes the same keys)."""
+    return {"meta": {"moves": moves, "allowed": TAG, "seed": draw_seed, "note": NOTE},
+            "ops": [{"op": k} for k in kinds], "fail": None, "carry_stand_gate_mm": 10.0}
+
+
+def _plan(root: Path, name: str, kinds=KINDS, draw_seed=None) -> str:
     p = root / "plans" / f"{name}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"meta": {}, "ops": [{"op": k} for k in kinds], "fail": None}))
+    p.write_text(json.dumps(_plan_doc(kinds, draw_seed)))
     return f"plans/{name}.json"
 
 
 def _trial(root, exp, seed, fault=None, r=0):
+    ds = seed + 500000 + 1000 * r
     return {"exp": exp, "tid": f"tour_{seed}", "seed": seed, "hold": "c1" if seed % 2 == 0 else "straddle",
-            "sequence": "U", "plan": _plan(root, f"seq_{seed}_{r}"), "fault": fault,
-            "fault_op": FIRST[fault] if fault else None, "scored": True, "draw_seed": seed + 500000 + 1000 * r,
-            "r": r}
+            "sequence": "U", "plan": _plan(root, f"seq_{seed}_{r}", draw_seed=ds), "fault": fault,
+            "fault_op": FIRST[fault] if fault else None, "scored": True, "draw_seed": ds, "r": r}
 
 
 def _list(root: Path) -> dict:
@@ -50,7 +60,17 @@ def _list(root: Path) -> dict:
     for i, f in enumerate(FAULTS):
         trials += [_trial(root, f"G4-{i + 2}", 33500 + 2 * i, f), _trial(root, f"G4-{i + 2}", 33501 + 2 * i, f)]
     return {"mode": "scored", "config": {}, "skipped_draws": [], "trials": trials,
-            "selfcheck_rerun": ["G4-1/tour_33000", "G4-1/tour_33001"]}
+            "selfcheck_rerun": ["G4-1/tour_33000", "G4-1/tour_33001"],
+            "compile_provenance": {f"{t['exp']}/{t['tid']}": copy.deepcopy(PROV) for t in trials}}
+
+
+def _evidence(reason, fault=None, kinds=None):
+    """R10 evidence of a skip reason (synthetic hash and fail dict)."""
+    return {"not_plannable": {"result": "not_plannable"},
+            "compile_failure": {"result": "compile_failure", "fail": {"step": 2, "kind": "carry", "why": "x"},
+                                "plan_sha256": "0" * 64},
+            "no_eligible_fault_op": {"result": "no_eligible_fault_op", "fault": fault, "op_kinds": kinds,
+                                     "plan_sha256": "1" * 64}}[reason]
 
 
 @pytest.fixture
@@ -188,9 +208,10 @@ def test_r7_skipped_draws_listed_exactly(lst):
     d["skipped_draws"] = [{"seed": 33003, "r": 0, "reason": "not_plannable"},
                           {"seed": 33003, "r": 1, "reason": "no_eligible_fault_op",
                            "draw_seed": 33003 + 500000 + 1000}]
-    probs = _probs(root, d)
+    probs = _probs(root, d, compile_provenance=None)                  # R7/R8 only (R10: test_r10_*)
     assert len(probs) == 1 and _has(probs, "R8: 2 of 32 draws", "does not freeze")   # both count toward D6 (#13 a)
-    assert _probs(root, d, skipped_draw_reasons={**RULES["skipped_draw_reasons"], "no_eligible_fault_op": None}) == []
+    assert _probs(root, d, skipped_draw_reasons={**RULES["skipped_draw_reasons"], "no_eligible_fault_op": None},
+                  compile_provenance=None) == []
     bad = copy.deepcopy(d)
     bad["skipped_draws"].append({"seed": 33004, "r": 0, "reason": "not_plannable"})   # trial 33004 took r = 0
     assert _has(_probs(root, bad), "R7: seed 33004", "not draws before a trial's draw r=0")
@@ -220,7 +241,7 @@ def test_r8_d6_stop_rule(lst):
     assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures; 6.")
     d["trials"][1]["r"] = 0
     d["skipped_draws"] = d["skipped_draws"][:1]
-    assert _probs(root, d) == []                                                         # 1 / 31 = 3.2 %
+    assert _probs(root, d, compile_provenance=None) == []                                # 1 / 31 = 3.2 %
     nv = _rules(skipped_draw_reasons={**RULES["skipped_draw_reasons"], "no_eligible_fault_op": None})
     assert SL.d6_counts([{"seed": 1, "r": 0, "reason": "no_eligible_fault_op"}], nv)["not_counted"] == 1
     assert SL.d6_counts(d["skipped_draws"], _rules(d6_count_source="cli")) is None
@@ -276,8 +297,10 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
     t = d["trials"][24]                                               # G4-4 (TF3) seed 33504
     t["plan"] = _plan(root, "no_turn_after", ["turn", "b_receive", "a_receive"])
     assert _has(_probs(root, d), "R6 G4-4/tour_33504", "no_eligible_fault_op, take r + 1")
-    t.update(plan=_plan(root, "seq_33504_1"), r=1, draw_seed=33504 + 500000 + 1000)
-    d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "draw_seed": 33504 + 500000}]
+    t.update(plan=_plan(root, "seq_33504_1", draw_seed=33504 + 500000 + 1000), r=1, draw_seed=33504 + 500000 + 1000)
+    d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "draw_seed": 33504 + 500000,
+                           "compile": copy.deepcopy(PROV),
+                           "evidence": _evidence("no_eligible_fault_op", "TF3", ["turn", "b_receive", "a_receive"])}]
     assert _probs(root, d) == []
     assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 1, "compile_failures": 0,
                                                 "separate": {}, "d6_total": 1,
@@ -306,6 +329,13 @@ def test_skeleton_from_the_registered_constants():
     assert cfg["min_free_disk_gb"] == 5.0                                               # P-189
     assert [p for p in R.config_problems(cfg)] == ["config: min_free_mem_gb is required and not set"]
     assert SL.skeleton() == sk and SL.skeleton() is not sk           # built afresh each time
+    # R10: one provenance entry per trial, registered label and args, the compile step's fields None
+    prov = sk["compile_provenance"]
+    assert sorted(prov) == sorted(f"{t['exp']}/{t['tid']}" for t in sk["trials"])
+    for e in prov.values():
+        assert e == {"compiler_commit": None, "allowed_set": SL.ALLOWED_SET_LABEL,
+                     "args": {**SL.COMPILE_ARGS, "allowed_tag": None, "note": None}}
+    assert SL.SKELETON_PROVENANCE_FILL == ("compiler_commit", "args.allowed_tag", "args.note")
 
 
 def test_filled_skeleton_meets_every_rule_and_the_runner_checks(tmp_path):
@@ -317,9 +347,13 @@ def test_filled_skeleton_meets_every_rule_and_the_runner_checks(tmp_path):
         rel = f"plans/seq_{t['draw_seed']}.json"
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"meta": {"moves": "U", "seed": t["draw_seed"]}, "ops": [{"op": k} for k in KINDS],
-                                 "fail": None}))
+        p.write_text(json.dumps(_plan_doc(KINDS, t["draw_seed"])))
         t.update(sequence="U", plan=rel, fault_op=FIRST[t["fault"]] if t["fault"] else None)
+    probs = SL.list_problems(sk, tmp_path)
+    assert probs and all(p.startswith("R10 ") for p in probs)        # provenance not filled yet
+    for e in sk["compile_provenance"].values():
+        e["compiler_commit"] = COMMIT
+        e["args"].update(allowed_tag=TAG, note=NOTE)
     assert SL.list_problems(sk, tmp_path) == [] and R.scored_list_problems(sk, tmp_path) == []
     doc = R.load_trials(sk, plan_root=tmp_path, check_scramble=False)
     assert len(doc["plan_hashes"]) == 30
@@ -374,3 +408,98 @@ def test_scored_path_modules_use_no_assert_statements():
         tree = ast.parse((SL.HERE / name).read_text(encoding="utf-8"))
         assert not [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)], name
 
+
+
+# ---- R10 compile provenance (G4 review 1 NR2; the recompile itself is plan_provenance.py's) -------------------------
+def test_r10_registered_values():
+    assert SL.SEQ_LEN == R.SEQ_LEN == SL.COMPILE_ARGS["length"] == 6
+    assert SL.COMPILE_ARGS == {"k": 8, "exclude_ranks": [5, 6, 8], "length": 6, "carry_stand_gate_mm": 10.0}
+    assert SL.ALLOWED_SET_LABEL == "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)"
+    assert RULES["compile_provenance"] == {"allowed_set": SL.ALLOWED_SET_LABEL, "args": SL.COMPILE_ARGS}
+    assert set(SL.EVIDENCE_FIELDS) == set(SL.SKIPPED_DRAW_REASONS)              # every registered reason has one
+    assert _has(SL.rule_value_problems(_rules(compile_provenance={"allowed_set": "", "args": {}})), "rule R10")
+    assert _has(SL.rule_value_problems(_rules(compile_provenance={"allowed_set": "x", "args": {"note": "n"}})),
+                "rule R10")
+
+
+def test_r10_every_trial_carries_provenance(lst):
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    del d["compile_provenance"]["G4-1/tour_33005"]
+    d["compile_provenance"]["G4-1/tour_39999"] = copy.deepcopy(PROV)
+    probs = _probs(root, d)
+    assert _has(probs, "R10 G4-1/tour_33005: no compile provenance")
+    assert _has(probs, "R10: compile_provenance names G4-1/tour_39999, not a trial")
+    del d["compile_provenance"]
+    assert _has(_probs(root, d), "R10: compile_provenance NoneType is not a dict")
+    assert not _has(_probs(root, d, compile_provenance=None), "R10")             # rule sets without R10 skip it
+    d = copy.deepcopy(doc)
+    e = d["compile_provenance"]["G4-1/tour_33000"]
+    e.update(compiler_commit="abc123", allowed_set="k8", extra=1)
+    e["args"]["k"] = 9
+    e["args"]["note"] = ""
+    probs = _probs(root, d)
+    for text in ("not a full 40-hex commit", "allowed_set 'k8' != the registered", "provenance fields",
+                 "args k 9 != the registered 8", "args note must be a non-empty string"):
+        assert _has(probs, "R10 G4-1/tour_33000", text), text
+
+
+def test_r10_one_compiler_commit_one_args(lst):
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    d["compile_provenance"]["G4-6/tour_33509"]["compiler_commit"] = "b" * 40
+    assert _has(_probs(root, d), "R10: 2 compiler commits")
+    d = copy.deepcopy(doc)
+    d["compile_provenance"]["G4-6/tour_33509"]["args"]["allowed_tag"] = "other"
+    probs = _probs(root, d)
+    assert _has(probs, "R10: 2 different compile args")
+    assert _has(probs, "R10 G4-6/tour_33509: plan meta.allowed 'k8-x568-sg10' != 'other'")
+
+
+def test_r10_plan_records_the_same_compile(lst):
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    t = d["trials"][2]
+    pd = _plan_doc(KINDS, t["draw_seed"] + 1)
+    pd["meta"]["note"] = "other note"
+    pd["carry_stand_gate_mm"] = None                              # a pre-P-188 compile
+    (root / t["plan"]).write_text(json.dumps(pd))
+    probs = _probs(root, d)
+    for text in ("plan meta.seed", "plan meta.note", "plan carry_stand_gate_mm None != 10.0"):
+        assert _has(probs, "R10 G4-1/tour_33002", text), text
+    t["sequence"] = "R"
+    assert _has(_probs(root, d), "R10 G4-1/tour_33002: plan meta.moves 'U' != 'R'")
+
+
+def test_r10_skipped_draw_evidence(lst):
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    d["trials"][0].update(r=3, draw_seed=33000 + 500000 + 3000,
+                          plan=_plan(root, "seq_33000_3", draw_seed=33000 + 500000 + 3000))
+    d["skipped_draws"] = [{"seed": 33000, "r": i, "reason": rsn, "compile": copy.deepcopy(PROV),
+                           "evidence": _evidence(rsn)} for i, rsn in enumerate(("not_plannable", "compile_failure"))]
+    d["skipped_draws"].append({"seed": 33000, "r": 2, "reason": "not_plannable"})
+    probs = _probs(root, d, stop_fraction=1.0)                    # R8 not under test here
+    assert _has(probs, "R10 skipped draw 2 (seed 33000, r 2): no compile provenance")
+    assert _has(probs, "R10 skipped draw 2 (seed 33000, r 2): no evidence of its reason 'not_plannable'")
+    assert not _has(probs, "skipped draw 0") and not _has(probs, "skipped draw 1")
+    d["skipped_draws"][2].update(compile=copy.deepcopy(PROV), evidence=_evidence("compile_failure"))
+    assert _has(_probs(root, d, stop_fraction=1.0), "R10", "evidence result 'compile_failure' != reason 'not_plannable'")
+    d["skipped_draws"][2].update(reason="compile_failure", evidence={**_evidence("compile_failure"), "fail": None,
+                                                                     "plan_sha256": "xyz"})
+    probs = _probs(root, d, stop_fraction=1.0)
+    assert _has(probs, "R10", "needs the compile's fail dict") and _has(probs, "R10", "plan_sha256 'xyz' is not a SHA-256")
+    d["skipped_draws"][2]["compile"]["compiler_commit"] = "c" * 40
+    assert _has(_probs(root, d, stop_fraction=1.0), "R10: 2 compiler commits")
+
+
+def test_r10_no_eligible_fault_op_evidence_must_show_no_eligible_op(lst):
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    t = d["trials"][24]                                           # G4-4 (TF3) seed 33504
+    t.update(plan=_plan(root, "seq_33504_1", draw_seed=534504), r=1, draw_seed=534504)
+    d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "compile": copy.deepcopy(PROV),
+                           "evidence": _evidence("no_eligible_fault_op", "TF3", list(KINDS))}]
+    assert _has(_probs(root, d), "R10", "evidence op_kinds have an eligible turn operation (index 3)")
+    d["skipped_draws"][0]["evidence"] = _evidence("no_eligible_fault_op", "TF1", ["turn"])
+    assert _has(_probs(root, d), "R10", "evidence fault 'TF1' != the seed's trial fault 'TF3'")
