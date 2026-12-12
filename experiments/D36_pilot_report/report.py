@@ -8,22 +8,34 @@ results/<name>_d31_ledger.json). Never writes into the input folder; it is never
 
 Existing code is CALLED, not reimplemented (all imported read-only; bytecode writing is disabled before any import):
   a  experiments/E9_scored_g4/verdict.py verdict() (integrity twice + criteria.aggregate; NOT run_and_keep, which
-     writes beside the results folder), criteria.evaluate_record per record, handoff_pose.analyse_file (D8, reported
-     only) cross-checked against criteria.handoff_pose_changes;
+     writes beside the results folder), criteria.evaluate_record per record, handoff_pose.analyse_file (D8 per-handoff
+     pose: JUDGED per P-186 (4) / P-187 N-R3-1 b / P-188 D-2 a / P-191; the pilot ran at e3fa63b, whose criteria.py
+     still has JUDGE_HANDOFF_POSE = None, so its UNSCORED smoke verdict leaves D8 out and the D8 gate is read from the
+     values)
+     cross-checked against criteria.handoff_pose_changes;
   b  run.py read-only helpers (ledger_problems, ledger_hash_problems, foreign_files, orphan_arrays, plan_resume),
-     integrity._lines / code_problems (with a read-only git: --no-optional-locks);
+     integrity._lines / code_problems (with a read-only git: --no-optional-locks); each STARTS line's
+     frozen_porcelain (P-188 D-4 a runners; "absent (older runner)" otherwise);
   c  runner record fields peak_rss_mb, wall_s, free_mem_gb_start, loadavg_start, load_retries (run.py run_job) and the
-     P-185 (1) field sim_time_s; the memory-rule candidates of docs/ROADMAP_DECISION_BRIEF_2026-12-10.md tier-1 #2;
+     P-185 (1) field sim_time_s; the scored min_free_mem_gb by the recorded rule (P-186 (2), P-188 MEM a: candidate
+     a of docs/ROADMAP_DECISION_BRIEF_2026-12-10.md tier-1 #2; b and c superseded); min_free_disk_gb 5.0 (P-189);
   d  per-carry phase contact counts (robot_stand etc.) joined to the plan's carry edges as D33 precheck.py
      sim_carry_records does (that function needs the D28 compiler and a MuJoCo scene, so its 15-line join is repeated
-     here; D33's static clearances and prior simulation tallies are read from its committed precheck.json);
+     here; D33's static clearances and prior simulation tallies are read from its committed precheck.json); the rank-8
+     carry's contacts are DISCLOSURE only (P-188 G-1 c excluded it before any pilot record);
   e  experiments/D32_carry_slip/carry_slip.py analyse_record (per carry), with a path adapter for the runner's file
-     names; the static post-carry window vs the D32 PROPOSAL's 0.10 mm RCA trigger;
+     names; the static post-carry window vs the 0.10 mm pre-registered RCA trigger (P-187 N-R3-2 A); criteria's own
+     carry_report() too when the loaded criteria.py has it (branch g4-prereview-fixes and later);
   f  experiments/D31_rl_qualification/ledger.py main(["--runner", ..., "--out", <this folder>/results/...]);
   g  SAFE_STOP / fault / failure labels and per-turn outcomes vs the cube_logic oracle (criteria.turn_entries,
      observed_cube, all_turns, expected_state, fault_signals).
 Every section runs inside its own try/except: a partial folder (pilot still running) gives a report with the error
-text of any section that could not run, never a crash.
+text of any section that could not run, never a crash. Pilot closure (P-188 O-2): status.run_state COMPLETE is the
+closing condition; logs/PILOT_DONE alone is not (status.pilot_closure).
+
+JSON compatibility: existing output keys are never renamed or removed (other tools read them); a key whose name
+predates a decision (e.g. a_verdict_criteria.d8_summary_reported_only, e_carry_slip."rca_trigger_mm (D32 PROPOSAL, not
+approved)") keeps its name and value, and the decision-labelled data is in the added keys (top-level "decisions").
 
 Usage (WSL, repo root):
   python -B experiments/D36_pilot_report/report.py                      # the D10 pilot (default paths)
@@ -66,8 +78,44 @@ D32_RESULTS = EXP / "D32_carry_slip" / "results" / "carry_slip_2026-12-10.json"
 # ---- constants with their sources (none is a criterion of this report; all are reported against) -------------------
 HIGHLIGHT_EDGE = ("COAX-p97:n-x:y+y", "COAX-p97:n+y:y+z")   # D33 README: greedy rank 8, static arm-stand 1.2 mm
 HIGHLIGHT_PLANNED = {"seq_528146": 2, "seq_528147": 1}       # D33 README: uses in the D10 pilot plans
-SLIP_RCA_TRIGGER_MM = 0.10        # D32 README §3 Option C value as an RCA trigger (PROPOSAL, not approved)
-MEM_FLOOR_GB, MEM_FACTOR, MEM_STEP_GB = 2.0, 1.5, 0.5   # brief tier-1 #2 option a: max(2.0, ceil(1.5 P) to 0.5 GB)
+SLIP_RCA_TRIGGER_MM = 0.10        # P-187 N-R3-2 A: pre-registered RCA trigger (D32 README §3 Option C value)
+MEM_FLOOR_GB, MEM_FACTOR, MEM_STEP_GB = 2.0, 1.5, 0.5   # P-186 (2): max(2.0, 1.5 P) rounded up to 0.5 GB
+MIN_FREE_DISK_GB_SCORED = 5.0     # P-189: the scored min_free_disk_gb (a start-time refusal threshold)
+
+# The recorded decisions this report's labels follow (docs/DECISION_LOG.md). Labels only: none changes a computation.
+DECISIONS = {
+    "d8_handoff_pose": {
+        "label": "JUDGED", "decided_by": "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191",
+        "rule": "per-handoff pose change <= 1 mm / 2 deg, judged in clean tours on every completed handoff; in TF1 on "
+                "the non-faulted handoffs and on the faulted handoff after its successful retry (N-R3-1 b); in TF2-TF5 "
+                "on the completed handoffs before the fault op (D-2 a, P-191)",
+        "consequence": "a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user "
+                       "(P-186 (4))",
+        "pilot_code": "the D10 pilot ran at e3fa63b, whose criteria.py has JUDGE_HANDOFF_POSE = None: its smoke verdict "
+                      "(UNSCORED) does not include D8, so the D8 gate is read from the judged values here; the pilot "
+                      "records are re-judged at the freeze commit (P-187 N-R3-6 a)"},
+    "carry_rca_trigger": {
+        "label": "pre-registered RCA trigger", "decided_by": "P-187 N-R3-2 A", "trigger_mm": SLIP_RCA_TRIGGER_MM,
+        "rule": "post-carry static drift > 0.10 mm, reported per carry; a trip requires a trace RCA reported with the "
+                "result before any G4 claim; the verdict is unchanged (carry displacement is reported only)"},
+    "rank8_carry": {
+        "label": "excluded; pilot contacts are disclosure only", "decided_by": "P-188 G-1 c",
+        "rule": "the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull "
+                "stand-clearance gate in Compiler.carry (D35 7528df2), decided before any D10 record exists, whatever "
+                "the pilot shows; the pilot's plans predate the gate, and its rank-8 stand contacts are reported and "
+                "disclosed, not a decision input"},
+    "pilot_closure": {
+        "label": "closed only at run state COMPLETE", "decided_by": "P-188 O-2",
+        "rule": "the D10 pilot counts as closed only when this report's status.run_state is COMPLETE (6 records, each "
+                "with a ledger line); logs/PILOT_DONE alone does not mean 6/6; if INCOMPLETE the user chooses a manual "
+                "resume or abandonment"},
+    "min_free_mem_gb": {
+        "label": "scored value = c_resources.memory_rule_candidates_gb.a", "decided_by": "P-186 (2); P-188 MEM a",
+        "rule": "max(2.0, 1.5 P) rounded up to 0.5 GB, P = the pilot's largest per-tour peak RSS in GB "
+                "(c_resources.peak_rss_mb_max / 1024), taken mechanically from this report; the value is recorded "
+                "after the pilot; candidates b (1.5 P) and c (4.0 GB) of brief tier-1 #2 are superseded"},
+    "min_free_disk_gb": {"label": "scored value 5.0 GB", "decided_by": "P-189", "value_gb": MIN_FREE_DISK_GB_SCORED},
+}
 WALL_MODEL_S = {"turn": 470.0, "other": 375.0}          # brief row 1: D28 wall model per turn / per handoff or reorient
 PHASES_CARRY = ("C1_park", "C2_carry", "C3_unpark")
 
@@ -227,9 +275,47 @@ def _trace_rows(p: Path):
 # =====================================================================================================================
 # a. verdict and criteria (per trial), D8 reported only
 # =====================================================================================================================
+def d8_judged(hp: dict, rec: dict) -> dict:
+    """D8 as decided (P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191) from handoff_pose.analyse output: the handoffs its
+    selection keeps (clean tours: every handoff; fault tours: the code's own selection, see 'selection_note'), minus
+    handoffs not completed in the trace (close or settle phase missing: the tour stopped inside them), which are not
+    judged. gate: FAIL if any judged handoff fails; NOT_CHECKABLE if any judged handoff (or the record) is not
+    checkable; PASS if every judged handoff passes; NO_HANDOFF if none is judged."""
+    hs = hp.get("handoffs") or []
+    done = [h for h in hs if not any("handoff incomplete in the trace" in str(r) for r in h.get("reasons") or [])]
+    st = [h.get("status") for h in done]
+    errs = list(hp.get("errors") or [])
+    gate = ("FAIL" if "FAIL" in st else "NOT_CHECKABLE" if ("NOT_CHECKABLE" in st or errs) else
+            "PASS" if st else "NO_HANDOFF")
+    fault = _fault_id(rec)
+    note = ("clean tour: every completed handoff is judged" if fault is None else
+            "TF1: the faulted handoff after its successful retry is judged too (P-187 N-R3-1 b); the loaded "
+            "handoff_pose selection excludes it unless updated: re-judge at the freeze commit (P-187 N-R3-6 a)"
+            if fault == "TF1" else
+            f"{fault}: the completed handoffs before the fault op are judged (P-188 D-2 a, P-191)")
+    return {"gate": gate, "n_judged": len(done), "n_not_completed": len(hs) - len(done),
+            "counts": {s: st.count(s) for s in ("PASS", "FAIL", "NOT_CHECKABLE")},
+            "record_errors": errs, "selection_rule_in_code": hp.get("clean_rule"), "selection_note": note,
+            "failing": [h.get("k") for h in done if h.get("status") == "FAIL"],
+            "not_checkable": [h.get("k") for h in done if h.get("status") == "NOT_CHECKABLE"]}
+
+
+def _code_commit(ctx: dict) -> str | None:
+    return (ctx.get("manifest") or {}).get("commit")
+
+
 def section_a(ctx: dict) -> dict:
     C, HP = mod("criteria"), mod("handoff_pose")
     out: dict = {"judge_handoff_pose": C.JUDGE_HANDOFF_POSE, "unresolved_tbd": C.unresolved()}
+    jh = C.JUDGE_HANDOFF_POSE
+    out["d8_decision"] = {
+        **DECISIONS["d8_handoff_pose"], "run_code_commit": _code_commit(ctx),
+        "judge_handoff_pose_in_loaded_criteria": jh,
+        "verdict_includes_d8": bool(jh),
+        "how_to_read": ("the loaded criteria.py has JUDGE_HANDOFF_POSE = None (as at the pilot's commit e3fa63b): "
+                        "verdict.verdict() below does not judge D8; the D8 gate is d8_judged_summary (values)"
+                        if jh is None else "the loaded criteria.py judges D8 (JUDGE_HANDOFF_POSE = True): the "
+                                           "verdict below includes it; d8_judged_summary is the same reading")}
     if ctx["kind"] == "runner" and ctx.get("manifest"):
         V = mod("verdict")
         mode = ctx["manifest"].get("mode", "smoke")
@@ -239,6 +325,9 @@ def section_a(ctx: dict) -> dict:
         out["verdict"] = res
         out["verdict_note"] = ("verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under "
                                "verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict.")
+        if mode != "scored":
+            out["verdict_note"] += (f" UNSCORED smoke verdict of a run made at {_code_commit(ctx)} (P-183 D10 pilot "
+                                    "code; criteria and verdict code may change before the freeze, P-187 N-R3-6 a).")
         if not ctx.get("trials_file"):
             out["verdict_note"] += " No trials file found: integrity reports 'no registered trial list given'."
     else:
@@ -282,9 +371,12 @@ def section_a(ctx: dict) -> dict:
                 "segments_max_translation_mm": max((s["translation_mm"] for s in hp.get("segments", [])),
                                                    default=None),
                 "agreement_with_criteria": {"n_compared": len(dt), "max_abs_diff_translation_mm": max(dt, default=None),
-                                            "max_abs_diff_rotation_deg": max(dr, default=None)}}
+                                            "max_abs_diff_rotation_deg": max(dr, default=None)},
+                "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"}
+            row["d8_judged"] = d8_judged(hp, rec)
         except Exception as e:  # noqa: BLE001
             row["d8_reported_only"] = {"error": f"{type(e).__name__}: {e}"}
+            row["d8_judged"] = {"gate": "NOT_CHECKABLE", "error": f"{type(e).__name__}: {e}"}
         per.append(row)
     out["per_trial"] = per
     d8 = [h for r in per for h in (r.get("d8_reported_only") or {}).get("handoffs", [])]
@@ -293,7 +385,21 @@ def section_a(ctx: dict) -> dict:
                                                                                           "NOT_CHECKABLE")},
         "max_translation_mm": max((h["translation_mm"] for h in d8 if _num(h["translation_mm"])), default=None),
         "max_rotation_deg": max((h["rotation_deg"] for h in d8 if _num(h["rotation_deg"])), default=None),
-        "limits": {"translation_mm": C.HANDOFF_POSE_MAX_MM, "rotation_deg": C.HANDOFF_POSE_MAX_DEG}}
+        "limits": {"translation_mm": C.HANDOFF_POSE_MAX_MM, "rotation_deg": C.HANDOFF_POSE_MAX_DEG},
+        "key_name_note": "key name predates P-186 (4): D8 is JUDGED; the gate is d8_judged_summary"}
+    js = [(r["id"], r["d8_judged"]) for r in per if isinstance(r.get("d8_judged"), dict)]
+    gates = [j["gate"] for _, j in js]
+    out["d8_judged_summary"] = {
+        "label": "JUDGED (P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191)",
+        "gate": ("NO_RECORDS" if not js else "FAIL" if "FAIL" in gates else
+                 "NOT_CHECKABLE" if "NOT_CHECKABLE" in gates else
+                 "PASS" if all(g in ("PASS", "NO_HANDOFF") for g in gates) and "PASS" in gates else "NO_HANDOFF"),
+        "n_records": len(js), "n_handoffs_judged": sum(j.get("n_judged", 0) for _, j in js),
+        "n_handoffs_not_completed": sum(j.get("n_not_completed", 0) for _, j in js),
+        "per_record_gate": {i: j["gate"] for i, j in js},
+        "consequence": DECISIONS["d8_handoff_pose"]["consequence"],
+        "limits": {"translation_mm": C.HANDOFF_POSE_MAX_MM, "rotation_deg": C.HANDOFF_POSE_MAX_DEG},
+        "partial": ctx.get("run_state", {}).get("state") == "INCOMPLETE"}
     return out
 
 
@@ -382,6 +488,23 @@ def _git_ro(*args: str) -> str:
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
 
 
+FROZEN_PORCELAIN_ABSENT = "absent (older runner)"
+
+
+def frozen_porcelain_of(start: dict) -> dict:
+    """A STARTS line's `frozen_porcelain` (runner P-188 D-4 a: `git status --porcelain -- FROZEN_PATHS` read at that
+    start; [] clean, None not read) as {'frozen_porcelain': raw value or FROZEN_PORCELAIN_ABSENT, 'frozen_dirty_paths':
+    list or None, 'frozen_tree': 'clean' | 'dirty' | 'not read (check_git off)' | FROZEN_PORCELAIN_ABSENT}."""
+    if "frozen_porcelain" not in start:
+        return {"frozen_porcelain": FROZEN_PORCELAIN_ABSENT, "frozen_dirty_paths": None,
+                "frozen_tree": FROZEN_PORCELAIN_ABSENT}
+    v = start["frozen_porcelain"]
+    if v is None:
+        return {"frozen_porcelain": None, "frozen_dirty_paths": None, "frozen_tree": "not read (check_git off)"}
+    lines = [str(x) for x in (v if isinstance(v, list) else [v]) if str(x).strip()]
+    return {"frozen_porcelain": v, "frozen_dirty_paths": lines, "frozen_tree": "dirty" if lines else "clean"}
+
+
 def section_b(ctx: dict) -> dict:
     if ctx["kind"] != "runner":
         return {"applicable": False, "note": "not a runner folder: no starts, ledger or logs"}
@@ -393,7 +516,13 @@ def section_b(ctx: dict) -> dict:
                       "n_present": len(s.get("present") or []), "present": s.get("present"),
                       "orphans": s.get("orphans"), "reconciled": s.get("reconciled"),
                       "stopped_workers": s.get("stopped_workers"), "free_mem_gb": s.get("free_mem_gb"),
-                      "loadavg": s.get("loadavg")} for s in starts]
+                      "loadavg": s.get("loadavg"), **frozen_porcelain_of(s)} for s in starts]
+    try:                                       # the same reading by integrity.py, when it has the function (P-188 D-4)
+        I = mod("integrity")
+        res["starts_tree_notes"] = (I.starts_tree_notes(starts) if hasattr(I, "starts_tree_notes") else
+                                    "absent (integrity.py before P-188 D-4 a)")
+    except Exception as e:  # noqa: BLE001
+        res["starts_tree_notes"] = f"error: {type(e).__name__}: {e}"
     res["ledger"] = [{"start": x.get("start"), "key": f"{x.get('exp')}/{x.get('tid')}", "reconciled": x.get("reconciled"),
                       "sha256": x.get("sha256")} for x in ledger]
     led = {(x.get("exp"), x.get("tid")): x for x in ledger}
@@ -475,13 +604,34 @@ def section_b(ctx: dict) -> dict:
 # c. resources
 # =====================================================================================================================
 def memory_rule(peak_rss_mb_max: float | None) -> dict:
-    """Brief tier-1 #2: a) max(2.0, ceil(1.5 P) to 0.5 GB); b) 1.5 P; c) fixed 4.0 GB. P = max peak_rss_mb / 1024."""
+    """Brief tier-1 #2 candidates; a is the decided rule (P-186 (2), P-188 MEM a): max(2.0, 1.5 P) rounded up to 0.5 GB,
+    computed as max(2.0, ceil(1.5 P / 0.5) x 0.5); b) 1.5 P and c) fixed 4.0 GB are superseded. P = max peak_rss_mb /
+    1024."""
     if not _num(peak_rss_mb_max):
         return {"P_gb": None, "a": None, "b": None, "c": 4.0}
     P = peak_rss_mb_max / 1024.0
     a = max(MEM_FLOOR_GB, math.ceil(round(MEM_FACTOR * P / MEM_STEP_GB, 9)) * MEM_STEP_GB)
     return {"P_gb": P, "a": a, "b": MEM_FACTOR * P, "c": 4.0,
-            "rule_text": "a) max(2.0, ceil(1.5 P) rounded up to 0.5 GB) [brief's recommendation]; b) 1.5 P; c) 4.0 GB"}
+            "rule_text": "a) max(2.0, 1.5 P) rounded up to 0.5 GB = the scored min_free_mem_gb (P-186 (2), P-188 MEM "
+                         "a); b) 1.5 P and c) 4.0 GB: superseded candidates of brief tier-1 #2"}
+
+
+def scored_memory(mr: dict, run_state: dict | None, n_peaks: int, n_trials: int) -> dict:
+    """The scored min_free_mem_gb per the recorded rule (= memory_rule_candidates_gb.a) and the P-189 disk value."""
+    complete = (run_state or {}).get("state") == "COMPLETE"
+    return {"min_free_mem_gb": {
+                "value_gb": mr.get("a"), "source_key": "c_resources.memory_rule_candidates_gb.a",
+                "P_gb": mr.get("P_gb"), "P_source_key": "c_resources.peak_rss_mb_max",
+                **{k: DECISIONS["min_free_mem_gb"][k] for k in ("label", "decided_by", "rule")},
+                "n_records_with_peak_rss": n_peaks, "n_trials": n_trials,
+                "status": ("run state COMPLETE: the value the recorded rule gives (recorded in the decision log after "
+                           "the pilot, P-188 MEM a)" if complete else
+                           f"run state {(run_state or {}).get('state', 'n/a')}: P from {n_peaks} of {n_trials} "
+                           "records, not the value to record"),
+                "superseded_candidates_gb": {"b": mr.get("b"), "c": mr.get("c")}},
+            "min_free_disk_gb": {"value_gb": MIN_FREE_DISK_GB_SCORED,
+                                 **{k: DECISIONS["min_free_disk_gb"][k] for k in ("label", "decided_by")},
+                                 "note": "shown for reference; a start-time refusal threshold, not a criterion"}}
 
 
 def _mem_wait_field(rec: dict):
@@ -623,12 +773,15 @@ def section_c(ctx: dict) -> dict:
            "sim_time_s_total": sum(r["sim_time_s"] for r in rows if _num(r.get("sim_time_s"))) or None,
            "memory_rule_candidates_gb": memory_rule(max(pk, default=None)),
            "provisional_min_free_mem_gb": ((ctx.get("manifest") or {}).get("config") or {}).get("min_free_mem_gb"),
+           "run_config_min_free_disk_gb": ((ctx.get("manifest") or {}).get("config") or {}).get("min_free_disk_gb"),
            "notes": ["peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent "
                      "runner's RSS is not recorded",
                      "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s "
                      "field",
                      "mem_wait: the parent's low-memory wait before the tour (runner branch g4-lowmem-wait); "
                      "'absent' = the record has no such field (older runner), 'none' = field present, no wait"]}
+    res["scored_thresholds"] = scored_memory(res["memory_rule_candidates_gb"], ctx.get("run_state"), len(pk),
+                                             len(ctx["items"]))
     try:
         res["mem_waits"] = mem_wait_summary(ctx["items"], parse_logs(ctx.get("logs")) if ctx["kind"] == "runner"
                                             else {})
@@ -734,7 +887,11 @@ def section_d(ctx: dict) -> dict:
     return {"carries": rows, "by_edge": by_edge, "stand_contact_outside_carries": other,
             "highlight": {"edge": hl_key, "why": "D33: static arm-stand clearance 1.2 mm (no hull), same as excluded "
                                                  "edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and "
-                                                 "seq_528147 x1",
+                                                 "seq_528147 x1. Rank-8 carry: excluded from G4 by P-188 G-1 c (10 mm "
+                                                 "carry-only stand gate, decided before any D10 record); the pilot's "
+                                                 "contacts on it are DISCLOSURE ONLY, not a decision input",
+                          "role": "disclosure only (P-188 G-1 c); not a decision input",
+                          "decision": DECISIONS["rank8_carry"],
                           "planned_uses_D33": HIGHLIGHT_PLANNED,
                           "occurrences": [{k: r.get(k) for k in ("id", "k", "op_index", "executed", "robot_stand_total",
                                                                  "any_contact_total", "phases")} for r in hl],
@@ -758,6 +915,41 @@ class _TraceFolder:
     def __truediv__(self, name):
         name = str(name)
         return self.trace if name.startswith("trace_") and name.endswith(".npz") else self.real / name
+
+
+CARRY_REPORT_ABSENT = "absent (criteria.py before P-187 N-R3-2 A carry_report)"
+
+
+def criteria_carry_report(items: list[dict], C, d32_rows: list[dict] | None = None) -> dict | str:
+    """criteria.carry_report() per record (branch g4-prereview-fixes and later; reported only, P-187 N-R3-2 A), with
+    its post-carry static drift beside D32's (section e rows) for the same carry. CARRY_REPORT_ABSENT if the loaded
+    criteria.py has no carry_report (the D10 pilot's code)."""
+    if not hasattr(C, "carry_report"):
+        return CARRY_REPORT_ABSENT
+    import numpy as np
+    d32 = {(r["id"], r["carry"]): r.get("static_after_carry_mm") for r in d32_rows or []}
+    rows, diffs = [], []
+    for it in items:
+        tr = names = None
+        if it["trace_path"].is_file():
+            with np.load(it["trace_path"], allow_pickle=False) as z:
+                tr = np.array(z["tr"]) if "tr" in z.files else None
+                names = [str(x) for x in z["phases"]] if "phases" in z.files else None
+        cr = C.carry_report(it["record"], tr, names)
+        del tr
+        for c in cr.get("carries", []):
+            v, w = c.get("post_carry_static_drift_mm"), d32.get((it["id"], c.get("carry")))
+            if _num(v) and _num(w):
+                diffs.append(abs(v - w))
+            rows.append({"id": it["id"], "carry": c.get("carry"), "post_carry_static_drift_mm": v,
+                         "window_s": c.get("post_window_s"), "window_ended_by": c.get("post_window_ended_by"),
+                         "rca_required": c.get("rca_required"), "d31_mm": c.get("d31_mm"),
+                         "d32_static_after_carry_mm": w})
+        if cr.get("status") != "OK":
+            rows.append({"id": it["id"], "status": cr.get("status"), "problems": cr.get("problems")})
+    return {"rca_trigger_mm": getattr(C, "CARRY_RCA_TRIGGER_MM", None), "carries": rows,
+            "n_rca_required": sum(r.get("rca_required") is True for r in rows),
+            "max_abs_diff_vs_d32_static_mm": max(diffs, default=None), "n_compared_with_d32": len(diffs)}
 
 
 def section_e(ctx: dict, enabled: bool = True) -> dict:
@@ -806,6 +998,7 @@ def section_e(ctx: dict, enabled: bool = True) -> dict:
                          "static_after_carry_mm": static, "static_window_s": aft.get("window_s"),
                          "static_ended_by": aft.get("ended_by"),
                          "static_over_rca_trigger": (static > SLIP_RCA_TRIGGER_MM) if static is not None else None,
+                         "rca_required": (static > SLIP_RCA_TRIGGER_MM) if static is not None else None,
                          "until_A_release_mm": _norm(aft["before_A_release_vec_mm"])
                          if "before_A_release_vec_mm" in aft else None,
                          "p185_rot_deg": (r.get("p185") or {}).get("rot_deg"),
@@ -823,14 +1016,27 @@ def section_e(ctx: dict, enabled: bool = True) -> dict:
     except (OSError, ValueError, KeyError) as e:
         ref = {"error": f"{type(e).__name__}: {e}"}
     st = [r["static_after_carry_mm"] for r in rows if _num(r["static_after_carry_mm"])]
+    try:
+        crit = criteria_carry_report(records(ctx), mod("criteria"), rows)
+    except Exception as e:  # noqa: BLE001
+        crit = {"error": f"{type(e).__name__}: {e}"}
     return {"carries": rows, "errors": errors, "holding_segments_with_carries": segs,
             "rca_trigger_mm (D32 PROPOSAL, not approved)": SLIP_RCA_TRIGGER_MM,
+            "rca_trigger": {**DECISIONS["carry_rca_trigger"],
+                            "key_name_note": "the key 'rca_trigger_mm (D32 PROPOSAL, not approved)' keeps its "
+                                             "pre-P-187 name for compatibility; its value is this trigger"},
             "summary": {"n_carries": len(rows),                # None values (e.g. a carry cut by a fault) skipped
                         "d31_max_mm": max((r["d31_mm"] for r in rows if _num(r["d31_mm"])), default=None),
                         "end_max_mm": max((r["end_mm"] for r in rows if _num(r["end_mm"])), default=None),
                         "static_after_carry_max_mm": max(st, default=None),
                         "n_static_over_trigger": sum(x > SLIP_RCA_TRIGGER_MM for x in st),
+                        "n_rca_required": sum(x > SLIP_RCA_TRIGGER_MM for x in st),
+                        "rca_required_carries": [{"id": r["id"], "carry": r["carry"],
+                                                  "static_after_carry_mm": r["static_after_carry_mm"]}
+                                                 for r in rows if r["rca_required"]],
+                        "n_static_not_computed": sum(r["static_after_carry_mm"] is None for r in rows),
                         "segment_max_mm": max((s["max_mm"] for s in segs if _num(s["max_mm"])), default=None)},
+            "criteria_carry_report": crit,
             "d32_reference": ref,
             "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip "
                     "first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 "
@@ -963,7 +1169,11 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None 
                      "n_ledgered": sum(bool(it.get("ledgered")) for it in ctx["items"]),
                      "trials_without_record": [it["id"] for it in ctx["items"] if it.get("record") is None]}
     rep["status"]["run_state"] = run_state(ctx, rep["status"])
-    secs = (("a_verdict_criteria", lambda: section_a(ctx)), ("b_kill_resume", lambda: section_b(ctx)),
+    rep["status"]["pilot_closure"] = pilot_closure(rep["status"]["run_state"])
+    rep["meta"]["run_code_commit"] = _code_commit(ctx)
+    rep["decisions"] = DECISIONS
+    ctx["run_state"] = rep["status"]["run_state"]
+    secs =(("a_verdict_criteria", lambda: section_a(ctx)), ("b_kill_resume", lambda: section_b(ctx)),
             ("c_resources", lambda: section_c(ctx)), ("d_stand_contact", lambda: section_d(ctx)),
             ("e_carry_slip", lambda: section_e(ctx, carry_slip)), ("f_d31_ledger", lambda: section_f(ctx, name, ledger)),
             ("g_labels_turns_oracle", lambda: section_g(ctx)))
@@ -998,6 +1208,19 @@ def run_state(ctx: dict, st: dict) -> dict:
     return {"state": "INCOMPLETE", "why": why, "pilot_done": done}
 
 
+def pilot_closure(rs: dict) -> dict:
+    """P-188 O-2: the pilot is closed only when run_state is COMPLETE; PILOT_DONE alone does not close it."""
+    st = rs.get("state")
+    if st == "n/a":
+        return {"closed": None, "why": "not a runner run", "decided_by": "P-188 O-2"}
+    closed = st == "COMPLETE"
+    why = ("run state COMPLETE (every trial has a record and a ledger line)" if closed else
+           "run state INCOMPLETE" + ("; logs/PILOT_DONE is present, but PILOT_DONE alone does not close the pilot: the "
+                                     "user chooses a manual resume or abandonment" if rs.get("pilot_done") else
+                                     "; the pilot may still be running"))
+    return {"closed": closed, "why": why, "decided_by": "P-188 O-2", "rule": DECISIONS["pilot_closure"]["rule"]}
+
+
 def _peak_rss_mb():
     try:
         import resource
@@ -1027,30 +1250,47 @@ def _md_a(rep: dict) -> list[str]:
     L += ["", "## a. Verdict and per-trial criteria (verdict.py / criteria.py)", ""] + _err(a)
     v = a.get("verdict")
     if v:
-        L += [f"- verdict.verdict(): **{v.get('status')}** (final {v.get('final')}; {v.get('final_note', '')}); "
-              f"integrity: {v['integrity']['status'] or 'holds'}; starts {v.get('n_starts')}"]
+        L += [f"- verdict.verdict(): **{v.get('status')}** ({'UNSCORED smoke verdict' if v.get('mode') != 'scored' else 'scored'}"
+              f", run code {str(rep['meta'].get('run_code_commit'))[:12]}; final {v.get('final')}; "
+              f"{v.get('final_note', '')}); integrity: {v['integrity']['status'] or 'holds'}; starts {v.get('n_starts')}"]
         L += [f"  - integrity problem: {p}" for p in v["integrity"].get("problems", [])[:15] if isinstance(p, str)]
         L += [f"  - problem: {p}" for p in v.get("problems", [])[:10] if isinstance(p, str)]
         if "per_turn_max (G4-1)" in v:
             L += [f"- per-turn maxima (clean records): `{json.dumps(v['per_turn_max (G4-1)'], default=str)}`",
                   f"- throughput: `{json.dumps({k: x for k, x in v.get('throughput (G4-7, reported)', {}).items() if k != 'wall_s'}, default=str)}`"]
+    dd = a.get("d8_decision") or {}
+    code_txt = str(dd.get("pilot_code") if dd.get("judge_handoff_pose_in_loaded_criteria") is None
+                   else dd.get("how_to_read"))
     L += [f"- {a.get('verdict_note', '')}", f"- TBD in criteria.py: {len(a.get('unresolved_tbd', []))} "
-          f"(JUDGE_HANDOFF_POSE = {a.get('judge_handoff_pose')})", "",
-          "| trial | present | ledgered | kind | pass | failures | failure ids | D8 max mm / deg (reported only) | "
-          "D8 statuses |", "|---|---|---|---|---|---|---|---|---|"]
+          f"(JUDGE_HANDOFF_POSE = {a.get('judge_handoff_pose')} in the loaded criteria code)",
+          f"- D8 per-handoff pose: **JUDGED** ({dd.get('decided_by')}): {dd.get('rule')}. {code_txt[:1].upper()}"
+          f"{code_txt[1:]}.", "",
+          "| trial | present | ledgered | kind | pass (verdict code) | failures | failure ids | D8 max mm / deg | "
+          "D8 statuses | D8 judged gate |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in a.get("per_trial", []):
         d8 = r.get("d8_reported_only") or {}
+        dj = r.get("d8_judged") or {}
         L.append(f"| {r['id']} | {r['present']} | {r.get('ledgered')} | {r.get('kind', '-')} | {r.get('pass_', '-')} | "
                  f"{r.get('n_failures', '-')} | {json.dumps(r.get('failure_ids', {}))} | "
-                 f"{_f(d8.get('max_translation_mm'))} / {_f(d8.get('max_rotation_deg'))} | {d8.get('counts', '-')} |")
+                 f"{_f(d8.get('max_translation_mm'))} / {_f(d8.get('max_rotation_deg'))} | {d8.get('counts', '-')} | "
+                 f"{dj.get('gate', '-')} |")
     for r in a.get("per_trial", []):
         if r.get("failures"):
             L += ["", f"Failures {r['id']} (first 12 of {r['n_failures']}):"]
             L += [f"- {x[:300]}" for x in r["failures"][:12]]
+    for r in a.get("per_trial", []):
+        dj = r.get("d8_judged") or {}
+        if dj.get("n_not_completed") or dj.get("record_errors") or dj.get("failing") or dj.get("not_checkable") \
+                or (dj.get("selection_note") and not str(dj["selection_note"]).startswith("clean tour")):
+            L.append(f"- D8 {r['id']}: {json.dumps({k: dj.get(k) for k in ('gate', 'n_judged', 'n_not_completed', 'failing', 'not_checkable', 'record_errors', 'selection_note')}, default=str)}")
     ds = a.get("d8_summary_reported_only")
-    if ds:
-        L += ["", f"- D8 (REPORTED ONLY): {ds['n_handoffs']} handoffs, statuses {ds['statuses']}, max "
-                  f"{_f(ds['max_translation_mm'])} mm / {_f(ds['max_rotation_deg'])} deg (limits {ds['limits']})"]
+    js = a.get("d8_judged_summary")
+    if ds and js:
+        L += ["", f"- **D8 gate (JUDGED, P-186 (4)): {js['gate']}** over {js['n_handoffs_judged']} judged handoffs in "
+                  f"{js['n_records']} records (not completed, not judged: {js['n_handoffs_not_completed']}); max "
+                  f"{_f(ds['max_translation_mm'])} mm / {_f(ds['max_rotation_deg'])} deg (limits {ds['limits']}); "
+                  f"statuses {ds['statuses']}" + ("; PARTIAL (run INCOMPLETE)" if js.get("partial") else ""),
+              f"- D8 consequence: {js['consequence']}"]
     return L
 
 
@@ -1061,11 +1301,18 @@ def _md_b(rep: dict) -> list[str]:
     if b.get("applicable"):
         L += [f"- starts: {b['n_starts']}; orphans moved {b['orphans_moved_total']}; workers stopped "
               f"{b['workers_stopped_total']}; _interrupted/: {b['interrupted_dir']}",
-              "", "| k | time | head | present | orphans | reconciled | stopped workers | free GB |", "|---|---|---|---|---|---|---|---|"]
+              "", "| k | time | head | present | orphans | reconciled | stopped workers | free GB | frozen paths at "
+                  "start (P-188 D-4 a) |", "|---|---|---|---|---|---|---|---|---|"]
         for st in b["starts"]:
+            fz_ = st.get("frozen_tree", "-")
+            if fz_ == "dirty":
+                fz_ = "dirty: " + "; ".join(st.get("frozen_dirty_paths") or [])
             L.append(f"| {st['k']} | {st['time']} | {str(st['head'])[:10]} | {st['n_present']} | "
                      f"{len(st['orphans'] or [])} | {[r.get('key') for r in st['reconciled'] or []]} | "
-                     f"{len(st['stopped_workers'] or [])} | {_f(st['free_mem_gb'], 2)} |")
+                     f"{len(st['stopped_workers'] or [])} | {_f(st['free_mem_gb'], 2)} | {fz_} |")
+        tn = b.get("starts_tree_notes")
+        L.append(f"- integrity.starts_tree_notes (report only, P-188 D-4 a): "
+                 f"{tn if isinstance(tn, str) else ('; '.join(tn) if tn else 'none (every logged start clean)')}")
         for x in b["interrupted_trials"]:
             L += [f"- interrupted trial **{x['key']}**: record written at start {x['record_start_k']}, ledger line "
                   f"reconciled at start {x['reconciled_at_start']} ({x['ledger_line']}); SHA equal "
@@ -1088,7 +1335,8 @@ def _md_b(rep: dict) -> list[str]:
             L.append(f"- log {f['file']}: start lines {f['start_lines']}; RECORD {len(f['records'])}; exit {f['exit']}; "
                      f"INTERRUPTED {len(f['interrupted'])}; REFUSED {len(f['refused'])}; tracebacks {f['tracebacks']}; "
                      f"complete {f['complete']}")
-        L.append(f"- PILOT_DONE: {lg.get('pilot_done')} ({lg.get('pilot_done_mtime_utc')})")
+        L.append(f"- PILOT_DONE: {lg.get('pilot_done')} ({lg.get('pilot_done_mtime_utc')}); PILOT_DONE alone does "
+                 f"not close the pilot (P-188 O-2): see the run state at the top")
     else:
         L.append(f"- {b.get('note', '')}")
     return L
@@ -1110,10 +1358,15 @@ def _md_c(rep: dict) -> list[str]:
                      f"{_f(r.get('free_mem_gb_start'), 2)} | {_f(la[0], 2) if isinstance(la, (list, tuple)) and la else '-'} | "
                      f"{r.get('start_k', '-')} | {mws} |")
         mr = c["memory_rule_candidates_gb"]
+        sm = (c.get("scored_thresholds") or {}).get("min_free_mem_gb") or {}
+        sd = (c.get("scored_thresholds") or {}).get("min_free_disk_gb") or {}
         L += ["", f"- max peak RSS {_f(c['peak_rss_mb_max'], 0)} MB (P = {_f(mr['P_gb'], 3)} GB); total wall "
-                  f"{_f(c['wall_h_total'], 2)} h; provisional min_free_mem_gb {c['provisional_min_free_mem_gb']}",
-              f"- free-memory rule candidates (brief tier-1 #2): a) **{_f(mr['a'], 1)} GB** (max(2.0, ceil(1.5 P) to "
-              f"0.5 GB)); b) {_f(mr['b'], 2)} GB; c) {mr['c']} GB"]
+                  f"{_f(c['wall_h_total'], 2)} h; this run's min_free_mem_gb {c['provisional_min_free_mem_gb']} "
+                  f"(provisional), min_free_disk_gb {c.get('run_config_min_free_disk_gb')}",
+              f"- **scored min_free_mem_gb (P-186 (2), P-188 MEM a): {_f(mr['a'], 1)} GB** = "
+              f"`c_resources.memory_rule_candidates_gb.a`, max(2.0, 1.5 P) rounded up to 0.5 GB; {sm.get('status')}",
+              f"- superseded candidates (brief tier-1 #2): b) 1.5 P = {_f(mr['b'], 2)} GB; c) {mr['c']} GB",
+              f"- scored min_free_disk_gb (P-189): {sd.get('value_gb')} GB (reference)"]
         if c.get("remaining"):
             L.append(f"- remaining (INFERENCE): {json.dumps(c['remaining'], default=str)}")
     L += _md_mem_waits(c.get("mem_waits"))
@@ -1157,9 +1410,10 @@ def _md_d(rep: dict) -> list[str]:
     L += ["", "## d. Stand contact per carry", ""] + _err(d)
     if "carries" in d:
         hl = d["highlight"]
-        L += [f"- **highlight {hl['edge']}**: executed {hl['n_executed']}, with robot_stand contact "
-              f"{hl['n_robot_stand_contact']}; D33 static {hl['d33_static']}; D33 prior sim {hl['d33_prior_sim']}; "
-              f"planned uses (D33) {hl['planned_uses_D33']}"]
+        L += [f"- **rank-8 carry {hl['edge']} (DISCLOSURE ONLY, not a decision input: excluded from G4 by P-188 G-1 c, "
+              f"a 10 mm carry-only stand gate decided before any D10 record)**: executed {hl['n_executed']}, with "
+              f"robot_stand contact {hl['n_robot_stand_contact']}; D33 static {hl['d33_static']}; D33 prior sim "
+              f"{hl['d33_prior_sim']}; planned uses (D33) {hl['planned_uses_D33']}"]
         for o in hl["occurrences"]:
             L.append(f"  - {o['id']} carry {o['k']} (op {o['op_index']}): executed {o['executed']}, robot_stand "
                      f"{o['robot_stand_total']}, any contact {o['any_contact_total']}")
@@ -1182,14 +1436,29 @@ def _md_e(rep: dict) -> list[str]:
     e = rep.get("e_carry_slip", {})
     L += ["", "## e. Carry slip (D32 carry_slip.analyse_record)", ""] + _err(e)
     if "carries" in e:
-        L += [f"- summary: `{json.dumps(e['summary'])}`; RCA trigger {SLIP_RCA_TRIGGER_MM} mm (D32 PROPOSAL)",
+        sm = e["summary"]
+        L += [f"- post-carry static drift: pre-registered RCA trigger > {SLIP_RCA_TRIGGER_MM} mm (P-187 N-R3-2 A; "
+              f"reported per carry; a trip requires a trace RCA reported with the result before any G4 claim; the "
+              f"verdict is unchanged): **RCA required for {sm.get('n_rca_required')} of {sm['n_carries']} carries**"
+              + "".join(f"; **RCA REQUIRED** {x['id']} carry {x['carry']} ({_f(x['static_after_carry_mm'], 4)} mm)"
+                        for x in sm.get("rca_required_carries", []))
+              + (f"; static drift not computed for {sm['n_static_not_computed']}" if sm.get("n_static_not_computed")
+                 else ""),
+              f"- summary: `{json.dumps(sm)}`",
               f"- D32 reference: `{json.dumps(e.get('d32_reference'), default=str)[:400]}`", "",
-              "| trial | carry | edge | complete | D31 metric mm | end mm | static after carry mm | over trigger | "
-              "P-185 rot deg |", "|---|---|---|---|---|---|---|---|---|"]
+              "| trial | carry | edge | complete | D31 metric mm | end mm | static after carry mm | RCA required "
+              "(> 0.10 mm) | P-185 rot deg |", "|---|---|---|---|---|---|---|---|---|"]
         for r in e["carries"]:
-            L.append(f"| {r['id']} | {r['carry']} | {r['edge']}{' **(HL)**' if r['highlight'] else ''} | {r['complete']} | "
-                     f"{_f(r['d31_mm'])} | {_f(r['end_mm'])} | {_f(r['static_after_carry_mm'], 4)} | "
+            L.append(f"| {r['id']} | {r['carry']} | {r['edge']}{' **(rank 8, disclosure)**' if r['highlight'] else ''} | "
+                     f"{r['complete']} | {_f(r['d31_mm'])} | {_f(r['end_mm'])} | {_f(r['static_after_carry_mm'], 4)} | "
                      f"{r['static_over_rca_trigger']} | {_f(r['p185_rot_deg'])} |")
+        cc = e.get("criteria_carry_report")
+        if isinstance(cc, dict) and "carries" in cc:
+            L.append(f"- criteria.carry_report(): RCA required {cc['n_rca_required']}; trigger {cc['rca_trigger_mm']} "
+                     f"mm; max |drift - D32 static| {_f(cc['max_abs_diff_vs_d32_static_mm'], 6)} mm over "
+                     f"{cc['n_compared_with_d32']} carries")
+        else:
+            L.append(f"- criteria.carry_report(): {cc}")
         if e.get("errors"):
             L.append(f"- errors: {e['errors']}")
     elif "skipped" in e:
@@ -1255,7 +1524,17 @@ def render_md(rep: dict) -> str:
     if s.get("run_state"):
         L.insert(2, f"**Run state: {s['run_state']['state']}** ({s['run_state']['why']})")
         L.insert(3, "")
+        pc = s.get("pilot_closure") or {}
+        if pc.get("closed") is not None:
+            L.insert(3, f"**Pilot closure (P-188 O-2): {'CLOSED' if pc['closed'] else 'NOT CLOSED'}** ({pc['why']}; "
+                        "closing condition: run state COMPLETE; PILOT_DONE alone is not)")
+            L.insert(3, "")
+    L += [f"- run code commit (manifest): {m.get('run_code_commit')}"] if m.get("run_code_commit") else []
     L += [f"- note: {n}" for n in m.get("notes", [])]
+    dec = rep.get("decisions") or {}
+    if dec:
+        L += ["", "Labels follow the recorded decisions (docs/DECISION_LOG.md): "
+              + "; ".join(f"{k} = {v.get('label')} ({v.get('decided_by')})" for k, v in dec.items())]
     for title, fn in _MD_SECTIONS:
         try:
             L += fn(rep)

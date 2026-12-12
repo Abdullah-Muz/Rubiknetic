@@ -545,6 +545,173 @@ def test_memwait_format_of_the_runner_itself(tmp_path):
     assert w["totals"]["low_memory_interrupt_lines"] == 1
 
 
+# ---- labels per the recorded decisions (P-186..P-189); existing JSON keys kept ---------------------------------------
+KEPT_KEYS = (("status", "run_state"), ("c_resources", "peak_rss_mb_max"), ("c_resources", "memory_rule_candidates_gb"),
+             ("c_resources", "provisional_min_free_mem_gb"), ("a_verdict_criteria", "judge_handoff_pose"),
+             ("a_verdict_criteria", "d8_summary_reported_only"), ("a_verdict_criteria", "per_trial"),
+             ("d_stand_contact", "highlight"), ("b_kill_resume", "starts"))
+
+
+def test_existing_json_keys_kept_and_decisions_added(resumed, cli_regress):
+    rep = resumed[0]
+    for sec, key in KEPT_KEYS:
+        assert key in rep[sec], (sec, key)
+    assert "state" in rep["status"]["run_state"] and "a" in rep["c_resources"]["memory_rule_candidates_gb"]
+    assert all("d8_reported_only" in r for r in rep["a_verdict_criteria"]["per_trial"] if r["present"])
+    assert set(rep["decisions"]) == {"d8_handoff_pose", "carry_rca_trigger", "rank8_carry", "pilot_closure",
+                                     "min_free_mem_gb", "min_free_disk_gb"}
+    assert rep["decisions"]["d8_handoff_pose"]["decided_by"] == "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191"
+    for r in (rep, cli_regress):
+        md = RP.render_md(r)
+        assert "REPORTED ONLY" not in md and "not approved" not in md and "D32 PROPOSAL" not in md
+        assert "D8 per-handoff pose: **JUDGED** (P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191)" in md
+
+
+def test_d8_labelled_judged_and_gate_from_values(cli_regress, resumed):
+    a = cli_regress["a_verdict_criteria"]
+    dd = a["d8_decision"]
+    assert dd["label"] == "JUDGED" and dd["judge_handoff_pose_in_loaded_criteria"] is a["judge_handoff_pose"]
+    if a["judge_handoff_pose"] is None:                              # the pilot's code (e3fa63b)
+        assert dd["verdict_includes_d8"] is False and "does not judge D8" in dd["how_to_read"]
+    assert "e3fa63b" in dd["pilot_code"] and "UNSCORED" in dd["pilot_code"]
+    js = a["d8_judged_summary"]
+    n = sum(len(r["d8_reported_only"]["handoffs"]) for r in a["per_trial"])
+    assert js["gate"] == "PASS" and js["n_handoffs_judged"] == n > 0 and js["n_handoffs_not_completed"] == 0
+    for r in a["per_trial"]:
+        assert r["d8_judged"]["selection_note"].startswith("clean tour: every completed handoff")
+    v = resumed[0]["a_verdict_criteria"]
+    assert "UNSCORED smoke verdict" in v["verdict_note"]
+    assert "UNSCORED smoke verdict" in RP.render_md(resumed[0])
+    tf2 = {r["id"]: r for r in v["per_trial"]}["D10/s28131"]["d8_judged"]
+    assert "TF2: the completed handoffs before the fault op are judged (P-188 D-2 a, P-191)" == tf2["selection_note"]
+
+
+def _h(k, status, incomplete=False):
+    return {"k": k, "status": status, "reasons": ["handoff incomplete in the trace (close or settle phase missing)"]
+            if incomplete else []}
+
+
+@pytest.mark.parametrize("hs,errors,gate,n", [
+    ([_h(1, "PASS"), _h(2, "PASS")], [], "PASS", 2),
+    ([_h(1, "PASS"), _h(2, "FAIL"), _h(3, "NOT_CHECKABLE")], [], "FAIL", 3),
+    ([_h(1, "PASS"), _h(2, "NOT_CHECKABLE")], [], "NOT_CHECKABLE", 2),
+    ([_h(1, "PASS"), _h(2, "NOT_CHECKABLE", incomplete=True)], [], "PASS", 1),   # stopped inside: not completed
+    ([_h(1, "PASS")], ["handoff 1 (receiver B) does not match the ops list"], "NOT_CHECKABLE", 1),
+    ([], [], "NO_HANDOFF", 0)])
+def test_d8_judged_units(hs, errors, gate, n):
+    j = RP.d8_judged({"handoffs": hs, "errors": errors, "clean_rule": "x"}, {"fault": None})
+    assert j["gate"] == gate and j["n_judged"] == n and j["n_not_completed"] == len(hs) - n
+    assert "N-R3-1 b" in RP.d8_judged({"handoffs": []}, {"fault": {"id": "TF1"}})["selection_note"]
+
+
+def test_pilot_closure_rule(partial, resumed, cli_regress):
+    assert partial[0]["status"]["pilot_closure"]["closed"] is False
+    assert resumed[0]["status"]["pilot_closure"]["closed"] is True
+    assert cli_regress["status"]["pilot_closure"]["closed"] is None
+    pc = RP.pilot_closure({"state": "INCOMPLETE", "why": "5 of 6", "pilot_done": True})
+    assert pc["closed"] is False and "PILOT_DONE alone does not close the pilot" in pc["why"]
+    assert pc["decided_by"] == "P-188 O-2"
+    assert "**Pilot closure (P-188 O-2): NOT CLOSED**" in RP.render_md(partial[0])
+    assert "**Pilot closure (P-188 O-2): CLOSED**" in RP.render_md(resumed[0])
+
+
+def test_scored_memory_and_disk_labels(partial, resumed):
+    for rep, final in ((resumed[0], True), (partial[0], False)):
+        c = rep["c_resources"]
+        sm, sd = c["scored_thresholds"]["min_free_mem_gb"], c["scored_thresholds"]["min_free_disk_gb"]
+        assert sm["value_gb"] == c["memory_rule_candidates_gb"]["a"] and sm["P_gb"] == c["memory_rule_candidates_gb"]["P_gb"]
+        assert sm["decided_by"] == "P-186 (2); P-188 MEM a"
+        assert sm["superseded_candidates_gb"] == {"b": c["memory_rule_candidates_gb"]["b"], "c": 4.0}
+        assert sm["status"].startswith("run state COMPLETE") is final
+        assert ("not the value to record" in sm["status"]) is not final
+        assert sd["value_gb"] == 5.0 and sd["decided_by"] == "P-189"
+        md = RP.render_md(rep)
+        assert "scored min_free_mem_gb (P-186 (2), P-188 MEM a)" in md and "superseded candidates" in md
+        assert "scored min_free_disk_gb (P-189): 5.0 GB" in md
+    assert "superseded" in RP.memory_rule(1500)["rule_text"] and "ceil(1.5 P) to" not in RP.memory_rule(1500)["rule_text"]
+
+
+def test_rank8_contacts_are_disclosure_only(cli_regress):
+    hl = cli_regress["d_stand_contact"]["highlight"]
+    assert hl["role"].startswith("disclosure only") and hl["decision"]["decided_by"] == "P-188 G-1 c"
+    assert "DISCLOSURE ONLY, not a decision input" in RP.render_md(cli_regress)
+
+
+@NEEDS_XML
+def test_rca_trigger_labelled_p187(cli_regress, cli_fault):
+    for rep in (cli_regress, cli_fault):
+        e = rep["e_carry_slip"]
+        assert e["rca_trigger_mm (D32 PROPOSAL, not approved)"] == 0.10                 # old key kept, same value
+        assert e["rca_trigger"]["decided_by"] == "P-187 N-R3-2 A" and e["rca_trigger"]["trigger_mm"] == 0.10
+        assert all(c["rca_required"] == c["static_over_rca_trigger"] for c in e["carries"])
+        assert e["summary"]["n_rca_required"] == e["summary"]["n_static_over_trigger"]
+        if not hasattr(RP.mod("criteria"), "carry_report"):
+            assert e["criteria_carry_report"] == RP.CARRY_REPORT_ABSENT
+        assert "pre-registered RCA trigger > 0.1 mm (P-187 N-R3-2 A" in RP.render_md(rep)
+
+
+def _branch_module(path: str, name: str):
+    """A module of branch g4-prereview-fixes (git show; executed as a separate module; nothing checked out)."""
+    try:
+        src = RP._git_ro("show", f"g4-prereview-fixes:{path}")
+    except Exception:  # noqa: BLE001
+        return None
+    m = types.ModuleType(name)
+    m.__file__ = str(REPO / path)
+    sys.modules[name] = m
+    exec(compile(src, str(REPO / path), "exec"), m.__dict__)
+    return m
+
+
+@NEEDS_XML
+def test_criteria_carry_report_of_the_branch_agrees_with_d32(cli_regress):
+    """Forward compatibility: with the branch's criteria.carry_report (P-187 N-R3-2 A), section e's extra table is
+    filled, and its post-carry static drift equals D32's static_after_carry for the same carries."""
+    Cb = _branch_module("experiments/E9_scored_g4/criteria.py", "d36_criteria_branch")
+    if Cb is None or not hasattr(Cb, "carry_report"):
+        pytest.skip("branch g4-prereview-fixes criteria.carry_report not available")
+    ctx = RP.discover(P185 / "regress")
+    rows = cli_regress["e_carry_slip"]["carries"]
+    cc = RP.criteria_carry_report(RP.records(ctx), Cb, rows)
+    n_static = sum(RP._num(r["static_after_carry_mm"]) for r in rows)
+    assert cc["rca_trigger_mm"] == 0.10 and cc["n_compared_with_d32"] == n_static > 0
+    assert cc["max_abs_diff_vs_d32_static_mm"] < 1e-9
+    assert cc["n_rca_required"] == cli_regress["e_carry_slip"]["summary"]["n_rca_required"]
+
+
+def test_frozen_porcelain_read_when_present(resumed, fixture_root, monkeypatch):
+    """The pilot's runner writes no frozen_porcelain: every start shows 'absent (older runner)'. A STARTS file with the
+    key (runner P-188 D-4 a, branch g4-prereview-fixes) shows each start's dirty paths."""
+    b = resumed[0]["b_kill_resume"]
+    assert [s["frozen_porcelain"] for s in b["starts"]] == [RP.FROZEN_PORCELAIN_ABSENT] * 2
+    assert "absent (older runner)" in RP.render_md(resumed[0])
+    if not hasattr(RP.mod("integrity"), "starts_tree_notes"):
+        assert b["starts_tree_notes"] == "absent (integrity.py before P-188 D-4 a)"
+    assert RP.frozen_porcelain_of({"frozen_porcelain": []})["frozen_tree"] == "clean"
+    assert RP.frozen_porcelain_of({"frozen_porcelain": None})["frozen_tree"] == "not read (check_git off)"
+    # a copy of the resumed folder whose STARTS lines carry the key (the pilot folder is never touched)
+    src_root = fixture_root                                          # build_fixture's root (resumed, complete)
+    assert (src_root / "run" / "results" / "MANIFEST.json").exists()
+    root = fixture_root / "porcelain_copy"
+    for sub in ("run", "logs"):
+        shutil.copytree(src_root / sub, root / sub)
+    shutil.copy2(src_root / "trials.json", root / "trials.json")
+    out = root / "run" / "results"
+    lines = [json.loads(x) for x in (out / "STARTS.txt").read_text(encoding="utf-8").splitlines() if x.strip()]
+    lines[0]["frozen_porcelain"], lines[1]["frozen_porcelain"] = [], [" M experiments/E9_scored_g4/criteria.py"]
+    (out / "STARTS.txt").write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in lines), encoding="utf-8")
+    monkeypatch.setattr(RP.mod("integrity"), "starts_tree_notes", lambda starts: [f"note {s['k']}" for s in starts],
+                        raising=False)
+    rep = RP.build_report(out, name="_test_porcelain", ledger=False, carry_slip=False)
+    assert _no_errors(rep) == []
+    st = rep["b_kill_resume"]["starts"]
+    assert [s["frozen_tree"] for s in st] == ["clean", "dirty"]
+    assert st[1]["frozen_dirty_paths"] == [" M experiments/E9_scored_g4/criteria.py"]
+    assert rep["b_kill_resume"]["starts_tree_notes"] == ["note 1", "note 2"]       # integrity's own, when present
+    md = RP.render_md(rep)
+    assert "dirty:  M experiments/E9_scored_g4/criteria.py" in md and "| clean |" in md
+
+
 def test_live_pilot_partial_read_only():
     """The live D10 pilot folder, if it exists: the report runs on whatever is there and creates nothing in it."""
     res = RP.DEFAULT_SOURCE
@@ -557,6 +724,8 @@ def test_live_pilot_partial_read_only():
     assert rep["status"]["n_trials"] == 6
     assert rep["status"]["run_state"]["state"] in ("INCOMPLETE", "COMPLETE")
     assert "error" not in rep["c_resources"].get("mem_waits", {})
+    assert rep["status"]["pilot_closure"]["closed"] is (rep["status"]["run_state"]["state"] == "COMPLETE")
+    assert all(s["frozen_porcelain"] == RP.FROZEN_PORCELAIN_ABSENT for s in rep["b_kill_resume"]["starts"])
 
 
 def test_no_mujoco_imported():
