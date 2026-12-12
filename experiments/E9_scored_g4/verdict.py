@@ -12,9 +12,19 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      with the pre-registered 0.10 mm post-carry static-drift RCA trigger; the verdict status does not depend on it).
   3. criteria.aggregate(entries, integrity_problems, n_starts, excluded, compile_failures, n_draws): INVALID when
      integrity found any problem; INCOMPLETE / NOT PASSED (after MAX_STARTS starts) when a record is missing; PASS when
-     every judged trial passes (zero tolerance); NOT PASSED otherwise.
-  4. §5.6 / §7.6: a supplied selfcheck result (selfcheck.py rerun output) for this manifest that is not identical
-     makes the run INVALID.
+     every judged trial passes (zero tolerance); NOT PASSED otherwise. A failing judged scored record while records are
+     missing (review 1 NR1) is shown first in the report; its status follows criteria.FAILED_WHILE_INCOMPLETE_RULE
+     (None: undecided, INCOMPLETE and listed as unresolved).
+  4. §5.6 / §7.6 (addendum R3-60, review 1 NB3): EVERY selfcheck.py rerun attempt in the registered folder
+     RESULTS_DIR/../selfcheck_runs (selfcheck_dir; fixed by the results folder, not chosen by the operator) is read
+     for this manifest. A non-identical result, or a folder that does not reconcile with its hash-chained log
+     SELFCHECK_RUNS.txt (a deleted, added or edited result, an unlogged file, a broken chain), makes the run INVALID
+     and clears the selfcheck input (P-188 X-2 b: INVALID, not pending; final when nothing else is open). A registered
+     re-run key without an identical result keeps the input pending (PROVISIONAL). A started attempt without a result
+     is reported. Files given with --selfcheck are a cross-check only (matched by SHA-256 against the logged results;
+     never a verdict input). Residual (stated, not closed here): deleting the LAST attempt wholesale (its log lines,
+     result file and attempt folder) leaves a valid shorter chain; committing SELFCHECK_RUNS.txt after each attempt,
+     as STARTS.txt / LEDGER.txt are committed (§7.3), anchors it outside the folder.
   5. (scored) the registered list's rules are checked again (scored_list.py, pre-review B4): a broken rule makes the
      run INVALID; an undecided rule parameter keeps the verdict pending.
   6. Every unresolved item is reported: criteria.py's TBD constants (criteria.unresolved()) and the inputs this driver
@@ -35,7 +45,8 @@ existing name is never overwritten, and there is no "latest" file that would be.
 Usage (WSL, repo root):
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode smoke --trials TRIALS_FILE
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode scored [--trials FILE] [--excluded N
-         --compile-failures N] [--selfcheck SELFCHECK.json ...]
+         --compile-failures N] [--selfcheck SELFCHECK.json ...]   (--excluded/--compile-failures/--selfcheck: cross-
+         checks only)
 Exit codes: 0 PASS, 1 NOT PASSED / INCOMPLETE, 4 INVALID / RERUN_REQUIRED.
 """
 from __future__ import annotations
@@ -61,14 +72,22 @@ SL = importlib.import_module("experiments.E9_scored_g4.scored_list")
 SCORED_TRIALS_FILE = HERE / "scored_trials.json"   # run.py's registered scored list (written at the freeze; not yet)
 SELFCHECK_KIND = "G4 selfcheck rerun (draft §7.6)"   # selfcheck.py's result "kind"
 SELFCHECK_MODE = "full"                             # §7.6: whole arrays bitwise equal (not a prefix)
+# §7.6 / addendum R3-60 / review 1 NB3: the registered folder of the re-runs, fixed by the results folder (never chosen
+# by the operator), its append-only hash-chained log, and the names selfcheck.py writes there (selfcheck.py imports
+# these; this module never imports selfcheck.py or run.py)
+SELFCHECK_DIRNAME = "selfcheck_runs"                # RESULTS_DIR/../selfcheck_runs, beside verdict_runs
+SELFCHECK_LOG = "SELFCHECK_RUNS.txt"
+SELFCHECK_EVENTS = ("start", "result")
 
 # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
 # (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py constants decided by
 # P-187: STORED_PASS_RULE "invalid_if_present", FAILURE_REASON_TABLE = FRP Q2's table.)
 UNRESOLVED_INPUTS = {
     "selfcheck": "§7.6 reproducibility re-run: cleared when the registered list names its re-run trials "
-                 "(selfcheck_rerun; scored_list R9, brief #12) and an identical full-mode selfcheck result for this "
-                 "manifest is supplied (--selfcheck) for every one of them",
+                 "(selfcheck_rerun; scored_list R9, brief #12) and the registered folder RESULTS_DIR/../selfcheck_runs "
+                 "holds an identical full-mode selfcheck result for this manifest for every one of them; also cleared "
+                 "when a result there is not identical or the folder does not reconcile (the run is then INVALID, "
+                 "P-188 X-2 b)",
     "plan_counts": "§3.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by "
                    "the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when "
                    "--excluded / --compile-failures are given (a cross-check only), they equal the derived counts",
@@ -134,29 +153,171 @@ def entries(out: Path, manifest: dict, recs: dict, mode: str) -> list[dict]:
     return ents
 
 
-def selfcheck_findings(paths: list[Path], manifest_sha: str) -> tuple[list[str], list[dict], list[str]]:
-    """(problems making the run INVALID, accepted results, notes on ignored files)."""
-    probs, ok, notes = [], [], []
+def selfcheck_dir(results: Path) -> Path:
+    """The registered folder of the §7.6 re-runs of a results folder: RESULTS_DIR/../selfcheck_runs."""
+    return Path(results).resolve().parent / SELFCHECK_DIRNAME
+
+
+def selfcheck_attempt_dir_name(attempt: int) -> str:
+    return f"attempt_{attempt:04d}"
+
+
+def selfcheck_result_name(attempt: int, key: str) -> str:
+    exp, _, tid = str(key).partition("/")
+    return f"SELFCHECK_{attempt:04d}_{exp}_{tid}.json"
+
+
+def _sha_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def read_selfcheck_log(d: Path) -> tuple[list[dict], list[str]]:
+    """(the log lines, problems) of d/SELFCHECK_RUNS.txt, read-only. Each line must parse, carry n = its line number
+    and prev_sha256 = SHA-256 of the file bytes before it (hash chain); "start" lines number the attempts 1, 2, ...;
+    a "result" line names an earlier start of the same attempt, key and manifest, at most one per attempt. An absent
+    log is an empty one."""
+    p = Path(d) / SELFCHECK_LOG
+    if not p.is_file():
+        return [], []
+    data = p.read_bytes()
+    probs, lines, starts, done = [], [], {}, set()
+    if data and not data.endswith(b"\n"):
+        probs.append(f"{SELFCHECK_LOG}: the last line is not terminated")
+    pos = 0
+    for i, raw in enumerate(data.split(b"\n")[:-1] if data.endswith(b"\n") else data.split(b"\n")):
+        prev, pos = _sha_bytes(data[:pos]), pos + len(raw) + 1
+        try:
+            x = json.loads(raw)
+        except ValueError:
+            x = None
+        if not isinstance(x, dict):
+            probs.append(f"{SELFCHECK_LOG} line {i + 1} does not parse")
+            continue
+        lines.append(x)
+        if x.get("n") != i + 1:
+            probs.append(f"{SELFCHECK_LOG} line {i + 1}: n = {x.get('n')!r}")
+        if x.get("prev_sha256") != prev:
+            probs.append(f"{SELFCHECK_LOG} line {i + 1}: hash chain broken (prev_sha256 differs from the file before "
+                         "it)")
+        ev, att = x.get("event"), x.get("attempt")
+        if ev == "start":
+            if att != len(starts) + 1:
+                probs.append(f"{SELFCHECK_LOG} line {i + 1}: start of attempt {att!r}, expected {len(starts) + 1}")
+            starts[att] = x
+        elif ev == "result":
+            s = starts.get(att)
+            if s is None:
+                probs.append(f"{SELFCHECK_LOG} line {i + 1}: result of attempt {att!r} that was never started")
+            elif (s.get("key"), s.get("manifest_sha256")) != (x.get("key"), x.get("manifest_sha256")):
+                probs.append(f"{SELFCHECK_LOG} line {i + 1}: result of attempt {att} names another key or manifest "
+                             "than its start")
+            if att in done:
+                probs.append(f"{SELFCHECK_LOG} line {i + 1}: a second result of attempt {att!r}")
+            done.add(att)
+        else:
+            probs.append(f"{SELFCHECK_LOG} line {i + 1}: event {ev!r} not in {SELFCHECK_EVENTS}")
+    return lines, probs
+
+
+def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
+    """Every §7.6 attempt in the registered folder (read-only). Returns {"folder", "attempts" (this manifest's
+    results: attempt, key, identical, file), "aborted" (this manifest's starts without a result; reported),
+    "folder_problems" (the folder does not reconcile with its log: hash chain, a deleted, added or edited result file, a
+    file or folder the log does not name, a missing attempt folder), "nonidentical" (this manifest's non-identical
+    results), "problems" (both: each makes the run INVALID, §5.6 / §7.6, P-188 X-2 b)}."""
+    d = selfcheck_dir(results)
+    out = {"folder": str(d), "attempts": [], "aborted": [], "folder_problems": [], "nonidentical": [], "problems": []}
+    if not d.is_dir():
+        return out
+    lines, probs = read_selfcheck_log(d)
+    probs = [f"§7.6 selfcheck folder {d}: {p}" for p in probs]
+    allowed, results_of = {SELFCHECK_LOG}, {}
+    for x in lines:
+        att, key = x.get("attempt"), x.get("key")
+        if not isinstance(att, int) or isinstance(att, bool):
+            continue                                 # read_selfcheck_log reported it
+        if x.get("event") == "start":
+            allowed.add(selfcheck_attempt_dir_name(att))
+            if not (d / selfcheck_attempt_dir_name(att)).is_dir():
+                probs.append(f"§7.6 selfcheck folder {d}: attempt folder {selfcheck_attempt_dir_name(att)} missing")
+            continue
+        if x.get("event") != "result":
+            continue
+        name = x.get("file")
+        if name != selfcheck_result_name(att, key):
+            probs.append(f"§7.6 selfcheck folder {d}: attempt {att} names result file {name!r}, expected "
+                         f"{selfcheck_result_name(att, key)!r}")
+            continue
+        allowed.add(name)
+        fp = d / name
+        if not fp.is_file():
+            probs.append(f"§7.6 selfcheck folder {d}: logged result {name} is missing")
+            continue
+        data = fp.read_bytes()
+        if _sha_bytes(data) != x.get("file_sha256"):
+            probs.append(f"§7.6 selfcheck folder {d}: result {name} differs from its logged SHA-256")
+            continue
+        try:                                         # explicit type checks, no assert (python -O strips asserts)
+            s = json.loads(data)
+        except ValueError:
+            s = None
+        want = {"kind": SELFCHECK_KIND, "manifest_sha256": x.get("manifest_sha256"), "key": key, "attempt": att,
+                "comparison_mode": SELFCHECK_MODE, "identical": x.get("identical")}
+        bad = [k for k, v in want.items() if not isinstance(s, dict) or s.get(k) != v]
+        if bad or not isinstance(x.get("identical"), bool):
+            probs.append(f"§7.6 selfcheck folder {d}: result {name} does not match its log line ({bad})")
+            continue
+        results_of[att] = {"attempt": att, "key": key, "identical": x["identical"], "file": str(fp),
+                           "manifest_sha256": x.get("manifest_sha256")}
+    for e in sorted(d.iterdir()):
+        if e.name not in allowed:
+            probs.append(f"§7.6 selfcheck folder {d}: {e.name} is not named by {SELFCHECK_LOG} (unlogged)")
+    for x in lines:
+        if x.get("event") != "start" or x.get("manifest_sha256") != manifest_sha or manifest_sha is None:
+            continue
+        r = results_of.get(x.get("attempt"))
+        if r is None:
+            out["aborted"].append({"attempt": x.get("attempt"), "key": x.get("key"), "time": x.get("time")})
+            continue
+        out["attempts"].append({k: r[k] for k in ("attempt", "key", "identical", "file")})
+        if not r["identical"]:
+            out["nonidentical"].append(f"§7.6 reproducibility re-run of {r['key']} (attempt {r['attempt']}) is not "
+                                       f"bitwise identical ({r['file']})")
+    out["folder_problems"] = probs
+    out["problems"] = probs + out["nonidentical"]
+    return out
+
+
+def selfcheck_cross_check(paths: list[Path], manifest_sha: str | None, runs: dict) -> list[str]:
+    """--selfcheck files are a cross-check only (review 1 NB3): reported, never a verdict input. Each is matched by
+    SHA-256 against the results logged in the registered folder."""
+    logged = {}
+    for a in runs.get("attempts", []):
+        try:
+            logged[_sha_bytes(Path(a["file"]).read_bytes())] = a["attempt"]
+        except OSError:
+            pass
+    notes = []
     for p in paths:
         try:                                     # explicit type check, no assert (python -O strips asserts)
-            s = json.loads(Path(p).read_text(encoding="utf-8"))
+            raw = Path(p).read_bytes()
+            s = json.loads(raw)
         except (OSError, ValueError):
-            s = None
+            raw, s = None, None
         if not isinstance(s, dict):
             notes.append(f"selfcheck file {p} unreadable: ignored")
-            continue
-        if s.get("kind") != SELFCHECK_KIND:
+        elif s.get("kind") != SELFCHECK_KIND:
             notes.append(f"selfcheck file {p}: not a selfcheck rerun result: ignored")
         elif s.get("manifest_sha256") != manifest_sha:
             notes.append(f"selfcheck file {p}: for another manifest: ignored")
-        elif s.get("comparison_mode") != SELFCHECK_MODE:
-            notes.append(f"selfcheck file {p}: comparison mode {s.get('comparison_mode')!r}, §7.6 needs "
-                         f"{SELFCHECK_MODE!r}: ignored")
+        elif _sha_bytes(raw) in logged:
+            notes.append(f"selfcheck file {p}: cross-check agrees, it is logged attempt {logged[_sha_bytes(raw)]} "
+                         f"of the registered folder")
         else:
-            ok.append({"file": str(p), "key": s.get("key"), "identical": s.get("identical") is True})
-            if s.get("identical") is not True:
-                probs.append(f"§7.6 reproducibility re-run of {s.get('key')} is not bitwise identical ({p})")
-    return probs, ok, notes
+            notes.append(f"selfcheck file {p} (key {s.get('key')}, identical {s.get('identical')}): NOT a result "
+                         f"logged in the registered folder {runs.get('folder')}: not used (cross-check only, §7.6 / "
+                         "R3-60)")
+    return notes
 
 
 def _registered_doc(trials_file: Path | None, registered) -> dict | None:
@@ -184,18 +345,21 @@ def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict 
         pending["list_rules"] = UNRESOLVED_INPUTS["list_rules"] + "; undecided: " + "; ".join(und)
     elif reg_doc is None:
         pending["list_rules"] = UNRESOLVED_INPUTS["list_rules"] + "; the registered list document was not given"
-    # §7.6 selfcheck coverage of the registered re-run trials
+    # §7.6 selfcheck coverage of the registered re-run trials. sc_ok: this manifest's results in the registered folder
+    # (selfcheck_runs_findings "attempts"); sc_probs: its non-identical results and folder problems (INVALID).
     keys = SL.rerun_keys(reg_doc)
     identical = {str(x["key"]) for x in sc_ok if x["identical"]}
     if mode == "scored" and keys and rules.get("rerun_seeds") is not None:
         missing = [k for k in keys if k not in identical]
-        if not missing and not sc_probs:
+        if sc_probs:                             # P-188 X-2 b: a non-identical result is INVALID, not pending (NB3)
+            pending.pop("selfcheck")
+        elif not missing:
             pending.pop("selfcheck")
         else:
-            pending["selfcheck"] = (f"§7.6: no identical selfcheck result for the registered re-run trials "
-                                    f"{missing}" + ("; a supplied result is not identical" if sc_probs else ""))
+            pending["selfcheck"] = (f"§7.6: no identical selfcheck result in the registered folder for the registered "
+                                    f"re-run trials {missing}")
     elif sc_ok:
-        pending["selfcheck"] = (f"§7.6: results supplied for {sorted(identical)}, but the re-run trials are not "
+        pending["selfcheck"] = (f"§7.6: results logged for {sorted(identical)}, but the re-run trials are not "
                                 "registered (selfcheck_rerun / rerun_seeds, brief #12)")
     # D6 plan counts (P-183 D6; P-187 N-R3-8 a: from the manifest, the command line is a cross-check only)
     counts = {"excluded": excluded, "compile_failures": compile_failures, "source": rules.get("d6_count_source")}
@@ -271,7 +435,9 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     n_skipped = len(manifest.get("skipped_draws") or []) if manifest else None
     n_draws = len(manifest.get("trials", [])) + n_skipped if manifest else None
     integ_probs = list(p1) if s1 == "INVALID" else []
-    sc_probs, sc_ok, sc_notes = selfcheck_findings(list(selfchecks or []), manifest_sha)
+    runs = selfcheck_runs_findings(out, manifest_sha)            # §7.6 / R3-60: every attempt in the registered folder
+    sc_probs, sc_ok = runs["problems"], runs["attempts"]
+    sc_notes = selfcheck_cross_check(list(selfchecks or []), manifest_sha, runs)   # --selfcheck: cross-check only
     reg_doc = _registered_doc(trials_file, registered)
     list_probs = []
     if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
@@ -291,13 +457,15 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     if counts.get("cross_check") is not None:                   # N-R3-8 a: command-line counts, a cross-check only
         res["plans"]["cli_cross_check"] = "agrees" if counts["cross_check"] else "differs"
     if counts.get("d6_total") is not None:                      # P-187 #13 a: "separate" reasons (no_eligible_fault_op)
-        res["plans"]["separate"] = counts["separate"]           # count toward the 5 % total as their own count; their
-        res["plans"]["d6_total"] = counts["d6_total"]           # D6 sub-count is OPEN (X-1)
+        res["plans"]["separate"] = counts["separate"]           # count toward the 5 % total as their own count (X-1
+        res["plans"]["d6_total"] = counts["d6_total"]           # decided by P-188 X-1 a, scored_list.py)
         if n_draws:
             fr = counts["d6_total"] / n_draws
             res["plans"].update(fraction=fr, above_stop_fraction=fr > C.EXCLUSION_STOP_FRACTION,
                                 fraction_basis="d6_total = excluded + compile failures + separate")
-    res["selfcheck"] = {"accepted": sc_ok, "ignored": sc_notes, "registered": SL.rerun_keys(reg_doc)}
+    res["selfcheck"] = {"folder": runs["folder"], "attempts": sc_ok, "aborted": runs["aborted"],
+                        "nonidentical": runs["nonidentical"], "folder_problems": runs["folder_problems"],
+                        "cross_check": sc_notes, "registered": SL.rerun_keys(reg_doc)}
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
@@ -319,8 +487,22 @@ def report(res: dict) -> str:
              f"- run.py FROZEN: {res.get('runner_frozen')}; final: {res.get('final')}"
              + (f" ({res['final_note']})" if res.get("final_note") else ""),
              f"- integrity: {res['integrity']['status'] or 'holds (criteria decide)'}; starts: {res.get('n_starts')}"]
+    fwi = res.get("failed_while_incomplete")
+    if fwi:                                          # review 1 NR1: shown first, whatever the rule says
+        lines += ["", f"**FAILED SCORED RECORD(S) WHILE TRIALS LACK A RECORD (review 1 NR1):** {len(fwi['failed'])} "
+                      f"judged scored record(s) fail ({', '.join(fwi['failed'][:10])}) while {len(fwi['missing'])} "
+                      f"trial(s) have no record; PASS is no longer reachable. {fwi['note']}."]
     if res.get("problems"):
         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
+    sc = res.get("selfcheck")
+    if isinstance(sc, dict) and "folder" in sc:
+        lines += ["", f"§7.6 re-runs (registered folder {sc['folder']}; every attempt for this manifest is read):"]
+        lines += [f"- attempt {a['attempt']}: {a['key']} {'identical' if a['identical'] else '**NOT IDENTICAL**'}"
+                  for a in sc.get("attempts", [])] or ["- no result for this manifest"]
+        lines += [f"- **attempt {a['attempt']}: {a['key']} started {a.get('time')} and has no result** (aborted; "
+                  "reported)" for a in sc.get("aborted", [])]
+        lines += [f"- **folder does not reconcile:** {p}" for p in sc.get("folder_problems", [])]
+        lines += [f"- --selfcheck (cross-check only): {n}" for n in sc.get("cross_check", [])]
     if "starts_tree_notes" in res:
         lines += ["", "Frozen-path git status per start (P-188 D-4 a; reported only, never changes the status):"]
         lines += ([f"- {n}" for n in res["starts_tree_notes"]]
@@ -339,7 +521,6 @@ def report(res: dict) -> str:
                   f"- fault blocks: {res.get('fault_blocks_note')}",
                   f"- plans: {json.dumps(res.get('plans', {}), sort_keys=True)}",
                   f"- throughput (G4-7, reported): {json.dumps({k: v for k, v in res.get('throughput (G4-7, reported)', {}).items() if k != 'wall_s'})}",
-                  f"- selfcheck (§7.6): {json.dumps(res.get('selfcheck', {}), sort_keys=True)}",
                   "", "| per-turn maximum (G4-1) | value |", "|---|---|"]
         lines += [f"| {k} | {_fmt(v)} |" for k, v in res.get("per_turn_max (G4-1)", {}).items()]
         ph = res.get("per_handoff (G4-1)", {})
@@ -387,7 +568,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan-root", type=Path, default=REPO)
     ap.add_argument("--excluded", type=int, help="cross-check only: the counts come from the manifest (N-R3-8 a)")
     ap.add_argument("--compile-failures", type=int, help="cross-check only (with --excluded; N-R3-8 a)")
-    ap.add_argument("--selfcheck", type=Path, nargs="*", default=[], help="selfcheck.py rerun result files (§7.6)")
+    ap.add_argument("--selfcheck", type=Path, nargs="*", default=[],
+                    help="cross-check only: selfcheck.py rerun result files, matched against the registered folder "
+                         "RESULTS_DIR/../selfcheck_runs, which the verdict reads in full (§7.6, R3-60)")
     a = ap.parse_args(argv)
     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
     if trials is None:

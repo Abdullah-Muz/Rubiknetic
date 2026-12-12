@@ -320,23 +320,90 @@ def test_smoke_rerun_records_but_does_not_refuse_a_code_difference(tmp_path):
 def test_scored_rerun_refused_without_the_approved_worker_marker(tmp_path):
     out = _run(tmp_path, mode="scored")
     with pytest.raises(S.Refused, match="runner worker"):
-        _rerun(out, tmp_path / "scratch", key=("G4-1", "tour_s1"))
+        _rerun(out, None, key=("G4-1", "tour_s1"))
     with pytest.raises(S.Refused, match="frozen commit"):
-        _rerun(out, tmp_path / "scratch", key=("G4-1", "tour_s1"), as_runner_worker=True,
+        _rerun(out, None, key=("G4-1", "tour_s1"), as_runner_worker=True,
                git=_git("experiments/D28_g4_planner/seq_tour.py"))
-    assert not (tmp_path / "scratch").exists()
+    assert not S.V.selfcheck_dir(out).exists()                      # a refusal writes nothing, logs no attempt
 
 
-def test_scored_rerun_in_a_spawned_worker_with_the_scratch_marker(tmp_path):
+def test_scored_rerun_refuses_a_scratch_folder(tmp_path):
+    """§7.6 / R3-60 / review 1 NB3: a scored re-run cannot choose where its result goes."""
     out = _run(tmp_path, mode="scored")
-    scratch = tmp_path / "scratch"
-    res = _rerun(out, scratch, key=("G4-1", "tour_s2"), as_runner_worker=True, in_process=False)
+    with pytest.raises(S.Refused, match="registered folder"):
+        _rerun(out, tmp_path / "scratch", key=("G4-1", "tour_s1"), as_runner_worker=True)
+    assert not (tmp_path / "scratch").exists() and not S.V.selfcheck_dir(out).exists()
+
+
+def test_scored_rerun_in_a_spawned_worker_with_the_attempt_folder_marker(tmp_path):
+    out = _run(tmp_path, mode="scored")
+    before = _snapshot(out)
+    res = _rerun(out, None, key=("G4-1", "tour_s2"), as_runner_worker=True, in_process=False)
+    d = S.V.selfcheck_dir(out)
+    att = d / "attempt_0001"
     assert res["identical"] and res["worker_marker_set"] and res["scored_seeds_passed"] == [2]
-    rec = json.loads(R.record_path(scratch, ("G4-1", "tour_s2")).read_text())
-    assert rec["worker_env_mark"] == str(scratch.resolve()) and rec["scored_seeds_seen"] == [2]
+    assert res["attempt"] == 1 and res["registered_folder"] == str(d) and res["scratch"] == str(att)
+    rec = json.loads(R.record_path(att, ("G4-1", "tour_s2")).read_text())
+    assert rec["worker_env_mark"] == str(att.resolve()) and rec["scored_seeds_seen"] == [2]
     assert rec["start_k"] == 0 and rec["scored"] is True
     assert R.RUNNER_ENV not in os.environ
     assert res["n_record_differences"] == 2                         # marker and seed list: reported, not judged
+    assert _snapshot(out) == before                                 # the results folder is untouched
+    kept = Path(res["file"])
+    assert kept == d / "SELFCHECK_0001_G4-1_tour_s2.json" and json.loads(kept.read_text())["identical"] is True
+
+
+def test_registered_log_is_append_only_and_hash_chained(tmp_path):
+    out = _run(tmp_path, mode="scored")
+    kw = dict(as_runner_worker=True)
+    _rerun(out, None, key=("G4-1", "tour_s1"), **kw)
+    _rerun(out, None, key=("G4-1", "tour_s2"), executor=OneBitExec, **kw)
+    d = S.V.selfcheck_dir(out)
+    data = (d / S.V.SELFCHECK_LOG).read_bytes()
+    lines = [json.loads(x) for x in data.splitlines()]
+    assert [(x["n"], x["event"], x["attempt"], x["key"]) for x in lines] == [
+        (1, "start", 1, "G4-1/tour_s1"), (2, "result", 1, "G4-1/tour_s1"),
+        (3, "start", 2, "G4-1/tour_s2"), (4, "result", 2, "G4-1/tour_s2")]
+    pos = 0
+    for raw, x in zip(data.split(b"\n"), lines):                    # prev_sha256 = SHA-256 of the file before the line
+        assert x["prev_sha256"] == hashlib.sha256(data[:pos]).hexdigest()
+        pos += len(raw) + 1
+    assert [x.get("identical") for x in lines if x["event"] == "result"] == [True, False]
+    for x in lines[1::2]:
+        assert hashlib.sha256((d / x["file"]).read_bytes()).hexdigest() == x["file_sha256"]
+    assert S.V.read_selfcheck_log(d)[1] == []
+    found = S.V.selfcheck_runs_findings(out, hashlib.sha256((out / R.MANIFEST).read_bytes()).hexdigest())
+    assert found["folder_problems"] == [] and len(found["nonidentical"]) == 1 and len(found["attempts"]) == 2
+    with pytest.raises(S.Refused, match="already has a result"):     # no re-draw of a key with a result
+        _rerun(out, None, key=("G4-1", "tour_s2"), **kw)
+    assert (d / S.V.SELFCHECK_LOG).read_bytes() == data             # a refusal appends nothing
+
+
+def test_result_is_kept_before_any_rerun_file_is_written(tmp_path, monkeypatch):
+    """The comparison is made in memory and the result logged before the re-run's arrays reach the disk, so no array
+    can be inspected before its result exists."""
+    out = _run(tmp_path, mode="scored")
+    d = S.V.selfcheck_dir(out)
+    seen = {}
+    real = R.write_trial_files
+
+    def spy(o, key, rec, arrays, start_k):
+        seen["log"] = (d / S.V.SELFCHECK_LOG).read_text().splitlines()
+        seen["results"] = sorted(p.name for p in d.glob("SELFCHECK_*.json"))
+        return real(o, key, rec, arrays, start_k=start_k)
+    monkeypatch.setattr(S.R, "write_trial_files", spy)
+    res = _rerun(out, None, key=("G4-1", "tour_s1"), as_runner_worker=True)
+    assert [json.loads(x)["event"] for x in seen["log"]] == ["start", "result"]
+    assert seen["results"] == ["SELFCHECK_0001_G4-1_tour_s1.json"] and res["identical"]
+    for n in R.ARRAY_NAMES:
+        assert R.array_path(d / "attempt_0001", ("G4-1", "tour_s1"), n).is_file()
+
+
+def test_smoke_rerun_without_scratch_uses_the_registered_folder(tmp_path):
+    out = _run(tmp_path)
+    res = _rerun(out, None)
+    assert res["identical"] and res["attempt"] == 1
+    assert Path(res["file"]) == S.V.selfcheck_dir(out) / "SELFCHECK_0001_SMOKE_tour_s1.json"
 
 
 def test_smoke_rerun_worker_has_no_marker_and_the_parent_env_is_restored(tmp_path, monkeypatch):

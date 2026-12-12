@@ -2,12 +2,27 @@
 §4 G4-8, §5.6; freeze-readiness proposal §10 item 3c and N2; DRAFT, NOT IN FORCE). Nothing in run.py is changed.
 
 rerun     re-executes one manifest trial of a results folder the way run.py's worker does (run.run_job in a fresh
-          spawned process, max_tasks_per_child=1, the executor run.SeqTourExecutor), writes it into a SEPARATE scratch
-          folder with run.py's own file writer (run.write_trial_files: <exp>/<tid>.json, <tid>.trace.npz,
-          <tid>.signals.npz, LEDGER.txt; temporary file + os.link, never overwritten), then compares the trace and
-          every signal array with the recorded ones. The result is written as
-          SELFCHECK_<UTC %Y%m%dT%H%M%S.%fZ>_<exp>_<tid>.json in the scratch folder (exclusive create). verdict.py
-          reads these files (--selfcheck): a non-identical one for the run's manifest makes the run INVALID (§5.6).
+          spawned process, max_tasks_per_child=1, the executor run.SeqTourExecutor) and compares the trace and every
+          signal array, bitwise, with the recorded ones.
+          REGISTERED FOLDER (§7.6, addendum R3-60, review 1 NB3; the default, and the only choice for a scored
+          manifest): every attempt is written into the fixed folder RESULTS_DIR/../selfcheck_runs
+          (verdict.selfcheck_dir), which the operator cannot choose:
+            1. before the tour, a "start" line is appended to selfcheck_runs/SELFCHECK_RUNS.txt (append-only JSON
+               lines; each line carries its sequence number n and the SHA-256 of the whole file before it, a hash
+               chain) with the attempt number (1, 2, ... over the folder), the key and the manifest SHA-256, and the
+               attempt folder selfcheck_runs/attempt_<NNNN>/ is created (exclusive);
+            2. the comparison is made in memory, and the result is kept as selfcheck_runs/SELFCHECK_<NNNN>_<exp>_<tid>
+               .json (exclusive create) and logged by a "result" line (file SHA-256, identical) BEFORE any re-run file
+               is written, so no re-run array can be inspected before its result is kept;
+            3. then the re-run's files go into attempt_<NNNN>/ with run.py's own writer (run.write_trial_files).
+          verdict.py reads EVERY attempt there for the run's manifest: a non-identical result, or a folder that does
+          not reconcile with its log (hash chain, deleted / added / edited files), makes the run INVALID; a started
+          attempt without a result (a re-run that crashed or was stopped) is reported. A further attempt for a key that
+          already has a result for the manifest is refused (exit 2), and so is any attempt while the folder does not
+          reconcile. One selfcheck at a time per folder (the log has no lock; a broken chain is detected).
+          FREE SCRATCH (--scratch DIR; smoke manifests only, e.g. the freeze-time real re-run of a D10 pilot record):
+          the old behaviour, never read by verdict.py: the re-run's files and SELFCHECK_<UTC %Y%m%dT%H%M%S.%fZ>_<exp>_
+          <tid>.json go into DIR (exclusive create).
 compare   compares two existing outputs without executing anything. Name adapter: each side is either a runner
           output (DIR + EXP/TID: DIR/EXP/TID.<name>.npz) or a seq_tour command-line output (DIR + TAG:
           DIR/<name>_TAG.npz, cmp_prefix.py's names), so runner records can be checked against committed development
@@ -28,12 +43,12 @@ RUNNER_ENV (any non-empty value; its comment: "set by experiments/E9_scored_g4/r
   smoke manifests (the D10 pilot, seeds 28145-28150 in SEEDS_OK): scored_seeds=None as run.execute passes for smoke;
           no worker marker is needed or set (any inherited RUNNER_ENV is removed for the worker). Fully possible.
   scored manifests (33xxx, in no development range): needs scored_seeds and the worker marker. run.py offers no re-run
-          path (contradiction 9) and selfcheck is not run.py, so by default this REFUSES (exit 2).
-          --as-runner-worker sets RUNNER_ENV=<scratch folder> for the one spawned worker and passes scored_seeds=[that
-          trial's seed] only (narrower than run.py's full list). It is the PROPOSAL of the selfcheck report and needs
-          the user's approval (recorded in docs/DECISION_LOG.md) before use: it relies on the guard's truthiness check,
-          against seq_tour's comment that only run.py sets the marker. The marker value is the scratch path, so a
-          resume of a run (run.leftover_workers matches RUNNER_ENV=<its own results folder>) never sees this worker.
+          path (contradiction 9) and selfcheck is not run.py, so without --as-runner-worker this REFUSES (exit 2).
+          --as-runner-worker sets RUNNER_ENV=<attempt folder> for the one spawned worker and passes scored_seeds=[that
+          trial's seed] only (narrower than run.py's full list). Approved by P-187 N-R3-3 a (the §7.6 scored re-run
+          path, disclosed): it relies on the guard's truthiness check, against seq_tour's comment that only run.py sets
+          the marker. The marker value is the attempt folder, so a resume of a run (run.leftover_workers matches
+          RUNNER_ENV=<its own results folder>) never sees this worker.
 A scored re-run also requires the frozen paths at HEAD to equal the manifest commit's (integrity.code_problems): §7.6
 re-runs "at the frozen commit". For a smoke manifest a difference is recorded, not refused.
 
@@ -41,7 +56,8 @@ Read-only on the results folder. Before re-running, the reference record's array
 and with LEDGER.txt (otherwise run verdict.py / integrity.py first).
 
 Usage (WSL, repo root):
-  python experiments/E9_scored_g4/selfcheck.py rerun RESULTS_DIR EXP/TID --scratch DIR [--as-runner-worker]
+  python experiments/E9_scored_g4/selfcheck.py rerun RESULTS_DIR EXP/TID [--as-runner-worker]   (registered folder)
+  python experiments/E9_scored_g4/selfcheck.py rerun RESULTS_DIR EXP/TID --scratch DIR          (smoke manifests only)
   python experiments/E9_scored_g4/selfcheck.py compare --new DIR (--new-key EXP/TID | --new-tag TAG)
          --ref DIR (--ref-key EXP/TID | --ref-tag TAG) [--mode full|prefix]
 Exit codes: 0 identical, 1 differs, 2 refused.
@@ -51,6 +67,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import io
 import json
 import multiprocessing
 import os
@@ -68,6 +85,7 @@ if str(REPO) not in sys.path:
 # package path, so the spawned worker can unpickle run.run_job (as tests/test_scored_g4_runner.py)
 R = importlib.import_module("experiments.E9_scored_g4.run")
 I = importlib.import_module("experiments.E9_scored_g4.integrity")
+V = importlib.import_module("experiments.E9_scored_g4.verdict")   # the registered folder's names and its reader
 
 KIND = "G4 selfcheck rerun (draft §7.6)"
 MODES = ("full", "prefix")
@@ -254,8 +272,8 @@ def plan_rerun(results: Path, key: tuple[str, str], scratch: Path, as_runner_wor
         raise Refused(
             "scored seeds can be re-run only inside a runner worker: seq_tour.scored_tour admits SCORED_SEEDS only "
             "with RUNNER_ENV set, which run.py sets for its own workers only, and run.py has no re-run mode "
-            "(freeze-readiness contradiction 9 / N2). --as-runner-worker implements the selfcheck PROPOSAL and needs "
-            "the user's approval first.")
+            "(freeze-readiness contradiction 9 / N2). Give --as-runner-worker (the §7.6 scored re-run path, "
+            "P-187 N-R3-3 a).")
     code = I.code_problems(manifest, git)
     if scored and code:
         raise Refused("§7.6 re-runs at the frozen commit: " + "; ".join(code))
@@ -291,6 +309,8 @@ def execute_job(job: dict, marker: str | None, executor=None, in_process: bool =
 
 
 def keep_result(scratch: Path, key: tuple[str, str], res: dict, now: datetime | None = None) -> Path:
+    """Free-scratch mode (smoke only): SELFCHECK_<UTC>_<exp>_<tid>.json in the scratch folder (never read by
+    verdict.py)."""
     ts = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S.%fZ")
     p = Path(scratch) / f"SELFCHECK_{ts}_{key[0]}_{key[1]}.json"
     with open(p, "x", encoding="utf-8") as f:       # exclusive create: never overwritten
@@ -298,28 +318,126 @@ def keep_result(scratch: Path, key: tuple[str, str], res: dict, now: datetime | 
     return p
 
 
-def rerun(results: Path, key: tuple[str, str], scratch: Path, *, as_runner_worker: bool = False, executor=None,
-          in_process: bool = False, head: str | None = None, git=I._git, mem_available=R.mem_available_gb,
-          now: datetime | None = None) -> dict:
-    results, scratch = Path(results), Path(scratch)
+# ---- the registered folder (§7.6, addendum R3-60, review 1 NB3) --------------------------------------------------------
+def append_log(d: Path, entry: dict) -> dict:
+    """Appends one line to d/SELFCHECK_RUNS.txt with its sequence number n and the SHA-256 of the file before it (the
+    hash chain verdict.read_selfcheck_log checks). Refuses while the existing log does not verify."""
+    p = Path(d) / V.SELFCHECK_LOG
+    before = p.read_bytes() if p.is_file() else b""
+    lines, probs = V.read_selfcheck_log(d)
+    if probs:
+        raise Refused("the registered selfcheck log does not verify: " + "; ".join(probs))
+    line = {**entry, "n": len(lines) + 1, "prev_sha256": hashlib.sha256(before).hexdigest()}
+    with open(p, "ab") as f:
+        f.write((json.dumps(line, sort_keys=True) + "\n").encode())
+        f.flush()
+        os.fsync(f.fileno())
+    return line
+
+
+def _manifest_mode(results: Path) -> str | None:
+    try:
+        m = json.loads((Path(results) / I.MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None                                  # plan_rerun refuses with the reason
+    return m.get("mode") if isinstance(m, dict) else None
+
+
+def _compare_in_memory(arrays: dict, results: Path, key: tuple[str, str], new_dir: Path) -> list[dict]:
+    """§7.6 full comparison of the re-run's npz bytes (as run.run_job returned them, before anything is written) with
+    the recorded files. Same rules and result shape as compare_files."""
+    out = []
+    for n in ARRAY_NAMES:
+        ref = I.arr_path(results, key, n)
+        base = {"array": n, "new": str(R.array_path(new_dir, key, n)), "ref": str(ref), "mode": "full"}
+        if n not in arrays:
+            out.append({**base, "equal": False, "error": "new file missing"})
+            continue
+        if not ref.is_file():
+            out.append({**base, "equal": False, "error": "ref file missing"})
+            continue
+        try:
+            with np.load(io.BytesIO(arrays[n]), allow_pickle=False) as z:
+                a = {k: np.array(z[k]) for k in z.files}
+            b = load_npz(ref)
+        except (OSError, ValueError) as e:
+            out.append({**base, "equal": False, "error": f"unreadable: {type(e).__name__}: {e}"})
+            continue
+        out.append({**base, **compare_arrays(a, b, "full")})
+    return out
+
+
+def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, as_runner_worker: bool = False,
+          executor=None, in_process: bool = False, head: str | None = None, git=I._git,
+          mem_available=R.mem_available_gb, now: datetime | None = None) -> dict:
+    """scratch None: the registered folder (module docstring; the only choice for a scored manifest). A scratch folder:
+    free-scratch mode, smoke manifests only."""
+    results = Path(results)
+    reg = scratch is None
+    kstr = f"{key[0]}/{key[1]}"
+    if reg:
+        d = V.selfcheck_dir(results)
+        bad = V.selfcheck_runs_findings(results, None)["folder_problems"]
+        if bad:
+            raise Refused(f"the registered selfcheck folder {d} does not reconcile (nothing written): " + "; ".join(bad))
+        lines, _ = V.read_selfcheck_log(d)
+        n = sum(x.get("event") == "start" for x in lines) + 1
+        scratch = d / V.selfcheck_attempt_dir_name(n)
+    else:
+        scratch = Path(scratch)
+        if _manifest_mode(results) == "scored":
+            raise Refused(f"a scored re-run is written only into the registered folder {V.selfcheck_dir(results)} "
+                          "(§7.6, addendum R3-60): --scratch is refused for a scored manifest")
     plan = plan_rerun(results, key, scratch, as_runner_worker, head, git, mem_available)
+    if reg:
+        found = V.selfcheck_runs_findings(results, plan["manifest_sha256"])
+        if found["folder_problems"]:
+            raise Refused(f"the registered selfcheck folder {d} does not reconcile (nothing written): "
+                          + "; ".join(found["folder_problems"]))
+        done = [a for a in found["attempts"] if a["key"] == kstr]
+        if done:
+            raise Refused(f"{kstr} already has a result for this manifest in {d} (attempt {done[0]['attempt']}); "
+                          "verdict.py reads every attempt, and a further attempt is refused")
+        d.mkdir(parents=True, exist_ok=True)
+        try:
+            scratch.mkdir()                          # exclusive: reserves attempt n
+        except FileExistsError as e:
+            raise Refused(f"attempt folder {scratch} already exists (unlogged): the folder does not reconcile") from e
+        append_log(d, {"event": "start", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"],
+                       "attempt_dir": scratch.name, "head": head,
+                       "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
-    scratch.mkdir(parents=True, exist_ok=True)
-    R.write_trial_files(scratch, key, rec, arrays, start_k=0)
-    comps = [{"array": n, **compare_files(R.array_path(scratch, key, n), I.arr_path(results, key, n), "full")}
-             for n in ARRAY_NAMES]
-    new_rec = json.loads(R.record_path(scratch, key).read_bytes())
+    comps = _compare_in_memory(arrays, results, key, scratch)
     old_rec = json.loads(I.rec_path(results, key).read_bytes())
-    rdiff = record_diff(_strip(old_rec), _strip(new_rec))
+    rdiff = record_diff(_strip(old_rec), _strip(rec))
     res = {"kind": KIND, "results": str(results), "manifest_sha256": plan["manifest_sha256"],
            "manifest_mode": plan["manifest"].get("mode"), "manifest_commit": plan["manifest"].get("commit"),
-           "head": head, "code_problems": plan["code_problems"], "key": f"{key[0]}/{key[1]}",
-           "scratch": str(scratch), "worker_marker_set": plan["marker"] is not None,
+           "head": head, "code_problems": plan["code_problems"], "key": kstr,
+           "scratch": str(scratch), "registered_folder": str(d) if reg else None, "attempt": n if reg else None,
+           "worker_marker_set": plan["marker"] is not None,
            "scored_seeds_passed": plan["job"]["scored_seeds"], "comparison_mode": "full",
            "harness_exception": bool(rec.get("harness_exception")), "comparisons": comps,
            "record_differences (reported)": rdiff[:50], "n_record_differences": len(rdiff),
            "identical": all(c["equal"] for c in comps) and not rec.get("harness_exception"),
            "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    if reg:                                          # the result is kept and logged before any re-run file is written
+        p = d / V.selfcheck_result_name(n, kstr)
+        data = json.dumps(res, indent=1, default=list).encode()
+        with open(p, "xb") as f:                     # exclusive create: never overwritten
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        append_log(d, {"event": "result", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"],
+                       "file": p.name, "file_sha256": hashlib.sha256(data).hexdigest(), "identical": res["identical"],
+                       "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        res["file"] = str(p)
+        try:
+            R.write_trial_files(scratch, key, rec, arrays, start_k=0)
+        except OSError as e:                         # the result is already kept and logged
+            res["trial_files_error"] = f"{type(e).__name__}: {e}"
+        return res
+    scratch.mkdir(parents=True, exist_ok=True)
+    R.write_trial_files(scratch, key, rec, arrays, start_k=0)
     res["file"] = str(keep_result(scratch, key, res, now))
     return res
 
@@ -337,9 +455,11 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("rerun")
     r.add_argument("results", type=Path)
     r.add_argument("key", help="EXP/TID of a manifest trial")
-    r.add_argument("--scratch", type=Path, required=True)
+    r.add_argument("--scratch", type=Path, default=None,
+                   help="smoke manifests only: a free scratch folder, never read by verdict.py (default: the "
+                        "registered folder RESULTS_DIR/../selfcheck_runs; a scored manifest always uses it)")
     r.add_argument("--as-runner-worker", action="store_true",
-                   help="scored manifests only; the selfcheck PROPOSAL, use only after the user's approval")
+                   help="scored manifests: the §7.6 scored re-run path (P-187 N-R3-3 a)")
     c = sub.add_parser("compare")
     c.add_argument("--new", type=Path, required=True)
     c.add_argument("--new-key")
@@ -374,7 +494,10 @@ def main(argv: list[str] | None = None) -> int:
           f"{res['n_record_differences']}  code problems {res['code_problems']}")
     for cmp in res["comparisons"]:
         print(f"  {cmp['array']}: {'equal' if cmp['equal'] else cmp.get('error') or list(cmp['diffs'])[:10]}")
-    print(f"kept: {res['file']}")
+    print(f"kept: {res['file']}" + (f"  (attempt {res['attempt']}, logged in {res['registered_folder']})"
+                                     if res.get("attempt") else "  (free scratch: never read by verdict.py)"))
+    if res.get("trial_files_error"):
+        print(f"  the re-run's files were not written ({res['trial_files_error']}); the result is kept and logged")
     return 0 if res["identical"] else 1
 
 
