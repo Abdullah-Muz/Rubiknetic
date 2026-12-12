@@ -41,8 +41,13 @@ Criterion ids:
                      turns before the fault are judged under §5.2 (P-187 #9 a, FAULT_PREFAULT_TURNS_JUDGED); in
                      TF2-TF5 the operations before the fault under §5.3 (P-188 D-2 a, "5.3 pre-fault" above)
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
-                     thresholds of §8 (none retuned)
+                     thresholds of §8 (none retuned). §5.1 (R3-67, review 1 NB2 item 1): an absent `online_decisions`,
+                     or no A7d entry (A7d_log, handoff_logs[*].A7d) in a record with a completed handoff, is
+                     NOT_CHECKABLE here and in the clean-tour 5.3 A7d-drop check (both fail; never a silent pass)
   5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima;
+                     a failing judged scored record while trials still lack a record (review 1 NR1) is reported as
+                     failed_while_incomplete; its status follows FAILED_WHILE_INCOMPLETE_RULE (None: undecided, the
+                     status stays INCOMPLETE and the situation is listed as unresolved);
                      block-kind (a registered block whose record carries another fault: INVALID, pre-review B2);
                      stored-pass (a record carrying a `pass` key is INVALID, P-187 #7 a, STORED_PASS_RULE); failure
                      reasons, report only (P-187 #8 a: the first failing criterion id, in section order 5.1 -> 5.2 ->
@@ -189,6 +194,14 @@ STORED_PASS_RULE = "invalid_if_present"  # decided P-187 #7 a (§5.6 stored-pass
                                        # carrying a `pass` key is INVALID (guard against a second verdict path; the
                                        # runner stores no pass). "compare" (#7 b) is the rejected option
 STORED_PASS_RULES = ("invalid_if_present", "compare")
+# Review 1 NR1, UNDECIDED (a user decision; never guessed): the status of a run that has a manifest trial without a
+# record AND at least one judged scored record that already fails (integrity intact). §5.6 lists INCOMPLETE before NOT
+# PASSED and does not say which wins; P-188 D-6 a is worded for a NOT PASSED run; P-187 #18 a makes the compute cap a
+# stop-and-report trigger. Options: "not_passed" (review NR1 (a): NOT PASSED, which can be final; the missing records
+# are reported) or "incomplete" (the status stays INCOMPLETE until every record exists or the start cap is reached).
+# None (undecided): the status stays INCOMPLETE (never final) and aggregate() reports the situation as unresolved.
+FAILED_WHILE_INCOMPLETE_RULE = None
+FAILED_WHILE_INCOMPLETE_RULES = ("not_passed", "incomplete")
 # §7.1 failure reason, decided P-187 #8 a (FRP Q2's fixed table; Rev3 R3-29). Report only, never part of pass/fail. The
 # reason of a failing record is that of its FIRST failing criterion id in section order (FAILURE_REASON_SECTIONS;
 # within a section, the order of the record's failure list), mapped by the first row below whose regex fully matches
@@ -515,7 +528,14 @@ def thresholds_in_force(rec: dict) -> list[str]:
             if (list(got) if isinstance(got, (list, tuple)) else got) != v:
                 out.append(_f(cid, f"online_rules[{k}] = {got} != registered {v}"))
     bands = {tuple(A2_BAND_APB_MM), tuple(A2_BAND_APA_MM)}
-    for o in rec.get("online_decisions") or []:
+    for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):     # §5.1 (R3-67): missing is never a pass
+        if why:
+            out.append(_f(cid, "NOT_CHECKABLE: " + why))
+    od = rec.get("online_decisions")
+    for o in od if isinstance(od, list) else []:
+        if not isinstance(o, dict):
+            out.append(_f(cid, f"NOT_CHECKABLE: online decision {str(o)[:80]} is not an object"))
+            continue
         rule, band, ap = o.get("rule"), o.get("band"), o.get("aperture_end_mm")
         if rule in ("A2", "I1"):
             if not isinstance(band, (list, tuple)) or tuple(band) not in bands:
@@ -553,12 +573,39 @@ def thresholds_in_force(rec: dict) -> list[str]:
 
 
 def _a7d_entries(rec: dict) -> list[dict]:
-    ents = [a for a in rec.get("A7d_log") or [] if isinstance(a, dict)]
-    for h in (rec.get("handoff_logs") or {}).values():
-        for a in (h or {}).get("A7d") or []:
+    log = rec.get("A7d_log")
+    ents = [a for a in (log if isinstance(log, list) else []) if isinstance(a, dict)]
+    hl = rec.get("handoff_logs")
+    for h in (hl.values() if isinstance(hl, dict) else []):
+        a7 = h.get("A7d") if isinstance(h, dict) else None
+        for a in (a7 if isinstance(a7, list) else []):
             if isinstance(a, dict) and a not in ents:
                 ents.append(a)
     return ents
+
+
+# §5.1 (candidate L459-461, addendum R3-67, review 1 NB2 item 1): "An absent `online_decisions`, or no A7d entry
+# (`A7d_log` and `handoff_logs[*].A7d`) in a record with a completed handoff, is NOT_CHECKABLE for the §8 consistency
+# checks and the clean-tour A7d check" (a failure, never a silent pass). Each helper returns the reason, or None.
+def online_decisions_missing(rec: dict) -> str | None:
+    od = rec.get("online_decisions", _MISSING)
+    if od is _MISSING:
+        return "online_decisions not recorded"
+    if not isinstance(od, list):
+        return f"online_decisions is not a list ({type(od).__name__})"
+    return None
+
+
+def a7d_entries_missing(rec: dict) -> str | None:
+    """No A7d entry in A7d_log or handoff_logs[*].A7d while the record has a completed handoff (seq_tour arms A7d at
+    every b_receive release, and every plan starts with a b_receive). A handoffs_completed that is not an integer
+    leaves "a completed handoff" undecidable: NOT_CHECKABLE too (5.1 ops-recorded fails it as well)."""
+    hc = rec.get("handoffs_completed")
+    if not _int(hc):
+        return f"handoffs_completed = {hc}: whether an A7d entry is required cannot be decided"
+    if hc >= 1 and not _a7d_entries(rec):
+        return f"no A7d entry (A7d_log, handoff_logs[*].A7d) in a record with {hc} completed handoff(s)"
+    return None
 
 
 # =====================================================================================================================
@@ -686,7 +733,10 @@ def handoff_criteria(rec: dict, clean: bool = True) -> list[str]:
         return out + [_f("5.3 support", "phases not recorded")]
     out += _phase_failures(P, list(P))
     out += _retries(rec, clean)
-    if clean:
+    if clean:                                        # clean tours, and TF1 via S6
+        for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):   # §5.1 (R3-67): never a silent pass
+            if why:
+                out.append(_f("5.3 A7d-drop", "NOT_CHECKABLE: " + why))
         drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop"]
         if drops:
             out.append(_f("5.3 A7d-drop", f"A7d drop decision in a clean tour: {drops[:2]}"))
@@ -1592,19 +1642,43 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
         elif "pass" in rec and bool(rec["pass"]) != r["pass"]:
             problems.append(f"record {tid}: stored pass {rec['pass']} != independent recomputation {r['pass']}")
         results[tid] = r
+    if FAILED_WHILE_INCOMPLETE_RULE not in (None,) + FAILED_WHILE_INCOMPLETE_RULES:
+        raise ValueError(f"FAILED_WHILE_INCOMPLETE_RULE {FAILED_WHILE_INCOMPLETE_RULE!r} not in "
+                         f"{FAILED_WHILE_INCOMPLETE_RULES}")
     res: dict = {"unresolved": unresolved()}
-    res["final"] = not res["unresolved"]
+    scored = {k: r for k, r in results.items() if r["scored"]}
+    failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
     if problems:
         res.update(status="INVALID", problems=problems)
     elif missing:
-        res.update(status="INCOMPLETE", problems=[f"{len(missing)} trials without a record: {missing[:10]}"])
+        res.update(status="INCOMPLETE", problems=[f"{len(missing)} trials without a record: {missing[:10]}"],
+                   failed=failed)
+        if failed:                                   # review 1 NR1: a judged scored record has already failed
+            rule = FAILED_WHILE_INCOMPLETE_RULE
+            res["failed_while_incomplete"] = {
+                "failed": sorted(failed), "missing": missing, "rule": rule,
+                "note": ("FAILED_WHILE_INCOMPLETE_RULE undecided (review 1 NR1; a user decision): the status stays "
+                         "INCOMPLETE and is never final" if rule is None else
+                         "FAILED_WHILE_INCOMPLETE_RULE = 'not_passed': NOT PASSED with the missing records reported"
+                         if rule == "not_passed" else
+                         "FAILED_WHILE_INCOMPLETE_RULE = 'incomplete': INCOMPLETE until every record exists or the "
+                         "start cap is reached")}
+            if rule is None:
+                res["unresolved"].append(
+                    f"FAILED_WHILE_INCOMPLETE_RULE: {len(failed)} judged scored record(s) already fail "
+                    f"({sorted(failed)[:5]}) while {len(missing)} trial(s) have no record; whether this is NOT PASSED "
+                    "or INCOMPLETE is undecided (review 1 NR1)")
+            elif rule == "not_passed":
+                res["status"] = "NOT PASSED"
+                res["problems"].append(f"NOT PASSED with {len(missing)} trial(s) still without a record: judged "
+                                       f"scored record(s) {sorted(failed)[:10]} fail (FAILED_WHILE_INCOMPLETE_RULE)")
         if n_starts is not None and n_starts >= MAX_STARTS:
             res["status"] = "NOT PASSED"
             res["problems"].append(f"incomplete after {MAX_STARTS} starts")
     else:
-        scored = {k: r for k, r in results.items() if r["scored"]}
-        failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
         res.update(status="PASS" if scored and not failed else "NOT PASSED", problems=[], failed=failed)
+    res["final"] = not res["unresolved"]
+    if not problems:
         if FAILURE_REASON_TABLE is None:
             res["failure_reasons"] = "not assigned: FAILURE_REASON_TABLE undecided (brief #8)"
         else:

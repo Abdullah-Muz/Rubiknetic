@@ -10,6 +10,7 @@ import hashlib
 import importlib
 import importlib.util
 import json
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +24,7 @@ if str(REPO) not in sys.path:
 R = importlib.import_module("experiments.E9_scored_g4.run")
 I = importlib.import_module("experiments.E9_scored_g4.integrity")
 V = importlib.import_module("experiments.E9_scored_g4.verdict")
+S = importlib.import_module("experiments.E9_scored_g4.selfcheck")
 C = V.C
 
 
@@ -233,6 +235,39 @@ def test_incomplete_after_max_starts_is_not_passed(tmp_path):
     assert res["status"] == "NOT PASSED" and res["n_starts"] == R.MAX_STARTS
 
 
+def _drop_record(out, k):
+    R.record_path(out, k).unlink()
+    for n in R.ARRAY_NAMES:
+        R.array_path(out, k, n).unlink()
+    _rewrite_ledger(out, [x for x in R.read_lines(out / R.LEDGER) if x["tid"] != k[1]])
+
+
+def test_failed_record_while_incomplete_is_reported_first_and_follows_the_rule(tmp_path, monkeypatch):
+    """Review 1 NR1: a failing scored record while a trial has no record. Undecided rule (None): INCOMPLETE, never
+    final, shown first in the report and listed as unresolved; with 'not_passed' (review option (a)) a frozen, fully
+    decided scored run is a final NOT PASSED."""
+    def slip(rec, trial):
+        if trial["seed"] == 1:
+            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+    root, raw, out = _run(tmp_path, n=4, mode="scored", executor=make_exec(slip))
+    _drop_record(out, ("G4-1", "tour_s4"))
+    tf = tmp_path / "scored_trials.json"
+    tf.write_text(json.dumps(raw))
+    _decide_all(monkeypatch)
+    _rerun(out, executor=make_exec(slip))
+    kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=4)), "registered": None, "trials_file": tf}
+    res = V.verdict(out, **kw)
+    assert res["status"] == "INCOMPLETE" and res["final"] is False
+    assert res["failed_while_incomplete"]["failed"] == ["G4-1/tour_s1"]
+    assert any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE") for u in res["unresolved"])
+    text = V.report(res)
+    assert "**FAILED SCORED RECORD(S) WHILE TRIALS LACK A RECORD (review 1 NR1):**" in text.split("Problems:")[0]
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
+    res = V.verdict(out, **kw)
+    assert res["status"] == "NOT PASSED" and res["final"] is True, (res["unresolved"], res["unresolved_inputs"])
+    assert V.EXIT[res["status"]] == 1
+
+
 def test_no_manifest_is_invalid_and_main_keeps_it(tmp_path):
     out = tmp_path / "run" / "results"
     out.mkdir(parents=True)
@@ -358,8 +393,8 @@ def test_complete_frozen_fully_decided_run_is_final(tmp_path, monkeypatch, slip)
     tf.write_text(json.dumps(raw))
     _decide_all(monkeypatch)
     kw = {**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None, "trials_file": tf}
-    sc = _sc(tmp_path, out, "sc.json", key="G4-1/tour_s1")
-    res = V.verdict(out, selfchecks=[sc], **kw)
+    _rerun(out, executor=make_exec(mutate))                           # identical, in the registered folder
+    res = V.verdict(out, **kw)
     assert res["status"] == ("NOT PASSED" if slip else "PASS"), res.get("problems")
     assert res["unresolved"] == [] and res["unresolved_inputs"] == [] and res["final"] is True
     assert "(PROVISIONAL)" not in V.report(res)
@@ -410,10 +445,10 @@ def test_any_open_item_keeps_the_verdict_provisional(tmp_path, monkeypatch, gap)
         rules = _rules(seed_sub_blocks=None)
     elif gap == "not_frozen":
         monkeypatch.setattr(V, "runner_frozen_flag", lambda runner=None: False)
-    sc = [] if gap == "no_selfcheck" else [_sc(tmp_path, out, "sc.json", key="G4-1/tour_s2" if gap ==
-                                               "selfcheck_other_key" else "G4-1/tour_s1")]
+    if gap != "no_selfcheck":
+        _rerun(out, key="G4-1/tour_s2" if gap == "selfcheck_other_key" else "G4-1/tour_s1")
     kw = {**_kw(root, raw, mode="scored", list_rules=rules), "registered": None, "trials_file": tf}
-    res = V.verdict(out, selfchecks=sc, **kw)
+    res = V.verdict(out, **kw)
     assert res["final"] is False, gap
     assert res["status"] == ("INVALID" if gap == "rerun_not_registered" else "PASS"), res.get("problems")  # R9
     assert res["unresolved"] or res["unresolved_inputs"] or gap == "not_frozen"
@@ -436,8 +471,9 @@ def test_fault_entry_whose_record_lacks_its_fault_is_invalid(tmp_path):
     assert any("does not carry its registered trial (B2)" in p and "tour_s2" in p for p in res["problems"])
 
 
-# ---- §7.6 selfcheck results --------------------------------------------------------------------------------------------
+# ---- §7.6 selfcheck results (addendum R3-60, review 1 NB3: the registered folder) -----------------------------------
 def _sc(tmp_path, out, name, **kw):
+    """A selfcheck-looking result file OUTSIDE the registered folder (what --selfcheck used to accept)."""
     body = {"kind": V.SELFCHECK_KIND, "manifest_sha256": V.sha256_file(out / R.MANIFEST), "comparison_mode": "full",
             "key": "G4-1/tour_s1", "identical": True}
     body.update(kw)
@@ -446,25 +482,171 @@ def _sc(tmp_path, out, name, **kw):
     return p
 
 
-def test_selfcheck_results_are_used_only_for_this_manifest_and_full_mode(tmp_path):
+def _differs(executor):
+    """The executor with one signal sample changed (a non-reproducible re-run)."""
+    class Off(executor):
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            rec, arr = super().run_tour(trial, scored_seeds)
+            arr["signals"]["apB"] = arr["signals"]["apB"] + 1e-12
+            return rec, arr
+    return Off
+
+
+def _rerun(out, key="G4-1/tour_s1", executor=None):
+    """selfcheck.py rerun (scored path, fake executor, in process) into the registered folder."""
+    return S.rerun(out, S.parse_key(key), as_runner_worker=True, executor=executor or make_exec(), in_process=True,
+                   head="h", git=lambda *a: "", mem_available=lambda: 64.0)
+
+
+def test_selfcheck_folder_is_fixed_by_the_results_folder(tmp_path):
+    out = tmp_path / "run" / "results"
+    assert V.selfcheck_dir(out) == (tmp_path / "run" / "selfcheck_runs").resolve()
+    assert V.selfcheck_dir(out).parent == out.resolve().parent       # beside the results, as verdict_runs
+    assert V.selfcheck_result_name(3, "G4-1/tour_s33000") == "SELFCHECK_0003_G4-1_tour_s33000.json"
+    assert V.selfcheck_runs_findings(out, "0" * 64)["attempts"] == []          # no folder: no attempt, no problem
+
+
+def test_selfcheck_results_are_read_from_the_registered_folder_only(tmp_path):
     root, raw, out = _run(tmp_path, n=2, mode="scored")
-    good = _sc(tmp_path, out, "good.json")
-    res = V.verdict(out, selfchecks=[good], **_kw(root, raw, mode="scored"))
-    assert res["status"] == "PASS" and res["selfcheck"]["accepted"][0]["identical"] is True
+    res = V.verdict(out, selfchecks=[_sc(tmp_path, out, "good.json")], **_kw(root, raw, mode="scored",
+                                                                             list_rules=_rules()))
+    assert res["status"] == "PASS"                                   # a file outside the folder is a cross-check only
+    assert any(u.startswith("§7.6: no identical selfcheck result in the registered folder") for u in
+               res["unresolved_inputs"])
+    assert "NOT a result logged in the registered folder" in res["selfcheck"]["cross_check"][0]
+    r = _rerun(out)
+    assert r["identical"] and r["attempt"] == 1 and Path(r["file"]).parent == V.selfcheck_dir(out)
+    res = V.verdict(out, **_kw(root, raw, mode="scored"))
+    assert res["status"] == "PASS" and res["selfcheck"]["attempts"][0]["identical"] is True
     assert V.UNRESOLVED_INPUTS["selfcheck"] not in res["unresolved_inputs"]
     assert any("not registered" in u for u in res["unresolved_inputs"])          # rerun_seeds undecided
-    res = V.verdict(out, selfchecks=[good], **_kw(root, raw, mode="scored", list_rules=_rules()))
+    res = V.verdict(out, selfchecks=[Path(r["file"])], **_kw(root, raw, mode="scored", list_rules=_rules()))
     assert not any(u.startswith("§7.6") for u in res["unresolved_inputs"])      # registered and covered: cleared
-    bad = _sc(tmp_path, out, "bad.json", identical=False)
-    res = V.verdict(out, selfchecks=[good, bad], **_kw(root, raw, mode="scored"))
-    assert res["status"] == "INVALID" and any("§7.6" in p for p in res["problems"])
-    other = _sc(tmp_path, out, "other.json", identical=False, manifest_sha256="0" * 64)
-    prefix = _sc(tmp_path, out, "prefix.json", identical=False, comparison_mode="prefix")
+    assert "cross-check agrees, it is logged attempt 1" in res["selfcheck"]["cross_check"][0]
+    text = V.report(res)
+    assert "§7.6 re-runs (registered folder" in text and "attempt 1: G4-1/tour_s1 identical" in text
+
+
+def test_selfcheck_supplied_files_never_change_the_status(tmp_path):
+    """--selfcheck is a cross-check only: a non-identical file outside the registered folder is reported, not used
+    (it cannot make a run INVALID, nor can an identical one clear the input)."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    _rerun(out)
+    files = [_sc(tmp_path, out, "bad.json", identical=False), _sc(tmp_path, out, "other.json", manifest_sha256="0" * 64),
+             _sc(tmp_path, out, "prefix.json", comparison_mode="prefix")]
     junk = tmp_path / "junk.json"
     junk.write_text("{")
-    res = V.verdict(out, selfchecks=[other, prefix, junk], **_kw(root, raw, mode="scored"))
-    assert res["status"] == "PASS" and len(res["selfcheck"]["ignored"]) == 3
-    assert V.UNRESOLVED_INPUTS["selfcheck"] in res["unresolved_inputs"]
+    res = V.verdict(out, selfchecks=files + [junk], **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert res["status"] == "PASS" and len(res["selfcheck"]["cross_check"]) == 4
+    assert not any(u.startswith("§7.6") for u in res["unresolved_inputs"])
+
+
+@pytest.mark.parametrize("decided", [False, True])
+def test_nonidentical_rerun_is_invalid_and_final_when_all_else_is_resolved(tmp_path, monkeypatch, decided):
+    """P-188 X-2 b / review 1 NB3: a non-identical result in the registered folder makes the run INVALID and clears
+    the selfcheck input, so the INVALID is final once nothing else is open (it was always PROVISIONAL before)."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    tf = tmp_path / "scored_trials.json"
+    tf.write_text(json.dumps(raw))
+    if decided:
+        _decide_all(monkeypatch)
+    r = _rerun(out, executor=_differs(make_exec()))
+    assert r["identical"] is False and r["attempt"] == 1
+    kw = {**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None, "trials_file": tf}
+    res = V.verdict(out, **kw)
+    assert res["status"] == "INVALID" and any("not bitwise identical" in p and "attempt 1" in p for p in
+                                              res["problems"])
+    assert not any(u.startswith("§7.6") for u in res["unresolved_inputs"])
+    assert res["final"] is decided
+    assert "**NOT IDENTICAL**" in V.report(res)
+
+
+def test_every_attempt_is_read_and_a_repeat_after_a_result_is_refused(tmp_path):
+    """An identical attempt cannot hide a non-identical one: every attempt is read; and a further attempt for a key
+    with a result is refused (exit 2 from the command line), so a result cannot be re-drawn."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    _rerun(out, executor=_differs(make_exec()))
+    with pytest.raises(S.Refused, match="already has a result"):
+        _rerun(out)
+    _rerun(out, key="G4-1/tour_s2")
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert res["status"] == "INVALID" and [a["identical"] for a in res["selfcheck"]["attempts"]] == [False, True]
+
+
+def test_scored_rerun_cannot_choose_its_folder(tmp_path, capsys):
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    with pytest.raises(S.Refused, match="registered folder"):
+        S.rerun(out, ("G4-1", "tour_s1"), tmp_path / "scratch", as_runner_worker=True, executor=make_exec(),
+                in_process=True, head="h", git=lambda *a: "", mem_available=lambda: 64.0)
+    assert S.main(["rerun", str(out), "G4-1/tour_s1", "--scratch", str(tmp_path / "s"), "--as-runner-worker"]) == 2
+    assert "registered folder" in capsys.readouterr().err
+    assert not (tmp_path / "scratch").exists() and not V.selfcheck_dir(out).exists()
+
+
+def test_aborted_attempt_is_reported_and_a_later_attempt_counts(tmp_path):
+    """A re-run that stops before its result (here a MemoryError in the worker) leaves a start line without a result:
+    reported, not a result; the key stays pending until an attempt gives a result."""
+    class Dies(make_exec()):
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            raise MemoryError("synthetic")
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    with pytest.raises(MemoryError):
+        _rerun(out, executor=Dies)
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert res["status"] == "PASS" and res["selfcheck"]["aborted"][0]["attempt"] == 1
+    assert any(u.startswith("§7.6: no identical") for u in res["unresolved_inputs"])
+    assert "started" in V.report(res) and "has no result" in V.report(res)
+    r = _rerun(out)
+    assert r["attempt"] == 2
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert res["status"] == "PASS" and not any(u.startswith("§7.6") for u in res["unresolved_inputs"])
+    assert [a["attempt"] for a in res["selfcheck"]["aborted"]] == [1]
+
+
+@pytest.mark.parametrize("tamper", ["result_deleted", "result_added", "result_edited", "line_dropped", "log_deleted",
+                                    "attempt_dir_deleted", "log_line_edited", "foreign_file"])
+def test_registered_folder_tamper_is_invalid(tmp_path, tamper):
+    """Review 1 NB3: a deleted, added or edited result, or a log that no longer verifies, is detected (INVALID), and no
+    further attempt is accepted into a folder that does not reconcile."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    r1 = _rerun(out, executor=_differs(make_exec()))
+    _rerun(out, key="G4-1/tour_s2")
+    d = V.selfcheck_dir(out)
+    log = d / V.SELFCHECK_LOG
+    if tamper == "result_deleted":                                    # hide the non-identical result
+        Path(r1["file"]).unlink()
+    elif tamper == "result_added":
+        (d / V.selfcheck_result_name(9, "G4-1/tour_s1")).write_text(Path(r1["file"]).read_text())
+    elif tamper == "result_edited":
+        p = Path(r1["file"])
+        p.write_text(p.read_text().replace('"identical": false', '"identical": true'))
+    elif tamper == "line_dropped":                                    # attempt 1's lines removed from the log
+        log.write_bytes(b"".join(x + b"\n" for x in log.read_bytes().split(b"\n")[2:-1]))
+    elif tamper == "log_deleted":
+        log.unlink()
+    elif tamper == "attempt_dir_deleted":
+        shutil.rmtree(d / V.selfcheck_attempt_dir_name(1))
+    elif tamper == "log_line_edited":
+        log.write_text(log.read_text().replace('"identical": false', '"identical": true'))
+    elif tamper == "foreign_file":
+        (d / "notes.txt").write_text("x")
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))
+    assert res["status"] == "INVALID", (tamper, res["problems"])
+    assert res["selfcheck"]["folder_problems"], tamper
+    assert any(p.startswith("§7.6 selfcheck folder") for p in res["problems"])
+    with pytest.raises(S.Refused, match="does not reconcile|does not verify"):
+        _rerun(out, key="G4-1/tour_s2")
+
+
+def test_selfcheck_folder_is_not_part_of_the_results_folder(tmp_path):
+    """The registered folder sits beside the results: the results folder's integrity is unchanged by re-runs."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    before = _snapshot(out)
+    _rerun(out)
+    assert _snapshot(out) == before
+    assert V.verdict(out, **_kw(root, raw, mode="scored"))["integrity"]["status"] is None
 
 
 # ---- TF5 traces -------------------------------------------------------------------------------------------------------
@@ -493,10 +675,21 @@ def test_selfcheck_non_object_json_is_ignored_without_assert(tmp_path):
     for i, body in enumerate(("[1, 2]", "3", "null", "\"x\"")):
         p = tmp_path / f"s{i}.json"
         p.write_text(body)
-        probs, ok, notes = V.selfcheck_findings([p], "0" * 64)
-        assert (probs, ok) == ([], []) and notes == [f"selfcheck file {p} unreadable: ignored"]
-    src = Path(V.__file__).read_text(encoding="utf-8")
-    assert not any(isinstance(n, ast.Assert) for n in ast.walk(ast.parse(src)))
+        notes = V.selfcheck_cross_check([p], "0" * 64, {"attempts": [], "folder": "x"})
+        assert notes == [f"selfcheck file {p} unreadable: ignored"]
+        d = tmp_path / f"run{i}" / V.SELFCHECK_DIRNAME            # the same in a result file of the registered folder
+        d.mkdir(parents=True)
+        (d / "attempt_0001").mkdir()
+        S.append_log(d, {"event": "start", "attempt": 1, "key": "G4-1/t", "manifest_sha256": "0" * 64})
+        name = V.selfcheck_result_name(1, "G4-1/t")
+        (d / name).write_text(body)
+        S.append_log(d, {"event": "result", "attempt": 1, "key": "G4-1/t", "manifest_sha256": "0" * 64, "file": name,
+                         "file_sha256": hashlib.sha256(body.encode()).hexdigest(), "identical": True})
+        runs = V.selfcheck_runs_findings(d.parent / "results", "0" * 64)
+        assert runs["attempts"] == [] and any("does not match its log line" in x for x in runs["folder_problems"])
+    for path in (Path(V.__file__), Path(S.__file__)):
+        src = path.read_text(encoding="utf-8")
+        assert not any(isinstance(n, ast.Assert) for n in ast.walk(ast.parse(src)))
     for path in (Path(C.__file__), C.ANALYZE_FAULTS_PATH):
         assert not any(isinstance(n, ast.Assert) for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))))
 

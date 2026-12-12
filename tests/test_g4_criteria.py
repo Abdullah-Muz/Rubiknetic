@@ -1208,6 +1208,119 @@ def test_verdict_pass_not_passed_incomplete_invalid():
     assert C.aggregate(_entries(stored))["status"] == "INVALID"
 
 
+# ---- review 1 NR1: a failing judged scored record while trials still lack a record ----------------------------------
+def _failed_and_missing():
+    recs = [clean_record(33000 + i, "c1" if i % 2 == 0 else "straddle") for i in range(3)]
+    recs[1]["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+    return _entries(recs) + [{"id": "T9", "record": None}]
+
+
+def test_failed_record_while_incomplete_undecided_stays_incomplete_and_is_reported():
+    assert C.FAILED_WHILE_INCOMPLETE_RULE is None                     # undecided: a user decision (NR1)
+    res = C.aggregate(_failed_and_missing())
+    assert res["status"] == "INCOMPLETE" and res["final"] is False
+    fwi = res["failed_while_incomplete"]
+    assert fwi["failed"] == ["T1"] and fwi["missing"] == ["T9"] and fwi["rule"] is None
+    assert list(res["failed"]) == ["T1"] and "T1" in res["failure_reasons"]
+    assert any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE: 1 judged scored record") for u in res["unresolved"])
+    assert C.aggregate(_failed_and_missing(), n_starts=C.MAX_STARTS)["status"] == "NOT PASSED"   # §7.3 cap unchanged
+
+
+def test_failed_record_while_incomplete_rule_options(monkeypatch):
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
+    res = C.aggregate(_failed_and_missing())
+    assert res["status"] == "NOT PASSED" and res["final"] is (not C.unresolved())
+    assert any("still without a record" in p for p in res["problems"]) and "T9" in res["problems"][0]
+    assert not any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE") for u in res["unresolved"])
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "incomplete")
+    res = C.aggregate(_failed_and_missing())
+    assert res["status"] == "INCOMPLETE" and res["failed_while_incomplete"]["rule"] == "incomplete"
+    assert not any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE") for u in res["unresolved"])
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "pass")
+    with pytest.raises(ValueError):
+        C.aggregate(_failed_and_missing())
+
+
+def test_missing_record_without_a_failure_is_plain_incomplete(monkeypatch):
+    recs = [clean_record(33000 + i, "c1" if i % 2 == 0 else "straddle") for i in range(2)]
+    for rule in (None, "not_passed"):
+        monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", rule)
+        res = C.aggregate(_entries(recs) + [{"id": "T9", "record": None}])
+        assert res["status"] == "INCOMPLETE" and "failed_while_incomplete" not in res
+        assert res["unresolved"] == C.unresolved()
+    bad = _failed_and_missing()                      # an unscored failing record does not count
+    bad[1]["scored"] = False
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
+    assert C.aggregate(bad)["status"] == "INCOMPLETE"
+    assert C.aggregate(bad, integrity_problems=["x"])["status"] == "INVALID"   # INVALID still first
+
+
+# ---- review 1 NB2 item 1: §5.1 "an absent online_decisions, or no A7d entry in a record with a completed handoff, is
+# NOT_CHECKABLE for the §8 consistency checks and the clean-tour A7d check" ------------------------------------------
+def _no_a7d(rec):
+    rec["A7d_log"] = []
+    for h in rec["handoff_logs"].values():
+        h.pop("A7d", None)
+    return rec
+
+
+@pytest.mark.parametrize("build", [clean_record, tf1_record], ids=["clean", "TF1"])
+@pytest.mark.parametrize("what", ["online_decisions absent", "online_decisions None", "no A7d entry"])
+def test_missing_online_decisions_or_a7d_entries_fail_not_checkable(build, what):
+    rec = build()
+    if what == "online_decisions absent":
+        del rec["online_decisions"]
+    elif what == "online_decisions None":
+        rec["online_decisions"] = None
+    else:
+        _no_a7d(rec)
+    res = _ev(rec)
+    assert not res["pass"]
+    th = [f for f in res["failures"] if f.startswith("[8 thresholds]")]
+    a7 = [f for f in res["failures"] if "A7d-drop] NOT_CHECKABLE" in f]       # clean: 5.3; TF1: via S6
+    assert th and all("NOT_CHECKABLE" in f for f in th), res["failures"]
+    assert a7, res["failures"]
+
+
+def test_a7d_entries_in_either_place_and_valid_records_pass():
+    rec = clean_record()
+    assert C.online_decisions_missing(rec) is None and C.a7d_entries_missing(rec) is None
+    assert not any("NOT_CHECKABLE" in f for f in _assert_pass(rec)["failures"])
+    rec = clean_record()
+    rec["A7d_log"] = []                              # entries still in handoff_logs[*].A7d
+    _assert_pass(rec)
+    rec = clean_record()
+    del rec["A7d_log"]
+    _assert_pass(rec)
+    rec = clean_record()
+    for h in rec["handoff_logs"].values():           # entries still in A7d_log
+        h.pop("A7d", None)
+    _assert_pass(rec)
+    for build in (tf2_record, tf3_record, tf4_record, tf5_record):
+        _assert_pass(build())
+
+
+def test_a7d_entry_needed_only_with_a_completed_handoff():
+    rec = _no_a7d(clean_record())
+    rec["handoffs_completed"] = 0
+    assert C.a7d_entries_missing(rec) is None
+    rec["handoffs_completed"] = None
+    assert "cannot be decided" in C.a7d_entries_missing(rec)
+    rec["handoffs_completed"] = 1
+    assert "no A7d entry" in C.a7d_entries_missing(rec)
+
+
+def test_online_decision_that_is_not_an_object_fails_without_raising():
+    rec = clean_record()
+    rec["online_decisions"].append("A2 ok")
+    res = _ev(rec)
+    assert not res["pass"] and any(f.startswith("[8 thresholds] NOT_CHECKABLE: online decision") for f in
+                                   res["failures"])
+    rec = clean_record()
+    rec["handoff_logs"]["1"] = None                  # a non-object handoff log: no exception in the A7d reader
+    assert isinstance(_ev(rec)["failures"], list)
+
+
 @pytest.mark.parametrize("value", [True, False, None, "PASS", 1])
 def test_stored_pass_key_makes_the_run_invalid(value):
     """P-187 #7 a (§5.6 stored-pass clause removed; R3-24): a record carrying a `pass` key is INVALID, whatever its
@@ -1649,6 +1762,9 @@ DOCUMENTED_ONLY = {
     "TRACE_PHASE_COL": "D26 handoff.Handoff.step trace row layout (carry_slip.load_trace reads column 1)",
     "TRACE_B_TIP_FORCE_COLS": "D26 trace layout (carry_slip.py F[:, 2:4] of columns 3:7)",
     "TRACE_CORE_IN_A_COLS": "D26 trace layout (carry_slip.py / D31 ledger.py columns 7-9)",
+    "FAILED_WHILE_INCOMPLETE_RULE": "review 1 NR1: UNDECIDED (None), a user decision; aggregate() lists it as "
+                                    "unresolved only when the situation arises (test_failed_record_while_incomplete_*)",
+    "FAILED_WHILE_INCOMPLETE_RULES": "review 1 NR1 options (review (a) 'not_passed' / 'incomplete')",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
               "CARRY_ROW_KEYS",              # output keys of carry_summary()
