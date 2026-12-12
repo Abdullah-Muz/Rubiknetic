@@ -1215,8 +1215,12 @@ def _failed_and_missing():
     return _entries(recs) + [{"id": "T9", "record": None}]
 
 
-def test_failed_record_while_incomplete_undecided_stays_incomplete_and_is_reported():
-    assert C.FAILED_WHILE_INCOMPLETE_RULE is None                     # undecided: a user decision (NR1)
+def test_failed_record_while_incomplete_decided_value_is_not_passed():
+    assert C.FAILED_WHILE_INCOMPLETE_RULE == "not_passed"             # P-192 NR1 a
+
+
+def test_failed_record_while_incomplete_undecided_stays_incomplete_and_is_reported(monkeypatch):
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", None)      # the undecided mechanism is kept and tested
     res = C.aggregate(_failed_and_missing())
     assert res["status"] == "INCOMPLETE" and res["final"] is False
     fwi = res["failed_while_incomplete"]
@@ -1762,8 +1766,8 @@ DOCUMENTED_ONLY = {
     "TRACE_PHASE_COL": "D26 handoff.Handoff.step trace row layout (carry_slip.load_trace reads column 1)",
     "TRACE_B_TIP_FORCE_COLS": "D26 trace layout (carry_slip.py F[:, 2:4] of columns 3:7)",
     "TRACE_CORE_IN_A_COLS": "D26 trace layout (carry_slip.py / D31 ledger.py columns 7-9)",
-    "FAILED_WHILE_INCOMPLETE_RULE": "review 1 NR1: UNDECIDED (None), a user decision; aggregate() lists it as "
-                                    "unresolved only when the situation arises (test_failed_record_while_incomplete_*)",
+    "FAILED_WHILE_INCOMPLETE_RULE": "review 1 NR1, decided by P-192 NR1 a: 'not_passed' (a scored run that stops "
+                                    "after a failed scored record is NOT PASSED; test_failed_record_while_incomplete_*)",
     "FAILED_WHILE_INCOMPLETE_RULES": "review 1 NR1 options (review (a) 'not_passed' / 'incomplete')",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",

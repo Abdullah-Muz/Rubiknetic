@@ -200,7 +200,7 @@ STORED_PASS_RULES = ("invalid_if_present", "compare")
 # stop-and-report trigger. Options: "not_passed" (review NR1 (a): NOT PASSED, which can be final; the missing records
 # are reported) or "incomplete" (the status stays INCOMPLETE until every record exists or the start cap is reached).
 # None (undecided): the status stays INCOMPLETE (never final) and aggregate() reports the situation as unresolved.
-FAILED_WHILE_INCOMPLETE_RULE = None
+FAILED_WHILE_INCOMPLETE_RULE = "not_passed"  # P-192 NR1 a
 FAILED_WHILE_INCOMPLETE_RULES = ("not_passed", "incomplete")
 # §7.1 failure reason, decided P-187 #8 a (FRP Q2's fixed table; Rev3 R3-29). Report only, never part of pass/fail. The
 # reason of a failing record is that of its FIRST failing criterion id in section order (FAILURE_REASON_SECTIONS;

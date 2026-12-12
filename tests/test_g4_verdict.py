@@ -254,6 +254,7 @@ def test_failed_record_while_incomplete_is_reported_first_and_follows_the_rule(t
     tf = tmp_path / "scored_trials.json"
     tf.write_text(json.dumps(raw))
     _decide_all(monkeypatch)
+    monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", None)     # the undecided mechanism (P-192 sets 'not_passed')
     _rerun(out, executor=make_exec(slip))
     kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=4)), "registered": None, "trials_file": tf}
     res = V.verdict(out, **kw)
