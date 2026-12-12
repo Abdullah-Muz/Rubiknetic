@@ -90,11 +90,12 @@ def recompile_real(draw_seed: int, args: dict) -> dict:
     except Exception as ex:                          # reported as a mismatch, never a reason
         return {"harness": repr(ex)[:500], "wall_s": round(time.perf_counter() - t0, 1)}
     loaded = set()
+    own = {Path(__file__).resolve(), Path(SL.__file__).resolve()}     # this tool and the list rules: not the compiler
     for m in list(sys.modules.values()):
         fn = getattr(m, "__file__", None)
         if fn:
             p = Path(fn).resolve()
-            if p.is_relative_to(REPO):
+            if p.is_relative_to(REPO) and p not in own:
                 loaded.add(str(p.relative_to(REPO)).replace(os.sep, "/"))
     return {"plannable": "cost" in rec, "fail": rec.get("fail"), "moves": rec.get("moves"), "bytes": data,
             "loaded": sorted(loaded), "wall_s": round(time.perf_counter() - t0, 1),
