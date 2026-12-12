@@ -121,6 +121,16 @@ KNOWN_STOPS = ("A2/I1 failed", START_STOP)           # SAFE_STOP reasons whose s
 
 
 # ---- P2 / P4 pure helpers (robot signals and plan joints only; unit-tested without MuJoCo) ----------------------------
+def rca_log_off(arm) -> None:
+    """P-194 F1 (D44): stop the G3 RCA diagnostic log in a tour. rca_run.RCAArm sets _rca_on = True at the end of its
+    __init__ (after the start sequence, which runs inside two_arm.TwoArm.__init__) and then samples contacts, magnet
+    torques and joint torques into arm.log every 10 control steps; no tour code reads arm.log. _sample only reads
+    MuJoCo data (no RNG, no writes to d, ctrl or controller state), so switching it off changes nothing but memory and
+    time. rca_run.py and fresh_run.py are hashed in the G3 fresh_check_b1c FROZEN.md (sha256_frozen.txt) and listed in
+    the G4 FROZEN_PATHS, so the switch is set here, on the instance, and the class default (on) is untouched."""
+    arm._rca_on = False
+
+
 def align_start(q_cmd, waypoints, tol: float = START_TOL_RAD) -> dict:
     """P2: a joint path's waypoints against A's commanded joints q_cmd at its start. On each +-2 pi joint whose
     difference q_cmd - waypoint 0 is a whole number of turns (within tol) the waypoints are shifted by those turns (the
@@ -263,6 +273,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     cfg = RA.RunConfig(policy=RA.ZeroResidual(), seed=seed, trace=False)
     FR.FreshArm.ABORT_IF_VOID = False
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
+    rca_log_off(arm)                                 # P-194 F1: the RCA diagnostic log is not used in tours
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
