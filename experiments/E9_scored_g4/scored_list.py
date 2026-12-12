@@ -32,7 +32,8 @@ Rules (R-ids are this module's; sources cited):
                     {"seed": int, "r": int, "reason": str[, "draw_seed": seed + 500000 + 1000 r]} (this module's
                     reading of §3.3 (3); format accepted by P-187). Reasons from the registered vocabulary
                     not_plannable, compile_failure, no_eligible_fault_op; the D6 counts come from the manifest
-                    (P-187 N-R3-8 a, #13 a; Rev3 R3-11, R3-12)                                               decided
+                    (P-187 N-R3-8 a, #13 a; Rev3 R3-11, R3-12). no_eligible_fault_op counts toward the 5 % total
+                    as its own count; which D6 sub-count it belongs to is OPEN (X-1), not chosen here         decided
   R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
                     counts come from the manifest (R7)                                                  as R7
   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
@@ -91,12 +92,14 @@ SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 3350
 RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials, 33000 (c1) and 33001 (straddle) (P-187 #12 a)
 D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from the manifest's skipped_draws; the
                                # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
-SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure" or None (listed,
-                               # not counted toward D6). The three reasons are P-187 N-R3-8 a's
+SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure", "separate"
+                               # (counted toward D6's 5 % total, reported as its own count under its reason, in neither
+                               # sub-count) or None (listed, not counted). The three reasons are P-187 N-R3-8 a's
     "not_plannable": "excluded",           # Rev3 R3-12: not_plannable (excluded)
     "compile_failure": "compile_failure",  # Rev3 R3-12: compile_failure (PLANNER_FAILURE)
-    "no_eligible_fault_op": "excluded",    # P-187 #13 a, Rev3 R3-11: a §3.3 skip "counted toward D6's 5 %"; counted
-                                           # with the exclusions (the plan compiled; it is not a compile failure)
+    "no_eligible_fault_op": "separate",    # P-187 #13 a, Rev3 R3-11: "counted toward D6's 5 %". Which D6 sub-count
+                                           # (excluded / compile failures) it belongs to is OPEN (PREREG_REV3_CANDIDATE
+                                           # X-1): not chosen here, so it is its own count in the 5 % total
 }
 
 UNDECIDED = {                  # rule parameter -> the decision it waits for
@@ -109,7 +112,7 @@ UNDECIDED = {                  # rule parameter -> the decision it waits for
                             "R3-12)",
 }
 D6_SOURCES = ("manifest", "cli")
-D6_CATEGORIES = ("excluded", "compile_failure", None)
+D6_CATEGORIES = ("excluded", "compile_failure", "separate", None)
 
 
 def current_rules() -> dict:
@@ -195,14 +198,16 @@ def rerun_keys(doc: dict | None) -> list[str] | None:
 
 
 def d6_counts(skipped: list, rules: dict | None = None) -> dict | None:
-    """R7/R8 with the counts taken from the manifest: {"excluded", "compile_failures", "not_counted", "unknown_reasons"}
-    from the listed skipped draws and the registered vocabulary; None unless d6_count_source is "manifest" and the
-    vocabulary is registered."""
+    """R7/R8 with the counts taken from the manifest: {"excluded", "compile_failures", "separate" ({reason: n} for the
+    reasons of category "separate", every one listed, 0 if none), "d6_total" (excluded + compile failures + separate:
+    the count D6's 5 % applies to), "not_counted", "unknown_reasons"} from the listed skipped draws and the registered
+    vocabulary; None unless d6_count_source is "manifest" and the vocabulary is registered."""
     r = current_rules() if rules is None else rules
     voc = r.get("skipped_draw_reasons")
     if r.get("d6_count_source") != "manifest" or not isinstance(voc, dict):
         return None
-    out = {"excluded": 0, "compile_failures": 0, "not_counted": 0, "unknown_reasons": []}
+    out = {"excluded": 0, "compile_failures": 0, "separate": {k: 0 for k, v in voc.items() if v == "separate"},
+           "d6_total": 0, "not_counted": 0, "unknown_reasons": []}
     for s in skipped or []:
         reason = s.get("reason") if isinstance(s, dict) else None
         if reason not in voc:
@@ -211,8 +216,11 @@ def d6_counts(skipped: list, rules: dict | None = None) -> dict | None:
             out["excluded"] += 1
         elif voc[reason] == "compile_failure":
             out["compile_failures"] += 1
+        elif voc[reason] == "separate":
+            out["separate"][reason] += 1
         else:
             out["not_counted"] += 1
+    out["d6_total"] = out["excluded"] + out["compile_failures"] + sum(out["separate"].values())
     return out
 
 
@@ -311,11 +319,12 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
             probs.append(f"R7: skipped-draw reasons {sorted(map(str, counts['unknown_reasons']))} are not in the "
                          f"registered vocabulary {sorted(r['skipped_draw_reasons'])}")
         n_draws = len(trials) + len(skipped)
-        frac = (counts["excluded"] + counts["compile_failures"]) / n_draws
+        frac = counts["d6_total"] / n_draws
         if frac > r["stop_fraction"]:
-            probs.append(f"R8: {counts['excluded'] + counts['compile_failures']} of {n_draws} draws excluded or failed "
-                         f"to compile ({frac:.1%} > {r['stop_fraction']:.0%}): the pre-registration does not freeze "
-                         "(P-183 D6)")
+            sep = "".join(f", {n} {k}" for k, n in sorted(counts["separate"].items()))
+            probs.append(f"R8: {counts['d6_total']} of {n_draws} draws counted toward D6 ({counts['excluded']} "
+                         f"excluded, {counts['compile_failures']} compile failures{sep}; {frac:.1%} > "
+                         f"{r['stop_fraction']:.0%}): the pre-registration does not freeze (P-183 D6, P-187 #13 a)")
     # R9 the §7.6 re-run trials
     keys = doc.get("selfcheck_rerun")
     names = {f"{t.get('exp')}/{t.get('tid')}": t for t in trials}

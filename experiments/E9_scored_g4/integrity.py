@@ -52,6 +52,12 @@ RUNNER_FAILURE_REASON = "OTHER"        # run.py copy: P-187 #8 a, the runner's r
 SCORED_WORKERS = 1                     # run.py copy: P-187 #15 a, scored concurrency 1
 
 
+def _require(cond: bool) -> None:
+    """A shape check that survives python -O (an assert statement would be stripped)."""
+    if not cond:
+        raise ValueError("unexpected document shape")
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -144,8 +150,8 @@ def plan_binding(plan_root: Path, t: dict) -> tuple[list[str] | None, str | None
         return None, f"plan {t.get('plan')} differs from the manifest's SHA-256"
     try:
         ops = json.loads(data).get("ops")
-        assert isinstance(ops, list)
-    except (ValueError, AttributeError, AssertionError):
+        _require(isinstance(ops, list))
+    except (ValueError, AttributeError):
         return None, f"plan {t.get('plan')} has no ops list"
     return [op_label(o) for o in ops], None
 
@@ -320,8 +326,8 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         return "INVALID", ["no manifest"], {}, {}
     try:
         manifest = json.loads(man_p.read_text(encoding="utf-8"))
-        assert isinstance(manifest, dict) and isinstance(manifest.get("trials"), list)
-    except (ValueError, AssertionError):
+        _require(isinstance(manifest, dict) and isinstance(manifest.get("trials"), list))
+    except ValueError:
         return "INVALID", ["manifest does not parse or has no trial list"], {}, {}
     probs: list[str] = []
     starts = _lines(out / STARTS, "STARTS.txt", probs)
@@ -337,8 +343,8 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         else:
             try:
                 reg_doc = registered_doc(trials_file)
-                assert isinstance(reg_doc, dict) and isinstance(reg_doc.get("trials", []), list)
-            except (OSError, ValueError, AssertionError):
+                _require(isinstance(reg_doc, dict) and isinstance(reg_doc.get("trials", []), list))
+            except (OSError, ValueError):
                 return "INVALID", ["the registered trial list does not parse"], manifest, {}
     elif isinstance(registered, dict):
         reg_doc = registered
@@ -393,8 +399,8 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         data = p.read_bytes()
         try:
             rec = json.loads(data)
-            assert isinstance(rec, dict)
-        except (ValueError, AssertionError):
+            _require(isinstance(rec, dict))
+        except ValueError:
             probs.append(f"record {k} does not parse")
             continue
         line = led.get(k)

@@ -188,7 +188,8 @@ def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict 
         elif d["unknown_reasons"]:
             pending["plan_counts"] += f"; reasons outside the vocabulary: {d['unknown_reasons']}"
         else:
-            counts.update(excluded=d["excluded"], compile_failures=d["compile_failures"],
+            counts.update(excluded=d["excluded"], compile_failures=d["compile_failures"], separate=d["separate"],
+                          d6_total=d["d6_total"],
                           cross_check=None if not cli else (excluded, compile_failures) == (d["excluded"],
                                                                                            d["compile_failures"]))
             if (excluded is None) != (compile_failures is None):
@@ -264,6 +265,13 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
         res["plans"]["count_note"] = counts["note"]
     if counts.get("cross_check") is not None:                   # N-R3-8 a: command-line counts, a cross-check only
         res["plans"]["cli_cross_check"] = "agrees" if counts["cross_check"] else "differs"
+    if counts.get("d6_total") is not None:                      # P-187 #13 a: "separate" reasons (no_eligible_fault_op)
+        res["plans"]["separate"] = counts["separate"]           # count toward the 5 % total as their own count; their
+        res["plans"]["d6_total"] = counts["d6_total"]           # D6 sub-count is OPEN (X-1)
+        if n_draws:
+            fr = counts["d6_total"] / n_draws
+            res["plans"].update(fraction=fr, above_stop_fraction=fr > C.EXCLUSION_STOP_FRACTION,
+                                fraction_basis="d6_total = excluded + compile failures + separate")
     res["selfcheck"] = {"accepted": sc_ok, "ignored": sc_notes, "registered": SL.rerun_keys(reg_doc)}
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
