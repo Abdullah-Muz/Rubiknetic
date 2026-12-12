@@ -3,8 +3,8 @@
 Reads a D36 report JSON (written by `experiments/D36_pilot_report/report.py`) and the candidate text
 (`experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md` by default) and writes a NEW file in which every
 `⟦PILOT:<key> — <what>; from D36 report section x⟧` marker that can be filled mechanically from the report is replaced
-by its value. Markers it cannot fill are left in place and listed (stdout, and `--list-json` if given). `OPEN` and
-`FILL` markers are never touched.
+by its value. Markers it cannot fill are left in place and listed (stdout, and `--list-json` if given). `OPEN`,
+`FILL` and `RESULT` markers are never touched: they are filled by hand from the source each one names.
 
 Refusals (exit 2, nothing written):
 - the report's run state is not `COMPLETE` (P-188 O-2: the pilot counts as closed only when the D36 report's
@@ -35,8 +35,10 @@ Key -> D36 report fields (the mapping is the table `FIELDS` below; `fill_<key>` 
   kill_resume        status.run_state, b_kill_resume (n_starts, starts, interrupted_trials, orphans_moved_total,
                      workers_stopped_total, records_without_ledger_line, runner_checks_now)
   d31_rows           f_d31_ledger.rows_with_source, sequence_rows_with_source, warnings
-  field_presence     never filled: `online_decisions` / A7d entries are not D36 report fields (read the records)
-  post_pilot_changes never filled: needs the DECISION_LOG entries recorded after the pilot
+
+`field_presence` and `post_pilot_changes` were PILOT keys this helper never filled (no D36 report field gives them).
+Since G4 review 1 (NR5) they are `FILL` markers in the candidate, written by hand from the read-only procedure or the
+rule each marker states, so they are no longer keys here; a PILOT marker with either key is listed as unknown.
 
 Usage (WSL or Windows, repo root; no simulation, no MuJoCo):
   python -B experiments/E9_scored_g4/fill_rev3_pilot.py REPORT.json --out OUT.md [--candidate FILE] [--draft]
@@ -76,8 +78,6 @@ FIELDS = {
     "online_fires": "g_labels_turns_oracle.per_trial[*] (retries, safe_stop, turns[*].R2_fired/jam_stop)",
     "kill_resume": "status.run_state; b_kill_resume",
     "d31_rows": "f_d31_ledger.rows_with_source; sequence_rows_with_source",
-    "field_presence": None,
-    "post_pilot_changes": None,
 }
 
 
@@ -376,15 +376,6 @@ def fill_d31_rows(rep: dict) -> str:
     if f.get("warnings"):
         out += f"; D36 warnings: {f['warnings']}"
     return out
-
-
-def fill_field_presence(rep: dict) -> str:
-    raise Unfillable("not a D36 report field: check `online_decisions`, `A7d_log` and `handoff_logs[*].A7d` in the "
-                     "pilot records")
-
-
-def fill_post_pilot_changes(rep: dict) -> str:
-    raise Unfillable("not mechanical: needs the DECISION_LOG entries recorded after the pilot")
 
 
 FILLERS = {k: globals()[f"fill_{k}"] for k in FIELDS}

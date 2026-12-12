@@ -110,8 +110,8 @@ CAND = """# Title
 A ⟦PILOT:run_summary — summary; from D36 report sections a and b⟧.
 B ⟦PILOT:mem_rule — P and threshold; from D36
   report section c⟧ and again ⟦PILOT:mem_rule — same⟧.
-C ⟦PILOT:field_presence — fields⟧ D ⟦PILOT:post_pilot_changes — log⟧ E ⟦PILOT:bogus — x⟧ F ⟦PILOT: no key here⟧
-G ⟦FILL: date⟧ H ⟦OPEN: N-R3-7 result — x⟧
+C ⟦FILL: field_presence — fields⟧ D ⟦FILL: post_pilot_changes — log⟧ E ⟦PILOT:bogus — x⟧ F ⟦PILOT: no key here⟧
+G ⟦FILL: date⟧ H ⟦RESULT: N-R3-7 four-arm replay — x⟧ I ⟦PILOT:field_presence — old key⟧
 """ + "".join(f"K{k} ⟦PILOT:{k} — v⟧\n" for k in ("starts", "rank8_stand", "d8", "carry", "wall", "frozen_checks",
                                                     "online_fires", "kill_resume", "d31_rows"))
 
@@ -140,9 +140,11 @@ def test_complete_fills_every_mechanical_key(files):
     out = (tmp / "out.md").read_text(encoding="utf-8")
     lst = json.loads((tmp / "l.json").read_text(encoding="utf-8"))
     assert {x["key"] for x in lst["filled"]} == {k for k, v in F.FIELDS.items() if v is not None}
-    assert sorted((x["key"] or "") for x in lst["unfilled"]) == ["", "bogus", "field_presence", "post_pilot_changes"]
+    assert sorted((x["key"] or "") for x in lst["unfilled"]) == ["", "bogus", "field_presence"]
+    assert all(v is not None for v in F.FIELDS.values())                  # every key is mechanical (review 1 NR5)
     reasons = {x["key"]: x["reason"] for x in lst["unfilled"]}
     assert reasons["bogus"].startswith("unknown key") and reasons[None] == "malformed marker"
+    assert reasons["field_presence"].startswith("unknown key")            # a FILL marker since review 1 NR5
     assert "run state COMPLETE (6 of 6 records, 6 ledgered)" in out
     assert "5 of 6 records pass" in out and "[5.2 core-slip] x1, [5.3 contacts] x1" in out
     assert "6 of 6 tours completed every planned operation" in out
@@ -159,9 +161,10 @@ def test_complete_fills_every_mechanical_key(files):
     assert "interrupted trial D10/s28145: reconciled at start 2" in out and "re-run on resume False" in out
     assert "handoff/all (all recorded edges): 0/30, Wilson 95 % [0.000, 0.114]" in out
     # untouched: OPEN, FILL, documentation examples, unfillable markers
-    for keep in ("⟦FILL: date⟧", "⟦OPEN: N-R3-7 result — x⟧", "`⟦PILOT:<key> — <what>; from D36 report section x⟧`",
-                 "⟦PILOT:field_presence — fields⟧", "⟦PILOT:post_pilot_changes — log⟧", "⟦PILOT:bogus — x⟧",
-                 "⟦PILOT: no key here⟧"):
+    for keep in ("⟦FILL: date⟧", "⟦RESULT: N-R3-7 four-arm replay — x⟧",
+                 "`⟦PILOT:<key> — <what>; from D36 report section x⟧`", "⟦FILL: field_presence — fields⟧",
+                 "⟦FILL: post_pilot_changes — log⟧", "⟦PILOT:bogus — x⟧", "⟦PILOT: no key here⟧",
+                 "⟦PILOT:field_presence — old key⟧"):
         assert keep in out
     assert "[DRAFT]" not in out and out.splitlines()[2].startswith("> **Filled** by `fill_rev3_pilot.py`")
     assert cand.read_text(encoding="utf-8") == CAND                           # candidate unchanged
@@ -291,21 +294,37 @@ def test_real_candidate_keys_are_all_mapped():
     text = F.CANDIDATE.read_text(encoding="utf-8")
     keys = [m.group("key") for m in F.MARKER.finditer(text) if not F.is_example(text, m.start())]
     assert keys and all(keys) and set(keys) <= set(F.FIELDS)
-    assert len(keys) == 15 and len(set(keys)) == 13
+    assert len(keys) == 13 and len(set(keys)) == 11
     stray = [m.group(0) for m in F.ANY_PILOT.finditer(text)
              if not F.MARKER.fullmatch(m.group(0)) and not F.is_example(text, m.start())]
     assert stray == []
     assert not re.search(r"⟦OPEN: (G-1|G-4|D-[1-6]|R3-79|X-[1-3])\b", text)   # decided by P-188
 
 
+def test_real_candidate_placeholder_types_after_review1():
+    """Review 1 NR5: no OPEN marker is left; the N-R3-7 result is a RESULT marker defined in the candidate note;
+    field_presence and post_pilot_changes are FILL markers (filled by hand), not PILOT keys."""
+    text = F.CANDIDATE.read_text(encoding="utf-8")
+    body = [m for m in re.finditer(r"⟦(OPEN|RESULT|FILL|PILOT)[^⟧]*⟧", text) if not F.is_example(text, m.start())]
+    kinds = [m.group(1) for m in body]
+    assert "OPEN" not in kinds and kinds.count("RESULT") == 1
+    assert "`⟦RESULT: <id> — <what>; source⟧`" in text and "`⟦OPEN: <id> — <options>; source⟧`" in text
+    result = next(m.group(0) for m in body if m.group(1) == "RESULT")
+    assert result.startswith("⟦RESULT: N-R3-7 four-arm replay —")
+    fills = [m.group(0) for m in body if m.group(1) == "FILL"]
+    assert sum(f.startswith("⟦FILL: field_presence —") for f in fills) == 1
+    assert sum(f.startswith("⟦FILL: post_pilot_changes —") for f in fills) == 1
+    assert "field_presence" not in F.FIELDS and "post_pilot_changes" not in F.FIELDS
+
+
 def test_real_candidate_fills_from_synthetic_complete_report(tmp_path):
     rp = write_report(tmp_path, report())
     assert F.main([str(rp), "--out", str(tmp_path / "o.md"), "--list-json", str(tmp_path / "l.json")]) == 0
     lst = json.loads((tmp_path / "l.json").read_text(encoding="utf-8"))
-    assert sorted({x["key"] for x in lst["unfilled"]}) == ["field_presence", "post_pilot_changes"]
+    assert lst["unfilled"] == []
     assert len(lst["filled"]) == 13
     out = (tmp_path / "o.md").read_text(encoding="utf-8")
-    assert len([m for m in F.MARKER.finditer(out) if not F.is_example(out, m.start())]) == 2
+    assert len([m for m in F.MARKER.finditer(out) if not F.is_example(out, m.start())]) == 0
 
 
 def test_fill_text_is_pure():
