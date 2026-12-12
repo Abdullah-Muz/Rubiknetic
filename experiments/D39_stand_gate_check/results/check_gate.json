@@ -1,0 +1,1683 @@
+{
+ "meta": {
+  "note": "D39 verification 1; static kinematics; UNSCORED; gate = compile.CARRY_STAND_GATE_MM",
+  "gate_mm": 10.0,
+  "plan_files": 264,
+  "ops_with_plan": 5107,
+  "distinct_motions": 242,
+  "carry_paths": 44,
+  "carry_inputs": 43,
+  "runtime_s": 310.1,
+  "vm_hwm_mb": 658.8046875,
+  "omp_num_threads": "1"
+ },
+ "summary": {
+  "gate_fn_identical_to_d35_all_paths": true,
+  "edges_all_paths_fail": [
+   "reorient A COAX-p97:n+y:y+z COAX-p97:n-x:y+y",
+   "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z"
+  ],
+  "allowed_edges_all_paths_fail": [
+   "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z"
+  ],
+  "edges_some_paths_fail": [],
+  "non_failing_edge_inputs_gated_fail": 0,
+  "non_failing_edge_inputs_chosen_changed": 0,
+  "ungated_reproduces_compiled": 43,
+  "inputs": 43
+ },
+ "per_edge": {
+  "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+   "paths": 13,
+   "paths_fail": 13,
+   "min_mm": 0.865,
+   "max_mm": 1.226,
+   "inputs": 13,
+   "inputs_gated_fail": 13,
+   "inputs_chosen_changed": 0,
+   "inputs_alts_changed": 13,
+   "fail_reasons": {
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)": 1,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)": 3,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)": 3,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.05 mm < 10.0 mm)": 2,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 0.87 mm < 10.0 mm)": 2,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)": 2
+   }
+  },
+  "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+   "paths": 10,
+   "paths_fail": 0,
+   "min_mm": 35.183,
+   "max_mm": 35.183,
+   "inputs": 10,
+   "inputs_gated_fail": 0,
+   "inputs_chosen_changed": 0,
+   "inputs_alts_changed": 0,
+   "fail_reasons": {
+    "None": 10
+   }
+  },
+  "reorient A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+   "paths": 7,
+   "paths_fail": 7,
+   "min_mm": 1.203,
+   "max_mm": 1.232,
+   "inputs": 7,
+   "inputs_gated_fail": 7,
+   "inputs_chosen_changed": 0,
+   "inputs_alts_changed": 7,
+   "fail_reasons": {
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)": 3,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)": 2,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)": 1,
+    "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)": 1
+   }
+  },
+  "reorient A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+   "paths": 11,
+   "paths_fail": 0,
+   "min_mm": 53.407,
+   "max_mm": 53.809,
+   "inputs": 10,
+   "inputs_gated_fail": 0,
+   "inputs_chosen_changed": 0,
+   "inputs_alts_changed": 0,
+   "fail_reasons": {
+    "None": 10
+   }
+  },
+  "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+   "paths": 3,
+   "paths_fail": 0,
+   "min_mm": 31.81,
+   "max_mm": 31.848,
+   "inputs": 3,
+   "inputs_gated_fail": 0,
+   "inputs_chosen_changed": 0,
+   "inputs_alts_changed": 0,
+   "fail_reasons": {
+    "None": 3
+   }
+  }
+ },
+ "paths": [
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 47,
+   "first_src": "batch/seq_178000#1",
+   "d35_robot_no_hull_mm": 1.226,
+   "gate_fn_mm": 1.226,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 241,
+   "first_src": "batch/seq_178000#5",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 154,
+   "first_src": "batch/seq_178000#13",
+   "d35_robot_no_hull_mm": 1.227,
+   "gate_fn_mm": 1.227,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 61,
+   "first_src": "batch/seq_178000#14",
+   "d35_robot_no_hull_mm": 53.808,
+   "gate_fn_mm": 53.808,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 39,
+   "first_src": "batch/seq_178000#18",
+   "d35_robot_no_hull_mm": 53.684,
+   "gate_fn_mm": 53.684,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 123,
+   "first_src": "batch/seq_178001#2",
+   "d35_robot_no_hull_mm": 31.81,
+   "gate_fn_mm": 31.81,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 98,
+   "first_src": "batch/seq_178001#9",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 63,
+   "first_src": "batch/seq_178002#10",
+   "d35_robot_no_hull_mm": 31.848,
+   "gate_fn_mm": 31.848,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178003#3",
+   "d35_robot_no_hull_mm": 1.213,
+   "gate_fn_mm": 1.213,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178003#6",
+   "d35_robot_no_hull_mm": 1.218,
+   "gate_fn_mm": 1.218,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178003#10",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178003#11",
+   "d35_robot_no_hull_mm": 1.203,
+   "gate_fn_mm": 1.203,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 11,
+   "first_src": "batch/seq_178003#19",
+   "d35_robot_no_hull_mm": 53.684,
+   "gate_fn_mm": 53.684,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178003#23",
+   "d35_robot_no_hull_mm": 53.686,
+   "gate_fn_mm": 53.686,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 42,
+   "first_src": "batch/seq_178006#4",
+   "d35_robot_no_hull_mm": 1.231,
+   "gate_fn_mm": 1.231,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 6,
+   "first_src": "batch/seq_178006#5",
+   "d35_robot_no_hull_mm": 53.809,
+   "gate_fn_mm": 53.809,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 5,
+   "first_src": "batch/seq_178006#9",
+   "d35_robot_no_hull_mm": 53.684,
+   "gate_fn_mm": 53.684,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 25,
+   "first_src": "batch/seq_178008#19",
+   "d35_robot_no_hull_mm": 1.224,
+   "gate_fn_mm": 1.224,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178011#19",
+   "d35_robot_no_hull_mm": 1.049,
+   "gate_fn_mm": 1.049,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 56,
+   "first_src": "batch/seq_178012#0",
+   "d35_robot_no_hull_mm": 53.407,
+   "gate_fn_mm": 53.407,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 6,
+   "first_src": "batch/seq_178012#7",
+   "d35_robot_no_hull_mm": 1.203,
+   "gate_fn_mm": 1.203,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178012#8",
+   "d35_robot_no_hull_mm": 53.808,
+   "gate_fn_mm": 53.808,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 16,
+   "first_src": "batch/seq_178016#6",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 16,
+   "first_src": "batch/seq_178016#7",
+   "d35_robot_no_hull_mm": 0.865,
+   "gate_fn_mm": 0.865,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 6,
+   "first_src": "batch/seq_178016#21",
+   "d35_robot_no_hull_mm": 1.224,
+   "gate_fn_mm": 1.224,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 15,
+   "first_src": "batch/seq_178018#15",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 4,
+   "first_src": "batch/seq_178018#16",
+   "d35_robot_no_hull_mm": 1.199,
+   "gate_fn_mm": 1.199,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178020#8",
+   "d35_robot_no_hull_mm": 1.049,
+   "gate_fn_mm": 1.049,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 10,
+   "first_src": "batch/seq_178026#11",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178027#21",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178027#22",
+   "d35_robot_no_hull_mm": 1.209,
+   "gate_fn_mm": 1.209,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178032#11",
+   "d35_robot_no_hull_mm": 1.208,
+   "gate_fn_mm": 1.208,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178032#15",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 7,
+   "first_src": "batch/seq_178037#12",
+   "d35_robot_no_hull_mm": 53.686,
+   "gate_fn_mm": 53.686,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 4,
+   "first_src": "batch/seq_178039#4",
+   "d35_robot_no_hull_mm": 1.224,
+   "gate_fn_mm": 1.224,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178043#18",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178044#8",
+   "d35_robot_no_hull_mm": 53.686,
+   "gate_fn_mm": 53.686,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178075#15",
+   "d35_robot_no_hull_mm": 31.81,
+   "gate_fn_mm": 31.81,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178089#18",
+   "d35_robot_no_hull_mm": 35.183,
+   "gate_fn_mm": 35.183,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178089#19",
+   "d35_robot_no_hull_mm": 1.205,
+   "gate_fn_mm": 1.205,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch_greedy/seq_178003#6",
+   "d35_robot_no_hull_mm": 1.232,
+   "gate_fn_mm": 1.232,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch_greedy/seq_178027#22",
+   "d35_robot_no_hull_mm": 1.209,
+   "gate_fn_mm": 1.209,
+   "identical": true,
+   "passes_gate": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 3,
+   "first_src": "batch_dfs_nowrap_partial/seq_178006#5",
+   "d35_robot_no_hull_mm": 53.408,
+   "gate_fn_mm": 53.408,
+   "identical": true,
+   "passes_gate": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch_dfs_nowrap_partial/seq_178027#22",
+   "d35_robot_no_hull_mm": 0.874,
+   "gate_fn_mm": 0.874,
+   "identical": true,
+   "passes_gate": false
+  }
+ ],
+ "inputs": [
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 47,
+   "first_src": "batch/seq_178000#1",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.226
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 241,
+   "first_src": "batch/seq_178000#5",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 154,
+   "first_src": "batch/seq_178000#13",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.227
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 61,
+   "first_src": "batch/seq_178000#14",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.808,
+   "candidate_stand_mm": [
+    53.808,
+    53.407
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 39,
+   "first_src": "batch/seq_178000#18",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.684,
+   "candidate_stand_mm": [
+    53.461,
+    53.684
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 123,
+   "first_src": "batch/seq_178001#2",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 31.81,
+   "candidate_stand_mm": [
+    31.81,
+    null
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 98,
+   "first_src": "batch/seq_178001#9",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 63,
+   "first_src": "batch/seq_178002#10",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 31.848,
+   "candidate_stand_mm": [
+    31.848,
+    null
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178003#3",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.213
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178003#6",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.218
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178003#10",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178003#11",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.203
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 11,
+   "first_src": "batch/seq_178003#19",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.684,
+   "candidate_stand_mm": [
+    53.461,
+    53.684
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178003#23",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.686,
+   "candidate_stand_mm": [
+    53.461,
+    53.686
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 42,
+   "first_src": "batch/seq_178006#4",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.231
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 9,
+   "first_src": "batch/seq_178006#5",
+   "compiled_paths_identical_across_uses": false,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.809,
+   "candidate_stand_mm": [
+    53.809,
+    53.408
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 5,
+   "first_src": "batch/seq_178006#9",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.684,
+   "candidate_stand_mm": [
+    53.461,
+    53.684
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 25,
+   "first_src": "batch/seq_178008#19",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.224
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178011#19",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.05 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.049
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 56,
+   "first_src": "batch/seq_178012#0",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.407,
+   "candidate_stand_mm": [
+    null,
+    53.407
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 6,
+   "first_src": "batch/seq_178012#7",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.203
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178012#8",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.808,
+   "candidate_stand_mm": [
+    53.808,
+    null
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 16,
+   "first_src": "batch/seq_178016#6",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 16,
+   "first_src": "batch/seq_178016#7",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 0.87 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    0.865
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 6,
+   "first_src": "batch/seq_178016#21",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.224
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 15,
+   "first_src": "batch/seq_178018#15",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 4,
+   "first_src": "batch/seq_178018#16",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.199
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178020#8",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.05 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.049
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 10,
+   "first_src": "batch/seq_178026#11",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178027#21",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 3,
+   "first_src": "batch/seq_178027#22",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.209
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178032#11",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.208
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178032#15",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 7,
+   "first_src": "batch/seq_178037#12",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.686,
+   "candidate_stand_mm": [
+    53.461,
+    53.686
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 4,
+   "first_src": "batch/seq_178039#4",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.22 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.224
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178043#18",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 2,
+   "first_src": "batch/seq_178044#8",
+   "compiled_paths_identical_across_uses": false,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 53.686,
+   "candidate_stand_mm": [
+    53.461,
+    53.686
+   ],
+   "alts_gated": 2,
+   "alts_ungated": 2,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n+z:y-y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178075#15",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 31.81,
+   "candidate_stand_mm": [
+    31.81,
+    null
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178089#18",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": null,
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": true,
+   "gated_chosen_stand_mm": 35.183,
+   "candidate_stand_mm": [
+    35.183
+   ],
+   "alts_gated": 1,
+   "alts_ungated": 1,
+   "alts_same": true
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 1,
+   "first_src": "batch/seq_178089#19",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.20 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.205
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n-x:y+y"
+   ],
+   "uses": 2,
+   "first_src": "batch_greedy/seq_178003#6",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.23 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.232
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch_greedy/seq_178027#22",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 1.21 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    1.209
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  },
+  {
+   "edge": [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+y:y+z"
+   ],
+   "uses": 2,
+   "first_src": "batch_dfs_nowrap_partial/seq_178027#22",
+   "compiled_paths_identical_across_uses": true,
+   "ungated_fail": null,
+   "gated_fail": "no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch 0.87 mm < 10.0 mm)",
+   "ungated_chosen_equals_compiled": true,
+   "gated_chosen_equals_compiled": false,
+   "gated_chosen_stand_mm": null,
+   "candidate_stand_mm": [
+    0.874
+   ],
+   "alts_gated": 0,
+   "alts_ungated": 1,
+   "alts_same": false
+  }
+ ]
+}

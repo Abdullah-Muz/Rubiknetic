@@ -1,0 +1,121 @@
+{
+ "record": {
+  "j": 0,
+  "moves": "R2 L B2 F R B'",
+  "cost": [
+   18,
+   4
+  ],
+  "n_ops": 28,
+  "fail": null,
+  "unrun_edges": [
+   [
+    "reorient",
+    "A",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n+z:y-y"
+   ],
+   [
+    "turn",
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    "2"
+   ]
+  ],
+  "min_pose_clear_m": {
+   "arm_arm": 0.00915,
+   "robot_table": 0.06,
+   "self_A": 0.03658,
+   "self_B": 0.01573,
+   "robot_cube": 0.01051,
+   "sweep_any": 0.01469,
+   "finger_hull_cube": 2e-05
+  },
+  "search": {
+   "expansions": 30,
+   "dead_ends": 2
+  },
+  "branches": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "s": 1197.3
+ },
+ "check": {
+  "moves": "R2 L B2 F R B'",
+  "fail": null,
+  "n_ops": 28,
+  "plan_cost": [
+   18,
+   4
+  ],
+  "old_plan_cost": [
+   14,
+   5
+  ],
+  "d35_predicted_cost": [
+   18,
+   4
+  ],
+  "steps_equal_d35_prediction": true,
+  "rank8_steps_new": 0,
+  "rank8_steps_old": 1,
+  "seq_tour_static_preconditions": true,
+  "b_receive_all_ok": true,
+  "carry_stand_gate_mm": 10.0,
+  "carries": [
+   {
+    "op": 0,
+    "edge": "reorient A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "stand_clear_no_hull_mm": 53.407,
+    "clear_mm": 14.687
+   },
+   {
+    "op": 9,
+    "edge": "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "stand_clear_no_hull_mm": 31.81,
+    "clear_mm": 14.686
+   },
+   {
+    "op": 15,
+    "edge": "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "stand_clear_no_hull_mm": 31.848,
+    "clear_mm": 14.686
+   },
+   {
+    "op": 24,
+    "edge": "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "stand_clear_no_hull_mm": 31.848,
+    "clear_mm": 14.686
+   }
+  ],
+  "all_carries_pass_gate": true,
+  "first_step_differing_from_old": 0,
+  "ops_identical_prefix_with_old": 0,
+  "search": {
+   "expansions": 30,
+   "dead_ends": 2
+  }
+ },
+ "meta": {
+  "wall_s": 1205.6,
+  "peak_rss_mb": 612.2,
+  "exclude_ranks": [
+   5,
+   6,
+   8
+  ],
+  "allowed_tag": "k8-x568-sg10"
+ }
+}
