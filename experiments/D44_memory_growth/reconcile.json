@@ -1,0 +1,77 @@
+{
+ "pilot_fit": {
+  "intercept_MiB": 513.1895291545422,
+  "slope_MiB_per_sim_s": 1.1614289963340796,
+  "max_abs_resid_MiB": 7.009994922990018
+ },
+ "rates_per_sim_s": {
+  "trace": 195.32044915628072,
+  "signals": 195.32044915628072,
+  "rca_log": 200.0
+ },
+ "MiB_per_sim_s": {
+  "rca_run.RCAArm.log (24 lists, never read in a tour)": 0.6439453125,
+  "handoff.Handoff.trace (28-element lists)": 0.20935910643938838,
+  "signals.Monitor.samples (7-key dicts)": 0.14015768167972176,
+  "end of tour: np.array(trace) + export() copies alive at the peak": 0.058116893898734645
+ },
+ "sum_MiB_per_sim_s": 1.0515789945178446,
+ "explained_fraction": 0.9054182372207306,
+ "live": {
+  "rss_slope_MiB_per_sim_s": 4.8936278492118355,
+  "rca_log_per_sim_s": 199.9200603124224,
+  "trace_per_sim_s": 200.00200470244485,
+  "signals_per_sim_s": 200.00200470244485,
+  "sim_span_s": 4.6015000000040285,
+  "final": {
+   "end": "SIGINT (time box)",
+   "rss_mb": 536.00390625,
+   "sim_t": 11.855000000002997,
+   "rca_log_n": 992,
+   "trace_n": 991,
+   "signals_n": 991,
+   "deep_bytes": {
+    "rca_log": 2973717,
+    "handoff_trace": 1079248,
+    "monitor_samples": 667468
+   },
+   "rca_log_types": {
+    "t": "float",
+    "move": "int",
+    "phase": "int",
+    "core_rv": "ndarray(3,)",
+    "cub_rv": "ndarray(26, 3)",
+    "padA_rv": "ndarray(2, 3)",
+    "padA_dp": "ndarray(2, 3)",
+    "tauH": "ndarray(10, 3)",
+    "tauU_padB": "ndarray(3,)",
+    "tauU_padA": "ndarray(3,)",
+    "FnA": "float64()",
+    "FnB": "float",
+    "uq": "float",
+    "uqd": "float",
+    "j7": "float",
+    "j7tau": "float",
+    "ftz": "float",
+    "nU": "int",
+    "core_w": "ndarray(3,)",
+    "tauCube_padA": "ndarray(3,)",
+    "tauCube_padB": "ndarray(3,)",
+    "tauCube_grav": "ndarray(3,)",
+    "act": "ndarray(6,)",
+    "coreU_vs_Baxis_deg": "float"
+   },
+   "trace_row_types": [
+    "float",
+    "float64",
+    "int"
+   ],
+   "timestep": 0.0005,
+   "deep_bytes_per_entry": {
+    "rca_log": 2997.6985887096776,
+    "handoff_trace": 1089.0494450050453,
+    "monitor_samples": 673.5297679112008
+   }
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "s28145": {
+  "sim_time_s": 500.6194999916179,
+  "peak_rss_mb": 1094.61328125,
+  "wall_s": 9098.574817818,
+  "magnet_steps": 1001239,
+  "trace": {
+   "tr": [
+    [
+     98744,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     165
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 1037,
+   "n_phases": 148,
+   "n_samples": 98744,
+   "nbytes": 8689496
+  },
+  "trace_rows": 98744,
+  "trace_cols": 28,
+  "trace_rows_per_s": 197.2436151641183,
+  "signal_samples_per_s": 197.2436151641183,
+  "steps_per_s": 2000.000000033487
+ },
+ "s28146": {
+  "sim_time_s": 543.6479999906004,
+  "peak_rss_mb": 1138.05078125,
+  "wall_s": 9319.688943520001,
+  "magnet_steps": 1087296,
+  "trace": {
+   "tr": [
+    [
+     107350,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     194
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 1240,
+   "n_phases": 177,
+   "n_samples": 107350,
+   "nbytes": 9446824
+  },
+  "trace_rows": 107350,
+  "trace_cols": 28,
+  "trace_rows_per_s": 197.4623285689565,
+  "signal_samples_per_s": 197.4623285689565,
+  "steps_per_s": 2000.0000000345797
+ },
+ "s28147": {
+  "sim_time_s": 472.8849999922737,
+  "peak_rss_mb": 1069.421875,
+  "wall_s": 5657.9383431530005,
+  "magnet_steps": 945770,
+  "trace": {
+   "tr": [
+    [
+     93197,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     157
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 981,
+   "n_phases": 140,
+   "n_samples": 93197,
+   "nbytes": 8201360
+  },
+  "trace_rows": 93197,
+  "trace_cols": 28,
+  "trace_rows_per_s": 197.0817429216886,
+  "signal_samples_per_s": 197.0817429216886,
+  "steps_per_s": 2000.0000000326772
+ },
+ "s28148": {
+  "sim_time_s": 226.2809999981051,
+  "peak_rss_mb": 777.31640625,
+  "wall_s": 2744.7492387780003,
+  "magnet_steps": 452562,
+  "trace": {
+   "tr": [
+    [
+     43877,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     87
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 491,
+   "n_phases": 70,
+   "n_samples": 43877,
+   "nbytes": 3861200
+  },
+  "trace_rows": 43877,
+  "trace_cols": 28,
+  "trace_rows_per_s": 193.90492352591437,
+  "signal_samples_per_s": 193.90492352591437,
+  "steps_per_s": 2000.0000000167481
+ },
+ "s28149": {
+  "sim_time_s": 305.23799999623805,
+  "peak_rss_mb": 869.08203125,
+  "wall_s": 3639.8158723039996,
+  "magnet_steps": 610476,
+  "trace": {
+   "tr": [
+    [
+     59668,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     118
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 708,
+   "n_phases": 101,
+   "n_samples": 59668,
+   "nbytes": 5250808
+  },
+  "trace_rows": 59668,
+  "trace_cols": 28,
+  "trace_rows_per_s": 195.48024820217466,
+  "signal_samples_per_s": 195.48024820217466,
+  "steps_per_s": 2000.0000000246494
+ },
+ "s28150": {
+  "sim_time_s": 149.13249999992942,
+  "peak_rss_mb": 683.24609375,
+  "wall_s": 1745.5271136640004,
+  "magnet_steps": 298265,
+  "trace": {
+   "tr": [
+    [
+     28447,
+     28
+    ],
+    "float64"
+   ],
+   "phases": [
+    [
+     66
+    ],
+    "<U10"
+   ]
+  },
+  "signals": {
+   "n_keys": 344,
+   "n_phases": 49,
+   "n_samples": 28447,
+   "nbytes": 2503360
+  },
+  "trace_rows": 28447,
+  "trace_cols": 28,
+  "trace_rows_per_s": 190.74983655483186,
+  "signal_samples_per_s": 190.74983655483186,
+  "steps_per_s": 2000.0000000009466
+ }
+}

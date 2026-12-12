@@ -1,0 +1,54 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+{
+ "end": "SIGINT (time box)",
+ "rss_mb": 536.00390625,
+ "sim_t": 11.855000000002997,
+ "rca_log_n": 992,
+ "trace_n": 991,
+ "signals_n": 991,
+ "deep_bytes": {
+  "rca_log": 2973717,
+  "handoff_trace": 1079248,
+  "monitor_samples": 667468
+ },
+ "rca_log_types": {
+  "t": "float",
+  "move": "int",
+  "phase": "int",
+  "core_rv": "ndarray(3,)",
+  "cub_rv": "ndarray(26, 3)",
+  "padA_rv": "ndarray(2, 3)",
+  "padA_dp": "ndarray(2, 3)",
+  "tauH": "ndarray(10, 3)",
+  "tauU_padB": "ndarray(3,)",
+  "tauU_padA": "ndarray(3,)",
+  "FnA": "float64()",
+  "FnB": "float",
+  "uq": "float",
+  "uqd": "float",
+  "j7": "float",
+  "j7tau": "float",
+  "ftz": "float",
+  "nU": "int",
+  "core_w": "ndarray(3,)",
+  "tauCube_padA": "ndarray(3,)",
+  "tauCube_padB": "ndarray(3,)",
+  "tauCube_grav": "ndarray(3,)",
+  "act": "ndarray(6,)",
+  "coreU_vs_Baxis_deg": "float"
+ },
+ "trace_row_types": [
+  "float",
+  "float64",
+  "int"
+ ],
+ "timestep": 0.0005,
+ "deep_bytes_per_entry": {
+  "rca_log": 2997.6985887096776,
+  "handoff_trace": 1089.0494450050453,
+  "monitor_samples": 673.5297679112008
+ }
+}
