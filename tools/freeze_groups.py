@@ -5,7 +5,8 @@ frozen G1/G2 files, FREEZE_READINESS_PROPOSAL.md addendum 2026-12-10; the G3 RL 
   G1    tests/test_scored_m7.py (the frozen G1 runner's tests; test_counts included, unlike CI)
   G2    tests/test_scored_g2.py (listed in the G2 runner's FROZEN_PATHS, experiments/E8_scored_g2/run.py)
   G3    every tests/test_g3_*.py (needs the `rl` dependency group)
-  REST  every other tests/test_*.py (pytest testpaths = ["tests"])
+  REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190);
+        the other experiments/**/test_*.py files are listed, not run (P-190)
 Every environment gate is enabled in every process (GATE_ENV; P-188 D-5 a: no test is skipped by design). Any skipped,
 failed or errored test, or a non-zero pytest exit, fails the freeze.
 
@@ -37,6 +38,7 @@ G1_FILES = ("tests/test_scored_m7.py",)
 G2_FILES = ("tests/test_scored_g2.py",)
 G3_GLOB = "test_g3_*.py"
 GROUPS = ("G1", "G2", "G3", "REST")
+EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",)   # P-190: outside testpaths, run in REST
 
 # Every environment variable a test reads to decide whether to run (skipif / pytest.skip), set to enable it.
 GATE_ENV = {
@@ -68,17 +70,24 @@ def test_files(repo: Path = REPO) -> list[str]:
     return sorted(p.relative_to(repo).as_posix() for p in (repo / TESTS).glob("test_*.py"))
 
 
+def extra_rest(repo: Path = REPO) -> list[str]:
+    """EXTRA_REST when the repository has an experiments/ folder (a missing file is then a partition problem)."""
+    return list(EXTRA_REST) if (repo / "experiments").is_dir() else []
+
+
 def groups(repo: Path = REPO) -> dict[str, list[str]]:
-    """The four processes. Every tests/test_*.py file is in exactly one group (partition_problems checks it)."""
+    """The four processes. Every tests/test_*.py file and every EXTRA_REST file is in exactly one group
+    (partition_problems checks it)."""
     files = test_files(repo)
     g3 = sorted(f for f in files if Path(f).match(G3_GLOB))
     fixed = set(G1_FILES) | set(G2_FILES) | set(g3)
-    return {"G1": list(G1_FILES), "G2": list(G2_FILES), "G3": g3, "REST": [f for f in files if f not in fixed]}
+    return {"G1": list(G1_FILES), "G2": list(G2_FILES), "G3": g3,
+            "REST": [f for f in files if f not in fixed] + extra_rest(repo)}
 
 
 def partition_problems(gr: dict[str, list[str]], repo: Path = REPO) -> list[str]:
     probs = []
-    allf = test_files(repo)
+    allf = test_files(repo) + extra_rest(repo)
     seen: dict[str, str] = {}
     for g, fs in gr.items():
         if not fs:
@@ -112,8 +121,10 @@ def unknown_env(found: dict[str, list[str]]) -> dict[str, list[str]]:
 
 
 def outside_testpaths(repo: Path = REPO) -> list[str]:
-    """Test files pytest's testpaths do not collect (not part of "all tests"; listed for the reader)."""
-    return sorted(p.relative_to(repo).as_posix() for p in (repo / "experiments").glob("**/test_*.py"))
+    """Test files pytest's testpaths do not collect and EXTRA_REST does not add (not part of "all tests", P-190;
+    listed for the reader)."""
+    return sorted(f for f in (p.relative_to(repo).as_posix() for p in (repo / "experiments").glob("**/test_*.py"))
+                  if f not in EXTRA_REST)
 
 
 def preconditions(repo: Path = REPO, env: dict | None = None) -> dict[str, bool]:

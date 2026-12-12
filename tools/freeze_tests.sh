@@ -75,7 +75,7 @@ for k, v in d["unknown_env"].items():
     print(f"UNKNOWN env variable {k} (add it to freeze_groups.GATE_ENV or NON_GATE_ENV): {v}")
 for p in d["partition_problems"]:
     print(f"PARTITION PROBLEM: {p}")
-print("test files outside testpaths (not collected by pytest, not part of 'all tests'):")
+print("test files outside testpaths, not part of 'all tests' (P-190; listed, not run):")
 for f in d["outside_testpaths"]:
     print(f"    {f}")
 print("preconditions (a missing one makes tests skip or fail):")

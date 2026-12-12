@@ -25,7 +25,9 @@ def test_four_groups_partition_the_test_files():
     assert not any(Path(f).name.startswith("test_g3_") for f in gr["REST"])
     assert "tests/test_freeze_groups.py" in gr["REST"] and "tests/test_g4_selfcheck.py" in gr["REST"]
     assert FG.partition_problems(gr) == []
-    assert sorted(f for fs in gr.values() for f in fs) == FG.test_files()
+    assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST))
+    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_report.py",) and gr["REST"][-1] == FG.EXTRA_REST[0]  # P-190
+    assert FG.EXTRA_REST[0] not in FG.outside_testpaths() and FG.outside_testpaths()      # the rest are listed only
 
 
 def test_partition_problems_are_found(tmp_path):
