@@ -442,15 +442,44 @@ def test_criteria_agrees_on_synthetic_records(seed):
 
 
 def test_criteria_and_handoff_pose_select_the_same_handoffs():
-    """Contradiction 5: both apply the same handoff rule to TF1 (all but the faulted handoff) and to clean records."""
+    """Clean records: both select every handoff. TF1 (P-187 N-R3-1 b): criteria.py (the judged path) also selects the
+    faulted handoff, judged on its retry; handoff_pose.py (the D8 reference script, not changed with N-R3-1 b) still
+    skips it, so the selections differ by exactly that handoff (a known, documented difference: handoff_pose.py's
+    TF1 rule follows N-R3-1 a until it is updated)."""
     C = _criteria()
     ops = ["turn:U", "b_receive", "a_receive", "turn:R", "b_receive", "a_receive", "turn:F"]
-    for fault, want in ((None, [1, 2, 3, 4]), ({"id": "TF1", "op": 1, "op_kind": "b_receive"}, [2, 3, 4]),
-                        ({"id": "TF1", "op": 4, "op_kind": "b_receive"}, [1, 2, 4])):
+    for fault, skipped in ((None, None), ({"id": "TF1", "op": 1, "op_kind": "b_receive"}, 1),
+                           ({"id": "TF1", "op": 4, "op_kind": "b_receive"}, 3)):
         rec = {"ops": ops, "ops_completed": len(ops), "fault": fault}
-        assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == want
+        assert [k for k, _ in C.handoffs_judged_for_pose(rec)[0]] == [1, 2, 3, 4]
         n, skip, _ = HP.handoff_selection(rec)
-        assert [k for k in range(1, 5) if (n is None or k <= n) and k != skip] == want
+        assert skip == skipped
+        assert [k for k in range(1, 5) if (n is None or k <= n) and k != skip] == [k for k in [1, 2, 3, 4]
+                                                                                    if k != skipped]
+
+
+def test_criteria_judges_tf1_faulted_handoff_on_the_retry_and_agrees_with_handoff_pose_values():
+    """N-R3-1 b: criteria.py's pose change of TF1's faulted handoff uses the last close attempt (H2_1#2); its value
+    equals handoff_pose.py's computation for the same handoff in a clean record with the same retry (the reference
+    script computes it, it only leaves it out of its TF1 selection)."""
+    C = _criteria()
+    tr, names = ab_ba_trace(dB=(0.0, 0.0, 0.4), retry=True)
+    f = {}
+    for i, ph in enumerate(("H2_1", "H2_1#2", "H6_1", "R2_2", "R6_2")):
+        f[ph] = {"t": float(i + 1), "A": {"p_mm": [0.0, 0.0, 170.0], "R": np.eye(3).tolist()},
+                 "B": {"p_mm": [0.0, 0.0, 200.0], "R": np.eye(3).tolist()}}
+    f["H2_1"]["B"]["p_mm"] = [5.0, 0.0, 200.0]                   # the failed first attempt: 5 mm away
+    f["H6_1"]["B"]["p_mm"] = [0.0, 0.0, 200.4]                   # 0.4 mm after the successful retry
+    ops = ["turn:U", "b_receive", "a_receive", "turn:R"]
+    tf1 = {"seed": 1, "hold": "c1", "ops": ops, "ops_completed": 4, HP.POSE_FIELD: f,
+           "fault": {"id": "TF1", "op": 1, "op_kind": "b_receive"}}
+    c = {h["k"]: h for h in C.handoff_pose_changes(tf1)["handoffs"]}
+    assert c[1]["close_phase"] == "H2_1#2" and c[1]["status"] == "PASS"
+    assert c[1]["translation_mm"] == pytest.approx(0.4, abs=1e-9)
+    a = {h["k"]: h for h in HP.analyse(dict(tf1, fault=None), tr, names)["handoffs"]}
+    assert a[1]["close_phase"] == "H2_1#2"
+    assert c[1]["translation_mm"] == pytest.approx(a[1]["translation_mm"], abs=1e-9)
+    assert 1 not in {h["k"] for h in HP.analyse(tf1, tr, names)["handoffs"]}   # the reference still skips it
 
 
 # ---------------------------------------------------------------------------------------------------------------------

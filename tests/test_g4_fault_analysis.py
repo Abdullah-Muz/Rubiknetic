@@ -383,6 +383,64 @@ def test_tf3_tf4_timing_not_judged():
         assert "status" not in tm and "within_limit" not in tm
 
 
+# ---- TF5 branch (ii): "A2/I1 failed (A separated)" (P-184 (2); P-187 #10 a) ------------------------------------
+def tf5_branch2_record(t_fail: float = 40.6):
+    r = tf5_record()
+    names = list(r["phases"])
+    names.insert(names.index("BACK_1"), "H2_1")                 # A released early (H4_1), then B closed and missed
+    r["phases"] = {n: r["phases"].get(n, _ph()) for n in names}
+    a7d = dict(r["A7d_log"][0], result="ok", mean_N=0.3)
+    r["A7d_log"], r["handoff_logs"]["1"] = [a7d], {"attempts": [dict(MISS_ATT, attempt=1)], "A7d": [dict(a7d)]}
+    r["online_decisions"] = [{"rule": "A2", "phase": "H2_1", "t": t_fail, "aperture_end_mm": 70.0,
+                              "band": [54.68, 56.18], "ok": False}]
+    r["safe_stop"] = dict(r["safe_stop"], reason="A2/I1 failed (A separated)", state="UNKNOWN")
+    return r
+
+
+def test_tf5_expected_restated_accepts_both_branches():
+    e = AF.EXPECTED["TF5"]
+    assert (e["decision"], e["state"], e["op_kind"]) == ("SAFE_STOP", "UNKNOWN", "b_receive")
+    assert "A7d" in e["rule"] and "A separated" in e["rule"]
+    assert AF.tf5_branch({"reason": "A7d: drop suspected"}) == "i"
+    assert AF.tf5_branch({"reason": "A2/I1 failed (A separated)"}) == "ii"
+    assert AF.tf5_branch({"reason": "A2/I1 failed"}) is None and AF.tf5_branch(None) is None
+
+
+def test_tf5_branch2_passes_s1_s5_and_latency_from_the_failing_a2i1_decision():
+    # decision 40.6 s (the failing A2 at H2_1), last contact 40.5 s: 0.1 s after -> within
+    o = AF.analyze_record(tf5_branch2_record(), tr=tf5_trace(40.5))
+    assert statuses(o) == {1: "PASS", 2: "PASS", 3: "PASS", 4: "EXEMPT", 5: "PASS", 6: "N/A"}, o["signals"][0]
+    s1 = o["signals"][0]
+    assert s1["checks"]["A2/I1_failed_at_fault_handoff"] is True and s1["checks"]["A7d_not_fired_at_fault_handoff"]
+    assert "A7d_result_drop_at_fault_handoff" not in s1["checks"]
+    tm = o["timing"]
+    assert tm["branch"] == "ii" and tm["t_decision"] == pytest.approx(40.6) and tm["status"] == "PASS"
+    assert tm["latency_last_contact_s"] == pytest.approx(0.1, abs=1e-6) and "separation_to_decision_s" not in tm
+    assert o["verdict"] == "PASS"
+
+
+@pytest.mark.parametrize("t_fail, within", [(40.7, True), (40.705, False)])
+def test_tf5_branch2_judged_boundary_at_exactly_0_2_s(t_fail, within):
+    tm = AF.timing(tf5_branch2_record(t_fail), None, tf5_trace(40.5))
+    assert tm["within_limit"] is within and tm["status"] == ("PASS" if within else "FAIL")
+
+
+def test_tf5_branch2_fails_s1_if_a7d_fired_or_no_failing_decision():
+    r = tf5_branch2_record()
+    r["A7d_log"][0]["result"] = "drop"                          # (ii) applies only if (i) has not fired
+    s1 = AF.signal1_decision(r)
+    assert s1["status"] == "FAIL" and s1["checks"]["A7d_not_fired_at_fault_handoff"] is False
+    r = tf5_branch2_record()
+    r["online_decisions"] = []
+    assert AF.signal1_decision(r)["checks"]["A2/I1_failed_at_fault_handoff"] is False
+    tm = AF.timing(r, None, tf5_trace(40.5))
+    assert tm["status"] == "NOT_CHECKABLE" and "no failing A2/I1 decision" in tm["error"]
+    r = tf5_branch2_record()
+    r["safe_stop"]["reason"] = "A2/I1 failed"                   # not separated: not a TF5 rule
+    s1 = AF.signal1_decision(r)
+    assert s1["status"] == "FAIL" and s1["checks"]["rule_A7d_or_A2/I1_A_separated"] is False
+
+
 def test_tf5_with_retry_fails():
     r = tf5_record()
     names = list(r["phases"])

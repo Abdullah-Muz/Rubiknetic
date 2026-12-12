@@ -7,7 +7,9 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
   1. integrity.integrity() runs twice; when the two runs disagree the result is RERUN_REQUIRED, never a verdict (§7.4).
   2. One criteria entry per manifest trial: the record integrity parsed (None when it has no record), the manifest's
      draw seed and sequence, the block (scored: the manifest's experiment G4-1..G4-6; smoke: from the record's fault),
-     the trace rows ("tr" of <tid>.trace.npz) for TF5 records only (§5.5 TF5 latency; criteria uses no other trace).
+     the trace rows ("tr" of <tid>.trace.npz) for TF5 records (§5.5 TF5 latency), and for clean and TF1 records the
+     carry values computed from their trace and phase names (criteria.carry_report; P-187 N-R3-2 A, reported only,
+     with the pre-registered 0.10 mm post-carry static-drift RCA trigger; the verdict status does not depend on it).
   3. criteria.aggregate(entries, integrity_problems, n_starts, excluded, compile_failures, n_draws): INVALID when
      integrity found any problem; INCOMPLETE / NOT PASSED (after MAX_STARTS starts) when a record is missing; PASS when
      every judged trial passes (zero tolerance); NOT PASSED otherwise.
@@ -58,8 +60,8 @@ SELFCHECK_KIND = "G4 selfcheck rerun (draft §7.6)"   # selfcheck.py's result "k
 SELFCHECK_MODE = "full"                             # §7.6: whole arrays bitwise equal (not a prefix)
 
 # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
-# (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py TBD constants:
-# STORED_PASS_RULE, FAILURE_REASON_TABLE; they clear when the decision is registered there.)
+# (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py constants decided by
+# P-187: STORED_PASS_RULE "invalid_if_present", FAILURE_REASON_TABLE = FRP Q2's table.)
 UNRESOLVED_INPUTS = {
     "selfcheck": "§7.6 reproducibility re-run: cleared when the registered list names its re-run trials "
                  "(selfcheck_rerun; scored_list R9, brief #12) and an identical full-mode selfcheck result for this "
@@ -83,14 +85,22 @@ def runner_frozen_flag(runner: Path = I.RUNNER) -> bool | None:
     return None
 
 
-def load_trace(path: Path):
-    """The trace rows ("tr") of a ledgered <tid>.trace.npz, read-only; None if absent or unreadable."""
+def load_trace_arrays(path: Path):
+    """(trace rows "tr", phase-name list "phases") of a ledgered <tid>.trace.npz, read-only; None for what is absent
+    or unreadable."""
     import numpy as np
     try:
         with np.load(path, allow_pickle=False) as z:
-            return np.array(z["tr"]) if "tr" in z.files else None
+            tr = np.array(z["tr"]) if "tr" in z.files else None
+            names = [str(x) for x in z["phases"]] if "phases" in z.files else None
+            return tr, names
     except (OSError, ValueError, KeyError):
-        return None
+        return None, None
+
+
+def load_trace(path: Path):
+    """The trace rows ("tr") of a ledgered <tid>.trace.npz, read-only; None if absent or unreadable."""
+    return load_trace_arrays(path)[0]
 
 
 def _fault_id(rec) -> str | None:
@@ -99,7 +109,9 @@ def _fault_id(rec) -> str | None:
 
 
 def entries(out: Path, manifest: dict, recs: dict, mode: str) -> list[dict]:
-    """One criteria.aggregate entry per manifest trial (manifest order)."""
+    """One criteria.aggregate entry per manifest trial (manifest order). Traces: a TF5 record keeps its trace rows
+    (§5.5 TF5 latency); a clean or TF1 record gets its carry values (P-187 N-R3-2 A, reported only) computed here
+    from its trace and phase names, and the trace is not kept (memory: one trace at a time)."""
     ents = []
     for t in manifest.get("trials", []):
         k = (t["exp"], t["tid"])
@@ -108,8 +120,13 @@ def entries(out: Path, manifest: dict, recs: dict, mode: str) -> list[dict]:
              "scored": bool(t.get("scored")) if mode == "scored" else True}
         if mode == "scored":
             e["block"] = t["exp"]
-        if _fault_id(rec) == "TF5":
+        fid = _fault_id(rec)
+        if fid == "TF5":
             e["trace"] = load_trace(I.arr_path(out, k, "trace"))
+        elif isinstance(rec, dict) and (rec.get("fault") is None or fid == "TF1"):
+            tr, names = load_trace_arrays(I.arr_path(out, k, "trace"))
+            e["carries"] = C.carry_report(rec, tr, names)
+            del tr
         ents.append(e)
     return ents
 
@@ -118,10 +135,11 @@ def selfcheck_findings(paths: list[Path], manifest_sha: str) -> tuple[list[str],
     """(problems making the run INVALID, accepted results, notes on ignored files)."""
     probs, ok, notes = [], [], []
     for p in paths:
-        try:
+        try:                                     # explicit type check, no assert (python -O strips asserts)
             s = json.loads(Path(p).read_text(encoding="utf-8"))
-            assert isinstance(s, dict)
-        except (OSError, ValueError, AssertionError):
+        except (OSError, ValueError):
+            s = None
+        if not isinstance(s, dict):
             notes.append(f"selfcheck file {p} unreadable: ignored")
             continue
         if s.get("kind") != SELFCHECK_KIND:
@@ -297,10 +315,27 @@ def report(res: dict) -> str:
         lines += [f"| {k} | {_fmt(v)} |" for k, v in res.get("per_turn_max (G4-1)", {}).items()]
         ph = res.get("per_handoff (G4-1)", {})
         lines += ["", f"- per handoff (G4-1): {json.dumps(ph, sort_keys=True, default=str)}"]
+    cs = res.get("carries (reported, N-R3-2 A)")
+    if cs:
+        lines += ["", "Carries (reported only; P-187 N-R3-2 A; the verdict status does not depend on them):",
+                  f"- {cs['n_carries']} carries in {cs['n_records']} clean/TF1 records; max D31 {_fmt(cs['max_d31_mm'])} "
+                  f"mm, max end {_fmt(cs['max_end_mm'])} mm, max rotation {_fmt(cs['max_rotation_deg'])} deg, max "
+                  f"segment net {_fmt(cs['max_segment_net_mm'])} mm, max post-carry static drift "
+                  f"{_fmt(cs['max_post_carry_static_drift_mm'])} mm (RCA trigger > {cs['rca_trigger_mm']} mm)"]
+        lines += [f"- **RCA REQUIRED** (pre-registered trigger; a trace RCA must be reported with the result before "
+                  f"any G4 claim): {x['trial']} carry {x['carry']}: post-carry static drift "
+                  f"{_fmt(x['post_carry_static_drift_mm'])} mm (window ended by {x['window_ended_by']})"
+                  for x in cs["rca_required"]] or ["- RCA trigger: not tripped by any computed carry"]
+        lines += [f"- not computable: {x['trial']}" + (f" carry {x['carry']}" if "carry" in x else "") +
+                  f": {'; '.join(x['problems'] or [])}" for x in cs["not_computable"]]
     if res.get("failed"):
         lines += ["", "Failed judged trials:"]
         lines += [f"- {k}: {'; '.join(v[:10])}" + (f" (+{len(v) - 10} more)" if len(v) > 10 else "")
                   for k, v in sorted(res["failed"].items())]
+        fr = res.get("failure_reasons")
+        if isinstance(fr, dict):
+            lines += ["", "Failure reasons (report only; first failing criterion, FRP Q2 table):"]
+            lines += [f"- {k}: {v['reason']} (first failing: {v.get('first_failing')})" for k, v in sorted(fr.items())]
     return "\n".join(lines)
 
 

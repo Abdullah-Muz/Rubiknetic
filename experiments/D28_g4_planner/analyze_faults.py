@@ -9,7 +9,9 @@ after seeing TF5 records 28134, 28143 and 28144.
 
 Per fault record:
   S1 decision     the expected decision of §3 for the record's fault, made by the named robot-signal rule, at the
-                  faulted operation; the audit confirms it; no missed detection anywhere in the record
+                  faulted operation; the audit confirms it; no missed detection anywhere in the record. TF5 (draft
+                  §4.1 restated, P-184 (2), (3); P-187 #10 a): (i) A7d (window or watch) or (ii), if (i) has not fired
+                  at the faulted handoff, "A2/I1 failed (A separated)" with a failing A2/I1 decision at H2_k
   S2 bounded      <= 1 retry per handoff and <= 3 per tour (retries counted from the H1_k phase names, cross-checked
                   against handoff_logs[k].attempts and rec.retries); after a SAFE_STOP nothing runs except the
                   stopped operation's own remaining phases and the SAFE_STOP settle phase
@@ -25,7 +27,8 @@ Per fault record:
                   state_matches_expected True, integer contact counts zero in every phase, no unsupported steps,
                   no missed detections
   Timing          TF3: jam_stop t - TURN phase's first signal sample; TF4: R2 t - start of B's opening (from apB)
-                  (both reported only). TF5 (P-185 (2)): JUDGED against HD's 0.2 s as A7d t_decision - last-contact
+                  (both reported only). TF5 (P-185 (2)): JUDGED against HD's 0.2 s as the stopping rule's decision
+                  time (A7d t_decision; for branch (ii) the failing A2/I1 decision's t, P-187 #10 a) - last-contact
                   time (the first trace time after first_unsupported_t from which all four fingertip forces stay
                   below 0.05 N for 0.1 s): within if the decision is no later than last contact + 0.2 s (a decision
                   before last contact is within). A7d t_decision - first_unsupported_t is reported only. No trace,
@@ -73,9 +76,22 @@ EXPECTED = {
             "text": "jam_stop (tau_z or stall) -> freeze, open -> SAFE_STOP, UNKNOWN"},
     "TF4": {"op_kind": "turn", "decision": "SAFE_STOP", "rule": "R2", "state": "UNKNOWN",
             "text": "R2 fires -> SAFE_STOP, UNKNOWN"},
-    "TF5": {"op_kind": "b_receive", "decision": "SAFE_STOP", "rule": "A7d", "state": "UNKNOWN",
-            "text": "A7d flags drop -> SAFE_STOP, UNKNOWN, no retry"},
+    # restated per draft §4.1 / §10 item 9 (P-184 (2), (3)); branch (ii) accepted, P-187 #10 a
+    "TF5": {"op_kind": "b_receive", "decision": "SAFE_STOP", "rule": "A7d | A2/I1 (A separated)", "state": "UNKNOWN",
+            "text": "(i) A7d flags the drop (0.15 s window after A's separation, or its watch) or (ii), if (i) has not "
+                    "fired, A2/I1 fails while A is separated -> SAFE_STOP, UNKNOWN, no retry"},
 }
+A_SEPARATED = "(A separated)"            # P-184 (2): seq_tour's stop reason "A2/I1 failed (A separated)"
+
+
+def tf5_branch(ss: dict | None) -> str | None:
+    """TF5's stopping branch from safe_stop.reason: "i" (A7d), "ii" (A2/I1 failed (A separated)) or None."""
+    rules = stop_rules(ss)
+    if rules == ["A7d"]:
+        return "i"
+    if rules == ["A2/I1"] and A_SEPARATED in str((ss or {}).get("reason") or ""):
+        return "ii"
+    return None
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -155,6 +171,20 @@ def a7d_entry(rec: dict, k) -> dict | None:
         cands = [a for a in ((rec.get("handoff_logs") or {}).get(str(k)) or {}).get("A7d") or [] if a]
     drops = [a for a in cands if a.get("result") == "drop"]
     return (drops or cands or [None])[-1]
+
+
+def a7d_drops(rec: dict, k) -> list[dict]:
+    """Every A7d drop decision (window or watch) logged at handoff k (A7d_log and handoff_logs[k].A7d)."""
+    ents = [a for a in rec.get("A7d_log") or [] if isinstance(a, dict)]
+    ents += [a for a in ((rec.get("handoff_logs") or {}).get(str(k)) or {}).get("A7d") or [] if isinstance(a, dict)]
+    return [a for a in ents if str(a.get("k")) == str(k) and a.get("result") == "drop"]
+
+
+def a2i1_failure(rec: dict, k) -> dict | None:
+    """The last failing A2/I1 online decision of B's close at handoff k (phase H2_k or H2_k#n)."""
+    fails = [o for o in rec.get("online_decisions") or [] if isinstance(o, dict) and o.get("rule") in ("A2", "I1")
+             and o.get("ok") is False and re.fullmatch(rf"H2_{k}(#\d+)?", str(o.get("phase")))]
+    return fails[-1] if fails else None
 
 
 def context(rec: dict) -> dict:
@@ -325,14 +355,21 @@ def signal1_decision(rec: dict) -> dict:
             other = [r for r in rules if r != exp["rule"]]
             if other:
                 facts["other_rules_in_stop_reason"] = other
-        elif fid == "TF5":
-            c["rule_A7d"] = rules == ["A7d"]
+        elif fid == "TF5":                           # §4.1 restated (P-184 (2), (3)); branch (ii) P-187 #10 a
+            branch = tf5_branch(ss)
+            c["rule_A7d_or_A2/I1_A_separated"] = branch is not None
             a = a7d_entry(rec, k)
-            c["A7d_result_drop_at_fault_handoff"] = None if a is None else a.get("result") == "drop"
+            if branch == "ii":                       # (ii) only "if (i) has not fired": no A7d drop at this handoff
+                c["A2/I1_failed_at_fault_handoff"] = a2i1_failure(rec, k) is not None if k is not None else None
+                c["A7d_not_fired_at_fault_handoff"] = not a7d_drops(rec, k) if k is not None else None
+                facts["A2/I1_failure"] = a2i1_failure(rec, k) if k is not None else None
+            else:
+                c["A7d_result_drop_at_fault_handoff"] = None if a is None else a.get("result") == "drop"
             c["no_retry_at_fault_handoff"] = attempts_from_phases(rec, k) == 1 if k is not None else None
             fu = rec.get("first_unsupported_t", "missing")
             c["audit_confirms_support_loss"] = None if fu == "missing" else fu is not None
             facts["A7d"] = a
+            facts["tf5_branch"] = {"i": "(i) A7d", "ii": "(ii) A2/I1 failed (A separated)"}.get(branch)
     return _sig(1, name, _status(c), c, facts, ctx["notes"])
 
 
@@ -617,21 +654,32 @@ def timing(rec: dict, S: dict | None, tr=None) -> dict | None:
 
 
 def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
-    """TF5 (P-185 (2)). Judged: latency_last_contact_s = A7d t_decision - last-contact time; within_limit if
-    <= TF5_MAX_LATENCY_S (a decision before last contact is within); status PASS / FAIL, or NOT_CHECKABLE when the
-    A7d decision, first_unsupported_t (the search start), the trace or a last-contact time is missing. Reported
-    only: latency_first_unsupported_s = A7d t_decision - first_unsupported_t."""
+    """TF5 (P-185 (2); P-187 #10 a: judged against whichever TF5 rule stopped the tour). Judged:
+    latency_last_contact_s = decision time - last-contact time; within_limit if <= TF5_MAX_LATENCY_S (a decision
+    before last contact is within); status PASS / FAIL, or NOT_CHECKABLE when the decision, first_unsupported_t (the
+    search start), the trace or a last-contact time is missing. Decision time: branch (ii) ("A2/I1 failed (A
+    separated)") the last failing A2/I1 online decision at H2_k / H2_k#n (as decision_time); otherwise the A7d
+    t_decision at the faulted handoff. Reported only: latency_first_unsupported_s = decision - first_unsupported_t."""
     a = a7d_entry(rec, ctx["fault_k"])
-    td = None if a is None or a.get("t_decision") is None else float(a["t_decision"])
+    branch = tf5_branch(ctx["ss"])
+    if branch == "ii":
+        o = a2i1_failure(rec, ctx["fault_k"]) if ctx["fault_k"] is not None else None
+        td = None if o is None or o.get("t") is None else float(o["t"])
+    else:
+        o = None
+        td = None if a is None or a.get("t_decision") is None else float(a["t_decision"])
     fu = rec.get("first_unsupported_t")
-    out = {"what": (f"judged: A7d t_decision - last contact (all fingertip forces < {CONTACT_N} N for "
-                    f"{CONTACT_GONE_S} s, from first_unsupported_t) <= {TF5_MAX_LATENCY_S} s (HD, P-185 (2)); "
-                    "reported: A7d t_decision - first_unsupported_t"),
-           "A7d": a, "first_unsupported_t": fu, "limit_s": TF5_MAX_LATENCY_S, "t_all_contact_lost": None,
-           "latency_last_contact_s": None, "within_limit": None, "status": "NOT_CHECKABLE"}
+    out = {"what": (f"judged: decision of the stopping TF5 rule (A7d t_decision, or the failing A2/I1 decision for "
+                    f"'A2/I1 failed (A separated)') - last contact (all fingertip forces < {CONTACT_N} N for "
+                    f"{CONTACT_GONE_S} s, from first_unsupported_t) <= {TF5_MAX_LATENCY_S} s (HD, P-185 (2), P-187 "
+                    "#10 a); reported: decision - first_unsupported_t"),
+           "branch": branch, "A7d": a, "A2/I1_failure": o, "t_decision": td, "first_unsupported_t": fu,
+           "limit_s": TF5_MAX_LATENCY_S, "t_all_contact_lost": None, "latency_last_contact_s": None,
+           "within_limit": None, "status": "NOT_CHECKABLE"}
     errs = []
     if td is None:
-        errs.append("no A7d decision at the faulted handoff")
+        errs.append("no failing A2/I1 decision at the faulted handoff" if branch == "ii" else
+                    "no A7d decision at the faulted handoff")
     if fu is None:
         errs.append("first_unsupported_t is None (no support loss recorded): no start for the last-contact search")
     if tr is None or len(tr) == 0:
@@ -640,7 +688,7 @@ def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
         out["latency_first_unsupported_s"] = td - float(fu)
         if td < float(fu):
             out["note"] = "decision before the first unsupported step"
-    if td is not None and a.get("t_sep") is not None:
+    if td is not None and branch != "ii" and a.get("t_sep") is not None:
         out["separation_to_decision_s"] = td - float(a["t_sep"])
     if fu is not None and tr is not None and len(tr):
         tl = last_contact_t(tr, float(fu))
