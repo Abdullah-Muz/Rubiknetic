@@ -36,15 +36,24 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     SCORED_TRIALS_FILE exists and scored_list.py finds no undecided rule parameter and no broken rule (D3 range, block
     sizes, hold balance and parity, seed sub-blocks, D7 first eligible fault op, skipped draws and D6, §7.6 re-run
     keys). The list is a frozen path, so it must be committed (require_clean_commit) and cannot change between starts.
+    `python experiments/E9_scored_g4/scored_list.py --skeleton` prints the list the rules expect (no plans);
+  * failure reasons (P-187 #8 a): a harness exception and a void start are recorded with failure_reason "OTHER" (the
+    config's failure_reason_map must say so); every other record's reason is assigned by the verdict;
+  * scored concurrency 1 (P-187 #15 a, P-183 D11): a scored list with config workers != 1, or a scored start asked
+    to use more workers, is refused (exit 2); smoke runs may use more;
+  * compute cap (P-187 #18 a): a scored start logs the compute used (the D10 pilot's D10_COMPUTE_H plus the summed
+    wall_s of the run's records over all starts; a lower bound) against COMPUTE_CAP_H = 120 h at the start and after
+    each record; above the cap the line reads STOP-AND-REPORT: the operator stops the run and reports to the user
+    (a trigger, not a target; the runner does not stop itself).
 
 TRIALS FILE (JSON):
   {"mode": "scored" | "smoke",
    "config": {"min_free_mem_gb": float > 0,           # §7.3, required, no default
               "min_free_disk_gb": float > 0,          # disk refusal (G2 used 2.0; required here, traces are larger)
               "void_policy": "fail",                  # §7.2 / P-183 D5
-              "failure_reason_map": {"harness_exception": T, "void_start": T},   # T in TAXONOMY (VALIDATION_PLAN)
+              "failure_reason_map": {"harness_exception": T, "void_start": T},   # T = "OTHER" (P-187 #8 a)
               "seed_ranges": [[lo, hi], ...],          # the approved range(s) of this mode's seeds (scored: D3)
-              "workers": int >= 1 (optional, default 1; P-183 D11: one at a time)},
+              "workers": int >= 1 (optional, default 1; scored: must be 1, P-183 D11, P-187 #15 a)},
    "skipped_draws": [{...}, ...],                    # §3.3 (3): every excluded / compile-failed draw with its reason
    "trials": [{"exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r"}]}
 
@@ -155,6 +164,13 @@ DRAW_OFFSET, DRAW_STEP, SEQ_LEN = 500000, 1000, 6    # §3.3 (1), (3): draw seed
 TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r")
 CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
 RUNNER_FAILURES = ("harness_exception", "void_start")
+RUNNER_FAILURE_REASON = "OTHER"                      # P-187 #8 a: the reason the runner records for both (the config
+                                                     # map must give it; the verdict's report-only table is criteria's)
+SCORED_WORKERS = 1                                   # P-187 #15 a (P-183 D11): scored tours run one at a time
+COMPUTE_CAP_H = 120.0                                # P-187 #18 a: about 5 machine-days for the D10 pilot plus scored G4
+                                                     # incl. resumes; a stop-and-report trigger, not a target
+D10_COMPUTE_H = None                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
+                                                     # toward COMPUTE_CAP_H; set at the freeze (None: counted as 0, said)
 STOP_POINTS = ("after_array_tmp", "after_array_link", "after_tmp", "after_link", "after_ledger")
 
 
@@ -223,6 +239,9 @@ def config_problems(cfg: dict) -> list[str]:
         else:
             probs += [f"config: failure_reason_map[{k}] = {v!r} is not in the VALIDATION_PLAN taxonomy"
                       for k, v in fm.items() if v not in TAXONOMY]
+            probs += [f"config: failure_reason_map[{k}] = {v!r}: the runner maps harness exceptions and void starts "
+                      f"to {RUNNER_FAILURE_REASON!r} (P-187 #8 a)"
+                      for k, v in fm.items() if v in TAXONOMY and v != RUNNER_FAILURE_REASON]
     sr = cfg.get("seed_ranges")
     if sr is not None and (not isinstance(sr, list) or not sr
                            or not all(isinstance(r, list) and len(r) == 2 and r[0] <= r[1] for r in sr)):
@@ -246,6 +265,9 @@ def load_trials(src, plan_root: Path = REPO, check_scramble: bool = True) -> dic
         raise Refusal(f"trials file: mode must be 'scored' or 'smoke', got {mode!r}")
     cfg = doc.get("config") or {}
     probs += config_problems(cfg)
+    if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
+        probs.append(f"config: workers {cfg.get('workers')!r}: a scored run uses {SCORED_WORKERS} worker "
+                     "(scored concurrency 1, P-187 #15 a, P-183 D11)")
     if not isinstance(doc.get("skipped_draws"), list):
         probs.append("trials file: skipped_draws (§3.3 (3)) must be a list (empty if none)")
     trials = doc.get("trials")
@@ -872,17 +894,53 @@ def wait_for_memory(cfg: dict, label: str, *, mem_available=mem_available_gb, lo
         free = mem_available()
 
 
+def records_wall_s(out: Path, manifest: dict) -> tuple[float, int]:
+    """(summed wall_s, number of records) over the run's records present in `out` (read-only)."""
+    total, n = 0.0, 0
+    for t in manifest["trials"]:
+        p = record_path(out, key_of(t))
+        if not p.exists():
+            continue
+        try:
+            w = json.loads(p.read_bytes()).get("wall_s")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(w, (int, float)) and not isinstance(w, bool):
+            total, n = total + float(w), n + 1
+    return total, n
+
+
+def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float | None) -> str:
+    """P-187 #18 a: one COMPUTE line, or a STOP-AND-REPORT line once the compute used exceeds the cap. The compute used
+    is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its starts. A tour lost to
+    an interruption has no record and is not counted (nor is the time between tours): a lower bound. The runner does
+    not stop itself: the line is the trigger for the operator to stop the run and report to the user."""
+    used = records_s / 3600.0 + (d10_h or 0.0)
+    d10 = "D10 pilot not set (D10_COMPUTE_H; counted as 0)" if d10_h is None else f"D10 pilot {d10_h:.1f} h"
+    msg = (f"compute used {used:.1f} h of the {cap_h:g} h cap: {d10} + {records_s / 3600.0:.1f} h in {n_records} "
+           "records (wall_s; lost tours not counted)")
+    if used > cap_h:
+        return (f"STOP-AND-REPORT {msg}. The cap is exceeded (P-187 #18 a, a stop-and-report trigger, not a target): "
+                "stop the run and report to the user before any further start")
+    return f"COMPUTE {msg}"
+
+
 def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor=SeqTourExecutor,
             n_workers: int | None = None, arts: dict | None = None, check_git: bool = True, log=print,
             stop_after: int | None = None, stop_point: str | None = None, kill=None, in_process: bool = False,
             mem_available=mem_available_gb, find_workers=leftover_workers, mem_poll_s: float = MEM_POLL_S,
-            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None) -> int:
+            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, compute_cap_h: float | None = None) -> int:
     """Runs (or resumes) the trial list `doc` (from load_trials) into `out`. Returns the number of records written by
     this start. `in_process` (unit tests only) calls the executor in this process; real tours always use spawned
     workers. Free memory is checked at the start (refusal) and before each tour (wait_for_memory; `mem_poll_s`,
-    `mem_wait_max_s`, `sleep`, `clock` are for tests)."""
+    `mem_wait_max_s`, `sleep`, `clock` are for tests). A scored run refuses more than SCORED_WORKERS workers and logs
+    the compute used against the cap (compute_line; `compute_cap_h` default COMPUTE_CAP_H) at the start and after each
+    record."""
     cfg = doc["config"]
+    workers = max(1, n_workers or cfg.get("workers", 1))
     probs = config_problems(cfg) + memory_problems(cfg, mem_available())
+    if doc["mode"] == "scored" and workers != SCORED_WORKERS:
+        probs.append(f"{workers} workers: a scored run uses {SCORED_WORKERS} (scored concurrency 1, P-187 #15 a)")
     if probs:
         raise Refusal("refusing start: " + "; ".join(probs))
     body = manifest_body(doc, commit, env, arts)
@@ -927,6 +985,11 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         f"{len(plan['orphans'])}; ledger lines reconciled {len(plan['reconciled'])}; workers stopped {len(stopped)}")
     written = 0
     void_policy = VOID_POLICIES[cfg["void_policy"]]
+    scored = doc["mode"] == "scored"
+    cap_h = COMPUTE_CAP_H if compute_cap_h is None else compute_cap_h
+    comp = list(records_wall_s(out, manifest)) if scored else None      # P-187 #18 a (scored only)
+    if scored:
+        log(compute_line(comp[0], comp[1], cap_h, D10_COMPUTE_H))
 
     def _write(key, rec, arrays):
         nonlocal written
@@ -937,6 +1000,11 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         written += 1
         log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
             f"exception={bool(rec.get('harness_exception'))}")
+        if scored:
+            w = rec.get("wall_s")
+            if isinstance(w, (int, float)) and not isinstance(w, bool):
+                comp[0], comp[1] = comp[0] + float(w), comp[1] + 1
+            log(compute_line(comp[0], comp[1], cap_h, D10_COMPUTE_H))
         if stop_after is not None and written >= stop_after:
             raise Interrupted(f"stopped after {written} records (--stop-after)")
 
@@ -955,7 +1023,6 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
                 raise Interrupted(f"{type(e).__name__}: {e}") from e
             _write(key, rec, arrays)
         return written
-    workers = max(1, n_workers or cfg.get("workers", 1))
     old = os.environ.get(RUNNER_ENV)
     os.environ[RUNNER_ENV] = str(out.resolve())                   # inherited by the spawned workers only
     ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),

@@ -1,7 +1,7 @@
 """Tests for experiments/E9_scored_g4/scored_list.py, the rules of the registered scored G4 list (pre-review B4; draft
 §3.2-§4, §7.6; NOT IN FORCE). No simulation, no plan compiling: plans are small synthetic JSON files whose op kinds
-are all the rules read. Seeds are in the decided block 33000-33999 (P-183 D3); every other rule parameter used here is
-a synthetic test value passed as `rules`, not a decision.
+are all the rules read. Seeds are in the decided block 33000-33999 (P-183 D3). RULES are the registered rules (every
+parameter decided by P-187); variants passed as `rules` are synthetic test values, not decisions.
 """
 from __future__ import annotations
 
@@ -24,12 +24,7 @@ C = importlib.import_module("experiments.E9_scored_g4.criteria")
 KINDS = ["turn", "b_receive", "a_receive", "turn", "b_receive", "a_receive", "turn"]
 FIRST = {"TF1": 1, "TF2": 1, "TF3": 3, "TF4": 3, "TF5": 1}      # D7: first op of the kind after the first turn
 FAULTS = ["TF1", "TF2", "TF3", "TF4", "TF5"]
-RULES = {**SL.current_rules(), "n_fault_per_tf": 2, "hold_by_seed_parity": {"even": "c1", "odd": "straddle"},
-         "seed_sub_blocks": {"G4-1": [33000, 33019], **{f"G4-{i + 2}": [33500 + 2 * i, 33501 + 2 * i]
-                                                         for i in range(5)}},
-         "rerun_seeds": [33000, 33001], "d6_count_source": "manifest",
-         "skipped_draw_reasons": {"not_plannable": "excluded", "compile_failure": "compile_failure",
-                                  "no_eligible_fault_op": None}}
+RULES = SL.current_rules()                      # the registered rules (P-187)
 
 
 def _rules(**over):
@@ -73,12 +68,34 @@ def test_valid_list_passes_with_every_rule_decided(lst):
     assert _probs(root, doc) == []
 
 
-def test_registered_rules_are_undecided_and_named():
-    """Nothing is guessed: each undecided parameter is None and names the decision it waits for."""
-    for k in ("N_FAULT_PER_TF", "HOLD_BY_SEED_PARITY", "SEED_SUB_BLOCKS", "RERUN_SEEDS", "D6_COUNT_SOURCE",
-              "SKIPPED_DRAW_REASONS"):
-        assert getattr(SL, k) is None, k
-    und = SL.undecided()
+def test_registered_rules_are_the_p187_decisions():
+    """P-187: #11 a, #12 a, #13 a, N-R3-8 a. Every rule R1-R9 is decidable: nothing is undecided."""
+    assert SL.N_FAULT_PER_TF == C.N_FAULT_PER_TF == 2                                          # #11 a
+    assert SL.HOLD_BY_SEED_PARITY == {"even": "c1", "odd": "straddle"}                         # #12 a
+    assert set(SL.HOLD_BY_SEED_PARITY.values()) == set(SL.HOLDS) == set(R.HOLDS)               # hold spelling
+    assert SL.SEED_SUB_BLOCKS == {"G4-1": [33000, 33019], "G4-2": [33500, 33501], "G4-3": [33502, 33503],
+                                  "G4-4": [33504, 33505], "G4-5": [33506, 33507], "G4-6": [33508, 33509]}
+    assert SL.RERUN_SEEDS == [33000, 33001]
+    assert SL.D6_COUNT_SOURCE == "manifest"                                                    # N-R3-8 a
+    assert SL.SKIPPED_DRAW_REASONS == {"not_plannable": "excluded", "compile_failure": "compile_failure",
+                                       "no_eligible_fault_op": "excluded"}                     # #13 a: counted
+    assert SL.undecided() == [] and SL.rule_value_problems(RULES) == []
+    # the sub-blocks hold exactly each block's size; fault sub-blocks follow the §4 order TF1..TF5
+    for b, f in SL.SCORED_EXP_FAULT.items():
+        lo, hi = SL.SEED_SUB_BLOCKS[b]
+        assert hi - lo + 1 == (SL.N_CLEAN if f is None else SL.N_FAULT_PER_TF)
+    assert [SL.SEED_SUB_BLOCKS[f"G4-{k + 1}"][0] for k in range(1, 6)] == [33500, 33502, 33504, 33506, 33508]
+    # the rules' copy is a copy
+    r = SL.current_rules()
+    r["seed_sub_blocks"]["G4-1"][0] = 0
+    assert SL.SEED_SUB_BLOCKS["G4-1"] == [33000, 33019]
+
+
+def test_undecided_parameters_are_named():
+    """The mechanism stays: a parameter set back to None is named with the decision it waits for, never guessed."""
+    none = dict(n_fault_per_tf=None, hold_by_seed_parity=None, seed_sub_blocks=None, rerun_seeds=None,
+                d6_count_source=None, skipped_draw_reasons=None)
+    und = SL.undecided(_rules(**none))
     assert [u.split(":")[0] for u in und] == ["n_fault_per_tf", "hold_by_seed_parity", "seed_sub_blocks",
                                               "rerun_seeds", "d6_count_source", "skipped_draw_reasons"]
     for u, ref in zip(und, ("brief #11", "brief #12", "brief #12", "brief #12", "N-R3-8", "N-R3-8")):
@@ -171,7 +188,9 @@ def test_r7_skipped_draws_listed_exactly(lst):
     d["skipped_draws"] = [{"seed": 33003, "r": 0, "reason": "not_plannable"},
                           {"seed": 33003, "r": 1, "reason": "no_eligible_fault_op",
                            "draw_seed": 33003 + 500000 + 1000}]
-    assert _probs(root, d) == []                                      # 1 D6-counted of 32 draws
+    probs = _probs(root, d)
+    assert len(probs) == 1 and _has(probs, "R8: 2 of 32 draws", "does not freeze")   # both count toward D6 (#13 a)
+    assert _probs(root, d, skipped_draw_reasons={**RULES["skipped_draw_reasons"], "no_eligible_fault_op": None}) == []
     bad = copy.deepcopy(d)
     bad["skipped_draws"].append({"seed": 33004, "r": 0, "reason": "not_plannable"})   # trial 33004 took r = 0
     assert _has(_probs(root, bad), "R7: seed 33004", "not draws before a trial's draw r=0")
@@ -193,10 +212,15 @@ def test_r8_d6_stop_rule(lst):
     d["skipped_draws"] = [{"seed": 33000, "r": 0, "reason": "not_plannable"},
                           {"seed": 33001, "r": 0, "reason": "compile_failure"}]
     assert _has(_probs(root, d), "R8: 2 of 32 draws", "does not freeze (P-183 D6)")    # 6.25 % > 5 %
-    d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # registered as not counted
-    assert _probs(root, d) == []                                                         # 1 / 32 = 3.1 %
-    assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 1, "compile_failures": 0, "not_counted": 1,
+    d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # #13 a: counted too
+    assert _has(_probs(root, d), "R8: 2 of 32 draws")
+    assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 2, "compile_failures": 0, "not_counted": 0,
                                                        "unknown_reasons": []}
+    d["trials"][1]["r"] = 0
+    d["skipped_draws"] = d["skipped_draws"][:1]
+    assert _probs(root, d) == []                                                         # 1 / 31 = 3.2 %
+    nv = _rules(skipped_draw_reasons={**RULES["skipped_draw_reasons"], "no_eligible_fault_op": None})
+    assert SL.d6_counts([{"seed": 1, "r": 0, "reason": "no_eligible_fault_op"}], nv)["not_counted"] == 1
     assert SL.d6_counts(d["skipped_draws"], _rules(d6_count_source="cli")) is None
 
 
@@ -223,14 +247,118 @@ def test_main_reports_undecided_and_problems(lst, capsys):
     root, doc = lst
     f = root / "scored_trials.json"
     f.write_text(json.dumps(doc))
-    assert SL.main([str(f), "--plan-root", str(root)]) == 1           # the registered rules are undecided
+    assert SL.main([str(f), "--plan-root", str(root)]) == 0           # every rule decided (P-187), no problem
     out = capsys.readouterr().out
-    assert "brief #11" in out and "problems: none" in out
+    assert "undecided: none" in out and "problems: none" in out
+    doc["trials"][0]["seed"] = 32999
+    f.write_text(json.dumps(doc))
+    assert SL.main([str(f), "--plan-root", str(root)]) == 1
+    assert "R1 G4-1/tour_33000" in capsys.readouterr().out
     assert SL.main([str(root / "none.json")]) == 1
 
 
-def test_runner_refuses_a_scored_list_with_undecided_rules(lst):
+def test_runner_accepts_a_list_meeting_the_registered_rules(lst):
     root, doc = lst
-    probs = R.scored_list_problems(doc, root)
-    assert len([p for p in probs if p.startswith("undecided: ")]) == 6
-    assert [p for p in probs if not p.startswith("undecided: ")] == []
+    assert R.scored_list_problems(doc, root) == []
+    d = copy.deepcopy(doc)
+    d["trials"][20]["seed"], d["trials"][21]["seed"] = 33501, 33500   # TF1 straddle before TF1 c1: holds swap
+    probs = R.scored_list_problems(d, root)
+    assert _has(probs, "R4 G4-2/tour_33500") and _has(probs, "R4 G4-2/tour_33501")
+
+
+def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+    """P-187 #13 a: a fault draw without an operation of its kind after the first turn is skipped (r + 1), listed as
+    no_eligible_fault_op, and counted toward D6's 5 %."""
+    root, doc = lst
+    d = copy.deepcopy(doc)
+    t = d["trials"][24]                                               # G4-4 (TF3) seed 33504
+    t["plan"] = _plan(root, "no_turn_after", ["turn", "b_receive", "a_receive"])
+    assert _has(_probs(root, d), "R6 G4-4/tour_33504", "no_eligible_fault_op, take r + 1")
+    t.update(plan=_plan(root, "seq_33504_1"), r=1, draw_seed=33504 + 500000 + 1000)
+    d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "draw_seed": 33504 + 500000}]
+    assert _probs(root, d) == []
+    assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 1, "compile_failures": 0, "not_counted": 0,
+                                                "unknown_reasons": []}
+
+
+# ---- the expected list skeleton (input of the compile step) -----------------------------------------------------------
+EXPECTED_TABLE = ([(33000 + i, "G4-1", None, "c1" if i % 2 == 0 else "straddle") for i in range(20)]
+                  + [(33500 + 2 * k + j, f"G4-{k + 2}", f"TF{k + 1}", ("c1", "straddle")[j])
+                     for k in range(5) for j in range(2)])
+
+
+def test_skeleton_from_the_registered_constants():
+    sk = SL.skeleton()
+    assert [(t["seed"], t["exp"], t["fault"], t["hold"]) for t in sk["trials"]] == EXPECTED_TABLE
+    assert len(sk["trials"]) == 30 and sk["skipped_draws"] == [] and sk["mode"] == "scored"
+    assert sk["selfcheck_rerun"] == ["G4-1/s33000", "G4-1/s33001"]
+    for t in sk["trials"]:
+        assert set(t) == set(R.TRIAL_FIELDS) and t["tid"] == f"s{t['seed']}" and t["scored"] is True
+        assert (t["r"], t["draw_seed"]) == (0, t["seed"] + 500000)
+        assert all(t[k] is None for k in SL.SKELETON_FILL)
+    cfg = sk["config"]
+    assert cfg["workers"] == R.SCORED_WORKERS == 1 and cfg["void_policy"] == "fail"
+    assert cfg["failure_reason_map"] == {k: R.RUNNER_FAILURE_REASON for k in R.RUNNER_FAILURES}
+    assert cfg["seed_ranges"] == [[33000, 33999]]
+    assert [p for p in R.config_problems(cfg)] == ["config: min_free_mem_gb is required and not set",
+                                                   "config: min_free_disk_gb is required and not set"]
+    assert SL.skeleton() == sk and SL.skeleton() is not sk           # built afresh each time
+
+
+def test_filled_skeleton_meets_every_rule_and_the_runner_checks(tmp_path):
+    """The compile step's job, simulated with synthetic plans: fill sequence, plan, fault_op (and config values);
+    the result meets R1-R9 and run.load_trials (scramble check off: no rubiknetic sequences here)."""
+    sk = SL.skeleton()
+    sk["config"].update(min_free_mem_gb=1.0, min_free_disk_gb=1.0)   # test values, not decisions
+    for t in sk["trials"]:
+        rel = f"plans/seq_{t['draw_seed']}.json"
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"meta": {"moves": "U", "seed": t["draw_seed"]}, "ops": [{"op": k} for k in KINDS],
+                                 "fail": None}))
+        t.update(sequence="U", plan=rel, fault_op=FIRST[t["fault"]] if t["fault"] else None)
+    assert SL.list_problems(sk, tmp_path) == [] and R.scored_list_problems(sk, tmp_path) == []
+    doc = R.load_trials(sk, plan_root=tmp_path, check_scramble=False)
+    assert len(doc["plan_hashes"]) == 30
+
+
+def test_skeleton_refuses_undecided_or_inconsistent_rules():
+    with pytest.raises(ValueError, match="undecided"):
+        SL.skeleton(_rules(n_fault_per_tf=None))
+    with pytest.raises(ValueError, match="G4-2 33500-33501 holds 2 seeds; the block has 3"):
+        SL.skeleton(_rules(n_fault_per_tf=3))
+    with pytest.raises(ValueError, match="re-run seeds"):
+        SL.skeleton(_rules(rerun_seeds=[33020]))
+
+
+def test_skeleton_cli_prints_json_and_writes_nothing(capsys):
+    before = sorted(p.name for p in SL.HERE.iterdir())
+    assert SL.main(["--skeleton"]) == 0
+    assert json.loads(capsys.readouterr().out) == SL.skeleton()
+    assert sorted(p.name for p in SL.HERE.iterdir()) == before and not SL.SCORED_TRIALS_FILE.exists()
+
+
+# ---- the verdict's D6 counts come from the manifest (P-187 N-R3-8 a); the command line is a cross-check -------------
+def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
+    V = importlib.import_module("experiments.E9_scored_g4.verdict")
+    man = {"skipped_draws": [{"seed": 33003, "r": 0, "reason": "not_plannable"},
+                             {"seed": 33504, "r": 0, "reason": "no_eligible_fault_op"},
+                             {"seed": 33005, "r": 0, "reason": "compile_failure"}]}
+
+    def pend(excluded=None, compile_failures=None, manifest=man, rules=RULES):
+        p, c = V.pending_inputs("scored", rules, None, manifest, [], [], excluded, compile_failures)
+        return p.get("plan_counts"), c
+    p, c = pend()                                                     # no flags: derived from the manifest
+    assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (2, 1, "manifest")
+    assert c["cross_check"] is None
+    p, c = pend(2, 1)                                                 # flags agree
+    assert p is None and c["cross_check"] is True and "note" not in c
+    p, c = pend(1, 1)                                                 # flags differ: reported, counts stay derived
+    assert "cross-check failed" in p and (c["excluded"], c["compile_failures"]) == (2, 1) and c["cross_check"] is False
+    p, c = pend(2, None)                                              # one flag only
+    assert "cross-check incomplete" in p and (c["excluded"], c["compile_failures"]) == (2, 1)
+    bad = {"skipped_draws": man["skipped_draws"] + [{"seed": 1, "r": 0, "reason": "too_hard"}]}
+    p, c = pend(3, 1, manifest=bad)                                   # typed counts are never used instead
+    assert "reasons outside the vocabulary" in p and (c["excluded"], c["compile_failures"]) == (None, None)
+    assert "cross-check only" in V.UNRESOLVED_INPUTS["plan_counts"]
+

@@ -13,38 +13,48 @@ Imports only the standard library: neither the executor nor the runner. Copies o
 Rules (R-ids are this module's; sources cited):
   R1 seed range     every scored seed in 33000-33999 (P-183 D3; draft §3.4)                                  decided
   R2 blocks         exactly the six scored conditions G4-1..G4-6 with their faults (draft §4); G4-1 has N_CLEAN = 20
-                    trials (P-183 D2); each fault block has n_TFk = N_FAULT_PER_TF trials (draft §4 "[pending: §9.2
-                    Q6]"; brief #11)                                                                N_FAULT_PER_TF undecided
+                    trials (P-183 D2); each fault block has n_TFk = N_FAULT_PER_TF = 2 trials, one per hold (P-187
+                    #11 a; brief #11; Rev3 R3-14)                                                            decided
   R3 hold balance   each hold gets half of each block (draft §3.2, P-183 D9; G4-1 10 c1 / 10 straddle, P-183 D2). An
-                    odd block size cannot meet this rule; no rounding is chosen here                         decided
-  R4 hold parity    each trial's hold follows its seed's parity (brief #12 a: even c1, odd straddle; Rev3 R3-13)
-                                                                                           HOLD_BY_SEED_PARITY undecided
+                    odd block size cannot meet this rule; no rounding is chosen here (format accepted, P-187) decided
+  R4 hold parity    each trial's hold follows its seed's parity (P-187 #12 a: even c1, odd straddle; Rev3 R3-13)
+                                                                                                             decided
   R5 sub-blocks     the seeds of each block lie in that block's registered sub-range (draft §3.4 PROPOSAL "clean tours
-                    from 33000, fault tours from 33500"; brief #12 a: clean 33000-33019, faults 33500-33509 in the
-                    order TF1 c1, TF1 straddle, ..., TF5 straddle; Rev3 R3-13)                 SEED_SUB_BLOCKS undecided
+                    from 33000, fault tours from 33500"; P-187 #12 a: clean 33000-33019, faults 33500-33509 in the
+                    order TF1 c1, TF1 straddle, ..., TF5 straddle; Rev3 R3-13). With R4 and n = 2 this fixes the
+                    order: block G4-(k+1) (fault TFk) has seeds 33500 + 2(k-1) (c1) and 33501 + 2(k-1) (straddle)
+                                                                                                             decided
   R6 D7 fault op    fault_op = the first operation of the fault's kind after the first turn of the trial's plan (P-183
-                    D7; draft §4 "Fault placement"); a draw without one cannot be a fault trial (brief #13 a: it is
-                    skipped as `no_eligible_fault_op`, Rev3 R3-11)                                           decided
+                    D7; draft §4 "Fault placement"); a draw without one cannot be a fault trial (P-187 #13 a: it is a
+                    §3.3 skip `no_eligible_fault_op`: take r + 1, listed, counted toward D6; Rev3 R3-11)     decided
   R7 skipped draws  every draw a trial skipped (r' < r of its seed) is listed in skipped_draws, and nothing else
                     (draft §3.3 (3): "every skipped draw is listed in the manifest with its reason"). Entry format
                     {"seed": int, "r": int, "reason": str[, "draw_seed": seed + 500000 + 1000 r]} (this module's
-                    reading of §3.3 (3); `PROPOSAL`, no format is registered). Reasons from the registered vocabulary
-                    when the D6 counts come from the manifest (N-R3-8 a; Rev3 R3-12)
-                                                                  D6_COUNT_SOURCE / SKIPPED_DRAW_REASONS undecided
+                    reading of §3.3 (3); format accepted by P-187). Reasons from the registered vocabulary
+                    not_plannable, compile_failure, no_eligible_fault_op; the D6 counts come from the manifest
+                    (P-187 N-R3-8 a, #13 a; Rev3 R3-11, R3-12)                                               decided
   R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
                     counts come from the manifest (R7)                                                  as R7
   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
-                    B1), naming exactly the trials whose seeds are the registered re-run seeds (brief #12 a: 33000,
-                    33001; Rev3 R3-34)                                                             RERUN_SEEDS undecided
+                    B1; format accepted by P-187), naming exactly the trials whose seeds are the registered re-run
+                    seeds (P-187 #12 a: 33000 (c1), 33001 (straddle); Rev3 R3-34)                            decided
 
-Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for.
+Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for. Since
+P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for any later change.
+
+`skeleton()` builds the list the rules expect from the constants alone (blocks, seeds, holds, fault order, re-run keys,
+the decided config values). The fields the compile step (critical path step 7) fills in are None: each trial's
+sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), config min_free_mem_gb (P-186 (2), from
+the D10 pilot) and min_free_disk_gb. It writes no file and compiles nothing; scored_trials.json is written at the freeze.
 
 Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
-Exit codes: 0 no problem and nothing undecided, 1 otherwise.
+                        python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
+Exit codes: 0 no problem and nothing undecided, 1 otherwise (--skeleton: 0).
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import sys
 from pathlib import Path
@@ -66,17 +76,28 @@ N_FAULT_MIN = 2                                      # draft §4 sizing rule flo
                                                      # is reported as a problem, not corrected
 EXCLUSION_STOP_FRACTION = 0.05                       # R8: P-183 D6
 
-# ---- undecided (None until the decision is recorded; never guessed) --------------------------------------------------
-N_FAULT_PER_TF = None          # R2: fault tours per fault (brief #11; a: 2, b: 3, c: 4). criteria.N_FAULT_PER_TF is the
-                               # verdict's copy of the same value (a test checks they agree)
-HOLD_BY_SEED_PARITY = None     # R4: {"even": hold, "odd": hold} (brief #12; a: even c1, odd straddle; b: swapped)
-SEED_SUB_BLOCKS = None         # R5: {exp: [lo, hi]} for every block (brief #12)
-RERUN_SEEDS = None             # R9: the §7.6 re-run trials' seeds (brief #12; a: [33000, 33001])
-D6_COUNT_SOURCE = None         # R7/R8: where the D6 counts come from (N-R3-8; a: "manifest", b: "cli")
-SKIPPED_DRAW_REASONS = None    # R7: with "manifest": {reason: D6 category} where the category is "excluded",
-                               # "compile_failure" or None (listed, not counted toward D6) (N-R3-8 a names the reasons
-                               # not_plannable, compile_failure, no_eligible_fault_op; brief #13 and R3-11 say how the
-                               # last one counts)
+# ---- decided by P-187 (2026-12-11/12). None would mean undecided (never guessed; see UNDECIDED) -----------------------
+N_FAULT_PER_TF = 2             # R2: fault tours per fault, one per hold (P-187 #11 a; b: 3 and c: 4 not chosen).
+                               # criteria.N_FAULT_PER_TF is the verdict's copy of the same value (a test checks they agree)
+HOLD_BY_SEED_PARITY = {"even": "c1", "odd": "straddle"}     # R4: P-187 #12 a (b: swapped, not chosen)
+SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 33500-33509 as TF1 c1, TF1 straddle, ...
+    "G4-1": [33000, 33019],
+    "G4-2": [33500, 33501],    # TF1
+    "G4-3": [33502, 33503],    # TF2
+    "G4-4": [33504, 33505],    # TF3
+    "G4-5": [33506, 33507],    # TF4
+    "G4-6": [33508, 33509],    # TF5
+}
+RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials, 33000 (c1) and 33001 (straddle) (P-187 #12 a)
+D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from the manifest's skipped_draws; the
+                               # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
+SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure" or None (listed,
+                               # not counted toward D6). The three reasons are P-187 N-R3-8 a's
+    "not_plannable": "excluded",           # Rev3 R3-12: not_plannable (excluded)
+    "compile_failure": "compile_failure",  # Rev3 R3-12: compile_failure (PLANNER_FAILURE)
+    "no_eligible_fault_op": "excluded",    # P-187 #13 a, Rev3 R3-11: a §3.3 skip "counted toward D6's 5 %"; counted
+                                           # with the exclusions (the plan compiled; it is not a compile failure)
+}
 
 UNDECIDED = {                  # rule parameter -> the decision it waits for
     "n_fault_per_tf": "R2 fault block size n_TFk (brief #11; draft §4 [pending: §9.2 Q6]; Rev3 R3-14)",
@@ -93,10 +114,11 @@ D6_CATEGORIES = ("excluded", "compile_failure", None)
 
 def current_rules() -> dict:
     """The registered rules (read at call time, so a recorded decision is a one-line change of a constant above)."""
-    return {"seed_range": tuple(SCORED_SEED_RANGE), "blocks": dict(SCORED_EXP_FAULT), "n_clean": N_CLEAN,
-            "n_fault_per_tf": N_FAULT_PER_TF, "hold_by_seed_parity": HOLD_BY_SEED_PARITY,
-            "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS, "d6_count_source": D6_COUNT_SOURCE,
-            "skipped_draw_reasons": SKIPPED_DRAW_REASONS, "stop_fraction": EXCLUSION_STOP_FRACTION}
+    return copy.deepcopy({"seed_range": tuple(SCORED_SEED_RANGE), "blocks": dict(SCORED_EXP_FAULT), "n_clean": N_CLEAN,
+                          "n_fault_per_tf": N_FAULT_PER_TF, "hold_by_seed_parity": HOLD_BY_SEED_PARITY,
+                          "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS,
+                          "d6_count_source": D6_COUNT_SOURCE, "skipped_draw_reasons": SKIPPED_DRAW_REASONS,
+                          "stop_fraction": EXCLUSION_STOP_FRACTION})     # a copy: callers cannot change the rules
 
 
 def undecided(rules: dict | None = None) -> list[str]:
@@ -254,7 +276,7 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
         fe = first_eligible_fault_op(kinds, f)
         if fe is None:
             probs.append(f"R6 {tag}: the plan has no {FAULT_OP_KIND.get(f)} operation after its first turn: not a "
-                         "fault trial (brief #13: skip the draw)")
+                         "fault trial (P-187 #13 a: skip the draw as no_eligible_fault_op, take r + 1)")
         elif t.get("fault_op") != fe:
             probs.append(f"R6 {tag}: fault_op {t.get('fault_op')!r} is not the first eligible operation {fe} "
                          "(P-183 D7)")
@@ -314,11 +336,64 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
     return probs
 
 
+# ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
+SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
+    "min_free_mem_gb": None,   # P-186 (2): max(2.0, 1.5 P) from the D10 pilot's peak RSS; set at the freeze
+    "min_free_disk_gb": None,  # required by run.py; no recorded decision (FREEZE_READINESS_PROPOSAL Q3 proposes 5.0)
+    "void_policy": "fail",     # P-183 D5
+    "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a
+    "seed_ranges": [list(SCORED_SEED_RANGE)],                                      # P-183 D3
+    "workers": 1,              # P-187 #15 a (P-183 D11): scored concurrency 1
+}
+SKELETON_FILL = ("sequence", "plan", "fault_op")     # per trial: filled by the compile step
+
+
+def tid_of(seed: int) -> str:
+    """The trial id of a scored seed ("s<seed>", as the D10 pilot's trial ids)."""
+    return f"s{seed}"
+
+
+def skeleton(rules: dict | None = None) -> dict:
+    """The scored list the rules expect, built from the rule constants only: for each block (draft §4 order) its
+    sub-block's seeds in increasing order, the hold by seed parity, the block's fault, r = 0 and its draw seed (the
+    compile step takes r + 1 for a skipped draw, §3.3, and lists the skip), None for SKELETON_FILL; selfcheck_rerun
+    names the trials of the re-run seeds; skipped_draws is empty. Raises ValueError while a needed parameter is
+    undecided or unusable, or when a sub-block does not hold exactly its block's size."""
+    r = current_rules() if rules is None else rules
+    need = [k for k in ("n_fault_per_tf", "hold_by_seed_parity", "seed_sub_blocks", "rerun_seeds") if r.get(k) is None]
+    if need:
+        raise ValueError(f"cannot build the skeleton: undecided {need}")
+    probs = rule_value_problems(r)
+    if probs:
+        raise ValueError("cannot build the skeleton: " + "; ".join(probs))
+    par, sub = r["hold_by_seed_parity"], r["seed_sub_blocks"]
+    trials = []
+    for b, fault in r["blocks"].items():
+        lo, hi = sub[b]
+        want = r["n_clean"] if fault is None else r["n_fault_per_tf"]
+        if hi - lo + 1 != want:
+            raise ValueError(f"sub-block {b} {lo}-{hi} holds {hi - lo + 1} seeds; the block has {want} trials")
+        for s in range(lo, hi + 1):
+            trials.append({"exp": b, "tid": tid_of(s), "seed": s, "hold": par["even" if s % 2 == 0 else "odd"],
+                           "sequence": None, "plan": None, "fault": fault, "fault_op": None, "scored": True,
+                           "draw_seed": s + DRAW_OFFSET, "r": 0})
+    by_seed = {t["seed"]: t for t in trials}
+    missing = [s for s in r["rerun_seeds"] if s not in by_seed]
+    if missing:
+        raise ValueError(f"re-run seeds {missing} are not trials of the skeleton")
+    return {"mode": "scored", "config": json.loads(json.dumps(SKELETON_CONFIG)), "skipped_draws": [], "trials": trials,
+            "selfcheck_rerun": [f"{by_seed[s]['exp']}/{by_seed[s]['tid']}" for s in r["rerun_seeds"]]}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("file", type=Path, nargs="?", default=SCORED_TRIALS_FILE)
     ap.add_argument("--plan-root", type=Path, default=REPO)
+    ap.add_argument("--skeleton", action="store_true", help="print the expected list skeleton (JSON); writes no file")
     a = ap.parse_args(argv)
+    if a.skeleton:
+        print(json.dumps(skeleton(), indent=1))
+        return 0
     try:
         doc = json.loads(Path(a.file).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:

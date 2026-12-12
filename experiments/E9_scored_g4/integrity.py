@@ -13,6 +13,8 @@ INVALID     no manifest or an unparsable one; a record or ledger/start line that
             manifest commit and HEAD, or uncommitted; an artifact or plan SHA-256 differing from the manifest; a record's
             metadata differing from its manifest entry or from its start; a config without the required values; the
             manifest's config or skipped_draws differing from the registered list's (when the list document is given);
+            (scored) a config whose failure_reason_map is not all "OTHER" (P-187 #8 a) or whose workers is not 1
+            (P-187 #15 a);
             a record whose tour-written fault, ops or plan differ from its manifest entry and the hashed plan
             (binding_problems, pre-review B2).
 INCOMPLETE  a manifest trial without a record; NOT PASSED once MAX_STARTS starts are used.
@@ -46,6 +48,8 @@ TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "faul
 CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
 TMP_SUFFIXES = (".json.tmp",) + tuple(f".{n}.npz.tmp" for n in ARRAY_NAMES)
 FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # run.py copy
+RUNNER_FAILURE_REASON = "OTHER"        # run.py copy: P-187 #8 a, the runner's reason for harness exceptions / void starts
+SCORED_WORKERS = 1                     # run.py copy: P-187 #15 a, scored concurrency 1
 
 
 def sha256(data: bytes) -> str:
@@ -357,6 +361,12 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
     missing_cfg = [k for k in CONFIG_REQUIRED if cfg.get(k) is None]
     if missing_cfg:
         probs.append(f"manifest config lacks {missing_cfg}")
+    fm = cfg.get("failure_reason_map")
+    if mode == "scored" and isinstance(fm, dict) and any(v != RUNNER_FAILURE_REASON for v in fm.values()):
+        probs.append(f"manifest config failure_reason_map {fm} is not all {RUNNER_FAILURE_REASON!r} (P-187 #8 a)")
+    if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
+        probs.append(f"manifest config workers {cfg.get('workers')!r} != {SCORED_WORKERS} (scored concurrency 1, "
+                     "P-187 #15 a)")
     if mode == "scored":
         fp = frozen_paths if frozen_paths is not None else runner_frozen_paths()
         if manifest.get("frozen_paths") != fp:

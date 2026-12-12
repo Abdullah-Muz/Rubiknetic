@@ -64,9 +64,9 @@ UNRESOLVED_INPUTS = {
     "selfcheck": "§7.6 reproducibility re-run: cleared when the registered list names its re-run trials "
                  "(selfcheck_rerun; scored_list R9, brief #12) and an identical full-mode selfcheck result for this "
                  "manifest is supplied (--selfcheck) for every one of them",
-    "plan_counts": "§3.3 (3) / P-183 D6: cleared when the D6 counts are known and agree with the manifest's "
-                   "skipped_draws: from the manifest by the registered vocabulary (N-R3-8 a), or from --excluded / "
-                   "--compile-failures summing to the skipped draws listed (N-R3-8 b); the source is undecided",
+    "plan_counts": "§3.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by "
+                   "the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when "
+                   "--excluded / --compile-failures are given (a cross-check only), they equal the derived counts",
     "list_rules": "scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided",
 }
 
@@ -176,21 +176,28 @@ def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict 
     elif sc_ok:
         pending["selfcheck"] = (f"§7.6: results supplied for {sorted(identical)}, but the re-run trials are not "
                                 "registered (selfcheck_rerun / rerun_seeds, brief #12)")
-    # D6 plan counts (P-183 D6; N-R3-8)
+    # D6 plan counts (P-183 D6; P-187 N-R3-8 a: from the manifest, the command line is a cross-check only)
     counts = {"excluded": excluded, "compile_failures": compile_failures, "source": rules.get("d6_count_source")}
     src = rules.get("d6_count_source")
     cli = excluded is not None and compile_failures is not None
     if src == "manifest":
         d = SL.d6_counts(skipped, rules)
+        counts.update(excluded=None, compile_failures=None)      # never the typed counts: derived or none
         if d is None:
             pending["plan_counts"] += "; the skipped-draw vocabulary is not registered"
         elif d["unknown_reasons"]:
             pending["plan_counts"] += f"; reasons outside the vocabulary: {d['unknown_reasons']}"
         else:
-            counts.update(excluded=d["excluded"], compile_failures=d["compile_failures"])
-            if cli and (excluded, compile_failures) != (d["excluded"], d["compile_failures"]):
+            counts.update(excluded=d["excluded"], compile_failures=d["compile_failures"],
+                          cross_check=None if not cli else (excluded, compile_failures) == (d["excluded"],
+                                                                                           d["compile_failures"]))
+            if (excluded is None) != (compile_failures is None):
+                counts["note"] = ("cross-check incomplete: give both --excluded and --compile-failures, or neither "
+                                  f"(given: excluded {excluded}, compile failures {compile_failures})")
+                pending["plan_counts"] += "; " + counts["note"]
+            elif cli and not counts["cross_check"]:
                 counts["note"] = (f"command line excluded {excluded} / compile failures {compile_failures} != "
-                                  f"manifest {d['excluded']} / {d['compile_failures']}")
+                                  f"manifest {d['excluded']} / {d['compile_failures']} (cross-check failed)")
                 pending["plan_counts"] += "; " + counts["note"]
             elif mode == "scored":
                 pending.pop("plan_counts")
@@ -255,6 +262,8 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
                         counts_source=counts["source"])
     if counts.get("note"):
         res["plans"]["count_note"] = counts["note"]
+    if counts.get("cross_check") is not None:                   # N-R3-8 a: command-line counts, a cross-check only
+        res["plans"]["cli_cross_check"] = "agrees" if counts["cross_check"] else "differs"
     res["selfcheck"] = {"accepted": sc_ok, "ignored": sc_notes, "registered": SL.rerun_keys(reg_doc)}
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
@@ -321,8 +330,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mode", choices=("scored", "smoke"), default="scored")
     ap.add_argument("--trials", type=Path, help="the registered trial list (scored default: scored_trials.json)")
     ap.add_argument("--plan-root", type=Path, default=REPO)
-    ap.add_argument("--excluded", type=int)
-    ap.add_argument("--compile-failures", type=int)
+    ap.add_argument("--excluded", type=int, help="cross-check only: the counts come from the manifest (N-R3-8 a)")
+    ap.add_argument("--compile-failures", type=int, help="cross-check only (with --excluded; N-R3-8 a)")
     ap.add_argument("--selfcheck", type=Path, nargs="*", default=[], help="selfcheck.py rerun result files (§7.6)")
     a = ap.parse_args(argv)
     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)

@@ -141,7 +141,7 @@ FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "
 FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}
 
 # ---- TBD: left open by the draft or not yet decided (never guessed; aggregate() reports them as unresolved) ----------
-N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending: §9.2 Q6]"
+N_FAULT_PER_TF = 2                     # §4 fault block sizes: n = 2 per fault, one per hold (P-187 #11 a)
 JUDGE_HANDOFF_POSE = True              # D8, decided P-186 (4) (brief #4 a): judged in clean tours and in TF1's
                                        # non-faulted handoffs (handoffs_judged_for_pose; handoff_criteria is applied to
                                        # clean records and, via S6, to TF1 records only). Whether TF1's faulted handoff
