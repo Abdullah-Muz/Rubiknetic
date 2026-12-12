@@ -167,6 +167,8 @@ def test_integrity_copies_agree_with_runner():
     assert I.ARRAY_NAMES == R.ARRAY_NAMES and I.MAX_STARTS == R.MAX_STARTS == 6
     assert I.TRIAL_FIELDS == R.TRIAL_FIELDS and I.CONFIG_REQUIRED == R.CONFIG_REQUIRED
     assert I.TMP_SUFFIXES == R.TMP_SUFFIXES and R.LOAD_ATTEMPTS == 3
+    assert I.RUNNER_FAILURE_REASON == R.RUNNER_FAILURE_REASON == "OTHER"          # P-187 #8 a
+    assert I.SCORED_WORKERS == R.SCORED_WORKERS == 1                              # P-187 #15 a
 
 
 def _literal(path: Path, name: str):
@@ -964,7 +966,7 @@ def test_frozen_scored_main_refuses_nonempty_results(tmp_path, monkeypatch):
     monkeypatch.setattr(R.load_trials, "__defaults__", (root, True))
     with pytest.raises(SystemExit, match="breaks or lacks its rules") as e:   # B4: the registered rules first
         R.main(["scored"])
-    assert e.value.code == 2 and "undecided: n_fault_per_tf" in str(e.value)
+    assert e.value.code == 2 and "undecided:" not in str(e.value)    # P-187: every rule parameter decided
     assert any("R1 G4-1/tour_s1: seed 1 outside the scored block 33000-33999" in x for x in str(e.value).split("\n"))
     monkeypatch.setattr(R, "scored_list_problems", lambda doc, plan_root=None: [])
     with pytest.raises(SystemExit, match="not empty") as e:
@@ -1316,3 +1318,97 @@ def test_verdict_runs_are_exclusive_create(tmp_path):
     assert md.read_text() == "text\n"
     I.keep_verdict_run(out, "later", {}, now.replace(microsecond=456790))
     assert len(list((tmp_path / "verdict_runs").iterdir())) == 4
+
+
+# ---- P-187 runner items: #8 a failure reasons, #15 a scored concurrency, #18 a compute cap ----------------------------
+def test_runner_failure_reasons_are_other(tmp_path):
+    """P-187 #8 a: the runner records harness exceptions and void starts as OTHER (the config map must say so; the
+    verdict assigns every other record's reason)."""
+    assert R.config_problems(CFG) == []
+    for k in R.RUNNER_FAILURES:
+        cfg = json.loads(json.dumps(CFG))
+        cfg["failure_reason_map"][k] = "SIM_NUMERICAL_ERROR"
+        assert R.config_problems(cfg) == [f"config: failure_reason_map[{k}] = 'SIM_NUMERICAL_ERROR': the runner maps "
+                                          "harness exceptions and void starts to 'OTHER' (P-187 #8 a)"]
+        root = tmp_path / k
+        _refused(_doc(root, n=2, cfg=cfg), root, "P-187 #8 a")
+    j = {"failure_reason_map": CFG["failure_reason_map"]}
+    assert R.exception_record(j, ValueError("x"))["failure_reason"] == "OTHER"
+    assert R.void_fail({}, CFG) == {"void_start": True, "failure_reason": "OTHER"}
+
+
+def test_scored_concurrency_is_one(tmp_path):
+    """P-187 #15 a (P-183 D11): a scored list asking for more than one worker is refused, and so is a scored start
+    asked to use more; smoke runs may still use more."""
+    cfg2 = {**CFG, "workers": 2}
+    root = tmp_path / "scored"
+    _refused(_doc(root, n=2, mode="scored", cfg=cfg2), root, "scored concurrency 1, P-187 #15 a")
+    R.load_trials(_doc(tmp_path / "smoke", n=2, cfg=cfg2), plan_root=tmp_path / "smoke")      # smoke: allowed
+    root, raw, doc = _setup(tmp_path / "s1", n=2, mode="scored", exps=["G4-1", "G4-1"], cfg={**CFG, "workers": 1})
+    out = tmp_path / "s1" / "results"
+    with pytest.raises(R.Refusal, match="2 workers: a scored run uses 1") as e:
+        _ex(out, doc, root, n_workers=2)
+    assert e.value.code == 2 and not out.exists()                    # refused before anything is written
+    assert _ex(out, doc, root) == 2
+
+
+def test_integrity_scored_config_reasons_and_workers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2, mode="scored", exps=["G4-1", "G4-1"])
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    kw = dict(mode="scored", registered=raw["trials"], plan_root=root, repo=root, check_code=False,
+              frozen_paths=R.FROZEN_PATHS)
+    assert I.integrity(out, **kw)[0] is None
+    man = json.loads((out / R.MANIFEST).read_text())
+    good = json.dumps(man)
+    for change, text in ((("workers", 2), "manifest config workers 2 != 1"),
+                         (("failure_reason_map", {"harness_exception": "OTHER", "void_start": "CPU_TIMEOUT"}),
+                          "is not all 'OTHER' (P-187 #8 a)")):
+        m = json.loads(good)
+        m["config"][change[0]] = change[1]
+        (out / R.MANIFEST).write_text(json.dumps(m))
+        st, probs, _, _ = I.integrity(out, **kw)
+        assert st == "INVALID" and any(text in p for p in probs), probs
+        st, probs, _, _ = I.integrity(out, **{**kw, "mode": "smoke"})
+        assert not any(text in p for p in probs)                     # smoke runs: not checked
+
+
+def test_compute_line():
+    assert R.COMPUTE_CAP_H == 120.0                                   # P-187 #18 a: about 5 machine-days
+    line = R.compute_line(3600.0 * 10, 4, 120.0, None)
+    assert line.startswith("COMPUTE compute used 10.0 h of the 120 h cap") and "D10 pilot not set" in line
+    line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
+    assert line.startswith("STOP-AND-REPORT compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
+    assert "not a target" in line
+    assert R.compute_line(3600.0 * 99, 30, 120.0, 21.0).startswith("COMPUTE ")      # 120.0 h: not above the cap
+
+
+def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=3, mode="scored", exps=["G4-1"] * 3)
+    out = tmp_path / "results"
+    logs = []
+
+    def run(**kw):
+        return R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc), check_git=False,
+                         log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True, **kw)
+    with pytest.raises(R.Interrupted):
+        run(stop_after=1, kill=lambda: None)
+    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    assert len(comp) == 2 and "in 0 records" in comp[0] and "in 1 records" in comp[1]
+    assert all(x.startswith("COMPUTE ") for x in comp)
+    rec_s = json.loads(R.record_path(out, ("G4-1", "tour_s1")).read_text())["wall_s"]
+    assert R.records_wall_s(out, json.loads((out / R.MANIFEST).read_text())) == (rec_s, 1)
+    logs.clear()
+    monkeypatch.setattr(R, "D10_COMPUTE_H", 119.0)
+    assert run(compute_cap_h=119.0 + 1e-9) == 2                      # resume: the earlier record is counted
+    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    assert len(comp) == 3 and "D10 pilot 119.0 h" in comp[0] and "in 1 records" in comp[0]
+    assert comp[-1].startswith("STOP-AND-REPORT") and "in 3 records" in comp[-1]
+
+
+def test_smoke_run_logs_no_compute_line(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    logs = []
+    R.execute(tmp_path / "results", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
+              check_git=False, log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+    assert not any(x.startswith(("COMPUTE", "STOP-AND-REPORT")) for x in logs)
