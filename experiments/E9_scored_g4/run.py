@@ -24,11 +24,13 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
   * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
     (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value, not set here: it is to be measured
-    before the freeze, §10 item 6). Before each tour (each submission to a worker) the parent checks again (P-186 (3),
-    brief #3 a): below the threshold it waits, re-reading every MEM_POLL_S = 60 s and logging one MEMWAIT line per
-    reading (time, free GB, threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory
-    recovers the tour starts and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the
-    start is already logged, so it counts against MAX_STARTS) and no record is written for that tour;
+    before the freeze, §10 item 6). Before each tour the parent checks again (P-186 (3), brief #3 a; tours are
+    submitted to the pool one at a time, each after its check, never queued in advance): below the threshold it waits
+    (only with no tour in flight; with more than one worker, a low reading while tours run defers the next submission
+    until one ends), re-reading every MEM_POLL_S = 60 s and logging one MEMWAIT line per reading (time, free GB,
+    threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory recovers the tour starts
+    and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the start is already logged,
+    so it counts against MAX_STARTS), no record is written for that tour and no tour is in flight or queued;
   * location check: no path in a OneDrive folder; the rubiknetic package from this repository.
 
 TRIALS FILE (JSON):
@@ -927,13 +929,25 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
     ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              max_tasks_per_child=1)               # §7.3: one tour per spawned process, always
     try:
-        # Tours are submitted one at a time, at most `workers` in flight, each after the memory check (P-186 (3)).
-        # With one worker (P-183 D11) no tour is in flight while the parent waits. With more, results of tours in
-        # flight are written after the wait ends; on a wait timeout they are lost and rerun at the resume.
+        # P-186 (3): tours are submitted one at a time, at most `workers` in flight, each only after the memory check,
+        # so the check is made when the tour starts (not once for a list queued in the pool). The blocking wait runs
+        # only when no tour is in flight: with tours in flight and memory low, no tour is submitted and the parent
+        # waits for a running tour to end (its record is written) and checks again. So a wait timeout never discards
+        # a running or queued tour: nothing is queued in the pool at that point. With one worker (P-183 D11) every
+        # check is made with no tour in flight.
         queue, pending = list(todo), set()
         while queue or pending:
             while queue and len(pending) < workers:
-                pending.add(ex.submit(run_job, _mem_ready(queue.pop(0)), executor))
+                if not pending:
+                    j = _mem_ready(queue.pop(0))                  # may wait (logged); Interrupted after the cap
+                elif memory_problems(cfg, mem_available()):       # one reading; never a blocking wait here
+                    log(f"MEMWAIT {queue[0]['exp']}/{queue[0]['tid']} deferred: {_now()} free memory below "
+                        f"min_free_mem_gb {cfg['min_free_mem_gb']} GB with {len(pending)} tour(s) in flight; "
+                        "checked again when one ends")
+                    break
+                else:
+                    j = {**queue.pop(0), "mem_wait": None}
+                pending.add(ex.submit(run_job, j, executor))
             done, pending = futures_wait(pending, return_when=FIRST_COMPLETED)
             for fut in done:
                 try:

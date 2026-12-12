@@ -855,6 +855,57 @@ def test_mem_wait_threshold_is_the_config_value(tmp_path):
         _ex(tmp_path / "results2", doc, root, mem_available=lambda: 2.9)
 
 
+class SpawnMarkExec(SpawnExec):
+    """SpawnExec that leaves a marker <results>/../started/<tid> when a worker starts a tour (module level, so
+    spawned workers can import it)."""
+
+    @classmethod
+    def run_tour(cls, trial, scored_seeds):
+        d = Path(os.environ[R.RUNNER_ENV]).parent / "started"
+        d.mkdir(exist_ok=True)
+        (d / trial["tid"]).write_text(str(os.getpid()))
+        return super().run_tour(trial, scored_seeds)
+
+
+def _started(out):
+    d = out.parent / "started"
+    return sorted(p.name for p in d.iterdir()) if d.is_dir() else []
+
+
+def _recorded(out):
+    return sorted(x["tid"] for x in R.read_lines(out / R.LEDGER))
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_mem_wait_timeout_with_spawned_workers_runs_no_queued_tour(tmp_path, workers):
+    """R9 of the pre-review: the check is made when each tour is submitted (tours are not queued in the pool in
+    advance), and a wait timeout leaves no tour queued or running whose result would be discarded."""
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0], after_gb=0.5)            # tour 1 starts; memory low from the next reading on
+    with pytest.raises(R.Interrupted, match="low memory before tour SMOKE/tour_s2"):
+        _exm(out, doc, root, sim, SpawnMarkExec, in_process=False, n_workers=workers, mem_wait_max_s=120.0)
+    assert _started(out) == _recorded(out) == ["tour_s1"]           # nothing ran that was not recorded
+    deferred = [x for x in sim.lines if " deferred: " in x]
+    assert len(deferred) == (1 if workers == 2 else 0)               # 2 workers: tour 2 held while tour 1 ran
+    assert sim.lines.index(next(x for x in sim.lines if x.startswith("RECORD SMOKE/tour_s1"))) < \
+        sim.lines.index(sim.waits()[-1])                              # the blocking wait came after tour 1's record
+    assert R.RUNNER_ENV not in os.environ
+    assert _ex(out, doc, root) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_two_workers_defers_then_recovers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0, 0.5, 0.5, 2.0])           # tour 1 ok; tour 2 deferred, then waits 1 poll; tour 3 ok
+    assert _exm(out, doc, root, sim, SpawnMarkExec, in_process=False, n_workers=2) == 3
+    assert _started(out) == _recorded(out) == ["tour_s1", "tour_s2", "tour_s3"]
+    assert len([x for x in sim.lines if " deferred: " in x]) == 1 and sim.sleeps == [60.0]
+    assert _rec(out, "tour_s2")["mem_wait"]["waited_s"] == 60.0
+    assert _rec(out, "tour_s1")["mem_wait"] is None and _rec(out, "tour_s3")["mem_wait"] is None
+    assert _integrity(out, raw, root)[0] is None
+
+
 def test_mem_wait_with_spawned_workers(tmp_path):
     root, raw, doc = _setup(tmp_path, n=2)
     out = tmp_path / "results"
