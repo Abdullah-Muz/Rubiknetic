@@ -129,6 +129,9 @@ FROZEN_PATHS = [
     "experiments/D28_g4_planner/indep_check.py",         # §7.7 control-flow independence check (§2, R3-58)
     "experiments/D28_g4_planner/compile.py",             # the compiler of the scored plans (§2, R3-58; the G-1 c stand
     "experiments/D28_g4_planner/planner.py",             # gate and the module it calls are added with its code, NB1)
+    "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
+    "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
+    "tests/test_d28_carry_stand_gate.py",                # tests of the G-1 c gate (P-188; D39 verification)
     "experiments/D22_face_reach/graph.py",               # imported by planner.py (and tests/test_g4_frames.py)
     "experiments/D22_face_reach/reach.py",               # imported by D26 transit.py
     "experiments/D26_handoff_pilot/tour_plan.py",        # imported by compile.py
