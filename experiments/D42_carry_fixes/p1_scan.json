@@ -1,0 +1,540 @@
+{
+ "tol_rad": 0.2,
+ "qA0": [
+  -2.3219995936469733,
+  -0.012247031744805436,
+  2.3250030982663814,
+  0.3126366142832329,
+  3.1447798656630073,
+  1.2665193751433776,
+  0.00797082326863915
+ ],
+ "folders": {
+  "batch": {
+   "n_files": 100,
+   "n_compiled_ok": 100,
+   "plans_with_mismatched_a_receive": 13,
+   "plans_rejected_by_P1_check_as_compiled": 8,
+   "n_carries": 515,
+   "n_carries_discontinuous": 8,
+   "continuous_carries_first_step_max_rad": 0.1263,
+   "continuous_carries_planned_max_step_rad": 0.2787,
+   "plans": {
+    "seq_178018.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 13,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      },
+      {
+       "op": 22,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": [
+      {
+       "op": 15,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178030.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 12,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 14,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178041.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 18,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 20,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178042.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178043.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 16,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 18,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178044.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 23,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178052.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 18,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 20,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178057.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178062.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 18,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 20,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178083.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 17,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 19,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178085.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178087.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 21,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178092.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 16,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 18,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    }
+   }
+  },
+  "batch_greedy": {
+   "n_files": 100,
+   "n_compiled_ok": 36,
+   "plans_with_mismatched_a_receive": 6,
+   "plans_rejected_by_P1_check_as_compiled": 4,
+   "n_carries": 189,
+   "n_carries_discontinuous": 4,
+   "continuous_carries_first_step_max_rad": 0.1262,
+   "continuous_carries_planned_max_step_rad": 0.2024,
+   "plans": {
+    "seq_178018.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 13,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      },
+      {
+       "op": 22,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": [
+      {
+       "op": 15,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178030.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 12,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 14,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178042.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178052.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 18,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 20,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178057.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178092.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 16,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 18,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    }
+   }
+  },
+  "pilot_d10": {
+   "n_files": 6,
+   "n_compiled_ok": 6,
+   "plans_with_mismatched_a_receive": 2,
+   "plans_rejected_by_P1_check_as_compiled": 1,
+   "n_carries": 28,
+   "n_carries_discontinuous": 1,
+   "continuous_carries_first_step_max_rad": 0.1261,
+   "continuous_carries_planned_max_step_rad": 0.2787,
+   "plans": {
+    "seq_528146.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 28,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_528149.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 13,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      },
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": [
+      {
+       "op": 14,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    }
+   }
+  },
+  "dev": {
+   "n_files": 2,
+   "n_compiled_ok": 2,
+   "plans_with_mismatched_a_receive": 0,
+   "plans_rejected_by_P1_check_as_compiled": 0,
+   "n_carries": 9,
+   "n_carries_discontinuous": 0,
+   "continuous_carries_first_step_max_rad": 0.1262,
+   "continuous_carries_planned_max_step_rad": 0.2787,
+   "plans": {}
+  },
+  "batch_dfs_nowrap_partial": {
+   "n_files": 55,
+   "n_compiled_ok": 31,
+   "plans_with_mismatched_a_receive": 4,
+   "plans_rejected_by_P1_check_as_compiled": 3,
+   "n_carries": 168,
+   "n_carries_discontinuous": 3,
+   "continuous_carries_first_step_max_rad": 0.1262,
+   "continuous_carries_planned_max_step_rad": 0.2024,
+   "plans": {
+    "seq_178018.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 13,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      },
+      {
+       "op": 22,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": [
+      {
+       "op": 15,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178030.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 12,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 14,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    },
+    "seq_178042.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 20,
+       "joints": [
+        3
+       ],
+       "next_A_motion": null
+      }
+     ],
+     "violations": []
+    },
+    "seq_178052.json": {
+     "mismatched_a_receives": [
+      {
+       "op": 18,
+       "joints": [
+        3
+       ],
+       "next_A_motion": "carry"
+      }
+     ],
+     "violations": [
+      {
+       "op": 20,
+       "kind": "carry",
+       "check": "carry waypoint 0 vs A's posture",
+       "joint": 3,
+       "dev_rad": 6.2832
+      }
+     ]
+    }
+   }
+  },
+  "d22_tour.json": {
+   "n_files": 1,
+   "n_compiled_ok": 1,
+   "plans_with_mismatched_a_receive": 0,
+   "plans_rejected_by_P1_check_as_compiled": 0,
+   "n_carries": 1,
+   "n_carries_discontinuous": 0,
+   "continuous_carries_first_step_max_rad": 0.0746,
+   "continuous_carries_planned_max_step_rad": 0.2024,
+   "plans": {}
+  }
+ }
+}
