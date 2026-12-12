@@ -33,20 +33,33 @@ Rules (R-ids are this module's; sources cited):
                     reading of §3.3 (3); format accepted by P-187). Reasons from the registered vocabulary
                     not_plannable, compile_failure, no_eligible_fault_op; the D6 counts come from the manifest
                     (P-187 N-R3-8 a, #13 a; Rev3 R3-11, R3-12). no_eligible_fault_op counts toward the 5 % total
-                    as its own count; which D6 sub-count it belongs to is OPEN (X-1), not chosen here         decided
+                    in the "excluded" count; the reason stays listed with each draw (P-188 X-1 a)           decided
   R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
                     counts come from the manifest (R7)                                                  as R7
   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
                     B1; format accepted by P-187), naming exactly the trials whose seeds are the registered re-run
                     seeds (P-187 #12 a: 33000 (c1), 33001 (straddle); Rev3 R3-34)                            decided
+  R10 compile       every plan and every skipped draw carries its compile provenance (G4 review 1 NR2; PROPOSAL
+      provenance    until the user records it). Trial dicts are closed (run.py TRIAL_FIELDS), so the trials' entries
+                    sit beside them: "compile_provenance": {"<exp>/<tid>": {"compiler_commit", "allowed_set",
+                    "args"}} with exactly one entry per trial; each skipped draw carries the same three fields under
+                    "compile" plus "evidence" of its reason (EVIDENCE_FIELDS). All entries share one compiler_commit
+                    (a full 40-hex commit), the registered allowed_set label and one args dict (registered k,
+                    exclude_ranks, length, carry_stand_gate_mm; allowed_tag and note chosen at the compile step).
+                    Each trial's plan must record the same: meta.allowed = allowed_tag, meta.note = note, meta.seed =
+                    draw_seed, meta.moves = sequence, carry_stand_gate_mm. no_eligible_fault_op evidence must show
+                    no operation of the seed's fault kind after the first turn. This rule checks the format only;
+                    that each hashed plan and each skip reason is what the frozen compiler gives is checked at the
+                    freeze by plan_provenance.py (recompile and compare). R10 applies when the rules carry
+                    "compile_provenance" (the registered rules do; rule sets without the key skip it)      as above
 
 Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for. Since
 P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for any later change.
 
 `skeleton()` builds the list the rules expect from the constants alone (blocks, seeds, holds, fault order, re-run keys,
-the decided config values). The fields the compile step (critical path step 7) fills in are None: each trial's
-sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), config min_free_mem_gb (P-186 (2), from
-the D10 pilot). min_free_disk_gb is 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
+the decided config values, R10's registered provenance). The fields the compile step (critical path step 7) fills in
+are None: each trial's sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), each provenance
+entry's compiler_commit, args allowed_tag and note, config min_free_mem_gb (P-186 (2), from the D10 pilot). min_free_disk_gb is 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
 
 Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
                         python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
@@ -110,6 +123,22 @@ UNDECIDED = {                  # rule parameter -> the decision it waits for
     "skipped_draw_reasons": "R7 skipped-draw reason vocabulary and D6 categories (N-R3-8 a, brief #13; Rev3 R3-11, "
                             "R3-12)",
 }
+# ---- R10 compile provenance (G4 review 1 NR2; PROPOSAL until recorded in docs/DECISION_LOG.md) -------------------------
+SEQ_LEN = 6                    # copy of run.SEQ_LEN (§3.3 (1): six-move draws)
+ALLOWED_SET_LABEL = "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)"
+COMPILE_ARGS = {               # compile_batch arguments every scored plan and skipped draw is compiled with
+    "k": 8, "exclude_ranks": [5, 6, 8],              # compile_batch --k 8 --exclude-ranks 5,6,8 (P-184 (1), P-188 G-1 c)
+    "length": SEQ_LEN,                               # random_scramble(6, draw_seed)
+    "carry_stand_gate_mm": 10.0,                     # compile.CARRY_STAND_GATE_MM (P-188 G-1 c; checked against the
+}                                                    # plan's carry_stand_gate_mm here and the compiler's at the freeze)
+COMPILE_ARGS_FREE = ("allowed_tag", "note")          # strings chosen at the compile step (compile_batch --allowed-tag,
+                                                     # --note); every plan's meta records them
+PROVENANCE_FIELDS = ("compiler_commit", "allowed_set", "args")
+EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw's "evidence" ("result" = the reason)
+    "not_plannable": ("result",),                                 # planner.plan over the allowed set gave no plan
+    "compile_failure": ("result", "fail", "plan_sha256"),         # compile's fail dict; SHA-256 of the failed plan file
+    "no_eligible_fault_op": ("result", "fault", "op_kinds", "plan_sha256"),   # the compiled plan's op kinds and hash
+}
 D6_SOURCES = ("manifest", "cli")
 D6_CATEGORIES = ("excluded", "compile_failure", "separate", None)
 
@@ -120,7 +149,9 @@ def current_rules() -> dict:
                           "n_fault_per_tf": N_FAULT_PER_TF, "hold_by_seed_parity": HOLD_BY_SEED_PARITY,
                           "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS,
                           "d6_count_source": D6_COUNT_SOURCE, "skipped_draw_reasons": SKIPPED_DRAW_REASONS,
-                          "stop_fraction": EXCLUSION_STOP_FRACTION})     # a copy: callers cannot change the rules
+                          "stop_fraction": EXCLUSION_STOP_FRACTION,
+                          "compile_provenance": {"allowed_set": ALLOWED_SET_LABEL, "args": COMPILE_ARGS}})
+    # a copy: callers cannot change the rules
 
 
 def undecided(rules: dict | None = None) -> list[str]:
@@ -135,6 +166,12 @@ def undecided(rules: dict | None = None) -> list[str]:
 
 def _int(x) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _provenance_rule_ok(cp) -> bool:
+    """R10's registered parameter is usable: a non-empty label and a non-empty args dict without the free args."""
+    return (isinstance(cp, dict) and isinstance(cp.get("allowed_set"), str) and bool(cp["allowed_set"])
+            and isinstance(cp.get("args"), dict) and bool(cp["args"]) and not set(cp["args"]) & set(COMPILE_ARGS_FREE))
 
 
 def rule_value_problems(r: dict) -> list[str]:
@@ -167,6 +204,10 @@ def rule_value_problems(r: dict) -> list[str]:
     if voc is not None and (not isinstance(voc, dict) or not voc
                             or not all(isinstance(k, str) and k and v in D6_CATEGORIES for k, v in voc.items())):
         probs.append(f"rule R7: skipped_draw_reasons {voc!r} must map reason strings to one of {D6_CATEGORIES}")
+    cp = r.get("compile_provenance")
+    if cp is not None and not _provenance_rule_ok(cp):
+        probs.append(f"rule R10: compile_provenance {cp!r} must give a non-empty allowed_set label and the registered "
+                     f"args (without the free {COMPILE_ARGS_FREE})")
     return probs
 
 
@@ -341,6 +382,124 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
                     and sorted(names[k].get("seed") for k in set(keys)) != sorted(set(rs)):
                 probs.append(f"R9: selfcheck_rerun seeds {sorted(names[k].get('seed') for k in set(keys))} != the "
                              f"registered re-run seeds {sorted(set(rs))}")
+    # R10 compile provenance (format; the recompile is plan_provenance.py's, at the freeze)
+    if r.get("compile_provenance") is not None and _provenance_rule_ok(r["compile_provenance"]):
+        probs += provenance_problems(doc, plan_root, r["compile_provenance"])
+    return probs
+
+
+def _hex(x, n: int) -> bool:
+    return isinstance(x, str) and len(x) == n and all(c in "0123456789abcdef" for c in x)
+
+
+def provenance_entry_problems(e, reg: dict, tag: str) -> list[str]:
+    """R10: one provenance entry {"compiler_commit", "allowed_set", "args"} against the registered label and args."""
+    if not isinstance(e, dict):
+        return [f"R10 {tag}: no compile provenance (G4 review 1 NR2)"]
+    probs = []
+    if set(e) != set(PROVENANCE_FIELDS):
+        probs.append(f"R10 {tag}: provenance fields {sorted(e)} != {sorted(PROVENANCE_FIELDS)}")
+    if not _hex(e.get("compiler_commit"), 40):
+        probs.append(f"R10 {tag}: compiler_commit {e.get('compiler_commit')!r} is not a full 40-hex commit")
+    if e.get("allowed_set") != reg["allowed_set"]:
+        probs.append(f"R10 {tag}: allowed_set {e.get('allowed_set')!r} != the registered {reg['allowed_set']!r}")
+    a = e.get("args")
+    if not isinstance(a, dict):
+        return probs + [f"R10 {tag}: args {a!r} is not a dict"]
+    want = set(reg["args"]) | set(COMPILE_ARGS_FREE)
+    if set(a) != want:
+        probs.append(f"R10 {tag}: args keys {sorted(a)} != {sorted(want)}")
+    for k, v in reg["args"].items():
+        if k in a and a[k] != v:
+            probs.append(f"R10 {tag}: args {k} {a[k]!r} != the registered {v!r}")
+    for k in COMPILE_ARGS_FREE:
+        if k in a and not (isinstance(a[k], str) and a[k]):
+            probs.append(f"R10 {tag}: args {k} must be a non-empty string")
+    return probs
+
+
+def evidence_problems(s: dict, fault, tag: str) -> list[str]:
+    """R10: a skipped draw's "evidence" of its reason (EVIDENCE_FIELDS); `fault` is the fault of the seed's trial."""
+    ev, reason = s.get("evidence"), s.get("reason")
+    if reason not in EVIDENCE_FIELDS:
+        return [f"R10 {tag}: no evidence format for reason {reason!r}"]
+    if not isinstance(ev, dict):
+        return [f"R10 {tag}: no evidence of its reason {reason!r}"]
+    probs = []
+    if set(ev) != set(EVIDENCE_FIELDS[reason]):
+        probs.append(f"R10 {tag}: evidence fields {sorted(ev)} != {sorted(EVIDENCE_FIELDS[reason])} ({reason})")
+    if ev.get("result") != reason:
+        probs.append(f"R10 {tag}: evidence result {ev.get('result')!r} != reason {reason!r}")
+    if "plan_sha256" in EVIDENCE_FIELDS[reason] and not _hex(ev.get("plan_sha256"), 64):
+        probs.append(f"R10 {tag}: evidence plan_sha256 {ev.get('plan_sha256')!r} is not a SHA-256 hex digest")
+    if reason == "compile_failure" and not (isinstance(ev.get("fail"), dict) and ev["fail"]):
+        probs.append(f"R10 {tag}: compile_failure evidence needs the compile's fail dict")
+    if reason == "no_eligible_fault_op":
+        kinds = ev.get("op_kinds")
+        if fault is None or ev.get("fault") != fault:
+            probs.append(f"R10 {tag}: evidence fault {ev.get('fault')!r} != the seed's trial fault {fault!r}")
+        if not (isinstance(kinds, list) and kinds and all(isinstance(k, str) for k in kinds)):
+            probs.append(f"R10 {tag}: evidence op_kinds {kinds!r} is not a list of op kinds")
+        elif fault is not None and first_eligible_fault_op(kinds, fault) is not None:
+            probs.append(f"R10 {tag}: evidence op_kinds have an eligible {FAULT_OP_KIND.get(fault)} operation (index "
+                         f"{first_eligible_fault_op(kinds, fault)}): not a no_eligible_fault_op draw")
+    return probs
+
+
+def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+    """R10 on a scored list: every trial has one provenance entry (and no other entry exists), every skipped draw has
+    "compile" and "evidence", all share one compiler_commit and one args, and each trial's plan records the same."""
+    probs = []
+    trials = [t for t in doc.get("trials") or [] if isinstance(t, dict)]
+    prov = doc.get("compile_provenance")
+    if not isinstance(prov, dict):
+        return [f"R10: compile_provenance {type(prov).__name__} is not a dict keyed by '<exp>/<tid>' (G4 review 1 NR2)"]
+    keys = [f"{t.get('exp')}/{t.get('tid')}" for t in trials]
+    for k in sorted(set(prov) - set(keys)):
+        probs.append(f"R10: compile_provenance names {k}, not a trial of the list")
+    entries = []
+    fault_by_seed = {t.get("seed"): t.get("fault") for t in trials}
+    for k, t in zip(keys, trials):
+        e = prov.get(k)
+        p = provenance_entry_problems(e, reg, k)
+        probs += p
+        if isinstance(e, dict):
+            entries.append(e)
+        if p:
+            continue
+        a = e["args"]
+        try:
+            plan = json.loads((Path(plan_root) / str(t.get("plan"))).read_bytes())
+        except (OSError, ValueError, TypeError) as ex:
+            probs.append(f"R10 {k}: plan {t.get('plan')} unreadable ({type(ex).__name__})")
+            continue
+        meta = plan.get("meta") if isinstance(plan, dict) else None
+        meta = meta if isinstance(meta, dict) else {}
+        for field, want in (("allowed", a["allowed_tag"]), ("note", a["note"]), ("seed", t.get("draw_seed")),
+                            ("moves", t.get("sequence"))):
+            if meta.get(field) != want:
+                probs.append(f"R10 {k}: plan meta.{field} {meta.get(field)!r} != {want!r}")
+        if plan.get("carry_stand_gate_mm") != a["carry_stand_gate_mm"]:
+            probs.append(f"R10 {k}: plan carry_stand_gate_mm {plan.get('carry_stand_gate_mm')!r} != "
+                         f"{a['carry_stand_gate_mm']!r} (P-188 G-1 c)")
+    for i, s in enumerate(doc.get("skipped_draws") or []):
+        if not isinstance(s, dict):
+            continue                                  # R7 reports it
+        tag = f"skipped draw {i} (seed {s.get('seed')}, r {s.get('r')})"
+        e = s.get("compile")
+        probs += provenance_entry_problems(e, reg, tag)
+        if isinstance(e, dict):
+            entries.append(e)
+        probs += evidence_problems(s, fault_by_seed.get(s.get("seed")), tag)
+    commits = sorted({str(e.get("compiler_commit")) for e in entries})
+    if len(commits) > 1:
+        probs.append(f"R10: {len(commits)} compiler commits {commits}: every plan and skipped draw must come from one")
+    args = sorted({json.dumps(e.get("args"), sort_keys=True) for e in entries})
+    if len(args) > 1:
+        probs.append(f"R10: {len(args)} different compile args: every plan and skipped draw must share one")
+    labels = sorted({str(e.get("allowed_set")) for e in entries})
+    if len(labels) > 1:
+        probs.append(f"R10: {len(labels)} allowed-set labels {labels}: every plan and skipped draw must share one")
     return probs
 
 
@@ -354,6 +513,7 @@ SKELETON_CONFIG = {            # the scored list's config as decided so far (run
     "workers": 1,              # P-187 #15 a (P-183 D11): scored concurrency 1
 }
 SKELETON_FILL = ("sequence", "plan", "fault_op")     # per trial: filled by the compile step
+SKELETON_PROVENANCE_FILL = ("compiler_commit",) + tuple(f"args.{k}" for k in COMPILE_ARGS_FREE)   # R10, ditto
 
 
 def tid_of(seed: int) -> str:
@@ -389,8 +549,15 @@ def skeleton(rules: dict | None = None) -> dict:
     missing = [s for s in r["rerun_seeds"] if s not in by_seed]
     if missing:
         raise ValueError(f"re-run seeds {missing} are not trials of the skeleton")
-    return {"mode": "scored", "config": json.loads(json.dumps(SKELETON_CONFIG)), "skipped_draws": [], "trials": trials,
-            "selfcheck_rerun": [f"{by_seed[s]['exp']}/{by_seed[s]['tid']}" for s in r["rerun_seeds"]]}
+    out = {"mode": "scored", "config": json.loads(json.dumps(SKELETON_CONFIG)), "skipped_draws": [], "trials": trials,
+           "selfcheck_rerun": [f"{by_seed[s]['exp']}/{by_seed[s]['tid']}" for s in r["rerun_seeds"]]}
+    cp = r.get("compile_provenance")
+    if isinstance(cp, dict):                          # R10: compiler_commit, allowed_tag, note filled by the compile step
+        out["compile_provenance"] = {
+            f"{t['exp']}/{t['tid']}": {"compiler_commit": None, "allowed_set": cp["allowed_set"],
+                                       "args": {**json.loads(json.dumps(cp["args"])),
+                                                **{k: None for k in COMPILE_ARGS_FREE}}} for t in trials}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
