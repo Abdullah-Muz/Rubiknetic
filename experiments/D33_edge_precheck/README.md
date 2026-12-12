@@ -22,6 +22,12 @@ closed, giver retreat) and **robot/cube–stand distance** along each carry, wit
 | 3 reorient A `n-x:y+y` → `n-y:y+z` (120°) | carry clear 14.7 mm, max step 0.11 rad, 8/8 | stand: arm 35.2 mm, cube 11.1 mm | same as its run reverse (14.7 / 35.2 mm, 185 records) | PASS; **downstream MARGINAL**: from 3 of 4 postures it lands in, the next carries (`→ n+z:y-y`, `→ n-x:y+y`) fail the compiler's strict branch check ("carry does not end at the plan's grasp"; pass relaxed) |
 | 4 reorient A `n+y:y+z` → `n-y:y+z` (180°) | clear 14.7 mm, 7/8 postures (1 no IK) | **stand: arm 22.0–22.1 mm**, cube 30.1 mm | edge 6 from the same postures: arm–stand **−4.4 mm (hull) / 1.2 mm (no hull)** | PASS; stand clearance ≈ 18× edge 6's |
 
+> **Erratum 2026-12-11:** row 3's "strict branch check" is not an IK-branch check. The message "carry does not end at
+> the plan's grasp" comes from the compiler's end-grasp match at `atol=1e-6` (`experiments/D28_g4_planner/compile.py:265-270`);
+> the failing landing postures have IK residuals of 1.06e-6 to 1.43e-6 (D37 README, `3b0fbfa`), and at atol 1e-5 to
+> 1e-3 all 10 such gate failures are gone (nine pass, one then fails on clearance; D38 README, `2a115b4`). Proposal 3
+> below was corrected in `e8b3907`.
+
 Calibration of the stand measure against simulation (every carry the D26/D28 tours executed):
 
 | Carry edge | Static arm–stand (no hull) | Tour carries | Stand contact in sim |
@@ -42,6 +48,10 @@ A's gripper deviates up to 1.99 mm from its planned path during the carry (p95 �
 - **The allowed set contains a carry with the same 1.2 mm stand margin as excluded edge 6**: `n-x:y+y → n+y:y+z`
   (greedy rank 8, P-184 (1)). It has not touched in 11 runs (Wilson 95 % upper bound ≈ 26 %), but its margin is below
   the arm's measured tracking deviation. **The D10 pilot plans use it 3 times** (`seq_528146` ×2, `seq_528147` ×1).
+  - *Erratum 2026-12-11:* "1.2 mm" is this check's figure. D35 (`7528df2`, README §2), over all 264 compiled plans
+    including `pilot_d10`, gives **0.9-1.2 mm** over the edge's 13 compiled paths. The pilot's three rank-8 carries
+    are on left-knuckle paths never simulated before: 0.87 mm (`seq_528146` op 12, `seq_528147` op 4) and 1.22 mm
+    (`seq_528146` op 4). The 0/11 above was observed on one right-knuckle path only.
 - Rank 4 is not edge 6's problem: 22 mm vs 1.2 mm from the same start postures.
 
 ## PROPOSAL (not approved)
@@ -50,6 +60,10 @@ A's gripper deviates up to 1.99 mm from its planned path during the carry (p95 �
    `robot_stand` counts (they are recorded), or (b) exclude rank 8 like edge 6 and recompile `seq_528146/528147`
    — which changes the pilot's frozen plans and needs a new trials commit. Recommended: (a) — the pilot is unscored
    and is the cheapest way to get 3 more observations; decide the G4 allowed set after it.
+   *Erratum 2026-12-11:* no rank-8 decision was made before the pilot. The first D10 start (`4c8a818`) and its
+   restart from scratch (`b93cef0`) run the plans as compiled, i.e. option (a) by default, not by decision
+   (`experiments/E9_scored_g4/pilot_d10/trials.json` unchanged since `734e6ad`). P-186 (`5f61d85`) leaves the
+   rank-8 carry open, and D35 (`7528df2`) treats it as a post-pilot decision.
 2. Add a static stand-clearance gate (e.g. ≥ 10 mm, no hull) to carry compilation for G4/G6, which would exclude
    rank 8 and edge 6 and keep everything else run so far.
 3. D30 validation order: rank 2 (identical margins to a run edge) → rank 3 (its downstream failures are the

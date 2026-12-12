@@ -782,4 +782,9 @@ Format per change: **section / lines**; **current** (excerpt); **proposed** (exa
 - No change to criteria thresholds, seeds, sample sizes, monitor settings, controller code or the edge set.
 - Not covered: D30 (`609eebe`, G6 edge value) and the untracked `experiments/D33_edge_precheck/` (not committed; not
   read). Neither bears on the G4 text.
+  - *Erratum 2026-12-11:* D33 was committed as `bb72068` (2026-12-10 19:43:58 -0800), 8 s before this file
+    (`685af52`, 19:44:06), so it was tracked but not read here. D33 does bear on the G4 text: it found that allowed
+    greedy rank 8 (A `p97:n-x:y+y → n+y:y+z`) has edge 6's ≈ 1 mm stand margin and is used 3 times by the D10 pilot
+    plans; D35 (`7528df2`) quantifies a 10 mm carry-only stand gate. This proposal has no R3 change for either; the
+    rank-8 decision is open (P-186 `5f61d85` leaves it open; `docs/G4_FREEZE_STATUS_2026-12-11.md` §3 G-1).
 - No text is proposed for G5/G6 drafts; brief tiers 3-5 do not change the G4 draft beyond R3-43 and R3-44.

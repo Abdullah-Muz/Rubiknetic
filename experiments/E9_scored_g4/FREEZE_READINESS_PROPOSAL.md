@@ -63,6 +63,11 @@ per P-185 (1)), blocks the **freeze**, or **neither**.
   `min_free_disk_gb`, `failure_reason_map`, `seed_ranges`); the in-progress P-184 `indep_check.py` should finish first
   (shared memory). Recommended but not strictly blocking: the runner changes of Q2/Q3 before the pilot, so the pilot is
   the smoke run of the final runner.
+  - *Erratum 2026-12-11:* these blockers were cleared before the pilot: P-184 `indep_check` PASS (`ec99c3d`); merge
+    `de6b231`; P-185 (1) post-merge regression, `indep_check` and tests PASS (`460cec1`); runner memory messages
+    (`ff1a267`); smoke trials file with `min_free_mem_gb` 2.0, `min_free_disk_gb`, `failure_reason_map`, `seed_ranges`
+    (`734e6ad`). The Q3 per-tour wait was not coded before the pilot: P-186 (3) (`5f61d85`) records it as added after
+    the pilot, before the freeze.
 - **Critical path (§8):** merge → post-merge checks → runner fixes + smoke trials file → D10 pilot (about 16.6 h
   serial, `INFERENCE`) with criteria/verdict code, scored compile and revision 3 written in parallel offline → pilot
   analysis and threshold → reviews → approval → freeze → selfcheck at the freeze commit.
@@ -197,6 +202,13 @@ All five required config values live in the trials file (`run.py:29-38, 97`); th
    `indep_check.py` clean + poison + compare. Controller must be unchanged (P-185 (1)).
 5. **Runner changes before the pilot** (so the pilot is the final runner's smoke run): per-tour memory wait (Q3), message
    fixes (§11 item 15), Q2's map; `rerun` mode (N2) may come here too; runner tests. Write the smoke trials file (§4).
+   *Erratum 2026-12-11:* steps 2-4 are done (`ec99c3d`; merge `de6b231`; checks PASS `460cec1`). Of step 5, the
+   message fixes (`ff1a267`) and the smoke trials file (`734e6ad`) are done; the per-tour memory wait is moved after
+   the pilot by P-186 (3), and no `rerun` mode was added (`selfcheck.py`, `19579f0`, instead). Step 1: tier-1 items
+   (pilot size, memory rule, wait, D8 rule, launch, state dump) are recorded as P-186 (`5f61d85`); the rest is open.
+   Step 6: P-186 (5) fixes the launch as the foreground of the user's own WSL terminal; the first start (`4c8a818`)
+   was abandoned with no record (`pilot_d10/ABORTED_START_2026-12-11.md`) and the pilot restarts from scratch
+   (`b93cef0`).
 6. **D10 pilot** through `run.py smoke`, launched outside a Claude Code background shell, `--stop-after 1
    --stop-point after_link`, then resume at once (10.3f). About 16.6 h for 6 tours (`INFERENCE`).
    ∥ offline, no simulation: `criteria.py` changes (§3, Q1, Q5), `analyze_faults.py` branch (ii), D8 wiring (N3, N4),

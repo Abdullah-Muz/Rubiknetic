@@ -5,6 +5,12 @@ on the user's post-pilot decision about allowed carry edge greedy rank 8, `reori
 COAX-p97:n+y:y+z` (D33 finding). **No simulation was run.** There was no `mj_step`, no `seq_tour`, no `compile_batch`
 and no full compile. No existing file was changed. All outputs are in this folder.
 
+> *Erratum 2026-12-11:* the D10 pilot start referred to above (commit `4c8a818`) was stopped during its first tour
+> (28145) with no record written (`experiments/E9_scored_g4/pilot_d10/ABORTED_START_2026-12-11.md`); the pilot is
+> restarted from scratch on the same machine (`b93cef0`). Its trial list is unchanged (`trials.json` last changed in
+> `734e6ad`), so the pilot rank-8 carries in §2 are the same. All three are in `seq_528146`/`seq_528147` (§2), so the
+> stopped start (tour 28145, `seq_528145`) ran none of them.
+
 ## 1. Method (`FACT`: what the code does)
 
 | Script | What it does |
@@ -55,6 +61,11 @@ columns come from the D28 `seq_dev` tour records: executions / phases with `robo
 | b_receive | A `p97:n-x:y+y` → B `c1:n+x:y+y` | run | 20 | ≥ 60 | ≥ 60 | 30.1 | 42 / 0 | – |
 | turn ×6 | holding A `p97:n±y:y+z`, B `c1:n±y:y+x`, q = 1/2/3 (run, ranks 1, 4, 7, and excluded rank 5) | – | 5–10 each | 24.9 | 19.5–19.6 | 18.3 | 2–12 / 0 each | B finger in the J7 sweep |
 | turn ×3 | `p97:n-x:y+y` / `c1:n+x:y+y`, q = 1/2/3 | run | 7–9 each | ≥ 60 | ≥ 60 | 18.5 | 3–11 / 0 each | – |
+
+> *Note 2026-12-11 (terminology, no number changed):* "rank" in the Status column is the greedy rank of P-184 (1)
+> (`experiments/D28_g4_planner/results/coverage_coax_L6.json`). It is not the D30/D33 candidate rank: D33's "rank 3" is
+> the reverse carry A `n-x:y+y → n-y:y+z` (D33 README, results table), whereas "allowed, rank 3" here is
+> `n-y:y+z → n-x:y+y`.
 
 - Across all 30 tour records, `robot_stand` > 0 occurs only in `C2_carry` phases (6). All six are edge 6. The 16
   `cube_stand` > 0 phases are all in handoff or stop phases (H2, H4, BACK, SAFE_STOP), never in a carry.

@@ -252,6 +252,10 @@ only from your own WSL terminal (§2), with other jobs accounted for.
   0.
 - It prints HEAD and whether the frozen paths are clean. At today's HEAD it reports uncommitted or changed frozen
   paths if §4.2's inference holds.
+  - *Erratum 2026-12-11:* the sentence above is stale. §4.2's drift was resolved in `a49d119` (every G2 `FROZEN_PATHS`
+    entry equals `a3e4c98`; §8 item 3, corrected in `e8b3907`). The self-check's check is `git status --porcelain`
+    over `R.FROZEN_PATHS` (`experiments/E8_scored_g2/selfcheck.py:65-68`): it reports uncommitted changes only, not
+    committed differences from the manifest commit. `tools/verify_g2.py` (`926a99f`) checks the latter read-only.
 - It writes no files.
 - **Runtime:** `NOT MEASURED` for the self-check itself.
   - `FACT`: the reference records took 292 s, 221 s and 2,429 s wall.
