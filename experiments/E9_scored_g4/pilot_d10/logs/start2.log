@@ -1,0 +1,28 @@
+start 2: commit e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke; 5 of 6 trials to run; orphans moved 1; ledger lines reconciled 1; workers stopped 0
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D10/s28146 void=False safe_stop=None exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D10/s28147 void=False safe_stop={'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D10/s28148 void=False safe_stop={'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D10/s28149 void=False safe_stop={'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D10/s28150 void=False safe_stop={'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'} exception=False
+complete: 5 records written this start in 23128 s
+start2 exit 0

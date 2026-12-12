@@ -1,0 +1,5725 @@
+{
+ "meta": {
+  "tool": "experiments/D36_pilot_report/report.py",
+  "unscored": true,
+  "generated_utc": "2026-12-12T15:30:37+00:00",
+  "source": "experiments/E9_scored_g4/pilot_d10/run/results",
+  "kind": "runner",
+  "logs": "experiments/E9_scored_g4/pilot_d10/logs",
+  "trials_file": "experiments/E9_scored_g4/pilot_d10/trials.json",
+  "notes": [],
+  "run_code_commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+  "runtime_s": 63.24,
+  "peak_rss_mb": 113.71484375
+ },
+ "status": {
+  "n_trials": 6,
+  "n_records": 6,
+  "n_ledgered": 6,
+  "trials_without_record": [],
+  "run_state": {
+   "state": "COMPLETE",
+   "why": "6 of 6 records, all ledgered; PILOT_DONE present"
+  },
+  "pilot_closure": {
+   "closed": true,
+   "why": "run state COMPLETE (every trial has a record and a ledger line)",
+   "decided_by": "P-188 O-2",
+   "rule": "the D10 pilot counts as closed only when this report's status.run_state is COMPLETE (6 records, each with a ledger line); logs/PILOT_DONE alone does not mean 6/6; if INCOMPLETE the user chooses a manual resume or abandonment"
+  }
+ },
+ "decisions": {
+  "d8_handoff_pose": {
+   "label": "JUDGED",
+   "decided_by": "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191",
+   "rule": "per-handoff pose change <= 1 mm / 2 deg, judged in clean tours on every completed handoff; in TF1 on the non-faulted handoffs and on the faulted handoff after its successful retry (N-R3-1 b); in TF2-TF5 on the completed handoffs before the fault op (D-2 a, P-191)",
+   "consequence": "a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))",
+   "pilot_code": "the D10 pilot ran at e3fa63b, whose criteria.py has JUDGE_HANDOFF_POSE = None: its smoke verdict (UNSCORED) does not include D8, so the D8 gate is read from the judged values here; the pilot records are re-judged at the freeze commit (P-187 N-R3-6 a)"
+  },
+  "carry_rca_trigger": {
+   "label": "pre-registered RCA trigger",
+   "decided_by": "P-187 N-R3-2 A",
+   "trigger_mm": 0.1,
+   "rule": "post-carry static drift > 0.10 mm, reported per carry; a trip requires a trace RCA reported with the result before any G4 claim; the verdict is unchanged (carry displacement is reported only)"
+  },
+  "rank8_carry": {
+   "label": "excluded; pilot contacts are disclosure only",
+   "decided_by": "P-188 G-1 c",
+   "rule": "the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decided before any D10 record exists, whatever the pilot shows; the pilot's plans predate the gate, and its rank-8 stand contacts are reported and disclosed, not a decision input"
+  },
+  "pilot_closure": {
+   "label": "closed only at run state COMPLETE",
+   "decided_by": "P-188 O-2",
+   "rule": "the D10 pilot counts as closed only when this report's status.run_state is COMPLETE (6 records, each with a ledger line); logs/PILOT_DONE alone does not mean 6/6; if INCOMPLETE the user chooses a manual resume or abandonment"
+  },
+  "min_free_mem_gb": {
+   "label": "scored value = c_resources.memory_rule_candidates_gb.a",
+   "decided_by": "P-186 (2); P-188 MEM a",
+   "rule": "max(2.0, 1.5 P) rounded up to 0.5 GB, P = the pilot's largest per-tour peak RSS in GB (c_resources.peak_rss_mb_max / 1024), taken mechanically from this report; the value is recorded after the pilot; candidates b (1.5 P) and c (4.0 GB) of brief tier-1 #2 are superseded"
+  },
+  "min_free_disk_gb": {
+   "label": "scored value 5.0 GB",
+   "decided_by": "P-189",
+   "value_gb": 5.0
+  }
+ },
+ "a_verdict_criteria": {
+  "judge_handoff_pose": null,
+  "unresolved_tbd": [
+   "N_FAULT_PER_TF: fault block sizes n_TFk (draft \u00a74: [pending: \u00a79.2 Q6])",
+   "JUDGE_HANDOFF_POSE: D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from phase_end_core_pose; reported until decided)",
+   "TF5_EXPECTED_RESTATED: \u00a710 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+   "FAULT_PREFAULT_TURNS_JUDGED: whether \u00a75.2 applies to pre-fault turns of fault tours (draft silent)"
+  ],
+  "d8_decision": {
+   "label": "JUDGED",
+   "decided_by": "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191",
+   "rule": "per-handoff pose change <= 1 mm / 2 deg, judged in clean tours on every completed handoff; in TF1 on the non-faulted handoffs and on the faulted handoff after its successful retry (N-R3-1 b); in TF2-TF5 on the completed handoffs before the fault op (D-2 a, P-191)",
+   "consequence": "a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))",
+   "pilot_code": "the D10 pilot ran at e3fa63b, whose criteria.py has JUDGE_HANDOFF_POSE = None: its smoke verdict (UNSCORED) does not include D8, so the D8 gate is read from the judged values here; the pilot records are re-judged at the freeze commit (P-187 N-R3-6 a)",
+   "run_code_commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+   "judge_handoff_pose_in_loaded_criteria": null,
+   "verdict_includes_d8": false,
+   "how_to_read": "the loaded criteria.py has JUDGE_HANDOFF_POSE = None (as at the pilot's commit e3fa63b): verdict.verdict() below does not judge D8; the D8 gate is d8_judged_summary (values)"
+  },
+  "verdict": {
+   "gate": "G4",
+   "mode": "smoke",
+   "results": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results",
+   "integrity": {
+    "status": null,
+    "problems": []
+   },
+   "runner_frozen": false,
+   "manifest_sha256": "c894b940862e6d292464f4474259da50a53367396fd33bdbd5bbf8663053e2ca",
+   "unresolved": [
+    "N_FAULT_PER_TF: fault block sizes n_TFk (draft \u00a74: [pending: \u00a79.2 Q6])",
+    "JUDGE_HANDOFF_POSE: D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from phase_end_core_pose; reported until decided)",
+    "TF5_EXPECTED_RESTATED: \u00a710 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
+    "FAULT_PREFAULT_TURNS_JUDGED: whether \u00a75.2 applies to pre-fault turns of fault tours (draft silent)"
+   ],
+   "final": false,
+   "status": "NOT PASSED",
+   "problems": [],
+   "failed": {
+    "D10/s28147": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 contacts] phase C2_carry#2: robot_stand = 1",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 13, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 469.77049999234737, 'mean_N': 0.06441631003024044, 't_decision': 469.9204999923438}]",
+     "[5.4 ops-completed] 22 of 25 planned operations",
+     "[5.4 ops-completed] handoffs_completed 12 of 14 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['R2', 'L', 'B2', 'F', 'R'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"R2 L B2 F R B'\" to the solved state"
+    ],
+    "D10/s28148": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 223.1004999981803, 'mean_N': -0.6484020235995688, 't_decision': 223.25049999817676}]",
+     "[5.4 ops-completed] 10 of 27 planned operations",
+     "[5.4 ops-completed] handoffs_completed 6 of 16 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['L', 'B'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"L B L2 F2 U' F\" to the solved state"
+    ],
+    "D10/s28149": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 support] unsupported_steps_total = 50113",
+     "[5.3 support] first_unsupported_t = 280.18149999683055",
+     "[5.3 support] phase C2_carry#3: unsupported_steps = 13445",
+     "[5.3 contacts] phase C2_carry#3: arm_arm = 1",
+     "[5.3 support] phase Z_9: unsupported_steps = 4800",
+     "[5.3 support] phase P1_9: unsupported_steps = 2600",
+     "[5.3 support] phase H1_9: unsupported_steps = 4000",
+     "[5.3 support] phase H2_9: unsupported_steps = 3817",
+     "[5.3 support] phase BACK_9: unsupported_steps = 5817",
+     "[5.3 support] phase H1_9#2: unsupported_steps = 4000",
+     "[5.3 support] phase H2_9#2: unsupported_steps = 3817",
+     "[5.3 support] phase BACK_9#2: unsupported_steps = 5817",
+     "[5.3 support] phase SAFE_STOP: unsupported_steps = 2000",
+     "[5.3 retries] handoff 9: retry in a clean tour not followed by a passing attempt",
+     "[5.4 ops-completed] 15 of 22 planned operations",
+     "[5.4 ops-completed] handoffs_completed 8 of 12 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'}",
+     "[5.4 final-state] observed moves ['U2', \"R'\", 'F', 'B2'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"U2 R' F B2 R B\" to the solved state"
+    ],
+    "D10/s28150": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 5, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 145.96050000000443, 'mean_N': -0.6173469797293858, 't_decision': 146.11050000000088}]",
+     "[5.4 ops-completed] 7 of 24 planned operations",
+     "[5.4 ops-completed] handoffs_completed 4 of 14 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['B'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"B L2 D' F2 U' L'\" to the solved state"
+    ]
+   },
+   "records": {
+    "D10/s28145": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": true,
+     "n_failures": 0
+    },
+    "D10/s28146": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": true,
+     "n_failures": 0
+    },
+    "D10/s28147": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": false,
+     "n_failures": 8
+    },
+    "D10/s28148": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": false,
+     "n_failures": 7
+    },
+    "D10/s28149": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": false,
+     "n_failures": 20
+    },
+    "D10/s28150": {
+     "block": "G4-1",
+     "kind": "clean",
+     "pass": false,
+     "n_failures": 7
+    }
+   },
+   "blocks": {
+    "G4-1": {
+     "n": 6,
+     "pass": 2
+    }
+   },
+   "clean": {
+    "n": 6,
+    "failures": 4,
+    "per_hold": {
+     "c1": 3,
+     "straddle": 3
+    },
+    "registered_n": 20,
+    "registered_per_hold": 10,
+    "failure_rate_upper95": 0.9371501082916456
+   },
+   "fault_blocks_note": "sizes TBD (N_FAULT_PER_TF); floor n >= 2 per fault",
+   "per_turn_max (G4-1)": {
+    "n_turns": 24,
+    "turn_error_deg": 0.31858038053929505,
+    "nontarget_drift_deg": 0.6459734910517119,
+    "pen_cubie_mm": 0.1642122155103757,
+    "pen_pad_mm": 1.9933432060360652,
+    "core_slip_mm": 0.2738046884680532,
+    "core_rot_deg": 1.8167239483236444,
+    "rollback_rot_deg": 0.03305285325089817,
+    "ft_tau_z_max_Nm": 0.5334140775291748,
+    "max_tool_torque_on_layer_Nm": 0.5408264928788635,
+    "grasp_err_mm": 1.332928098302352,
+    "armB_track_err_mm": 2.715549522721414,
+    "j7_lag_max_deg": 0.07159888022286302
+   },
+   "per_handoff (G4-1)": {
+    "n_handoffs": 64,
+    "retries_max": 1,
+    "retries_total": 1,
+    "A7d_mean_N_min": -0.6484020235995688,
+    "pose_change": {
+     "judged": "reported only (JUDGE_HANDOFF_POSE TBD)",
+     "n": 60,
+     "statuses": {
+      "PASS": 60,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "max_translation_mm": 0.3295782750149684,
+     "max_rotation_deg": 0.5344360144976154
+    }
+   },
+   "plans": {
+    "excluded": null,
+    "compile_failures": null,
+    "draws": 6,
+    "skipped_draws_listed": 0,
+    "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))"
+   },
+   "throughput (G4-7, reported)": {
+    "n": 6,
+    "rtf_median": 0.08357903026011927,
+    "wall_s": [
+     9098.574817818,
+     9319.688943520001,
+     5657.9383431530005,
+     2744.7492387780003,
+     3639.8158723039996,
+     1745.5271136640004
+    ]
+   },
+   "n_starts": 2,
+   "selfcheck": {
+    "accepted": [],
+    "ignored": []
+   },
+   "unresolved_inputs": [
+    "\u00a77.6 reproducibility re-run: the pre-listed re-run trials are not registered and no identical selfcheck result for this manifest was supplied (--selfcheck)",
+    "\u00a73.3 (3) / P-183 D6: excluded and compile-failure counts not given (--excluded, --compile-failures); the manifest's skipped_draws reasons have no registered vocabulary",
+    "\u00a79.2 Q2: no registered criterion-id -> taxonomy table; failing records' failure_reason is not assigned by this verdict",
+    "\u00a79.2 Q1: the 'stored pass' clause is open; criteria.aggregate compares a stored 'pass' only if a record carries one (none does)"
+   ],
+   "final_note": "smoke run: not a G4 verdict (unscored)"
+  },
+  "verdict_note": "verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict. UNSCORED smoke verdict of a run made at e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke (P-183 D10 pilot code; criteria and verdict code may change before the freeze, P-187 N-R3-6 a).",
+  "per_trial": [
+   {
+    "id": "D10/s28145",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": true,
+    "n_failures": 0,
+    "failure_ids": {},
+    "failures": [],
+    "info": {
+     "seed": 28145,
+     "hold": "c1",
+     "moves": "L R2 F2 L2 U2 D",
+     "retries_possible_false_alarms": {},
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.015401970971994501,
+        "rotation_deg": 0.11773838589457701,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.0193310114145726,
+        "rotation_deg": 0.10431661630538461,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.01741989805990546,
+        "rotation_deg": 0.5344360144976154,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.050159968792547485,
+        "rotation_deg": 0.08120160933813506,
+        "status": "PASS"
+       },
+       {
+        "k": 5,
+        "receiver": "B",
+        "translation_mm": 0.036867638540935145,
+        "rotation_deg": 0.1537796252777666,
+        "status": "PASS"
+       },
+       {
+        "k": 6,
+        "receiver": "A",
+        "translation_mm": 0.04174501727885584,
+        "rotation_deg": 0.09482589212760012,
+        "status": "PASS"
+       },
+       {
+        "k": 7,
+        "receiver": "B",
+        "translation_mm": 0.01209729095362656,
+        "rotation_deg": 0.46157821872358235,
+        "status": "PASS"
+       },
+       {
+        "k": 8,
+        "receiver": "A",
+        "translation_mm": 0.056201579327127944,
+        "rotation_deg": 0.057019105343729344,
+        "status": "PASS"
+       },
+       {
+        "k": 9,
+        "receiver": "B",
+        "translation_mm": 0.040431005979385745,
+        "rotation_deg": 0.09312723410623978,
+        "status": "PASS"
+       },
+       {
+        "k": 10,
+        "receiver": "A",
+        "translation_mm": 0.07627226756884352,
+        "rotation_deg": 0.11562310373789535,
+        "status": "PASS"
+       },
+       {
+        "k": 11,
+        "receiver": "B",
+        "translation_mm": 0.05046890879192917,
+        "rotation_deg": 0.2304559692120458,
+        "status": "PASS"
+       },
+       {
+        "k": 12,
+        "receiver": "A",
+        "translation_mm": 0.03697179581163173,
+        "rotation_deg": 0.10017709775791692,
+        "status": "PASS"
+       },
+       {
+        "k": 13,
+        "receiver": "B",
+        "translation_mm": 0.01524135369642152,
+        "rotation_deg": 0.49741244437540927,
+        "status": "PASS"
+       },
+       {
+        "k": 14,
+        "receiver": "A",
+        "translation_mm": 0.07327078980914553,
+        "rotation_deg": 0.18512252639437946,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 2.1015660827107006,
+       "B": 2.1762244829061177
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "PASS",
+     "counts": {
+      "PASS": 14,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.015401970971994501,
+       "rotation_deg": 0.11773838589457702,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.0193310114145726,
+       "rotation_deg": 0.10431661630538513,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.01741989805990546,
+       "rotation_deg": 0.534436014497615,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.050159968792547485,
+       "rotation_deg": 0.08120160933813524,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": 0.036867638540935145,
+       "rotation_deg": 0.153779625277767,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 6,
+       "receiver": "A",
+       "translation_mm": 0.04174501727885584,
+       "rotation_deg": 0.09482589212760048,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 7,
+       "receiver": "B",
+       "translation_mm": 0.01209729095362656,
+       "rotation_deg": 0.4615782187235837,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 8,
+       "receiver": "A",
+       "translation_mm": 0.056201579327127944,
+       "rotation_deg": 0.05701910534372947,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 9,
+       "receiver": "B",
+       "translation_mm": 0.040431005979385745,
+       "rotation_deg": 0.09312723410624012,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 10,
+       "receiver": "A",
+       "translation_mm": 0.07627226756884352,
+       "rotation_deg": 0.11562310373789567,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 11,
+       "receiver": "B",
+       "translation_mm": 0.05046890879192917,
+       "rotation_deg": 0.23045596921204578,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 12,
+       "receiver": "A",
+       "translation_mm": 0.03697179581163173,
+       "rotation_deg": 0.10017709775791701,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 13,
+       "receiver": "B",
+       "translation_mm": 0.015241353696421522,
+       "rotation_deg": 0.49741244437541116,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 14,
+       "receiver": "A",
+       "translation_mm": 0.07327078980914553,
+       "rotation_deg": 0.18512252639437965,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      }
+     ],
+     "max_translation_mm": 0.07627226756884352,
+     "max_rotation_deg": 0.534436014497615,
+     "segments_max_translation_mm": 1.2206644785332037,
+     "agreement_with_criteria": {
+      "n_compared": 14,
+      "max_abs_diff_translation_mm": 1.734723475976807e-18,
+      "max_abs_diff_rotation_deg": 1.887379141862766e-15
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 14,
+     "n_not_completed": 0,
+     "counts": {
+      "PASS": 14,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": true,
+    "n_failures": 0,
+    "failure_ids": {},
+    "failures": [],
+    "info": {
+     "seed": 28146,
+     "hold": "straddle",
+     "moves": "F' B R B2 R2 F2",
+     "retries_possible_false_alarms": {},
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.056966717992661224,
+        "rotation_deg": 0.07318382245351418,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.22835615662231226,
+        "rotation_deg": 0.1379327267565481,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.022910855741863405,
+        "rotation_deg": 0.05781333749716032,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.2848450292383607,
+        "rotation_deg": 0.18603499118256722,
+        "status": "PASS"
+       },
+       {
+        "k": 5,
+        "receiver": "B",
+        "translation_mm": 0.07703826008106933,
+        "rotation_deg": 0.2122593210620174,
+        "status": "PASS"
+       },
+       {
+        "k": 6,
+        "receiver": "A",
+        "translation_mm": 0.2834423511424462,
+        "rotation_deg": 0.21779551775053477,
+        "status": "PASS"
+       },
+       {
+        "k": 7,
+        "receiver": "B",
+        "translation_mm": 0.025045631205494103,
+        "rotation_deg": 0.02483401167494967,
+        "status": "PASS"
+       },
+       {
+        "k": 8,
+        "receiver": "A",
+        "translation_mm": 0.3295782750149684,
+        "rotation_deg": 0.28092606278207527,
+        "status": "PASS"
+       },
+       {
+        "k": 9,
+        "receiver": "B",
+        "translation_mm": 0.016663327898333462,
+        "rotation_deg": 0.07246211281481972,
+        "status": "PASS"
+       },
+       {
+        "k": 10,
+        "receiver": "A",
+        "translation_mm": 0.21033555100775828,
+        "rotation_deg": 0.08091866734873071,
+        "status": "PASS"
+       },
+       {
+        "k": 11,
+        "receiver": "B",
+        "translation_mm": 0.027249693095988008,
+        "rotation_deg": 0.07789770687263234,
+        "status": "PASS"
+       },
+       {
+        "k": 12,
+        "receiver": "A",
+        "translation_mm": 0.1951440082485411,
+        "rotation_deg": 0.07890098024157209,
+        "status": "PASS"
+       },
+       {
+        "k": 13,
+        "receiver": "B",
+        "translation_mm": 0.027253939395697507,
+        "rotation_deg": 0.177933463743518,
+        "status": "PASS"
+       },
+       {
+        "k": 14,
+        "receiver": "A",
+        "translation_mm": 0.2985453070102423,
+        "rotation_deg": 0.10643253321927507,
+        "status": "PASS"
+       },
+       {
+        "k": 15,
+        "receiver": "B",
+        "translation_mm": 0.03599111552077795,
+        "rotation_deg": 0.06460702356176092,
+        "status": "PASS"
+       },
+       {
+        "k": 16,
+        "receiver": "A",
+        "translation_mm": 0.11320618412708346,
+        "rotation_deg": 0.3415790764321908,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 4.204825561185624,
+       "B": 2.505101594746209
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "PASS",
+     "counts": {
+      "PASS": 16,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.05696671799266122,
+       "rotation_deg": 0.07318382245351451,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.2283561566223123,
+       "rotation_deg": 0.13793272675654833,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.02291085574186341,
+       "rotation_deg": 0.05781333749716046,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.28484502923836064,
+       "rotation_deg": 0.18603499118256808,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": 0.07703826008106933,
+       "rotation_deg": 0.21225932106201775,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 6,
+       "receiver": "A",
+       "translation_mm": 0.2834423511424462,
+       "rotation_deg": 0.21779551775053563,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 7,
+       "receiver": "B",
+       "translation_mm": 0.025045631205494107,
+       "rotation_deg": 0.0248340116749497,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 8,
+       "receiver": "A",
+       "translation_mm": 0.3295782750149684,
+       "rotation_deg": 0.28092606278207544,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 9,
+       "receiver": "B",
+       "translation_mm": 0.016663327898333462,
+       "rotation_deg": 0.07246211281481998,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 10,
+       "receiver": "A",
+       "translation_mm": 0.21033555100775825,
+       "rotation_deg": 0.08091866734873102,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 11,
+       "receiver": "B",
+       "translation_mm": 0.027249693095988008,
+       "rotation_deg": 0.07789770687263252,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 12,
+       "receiver": "A",
+       "translation_mm": 0.1951440082485411,
+       "rotation_deg": 0.07890098024157227,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 13,
+       "receiver": "B",
+       "translation_mm": 0.027253939395697507,
+       "rotation_deg": 0.17793346374351854,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 14,
+       "receiver": "A",
+       "translation_mm": 0.2985453070102423,
+       "rotation_deg": 0.10643253321927579,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 15,
+       "receiver": "B",
+       "translation_mm": 0.03599111552077795,
+       "rotation_deg": 0.06460702356176096,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 16,
+       "receiver": "A",
+       "translation_mm": 0.11320618412708346,
+       "rotation_deg": 0.34157907643219193,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      }
+     ],
+     "max_translation_mm": 0.3295782750149684,
+     "max_rotation_deg": 0.34157907643219193,
+     "segments_max_translation_mm": 1.8167937392781903,
+     "agreement_with_criteria": {
+      "n_compared": 16,
+      "max_abs_diff_translation_mm": 5.551115123125783e-17,
+      "max_abs_diff_rotation_deg": 1.1102230246251565e-15
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 16,
+     "n_not_completed": 0,
+     "counts": {
+      "PASS": 16,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": false,
+    "n_failures": 8,
+    "failure_ids": {
+     "5.1 ops-recorded": 1,
+     "5.3 contacts": 1,
+     "5.3 A7d-drop": 1,
+     "5.4 ops-completed": 2,
+     "5.4 safe-stop": 1,
+     "5.4 final-state": 2
+    },
+    "failures": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 contacts] phase C2_carry#2: robot_stand = 1",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 13, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 469.77049999234737, 'mean_N': 0.06441631003024044, 't_decision': 469.9204999923438}]",
+     "[5.4 ops-completed] 22 of 25 planned operations",
+     "[5.4 ops-completed] handoffs_completed 12 of 14 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['R2', 'L', 'B2', 'F', 'R'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"R2 L B2 F R B'\" to the solved state"
+    ],
+    "info": {
+     "seed": 28147,
+     "hold": "c1",
+     "moves": "R2 L B2 F R B'",
+     "retries_possible_false_alarms": {},
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.050283098494750635,
+        "rotation_deg": 0.08079899921155237,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.02164863118678447,
+        "rotation_deg": 0.12966722179178983,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.031168262850578325,
+        "rotation_deg": 0.25808160165386906,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.04737829048952501,
+        "rotation_deg": 0.0948964918463118,
+        "status": "PASS"
+       },
+       {
+        "k": 5,
+        "receiver": "B",
+        "translation_mm": 0.03661339354410842,
+        "rotation_deg": 0.07447919268000827,
+        "status": "PASS"
+       },
+       {
+        "k": 6,
+        "receiver": "A",
+        "translation_mm": 0.08727693755875922,
+        "rotation_deg": 0.07262783189959535,
+        "status": "PASS"
+       },
+       {
+        "k": 7,
+        "receiver": "B",
+        "translation_mm": 0.05063881709758615,
+        "rotation_deg": 0.16799896335792464,
+        "status": "PASS"
+       },
+       {
+        "k": 8,
+        "receiver": "A",
+        "translation_mm": 0.0420410402091533,
+        "rotation_deg": 0.12500577234315274,
+        "status": "PASS"
+       },
+       {
+        "k": 9,
+        "receiver": "B",
+        "translation_mm": 0.012054033052779073,
+        "rotation_deg": 0.3613279804429343,
+        "status": "PASS"
+       },
+       {
+        "k": 10,
+        "receiver": "A",
+        "translation_mm": 0.04444972655687228,
+        "rotation_deg": 0.049207934866217905,
+        "status": "PASS"
+       },
+       {
+        "k": 11,
+        "receiver": "B",
+        "translation_mm": 0.04110658330569091,
+        "rotation_deg": 0.18892138173734055,
+        "status": "PASS"
+       },
+       {
+        "k": 12,
+        "receiver": "A",
+        "translation_mm": 0.03368151020461272,
+        "rotation_deg": 0.07879023418518316,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 3.4721489023369947,
+       "B": 4.261118749812073
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "NOT_CHECKABLE",
+     "counts": {
+      "PASS": 12,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 1
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.050283098494750635,
+       "rotation_deg": 0.08079899921155252,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.02164863118678447,
+       "rotation_deg": 0.12966722179179002,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.031168262850578325,
+       "rotation_deg": 0.25808160165386973,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.04737829048952501,
+       "rotation_deg": 0.09489649184631191,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": 0.03661339354410842,
+       "rotation_deg": 0.07447919268000854,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 6,
+       "receiver": "A",
+       "translation_mm": 0.08727693755875922,
+       "rotation_deg": 0.07262783189959535,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 7,
+       "receiver": "B",
+       "translation_mm": 0.05063881709758614,
+       "rotation_deg": 0.1679989633579248,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 8,
+       "receiver": "A",
+       "translation_mm": 0.0420410402091533,
+       "rotation_deg": 0.12500577234315297,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 9,
+       "receiver": "B",
+       "translation_mm": 0.012054033052779073,
+       "rotation_deg": 0.36132798044293424,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 10,
+       "receiver": "A",
+       "translation_mm": 0.04444972655687228,
+       "rotation_deg": 0.04920793486621795,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 11,
+       "receiver": "B",
+       "translation_mm": 0.04110658330569091,
+       "rotation_deg": 0.1889213817373407,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 12,
+       "receiver": "A",
+       "translation_mm": 0.03368151020461272,
+       "rotation_deg": 0.07879023418518333,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 13,
+       "receiver": "B",
+       "translation_mm": null,
+       "rotation_deg": null,
+       "status": "NOT_CHECKABLE",
+       "translation_source": null
+      }
+     ],
+     "max_translation_mm": 0.08727693755875922,
+     "max_rotation_deg": 0.36132798044293424,
+     "segments_max_translation_mm": 1.663443855350388,
+     "agreement_with_criteria": {
+      "n_compared": 12,
+      "max_abs_diff_translation_mm": 6.938893903907228e-18,
+      "max_abs_diff_rotation_deg": 6.661338147750939e-16
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 12,
+     "n_not_completed": 1,
+     "counts": {
+      "PASS": 12,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": false,
+    "n_failures": 7,
+    "failure_ids": {
+     "5.1 ops-recorded": 1,
+     "5.3 A7d-drop": 1,
+     "5.4 ops-completed": 2,
+     "5.4 safe-stop": 1,
+     "5.4 final-state": 2
+    },
+    "failures": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 223.1004999981803, 'mean_N': -0.6484020235995688, 't_decision': 223.25049999817676}]",
+     "[5.4 ops-completed] 10 of 27 planned operations",
+     "[5.4 ops-completed] handoffs_completed 6 of 16 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['L', 'B'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"L B L2 F2 U' F\" to the solved state"
+    ],
+    "info": {
+     "seed": 28148,
+     "hold": "straddle",
+     "moves": "L B L2 F2 U' F",
+     "retries_possible_false_alarms": {},
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.03902510935974128,
+        "rotation_deg": 0.16910645388867349,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.2007544820742789,
+        "rotation_deg": 0.11324760591865103,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.0404634621058361,
+        "rotation_deg": 0.13217702284547878,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.2698410853042572,
+        "rotation_deg": 0.19909430116929674,
+        "status": "PASS"
+       },
+       {
+        "k": 5,
+        "receiver": "B",
+        "translation_mm": 0.04041040374279191,
+        "rotation_deg": 0.1962339612745459,
+        "status": "PASS"
+       },
+       {
+        "k": 6,
+        "receiver": "A",
+        "translation_mm": 0.08032367223667046,
+        "rotation_deg": 0.3733268269671095,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 2.2869571487021787,
+       "B": 2.7399821167299616
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "NOT_CHECKABLE",
+     "counts": {
+      "PASS": 6,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 1
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.03902510935974128,
+       "rotation_deg": 0.1691064538886739,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.2007544820742789,
+       "rotation_deg": 0.11324760591865173,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.0404634621058361,
+       "rotation_deg": 0.13217702284547908,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.2698410853042572,
+       "rotation_deg": 0.19909430116929722,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": 0.04041040374279191,
+       "rotation_deg": 0.1962339612745466,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 6,
+       "receiver": "A",
+       "translation_mm": 0.08032367223667046,
+       "rotation_deg": 0.3733268269671105,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 7,
+       "receiver": "B",
+       "translation_mm": null,
+       "rotation_deg": null,
+       "status": "NOT_CHECKABLE",
+       "translation_source": null
+      }
+     ],
+     "max_translation_mm": 0.2698410853042572,
+     "max_rotation_deg": 0.3733268269671105,
+     "segments_max_translation_mm": 1.4690579046248182,
+     "agreement_with_criteria": {
+      "n_compared": 6,
+      "max_abs_diff_translation_mm": 0.0,
+      "max_abs_diff_rotation_deg": 9.992007221626409e-16
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 6,
+     "n_not_completed": 1,
+     "counts": {
+      "PASS": 6,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": false,
+    "n_failures": 20,
+    "failure_ids": {
+     "5.1 ops-recorded": 1,
+     "5.3 support": 12,
+     "5.3 contacts": 1,
+     "5.3 retries": 1,
+     "5.4 ops-completed": 2,
+     "5.4 safe-stop": 1,
+     "5.4 final-state": 2
+    },
+    "failures": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 support] unsupported_steps_total = 50113",
+     "[5.3 support] first_unsupported_t = 280.18149999683055",
+     "[5.3 support] phase C2_carry#3: unsupported_steps = 13445",
+     "[5.3 contacts] phase C2_carry#3: arm_arm = 1",
+     "[5.3 support] phase Z_9: unsupported_steps = 4800",
+     "[5.3 support] phase P1_9: unsupported_steps = 2600",
+     "[5.3 support] phase H1_9: unsupported_steps = 4000",
+     "[5.3 support] phase H2_9: unsupported_steps = 3817",
+     "[5.3 support] phase BACK_9: unsupported_steps = 5817",
+     "[5.3 support] phase H1_9#2: unsupported_steps = 4000",
+     "[5.3 support] phase H2_9#2: unsupported_steps = 3817",
+     "[5.3 support] phase BACK_9#2: unsupported_steps = 5817",
+     "[5.3 support] phase SAFE_STOP: unsupported_steps = 2000",
+     "[5.3 retries] handoff 9: retry in a clean tour not followed by a passing attempt",
+     "[5.4 ops-completed] 15 of 22 planned operations",
+     "[5.4 ops-completed] handoffs_completed 8 of 12 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'}",
+     "[5.4 final-state] observed moves ['U2', \"R'\", 'F', 'B2'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"U2 R' F B2 R B\" to the solved state"
+    ],
+    "info": {
+     "seed": 28149,
+     "hold": "c1",
+     "moves": "U2 R' F B2 R B",
+     "retries_possible_false_alarms": {
+      "9": 1
+     },
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.016639777861557674,
+        "rotation_deg": 0.215389866488319,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.01200831414323658,
+        "rotation_deg": 0.17362308967503523,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.03719786388544176,
+        "rotation_deg": 0.40616284401392566,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.04772737747978522,
+        "rotation_deg": 0.026915563727629085,
+        "status": "PASS"
+       },
+       {
+        "k": 5,
+        "receiver": "B",
+        "translation_mm": 0.022938896191434445,
+        "rotation_deg": 0.38855170639195824,
+        "status": "PASS"
+       },
+       {
+        "k": 6,
+        "receiver": "A",
+        "translation_mm": 0.060970719137992346,
+        "rotation_deg": 0.07902659703182724,
+        "status": "PASS"
+       },
+       {
+        "k": 7,
+        "receiver": "B",
+        "translation_mm": 0.012126975485798552,
+        "rotation_deg": 0.13487950557216666,
+        "status": "PASS"
+       },
+       {
+        "k": 8,
+        "receiver": "A",
+        "translation_mm": 0.03997132112777747,
+        "rotation_deg": 0.10059519848114916,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 5175.968367797663,
+       "B": 3.330057957453594
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "NOT_CHECKABLE",
+     "counts": {
+      "PASS": 8,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 1
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.016639777861557674,
+       "rotation_deg": 0.21538986648831962,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.012008314143236578,
+       "rotation_deg": 0.17362308967503573,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.03719786388544176,
+       "rotation_deg": 0.40616284401392705,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.04772737747978521,
+       "rotation_deg": 0.026915563727629148,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": 0.02293889619143444,
+       "rotation_deg": 0.3885517063919581,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 6,
+       "receiver": "A",
+       "translation_mm": 0.06097071913799235,
+       "rotation_deg": 0.07902659703182742,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 7,
+       "receiver": "B",
+       "translation_mm": 0.012126975485798552,
+       "rotation_deg": 0.1348795055721672,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 8,
+       "receiver": "A",
+       "translation_mm": 0.03997132112777748,
+       "rotation_deg": 0.10059519848114955,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 9,
+       "receiver": "B",
+       "translation_mm": null,
+       "rotation_deg": null,
+       "status": "NOT_CHECKABLE",
+       "translation_source": null
+      }
+     ],
+     "max_translation_mm": 0.06097071913799235,
+     "max_rotation_deg": 0.40616284401392705,
+     "segments_max_translation_mm": 1.2415963577856848,
+     "agreement_with_criteria": {
+      "n_compared": 8,
+      "max_abs_diff_translation_mm": 6.938893903907228e-18,
+      "max_abs_diff_rotation_deg": 1.3877787807814457e-15
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 8,
+     "n_not_completed": 1,
+     "counts": {
+      "PASS": 8,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "record": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+    "present": true,
+    "ledgered": true,
+    "record_error": null,
+    "kind": "clean",
+    "pass_": false,
+    "n_failures": 7,
+    "failure_ids": {
+     "5.1 ops-recorded": 1,
+     "5.3 A7d-drop": 1,
+     "5.4 ops-completed": 2,
+     "5.4 safe-stop": 1,
+     "5.4 final-state": 2
+    },
+    "failures": [
+     "[5.1 ops-recorded] SAFE_STOP {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+     "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 5, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 145.96050000000443, 'mean_N': -0.6173469797293858, 't_decision': 146.11050000000088}]",
+     "[5.4 ops-completed] 7 of 24 planned operations",
+     "[5.4 ops-completed] handoffs_completed 4 of 14 planned",
+     "[5.4 safe-stop] safe_stop = {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'}",
+     "[5.4 final-state] observed moves ['B'] do not form a 6-move sequence",
+     "[5.4 final-state] final_observed_state != symbolic application of \"B L2 D' F2 U' L'\" to the solved state"
+    ],
+    "info": {
+     "seed": 28150,
+     "hold": "straddle",
+     "moves": "B L2 D' F2 U' L'",
+     "retries_possible_false_alarms": {},
+     "handoff_pose": {
+      "judged": false,
+      "rule": "every completed handoff",
+      "handoffs": [
+       {
+        "k": 1,
+        "receiver": "B",
+        "translation_mm": 0.017206501020022302,
+        "rotation_deg": 0.1907524172564053,
+        "status": "PASS"
+       },
+       {
+        "k": 2,
+        "receiver": "A",
+        "translation_mm": 0.3283063827403725,
+        "rotation_deg": 0.30030562413526296,
+        "status": "PASS"
+       },
+       {
+        "k": 3,
+        "receiver": "B",
+        "translation_mm": 0.025969391969736202,
+        "rotation_deg": 0.2160724660684392,
+        "status": "PASS"
+       },
+       {
+        "k": 4,
+        "receiver": "A",
+        "translation_mm": 0.16897103179013942,
+        "rotation_deg": 0.3064580763776698,
+        "status": "PASS"
+       }
+      ]
+     },
+     "stages": {
+      "core_in_holder_minus_nominal_max_mm (reported)": {
+       "A": 1.7786022602032192,
+       "B": 2.2377763516491096
+      }
+     }
+    },
+    "d8_reported_only": {
+     "record_status": "NOT_CHECKABLE",
+     "counts": {
+      "PASS": 4,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 1
+     },
+     "errors": [],
+     "clean_rule": "no fault: every handoff counts",
+     "handoffs": [
+      {
+       "k": 1,
+       "receiver": "B",
+       "translation_mm": 0.017206501020022302,
+       "rotation_deg": 0.1907524172564055,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 2,
+       "receiver": "A",
+       "translation_mm": 0.3283063827403725,
+       "rotation_deg": 0.3003056241352635,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 3,
+       "receiver": "B",
+       "translation_mm": 0.025969391969736206,
+       "rotation_deg": 0.21607246606843972,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 4,
+       "receiver": "A",
+       "translation_mm": 0.16897103179013942,
+       "rotation_deg": 0.30645807637767053,
+       "status": "PASS",
+       "translation_source": "phase_end_core_pose (phase end)"
+      },
+      {
+       "k": 5,
+       "receiver": "B",
+       "translation_mm": null,
+       "rotation_deg": null,
+       "status": "NOT_CHECKABLE",
+       "translation_source": null
+      }
+     ],
+     "max_translation_mm": 0.3283063827403725,
+     "max_rotation_deg": 0.30645807637767053,
+     "segments_max_translation_mm": 1.4730665543337187,
+     "agreement_with_criteria": {
+      "n_compared": 4,
+      "max_abs_diff_translation_mm": 3.469446951953614e-18,
+      "max_abs_diff_rotation_deg": 7.216449660063518e-16
+     },
+     "key_name_note": "key name predates P-186 (4): D8 is JUDGED; see d8_judged"
+    },
+    "d8_judged": {
+     "gate": "PASS",
+     "n_judged": 4,
+     "n_not_completed": 1,
+     "counts": {
+      "PASS": 4,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "record_errors": [],
+     "selection_rule_in_code": "no fault: every handoff counts",
+     "selection_note": "clean tour: every completed handoff is judged",
+     "failing": [],
+     "not_checkable": []
+    }
+   }
+  ],
+  "d8_summary_reported_only": {
+   "n_handoffs": 64,
+   "statuses": {
+    "PASS": 60,
+    "FAIL": 0,
+    "NOT_CHECKABLE": 4
+   },
+   "max_translation_mm": 0.3295782750149684,
+   "max_rotation_deg": 0.534436014497615,
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   },
+   "key_name_note": "key name predates P-186 (4): D8 is JUDGED; the gate is d8_judged_summary"
+  },
+  "d8_judged_summary": {
+   "label": "JUDGED (P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191)",
+   "gate": "PASS",
+   "n_records": 6,
+   "n_handoffs_judged": 60,
+   "n_handoffs_not_completed": 4,
+   "per_record_gate": {
+    "D10/s28145": "PASS",
+    "D10/s28146": "PASS",
+    "D10/s28147": "PASS",
+    "D10/s28148": "PASS",
+    "D10/s28149": "PASS",
+    "D10/s28150": "PASS"
+   },
+   "consequence": "a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))",
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   },
+   "partial": false
+  }
+ },
+ "a_verdict_criteria_runtime_s": 6.18,
+ "b_kill_resume": {
+  "applicable": true,
+  "n_starts": 2,
+  "logs": {
+   "logs_dir": "experiments/E9_scored_g4/pilot_d10/logs",
+   "files": [
+    {
+     "file": "start1.log",
+     "start_lines": [
+      {
+       "k": 1,
+       "commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+       "todo": 6,
+       "of": 6,
+       "orphans_moved": 0,
+       "reconciled": 0,
+       "workers_stopped": 0
+      }
+     ],
+     "records": [],
+     "exit": null,
+     "interrupted": [],
+     "refused": [],
+     "complete": [],
+     "tracebacks": 0,
+     "warnings": 2,
+     "n_lines": 7,
+     "memwait_polls": [],
+     "memwait_deferred": [],
+     "memwait_unparsed": [],
+     "low_memory_interrupts": []
+    },
+    {
+     "file": "start2.log",
+     "start_lines": [
+      {
+       "k": 2,
+       "commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+       "todo": 5,
+       "of": 6,
+       "orphans_moved": 1,
+       "reconciled": 1,
+       "workers_stopped": 0
+      }
+     ],
+     "records": [
+      {
+       "key": "D10/s28146",
+       "void": "False",
+       "safe_stop": "None",
+       "exception": "False"
+      },
+      {
+       "key": "D10/s28147",
+       "void": "False",
+       "safe_stop": "{'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'}",
+       "exception": "False"
+      },
+      {
+       "key": "D10/s28148",
+       "void": "False",
+       "safe_stop": "{'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'}",
+       "exception": "False"
+      },
+      {
+       "key": "D10/s28149",
+       "void": "False",
+       "safe_stop": "{'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'}",
+       "exception": "False"
+      },
+      {
+       "key": "D10/s28150",
+       "void": "False",
+       "safe_stop": "{'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'}",
+       "exception": "False"
+      }
+     ],
+     "exit": 0,
+     "interrupted": [],
+     "refused": [],
+     "complete": [
+      "complete: 5 records written this start in 23128 s"
+     ],
+     "tracebacks": 0,
+     "warnings": 5,
+     "n_lines": 28,
+     "memwait_polls": [],
+     "memwait_deferred": [],
+     "memwait_unparsed": [],
+     "low_memory_interrupts": []
+    }
+   ],
+   "pilot_done": true,
+   "pilot_done_mtime_utc": "2026-12-12T14:18:52+00:00"
+  },
+  "starts": [
+   {
+    "k": 1,
+    "time": "2026-12-12T04:50:25+00:00",
+    "head": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7",
+    "n_present": 0,
+    "present": [],
+    "orphans": [],
+    "reconciled": [],
+    "stopped_workers": [],
+    "free_mem_gb": 9.86861801147461,
+    "loadavg": [
+     2.62939453125,
+     3.9599609375,
+     3.4091796875
+    ],
+    "frozen_porcelain": "absent (older runner)",
+    "frozen_dirty_paths": null,
+    "frozen_tree": "absent (older runner)"
+   },
+   {
+    "k": 2,
+    "time": "2026-12-12T07:28:51+00:00",
+    "head": "44f2bd0873a42d771ad610516e8e5b4171f79e35",
+    "n_present": 1,
+    "present": [
+     [
+      "D10",
+      "s28145"
+     ]
+    ],
+    "orphans": [
+     {
+      "moved_to": "_interrupted/k2__D10__.s28145.json.tmp",
+      "path": "D10/.s28145.json.tmp",
+      "sha256": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c"
+     }
+    ],
+    "reconciled": [
+     {
+      "arrays": {
+       "signals": "7afeefdc752e112afe1dd4032c959ea9a274a0eb454a172605434c81309924bb",
+       "trace": "564c356b833e99ef213aabae86ac422ccadc43dd215178b25b17f114e9f1cf72"
+      },
+      "key": [
+       "D10",
+       "s28145"
+      ],
+      "sha256": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c"
+     }
+    ],
+    "stopped_workers": [],
+    "free_mem_gb": 6.875339508056641,
+    "loadavg": [
+     9.25439453125,
+     9.189453125,
+     9.02294921875
+    ],
+    "frozen_porcelain": "absent (older runner)",
+    "frozen_dirty_paths": null,
+    "frozen_tree": "absent (older runner)"
+   }
+  ],
+  "starts_tree_notes": "absent (integrity.py before P-188 D-4 a)",
+  "ledger": [
+   {
+    "start": 2,
+    "key": "D10/s28145",
+    "reconciled": true,
+    "sha256": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c"
+   },
+   {
+    "start": 2,
+    "key": "D10/s28146",
+    "reconciled": false,
+    "sha256": "2f63e7a642147d80c5a89312e3c42bf78cf4581f6f488a9699c25b9ea3b9bfa7"
+   },
+   {
+    "start": 2,
+    "key": "D10/s28147",
+    "reconciled": false,
+    "sha256": "5e5ad72db722ff1515c559b77c9aece9df60cd4a5408861f5df4a88f5f0722b2"
+   },
+   {
+    "start": 2,
+    "key": "D10/s28148",
+    "reconciled": false,
+    "sha256": "44b66fbe755664b8dde79a66420bc0eaa9603612b3502ea3fd2c26c8d25d2df8"
+   },
+   {
+    "start": 2,
+    "key": "D10/s28149",
+    "reconciled": false,
+    "sha256": "f38781650cdc48db00060f5d9ec0998e5affeef83efec815f6b42988b170d443"
+   },
+   {
+    "start": 2,
+    "key": "D10/s28150",
+    "reconciled": false,
+    "sha256": "1019e4babe3cd2f041a6247f45598f2e3875d2950bf295bff9410971e05b5f38"
+   }
+  ],
+  "interrupted_trials": [
+   {
+    "key": "D10/s28145",
+    "reconciled_at_start": 2,
+    "record_start_k": 1,
+    "written_by_earlier_start": true,
+    "ledger_line": {
+     "start": 2,
+     "reconciled": true
+    },
+    "ledger_sha_equals_reconciled_sha": true,
+    "in_present_list_of_resume": true,
+    "RECORD_log_lines": [],
+    "re_run_on_resume": false,
+    "resume_todo_line": {
+     "k": 2,
+     "commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+     "todo": 5,
+     "of": 6,
+     "orphans_moved": 1,
+     "reconciled": 1,
+     "workers_stopped": 0
+    },
+    "orphans_of_this_key": [
+     {
+      "moved_to": "_interrupted/k2__D10__.s28145.json.tmp",
+      "path": "D10/.s28145.json.tmp",
+      "sha256": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c",
+      "sha_equals_record": true
+     }
+    ]
+   }
+  ],
+  "orphans_moved_total": 1,
+  "workers_stopped_total": 0,
+  "interrupted_dir": [
+   "k2__D10__.s28145.json.tmp"
+  ],
+  "records_without_ledger_line": [],
+  "runner_checks_now": {
+   "ledger_problems": [],
+   "ledger_hash_problems": [],
+   "foreign_files": [],
+   "orphan_arrays": [],
+   "plan_resume_if_resumed_now": {
+    "orphans": [],
+    "reconciled": [],
+    "problems": []
+   }
+  },
+  "frozen_paths": {
+   "manifest_commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+   "n_frozen_paths": 52,
+   "runner_resume_check": "passed at starts [2]",
+   "refusals_in_logs": [],
+   "head_now": "a3b2be26945e60883da926bc0a22f92bb0b5b6f5",
+   "diff_by_head": {
+    "44f2bd0873a42d771ad610516e8e5b4171f79e35": [],
+    "a3b2be26945e60883da926bc0a22f92bb0b5b6f5": [],
+    "e3fa63bd6e673b7a10ad7506314fd49247cb27b7": []
+   },
+   "integrity_code_problems_now": []
+  }
+ },
+ "b_kill_resume_runtime_s": 2.95,
+ "c_resources": {
+  "per_trial": [
+   {
+    "id": "D10/s28145",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 8820.0,
+    "peak_rss_mb": 1094.61328125,
+    "wall_s": 9098.574817818,
+    "sim_time_s": 500.6194999916179,
+    "rtf": 0.05502174901186067,
+    "free_mem_gb_start": 9.856155395507812,
+    "loadavg_start": [
+     2.62939453125,
+     3.9599609375,
+     3.4091796875
+    ],
+    "load_retries": [],
+    "start_k": 1,
+    "ops_completed": 22,
+    "n_ops": 22,
+    "mem_wait": "absent"
+   },
+   {
+    "id": "D10/s28146",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 11820.0,
+    "peak_rss_mb": 1138.05078125,
+    "wall_s": 9319.688943520001,
+    "sim_time_s": 543.6479999906004,
+    "rtf": 0.05833327735348935,
+    "free_mem_gb_start": 6.863368988037109,
+    "loadavg_start": [
+     9.25439453125,
+     9.189453125,
+     9.02294921875
+    ],
+    "load_retries": [],
+    "start_k": 2,
+    "ops_completed": 30,
+    "n_ops": 30,
+    "mem_wait": "absent"
+   },
+   {
+    "id": "D10/s28147",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 9945.0,
+    "peak_rss_mb": 1069.421875,
+    "wall_s": 5657.9383431530005,
+    "sim_time_s": 472.8849999922737,
+    "rtf": 0.08357903026011927,
+    "free_mem_gb_start": 13.515552520751953,
+    "loadavg_start": [
+     1.0,
+     1.06982421875,
+     1.732421875
+    ],
+    "load_retries": [],
+    "start_k": 2,
+    "ops_completed": 22,
+    "n_ops": 25,
+    "mem_wait": "absent"
+   },
+   {
+    "id": "D10/s28148",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 10695.0,
+    "peak_rss_mb": 777.31640625,
+    "wall_s": 2744.7492387780003,
+    "sim_time_s": 226.2809999981051,
+    "rtf": 0.08244141096796459,
+    "free_mem_gb_start": 13.49026107788086,
+    "loadavg_start": [
+     1.02490234375,
+     1.0419921875,
+     1.01025390625
+    ],
+    "load_retries": [],
+    "start_k": 2,
+    "ops_completed": 10,
+    "n_ops": 27,
+    "mem_wait": "absent"
+   },
+   {
+    "id": "D10/s28149",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 8820.0,
+    "peak_rss_mb": 869.08203125,
+    "wall_s": 3639.8158723039996,
+    "sim_time_s": 305.23799999623805,
+    "rtf": 0.08386083546666406,
+    "free_mem_gb_start": 13.50244140625,
+    "loadavg_start": [
+     1.11328125,
+     1.029296875,
+     1.0087890625
+    ],
+    "load_retries": [],
+    "start_k": 2,
+    "ops_completed": 15,
+    "n_ops": 22,
+    "mem_wait": "absent"
+   },
+   {
+    "id": "D10/s28150",
+    "present": true,
+    "wall_model_s (brief, all planned ops)": 9570.0,
+    "peak_rss_mb": 683.24609375,
+    "wall_s": 1745.5271136640004,
+    "sim_time_s": 149.13249999992942,
+    "rtf": 0.0854369427048821,
+    "free_mem_gb_start": 13.497844696044922,
+    "loadavg_start": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "load_retries": [],
+    "start_k": 2,
+    "ops_completed": 7,
+    "n_ops": 24,
+    "mem_wait": "absent"
+   }
+  ],
+  "peak_rss_mb_max": 1138.05078125,
+  "peak_rss_mb_all": [
+   1094.61328125,
+   1138.05078125,
+   1069.421875,
+   777.31640625,
+   869.08203125,
+   683.24609375
+  ],
+  "wall_s_total": 32206.294329237004,
+  "wall_h_total": 8.946192869232501,
+  "sim_time_s_total": 2197.8039999687644,
+  "memory_rule_candidates_gb": {
+   "P_gb": 1.1113777160644531,
+   "a": 2.0,
+   "b": 1.6670665740966797,
+   "c": 4.0,
+   "rule_text": "a) max(2.0, 1.5 P) rounded up to 0.5 GB = the scored min_free_mem_gb (P-186 (2), P-188 MEM a); b) 1.5 P and c) 4.0 GB: superseded candidates of brief tier-1 #2"
+  },
+  "provisional_min_free_mem_gb": 2.0,
+  "run_config_min_free_disk_gb": 5.0,
+  "notes": [
+   "peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent runner's RSS is not recorded",
+   "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s field",
+   "mem_wait: the parent's low-memory wait before the tour (runner branch g4-lowmem-wait); 'absent' = the record has no such field (older runner), 'none' = field present, no wait"
+  ],
+  "scored_thresholds": {
+   "min_free_mem_gb": {
+    "value_gb": 2.0,
+    "source_key": "c_resources.memory_rule_candidates_gb.a",
+    "P_gb": 1.1113777160644531,
+    "P_source_key": "c_resources.peak_rss_mb_max",
+    "label": "scored value = c_resources.memory_rule_candidates_gb.a",
+    "decided_by": "P-186 (2); P-188 MEM a",
+    "rule": "max(2.0, 1.5 P) rounded up to 0.5 GB, P = the pilot's largest per-tour peak RSS in GB (c_resources.peak_rss_mb_max / 1024), taken mechanically from this report; the value is recorded after the pilot; candidates b (1.5 P) and c (4.0 GB) of brief tier-1 #2 are superseded",
+    "n_records_with_peak_rss": 6,
+    "n_trials": 6,
+    "status": "run state COMPLETE: the value the recorded rule gives (recorded in the decision log after the pilot, P-188 MEM a)",
+    "superseded_candidates_gb": {
+     "b": 1.6670665740966797,
+     "c": 4.0
+    }
+   },
+   "min_free_disk_gb": {
+    "value_gb": 5.0,
+    "label": "scored value 5.0 GB",
+    "decided_by": "P-189",
+    "note": "shown for reference; a start-time refusal threshold, not a criterion"
+   }
+  },
+  "mem_waits": {
+   "available": false,
+   "note": "no wait data (runner before g4-lowmem-wait)",
+   "n_records": 6
+  }
+ },
+ "c_resources_runtime_s": 0.16,
+ "d_stand_contact": {
+  "carries": [
+   {
+    "id": "D10/s28145",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",
+    "k": 1,
+    "op_index": 6,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28145",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",
+    "k": 2,
+    "op_index": 12,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 1,
+    "op_index": 0,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C3_unpark": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 2,
+    "op_index": 4,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+y:y+z",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+    "highlight": true,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 3,
+    "op_index": 8,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 4,
+    "op_index": 11,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#4": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#4": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 5,
+    "op_index": 12,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+y:y+z",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+    "highlight": true,
+    "executed": true,
+    "phases": {
+     "C1_park#5": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#5": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 6,
+    "op_index": 16,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#6": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#6": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 7,
+    "op_index": 20,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#7": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#7": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "k": 8,
+    "op_index": 26,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#8": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#8": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "k": 1,
+    "op_index": 3,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C3_unpark": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "k": 2,
+    "op_index": 4,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+y:y+z",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+    "highlight": true,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 1,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 1,
+    "any_contact_total": 1,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "k": 3,
+    "op_index": 8,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "k": 4,
+    "op_index": 17,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#4": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#4": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "k": 5,
+    "op_index": 21,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#5": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#5": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "k": 1,
+    "op_index": 5,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "k": 2,
+    "op_index": 9,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "k": 3,
+    "op_index": 15,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "k": 4,
+    "op_index": 19,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "k": 5,
+    "op_index": 23,
+    "arm": "A",
+    "from": "COAX-p97:n-x:y+y",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+    "k": 1,
+    "op_index": 3,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C3_unpark": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+    "k": 2,
+    "op_index": 11,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+    "k": 3,
+    "op_index": 14,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#3": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 1,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 1,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+    "k": 4,
+    "op_index": 18,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+    "k": 1,
+    "op_index": 2,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+    "k": 2,
+    "op_index": 6,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": true,
+    "phases": {
+     "C1_park#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     },
+     "C2_carry#2": {
+      "robot_cube_nonpad": 0,
+      "arm_arm": 0,
+      "robot_table": 0,
+      "robot_stand": 0,
+      "robot_block": 0,
+      "cube_stand": 0
+     }
+    },
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+    "k": 3,
+    "op_index": 12,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n-x:y+y",
+    "angle_deg": 119.99999999999999,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+    "k": 4,
+    "op_index": 17,
+    "arm": "A",
+    "from": "COAX-p97:n-y:y+z",
+    "to": "COAX-p97:n+z:y-y",
+    "angle_deg": 180.0,
+    "edge_key": "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "highlight": false,
+    "executed": false,
+    "phases": {},
+    "robot_stand_total": 0,
+    "any_contact_total": 0,
+    "d33_static": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   }
+  ],
+  "by_edge": {
+   "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+    "n_executed": 11,
+    "n_robot_stand_contact": 0,
+    "n_any_contact": 1
+   },
+   "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+    "n_executed": 6,
+    "n_robot_stand_contact": 0,
+    "n_any_contact": 0
+   },
+   "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+    "n_executed": 2,
+    "n_robot_stand_contact": 0,
+    "n_any_contact": 0
+   },
+   "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+    "n_executed": 3,
+    "n_robot_stand_contact": 1,
+    "n_any_contact": 1
+   }
+  },
+  "stand_contact_outside_carries": [],
+  "highlight": {
+   "edge": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+   "why": "D33: static arm-stand clearance 1.2 mm (no hull), same as excluded edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and seq_528147 x1. Rank-8 carry: excluded from G4 by P-188 G-1 c (10 mm carry-only stand gate, decided before any D10 record); the pilot's contacts on it are DISCLOSURE ONLY, not a decision input",
+   "role": "disclosure only (P-188 G-1 c); not a decision input",
+   "decision": {
+    "label": "excluded; pilot contacts are disclosure only",
+    "decided_by": "P-188 G-1 c",
+    "rule": "the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decided before any D10 record exists, whatever the pilot shows; the pilot's plans predate the gate, and its rank-8 stand contacts are reported and disclosed, not a decision input"
+   },
+   "planned_uses_D33": {
+    "seq_528146": 2,
+    "seq_528147": 1
+   },
+   "occurrences": [
+    {
+     "id": "D10/s28146",
+     "k": 2,
+     "op_index": 4,
+     "executed": true,
+     "robot_stand_total": 0,
+     "any_contact_total": 0,
+     "phases": {
+      "C1_park#2": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      },
+      "C2_carry#2": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      }
+     }
+    },
+    {
+     "id": "D10/s28146",
+     "k": 5,
+     "op_index": 12,
+     "executed": true,
+     "robot_stand_total": 0,
+     "any_contact_total": 0,
+     "phases": {
+      "C1_park#5": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      },
+      "C2_carry#5": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      }
+     }
+    },
+    {
+     "id": "D10/s28147",
+     "k": 2,
+     "op_index": 4,
+     "executed": true,
+     "robot_stand_total": 1,
+     "any_contact_total": 1,
+     "phases": {
+      "C1_park#2": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 0,
+       "robot_block": 0,
+       "cube_stand": 0
+      },
+      "C2_carry#2": {
+       "robot_cube_nonpad": 0,
+       "arm_arm": 0,
+       "robot_table": 0,
+       "robot_stand": 1,
+       "robot_block": 0,
+       "cube_stand": 0
+      }
+     }
+    }
+   ],
+   "n_executed": 3,
+   "n_robot_stand_contact": 1,
+   "d33_static": {
+    "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+    "robot_stand_A_hull_min_mm": -4.4477589559972355,
+    "cube_stand_min_mm": 11.116671331848488,
+    "distinct_paths": 11
+   },
+   "d33_prior_sim": {
+    "n": 11,
+    "n_robot_stand_contact": 0
+   }
+  },
+  "d33_reference": {
+   "source": "experiments/D33_edge_precheck/results/precheck.json",
+   "static_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 1.2028073077869628,
+     "robot_stand_A_hull_min_mm": -4.448797857465575,
+     "cube_stand_min_mm": 11.116661674487078,
+     "distinct_paths": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   "prior_sim_carries_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "n": 11,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "n": 18,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "n": 8,
+     "n_robot_stand_contact": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "n": 5,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "n": 7,
+     "n_robot_stand_contact": 0
+    }
+   }
+  }
+ },
+ "d_stand_contact_runtime_s": 0.71,
+ "e_carry_slip": {
+  "carries": [
+   {
+    "id": "D10/s28145",
+    "carry": 1,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.2940811336317048,
+    "end_mm": 1.2166347411381966,
+    "end_vec_mm": [
+     -0.8271183120248364,
+     0.10322753355173997,
+     0.8862389449659815
+    ],
+    "c1_drift_mm": 0.004365135328402531,
+    "static_after_carry_mm": 0.0032053487905294546,
+    "static_window_s": 6.279999999851498,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.047155877054957204,
+    "p185_rot_deg": 0.372653382199576,
+    "p185_trans_mm": 1.2166390652395,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.0874781719160285,
+    "gravity_work_total_mm": -0.20854667574089203,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json carry op 1: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28145",
+    "carry": 2,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.3819259024426336,
+    "end_mm": 1.1887249571888376,
+    "end_vec_mm": [
+     0.14973268582476718,
+     0.19365179769814428,
+     1.1632480938680203
+    ],
+    "c1_drift_mm": 0.0070730795448980055,
+    "static_after_carry_mm": 0.031025091401882494,
+    "static_window_s": 8.309999999803495,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.06060538467418137,
+    "p185_rot_deg": 0.6737412577773755,
+    "p185_trans_mm": 1.188741167528279,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 3.2909211563030656,
+    "gravity_work_total_mm": 0.7989153513945801,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json carry op 2: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 1,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.5802521992082148,
+    "end_mm": 1.5786839449252437,
+    "end_vec_mm": [
+     -0.9996817705462278,
+     0.009311876161261615,
+     1.2217989378636105
+    ],
+    "c1_drift_mm": 0.0051151703025409875,
+    "static_after_carry_mm": 0.012221233283649042,
+    "static_window_s": 8.214999999980854,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.06404402960332607,
+    "p185_rot_deg": 0.13293122487245476,
+    "p185_trans_mm": 1.5786846160216186,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 2.799866973197672,
+    "gravity_work_total_mm": -0.1146757097540691,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 1: COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 2,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z",
+    "highlight": true,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 0.7332712106917675,
+    "end_mm": 0.7142112005286585,
+    "end_vec_mm": [
+     0.2903389542791736,
+     -0.01742775323870152,
+     0.6523014671190879
+    ],
+    "c1_drift_mm": 0.0046960420160051435,
+    "static_after_carry_mm": 0.006118390487658123,
+    "static_window_s": 6.245000000029819,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.06978164317155987,
+    "p185_rot_deg": 0.10423306986402012,
+    "p185_trans_mm": 0.7142291404482974,
+    "fk_lag_s": 0.13,
+    "fk_pos_err_max_mm": 2.8184576034332425,
+    "gravity_work_total_mm": -0.5155660221690164,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 2: COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z, 120 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 3,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.299888162216429,
+    "end_mm": 1.2233105159577242,
+    "end_vec_mm": [
+     -0.8351854949915865,
+     0.10997938992305209,
+     0.8870503600137738
+    ],
+    "c1_drift_mm": 0.002482261723132852,
+    "static_after_carry_mm": 0.005279605014565319,
+    "static_window_s": 6.264999999851852,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.1770463658704956,
+    "p185_rot_deg": 0.3284786899648477,
+    "p185_trans_mm": 1.2233125722225442,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 1.9359438604145782,
+    "gravity_work_total_mm": -0.2169641022637317,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 3: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 4,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.3433155590522403,
+    "end_mm": 1.2604055393531204,
+    "end_vec_mm": [
+     0.8442788417111076,
+     -0.11565934017444357,
+     0.9286755505026463
+    ],
+    "c1_drift_mm": 0.006095194880716832,
+    "static_after_carry_mm": null,
+    "static_window_s": null,
+    "static_ended_by": null,
+    "static_over_rca_trigger": null,
+    "rca_required": null,
+    "until_A_release_mm": 0.7015791258606285,
+    "p185_rot_deg": 0.41070162326763243,
+    "p185_trans_mm": 1.2604073066803076,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.0744894459340166,
+    "gravity_work_total_mm": -0.28069686997560495,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 4: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 5,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z",
+    "highlight": true,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 0.7054131949711744,
+    "end_mm": 0.7037689658392606,
+    "end_vec_mm": [
+     -0.16788424676722213,
+     -0.0017116379578522162,
+     0.683449125583877
+    ],
+    "c1_drift_mm": 0.0008370068306879894,
+    "static_after_carry_mm": 0.004698799464207919,
+    "static_window_s": 6.214999999853035,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.15064185698758734,
+    "p185_rot_deg": 0.20439677945484477,
+    "p185_trans_mm": 0.7037647503279035,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.371250754828542,
+    "gravity_work_total_mm": -0.16365592733693143,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 5: COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z, 120 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 6,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.355172813863111,
+    "end_mm": 1.158762135480928,
+    "end_vec_mm": [
+     0.13522642402826723,
+     0.18701626905511565,
+     1.1355476282294603
+    ],
+    "c1_drift_mm": 0.002180778796541382,
+    "static_after_carry_mm": 0.017271028103869383,
+    "static_window_s": 8.29499999980385,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.1377864899061313,
+    "p185_rot_deg": 0.6744729108466851,
+    "p185_trans_mm": 1.1587665795992357,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 3.3788171801389986,
+    "gravity_work_total_mm": 0.7955774234212241,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 6: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 7,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.4449982088648936,
+    "end_mm": 1.2632387878086977,
+    "end_vec_mm": [
+     1.0048541355204201,
+     0.05626776587293464,
+     0.763462074942538
+    ],
+    "c1_drift_mm": 0.016889462133409278,
+    "static_after_carry_mm": 0.02094931915466539,
+    "static_window_s": 8.264999999804559,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.15694432242250805,
+    "p185_rot_deg": 0.33971051632776306,
+    "p185_trans_mm": 1.2631938575314707,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 3.0704341332786034,
+    "gravity_work_total_mm": -0.9867513275405779,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 7: COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28146",
+    "carry": 8,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.4884150050836489,
+    "end_mm": 1.3858347865693992,
+    "end_vec_mm": [
+     -1.1010982170608052,
+     0.08102083341792163,
+     0.8375896349666903
+    ],
+    "c1_drift_mm": 0.004657282709145008,
+    "static_after_carry_mm": 0.00488699806945517,
+    "static_window_s": 6.294999999851143,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.1722981762164179,
+    "p185_rot_deg": 0.30982749752043626,
+    "p185_trans_mm": 1.3858275923476586,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 1.9884019746642267,
+    "gravity_work_total_mm": -0.4268739421318497,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json carry op 8: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28147",
+    "carry": 1,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.3934390462449813,
+    "end_mm": 1.305724058031565,
+    "end_vec_mm": [
+     0.9528821749536167,
+     -0.09923767692473422,
+     0.8871768481293145
+    ],
+    "c1_drift_mm": 0.0020490564778131203,
+    "static_after_carry_mm": null,
+    "static_window_s": null,
+    "static_ended_by": null,
+    "static_over_rca_trigger": null,
+    "rca_required": null,
+    "until_A_release_mm": 0.7137541506998218,
+    "p185_rot_deg": 0.2570631195907207,
+    "p185_trans_mm": 1.305725374061539,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.0643998832294073,
+    "gravity_work_total_mm": -0.3342181666994623,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json carry op 1: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28147",
+    "carry": 2,
+    "edge": "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z",
+    "highlight": true,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 0.6943257297542771,
+    "end_mm": 0.6922903679113432,
+    "end_vec_mm": [
+     -0.17423250869040796,
+     0.03299886517786784,
+     0.6691935903124318
+    ],
+    "c1_drift_mm": 0.00104343392606254,
+    "static_after_carry_mm": 0.008290061263747851,
+    "static_window_s": 6.205000000029628,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.08457979424054747,
+    "p185_rot_deg": 0.22875373127799997,
+    "p185_trans_mm": 0.6922879035041358,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.3610727497928954,
+    "gravity_work_total_mm": -0.13739532885148947,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json carry op 2: COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z, 120 deg"
+   },
+   {
+    "id": "D10/s28147",
+    "carry": 3,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.3483123501515395,
+    "end_mm": 1.1506748149502886,
+    "end_vec_mm": [
+     0.10864548169471422,
+     0.22862060675852675,
+     1.1224888895813478
+    ],
+    "c1_drift_mm": 0.0016129905070616508,
+    "static_after_carry_mm": 0.01096316124815999,
+    "static_window_s": 8.289999999803968,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.0852970340521421,
+    "p185_rot_deg": 0.7125513601908295,
+    "p185_trans_mm": 1.1506795323392565,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 3.262870433101948,
+    "gravity_work_total_mm": 0.7824786678944571,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json carry op 3: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28147",
+    "carry": 4,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.4822384979551022,
+    "end_mm": 1.3752658698335063,
+    "end_vec_mm": [
+     -1.0986993666687948,
+     0.07507341573898697,
+     0.8237596109665617
+    ],
+    "c1_drift_mm": 0.002703445994533414,
+    "static_after_carry_mm": 0.0057683195115203895,
+    "static_window_s": 6.264999999851852,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.05584892861056786,
+    "p185_rot_deg": 0.276420169997661,
+    "p185_trans_mm": 1.3752982421083435,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 1.9651944792090952,
+    "gravity_work_total_mm": -0.4170811851674622,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json carry op 4: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28147",
+    "carry": 5,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.3827090711683125,
+    "end_mm": 1.1796679806299109,
+    "end_vec_mm": [
+     0.14344638946403632,
+     0.20788248304463341,
+     1.1523126967609016
+    ],
+    "c1_drift_mm": 0.002303138713546783,
+    "static_after_carry_mm": 0.03145690438049098,
+    "static_window_s": 8.29499999980385,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.06488640774274389,
+    "p185_rot_deg": 0.6722131601891482,
+    "p185_trans_mm": 1.1796731755747865,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 3.301845219918326,
+    "gravity_work_total_mm": 0.8124042072902634,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json carry op 5: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28148",
+    "carry": 1,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.300036761870679,
+    "end_mm": 1.2255788512620556,
+    "end_vec_mm": [
+     -0.8404964800600176,
+     0.10815598880550274,
+     0.88538775107466
+    ],
+    "c1_drift_mm": 0.004076740795004412,
+    "static_after_carry_mm": 0.004583069611029147,
+    "static_window_s": 6.269999999851734,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.15847914559262882,
+    "p185_rot_deg": 0.3415169085307475,
+    "p185_trans_mm": 1.2255820563949085,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.1168010462953784,
+    "gravity_work_total_mm": -0.22058629651537043,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json carry op 1: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28148",
+    "carry": 2,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.0179064644116032,
+    "end_mm": 0.8076857561189561,
+    "end_vec_mm": [
+     0.5438622683810835,
+     -0.13221578177061122,
+     0.5823135759362117
+    ],
+    "c1_drift_mm": 0.004772495555085901,
+    "static_after_carry_mm": 0.01748711009969206,
+    "static_window_s": 8.289999999803968,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.1465066370106618,
+    "p185_rot_deg": 0.5731052744921717,
+    "p185_trans_mm": 0.8077204420624637,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 2.848469126458588,
+    "gravity_work_total_mm": -0.1275054992843917,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json carry op 2: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   },
+   {
+    "id": "D10/s28149",
+    "carry": 1,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.295973372585821,
+    "end_mm": 1.218513085014274,
+    "end_vec_mm": [
+     -0.8164632459200079,
+     0.10981185639995977,
+     0.8978325359479697
+    ],
+    "c1_drift_mm": 0.005825192426863346,
+    "static_after_carry_mm": 0.005827254024399702,
+    "static_window_s": 6.585000000031442,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.1615206568243753,
+    "p185_rot_deg": 0.28371532261656973,
+    "p185_trans_mm": 1.2185158022317577,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.136423593295126,
+    "gravity_work_total_mm": -0.21124102457869565,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json carry op 1: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28149",
+    "carry": 2,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.4887400430338271,
+    "end_mm": 1.3854106413301515,
+    "end_vec_mm": [
+     -1.1070479888868694,
+     0.06580532849794396,
+     0.830347550218363
+    ],
+    "c1_drift_mm": 0.003524565350813866,
+    "static_after_carry_mm": 0.005566010979328639,
+    "static_window_s": 6.279999999851498,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.04612743000579384,
+    "p185_rot_deg": 0.32690942397397454,
+    "p185_trans_mm": 1.3854073927939925,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 1.8792003394598122,
+    "gravity_work_total_mm": -0.41780115185292493,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json carry op 2: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28149",
+    "carry": 3,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 5186.997028241768,
+    "end_mm": 5176.68269139483,
+    "end_vec_mm": [
+     282.0307564453665,
+     1271.1993901082758,
+     -5010.244949141112
+    ],
+    "c1_drift_mm": 0.00661594516576206,
+    "static_after_carry_mm": 11.00263670412026,
+    "static_window_s": 18.334999999566435,
+    "static_ended_by": "record end",
+    "static_over_rca_trigger": true,
+    "rca_required": true,
+    "until_A_release_mm": null,
+    "p185_rot_deg": 179.50005001831548,
+    "p185_trans_mm": 5176.68268141063,
+    "fk_lag_s": 0.0,
+    "fk_pos_err_max_mm": 910.857927243088,
+    "gravity_work_total_mm": -6424.723488864855,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json carry op 3: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28150",
+    "carry": 1,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.283636998273546,
+    "end_mm": 1.2057297675714533,
+    "end_vec_mm": [
+     -0.8216886127365748,
+     0.10524154634639532,
+     0.8760914980922792
+    ],
+    "c1_drift_mm": 0.003525660576665712,
+    "static_after_carry_mm": 0.006152262754715814,
+    "static_window_s": 6.290000000030034,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.23813849129062853,
+    "p185_rot_deg": 0.29099677615773445,
+    "p185_trans_mm": 1.2057364925977825,
+    "fk_lag_s": 0.1,
+    "fk_pos_err_max_mm": 2.07769851922115,
+    "gravity_work_total_mm": -0.21345426172050047,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json carry op 1: COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y, 120 deg"
+   },
+   {
+    "id": "D10/s28150",
+    "carry": 2,
+    "edge": "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y",
+    "highlight": false,
+    "complete": true,
+    "pre_fault": true,
+    "d31_mm": 1.0033466724278768,
+    "end_mm": 0.790984032882107,
+    "end_vec_mm": [
+     0.5430237848271591,
+     -0.12544786701292393,
+     0.5612875751772322
+    ],
+    "c1_drift_mm": 0.0038198081906112803,
+    "static_after_carry_mm": 0.03624597034933048,
+    "static_window_s": 8.289999999803968,
+    "static_ended_by": "B touch",
+    "static_over_rca_trigger": false,
+    "rca_required": false,
+    "until_A_release_mm": 0.10426741462278001,
+    "p185_rot_deg": 0.5678374029571795,
+    "p185_trans_mm": 0.7909896737730028,
+    "fk_lag_s": 0.11,
+    "fk_pos_err_max_mm": 2.900423536282728,
+    "gravity_work_total_mm": -0.13056546741532793,
+    "plan_source": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json carry op 2: COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y, 180 deg"
+   }
+  ],
+  "errors": [],
+  "holding_segments_with_carries": [
+   {
+    "id": "D10/s28145",
+    "start_t": 116.97550000037651,
+    "end_t": 171.45049999940167,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.2206644785332037,
+    "max_mm": 1.333072958775802
+   },
+   {
+    "id": "D10/s28145",
+    "start_t": 275.1554999969494,
+    "end_t": 300.800499996343,
+    "carries": [
+     2
+    ],
+    "net_mm": 1.2182548797413835,
+    "max_mm": 1.3730041697141395
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 6.900499999998895,
+    "end_t": 26.550499999983472,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.538165837675624,
+    "max_mm": 1.5863464857084837
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 50.85050000006078,
+    "end_t": 88.79050000024193,
+    "carries": [
+     2
+    ],
+    "net_mm": 0.9115115733607827,
+    "max_mm": 0.9571437109706423
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 116.10550000037236,
+    "end_t": 169.7404999994421,
+    "carries": [
+     3
+    ],
+    "net_mm": 1.4140304952142424,
+    "max_mm": 1.5556936126161534
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 193.52049999887979,
+    "end_t": 227.99049999806468,
+    "carries": [
+     4,
+     5
+    ],
+    "net_mm": 1.8167937392781903,
+    "max_mm": 1.9976041791826433
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 252.800499997478,
+    "end_t": 308.57049999615924,
+    "carries": [
+     6
+    ],
+    "net_mm": 1.1536636255939154,
+    "max_mm": 1.4846079886329788
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 332.80549999558616,
+    "end_t": 373.2454999946299,
+    "carries": [
+     7
+    ],
+    "net_mm": 1.1869646451096647,
+    "max_mm": 1.4843505710882874
+   },
+   {
+    "id": "D10/s28146",
+    "start_t": 453.12549999274097,
+    "end_t": 477.01049999217616,
+    "carries": [
+     8
+    ],
+    "net_mm": 1.6686554690623343,
+    "max_mm": 1.7978494878369111
+   },
+   {
+    "id": "D10/s28147",
+    "start_t": 39.32050000000572,
+    "end_t": 104.31050000031604,
+    "carries": [
+     1,
+     2
+    ],
+    "net_mm": 1.663443855350388,
+    "max_mm": 1.7953723806592854
+   },
+   {
+    "id": "D10/s28147",
+    "start_t": 129.12050000040264,
+    "end_t": 185.22049999907605,
+    "carries": [
+     3
+    ],
+    "net_mm": 1.2201444592571762,
+    "max_mm": 1.358061231646697
+   },
+   {
+    "id": "D10/s28147",
+    "start_t": 335.3454999955261,
+    "end_t": 388.8104999942618,
+    "carries": [
+     4
+    ],
+    "net_mm": 1.2934105282329782,
+    "max_mm": 1.3854569013698508
+   },
+   {
+    "id": "D10/s28147",
+    "start_t": 412.2104999937085,
+    "end_t": 467.9504999923904,
+    "carries": [
+     5
+    ],
+    "net_mm": 1.1604911508330509,
+    "max_mm": 1.3177791791604339
+   },
+   {
+    "id": "D10/s28148",
+    "start_t": 117.21550000037766,
+    "end_t": 141.34050000011368,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.4690579046248182,
+    "max_mm": 1.585407968278808
+   },
+   {
+    "id": "D10/s28148",
+    "start_t": 165.40049999954473,
+    "end_t": 221.3504999982217,
+    "carries": [
+     2
+    ],
+    "net_mm": 1.0591734502841297,
+    "max_mm": 1.07151136044835
+   },
+   {
+    "id": "D10/s28149",
+    "start_t": 52.93550000007073,
+    "end_t": 90.18050000024857,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.1956570716673596,
+    "max_mm": 1.3526440012527896
+   },
+   {
+    "id": "D10/s28149",
+    "start_t": 192.84549999889575,
+    "end_t": 247.32049999760758,
+    "carries": [
+     2
+    ],
+    "net_mm": 1.2415963577856848,
+    "max_mm": 1.361980180464742
+   },
+   {
+    "id": "D10/s28149",
+    "start_t": 271.365499997039,
+    "end_t": 305.2354999962381,
+    "carries": [
+     3
+    ],
+    "net_mm": 5176.42949567929,
+    "max_mm": 5186.9699446943105
+   },
+   {
+    "id": "D10/s28150",
+    "start_t": 40.37550000001076,
+    "end_t": 64.50550000012598,
+    "carries": [
+     1
+    ],
+    "net_mm": 1.473066554333719,
+    "max_mm": 1.598360134018312
+   },
+   {
+    "id": "D10/s28150",
+    "start_t": 88.56550000024086,
+    "end_t": 144.20050000004605,
+    "carries": [
+     2
+    ],
+    "net_mm": 1.0057162756375948,
+    "max_mm": 1.0372947745393681
+   }
+  ],
+  "rca_trigger_mm (D32 PROPOSAL, not approved)": 0.1,
+  "rca_trigger": {
+   "label": "pre-registered RCA trigger",
+   "decided_by": "P-187 N-R3-2 A",
+   "trigger_mm": 0.1,
+   "rule": "post-carry static drift > 0.10 mm, reported per carry; a trip requires a trace RCA reported with the result before any G4 claim; the verdict is unchanged (carry displacement is reported only)",
+   "key_name_note": "the key 'rca_trigger_mm (D32 PROPOSAL, not approved)' keeps its pre-P-187 name for compatibility; its value is this trigger"
+  },
+  "summary": {
+   "n_carries": 22,
+   "d31_max_mm": 5186.997028241768,
+   "end_max_mm": 5176.68269139483,
+   "static_after_carry_max_mm": 11.00263670412026,
+   "n_static_over_trigger": 1,
+   "n_rca_required": 1,
+   "rca_required_carries": [
+    {
+     "id": "D10/s28149",
+     "carry": 3,
+     "static_after_carry_mm": 11.00263670412026
+    }
+   ],
+   "n_static_not_computed": 2,
+   "segment_max_mm": 5186.9699446943105
+  },
+  "criteria_carry_report": "absent (criteria.py before P-187 N-R3-2 A carry_report)",
+  "d32_reference": {
+   "source": "experiments/D32_carry_slip/results/carry_slip_2026-12-10.json",
+   "limit_inputs": {
+    "rate_allowed_max_d31_mm": 1.8262311540569987,
+    "rate_all_max_d31_mm": 1.8262311540569987,
+    "all_complete_prefault_max_d31_mm": 1.8486565931958647,
+    "all_complete_prefault_n": 68,
+    "rate_allowed_max_segment_mm": 2.707071083384114,
+    "per_axis_max_abs_end_mm": {
+     "x": 1.3496773072036021,
+     "y": 0.18817926198435278,
+     "z": 1.2809165529934887
+    }
+   },
+   "static_after_carry_nonfault_mm": {
+    "n": 40,
+    "min": 0.0011255813773123798,
+    "median": 0.012289818381617334,
+    "max": 0.0432402554357774
+   }
+  },
+  "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 records' carry before the fault is not comparable (D32 excludes fault records)"
+ },
+ "e_carry_slip_runtime_s": 35.01,
+ "f_d31_ledger": {
+  "output": "experiments/D36_pilot_report/results/d10_pilot_final_d31_ledger.json",
+  "runtime_s": 17.930911491006555,
+  "runners": [
+   {
+    "source": "D10_pilot",
+    "folder": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results",
+    "ledger_lines": 6,
+    "skipped": [],
+    "records": 6
+   }
+  ],
+  "warnings": [],
+  "rows_with_source": [
+   {
+    "skill": "t0",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 6,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.3903342879021653
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "t0",
+    "sub": "all",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 74,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04934977939638607
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "t0",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 194,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.019416854503563286
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "turn",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 24,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.13797620467498017
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "turn",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+    "n": 24,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.13797620467498017
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "turn",
+    "sub": "all",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 75,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.04872384248280587
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "turn",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 435,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.008753636976363494
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "handoff",
+    "sub": "A->B",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 34,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.11764705882352941,
+    "wilson95": [
+     0.04671446664882335,
+     0.26620842770371833
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "handoff",
+    "sub": "A->B",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 176,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.022727272727272728,
+    "wilson95": [
+     0.008872857577817753,
+     0.056971019014065996
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "handoff",
+    "sub": "A->B",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 176,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.022727272727272728,
+    "wilson95": [
+     0.008872857577817753,
+     0.056971019014065996
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "handoff",
+    "sub": "B->A",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 30,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.11351339317396876
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "handoff",
+    "sub": "B->A",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 172,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0218461496307948
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "handoff",
+    "sub": "B->A",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 172,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0218461496307948
+    ],
+    "r3_flag": false,
+    "failures": []
+   },
+   {
+    "skill": "handoff",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 64,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.0625,
+    "wilson95": [
+     0.024571201396618017,
+     0.14997485092208662
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "handoff",
+    "sub": "all",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 348,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.011494252873563218,
+    "wilson95": [
+     0.004478719682052728,
+     0.029176946879768753
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "handoff",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 348,
+    "k": 4,
+    "k_inside": 0,
+    "k_undetermined": 3,
+    "rate": 0.011494252873563218,
+    "wilson95": [
+     0.004478719682052728,
+     0.029176946879768753
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 22,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "op_index": 10,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 15,
+      "sub": "A->B",
+      "reasons": [
+       "Z_9 unsupported steps 4800",
+       "P1_9 unsupported steps 2600",
+       "H1_9 unsupported steps 4000",
+       "H2_9 unsupported steps 3817",
+       "BACK_9 unsupported steps 5817",
+       "H1_9#2 unsupported steps 4000",
+       "H2_9#2 unsupported steps 3817",
+       "BACK_9#2 unsupported steps 5817",
+       "not completed: A2/I1 failed"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "op_index": 7,
+      "sub": "A->B",
+      "reasons": [
+       "not completed: A7d: drop suspected"
+      ],
+      "authority": "undetermined"
+     }
+    ]
+   },
+   {
+    "skill": "reorient",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 22,
+    "k": 1,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.045454545454545456,
+    "wilson95": [
+     0.00806942762126385,
+     0.21798045838657332
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: grip and cube",
+      "reasons": [
+       "C2_carry#3 unsupported steps 13445"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "reorient",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+    "n": 22,
+    "k": 1,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.045454545454545456,
+    "wilson95": [
+     0.00806942762126385,
+     0.21798045838657332
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: grip and cube",
+      "reasons": [
+       "C2_carry#3 unsupported steps 13445"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "reorient",
+    "sub": "all",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 45,
+    "k": 1,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.022222222222222223,
+    "wilson95": [
+     0.003933598882833428,
+     0.1156668176841488
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: grip and cube",
+      "reasons": [
+       "C2_carry#3 unsupported steps 13445"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "reorient",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 45,
+    "k": 1,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.022222222222222223,
+    "wilson95": [
+     0.003933598882833428,
+     0.1156668176841488
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: grip and cube",
+      "reasons": [
+       "C2_carry#3 unsupported steps 13445"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "carry",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "all recorded edges",
+    "n": 22,
+    "k": 2,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.09090909090909091,
+    "wilson95": [
+     0.025295428990995267,
+     0.27814946841605814
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 4,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#2 robot_stand"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#3 arm_arm"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "carry",
+    "sub": "all",
+    "source": "D10_pilot",
+    "scope": "allowed set (edges 5, 6 excluded: P-183 D1, P-184)",
+    "n": 22,
+    "k": 2,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.09090909090909091,
+    "wilson95": [
+     0.025295428990995267,
+     0.27814946841605814
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 4,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#2 robot_stand"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#3 arm_arm"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "carry",
+    "sub": "all",
+    "source": "POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: unscored pilots and development; not a pre-registered estimate",
+    "n": 45,
+    "k": 2,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.044444444444444446,
+    "wilson95": [
+     0.012274126706719846,
+     0.14827510769435623
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 4,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#2 robot_stand"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#3 arm_arm"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "carry",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 45,
+    "k": 2,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.044444444444444446,
+    "wilson95": [
+     0.012274126706719846,
+     0.14827510769435623
+    ],
+    "r3_flag": false,
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "op_index": 4,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#2 robot_stand"
+      ],
+      "authority": "outside"
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "op_index": 14,
+      "sub": "carry op: collision-free transport",
+      "reasons": [
+       "C2_carry#3 arm_arm"
+      ],
+      "authority": "outside"
+     }
+    ]
+   },
+   {
+    "skill": "hold",
+    "sub": "all",
+    "source": "POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)",
+    "scope": "POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate",
+    "n": 20,
+    "k": 0,
+    "k_inside": 0,
+    "k_undetermined": 0,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "r3_flag": false,
+    "failures": []
+   }
+  ],
+  "sequence_rows_with_source": [
+   {
+    "skill": "sequence",
+    "source": "D10_pilot",
+    "n": 6,
+    "k": 4,
+    "rate": 0.6666666666666666,
+    "wilson95": [
+     0.299993315138392,
+     0.9032285888942195
+    ],
+    "failures": [
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json",
+      "reasons": [
+       "carry carry op: collision-free transport: C2_carry#2 robot_stand",
+       "handoff A->B: not completed: A7d: drop suspected",
+       "safe stop: A7d: drop suspected"
+      ]
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json",
+      "reasons": [
+       "handoff A->B: not completed: A7d: drop suspected",
+       "safe stop: A7d: drop suspected"
+      ]
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json",
+      "reasons": [
+       "reorient carry op: grip and cube: C2_carry#3 unsupported steps 13445",
+       "carry carry op: collision-free transport: C2_carry#3 arm_arm",
+       "handoff A->B: Z_9 unsupported steps 4800; P1_9 unsupported steps 2600; H1_9 unsupported steps 4000; H2_9 unsupported steps 3817; BACK_9 unsupported steps 5817; H1_9#2 unsupported steps 4000; H2_9#2 unsupported steps 3817; BACK_9#2 unsupported steps 5817; not completed: A2/I1 failed",
+       "safe stop: A2/I1 failed"
+      ]
+     },
+     {
+      "file": "experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json",
+      "reasons": [
+       "handoff A->B: not completed: A7d: drop suspected",
+       "safe stop: A7d: drop suspected"
+      ]
+     }
+    ]
+   }
+  ],
+  "n_rows_all_sources": 52,
+  "stdout_tail": "  all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\nreorient  all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\nreorient  all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D10_pilot                                all recorded edges           n=  22 k=  1 in= 0 und= 0 rate=0.045 W95=[0.008,0.218] R3in=False\nreorient  all    D10_pilot                                allowed set (edges 5, 6 excl n=  22 k=  1 in= 0 und= 0 rate=0.045 W95=[0.008,0.218] R3in=False\nreorient  all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  45 k=  1 in= 0 und= 0 rate=0.022 W95=[0.004,0.116] R3in=False\nreorient  all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  45 k=  1 in= 0 und= 0 rate=0.022 W95=[0.004,0.116] R3in=False\ncarry     all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\ncarry     all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\ncarry     all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    D10_pilot                                all recorded edges           n=  22 k=  2 in= 0 und= 0 rate=0.091 W95=[0.025,0.278] R3in=False\ncarry     all    D10_pilot                                allowed set (edges 5, 6 excl n=  22 k=  2 in= 0 und= 0 rate=0.091 W95=[0.025,0.278] R3in=False\ncarry     all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  45 k=  2 in= 0 und= 0 rate=0.044 W95=[0.012,0.148] R3in=False\ncarry     all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  45 k=  2 in= 0 und= 0 rate=0.044 W95=[0.012,0.148] R3in=False\nhold      all    G2_scored                                all recorded edges           n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nhold      all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nsequence  G2_scored    n=100 k=0\nsequence  D26_pilot    n=8 k=0\nsequence  D26_dev      n=8 k=0\nsequence  D28_dev      n=2 k=0\nsequence  D10_pilot    n=6 k=4\nwrote /mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/d10_pilot_final_d31_ledger.json\n"
+ },
+ "f_d31_ledger_runtime_s": 18.02,
+ "g_labels_turns_oracle": {
+  "per_trial": [
+   {
+    "id": "D10/s28145",
+    "fault": null,
+    "safe_stop": null,
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": null,
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 0,
+    "ops_completed": 22,
+    "n_ops": 22,
+    "handoffs_completed": 14,
+    "stop_after": 1000000,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t2",
+      "op": 2,
+      "commanded": "L",
+      "executed": "L",
+      "observed_move": "L",
+      "turn_error_deg": -0.1870478887680207,
+      "core_rot_deg": 0.43917235701830154,
+      "core_slip_mm": 0.1902737550737576,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t4",
+      "op": 5,
+      "commanded": "R2",
+      "executed": "R2",
+      "observed_move": "R2",
+      "turn_error_deg": 0.021377543356511097,
+      "core_rot_deg": 0.5886360042192309,
+      "core_slip_mm": 0.14396651639956123,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t6",
+      "op": 9,
+      "commanded": "F2",
+      "executed": "F2",
+      "observed_move": "F2",
+      "turn_error_deg": -0.02976849686770322,
+      "core_rot_deg": 0.3242548581286151,
+      "core_slip_mm": 0.09457319829821967,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t10",
+      "op": 15,
+      "commanded": "L2",
+      "executed": "L2",
+      "observed_move": "L2",
+      "turn_error_deg": -0.005017178396446553,
+      "core_rot_deg": 1.2711194996228918,
+      "core_slip_mm": 0.2738046884680532,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t12",
+      "op": 18,
+      "commanded": "U2",
+      "executed": "U2",
+      "observed_move": "U2",
+      "turn_error_deg": -0.1895539031219755,
+      "core_rot_deg": 1.8167239483236444,
+      "core_slip_mm": 0.18842794006392616,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t14",
+      "op": 21,
+      "commanded": "D",
+      "executed": "D",
+      "observed_move": "D",
+      "turn_error_deg": 0.09017995692726544,
+      "core_rot_deg": 1.0397434722622678,
+      "core_slip_mm": 0.13360134750879163,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 6,
+    "n_turns_state_match": 6,
+    "final_state": {
+     "eq_full_sequence": true,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   },
+   {
+    "id": "D10/s28146",
+    "fault": null,
+    "safe_stop": null,
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": null,
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 0,
+    "ops_completed": 30,
+    "n_ops": 30,
+    "handoffs_completed": 16,
+    "stop_after": 1000000,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t2",
+      "op": 3,
+      "commanded": "F'",
+      "executed": "F'",
+      "observed_move": "F'",
+      "turn_error_deg": -0.03491884616748919,
+      "core_rot_deg": 0.2558054219938295,
+      "core_slip_mm": 0.06899250942502351,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t4",
+      "op": 7,
+      "commanded": "B",
+      "executed": "B",
+      "observed_move": "B",
+      "turn_error_deg": 0.018015761104454242,
+      "core_rot_deg": 0.33523942940382,
+      "core_slip_mm": 0.12041956730110367,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t8",
+      "op": 15,
+      "commanded": "R",
+      "executed": "R",
+      "observed_move": "R",
+      "turn_error_deg": -0.1468759954700758,
+      "core_rot_deg": 0.42696617234114975,
+      "core_slip_mm": 0.17373767210090715,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t10",
+      "op": 19,
+      "commanded": "B2",
+      "executed": "B2",
+      "observed_move": "B2",
+      "turn_error_deg": 0.00425012576629058,
+      "core_rot_deg": 0.874266405877243,
+      "core_slip_mm": 0.19782689964518915,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t12",
+      "op": 23,
+      "commanded": "R2",
+      "executed": "R2",
+      "observed_move": "R2",
+      "turn_error_deg": -0.046395230441120816,
+      "core_rot_deg": 1.2986820120167917,
+      "core_slip_mm": 0.21220649523468627,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t16",
+      "op": 29,
+      "commanded": "F2",
+      "executed": "F2",
+      "observed_move": "F2",
+      "turn_error_deg": -0.014583602490247927,
+      "core_rot_deg": 1.5190386145007615,
+      "core_slip_mm": 0.14966463572673866,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 6,
+    "n_turns_state_match": 6,
+    "final_state": {
+     "eq_full_sequence": true,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   },
+   {
+    "id": "D10/s28147",
+    "fault": null,
+    "safe_stop": {
+     "k": 13,
+     "op": 22,
+     "reason": "A7d: drop suspected",
+     "t": 471.88499999229737,
+     "state": "UNKNOWN"
+    },
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": "UNKNOWN",
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 0,
+    "ops_completed": 22,
+    "n_ops": 25,
+    "handoffs_completed": 12,
+    "stop_after": 1000000,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t2",
+      "op": 2,
+      "commanded": "R2",
+      "executed": "R2",
+      "observed_move": "R2",
+      "turn_error_deg": -0.1116549415955177,
+      "core_rot_deg": 0.8287214827950193,
+      "core_slip_mm": 0.1356622950716202,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t4",
+      "op": 7,
+      "commanded": "L",
+      "executed": "L",
+      "observed_move": "L",
+      "turn_error_deg": 0.05828519762791373,
+      "core_rot_deg": 0.03935068328018293,
+      "core_slip_mm": 0.06301769714437137,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t8",
+      "op": 13,
+      "commanded": "B2",
+      "executed": "B2",
+      "observed_move": "B2",
+      "turn_error_deg": 0.029271164920142922,
+      "core_rot_deg": 1.4240127867787549,
+      "core_slip_mm": 0.17877047603147836,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t10",
+      "op": 16,
+      "commanded": "F",
+      "executed": "F",
+      "observed_move": "F",
+      "turn_error_deg": 0.12099277925245033,
+      "core_rot_deg": 0.2822110094855878,
+      "core_slip_mm": 0.16073720009591494,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t12",
+      "op": 20,
+      "commanded": "R",
+      "executed": "R",
+      "observed_move": "R",
+      "turn_error_deg": 0.07200066408903538,
+      "core_rot_deg": 0.344485453086159,
+      "core_slip_mm": 0.07548327460238166,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 5,
+    "n_turns_state_match": 5,
+    "final_state": {
+     "eq_full_sequence": false,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   },
+   {
+    "id": "D10/s28148",
+    "fault": null,
+    "safe_stop": {
+     "k": 7,
+     "op": 10,
+     "reason": "A7d: drop suspected",
+     "t": 225.28099999812875,
+     "state": "UNKNOWN"
+    },
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": "UNKNOWN",
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 0,
+    "ops_completed": 10,
+    "n_ops": 27,
+    "handoffs_completed": 6,
+    "stop_after": 1000000,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t2",
+      "op": 2,
+      "commanded": "L",
+      "executed": "L",
+      "observed_move": "L",
+      "turn_error_deg": -0.10555161211279085,
+      "core_rot_deg": 0.8266682002424662,
+      "core_slip_mm": 0.1843926510837214,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t6",
+      "op": 8,
+      "commanded": "B",
+      "executed": "B",
+      "observed_move": "B",
+      "turn_error_deg": 0.0638656331932701,
+      "core_rot_deg": 0.8787398968316229,
+      "core_slip_mm": 0.21825388257092762,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 2,
+    "n_turns_state_match": 2,
+    "final_state": {
+     "eq_full_sequence": false,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   },
+   {
+    "id": "D10/s28149",
+    "fault": null,
+    "safe_stop": {
+     "k": 9,
+     "op": 15,
+     "reason": "A2/I1 failed",
+     "t": 304.2379999962617,
+     "state": "KNOWN"
+    },
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": "KNOWN",
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 1,
+    "ops_completed": 15,
+    "n_ops": 22,
+    "handoffs_completed": 8,
+    "stop_after": 1000000,
+    "first_unsupported_t": 280.18149999683055,
+    "unsupported_steps_total": 50113,
+    "turns": [
+     {
+      "tag": "t0",
+      "op": 0,
+      "commanded": "U2",
+      "executed": "U2",
+      "observed_move": "U2",
+      "turn_error_deg": 0.09182919334757855,
+      "core_rot_deg": 0.13826635361324785,
+      "core_slip_mm": 0.17139345638404963,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t2",
+      "op": 4,
+      "commanded": "R'",
+      "executed": "R'",
+      "observed_move": "R'",
+      "turn_error_deg": 0.009660489461705168,
+      "core_rot_deg": 1.0211563171784084,
+      "core_slip_mm": 0.1695267946012224,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t4",
+      "op": 7,
+      "commanded": "F",
+      "executed": "F",
+      "observed_move": "F",
+      "turn_error_deg": 0.004035549755510459,
+      "core_rot_deg": 1.0693048325376302,
+      "core_slip_mm": 0.25778544875639775,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     },
+     {
+      "tag": "t6",
+      "op": 10,
+      "commanded": "B2",
+      "executed": "B2",
+      "observed_move": "B2",
+      "turn_error_deg": 0.31858038053929505,
+      "core_rot_deg": 1.2400453674073093,
+      "core_slip_mm": 0.15017154107192965,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 4,
+    "n_turns_state_match": 4,
+    "final_state": {
+     "eq_full_sequence": false,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   },
+   {
+    "id": "D10/s28150",
+    "fault": null,
+    "safe_stop": {
+     "k": 5,
+     "op": 7,
+     "reason": "A7d: drop suspected",
+     "t": 148.13249999995307,
+     "state": "UNKNOWN"
+    },
+    "failure_reason": null,
+    "void": false,
+    "void_start": null,
+    "harness_exception": null,
+    "harness_error": null,
+    "missed_detections": [],
+    "state_label": "UNKNOWN",
+    "state_unchanged": false,
+    "state_valid_after": true,
+    "state_matches_expected": true,
+    "retries": 0,
+    "ops_completed": 7,
+    "n_ops": 24,
+    "handoffs_completed": 4,
+    "stop_after": 1000000,
+    "first_unsupported_t": null,
+    "unsupported_steps_total": 0,
+    "turns": [
+     {
+      "tag": "t4",
+      "op": 5,
+      "commanded": "B",
+      "executed": "B",
+      "observed_move": "B",
+      "turn_error_deg": -0.08351717984968587,
+      "core_rot_deg": 0.12636139134076393,
+      "core_slip_mm": 0.18374315204275207,
+      "jam_stop": null,
+      "R2_fired": null,
+      "fault": null,
+      "observed_state_eq_solved_plus_commanded_so_far": true,
+      "observed_state_problem": null,
+      "criteria_5.2_failures": []
+     }
+    ],
+    "n_turns": 1,
+    "n_turns_state_match": 1,
+    "final_state": {
+     "eq_full_sequence": false,
+     "eq_executed_turns": true,
+     "problem": null
+    }
+   }
+  ],
+  "summary": {
+   "n_records": 6,
+   "n_safe_stop": 4,
+   "n_fault_records": 0,
+   "n_harness_exception": 0,
+   "n_void": 0,
+   "turns": 24,
+   "turns_state_match": 24
+  }
+ },
+ "g_labels_turns_oracle_runtime_s": 0.0
+}
