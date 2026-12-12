@@ -143,3 +143,37 @@ earlier tours with `padA_z` 77, D26 singles 83) and 6 recorded drops (F5 29887/2
 - Records without `padA_z` (tour_dev, tour_dev2/3/4, pilot_tour) cannot fix the separation point for A-from-+x or
   -y releases, so those rows are excluded from the variant test.
 - Duplicated reruns are counted once.
+
+## Addendum: leads from the "changes" analysis checked (`lead3.py`)
+
+Lead: the two hard stops read about -1.9 N on B before separation, matching tour_dev2 29890 k5, whose defect was B's
+pad axis not restored after the carry.
+
+- FACT: B's pad axis was set correctly at s28148 k7 and s28150 k5 (pad normal [0.0042, 0.0104, 0.9999], identical
+  to four decimals to turn_pilot 28125/28127 and turn_dev4 29889 k5; other E_z cases within 0.06 of world z).
+  tour_dev2 has no pads record, so its defect can be neither confirmed nor excluded from data. J7 roll is not
+  recorded (needs a replay).
+- FACT, mean over the last 0.2 s before t_sep:
+
+| Case | B tared Fz | A pad forces (N) | B pad forces (N) | B pad imbalance |
+|---|---|---|---|---|
+| s28148 k7 (stop) | -2.03 N | 3.48, 2.99 | 20.73, 18.71 | 2.0 N |
+| s28150 k5 (stop) | -2.08 N | 3.16, 2.74 | 20.88, 18.81 | 2.1 N |
+| s28147 k13 (stop) | -0.91 N | 2.33, 2.43 | 20.14, 19.25 | 0.9 N |
+| tour_dev2 29890 k5 (defect run) | -1.51 N | 2.23, 1.96 | 20.89, 19.25 | 1.6 N |
+| tour_dev2 29889 k5 (defect run) | -1.27 N | - | - | - |
+| turn_pilot 28127 k5 | -1.10 N | 1.67, 1.25 | 20.49, 19.47 | 1.0 N |
+
+  Earlier clean E_z minimum: -1.10 N; other D10 E_z releases -0.90 to +0.76 N.
+- FACT: earlier in H4 the dip is just as deep in clean runs (turn_pilot 28125/28127 -2.42/-2.37 N, turn_dev4
+  29889 -2.38 N, c3 28129 -2.33 N). What differs is timing: in the two hard stops A's pads still press about 3 N
+  each at the 57.0 mm separation point, so the dip has not recovered when the window opens. The B pad imbalance is
+  the B-side view of A's upward push.
+- INFERENCE: tour_dev2 29890 k5 shares the mechanism (A's pads still loading the cube at separation, 2.2/2.0 N);
+  its offline mean of -0.016 N would also have fired. Its likely pad-axis defect is not needed to explain its signal.
+- Lead (4) (new carry context, IK branch Q2) not checked directly; consistent with the finding that stops are
+  separated by A's residual pad force at separation and, in D10, about 1 deg of cube yaw about A's approach axis.
+  Whether context or branch causes it needs the replay proposed above.
+
+Bottom line: the record supports a detector / separation-point issue on the A-from-above receive (E_z), not a wrong B
+pad axis or a mechanical fault.
