@@ -1,0 +1,110 @@
+{
+ "seed": 528145,
+ "gate_mm": null,
+ "fail": null,
+ "n_ops": 22,
+ "ops": [
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn"
+ ],
+ "continuity_violations": [],
+ "a_receive_mismatches": [],
+ "carry_first_steps": [
+  {
+   "op": 6,
+   "first_step_rad": 0.0505,
+   "wp0_dev_rad": 0.0
+  },
+  {
+   "op": 12,
+   "first_step_rad": 0.0784,
+   "wp0_dev_rad": 0.0
+  }
+ ],
+ "compile_s": 1091.3,
+ "new_sha256": "fee79336c0bca764d8ed6bb8af318d6e82f1e95d847b587ac675c82f30bcbef2",
+ "old_sha256": "6ad3bf89f04d043dcb739925aebaeade54525971a1c1117be3a4b691d58cd0f8",
+ "old_reserialises_to_its_bytes": true,
+ "old_ops": [
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn"
+ ],
+ "byte_identical_without_gate_keys": false,
+ "first_diff": "$.ops[14].plan.n_candidates: 88 != 72",
+ "op_diffs": [
+  {
+   "op": 14,
+   "kind": "a_receive",
+   "first_diff": "ops[14].plan.n_candidates: 88 != 72",
+   "q_grasp_minus_old_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}
