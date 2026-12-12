@@ -1,0 +1,106 @@
+{
+ "seed": 28149,
+ "phase": "C2_carry#3",
+ "t_start": 279.9105,
+ "t_end": 286.9005,
+ "A_speed_max_mps": 7.026,
+ "t_A_speed_max": 280.3605,
+ "A_path_len_mm": 3141.2,
+ "A_start_end_mm": 242.1,
+ "t_A_speed_gt_0p5": 279.9405,
+ "t_A_speed_gt_1p0": 279.9505,
+ "t_cin_shift_gt_1mm": 279.9855,
+ "t_cin_shift_gt_5mm": 280.0355,
+ "t_cin_shift_gt_50mm": 280.1955,
+ "cin_shift_max_mm": 5187.0,
+ "t_support0": 280.1855,
+ "support_min": 0,
+ "tipA_min_N": 0.0,
+ "t_apA_lt_50": 280.2205,
+ "t_apA_lt_10": 280.5405,
+ "apA_end": 4.37,
+ "apA_start": 55.83,
+ "trkB_max_mm_200Hz": 72.71,
+ "t_trkB_max": 280.4955,
+ "t_trkB_gt_5": 280.4405,
+ "fB_change_max_N": 352.56,
+ "t_fB_change_max": 280.4355,
+ "t_fB_change_gt_2": 280.4355,
+ "apB_min": 57.51,
+ "t_apB_min": 280.8305,
+ "core_end_world_mm": [
+  -4509.2,
+  1274.4,
+  28.5
+ ],
+ "core_start_world_mm": [
+  502.2,
+  1.0,
+  299.9
+ ]
+}
+t  279.910 vA  0.00 m/s  sup 1 fA  19.4  20.3  dcinA     0.0 mm  core [502.   1. 300.]  Abase [ 500. -171.  300.]  apA  55.8  trkB   2.8  |dfB|  0.13  apB  86.8  Bbody [7.295e+02 5.000e-01 3.987e+02]
+t  279.930 vA  0.25 m/s  sup 1 fA  19.4  18.3  dcinA     0.1 mm  core [502.  -1. 299.]  Abase [ 499. -173.  299.]  apA  55.8  trkB   2.9  |dfB|  0.21  apB  86.8  Bbody [7.295e+02 5.000e-01 3.988e+02]
+t  279.950 vA  1.10 m/s  sup 1 fA  20.5  20.1  dcinA     0.1 mm  core [500. -15. 291.]  Abase [ 494. -187.  296.]  apA  55.8  trkB   2.9  |dfB|  0.09  apB  86.8  Bbody [7.296e+02 5.000e-01 3.988e+02]
+t  279.970 vA  1.88 m/s  sup 1 fA  18.5  18.6  dcinA     0.4 mm  core [496. -45. 278.]  Abase [ 480. -216.  292.]  apA  55.8  trkB   2.9  |dfB|  0.16  apB  86.8  Bbody [7.296e+02 5.000e-01 3.989e+02]
+t  279.990 vA  2.57 m/s  sup 1 fA  15.7  16.3  dcinA     1.3 mm  core [487. -89. 263.]  Abase [ 459. -257.  289.]  apA  55.7  trkB   2.9  |dfB|  0.34  apB  86.8  Bbody [7.297e+02 4.000e-01 3.990e+02]
+t  280.010 vA  3.18 m/s  sup 1 fA  17.4  18.4  dcinA     2.7 mm  core [ 471. -145.  249.]  Abase [ 427. -307.  290.]  apA  55.5  trkB   2.9  |dfB|  0.16  apB  86.8  Bbody [7.297e+02 4.000e-01 3.991e+02]
+t  280.030 vA  3.70 m/s  sup 1 fA  14.3  15.8  dcinA     4.8 mm  core [ 445. -210.  239.]  Abase [ 383. -361.  299.]  apA  55.2  trkB   2.9  |dfB|  0.40  apB  86.8  Bbody [7.297e+02 4.000e-01 3.991e+02]
+t  280.050 vA  4.14 m/s  sup 1 fA   6.5   8.6  dcinA     7.5 mm  core [ 407. -281.  236.]  Abase [ 328. -415.  317.]  apA  54.9  trkB   2.9  |dfB|  0.08  apB  86.8  Bbody [7.297e+02 3.000e-01 3.992e+02]
+t  280.070 vA  4.52 m/s  sup 1 fA  19.0  21.2  dcinA    10.9 mm  core [ 355. -354.  245.]  Abase [ 261. -463.  346.]  apA  54.6  trkB   2.9  |dfB|  0.29  apB  86.8  Bbody [7.297e+02 3.000e-01 3.992e+02]
+t  280.090 vA  4.84 m/s  sup 1 fA  19.0  21.6  dcinA    14.9 mm  core [ 288. -421.  267.]  Abase [ 184. -499.  388.]  apA  54.2  trkB   2.8  |dfB|  0.21  apB  86.8  Bbody [7.296e+02 2.000e-01 3.993e+02]
+t  280.110 vA  5.11 m/s  sup 1 fA  20.7  23.5  dcinA    19.5 mm  core [ 210. -478.  304.]  Abase [ 102. -519.  442.]  apA  53.8  trkB   2.8  |dfB|  0.15  apB  86.8  Bbody [7.296e+02 1.000e-01 3.993e+02]
+t  280.130 vA  5.34 m/s  sup 1 fA  12.0  15.1  dcinA    25.1 mm  core [ 123. -519.  357.]  Abase [  20. -517.  507.]  apA  53.3  trkB   2.7  |dfB|  0.11  apB  86.8  Bbody [7.296e+02 1.000e-01 3.994e+02]
+t  280.150 vA  5.54 m/s  sup 1 fA  15.1  18.0  dcinA    30.6 mm  core [  31. -538.  423.]  Abase [ -59. -492.  578.]  apA  52.7  trkB   2.7  |dfB|  0.09  apB  86.8  Bbody [729.6  -0.  399.4]
+t  280.170 vA  5.72 m/s  sup 1 fA  17.3  20.1  dcinA    36.7 mm  core [ -62. -531.  500.]  Abase [-129. -442.  651.]  apA  52.1  trkB   2.6  |dfB|  0.25  apB  86.8  Bbody [ 7.295e+02 -1.000e-01  3.994e+02]
+t  280.190 vA  5.89 m/s  sup 0 fA   0.0   0.0  dcinA    46.9 mm  core [-150. -499.  583.]  Abase [-184. -368.  722.]  apA  51.4  trkB   2.6  |dfB|  0.21  apB  86.8  Bbody [ 7.295e+02 -1.000e-01  3.995e+02]
+t  280.210 vA  6.06 m/s  sup 0 fA   0.0   0.0  dcinA    84.0 mm  core [-237. -463.  663.]  Abase [-220. -272.  784.]  apA  50.4  trkB   2.6  |dfB|  0.19  apB  86.8  Bbody [ 7.295e+02 -2.000e-01  3.995e+02]
+t  280.230 vA  6.22 m/s  sup 0 fA   0.0   0.0  dcinA   153.6 mm  core [-325. -427.  739.]  Abase [-233. -161.  834.]  apA  49.2  trkB   2.5  |dfB|  0.11  apB  86.8  Bbody [ 7.295e+02 -2.000e-01  3.995e+02]
+t  280.250 vA  6.38 m/s  sup 0 fA   0.0   0.0  dcinA   254.8 mm  core [-412. -391.  812.]  Abase [-219.  -40.  866.]  apA  47.9  trkB   2.5  |dfB|  0.20  apB  86.8  Bbody [ 7.295e+02 -3.000e-01  3.995e+02]
+t  280.270 vA  6.53 m/s  sup 0 fA   0.0   0.0  dcinA   386.1 mm  core [-499. -355.  880.]  Abase [-177.   82.  877.]  apA  46.4  trkB   2.5  |dfB|  0.09  apB  86.8  Bbody [ 7.295e+02 -4.000e-01  3.996e+02]
+t  280.290 vA  6.66 m/s  sup 0 fA   0.0   0.0  dcinA   544.2 mm  core [-587. -319.  945.]  Abase [-108.  193.  865.]  apA  44.9  trkB   2.4  |dfB|  0.13  apB  86.8  Bbody [ 7.294e+02 -4.000e-01  3.996e+02]
+t  280.310 vA  6.78 m/s  sup 0 fA   0.0   0.0  dcinA   724.7 mm  core [-674. -283. 1005.]  Abase [-15. 284. 830.]  apA  43.2  trkB   2.4  |dfB|  0.15  apB  86.8  Bbody [ 7.294e+02 -5.000e-01  3.996e+02]
+t  280.330 vA  6.88 m/s  sup 0 fA   0.0   0.0  dcinA   921.6 mm  core [-762. -247. 1062.]  Abase [ 94. 343. 773.]  apA  41.2  trkB   2.4  |dfB|  0.06  apB  86.8  Bbody [ 7.294e+02 -5.000e-01  3.996e+02]
+t  280.350 vA  6.98 m/s  sup 0 fA   0.0   0.0  dcinA  1128.3 mm  core [-849. -211. 1115.]  Abase [210. 364. 701.]  apA  39.0  trkB   2.4  |dfB|  0.18  apB  86.8  Bbody [ 7.294e+02 -6.000e-01  3.997e+02]
+t  280.370 vA  6.82 m/s  sup 0 fA   0.0   0.0  dcinA  1335.5 mm  core [-936. -175. 1163.]  Abase [320. 343. 619.]  apA  36.6  trkB   2.4  |dfB|  0.10  apB  86.8  Bbody [ 7.294e+02 -6.000e-01  3.997e+02]
+t  280.390 vA  5.96 m/s  sup 0 fA   0.0   0.0  dcinA  1524.9 mm  core [-1024.  -139.  1208.]  Abase [405. 290. 543.]  apA  34.1  trkB   2.3  |dfB|  0.19  apB  86.8  Bbody [ 7.294e+02 -6.000e-01  3.997e+02]
+t  280.410 vA  4.99 m/s  sup 0 fA   0.0   0.0  dcinA  1691.1 mm  core [-1111.  -103.  1249.]  Abase [462. 224. 481.]  apA  31.3  trkB   2.3  |dfB|  0.12  apB  86.8  Bbody [ 7.294e+02 -7.000e-01  3.997e+02]
+t  280.430 vA  4.09 m/s  sup 0 fA   0.0   0.0  dcinA  1836.6 mm  core [-1198.   -67.  1286.]  Abase [495. 158. 433.]  apA  28.4  trkB   2.3  |dfB|  0.41  apB  86.8  Bbody [ 7.293e+02 -7.000e-01  3.997e+02]
+t  280.450 vA  2.40 m/s  sup 0 fA   0.0   0.0  dcinA  1957.1 mm  core [-1286.   -31.  1320.]  Abase [508. 111. 403.]  apA  25.4  trkB  26.1  |dfB| 248.93  apB  84.8  Bbody [738.4 -22.4 388. ]
+t  280.470 vA  1.95 m/s  sup 0 fA   0.0   0.0  dcinA  2066.4 mm  core [-1373.     5.  1349.]  Abase [513.  75. 383.]  apA  22.2  trkB  55.0  |dfB| 92.22  apB  83.2  Bbody [749.8 -47.1 378.3]
+t  280.490 vA  1.48 m/s  sup 0 fA   0.0   0.0  dcinA  2168.8 mm  core [-1461.    41.  1374.]  Abase [515.  45. 369.]  apA  18.8  trkB  71.2  |dfB| 94.37  apB  81.2  Bbody [756.9 -61.4 374.8]
+t  280.510 vA  1.79 m/s  sup 0 fA   0.0   0.0  dcinA  2270.4 mm  core [-1548.    78.  1396.]  Abase [515.  14. 357.]  apA  15.3  trkB  65.9  |dfB| 47.28  apB  79.2  Bbody [754.2 -58.2 379. ]
+t  280.530 vA  1.68 m/s  sup 0 fA   0.0   0.0  dcinA  2370.4 mm  core [-1635.   114.  1413.]  Abase [513. -19. 346.]  apA  11.5  trkB  41.3  |dfB|  9.39  apB  77.0  Bbody [741.8 -39.4 392.1]
+t  280.550 vA  1.42 m/s  sup 0 fA   0.0   0.0  dcinA  2466.6 mm  core [-1723.   150.  1427.]  Abase [510. -49. 339.]  apA   7.7  trkB  16.8  |dfB| 20.11  apB  74.5  Bbody [729.9 -16.3 406. ]
+t  280.570 vA  1.16 m/s  sup 0 fA   0.0   0.0  dcinA  2559.1 mm  core [-1810.   186.  1436.]  Abase [506. -73. 333.]  apA   4.2  trkB  17.2  |dfB| 27.67  apB  72.0  Bbody [722.9   2.9 414.9]
+t  280.590 vA  0.94 m/s  sup 0 fA   0.0   0.0  dcinA  2648.5 mm  core [-1898.   222.  1442.]  Abase [501. -92. 329.]  apA   4.1  trkB  24.6  |dfB| 22.22  apB  69.6  Bbody [720.7  14.1 416.8]
+t  280.610 vA  0.75 m/s  sup 0 fA   0.0   0.0  dcinA  2735.6 mm  core [-1985.   258.  1444.]  Abase [ 497. -108.  327.]  apA   4.6  trkB  24.5  |dfB| 13.06  apB  67.6  Bbody [721.8  17.6 413.4]
+t  280.630 vA  0.60 m/s  sup 0 fA   0.0   0.0  dcinA  2820.7 mm  core [-2072.   294.  1442.]  Abase [ 493. -120.  325.]  apA   5.3  trkB  19.6  |dfB|  4.34  apB  65.8  Bbody [724.4  15.9 407.6]
+t  280.650 vA  0.48 m/s  sup 0 fA   0.0   0.0  dcinA  2904.2 mm  core [-2160.   330.  1435.]  Abase [ 490. -130.  324.]  apA   5.9  trkB  13.9  |dfB|  5.44  apB  64.3  Bbody [727.   12.2 402.2]
+t  280.670 vA  0.38 m/s  sup 0 fA   0.0   0.0  dcinA  2986.5 mm  core [-2247.   366.  1425.]  Abase [ 487. -138.  323.]  apA   6.2  trkB  10.0  |dfB|  6.60  apB  63.0  Bbody [728.6   8.6 398.9]
+t  280.690 vA  0.31 m/s  sup 0 fA   0.0   0.0  dcinA  3067.8 mm  core [-2334.   402.  1411.]  Abase [ 484. -144.  323.]  apA   6.4  trkB   7.7  |dfB|  5.06  apB  61.7  Bbody [729.    6.1 397.9]
+t  280.710 vA  0.25 m/s  sup 0 fA   0.0   0.0  dcinA  3148.3 mm  core [-2422.   438.  1394.]  Abase [ 481. -148.  323.]  apA   6.3  trkB   6.3  |dfB|  2.34  apB  60.6  Bbody [728.6   4.8 398.6]
+t  280.730 vA  0.20 m/s  sup 0 fA   0.0   0.0  dcinA  3228.1 mm  core [-2509.   474.  1372.]  Abase [ 479. -152.  323.]  apA   6.1  trkB   5.8  |dfB|  0.73  apB  59.6  Bbody [727.7   4.3 400. ]
+t  280.750 vA  0.16 m/s  sup 0 fA   0.0   0.0  dcinA  3307.4 mm  core [-2597.   510.  1346.]  Abase [ 477. -155.  324.]  apA   5.7  trkB   6.0  |dfB|  1.72  apB  58.8  Bbody [726.8   4.2 401.2]
+t  280.770 vA  0.13 m/s  sup 0 fA   0.0   0.0  dcinA  3386.5 mm  core [-2684.   546.  1316.]  Abase [ 476. -158.  324.]  apA   5.2  trkB   6.3  |dfB|  1.78  apB  58.2  Bbody [726.3   4.  401.9]
+t  280.790 vA  0.11 m/s  sup 0 fA   0.0   0.0  dcinA  3465.3 mm  core [-2771.   582.  1283.]  Abase [ 474. -159.  324.]  apA   4.7  trkB   6.1  |dfB|  1.27  apB  57.8  Bbody [726.1   3.7 402. ]
+t  280.810 vA  0.09 m/s  sup 0 fA   0.0   0.0  dcinA  3544.2 mm  core [-2859.   618.  1245.]  Abase [ 473. -161.  325.]  apA   4.3  trkB   5.5  |dfB|  0.58  apB  57.6  Bbody [726.3   3.2 401.6]
+t  280.830 vA  0.08 m/s  sup 0 fA   0.0   0.0  dcinA  3623.1 mm  core [-2946.   654.  1204.]  Abase [ 472. -162.  325.]  apA   4.3  trkB   4.7  |dfB|  0.21  apB  57.5  Bbody [726.5   2.8 401. ]
+t  280.850 vA  0.07 m/s  sup 0 fA   0.0   0.0  dcinA  3702.3 mm  core [-3033.   690.  1159.]  Abase [ 471. -163.  326.]  apA   4.4  trkB   4.1  |dfB|  0.26  apB  57.6  Bbody [726.7   2.3 400.5]
+t  280.870 vA  0.07 m/s  sup 0 fA   0.0   0.0  dcinA  3781.9 mm  core [-3121.   726.  1109.]  Abase [ 470. -163.  326.]  apA   4.4  trkB   3.6  |dfB|  0.56  apB  57.8  Bbody [726.8   1.9 400.1]
+t  280.890 vA  0.06 m/s  sup 0 fA   0.0   0.0  dcinA  3861.9 mm  core [-3208.   762.  1056.]  Abase [ 468. -164.  327.]  apA   4.5  trkB   3.2  |dfB|  0.30  apB  58.2  Bbody [726.9   1.6 399.9]
+t  280.910 vA  0.06 m/s  sup 0 fA   0.0   0.0  dcinA  3942.6 mm  core [-3295.   799.   999.]  Abase [ 467. -164.  327.]  apA   4.5  trkB   3.0  |dfB|  0.14  apB  58.7  Bbody [726.9   1.4 399.8]
+t  280.930 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  4024.1 mm  core [-3383.   835.   938.]  Abase [ 467. -164.  328.]  apA   4.4  trkB   2.8  |dfB|  0.06  apB  59.4  Bbody [726.8   1.2 399.9]
+t  280.950 vA  0.04 m/s  sup 0 fA   0.0   0.0  dcinA  4106.5 mm  core [-3470.   871.   873.]  Abase [ 466. -164.  328.]  apA   4.4  trkB   2.6  |dfB|  0.26  apB  60.2  Bbody [726.8   0.9 399.9]
+t  280.970 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  4189.9 mm  core [-3558.   907.   804.]  Abase [ 465. -164.  329.]  apA   4.4  trkB   2.4  |dfB|  0.22  apB  61.2  Bbody [7.268e+02 7.000e-01 3.999e+02]
+t  280.990 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  4274.5 mm  core [-3645.   943.   732.]  Abase [ 464. -164.  329.]  apA   4.4  trkB   2.1  |dfB|  0.23  apB  62.4  Bbody [7.268e+02 4.000e-01 3.998e+02]
+t  281.010 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  4360.3 mm  core [-3732.   979.   655.]  Abase [ 463. -164.  330.]  apA   4.4  trkB   1.9  |dfB|  0.14  apB  63.7  Bbody [7.268e+02 2.000e-01 3.997e+02]
+t  281.030 vA  0.06 m/s  sup 0 fA   0.0   0.0  dcinA  4447.7 mm  core [-3820.  1015.   574.]  Abase [ 462. -164.  330.]  apA   4.4  trkB   1.6  |dfB|  0.15  apB  65.1  Bbody [726.8  -0.  399.7]
+t  281.050 vA  0.06 m/s  sup 0 fA   0.0   0.0  dcinA  4536.5 mm  core [-3907.  1051.   490.]  Abase [ 461. -164.  331.]  apA   4.4  trkB   1.4  |dfB|  0.22  apB  66.7  Bbody [ 7.268e+02 -2.000e-01  3.996e+02]
+t  281.070 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  4627.0 mm  core [-3995.  1087.   401.]  Abase [ 460. -163.  331.]  apA   4.4  trkB   1.3  |dfB|  0.09  apB  68.4  Bbody [ 7.268e+02 -4.000e-01  3.996e+02]
+t  281.090 vA  0.04 m/s  sup 0 fA   0.0   0.0  dcinA  4719.4 mm  core [-4082.  1123.   309.]  Abase [ 460. -163.  332.]  apA   4.4  trkB   1.1  |dfB|  0.15  apB  70.3  Bbody [ 7.268e+02 -6.000e-01  3.995e+02]
+t  281.110 vA  0.04 m/s  sup 0 fA   0.0   0.0  dcinA  4813.6 mm  core [-4169.  1159.   212.]  Abase [ 459. -163.  332.]  apA   4.4  trkB   1.0  |dfB|  0.12  apB  72.3  Bbody [726.9  -0.8 399.5]
+t  281.130 vA  0.04 m/s  sup 0 fA   0.0   0.0  dcinA  4909.9 mm  core [-4257.  1195.   112.]  Abase [ 458. -163.  333.]  apA   4.4  trkB   0.9  |dfB|  0.30  apB  74.4  Bbody [726.9  -0.9 399.5]
+t  281.150 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  5004.1 mm  core [-4341.  1228.    18.]  Abase [ 458. -162.  333.]  apA   4.4  trkB   0.9  |dfB|  0.13  apB  76.7  Bbody [726.9  -1.  399.5]
+t  281.170 vA  0.05 m/s  sup 0 fA   0.0   0.0  dcinA  5025.1 mm  core [-4362.  1234.    27.]  Abase [ 457. -162.  334.]  apA   4.4  trkB   0.8  |dfB|  0.14  apB  79.1  Bbody [726.9  -1.2 399.5]
+t  281.190 vA  0.06 m/s  sup 0 fA   0.0   0.0  dcinA  5036.2 mm  core [-4373.  1237.    43.]  Abase [ 456. -162.  334.]  apA   4.4  trkB   0.8  |dfB|  0.12  apB  81.7  Bbody [726.9  -1.3 399.5]

@@ -1,0 +1,41 @@
+{
+ "apA_band_mm": [
+  55.01,
+  56.51
+ ],
+ "s28149_c3": {
+  "t_carry_start": 279.9105,
+  "t_apA_out_of_band": 280.05049999683365,
+  "t_apA_lt_50": 280.2205,
+  "t_apA_lt_10": 280.5405,
+  "t_support_lost_trace": 280.1855,
+  "t_trkB_gt_5mm": 280.4405,
+  "t_fB_change_gt_2N": 280.4355,
+  "fB_change_max_N": 352.56,
+  "t_fB_change_max": 280.4355,
+  "trkB_max_mm": 72.71,
+  "t_trkB_max": 280.4955
+ },
+ "clean_21": {
+  "apA_min": {
+   "min": 55.598,
+   "max": 55.779,
+   "n": 21
+  },
+  "apA_max": {
+   "min": 55.662,
+   "max": 55.857,
+   "n": 21
+  },
+  "trkB_max": {
+   "min": 1.558,
+   "max": 3.255,
+   "n": 21
+  },
+  "fB_max": {
+   "min": 0.389,
+   "max": 0.503,
+   "n": 21
+  }
+ }
+}
