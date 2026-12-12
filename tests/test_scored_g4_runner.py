@@ -706,6 +706,168 @@ def test_free_memory_refusal(tmp_path):
         _ex(out, doc, root, mem_available=lambda: 0.9)
 
 
+# ---- low memory before a tour: wait, then interrupt (P-186 (3), brief #3 a) ----------------------------------------------
+class _MemSim:
+    """Scripted MemAvailable reader, run log and fake monotonic clock. Until the run log shows the "start k:" line (the
+    start check and the STARTS line) every reading is `start_gb`; after it, readings come from `script`, one per call,
+    then `after_gb`. sleep() only advances the clock."""
+
+    def __init__(self, script, start_gb=64.0, after_gb=64.0, started=False):
+        self.script, self.start_gb, self.after_gb, self.started = list(script), start_gb, after_gb, started
+        self.t, self.sleeps, self.lines, self.reads = 0.0, [], [], 0
+
+    def mem(self):
+        if not self.started:
+            return self.start_gb
+        self.reads += 1
+        return self.script.pop(0) if self.script else self.after_gb
+
+    def log(self, s):
+        self.lines.append(s)
+        if s.startswith("start "):
+            self.started = True
+
+    def sleep(self, s):
+        self.sleeps.append(s)
+        self.t += s
+
+    def clock(self):
+        return self.t
+
+    def waits(self):
+        return [x for x in self.lines if x.startswith("MEMWAIT")]
+
+    def kw(self):
+        return {"mem_available": self.mem, "log": self.log, "sleep": self.sleep, "clock": self.clock}
+
+
+def _exm(out, doc, root, sim, executor=None, **kw):
+    kw.setdefault("find_workers", lambda out: [])
+    kw.setdefault("in_process", True)
+    return R.execute(out, doc, "abc", ENV, "abc", executor=executor or make_exec(), arts=_arts(root, doc),
+                     check_git=False, **sim.kw(), **kw)
+
+
+def _rec(out, tid, exp="SMOKE"):
+    return json.loads(R.record_path(out, (exp, tid)).read_text())
+
+
+def test_mem_wait_constants_and_defaults():
+    import inspect
+    assert R.MEM_POLL_S == 60.0 and R.MEM_WAIT_MAX_S == 6 * 3600.0
+    ex, wf = inspect.signature(R.execute).parameters, inspect.signature(R.wait_for_memory).parameters
+    assert ex["mem_poll_s"].default == wf["poll_s"].default == 60.0
+    assert ex["mem_wait_max_s"].default == wf["max_s"].default == 21600.0
+    assert ex["mem_available"].default is wf["mem_available"].default is R.mem_available_gb   # the start check's reader
+
+
+def test_no_wait_when_memory_is_ample(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([])
+    assert _exm(out, doc, root, sim) == 3
+    assert sim.sleeps == [] and sim.waits() == [] and sim.reads == 3     # one reading before each tour, nothing else
+    assert all(_rec(out, t["tid"])["mem_wait"] is None for t in doc["trials"])
+    assert len(R.read_lines(out / R.STARTS)) == 1
+    assert _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_recovers_after_polls(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([0.5, 0.6, 0.7, 1.5])          # tour 1: three readings below 1.0 GB, the fourth above; tour 2: ample
+    ex = make_exec()
+    assert _exm(out, doc, root, sim, ex) == 2 and ex.calls["n"] == 2
+    assert sim.sleeps == [60.0] * 3
+    w = sim.waits()
+    assert len(w) == 4 and all(x.startswith(f"MEMWAIT SMOKE/tour_s1 poll {i + 1}: ") for i, x in enumerate(w))
+    assert all("min_free_mem_gb 1.0 GB" in x for x in w)
+    assert [x.rsplit("-> ", 1)[1] for x in w] == ["wait 60 s"] * 3 + ["continue"]
+    assert "free 0.50 GB" in w[0] and "free 1.50 GB, min_free_mem_gb 1.0 GB, waited 180 s of max 21600 s" in w[3]
+    assert sim.lines.index(w[-1]) < next(i for i, x in enumerate(sim.lines) if x.startswith("RECORD SMOKE/tour_s1"))
+    mw = _rec(out, "tour_s1")["mem_wait"]
+    assert (mw["threshold_gb"], mw["waited_s"], mw["poll_s"], mw["max_s"]) == (1.0, 180.0, 60.0, 21600.0)
+    assert [(p["free_gb"], p["waited_s"]) for p in mw["polls"]] == [(0.5, 0), (0.6, 60), (0.7, 120), (1.5, 180)]
+    for p, line in zip(mw["polls"], w):
+        assert datetime.fromisoformat(p["time"]).tzinfo is not None and f": {p['time']} free " in line
+    assert _rec(out, "tour_s2")["mem_wait"] is None
+    assert len(R.read_lines(out / R.STARTS)) == 1                    # a recovered wait uses no start
+    assert _integrity(out, raw, root)[0] is None
+
+
+@pytest.mark.parametrize("max_s, sleeps", [(300.0, [60.0] * 5), (150.0, [60.0, 60.0, 30.0])])
+def test_mem_wait_timeout_interrupts_and_uses_a_start(tmp_path, max_s, sleeps):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([], after_gb=0.5)
+    ex = make_exec()
+    msg = (rf"low memory before tour SMOKE/tour_s1: free 0\.50 GB < min_free_mem_gb 1\.0 GB after waiting "
+           rf"{max_s:.0f} s \({len(sleeps) + 1} readings, every 60 s, max {max_s:.0f} s; §7\.3, P-186 \(3\)\)")
+    with pytest.raises(R.Interrupted, match=msg):
+        _exm(out, doc, root, sim, ex, mem_wait_max_s=max_s)
+    assert sim.sleeps == sleeps and sum(sim.sleeps) == max_s and ex.calls["n"] == 0
+    w = sim.waits()
+    assert len(w) == len(sleeps) + 1 and w[-1].endswith("-> interrupt")
+    assert all(x.endswith("-> wait 60 s") for x in w[:-2])
+    assert not R.read_lines(out / R.LEDGER) and not any(out.glob("SMOKE/*"))
+    assert len(R.read_lines(out / R.STARTS)) == 1                    # the start is logged, so it counts (§7.3)
+    assert _integrity(out, raw, root)[0] == "INCOMPLETE"
+    assert _ex(out, doc, root) == 2                                  # resumed when memory is free
+    assert len(R.read_lines(out / R.STARTS)) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_timeout_on_a_later_tour_keeps_earlier_records(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0], after_gb=0.2)
+    with pytest.raises(R.Interrupted, match="low memory before tour SMOKE/tour_s2"):
+        _exm(out, doc, root, sim, mem_wait_max_s=120.0)
+    assert [x["tid"] for x in R.read_lines(out / R.LEDGER)] == ["tour_s1"]
+    assert _rec(out, "tour_s1")["mem_wait"] is None
+    with pytest.raises(SystemExit, match="memory available < min_free_mem_gb"):   # still low: the resume is refused
+        _ex(out, doc, root, mem_available=lambda: 0.2)                       # (exit 2, no start used)
+    assert len(R.read_lines(out / R.STARTS)) == 1
+    assert _ex(out, doc, root) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_threshold_is_the_config_value(tmp_path):
+    cfg = {"min_free_mem_gb": 4.0}
+    sim = _MemSim([4.0], started=True)                               # equal to the threshold: enough, as at the start
+    assert R.wait_for_memory(cfg, "X/t", **sim.kw()) is None and sim.lines == [] and sim.sleeps == []
+    sim = _MemSim([3.99, 4.0], started=True)
+    mw = R.wait_for_memory(cfg, "X/t", now=lambda: "T", **sim.kw())
+    assert mw["threshold_gb"] == 4.0 and [p["free_gb"] for p in mw["polls"]] == [3.99, 4.0]
+    assert sim.lines == ["MEMWAIT X/t poll 1: T free 3.99 GB, min_free_mem_gb 4.0 GB, waited 0 s of max 21600 s "
+                         "-> wait 60 s",
+                         "MEMWAIT X/t poll 2: T free 4.00 GB, min_free_mem_gb 4.0 GB, waited 60 s of max 21600 s "
+                         "-> continue"]
+    sim = _MemSim([None, 5.0], started=True)                         # unreadable counts as low, as at the start
+    mw = R.wait_for_memory(cfg, "X/t", poll_s=7.0, **sim.kw())
+    assert "free unreadable" in sim.lines[0] and sim.sleeps == [7.0] and mw["waited_s"] == 7.0
+    # in a run, the threshold is the trial file's config min_free_mem_gb, the same value the start check uses
+    root, raw, doc = _setup(tmp_path, n=1, cfg={**CFG, "min_free_mem_gb": 3.0})
+    out = tmp_path / "results"
+    sim = _MemSim([2.9, 3.0], start_gb=3.0)
+    assert _exm(out, doc, root, sim) == 1
+    assert len(sim.waits()) == 2 and all("min_free_mem_gb 3.0 GB" in x for x in sim.waits())
+    assert _rec(out, "tour_s1")["mem_wait"]["threshold_gb"] == 3.0
+    with pytest.raises(SystemExit, match="2.90 GB memory available < min_free_mem_gb 3.0 GB"):
+        _ex(tmp_path / "results2", doc, root, mem_available=lambda: 2.9)
+
+
+def test_mem_wait_with_spawned_workers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([0.5, 0.5, 2.0])
+    assert _exm(out, doc, root, sim, SpawnExec, in_process=False) == 2
+    recs = [_rec(out, t["tid"]) for t in doc["trials"]]
+    assert len({r["worker_pid"] for r in recs}) == 2 and os.getpid() not in {r["worker_pid"] for r in recs}
+    assert len(recs[0]["mem_wait"]["polls"]) == 3 and recs[1]["mem_wait"] is None
+    assert sim.sleeps == [60.0, 60.0] and len(sim.waits()) == 3
+    assert R.RUNNER_ENV not in os.environ
+    assert _integrity(out, raw, root)[0] is None
+
+
 def test_first_start_refuses_nonempty_folder(tmp_path):
     root, raw, doc = _setup(tmp_path, n=1)
     out = tmp_path / "results"

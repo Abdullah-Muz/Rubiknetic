@@ -22,8 +22,13 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     line are reconciled; anything else that a verdict would count as INVALID stops the resume; every start logs the
     records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
-  * the runner refuses to start with less free memory (MemAvailable) than the config's min_free_mem_gb (§7.3; a
-    required value, not set here: it is to be measured before the freeze, §10 item 6);
+  * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
+    (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value, not set here: it is to be measured
+    before the freeze, §10 item 6). Before each tour (each submission to a worker) the parent checks again (P-186 (3),
+    brief #3 a): below the threshold it waits, re-reading every MEM_POLL_S = 60 s and logging one MEMWAIT line per
+    reading (time, free GB, threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory
+    recovers the tour starts and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the
+    start is already logged, so it counts against MAX_STARTS) and no record is written for that tour;
   * location check: no path in a OneDrive folder; the rubiknetic package from this repository.
 
 TRIALS FILE (JSON):
@@ -55,7 +60,8 @@ import signal
 import sys
 import time
 import traceback
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor
+from concurrent.futures import wait as futures_wait
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -123,6 +129,8 @@ FROZEN_PATHS = [
 ]
 MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
 LOAD_ATTEMPTS = 3                                    # §7.3: load errors retried at most 3 times
+MEM_POLL_S = 60.0                                    # P-186 (3): low memory before a tour: re-read every 60 s,
+MEM_WAIT_MAX_S = 6 * 3600.0                          # for at most 6 h, then interrupt (exit 3)
 TAXONOMY = ("ILLEGAL_CUBE_STATE", "WRONG_LAYER_TURN", "INCOMPLETE_FACE_TURN", "CUBIE_DETACHED", "CUBIE_PENETRATION",
             "CONSTRAINT_IMPULSE", "CONTACT_SLIP", "EXCESS_FORCE", "ROBOT_COLLISION", "UNREACHABLE_GRASP",
             "HANDOFF_FAILURE", "CAMERA_AMBIGUOUS", "STATE_ESTIMATION_ERROR", "PLANNER_FAILURE", "POLICY_FAILURE",
@@ -469,7 +477,8 @@ def run_job(j: dict, executor=SeqTourExecutor) -> tuple[tuple, dict, dict]:
         arrays = {}
     rec.update(meta)
     rec.update({"loadavg_start": load0, "free_mem_gb_start": free0, "peak_rss_mb": peak_rss_mb(),
-                "load_retries": retries, "wall_s": time.perf_counter() - t0})
+                "load_retries": retries, "wall_s": time.perf_counter() - t0,
+                "mem_wait": j.get("mem_wait")})          # the parent's low-memory wait before this tour (None: none)
     return key_of(j), rec, arrays
 
 
@@ -792,13 +801,52 @@ def memory_problems(cfg: dict, free_gb: float | None) -> list[str]:
     return []
 
 
+def wait_for_memory(cfg: dict, label: str, *, mem_available=mem_available_gb, log=print, poll_s: float = MEM_POLL_S,
+                    max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, now=None) -> dict | None:
+    """P-186 (3) (brief #3 a), called by the parent before each tour. Free memory (the same reader and the same
+    config min_free_mem_gb as the start check, memory_problems) at or above the threshold: returns None at once, no
+    log line. Below it (or unreadable): waits, re-reading every `poll_s` s and logging one MEMWAIT line per reading,
+    for at most `max_s` s in total; on recovery returns the wait {threshold_gb, waited_s, polls: [{time, free_gb,
+    waited_s}]} (stored in the tour's record as mem_wait); otherwise raises Interrupted. `sleep`, `clock` (monotonic
+    seconds) and `now` (UTC time string) are injectable for tests."""
+    sleep = sleep or time.sleep
+    clock = clock or time.monotonic
+    now = now or _now
+    need = cfg["min_free_mem_gb"]
+    free = mem_available()
+    if not memory_problems(cfg, free):
+        return None
+    t0 = clock()
+    polls: list[dict] = []
+    while True:
+        waited = clock() - t0
+        ok = not memory_problems(cfg, free)
+        stamp = now()
+        polls.append({"time": stamp, "free_gb": free, "waited_s": round(waited, 3)})
+        act = "continue" if ok else ("interrupt" if waited >= max_s else f"wait {min(poll_s, max_s - waited):g} s")
+        free_s = "unreadable" if free is None else f"{free:.2f} GB"
+        log(f"MEMWAIT {label} poll {len(polls)}: {stamp} free {free_s}, min_free_mem_gb {need} GB, waited "
+            f"{waited:.0f} s of max {max_s:.0f} s -> {act}")
+        if ok:
+            return {"threshold_gb": need, "waited_s": round(waited, 3), "poll_s": poll_s, "max_s": max_s,
+                    "polls": polls}
+        if waited >= max_s:
+            raise Interrupted(f"low memory before tour {label}: free {free_s} < min_free_mem_gb {need} GB after "
+                              f"waiting {waited:.0f} s ({len(polls)} readings, every {poll_s:g} s, max {max_s:.0f} s; "
+                              "§7.3, P-186 (3)); no record written for this tour")
+        sleep(min(poll_s, max_s - waited))
+        free = mem_available()
+
+
 def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor=SeqTourExecutor,
             n_workers: int | None = None, arts: dict | None = None, check_git: bool = True, log=print,
             stop_after: int | None = None, stop_point: str | None = None, kill=None, in_process: bool = False,
-            mem_available=mem_available_gb, find_workers=leftover_workers) -> int:
+            mem_available=mem_available_gb, find_workers=leftover_workers, mem_poll_s: float = MEM_POLL_S,
+            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None) -> int:
     """Runs (or resumes) the trial list `doc` (from load_trials) into `out`. Returns the number of records written by
     this start. `in_process` (unit tests only) calls the executor in this process; real tours always use spawned
-    workers."""
+    workers. Free memory is checked at the start (refusal) and before each tour (wait_for_memory; `mem_poll_s`,
+    `mem_wait_max_s`, `sleep`, `clock` are for tests)."""
     cfg = doc["config"]
     probs = config_problems(cfg) + memory_problems(cfg, mem_available())
     if probs:
@@ -858,29 +906,43 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         if stop_after is not None and written >= stop_after:
             raise Interrupted(f"stopped after {written} records (--stop-after)")
 
+    def _mem_ready(j):
+        """P-186 (3): waits (logged) while free memory is below the threshold; raises Interrupted after the cap."""
+        mw = wait_for_memory(cfg, f"{j['exp']}/{j['tid']}", mem_available=mem_available, log=log, poll_s=mem_poll_s,
+                             max_s=mem_wait_max_s, sleep=sleep, clock=clock)
+        return {**j, "mem_wait": mw}
+
     if in_process:
         for j in todo:
+            j = _mem_ready(j)
             try:
                 key, rec, arrays = run_job(j, executor)
             except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
                 raise Interrupted(f"{type(e).__name__}: {e}") from e
             _write(key, rec, arrays)
         return written
-    workers = n_workers or cfg.get("workers", 1)
+    workers = max(1, n_workers or cfg.get("workers", 1))
     old = os.environ.get(RUNNER_ENV)
     os.environ[RUNNER_ENV] = str(out.resolve())                   # inherited by the spawned workers only
-    ex = ProcessPoolExecutor(max_workers=max(1, workers), mp_context=multiprocessing.get_context("spawn"),
+    ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              max_tasks_per_child=1)               # §7.3: one tour per spawned process, always
     try:
-        futs = [ex.submit(run_job, j, executor) for j in todo]
-        for fut in as_completed(futs):
-            try:
-                key, rec, arrays = fut.result()
-            except BaseException as e:  # noqa: BLE001  (BrokenProcessPool, MemoryError, OSError)
-                if isinstance(e, (KeyboardInterrupt, SystemExit)):
-                    raise
-                raise Interrupted(f"{type(e).__name__}: {e}") from e
-            _write(key, rec, arrays)
+        # Tours are submitted one at a time, at most `workers` in flight, each after the memory check (P-186 (3)).
+        # With one worker (P-183 D11) no tour is in flight while the parent waits. With more, results of tours in
+        # flight are written after the wait ends; on a wait timeout they are lost and rerun at the resume.
+        queue, pending = list(todo), set()
+        while queue or pending:
+            while queue and len(pending) < workers:
+                pending.add(ex.submit(run_job, _mem_ready(queue.pop(0)), executor))
+            done, pending = futures_wait(pending, return_when=FIRST_COMPLETED)
+            for fut in done:
+                try:
+                    key, rec, arrays = fut.result()
+                except BaseException as e:  # noqa: BLE001  (BrokenProcessPool, MemoryError, OSError)
+                    if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                        raise
+                    raise Interrupted(f"{type(e).__name__}: {e}") from e
+                _write(key, rec, arrays)
     finally:
         ex.shutdown(wait=True, cancel_futures=True)
         if old is None:
