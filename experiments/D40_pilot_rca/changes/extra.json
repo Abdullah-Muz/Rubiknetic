@@ -1,0 +1,134 @@
+{
+ "carries": {
+  "p97:n-y:y+z > p97:n+z:y-y br0/1": {
+   "earlier_rate": [
+    23,
+    0
+   ],
+   "earlier_rerun": [
+    3,
+    0
+   ],
+   "earlier_fault": [
+    2,
+    0
+   ],
+   "pilot": [
+    6,
+    0
+   ]
+  },
+  "p97:n-x:y+y > p97:n+y:y+z br0/1": {
+   "earlier_rate": [
+    1,
+    0
+   ],
+   "earlier_fault": [
+    9,
+    0
+   ],
+   "pilot": [
+    3,
+    0
+   ]
+  },
+  "p97:n-y:y+z > p97:n-x:y+y br0/1": {
+   "earlier_rate": [
+    4,
+    0
+   ],
+   "earlier_rerun": [
+    4,
+    0
+   ],
+   "earlier_fault": [
+    8,
+    0
+   ],
+   "pilot": [
+    11,
+    1
+   ]
+  },
+  "p97:n+y:y+z > p97:n-x:y+y br0/1": {
+   "earlier_rate": [
+    1,
+    0
+   ],
+   "earlier_fault": [
+    7,
+    0
+   ]
+  },
+  "p97:n-x:y+y > p97:n+z:y-y br0/2": {
+   "earlier_rate": [
+    2,
+    0
+   ],
+   "earlier_fault": [
+    3,
+    0
+   ],
+   "pilot": [
+    1,
+    0
+   ]
+  },
+  "p97:n-x:y+y > p97:n+z:y-y br0/1": {
+   "pilot": [
+    1,
+    0
+   ]
+  }
+ },
+ "E_z_rank_sum": {
+  "label": "POST-HOC exact permutation test (one-sided: pilot lower); earlier = rate/rerun records deduplicated by seed/hold/k/context",
+  "earlier_n": 17,
+  "earlier_sorted": [
+   0.216,
+   0.258,
+   0.279,
+   0.334,
+   0.551,
+   0.571,
+   0.611,
+   0.711,
+   0.784,
+   0.814,
+   0.825,
+   0.826,
+   0.837,
+   0.886,
+   0.914,
+   1.001,
+   1.082
+  ],
+  "pilot_n": 8,
+  "pilot_sorted": [
+   -0.648,
+   -0.617,
+   0.064,
+   0.271,
+   0.34,
+   0.599,
+   0.87,
+   0.872
+  ],
+  "p_one_sided": 0.042905947345306616,
+  "below_0p11": [
+   0,
+   3
+  ]
+ },
+ "E_z_fisher_below_0p11": {
+  "pilot": [
+   3,
+   8
+  ],
+  "earlier": [
+   0,
+   17
+  ],
+  "p_one_sided": 0.02434782608695652
+ }
+}
