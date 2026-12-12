@@ -78,7 +78,7 @@ def test_registered_rules_are_the_p187_decisions():
     assert SL.RERUN_SEEDS == [33000, 33001]
     assert SL.D6_COUNT_SOURCE == "manifest"                                                    # N-R3-8 a
     assert SL.SKIPPED_DRAW_REASONS == {"not_plannable": "excluded", "compile_failure": "compile_failure",
-                                       "no_eligible_fault_op": "separate"}    # #13 a: counted; sub-count OPEN X-1
+                                       "no_eligible_fault_op": "excluded"}    # #13 a counted; P-188 X-1 a
     assert SL.undecided() == [] and SL.rule_value_problems(RULES) == []
     # the sub-blocks hold exactly each block's size; fault sub-blocks follow the §4 order TF1..TF5
     for b, f in SL.SCORED_EXP_FAULT.items():
@@ -214,11 +214,10 @@ def test_r8_d6_stop_rule(lst):
     assert _has(_probs(root, d), "R8: 2 of 32 draws", "does not freeze (P-183 D6, P-187 #13 a)")    # 6.25 % > 5 %
     d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # #13 a: counted too
     assert _has(_probs(root, d), "R8: 2 of 32 draws")
-    assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 1, "compile_failures": 0,
-                                                       "separate": {"no_eligible_fault_op": 1}, "d6_total": 2,
+    assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 2, "compile_failures": 0,
+                                                       "separate": {}, "d6_total": 2,
                                                        "not_counted": 0, "unknown_reasons": []}
-    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (1 excluded, 0 compile failures, 1 "
-                                 "no_eligible_fault_op; 6.")
+    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures; 6.")
     d["trials"][1]["r"] = 0
     d["skipped_draws"] = d["skipped_draws"][:1]
     assert _probs(root, d) == []                                                         # 1 / 31 = 3.2 %
@@ -280,8 +279,8 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
     t.update(plan=_plan(root, "seq_33504_1"), r=1, draw_seed=33504 + 500000 + 1000)
     d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "draw_seed": 33504 + 500000}]
     assert _probs(root, d) == []
-    assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 0, "compile_failures": 0,
-                                                "separate": {"no_eligible_fault_op": 1}, "d6_total": 1,
+    assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 1, "compile_failures": 0,
+                                                "separate": {}, "d6_total": 1,
                                                 "not_counted": 0, "unknown_reasons": []}
 
 
@@ -353,15 +352,15 @@ def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
         p, c = V.pending_inputs("scored", rules, None, manifest, [], [], excluded, compile_failures)
         return p.get("plan_counts"), c
     p, c = pend()                                                     # no flags: derived from the manifest
-    assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (1, 1, "manifest")
-    assert c["separate"] == {"no_eligible_fault_op": 1} and c["d6_total"] == 3      # X-1: its own count
+    assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (2, 1, "manifest")
+    assert c["separate"] == {} and c["d6_total"] == 3                 # P-188 X-1 a: no_eligible_fault_op is excluded
     assert c["cross_check"] is None
-    p, c = pend(1, 1)                                                 # flags agree
+    p, c = pend(2, 1)                                                 # flags agree
     assert p is None and c["cross_check"] is True and "note" not in c
-    p, c = pend(2, 1)                                                 # flags differ: reported, counts stay derived
-    assert "cross-check failed" in p and (c["excluded"], c["compile_failures"]) == (1, 1) and c["cross_check"] is False
-    p, c = pend(1, None)                                              # one flag only
-    assert "cross-check incomplete" in p and (c["excluded"], c["compile_failures"]) == (1, 1)
+    p, c = pend(1, 1)                                                 # flags differ: reported, counts stay derived
+    assert "cross-check failed" in p and (c["excluded"], c["compile_failures"]) == (2, 1) and c["cross_check"] is False
+    p, c = pend(2, None)                                              # one flag only
+    assert "cross-check incomplete" in p and (c["excluded"], c["compile_failures"]) == (2, 1)
     bad = {"skipped_draws": man["skipped_draws"] + [{"seed": 1, "r": 0, "reason": "too_hard"}]}
     p, c = pend(3, 1, manifest=bad)                                   # typed counts are never used instead
     assert "reasons outside the vocabulary" in p and (c["excluded"], c["compile_failures"]) == (None, None)

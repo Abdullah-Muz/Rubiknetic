@@ -97,9 +97,8 @@ SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "exclu
                                # sub-count) or None (listed, not counted). The three reasons are P-187 N-R3-8 a's
     "not_plannable": "excluded",           # Rev3 R3-12: not_plannable (excluded)
     "compile_failure": "compile_failure",  # Rev3 R3-12: compile_failure (PLANNER_FAILURE)
-    "no_eligible_fault_op": "separate",    # P-187 #13 a, Rev3 R3-11: "counted toward D6's 5 %". Which D6 sub-count
-                                           # (excluded / compile failures) it belongs to is OPEN (PREREG_REV3_CANDIDATE
-                                           # X-1): not chosen here, so it is its own count in the 5 % total
+    "no_eligible_fault_op": "excluded",    # P-187 #13 a (counted toward D6's 5 %); P-188 X-1 a: in the "excluded"
+                                           # count; the reason stays listed with each skipped draw
 }
 
 UNDECIDED = {                  # rule parameter -> the decision it waits for
