@@ -61,6 +61,49 @@ JLIM = 2 * np.pi - 0.01                                           # xArm7 J1/J3/
 BRANCH_TOL = 0.2                                                 # rad; end postures closer than this are one branch
 MAX_ALTS = 4
 
+# P-188 G-1 c (D35 7528df2 §6): a carry branch whose minimum static robot-stand clearance along its path is below this
+# is rejected by Compiler.carry. Carries only; measured WITHOUT the finger-mesh hulls (visual-only in the simulation),
+# exactly as D35: D33 precheck.stand_sweep (D33 StandScene = D22 static scene + the simulation's dropped stand box; A
+# closed with the cube attached, joint-linear STEP_RAD samples between the 37 carry waypoints; B at b_away), both hold
+# depths, value = min over depths of min(A no hull, B) (D35 stand_clear.m_carry + analyze robot_nh).
+CARRY_STAND_GATE_MM = 10.0
+D33 = HERE.parents[0] / "D33_edge_precheck"
+
+
+def _precheck():
+    """D33 precheck (StandScene, stand_sweep), imported on first use: it imports this module itself."""
+    if str(D33) not in sys.path:
+        sys.path.insert(0, str(D33))
+    import precheck as PC
+    return PC
+
+
+def carry_stand_clear_m(ss: dict) -> float:
+    """D35's carry measure from a D33 stand_sweep result {depth: {...}}: min over depths of min(A without hulls, B)."""
+    return float(min(min(v["robot_stand_A_no_hull_m"], v["robot_stand_B_m"]) for v in ss.values()))
+
+
+def select_carry(res: list, stand_gate_mm: float | None):
+    """(chosen, alts, fail) from Compiler.carry's candidates. Without the gate this is the original selection: IK ok and
+    max step < 0.5 rad, best clear_m first, chosen if >= CARRY_MIN_CLEAR. With the gate, a branch that passes those
+    must also have stand_clear_no_hull_m >= stand_gate_mm / 1000 (P-188 G-1 c); alts are the branches passing both."""
+    ok = sorted([r for r in res if r.get("ik") and r["max_step_rad"] < 0.5], key=lambda r: -r["clear_m"])
+    clear = [r for r in ok if r["clear_m"] >= TP.CARRY_MIN_CLEAR]
+    if stand_gate_mm is None:
+        passing = clear
+    else:
+        passing = [r for r in clear if r["stand_clear_no_hull_m"] >= stand_gate_mm / 1e3]
+    chosen = passing[0] if passing else None
+    if chosen is not None:
+        fail = None
+    elif clear:
+        best = max(r["stand_clear_no_hull_m"] for r in clear)
+        fail = (f"no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch {best * 1e3:.2f} mm "
+                f"< {stand_gate_mm:.1f} mm)")
+    else:
+        fail = "no carry above CARRY_MIN_CLEAR"
+    return chosen, _branches(passing, "q_end"), fail
+
 
 def _branches(passing, qkey):
     """Passing candidates (best first) reduced to one per distinct end posture (IK branch); A's later steps depend
@@ -73,7 +116,9 @@ def _branches(passing, qkey):
 
 
 class Compiler:
-    def __init__(self):
+    def __init__(self, stand_gate_mm: float | None = CARRY_STAND_GATE_MM):
+        self.stand_gate_mm = stand_gate_mm           # P-188 G-1 c; None: no stand gate (the pre-P-188 compiler)
+        self._stand_scene = None                     # D33 StandScene, built on the first gated carry
         self.G = RC.geometry(L, HC)
         self.grasps = {g["id"]: g for g in RC.world_grasps(self.G)}
         self.mA, self.dA = RC.arm_model("A")
@@ -301,13 +346,28 @@ class Compiler:
                         "per_class": {c: float(v) for c, v in best.items()}, "max_step_rad": jump,
                         "margin_end_deg": RC.margin_deg(mA, qs[-1]), "waypoints": [x.tolist() for x in qs],
                         "q_end": qs[-1].tolist()})
-        ok = sorted([r for r in res if r.get("ik") and r["max_step_rad"] < 0.5], key=lambda r: -r["clear_m"])
-        chosen = ok[0] if ok and ok[0]["clear_m"] >= TP.CARRY_MIN_CLEAR else None
-        alts = _branches([r for r in ok if r["clear_m"] >= TP.CARRY_MIN_CLEAR], "q_end")
+        for r in res:                                 # P-188 G-1 c: the stand clearance of every branch the gate sees
+            if r.get("ik") and r["max_step_rad"] < 0.5 and r["clear_m"] >= TP.CARRY_MIN_CLEAR \
+                    and self.stand_gate_mm is not None:
+                r["stand_clear_no_hull_m"], r["stand_per_depth"] = self.carry_stand_clear(np.array(r["waypoints"]))
+        chosen, alts, fail = select_carry(res, self.stand_gate_mm)
         return {"from": gid_from, "to": gid_to, "Qc": Qc.tolist(), "alts": alts,
-                "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1],
+                "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1], "stand_gate_mm": self.stand_gate_mm,
                 "candidates": [{k: v for k, v in r.items() if k != "waypoints"} for r in res], "chosen": chosen,
-                "fail": None if chosen else "no carry above CARRY_MIN_CLEAR"}
+                "fail": fail}
+
+    def carry_stand_clear(self, waypoints):
+        """(D35 no-hull robot-stand clearance in m, per-depth summary) of a carry path: D33 precheck.stand_sweep in
+        D33's StandScene (unchanged code, as D35 stand_clear.m_carry), reduced by carry_stand_clear_m."""
+        PC = _precheck()
+        if self._stand_scene is None:
+            self._stand_scene = PC.StandScene(self.G, "p97", "c1")
+            self._stand_scene.set_cube("full")
+        ss = PC.stand_sweep(self, self._stand_scene, np.asarray(waypoints, float))
+        per = {k: {"A_no_hull_m": v["robot_stand_A_no_hull_m"], "A_hull_m": v["robot_stand_A_m"],
+                   "B_m": v["robot_stand_B_m"], "cube_m": v["cube_stand_m"],
+                   "nearest_A_no_hull": [v["nearest_A_body_no_hull"], v["at_fraction_no_hull"]]} for k, v in ss.items()}
+        return carry_stand_clear_m(ss), per
 
     # ---- turn sweep (D22 reach.py, at the actual postures) -------------------------------------------------------
     def turn_sweep(self, qA, qg, R_grasp, q_app, quarter_turns, thr):
@@ -455,6 +515,7 @@ class Compiler:
             i, ops, fail = self._deep
             res = {"ops": ops, "fail": fail}
         res["search"] = {"expansions": self._nodes, "dead_ends": len(self._memo)}
+        res["carry_stand_gate_mm"] = self.stand_gate_mm      # P-188 G-1 c, recorded in every compiled plan
         return res
 
     def _dead(self, i, ops, fail, key):

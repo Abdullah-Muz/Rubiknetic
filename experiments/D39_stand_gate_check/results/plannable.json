@@ -1,0 +1,136 @@
+{
+ "meta": {
+  "note": "D39 verification 2; planner only; MODELLED hours (D28 WALL_S); UNSCORED",
+  "runtime_s": 3.4,
+  "peak_rss_mb": 129.4
+ },
+ "removed_by_gate_from_P184": [
+  "reorient A COAX-p97:n-x:y+y COAX-p97:n+y:y+z"
+ ],
+ "gated_set_edges": 17,
+ "equals_P184_minus_rank8": true,
+ "equals_compile_batch_k8_x568": true,
+ "rank8_is_greedy_rank_8": true,
+ "six_move_533000": {
+  "P184_allowed": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_draws": [],
+   "handoffs_mean": 14.572,
+   "reorients_mean": 5.871,
+   "handoffs_max": 18,
+   "reorients_max": 10,
+   "hours_mean_planned": 2.9128
+  },
+  "gated": {
+   "planned": 1000,
+   "n": 1000,
+   "unplannable_draws": [],
+   "handoffs_mean": 17.262,
+   "reorients_mean": 5.216,
+   "handoffs_max": 24,
+   "reorients_max": 9,
+   "hours_mean_planned": 3.1248,
+   "paired_vs_base": {
+    "n_both": 1000,
+    "handoffs_delta_mean": 2.69,
+    "reorients_delta_mean": -0.655,
+    "hours_delta_mean": 0.212,
+    "draws_costlier": 732
+   }
+  }
+ },
+ "vs_d35": {
+  "base_equal": true,
+  "gated_equal": true,
+  "paired_equal": {
+   "handoffs_delta_mean": true,
+   "reorients_delta_mean": true,
+   "hours_delta_mean": true,
+   "draws_costlier": true
+  }
+ },
+ "pilot": {
+  "28146": {
+   "sequence": "F' B R B2 R2 F2",
+   "cost": [
+    18,
+    7
+   ],
+   "steps": [
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z",
+    "turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 3",
+    "handoff A COAX-p97:n+y:y+z B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "turn COAX-p97:n-y:y+z COAX-c1:n+y:y+x 1",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "turn COAX-p97:n-y:y+z COAX-c1:n+y:y+x 1",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "turn COAX-p97:n-y:y+z COAX-c1:n+y:y+x 2",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "turn COAX-p97:n-y:y+z COAX-c1:n+y:y+x 2",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z",
+    "turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 2"
+   ],
+   "rank8_uses": 0,
+   "equals_d35_steps": true
+  },
+  "28147": {
+   "sequence": "R2 L B2 F R B'",
+   "cost": [
+    18,
+    4
+   ],
+   "steps": [
+    "reorient A COAX-p97:n-x:y+y COAX-p97:n+z:y-y",
+    "handoff A COAX-p97:n+z:y-y B COAX-c1:n+x:y+z",
+    "handoff B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z",
+    "turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 2",
+    "handoff A COAX-p97:n+y:y+z B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "turn COAX-p97:n-y:y+z COAX-c1:n+y:y+x 1",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "handoff A COAX-p97:n+z:y-y B COAX-c1:n+x:y+z",
+    "handoff B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y",
+    "turn COAX-p97:n-x:y+y COAX-c1:n+x:y+y 2",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "handoff A COAX-p97:n+z:y-y B COAX-c1:n+x:y+z",
+    "handoff B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y",
+    "turn COAX-p97:n-x:y+y COAX-c1:n+x:y+y 1",
+    "handoff A COAX-p97:n-x:y+y B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n+y:y+z",
+    "turn COAX-p97:n+y:y+z COAX-c1:n-y:y+x 1",
+    "handoff A COAX-p97:n+y:y+z B COAX-c1:n+x:y+y",
+    "handoff B COAX-c1:n+x:y+y A COAX-p97:n-y:y+z",
+    "reorient A COAX-p97:n-y:y+z COAX-p97:n+z:y-y",
+    "handoff A COAX-p97:n+z:y-y B COAX-c1:n+x:y+z",
+    "handoff B COAX-c1:n+x:y+z A COAX-p97:n-x:y+y",
+    "turn COAX-p97:n-x:y+y COAX-c1:n+x:y+y 3"
+   ],
+   "rank8_uses": 0,
+   "equals_d35_steps": true
+  }
+ }
+}
