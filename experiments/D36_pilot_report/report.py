@@ -233,7 +233,9 @@ def section_a(ctx: dict) -> dict:
     if ctx["kind"] == "runner" and ctx.get("manifest"):
         V = mod("verdict")
         mode = ctx["manifest"].get("mode", "smoke")
-        res = V.verdict(ctx["out"], mode=mode, trials_file=ctx.get("trials_file"))
+        # read-only git (--no-optional-locks): integrity's own _git runs a plain 'git status', which may rewrite the
+        # index while the pilot runs from the same working tree
+        res = V.verdict(ctx["out"], mode=mode, trials_file=ctx.get("trials_file"), git=lambda *a: _git_ro(*a))
         out["verdict"] = res
         out["verdict_note"] = ("verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under "
                                "verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict.")
@@ -302,6 +304,20 @@ RX_START = re.compile(r"^start (\d+): commit (\S+); (\d+) of (\d+) trials to run
                       r"reconciled (\d+); workers stopped (\d+)$")
 RX_RECORD = re.compile(r"^RECORD (\S+)/(\S+) void=(\S+) safe_stop=(.*) exception=(\S+)$")
 RX_EXIT = re.compile(r"^start(\d+) exit (\d+)$")
+# low-memory wait lines of the runner on branch g4-lowmem-wait (run.py wait_for_memory and execute; P-186 (3))
+RX_MEMWAIT_POLL = re.compile(r"^MEMWAIT (\S+)/(\S+) poll (\d+): (\S+) free (unreadable|(-?[0-9.]+) GB), "
+                             r"min_free_mem_gb (\S+) GB, waited (\d+) s of max (\d+) s -> "
+                             r"(continue|interrupt|wait \S+ s)$")
+RX_MEMWAIT_DEFER = re.compile(r"^MEMWAIT (\S+)/(\S+) deferred: (\S+) free memory below min_free_mem_gb (\S+) GB with "
+                              r"(\d+) tour\(s\) in flight; checked again when one ends$")
+NO_WAIT_DATA = "no wait data (runner before g4-lowmem-wait)"
+
+
+def _float(s):
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
 
 
 def parse_logs(logs: Path | None) -> dict:
@@ -313,9 +329,24 @@ def parse_logs(logs: Path | None) -> dict:
         txt = f.read_text(encoding="utf-8", errors="replace")
         d: dict = {"file": f.name, "start_lines": [], "records": [], "exit": None, "interrupted": [], "refused": [],
                    "complete": [], "tracebacks": txt.count("Traceback (most recent call last)"),
-                   "warnings": sum("Warning" in x for x in txt.splitlines()), "n_lines": len(txt.splitlines())}
+                   "warnings": sum("Warning" in x for x in txt.splitlines()), "n_lines": len(txt.splitlines()),
+                   "memwait_polls": [], "memwait_deferred": [], "memwait_unparsed": [], "low_memory_interrupts": []}
         refusing = False
         for x in txt.splitlines():
+            x = x.rstrip("\r")
+            if x.startswith("MEMWAIT"):
+                m, md = RX_MEMWAIT_POLL.match(x.strip()), RX_MEMWAIT_DEFER.match(x.strip())
+                if m:
+                    d["memwait_polls"].append({"key": f"{m[1]}/{m[2]}", "n": int(m[3]), "time": m[4],
+                                               "free_gb": _float(m[6]), "threshold_gb": _float(m[7]),
+                                               "waited_s": int(m[8]), "max_s": int(m[9]), "action": m[10]})
+                elif md:
+                    d["memwait_deferred"].append({"key": f"{md[1]}/{md[2]}", "time": md[3],
+                                                  "threshold_gb": _float(md[4]), "in_flight": int(md[5])})
+                else:                                       # format drift must be visible, not silently dropped
+                    d["memwait_unparsed"].append(x[:300])
+            if x.startswith("INTERRUPTED") and "low memory before tour" in x:
+                d["low_memory_interrupts"].append(x)
             m = RX_START.match(x)
             if m:
                 d["start_lines"].append({"k": int(m[1]), "commit": m[2], "todo": int(m[3]), "of": int(m[4]),
@@ -453,6 +484,104 @@ def memory_rule(peak_rss_mb_max: float | None) -> dict:
             "rule_text": "a) max(2.0, ceil(1.5 P) rounded up to 0.5 GB) [brief's recommendation]; b) 1.5 P; c) 4.0 GB"}
 
 
+def _mem_wait_field(rec: dict):
+    """'absent' (runner before g4-lowmem-wait), 'none' (new runner, no wait) or the record's mem_wait summary."""
+    if "mem_wait" not in rec:
+        return "absent"
+    mw = rec["mem_wait"]
+    if mw is None:
+        return "none"
+    if not isinstance(mw, dict):
+        return {"malformed": repr(mw)[:200]}
+    polls = mw.get("polls") if isinstance(mw.get("polls"), list) else []
+    free = [p.get("free_gb") for p in polls if isinstance(p, dict) and _num(p.get("free_gb"))]
+    return {"threshold_gb": mw.get("threshold_gb"), "waited_s": mw.get("waited_s"), "poll_s": mw.get("poll_s"),
+            "max_s": mw.get("max_s"), "n_polls": len(polls), "min_free_gb": min(free, default=None),
+            "first_poll": (polls[0] or {}).get("time") if polls and isinstance(polls[0], dict) else None,
+            "last_poll": (polls[-1] or {}).get("time") if polls and isinstance(polls[-1], dict) else None}
+
+
+def mem_wait_summary(items: list[dict], logs: dict) -> dict:
+    """Low-memory waits before tours (runner branch g4-lowmem-wait, P-186 (3)) from both sources: the MEMWAIT log
+    lines (one per reading; 'poll 1' opens a wait) and the record field mem_wait. Neither present: NO_WAIT_DATA."""
+    files = logs.get("files", []) if isinstance(logs, dict) else []
+    k_of_file = {f["file"]: (f["start_lines"][0]["k"] if f.get("start_lines") else None) for f in files}
+    waits = []
+    for f in files:
+        cur: dict = {}
+        for p in f.get("memwait_polls", []):
+            if p["n"] == 1 or p["key"] not in cur:
+                cur[p["key"]] = {"key": p["key"], "log": f["file"], "start_k": k_of_file.get(f["file"]), "polls": []}
+                waits.append(cur[p["key"]])
+            cur[p["key"]]["polls"].append(p)
+    for w in waits:
+        ps, last = w["polls"], w["polls"][-1]
+        free = [p["free_gb"] for p in ps if _num(p["free_gb"])]
+        w.update(n_polls=len(ps), first_time=ps[0]["time"], last_time=last["time"], waited_s=last["waited_s"],
+                 max_s=last["max_s"], threshold_gb=last["threshold_gb"], min_free_gb=min(free, default=None),
+                 n_unreadable=sum(p["free_gb"] is None for p in ps),
+                 polls_numbered_1_to_n=[p["n"] for p in ps] == list(range(1, len(ps) + 1)),
+                 outcome={"continue": "recovered", "interrupt": "interrupted (cap reached)"}.get(
+                     last["action"], f"no outcome logged yet (last: {last['action']}): waiting now, or the start "
+                                     "ended during the wait"))
+    deferred = [{**x, "log": f["file"]} for f in files for x in f.get("memwait_deferred", [])]
+    unparsed = [{"log": f["file"], "line": x} for f in files for x in f.get("memwait_unparsed", [])]
+    lm_int = [{"log": f["file"], "line": x} for f in files for x in f.get("low_memory_interrupts", [])]
+    recs = []
+    for it in items:
+        rec = it.get("record")
+        if not isinstance(rec, dict):
+            continue
+        fld = _mem_wait_field(rec)
+        row = {"id": it["id"], "start_k": rec.get("start_k"), "mem_wait": fld}
+        if isinstance(fld, dict) and "waited_s" in fld:      # cross-check with the log's recovered wait
+            cands = [w for w in waits if w["key"] == it["id"] and w["outcome"] == "recovered"]
+            same = [w for w in cands if w["start_k"] is not None and w["start_k"] == rec.get("start_k")]
+            w = (same or cands or [None])[-1]
+            row["log_wait"] = None if w is None else {"log": w["log"], "n_polls": w["n_polls"],
+                                                      "waited_s": w["waited_s"]}
+            row["agrees_with_log"] = None if w is None else (
+                w["n_polls"] == fld["n_polls"] and _num(fld["waited_s"]) and abs(w["waited_s"] - fld["waited_s"]) <= 1
+                and w["threshold_gb"] == _float(fld["threshold_gb"]))
+        recs.append(row)
+    n_field = sum(r["mem_wait"] != "absent" for r in recs)
+    has_logs = bool(waits or deferred or unparsed or lm_int)
+    if not n_field and not has_logs:
+        return {"available": False, "note": NO_WAIT_DATA + ("" if recs else "; no record yet either"),
+                "n_records": len(recs)}
+    rw = [r["mem_wait"] for r in recs if isinstance(r["mem_wait"], dict) and _num(r["mem_wait"].get("waited_s"))]
+    probs = []
+    for r in recs:
+        if r["mem_wait"] in ("absent", "none") and any(
+                w["key"] == r["id"] and w["start_k"] == r["start_k"] and w["outcome"] == "recovered" for w in waits):
+            probs.append(f"{r['id']}: the log of start {r['start_k']} shows a recovered wait but the record's mem_wait "
+                         f"is {r['mem_wait']}")
+        if r.get("agrees_with_log") is False:
+            probs.append(f"{r['id']}: record mem_wait {r['mem_wait']} differs from the log {r['log_wait']}")
+        if r.get("agrees_with_log") is None and isinstance(r["mem_wait"], dict) and "waited_s" in r["mem_wait"]:
+            probs.append(f"{r['id']}: record carries a wait but no recovered MEMWAIT wait for it is logged")
+    if n_field and n_field < len(recs):
+        probs.append(f"only {n_field} of {len(recs)} records carry the mem_wait field (runner versions mixed?)")
+    probs += [f"MEMWAIT line not in the expected format ({u['log']}): {u['line']}" for u in unparsed]
+    probs += [f"{w['key']} ({w['log']}): MEMWAIT poll numbers not 1..n" for w in waits
+              if not w["polls_numbered_1_to_n"]]
+    return {"available": True,
+            "sources": {"records_with_field": n_field, "n_records": len(recs), "memwait_poll_lines":
+                        sum(len(w["polls"]) for w in waits), "memwait_deferred_lines": len(deferred)},
+            "totals": {"tours_waited_records": len(rw), "wait_s_total_records": sum(x["waited_s"] for x in rw),
+                       "wait_s_max_records": max((x["waited_s"] for x in rw), default=None),
+                       "waits_in_logs": len(waits),
+                       "recovered": sum(w["outcome"] == "recovered" for w in waits),
+                       "interrupted": sum(w["outcome"].startswith("interrupted") for w in waits),
+                       "no_outcome_yet": sum(w["outcome"].startswith("no outcome") for w in waits),
+                       "wait_s_total_logs": sum(w["waited_s"] for w in waits),
+                       "min_free_gb_logged": min((w["min_free_gb"] for w in waits if _num(w["min_free_gb"])),
+                                                 default=None),
+                       "deferred_submissions": len(deferred), "low_memory_interrupt_lines": len(lm_int)},
+            "waits_from_logs": [{k: v for k, v in w.items() if k != "polls"} for w in waits],
+            "deferred": deferred, "low_memory_interrupts": lm_int, "per_record": recs, "problems": probs}
+
+
 def _plan_for(it: dict) -> Path | None:
     rec, t = it.get("record") or {}, it.get("trial") or {}
     cands = []
@@ -484,7 +613,8 @@ def section_c(ctx: dict) -> dict:
                        rtf=(s / w) if _num(s) and _num(w) and w > 0 else None,
                        free_mem_gb_start=rec.get("free_mem_gb_start"), loadavg_start=rec.get("loadavg_start"),
                        load_retries=rec.get("load_retries"), start_k=rec.get("start_k"),
-                       ops_completed=rec.get("ops_completed"), n_ops=len(rec.get("ops") or []))
+                       ops_completed=rec.get("ops_completed"), n_ops=len(rec.get("ops") or []),
+                       mem_wait=_mem_wait_field(rec))
         rows.append(row)
     pk = [r["peak_rss_mb"] for r in rows if _num(r.get("peak_rss_mb"))]
     wl = [r["wall_s"] for r in rows if _num(r.get("wall_s"))]
@@ -495,7 +625,15 @@ def section_c(ctx: dict) -> dict:
            "provisional_min_free_mem_gb": ((ctx.get("manifest") or {}).get("config") or {}).get("min_free_mem_gb"),
            "notes": ["peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent "
                      "runner's RSS is not recorded",
-                     "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s field"]}
+                     "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s "
+                     "field",
+                     "mem_wait: the parent's low-memory wait before the tour (runner branch g4-lowmem-wait); "
+                     "'absent' = the record has no such field (older runner), 'none' = field present, no wait"]}
+    try:
+        res["mem_waits"] = mem_wait_summary(ctx["items"], parse_logs(ctx.get("logs")) if ctx["kind"] == "runner"
+                                            else {})
+    except Exception as e:  # noqa: BLE001
+        res["mem_waits"] = {"error": f"{type(e).__name__}: {e}"}
     missing = [r for r in rows if not r["present"]]
     if missing and wl:
         mean_ratio = [r["wall_s"] / r["wall_model_s (brief, all planned ops)"] for r in rows
@@ -626,7 +764,12 @@ def section_e(ctx: dict, enabled: bool = True) -> dict:
     if not enabled:
         return {"skipped": "--no-carry-slip"}
     CS = mod("carry_slip")
-    chain = CS.load_chain()
+    xml = Path(CS.ROBOT_XML)
+    if not xml.is_file():
+        raise FileNotFoundError(f"{_rel(xml)} is absent: carry_slip.load_chain reads arm A's kinematic chain from this "
+                                "robot MJCF (text only, no MuJoCo); third_party_cad/ is git-ignored, so it exists in "
+                                "the main working tree only, not in a fresh worktree or clone (or use --no-carry-slip)")
+    chain = CS.load_chain(xml)
     edges = {}
     for it in records(ctx):
         pp = _plan_for(it)
@@ -682,11 +825,12 @@ def section_e(ctx: dict, enabled: bool = True) -> dict:
     st = [r["static_after_carry_mm"] for r in rows if _num(r["static_after_carry_mm"])]
     return {"carries": rows, "errors": errors, "holding_segments_with_carries": segs,
             "rca_trigger_mm (D32 PROPOSAL, not approved)": SLIP_RCA_TRIGGER_MM,
-            "summary": {"n_carries": len(rows), "d31_max_mm": max((r["d31_mm"] for r in rows), default=None),
-                        "end_max_mm": max((r["end_mm"] for r in rows), default=None),
+            "summary": {"n_carries": len(rows),                # None values (e.g. a carry cut by a fault) skipped
+                        "d31_max_mm": max((r["d31_mm"] for r in rows if _num(r["d31_mm"])), default=None),
+                        "end_max_mm": max((r["end_mm"] for r in rows if _num(r["end_mm"])), default=None),
                         "static_after_carry_max_mm": max(st, default=None),
                         "n_static_over_trigger": sum(x > SLIP_RCA_TRIGGER_MM for x in st),
-                        "segment_max_mm": max((s["max_mm"] for s in segs), default=None)},
+                        "segment_max_mm": max((s["max_mm"] for s in segs if _num(s["max_mm"])), default=None)},
             "d32_reference": ref,
             "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip "
                     "first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 "
@@ -818,6 +962,7 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None 
     rep["status"] = {"n_trials": len(ctx["items"]), "n_records": len(records(ctx)),
                      "n_ledgered": sum(bool(it.get("ledgered")) for it in ctx["items"]),
                      "trials_without_record": [it["id"] for it in ctx["items"] if it.get("record") is None]}
+    rep["status"]["run_state"] = run_state(ctx, rep["status"])
     secs = (("a_verdict_criteria", lambda: section_a(ctx)), ("b_kill_resume", lambda: section_b(ctx)),
             ("c_resources", lambda: section_c(ctx)), ("d_stand_contact", lambda: section_d(ctx)),
             ("e_carry_slip", lambda: section_e(ctx, carry_slip)), ("f_d31_ledger", lambda: section_f(ctx, name, ledger)),
@@ -832,6 +977,25 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None 
     rep["meta"]["runtime_s"] = round(time.perf_counter() - t0, 2)
     rep["meta"]["peak_rss_mb"] = _peak_rss_mb()
     return rep
+
+
+def run_state(ctx: dict, st: dict) -> dict:
+    """COMPLETE only when every manifest trial has a record and a ledger line; otherwise INCOMPLETE, with the reason
+    (pilot still running, or ended / interrupted with trials missing). A records folder: not applicable."""
+    if ctx["kind"] != "runner":
+        return {"state": "n/a", "why": "a folder of command-line records, not a runner run"}
+    if not ctx.get("manifest"):
+        return {"state": "INCOMPLETE", "why": "no MANIFEST.json yet (or it does not parse)"}
+    n, nr, nl = st["n_trials"], st["n_records"], st["n_ledgered"]
+    logs = ctx.get("logs")
+    done = bool(logs) and (Path(logs) / "PILOT_DONE").exists()
+    if n and nr == n and nl == n:
+        return {"state": "COMPLETE", "why": f"{nr} of {n} records, all ledgered; PILOT_DONE "
+                                            f"{'present' if done else 'absent'}"}
+    why = f"{nr} of {n} records, {nl} ledgered; PILOT_DONE {'present' if done else 'absent'}"
+    why += ("; the run ended with trials or ledger lines missing (see b)" if done
+            else "; the pilot may still be running: numbers below are partial")
+    return {"state": "INCOMPLETE", "why": why, "pilot_done": done}
 
 
 def _peak_rss_mb():
@@ -857,15 +1021,8 @@ def _err(sec) -> list[str]:
     return [f"**Section error:** `{sec['error']}`", ""] if isinstance(sec, dict) and "error" in sec else []
 
 
-def render_md(rep: dict) -> str:
-    m, s = rep["meta"], rep["status"]
-    L = [f"# D36 pilot report ({m['kind']}; UNSCORED)", "",
-         f"- source: `{m['source']}`; logs: `{m['logs']}`; trials: `{m['trials_file']}`",
-         f"- generated {m['generated_utc']}; runtime {m.get('runtime_s')} s; peak RSS {_f(m.get('peak_rss_mb'), 0)} MB",
-         f"- trials {s['n_trials']}, records {s['n_records']}, ledgered {s['n_ledgered']}; without record: "
-         f"{s['trials_without_record'] or 'none'}"]
-    L += [f"- note: {n}" for n in m.get("notes", [])]
-    # a
+def _md_a(rep: dict) -> list[str]:
+    L: list[str] = []
     a = rep.get("a_verdict_criteria", {})
     L += ["", "## a. Verdict and per-trial criteria (verdict.py / criteria.py)", ""] + _err(a)
     v = a.get("verdict")
@@ -894,7 +1051,11 @@ def render_md(rep: dict) -> str:
     if ds:
         L += ["", f"- D8 (REPORTED ONLY): {ds['n_handoffs']} handoffs, statuses {ds['statuses']}, max "
                   f"{_f(ds['max_translation_mm'])} mm / {_f(ds['max_rotation_deg'])} deg (limits {ds['limits']})"]
-    # b
+    return L
+
+
+def _md_b(rep: dict) -> list[str]:
+    L: list[str] = []
     b = rep.get("b_kill_resume", {})
     L += ["", "## b. Kill and resume", ""] + _err(b)
     if b.get("applicable"):
@@ -930,17 +1091,24 @@ def render_md(rep: dict) -> str:
         L.append(f"- PILOT_DONE: {lg.get('pilot_done')} ({lg.get('pilot_done_mtime_utc')})")
     else:
         L.append(f"- {b.get('note', '')}")
-    # c
+    return L
+
+
+def _md_c(rep: dict) -> list[str]:
+    L: list[str] = []
     c = rep.get("c_resources", {})
     L += ["", "## c. Resources", ""] + _err(c)
     if "per_trial" in c:
-        L += ["| trial | peak RSS MB | wall s | sim s | RTF | wall model s | free GB at start | load start | start k |",
-              "|---|---|---|---|---|---|---|---|---|"]
+        L += ["| trial | peak RSS MB | wall s | sim s | RTF | wall model s | free GB at start | load start | start k | "
+              "mem wait s |", "|---|---|---|---|---|---|---|---|---|---|"]
         for r in c["per_trial"]:
             la = r.get("loadavg_start")
+            mw = r.get("mem_wait")
+            mws = _f(mw.get("waited_s"), 0) if isinstance(mw, dict) else (mw or "-")
             L.append(f"| {r['id']} | {_f(r.get('peak_rss_mb'), 0)} | {_f(r.get('wall_s'), 0)} | "
                      f"{_f(r.get('sim_time_s'), 1)} | {_f(r.get('rtf'), 4)} | {_f(r.get('wall_model_s (brief, all planned ops)'), 0)} | "
-                     f"{_f(r.get('free_mem_gb_start'), 2)} | {_f(la[0], 2) if la else '-'} | {r.get('start_k', '-')} |")
+                     f"{_f(r.get('free_mem_gb_start'), 2)} | {_f(la[0], 2) if isinstance(la, (list, tuple)) and la else '-'} | "
+                     f"{r.get('start_k', '-')} | {mws} |")
         mr = c["memory_rule_candidates_gb"]
         L += ["", f"- max peak RSS {_f(c['peak_rss_mb_max'], 0)} MB (P = {_f(mr['P_gb'], 3)} GB); total wall "
                   f"{_f(c['wall_h_total'], 2)} h; provisional min_free_mem_gb {c['provisional_min_free_mem_gb']}",
@@ -948,7 +1116,43 @@ def render_md(rep: dict) -> str:
               f"0.5 GB)); b) {_f(mr['b'], 2)} GB; c) {mr['c']} GB"]
         if c.get("remaining"):
             L.append(f"- remaining (INFERENCE): {json.dumps(c['remaining'], default=str)}")
-    # d
+    L += _md_mem_waits(c.get("mem_waits"))
+    return L
+
+
+def _md_mem_waits(w) -> list[str]:
+    if not isinstance(w, dict):
+        return []
+    if "error" in w:
+        return ["", f"- memory waits: error `{w['error']}`"]
+    if not w.get("available"):
+        return ["", f"- memory waits: {w.get('note')}"]
+    t, src = w["totals"], w["sources"]
+    L = ["", f"- memory waits (runner g4-lowmem-wait; sources: mem_wait field in {src['records_with_field']} of "
+             f"{src['n_records']} records, {src['memwait_poll_lines']} MEMWAIT poll lines, "
+             f"{src['memwait_deferred_lines']} deferred lines): records: {t['tours_waited_records']} tours waited, total "
+             f"{_f(t['wait_s_total_records'], 0)} s, max {_f(t['wait_s_max_records'], 0)} s; logs: {t['waits_in_logs']} "
+             f"waits (recovered {t['recovered']}, interrupted {t['interrupted']}, no outcome yet {t['no_outcome_yet']}), "
+             f"total {t['wait_s_total_logs']} s, lowest free {_f(t['min_free_gb_logged'], 2)} GB; deferred submissions "
+             f"{t['deferred_submissions']}; low-memory INTERRUPTED lines {t['low_memory_interrupt_lines']}"]
+    if w["waits_from_logs"]:
+        L += ["", "| trial | log | start k | polls | first | last | waited s | lowest free GB | threshold GB | outcome |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for x in w["waits_from_logs"]:
+            L.append(f"| {x['key']} | {x['log']} | {x['start_k']} | {x['n_polls']} | {x['first_time']} | {x['last_time']} "
+                     f"| {x['waited_s']} | {_f(x['min_free_gb'], 2)} | {x['threshold_gb']} | {x['outcome']} |")
+    for r in w["per_record"]:
+        if isinstance(r["mem_wait"], dict):
+            L.append(f"- record {r['id']} mem_wait: {json.dumps(r['mem_wait'], default=str)}; agrees with log "
+                     f"{r.get('agrees_with_log')}")
+    L += [f"- deferred: {x['key']} at {x['time']} ({x['in_flight']} in flight; {x['log']})" for x in w["deferred"]]
+    L += [f"- low-memory interrupt: {x['line'][:300]} ({x['log']})" for x in w["low_memory_interrupts"]]
+    L += [f"- memory-wait PROBLEM: {p}" for p in w["problems"]]
+    return L
+
+
+def _md_d(rep: dict) -> list[str]:
+    L: list[str] = []
     d = rep.get("d_stand_contact", {})
     L += ["", "## d. Stand contact per carry", ""] + _err(d)
     if "carries" in d:
@@ -970,7 +1174,11 @@ def render_md(rep: dict) -> str:
                      f"{_f((r.get('d33_static') or {}).get('robot_stand_A_no_hull_min_mm'), 1)} |")
         L += ["", f"- by edge: `{json.dumps(d['by_edge'])}`",
               f"- stand contact outside carry phases: {d['stand_contact_outside_carries'] or 'none'}"]
-    # e
+    return L
+
+
+def _md_e(rep: dict) -> list[str]:
+    L: list[str] = []
     e = rep.get("e_carry_slip", {})
     L += ["", "## e. Carry slip (D32 carry_slip.analyse_record)", ""] + _err(e)
     if "carries" in e:
@@ -986,7 +1194,11 @@ def render_md(rep: dict) -> str:
             L.append(f"- errors: {e['errors']}")
     elif "skipped" in e:
         L.append(f"- skipped ({e['skipped']})")
-    # f
+    return L
+
+
+def _md_f(rep: dict) -> list[str]:
+    L: list[str] = []
     f_ = rep.get("f_d31_ledger", {})
     L += ["", "## f. D31 RL ledger rerun", ""] + _err(f_)
     if "rows_with_source" in f_:
@@ -1000,7 +1212,11 @@ def render_md(rep: dict) -> str:
         L += [f"- WARNING: {w}" for w in f_.get("warnings", [])]
     else:
         L.append(f"- {f_.get('note') or f_.get('skipped') or ''}")
-    # g
+    return L
+
+
+def _md_g(rep: dict) -> list[str]:
+    L: list[str] = []
     g = rep.get("g_labels_turns_oracle", {})
     L += ["", "## g. SAFE_STOP / fault labels and turn outcomes vs the cube_logic oracle", ""] + _err(g)
     if "per_trial" in g:
@@ -1021,6 +1237,30 @@ def render_md(rep: dict) -> str:
                          f"{t['observed_state_eq_solved_plus_commanded_so_far']}; {t['criteria_5.2_failures'][:3]}")
             if isinstance(r.get("fault_signals"), list):
                 L.append(f"- {r['id']} fault signals: {[(x['name'], x['status']) for x in r['fault_signals']]}")
+    return L
+
+
+_MD_SECTIONS = (("a. Verdict and per-trial criteria", _md_a), ("b. Kill and resume", _md_b), ("c. Resources", _md_c),
+                ("d. Stand contact per carry", _md_d), ("e. Carry slip", _md_e), ("f. D31 RL ledger rerun", _md_f),
+                ("g. SAFE_STOP / fault labels and turn outcomes vs the cube_logic oracle", _md_g))
+
+
+def render_md(rep: dict) -> str:
+    m, s = rep["meta"], rep["status"]
+    L = [f"# D36 pilot report ({m['kind']}; UNSCORED)", "",
+         f"- source: `{m['source']}`; logs: `{m['logs']}`; trials: `{m['trials_file']}`",
+         f"- generated {m['generated_utc']}; runtime {m.get('runtime_s')} s; peak RSS {_f(m.get('peak_rss_mb'), 0)} MB",
+         f"- trials {s['n_trials']}, records {s['n_records']}, ledgered {s['n_ledgered']}; without record: "
+         f"{s['trials_without_record'] or 'none'}"]
+    if s.get("run_state"):
+        L.insert(2, f"**Run state: {s['run_state']['state']}** ({s['run_state']['why']})")
+        L.insert(3, "")
+    L += [f"- note: {n}" for n in m.get("notes", [])]
+    for title, fn in _MD_SECTIONS:
+        try:
+            L += fn(rep)
+        except Exception as e:  # noqa: BLE001  (an unexpected shape in one section must not lose the report)
+            L += ["", f"## {title}", "", f"**Render error:** `{type(e).__name__}: {e}` (the JSON output has the data)"]
     L += ["", "Section runtimes (s): " + ", ".join(f"{k[:-10]} {v}" for k, v in rep.items() if k.endswith("_runtime_s"))]
     return "\n".join(L) + "\n"
 
@@ -1051,7 +1291,10 @@ def main(argv=None) -> int:
     if not re.fullmatch(r"[A-Za-z0-9_.+\-]+", name):
         ap.error("--name: use [A-Za-z0-9_.+-] only")
     src = a.source if a.source.is_absolute() else (Path.cwd() / a.source)
-    _guard_output(RESULTS / f"{name}.json", src)
+    for p in (RESULTS / f"{name}.json", RESULTS / f"{name}.md", RESULTS / f"{name}_d31_ledger.json"):
+        _guard_output(p, src)
+        if p.exists():                       # checked before any work (ledger.py itself would overwrite its --out)
+            ap.error(f"{_rel(p)} exists: outputs are never overwritten; choose another --name")
     rep = build_report(src, logs=a.logs, trials=a.trials, name=name, ledger=not a.no_ledger,
                        carry_slip=not a.no_carry_slip)
     js, md = write_report(rep, name, src)
