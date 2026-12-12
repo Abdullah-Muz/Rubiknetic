@@ -21,6 +21,9 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      settles (UNRESOLVED_INPUTS, each cleared only by the condition named in pending_inputs()). A verdict with any
      unresolved item is PROVISIONAL ("final": false); a smoke run is never a G4 verdict. "final" is true only for a
      scored run with run.py FROZEN, nothing unresolved and status PASS, NOT PASSED or INVALID.
+  7. Report only (P-188 D-4 a; option b, an integrity finding, was not chosen): what each STARTS line logged as its
+     frozen-path git status (integrity.starts_tree_notes: dirty paths, not read, or a runner before D-4), shown as
+     "starts_tree_notes" and in the report; it never changes the status, "final" or any other field.
 
 Modes: "scored" judges trials whose manifest entry is scored; "smoke" (the D10 pilot) judges every trial as if scored
 (the record's `scored: false` is runner metadata), and its verdict is labelled unscored.
@@ -254,13 +257,17 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     if missing_list:
         res["integrity"]["note"] = "the registered trial list file does not exist"
     res["runner_frozen"] = runner_frozen_flag()
+    starts = I._lines(out / I.STARTS, "STARTS.txt", [])
+    # P-188 D-4 a, REPORT ONLY (option b, an integrity finding, was not chosen): each start's logged frozen-path git
+    # status; never read by the status below
+    res["starts_tree_notes"] = I.starts_tree_notes(starts)
+    res["n_starts"] = len(starts)
     if (s1, p1) != (s2, p2):                                     # §7.4: a file-read INVALID must reproduce
         res.update(status="RERUN_REQUIRED", problems=["integrity checks did not reproduce", p1, p2],
                    unresolved=C.unresolved(), unresolved_inputs=list(UNRESOLVED_INPUTS.values()), final=False)
         return res
     manifest_sha = sha256_file(out / I.MANIFEST) if (out / I.MANIFEST).is_file() else None
     res["manifest_sha256"] = manifest_sha
-    starts = I._lines(out / I.STARTS, "STARTS.txt", [])
     n_skipped = len(manifest.get("skipped_draws") or []) if manifest else None
     n_draws = len(manifest.get("trials", [])) + n_skipped if manifest else None
     integ_probs = list(p1) if s1 == "INVALID" else []
@@ -314,6 +321,11 @@ def report(res: dict) -> str:
              f"- integrity: {res['integrity']['status'] or 'holds (criteria decide)'}; starts: {res.get('n_starts')}"]
     if res.get("problems"):
         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
+    if "starts_tree_notes" in res:
+        lines += ["", "Frozen-path git status per start (P-188 D-4 a; reported only, never changes the status):"]
+        lines += ([f"- {n}" for n in res["starts_tree_notes"]]
+                  or [f"- clean at every logged start ({res.get('n_starts')} starts)" if res.get("n_starts")
+                      else "- no start logged"])
     lines += ["", "Unresolved (TBD in criteria.py; never guessed):"]
     lines += [f"- {u}" for u in res.get("unresolved", [])] or ["- none"]
     lines += ["", "Unresolved inputs (this driver):"]

@@ -549,6 +549,47 @@ def test_carry_rca_trigger_reported_in_the_verdict_and_never_changes_it(tmp_path
     assert "PASS (PROVISIONAL)" in text
 
 
+def test_starts_tree_notes_are_shown_and_never_change_the_verdict(tmp_path, monkeypatch):
+    """P-188 D-4 a (report only): the verdict shows integrity.starts_tree_notes for each STARTS line (dirty frozen paths,
+    git status not read, or a runner before D-4); every other field of the result is identical whatever the notes."""
+    root, raw, out = _run(tmp_path, n=2)
+    starts = R.read_lines(out / R.STARTS)
+
+    def with_starts(lines):
+        (out / R.STARTS).write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in lines))
+        res = V.verdict(out, **_kw(root, raw))
+        return res, V.report(res)
+
+    def rest(res):
+        return json.dumps({k: v for k, v in res.items() if k != "starts_tree_notes"}, sort_keys=True, default=str)
+
+    dirty = [" M src/rubiknetic/controllers/x.py", "?? experiments/E9_scored_g4/new.py"]
+    base, text = with_starts([{**s, "frozen_porcelain": []} for s in starts])
+    assert base["status"] == "PASS" and base["starts_tree_notes"] == []
+    assert "clean at every logged start (1 starts)" in text
+    cases = {
+        "dirty": ([{**s, "frozen_porcelain": dirty} for s in starts],
+                  ["start 1: frozen paths dirty at the start (refused by a D-4 runner): " + "; ".join(dirty)]),
+        "not_read": ([{**s, "frozen_porcelain": None} for s in starts],
+                     ["start 1: frozen-path git status not read (check_git off)"]),
+        "older_runner": ([{k: v for k, v in s.items() if k != "frozen_porcelain"} for s in starts],
+                         ["start 1: frozen-path git status not logged (runner before P-188 D-4 a)"]),
+    }
+    for name, (lines, notes) in cases.items():
+        res, text = with_starts(lines)
+        assert res["starts_tree_notes"] == notes, name
+        assert rest(res) == rest(base), name                       # status, final, every other field unchanged
+        assert "Frozen-path git status per start (P-188 D-4 a; reported only" in text and notes[0] in text, name
+    # also shown when the integrity checks do not reproduce (RERUN_REQUIRED)
+    with_starts(cases["dirty"][0])
+    real = I.integrity
+    seq = iter([lambda o, **kw: ("INVALID", ["record x does not parse"], {}, {}), real])
+    monkeypatch.setattr(V.I, "integrity", lambda o, **kw: next(seq)(o, **kw))
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "RERUN_REQUIRED" and res["starts_tree_notes"] == cases["dirty"][1]
+    assert cases["dirty"][1][0] in V.report(res)
+
+
 def test_verdict_imports_nothing_from_the_executor():
     imps = C.module_imports(Path(V.__file__))
     assert not imps & set(C.EXECUTOR_MODULES)
