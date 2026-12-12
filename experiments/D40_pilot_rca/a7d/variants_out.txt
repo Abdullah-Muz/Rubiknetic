@@ -1,0 +1,10 @@
+V0: clean n=193 min=-0.648 fires=3 [D10:s28147.json:H4_13, D10:s28148.json:H4_7, D10:s28150.json:H4_5] | A-from-above clean n=23 min=-0.648 | drops n=6 max=+0.507 detected=5 latency vs first unsupported (s)=[0.2, 0.185, 0.175, 0.98, 0.19] | decision - sep (clean) median 0.150 s
+V1: clean n=193 min=+0.537 fires=0 [] | A-from-above clean n=23 min=+0.809 | drops n=6 max=+0.277 detected=5 latency vs first unsupported (s)=[0.935, 0.93, 0.925, 0.98, 0.94] | decision - sep (clean) median 0.900 s
+V2: clean n=193 min=+0.358 fires=0 [] | A-from-above clean n=23 min=+0.522 | drops n=6 max=+0.254 detected=5 latency vs first unsupported (s)=[0.55, 0.535, 0.525, 1.33, 0.54] | decision - sep (clean) median 0.500 s
+V3: clean n=193 min=+0.112 fires=0 [] | A-from-above clean n=23 min=+0.112 | drops n=6 max=+0.507 detected=5 latency vs first unsupported (s)=[0.65, 0.635, 0.625, 1.43, 0.64] | decision - sep (clean) median nan s
+drop D26_F5 handoff_29887_F5.json H4 t_sep 11.271 first_unsup 11.220500000002222 {'V0': -0.008, 'V1': -0.009, 'V2': -0.012, 'V3': 0.018}
+drop D26_F5 handoff_29873_F5_F5.json H4 t_sep 11.271 first_unsup 11.23550000000224 {'V0': 0.013, 'V1': 0.008, 'V2': 0.026, 'V3': 0.026}
+drop D26_F5 handoff_29874_F5_F5.json H4 t_sep 11.266 first_unsup 11.240500000002246 {'V0': -0.028, 'V1': -0.012, 'V2': 0.004, 'V3': 0.022}
+drop TF5 tour_28134_c1_TF5.json H4_1 t_sep 36.295 first_unsup 35.465499999987316 {'V0': -0.033, 'V1': -0.033, 'V2': -0.012, 'V3': 0.006}
+drop TF5 tour_28143_c1_TF5.json H4_3 t_sep 114.811 first_unsup 114.77550000036601 {'V0': 0.507, 'V1': 0.277, 'V2': 0.254, 'V3': 0.507}
+drop TF5 tour_28144_straddle_TF5.json H4_3 t_sep 105.086 first_unsup 105.04550000031955 {'V0': -0.002, 'V1': -0.011, 'V2': -0.022, 'V3': 0.007}
