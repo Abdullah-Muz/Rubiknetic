@@ -46,7 +46,7 @@ P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for a
 `skeleton()` builds the list the rules expect from the constants alone (blocks, seeds, holds, fault order, re-run keys,
 the decided config values). The fields the compile step (critical path step 7) fills in are None: each trial's
 sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), config min_free_mem_gb (P-186 (2), from
-the D10 pilot) and min_free_disk_gb. It writes no file and compiles nothing; scored_trials.json is written at the freeze.
+the D10 pilot). min_free_disk_gb is 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
 
 Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
                         python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
@@ -347,7 +347,7 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
 # ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
 SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
     "min_free_mem_gb": None,   # P-186 (2): max(2.0, 1.5 P) from the D10 pilot's peak RSS; set at the freeze
-    "min_free_disk_gb": None,  # required by run.py; no recorded decision (FREEZE_READINESS_PROPOSAL Q3 proposes 5.0)
+    "min_free_disk_gb": 5.0,   # P-189 (FRP recommendation; about 1.1 GB needed for 30 tours + 2 re-runs)
     "void_policy": "fail",     # P-183 D5
     "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a
     "seed_ranges": [list(SCORED_SEED_RANGE)],                                      # P-183 D3
