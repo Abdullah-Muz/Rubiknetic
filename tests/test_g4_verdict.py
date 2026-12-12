@@ -4,6 +4,7 @@ criteria-passing synthetic seq_tour records (tests/test_g4_criteria.py clean_rec
 """
 from __future__ import annotations
 
+import ast
 import copy
 import hashlib
 import importlib
@@ -282,12 +283,13 @@ def test_every_tbd_and_unresolved_input_is_reported(tmp_path):
         n_fault_per_tf=None, hold_by_seed_parity=None, seed_sub_blocks=None, rerun_seeds=None, d6_count_source=None,
         skipped_draw_reasons=None)))
     assert res["status"] == "PASS"
-    assert res["unresolved"] == C.unresolved() and len(res["unresolved"]) == len(C.TBD)
+    assert res["unresolved"] == C.unresolved()
     assert len(res["unresolved_inputs"]) == len(V.UNRESOLVED_INPUTS) == 3
     text = V.report(res)
     assert "PASS (PROVISIONAL)" in text
     for name in C.TBD:
-        assert name in text
+        if getattr(C, name) is None:                                  # P-187 decided #7-#10: no longer listed
+            assert name in text
     for item in V.UNRESOLVED_INPUTS.values():
         assert item in text
     for u in V.SL.undecided(V.SL.current_rules()):                    # each undecided rule names its decision
@@ -361,8 +363,34 @@ def test_complete_frozen_fully_decided_run_is_final(tmp_path, monkeypatch, slip)
     assert res["status"] == ("NOT PASSED" if slip else "PASS"), res.get("problems")
     assert res["unresolved"] == [] and res["unresolved_inputs"] == [] and res["final"] is True
     assert "(PROVISIONAL)" not in V.report(res)
-    if slip:
-        assert res["failure_reasons"] == {"G4-1/tour_s2": {"reason": None, "criteria": ["5.2 core-slip"]}}
+    if slip:                                                          # _decide_all stubs the table as []
+        assert res["failure_reasons"] == {"G4-1/tour_s2": {"reason": None, "first_failing": "5.2 core-slip",
+                                                           "criteria": ["5.2 core-slip"]}}
+
+
+def test_failure_reason_from_the_decided_table_is_reported_only(tmp_path):
+    """P-187 #8 a: the verdict reports FRP Q2's reason of the first failing criterion; the status is NOT PASSED either
+    way (report only)."""
+    def mutate(rec, trial):
+        if trial["seed"] == 2:
+            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
+            rec["phases"]["C2_carry"]["robot_stand"] = 1             # 5.3 contacts: later in section order
+    root, raw, out = _run(tmp_path, executor=make_exec(mutate))
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "NOT PASSED"
+    assert res["failure_reasons"]["SMOKE/tour_s2"] == {"reason": "CONTACT_SLIP", "first_failing": "5.2 core-slip",
+                                                       "criteria": ["5.2 core-slip", "5.3 contacts"]}
+    assert "- SMOKE/tour_s2: CONTACT_SLIP (first failing: 5.2 core-slip)" in V.report(res)
+
+
+def test_stored_pass_record_is_invalid_end_to_end(tmp_path):
+    """P-187 #7 a through the verdict driver: a record that carries a pass key makes the run INVALID."""
+    def mutate(rec, trial):
+        if trial["seed"] == 3:
+            rec["pass"] = True
+    root, raw, out = _run(tmp_path, executor=make_exec(mutate))
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "INVALID" and any("SMOKE/tour_s3: carries a stored pass" in p for p in res["problems"])
 
 
 @pytest.mark.parametrize("gap", ["no_selfcheck", "selfcheck_other_key", "tbd_open", "rule_open", "not_frozen",
@@ -452,9 +480,73 @@ def test_entries_load_the_trace_for_tf5_records_only(tmp_path):
     recs = {("G4-6", "t5"): {"fault": {"id": "TF5"}}, ("G4-6", "t1"): {"fault": {"id": "TF1"}}}
     ents = V.entries(out, man, recs, "scored")
     assert np.array_equal(ents[0]["trace"], tr) and "trace" not in ents[1] and ents[2]["record"] is None
+    assert "carries" not in ents[0] and "carries" not in ents[2]
+    assert ents[1]["carries"]["status"] == "NOT_COMPUTABLE"            # TF1: carry values from its (2-row) trace
     assert [e["block"] for e in ents] == ["G4-6"] * 3 and ents[0]["moves"] == "U" and ents[0]["draw_seed"] == 5
     assert V.load_trace(out / "G4-6" / "missing.trace.npz") is None
     assert "block" not in V.entries(out, man, recs, "smoke")[0]
+
+
+def test_selfcheck_non_object_json_is_ignored_without_assert(tmp_path):
+    """A selfcheck file that parses but is not a JSON object is ignored by an explicit check (not an assert, which
+    python -O would strip); no assert statement is left in verdict.py, criteria.py or analyze_faults.py."""
+    for i, body in enumerate(("[1, 2]", "3", "null", "\"x\"")):
+        p = tmp_path / f"s{i}.json"
+        p.write_text(body)
+        probs, ok, notes = V.selfcheck_findings([p], "0" * 64)
+        assert (probs, ok) == ([], []) and notes == [f"selfcheck file {p} unreadable: ignored"]
+    src = Path(V.__file__).read_text(encoding="utf-8")
+    assert not any(isinstance(n, ast.Assert) for n in ast.walk(ast.parse(src)))
+    for path in (Path(C.__file__), C.ANALYZE_FAULTS_PATH):
+        assert not any(isinstance(n, ast.Assert) for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))))
+
+
+def test_entries_compute_carries_for_clean_and_tf1_and_keep_no_clean_trace(tmp_path):
+    """P-187 N-R3-2 A: clean and TF1 records get carry_report() from their trace and phase names; TF2-TF4 get
+    nothing; only TF5 keeps its trace rows."""
+    out = tmp_path / "results"
+    (out / "X").mkdir(parents=True)
+    tr, names = H.carry_trace()
+    man = {"trials": []}
+    recs = {}
+    for tid, fault in (("c", None), ("f1", "TF1"), ("f3", "TF3"), ("f5", "TF5")):
+        np.savez_compressed(out / "X" / f"{tid}.trace.npz", tr=tr, phases=np.array(names))
+        man["trials"].append({"exp": "X", "tid": tid, "draw_seed": 1, "sequence": "U", "scored": True})
+        recs[("X", tid)] = dict(H.carry_record(), fault=None if fault is None else {"id": fault})
+    ents = {e["id"]: e for e in V.entries(out, man, recs, "smoke")}
+    for tid in ("X/c", "X/f1"):
+        assert "trace" not in ents[tid] and ents[tid]["carries"]["status"] == "OK"
+        assert len(ents[tid]["carries"]["carries"]) == 2
+    assert "carries" not in ents["X/f3"] and "trace" not in ents["X/f3"]
+    assert "carries" not in ents["X/f5"] and np.array_equal(ents["X/f5"]["trace"], tr)
+    assert V.load_trace_arrays(out / "X" / "c.trace.npz")[1] == names
+    assert V.load_trace_arrays(out / "X" / "none.trace.npz") == (None, None)
+
+
+def test_carry_rca_trigger_reported_in_the_verdict_and_never_changes_it(tmp_path):
+    """A clean record whose post-carry static drift is 0.15 mm (> 0.10 mm) is flagged RCA REQUIRED per carry in the
+    verdict output; the status stays PASS. Records whose trace has no carry layout are listed as not computable."""
+    tr, names = H.carry_trace(post1=(0.0, 0.15, 0.0))
+    base = make_exec()
+
+    class Exec(base):
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            rec, arr = base.run_tour.__func__(cls, trial, scored_seeds)
+            if trial["seed"] == 2:
+                arr["trace"] = {"tr": tr, "phases": np.array(names)}
+            return rec, arr
+    root, raw, out = _run(tmp_path, executor=Exec)
+    res = V.verdict(out, **_kw(root, raw))
+    assert res["status"] == "PASS", res.get("problems") or res.get("failed")
+    cs = res["carries (reported, N-R3-2 A)"]
+    assert cs["rca_required"] == [{"trial": "SMOKE/tour_s2", "carry": 1,
+                                   "post_carry_static_drift_mm": pytest.approx(0.15), "window_ended_by": "B touch"}]
+    assert sorted(x["trial"] for x in cs["not_computable"]) == ["SMOKE/tour_s1", "SMOKE/tour_s3", "SMOKE/tour_s4"]
+    assert cs["per_record"]["SMOKE/tour_s2"][1]["rca_required"] is False
+    text = V.report(res)
+    assert "**RCA REQUIRED**" in text and "SMOKE/tour_s2 carry 1: post-carry static drift 0.15 mm" in text
+    assert "PASS (PROVISIONAL)" in text
 
 
 def test_verdict_imports_nothing_from_the_executor():
