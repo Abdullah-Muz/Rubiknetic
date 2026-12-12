@@ -1,0 +1,2 @@
+out/**/audit.npz
+out/**/*.npz
