@@ -33,6 +33,12 @@ Tests: `tests/test_d42_carry_fixes.py` (P1/P2/P4), `tests/test_d42_memory_fixes.
     continuous q_grasp, so some candidates whose q_grasp was wrapped away from q_app gain a "near" variant; they rank
     below the chosen one. So P1 changes the bytes of any plan with an A receive whose candidate set contains a wrapped
     grasp, even when the chosen candidate is unchanged (P-192 provenance: such plans must be recompiled).
+- `rejudge_d10.py` / `rejudge_d10.sh`, `verdict_copy.sh`, `d10_rejudge.json` (P-195 follow-up): the six D10 records
+  judged with the base code (67a8405) and with this branch's criteria (D42 stops and carry rule registered):
+  identical (status NOT PASSED both, same failures per record, same reasons, same blocks, maxima and carries; no
+  D10 record is a D42 record). s28147 as the D42 executor would record it (C2_carry#2 carry audit
+  `ok_no_stand_block` in missed_detections) gains one `5.4 missed-detections` failure; its first failing criterion
+  (5.1 ops-recorded) and reason (OTHER) are unchanged.
 - `run.sh` (WSL wrapper for the scripts), `tests.sh`, `t_one.sh` (pytest on named files).
 
 ## P-194 acceptance: bitwise prefix regression (NOT run here; for the user)
@@ -53,8 +59,9 @@ $P cmp_prefix.py $WT/experiments/D42_carry_fixes/regress seq_dev/p185/regress 29
 $P cmp_prefix.py $WT/experiments/D42_carry_fixes/regress ../D26_handoff_pilot/turn_dev4 29899_c1
 ```
 
-Pass: `"pass": true` on both lines (trace `tr` and every signal array bitwise equal to the reference prefix). The
-`third_party_cad` link must exist in the worktree (it is git-ignored). If it fails, the same command at commit
+Pass: `"pass": true` on both lines (trace `tr` and every signal array bitwise equal to the reference prefix). Tours
+in this worktree need two git-ignored links into the main tree (never committed): `third_party_cad` and
+`experiments/D8_alignment/results/tables` (the magnet near-field tables; the tour refuses to start without them). If it fails, the same command at commit
 `23f1597` (P1/P2/P4 only, before F1/F2) separates the two: P-194 says F1/F2 are then dropped and the result recorded.
 Why P1/P2/P4 are expected to leave this run unchanged (`INFERENCE` from the static checks, not a run): the plan is
 used as committed (P1 is a compiler change); d22_tour's one carry is continuous with a modelled first step of 0.0746 rad

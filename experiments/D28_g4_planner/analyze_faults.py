@@ -19,8 +19,10 @@ Per fault record:
                   separate artefact and is NOT evaluated here)
   S4 holding      after a SAFE_STOP: zero unsupported steps in the phases after the decision phase and in SAFE_STOP;
                   TF5 exempt (drop by design)
-  S5 state label  KNOWN only for an A2/I1 stop (TF2 type), and then state_matches_expected is True; UNKNOWN whenever
-                  jam_stop, R2 or A7d fired
+  S5 state label  KNOWN only for an A2/I1 stop (TF2 type) or the D42 start-guard stop ("carry/transit start
+                  discontinuity", P-195), and then state_matches_expected is True; UNKNOWN for every other stop
+                  ("A2/I1 failed (A separated)", "A2/I1 failed (A empty)", "carry loss suspected", jam_stop, R2, A7d)
+                  and whenever jam_stop, R2, A7d or the carry-loss rule fired
   S6 (TF1 only)   exactly one retry, at the faulted handoff, and none elsewhere; then the rest of the run is clean:
                   later turns ok_all and ok_oracle, no SAFE_STOP, handoffs_completed == min(stop_after, plan
                   handoffs) (and ops_completed == plan length if the plan was not cut by stop_after),
@@ -59,7 +61,7 @@ LABEL = ("FACT (computed from records); UNSCORED development tours; judged again
 COUNT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand", "robot_block", "cube_stand")
 PEN_CUBIE_MM = 0.5                       # scored.THRESHOLDS["penetration_mm"] (reported only, as analyze_c3.py)
 RETRY_MAX_HANDOFF, RETRY_MAX_TOUR = 1, 3  # HD §3, proposal §4 signal 2
-UNKNOWN_RULES = ("jam_stop", "R2", "A7d")
+UNKNOWN_RULES = ("jam_stop", "R2", "A7d", "carry_loss")   # carry_loss: D42 P4 carry-loss rule (P-195)
 TF5_MAX_LATENCY_S = 0.2                  # HD §6.4 / proposal §3 TF5; judged from the last-contact time (P-185 (2))
 CONTACT_N, CONTACT_GONE_S = 0.05, 0.1     # TF5 last-contact time (P-185 (2); draft §10 item 10)
 TIME_EPS_S = 1e-9                        # float rounding tolerance of time comparisons (not a margin)
@@ -82,6 +84,14 @@ EXPECTED = {
                     "fired, A2/I1 fails while A is separated -> SAFE_STOP, UNKNOWN, no retry"},
 }
 A_SEPARATED = "(A separated)"            # P-184 (2): seq_tour's stop reason "A2/I1 failed (A separated)"
+# D42 stops (P-193 / P-195; seq_tour START_STOP, CARRY_STOP, "A2/I1 failed (A empty)"). None of them is an expected
+# decision of any fault (EXPECTED): "(A empty)" is its own rule (A closed on nothing: A did not keep the cube, so it is
+# neither TF2's "A keeps the cube; KNOWN" nor TF5's branch (ii) "(A separated)"); the start-discontinuity stop is
+# labelled KNOWN (P-195: no motion, A holds the cube), the carry-loss stop UNKNOWN.
+A_EMPTY = "(A empty)"
+A_EMPTY_RULE = "A2/I1 (A empty)"
+START_STOP_REASON = "carry/transit start discontinuity"
+CARRY_STOP_REASON = "carry loss suspected"
 
 
 def tf5_branch(ss: dict | None) -> str | None:
@@ -144,6 +154,8 @@ def stop_rules(ss: dict | None) -> list[str]:
     if not ss:
         return []
     r = str(ss.get("reason") or "")
+    if r.startswith("A2/I1") and A_EMPTY in r:      # D42: not an A2/I1 receive failure (TF2) and not TF5 (ii)
+        return [A_EMPTY_RULE]
     if r.startswith("A2/I1"):
         return ["A2/I1"]
     if r.startswith("A7d"):
@@ -162,6 +174,8 @@ def rules_fired(rec: dict) -> dict[str, list]:
     for a in rec.get("A7d_log") or []:
         if a.get("result") == "drop":
             out["A7d"].append(a.get("k"))
+    out["carry_loss"] = [op for op, cl in (rec.get("carry_logs") or {}).items()     # D42 P4 (absent before D42)
+                         if isinstance(cl, dict) and cl.get("fired") is not None]
     return {k: v for k, v in out.items() if v}
 
 
@@ -472,7 +486,7 @@ def signal5_state_label(rec: dict) -> dict:
     c: dict = {}
     if rules == ["A2/I1"] and "(A separated)" in str(ss.get("reason") or ""):
         c["label_UNKNOWN"] = label == "UNKNOWN"        # P-184 (a): A2/I1 failed with A's pads apart -> UNKNOWN
-    elif rules == ["A2/I1"]:
+    elif rules == ["A2/I1"] or rules == [START_STOP_REASON]:     # D42 start guard: KNOWN (P-195), A holds the cube
         c["label_KNOWN"] = label == "KNOWN"
         sme = rec.get("state_matches_expected")
         c["state_matches_expected"] = None if sme is None else sme is True

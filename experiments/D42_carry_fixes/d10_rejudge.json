@@ -1,0 +1,139 @@
+{
+ "records": {
+  "s28145": {
+   "pass": [
+    true,
+    true
+   ],
+   "n_failures": [
+    0,
+    0
+   ],
+   "identical_failures": true,
+   "reason": [
+    null,
+    null
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  },
+  "s28146": {
+   "pass": [
+    true,
+    true
+   ],
+   "n_failures": [
+    0,
+    0
+   ],
+   "identical_failures": true,
+   "reason": [
+    null,
+    null
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  },
+  "s28147": {
+   "pass": [
+    false,
+    false
+   ],
+   "n_failures": [
+    8,
+    8
+   ],
+   "identical_failures": true,
+   "reason": [
+    "OTHER",
+    "OTHER"
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  },
+  "s28148": {
+   "pass": [
+    false,
+    false
+   ],
+   "n_failures": [
+    7,
+    7
+   ],
+   "identical_failures": true,
+   "reason": [
+    "OTHER",
+    "OTHER"
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  },
+  "s28149": {
+   "pass": [
+    false,
+    false
+   ],
+   "n_failures": [
+    20,
+    20
+   ],
+   "identical_failures": true,
+   "reason": [
+    "OTHER",
+    "OTHER"
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  },
+  "s28150": {
+   "pass": [
+    false,
+    false
+   ],
+   "n_failures": [
+    7,
+    7
+   ],
+   "identical_failures": true,
+   "reason": [
+    "OTHER",
+    "OTHER"
+   ],
+   "d42_record": false,
+   "missed_detections": []
+  }
+ },
+ "verdict_fields_equal": {
+  "status": true,
+  "records": true,
+  "blocks": true,
+  "clean": true,
+  "per_turn_max (G4-1)": true,
+  "per_handoff (G4-1)": true,
+  "carries (reported, N-R3-2 A)": true
+ },
+ "problems_only_base": [],
+ "problems_only_branch": [],
+ "s28147_with_d42_missed_detection": {
+  "carry_audit_missed_detections": [
+   {
+    "op": 4,
+    "carry": "C2_carry#2",
+    "failed": [
+     "ok_no_stand_block"
+    ]
+   }
+  ],
+  "new_failures": [
+   "[5.4 missed-detections] missed_detections = [{'op': 4, 'carry': 'C2_carry#2', 'failed': ['ok_no_stand_block']}]"
+  ],
+  "first_failing": [
+   "5.1 ops-recorded",
+   "5.1 ops-recorded"
+  ],
+  "reason": [
+   "OTHER",
+   "OTHER"
+  ]
+ }
+}

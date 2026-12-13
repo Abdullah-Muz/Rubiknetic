@@ -1705,6 +1705,16 @@ CHECKED = {
     "R2_AP_MM": (SEQ["R2_AP_MM"], "seq_tour.py"),
     "R2_N": (SEQ["R2_N"], "seq_tour.py"),
     "A7D_WIN_S": (SEQ["A7D_WIN_S"], "seq_tour.py"),
+    "START_STOP_REASON": (SEQ["START_STOP"], "seq_tour.py (D42 P2; P-195)"),
+    "CARRY_STOP_REASON": (SEQ["CARRY_STOP"], "seq_tour.py (D42 P4; P-195)"),
+    "START_GUARD_RAD": (SEQ["START_TOL_RAD"], "seq_tour.py (D42 P2; P-195)"),
+    "A_EMPTY_MM": (SEQ["A_EMPTY_MM"], "seq_tour.py (D42 P4; P-195)"),
+    "CARRY_AP_N": (SEQ["CARRY_AP_N"], "seq_tour.py (D42 P4; P-195)"),
+    "CARRY_FT_N": (SEQ["CARRY_FT_N"], "seq_tour.py (D42 P4; P-195)"),
+    "CARRY_TRACK_MM": (SEQ["CARRY_TRACK_MM"], "seq_tour.py (D42 P4; P-195)"),
+    "CARRY_FT_REF_N": (SEQ["CARRY_FT_REF_N"], "seq_tour.py (D42 P4; P-195)"),
+    "CARRY_RULE": ([SEQ["CARRY_AP_N"], SEQ["CARRY_FT_N"], SEQ["CARRY_TRACK_MM"], SEQ["CARRY_FT_REF_N"]],
+                   "seq_tour.py online_rules['carry_loss'] (D42 P4; P-195)"),
     "A7D_MIN_N": (SEQ["A7D_MIN_N"], "seq_tour.py"),
     "RETRY_MAX_TOUR": (SEQ["RETRY_MAX_TOUR"], "seq_tour.py"),
     "FAULT_OP_KIND": (SEQ["FAULTS"], "seq_tour.py"),
@@ -1769,6 +1779,10 @@ DOCUMENTED_ONLY = {
     "FAILED_WHILE_INCOMPLETE_RULE": "review 1 NR1, decided by P-192 NR1 a: 'not_passed' (a scored run that stops "
                                     "after a failed scored record is NOT PASSED; test_failed_record_while_incomplete_*)",
     "FAILED_WHILE_INCOMPLETE_RULES": "review 1 NR1 options (review (a) 'not_passed' / 'incomplete')",
+    "A_EMPTY_REASON": "seq_tour's 'A2/I1 failed (A empty)' stop reason, D42 P4 / P-195 (test_d42_stop_reasons_*)",
+    "D42_STOP_STATES": "P-195 state labels of the D42 stops (test_d42_stop_reasons_and_labels_match_the_executor)",
+    "D42_ONLINE_RULES": "seq_tour online_rules keys of D42 (test_d42_online_rules_match_the_executor)",
+    "CARRY_RULE_WHY": "seq_tour.carry_loss_update's reason texts (test_d42_stop_reasons_and_labels_match_the_executor)",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
               "CARRY_ROW_KEYS",              # output keys of carry_summary()
@@ -1822,3 +1836,238 @@ def test_real_records_run_without_exceptions():
     lines.append(f"aggregate: status={agg['status']} final={agg['final']} blocks={agg['blocks']}")
     warnings.warn("G4 criteria on committed development records (UNSCORED; reported, not asserted):\n  "
                   + "\n  ".join(lines))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# D42 online stops and carry-loss rule (P1/P2/P4 approved P-193; settings and labels P-195)
+# ---------------------------------------------------------------------------------------------------------------------
+SEQ_SRC = (D28 / "seq_tour.py").read_text(encoding="utf-8")
+
+
+def test_d42_stop_reasons_and_labels_match_the_executor():
+    assert C.START_STOP_REASON == SEQ["START_STOP"] == AFC["START_STOP_REASON"]
+    assert C.CARRY_STOP_REASON == SEQ["CARRY_STOP"] == AFC["CARRY_STOP_REASON"]
+    assert f'"A2/I1 failed (A separated)" if sep else "{C.A_EMPTY_REASON}"' in SEQ_SRC
+    assert AFC["A_EMPTY"] in C.A_EMPTY_REASON and C.A_EMPTY_REASON.startswith("A2/I1")
+    # seq_tour labels KNOWN exactly the stops in KNOWN_STOPS ("A2/I1 failed" and the start guard)
+    assert 'KNOWN_STOPS = ("A2/I1 failed", START_STOP)' in SEQ_SRC
+    assert C.D42_STOP_STATES == {C.START_STOP_REASON: "KNOWN", C.CARRY_STOP_REASON: "UNKNOWN",
+                                 C.A_EMPTY_REASON: "UNKNOWN"}
+    for why in C.CARRY_RULE_WHY:
+        assert f'why.append("{why}")' in SEQ_SRC
+
+
+def test_d42_online_rules_match_the_executor():
+    assert ('"carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],' in SEQ_SRC
+            and '"start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM' in SEQ_SRC)
+    assert C.D42_ONLINE_RULES == {"carry_loss": C.CARRY_RULE, "start_guard_rad": C.START_GUARD_RAD,
+                                  "a_empty_mm": C.A_EMPTY_MM}
+
+
+def _guard(dev=0.05, shift=None):
+    sh = shift or [0.0] * 7
+    return {"shift_rad": sh, "shifted": any(x != 0 for x in sh), "start_dev_rad": dev, "joint": 3,
+            "ok": dev <= 0.2}
+
+
+def _crule(fired=None, dmax=0.5, tmax=3.0):
+    return {"fired": fired, "samples": 1600, "apA_min_mm": 55.6, "apA_max_mm": 55.9, "dF_max_N": dmax,
+            "track_max_mm": tmax, "f_ref_N": [0.0, 0.0, 20.0]}
+
+
+def d42_record(seed: int = 33000) -> dict:
+    """clean_record as the D42 executor writes it: online_rules with the D42 settings, carry_logs with the start
+    guard per carry, the carry rule in the C2_carry phase entry, the start guard in every A receive's handoff log."""
+    rec = clean_record(seed)
+    rec["online_rules"].update({"carry_loss": [2, 5.0, 10.0, 20], "start_guard_rad": 0.2, "a_empty_mm": 45.0})
+    kinds = [o.split(":")[0] for o in rec["ops"]]
+    cl, n = {}, 0
+    for i, kd in enumerate(kinds):
+        if kd == "carry":
+            n += 1
+            sfx = "" if n == 1 else f"#{n}"
+            cl[str(i)] = {"start_guard": _guard(), "phases": [f"C1_park{sfx}", f"C2_carry{sfx}"], "fired": None}
+            rec["phases"][f"C2_carry{sfx}"]["carry_rule"] = _crule()
+            rec["phases"][f"C2_carry{sfx}"]["slowed_segments"] = []
+    rec["carry_logs"] = cl
+    hn = C.handoff_numbers(rec)
+    for i, kd in enumerate(kinds):
+        if kd == "a_receive":
+            rec["handoff_logs"][str(hn[i])]["start_guard"] = _guard()
+    return rec
+
+
+def _d42_8(rec):
+    return [f for f in C.thresholds_in_force(rec) if "online_rules[carry" in f or "start guard" in f
+            or "carry" in f or "SAFE_STOP" in f or "start_guard" in f]
+
+
+def test_d42_clean_record_passes_and_pre_d42_records_are_judged_as_before():
+    _assert_pass(d42_record())
+    rec = clean_record()
+    assert not C.d42_record(rec) and C.d42_online_failures(rec) == []
+    _assert_pass(rec)
+    # a pre-D42 record with a carry and no D42 field: nothing new is asked of it
+    assert "carry" in [o.split(":")[0] for o in rec["ops"]]
+
+
+def test_d42_missing_settings_or_entries_fail():
+    rec = d42_record()
+    del rec["online_rules"]["carry_loss"]
+    res = _ev(rec)
+    assert not res["pass"] and any("online_rules[carry_loss] = None" in f for f in res["failures"])
+    rec = d42_record()
+    rec["carry_logs"] = {}
+    res = _ev(rec)
+    assert any("NOT_CHECKABLE: carry_logs has no entry for carry op 6" in f for f in res["failures"])
+    rec = d42_record()
+    del rec["phases"]["C2_carry"]["carry_rule"]
+    assert any("NOT_CHECKABLE: carry_rule of carry op 6" in f for f in _ev(rec)["failures"])
+    rec = d42_record()
+    del rec["handoff_logs"]["2"]["start_guard"]
+    assert any("start_guard of A receive op 2 not recorded" in f for f in _ev(rec)["failures"])
+    rec = d42_record()
+    del rec["carry_logs"]
+    rec["online_rules"]["carry_loss"] = [2, 5.0, 10.0, 20]          # still a D42 record (online_rules key)
+    assert any("NOT_CHECKABLE: carry_logs not recorded" in f for f in _ev(rec)["failures"])
+
+
+def test_d42_guard_and_rule_decisions_must_agree_with_their_values():
+    rec = d42_record()
+    rec["carry_logs"]["6"]["start_guard"] = dict(_guard(), start_dev_rad=0.3)        # ok True but 0.3 rad
+    assert any("start guard at carry op 6: ok=True" in f for f in _ev(rec)["failures"])
+    rec = d42_record()
+    rec["handoff_logs"]["4"]["start_guard"] = _guard(shift=[0, 0, 3.0, 0, 0, 0, 0])
+    assert any("not whole turns" in f for f in _ev(rec)["failures"])
+    rec = d42_record()
+    rec["handoff_logs"]["4"]["start_guard"] = _guard(shift=[0, 0, 2 * math.pi, 0, 0, 0, 0])   # a legal shift
+    _assert_pass(rec)
+    rec = d42_record()
+    rec["phases"]["C2_carry"]["carry_rule"] = _crule(tmax=12.0)                     # should have fired
+    assert any("rule not fired with" in f for f in _ev(rec)["failures"])
+    rec = d42_record()
+    fired = {"t": 80.0, "sample": 30, "why": ["A aperture out of band"], "apA_mm": 55.5, "dF_N": 0.1,
+             "track_mm": 2.0}                                                         # 55.5 mm is inside the band
+    rec["phases"]["C2_carry"]["carry_rule"] = _crule(fired=fired)
+    rec["carry_logs"]["6"]["fired"] = fired
+    fs = _ev(rec)["failures"]
+    assert any("fired 'A aperture out of band' but apA 55.5" in f for f in fs)
+    assert any("carry rule fired but the tour was not stopped there" in f for f in fs)
+
+
+def _d42_stopped_at_carry(reason: str, state: str) -> dict:
+    """d42_record stopped at carry op 6 (k = 4)."""
+    rec = d42_record(33504)
+    rec = _truncate(rec, 6, "C2_carry", ["t0", "t2"], [1, 2, 3, 4])
+    rec["carry_logs"] = {"6": rec["carry_logs"]["6"]}
+    if reason == C.CARRY_STOP_REASON:
+        fired = {"t": 60.0, "sample": 30, "why": ["A aperture out of band"], "apA_mm": 4.4, "dF_N": None,
+                 "track_mm": 2.4}
+        rec["phases"]["C2_carry"]["carry_rule"] = _crule(fired=fired)
+        rec["carry_logs"]["6"]["fired"] = fired
+    else:
+        rec["carry_logs"]["6"] = {"start_guard": _guard(dev=6.0), "phases": [], "fired": None}
+        del rec["phases"]["C1_park"], rec["phases"]["C2_carry"]
+    rec["phases"]["SAFE_STOP"] = _ph()
+    rec["safe_stop"] = {"k": 4, "op": 6, "reason": reason, "t": 60.1, "state": state}
+    rec["state_label"] = state
+    return rec
+
+
+@pytest.mark.parametrize("reason,state", [("carry loss suspected", "UNKNOWN"),
+                                          ("carry/transit start discontinuity", "KNOWN")])
+def test_d42_stops_fail_a_clean_tour_with_consistent_section_8(reason, state):
+    rec = _d42_stopped_at_carry(reason, state)
+    res = _ev(rec)
+    assert not res["pass"]
+    ids = _ids(res)
+    assert "[5.1 ops-recorded]" in ids and "[5.4 safe-stop]" in ids
+    assert not [f for f in res["failures"] if f.startswith("[8 ")], res["failures"]     # decision and label agree
+    assert C.failure_reason(res["failures"]) == C.failure_reason(_ev(_d42_stopped_at_carry(reason, state))["failures"])
+    # the wrong label, or the stop without its decision, is a §8 inconsistency
+    bad = _d42_stopped_at_carry(reason, "UNKNOWN" if state == "KNOWN" else "KNOWN")
+    assert any(f.startswith("[8 thresholds] SAFE_STOP") and "registered" in f for f in _ev(bad)["failures"])
+
+
+def test_d42_stop_reason_without_its_decision_is_inconsistent():
+    rec = _d42_stopped_at_carry("carry loss suspected", "UNKNOWN")
+    rec["carry_logs"]["6"]["fired"] = None
+    rec["phases"]["C2_carry"]["carry_rule"] = _crule()
+    assert any("without a fired carry rule there" in f for f in _ev(rec)["failures"])
+    rec = _d42_stopped_at_carry("carry/transit start discontinuity", "KNOWN")
+    rec["carry_logs"]["6"]["start_guard"] = _guard()
+    assert any("without a failed start guard there" in f for f in _ev(rec)["failures"])
+
+
+def test_d42_failure_reason_of_a_stopped_clean_tour_is_the_existing_mapping():
+    """No new criterion id: a D42 stop in a clean tour fails 5.1 ops-recorded first (as every SAFE_STOP), mapped by
+    the decided table; §8 consistency findings map to OTHER ("8 .*")."""
+    for reason, state in (("carry loss suspected", "UNKNOWN"), ("carry/transit start discontinuity", "KNOWN")):
+        res = _ev(_d42_stopped_at_carry(reason, state))
+        assert C.first_failing_criterion(res["failures"]) == "5.1 ops-recorded"
+        assert C.failure_reason(res["failures"]) == "OTHER"
+
+
+# ---- fault tours: no D42 stop is an allowed decision of any fault --------------------------------------------------
+def test_d42_a_empty_is_not_tf2():
+    rec = tf2_record()
+    _assert_pass(copy.deepcopy(rec))
+    rec["safe_stop"] = dict(rec["safe_stop"], reason=C.A_EMPTY_REASON, state="UNKNOWN")
+    rec["state_label"] = "UNKNOWN"
+    res = _ev(rec)
+    assert not res["pass"] and "[5.5 S1]" in _ids(res)
+    s1 = [f for f in res["failures"] if f.startswith("[5.5 S1]")]
+    assert any("rule_A2/I1" in f for f in s1)
+    # labelled KNOWN instead (as TF2 expects): S1 still fails, and §8 flags the label
+    rec["safe_stop"]["state"] = rec["state_label"] = "KNOWN"
+    res = _ev(rec)
+    assert "[5.5 S1]" in _ids(res) and any("registered UNKNOWN" in f for f in res["failures"])
+
+
+def test_d42_a_empty_is_not_tf5_branch_ii():
+    rec = tf5_record()
+    rec["safe_stop"] = dict(rec["safe_stop"], reason=C.A_EMPTY_REASON)
+    res = _ev(rec)
+    assert not res["pass"]
+    assert C.tf5_stop_rule(rec) is None
+    assert any(f.startswith("[5.5 TF5-latency] NOT_CHECKABLE") for f in res["failures"])
+    assert "[5.5 S1]" in _ids(res)
+
+
+@pytest.mark.parametrize("make", [tf3_record, tf4_record, tf2_record, tf5_record])
+@pytest.mark.parametrize("reason,state", [("carry loss suspected", "UNKNOWN"),
+                                          ("carry/transit start discontinuity", "KNOWN")])
+def test_d42_carry_and_transit_stops_are_no_fault_decision(make, reason, state):
+    rec = make()
+    rec["safe_stop"] = dict(rec["safe_stop"], reason=reason, state=state)
+    rec["state_label"] = state
+    res = _ev(rec)
+    assert not res["pass"] and "[5.5 S1]" in _ids(res)
+    # the stop sits on a turn / B receive, where no carry or transit runs: §8 finds no decision for it
+    assert any(f.startswith("[8 thresholds] SAFE_STOP") for f in res["failures"])
+
+
+def test_d42_tf1_any_stop_fails():
+    rec = tf1_record()
+    rec["safe_stop"] = {"k": 4, "op": 6, "reason": C.CARRY_STOP_REASON, "t": 60.0, "state": "UNKNOWN"}
+    res = _ev(rec)
+    assert not res["pass"] and "[5.1 ops-recorded]" in _ids(res)
+
+
+def test_d42_analyze_faults_rules():
+    AF = C.analyze_faults()
+    assert AF.stop_rules({"reason": C.A_EMPTY_REASON}) == [AF.A_EMPTY_RULE]
+    assert AF.stop_rules({"reason": "A2/I1 failed"}) == ["A2/I1"]
+    assert AF.stop_rules({"reason": "A2/I1 failed (A separated)"}) == ["A2/I1"]
+    assert AF.tf5_branch({"reason": C.A_EMPTY_REASON}) is None
+    assert AF.stop_rules({"reason": C.START_STOP_REASON}) == [C.START_STOP_REASON]
+    assert "carry_loss" in AF.UNKNOWN_RULES
+    rec = _d42_stopped_at_carry("carry loss suspected", "UNKNOWN")
+    assert AF.rules_fired(rec) == {"carry_loss": ["6"]}
+    rec["fault"] = {"id": "TF3", "op": 3, "op_kind": "turn"}
+    s5 = AF.signal5_state_label(rec)
+    assert s5["checks"].get("label_UNKNOWN") is True and s5["checks"].get("UNKNOWN_since_rule_fired") is True
+    rec = _d42_stopped_at_carry("carry/transit start discontinuity", "KNOWN")
+    rec["fault"] = {"id": "TF3", "op": 3, "op_kind": "turn"}
+    assert AF.signal5_state_label(rec)["checks"].get("label_KNOWN") is True
+    assert AF.rules_fired(clean_record()) == {}
