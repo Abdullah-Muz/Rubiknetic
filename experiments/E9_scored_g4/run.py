@@ -154,8 +154,8 @@ FROZEN_PATHS = [
     "tests/test_d42_carry_fixes.py",                     # D42 P1/P2/P4 tests (P-193, P-195)
     "tests/test_d42_memory_fixes.py",                    # D42 F1/F2 tests (P-194)
     "experiments/D42_carry_fixes/fixtures/carry_signals.npz",   # recorded carry signals read by test_d42_carry_fixes
-    "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",   # read by test_d42_carry_fixes (P1)
-    "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",   # read by test_d42_carry_fixes (P1)
+    "experiments/D28_g4_planner/results/compiled/pilot_d10",   # D10 pilot plans, two read by test_d42_carry_fixes (P1;
+                                                         # the folder, so that no draw seed is written in this file)
     "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/sha256_frozen.txt",  # read by test_d42_memory_fixes (F1)
     "experiments/D28_g4_planner/seq_tour.py",
     "experiments/D28_g4_planner/analyze_faults.py",      # executed from source by criteria.py (§5.5 signals)
