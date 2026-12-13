@@ -3,7 +3,7 @@
 `main.tex` + `refs.bib`, draft 1, 2026-12-13. Built from `docs/writeup/G1_G2_DRAFT.md` (revision 2, fact-checked)
 and `docs/writeup/G3_DRAFT.md`. Not for submission or circulation without the author's approval.
 
-Compile (LaTeX is not installed on the project machine yet; Overleaf works too):
+Compile (TeX Live is installed in WSL since 2026-12-13; Overleaf works too). `main.pdf` is the committed build:
 
     pdflatex main && bibtex main && pdflatex main && pdflatex main
 
