@@ -1,0 +1,141 @@
+id       stage class                                         seed hold     plan                                          op   k  t_end  min_q  min_L  note
+A01      1     A/D TF5 at E_z                               28145 c1       results/compiled/pilot_d10/seq_528145.json    13   9  307.0   62.8  155.2  D10 twin: prefix bit-checkable against the D10 record
+A02      1     A/D TF5 at E_z                               28146 straddle results/compiled/pilot_d10/seq_528146.json    17   9  314.8   64.3  159.1  D10 twin: prefix bit-checkable against the D10 record
+A03      0     A/D TF5 at E_z                               28147 c1       results/compiled/pilot_d10/seq_528147.json     9   5  191.5   39.7   97.4  D10 twin: prefix bit-checkable against the D10 record
+A04      0     A/D TF5 at E_z                               28148 straddle results/compiled/pilot_d10/seq_528148.json    10   7  225.3   46.4  114.3  D10 twin: prefix bit-checkable against the D10 record
+A05      0     A/D TF5 at E_z                               28150 straddle results/compiled/pilot_d10/seq_528150.json     7   5  148.1   31.0   75.7  D10 twin: prefix bit-checkable against the D10 record
+A06      0     A/D TF5 at E_z                               29899 c1       results/compiled/d22_tour.json                 8   5  190.7   39.5   97.0  prefix bit-checkable against seq_dev/p184/regress/tour_29899
+A07      0     A/D TF5 at E_z                               28100 c1       results/compiled/batch/seq_178043.json         2   1   60.7   13.5   32.0  
+A08      0     A/D TF5 at E_z                               28101 straddle results/compiled/batch/seq_178025.json         4   3  100.4   21.4   51.9  
+A09      0     A/D TF5 at E_z                               28102 c1       results/compiled/batch/seq_178054.json         4   3  100.4   21.4   51.9  
+A10      0     A/D TF5 at E_z                               28103 straddle results/compiled/batch/seq_178020.json         5   3  109.2   23.2   56.3  
+A11      0     A/D TF5 at E_z                               28104 c1       results/compiled/batch/seq_178029.json         5   3  109.2   23.2   56.3  
+A12      0     A/D TF5 at E_z                               28105 straddle results/compiled/batch/seq_178037.json         5   3  109.2   23.2   56.3  
+A13      1     A/D TF5 at E_z                               28106 c1       results/compiled/batch/seq_178092.json         5   3  109.2   23.2   56.3  
+A14      1     A/D TF5 at E_z                               28107 straddle results/compiled/batch/seq_178002.json         5   3  130.3   27.4   66.8  
+A15      1     A/D TF5 at E_z                               28108 c1       results/compiled/batch/seq_178019.json         6   5  140.1   29.4   71.7  
+A16      1     A/D TF5 at E_z                               28109 straddle results/compiled/batch/seq_178024.json         6   5  140.1   29.4   71.7  
+A17      1     A/D TF5 at E_z                               28110 c1       results/compiled/batch/seq_178051.json         6   5  140.1   29.4   71.7  
+A18      1     A/D TF5 at E_z                               28111 straddle results/compiled/batch/seq_178028.json         7   5  148.9   31.1   76.1  
+A19      1     A/D TF5 at E_z                               28112 c1       results/compiled/batch/seq_178035.json         7   5  148.9   31.1   76.1  
+A20      1     A/D TF5 at E_z                               28113 straddle results/compiled/batch/seq_178084.json         7   5  148.9   31.1   76.1  
+A21      1     A/D TF5 at E_z                               28114 c1       results/compiled/batch/seq_178041.json         8   5  178.8   37.1   91.1  
+A22      1     A/D TF5 at E_z                               28115 straddle results/compiled/batch/seq_178042.json         8   5  178.8   37.1   91.1  
+A23      1     A/D TF5 at E_z                               28116 c1       results/compiled/batch/seq_178062.json         8   5  178.8   37.1   91.1  
+A24      1     A/D TF5 at E_z                               28117 straddle results/compiled/batch/seq_178039.json         9   5  187.6   38.9   95.5  
+A25      1     A/D TF5 at E_z                               28118 c1       results/compiled/batch/seq_178044.json         9   5  187.6   38.9   95.5  
+A26      1     A/D TF5 at E_z                               28119 straddle results/compiled/batch/seq_178057.json         9   5  187.6   38.9   95.5  
+A27      1     A/D TF5 at E_z                               28120 c1       results/compiled/batch/seq_178071.json         9   5  187.6   38.9   95.5  
+A28      1     A/D TF5 at E_z                               28121 straddle esults/compiled/batch_greedy/seq_178037.json   9   5  187.6   38.9   95.5  
+A29      1     A/D TF5 at E_z                               28122 c1       results/compiled/batch/seq_178013.json        10   5  217.6   44.9  110.5  
+A30      1     A/D TF5 at E_z                               28123 straddle results/compiled/batch/seq_178087.json        10   7  218.6   45.1  111.0  
+E01      1     clean E_z (specificity)                      28100 c1       results/compiled/batch/seq_178043.json       None   1   60.7   13.5   32.0  clean twin of A07
+E02      1     clean E_z (specificity)                      28101 straddle results/compiled/batch/seq_178025.json       None   3  100.4   21.4   51.9  clean twin of A08
+E03      1     clean E_z (specificity)                      28102 c1       results/compiled/batch/seq_178054.json       None   3  100.4   21.4   51.9  clean twin of A09
+E04      1     clean E_z (specificity)                      28103 straddle results/compiled/batch/seq_178020.json       None   3  109.2   23.2   56.3  clean twin of A10
+E05      1     clean E_z (specificity)                      28104 c1       results/compiled/batch/seq_178029.json       None   3  109.2   23.2   56.3  clean twin of A11
+E06      1     clean E_z (specificity)                      28105 straddle results/compiled/batch/seq_178037.json       None   3  109.2   23.2   56.3  clean twin of A12
+E07      1     clean E_z (specificity)                      28106 c1       results/compiled/batch/seq_178092.json       None   3  109.2   23.2   56.3  clean twin of A13
+E08      1     clean E_z (specificity)                      28107 straddle results/compiled/batch/seq_178002.json       None   3  130.3   27.4   66.8  clean twin of A14
+E09      1     clean E_z (specificity)                      28108 c1       results/compiled/batch/seq_178019.json       None   5  140.1   29.4   71.7  clean twin of A15
+E10      1     clean E_z (specificity)                      28109 straddle results/compiled/batch/seq_178024.json       None   5  140.1   29.4   71.7  clean twin of A16
+E11      1     clean E_z (specificity)                      28110 c1       results/compiled/batch/seq_178051.json       None   5  140.1   29.4   71.7  clean twin of A17
+E12      1     clean E_z (specificity)                      28111 straddle results/compiled/batch/seq_178028.json       None   5  148.9   31.1   76.1  clean twin of A18
+E13      1     clean E_z (specificity)                      28112 c1       results/compiled/batch/seq_178035.json       None   5  148.9   31.1   76.1  clean twin of A19
+E14      1     clean E_z (specificity)                      28113 straddle results/compiled/batch/seq_178084.json       None   5  148.9   31.1   76.1  clean twin of A20
+E15      1     clean E_z (specificity)                      28114 c1       results/compiled/batch/seq_178041.json       None   5  178.8   37.1   91.1  clean twin of A21
+E16      1     clean E_z (specificity)                      28115 straddle results/compiled/batch/seq_178042.json       None   5  178.8   37.1   91.1  clean twin of A22
+E17      1     clean E_z (specificity)                      28116 c1       results/compiled/batch/seq_178062.json       None   5  178.8   37.1   91.1  clean twin of A23
+E18      1     clean E_z (specificity)                      28117 straddle results/compiled/batch/seq_178039.json       None   5  187.6   38.9   95.5  clean twin of A24
+E19      1     clean E_z (specificity)                      28118 c1       results/compiled/batch/seq_178044.json       None   5  187.6   38.9   95.5  clean twin of A25
+E20      1     clean E_z (specificity)                      28119 straddle results/compiled/batch/seq_178057.json       None   5  187.6   38.9   95.5  clean twin of A26
+E21      1     clean E_z (specificity)                      28120 c1       results/compiled/batch/seq_178071.json       None   5  187.6   38.9   95.5  clean twin of A27
+E22      1     clean E_z (specificity)                      28121 straddle esults/compiled/batch_greedy/seq_178037.json None   5  187.6   38.9   95.5  clean twin of A28
+E23      1     clean E_z (specificity)                      28122 c1       results/compiled/batch/seq_178013.json       None   5  217.6   44.9  110.5  clean twin of A29
+E24      1     clean E_z (specificity)                      28123 straddle results/compiled/batch/seq_178087.json       None   7  218.6   45.1  111.0  clean twin of A30
+E25      1     clean E_z (specificity)                      28124 c1       results/compiled/batch/seq_178012.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E26      1     clean E_z (specificity)                      28125 straddle results/compiled/batch/seq_178015.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E27      1     clean E_z (specificity)                      28126 c1       results/compiled/batch/seq_178020.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E28      1     clean E_z (specificity)                      28127 straddle results/compiled/batch/seq_178029.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E29      1     clean E_z (specificity)                      28128 c1       results/compiled/batch/seq_178032.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E30      1     clean E_z (specificity)                      28129 straddle results/compiled/batch/seq_178039.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E31      1     clean E_z (specificity)                      28130 c1       results/compiled/batch/seq_178041.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E32      1     clean E_z (specificity)                      28131 straddle results/compiled/batch/seq_178043.json       None   1   60.7   13.5   32.0  k=1 E_z (plan starts with the carry to the from-above grasp)
+E33      1     clean E_z (specificity)                      28132 c1       results/compiled/batch/seq_178044.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E34      1     clean E_z (specificity)                      28133 straddle results/compiled/batch/seq_178049.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E35      1     clean E_z (specificity)                      28134 c1       results/compiled/batch/seq_178053.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E36      1     clean E_z (specificity)                      28135 straddle results/compiled/batch/seq_178061.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E37      1     clean E_z (specificity)                      28136 c1       results/compiled/batch/seq_178062.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E38      1     clean E_z (specificity)                      28137 straddle results/compiled/batch/seq_178066.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E39      1     clean E_z (specificity)                      28138 c1       results/compiled/batch/seq_178071.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E40      1     clean E_z (specificity)                      28139 straddle results/compiled/batch/seq_178072.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E41      1     clean E_z (specificity)                      28140 c1       results/compiled/batch/seq_178073.json       None   1   60.7   13.5   32.0  k=1 E_z (plan starts with the carry to the from-above grasp)
+E42      1     clean E_z (specificity)                      28141 straddle results/compiled/batch/seq_178076.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E43      1     clean E_z (specificity)                      28142 c1       results/compiled/batch/seq_178082.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E44      1     clean E_z (specificity)                      28143 straddle results/compiled/batch/seq_178086.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E45      1     clean E_z (specificity)                      28144 c1       results/compiled/batch/seq_178087.json       None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E46      1     clean E_z (specificity)                      28149 straddle results/compiled/pilot_d10/seq_528146.json   None   1   30.8    7.5   17.1  k=1 E_z (plan starts with the carry to the from-above grasp)
+E47      1     clean E_z (specificity)                      29875 c1       results/compiled/batch/seq_178001.json       None   3   70.5   15.5   36.9  extra clean E_z
+E48      1     clean E_z (specificity)                      29876 straddle results/compiled/batch/seq_178097.json       None  11  345.5   70.5  174.4  extra clean E_z
+E49      1     clean E_z (specificity)                      29877 c1       results/compiled/batch/seq_178078.json       None  11  384.2   78.2  193.8  extra clean E_z
+E50      1     clean E_z (specificity)                      29878 straddle results/compiled/batch/seq_178074.json       None  13  445.0   90.4  224.2  extra clean E_z
+B1-01    2     B weak grip 10 N, A from -x (k = 1 single)   29810 c1       -                                              -   -   17.0    4.8   10.2  
+B1-02    2     B weak grip 10 N, A from -x (k = 1 single)   29811 straddle -                                              -   -   17.0    4.8   10.2  
+B1-03    2     B weak grip 10 N, A from -x (k = 1 single)   29812 c1       -                                              -   -   17.0    4.8   10.2  
+B1-04    2     B weak grip 10 N, A from -x (k = 1 single)   29813 straddle -                                              -   -   17.0    4.8   10.2  
+B1-05    2     B weak grip 10 N, A from -x (k = 1 single)   29814 c1       -                                              -   -   17.0    4.8   10.2  
+B1-06    2     B weak grip 10 N, A from -x (k = 1 single)   29815 straddle -                                              -   -   17.0    4.8   10.2  
+B1-07    2     B weak grip 10 N, A from -x (k = 1 single)   29816 c1       -                                              -   -   17.0    4.8   10.2  
+B1-08    2     B weak grip 10 N, A from -x (k = 1 single)   29817 straddle -                                              -   -   17.0    4.8   10.2  
+B1-09    2     B weak grip 10 N, A from -x (k = 1 single)   29818 c1       -                                              -   -   17.0    4.8   10.2  
+B1-10    2     B weak grip 10 N, A from -x (k = 1 single)   29819 straddle -                                              -   -   17.0    4.8   10.2  
+B2-01    2     B weak grip 10 N, E_z (k = 1)                28124 c1       results/compiled/batch/seq_178012.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-02    2     B weak grip 10 N, E_z (k = 1)                28125 straddle results/compiled/batch/seq_178015.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-03    2     B weak grip 10 N, E_z (k = 1)                28126 c1       results/compiled/batch/seq_178020.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-04    2     B weak grip 10 N, E_z (k = 1)                28127 straddle results/compiled/batch/seq_178029.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-05    2     B weak grip 10 N, E_z (k = 1)                28128 c1       results/compiled/batch/seq_178032.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-06    2     B weak grip 10 N, E_z (k = 1)                28129 straddle results/compiled/batch/seq_178039.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-07    2     B weak grip 10 N, E_z (k = 1)                28130 c1       results/compiled/batch/seq_178041.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-08    2     B weak grip 10 N, E_z (k = 1)                28131 straddle results/compiled/batch/seq_178043.json       None   1   60.7   13.5   32.0  paired with the clean k=1 run of the same seed/plan
+B2-09    2     B weak grip 10 N, E_z (k = 1)                28132 c1       results/compiled/batch/seq_178044.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+B2-10    2     B weak grip 10 N, E_z (k = 1)                28133 straddle results/compiled/batch/seq_178049.json       None   1   30.8    7.5   17.1  paired with the clean k=1 run of the same seed/plan
+C0-8-1   0     C short B insertion sweep (A from -x, k = 1  29820 c1       -                                              -   -   17.0    4.8   10.2  
+C0-8-2   0     C short B insertion sweep (A from -x, k = 1  29821 c1       -                                              -   -   17.0    4.8   10.2  
+C0-10-1  0     C short B insertion sweep (A from -x, k = 1  29822 c1       -                                              -   -   17.0    4.8   10.2  
+C0-10-2  0     C short B insertion sweep (A from -x, k = 1  29823 c1       -                                              -   -   17.0    4.8   10.2  
+C0-11-1  0     C short B insertion sweep (A from -x, k = 1  29824 c1       -                                              -   -   17.0    4.8   10.2  
+C0-11-2  0     C short B insertion sweep (A from -x, k = 1  29825 c1       -                                              -   -   17.0    4.8   10.2  
+C0-12-1  0     C short B insertion sweep (A from -x, k = 1  29826 c1       -                                              -   -   17.0    4.8   10.2  
+C0-12-2  0     C short B insertion sweep (A from -x, k = 1  29827 c1       -                                              -   -   17.0    4.8   10.2  
+C0-13-1  0     C short B insertion sweep (A from -x, k = 1  29828 c1       -                                              -   -   17.0    4.8   10.2  
+C0-13-2  0     C short B insertion sweep (A from -x, k = 1  29829 c1       -                                              -   -   17.0    4.8   10.2  
+F-01     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29830 c1       -                                              -   -   17.0    4.8   10.2  
+F-02     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29831 straddle -                                              -   -   17.0    4.8   10.2  
+F-03     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29832 c1       -                                              -   -   17.0    4.8   10.2  
+F-04     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29833 straddle -                                              -   -   17.0    4.8   10.2  
+F-05     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29834 c1       -                                              -   -   17.0    4.8   10.2  
+F-06     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29835 straddle -                                              -   -   17.0    4.8   10.2  
+F-07     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29836 c1       -                                              -   -   17.0    4.8   10.2  
+F-08     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29837 straddle -                                              -   -   17.0    4.8   10.2  
+F-09     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29838 c1       -                                              -   -   17.0    4.8   10.2  
+F-10     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29839 straddle -                                              -   -   17.0    4.8   10.2  
+F-11     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29840 c1       -                                              -   -   17.0    4.8   10.2  
+F-12     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29841 straddle -                                              -   -   17.0    4.8   10.2  
+F-13     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29842 c1       -                                              -   -   17.0    4.8   10.2  
+F-14     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29843 straddle -                                              -   -   17.0    4.8   10.2  
+F-15     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29844 c1       -                                              -   -   17.0    4.8   10.2  
+F-16     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29845 straddle -                                              -   -   17.0    4.8   10.2  
+F-17     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29846 c1       -                                              -   -   17.0    4.8   10.2  
+F-18     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29847 straddle -                                              -   -   17.0    4.8   10.2  
+F-19     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29848 c1       -                                              -   -   17.0    4.8   10.2  
+F-20     1     F clear drop, D26 F5 (A from -x, k = 1 singl 29849 straddle -                                              -   -   17.0    4.8   10.2  
+
+Machine time by (stage, class): n, hours quiet (12 s/s), hours loaded (30 s/s), single process
+  stage 0 A/D    n=10     4.7 h    11.5 h
+  stage 0 C      n=10     0.8 h     1.7 h
+  stage 1 A/D    n=20    12.6 h    30.9 h
+  stage 1 F      n=20     1.6 h     3.4 h
+  stage 1 clean  n=50    19.8 h    48.0 h
+  stage 2 B      n=20     2.1 h     4.8 h
+  total n=130: 41.6 h quiet, 100.2 h loaded
+  seeds used (seq_tour): [28100, 28101, 28102, 28103, 28104, 28105, 28106, 28107, 28108, 28109, 28110, 28111, 28112, 28113, 28114, 28115, 28116, 28117, 28118, 28119, 28120, 28121, 28122, 28123, 28124, 28125, 28126, 28127, 28128, 28129, 28130, 28131, 28132, 28133, 28134, 28135, 28136, 28137, 28138, 28139, 28140, 28141, 28142, 28143, 28144, 28145, 28146, 28147, 28148, 28149, 28150, 29875, 29876, 29877, 29878, 29899]

@@ -1,0 +1,2362 @@
+[
+ {
+  "id": "A01",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28145,
+   "hold": "c1",
+   "plan": "results/compiled/pilot_d10/seq_528145.json",
+   "fault": "TF5",
+   "fault_op": 13,
+   "stop_after": 9
+  },
+  "k": 9,
+  "pad_axis": "z",
+  "t_end_s": 307.03049999619566,
+  "wall_min_quiet": 62.8,
+  "wall_min_load": 155.2,
+  "recorded_clean_V0_mean_N": 0.3397371671243142,
+  "note": "D10 twin: prefix bit-checkable against the D10 record"
+ },
+ {
+  "id": "A02",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28146,
+   "hold": "straddle",
+   "plan": "results/compiled/pilot_d10/seq_528146.json",
+   "fault": "TF5",
+   "fault_op": 17,
+   "stop_after": 9
+  },
+  "k": 9,
+  "pad_axis": "z",
+  "t_end_s": 314.8004999960119,
+  "wall_min_quiet": 64.3,
+  "wall_min_load": 159.1,
+  "recorded_clean_V0_mean_N": 0.5993302483819363,
+  "note": "D10 twin: prefix bit-checkable against the D10 record"
+ },
+ {
+  "id": "A03",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28147,
+   "hold": "c1",
+   "plan": "results/compiled/pilot_d10/seq_528147.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 191.45049999892873,
+  "wall_min_quiet": 39.7,
+  "wall_min_load": 97.4,
+  "recorded_clean_V0_mean_N": 0.8703007665608024,
+  "note": "D10 twin: prefix bit-checkable against the D10 record"
+ },
+ {
+  "id": "A04",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28148,
+   "hold": "straddle",
+   "plan": "results/compiled/pilot_d10/seq_528148.json",
+   "fault": "TF5",
+   "fault_op": 10,
+   "stop_after": 7
+  },
+  "k": 7,
+  "pad_axis": "z",
+  "t_end_s": 225.28049999812876,
+  "wall_min_quiet": 46.4,
+  "wall_min_load": 114.3,
+  "recorded_clean_V0_mean_N": -0.6484020235995688,
+  "note": "D10 twin: prefix bit-checkable against the D10 record"
+ },
+ {
+  "id": "A05",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28150,
+   "hold": "straddle",
+   "plan": "results/compiled/pilot_d10/seq_528150.json",
+   "fault": "TF5",
+   "fault_op": 7,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 148.13049999995312,
+  "wall_min_quiet": 31.0,
+  "wall_min_load": 75.7,
+  "recorded_clean_V0_mean_N": -0.6173469797293858,
+  "note": "D10 twin: prefix bit-checkable against the D10 record"
+ },
+ {
+  "id": "A06",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 29899,
+   "hold": "c1",
+   "plan": "results/compiled/d22_tour.json",
+   "fault": "TF5",
+   "fault_op": 8,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 190.720499998946,
+  "wall_min_quiet": 39.5,
+  "wall_min_load": 97.0,
+  "recorded_clean_V0_mean_N": 0.8248791217942397,
+  "note": "prefix bit-checkable against seq_dev/p184/regress/tour_29899_c1"
+ },
+ {
+  "id": "A07",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28100,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178043.json",
+   "fault": "TF5",
+   "fault_op": 2,
+   "stop_after": 1
+  },
+  "k": 1,
+  "pad_axis": "z",
+  "t_end_s": 60.7,
+  "wall_min_quiet": 13.5,
+  "wall_min_load": 32.0,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A08",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28101,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178025.json",
+   "fault": "TF5",
+   "fault_op": 4,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 100.4,
+  "wall_min_quiet": 21.4,
+  "wall_min_load": 51.9,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A09",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28102,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178054.json",
+   "fault": "TF5",
+   "fault_op": 4,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 100.4,
+  "wall_min_quiet": 21.4,
+  "wall_min_load": 51.9,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A10",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28103,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178020.json",
+   "fault": "TF5",
+   "fault_op": 5,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A11",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28104,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178029.json",
+   "fault": "TF5",
+   "fault_op": 5,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A12",
+  "class": "A/D TF5 at E_z",
+  "stage": 0,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28105,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178037.json",
+   "fault": "TF5",
+   "fault_op": 5,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A13",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28106,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178092.json",
+   "fault": "TF5",
+   "fault_op": 5,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A14",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28107,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178002.json",
+   "fault": "TF5",
+   "fault_op": 5,
+   "stop_after": 3
+  },
+  "k": 3,
+  "pad_axis": "z",
+  "t_end_s": 130.3,
+  "wall_min_quiet": 27.4,
+  "wall_min_load": 66.8,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A15",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28108,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178019.json",
+   "fault": "TF5",
+   "fault_op": 6,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A16",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28109,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178024.json",
+   "fault": "TF5",
+   "fault_op": 6,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A17",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28110,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178051.json",
+   "fault": "TF5",
+   "fault_op": 6,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A18",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28111,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178028.json",
+   "fault": "TF5",
+   "fault_op": 7,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A19",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28112,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178035.json",
+   "fault": "TF5",
+   "fault_op": 7,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A20",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28113,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178084.json",
+   "fault": "TF5",
+   "fault_op": 7,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A21",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28114,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178041.json",
+   "fault": "TF5",
+   "fault_op": 8,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A22",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28115,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178042.json",
+   "fault": "TF5",
+   "fault_op": 8,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A23",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28116,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178062.json",
+   "fault": "TF5",
+   "fault_op": 8,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A24",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28117,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178039.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A25",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28118,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178044.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A26",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28119,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178057.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A27",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28120,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178071.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A28",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28121,
+   "hold": "straddle",
+   "plan": "results/compiled/batch_greedy/seq_178037.json",
+   "fault": "TF5",
+   "fault_op": 9,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A29",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28122,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178013.json",
+   "fault": "TF5",
+   "fault_op": 10,
+   "stop_after": 5
+  },
+  "k": 5,
+  "pad_axis": "z",
+  "t_end_s": 217.6,
+  "wall_min_quiet": 44.9,
+  "wall_min_load": 110.5,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "A30",
+  "class": "A/D TF5 at E_z",
+  "stage": 1,
+  "executor": "seq_tour (unchanged) via dev wrapper with read-only audit hooks",
+  "args": {
+   "seed": 28123,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178087.json",
+   "fault": "TF5",
+   "fault_op": 10,
+   "stop_after": 7
+  },
+  "k": 7,
+  "pad_axis": "z",
+  "t_end_s": 218.6,
+  "wall_min_quiet": 45.1,
+  "wall_min_load": 111.0,
+  "recorded_clean_V0_mean_N": null,
+  "note": ""
+ },
+ {
+  "id": "E01",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28100,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178043.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 60.7,
+  "wall_min_quiet": 13.5,
+  "wall_min_load": 32.0,
+  "note": "clean twin of A07"
+ },
+ {
+  "id": "E02",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28101,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178025.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 100.4,
+  "wall_min_quiet": 21.4,
+  "wall_min_load": 51.9,
+  "note": "clean twin of A08"
+ },
+ {
+  "id": "E03",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28102,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178054.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 100.4,
+  "wall_min_quiet": 21.4,
+  "wall_min_load": 51.9,
+  "note": "clean twin of A09"
+ },
+ {
+  "id": "E04",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28103,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178020.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "note": "clean twin of A10"
+ },
+ {
+  "id": "E05",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28104,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178029.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "note": "clean twin of A11"
+ },
+ {
+  "id": "E06",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28105,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178037.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "note": "clean twin of A12"
+ },
+ {
+  "id": "E07",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28106,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178092.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 109.2,
+  "wall_min_quiet": 23.2,
+  "wall_min_load": 56.3,
+  "note": "clean twin of A13"
+ },
+ {
+  "id": "E08",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28107,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178002.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 130.3,
+  "wall_min_quiet": 27.4,
+  "wall_min_load": 66.8,
+  "note": "clean twin of A14"
+ },
+ {
+  "id": "E09",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28108,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178019.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "note": "clean twin of A15"
+ },
+ {
+  "id": "E10",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28109,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178024.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "note": "clean twin of A16"
+ },
+ {
+  "id": "E11",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28110,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178051.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 140.1,
+  "wall_min_quiet": 29.4,
+  "wall_min_load": 71.7,
+  "note": "clean twin of A17"
+ },
+ {
+  "id": "E12",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28111,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178028.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "note": "clean twin of A18"
+ },
+ {
+  "id": "E13",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28112,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178035.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "note": "clean twin of A19"
+ },
+ {
+  "id": "E14",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28113,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178084.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 148.9,
+  "wall_min_quiet": 31.1,
+  "wall_min_load": 76.1,
+  "note": "clean twin of A20"
+ },
+ {
+  "id": "E15",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28114,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178041.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "note": "clean twin of A21"
+ },
+ {
+  "id": "E16",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28115,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178042.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "note": "clean twin of A22"
+ },
+ {
+  "id": "E17",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28116,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178062.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 178.8,
+  "wall_min_quiet": 37.1,
+  "wall_min_load": 91.1,
+  "note": "clean twin of A23"
+ },
+ {
+  "id": "E18",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28117,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178039.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "note": "clean twin of A24"
+ },
+ {
+  "id": "E19",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28118,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178044.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "note": "clean twin of A25"
+ },
+ {
+  "id": "E20",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28119,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178057.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "note": "clean twin of A26"
+ },
+ {
+  "id": "E21",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28120,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178071.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "note": "clean twin of A27"
+ },
+ {
+  "id": "E22",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28121,
+   "hold": "straddle",
+   "plan": "results/compiled/batch_greedy/seq_178037.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 187.6,
+  "wall_min_quiet": 38.9,
+  "wall_min_load": 95.5,
+  "note": "clean twin of A28"
+ },
+ {
+  "id": "E23",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28122,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178013.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 5
+  },
+  "t_end_s": 217.6,
+  "wall_min_quiet": 44.9,
+  "wall_min_load": 110.5,
+  "note": "clean twin of A29"
+ },
+ {
+  "id": "E24",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28123,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178087.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 7
+  },
+  "t_end_s": 218.6,
+  "wall_min_quiet": 45.1,
+  "wall_min_load": 111.0,
+  "note": "clean twin of A30"
+ },
+ {
+  "id": "E25",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28124,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178012.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E26",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28125,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178015.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E27",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28126,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178020.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E28",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28127,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178029.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E29",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28128,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178032.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E30",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28129,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178039.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E31",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28130,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178041.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E32",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28131,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178043.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 60.7,
+  "wall_min_quiet": 13.5,
+  "wall_min_load": 32.0,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E33",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28132,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178044.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E34",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28133,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178049.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E35",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28134,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178053.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E36",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28135,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178061.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E37",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28136,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178062.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E38",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28137,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178066.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E39",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28138,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178071.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E40",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28139,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178072.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E41",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28140,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178073.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 60.7,
+  "wall_min_quiet": 13.5,
+  "wall_min_load": 32.0,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E42",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28141,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178076.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E43",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28142,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178082.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E44",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28143,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178086.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E45",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28144,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178087.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E46",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 28149,
+   "hold": "straddle",
+   "plan": "results/compiled/pilot_d10/seq_528146.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "k=1 E_z (plan starts with the carry to the from-above grasp)"
+ },
+ {
+  "id": "E47",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 29875,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178001.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 3
+  },
+  "t_end_s": 70.5,
+  "wall_min_quiet": 15.5,
+  "wall_min_load": 36.9,
+  "note": "extra clean E_z"
+ },
+ {
+  "id": "E48",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 29876,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178097.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 11
+  },
+  "t_end_s": 345.5,
+  "wall_min_quiet": 70.5,
+  "wall_min_load": 174.4,
+  "note": "extra clean E_z"
+ },
+ {
+  "id": "E49",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 29877,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178078.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 11
+  },
+  "t_end_s": 384.2,
+  "wall_min_quiet": 78.2,
+  "wall_min_load": 193.8,
+  "note": "extra clean E_z"
+ },
+ {
+  "id": "E50",
+  "class": "clean E_z (specificity)",
+  "stage": 1,
+  "executor": "seq_tour (unchanged)",
+  "args": {
+   "seed": 29878,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178074.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 13
+  },
+  "t_end_s": 445.0,
+  "wall_min_quiet": 90.4,
+  "wall_min_load": 224.2,
+  "note": "extra clean E_z"
+ },
+ {
+  "id": "B1-01",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29810,
+   "hold": "c1",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-02",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29811,
+   "hold": "straddle",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-03",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29812,
+   "hold": "c1",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-04",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29813,
+   "hold": "straddle",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-05",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29814,
+   "hold": "c1",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-06",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29815,
+   "hold": "straddle",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-07",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29816,
+   "hold": "c1",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-08",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29817,
+   "hold": "straddle",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-09",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29818,
+   "hold": "c1",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B1-10",
+  "class": "B weak grip 10 N, A from -x (k = 1 single)",
+  "stage": 2,
+  "executor": "D26 handoff.py --fault F3 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29819,
+   "hold": "straddle",
+   "fault": "F3"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "B2-01",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28124,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178012.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-02",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28125,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178015.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-03",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28126,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178020.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-04",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28127,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178029.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-05",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28128,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178032.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-06",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28129,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178039.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-07",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28130,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178041.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-08",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28131,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178043.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 60.7,
+  "wall_min_quiet": 13.5,
+  "wall_min_load": 32.0,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-09",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28132,
+   "hold": "c1",
+   "plan": "results/compiled/batch/seq_178044.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "B2-10",
+  "class": "B weak grip 10 N, E_z (k = 1)",
+  "stage": 2,
+  "executor": "seq_tour + dev hook: B grip setting 10 N at the start of P1_1 (PROPOSAL)",
+  "args": {
+   "seed": 28133,
+   "hold": "straddle",
+   "plan": "results/compiled/batch/seq_178049.json",
+   "fault": null,
+   "fault_op": null,
+   "stop_after": 1,
+   "hook": {
+    "grip_B_N": 10.0,
+    "at_phase": "P1_1"
+   }
+  },
+  "t_end_s": 30.8,
+  "wall_min_quiet": 7.5,
+  "wall_min_load": 17.1,
+  "note": "paired with the clean k=1 run of the same seed/plan"
+ },
+ {
+  "id": "C0-8-1",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29820,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.008
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-8-2",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29821,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.008
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-10-1",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29822,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.01
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-10-2",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29823,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.01
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-11-1",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29824,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.011
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-11-2",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29825,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.011
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-12-1",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29826,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.012
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-12-2",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29827,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.012
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-13-1",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29828,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.013
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "C0-13-2",
+  "class": "C short B insertion sweep (A from -x, k = 1 single)",
+  "stage": 0,
+  "executor": "D26 handoff.py --fault F2 with F2_SHORT_M set by the wrapper",
+  "args": {
+   "seed": 29829,
+   "hold": "c1",
+   "fault": "F2",
+   "F2_SHORT_M": 0.013
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-01",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29830,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-02",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29831,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-03",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29832,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-04",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29833,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-05",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29834,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-06",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29835,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-07",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29836,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-08",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29837,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-09",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29838,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-10",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29839,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-11",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29840,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-12",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29841,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-13",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29842,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-14",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29843,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-15",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29844,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-16",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29845,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-17",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29846,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-18",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29847,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-19",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29848,
+   "hold": "c1",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ },
+ {
+  "id": "F-20",
+  "class": "F clear drop, D26 F5 (A from -x, k = 1 single)",
+  "stage": 1,
+  "executor": "D26 handoff.py --fault F5 (unchanged; RETURN=False set by the wrapper)",
+  "args": {
+   "seed": 29849,
+   "hold": "straddle",
+   "fault": "F5"
+  },
+  "t_end_s": 17.0,
+  "wall_min_quiet": 4.8,
+  "wall_min_load": 10.2,
+  "note": ""
+ }
+]

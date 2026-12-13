@@ -1,0 +1,57 @@
+# One-sided 95 % upper bound on a failure rate (false positive or miss) after x failures in n trials
+  n     x=0     x=1     x=2
+  10    0.259   0.394   0.507
+  20    0.139   0.216   0.283
+  30    0.095   0.149   0.195
+  45    0.064   0.101   0.133
+  60    0.049   0.077   0.101
+  100   0.030   0.047   0.062
+  150   0.020   0.031   0.041
+  200   0.015   0.023   0.031
+  300   0.010   0.016   0.021
+
+# Trials needed for a one-sided 95 % upper bound <= p
+  p       x=0   x=1   x=2
+  0.2       14    22    30
+  0.1       29    46    61
+  0.05      59    93   124
+  0.03      99   157   208
+  0.02     149   236   313
+  0.01     299   473   628
+
+# Detection probability: one-sided 95 % LOWER bound after d detections in n injected drops
+  3/3: 0.368   2/3: 0.135
+  5/5: 0.549   4/5: 0.343
+  10/10: 0.741   9/10: 0.606
+  20/20: 0.861   19/20: 0.784
+  30/30: 0.905   29/30: 0.851
+  45/45: 0.936   44/45: 0.899
+  60/60: 0.951   59/60: 0.923
+
+# Two-sided 95 % Clopper-Pearson examples
+  3/3: [0.2924, 1.0000]
+  5/6: [0.3588, 0.9958]
+  0/193: [0.0000, 0.0189]
+  3/33: [0.0192, 0.2433]
+  0/23: [0.0000, 0.1482]
+  0/30: [0.0000, 0.1157]
+  30/30: [0.8843, 1.0000]
+  0/60: [0.0000, 0.0596]
+  0/100: [0.0000, 0.0362]
+
+# Machine time per trial (single process): wall = 70 s + r x (t_end + 1 s), t_end = end of the target handoff
+  t_end   20 s:    5.4 min quiet (12 s/s),   11.7 min loaded (30 s/s)
+  t_end   40 s:    9.4 min quiet (12 s/s),   21.7 min loaded (30 s/s)
+  t_end   60 s:   13.4 min quiet (12 s/s),   31.7 min loaded (30 s/s)
+  t_end   90 s:   19.4 min quiet (12 s/s),   46.7 min loaded (30 s/s)
+  t_end  120 s:   25.4 min quiet (12 s/s),   61.7 min loaded (30 s/s)
+  t_end  180 s:   37.4 min quiet (12 s/s),   91.7 min loaded (30 s/s)
+  t_end  240 s:   49.4 min quiet (12 s/s),  121.7 min loaded (30 s/s)
+
+# E_z prefix cost from the compiled plans (earliest P1-clean E_z receive per plan, n = 132 plans)
+  10 shortest: sum    1.3 h quiet,    2.8 h loaded; longest of them t_end 31 s
+  20 shortest: sum    2.5 h quiet,    5.7 h loaded; longest of them t_end 31 s
+  30 shortest: sum    5.0 h quiet,   11.7 h loaded; longest of them t_end 70 s
+  45 shortest: sum   10.5 h quiet,   25.0 h loaded; longest of them t_end 109 s
+  60 shortest: sum   17.7 h quiet,   42.4 h loaded; longest of them t_end 149 s
+  A-from--x geometry at k = 1 (first handoff of every plan): t_end ~ 31 s -> 7.5 min quiet per trial

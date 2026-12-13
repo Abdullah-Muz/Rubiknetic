@@ -1,0 +1,89 @@
+# Part 1: recorded b_receive releases: 239 rows, 193 after removing bit-identical reruns
+  A from -x face (horizontal; D26 single geometry): 90  (faulted handoffs: 3)
+  A from +y face: 64  (faulted handoffs: 2)
+  E_z (A from above): 39  (faulted handoffs: 1)
+  plan-vs-trace geometry mismatches: 0
+
+## Faulted (TF5 / other) releases and every recorded drop or partial load
+  D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json           k=1  H4_1    fault=TF1 pad=y A from +y face         label=held V0=('ok', 0.875, 0.59) C2c=('ok', 1)
+  D28_g4_planner/seq_dev/faults/tour_28134_c1_TF5.json           k=1  H4_1    fault=TF5 pad=y A from +y face         label=dropped V0=('drop', -0.033, -0.71) C2c=('drop', 1)
+  D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json       k=1  H4_1    fault=TF1 pad=y A from -x face (horizo label=held V0=('ok', 0.816, 1.4) C2c=('ok', 1)
+  D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json k=3  H4_3    fault=TF1 pad=y A from -x face (horizo label=held V0=('ok', 1.276, 1.2) C2c=('ok', 1)
+  D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json       k=3  H4_3    fault=TF5 pad=z E_z (A from above)     label=dropped V0=('ok', 0.507, -7.1) C2c=('ok', 1)
+  D28_g4_planner/seq_dev/faultpilot/tour_28144_straddle_TF5.json k=3  H4_3    fault=TF5 pad=y A from -x face (horizo label=dropped V0=('drop', -0.002, 0.5) C2c=('drop', 1)
+
+## E_z (A from above) releases, sorted by handoff start time (development records; reruns removed)
+  record                                                      seed hold     k  op  pad turn  t_start  t_end  V0 mean  slope  C2c          label   wall_q(min)
+  E9_scored_g4/pilot_d10/run/results/D10/s28146.json         28146 straddle 1  1   z   n      16.2   32.8  +0.872  +0.06  ok    /1  held       7.9
+  D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json   28137 c1       3  3   z   n      55.7   72.2  +0.729  +0.02  ok    /1  held      15.8
+  D26_handoff_pilot/tour_dev3/tour_29899_c1.json             29899 c1       5  8   z   y      86.4  100.8  +1.000  -0.70  ok    /1  held      21.5
+  D26_handoff_pilot/pilot_tour/tour_28120_T1.json            28120 c1       5  8   z   y      86.4  101.1  +1.082  -1.11  ok    /1  held      21.6
+  D26_handoff_pilot/pilot_tour/tour_28121_T1.json            28121 c1       5  8   z   y      86.4  100.8  +1.001  -0.99  ok    /1  held      21.5
+  D26_handoff_pilot/pilot_tour/tour_28123_T2.json            28123 straddle 5  8   z   y      86.6  101.0  +0.826  +1.17  ok    /1  held      21.6
+  D26_handoff_pilot/tour_dev3/tour_29889_straddle.json       29889 straddle 5  8   z   y      86.6  101.0  +0.926  +0.13  ok    /1  held      21.6
+  D26_handoff_pilot/pilot_tour/tour_28122_T2.json            28122 straddle 5  8   z   y      86.9  101.3  +0.837  -0.10  ok    /1  held      21.6
+  D26_handoff_pilot/tour_dev/tour_29899_c1.json              29899 c1       5  8   z   y      87.8   99.9  +1.410  -12.52  ok    /1  held      21.3
+  D26_handoff_pilot/tour_dev2/tour_29878_c1.json             29878 c1       5  8   z   y      87.8   99.9  +0.829  +1.06  ok    /1  held      21.3
+  D26_handoff_pilot/tour_dev2/tour_29889_straddle.json       29889 straddle 5  8   z   y      88.0   99.9  +0.421  +6.51  ok    /1  held      21.3
+  D26_handoff_pilot/tour_dev2/tour_29899_c1.json             29899 c1       5  8   z   y      88.0  100.4  +0.844  +1.17  ok    /1  held      21.4
+  D26_handoff_pilot/tour_dev/tour_29889_st.json              29889 straddle 5  8   z   y      88.3  100.4  +2.609  -5.16  ok    /1  held      21.4
+  D26_handoff_pilot/tour_dev2/tour_29890_straddle.json       29890 straddle 5  8   z   y      88.3  100.4  -0.016  +8.89  ok    /2  held      21.4
+  D26_handoff_pilot/tour_dev5/tour_29889_straddle.json       29889 straddle 5  8   z   y      96.0  112.5  +0.605  +0.83  ok    /1  held      23.9
+  D26_handoff_pilot/tour_dev5/tour_29899_c1.json             29899 c1       5  8   z   y      96.0  112.8  +0.999  -0.34  ok    /1  held      23.9
+  D26_handoff_pilot/tour_dev6/tour_29878_c1.json             29878 c1       5  8   z   y      96.0  112.8  +0.814  -0.37  ok    /1  held      23.9
+  D26_handoff_pilot/tour_dev6/tour_29890_straddle.json       29890 straddle 5  8   z   y      96.2  112.8  +0.216  +1.16  ok    /1  held      23.9
+  D26_handoff_pilot/tour_dev6/tour_29889_straddle.json       29889 straddle 5  8   z   y      96.2  112.8  +0.334  +3.61  ok    /1  held      23.9
+  D26_handoff_pilot/tour_dev6/tour_29899_c1.json             29899 c1       5  8   z   y      96.5  113.3  +0.571  +0.18  ok    /1  held      24.0
+  D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json   28135 c1       3  5   z   y     102.5  119.3  +0.867  -0.86  ok    /1  held      25.2
+  D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json   28143 c1       3  5   z   y     105.2  128.5  +0.507  -7.10  ok    /1  dropped   27.1
+  E9_scored_g4/pilot_d10/run/results/D10/s28150.json         28150 straddle 5  7   z   y     133.9  148.1  -0.617  +8.85  ok    /2  held      31.0
+  D26_handoff_pilot/turn_pilot/tour_28124_c1.json            28124 c1       5  8   z   y     173.9  190.7  +0.914  -0.12  ok    /1  held      39.5
+  D26_handoff_pilot/turn_pilot/tour_28126_c1.json            28126 c1       5  8   z   y     173.9  190.7  +0.784  +1.19  ok    /1  held      39.5
+  D26_handoff_pilot/turn_pilot/tour_28125_straddle.json      28125 straddle 5  8   z   y     174.1  190.7  +0.711  +2.72  ok    /1  held      39.5
+  D28_g4_planner/seq_dev/p184/regress/tour_29899_c1.json     29899 c1       5  8   z   y     174.1  190.7  +0.825  +1.12  ok    /1  held      39.5
+  D26_handoff_pilot/turn_dev4/tour_29899_c1.json             29899 c1       5  8   z   y     174.1  190.7  +0.825  +1.12  ok    /1  held      39.5
+  D26_handoff_pilot/turn_pilot/tour_28127_straddle.json      28127 straddle 5  8   z   y     174.4  191.2  +0.551  +3.82  ok    /1  held      39.6
+  D26_handoff_pilot/turn_dev4/tour_29889_straddle.json       29889 straddle 5  8   z   y     174.6  191.4  +0.611  +5.18  ok    /1  held      39.7
+  E9_scored_g4/pilot_d10/run/results/D10/s28147.json         28147 c1       5  9   z   y     174.6  191.5  +0.870  +0.41  ok    /1  held      39.7
+  E9_scored_g4/pilot_d10/run/results/D10/s28148.json         28148 straddle 7  10  z   y     210.7  225.3  -0.648  +10.60  ok    /2  held      46.4
+  D28_g4_planner/seq_dev/c3/tour_28128_c1.json               28128 c1       7  15  z   y     284.1  301.0  +0.258  +3.57  ok    /1  held      61.6
+  E9_scored_g4/pilot_d10/run/results/D10/s28145.json         28145 c1       9  13  z   y     290.7  307.0  +0.340  +3.97  ok    /1  held      62.8
+  E9_scored_g4/pilot_d10/run/results/D10/s28146.json         28146 straddle 9  17  z   y     298.2  314.8  +0.599  +3.64  ok    /1  held      64.3
+  D28_g4_planner/seq_dev/c3/tour_28129_straddle.json         28129 straddle 9  16  z   y     333.9  351.0  +0.886  -0.48  ok    /1  held      71.6
+  D28_g4_planner/seq_dev/c3/tour_28128_c1.json               28128 c1       9  19  z   y     349.2  365.7  +0.279  +4.01  ok    /1  held      74.5
+  E9_scored_g4/pilot_d10/run/results/D10/s28146.json         28146 straddle 11 21  z   y     363.1  379.5  +0.271  +1.40  ok    /1  held      77.3
+  E9_scored_g4/pilot_d10/run/results/D10/s28147.json         28147 c1       13 22  z   y     457.6  471.9  +0.064  +5.63  ok    /2  held      95.7
+  E_z releases: 39; distinct (seed, plan, k): 27; V0 fires: 4; C2c fires: 0
+  E_z first-window slopes (N/s): min -12.52, median +1.12, max +10.60; > S=2.5: 13
+
+# Part 2: compiled plans. Median op durations from D10 (s): {'b_receive': 14.6, 'a_receive': 25.1, 'turn': 29.9, 'carry': 8.8, 'setup_to_first_handoff': 7.4}; ranges [min, max, n]: {'b_receive': [14.3, 16.8, 30], 'a_receive': [23.9, 27.8, 30], 'turn': [11.8, 42.5, 24], 'carry': [8.8, 10.6, 22]}
+  start-time estimate minus recorded, 70 recorded b_receives: median -0.0 s, abs max 38.5 s, abs 90th pct 19.9 s
+  b_receive ops by (folder, geometry, B pad axis): ('batch', 'A fr', 'y'): 483, ('batch', 'E_z ', 'z'): 189, ('batch_greedy', 'A fr', 'y'): 181, ('batch_greedy', 'E_z ', 'z'): 52, ('dev', 'A fr', 'y'): 7, ('dev', 'E_z ', 'z'): 3, ('pilot_d10', 'A fr', 'y'): 32, ('pilot_d10', 'E_z ', 'z'): 11
+  E_z b_receive ops in compiled plans: 255 in 132 plans; pad axis z: 255, y: 0; with a P1 carry violation before the op: 4
+  Earliest P1-clean E_z receive per plan, 25 shortest prefixes (est. start / end, s; wall at 12 s/s, min):
+    results/compiled/pilot_d10/seq_528146.json   op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178012.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178015.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178020.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178029.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178032.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178039.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178041.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178044.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178049.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178053.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178061.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178062.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178066.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178071.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178072.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178076.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178082.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178086.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178087.json       op  1 k  1 pad z turn-before n est   16.2 /   30.8  wall   7.5
+    results/compiled/batch/seq_178043.json       op  2 k  1 pad z turn-before y est   46.1 /   60.7  wall  13.5
+    results/compiled/batch/seq_178073.json       op  2 k  1 pad z turn-before y est   46.1 /   60.7  wall  13.5
+    results/compiled/batch/seq_178001.json       op  3 k  3 pad z turn-before n est   55.9 /   70.5  wall  15.5
+    results/compiled/batch/seq_178052.json       op  3 k  3 pad z turn-before n est   55.9 /   70.5  wall  15.5
+    results/compiled/batch/seq_178068.json       op  3 k  3 pad z turn-before n est   55.9 /   70.5  wall  15.5
+  per-plan earliest E_z receive end (est.): n=132, median 178.8 s, 10th pct 30.8 s, 90th pct 366.5 s
