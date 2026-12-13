@@ -80,6 +80,7 @@ class StandInExecutor:
     def run_tour(trial, scored_seeds):
         src = SRC[trial["tid"]]
         rec = json.loads(src.read_text(encoding="utf-8"))
+        rec["plan"] = str(REPO / trial["plan"])     # seq_tour records the absolute plan path it opened (B2 check)
         arrays = {}
         for name in ("trace", "signals"):
             p = src.with_name(src.name.replace("tour_", f"{name}_").replace(".json", ".npz"))
@@ -195,7 +196,8 @@ def test_cli_criteria_flag_the_prefix_runs(cli_regress):
 
 def test_cli_d8_reported_only_and_agrees_with_criteria(cli_regress):
     a = cli_regress["a_verdict_criteria"]
-    assert a["judge_handoff_pose"] is None
+    # criteria judges the per-handoff pose since P-186 (4) (None in criteria before that decision was coded)
+    assert a["judge_handoff_pose"] == getattr(RP.mod("criteria"), "JUDGE_HANDOFF_POSE", None)
     for r in a["per_trial"]:
         d8 = r["d8_reported_only"]
         assert d8["counts"]["NOT_CHECKABLE"] == 0                  # P-185 pose field present: rotation computable
@@ -410,11 +412,19 @@ def test_render_survives_an_unexpected_section_shape(resumed):
 
 # ---- low-memory waits (runner branch g4-lowmem-wait) ----------------------------------------------------------------
 def test_old_runner_says_no_wait_data(resumed, partial):
+    """Pre-lowmem runner: no wait data. Merged runner (g4-lowmem-wait in main since 2026-12-13): every record carries
+    mem_wait, and with 12 GB free in the fixture no tour waited."""
     for rep in (resumed[0], partial[0]):
         c = rep["c_resources"]
-        assert c["mem_waits"] == {"available": False, "note": RP.NO_WAIT_DATA, "n_records": rep["status"]["n_records"]}
-        assert all(r["mem_wait"] == "absent" for r in c["per_trial"] if r["present"])
-        assert RP.NO_WAIT_DATA in RP.render_md(rep)
+        present = [r for r in c["per_trial"] if r["present"]]
+        if all(r["mem_wait"] == "absent" for r in present):
+            assert c["mem_waits"] == {"available": False, "note": RP.NO_WAIT_DATA,
+                                      "n_records": rep["status"]["n_records"]}
+            assert RP.NO_WAIT_DATA in RP.render_md(rep)
+        else:
+            assert c["mem_waits"]["available"] is True
+            assert all(r["mem_wait"] == "none" for r in present)
+            assert c["mem_waits"]["low_memory_interrupts"] == [] and c["mem_waits"]["deferred"] == []
 
 
 T0, T1 = "2026-12-12T05:00:00+00:00", "2026-12-12T06:00:00+00:00"
@@ -683,8 +693,12 @@ def test_frozen_porcelain_read_when_present(resumed, fixture_root, monkeypatch):
     """The pilot's runner writes no frozen_porcelain: every start shows 'absent (older runner)'. A STARTS file with the
     key (runner P-188 D-4 a, branch g4-prereview-fixes) shows each start's dirty paths."""
     b = resumed[0]["b_kill_resume"]
-    assert [s["frozen_porcelain"] for s in b["starts"]] == [RP.FROZEN_PORCELAIN_ABSENT] * 2
-    assert "absent (older runner)" in RP.render_md(resumed[0])
+    got = [s["frozen_porcelain"] for s in b["starts"]]
+    if got == [RP.FROZEN_PORCELAIN_ABSENT] * 2:              # runner before P-188 D-4 a
+        assert "absent (older runner)" in RP.render_md(resumed[0])
+    else:                                                    # merged runner: key written, not read (check_git off)
+        assert got == [None, None]
+        assert [s["frozen_tree"] for s in b["starts"]] == ["not read (check_git off)"] * 2
     if not hasattr(RP.mod("integrity"), "starts_tree_notes"):
         assert b["starts_tree_notes"] == "absent (integrity.py before P-188 D-4 a)"
     assert RP.frozen_porcelain_of({"frozen_porcelain": []})["frozen_tree"] == "clean"
