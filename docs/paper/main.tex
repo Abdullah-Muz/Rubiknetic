@@ -1,0 +1,336 @@
+% Rubiknetic paper draft 1 (2026-12-13). IEEE conference format.
+% Built from docs/writeup/G1_G2_DRAFT.md (revision 2, fact-checked) and docs/writeup/G3_DRAFT.md.
+% Every number must be re-checked against the cited repository records before submission.
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\sisetup{detect-all}
+
+\begin{document}
+
+\title{Contact-Driven Layer Turns of a Simulated Rubik's Cube:\\
+A Pre-Registered Validation of the Cube Model and a Two-Arm Turn}
+
+\author{\IEEEauthorblockN{Abdullah Muzher}
+\IEEEauthorblockA{Independent researcher}}
+
+\maketitle
+
+\begin{abstract}
+Simulated Rubik's cubes are easy to make turn and hard to make turn \emph{honestly}: a motor in the core, a joint
+whose angle is set, or a constraint that snaps a layer into place lets a robot appear to turn the cube without doing
+the physical work. We present a MuJoCo model of a $3\times3$ cube in which layers turn only through contact forces,
+with no hidden actuators, welds or state writes, and its use by two simulated UFACTORY xArm7 arms with parallel-jaw
+grippers. Both stages were tested in pre-registered batteries: criteria, trial counts and code were frozen before
+scoring, trials ran on never-before-used seeds, and a single failure would have failed the gate. The cube mechanism
+(26 contact cubies, 48 modelled magnets, rounded edges, NoSlip post-processing) passed 204 of 204 trials of turns,
+rests and abuse cases. In a two-arm battery, one arm holds the cube while the other turns the U layer by rolling its
+wrist under a classical impedance controller with a wrist force/torque guard; it passed 128 of 128 scored trials,
+including 100 turn trials with 360 moves (one-sided 95\,\% upper bound on the per-trial failure rate: 3.0\,\%).
+We also report two negative results: an independent review round found that the cube's magnets had been silently
+disabled in every earlier two-arm trial, and a bounded residual reinforcement-learning policy on top of the classical
+controller did not improve on it, for a mechanical reason we identify. All results are in simulation only.
+\end{abstract}
+
+\begin{IEEEkeywords}
+contact-rich manipulation, physics simulation, bimanual manipulation, Rubik's cube, pre-registration, MuJoCo
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Introduction}
+
+Solving a physical Rubik's cube with robot arms needs more than a symbolic solver. A layer has to be gripped, turned
+against the friction and detents of the mechanism, and released without disturbing the others. Simulating this
+credibly is harder than it looks, because simulation offers shortcuts: an actuator on each centre hinge, a joint
+angle that is assigned, or a constraint that aligns a layer once it is ``close enough''. Each lets a robot appear to
+turn the cube while the simulator does the work.
+
+This paper reports a cube model that rules out those shortcuts and tests it, first with a fixture and then with two
+simulated robot arms. Our rule is that face rotation is driven only by modelled contact between the robot and the
+cube; passive internal mechanisms (here, magnet pairs) may act between specific pieces through a fixed force law, but
+never as a layer-level or target-aware alignment force, and nothing writes cube state during evaluation.
+
+We make three contributions:
+\begin{enumerate}
+\item \textbf{A validated contact-driven cube model.} We document its configuration, its abstractions, the regime in
+which it holds, and where it breaks (Sec.~\ref{sec:cube}, \ref{sec:g1}).
+\item \textbf{A two-arm, contact-driven layer turn} on that cube, with controllers that never read cube state, a
+modelled wrist force/torque guard, and pre-registered negative tests (Sec.~\ref{sec:twoarm}, \ref{sec:g2}).
+\item \textbf{An evaluation procedure} that applies established practice to a simulated manipulable object:
+pre-registration, frozen code, one-shot zero-tolerance scoring on held-out seeds, bit-identical self-checks, and
+independent review rounds. We do not claim the procedure is new; we report what it caught (Sec.~\ref{sec:defect}).
+\end{enumerate}
+We also report a negative reinforcement-learning result (Sec.~\ref{sec:rl}). The longer-term goal, full autonomous
+solves with camera-derived state, is not addressed here.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Related Work}
+
+\textbf{Robot cube solving.} OpenAI solved a real Rubik's cube with a Shadow hand using policies trained in
+simulation with automatic domain randomization~\cite{akkaya2019rubiks}. Li et al.\ solved a simulated $2\times2\times2$
+cube with a simulated Shadow hand using hierarchical reinforcement learning, reporting 90.3\,\% success in
+simulation~\cite{li2019learning}. Closest to our setting, Yang et al.\ solved a real cube with the two parallel-jaw
+grippers of a PR2, one gripper holding two layers while the other turns the third, and showed that pre-touch sensing
+before each regrasp prevents the accumulation of errors~\cite{yang2017pretouch}; they later proposed the cube as a
+manipulation benchmark~\cite{yang2020benchmarking}.
+
+\textbf{Simulated cubes.} A public MuJoCo $3\times3\times3$ model~\cite{zakka2023mujococube} uses chamfered cubelets
+and drives face rotation through actuators on the centre hinges, which our rule forbids. A contact-driven cube in
+simulation is not new in kind; what distinguishes this work is what has been validated about it, and how.
+
+\textbf{Tools.} We use MuJoCo~\cite{todorov2012mujoco} and the xArm7 model from MuJoCo Menagerie~\cite{menagerie2022github}.
+
+\textit{Limitation of this section:} a systematic literature search has not yet been carried out; the positioning
+above rests on the project's targeted searches and must be extended before submission.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{The Cube Model}\label{sec:cube}
+
+\textbf{Contact cube.} The cube consists of 26 convex rigid cubies at \SI{19}{mm} pitch, each on a ball joint at the
+cube centre at fixed radius, with a \SI{0.05}{mm} piece gap. Layers rotate only through contact forces between
+cubies and with whatever touches them. No constraint is switched at runtime, no weld is used, and an audit on every
+trial checks that nothing writes cubie state.
+
+\textbf{Edges.} Cubie edges are rounded with radius \SI{2.5}{mm}. This replaced an earlier \SI{1.4}{mm} $45^\circ$
+chamfer, which caused a catch of about $6^\circ$ and one jam during development.
+
+\textbf{Magnets.} 48 corner and edge magnets ($4\times2$\,mm, N35) are modelled as point-dipole equivalents whose near
+field comes from precomputed tables validated against reference quadrature. They act through a passive force callback,
+have no collision geometry, and are validated for near-pair tilt up to $5^\circ$.
+
+\textbf{Solver.} MuJoCo's implicit-fast integrator at \SI{0.5}{ms} with ten NoSlip iterations. NoSlip is a solver
+post-process that removes residual contact slip; it is a numerical choice, not a physical law, and we report its
+effect below.
+
+\textbf{Independent state oracle.} Every observed cube state is checked against an independent combinatorial cube
+model (two independent implementations, 59 tests), so that the physical model is never validated only against itself.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{The Two-Arm System}\label{sec:twoarm}
+
+\textbf{Scene.} Two xArm7 models face each other on one table, \SI{1.0}{m} apart. The cube, with a free \SI{1.7}{g}
+core held only by the cubies, sits between them with its U face toward arm~B.
+
+\textbf{Grippers.} Both arms carry parallel-jaw grippers closing at \SI{20}{N}. Arm~A holds the D and E layers with one
+flat $30\times30\times4$\,mm pad per finger; arm~B grips the U layer with $25\times14\times4$\,mm fingertips. Pad friction
+($\mu=0.8$) and pad compliance are stated assumptions.
+
+\textbf{Controllers.} The controllers read only robot joint states, derived kinematics, the force/torque sample,
+commanded targets and time, and never cube or cubie state; a test shows arm~B's control outputs are bit-identical when
+every cube joint state is scrambled. Arm~A holds its pose with joint position servos. Arm~B uses Cartesian impedance at
+the gripper base on joints 1--6 ($K_P=\SI{4000}{N/m}$, $D_P=\SI{60}{N.s/m}$) and a torque law with feedforward on the wrist
+joint, which rolls the layer in \SI{1}{s} per quarter turn on a cosine ramp. The roll direction comes from the nominal
+layout, never from measured cube state. This torque-level control is an abstraction: the real xArm accepts only
+position or velocity set-points.
+
+\textbf{Sequence.} The cube starts on a stand; arm~A closes on it and the stand drops away. For each move, arm~B closes on
+the U layer, rolls it by $-90^\circ$ (U), $+90^\circ$ (U$'$) or $180^\circ$ (U2), holds, opens, and rolls back with the
+gripper open.
+
+\textbf{Guard.} A modelled six-axis force/torque sensor between arm~B's flange and gripper is sampled at \SI{200}{Hz}
+with Gaussian noise; the roll stops if $|\tau_z|$ exceeds \SI{1.0}{N.m} on two consecutive samples, or if the wrist
+joint's following error exceeds $2^\circ$ for \SI{20}{ms}.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Evaluation Protocol}\label{sec:protocol}
+
+\textbf{Pre-registration.} For each gate, a document fixed the configuration, trials, seeds, criteria and verdict
+logic before any scored data, and disclosed which choices were made after unscored pilot results.
+
+\textbf{Zero tolerance and held-out seeds.} A single failing scored trial fails the gate. Scored seed ranges were
+searched for prior use and never simulated before the scored run. The rule is strict in practice: an earlier cube
+mechanism failed its gate at 203/204 because one rest rotated $0.560^\circ$ against a $0.5^\circ$ limit.
+
+\textbf{Run integrity.} The scored runner refuses to start unless the frozen code paths are clean. An immutable manifest
+records the trial list, environment, commit and hashes of generated inputs; append-only logs record every start and the
+hash of every record; and a separate analysis script recomputes every verdict independently of the trial code. Before
+each scored run, self-checks re-ran earlier trials and required bit-identical physics.
+
+\textbf{Review.} Each pre-registration was reviewed in rounds until a round required no changes. \emph{All reviewers
+were separate instances of a large-language-model assistant given the documents and code but not the author's
+conclusions; no human expert has reviewed this work.} The cube protocol needed four rounds; the two-arm protocol needed
+five, followed by two optional rounds.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Results: The Cube Model (G1)}\label{sec:g1}
+
+Turning in this stage used a fixture: two pads clamp a layer and a torque-limited actuator (clipped at
+\SI{1}{N.m}) rotates them. The scored run used seeds never simulated before. \textbf{Verdict: 204/204 trials passed}
+(Table~\ref{tab:g1}); energy and impulse accounting held on all 1{,}376 moves, the \SI{60}{s} rests showed no slip
+events, and there were no integrity violations.
+
+\begin{table}[t]
+\centering
+\caption{Cube model (G1): scored battery and worst-case quantities.}
+\label{tab:g1}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Sub-battery & Passed \\
+\midrule
+Rest, \SI{60}{s} & 20/20 \\
+Quarter turns / half turns & 24/24 / 22/22 \\
+Move sequences & 40/40 \\
+Start offsets / snap-back & 42/42 / 20/20 \\
+Abuse: open pad, opposed torques, corner twist, toy torque & 6/6, 6/6, 8/8, 16/16 \\
+\midrule
+\textbf{Total} & \textbf{204/204} \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Maximum & Limit \\
+\midrule
+Drift of non-target layers & $0.761^\circ$ & $1.0^\circ$ \\
+Penetration & \SI{0.293}{mm} & \SI{0.5}{mm} \\
+Turn error & $0.372^\circ$ & $2.0^\circ$ \\
+Rest rotation, 0--\SI{10}{s} & $0.0035^\circ$ & $0.5^\circ$ \\
+Turning torque & \SI{0.191}{N.m} & clip \SI{1.0}{N.m} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What the magnets and solver settings do.} Without magnets, long sequences fail (half turns 11/22, sequences 22/40,
+snap-back 8/20). At a \SI{0.1}{mm} piece gap one sequence failed, and at a \SI{0.75}{ms} timestep both tested sequences
+failed on penetration: the model must run at $\leq\SI{0.5}{ms}$. Without NoSlip, unjudged warm-up rests exceeded the
+$0.5^\circ$ rest limit in a few seeds; with it, the largest rest rotation was $0.0035^\circ$. Rounded edges fixed the
+turning catch and NoSlip fixed rest slip.
+
+\textbf{Cost.} Turning ran at 645 steps/s on one core (real-time factor 0.32); the magnet force law costs about 40\,\%
+of that while turning.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Results: The Two-Arm Turn (G2)}\label{sec:g2}
+
+The scored run executed once without interruption, 138 records in \SI{11519}{s} on eight workers.
+\textbf{Verdict: 128/128 scored trials passed} (Table~\ref{tab:g2}). The 100 turn trials comprised 20 each of U, U$'$
+and U2, 20 five-move sequences and 20 ten-move random U-family sequences: 360 moves with no guard stops. With 0 failures
+in 100 trials, the exact one-sided 95\,\% upper bound on the per-trial failure rate is 3.0\,\% (Clopper--Pearson).
+All eight scored negative cases were detected, including both forced jams, which the guard stopped at $43.6^\circ$ and
+$40.8^\circ$ inside the registered 20--$50^\circ$ window.
+
+\begin{table}[t]
+\centering
+\caption{Two-arm turn (G2): scored battery and worst-case quantities over the turn trials.}
+\label{tab:g2}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Battery & Passed \\
+\midrule
+Holds, \SI{60}{s} (arm A alone) & 20/20 \\
+Turn trials (360 moves) & 100/100 \\
+Negative cases (two-layer grasp, collision, open mid-turn, jam) & 8/8 \\
+\midrule
+\textbf{Total} & \textbf{128/128} \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Maximum & Limit \\
+\midrule
+Turn error & $0.414^\circ$ & $2^\circ$ \\
+Drift of other layers & $0.307^\circ$ & $1^\circ$ \\
+Cubie penetration & \SI{0.144}{mm} & \SI{0.5}{mm} \\
+Wrist torque $|\tau_z|$ & \SI{0.503}{N.m} & stop at \SI{1.0}{N.m} \\
+Core slip per move / total & 0.260 / \SI{0.656}{mm} & 1 / \SI{2}{mm} \\
+Core rotation per move & $1.237^\circ$ & $2^\circ$ \\
+End misalignment & $1.064^\circ$ & $4^\circ$ \\
+Force before motion (causality gap) & min \SI{1.0}{ms} & $>0$ \\
+Steps without magnet force & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Margins.} The closest judged margin was the jam stop at 87\,\% of the window's upper bound; every other judged
+quantity stayed at or below 63\,\% of its limit. The pre-registration had named the three tightest margins in advance.
+
+\textbf{Cost.} The two-arm scene ran at about 0.04$\times$ real time per process. NoSlip accounts for about 80\,\% of
+each step and the magnets for 16--20\,\%; because NoSlip is part of the validated mechanism, it is not dropped for
+evaluation.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{The Silent Magnet Defect}\label{sec:defect}
+
+The two-arm scene installed the cube's magnet callback, then built a separate kinematic model for arm~B's inverse
+kinematics. A helper used there uninstalled the passive callback, which was never reinstalled. From the first two-arm
+commit until the fourth review round, \emph{every two-arm trial ran on a cube without magnets}, including rehearsals,
+gain tuning, three pilots and three self-checks. Nothing failed loudly: with no magnets, turns still succeeded.
+
+The fourth review round flagged it; a probe confirmed the magnet force had been evaluated once in \SI{3.6}{s} of
+simulation. The defect had changed the evidence: on one seed, turn error moved from $0.80^\circ$ to $-0.05^\circ$ with
+magnets restored. The fix reinstalled the callback; every record now counts simulation steps without a magnet-force
+evaluation and fails unless that count is zero, checked both in the trial code and independently in the analysis.
+All pilots were repeated with magnets on (144/144 passed), every limit was rechecked and kept, and the pre-registration
+was rewritten with an explicit disclosure. The controller gains, tuned without magnets, were not re-tuned.
+
+Three lessons generalise. (i)~A passive force that only \emph{helps} a task can disappear without any task-level check
+failing; such a force needs a positive per-step check that it acts. (ii)~Self-checks that compare against earlier records
+show only that the code did not change: if the records share the defect, the self-check confirms it. (iii)~A reviewer
+given the code rather than the author's conclusions found what three earlier rounds and the author had missed.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{A Negative Result: Residual RL on the Classical Controller}\label{sec:rl}
+
+We then asked whether a learned residual could improve the classical controller (B0) on a harder variant: every face
+starts misaligned by up to $3$--$6^\circ$ and an episode is three U-family moves. B0 passed 24 of 33 scored pilot
+episodes. A bounded residual on arm~B's set-points (gripper-base position $\pm\SI{3}{mm}$, axis tilt $\pm2^\circ$, wrist roll
+$\pm1.5^\circ$; never torques) was trained with SAC at 20\,Hz using an asymmetric actor--critic, in which only the critic
+saw privileged simulator state.
+
+Two single-seed, 50{,}000-step pilots were evaluated against B0 on the same 33 starts, paired by seed. Pilot~1 reached
+7/33 and fixed none of B0's failures (exact McNemar $p=1.5\times10^{-5}$ against B0), adding failure modes B0 never showed.
+After fixing a reward wrap bug, reducing exploration noise and protecting the release phase, pilot~2 reached 22/33,
+again fixing none of B0's failures ($p=0.5$); three of its four intermediate checkpoints were clearly worse than B0.
+
+A root-cause analysis then showed why. Every B0 failure is excess rotation of the held block in arm~A's grip, and is set
+at the start by the grasp, outside what an arm-B set-point residual can observe or move. An oracle check on fresh seeds
+failed its own gate, so no oracle evaluation was run. We therefore closed this stage as a neutral comparison: it is a
+negative result for this residual on this task, not for learning on the cube in general. Both pilots were unscored and
+used one training seed each.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Simulation only.} Nothing here establishes transfer to hardware.
+\item \textbf{Uncalibrated parameters.} Piece clearance, turning torque (scored median \SI{0.103}{N.m}; the only
+verified real-cube figure we found is \SI{0.09}{N.m}), edge radius, pad friction and compliance, and the sensor model are
+assumptions, not measurements. The ideal-dipole magnet law may overstate force by up to $1.5\times$.
+\item \textbf{Numerical choices.} Rest stability depends on NoSlip, and the model requires a timestep of at most \SI{0.5}{ms}.
+\item \textbf{Narrow task.} Turns of the U family from one grasp, starts within $\pm\SI{1}{mm}$/$\pm1^\circ$; no regrasp,
+other faces or camera state. Negative cases were tested twice each (detection shown, not a rate).
+\item \textbf{Post-hoc choices.} NoSlip, rounded edges and several limits were chosen after unscored rehearsal results;
+only the scored seeds are independent of them, as the pre-registrations disclose.
+\item \textbf{Fixture grip.} The G1 fixture's grip saturated at about \SI{11.5}{N}, so G1 gives no evidence on higher
+squeeze (G2 screened up to \SI{50}{N} with one trial each).
+\item \textbf{Review.} All review was by language-model assistants, not human experts.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Conclusion and Outlook}
+
+A Rubik's cube can be simulated so that layers turn only through contact, and two simulated arms can turn it reliably
+under classical control, within a stated and narrow regime. The pre-registered, zero-tolerance protocol produced clean
+passes and, as importantly, surfaced a silent defect that ordinary testing missed. Ongoing work extends the system to
+multi-move tours with handoffs between the arms, camera-derived state, and full solves; those results are not reported
+here and will be pre-registered in the same way.
+
+\section*{Reproducibility}
+Code, pre-registrations, scored records, verdict scripts and the decision log are kept in the project repository
+(MuJoCo 4.0.1, Python 3.12.3, NumPy 2.5.4). Generated inputs (the robot model built from BSD-3-licensed sources, and the
+magnet near-field tables) are rebuilt by scripts; their hashes are recorded in each run manifest.
+% TODO before submission: public repository URL, release tag, and licence statement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
