@@ -424,6 +424,9 @@ REVIEWED_SUPPORT_SITES = {
     ("tests/test_g4_criteria.py", "_load"): (_CALLERS, ()),
     ("tests/test_g4_handoff_pose.py", "_load"): (_CALLERS, ()),
     ("tests/test_g4_selfcheck.py", "_load_cmp_prefix"): ("exec of CMP_PREFIX (a constant, followed)", ()),
+    ("tests/test_d42_memory_fixes.py", "_exec_defs"): (
+        "exec of single definitions parsed from SEQ / HANDOFF (constants: seq_tour.rca_log_off, handoff.TraceBlocks)",
+        ("experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/handoff.py")),
 }
 
 
