@@ -61,6 +61,117 @@ JLIM = 2 * np.pi - 0.01                                           # xArm7 J1/J3/
 BRANCH_TOL = 0.2                                                 # rad; end postures closer than this are one branch
 MAX_ALTS = 4
 
+# P1 (D40 carry RCA, s28149 carry 3): reach.wrap maps the +-2 pi joints of an IK solution to [-pi, pi) separately for
+# the grasp (solve_all) and its approach pose (approach_ik); near +-pi they land a full turn apart. At run time the arm
+# reaches the grasp from the approach pose by local IK (seq_tour a_receive r1; B's +-y turn: Cartesian line at the
+# approach posture), so the grasp actually reached is continuous with q_app. Every grasp candidate's q_grasp is
+# therefore unwound to q_app (same posture, whole turns on J1/J3/J5/J7), and the compiled plan is checked for joint
+# continuity along A's run-time chain (continuity_violations): a violation is a compile failure.
+WRAP_JOINTS = (0, 2, 4, 6)                                        # the +-2 pi joints reach.wrap maps (J1, J3, J5, J7)
+CONTINUITY_TOL = 0.2                                              # rad, any joint: an op starts where A actually is
+
+
+def unwind_to(q, ref) -> np.ndarray:
+    """q with each +-2 pi joint moved by the whole turns that bring it nearest ref (the same posture; FK unchanged).
+    Joints that need no turn keep their exact value."""
+    q = np.array(q, float).copy()
+    for j in WRAP_JOINTS:
+        n = np.round((ref[j] - q[j]) / (2 * np.pi))
+        if n != 0:
+            q[j] = q[j] + 2 * np.pi * n
+    return q
+
+
+def _grasp_continuous_with_app(q_grasp, q_app):
+    """P1: q_grasp unwound to q_app (the grasp reached at run time from the approach pose), or None if that posture is
+    outside the +-2 pi joint limits."""
+    qg = unwind_to(q_grasp, q_app)
+    return qg if np.all(np.abs(qg[list(WRAP_JOINTS)]) < JLIM) else None
+
+
+def continuity_violations(ops: list, qA0, tol: float = CONTINUITY_TOL) -> list[dict]:
+    """P1 check on a compiled op list: every A motion starts within `tol` rad (every joint) of where A actually is.
+
+    A's run-time chain: start qA0 (G2's arm-A posture); a turn or a B receive leaves A's joints as they are (after a B
+    receive A retreats from them, and the next transit's retreat was planned from the plan's qA_start); an A receive's
+    transit starts at the retreat planned from qA_start (so qA_start must be A's posture), ends at q_app, and A then
+    reaches the grasp by local IK from q_app, i.e. at q_grasp unwound to q_app; a carry follows its joint waypoints and
+    ends at the last one. Checked: an A receive's qA_start and a carry's first waypoint against A's posture, and an A
+    receive's last transit waypoint against its q_app. Returns [] or one entry per violation."""
+    q = np.asarray(qA0, float)
+    out = []
+
+    def chk(i, kind, what, a, b):
+        dv = np.abs(np.asarray(a, float) - np.asarray(b, float))
+        if float(dv.max()) > tol:
+            out.append({"op": i, "kind": kind, "check": what, "joint": int(np.argmax(dv)) + 1,
+                        "dev_rad": float(dv.max())})
+
+    for i, o in enumerate(ops):
+        p = o.get("plan") or {}
+        c = p.get("chosen")
+        if o.get("op") == "a_receive" and c:
+            chk(i, "a_receive", "transit start posture (qA_start) vs A's posture", p["qA_start"], q)
+            chk(i, "a_receive", "transit end vs q_app", c["waypoints"][-1], c["q_app"])
+            q = unwind_to(c["q_grasp"], c["q_app"])
+        elif o.get("op") == "carry" and c:
+            chk(i, "carry", "carry waypoint 0 vs A's posture", c["waypoints"][0], q)
+            q = np.asarray(c["waypoints"][-1], float)
+    return out
+
+
+def continuity_fail(viol: list[dict], tol: float = CONTINUITY_TOL) -> dict | None:
+    """The compile failure for continuity_violations' result (the first violation), or None."""
+    if not viol:
+        return None
+    v = viol[0]
+    return {"step": None, "op": v["op"], "kind": "continuity",
+            "why": f"op {v['op']} ({v['kind']}): {v['check']} differ by {v['dev_rad']:.4f} rad on J{v['joint']} "
+                   f"(limit {tol} rad; P1)", "violations": viol}
+
+# P-188 G-1 c (D35 7528df2 §6): a carry branch whose minimum static robot-stand clearance along its path is below this
+# is rejected by Compiler.carry. Carries only; measured WITHOUT the finger-mesh hulls (visual-only in the simulation),
+# exactly as D35: D33 precheck.stand_sweep (D33 StandScene = D22 static scene + the simulation's dropped stand box; A
+# closed with the cube attached, joint-linear STEP_RAD samples between the 37 carry waypoints; B at b_away), both hold
+# depths, value = min over depths of min(A no hull, B) (D35 stand_clear.m_carry + analyze robot_nh).
+CARRY_STAND_GATE_MM = 10.0
+D33 = HERE.parents[0] / "D33_edge_precheck"
+
+
+def _precheck():
+    """D33 precheck (StandScene, stand_sweep), imported on first use: it imports this module itself."""
+    if str(D33) not in sys.path:
+        sys.path.insert(0, str(D33))
+    import precheck as PC
+    return PC
+
+
+def carry_stand_clear_m(ss: dict) -> float:
+    """D35's carry measure from a D33 stand_sweep result {depth: {...}}: min over depths of min(A without hulls, B)."""
+    return float(min(min(v["robot_stand_A_no_hull_m"], v["robot_stand_B_m"]) for v in ss.values()))
+
+
+def select_carry(res: list, stand_gate_mm: float | None):
+    """(chosen, alts, fail) from Compiler.carry's candidates. Without the gate this is the original selection: IK ok and
+    max step < 0.5 rad, best clear_m first, chosen if >= CARRY_MIN_CLEAR. With the gate, a branch that passes those
+    must also have stand_clear_no_hull_m >= stand_gate_mm / 1000 (P-188 G-1 c); alts are the branches passing both."""
+    ok = sorted([r for r in res if r.get("ik") and r["max_step_rad"] < 0.5], key=lambda r: -r["clear_m"])
+    clear = [r for r in ok if r["clear_m"] >= TP.CARRY_MIN_CLEAR]
+    if stand_gate_mm is None:
+        passing = clear
+    else:
+        passing = [r for r in clear if r["stand_clear_no_hull_m"] >= stand_gate_mm / 1e3]
+    chosen = passing[0] if passing else None
+    if chosen is not None:
+        fail = None
+    elif clear:
+        best = max(r["stand_clear_no_hull_m"] for r in clear)
+        fail = (f"no carry above CARRY_STAND_GATE_MM (robot-stand clearance, no hull: best branch {best * 1e3:.2f} mm "
+                f"< {stand_gate_mm:.1f} mm)")
+    else:
+        fail = "no carry above CARRY_MIN_CLEAR"
+    return chosen, _branches(passing, "q_end"), fail
+
 
 def _branches(passing, qkey):
     """Passing candidates (best first) reduced to one per distinct end posture (IK branch); A's later steps depend
@@ -73,7 +184,9 @@ def _branches(passing, qkey):
 
 
 class Compiler:
-    def __init__(self):
+    def __init__(self, stand_gate_mm: float | None = CARRY_STAND_GATE_MM):
+        self.stand_gate_mm = stand_gate_mm           # P-188 G-1 c; None: no stand gate (the pre-P-188 compiler)
+        self._stand_scene = None                     # D33 StandScene, built on the first gated carry
         self.G = RC.geometry(L, HC)
         self.grasps = {g["id"]: g for g in RC.world_grasps(self.G)}
         self.mA, self.dA = RC.arm_model("A")
@@ -186,13 +299,15 @@ class Compiler:
                 q = TT.ik1(mA, dA, g["p"], g["R"], [np.array(self.sol["A"]["q"])])
                 if q is not None and np.max(np.abs(q - np.array(self.sol["A"]["q"]))) < 0.05:
                     app = RC.approach_ik(mA, dA, g["p"], g["R"], q)
-                    if app is not None:
-                        cands.append({"gid": gid, "q_grasp": q, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, q),
+                    qg = None if app is None else _grasp_continuous_with_app(q, app["q"])      # P1
+                    if qg is not None:
+                        cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, qg),
                                       "p": g["p"], "R": g["R"]})
             for s in RC.solve_all(mA, dA, g["p"], g["R"], [qret] + LY.SEEDS + self.seeds_A, keep=3):
                 app = RC.approach_ik(mA, dA, g["p"], g["R"], s["q"])
-                if app is not None:
-                    cands.append({"gid": gid, "q_grasp": s["q"], "q_app": app["q"], "margin_deg": s["margin_deg"],
+                qg = None if app is None else _grasp_continuous_with_app(s["q"], app["q"])     # P1
+                if qg is not None:
+                    cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, qg),
                                   "p": g["p"], "R": g["R"]})
         for c in list(cands):                       # the same grasp posture with the +-2 pi joints unwound
             sh = np.zeros(7)                        # towards A's present posture (tried after tour_plan's candidates)
@@ -301,13 +416,28 @@ class Compiler:
                         "per_class": {c: float(v) for c, v in best.items()}, "max_step_rad": jump,
                         "margin_end_deg": RC.margin_deg(mA, qs[-1]), "waypoints": [x.tolist() for x in qs],
                         "q_end": qs[-1].tolist()})
-        ok = sorted([r for r in res if r.get("ik") and r["max_step_rad"] < 0.5], key=lambda r: -r["clear_m"])
-        chosen = ok[0] if ok and ok[0]["clear_m"] >= TP.CARRY_MIN_CLEAR else None
-        alts = _branches([r for r in ok if r["clear_m"] >= TP.CARRY_MIN_CLEAR], "q_end")
+        for r in res:                                 # P-188 G-1 c: the stand clearance of every branch the gate sees
+            if r.get("ik") and r["max_step_rad"] < 0.5 and r["clear_m"] >= TP.CARRY_MIN_CLEAR \
+                    and self.stand_gate_mm is not None:
+                r["stand_clear_no_hull_m"], r["stand_per_depth"] = self.carry_stand_clear(np.array(r["waypoints"]))
+        chosen, alts, fail = select_carry(res, self.stand_gate_mm)
         return {"from": gid_from, "to": gid_to, "Qc": Qc.tolist(), "alts": alts,
-                "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1],
+                "B_away_reached_m": self.b_away(TT.DEPTHS["c1"])[1], "stand_gate_mm": self.stand_gate_mm,
                 "candidates": [{k: v for k, v in r.items() if k != "waypoints"} for r in res], "chosen": chosen,
-                "fail": None if chosen else "no carry above CARRY_MIN_CLEAR"}
+                "fail": fail}
+
+    def carry_stand_clear(self, waypoints):
+        """(D35 no-hull robot-stand clearance in m, per-depth summary) of a carry path: D33 precheck.stand_sweep in
+        D33's StandScene (unchanged code, as D35 stand_clear.m_carry), reduced by carry_stand_clear_m."""
+        PC = _precheck()
+        if self._stand_scene is None:
+            self._stand_scene = PC.StandScene(self.G, "p97", "c1")
+            self._stand_scene.set_cube("full")
+        ss = PC.stand_sweep(self, self._stand_scene, np.asarray(waypoints, float))
+        per = {k: {"A_no_hull_m": v["robot_stand_A_no_hull_m"], "A_hull_m": v["robot_stand_A_m"],
+                   "B_m": v["robot_stand_B_m"], "cube_m": v["cube_stand_m"],
+                   "nearest_A_no_hull": [v["nearest_A_body_no_hull"], v["at_fraction_no_hull"]]} for k, v in ss.items()}
+        return carry_stand_clear_m(ss), per
 
     # ---- turn sweep (D22 reach.py, at the actual postures) -------------------------------------------------------
     def turn_sweep(self, qA, qg, R_grasp, q_app, quarter_turns, thr):
@@ -376,8 +506,9 @@ class Compiler:
             pb, Rb = RC.to_base("B", p, g["R"], L)
             for s_ in RC.solve_all(mB, dB, pb, Rb, [self.q_pre, self.q2] + LY.SEEDS + self.seeds_B, keep=3):
                 app = RC.approach_ik(mB, dB, pb, Rb, s_["q"])
-                if app is not None:
-                    cands.append({"gid": gid, "q_grasp": s_["q"], "q_app": app["q"], "margin_deg": s_["margin_deg"],
+                qg = None if app is None else _grasp_continuous_with_app(s_["q"], app["q"])    # P1 (B: the turn
+                if qg is not None:                                                         # sweep checks this posture)
+                    cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mB, qg),
                                   "p": p, "R": g["R"]})
         results = []
         for c in cands:
@@ -454,7 +585,12 @@ class Compiler:
         if res is None:
             i, ops, fail = self._deep
             res = {"ops": ops, "fail": fail}
+        elif res["fail"] is None:                    # P1: A's run-time joint chain must be continuous (compile failure)
+            cf = continuity_fail(continuity_violations(res["ops"], qA))
+            if cf is not None:
+                res["fail"] = cf
         res["search"] = {"expansions": self._nodes, "dead_ends": len(self._memo)}
+        res["carry_stand_gate_mm"] = self.stand_gate_mm      # P-188 G-1 c, recorded in every compiled plan
         return res
 
     def _dead(self, i, ops, fail, key):

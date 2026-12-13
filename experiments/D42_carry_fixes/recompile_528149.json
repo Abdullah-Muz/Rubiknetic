@@ -1,0 +1,261 @@
+{
+ "seed": 528149,
+ "gate_mm": null,
+ "fail": null,
+ "n_ops": 22,
+ "ops": [
+  "turn",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn"
+ ],
+ "continuity_violations": [],
+ "a_receive_mismatches": [],
+ "carry_first_steps": [
+  {
+   "op": 3,
+   "first_step_rad": 0.0505,
+   "wp0_dev_rad": 0.0
+  },
+  {
+   "op": 11,
+   "first_step_rad": 0.0522,
+   "wp0_dev_rad": 0.0
+  },
+  {
+   "op": 14,
+   "first_step_rad": 0.0517,
+   "wp0_dev_rad": 0.0
+  },
+  {
+   "op": 18,
+   "first_step_rad": 0.0522,
+   "wp0_dev_rad": 0.0
+  }
+ ],
+ "compile_s": 1061.1,
+ "new_sha256": "188aa8ef73fe24aefd328752711ea67283badf56910fa494178d59c37eb6584d",
+ "old_sha256": "4bcb98aabb1fa7248e591fe2304ea2f2d110211a6d68732bf7668b08842815b1",
+ "old_reserialises_to_its_bytes": true,
+ "old_ops": [
+  "turn",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn",
+  "carry",
+  "b_receive",
+  "a_receive",
+  "turn"
+ ],
+ "byte_identical_without_gate_keys": false,
+ "first_diff": "$.ops[13].plan.chosen.q_grasp[2]: 3.155986711946623 != -3.1271985952329633",
+ "op_diffs": [
+  {
+   "op": 13,
+   "kind": "a_receive",
+   "first_diff": "ops[13].plan.chosen.q_grasp[2]: 3.155986711946623 != -3.1271985952329633",
+   "q_grasp_minus_old_rad": [
+    0.0,
+    0.0,
+    6.2832,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "op": 14,
+   "kind": "carry",
+   "first_diff": "ops[14].nomA.q[0]: 2.9002194421412426 != 2.9002194421412404",
+   "q_end_minus_old_rad": [
+    0.0,
+    -0.0,
+    6.2832,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     -0.0,
+     6.2832,
+     -0.0,
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     6.2832,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "op": 15,
+   "kind": "b_receive",
+   "first_diff": "ops[15].nomA.q[0]: 2.9002194421412426 != 2.9002194421412404"
+  },
+  {
+   "op": 16,
+   "kind": "a_receive",
+   "first_diff": "ops[16].plan.qA_start[0]: 2.9002194421412426 != 2.9002194421412404",
+   "q_grasp_minus_old_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     -0.0,
+     0.0,
+     -0.0,
+     -0.0,
+     -0.0,
+     -0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     6.2832,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "op": 20,
+   "kind": "a_receive",
+   "first_diff": "ops[20].plan.chosen.q_grasp[2]: 3.155986711946623 != -3.1271985952329633",
+   "q_grasp_minus_old_rad": [
+    0.0,
+    0.0,
+    6.2832,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "op": 21,
+   "kind": "turn",
+   "first_diff": "ops[21].plan.qA[2]: 3.155986711946623 != -3.1271985952329633",
+   "q_grasp_minus_old_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "waypoints_minus_old_rad": {
+    "min": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}

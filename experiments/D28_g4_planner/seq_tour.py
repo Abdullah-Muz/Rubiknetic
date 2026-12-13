@@ -48,6 +48,24 @@ P-185 (UNSCORED; record/runner interface, controller unchanged):
   extra step, no mj_forward, no RNG draw. Cube states are CubieCube lists {cp, co, ep, eo}; cube_logic rebuilds them
   with CubieCube(**{k: tuple(v)}).
 
+D40 carry RCA fixes (s28149 carry 3: a 2 pi wrap between an A receive's q_app and q_grasp made the first carry segment
+command a full J3 turn in 0.167 s; approved P2 and P4; UNSCORED until registered):
+- P2 start guard (align_start): at the start of every carry and every A transit, A's commanded joints are compared with
+  the path's waypoint 0. A whole-turn difference on a +-2 pi joint shifts the path by those turns (the same postures;
+  for a transit q_app too); any joint still more than START_TOL_RAD off is SAFE_STOP START_STOP before any motion,
+  state KNOWN (an arm holds the cube, nothing moved). Carry segments get a joint-speed cap (carry_segment_T):
+  TRANSIT_RATE on the first segment (from A's commanded joints), CARRY_RATE_MAX (compile.py's 0.5 rad per segment
+  acceptance) on the planned segments; a segment under its cap keeps CARRY_T / 36, so a continuous path is unchanged.
+- P4 carry-loss rule (carry_loss_update), online during C2_carry on the monitor's 200 Hz samples (robot signals only):
+  A's aperture outside its A2 band on CARRY_AP_N consecutive samples, B's wrist-force change from its mean over the
+  carry's first CARRY_FT_REF_N samples > CARRY_FT_N, or B's tracking error > CARRY_TRACK_MM: A's command stops where
+  it is, SAFE_STOP CARRY_STOP, state UNKNOWN. A carry's audit (carry_audit: support, contacts, cubie penetration over
+  its phases) that fails without the rule firing is recorded in `missed_detections`, as a turn's. An A2/I1 failure
+  with A's aperture below A_EMPTY_MM (A closed on nothing) is SAFE_STOP "A2/I1 failed (A empty)", state UNKNOWN,
+  no retry (as P-184 (a)).
+- None of these draws a random number or steps the simulation: a tour whose paths are continuous and whose carry rule
+  stays silent runs the same commands as before.
+
 Usage (WSL): python seq_tour.py --seed S [--hold c1|straddle] --plan results/compiled/X.json --out DIR [--stop-after K]
              [--fault TF1..TF5 --fault-op I]
 """
@@ -85,8 +103,136 @@ FAULTS = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", 
 FAULT, FAULT_OP = None, None
 R2_AP_MM, R2_N = 58.5, 2                             # P-181 R2 calibration (aa70b8c): clean roll window 54.62-56.92 mm
 A7D_WIN_S, A7D_MIN_N = 0.15, 0.11                    # P-182: clean min 0.216 N (n = 87), F5 max 0.013 N (n = 3)
+# P-198 (C2c, D43): a window that is reversed (mean < -A7D_MIN_N) or rising (least-squares slope > A7D_SLOPE_N_S) is
+# not a drop decision: the next A7D_WIN_S window is evaluated instead; still unresolved A7D_HORIZON_S after the
+# separation point -> drop (fail-safe). Window start and threshold unchanged (P-182 basis).
+A7D_SLOPE_N_S, A7D_HORIZON_S = 2.5, 0.6
+
+
+def a7d_window_decision(ts, fz):
+    """C2c decision of one closed A7d window (P-198): ("ok" | "drop" | "recheck", mean_N, slope_N_s)."""
+    m = float(np.mean(fz))
+    slope = float(np.polyfit(np.asarray(ts) - ts[0], fz, 1)[0]) if len(ts) >= 2 and ts[-1] > ts[0] else 0.0
+    if m >= A7D_MIN_N:
+        return "ok", m, slope
+    if m < -A7D_MIN_N or slope > A7D_SLOPE_N_S:
+        return "recheck", m, slope
+    return "drop", m, slope
 RETRY_MAX_TOUR = 3                                   # HD §3 recovery limits
 TF3_INSERTION = 0.025                                # G2-7 two_layer (trials.py: insertion_u 0.025)
+# D40 carry RCA (s28149 carry 3), P2 and P4 (approved; UNSCORED until registered)
+WRAP_JOINTS = (0, 2, 4, 6)                           # xArm7 +-2 pi joints (J1, J3, J5, J7)
+JLIM = 2 * np.pi - 0.01                              # their limits, as compile.py
+START_TOL_RAD = 0.2                                  # P2: A's commanded joints vs a carry / transit's waypoint 0
+START_STOP = "carry/transit start discontinuity"     # P2 SAFE_STOP reason (before any motion; state KNOWN)
+CARRY_N_WP = 37                                      # compile.py: 37 carry waypoints (36 segments of CARRY_T / 36)
+CARRY_SEG_MAX_RAD = 0.5                              # compile.select_carry: every planned carry segment < 0.5 rad
+CARRY_RATE_MAX = CARRY_SEG_MAX_RAD / (CARRY_T / (CARRY_N_WP - 1))   # 3.0 rad/s: never limits a compiled segment
+CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM = 2, 5.0, 10.0   # P4 carry-loss rule (D40 detection_check, clean 21 carries)
+CARRY_FT_REF_N = 20                                  # P4: B's F/T reference = mean of the carry's first 20 samples
+CARRY_STOP = "carry loss suspected"                  # P4 SAFE_STOP reason (state UNKNOWN)
+A_EMPTY_MM = 45.0                                    # P4: A's aperture below this = A closed on nothing (A2/I1 stop)
+KNOWN_STOPS = ("A2/I1 failed", START_STOP)           # SAFE_STOP reasons whose state is KNOWN (an arm holds, no motion)
+
+
+# ---- P2 / P4 pure helpers (robot signals and plan joints only; unit-tested without MuJoCo) ----------------------------
+def rca_log_off(arm) -> None:
+    """P-194 F1 (D44): stop the G3 RCA diagnostic log in a tour. rca_run.RCAArm sets _rca_on = True at the end of its
+    __init__ (after the start sequence, which runs inside two_arm.TwoArm.__init__) and then samples contacts, magnet
+    torques and joint torques into arm.log every 10 control steps; no tour code reads arm.log. _sample only reads
+    MuJoCo data (no RNG, no writes to d, ctrl or controller state), so switching it off changes nothing but memory and
+    time. rca_run.py and fresh_run.py are hashed in the G3 fresh_check_b1c FROZEN.md (sha256_frozen.txt) and listed in
+    the G4 FROZEN_PATHS, so the switch is set here, on the instance, and the class default (on) is untouched."""
+    arm._rca_on = False
+
+
+def align_start(q_cmd, waypoints, tol: float = START_TOL_RAD) -> dict:
+    """P2: a joint path's waypoints against A's commanded joints q_cmd at its start. On each +-2 pi joint whose
+    difference q_cmd - waypoint 0 is a whole number of turns (within tol) the waypoints are shifted by those turns (the
+    same postures; only if the whole shifted column stays inside the joint limits). ok: every joint of the (shifted)
+    waypoint 0 within tol of q_cmd. A path that needs no shift is returned with its values unchanged."""
+    q = np.asarray(q_cmd, float)
+    W = np.array(waypoints, float)
+    shift = np.zeros(W.shape[1])
+    for j in WRAP_JOINTS:
+        n = np.round((q[j] - W[0, j]) / (2 * np.pi))
+        if n != 0 and abs(q[j] - W[0, j] - 2 * np.pi * n) <= tol and np.all(np.abs(W[:, j] + 2 * np.pi * n) < JLIM):
+            shift[j] = 2 * np.pi * n
+    if np.any(shift):
+        W = W + shift
+    dev = np.abs(W[0] - q)
+    return {"waypoints": W, "shift_rad": shift.tolist(), "shifted": bool(np.any(shift)),
+            "start_dev_rad": float(dev.max()), "joint": int(np.argmax(dev)) + 1, "ok": bool(dev.max() <= tol)}
+
+
+def carry_segment_T(q_from, q_to, first: bool, n_wp: int = CARRY_N_WP) -> float:
+    """P2: duration of one carry segment: the plan's CARRY_T / (n_wp - 1), longer only if the commanded step would
+    exceed the joint-speed cap (mean rate over the segment, as the transits): TRANSIT_RATE on the first segment (from
+    A's commanded joints, where an unplanned start offset shows), CARRY_RATE_MAX on the planned segments after it."""
+    T = CARRY_T / (n_wp - 1)
+    step = float(np.max(np.abs(np.asarray(q_to, float) - np.asarray(q_from, float))))
+    return max(T, step / (TRANSIT_RATE if first else CARRY_RATE_MAX))
+
+
+def carry_rule_state() -> dict:
+    return {"n": 0, "ap_out": 0, "f_ref": [], "f0": None, "fired": None,
+            "apA_min": None, "apA_max": None, "dF_max_N": 0.0, "track_max_mm": 0.0}
+
+
+def carry_loss_update(st: dict, s: dict, band) -> dict | None:
+    """P4 carry-loss rule, one 200 Hz monitor sample s (robot signals only: A's aperture, B's wrist force, B's
+    tracking error) during a carry. Fires (st["fired"], returned) on the first sample with: A's aperture outside its
+    A2 band on CARRY_AP_N consecutive samples, or |B's force - its mean over the carry's first CARRY_FT_REF_N samples|
+    > CARRY_FT_N, or B's tracking error > CARRY_TRACK_MM. Keeps the per-carry extremes (margins) in st."""
+    st["n"] += 1
+    ap, f, tr = float(s["apA"]), np.asarray(s["f"], float), float(s["track_mm"])
+    st["apA_min"] = ap if st["apA_min"] is None else min(st["apA_min"], ap)
+    st["apA_max"] = ap if st["apA_max"] is None else max(st["apA_max"], ap)
+    st["track_max_mm"] = max(st["track_max_mm"], tr)
+    st["ap_out"] = st["ap_out"] + 1 if (ap < band[0] or ap > band[1]) else 0
+    why = []
+    if st["ap_out"] >= CARRY_AP_N:
+        why.append("A aperture out of band")
+    dF = None
+    if st["f0"] is None:
+        st["f_ref"].append(f)
+        if len(st["f_ref"]) >= CARRY_FT_REF_N:
+            st["f0"] = np.mean(st["f_ref"], axis=0)
+    else:
+        dF = float(np.linalg.norm(f - st["f0"]))
+        st["dF_max_N"] = max(st["dF_max_N"], dF)
+        if dF > CARRY_FT_N:
+            why.append("B F/T change")
+    if tr > CARRY_TRACK_MM:
+        why.append("B tracking error")
+    if why and st["fired"] is None:
+        st["fired"] = {"t": float(s["t"]), "sample": st["n"], "why": why, "apA_mm": ap, "dF_N": dF, "track_mm": tr}
+    return st["fired"]
+
+
+def carry_rule_log(st: dict) -> dict:
+    """The carry rule's record entry (JSON): decision and per-carry extremes."""
+    return {"fired": st["fired"], "samples": st["n"], "apA_min_mm": st["apA_min"], "apA_max_mm": st["apA_max"],
+            "dF_max_N": st["dF_max_N"], "track_max_mm": st["track_max_mm"],
+            "f_ref_N": None if st["f0"] is None else [float(x) for x in st["f0"]]}
+
+
+CARRY_AUDIT = (("ok_support", "unsupported_steps"), ("ok_no_nonpad_cube_contact", "robot_cube_nonpad"),
+               ("ok_no_arm_arm", "arm_arm"), ("ok_no_table", "robot_table"), ("ok_no_stand_block", "robot_stand"),
+               ("ok_no_stand_block", "robot_block"), ("ok_no_stand_block", "cube_stand"))
+
+
+def carry_audit(entries: list, pen_limit_mm: float) -> list[str]:
+    """P4, audit only (never called by controller code): the failed checks of one carry from its recorded phase entries
+    (C1_park, C2_carry, C3_unpark): support kept, no non-pad / arm-arm / table / stand / block contact, cubie
+    penetration within the G2 limit; the turn audit's ok_* names. Missing values fail."""
+    failed = []
+    for ok, key in CARRY_AUDIT:
+        if any(e.get(key) != 0 for e in entries) and ok not in failed:
+            failed.append(ok)
+    if not all(isinstance(e.get("pen_cubie"), (int, float)) and e["pen_cubie"] <= pen_limit_mm for e in entries):
+        failed.append("ok_penetration_cubie")
+    return failed
 
 
 # ---- audit-only record fields (P-185; E9_scored_g4/criteria.py). Never called by controller code: they take readings
@@ -142,6 +288,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     cfg = RA.RunConfig(policy=RA.ZeroResidual(), seed=seed, trace=False)
     FR.FreshArm.ABORT_IF_VOID = False
     arm = FR.FreshArm(TR.L, TR.HC, TR.DEFAULTS["grip"], config=cfg)
+    rca_log_off(arm)                                 # P-194 F1: the RCA diagnostic log is not used in tours
     t0rec = FR.FreshArm.T0
     rec = {"seed": seed, "hold": hold, "t0": t0rec, "void": bool(t0rec["void_reasons"]), "stop_after": stop_after,
            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
@@ -156,7 +303,10 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     rec.update({"stop_mode": "robot signals (P-181 R1); oracle audit only",
                 "fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]},
                 "online_rules": {"A2/I1": SG.ACTIVE, "jam_stop": "two_arm FT_STOP / stall", "R2": [R2_AP_MM, R2_N],
-                                 "A7d": [A7D_WIN_S, A7D_MIN_N], "retry_max_tour": RETRY_MAX_TOUR}})
+                                 "A7d": [A7D_WIN_S, A7D_MIN_N],
+                                 "A7d_c2c": [A7D_SLOPE_N_S, A7D_HORIZON_S], "retry_max_tour": RETRY_MAX_TOUR,
+                                 "carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],
+                                 "start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM}})
     if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
         obs_v = arm.ro.observe(arm.d)
         rec.update(audit_t0_fields(arm, obs_v))
@@ -169,7 +319,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
     # ---- online robot-signal rules R2 and A7d (P-181, P-182): checked on each new monitor sample ------------------
     ctl = {"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None, "r2_log": {},
-           "a7d": None, "a7d_log": [], "a7d_watch": None, "chain_watch": False, "retries": 0, "seen": (None, 0)}
+           "a7d": None, "a7d_log": [], "a7d_watch": None, "chain_watch": False, "retries": 0, "seen": (None, 0),
+           "carry": None}
     step_raw = h.step
 
     def on_sample(s):
@@ -188,17 +339,30 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     a["sep_mm"] = (SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_vert_mm"] if s["padA_z"] > 0.7
                                    else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
                 if s["apA"] > a["sep_mm"]:
-                    a["t_sep"], a["fz"] = s["t"], []
+                    a["t_sep"], a["fz"], a["ts"], a["win_t0"], a["windows"] = s["t"], [], [], s["t"], []
             if a.get("t_sep") is not None:
-                if s["t"] < a["t_sep"] + A7D_WIN_S - 1e-9:
+                if s["t"] < a["win_t0"] + A7D_WIN_S - 1e-9:
                     a["fz"].append(float(s["f"][2] - h.mon.tare[2]))
-                else:
-                    a["mean_N"] = float(np.mean(a["fz"]))
-                    a["t_decision"] = s["t"]
-                    a["result"] = "drop" if a["mean_N"] < A7D_MIN_N else "ok"
-                    a.pop("fz")
-                    if a["result"] == "ok" and ctl["chain_watch"]:       # P-184 (b): A let go before B's check:
-                        watch_arm(a["k"], s["t"])                         # watch from this sample on, no gap
+                    a["ts"].append(float(s["t"]))
+                else:                                                    # a window closed: C2c (P-198)
+                    dec, m, slope = a7d_window_decision(a["ts"], a["fz"])
+                    lo, hi = SG.THRESHOLDS[SG.ACTIVE]["band"]["apB"]
+                    a["windows"].append({"t0": a["win_t0"], "t1": s["t"], "n": len(a["fz"]), "mean_N": m,
+                                         "slope_N_s": slope, "decision": dec,
+                                         "apB_mm": float(s["apB"]), "apB_in_band": bool(lo <= s["apB"] <= hi),
+                                         "A_act_force": float(d.actuator_force[arm.gA]),
+                                         "A_ctrl": float(d.ctrl[arm.gA])})        # logged, not acted on
+                    if dec == "recheck" and s["t"] >= a["t_sep"] + A7D_HORIZON_S - 1e-9:
+                        dec, a["failsafe"] = "drop", True                  # unresolved at the horizon
+                    if dec == "recheck":
+                        a["win_t0"], a["fz"], a["ts"] = s["t"], [], []
+                    else:
+                        a["mean_N"], a["slope_N_s"] = m, slope
+                        a["t_decision"] = s["t"]
+                        a["result"] = dec
+                        a.pop("fz"), a.pop("ts")
+                        if a["result"] == "ok" and ctl["chain_watch"]:   # P-184 (b): A let go before B's check:
+                            watch_arm(a["k"], s["t"])                     # watch from this sample on, no gap
         w = ctl["a7d_watch"]
         if w is not None and w.get("result") is None:                    # A7d watch (P-184 (b)): every 0.15 s window
             w["buf"].append((s["t"], float(s["f"][2] - h.mon.tare[2])))  # until B's A2/I1 check has passed
@@ -209,6 +373,9 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 w["min_mean_N"] = m if w.get("min_mean_N") is None else min(w["min_mean_N"], m)
                 if m < A7D_MIN_N:
                     w.update({"result": "drop", "mean_N": m, "t_decision": s["t"], "phase": ph})
+        c = ctl["carry"]
+        if c is not None and c["fired"] is None:                         # P4 carry-loss rule: armed in C2_carry only
+            carry_loss_update(c, s, SG.THRESHOLDS[SG.ACTIVE]["band"]["apA"])
 
     def step_hooked(n: int = 1) -> None:
         for _ in range(n):
@@ -230,7 +397,12 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         a = ctl["a7d"]
         ctl["a7d"] = None
         if a is not None:
+            if a.get("result") is None and a.get("windows"):          # P-198: still re-checking when the release
+                a.update({"result": "drop", "failsafe": True,          # ends: unresolved -> drop (fail-safe)
+                          "mean_N": a["windows"][-1]["mean_N"], "slope_N_s": a["windows"][-1]["slope_N_s"],
+                          "t_decision": a["windows"][-1]["t1"]})
             a.pop("fz", None)
+            a.pop("ts", None)
             ctl["a7d_log"].append(a)
         return a
 
@@ -260,6 +432,13 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         sep = (SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_vert_mm"] if s["padA_z"] > 0.7
                else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
         return bool(s["apA"] > sep)
+
+    def a_empty():
+        """P4: A's gripper closed on nothing (aperture far below its A2 band) on the latest monitor sample."""
+        S = h.mon.samples.get(h.phase)
+        if not S:
+            return None
+        return bool(S[-1]["apA"] < A_EMPTY_MM)
     obs0 = ro.observe(d)
     rec.update(audit_t0_fields(arm, obs0))           # P-185, audit: formats obs0 and the build-time model audit
     C = np.array([TR.L / 2, 0.0, TR.HC])
@@ -455,12 +634,13 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 if ctl["a7d_watch"] is not None:
                     out.setdefault("A7d", []).append(watch_finish())
                 break
-            if a_separated():                        # P-184 (a): nothing holds the cube; no retry, state UNKNOWN
+            sep = a_separated()
+            if sep or a_empty():                     # P-184 (a) / P4: nothing holds the cube; no retry, state UNKNOWN
                 out["attempts"] = attempts
                 if ctl["a7d_watch"] is not None:
                     out.setdefault("A7d", []).append(watch_finish())
                 run_phase(f"BACK_{k}", back)
-                return out, "A2/I1 failed (A separated)"
+                return out, "A2/I1 failed (A separated)" if sep else "A2/I1 failed (A empty)"
             run_phase(f"BACK_{k}", back)             # receiver opens, retreats; one retry per handoff, RETRY_MAX_TOUR
             if attempt == 2 or ctl["retries"] >= RETRY_MAX_TOUR:
                 break
@@ -526,8 +706,16 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
     # ---- A receives (B->A) at tour transit j ------------------------------------------------------------------
     def a_receive(k, tp_):
+        """Returns (log, stop): stop None = handoff done; START_STOP = P2 refused the transit before any motion."""
         c = tp_["chosen"]
         out = {}
+        g = align_start(np.array(d.ctrl[arm.aA], float), c["waypoints"])     # P2: A's commanded joints vs the path
+        out["start_guard"] = {key: g[key] for key in ("shift_rad", "shifted", "start_dev_rad", "joint", "ok")}
+        if not g["ok"]:
+            return out, START_STOP
+        if g["shifted"]:                             # the same postures a whole turn round: shift the path and q_app
+            c = {**c, "waypoints": g["waypoints"].tolist(),
+                 "q_app": (np.array(c["q_app"], float) + np.array(g["shift_rad"])).tolist()}
 
         def t1():
             q = np.array(d.ctrl[arm.aA], float)
@@ -597,7 +785,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         run_phase(f"R4_{k}", r4)
         run_phase(f"R5_{k}", r5)
         run_phase(f"R6_{k}", lambda: (h.step(arm.secs(1.0)), {})[1])
-        return out
+        return out, None
 
     # ---- holder re-centre (after step 2 dev: world drift) ----------------------------------------------------------
     def recentre(k, holder, nom, skip_x=False):
@@ -838,6 +1026,14 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
     # ---- the carry (tour step 5; any compiled carry) -----------------------------------------------------------
     def carry(op, unpark):
+        """Returns (log, stop): stop None = carry done; START_STOP = P2 refused the path before any motion (B not
+        parked); CARRY_STOP = the P4 carry-loss rule fired (A stops where it is, no unpark)."""
+        g = align_start(np.array(d.ctrl[arm.aA], float), op["plan"]["chosen"]["waypoints"])   # P2
+        log = {"start_guard": {key: g[key] for key in ("shift_rad", "shifted", "start_dev_rad", "joint", "ok")},
+               "phases": []}
+        if not g["ok"]:
+            return log, START_STOP
+
         def park():
             p0 = arm.p_d.copy()
             up = p0 + np.array([0, 0, 0.10])
@@ -848,12 +1044,36 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             h.step(arm.secs(0.3))
             return {}
 
+        def move_A_watched(q1, T):
+            """h.move_A (same commands, step for step) that stops commanding when the carry rule has fired: A's
+            command then stays where it is. Returns True if it stopped."""
+            q0 = np.array(d.ctrl[arm.aA], float)
+            n = h.secs(T)
+            for i in range(1, n + 1):
+                if ctl["carry"]["fired"] is not None:
+                    return True
+                s_ = 0.5 - 0.5 * np.cos(np.pi * i / n)
+                d.ctrl[arm.aA] = q0 + s_ * (q1 - q0)
+                h.step(1)
+            return ctl["carry"]["fired"] is not None
+
         def turn():
-            wps = [np.array(w) for w in op["plan"]["chosen"]["waypoints"]]
-            for w in wps[1:]:
-                h.move_A(w, CARRY_T / (len(wps) - 1))
-            h.step(arm.secs(1.0))
-            return {}
+            wps = [np.array(w) for w in g["waypoints"]]
+            ctl["carry"] = carry_rule_state()        # P4: armed for this phase's monitor samples
+            q, stopped, slowed = np.array(d.ctrl[arm.aA], float), False, []
+            for i, w in enumerate(wps[1:]):
+                T = carry_segment_T(q, w, first=i == 0, n_wp=len(wps))      # P2 speed cap (CARRY_T / 36 if under it)
+                if T != CARRY_T / (len(wps) - 1):
+                    slowed.append([i + 1, T])
+                stopped = move_A_watched(w, T)
+                if stopped:
+                    break
+                q = w
+            if not stopped:
+                h.step(arm.secs(1.0))
+            st, ctl["carry"] = ctl["carry"], None
+            log["fired"] = st["fired"]
+            return {"carry_rule": carry_rule_log(st), "slowed_segments": slowed}
 
         def back():                                  # B down to its pre-grasp again (the reverse of park)
             p0 = arm.p_d.copy()
@@ -865,10 +1085,13 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             h.step(arm.secs(0.3))
             return {}
 
-        run_phase("C1_park", park)
-        run_phase("C2_carry", turn)
+        log["phases"].append(run_phase("C1_park", park))
+        log["phases"].append(run_phase("C2_carry", turn))
+        if log["fired"] is not None:
+            return log, CARRY_STOP
         if unpark:
-            run_phase("C3_unpark", back)
+            log["phases"].append(run_phase("C3_unpark", back))
+        return log, None
 
     def mark_stage(k, holder, nom):
         pn, Rn = nom
@@ -887,7 +1110,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     completed, k = 0, 0
     rec["safe_stop"] = None
     rec["missed_detections"] = []
-    logs = {}
+    logs, carry_logs = {}, {}
+    rec["carry_logs"] = carry_logs                   # P2 start guard and P4 rule per carry op (index as a string)
     try:
         run_phase("H0", lambda: (h.step(arm.secs(0.5)), h.mon.take_tare("H0"), {})[2])
         pS, RS = nominal_A(ops[0]["nomA"])
@@ -921,7 +1145,16 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 continue
             if op["op"] == "carry":
                 nxt = ops[i_op + 1]["op"] if i_op + 1 < len(ops) else None
-                carry(op, unpark=nxt not in ("b_receive", None))
+                clog, stop = carry(op, unpark=nxt not in ("b_receive", None))
+                carry_logs[str(i_op)] = clog
+                if stop:                             # P2 (before any motion) or P4 (robot signals only)
+                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": stop, "t": float(d.time),
+                                        "state": "KNOWN" if stop in KNOWN_STOPS else "UNKNOWN"}
+                    break
+                failed = carry_audit([phases[x] for x in clog["phases"]], TA.T["penetration_mm"])   # audit only
+                if failed:                           # what the controller did not see (as a turn's audit)
+                    rec["missed_detections"].append({"k": k, "op": i_op, "carry": clog["phases"][1],
+                                                     "failed": failed})
                 nomA = nominal_A(op["nomA"])
                 mark_stage("carry", "A", nomA)
                 n_ops_done += 1
@@ -939,11 +1172,15 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 logs[k] = out
                 if stop:
                     rec["safe_stop"] = {"k": k, "op": i_op, "reason": stop, "t": float(d.time),
-                                        "state": "KNOWN" if stop == "A2/I1 failed" else "UNKNOWN"}
+                                        "state": "KNOWN" if stop in KNOWN_STOPS else "UNKNOWN"}
                     break
                 mark_stage(k, "B", (pBn, RBn))
             else:
-                logs[k] = a_receive(k, op["plan"])
+                logs[k], stop = a_receive(k, op["plan"])
+                if stop:                             # P2: transit refused before any motion; B holds, state KNOWN
+                    rec["safe_stop"] = {"k": k, "op": i_op, "reason": stop, "t": float(d.time),
+                                        "state": "KNOWN" if stop in KNOWN_STOPS else "UNKNOWN"}
+                    break
                 nomA = nominal_A(op["nomA"])
                 mark_stage(k, "A", nomA)
             completed = k

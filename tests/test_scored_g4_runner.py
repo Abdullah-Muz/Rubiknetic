@@ -29,7 +29,9 @@ I = importlib.import_module("experiments.E9_scored_g4.integrity")
 ENV = {"mujoco": "x", "numpy": "x", "scipy": "x", "python": "3", "cpu": "test"}
 CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
        "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "seed_ranges": [[1, 99]]}
-OPS = [{"op": "b_receive"}, {"op": "turn"}, {"op": "carry"}, {"op": "b_receive"}, {"op": "turn"}]
+OPS = [{"op": "b_receive"}, {"op": "turn", "move": "U"}, {"op": "carry"}, {"op": "b_receive"},
+       {"op": "turn", "move": "R2"}]
+OPS_REC = ["b_receive", "turn:U", "carry", "b_receive", "turn:R2"]     # seq_tour's rec["ops"] encoding of OPS
 
 
 class _Killed(BaseException):
@@ -41,6 +43,13 @@ def _kill():
 
 
 # ---- fake executors ---------------------------------------------------------------------------------------------------
+def _tour(trial):
+    """The fields seq_tour writes that bind a record to its trial (pre-review B2): fault, ops, plan."""
+    f = trial["fault"]
+    return {"fault": None if f is None else {"id": f, "op": trial["fault_op"], "op_kind": R.FAULT_OP_KIND[f]},
+            "ops": list(OPS_REC), "plan": "/mnt/c/dev/Rubiknetic/" + trial["plan"]}
+
+
 def _arrays(seed):
     return {"trace": {"tr": np.arange(12.0).reshape(3, 4) * seed, "phases": np.array(["H0", "T"])},
             "signals": {"apB": np.full(5, 55.0 + seed), "t": np.linspace(0, 1, 5)}}
@@ -69,7 +78,8 @@ def make_exec(behaviour=None):
                 return behaviour(trial, cls.calls, cls)
             cls.started = True
             return {"seed": trial["seed"], "hold": trial["hold"], "void": False, "safe_stop": None,
-                    "turn_logs": {"t1": {"move": {"core_rot_deg": np.float64(0.5)}}}}, _arrays(trial["seed"])
+                    "turn_logs": {"t1": {"move": {"core_rot_deg": np.float64(0.5)}}}, **_tour(trial)}, \
+                _arrays(trial["seed"])
 
         @staticmethod
         def teardown():
@@ -93,7 +103,7 @@ class SpawnExec:
     def run_tour(cls, trial, scored_seeds):
         cls.started = True
         return {"seed": trial["seed"], "hold": trial["hold"], "void": False, "worker_pid": os.getpid(),
-                "worker_env_mark": os.environ.get(R.RUNNER_ENV)}, _arrays(trial["seed"])
+                "worker_env_mark": os.environ.get(R.RUNNER_ENV), **_tour(trial)}, _arrays(trial["seed"])
 
     @staticmethod
     def teardown():
@@ -150,6 +160,18 @@ def _no_sleep(monkeypatch):
     monkeypatch.setattr(R.time, "sleep", lambda s: None)
 
 
+@pytest.fixture(autouse=True)
+def _restore_thread_env(monkeypatch):
+    """main() and execute() pin the §7.3 thread variables in os.environ: each test gets them back as they were."""
+    for v in R.THREAD_VARS:
+        old = os.environ.get(v)
+        monkeypatch.setenv(v, "x")                                    # records the old state (set or unset)
+        if old is None:
+            monkeypatch.delenv(v)
+        else:
+            monkeypatch.setenv(v, old)
+
+
 # ---- copies and static checks -------------------------------------------------------------------------------------------
 def test_integrity_copies_agree_with_runner():
     assert I.runner_frozen_paths() == R.FROZEN_PATHS
@@ -157,6 +179,9 @@ def test_integrity_copies_agree_with_runner():
     assert I.ARRAY_NAMES == R.ARRAY_NAMES and I.MAX_STARTS == R.MAX_STARTS == 6
     assert I.TRIAL_FIELDS == R.TRIAL_FIELDS and I.CONFIG_REQUIRED == R.CONFIG_REQUIRED
     assert I.TMP_SUFFIXES == R.TMP_SUFFIXES and R.LOAD_ATTEMPTS == 3
+    assert I.RUNNER_FAILURE_REASON == R.RUNNER_FAILURE_REASON == "OTHER"          # P-187 #8 a
+    assert I.SCORED_WORKERS == R.SCORED_WORKERS == 1                              # P-187 #15 a
+    assert I.CHAIN_KEYS == R.CHAIN_KEYS == ("manifest_sha256", "prev_starts_sha256")   # §7.3 (R3-69)
 
 
 def _literal(path: Path, name: str):
@@ -209,7 +234,9 @@ def test_runner_holds_no_seed_values():
 # not checked here.
 SCORED_PATH_ENTRIES = ("experiments/E9_scored_g4/run.py",          # runner; its worker imports seq_tour
                        "experiments/E9_scored_g4/criteria.py",     # verdict; executes analyze_faults.py from source
-                       "experiments/E9_scored_g4/integrity.py")    # run-integrity check
+                       "experiments/E9_scored_g4/integrity.py",    # run-integrity check
+                       "experiments/E9_scored_g4/verdict.py",      # verdict driver (§2: roots extended, R3-10)
+                       "experiments/E9_scored_g4/selfcheck.py")    # §7.6 re-run tool (§2: roots extended, R3-10)
 LOADER_CALLS = {"spec_from_file_location", "import_module", "run_path", "exec", "__import__", "load_source",
                 "SourceFileLoader"}
 _CALLERS = "path parameter; every call passes an evaluable path or a repo-relative literal (followed)"
@@ -388,6 +415,51 @@ def test_frozen_paths_cover_the_scored_path_static_closure():
     assert not missing, f"loaded by the scored path but not frozen: {missing}"
 
 
+# The frozen compiler and planner (§2, R3-58), the §7.7 independence check and every frozen test file: what they load is
+# frozen too, so a frozen file never runs unfrozen code. Loader sites reached only from these roots (test helpers whose
+# path argument is evaluable at every call site, so the scan follows the files they load):
+SUPPORT_ENTRIES = ("experiments/D28_g4_planner/compile.py", "experiments/D28_g4_planner/planner.py",
+                   "experiments/D28_g4_planner/indep_check.py")
+REVIEWED_SUPPORT_SITES = {
+    ("tests/test_g4_criteria.py", "_load"): (_CALLERS, ()),
+    ("tests/test_g4_handoff_pose.py", "_load"): (_CALLERS, ()),
+    ("tests/test_g4_selfcheck.py", "_load_cmp_prefix"): ("exec of CMP_PREFIX (a constant, followed)", ()),
+    ("tests/test_d42_memory_fixes.py", "_exec_defs"): (
+        "exec of single definitions parsed from SEQ / HANDOFF (constants: seq_tour.rca_log_off, handoff.TraceBlocks)",
+        ("experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/handoff.py")),
+    ("tests/test_g4_criteria.py", "test_c2c_window_rule_matches_the_executor"): (
+        "exec of single definitions parsed from SEQ_SRC (seq_tour.a7d_window_decision and the A7D_ constants; P-198)",
+        ("experiments/D28_g4_planner/seq_tour.py",)),
+}
+
+
+def test_frozen_paths_cover_the_frozen_tests_and_compiler():
+    frozen_tests = tuple(p for p in R.FROZEN_PATHS if p.startswith("tests/") and p.endswith(".py"))
+    assert {"tests/test_g4_verdict.py", "tests/test_g4_selfcheck.py", "tests/test_g4_frames.py",
+            "tests/test_g4_opened_files.py"} <= set(frozen_tests)
+    for p in SUPPORT_ENTRIES:
+        assert p in R.FROZEN_PATHS, p
+    reviewed = {**REVIEWED_LOADER_SITES, **REVIEWED_SUPPORT_SITES}
+    closure, problems, sites = static_closure(SUPPORT_ENTRIES + frozen_tests, reviewed=reviewed)
+    assert not problems, problems
+    assert sites <= set(reviewed), sites - set(reviewed)
+    assert set(REVIEWED_SUPPORT_SITES) <= sites, set(REVIEWED_SUPPORT_SITES) - sites      # no stale review entry
+    missing = sorted(p for p in closure if not _covered(p, R.FROZEN_PATHS))
+    assert not missing, f"loaded by a frozen test, the compiler or the planner but not frozen: {missing}"
+
+
+def test_frozen_paths_hold_the_review1_files():
+    """Review 1 NB2 item 2 (text §2, R3-10, R3-58): the files the text names are frozen."""
+    for p in ("experiments/E9_scored_g4/verdict.py", "experiments/E9_scored_g4/selfcheck.py",
+              "tests/test_g4_verdict.py", "tests/test_g4_selfcheck.py", "tests/test_g4_frames.py",
+              "experiments/D28_g4_planner/indep_check.py", "experiments/D28_g4_planner/compile.py",
+              "experiments/D28_g4_planner/planner.py", "experiments/E9_scored_g4/scored_list.py",
+              "experiments/E9_scored_g4/scored_trials.json", "tests/test_g4_scored_list.py"):
+        assert p in R.FROZEN_PATHS, p
+    for p in ("experiments/E9_scored_g4/verdict.py", "experiments/E9_scored_g4/selfcheck.py"):
+        assert p in SCORED_PATH_ENTRIES, p
+
+
 def test_static_closure_finds_the_known_chain():
     """Positive control on the real tree: the scan reaches the executor chain and the source-loaded files."""
     closure, _, _ = static_closure(SCORED_PATH_ENTRIES)
@@ -439,10 +511,16 @@ def test_static_closure_on_a_synthetic_tree(tmp_path):
 
 
 def test_frozen_paths_exist_and_keep_the_provisional_note():
+    """Every frozen path exists, except the registered scored list, which is written at the freeze (pre-review B4).
+    Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not
+    exist matches nothing in `git diff` / `git status`, and an uncommitted list is refused by require_clean_commit."""
+    assert set(R.WRITTEN_AT_FREEZE) <= set(R.FROZEN_PATHS)
+    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),)
+    assert "experiments/E9_scored_g4/scored_list.py" in R.FROZEN_PATHS
     for p in R.FROZEN_PATHS:
-        assert (REPO / p).exists(), p
+        assert (REPO / p).exists() or p in R.WRITTEN_AT_FREEZE, p
     assert len(set(R.FROZEN_PATHS)) == len(R.FROZEN_PATHS)
-    assert "PROVISIONAL" in (E9 / "run.py").read_text(encoding="utf-8").split("FROZEN_PATHS = [", 1)[0][-800:]
+    assert "PROVISIONAL" in (E9 / "run.py").read_text(encoding="utf-8").split("FROZEN_PATHS = [", 1)[0][-1600:]
 
 
 # ---- trial file validation ----------------------------------------------------------------------------------------------
@@ -642,7 +720,7 @@ def test_other_exception_after_start_is_a_failing_record(tmp_path):
         cls.started = True
         if trial["seed"] == 2:
             raise ValueError("a genuine bug")
-        return {"seed": trial["seed"]}, _arrays(trial["seed"])
+        return {"seed": trial["seed"], **_tour(trial)}, _arrays(trial["seed"])
     ex = make_exec(bug)
     assert _ex(out, doc, root, ex) == 2 and ex.calls["n"] == 2          # not retried
     rec = json.loads(R.record_path(out, ("SMOKE", "tour_s2")).read_text())
@@ -670,8 +748,8 @@ def test_void_start_fails_the_trial(tmp_path):
     def void(trial, calls, cls):
         cls.started = True
         if trial["seed"] == 1:
-            return {"seed": 1, "void": True, "t0": {"void_reasons": ["t0 offset"]}}, {}
-        return {"seed": trial["seed"], "void": False}, _arrays(trial["seed"])
+            return {"seed": 1, "void": True, "t0": {"void_reasons": ["t0 offset"]}, **_tour(trial)}, {}
+        return {"seed": trial["seed"], "void": False, **_tour(trial)}, _arrays(trial["seed"])
     ex = make_exec(void)
     assert _ex(out, doc, root, ex) == 2 and ex.calls["n"] == 2
     rec = json.loads(R.record_path(out, ("SMOKE", "tour_s1")).read_text())
@@ -706,6 +784,219 @@ def test_free_memory_refusal(tmp_path):
         _ex(out, doc, root, mem_available=lambda: 0.9)
 
 
+# ---- low memory before a tour: wait, then interrupt (P-186 (3), brief #3 a) ----------------------------------------------
+class _MemSim:
+    """Scripted MemAvailable reader, run log and fake monotonic clock. Until the run log shows the "start k:" line (the
+    start check and the STARTS line) every reading is `start_gb`; after it, readings come from `script`, one per call,
+    then `after_gb`. sleep() only advances the clock."""
+
+    def __init__(self, script, start_gb=64.0, after_gb=64.0, started=False):
+        self.script, self.start_gb, self.after_gb, self.started = list(script), start_gb, after_gb, started
+        self.t, self.sleeps, self.lines, self.reads = 0.0, [], [], 0
+
+    def mem(self):
+        if not self.started:
+            return self.start_gb
+        self.reads += 1
+        return self.script.pop(0) if self.script else self.after_gb
+
+    def log(self, s):
+        self.lines.append(s)
+        if s.startswith("start "):
+            self.started = True
+
+    def sleep(self, s):
+        self.sleeps.append(s)
+        self.t += s
+
+    def clock(self):
+        return self.t
+
+    def waits(self):
+        return [x for x in self.lines if x.startswith("MEMWAIT")]
+
+    def kw(self):
+        return {"mem_available": self.mem, "log": self.log, "sleep": self.sleep, "clock": self.clock}
+
+
+def _exm(out, doc, root, sim, executor=None, **kw):
+    kw.setdefault("find_workers", lambda out: [])
+    kw.setdefault("in_process", True)
+    return R.execute(out, doc, "abc", ENV, "abc", executor=executor or make_exec(), arts=_arts(root, doc),
+                     check_git=False, **sim.kw(), **kw)
+
+
+def _rec(out, tid, exp="SMOKE"):
+    return json.loads(R.record_path(out, (exp, tid)).read_text())
+
+
+def test_mem_wait_constants_and_defaults():
+    import inspect
+    assert R.MEM_POLL_S == 60.0 and R.MEM_WAIT_MAX_S == 6 * 3600.0
+    ex, wf = inspect.signature(R.execute).parameters, inspect.signature(R.wait_for_memory).parameters
+    assert ex["mem_poll_s"].default == wf["poll_s"].default == 60.0
+    assert ex["mem_wait_max_s"].default == wf["max_s"].default == 21600.0
+    assert ex["mem_available"].default is wf["mem_available"].default is R.mem_available_gb   # the start check's reader
+
+
+def test_no_wait_when_memory_is_ample(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([])
+    assert _exm(out, doc, root, sim) == 3
+    assert sim.sleeps == [] and sim.waits() == [] and sim.reads == 3     # one reading before each tour, nothing else
+    assert all(_rec(out, t["tid"])["mem_wait"] is None for t in doc["trials"])
+    assert len(R.read_lines(out / R.STARTS)) == 1
+    assert _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_recovers_after_polls(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([0.5, 0.6, 0.7, 1.5])          # tour 1: three readings below 1.0 GB, the fourth above; tour 2: ample
+    ex = make_exec()
+    assert _exm(out, doc, root, sim, ex) == 2 and ex.calls["n"] == 2
+    assert sim.sleeps == [60.0] * 3
+    w = sim.waits()
+    assert len(w) == 4 and all(x.startswith(f"MEMWAIT SMOKE/tour_s1 poll {i + 1}: ") for i, x in enumerate(w))
+    assert all("min_free_mem_gb 1.0 GB" in x for x in w)
+    assert [x.rsplit("-> ", 1)[1] for x in w] == ["wait 60 s"] * 3 + ["continue"]
+    assert "free 0.50 GB" in w[0] and "free 1.50 GB, min_free_mem_gb 1.0 GB, waited 180 s of max 21600 s" in w[3]
+    assert sim.lines.index(w[-1]) < next(i for i, x in enumerate(sim.lines) if x.startswith("RECORD SMOKE/tour_s1"))
+    mw = _rec(out, "tour_s1")["mem_wait"]
+    assert (mw["threshold_gb"], mw["waited_s"], mw["poll_s"], mw["max_s"]) == (1.0, 180.0, 60.0, 21600.0)
+    assert [(p["free_gb"], p["waited_s"]) for p in mw["polls"]] == [(0.5, 0), (0.6, 60), (0.7, 120), (1.5, 180)]
+    for p, line in zip(mw["polls"], w):
+        assert datetime.fromisoformat(p["time"]).tzinfo is not None and f": {p['time']} free " in line
+    assert _rec(out, "tour_s2")["mem_wait"] is None
+    assert len(R.read_lines(out / R.STARTS)) == 1                    # a recovered wait uses no start
+    assert _integrity(out, raw, root)[0] is None
+
+
+@pytest.mark.parametrize("max_s, sleeps", [(300.0, [60.0] * 5), (150.0, [60.0, 60.0, 30.0])])
+def test_mem_wait_timeout_interrupts_and_uses_a_start(tmp_path, max_s, sleeps):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([], after_gb=0.5)
+    ex = make_exec()
+    msg = (rf"low memory before tour SMOKE/tour_s1: free 0\.50 GB < min_free_mem_gb 1\.0 GB after waiting "
+           rf"{max_s:.0f} s \({len(sleeps) + 1} readings, every 60 s, max {max_s:.0f} s; §7\.3, P-186 \(3\)\)")
+    with pytest.raises(R.Interrupted, match=msg):
+        _exm(out, doc, root, sim, ex, mem_wait_max_s=max_s)
+    assert sim.sleeps == sleeps and sum(sim.sleeps) == max_s and ex.calls["n"] == 0
+    w = sim.waits()
+    assert len(w) == len(sleeps) + 1 and w[-1].endswith("-> interrupt")
+    assert all(x.endswith("-> wait 60 s") for x in w[:-2])
+    assert not R.read_lines(out / R.LEDGER) and not any(out.glob("SMOKE/*"))
+    assert len(R.read_lines(out / R.STARTS)) == 1                    # the start is logged, so it counts (§7.3)
+    assert _integrity(out, raw, root)[0] == "INCOMPLETE"
+    assert _ex(out, doc, root) == 2                                  # resumed when memory is free
+    assert len(R.read_lines(out / R.STARTS)) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_timeout_on_a_later_tour_keeps_earlier_records(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0], after_gb=0.2)
+    with pytest.raises(R.Interrupted, match="low memory before tour SMOKE/tour_s2"):
+        _exm(out, doc, root, sim, mem_wait_max_s=120.0)
+    assert [x["tid"] for x in R.read_lines(out / R.LEDGER)] == ["tour_s1"]
+    assert _rec(out, "tour_s1")["mem_wait"] is None
+    with pytest.raises(SystemExit, match="memory available < min_free_mem_gb"):   # still low: the resume is refused
+        _ex(out, doc, root, mem_available=lambda: 0.2)                       # (exit 2, no start used)
+    assert len(R.read_lines(out / R.STARTS)) == 1
+    assert _ex(out, doc, root) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_threshold_is_the_config_value(tmp_path):
+    cfg = {"min_free_mem_gb": 4.0}
+    sim = _MemSim([4.0], started=True)                               # equal to the threshold: enough, as at the start
+    assert R.wait_for_memory(cfg, "X/t", **sim.kw()) is None and sim.lines == [] and sim.sleeps == []
+    sim = _MemSim([3.99, 4.0], started=True)
+    mw = R.wait_for_memory(cfg, "X/t", now=lambda: "T", **sim.kw())
+    assert mw["threshold_gb"] == 4.0 and [p["free_gb"] for p in mw["polls"]] == [3.99, 4.0]
+    assert sim.lines == ["MEMWAIT X/t poll 1: T free 3.99 GB, min_free_mem_gb 4.0 GB, waited 0 s of max 21600 s "
+                         "-> wait 60 s",
+                         "MEMWAIT X/t poll 2: T free 4.00 GB, min_free_mem_gb 4.0 GB, waited 60 s of max 21600 s "
+                         "-> continue"]
+    sim = _MemSim([None, 5.0], started=True)                         # unreadable counts as low, as at the start
+    mw = R.wait_for_memory(cfg, "X/t", poll_s=7.0, **sim.kw())
+    assert "free unreadable" in sim.lines[0] and sim.sleeps == [7.0] and mw["waited_s"] == 7.0
+    # in a run, the threshold is the trial file's config min_free_mem_gb, the same value the start check uses
+    root, raw, doc = _setup(tmp_path, n=1, cfg={**CFG, "min_free_mem_gb": 3.0})
+    out = tmp_path / "results"
+    sim = _MemSim([2.9, 3.0], start_gb=3.0)
+    assert _exm(out, doc, root, sim) == 1
+    assert len(sim.waits()) == 2 and all("min_free_mem_gb 3.0 GB" in x for x in sim.waits())
+    assert _rec(out, "tour_s1")["mem_wait"]["threshold_gb"] == 3.0
+    with pytest.raises(SystemExit, match="2.90 GB memory available < min_free_mem_gb 3.0 GB"):
+        _ex(tmp_path / "results2", doc, root, mem_available=lambda: 2.9)
+
+
+class SpawnMarkExec(SpawnExec):
+    """SpawnExec that leaves a marker <results>/../started/<tid> when a worker starts a tour (module level, so
+    spawned workers can import it)."""
+
+    @classmethod
+    def run_tour(cls, trial, scored_seeds):
+        d = Path(os.environ[R.RUNNER_ENV]).parent / "started"
+        d.mkdir(exist_ok=True)
+        (d / trial["tid"]).write_text(str(os.getpid()))
+        return super().run_tour(trial, scored_seeds)
+
+
+def _started(out):
+    d = out.parent / "started"
+    return sorted(p.name for p in d.iterdir()) if d.is_dir() else []
+
+
+def _recorded(out):
+    return sorted(x["tid"] for x in R.read_lines(out / R.LEDGER))
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_mem_wait_timeout_with_spawned_workers_runs_no_queued_tour(tmp_path, workers):
+    """R9 of the pre-review: the check is made when each tour is submitted (tours are not queued in the pool in
+    advance), and a wait timeout leaves no tour queued or running whose result would be discarded."""
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0], after_gb=0.5)            # tour 1 starts; memory low from the next reading on
+    with pytest.raises(R.Interrupted, match="low memory before tour SMOKE/tour_s2"):
+        _exm(out, doc, root, sim, SpawnMarkExec, in_process=False, n_workers=workers, mem_wait_max_s=120.0)
+    assert _started(out) == _recorded(out) == ["tour_s1"]           # nothing ran that was not recorded
+    deferred = [x for x in sim.lines if " deferred: " in x]
+    assert len(deferred) == (1 if workers == 2 else 0)               # 2 workers: tour 2 held while tour 1 ran
+    assert sim.lines.index(next(x for x in sim.lines if x.startswith("RECORD SMOKE/tour_s1"))) < \
+        sim.lines.index(sim.waits()[-1])                              # the blocking wait came after tour 1's record
+    assert R.RUNNER_ENV not in os.environ
+    assert _ex(out, doc, root) == 2 and _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_two_workers_defers_then_recovers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    sim = _MemSim([64.0, 0.5, 0.5, 2.0])           # tour 1 ok; tour 2 deferred, then waits 1 poll; tour 3 ok
+    assert _exm(out, doc, root, sim, SpawnMarkExec, in_process=False, n_workers=2) == 3
+    assert _started(out) == _recorded(out) == ["tour_s1", "tour_s2", "tour_s3"]
+    assert len([x for x in sim.lines if " deferred: " in x]) == 1 and sim.sleeps == [60.0]
+    assert _rec(out, "tour_s2")["mem_wait"]["waited_s"] == 60.0
+    assert _rec(out, "tour_s1")["mem_wait"] is None and _rec(out, "tour_s3")["mem_wait"] is None
+    assert _integrity(out, raw, root)[0] is None
+
+
+def test_mem_wait_with_spawned_workers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    sim = _MemSim([0.5, 0.5, 2.0])
+    assert _exm(out, doc, root, sim, SpawnExec, in_process=False) == 2
+    recs = [_rec(out, t["tid"]) for t in doc["trials"]]
+    assert len({r["worker_pid"] for r in recs}) == 2 and os.getpid() not in {r["worker_pid"] for r in recs}
+    assert len(recs[0]["mem_wait"]["polls"]) == 3 and recs[1]["mem_wait"] is None
+    assert sim.sleeps == [60.0, 60.0] and len(sim.waits()) == 3
+    assert R.RUNNER_ENV not in os.environ
+    assert _integrity(out, raw, root)[0] is None
+
+
 def test_first_start_refuses_nonempty_folder(tmp_path):
     root, raw, doc = _setup(tmp_path, n=1)
     out = tmp_path / "results"
@@ -733,9 +1024,31 @@ def test_frozen_scored_main_refuses_nonempty_results(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "artifacts", lambda **kw: {})
     monkeypatch.setattr(R, "mem_available_gb", lambda: 64.0)
     monkeypatch.setattr(R.load_trials, "__defaults__", (root, True))
+    with pytest.raises(SystemExit, match="breaks or lacks its rules") as e:   # B4: the registered rules first
+        R.main(["scored"])
+    assert e.value.code == 2 and "undecided:" not in str(e.value)    # P-187: every rule parameter decided
+    assert any("R1 G4-1/tour_s1: seed 1 outside the scored block 33000-33999" in x for x in str(e.value).split("\n"))
+    monkeypatch.setattr(R, "scored_list_problems", lambda doc, plan_root=None: [])
     with pytest.raises(SystemExit, match="not empty") as e:
         R.main(["scored"])
     assert e.value.code == 2 and [p.name for p in out.iterdir()] == ["leftover.json"]
+
+
+def test_scored_start_needs_the_registered_list(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "FROZEN", True)
+    monkeypatch.setattr(R, "SCORED_TRIALS_FILE", tmp_path / "scored_trials.json")
+    with pytest.raises(SystemExit, match="registered list .* does not exist") as e:
+        R.main(["scored"])
+    assert e.value.code == 2
+
+
+def test_scored_list_module_is_loaded_once_under_its_package_name():
+    SL = R.scored_list_rules()
+    assert SL is R.scored_list_rules() and SL is importlib.import_module("experiments.E9_scored_g4.scored_list")
+    assert Path(SL.__file__).resolve() == R.SCORED_LIST.resolve()
+    assert SL.SCORED_EXP_FAULT == R.SCORED_EXP_FAULT and SL.FAULT_OP_KIND == R.FAULT_OP_KIND == I.FAULT_OP_KIND
+    assert SL.HOLDS == R.HOLDS and (SL.DRAW_OFFSET, SL.DRAW_STEP) == (R.DRAW_OFFSET, R.DRAW_STEP)
+    assert SL.SCORED_TRIALS_FILE == R.SCORED_TRIALS_FILE
 
 
 def test_scored_start_refused_until_frozen(monkeypatch):
@@ -938,6 +1251,87 @@ def test_missing_record_is_detected(tmp_path, how):
     assert status == "INVALID" and any("tour_s3" in p for p in probs), probs
 
 
+def test_op_label_and_fault_format_pinned_to_seq_tour_source():
+    """integrity's copies of seq_tour's record encoding (source text, no import)."""
+    src = (REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
+    assert '"ops": [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in ops]' in src
+    assert '"fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]}' in src
+    assert '"plan": str(plan_path)' in src
+    assert [I.op_label(o) for o in OPS] == OPS_REC
+
+
+@pytest.mark.parametrize("tamper", ["match", "fault_null", "fault_missing", "wrong_fault_op", "wrong_fault_id",
+                                    "ops_differ", "ops_missing", "plan_other", "plan_hash", "clean_given_fault",
+                                    "exception_record"])
+def test_fault_and_plan_binding(tmp_path, tamper):
+    """Pre-review B2: a record must carry the fault its manifest entry registers and the ops of the hashed plan."""
+    root, raw, doc = _setup(tmp_path, n=2, faults=[(None, None), ("TF3", 4)])
+
+    def tour(trial, calls, cls):
+        cls.started = True
+        rec = {"seed": trial["seed"], "hold": trial["hold"], **_tour(trial)}
+        fault_trial = trial["fault"] is not None
+        if tamper == "fault_null" and fault_trial:
+            rec["fault"] = None
+        elif tamper == "fault_missing" and fault_trial:
+            del rec["fault"]
+        elif tamper == "wrong_fault_op" and fault_trial:
+            rec["fault"]["op"] = 1                                    # the other turn op
+        elif tamper == "wrong_fault_id" and fault_trial:
+            rec["fault"].update(id="TF4")
+        elif tamper == "ops_differ" and fault_trial:
+            rec["ops"] = rec["ops"][:-1] + ["turn:R"]
+        elif tamper == "ops_missing" and fault_trial:
+            del rec["ops"]
+        elif tamper == "plan_other" and fault_trial:
+            rec["plan"] = "/mnt/c/dev/Rubiknetic/plans/seq_500001.json"
+        elif tamper == "clean_given_fault" and not fault_trial:
+            rec["fault"] = {"id": "TF3", "op": 4, "op_kind": "turn"}
+        elif tamper == "exception_record" and fault_trial:
+            raise ValueError("a bug after the first step")             # runner exception record: no tour fields
+        return rec, _arrays(trial["seed"])
+    out = tmp_path / "results"
+    _ex(out, doc, root, make_exec(tour))
+    if tamper == "plan_hash":                                          # the plan changed after the manifest
+        p = root / raw["trials"][1]["plan"]
+        p.write_text(p.read_text() + " ")
+    status, probs, _, recs = _integrity(out, raw, root, check_artifacts=False)
+    if tamper in ("match", "exception_record"):
+        assert status is None, probs
+        if tamper == "exception_record":
+            assert "harness_exception" in recs[("SMOKE", "tour_s2")]
+        return
+    assert status == "INVALID", (tamper, probs)
+    b2 = [p for p in probs if "does not carry its registered trial (B2)" in p]
+    assert len(b2) == 1, probs
+    assert ("tour_s1" in b2[0]) is (tamper == "clean_given_fault")
+    want = {"fault_null": "fault None != registered", "fault_missing": "fault not recorded",
+            "wrong_fault_op": "'op': 1", "wrong_fault_id": "'id': 'TF4'", "ops_differ": "ops differ",
+            "ops_missing": "ops differ", "plan_other": "is not the manifest's", "plan_hash": "differs from the "
+            "manifest's SHA-256", "clean_given_fault": "!= registered None"}[tamper]
+    assert want in b2[0], b2
+
+
+def test_registered_config_and_skipped_draws_are_compared(tmp_path):
+    """Pre-review B4: with the list document, the verdict compares config and skipped_draws with the manifest (each
+    resume already does, run.resume_problems)."""
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    assert _integrity(out, raw, root)[0] is None                      # a trial list: trials compared only
+    kw = dict(mode="smoke", plan_root=root, repo=root, check_code=False)
+    assert I.integrity(out, registered=raw, **kw)[0] is None
+    tf = tmp_path / "trials.json"
+    tf.write_text(json.dumps(raw))
+    assert I.integrity(out, trials_file=tf, **kw)[0] is None
+    for field, value in (("config", {**CFG, "workers": 2}), ("skipped_draws", [{"seed": 1, "r": 0, "reason": "x"}])):
+        tf.write_text(json.dumps({**raw, field: value}))
+        st, probs, _, _ = I.integrity(out, trials_file=tf, **kw)
+        assert st == "INVALID" and f"manifest {field} differs from the registered smoke list" in probs, probs
+    tf.write_text("{")
+    assert I.integrity(out, trials_file=tf, **kw)[:2] == ("INVALID", ["the registered trial list does not parse"])
+
+
 def test_scored_integrity_checks_frozen_paths_and_code(tmp_path):
     root, raw, doc = _setup(tmp_path, n=2, mode="scored", exps=["G4-1", "G4-1"])
     out = tmp_path / "results"
@@ -984,3 +1378,545 @@ def test_verdict_runs_are_exclusive_create(tmp_path):
     assert md.read_text() == "text\n"
     I.keep_verdict_run(out, "later", {}, now.replace(microsecond=456790))
     assert len(list((tmp_path / "verdict_runs").iterdir())) == 4
+
+
+# ---- P-187 runner items: #8 a failure reasons, #15 a scored concurrency, #18 a compute cap ----------------------------
+def test_runner_failure_reasons_are_other(tmp_path):
+    """P-187 #8 a: the runner records harness exceptions and void starts as OTHER (the config map must say so; the
+    verdict assigns every other record's reason)."""
+    assert R.config_problems(CFG) == []
+    for k in R.RUNNER_FAILURES:
+        cfg = json.loads(json.dumps(CFG))
+        cfg["failure_reason_map"][k] = "SIM_NUMERICAL_ERROR"
+        assert R.config_problems(cfg) == [f"config: failure_reason_map[{k}] = 'SIM_NUMERICAL_ERROR': the runner maps "
+                                          "harness exceptions and void starts to 'OTHER' (P-187 #8 a)"]
+        root = tmp_path / k
+        _refused(_doc(root, n=2, cfg=cfg), root, "P-187 #8 a")
+    j = {"failure_reason_map": CFG["failure_reason_map"]}
+    assert R.exception_record(j, ValueError("x"))["failure_reason"] == "OTHER"
+    assert R.void_fail({}, CFG) == {"void_start": True, "failure_reason": "OTHER"}
+
+
+def test_scored_concurrency_is_one(tmp_path):
+    """P-187 #15 a (P-183 D11): a scored list asking for more than one worker is refused, and so is a scored start
+    asked to use more; smoke runs may still use more."""
+    cfg2 = {**CFG, "workers": 2}
+    root = tmp_path / "scored"
+    _refused(_doc(root, n=2, mode="scored", cfg=cfg2), root, "scored concurrency 1, P-187 #15 a")
+    R.load_trials(_doc(tmp_path / "smoke", n=2, cfg=cfg2), plan_root=tmp_path / "smoke")      # smoke: allowed
+    root, raw, doc = _setup(tmp_path / "s1", n=2, mode="scored", exps=["G4-1", "G4-1"], cfg={**CFG, "workers": 1})
+    out = tmp_path / "s1" / "results"
+    with pytest.raises(R.Refusal, match="2 workers: a scored run uses 1") as e:
+        _ex(out, doc, root, n_workers=2)
+    assert e.value.code == 2 and not out.exists()                    # refused before anything is written
+    assert _ex(out, doc, root) == 2
+
+
+def test_integrity_scored_config_reasons_and_workers(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2, mode="scored", exps=["G4-1", "G4-1"])
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    kw = dict(mode="scored", registered=raw["trials"], plan_root=root, repo=root, check_code=False,
+              frozen_paths=R.FROZEN_PATHS)
+    assert I.integrity(out, **kw)[0] is None
+    man = json.loads((out / R.MANIFEST).read_text())
+    good = json.dumps(man)
+    for change, text in ((("workers", 2), "manifest config workers 2 != 1"),
+                         (("failure_reason_map", {"harness_exception": "OTHER", "void_start": "CPU_TIMEOUT"}),
+                          "is not all 'OTHER' (P-187 #8 a)")):
+        m = json.loads(good)
+        m["config"][change[0]] = change[1]
+        (out / R.MANIFEST).write_text(json.dumps(m))
+        st, probs, _, _ = I.integrity(out, **kw)
+        assert st == "INVALID" and any(text in p for p in probs), probs
+        st, probs, _, _ = I.integrity(out, **{**kw, "mode": "smoke"})
+        assert not any(text in p for p in probs)                     # smoke runs: not checked
+
+
+def test_compute_line():
+    assert R.COMPUTE_CAP_H == 120.0                                   # P-187 #18 a: about 5 machine-days
+    line = R.compute_line(3600.0 * 10, 4, 120.0, None)
+    assert line.startswith("COMPUTE compute used 10.0 h of the 120 h cap") and "D10 pilot not set" in line
+    line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
+    assert line.startswith("STOP-AND-REPORT compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
+    assert "not a target" in line
+    assert R.compute_line(3600.0 * 99, 30, 120.0, 21.0).startswith("COMPUTE ")      # 120.0 h: not above the cap
+
+
+def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=3, mode="scored", exps=["G4-1"] * 3)
+    out = tmp_path / "results"
+    logs = []
+
+    def run(**kw):
+        return R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc), check_git=False,
+                         log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True, **kw)
+    with pytest.raises(R.Interrupted):
+        run(stop_after=1, kill=lambda: None)
+    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    assert len(comp) == 2 and "in 0 records" in comp[0] and "in 1 records" in comp[1]
+    assert all(x.startswith("COMPUTE ") for x in comp)
+    rec_s = json.loads(R.record_path(out, ("G4-1", "tour_s1")).read_text())["wall_s"]
+    assert R.records_wall_s(out, json.loads((out / R.MANIFEST).read_text())) == (rec_s, 1)
+    logs.clear()
+    monkeypatch.setattr(R, "D10_COMPUTE_H", 119.0)
+    assert run(compute_cap_h=119.0 + 1e-9) == 2                      # resume: the earlier record is counted
+    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    assert len(comp) == 3 and "D10 pilot 119.0 h" in comp[0] and "in 1 records" in comp[0]
+    assert comp[-1].startswith("STOP-AND-REPORT") and "in 3 records" in comp[-1]
+
+
+def test_smoke_run_logs_no_compute_line(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    logs = []
+    R.execute(tmp_path / "results", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
+              check_git=False, log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+    assert not any(x.startswith(("COMPUTE", "STOP-AND-REPORT")) for x in logs)
+
+
+# ---- P-188 D-4 a: dirty frozen paths refuse every start; STARTS logs the porcelain --------------------------------------
+DIRTY = [" M experiments/D28_g4_planner/seq_tour.py", "?? src/rubiknetic/cube_physics/new.py"]
+
+
+def _starts(out):
+    return R.read_lines(out / R.STARTS)
+
+
+@pytest.mark.parametrize("mode", ["smoke", "scored"])
+def test_dirty_frozen_path_refuses_first_start(tmp_path, mode):
+    kw = dict(mode="scored", exps=["G4-1", "G4-1"]) if mode == "scored" else {}
+    root, raw, doc = _setup(tmp_path, n=2, **kw)
+    out = tmp_path / "results"
+    with pytest.raises(SystemExit, match="uncommitted changes in frozen paths .P-188 D-4 a.") as e:
+        _ex(out, doc, root, tree_status=lambda: list(DIRTY))
+    assert e.value.code == 2 and DIRTY[0] in str(e.value) and DIRTY[1] in str(e.value)
+    assert not out.exists()                                           # nothing written: no manifest, no start used
+
+
+def test_dirty_frozen_path_refuses_smoke_resume_and_clean_tree_is_logged(tmp_path):
+    root, raw, doc = _setup(tmp_path)
+    out = tmp_path / "results"
+    with pytest.raises(R.Interrupted):
+        _ex(out, doc, root, stop_after=1, tree_status=lambda: [])
+    assert [s["frozen_porcelain"] for s in _starts(out)] == [[]]      # clean tree accepted and logged
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit, match="refusing start: uncommitted changes in frozen paths") as e:
+        _ex(out, doc, root, tree_status=lambda: DIRTY[:1])
+    assert e.value.code == 2
+    assert {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} == before   # no start used, nothing moved
+    assert _ex(out, doc, root, tree_status=lambda: []) == 3
+    assert [s["frozen_porcelain"] for s in _starts(out)] == [[], []]
+    assert _integrity(out, raw, root)[0] is None
+
+
+def test_unreadable_git_status_refuses_the_start(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=1)
+
+    def broken():
+        raise OSError("git not found")
+    with pytest.raises(SystemExit, match="git status of the frozen paths cannot be read: OSError") as e:
+        _ex(out := tmp_path / "results", doc, root, tree_status=broken)
+    assert e.value.code == 2 and not out.exists()
+
+
+def test_default_status_reader_follows_check_git(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=1)
+    calls = []
+    monkeypatch.setattr(R, "frozen_status", lambda: calls.append(1) or [])
+    _ex(tmp_path / "a", doc, root)                                    # check_git=False, no reader: git not read
+    assert calls == [] and _starts(tmp_path / "a")[0]["frozen_porcelain"] is None
+    R.execute(tmp_path / "b", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc), log=lambda s: None,
+              in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])   # check_git=True (default)
+    assert calls == [1] and _starts(tmp_path / "b")[0]["frozen_porcelain"] == []
+
+
+def test_resume_of_a_run_whose_starts_lack_the_key(tmp_path):
+    """Backward compatibility: STARTS lines of an earlier runner (no frozen_porcelain key) do not block a resume, and
+    integrity only reports them."""
+    root, raw, doc = _setup(tmp_path)
+    out = tmp_path / "results"
+    with pytest.raises(R.Interrupted):
+        _ex(out, doc, root, stop_after=1, tree_status=lambda: [])
+    old = [{k: v for k, v in s.items() if k != "frozen_porcelain"} for s in _starts(out)]
+    (out / R.STARTS).write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in old))
+    assert _ex(out, doc, root, tree_status=lambda: []) == 3
+    assert ["frozen_porcelain" in s for s in _starts(out)] == [False, True]
+    assert _integrity(out, raw, root)[0] is None
+    res = I.check_reproduced(out, mode="smoke", registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    assert res["status"] is None
+    assert res["starts_tree_notes"] == ["start 1: frozen-path git status not logged (runner before P-188 D-4 a)"]
+
+
+def test_dirty_starts_line_is_reported_not_an_integrity_finding(tmp_path):
+    """D-4 a (refusal) was chosen over b (integrity finding): a STARTS line listing dirty frozen paths is reported by
+    starts_tree_notes and never changes the integrity status."""
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    _ex(out, doc, root, tree_status=lambda: [])
+    lines = _starts(out)
+    lines[0]["frozen_porcelain"] = DIRTY[:1]
+    (out / R.STARTS).write_text("".join(json.dumps(s, sort_keys=True) + "\n" for s in lines))
+    assert _integrity(out, raw, root)[0] is None
+    res = I.check_reproduced(out, mode="smoke", registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    assert res["status"] is None and len(res["starts_tree_notes"]) == 1
+    assert "frozen paths dirty at the start" in res["starts_tree_notes"][0] and DIRTY[0] in res["starts_tree_notes"][0]
+    assert I.starts_tree_notes([{"k": 1, "frozen_porcelain": []}, {"k": 2, "frozen_porcelain": None}]) == [
+        "start 2: frozen-path git status not read (check_git off)"]
+
+
+def test_smoke_main_refuses_dirty_frozen_paths_before_loading_anything(tmp_path, monkeypatch):
+    root, raw, doc = _setup(tmp_path, n=1, cfg={**CFG, "min_free_disk_gb": 0.001})
+    tf = tmp_path / "smoke_trials.json"
+    tf.write_text(json.dumps(raw))
+    sd = tmp_path / "smoke"
+    monkeypatch.setattr(R.load_trials, "__defaults__", (root, True))
+    monkeypatch.setattr(R, "location_problems", lambda paths: [])
+    monkeypatch.setattr(R, "_git", lambda *a: "\n".join(DIRTY) if a[0] == "status" else "abc")
+
+    def no_env():
+        raise AssertionError("environment() called before the frozen-path check")
+    monkeypatch.setattr(R, "environment", no_env)
+    for resume in (False, True):
+        if resume:                                                    # a folder with a manifest: a resume
+            (sd / "results").mkdir(parents=True)
+            (sd / "results" / R.MANIFEST).write_text("{}")
+        with pytest.raises(SystemExit, match=r"refusing smoke start or resume: uncommitted changes in frozen paths") \
+                as e:
+            R.main(["smoke", "--trials", str(tf), "--smoke-dir", str(sd)])
+        assert e.value.code == 2 and DIRTY[0] in str(e.value)
+
+
+def _git_env_free(monkeypatch):
+    for v in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(v, raising=False)
+
+
+def test_frozen_status_reads_real_git_without_rewriting_the_index(tmp_path, monkeypatch):
+    """Real git in a scratch repository: porcelain lines keep their status columns, untracked files under a frozen path
+    count, other paths do not, and the read never rewrites the index (--no-optional-locks), unlike a plain
+    `git status` (control)."""
+    _git_env_free(monkeypatch)
+    repo = tmp_path / "repo"
+    (repo / "fz").mkdir(parents=True)
+    (repo / "fz" / "a.py").write_text("a = 1\n")
+    (repo / "other.txt").write_text("x\n")
+
+    def git(*a):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(repo), *a],
+                              capture_output=True, text=True, check=True).stdout
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    monkeypatch.setattr(R, "REPO", repo)
+    monkeypatch.setattr(R, "FROZEN_PATHS", ["fz"])
+    assert R.frozen_status() == []
+    (repo / "other.txt").write_text("changed\n")                       # not a frozen path
+    assert R.frozen_status() == []
+    idx = repo / ".git" / "index"
+    t = time.time() + 1000
+    os.utime(repo / "fz" / "a.py", (t, t))                            # stat changes, content does not
+    before = (idx.stat().st_mtime_ns, idx.read_bytes())
+    assert R.frozen_status() == []
+    assert R.require_clean_frozen("x") == [] and R.require_clean_commit() == git("rev-parse", "HEAD").strip()
+    assert (idx.stat().st_mtime_ns, idx.read_bytes()) == before       # read-only
+    git("status", "--porcelain")                                      # control: plain git status refreshes the index
+    assert idx.read_bytes() != before[1]
+    (repo / "fz" / "a.py").write_text("a = 2\n")
+    (repo / "fz" / "b.py").write_text("b = 1\n")
+    assert R.frozen_status() == [" M fz/a.py", "?? fz/b.py"]
+    with pytest.raises(SystemExit, match=r"refusing smoke: uncommitted changes in frozen paths \(P-188 D-4 a\):\n M fz/a"):
+        R.require_clean_frozen("smoke")
+    root, raw, doc = _setup(tmp_path / "t", n=1)
+    with pytest.raises(SystemExit, match="refusing start: uncommitted changes"):
+        R.execute(tmp_path / "res", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
+                  log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
+
+
+def test_integrity_git_is_read_only():
+    src = (E9 / "integrity.py").read_text(encoding="utf-8")
+    assert '"git", "--no-optional-locks"' in src and '"git", "--no-optional-locks"' in (E9 / "run.py").read_text(
+        encoding="utf-8")
+
+
+# ---- review 1 NB2 item 4: `mem_wait` required in scored records (§7.1; P-187 N-R3-6 a) -------------------------------
+def _rewrite_record(out, key, edit):
+    """Edits a record and rehashes its ledger line, so only the edited field can be found."""
+    rp = R.record_path(out, key)
+    rec = json.loads(rp.read_text())
+    edit(rec)
+    rb = json.dumps(rec, indent=1).encode()
+    rp.write_bytes(rb)
+    lines = R.read_lines(out / R.LEDGER)
+    for x in lines:
+        if (x["exp"], x["tid"]) == key:
+            x["sha256"] = R._sha(rb)
+    _rewrite_ledger(out, lines)
+
+
+@pytest.mark.parametrize("mode", ["scored", "smoke"])
+def test_mem_wait_is_required_in_scored_records_only(tmp_path, mode):
+    root, raw, doc = _setup(tmp_path, n=2, mode=mode, exps=["G4-1", "G4-1"] if mode == "scored" else None)
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    key = (doc["trials"][1]["exp"], doc["trials"][1]["tid"])
+    kw = dict(mode=mode, registered=raw["trials"], plan_root=root, repo=root, check_code=False,
+              frozen_paths=R.FROZEN_PATHS)
+    assert I.integrity(out, **kw)[0] is None
+    assert "mem_wait" in json.loads(R.record_path(out, key).read_text())          # run_job always writes it
+    _rewrite_record(out, key, lambda r: r.pop("mem_wait"))
+    st, probs, _, _ = I.integrity(out, **kw)
+    if mode == "scored":
+        assert st == "INVALID" and any("mem_wait (missing)" in p for p in probs), probs
+    else:                                    # the D10 smoke records (runner at e3fa63b) have no mem_wait: accepted
+        assert st is None, probs
+    _rewrite_record(out, key, lambda r: r.update(mem_wait=5))
+    st, probs, _, _ = I.integrity(out, **kw)
+    assert (st == "INVALID" and any("mem_wait (not null or an object)" in p for p in probs)) if mode == "scored" \
+        else st is None
+    _rewrite_record(out, key, lambda r: r.update(mem_wait={"threshold_gb": 1.0, "waited_s": 60.0, "polls": []}))
+    assert I.integrity(out, **kw)[0] is None
+
+
+# ---- review 1 NB2 item 5: thread pins and the python -O refusal (§7.3; R3-64, R3-74) ----------------------------------
+class SpawnThreadExec(SpawnExec):
+    """Module level (spawned workers import it): the record carries the worker's thread variables."""
+
+    @classmethod
+    def run_tour(cls, trial, scored_seeds):
+        rec, arr = SpawnExec.run_tour.__func__(cls, trial, scored_seeds)
+        return {**rec, "worker_threads": {v: os.environ.get(v) for v in R.THREAD_VARS}}, arr
+
+
+def test_thread_pin_helpers(monkeypatch):
+    assert R.THREAD_VARS == ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS") and R.THREAD_PIN == "1"
+    assert "threads" in R.ENV_COMPARED
+    monkeypatch.setenv("OMP_NUM_THREADS", "4")
+    monkeypatch.delenv("MKL_NUM_THREADS", raising=False)
+    assert R.thread_env()["OMP_NUM_THREADS"] == "4" and R.thread_env()["MKL_NUM_THREADS"] is None
+    assert R.pin_threads() == {v: "1" for v in R.THREAD_VARS} == R.thread_env()
+    assert all(os.environ[v] == "1" for v in R.THREAD_VARS)
+    env = {"OMP_NUM_THREADS": "8"}
+    assert R.pin_threads(env) == {v: "1" for v in R.THREAD_VARS} and env == {v: "1" for v in R.THREAD_VARS}
+
+
+def test_spawned_workers_get_pinned_threads_and_starts_logs_them(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMP_NUM_THREADS", "4")
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
+    root, raw, doc = _setup(tmp_path, n=1)
+    out = tmp_path / "results"
+    assert _ex(out, doc, root, SpawnThreadExec, in_process=False) == 1
+    rec = json.loads(R.record_path(out, ("SMOKE", "tour_s1")).read_text())
+    assert rec["worker_threads"] == {v: "1" for v in R.THREAD_VARS}       # pinned before the worker was spawned
+    assert R.thread_env()["OMP_NUM_THREADS"] == "4" and R.thread_env()["OPENBLAS_NUM_THREADS"] is None   # restored
+    assert R.read_lines(out / R.STARTS)[0]["threads"]["OMP_NUM_THREADS"] == "4"   # as set at the start (unit test:
+    #                                                                     main() is not called, so nothing pinned it)
+
+
+def test_resume_with_other_thread_pins_is_refused(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2)
+    out = tmp_path / "results"
+    pinned = {**ENV, "threads": {v: "1" for v in R.THREAD_VARS}}
+    kw = dict(executor=make_exec(), arts=_arts(root, doc), check_git=False, log=lambda s: None, in_process=True,
+              mem_available=lambda: 64.0, find_workers=lambda o: [])
+    with pytest.raises(R.Interrupted):
+        R.execute(out, doc, "abc", pinned, "abc", stop_after=1, **kw)
+    assert json.loads((out / R.MANIFEST).read_text())["environment"]["threads"] == pinned["threads"]
+    assert "threads" in json.loads((out / R.MANIFEST).read_text())["environment_compared"]
+    other = {**ENV, "threads": {**pinned["threads"], "OMP_NUM_THREADS": "4"}}
+    with pytest.raises(SystemExit, match="environment field threads differs from the manifest"):
+        R.execute(out, doc, "abc", other, "abc", **kw)
+    assert R.execute(out, doc, "abc", pinned, "abc", **kw) == 1
+
+
+def test_main_pins_threads_before_anything_else(monkeypatch):
+    monkeypatch.setenv("OMP_NUM_THREADS", "4")
+    monkeypatch.delenv("MKL_NUM_THREADS", raising=False)
+    with pytest.raises(SystemExit, match="smoke' requires"):
+        R.main(["smoke"])                                              # refused right after the pin
+    assert R.thread_env() == {v: "1" for v in R.THREAD_VARS}
+    src = (E9 / "run.py").read_text(encoding="utf-8")
+    body = src.split("def _main(a) -> None:", 1)[1]
+    assert body.index("optimize_problems()") < body.index("pin_threads()") < body.index("load_trials(")
+    assert body.index("pin_threads()") < body.index("environment()") < body.index("artifacts(")
+
+
+def test_optimize_problems():
+    from types import SimpleNamespace
+    assert R.optimize_problems(SimpleNamespace(optimize=0)) == []
+    for level in (1, 2):
+        p = R.optimize_problems(SimpleNamespace(optimize=level))
+        assert len(p) == 1 and f"sys.flags.optimize = {level}" in p[0] and "seed guard" in p[0]
+    assert R.optimize_problems() == R.optimize_problems(sys.flags)
+
+
+@pytest.mark.parametrize("mode", ["scored", "smoke"])
+def test_main_refuses_optimised_python_in_both_modes(tmp_path, monkeypatch, mode):
+    from types import SimpleNamespace
+    monkeypatch.setattr(R.sys, "flags", SimpleNamespace(optimize=1))
+    monkeypatch.setattr(R, "FROZEN", True)
+    argv = ["scored"] if mode == "scored" else ["smoke", "--trials", str(tmp_path / "none.json"),
+                                                "--smoke-dir", str(tmp_path / "sd")]
+    with pytest.raises(SystemExit, match="optimised") as e:
+        R.main(argv)
+    assert e.value.code == 2 and not (tmp_path / "sd").exists()
+
+
+@pytest.mark.parametrize("how", ["-O", "PYTHONOPTIMIZE"])
+def test_run_py_under_python_O_exits_2(tmp_path, how):
+    """The real interpreter flag (not a monkeypatched sys.flags): refused before any argument or file is read."""
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONOPTIMIZE"}
+    cmd = [sys.executable, "-B"] + (["-O"] if how == "-O" else []) + [str(E9 / "run.py"), "smoke", "--trials",
+                                                                      str(tmp_path / "none.json"), "--smoke-dir",
+                                                                      str(tmp_path / "sd")]
+    if how == "PYTHONOPTIMIZE":
+        env["PYTHONOPTIMIZE"] = "1"
+    p = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=str(REPO), timeout=120)
+    assert p.returncode == 2 and "REFUSED" in p.stderr and "optimised" in p.stderr, (p.returncode, p.stderr)
+    assert not (tmp_path / "sd").exists()
+
+
+# ---- review 1 NB2 item 6: STARTS hash chain (§7.3; R3-69) --------------------------------------------------------------
+def _three_starts(tmp_path, mode="smoke"):
+    exps = ["G4-1"] * 4 if mode == "scored" else None
+    root, raw, doc = _setup(tmp_path, n=4, mode=mode, exps=exps)
+    out = tmp_path / "results"
+    for _ in range(2):
+        with pytest.raises(R.Interrupted):
+            _ex(out, doc, root, stop_after=1)
+    assert _ex(out, doc, root) == 2
+    kw = dict(mode=mode, registered=raw["trials"], plan_root=root, repo=root, check_code=False,
+              frozen_paths=R.FROZEN_PATHS)
+    return root, raw, doc, out, kw
+
+
+def _starts_raw(out):
+    return (out / R.STARTS).read_bytes().splitlines(keepends=True)
+
+
+@pytest.mark.parametrize("mode", ["scored", "smoke"])
+def test_starts_lines_carry_the_hash_chain(tmp_path, mode):
+    root, raw, doc, out, kw = _three_starts(tmp_path, mode)
+    lines = _starts_raw(out)
+    man = R._sha((out / R.MANIFEST).read_bytes())
+    assert len(lines) == 3
+    for i, ln in enumerate(lines):
+        obj = json.loads(ln)
+        assert obj["k"] == i + 1 and obj["manifest_sha256"] == man
+        assert obj["prev_starts_sha256"] == R._sha(b"".join(lines[:i]))
+    assert R._sha(b"") == json.loads(lines[0])["prev_starts_sha256"]
+    assert I.integrity(out, **kw)[0] is None
+    assert R.starts_chain_problems((out / R.STARTS).read_bytes(), (out / R.MANIFEST).read_bytes(), mode) == ([], [])
+    res = I.check_reproduced(out, **kw)
+    assert res["status"] is None and res["starts_chain_notes"] == []
+
+
+@pytest.mark.parametrize("tamper", ["edit_line1", "edit_line2", "drop_line2", "swap_lines", "insert_line",
+                                    "manifest_bytes", "chain_field_edited"])
+def test_tampered_starts_breaks_the_chain(tmp_path, tamper):
+    root, raw, doc, out, kw = _three_starts(tmp_path)
+    lines = _starts_raw(out)
+    sp = out / R.STARTS
+    if tamper in ("edit_line1", "edit_line2"):
+        i = 0 if tamper == "edit_line1" else 1
+        obj = json.loads(lines[i])
+        obj["free_mem_gb"] = 99.0                                  # an innocent-looking field, re-serialised alike
+        lines[i] = (json.dumps(obj, sort_keys=True) + "\n").encode()
+        sp.write_bytes(b"".join(lines))
+        want = f"STARTS line {i + 2} (start {i + 2}): prev_starts_sha256"
+    elif tamper == "drop_line2":
+        sp.write_bytes(lines[0] + lines[2])
+        want = "STARTS line 2 (start 3): prev_starts_sha256"
+    elif tamper == "swap_lines":
+        sp.write_bytes(lines[1] + lines[0] + lines[2])
+        want = "STARTS line 1 (start 2): prev_starts_sha256"
+    elif tamper == "insert_line":
+        sp.write_bytes(lines[0] + lines[0] + lines[1] + lines[2])
+        want = "STARTS line 2 (start 1): prev_starts_sha256"
+    elif tamper == "manifest_bytes":                               # same JSON, other bytes: only the chain sees it
+        (out / R.MANIFEST).write_bytes((out / R.MANIFEST).read_bytes() + b"\n")
+        want = "STARTS line 1 (start 1): manifest_sha256"
+    else:
+        obj = json.loads(lines[2])
+        obj["prev_starts_sha256"] = R._sha(b"".join(lines[:1]))
+        lines[2] = (json.dumps(obj, sort_keys=True) + "\n").encode()
+        sp.write_bytes(b"".join(lines))
+        want = "STARTS line 3 (start 3): prev_starts_sha256"
+    st, probs, _, _ = I.integrity(out, **kw)
+    assert st == "INVALID" and any(p.startswith(want) for p in probs), probs
+    assert R.starts_chain_problems(sp.read_bytes(), (out / R.MANIFEST).read_bytes(), "smoke")[0] == \
+        I.starts_chain(out, "smoke")[0]
+    with pytest.raises(SystemExit, match="refusing resume") as e:   # the resume refuses it too
+        _ex(out, doc, root)
+    assert want in str(e.value)
+
+
+def _strip_chain(out, which=None):
+    lines = _starts_raw(out)
+    new = []
+    for i, ln in enumerate(lines):
+        obj = json.loads(ln)
+        if which is None or i in which:
+            for k in R.CHAIN_KEYS:
+                obj.pop(k, None)
+        new.append((json.dumps(obj, sort_keys=True) + "\n").encode())
+    (out / R.STARTS).write_bytes(b"".join(new))
+
+
+def test_older_starts_without_the_chain_are_accepted_in_smoke_mode_with_a_note(tmp_path):
+    """The D10 pilot's STARTS (runner at e3fa63b) has no chain: smoke mode accepts it with a note, and a resume by the
+    new runner chains every later line over the old content."""
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "results"
+    with pytest.raises(R.Interrupted):
+        _ex(out, doc, root, stop_after=1)
+    _strip_chain(out)
+    kw = dict(mode="smoke", registered=raw["trials"], plan_root=root, repo=root, check_code=False)
+    st, probs, _, _ = I.integrity(out, **kw)
+    assert st == "INCOMPLETE" and probs[0].startswith("2 trials without a record"), probs    # no chain problem
+    res = I.check_reproduced(out, **kw)
+    assert res["status"] == "INCOMPLETE" and res["starts_chain_notes"] == [
+        "start 1: STARTS line without the hash chain (runner before §7.3 R3-69); accepted in smoke mode"]
+    assert _ex(out, doc, root) == 2                                 # the resume accepts it
+    lines = _starts_raw(out)
+    assert json.loads(lines[1])["prev_starts_sha256"] == R._sha(lines[0])
+    assert I.integrity(out, **kw)[0] is None and len(I.starts_chain_notes(out, "smoke")) == 1
+    _strip_chain(out, which={1})                                    # both lines unchained: an older runner's file
+    assert I.integrity(out, **kw)[0] is None and len(I.starts_chain_notes(out, "smoke")) == 2
+    lines = _starts_raw(out)                                        # now chain line 1 only: an unchained line
+    #                                                                 after a chained one (a runner never drops it)
+    obj = json.loads(lines[0])
+    obj.update({"manifest_sha256": R._sha((out / R.MANIFEST).read_bytes()), "prev_starts_sha256": R._sha(b"")})
+    (out / R.STARTS).write_bytes((json.dumps(obj, sort_keys=True) + "\n").encode() + lines[1])
+    st, probs, _, _ = I.integrity(out, **kw)
+    assert st == "INVALID" and any("STARTS line 2 (start 2): hash chain keys missing" in p for p in probs), probs
+
+
+def test_starts_without_the_chain_are_invalid_in_scored_mode(tmp_path):
+    root, raw, doc = _setup(tmp_path, n=2, mode="scored", exps=["G4-1", "G4-1"])
+    out = tmp_path / "results"
+    _ex(out, doc, root)
+    kw = dict(mode="scored", registered=raw["trials"], plan_root=root, repo=root, check_code=False,
+              frozen_paths=R.FROZEN_PATHS)
+    assert I.integrity(out, **kw)[0] is None
+    _strip_chain(out)
+    st, probs, _, _ = I.integrity(out, **kw)
+    assert st == "INVALID" and any("STARTS line 1 (start 1): hash chain keys missing" in p for p in probs), probs
+
+
+def test_chain_copies_agree():
+    man = b'{"gate": "G4"}'
+    l1 = (json.dumps({"k": 1, "manifest_sha256": R._sha(man), "prev_starts_sha256": R._sha(b"")}) + "\n").encode()
+    l2 = (json.dumps({"k": 2, "manifest_sha256": R._sha(man), "prev_starts_sha256": R._sha(l1)}) + "\n").encode()
+    old = (json.dumps({"k": 1}) + "\n").encode()
+    half = (json.dumps({"k": 2, "manifest_sha256": R._sha(man)}) + "\n").encode()
+    cases = [b"", l1, l1 + l2, l2 + l1, l1 + b"\n" + l2, old, old + l2, l1 + old, half, b"not json\n", b"[1]\n" + l1,
+             l1 + l2[:-5]]
+    for data in cases:
+        for m in (man, None, b"other"):
+            for mode in ("scored", "smoke"):
+                assert R.starts_chain_problems(data, m, mode) == I.starts_chain_problems(data, m, mode), (data, mode)
+    assert R.starts_chain_problems(l1 + l2, man, "scored") == ([], [])
+    assert R.starts_chain_problems(old + l2, man, "smoke")[0][0].startswith("STARTS line 2 (start 2): prev_starts")
+    assert R.starts_chain_problems(old, man, "smoke") == ([], [
+        "start 1: STARTS line without the hash chain (runner before §7.3 R3-69); accepted in smoke mode"])
+    assert "hash chain keys missing" in R.starts_chain_problems(half, man, "smoke")[0][0]

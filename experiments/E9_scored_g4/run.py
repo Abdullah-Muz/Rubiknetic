@@ -9,6 +9,11 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     atomically; a manifest that exists means every later start is a resume;
   * STARTS.txt (append-only start log; each start's plan is logged before it is applied), LEDGER.txt (one line per
     record file with its SHA-256 and the SHA-256 of each of its .npz array files);
+  * dirty frozen paths (P-188 D-4 a): every start, first or resume, scored or smoke, reads
+    `git --no-optional-locks status --porcelain -- FROZEN_PATHS` (read-only: the index of the tree is never rewritten)
+    and is refused (exit 2, no start used) if it lists anything, untracked files under a frozen path included; each
+    STARTS line logs the lines read as `frozen_porcelain` (STARTS lines of earlier runners lack the key; a resume does
+    not need it). A development run that needs a dirty tree uses the seq_tour command line, not this runner;
   * every file is written by the parent only: temporary file, fsync, os.link to the final name (never overwritten),
     unlink. Array files (<tid>.trace.npz, <tid>.signals.npz) are linked first, then the record (<tid>.json, which lists
     the arrays and their SHA-256), then the ledger line. A record's presence means the trial is done;
@@ -22,18 +27,48 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     line are reconciled; anything else that a verdict would count as INVALID stops the resume; every start logs the
     records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
-  * the runner refuses to start with less free memory (MemAvailable) than the config's min_free_mem_gb (§7.3; a
-    required value, not set here: it is to be measured before the freeze, §10 item 6);
-  * location check: no path in a OneDrive folder; the rubiknetic package from this repository.
+  * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
+    (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value, not set here: it is to be measured
+    before the freeze, §10 item 6). Before each tour the parent checks again (P-186 (3), brief #3 a; tours are
+    submitted to the pool one at a time, each after its check, never queued in advance): below the threshold it waits
+    (only with no tour in flight; with more than one worker, a low reading while tours run defers the next submission
+    until one ends), re-reading every MEM_POLL_S = 60 s and logging one MEMWAIT line per reading (time, free GB,
+    threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory recovers the tour starts
+    and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the start is already logged,
+    so it counts against MAX_STARTS), no record is written for that tour and no tour is in flight or queued;
+  * location check: no path in a OneDrive folder; the rubiknetic package from this repository;
+  * scored list rules (pre-review B4): a scored start (first and every resume) is refused unless the registered list
+    SCORED_TRIALS_FILE exists and scored_list.py finds no undecided rule parameter and no broken rule (D3 range, block
+    sizes, hold balance and parity, seed sub-blocks, D7 first eligible fault op, skipped draws and D6, §7.6 re-run
+    keys). The list is a frozen path, so it must be committed (require_clean_commit) and cannot change between starts.
+    `python experiments/E9_scored_g4/scored_list.py --skeleton` prints the list the rules expect (no plans);
+  * failure reasons (P-187 #8 a): a harness exception and a void start are recorded with failure_reason "OTHER" (the
+    config's failure_reason_map must say so); every other record's reason is assigned by the verdict;
+  * scored concurrency 1 (P-187 #15 a, P-183 D11): a scored list with config workers != 1, or a scored start asked
+    to use more workers, is refused (exit 2); smoke runs may use more;
+  * compute cap (P-187 #18 a): a scored start logs the compute used (the D10 pilot's D10_COMPUTE_H plus the summed
+    wall_s of the run's records over all starts; a lower bound) against COMPUTE_CAP_H = 120 h at the start and after
+    each record; above the cap the line reads STOP-AND-REPORT: the operator stops the run and reports to the user
+    (a trigger, not a target; the runner does not stop itself);
+  * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
+    start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
+    spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
+    with other values is refused) and in each STARTS line;
+  * python -O (§7.3, addendum R3-74): both modes refuse to run when sys.flags.optimize is set (exit 2): it would strip
+    seq_tour's seed guard and its plan / fault-op asserts;
+  * STARTS hash chain (§7.3, addendum R3-69): each STARTS line carries `manifest_sha256` (SHA-256 of MANIFEST.json)
+    and `prev_starts_sha256` (SHA-256 of the STARTS.txt bytes before the line; the first line: of the empty file);
+    a resume refuses a broken chain (starts_chain_problems), and integrity.py checks it. STARTS lines of earlier
+    runners lack both keys; they are accepted in smoke mode only, before the first chained line (a note).
 
 TRIALS FILE (JSON):
   {"mode": "scored" | "smoke",
    "config": {"min_free_mem_gb": float > 0,           # §7.3, required, no default
               "min_free_disk_gb": float > 0,          # disk refusal (G2 used 2.0; required here, traces are larger)
               "void_policy": "fail",                  # §7.2 / P-183 D5
-              "failure_reason_map": {"harness_exception": T, "void_start": T},   # T in TAXONOMY (VALIDATION_PLAN)
+              "failure_reason_map": {"harness_exception": T, "void_start": T},   # T = "OTHER" (P-187 #8 a)
               "seed_ranges": [[lo, hi], ...],          # the approved range(s) of this mode's seeds (scored: D3)
-              "workers": int >= 1 (optional, default 1; P-183 D11: one at a time)},
+              "workers": int >= 1 (optional, default 1; scored: must be 1, P-183 D11, P-187 #15 a)},
    "skipped_draws": [{...}, ...],                    # §3.3 (3): every excluded / compile-failed draw with its reason
    "trials": [{"exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r"}]}
 
@@ -55,7 +90,8 @@ import signal
 import sys
 import time
 import traceback
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor
+from concurrent.futures import wait as futures_wait
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -66,22 +102,61 @@ OUT = HERE / "results"
 SCORED_TRIALS_FILE = HERE / "scored_trials.json"     # the registered scored list; written at the freeze (not yet)
 MANIFEST, STARTS, LEDGER, INTERRUPTED = "MANIFEST.json", "STARTS.txt", "LEDGER.txt", "_interrupted"
 ARRAY_NAMES = ("trace", "signals")                   # §7.1: the trace and signal .npz files of each record
-ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu")
+ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu", "threads")
+THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")   # §7.3 (R3-64): pinned to THREAD_PIN
+THREAD_PIN = "1"
+CHAIN_KEYS = ("manifest_sha256", "prev_starts_sha256")   # §7.3 (R3-69): the STARTS hash chain of each STARTS line
 RUNNER_ENV = "E9_SCORED_G4_RESULTS"                  # marks this runner's workers (leftover-worker stop, §7.3)
 FROZEN = False                                       # set True only when the G4 pre-registration is frozen
 # PROVISIONAL (draft §2, §10 item 3): the exact list is set by frozen-path coverage tests (every loaded module and every
 # opened file frozen or a hashed artifact), as G2 §6. Module coverage is tested (tests/test_scored_g4_runner.py
-# test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py and
-# integrity.py may load; conservative, it includes modules reached only inside functions). Opened data files are the
-# manifest's hashed artifacts (artifacts()). The list stays provisional until the freeze review.
+# test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py,
+# integrity.py, verdict.py and selfcheck.py may load; conservative, it includes modules reached only inside functions;
+# test_frozen_paths_cover_the_frozen_tests_and_compiler: the same scan from compile.py, planner.py, indep_check.py and
+# every frozen test file). Opened files: tests/test_g4_opened_files.py runs the offline scored path (runner parent with a
+# fake executor, load_trials, scored-list rules, integrity, criteria, verdict) under sys.addaudithook and requires every
+# repository file it opens to be frozen, and every other data file to be a run file or a manifest-hashed artifact
+# (artifacts()); the real-worker run of that hook rides on the pre-freeze smoke runs (P-188 D-3 a). The list stays
+# provisional until the freeze review.
 FROZEN_PATHS = [
     "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",
     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
+    "experiments/E9_scored_g4/verdict.py",               # verdict driver (§7.4); a coverage-scan root (§2, R3-10)
+    "experiments/E9_scored_g4/selfcheck.py",             # §7.6 re-run tool; a coverage-scan root (§2, R3-10)
+    "tests/test_g4_verdict.py", "tests/test_g4_selfcheck.py",   # their tests (§2, R3-10)
+    "tests/test_g4_opened_files.py",                     # opened-files audit-hook test (§2, R3-59)
+    "tests/test_g4_frames.py",                           # §1 row 1 (§2, R3-58)
+    "experiments/D28_g4_planner/indep_check.py",         # §7.7 control-flow independence check (§2, R3-58)
+    "experiments/D28_g4_planner/compile.py",             # the compiler of the scored plans (§2, R3-58; the G-1 c stand
+    "experiments/D28_g4_planner/planner.py",             # gate and the module it calls are added with its code, NB1)
+    "experiments/E9_scored_g4/plan_provenance.py",       # freeze-time recompile of every scored / skipped draw (P-192 NR2 a)
+    "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
+    "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
+    "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
+    "tests/test_d28_carry_stand_gate.py",                # tests of the G-1 c gate (P-188; D39 verification)
+    "experiments/D22_face_reach/graph.py",               # imported by planner.py (and tests/test_g4_frames.py)
+    "experiments/D22_face_reach/reach.py",               # imported by D26 transit.py
+    "experiments/D26_handoff_pilot/tour_plan.py",        # imported by compile.py
+    "experiments/D26_handoff_pilot/transit.py",          # imported by compile.py
+    "experiments/D26_handoff_pilot/turn_plan.py",        # imported by compile.py
+    "experiments/D28_g4_planner/cmp_prefix.py",          # executed by tests/test_g4_selfcheck.py (prefix-rule copy check)
+    "experiments/D32_carry_slip/carry_slip.py",          # loaded by tests/test_g4_criteria.py (carry cross-check)
+    "experiments/D31_rl_qualification/ledger.py",        # loaded from source by carry_slip.py
     "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
+    "experiments/E9_scored_g4/scored_list.py",           # rules of the registered scored list (pre-review B4)
+    "experiments/E9_scored_g4/scored_trials.json",       # the registered scored list (pre-review B4); written at the
+                                                         # freeze: until then it does not exist (WRITTEN_AT_FREEZE)
     "tests/test_scored_g4_runner.py", "tests/test_g4_criteria.py",
+    "tests/test_g4_scored_list.py",                      # tests of scored_list.py (pre-review B4)
     "tests/test_g4_handoff_pose.py",                     # D8 tests incl. the criteria.py agreement check
     "tests/test_g4_fault_analysis.py",                   # tests of analyze_faults.py, which criteria.py executes
     "tests/test_d28_seq_tour_static.py",                 # draft §7.7: controller-blindness test rerun at the frozen code
+    "tests/test_d42_carry_fixes.py",                     # D42 P1/P2/P4 tests (P-193, P-195)
+    "tests/test_d42_memory_fixes.py",                    # D42 F1/F2 tests (P-194)
+    "experiments/D42_carry_fixes/fixtures/carry_signals.npz",   # recorded carry signals read by test_d42_carry_fixes
+    "experiments/D28_g4_planner/results/compiled/pilot_d10",   # D10 pilot plans, two read by test_d42_carry_fixes (P1;
+                                                         # the folder, so that no draw seed is written in this file)
+    "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/sha256_frozen.txt",  # read by test_d42_memory_fixes (F1)
     "experiments/D28_g4_planner/seq_tour.py",
     "experiments/D28_g4_planner/analyze_faults.py",      # executed from source by criteria.py (§5.5 signals)
     "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
@@ -121,8 +196,13 @@ FROZEN_PATHS = [
     "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
 ]
+WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",)   # frozen paths that do not exist before the
+                                                     # freeze; a scored start is refused while one is missing
+SCORED_LIST = HERE / "scored_list.py"                # loaded from source by scored_list_rules() (frozen path above)
 MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
 LOAD_ATTEMPTS = 3                                    # §7.3: load errors retried at most 3 times
+MEM_POLL_S = 60.0                                    # P-186 (3): low memory before a tour: re-read every 60 s,
+MEM_WAIT_MAX_S = 6 * 3600.0                          # for at most 6 h, then interrupt (exit 3)
 TAXONOMY = ("ILLEGAL_CUBE_STATE", "WRONG_LAYER_TURN", "INCOMPLETE_FACE_TURN", "CUBIE_DETACHED", "CUBIE_PENETRATION",
             "CONSTRAINT_IMPULSE", "CONTACT_SLIP", "EXCESS_FORCE", "ROBOT_COLLISION", "UNREACHABLE_GRASP",
             "HANDOFF_FAILURE", "CAMERA_AMBIGUOUS", "STATE_ESTIMATION_ERROR", "PLANNER_FAILURE", "POLICY_FAILURE",
@@ -134,6 +214,13 @@ DRAW_OFFSET, DRAW_STEP, SEQ_LEN = 500000, 1000, 6    # §3.3 (1), (3): draw seed
 TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r")
 CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
 RUNNER_FAILURES = ("harness_exception", "void_start")
+RUNNER_FAILURE_REASON = "OTHER"                      # P-187 #8 a: the reason the runner records for both (the config
+                                                     # map must give it; the verdict's report-only table is criteria's)
+SCORED_WORKERS = 1                                   # P-187 #15 a (P-183 D11): scored tours run one at a time
+COMPUTE_CAP_H = 120.0                                # P-187 #18 a: about 5 machine-days for the D10 pilot plus scored G4
+                                                     # incl. resumes; a stop-and-report trigger, not a target
+D10_COMPUTE_H = None                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
+                                                     # toward COMPUTE_CAP_H; set at the freeze (None: counted as 0, said)
 STOP_POINTS = ("after_array_tmp", "after_array_link", "after_tmp", "after_link", "after_ledger")
 
 
@@ -202,6 +289,9 @@ def config_problems(cfg: dict) -> list[str]:
         else:
             probs += [f"config: failure_reason_map[{k}] = {v!r} is not in the VALIDATION_PLAN taxonomy"
                       for k, v in fm.items() if v not in TAXONOMY]
+            probs += [f"config: failure_reason_map[{k}] = {v!r}: the runner maps harness exceptions and void starts "
+                      f"to {RUNNER_FAILURE_REASON!r} (P-187 #8 a)"
+                      for k, v in fm.items() if v in TAXONOMY and v != RUNNER_FAILURE_REASON]
     sr = cfg.get("seed_ranges")
     if sr is not None and (not isinstance(sr, list) or not sr
                            or not all(isinstance(r, list) and len(r) == 2 and r[0] <= r[1] for r in sr)):
@@ -225,6 +315,9 @@ def load_trials(src, plan_root: Path = REPO, check_scramble: bool = True) -> dic
         raise Refusal(f"trials file: mode must be 'scored' or 'smoke', got {mode!r}")
     cfg = doc.get("config") or {}
     probs += config_problems(cfg)
+    if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
+        probs.append(f"config: workers {cfg.get('workers')!r}: a scored run uses {SCORED_WORKERS} worker "
+                     "(scored concurrency 1, P-187 #15 a, P-183 D11)")
     if not isinstance(doc.get("skipped_draws"), list):
         probs.append("trials file: skipped_draws (§3.3 (3)) must be a list (empty if none)")
     trials = doc.get("trials")
@@ -302,6 +395,27 @@ def load_trials(src, plan_root: Path = REPO, check_scramble: bool = True) -> dic
         t["plan_sha256"] = hashes[t["plan"]]
     doc["plan_hashes"] = dict(sorted(hashes.items()))
     return doc
+
+
+def scored_list_rules():
+    """scored_list.py (the registered list's rules), loaded once per process under its package name (the module
+    verdict.py imports), so both use the same module object."""
+    name = "experiments.E9_scored_g4.scored_list"
+    mod = sys.modules.get(name)
+    if mod is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(name, SCORED_LIST)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def scored_list_problems(doc: dict, plan_root: Path = REPO) -> list[str]:
+    """Pre-review B4: every undecided rule parameter and every broken rule of a scored list (empty: the list may
+    start). Run before every scored start; verdict.py re-checks the registered list."""
+    SL = scored_list_rules()
+    return [f"undecided: {u}" for u in SL.undecided()] + SL.list_problems(doc, plan_root)
 
 
 def key_of(t: dict) -> tuple[str, str]:
@@ -469,7 +583,8 @@ def run_job(j: dict, executor=SeqTourExecutor) -> tuple[tuple, dict, dict]:
         arrays = {}
     rec.update(meta)
     rec.update({"loadavg_start": load0, "free_mem_gb_start": free0, "peak_rss_mb": peak_rss_mb(),
-                "load_retries": retries, "wall_s": time.perf_counter() - t0})
+                "load_retries": retries, "wall_s": time.perf_counter() - t0,
+                "mem_wait": j.get("mem_wait")})          # the parent's low-memory wait before this tour (None: none)
     return key_of(j), rec, arrays
 
 
@@ -483,6 +598,50 @@ def _append_line(path: Path, obj: dict) -> None:
 
 def read_lines(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+
+
+def starts_chain_problems(starts_bytes: bytes, manifest_bytes: bytes | None, mode: str) -> tuple[list[str], list[str]]:
+    """§7.3 (R3-69) STARTS hash chain: (problems, notes). A line with the chain must carry `manifest_sha256` = SHA-256
+    of MANIFEST.json and `prev_starts_sha256` = SHA-256 of every STARTS.txt byte before it (the first line: of the
+    empty file), so a changed, removed or inserted earlier line breaks every later line. A line without both keys
+    (a runner before R3-69, e.g. the D10 pilot at e3fa63b) is a problem in scored mode, and in smoke mode once a
+    chained line has appeared (a runner never drops the chain); otherwise it is accepted with a note. A cut tail
+    (trailing lines deleted) is not visible here (review 1 NM1). integrity.py holds a copy (a test checks they agree)."""
+    probs: list[str] = []
+    notes: list[str] = []
+    man_sha = None if manifest_bytes is None else _sha(manifest_bytes)
+    prefix, n, chained = b"", 0, False
+    for raw in starts_bytes.splitlines(keepends=True):
+        if not raw.strip():
+            prefix += raw
+            continue
+        n += 1
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict):
+            probs.append(f"STARTS line {n}: not a JSON object (hash chain not checkable)")
+            prefix += raw
+            continue
+        has = [k for k in CHAIN_KEYS if k in obj]
+        if len(has) < len(CHAIN_KEYS):
+            if has or mode == "scored" or chained:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): hash chain keys missing "
+                             f"({[k for k in CHAIN_KEYS if k not in obj]}; §7.3)")
+            else:
+                notes.append(f"start {obj.get('k')}: STARTS line without the hash chain (runner before §7.3 R3-69); "
+                             "accepted in smoke mode")
+        else:
+            chained = True
+            if obj["prev_starts_sha256"] != _sha(prefix):
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): prev_starts_sha256 is not the SHA-256 of the "
+                             "STARTS content before it (an earlier line was changed, removed or inserted)")
+            if obj["manifest_sha256"] != man_sha:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): manifest_sha256 is not the SHA-256 of "
+                             "MANIFEST.json")
+        prefix += raw
+    return probs, notes
 
 
 def record_path(out: Path, key: tuple) -> Path:
@@ -595,9 +754,17 @@ def write_manifest(out: Path, body: dict) -> None:
 
 
 def _git(*args: str) -> str:
+    """Read-only git: --no-optional-locks, so `git status` never refreshes (rewrites) the index of the tree a run or a
+    pilot works from (P-188 D-4 a). Trailing newlines are stripped, leading blanks kept (porcelain's status columns)."""
     import subprocess
-    cmd = ["git", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
-    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    cmd = ["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.rstrip("\n")
+
+
+def frozen_status() -> list[str]:
+    """`git status --porcelain -- FROZEN_PATHS`, one entry per line (untracked files under a frozen path included); an
+    empty list means the frozen paths are clean (P-188 D-4 a)."""
+    return [x for x in _git("status", "--porcelain", "--", *FROZEN_PATHS).splitlines() if x.strip()]
 
 
 def ledger_problems(out: Path, manifest: dict) -> list[str]:
@@ -792,15 +959,104 @@ def memory_problems(cfg: dict, free_gb: float | None) -> list[str]:
     return []
 
 
+def wait_for_memory(cfg: dict, label: str, *, mem_available=mem_available_gb, log=print, poll_s: float = MEM_POLL_S,
+                    max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, now=None) -> dict | None:
+    """P-186 (3) (brief #3 a), called by the parent before each tour. Free memory (the same reader and the same
+    config min_free_mem_gb as the start check, memory_problems) at or above the threshold: returns None at once, no
+    log line. Below it (or unreadable): waits, re-reading every `poll_s` s and logging one MEMWAIT line per reading,
+    for at most `max_s` s in total; on recovery returns the wait {threshold_gb, waited_s, polls: [{time, free_gb,
+    waited_s}]} (stored in the tour's record as mem_wait); otherwise raises Interrupted. `sleep`, `clock` (monotonic
+    seconds) and `now` (UTC time string) are injectable for tests."""
+    sleep = sleep or time.sleep
+    clock = clock or time.monotonic
+    now = now or _now
+    need = cfg["min_free_mem_gb"]
+    free = mem_available()
+    if not memory_problems(cfg, free):
+        return None
+    t0 = clock()
+    polls: list[dict] = []
+    while True:
+        waited = clock() - t0
+        ok = not memory_problems(cfg, free)
+        stamp = now()
+        polls.append({"time": stamp, "free_gb": free, "waited_s": round(waited, 3)})
+        act = "continue" if ok else ("interrupt" if waited >= max_s else f"wait {min(poll_s, max_s - waited):g} s")
+        free_s = "unreadable" if free is None else f"{free:.2f} GB"
+        log(f"MEMWAIT {label} poll {len(polls)}: {stamp} free {free_s}, min_free_mem_gb {need} GB, waited "
+            f"{waited:.0f} s of max {max_s:.0f} s -> {act}")
+        if ok:
+            return {"threshold_gb": need, "waited_s": round(waited, 3), "poll_s": poll_s, "max_s": max_s,
+                    "polls": polls}
+        if waited >= max_s:
+            raise Interrupted(f"low memory before tour {label}: free {free_s} < min_free_mem_gb {need} GB after "
+                              f"waiting {waited:.0f} s ({len(polls)} readings, every {poll_s:g} s, max {max_s:.0f} s; "
+                              "§7.3, P-186 (3)); no record written for this tour")
+        sleep(min(poll_s, max_s - waited))
+        free = mem_available()
+
+
+def records_wall_s(out: Path, manifest: dict) -> tuple[float, int]:
+    """(summed wall_s, number of records) over the run's records present in `out` (read-only)."""
+    total, n = 0.0, 0
+    for t in manifest["trials"]:
+        p = record_path(out, key_of(t))
+        if not p.exists():
+            continue
+        try:
+            w = json.loads(p.read_bytes()).get("wall_s")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(w, (int, float)) and not isinstance(w, bool):
+            total, n = total + float(w), n + 1
+    return total, n
+
+
+def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float | None) -> str:
+    """P-187 #18 a: one COMPUTE line, or a STOP-AND-REPORT line once the compute used exceeds the cap. The compute used
+    is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its starts. A tour lost to
+    an interruption has no record and is not counted (nor is the time between tours): a lower bound. The runner does
+    not stop itself: the line is the trigger for the operator to stop the run and report to the user."""
+    used = records_s / 3600.0 + (d10_h or 0.0)
+    d10 = "D10 pilot not set (D10_COMPUTE_H; counted as 0)" if d10_h is None else f"D10 pilot {d10_h:.1f} h"
+    msg = (f"compute used {used:.1f} h of the {cap_h:g} h cap: {d10} + {records_s / 3600.0:.1f} h in {n_records} "
+           "records (wall_s; lost tours not counted)")
+    if used > cap_h:
+        return (f"STOP-AND-REPORT {msg}. The cap is exceeded (P-187 #18 a, a stop-and-report trigger, not a target): "
+                "stop the run and report to the user before any further start")
+    return f"COMPUTE {msg}"
+
+
 def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor=SeqTourExecutor,
             n_workers: int | None = None, arts: dict | None = None, check_git: bool = True, log=print,
             stop_after: int | None = None, stop_point: str | None = None, kill=None, in_process: bool = False,
-            mem_available=mem_available_gb, find_workers=leftover_workers) -> int:
+            mem_available=mem_available_gb, find_workers=leftover_workers, mem_poll_s: float = MEM_POLL_S,
+            mem_wait_max_s: float = MEM_WAIT_MAX_S, sleep=None, clock=None, compute_cap_h: float | None = None,
+            tree_status=None) -> int:
     """Runs (or resumes) the trial list `doc` (from load_trials) into `out`. Returns the number of records written by
     this start. `in_process` (unit tests only) calls the executor in this process; real tours always use spawned
-    workers."""
+    workers. Free memory is checked at the start (refusal) and before each tour (wait_for_memory; `mem_poll_s`,
+    `mem_wait_max_s`, `sleep`, `clock` are for tests). A scored run refuses more than SCORED_WORKERS workers and logs
+    the compute used against the cap (compute_line; `compute_cap_h` default COMPUTE_CAP_H) at the start and after each
+    record. P-188 D-4 a: `git status --porcelain -- FROZEN_PATHS` is read once (`tree_status`, default frozen_status;
+    not read when check_git is False and no `tree_status` is given: unit tests only); any line refuses the start (first
+    start or resume, either mode) before a file is written, and the lines read are logged in the STARTS line
+    (`frozen_porcelain`: [] when clean, None when not read; absent in STARTS lines of older runners)."""
     cfg = doc["config"]
+    workers = max(1, n_workers or cfg.get("workers", 1))
     probs = config_problems(cfg) + memory_problems(cfg, mem_available())
+    if doc["mode"] == "scored" and workers != SCORED_WORKERS:
+        probs.append(f"{workers} workers: a scored run uses {SCORED_WORKERS} (scored concurrency 1, P-187 #15 a)")
+    status_fn = tree_status if tree_status is not None else (frozen_status if check_git else None)
+    porcelain = None
+    if status_fn is not None:
+        try:
+            porcelain = [str(x) for x in status_fn()]
+        except Exception as e:  # noqa: BLE001  (git missing, not a repository, ...)
+            raise Refusal(f"refusing start: the git status of the frozen paths cannot be read: "
+                          f"{type(e).__name__}: {e}") from e
+        if porcelain:
+            probs.append("uncommitted changes in frozen paths (P-188 D-4 a): " + "; ".join(porcelain))
     if probs:
         raise Refusal("refusing start: " + "; ".join(probs))
     body = manifest_body(doc, commit, env, arts)
@@ -822,6 +1078,8 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         probs += [f"file that would make the run INVALID: {f}" for f in foreign_files(out, starts, manifest)
                   if not is_inflight_tmp(f, manifest)]
         probs += ledger_problems(out, manifest) + ledger_hash_problems(out)
+        sp = out / STARTS
+        probs += starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), doc["mode"])[0]
         if probs:
             raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
         stopped = stop_workers(find_workers(out))                # before the plan: they may hold temporary files
@@ -831,10 +1089,14 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         if plan["problems"]:
             raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
     present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if record_path(out, key_of(t)).exists())
-    _append_line(out / STARTS, {"k": start_k, "time": _now(), "head": head, "present": present,
-                                "orphans": plan["orphans"], "reconciled": plan["reconciled"],
-                                "stopped_workers": stopped, "free_mem_gb": mem_available(),
-                                "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None})
+    sp = out / STARTS
+    _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
+                      "orphans": plan["orphans"], "reconciled": plan["reconciled"],
+                      "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                      "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                      "frozen_porcelain": porcelain, "threads": thread_env(),
+                      "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain
+                      "prev_starts_sha256": _sha(sp.read_bytes() if sp.exists() else b"")})
     if start_k > 1:
         apply_resume(out, plan, start_k)
     scored_seeds = sorted(t["seed"] for t in doc["trials"]) if doc["mode"] == "scored" else None
@@ -845,6 +1107,11 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         f"{len(plan['orphans'])}; ledger lines reconciled {len(plan['reconciled'])}; workers stopped {len(stopped)}")
     written = 0
     void_policy = VOID_POLICIES[cfg["void_policy"]]
+    scored = doc["mode"] == "scored"
+    cap_h = COMPUTE_CAP_H if compute_cap_h is None else compute_cap_h
+    comp = list(records_wall_s(out, manifest)) if scored else None      # P-187 #18 a (scored only)
+    if scored:
+        log(compute_line(comp[0], comp[1], cap_h, D10_COMPUTE_H))
 
     def _write(key, rec, arrays):
         nonlocal written
@@ -855,38 +1122,75 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         written += 1
         log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
             f"exception={bool(rec.get('harness_exception'))}")
+        if scored:
+            w = rec.get("wall_s")
+            if isinstance(w, (int, float)) and not isinstance(w, bool):
+                comp[0], comp[1] = comp[0] + float(w), comp[1] + 1
+            log(compute_line(comp[0], comp[1], cap_h, D10_COMPUTE_H))
         if stop_after is not None and written >= stop_after:
             raise Interrupted(f"stopped after {written} records (--stop-after)")
 
+    def _mem_ready(j):
+        """P-186 (3): waits (logged) while free memory is below the threshold; raises Interrupted after the cap."""
+        mw = wait_for_memory(cfg, f"{j['exp']}/{j['tid']}", mem_available=mem_available, log=log, poll_s=mem_poll_s,
+                             max_s=mem_wait_max_s, sleep=sleep, clock=clock)
+        return {**j, "mem_wait": mw}
+
     if in_process:
         for j in todo:
+            j = _mem_ready(j)
             try:
                 key, rec, arrays = run_job(j, executor)
             except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
                 raise Interrupted(f"{type(e).__name__}: {e}") from e
             _write(key, rec, arrays)
         return written
-    workers = n_workers or cfg.get("workers", 1)
     old = os.environ.get(RUNNER_ENV)
+    old_threads = thread_env()
     os.environ[RUNNER_ENV] = str(out.resolve())                   # inherited by the spawned workers only
-    ex = ProcessPoolExecutor(max_workers=max(1, workers), mp_context=multiprocessing.get_context("spawn"),
+    pin_threads()                                                 # §7.3 (R3-64): before any worker is spawned
+    ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              max_tasks_per_child=1)               # §7.3: one tour per spawned process, always
     try:
-        futs = [ex.submit(run_job, j, executor) for j in todo]
-        for fut in as_completed(futs):
-            try:
-                key, rec, arrays = fut.result()
-            except BaseException as e:  # noqa: BLE001  (BrokenProcessPool, MemoryError, OSError)
-                if isinstance(e, (KeyboardInterrupt, SystemExit)):
-                    raise
-                raise Interrupted(f"{type(e).__name__}: {e}") from e
-            _write(key, rec, arrays)
+        # P-186 (3): tours are submitted one at a time, at most `workers` in flight, each only after the memory check,
+        # so the check is made when the tour starts (not once for a list queued in the pool). The blocking wait runs
+        # only when no tour is in flight: with tours in flight and memory low, no tour is submitted and the parent
+        # waits for a running tour to end (its record is written) and checks again. So a wait timeout never discards
+        # a running or queued tour: nothing is queued in the pool at that point. With one worker (P-183 D11) every
+        # check is made with no tour in flight.
+        queue, pending = list(todo), set()
+        while queue or pending:
+            while queue and len(pending) < workers:
+                if not pending:
+                    j = _mem_ready(queue.pop(0))                  # may wait (logged); Interrupted after the cap
+                elif memory_problems(cfg, mem_available()):       # one reading; never a blocking wait here
+                    log(f"MEMWAIT {queue[0]['exp']}/{queue[0]['tid']} deferred: {_now()} free memory below "
+                        f"min_free_mem_gb {cfg['min_free_mem_gb']} GB with {len(pending)} tour(s) in flight; "
+                        "checked again when one ends")
+                    break
+                else:
+                    j = {**queue.pop(0), "mem_wait": None}
+                pending.add(ex.submit(run_job, j, executor))
+            done, pending = futures_wait(pending, return_when=FIRST_COMPLETED)
+            for fut in done:
+                try:
+                    key, rec, arrays = fut.result()
+                except BaseException as e:  # noqa: BLE001  (BrokenProcessPool, MemoryError, OSError)
+                    if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                        raise
+                    raise Interrupted(f"{type(e).__name__}: {e}") from e
+                _write(key, rec, arrays)
     finally:
         ex.shutdown(wait=True, cancel_futures=True)
         if old is None:
             os.environ.pop(RUNNER_ENV, None)
         else:
             os.environ[RUNNER_ENV] = old
+        for v, x in old_threads.items():                          # main() pinned them already: a no-op there
+            if x is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = x
     return written
 
 
@@ -921,7 +1225,33 @@ def environment() -> dict:
         pass
     return {"mujoco": mujoco.__version__, "numpy": numpy.__version__, "scipy": scipy.__version__,
             "python": platform.python_version(), "cpu": cpu, "os": platform.platform(), "n_cpu": os.cpu_count(),
-            "mem_total_gb": _mem_total_gb()}
+            "mem_total_gb": _mem_total_gb(), "threads": thread_env()}
+
+
+def thread_env(environ=None) -> dict:
+    """§7.3 (R3-64): the thread variables as set in this process (None: unset)."""
+    environ = os.environ if environ is None else environ
+    return {v: environ.get(v) for v in THREAD_VARS}
+
+
+def pin_threads(environ=None) -> dict:
+    """§7.3 (R3-64): sets OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to THREAD_PIN ("1"); spawned
+    workers inherit them. Returns thread_env()."""
+    environ = os.environ if environ is None else environ
+    for v in THREAD_VARS:
+        environ[v] = THREAD_PIN
+    return thread_env(environ)
+
+
+def optimize_problems(flags=None) -> list[str]:
+    """§7.3 (R3-74): python -O / PYTHONOPTIMIZE would strip seq_tour's seed guard and its plan and fault-op asserts;
+    both modes refuse it."""
+    flags = sys.flags if flags is None else flags
+    level = getattr(flags, "optimize", 0)
+    if level:
+        return [f"python runs optimised (sys.flags.optimize = {level}: -O or PYTHONOPTIMIZE), which strips seq_tour's "
+                "seed guard and its plan and fault-op asserts (§7.3); run without -O and with PYTHONOPTIMIZE unset"]
+    return []
 
 
 def _mem_total_gb() -> float | None:
@@ -935,10 +1265,19 @@ def _mem_total_gb() -> float | None:
 
 
 def require_clean_commit() -> str:
-    dirty = _git("status", "--porcelain", "--", *FROZEN_PATHS)
+    dirty = frozen_status()
     if dirty:
-        raise Refusal("refusing to run scored trials: uncommitted changes in frozen paths:\n" + dirty)
+        raise Refusal("refusing to run scored trials: uncommitted changes in frozen paths:\n" + "\n".join(dirty))
     return _git("rev-parse", "HEAD")
+
+
+def require_clean_frozen(what: str) -> list[str]:
+    """P-188 D-4 a: a start (first or resume, either mode) is refused while a frozen path is dirty. Returns the (empty)
+    status it read."""
+    dirty = frozen_status()
+    if dirty:
+        raise Refusal(f"refusing {what}: uncommitted changes in frozen paths (P-188 D-4 a):\n" + "\n".join(dirty))
+    return dirty
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -958,6 +1297,10 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def _main(a) -> None:
+    probs = optimize_problems()                  # §7.3 (R3-74): both modes, before anything else
+    if probs:
+        raise Refusal("refusing: " + "; ".join(probs))
+    pin_threads()                                # §7.3 (R3-64): before numpy is imported and before any worker spawns
     smoke = a.experiment == "smoke"
     if smoke != (a.smoke_dir is not None) or smoke != (a.trials is not None):
         raise Refusal("'smoke' requires --trials and --smoke-dir; 'scored' takes neither (it reads "
@@ -970,9 +1313,16 @@ def _main(a) -> None:
         sd = a.smoke_dir.resolve()
         if sd == OUT.resolve() or sd.is_relative_to(OUT.resolve()):
             raise Refusal(f"refusing: --smoke-dir {a.smoke_dir} would write into the scored folder")
+    if not smoke and not SCORED_TRIALS_FILE.is_file():
+        raise Refusal(f"refusing scored start: the registered list {SCORED_TRIALS_FILE} does not exist")
     doc = load_trials(a.trials if smoke else SCORED_TRIALS_FILE)
     if doc["mode"] != a.experiment:
         raise Refusal(f"the trials file is a {doc['mode']} list, not {a.experiment}")
+    if not smoke:
+        probs = scored_list_problems(doc, REPO)
+        if probs:
+            raise Refusal("refusing scored start: the registered list breaks or lacks its rules (scored_list.py):\n  "
+                          + "\n  ".join(probs))
     if a.dry_run:
         by: dict = {}
         for t in doc["trials"]:
@@ -986,7 +1336,11 @@ def _main(a) -> None:
     if probs:
         raise Refusal("refusing: " + "; ".join(probs))
     head = _git("rev-parse", "HEAD")
-    commit = head + "+smoke" if smoke else require_clean_commit()
+    if smoke:                                    # P-188 D-4 a: refused before any import or file read (execute checks
+        require_clean_frozen("smoke start or resume")       # again and logs the status it read in the STARTS line)
+        commit = head + "+smoke"
+    else:
+        commit = require_clean_commit()
     env = environment()
     import shutil
     free_disk = shutil.disk_usage(out.parent if out.parent.exists() else REPO).free / 1e9

@@ -1,0 +1,1 @@
+CMP_PREFIX {"tag": "29899_c1", "new": "/mnt/c/dev/Rubiknetic_wt_prereview/experiments/D46_c2c_check/regress", "ref": "../D26_handoff_pilot/turn_dev4", "results": [{"file": "trace_29899_c1.npz", "arrays_compared": 1, "diffs": {}, "prefix_equal": true}, {"file": "signals_29899_c1.npz", "arrays_compared": 407, "diffs": {}, "prefix_equal": true}], "pass": true}

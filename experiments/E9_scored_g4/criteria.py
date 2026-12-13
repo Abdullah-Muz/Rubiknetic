@@ -19,16 +19,43 @@ Criterion ids:
   5.3 per handoff    support, contacts, penetration, retries (D4 (a): a successful retry is allowed and reported),
                      A7d-drop (clean), handoff-pose (D8: core pose change relative to the receiver <= 1 mm / 2 deg per
                      handoff, computed by handoff_pose_changes() from the record field phase_end_core_pose; judged
-                     only if JUDGE_HANDOFF_POSE is set True, see TBD; reported meanwhile)
+                     in clean tours and in every completed handoff of a TF1 tour, P-186 (4), the faulted handoff
+                     included on its successful retry (window from the last close attempt), P-187 N-R3-1 b; and in
+                     the completed handoffs before the fault op of a TF2-TF5 tour, P-188 D-2 a; JUDGE_HANDOFF_POSE)
+  5.3 pre-fault      TF2-TF5 (P-188 D-2 a, FAULT_PREFAULT_HANDOFFS_JUDGED): the operations whose op index is below
+                     the fault op (handoffs, reorients, carries, and the turn phases) are judged under §5.3 as in a
+                     clean tour: support, contacts and penetration in every phase recorded before the fault op's first
+                     phase; retries (D4 (a)) and A7d-drop at the handoffs before the fault op; handoff-pose. The faulted
+                     op stays with S1-S6; later ops are not judged under §5.3 (prefault_handoff_failures())
+  5.3 carries        reported only (P-187 N-R3-2 A; D32): per carry the D31 displacement in A's frame, the end vector,
+                     the rotation from phase_end_core_pose and the holding-segment totals; pre-registered RCA trigger:
+                     a post-carry static drift (end of the carry to B's first fingertip contact) > 0.10 mm requires a
+                     trace RCA reported with the result (carry_report(); never part of pass/fail)
   5.4 tour (clean)   ops-completed, safe-stop, missed-detections, sequence (draw recomputed with cube_logic), final-state
                      (expected state recomputed from the move string with cube_logic; final_observed_state == solved +
                      drawn sequence), residual-end
   5.5 fault tours    fault-definition, S1-S6 (analyze_faults.py's signals; its two ok_*-based checks are replaced by raw
-                     recomputation), penetration, TF5-latency (P-185 (2): A7d decision no later than last contact
-                     + 0.2 s, recomputed here from the trace with this module's own constants; no trace -> failure)
+                     recomputation), penetration, TF5-latency (P-185 (2), P-187 #10 a: the decision of whichever TF5
+                     rule stopped the tour, A7d or "A2/I1 failed (A separated)", no later than last contact + 0.2 s,
+                     recomputed here from the trace with this module's own constants; no trace -> failure); the
+                     turns before the fault are judged under §5.2 (P-187 #9 a, FAULT_PREFAULT_TURNS_JUDGED); in
+                     TF2-TF5 the operations before the fault under §5.3 (P-188 D-2 a, "5.3 pre-fault" above)
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
-                     thresholds of §8 (none retuned)
-  5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima
+                     thresholds of §8 (none retuned). §5.1 (R3-67, review 1 NB2 item 1): an absent `online_decisions`,
+                     or no A7d entry (A7d_log, handoff_logs[*].A7d) in a record with a completed handoff, is
+                     NOT_CHECKABLE here and in the clean-tour 5.3 A7d-drop check (both fail; never a silent pass).
+                     D42 records (d42_record; P-195): the P2 start guard and P4 carry-loss settings are recorded, every
+                     executed carry / A receive has its guard (and carry-rule) entry, each decision agrees with its
+                     values, and a D42 stop has its registered label (missing fails); records without D42 fields (the
+                     D10 pilot and earlier) are judged as before
+  5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima;
+                     a failing judged scored record while trials still lack a record (review 1 NR1) is reported as
+                     failed_while_incomplete; its status follows FAILED_WHILE_INCOMPLETE_RULE (None: undecided, the
+                     status stays INCOMPLETE and the situation is listed as unresolved);
+                     block-kind (a registered block whose record carries another fault: INVALID, pre-review B2);
+                     stored-pass (a record carrying a `pass` key is INVALID, P-187 #7 a, STORED_PASS_RULE); failure
+                     reasons, report only (P-187 #8 a: the first failing criterion id, in section order 5.1 -> 5.2 ->
+                     5.3 -> 5.4 -> 5.5 -> 8, mapped by FAILURE_REASON_TABLE, FRP Q2)
 
 Values the draft leaves TBD or to a decision not yet taken are explicit constants set to None (TBD) and are reported by
 aggregate() as unresolved; they are never guessed.
@@ -39,7 +66,8 @@ Record fields added by P-185 (1) (seq_tour branch p185-seqtour; FACT: absent fro
 are {cp, co, ep, eo} int lists (cube_logic.CubieCube rebuilt here), None when the oracle reading was invalid. A field
 that is absent, or a state that is None, cannot be confirmed (NOT_CHECKABLE) and is a failure, never a silent pass.
 TF5 records also need their trace array (passed beside the record, not read from disk here): without it TF5's judged
-latency is NOT_CHECKABLE, which is a failure.
+latency is NOT_CHECKABLE, which is a failure. Clean and TF1 records use their trace (with its phase-name list) for the
+reported carry values only; without it the carry values are NOT_COMPUTABLE (reported; the verdict is unchanged).
 `phase_end_core_pose` (P-185, seq_tour `ecdc647`, audit only): {phase name: {"t", "A": {"p_mm", "R"}, "B": {...}}}, the
 core pose in each gripper-base frame at the end of every phase. The D8 per-handoff pose change is computed from it
 alone (no trace needed), with this module's own geometry; it does not import E9_scored_g4/handoff_pose.py (which
@@ -126,33 +154,116 @@ A7D_WIN_S = 0.15                       # B's mean tared vertical load over 0.15 
 A7D_MIN_N = 0.11                       # < 0.11 N -> drop
 A7D_SEP_MM = 57.0                      # A's pad separation aperture
 A7D_SEP_VERT_MM = 58.5                 # ... when A's pad axis is vertical
+A7D_SLOPE_N_S = 2.5                    # P-198 C2c: rising window (least-squares slope above this) -> re-check
+A7D_HORIZON_S = 0.6                    # P-198 C2c: still unresolved this long after t_sep -> drop (fail-safe)
+A7D_C2C = [A7D_SLOPE_N_S, A7D_HORIZON_S]   # seq_tour online_rules["A7d_c2c"]
 TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; judged from the last-contact time (P-185 (2); §5.5 TF5-latency)
 TF5_CONTACT_N = 0.05                   # last contact: every fingertip force < 0.05 N ...
 TF5_CONTACT_GONE_S = 0.1               # ... for 0.1 s (P-185 (2); analyze_faults CONTACT_N, CONTACT_GONE_S)
 TIME_EPS_S = 1e-9                      # float rounding tolerance of time comparisons (not a margin)
 TRACE_T_COL = 0                        # trace row (D26 handoff.Handoff.step): t, phase, sup, f A1, A2, B1, B2, ...
 TRACE_TIP_FORCE_COLS = (3, 4, 5, 6)    # the four fingertip forces
+TF5_A7D_REASON = "A7d"                 # TF5 branch (i): safe_stop.reason starts with this (seq_tour "A7d: drop ...")
+TF5_A_SEPARATED_REASON = ("A2/I1", "(A separated)")   # TF5 branch (ii), P-184 (2): reason starts with [0], contains [1]
+# ---- D42 online stops and carry-loss rule (D40 carry RCA; P1/P2/P4 approved P-193, settings and labels P-195) ----------
+# seq_tour's three new SAFE_STOP reasons and their state labels. In a clean tour every SAFE_STOP already fails (5.1
+# ops-recorded, 5.4 safe-stop). None is an expected decision of a fault (analyze_faults EXPECTED): a carry or a transit
+# is never a fault op (FAULT_OP_KIND), so the first two always fail 5.1 ops-recorded and S1 in a fault tour; "(A empty)"
+# is its own rule in analyze_faults.stop_rules (not TF2's A2/I1 with A keeping the cube, not TF5 branch (ii)).
+START_STOP_REASON = "carry/transit start discontinuity"    # P2 start guard, before any motion: KNOWN (P-195)
+CARRY_STOP_REASON = "carry loss suspected"                 # P4 carry-loss rule: UNKNOWN
+A_EMPTY_REASON = "A2/I1 failed (A empty)"                  # P4: A closed on nothing at the A2/I1 stop: UNKNOWN
+D42_STOP_STATES = {START_STOP_REASON: "KNOWN", CARRY_STOP_REASON: "UNKNOWN", A_EMPTY_REASON: "UNKNOWN"}
+CARRY_RULE = [2, 5.0, 10.0, 20]        # online_rules["carry_loss"]: A aperture out of its A2 band on 2 consecutive
+                                       # samples, |B F/T - reference| > 5 N, B tracking error > 10 mm; reference = mean
+                                       # of the carry's first 20 samples
+CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N = CARRY_RULE
+START_GUARD_RAD = 0.2                  # online_rules["start_guard_rad"]: P2 start guard (whole 2 pi turns shifted)
+A_EMPTY_MM = 45.0                      # online_rules["a_empty_mm"]: A's aperture below it = A empty (A2/I1 stop)
+D42_ONLINE_RULES = {"carry_loss": CARRY_RULE, "start_guard_rad": START_GUARD_RAD, "a_empty_mm": A_EMPTY_MM}
+CARRY_RULE_WHY = ("A aperture out of band", "B F/T change", "B tracking error")
+
+# ---- §5.3 carries: reported only, with a pre-registered RCA trigger (P-187 N-R3-2 A; D32 carry_slip.py definitions) ----
+CARRY_RCA_TRIGGER_MM = 0.10            # post-carry static drift > 0.10 mm requires a trace RCA (D32 §3; never pass/fail)
+CARRY_B_TOUCH_N = 0.5                  # B's first fingertip contact: |B1| or |B2| tip force > 0.5 N (carry_slip.py)
+CARRY_PHASES = ("C1_park", "C2_carry", "C3_unpark")   # one carry: C1_park, then C2_carry / C3_unpark (seq_tour.carry)
+TRACE_PHASE_COL = 1                    # trace row: index into the trace's phase-name list
+TRACE_B_TIP_FORCE_COLS = (5, 6)        # B1, B2 fingertip forces
+TRACE_CORE_IN_A_COLS = (7, 8, 9)       # core position in A's gripper-base frame, mm (D31 / D32 p_A(t))
 
 # ---- §4 / §5.5 faults --------------------------------------------------------------------------------------------------
 FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}
 FAULT_BLOCK = {"TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}
 
 # ---- TBD: left open by the draft or not yet decided (never guessed; aggregate() reports them as unresolved) ----------
-N_FAULT_PER_TF = None                  # §4 "Fault block sizes: [pending: §9.2 Q6]"
-JUDGE_HANDOFF_POSE = None              # D8: judged only if the computation is in place and checked on all recorded clean
-                                       # tours before the freeze; computed by handoff_pose_changes() from the P-185
-                                       # field phase_end_core_pose (absent from records written before it)
-TF5_EXPECTED_RESTATED = None           # §10 item 9: TF5's expected decision to be restated for P-184's A7d watch / A2/I1
-                                       # while A separated; analyze_faults.EXPECTED (A7d only) is used until then
-FAULT_PREFAULT_TURNS_JUDGED = None     # the draft does not say whether §5.2 applies to the turns BEFORE the fault in a
-                                       # fault tour (§5.5 lists §5.1 and penetration only); reported, not judged
+N_FAULT_PER_TF = 2                     # §4 fault block sizes: n = 2 per fault, one per hold (P-187 #11 a)
+JUDGE_HANDOFF_POSE = True              # D8, decided P-186 (4) (brief #4 a): judged in clean tours and in TF1's
+                                       # non-faulted handoffs (handoffs_judged_for_pose; handoff_criteria is applied to
+                                       # clean records and, via S6, to TF1 records). TF1's faulted handoff is judged
+                                       # too, on its successful retry (P-187 N-R3-1 b). TF2-TF5: the completed handoffs
+                                       # before the fault op (P-188 D-2 a, via prefault_handoff_failures)
+TF5_EXPECTED_RESTATED = {              # §4.1 / §10 item 9, decided P-187 #10 a (P-184 (2), (3)): TF5 is stopped by
+    "decision": "SAFE_STOP",           # (i) A7d (its 0.15 s window or its watch) or (ii), if (i) has not fired,
+    "state": "UNKNOWN",                # "A2/I1 failed (A separated)"; both UNKNOWN, no retry. S1 accepts either
+    "retries": 0,                      # (analyze_faults.py); tf5_latency() judges the 0.2 s against the decision of
+    "rules": ("A7d", "A2/I1 failed (A separated)"),   # whichever rule stopped the tour
+}
+FAULT_PREFAULT_TURNS_JUDGED = True     # decided P-187 #9 a: §5.2 applies to the turns BEFORE the fault in every fault
+                                       # tour; a failure there fails the fault trial (fault_criteria)
+FAULT_PREFAULT_HANDOFFS_JUDGED = True  # decided P-188 D-2 a: §5.3 applies to the operations BEFORE the fault op in TF2-
+                                       # TF5 tours (handoffs, reorients, carries; as P-187 #9 a for turns); a failure
+                                       # there fails the fault trial (fault_criteria -> prefault_handoff_failures). TF1
+                                       # is unchanged (§5.3 on the whole tour via S6)
+STORED_PASS_RULE = "invalid_if_present"  # decided P-187 #7 a (§5.6 stored-pass clause removed; Rev3 R3-24): a record
+                                       # carrying a `pass` key is INVALID (guard against a second verdict path; the
+                                       # runner stores no pass). "compare" (#7 b) is the rejected option
+STORED_PASS_RULES = ("invalid_if_present", "compare")
+# Review 1 NR1, UNDECIDED (a user decision; never guessed): the status of a run that has a manifest trial without a
+# record AND at least one judged scored record that already fails (integrity intact). §5.6 lists INCOMPLETE before NOT
+# PASSED and does not say which wins; P-188 D-6 a is worded for a NOT PASSED run; P-187 #18 a makes the compute cap a
+# stop-and-report trigger. Options: "not_passed" (review NR1 (a): NOT PASSED, which can be final; the missing records
+# are reported) or "incomplete" (the status stays INCOMPLETE until every record exists or the start cap is reached).
+# None (undecided): the status stays INCOMPLETE (never final) and aggregate() reports the situation as unresolved.
+FAILED_WHILE_INCOMPLETE_RULE = "not_passed"  # P-192 NR1 a
+FAILED_WHILE_INCOMPLETE_RULES = ("not_passed", "incomplete")
+# §7.1 failure reason, decided P-187 #8 a (FRP Q2's fixed table; Rev3 R3-29). Report only, never part of pass/fail. The
+# reason of a failing record is that of its FIRST failing criterion id in section order (FAILURE_REASON_SECTIONS;
+# within a section, the order of the record's failure list), mapped by the first row below whose regex fully matches
+# that id. "any penetration" / "any contacts" (FRP) are read as every non-5.1 id ending in "penetration" / "contacts",
+# TF1's S6 re-statements ("5.5 S6 / 5.3 contacts") included; every other 5.5 id is OTHER (FRP "5.5 any"). Ids FRP does
+# not name: 5.2 fields (a required turn field not recorded), 5.4 missed-detections and 5.6 parse -> OTHER.
+FAILURE_REASON_TABLE = [
+    [r"5\.1 numerical", "SIM_NUMERICAL_ERROR"],
+    [r"5\.1 .*", "OTHER"],                         # harness, edit/model audit, magnets, t0, pre-t0 (incl. start
+                                                   # contacts), ops-recorded
+    [r"(5\.5 S6 / )?5\.[2-5] penetration", "CUBIE_PENETRATION"],
+    [r"(5\.5 S6 / )?5\.[2-4] contacts", "ROBOT_COLLISION"],
+    [r"5\.2 (oracle|drift)", "WRONG_LAYER_TURN"],
+    [r"5\.2 state", "ILLEGAL_CUBE_STATE"],
+    [r"5\.4 final-state", "ILLEGAL_CUBE_STATE"],
+    [r"5\.2 (turn-error|rollback)", "INCOMPLETE_FACE_TURN"],
+    [r"5\.4 residual-end", "INCOMPLETE_FACE_TURN"],
+    [r"5\.2 (causality|drive)", "CONSTRAINT_IMPULSE"],
+    [r"5\.2 core-(slip|rot)", "CONTACT_SLIP"],
+    [r"5\.2 guard", "EXCESS_FORCE"],
+    [r"5\.2 fields", "OTHER"],
+    [r"5\.3 (support|retries|A7d-drop|handoff-pose)", "HANDOFF_FAILURE"],
+    [r"5\.4 (ops-completed|safe-stop)", "HANDOFF_FAILURE"],
+    [r"5\.4 (sequence|missed-detections)", "OTHER"],
+    [r"5\.5 .*", "OTHER"],
+    [r"8 .*", "OTHER"],
+    [r"5\.6 .*", "OTHER"],
+]
+FAILURE_REASON_SECTIONS = ("5.1", "5.2", "5.3", "5.4", "5.5", "8")   # FRP Q2: "first failing criterion id in the order
+                                                                      # 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8"
 
 TBD = {
-    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6])",
-    "JUDGE_HANDOFF_POSE": "D8: per-handoff pose change <= 1 mm / 2 deg judged or reported (computed from "
-                          "phase_end_core_pose; reported until decided)",
-    "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3)",
-    "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent)",
+    "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6]; brief #11)",
+    "TF5_EXPECTED_RESTATED": "§10 item 9: TF5 expected decision restated for P-184 rules (2)/(3) (brief #10)",
+    "FAULT_PREFAULT_TURNS_JUDGED": "whether §5.2 applies to pre-fault turns of fault tours (draft silent; brief #9)",
+    "STORED_PASS_RULE": "§5.6 stored-pass clause removed (a record with a pass key is INVALID) or compared (§9.2 Q1; "
+                        "brief #7)",
+    "FAILURE_REASON_TABLE": "criterion id -> taxonomy table for failing records' reasons (§9.2 Q2; brief #8)",
 }
 
 
@@ -436,12 +547,23 @@ def thresholds_in_force(rec: dict) -> list[str]:
     else:
         want = {"A2/I1": SIGNALS_ACTIVE, "R2": [R2_AP_MM, R2_N], "A7d": [A7D_WIN_S, A7D_MIN_N],
                 "retry_max_tour": RETRY_MAX_TOUR}
+        if "A7d_c2c" in orl:                                  # P-198: the C2c executor records its settings
+            want["A7d_c2c"] = A7D_C2C
+        elif rec.get("scored") is True:                       # P-198 (as P-197 (1)): a scored record without them fails
+            out.append(_f(cid, f"NOT_CHECKABLE: scored record without online_rules[A7d_c2c] (P-198 C2c, {A7D_C2C})"))
         for k, v in want.items():
             got = orl.get(k)
             if (list(got) if isinstance(got, (list, tuple)) else got) != v:
                 out.append(_f(cid, f"online_rules[{k}] = {got} != registered {v}"))
     bands = {tuple(A2_BAND_APB_MM), tuple(A2_BAND_APA_MM)}
-    for o in rec.get("online_decisions") or []:
+    for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):     # §5.1 (R3-67): missing is never a pass
+        if why:
+            out.append(_f(cid, "NOT_CHECKABLE: " + why))
+    od = rec.get("online_decisions")
+    for o in od if isinstance(od, list) else []:
+        if not isinstance(o, dict):
+            out.append(_f(cid, f"NOT_CHECKABLE: online decision {str(o)[:80]} is not an object"))
+            continue
         rule, band, ap = o.get("rule"), o.get("band"), o.get("aperture_end_mm")
         if rule in ("A2", "I1"):
             if not isinstance(band, (list, tuple)) or tuple(band) not in bands:
@@ -458,13 +580,17 @@ def thresholds_in_force(rec: dict) -> list[str]:
                 out.append(_f(cid, f"A7d watch k={a.get('k')}: result {res}, min_mean_N {m} vs {A7D_MIN_N}"))
             continue
         m, ts, td, sep = a.get("mean_N"), a.get("t_sep"), a.get("t_decision"), a.get("sep_mm")
-        if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
-            out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
         if sep not in (A7D_SEP_MM, A7D_SEP_VERT_MM):
             out.append(_f(cid, f"A7d k={a.get('k')}: separation aperture {sep} not {A7D_SEP_MM}/{A7D_SEP_VERT_MM}"))
+        if "windows" in a or isinstance(orl, dict) and "A7d_c2c" in orl:   # P-198 C2c decision chain
+            out += _a7d_c2c_failures(a, cid)
+            continue
+        if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
+            out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
         if not (_num(ts) and _num(td)) or abs(td - ts - A7D_WIN_S) > SIM_DT_S:
             out.append(_f(cid, f"A7d k={a.get('k')}: window t_decision - t_sep = "
                                f"{(td - ts) if _num(ts) and _num(td) else None} != {A7D_WIN_S} s"))
+    out += d42_online_failures(rec)
     for _, _, tag, tl in turn_entries(rec):
         fired = (tl.get("R2") or {}).get("fired") if isinstance(tl.get("R2"), dict) else None
         if fired is not None and not (_num(fired.get("apB_mm")) and fired["apB_mm"] > R2_AP_MM):
@@ -478,13 +604,232 @@ def thresholds_in_force(rec: dict) -> list[str]:
     return out
 
 
+def a7d_c2c_window_decision(mean_n: float, slope_n_s: float) -> str:
+    """P-198 C2c decision of one closed 0.15 s window: "ok" | "recheck" (reversed or rising) | "drop"."""
+    if mean_n >= A7D_MIN_N:
+        return "ok"
+    if mean_n < -A7D_MIN_N or slope_n_s > A7D_SLOPE_N_S:
+        return "recheck"
+    return "drop"
+
+
+def _a7d_c2c_failures(a: dict, cid: str) -> list[str]:
+    """§8 consistency of one C2c release decision (P-198; seq_tour `windows`): the first window starts at t_sep, windows
+    are contiguous and A7D_WIN_S long; each window's decision follows its recorded mean and slope; every window before
+    the last is a re-check; the result is the last window's decision, or drop by the fail-safe (re-check at or after
+    t_sep + A7D_HORIZON_S, or at the end of the release); t_decision and mean_N are the last window's."""
+    k, res, ts, td = a.get("k"), a.get("result"), a.get("t_sep"), a.get("t_decision")
+    ws = a.get("windows")
+    if res is None and ts is None:
+        return []                                          # no separation seen in the release: nothing decided
+    if not isinstance(ws, list) or not ws or not all(isinstance(w, dict) for w in ws):
+        return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: C2c windows not recorded")]
+    out = []
+    if not _num(ts) or not _num(ws[0].get("t0")) or abs(ws[0]["t0"] - ts) > SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: first window starts at {ws[0].get('t0')}, not t_sep {ts}"))
+    for i, w in enumerate(ws):
+        t0, t1, m, sl, dec = w.get("t0"), w.get("t1"), w.get("mean_N"), w.get("slope_N_s"), w.get("decision")
+        if not all(_num(x) for x in (t0, t1, m, sl)):
+            out.append(_f(cid, f"NOT_CHECKABLE: A7d k={k} window {i}: t0/t1/mean_N/slope_N_s not all recorded"))
+            continue
+        if abs(t1 - t0 - A7D_WIN_S) > SIM_DT_S:
+            out.append(_f(cid, f"A7d k={k} window {i}: length {t1 - t0} != {A7D_WIN_S} s"))
+        if i and _num(ws[i - 1].get("t1")) and abs(t0 - ws[i - 1]["t1"]) > SIM_DT_S:
+            out.append(_f(cid, f"A7d k={k} window {i}: starts at {t0}, previous ended at {ws[i - 1]['t1']}"))
+        if dec != a7d_c2c_window_decision(m, sl):
+            out.append(_f(cid, f"A7d k={k} window {i}: decision {dec} but mean {m} N / slope {sl} N/s "
+                               f"(C2c: ok >= {A7D_MIN_N}, re-check < -{A7D_MIN_N} or slope > {A7D_SLOPE_N_S})"))
+        if i < len(ws) - 1 and dec != "recheck":
+            out.append(_f(cid, f"A7d k={k} window {i}: decision {dec} but a later window follows"))
+    last = ws[-1]
+    if last.get("decision") == "recheck":
+        if not (res == "drop" and a.get("failsafe") is True):
+            out.append(_f(cid, f"A7d k={k}: last window re-check but result {res} (failsafe {a.get('failsafe')})"))
+    elif res != last.get("decision") or a.get("failsafe"):
+        out.append(_f(cid, f"A7d k={k}: result {res} but last window {last.get('decision')} "
+                           f"(failsafe {a.get('failsafe')})"))
+    if _num(ts) and _num(last.get("t0")) and last["t0"] > ts + A7D_HORIZON_S + SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: a window starts after the {A7D_HORIZON_S} s horizon"))
+    if not _num(td) or not _num(last.get("t1")) or abs(td - last["t1"]) > SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: t_decision {td} != last window end {last.get('t1')}"))
+    if a.get("mean_N") != last.get("mean_N"):
+        out.append(_f(cid, f"A7d k={k}: mean_N {a.get('mean_N')} != last window mean {last.get('mean_N')}"))
+    return out
+
+
+def d42_record(rec: dict) -> bool:
+    """A record of the D42 executor (P2 start guard, P4 carry-loss rule): it carries `carry_logs`, a D42 online_rules
+    key or a D42 stop reason. Records without any (the D10 pilot and earlier) are judged as before D42."""
+    orl = rec.get("online_rules") if isinstance(rec.get("online_rules"), dict) else {}
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else {}
+    return ("carry_logs" in rec or any(k in orl for k in D42_ONLINE_RULES)
+            or str(ss.get("reason") or "") in D42_STOP_STATES)
+
+
+def _guard_failures(g, where: str) -> list[str]:
+    """One recorded P2 start guard {shift_rad, shifted, start_dev_rad, joint, ok}: ok iff the deviation left after the
+    shift is <= START_GUARD_RAD; the shift is whole turns."""
+    cid = "8 thresholds"
+    if not isinstance(g, dict):
+        return [_f(cid, f"NOT_CHECKABLE: start_guard of {where} not recorded")]
+    dev, ok, sh = g.get("start_dev_rad"), g.get("ok"), g.get("shift_rad")
+    out = []
+    if not _num(dev) or not isinstance(ok, bool) or ok != (dev <= START_GUARD_RAD):
+        out.append(_f(cid, f"start guard at {where}: ok={ok} but start_dev_rad {dev} vs {START_GUARD_RAD} rad"))
+    if not isinstance(sh, list) or not all(_num(x) and abs(x / (2 * math.pi) - round(x / (2 * math.pi))) < 1e-9
+                                            for x in sh):
+        out.append(_f(cid, f"start guard at {where}: shift_rad {sh} is not whole turns"))
+    elif g.get("shifted") is not any(x != 0 for x in sh):
+        out.append(_f(cid, f"start guard at {where}: shifted={g.get('shifted')} but shift_rad {sh}"))
+    return out
+
+
+def _carry_rule_failures(cr, op: str, phase: str) -> list[str]:
+    """One carry's recorded P4 rule entry (seq_tour.carry_rule_log): a decision consistent with the recorded values."""
+    cid = "8 thresholds"
+    if not isinstance(cr, dict):
+        return [_f(cid, f"NOT_CHECKABLE: carry_rule of carry op {op} ({phase}) not recorded")]
+    out = []
+    fired = cr.get("fired")
+    dmax, tmax = cr.get("dF_max_N"), cr.get("track_max_mm")
+    if not (_num(dmax) and _num(tmax)):
+        return [_f(cid, f"NOT_CHECKABLE: carry op {op}: dF_max_N {dmax} / track_max_mm {tmax}")]
+    if fired is None:
+        if dmax > CARRY_FT_N or tmax > CARRY_TRACK_MM:
+            out.append(_f(cid, f"carry op {op}: rule not fired with dF_max {dmax} N / track_max {tmax} mm "
+                               f"(limits {CARRY_FT_N} N / {CARRY_TRACK_MM} mm)"))
+        return out
+    if not isinstance(fired, dict) or not isinstance(fired.get("why"), list) or not fired["why"]:
+        return [_f(cid, f"carry op {op}: fired entry {str(fired)[:120]} has no reason")]
+    lo, hi = A2_BAND_APA_MM
+    test = {"A aperture out of band": lambda f: _num(f.get("apA_mm")) and not lo <= f["apA_mm"] <= hi,
+            "B F/T change": lambda f: _num(f.get("dF_N")) and f["dF_N"] > CARRY_FT_N,
+            "B tracking error": lambda f: _num(f.get("track_mm")) and f["track_mm"] > CARRY_TRACK_MM}
+    for why in fired["why"]:
+        if why not in test:
+            out.append(_f(cid, f"carry op {op}: unknown carry-rule reason {why!r}"))
+        elif not test[why](fired):
+            out.append(_f(cid, f"carry op {op}: fired '{why}' but apA {fired.get('apA_mm')} mm (band {lo}-{hi}) / "
+                               f"dF {fired.get('dF_N')} N / track {fired.get('track_mm')} mm"))
+    return out
+
+
+def d42_online_failures(rec: dict) -> list[str]:
+    """§8 consistency of the D42 online rules (P-195), D42 records only (d42_record): the registered settings are
+    recorded (online_rules carry_loss / start_guard_rad / a_empty_mm; missing fails); every executed carry has a
+    carry_logs entry with its start guard and, if the guard let it move, its carry-rule entry (missing is
+    NOT_CHECKABLE); every executed A receive has its start guard; each decision agrees with its recorded values; a
+    D42 stop reason has its registered state label and its decision in the record, and a fired carry rule stopped the
+    tour at that carry."""
+    cid = "8 thresholds"
+    if not d42_record(rec):
+        # P-197 (1): a scored record must carry the D42 fields (missing fails); smoke and earlier records are judged
+        # as before D42 (the D10 pilot records were written without them).
+        if rec.get("scored") is True:
+            return [_f(cid, "NOT_CHECKABLE: scored record without the D42 fields (carry_logs, online_rules "
+                            f"{'/'.join(D42_ONLINE_RULES)}); P-197 requires them")]
+        return []
+    out = []
+    orl = rec.get("online_rules") if isinstance(rec.get("online_rules"), dict) else {}
+    for k, v in D42_ONLINE_RULES.items():
+        got = orl.get(k)
+        if (list(got) if isinstance(got, (list, tuple)) else got) != v:
+            out.append(_f(cid, f"online_rules[{k}] = {got} != registered {v}"))
+    kinds = op_kinds(rec)
+    oc = rec.get("ops_completed")
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    sop = ss.get("op") if ss else None
+    last = (oc if _int(oc) else 0) + (1 if ss and _int(sop) and sop == oc else 0)   # + the stopped op
+    cl = rec.get("carry_logs")
+    phases = rec.get("phases") if isinstance(rec.get("phases"), dict) else {}
+    if not isinstance(cl, dict):
+        out.append(_f(cid, "NOT_CHECKABLE: carry_logs not recorded"))
+        cl = {}
+    for i in range(min(last, len(kinds))):
+        if kinds[i] != "carry":
+            continue
+        e = cl.get(str(i))
+        if not isinstance(e, dict):
+            out.append(_f(cid, f"NOT_CHECKABLE: carry_logs has no entry for carry op {i}"))
+            continue
+        out += _guard_failures(e.get("start_guard"), f"carry op {i}")
+        g = e.get("start_guard") if isinstance(e.get("start_guard"), dict) else {}
+        if g.get("ok") is True:
+            names = e.get("phases") if isinstance(e.get("phases"), list) else []
+            c2 = [n for n in names if _phase_matches(str(n), CARRY_PHASES[1])]
+            if not c2:
+                out.append(_f(cid, f"NOT_CHECKABLE: carry op {i} has no {CARRY_PHASES[1]} phase in carry_logs"))
+                continue
+            cr = (phases.get(c2[0]) or {}).get("carry_rule") if isinstance(phases.get(c2[0]), dict) else None
+            out += _carry_rule_failures(cr, str(i), c2[0])
+            fired = cr.get("fired") if isinstance(cr, dict) else None
+            if fired is not None and not (ss and sop == i and ss.get("reason") == CARRY_STOP_REASON):
+                out.append(_f(cid, f"carry op {i}: carry rule fired but the tour was not stopped there with "
+                                   f"'{CARRY_STOP_REASON}' (safe_stop {str(ss)[:100]})"))
+            if e.get("fired", fired) != fired:
+                out.append(_f(cid, f"carry op {i}: carry_logs fired {e.get('fired')} != phase entry {fired}"))
+    hl = rec.get("handoff_logs") if isinstance(rec.get("handoff_logs"), dict) else {}
+    hn = handoff_numbers(rec)
+    for i in range(min(last, len(kinds))):
+        if kinds[i] != "a_receive":
+            continue
+        h = hl.get(str(hn.get(i))) if hn.get(i) is not None else None
+        out += _guard_failures(h.get("start_guard") if isinstance(h, dict) else None, f"A receive op {i}")
+    if ss and str(ss.get("reason") or "") in D42_STOP_STATES:
+        r = ss["reason"]
+        if ss.get("state") != D42_STOP_STATES[r]:
+            out.append(_f(cid, f"SAFE_STOP '{r}' labelled {ss.get('state')}, registered {D42_STOP_STATES[r]} (P-195)"))
+        if r == START_STOP_REASON:
+            g = None
+            if _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "carry":
+                g = (cl.get(str(sop)) or {}).get("start_guard") if isinstance(cl.get(str(sop)), dict) else None
+            elif _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "a_receive":
+                h = hl.get(str(hn.get(sop))) if hn.get(sop) is not None else None
+                g = h.get("start_guard") if isinstance(h, dict) else None
+            if not (isinstance(g, dict) and g.get("ok") is False):
+                out.append(_f(cid, f"SAFE_STOP '{r}' at op {sop} without a failed start guard there"))
+        elif r == CARRY_STOP_REASON:
+            ok = (_int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "carry"
+                  and isinstance(cl.get(str(sop)), dict) and cl[str(sop)].get("fired") is not None)
+            if not ok:
+                out.append(_f(cid, f"SAFE_STOP '{r}' at op {sop} without a fired carry rule there"))
+    return out
+
+
 def _a7d_entries(rec: dict) -> list[dict]:
-    ents = [a for a in rec.get("A7d_log") or [] if isinstance(a, dict)]
-    for h in (rec.get("handoff_logs") or {}).values():
-        for a in (h or {}).get("A7d") or []:
+    log = rec.get("A7d_log")
+    ents = [a for a in (log if isinstance(log, list) else []) if isinstance(a, dict)]
+    hl = rec.get("handoff_logs")
+    for h in (hl.values() if isinstance(hl, dict) else []):
+        a7 = h.get("A7d") if isinstance(h, dict) else None
+        for a in (a7 if isinstance(a7, list) else []):
             if isinstance(a, dict) and a not in ents:
                 ents.append(a)
     return ents
+
+
+# §5.1 (candidate L459-461, addendum R3-67, review 1 NB2 item 1): "An absent `online_decisions`, or no A7d entry
+# (`A7d_log` and `handoff_logs[*].A7d`) in a record with a completed handoff, is NOT_CHECKABLE for the §8 consistency
+# checks and the clean-tour A7d check" (a failure, never a silent pass). Each helper returns the reason, or None.
+def online_decisions_missing(rec: dict) -> str | None:
+    od = rec.get("online_decisions", _MISSING)
+    if od is _MISSING:
+        return "online_decisions not recorded"
+    if not isinstance(od, list):
+        return f"online_decisions is not a list ({type(od).__name__})"
+    return None
+
+
+def a7d_entries_missing(rec: dict) -> str | None:
+    """No A7d entry in A7d_log or handoff_logs[*].A7d while the record has a completed handoff (seq_tour arms A7d at
+    every b_receive release, and every plan starts with a b_receive). A handoffs_completed that is not an integer
+    leaves "a completed handoff" undecidable: NOT_CHECKABLE too (5.1 ops-recorded fails it as well)."""
+    hc = rec.get("handoffs_completed")
+    if not _int(hc):
+        return f"handoffs_completed = {hc}: whether an A7d entry is required cannot be decided"
+    if hc >= 1 and not _a7d_entries(rec):
+        return f"no A7d entry (A7d_log, handoff_logs[*].A7d) in a record with {hc} completed handoff(s)"
+    return None
 
 
 # =====================================================================================================================
@@ -610,21 +955,98 @@ def handoff_criteria(rec: dict, clean: bool = True) -> list[str]:
     P = rec.get("phases")
     if not isinstance(P, dict) or not P:
         return out + [_f("5.3 support", "phases not recorded")]
-    for name, p in P.items():
-        p = p if isinstance(p, dict) else {}
-        if p.get("unsupported_steps") != 0:
-            out.append(_f("5.3 support", f"phase {name}: unsupported_steps = {p.get('unsupported_steps')}"))
-        for k in CONTACT_KEYS:
-            if p.get(k) != 0:
-                out.append(_f("5.3 contacts", f"phase {name}: {k} = {p.get(k)}"))
-        pc = p.get("pen_cubie")
-        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
-            out.append(_f("5.3 penetration", f"phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    out += _phase_failures(P, list(P))
     out += _retries(rec, clean)
-    if clean:
+    if clean:                                        # clean tours, and TF1 via S6
+        for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):   # §5.1 (R3-67): never a silent pass
+            if why:
+                out.append(_f("5.3 A7d-drop", "NOT_CHECKABLE: " + why))
         drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop"]
         if drops:
             out.append(_f("5.3 A7d-drop", f"A7d drop decision in a clean tour: {drops[:2]}"))
+    if JUDGE_HANDOFF_POSE:
+        out += handoff_pose_failures(rec)
+    return out
+
+
+def _phase_failures(P: dict, names: list, pfx: str = "") -> list[str]:
+    """§5.3 support / contacts / penetration of the named phases of P (the record's phases)."""
+    out = []
+    for name in names:
+        p = P.get(name)
+        p = p if isinstance(p, dict) else {}
+        if p.get("unsupported_steps") != 0:
+            out.append(_f("5.3 support", f"{pfx}phase {name}: unsupported_steps = {p.get('unsupported_steps')}"))
+        for k in CONTACT_KEYS:
+            if p.get(k) != 0:
+                out.append(_f("5.3 contacts", f"{pfx}phase {name}: {k} = {p.get(k)}"))
+        pc = p.get("pen_cubie")
+        if not _num(pc) or pc > PEN_CUBIE_MAX_MM:
+            out.append(_f("5.3 penetration", f"{pfx}phase {name}: pen_cubie {pc} mm (limit {PEN_CUBIE_MAX_MM})"))
+    return out
+
+
+# ---- P-188 D-2 a: §5.3 on the operations before the fault op of a TF2-TF5 tour --------------------------------------
+PREFAULT_FAULTS = tuple(k for k in FAULT_OP_KIND if k != "TF1")   # TF2-TF5 (TF1: §5.3 on the whole tour via S6)
+
+
+def fault_op_phase_suffix(rec: dict) -> str | None:
+    """The phase-name suffix of the fault op (seq_tour: handoff k -> "<k>" as in Z_k / H1_k#2; turn -> its turn-log tag
+    as in Z_t2 / TURN_t2), or None (fault op not an integer plan index, not a handoff or turn, or no turn log)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    fop, kinds = f.get("op"), op_kinds(rec)
+    if not _int(fop) or not 0 <= fop < len(kinds):
+        return None
+    if kinds[fop] in ("b_receive", "a_receive"):
+        return str(handoff_numbers(rec)[fop])
+    if kinds[fop] == "turn":
+        return next((tag for i, _, tag, _ in turn_entries(rec) if i == fop), None)
+    return None
+
+
+def prefault_phase_names(rec: dict) -> tuple[list[str] | None, str | None]:
+    """(names, None): the phases recorded before the fault op's first phase (the record keeps phases in execution
+    order, so these are the phases of the start (H0) and of the ops with an index below the fault op, carries
+    included); or (None, why) when they cannot be delimited (never a silent pass)."""
+    P = rec.get("phases")
+    if not isinstance(P, dict) or not P:
+        return None, "phases not recorded"
+    sfx = fault_op_phase_suffix(rec)
+    if sfx is None:
+        return None, "the fault op's phase suffix is not derivable (op index, op kind or turn log)"
+    names = list(P)
+    pat = r"[A-Za-z0-9]+_" + re.escape(sfx) + r"(#\d+)?"
+    first = next((j for j, n in enumerate(names) if re.fullmatch(pat, str(n))), None)
+    if first is None:
+        return None, f"no phase of the fault op (suffix _{sfx}) recorded: the pre-fault phases cannot be delimited"
+    return names[:first], None
+
+
+def prefault_handoff_failures(rec: dict) -> list[str]:
+    """P-188 D-2 a: §5.3 (clean-tour rules) for the operations whose op index is below the fault op of a TF2-TF5 tour:
+    support / contacts / penetration in every phase before the fault op's first phase (prefault_phase_names); per
+    handoff before the fault op the retry checks (attempts log == H1 phases, <= RETRY_MAX_HANDOFF, D4 (a): a retry
+    must end in a passing attempt) and no A7d drop decision (an A7d drop counts unless it is attributed to the fault
+    op's or a later handoff); handoff-pose (handoffs_judged_for_pose: the completed handoffs before the fault op). The
+    tour-level retry bound and rec.retries stay with S2 (whole tour). The faulted op itself stays with S1-S6; later ops
+    are not judged here. A fault op that is not an integer judges nothing here (fault-definition fails the record)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    fop = f.get("op")
+    if not _int(fop):
+        return []
+    out = []
+    names, why = prefault_phase_names(rec)
+    if names is None:
+        out.append(_f("5.3 support", f"pre-fault ops NOT_CHECKABLE: {why}"))
+    else:
+        out += _phase_failures(rec["phases"], names, "pre-fault ")
+    hk = handoff_numbers(rec)
+    pre_ks = {k for i, k in hk.items() if i < fop}
+    out += _retries(rec, clean=True, ks=pre_ks, pfx="pre-fault ")
+    at_or_after = {str(k) for i, k in hk.items() if i >= fop}
+    drops = [a for a in _a7d_entries(rec) if a.get("result") == "drop" and str(a.get("k")) not in at_or_after]
+    if drops:
+        out.append(_f("5.3 A7d-drop", f"pre-fault A7d drop decision before the fault op {fop}: {drops[:2]}"))
     if JUDGE_HANDOFF_POSE:
         out += handoff_pose_failures(rec)
     return out
@@ -673,20 +1095,34 @@ def _phase_attempts(field: dict, base: str) -> list[tuple[int, str]]:
 
 def handoffs_judged_for_pose(rec: dict) -> tuple[list[tuple[int, str]], str]:
     """(handoff number k, receiver) of every completed handoff op the D8 pose criterion applies to, and the rule used.
-    Completed: op index < ops_completed. In a TF1 record every completed handoff except the faulted one (draft §5.5
-    S6: "exactly one retry at the faulted handoff, then the rest of the tour passes every §5.2-§5.4 criterion"; this
-    module applies §5.3 to the whole TF1 record, so the pre-fault handoffs count as well; the faulted handoff is judged
-    by S1/S2). Other fault tours are not judged under §5.3 (§5.5)."""
+    Completed: op index < ops_completed. In a TF1 record every completed handoff, the pre-fault handoffs and the
+    faulted one included (P-187 N-R3-1 b, extending P-186 (4); draft §5.3 / §5.5 S6 as revision 3 R3-20): the faulted
+    handoff's retry count is judged by S1/S2 and its pose change on the successful retry, because
+    handoff_pose_changes() starts the window at the end of the LAST close attempt (H2_k#n), so the failed attempt is
+    outside it. In a TF2-TF5 record the completed handoffs whose op index is below the fault op (P-188 D-2 a): the
+    faulted op is S1's, later ops are not judged under §5.3. Any other fault (an unknown id, or TF2-TF5 without an
+    integer op index) selects no handoff (its record fails fault-definition)."""
     kinds = op_kinds(rec)
     oc = rec.get("ops_completed")
     n_done = oc if _int(oc) else len(kinds)
     hk = handoff_numbers(rec)
-    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else None
-    skip, rule = None, "every completed handoff"
-    if f is not None and f.get("id") == "TF1" and _int(f.get("op")) and f["op"] in hk:
-        skip = hk[f["op"]]
-        rule = f"TF1 at op {f['op']}: every completed handoff except the faulted handoff k={skip}"
-    out = [(k, "B" if kinds[i] == "b_receive" else "A") for i, k in sorted(hk.items()) if i < n_done and k != skip]
+    fr = rec.get("fault")
+    f = fr if isinstance(fr, dict) else {}
+    fid, fop = f.get("id"), f.get("op")
+    limit, rule = n_done, "every completed handoff"
+    if fr is None:
+        pass
+    elif fid == "TF1":
+        if _int(fop) and fop in hk:
+            rule = (f"TF1 at op {fop}: every completed handoff, the faulted handoff k={hk[fop]} included, judged on "
+                    "its last close attempt (N-R3-1 b)")
+    elif fid in PREFAULT_FAULTS and _int(fop):
+        limit = min(n_done, fop)
+        rule = (f"{fid} at op {fop}: the completed handoffs before the fault op (P-188 D-2 a); the faulted op is "
+                "judged by S1, later ops not under §5.3")
+    else:
+        limit, rule = 0, f"fault {fr!r:.80}: no handoff judged (not a registered fault with an integer op index)"
+    out = [(k, "B" if kinds[i] == "b_receive" else "A") for i, k in sorted(hk.items()) if i < limit]
     return out, rule
 
 
@@ -765,19 +1201,26 @@ def retry_counts(rec: dict) -> dict:
     return per
 
 
-def _retries(rec: dict, clean: bool) -> list[str]:
+def _retries(rec: dict, clean: bool, ks: set | None = None, pfx: str = "") -> list[str]:
+    """§5.3 retries. ks: only these handoff numbers, and no tour-level check (the pre-fault part of a TF2-TF5 tour,
+    whose tour-level bound is S2's); None: every handoff and the tour-level checks."""
     out = []
     per = retry_counts(rec)
     tot = 0
     for k, v in per.items():
+        if ks is not None and k not in ks:
+            continue
         r = v["from_phases"]
         tot += r
         if v["from_attempts"] is not None and v["from_attempts"] != r:
-            out.append(_f("5.3 retries", f"handoff {k}: attempts log {v['from_attempts']} retries, H1 phases {r}"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: attempts log {v['from_attempts']} retries, H1 phases {r}"))
         if r > RETRY_MAX_HANDOFF:
-            out.append(_f("5.3 retries", f"handoff {k}: {r} retries > {RETRY_MAX_HANDOFF}"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: {r} retries > {RETRY_MAX_HANDOFF}"))
         if clean and r and (not CLEAN_RETRY_ALLOWED or v["last_attempt_ok"] is not True):
-            out.append(_f("5.3 retries", f"handoff {k}: retry in a clean tour not followed by a passing attempt"))
+            out.append(_f("5.3 retries", f"{pfx}handoff {k}: retry in {'a clean tour' if ks is None else 'the pre-fault '
+                                         'part of a fault tour'} not followed by a passing attempt"))
+    if ks is not None:
+        return out
     if tot > RETRY_MAX_TOUR:
         out.append(_f("5.3 retries", f"{tot} retries in the tour > {RETRY_MAX_TOUR}"))
     if rec.get("retries") != tot:
@@ -956,19 +1399,54 @@ def _a7d_decision_at(rec: dict, k) -> dict | None:
     return drops[-1] if drops else None
 
 
+def tf5_stop_rule(rec: dict) -> str | None:
+    """The TF5 rule (TF5_EXPECTED_RESTATED["rules"]) named by the record's safe_stop reason, or None: "A7d" (branch
+    (i), window or watch) or "A2/I1 failed (A separated)" (branch (ii), P-184 (2))."""
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    reason = str((ss or {}).get("reason") or "")
+    if reason.startswith(TF5_A7D_REASON):
+        return TF5_EXPECTED_RESTATED["rules"][0]
+    if reason.startswith(TF5_A_SEPARATED_REASON[0]) and TF5_A_SEPARATED_REASON[1] in reason:
+        return TF5_EXPECTED_RESTATED["rules"][1]
+    return None
+
+
+def _a2i1_failure_at(rec: dict, k) -> dict | None:
+    """The last failing A2/I1 online decision of B's close at handoff k (phase H2_k or H2_k#n): branch (ii)'s
+    decision (as analyze_faults.decision_time)."""
+    fails = [o for o in rec.get("online_decisions") or [] if isinstance(o, dict) and o.get("rule") in ("A2", "I1")
+             and o.get("ok") is False and _phase_matches(str(o.get("phase")), f"H2_{k}")]
+    return fails[-1] if fails else None
+
+
 def tf5_latency(rec: dict, trace=None) -> dict:
-    """P-185 (2): judged latency = A7d t_decision - last-contact time (searched from first_unsupported_t); pass if
-    <= TF5_MAX_LATENCY_S (a decision before last contact passes). Reported: t_decision - first_unsupported_t.
-    status PASS / FAIL / NOT_CHECKABLE (missing decision, first_unsupported_t, trace or last-contact time)."""
+    """P-185 (2), P-187 #10 a: judged latency = t_decision of whichever TF5 rule stopped the tour - last-contact time
+    (searched from first_unsupported_t); pass if <= TF5_MAX_LATENCY_S (a decision before last contact passes). The
+    decision: branch (i) the A7d drop decision's t_decision at the faulted handoff; branch (ii) the last failing A2/I1
+    online decision at H2_k / H2_k#n (its t). Reported: t_decision - first_unsupported_t. status PASS / FAIL /
+    NOT_CHECKABLE (tour not stopped by a TF5 rule, missing decision, first_unsupported_t, trace or last contact)."""
     f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
     k = handoff_numbers(rec).get(f.get("op")) if _int(f.get("op")) else None
-    a = _a7d_decision_at(rec, k) if k is not None else None
-    td = a.get("t_decision") if a else None
+    rule = tf5_stop_rule(rec)
+    if rule == TF5_EXPECTED_RESTATED["rules"][1]:
+        a = _a2i1_failure_at(rec, k) if k is not None else None
+        td = a.get("t") if a else None
+    else:
+        a = _a7d_decision_at(rec, k) if k is not None else None
+        td = a.get("t_decision") if a else None
     fu = rec.get("first_unsupported_t")
-    out = {"status": "NOT_CHECKABLE", "fault_handoff_k": k, "t_decision": td, "first_unsupported_t": fu,
-           "t_last_contact": None, "latency_last_contact_s": None, "limit_s": TF5_MAX_LATENCY_S, "problems": []}
-    if not _num(td):
-        out["problems"].append(f"no A7d drop decision with t_decision at the faulted handoff k={k}")
+    out = {"status": "NOT_CHECKABLE", "stop_rule": rule, "fault_handoff_k": k, "t_decision": td,
+           "first_unsupported_t": fu, "t_last_contact": None, "latency_last_contact_s": None,
+           "limit_s": TF5_MAX_LATENCY_S, "problems": []}
+    if rule is None:
+        ss = rec.get("safe_stop")
+        out["problems"].append(f"the tour was not stopped by a TF5 rule {list(TF5_EXPECTED_RESTATED['rules'])} "
+                               f"(safe_stop {ss!r:.120}): no decision to judge")
+        td = out["t_decision"] = None
+    elif not _num(td):
+        out["problems"].append(f"no A7d drop decision with t_decision at the faulted handoff k={k}"
+                               if rule == TF5_EXPECTED_RESTATED["rules"][0] else
+                               f"no failing A2/I1 online decision with t at H2_{k} (branch (ii))")
     if not _num(fu):
         out["problems"].append(f"first_unsupported_t = {fu}: no start for the last-contact search")
     if trace is None or len(trace) == 0:
@@ -995,11 +1473,13 @@ def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str 
     fid = (rec.get("fault") or {}).get("id") if isinstance(rec.get("fault"), dict) else None
     if out and fid not in FAULT_OP_KIND:
         return out
+    if not _int(rec["fault"].get("op")):       # fault-definition has failed the record; analyze_faults' signals
+        return out                             # need an integer op index (a string op raised there)
     if fid == "TF5":
         lat = tf5_latency(rec, trace)
         if lat["status"] == "FAIL":
-            out.append(_f("5.5 TF5-latency", f"A7d decision {lat['latency_last_contact_s']:.4f} s after last contact "
-                                             f"> {TF5_MAX_LATENCY_S} s"))
+            out.append(_f("5.5 TF5-latency", f"{lat['stop_rule']} decision {lat['latency_last_contact_s']:.4f} s "
+                                             f"after last contact > {TF5_MAX_LATENCY_S} s"))
         elif lat["status"] != "PASS":
             out.append(_f("5.5 TF5-latency", "NOT_CHECKABLE: " + "; ".join(lat["problems"])))
     sigs, _ = fault_signals(rec)
@@ -1021,17 +1501,30 @@ def fault_criteria(rec: dict, draw_seed: int | None = None, expected_moves: str 
     if fid == "TF1":            # S6: the rest of the tour passes every §5.3 and §5.4 criterion
         out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in handoff_criteria(rec, clean=True)]
         out += [x.replace("[5.", "[5.5 S6 / 5.", 1) for x in tour_clean(rec, draw_seed, expected_moves)]
-    if FAULT_PREFAULT_TURNS_JUDGED:
-        out += all_turns(rec, clean=True, before_op=rec["fault"]["op"])
+    if FAULT_PREFAULT_TURNS_JUDGED:    # P-187 #9 a: the turns before the fault op, as in a clean tour (§5.2)
+        out += prefault_turn_failures(rec)
+    if FAULT_PREFAULT_HANDOFFS_JUDGED and fid in PREFAULT_FAULTS:   # P-188 D-2 a: the ops before the fault op (§5.3)
+        out += prefault_handoff_failures(rec)
     return out
+
+
+def prefault_turn_failures(rec: dict) -> list[str]:
+    """§5.2 (clean-tour rules, incl. the guard and the per-turn state) for the turns whose op index is below the fault
+    op. A fault op that is not an integer judges no turn here (fault-definition already fails the record)."""
+    f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
+    fop = f.get("op") if _int(f.get("op")) else 0
+    return all_turns(rec, clean=True, before_op=fop)
 
 
 # =====================================================================================================================
 # one record
 # =====================================================================================================================
-def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None, trace=None) -> dict:
+def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None, trace=None,
+                    trace_phases=None, carries: dict | None = None) -> dict:
     """{'kind', 'pass', 'failures', 'info'}. kind: 'clean' or the fault id. `trace`: the record's trace rows (the
-    ledgered trace array; required for TF5's judged latency, §5.5)."""
+    ledgered trace array; required for TF5's judged latency, §5.5); `trace_phases`: its phase-name list (the npz
+    "phases"), for the reported carry values of clean and TF1 records; `carries`: carry_report() already computed
+    (the verdict driver computes it while loading the trace and does not keep clean traces in memory)."""
     if not isinstance(rec, dict):
         return {"kind": None, "pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "info": {}}
     f = rec.get("fault")
@@ -1053,16 +1546,20 @@ def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | Non
         if fid in FAULT_OP_KIND:
             info["d7_first_eligible_op"] = first_eligible_fault_op(rec, fid)
             info["fault_op"] = f.get("op")
-            fop = f.get("op") if _int(f.get("op")) else -1
-            info["prefault_turn_5.2_failures (reported; FAULT_PREFAULT_TURNS_JUDGED TBD)"] = \
-                all_turns(rec, clean=True, before_op=fop)
-            if fid == "TF5" and TF5_EXPECTED_RESTATED is None:
-                info["tf5_note"] = "TF5 judged against analyze_faults.EXPECTED (A7d); restatement per §10 item 9 TBD"
-    if kind == "clean" or fid == "TF1":                  # the records §5.3 applies to (clean; TF1 via S6)
-        hp = handoff_pose_changes(rec)
-        info["handoff_pose"] = {"judged": bool(JUDGE_HANDOFF_POSE), "rule": hp["rule"],
+            if not FAULT_PREFAULT_TURNS_JUDGED:
+                info["prefault_turn_5.2_failures (reported only; FAULT_PREFAULT_TURNS_JUDGED off)"] = \
+                    prefault_turn_failures(rec)
+            if fid in PREFAULT_FAULTS and not FAULT_PREFAULT_HANDOFFS_JUDGED:
+                info["prefault_handoff_5.3_failures (reported only; FAULT_PREFAULT_HANDOFFS_JUDGED off)"] = \
+                    prefault_handoff_failures(rec)
+    if kind == "clean" or fid in FAULT_OP_KIND:          # the records §5.3 applies to (clean; TF1 via S6; TF2-TF5
+        hp = handoff_pose_changes(rec)                   # before the fault op, P-188 D-2 a)
+        judged = bool(JUDGE_HANDOFF_POSE) and (fid not in PREFAULT_FAULTS or bool(FAULT_PREFAULT_HANDOFFS_JUDGED))
+        info["handoff_pose"] = {"judged": judged, "rule": hp["rule"],
                                 "handoffs": [{x: h[x] for x in ("k", "receiver", "translation_mm", "rotation_deg",
                                                                 "status")} for h in hp["handoffs"]]}
+    if kind == "clean" or fid == "TF1":                  # carries reported for clean and TF1 records (N-R3-2 A)
+        info["carries"] = carries if carries is not None else carry_report(rec, trace, trace_phases)
     info["stages"] = _stage_summary(rec)
     return {"kind": kind, "pass": not failures, "failures": failures, "info": info}
 
@@ -1076,6 +1573,178 @@ def _stage_summary(rec: dict) -> dict:
             h = str(s.get("holder"))
             out[h] = max(out.get(h, 0.0), math.sqrt(sum(x * x for x in v)))
     return {"core_in_holder_minus_nominal_max_mm (reported)": out}
+
+
+# =====================================================================================================================
+# §5.3 carries: reported only, with a pre-registered RCA trigger (P-187 N-R3-2 A; revision 3 R3-21, R3-22, R3-42).
+# The definitions are D32's (experiments/D32_carry_slip/carry_slip.py analyse_record; D31 ledger.py finding 5), re-
+# implemented here in pure Python so that the verdict loads no D32 code (tests/test_g4_criteria.py runs carry_slip.py
+# on the same synthetic record and trace and checks that both give the same values). Never part of pass/fail.
+# =====================================================================================================================
+def _base_phase(name) -> str:
+    return str(name).split("#", 1)[0]
+
+
+def _dist3(p, q) -> float:
+    return math.sqrt(sum((p[i] - q[i]) ** 2 for i in range(3)))
+
+
+def carry_trace_columns(trace, phase_names) -> tuple[dict | None, list[str]]:
+    """({"t", "fB" (max |B1|, |B2| tip force), "P" (core in A's frame, mm), "order", "span"}, []) or (None, problems).
+    order / span: the trace's phase runs, phase order by first sample and {name: (first row, last row)}; a name that
+    is re-entered extends its span (as carry_slip.load_trace)."""
+    if trace is None or len(trace) == 0:
+        return None, ["trace missing"]
+    if phase_names is None:
+        return None, ["trace phase-name list missing"]
+    names = [str(x) for x in phase_names]
+    need = max(TRACE_T_COL, TRACE_PHASE_COL, *TRACE_B_TIP_FORCE_COLS, *TRACE_CORE_IN_A_COLS) + 1
+    t, idx, fb, P = [], [], [], []
+    try:
+        for row in trace:
+            if len(row) < need:
+                return None, [f"trace rows have {len(row)} columns; the carry values need {need}"]
+            t.append(float(row[TRACE_T_COL]))
+            idx.append(int(float(row[TRACE_PHASE_COL])))
+            fb.append(max(abs(float(row[c])) for c in TRACE_B_TIP_FORCE_COLS))
+            P.append(tuple(float(row[c]) for c in TRACE_CORE_IN_A_COLS))
+    except (TypeError, ValueError, OverflowError) as e:
+        return None, [f"trace not readable as numbers ({type(e).__name__}: {e})"]
+    if not all(0 <= i < len(names) for i in idx):
+        return None, [f"trace phase index outside the {len(names)} phase names"]
+    if not all(math.isfinite(x) for x in t) or not all(math.isfinite(x) for p in P for x in p):
+        return None, ["trace time or core position not finite"]
+    order, span, a, n = [], {}, 0, len(t)
+    for j in range(1, n + 1):
+        if j == n or idx[j] != idx[a]:
+            nm = names[idx[a]]
+            if nm in span:
+                span[nm] = (span[nm][0], j - 1)
+            else:
+                span[nm] = (a, j - 1)
+                order.append(nm)
+            a = j
+    return {"t": t, "fB": fb, "P": P, "order": order, "span": span}, []
+
+
+def carry_report(rec: dict, trace=None, phase_names=None) -> dict:
+    """Per carry (C1_park, then C2_carry / C3_unpark): d31_mm = max over the carry's samples of |p_A(t) - p_A(first
+    sample of C1_park)|; end_vec_mm / end_mm at its last sample; rotation_deg / translation_mm of the core in A's frame
+    from phase_end_core_pose (end of the phase before C1_park to the end of the carry's last phase);
+    post_carry_static_drift_mm = |p_A(last sample before B's first fingertip contact, |B1| or |B2| > 0.5 N, or before
+    the next carry) - p_A(last sample of the carry)|, with the window's length and what ended it; rca_required = that
+    drift > CARRY_RCA_TRIGGER_MM (None when there is no sample in the window). Holding segments of A that contain
+    carries (from the start or the end of A's close R2_k / R2_k#n to the last sample before A's release H4_k): net_mm,
+    max_mm. status OK, or NOT_COMPUTABLE (trace, phase names or columns missing). Reported only."""
+    out = {"status": "NOT_COMPUTABLE", "rca_trigger_mm": CARRY_RCA_TRIGGER_MM, "rca_required": False, "carries": [],
+           "segments": [], "problems": []}
+    tc, probs = carry_trace_columns(trace, phase_names)
+    if tc is None:
+        out["problems"] = probs
+        return out
+    t, fb, P, order, span = tc["t"], tc["fB"], tc["P"], tc["order"], tc["span"]
+    n = len(t)
+    groups, cur = [], None
+    for nm in order:
+        b = _base_phase(nm)
+        if b == CARRY_PHASES[0]:
+            cur = [nm]
+            groups.append(cur)
+        elif b in CARRY_PHASES[1:] and cur is not None:
+            cur.append(nm)
+        else:
+            cur = None
+    pose = rec.get(POSE_FIELD) if isinstance(rec.get(POSE_FIELD), dict) else {}
+    for n_c, phs in enumerate(groups, start=1):
+        c1 = phs[0]
+        a0, last = span[c1][0], span[phs[-1]][1]
+        p0 = P[a0]
+        dn = [_dist3(P[i], p0) for p in phs for i in range(span[p][0], span[p][1] + 1)]
+        row = {"carry": n_c, "phases": list(phs), "has_C2_carry": any(_base_phase(p) == CARRY_PHASES[1] for p in phs),
+               "d31_mm": max(dn), "end_vec_mm": [P[last][i] - p0[i] for i in range(3)], "end_mm": _dist3(P[last], p0),
+               "rotation_deg": None, "translation_mm": None, "post_carry_static_drift_mm": None,
+               "post_window_s": None, "post_window_ended_by": None, "rca_required": None, "problems": []}
+        nxt = order[order.index(phs[-1]) + 1:]
+        bt = next((i for i in range(last + 1, n) if fb[i] > CARRY_B_TOUCH_N), None)
+        nc = [span[p][0] for p in nxt if _base_phase(p) == CARRY_PHASES[0]]
+        stop = min([bt if bt is not None else n] + nc)
+        if stop > last + 1:
+            v = _dist3(P[stop - 1], P[last])
+            row.update(post_carry_static_drift_mm=v, post_window_s=t[stop - 1] - t[last],
+                       post_window_ended_by=("next carry" if nc and stop == nc[0] else
+                                             "B touch" if bt is not None else "record end"),
+                       rca_required=v > CARRY_RCA_TRIGGER_MM)
+        else:
+            row["problems"].append("no trace sample between the end of the carry and B's first fingertip contact")
+        k0 = order.index(c1)
+        prev = order[k0 - 1] if k0 > 0 else None
+        e0 = pose.get(prev) if prev is not None and isinstance(pose.get(prev), dict) else None
+        e1 = pose.get(phs[-1]) if isinstance(pose.get(phs[-1]), dict) else None
+        sA0 = (e0 or {}).get("A") if isinstance((e0 or {}).get("A"), dict) else {}
+        sA1 = (e1 or {}).get("A") if isinstance((e1 or {}).get("A"), dict) else {}
+        R0, R1 = _pose_rot(sA0.get("R")), _pose_rot(sA1.get("R"))
+        q0, q1 = _pose_vec(sA0.get("p_mm")), _pose_vec(sA1.get("p_mm"))
+        if R0 is not None and R1 is not None:
+            row["rotation_deg"] = _rot_change_deg(R0, R1)
+        if q0 is not None and q1 is not None:
+            row["translation_mm"] = _dist3(q1, q0)
+        out["carries"].append(row)
+    bounds = [0] + [span[p][1] for p in order if re.fullmatch(r"R2_\d+(#\d+)?", p)]
+    rel = [span[p][0] for p in order if re.fullmatch(r"H4_\d+", _base_phase(p))]
+    for s0 in sorted(set(bounds)):
+        ends = [r for r in rel if r > s0]
+        e = (ends[0] - 1) if ends else n - 1
+        cs = [r["carry"] for r in out["carries"] if s0 <= span[r["phases"][0]][0] <= e]
+        if not cs:
+            continue
+        d = [_dist3(P[i], P[s0]) for i in range(s0, e + 1)]
+        out["segments"].append({"start_t": t[s0], "end_t": t[e], "carries": cs, "net_mm": d[-1], "max_mm": max(d)})
+    out["status"] = "OK"
+    out["rca_required"] = any(r["rca_required"] for r in out["carries"])
+    return out
+
+
+CARRY_ROW_KEYS = ("carry", "d31_mm", "end_mm", "rotation_deg", "post_carry_static_drift_mm", "post_window_s",
+                  "post_window_ended_by", "rca_required")
+
+
+def carry_summary(results: dict) -> dict:
+    """Over evaluate_record results ({trial id: result}) that carry info["carries"] (clean and TF1 records): every
+    carry's values, the maxima, the RCA trips (post-carry static drift > CARRY_RCA_TRIGGER_MM; each requires a trace RCA
+    reported with the result before any G4 claim) and what could not be computed. Reported only: the status of the
+    verdict does not depend on it."""
+    per, trips, nc, segs = {}, [], [], []
+    for tid, r in results.items():
+        c = (r.get("info") or {}).get("carries")
+        if c is None:
+            continue
+        if c.get("status") != "OK":
+            nc.append({"trial": tid, "problems": c.get("problems")})
+            continue
+        per[tid] = [{k: row[k] for k in CARRY_ROW_KEYS} for row in c["carries"]]
+        segs += [dict(s, trial=tid) for s in c["segments"]]
+        for row in c["carries"]:
+            if row["rca_required"]:
+                trips.append({"trial": tid, "carry": row["carry"],
+                              "post_carry_static_drift_mm": row["post_carry_static_drift_mm"],
+                              "window_ended_by": row["post_window_ended_by"]})
+            elif row["rca_required"] is None:
+                nc.append({"trial": tid, "carry": row["carry"], "problems": row["problems"]})
+    rows = [row for v in per.values() for row in v]
+
+    def mx(vals):
+        vals = [v for v in vals if v is not None]
+        return max(vals) if vals else None
+    return {"reported_only": True,
+            "rule": (f"P-187 N-R3-2 A: carry displacement reported only; a post-carry static drift > "
+                     f"{CARRY_RCA_TRIGGER_MM} mm (end of the carry to B's first fingertip contact) requires a trace "
+                     "RCA reported with the result before any G4 claim; the verdict does not change"),
+            "rca_trigger_mm": CARRY_RCA_TRIGGER_MM, "n_records": len(per), "n_carries": len(rows),
+            "max_d31_mm": mx(r["d31_mm"] for r in rows), "max_end_mm": mx(r["end_mm"] for r in rows),
+            "max_rotation_deg": mx(r["rotation_deg"] for r in rows),
+            "max_post_carry_static_drift_mm": mx(r["post_carry_static_drift_mm"] for r in rows),
+            "max_segment_net_mm": mx(s["net_mm"] for s in segs), "max_segment_max_mm": mx(s["max_mm"] for s in segs),
+            "rca_required": trips, "not_computable": nc, "per_record": per}
 
 
 # =====================================================================================================================
@@ -1103,6 +1772,49 @@ def cp_upper(k: int, n: int, conf: float = CP_CONFIDENCE) -> float:
     return (lo + hi) / 2
 
 
+def record_block(rec) -> str | None:
+    """The block the record's own `fault` belongs to (clean -> G4-1)."""
+    if not isinstance(rec, dict):
+        return None
+    f = rec.get("fault")
+    if f is None:
+        return "G4-1"
+    return FAULT_BLOCK.get(f.get("id")) if isinstance(f, dict) else None
+
+
+def criterion_id(failure: str) -> str:
+    return failure.split("]", 1)[0].lstrip("[")
+
+
+def _section_rank(cid: str) -> int:
+    """Position of a criterion id's section in FAILURE_REASON_SECTIONS (5.1 ... 5.5, 8); other sections (5.6) last."""
+    sec = cid.split(" ", 1)[0]
+    return FAILURE_REASON_SECTIONS.index(sec) if sec in FAILURE_REASON_SECTIONS else len(FAILURE_REASON_SECTIONS)
+
+
+def first_failing_criterion(failures: list[str]) -> str | None:
+    """P-187 #8 a / FRP Q2: the first failing criterion id in section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8;
+    within a section, the first in the record's failure list (for §5.2 the earliest failing turn)."""
+    ids = [criterion_id(f) for f in failures]
+    return min(ids, key=_section_rank) if ids else None      # min() keeps the first of equal rank
+
+
+def failure_reason(failures: list[str], table=None):
+    """§7.1 (P-187 #8 a): the reason of a failing record from FAILURE_REASON_TABLE (or `table`): the first failing
+    criterion id (first_failing_criterion) mapped by the first row, in registered order, whose regex fully matches it;
+    None if no row matches it or nothing failed. Report only. Raises ValueError while the table is undecided."""
+    rows = FAILURE_REASON_TABLE if table is None else table
+    if rows is None:
+        raise ValueError("FAILURE_REASON_TABLE is undecided (brief #8)")
+    first = first_failing_criterion(failures)
+    if first is None:
+        return None
+    for pattern, reason in rows:
+        if re.fullmatch(pattern, first):
+            return reason
+    return None
+
+
 def block_of(entry: dict) -> str | None:
     if entry.get("block"):
         return entry["block"]
@@ -1124,7 +1836,8 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
               excluded: int | None = None, compile_failures: int | None = None, n_draws: int | None = None) -> dict:
     """entries: one dict per manifest trial: {'id', 'record' (dict, or None if no record, or a non-dict if it did not
     parse), optional 'block' (G4-1..G4-6), 'scored' (default True), 'draw_seed', 'moves', 'trace' (the record's
-    trace rows; required for TF5)}.
+    trace rows; required for TF5), 'trace_phases' (the trace's phase names) or 'carries' (carry_report() already
+    computed; clean and TF1 records, reported only)}.
     integrity_problems: the run-integrity findings of §5.6 / §7.4 (manifest, ledger, files, hashes, metadata), computed
     elsewhere; any makes the run INVALID."""
     problems = list(integrity_problems or [])
@@ -1138,25 +1851,67 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
         if not isinstance(rec, dict):
             problems.append(f"record {tid} does not parse")
             continue
-        r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"), e.get("trace"))
+        r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"), e.get("trace"), e.get("trace_phases"),
+                            e.get("carries"))
         r["block"] = block_of(e)
         r["scored"] = e.get("scored", True)
-        if "pass" in rec and bool(rec["pass"]) != r["pass"]:
+        if e.get("block") and record_block(rec) != e["block"]:       # pre-review B2: never judged as another kind
+            problems.append(f"record {tid}: registered block {e['block']} but the record's fault "
+                            f"{rec.get('fault')!r} belongs to {record_block(rec)}")
+        if STORED_PASS_RULE not in (None,) + STORED_PASS_RULES:
+            raise ValueError(f"STORED_PASS_RULE {STORED_PASS_RULE!r} not in {STORED_PASS_RULES}")
+        if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
+            problems.append(f"record {tid}: carries a stored pass ({rec['pass']!r}); the runner stores none (P-187 "
+                            "#7 a: a record carrying a pass key is INVALID)")
+        elif "pass" in rec and bool(rec["pass"]) != r["pass"]:
             problems.append(f"record {tid}: stored pass {rec['pass']} != independent recomputation {r['pass']}")
         results[tid] = r
+    if FAILED_WHILE_INCOMPLETE_RULE not in (None,) + FAILED_WHILE_INCOMPLETE_RULES:
+        raise ValueError(f"FAILED_WHILE_INCOMPLETE_RULE {FAILED_WHILE_INCOMPLETE_RULE!r} not in "
+                         f"{FAILED_WHILE_INCOMPLETE_RULES}")
     res: dict = {"unresolved": unresolved()}
-    res["final"] = not res["unresolved"]
+    scored = {k: r for k, r in results.items() if r["scored"]}
+    failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
     if problems:
         res.update(status="INVALID", problems=problems)
     elif missing:
-        res.update(status="INCOMPLETE", problems=[f"{len(missing)} trials without a record: {missing[:10]}"])
+        res.update(status="INCOMPLETE", problems=[f"{len(missing)} trials without a record: {missing[:10]}"],
+                   failed=failed)
+        if failed:                                   # review 1 NR1: a judged scored record has already failed
+            rule = FAILED_WHILE_INCOMPLETE_RULE
+            res["failed_while_incomplete"] = {
+                "failed": sorted(failed), "missing": missing, "rule": rule,
+                "note": ("FAILED_WHILE_INCOMPLETE_RULE undecided (review 1 NR1; a user decision): the status stays "
+                         "INCOMPLETE and is never final" if rule is None else
+                         "FAILED_WHILE_INCOMPLETE_RULE = 'not_passed': NOT PASSED with the missing records reported"
+                         if rule == "not_passed" else
+                         "FAILED_WHILE_INCOMPLETE_RULE = 'incomplete': INCOMPLETE until every record exists or the "
+                         "start cap is reached")}
+            if rule is None:
+                res["unresolved"].append(
+                    f"FAILED_WHILE_INCOMPLETE_RULE: {len(failed)} judged scored record(s) already fail "
+                    f"({sorted(failed)[:5]}) while {len(missing)} trial(s) have no record; whether this is NOT PASSED "
+                    "or INCOMPLETE is undecided (review 1 NR1)")
+            elif rule == "not_passed":
+                res["status"] = "NOT PASSED"
+                res["problems"].append(f"NOT PASSED with {len(missing)} trial(s) still without a record: judged "
+                                       f"scored record(s) {sorted(failed)[:10]} fail (FAILED_WHILE_INCOMPLETE_RULE)")
         if n_starts is not None and n_starts >= MAX_STARTS:
             res["status"] = "NOT PASSED"
             res["problems"].append(f"incomplete after {MAX_STARTS} starts")
     else:
-        scored = {k: r for k, r in results.items() if r["scored"]}
-        failed = {k: r["failures"] for k, r in scored.items() if not r["pass"]}
         res.update(status="PASS" if scored and not failed else "NOT PASSED", problems=[], failed=failed)
+    res["final"] = not res["unresolved"]
+    if not problems:
+        if FAILURE_REASON_TABLE is None:
+            res["failure_reasons"] = "not assigned: FAILURE_REASON_TABLE undecided (brief #8)"
+        else:
+            res["failure_reasons"] = {k: {"reason": failure_reason(v), "first_failing": first_failing_criterion(v),
+                                          "criteria": sorted({criterion_id(f) for f in v})}
+                                      for k, v in failed.items()}
+            res["failure_reasons_note"] = ("report only (P-187 #8 a, FRP Q2): the first failing criterion id in "
+                                           "section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8, mapped by "
+                                           "FAILURE_REASON_TABLE; never part of pass/fail")
     res["records"] = {k: {"block": r["block"], "kind": r["kind"], "pass": r["pass"], "n_failures": len(r["failures"])}
                       for k, r in results.items()}
     blocks: dict = {}
@@ -1196,6 +1951,7 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
                                                                 if h["translation_mm"] is not None), default=None),
                                      "max_rotation_deg": max((h["rotation_deg"] for h in hps
                                                               if h["rotation_deg"] is not None), default=None)}}
+    res["carries (reported, N-R3-2 A)"] = carry_summary(results)
     res["plans"] = {"excluded": excluded, "compile_failures": compile_failures, "draws": n_draws}
     if n_draws and excluded is not None and compile_failures is not None:
         fr = (excluded + compile_failures) / n_draws

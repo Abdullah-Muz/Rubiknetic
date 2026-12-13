@@ -1,0 +1,6624 @@
+{
+ "summary": {
+  "band_apA_mm": [
+   55.01,
+   56.51
+  ],
+  "rule": {
+   "ap_n": 2,
+   "ft_N": 5.0,
+   "track_mm": 10.0,
+   "ft_ref_samples": 20
+  },
+  "n_carries": 103,
+  "n_held": 100,
+  "n_held_unique": 75,
+  "n_lost": 3,
+  "n_lost_unique": 3,
+  "held_with_other_audit_failures": [
+   [
+    "D10",
+    "s28147.json",
+    "C2_carry#2",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/faultpilot",
+    "tour_28136_straddle_TF1.json",
+    "C2_carry",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/faultpilot",
+    "tour_28136_straddle_TF1.json",
+    "C2_carry#2",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/faultpilot",
+    "tour_28140_straddle_TF3.json",
+    "C2_carry#2",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/faultpilot",
+    "tour_28143_c1_TF5.json",
+    "C2_carry",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/p184/faults",
+    "tour_28143_c1_TF5.json",
+    "C2_carry",
+    [
+     "ok_no_stand_block"
+    ]
+   ],
+   [
+    "D28_g4_planner/seq_dev/p184_v1",
+    "tour_28143_c1_TF5.json",
+    "C2_carry",
+    [
+     "ok_no_stand_block"
+    ]
+   ]
+  ],
+  "fires_on_held": 0,
+  "fires_on_held_rows": [],
+  "held_margins": {
+   "apA_min_mm": 55.598,
+   "apA_max_mm": 55.892,
+   "apA_margin_low_mm": 0.588,
+   "apA_margin_high_mm": 0.618,
+   "dF_max_N": 0.554,
+   "track_max_mm": 3.255
+  },
+  "held_margins_D10": {
+   "n": 21,
+   "apA_min_mm": 55.598,
+   "apA_max_mm": 55.857,
+   "dF_max_N": 0.503,
+   "track_max_mm": 3.255
+  },
+  "lost": [
+   {
+    "group": "D10",
+    "record": "s28149.json",
+    "carry_phase": "C2_carry#3",
+    "t_start": 279.91049999683696,
+    "audit_failed": [
+     "ok_support",
+     "ok_no_arm_arm"
+    ],
+    "held": false,
+    "fired": {
+     "t": 280.0555,
+     "sample": 30,
+     "why": [
+      "A aperture out of band"
+     ],
+     "apA_mm": 54.8544,
+     "dF_N": 0.2062,
+     "track_mm": 2.8835
+    },
+    "apA_min": 3.947,
+    "apA_max": 55.833,
+    "dF_max_N": 352.558,
+    "track_max_mm": 72.711,
+    "samples": 1399
+   },
+   {
+    "group": "D26_handoff_pilot/tour_dev4",
+    "record": "tour_29889_straddle.json",
+    "carry_phase": "C2_carry",
+    "t_start": 90.14050000024838,
+    "audit_failed": [
+     "ok_support"
+    ],
+    "held": false,
+    "fired": {
+     "t": 90.1455,
+     "sample": 2,
+     "why": [
+      "A aperture out of band"
+     ],
+     "apA_mm": 4.37,
+     "dF_N": null,
+     "track_mm": 2.1982
+    },
+    "apA_min": 4.369,
+    "apA_max": 4.37,
+    "dF_max_N": 0.467,
+    "track_max_mm": 2.538,
+    "samples": 1399
+   },
+   {
+    "group": "D26_handoff_pilot/tour_dev4",
+    "record": "tour_29899_c1.json",
+    "carry_phase": "C2_carry",
+    "t_start": 90.67050000025091,
+    "audit_failed": [
+     "ok_support"
+    ],
+    "held": false,
+    "fired": {
+     "t": 90.6755,
+     "sample": 2,
+     "why": [
+      "A aperture out of band"
+     ],
+     "apA_mm": 4.3696,
+     "dF_N": null,
+     "track_mm": 2.3663
+    },
+    "apA_min": 4.369,
+    "apA_max": 4.37,
+    "dF_max_N": 0.434,
+    "track_max_mm": 2.846,
+    "samples": 1398
+   }
+  ],
+  "s28149_carry3": {
+   "group": "D10",
+   "record": "s28149.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 279.91049999683696,
+   "audit_failed": [
+    "ok_support",
+    "ok_no_arm_arm"
+   ],
+   "held": false,
+   "fired": {
+    "t": 280.0555,
+    "sample": 30,
+    "why": [
+     "A aperture out of band"
+    ],
+    "apA_mm": 54.8544,
+    "dF_N": 0.2062,
+    "track_mm": 2.8835
+   },
+   "apA_min": 3.947,
+   "apA_max": 55.833,
+   "dF_max_N": 352.558,
+   "track_max_mm": 72.711,
+   "samples": 1399
+  },
+  "a_empty_mm": 45.0,
+  "a2i1_decisions": {
+   "n": 497,
+   "apA_last_min_ok": 55.401,
+   "apA_last_min_failed": 4.37,
+   "would_be_empty": [
+    {
+     "group": "D10",
+     "record": "s28149.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.37,
+     "apA_min_phase": 4.37
+    },
+    {
+     "group": "D10",
+     "record": "s28149.json",
+     "phase": "H2_9#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.37,
+     "apA_min_phase": 4.37
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.488,
+     "apA_min_phase": 4.366
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_5",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 4.488,
+     "apA_min_phase": 4.366
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.629,
+     "apA_min_phase": 4.369
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_5",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 4.629,
+     "apA_min_phase": 4.369
+    }
+   ],
+   "failed": [
+    {
+     "group": "D10",
+     "record": "s28149.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.37,
+     "apA_min_phase": 4.37
+    },
+    {
+     "group": "D10",
+     "record": "s28149.json",
+     "phase": "H2_9#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.37,
+     "apA_min_phase": 4.37
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29878_c1.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 57.765,
+     "apA_min_phase": 57.583
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29878_c1.json",
+     "phase": "H2_9",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 57.765,
+     "apA_min_phase": 57.583
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.107,
+     "apA_min_phase": 54.157
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_9",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 55.107,
+     "apA_min_phase": 54.157
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29890_straddle.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 56.268,
+     "apA_min_phase": 54.81
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29890_straddle.json",
+     "phase": "H2_9",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 56.268,
+     "apA_min_phase": 54.81
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_9",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 57.737,
+     "apA_min_phase": 57.597
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev2",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_9",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 57.737,
+     "apA_min_phase": 57.597
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.488,
+     "apA_min_phase": 4.366
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29889_straddle.json",
+     "phase": "H2_5",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 4.488,
+     "apA_min_phase": 4.366
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 4.629,
+     "apA_min_phase": 4.369
+    },
+    {
+     "group": "D26_handoff_pilot/tour_dev4",
+     "record": "tour_29899_c1.json",
+     "phase": "H2_5",
+     "rule": "I1",
+     "ok": false,
+     "apA_last": 4.629,
+     "apA_min_phase": 4.369
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28135_c1_TF1.json",
+     "phase": "H2_1",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.687,
+     "apA_min_phase": 55.687
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28136_straddle_TF1.json",
+     "phase": "H2_3",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.741,
+     "apA_min_phase": 55.741
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28137_c1_TF2.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.693,
+     "apA_min_phase": 55.693
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28137_c1_TF2.json",
+     "phase": "H2_5#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.693,
+     "apA_min_phase": 55.693
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28138_straddle_TF2.json",
+     "phase": "H2_5",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.748,
+     "apA_min_phase": 55.748
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28138_straddle_TF2.json",
+     "phase": "H2_5#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.749,
+     "apA_min_phase": 55.749
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28143_c1_TF5.json",
+     "phase": "H2_3",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 86.773,
+     "apA_min_phase": 86.416
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faultpilot",
+     "record": "tour_28143_c1_TF5.json",
+     "phase": "H2_3#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 86.772,
+     "apA_min_phase": 86.772
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faults",
+     "record": "tour_28130_c1_TF1.json",
+     "phase": "H2_1",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.637,
+     "apA_min_phase": 55.637
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.653
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.654
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/p184/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.653
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/p184/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.654
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/p185/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.653
+    },
+    {
+     "group": "D28_g4_planner/seq_dev/p185/faults",
+     "record": "tour_28131_c1_TF2.json",
+     "phase": "H2_1#2",
+     "rule": "A2",
+     "ok": false,
+     "apA_last": 55.654,
+     "apA_min_phase": 55.654
+    }
+   ]
+  },
+  "per_group": {
+   "D10": {
+    "carries": 22,
+    "held": 21,
+    "fires_held": 0,
+    "fires_lost": 1
+   },
+   "D26_handoff_pilot/pilot_tour": {
+    "carries": 4,
+    "held": 4,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/tour_dev": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/tour_dev2": {
+    "carries": 4,
+    "held": 4,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/tour_dev3": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/tour_dev4": {
+    "carries": 2,
+    "held": 0,
+    "fires_held": 0,
+    "fires_lost": 2
+   },
+   "D26_handoff_pilot/tour_dev5": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/tour_dev6": {
+    "carries": 4,
+    "held": 4,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/turn_dev1": {
+    "carries": 4,
+    "held": 4,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/turn_dev3": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/turn_dev4": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D26_handoff_pilot/turn_pilot": {
+    "carries": 4,
+    "held": 4,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/c3": {
+    "carries": 9,
+    "held": 9,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/faultpilot": {
+    "carries": 15,
+    "held": 15,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/faults": {
+    "carries": 6,
+    "held": 6,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/p184/faults": {
+    "carries": 6,
+    "held": 6,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/p184/regress": {
+    "carries": 3,
+    "held": 3,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/p184_v1": {
+    "carries": 2,
+    "held": 2,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/p185/faults": {
+    "carries": 1,
+    "held": 1,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/p185/regress": {
+    "carries": 3,
+    "held": 3,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/regress": {
+    "carries": 1,
+    "held": 1,
+    "fires_held": 0,
+    "fires_lost": 0
+   },
+   "D28_g4_planner/seq_dev/s4_regress": {
+    "carries": 3,
+    "held": 3,
+    "fires_held": 0,
+    "fires_lost": 0
+   }
+  }
+ },
+ "carries": [
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "carry_phase": "C2_carry",
+   "t_start": 156.35549999975862,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.707,
+   "apA_max": 55.741,
+   "dF_max_N": 0.389,
+   "track_max_mm": 1.596,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 283.7054999967472,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.742,
+   "apA_max": 55.806,
+   "dF_max_N": 0.503,
+   "track_max_mm": 2.83,
+   "samples": 1398
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry",
+   "t_start": 9.200499999999753,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.598,
+   "apA_max": 55.662,
+   "dF_max_N": 0.466,
+   "track_max_mm": 2.214,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 73.19550000016747,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.687,
+   "apA_max": 55.695,
+   "dF_max_N": 0.411,
+   "track_max_mm": 2.138,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 154.3904999998051,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.693,
+   "apA_max": 55.718,
+   "dF_max_N": 0.429,
+   "track_max_mm": 1.572,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#4",
+   "t_start": 202.05049999867808,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.704,
+   "apA_max": 55.796,
+   "dF_max_N": 0.422,
+   "track_max_mm": 3.163,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#5",
+   "t_start": 212.64549999842754,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.688,
+   "apA_max": 55.707,
+   "dF_max_N": 0.418,
+   "track_max_mm": 2.877,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#6",
+   "t_start": 291.2254999965694,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.711,
+   "apA_max": 55.786,
+   "dF_max_N": 0.458,
+   "track_max_mm": 1.558,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#7",
+   "t_start": 356.1504999950341,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.676,
+   "apA_max": 55.7,
+   "dF_max_N": 0.472,
+   "track_max_mm": 2.704,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "carry_phase": "C2_carry#8",
+   "t_start": 461.66049999253914,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.714,
+   "apA_max": 55.737,
+   "dF_max_N": 0.475,
+   "track_max_mm": 3.255,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "carry_phase": "C2_carry",
+   "t_start": 78.62050000019337,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.697,
+   "apA_max": 55.725,
+   "dF_max_N": 0.496,
+   "track_max_mm": 1.6,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 89.21550000024396,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.699,
+   "apA_max": 55.708,
+   "dF_max_N": 0.45,
+   "track_max_mm": 2.528,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 167.62049999949224,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.677,
+   "apA_max": 55.742,
+   "dF_max_N": 0.404,
+   "track_max_mm": 1.599,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "carry_phase": "C2_carry#4",
+   "t_start": 373.71549999461877,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.686,
+   "apA_max": 55.734,
+   "dF_max_N": 0.413,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "carry_phase": "C2_carry#5",
+   "t_start": 450.60549999280056,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.68,
+   "apA_max": 55.749,
+   "dF_max_N": 0.453,
+   "track_max_mm": 1.598,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "carry_phase": "C2_carry",
+   "t_start": 125.74050000041836,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.717,
+   "apA_max": 55.774,
+   "dF_max_N": 0.42,
+   "track_max_mm": 2.929,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 203.75049999863788,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.767,
+   "apA_max": 55.819,
+   "dF_max_N": 0.428,
+   "track_max_mm": 1.571,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "carry_phase": "C2_carry",
+   "t_start": 61.47550000011151,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.669,
+   "apA_max": 55.694,
+   "dF_max_N": 0.453,
+   "track_max_mm": 2.937,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 232.22049999796465,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.708,
+   "apA_max": 55.737,
+   "dF_max_N": 0.451,
+   "track_max_mm": 1.601,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 279.91049999683696,
+   "audit_failed": [
+    "ok_support",
+    "ok_no_arm_arm"
+   ],
+   "held": false,
+   "fired": {
+    "t": 280.0555,
+    "sample": 30,
+    "why": [
+     "A aperture out of band"
+    ],
+    "apA_mm": 54.8544,
+    "dF_N": 0.2062,
+    "track_mm": 2.8835
+   },
+   "apA_min": 3.947,
+   "apA_max": 55.833,
+   "dF_max_N": 352.558,
+   "track_max_mm": 72.711,
+   "samples": 1399
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "carry_phase": "C2_carry",
+   "t_start": 48.91050000005151,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.714,
+   "apA_max": 55.737,
+   "dF_max_N": 0.412,
+   "track_max_mm": 2.589,
+   "samples": 1398
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 126.85550000042369,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.779,
+   "apA_max": 55.857,
+   "dF_max_N": 0.425,
+   "track_max_mm": 1.567,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.380500000197,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.68,
+   "apA_max": 55.726,
+   "dF_max_N": 0.406,
+   "track_max_mm": 2.848,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.380500000197,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.676,
+   "apA_max": 55.712,
+   "dF_max_N": 0.399,
+   "track_max_mm": 2.844,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.8605000001993,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.744,
+   "apA_max": 55.802,
+   "dF_max_N": 0.408,
+   "track_max_mm": 2.544,
+   "samples": 1398
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.60550000019808,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.698,
+   "apA_max": 55.773,
+   "dF_max_N": 0.479,
+   "track_max_mm": 2.543,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.26050000019643,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.763,
+   "apA_max": 55.817,
+   "dF_max_N": 0.438,
+   "track_max_mm": 2.494,
+   "samples": 1398
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 78.78050000019414,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.67,
+   "apA_max": 55.717,
+   "dF_max_N": 0.446,
+   "track_max_mm": 2.829,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 78.78050000019414,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.66,
+   "apA_max": 55.701,
+   "dF_max_N": 0.431,
+   "track_max_mm": 2.855,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.01050000019524,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.725,
+   "apA_max": 55.76,
+   "dF_max_N": 0.466,
+   "track_max_mm": 2.545,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.2555000001964,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.753,
+   "apA_max": 55.812,
+   "dF_max_N": 0.416,
+   "track_max_mm": 2.533,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.03050000019533,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.66,
+   "apA_max": 55.694,
+   "dF_max_N": 0.45,
+   "track_max_mm": 2.851,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.6105000001981,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.725,
+   "apA_max": 55.763,
+   "dF_max_N": 0.452,
+   "track_max_mm": 2.545,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.380500000197,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.653,
+   "apA_max": 55.693,
+   "dF_max_N": 0.442,
+   "track_max_mm": 2.854,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.14050000024838,
+   "audit_failed": [
+    "ok_support"
+   ],
+   "held": false,
+   "fired": {
+    "t": 90.1455,
+    "sample": 2,
+    "why": [
+     "A aperture out of band"
+    ],
+    "apA_mm": 4.37,
+    "dF_N": null,
+    "track_mm": 2.1982
+   },
+   "apA_min": 4.369,
+   "apA_max": 4.37,
+   "dF_max_N": 0.467,
+   "track_max_mm": 2.538,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.67050000025091,
+   "audit_failed": [
+    "ok_support"
+   ],
+   "held": false,
+   "fired": {
+    "t": 90.6755,
+    "sample": 2,
+    "why": [
+     "A aperture out of band"
+    ],
+    "apA_mm": 4.3696,
+    "dF_N": null,
+    "track_mm": 2.3663
+   },
+   "apA_min": 4.369,
+   "apA_max": 4.37,
+   "dF_max_N": 0.434,
+   "track_max_mm": 2.846,
+   "samples": 1398
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 88.96050000024275,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.699,
+   "apA_max": 55.78,
+   "dF_max_N": 0.419,
+   "track_max_mm": 2.596,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 88.98050000024284,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.664,
+   "apA_max": 55.702,
+   "dF_max_N": 0.429,
+   "track_max_mm": 2.818,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 88.98050000024284,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.65,
+   "apA_max": 55.691,
+   "dF_max_N": 0.41,
+   "track_max_mm": 2.831,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.21050000024394,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.729,
+   "apA_max": 55.782,
+   "dF_max_N": 0.414,
+   "track_max_mm": 2.61,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.20550000024392,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.766,
+   "apA_max": 55.817,
+   "dF_max_N": 0.48,
+   "track_max_mm": 2.621,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.48050000024523,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.643,
+   "apA_max": 55.727,
+   "dF_max_N": 0.435,
+   "track_max_mm": 2.82,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 88.98050000024284,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.65,
+   "apA_max": 55.691,
+   "dF_max_N": 0.41,
+   "track_max_mm": 2.831,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.21050000024394,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.729,
+   "apA_max": 55.782,
+   "dF_max_N": 0.414,
+   "track_max_mm": 2.61,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.20550000024392,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.766,
+   "apA_max": 55.817,
+   "dF_max_N": 0.48,
+   "track_max_mm": 2.621,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.48050000024523,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.643,
+   "apA_max": 55.727,
+   "dF_max_N": 0.435,
+   "track_max_mm": 2.82,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.21050000024394,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.729,
+   "apA_max": 55.782,
+   "dF_max_N": 0.414,
+   "track_max_mm": 2.61,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 89.48050000024523,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.643,
+   "apA_max": 55.727,
+   "dF_max_N": 0.435,
+   "track_max_mm": 2.82,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.62049999949224,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.717,
+   "apA_max": 55.789,
+   "dF_max_N": 0.419,
+   "track_max_mm": 1.56,
+   "samples": 1398
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.14549999950347,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.679,
+   "apA_max": 55.741,
+   "dF_max_N": 0.465,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 166.89549999950938,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.681,
+   "apA_max": 55.747,
+   "dF_max_N": 0.36,
+   "track_max_mm": 1.602,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.11549999950418,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.69,
+   "apA_max": 55.741,
+   "dF_max_N": 0.407,
+   "track_max_mm": 1.571,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 166.89549999950938,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.699,
+   "apA_max": 55.769,
+   "dF_max_N": 0.413,
+   "track_max_mm": 1.596,
+   "samples": 1399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.37549999949803,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.708,
+   "apA_max": 55.777,
+   "dF_max_N": 0.483,
+   "track_max_mm": 1.56,
+   "samples": 1398
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.651,
+   "apA_max": 55.688,
+   "dF_max_N": 0.472,
+   "track_max_mm": 2.012,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 101.61550000030317,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.701,
+   "apA_max": 55.733,
+   "dF_max_N": 0.435,
+   "track_max_mm": 1.599,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 180.17049999919547,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.712,
+   "apA_max": 55.728,
+   "dF_max_N": 0.471,
+   "track_max_mm": 1.596,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry#4",
+   "t_start": 266.53549999715324,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.722,
+   "apA_max": 55.753,
+   "dF_max_N": 0.441,
+   "track_max_mm": 2.068,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry#5",
+   "t_start": 277.1304999969027,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.646,
+   "apA_max": 55.745,
+   "dF_max_N": 0.44,
+   "track_max_mm": 2.198,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "carry_phase": "C2_carry#6",
+   "t_start": 342.15549999536506,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.727,
+   "apA_max": 55.766,
+   "dF_max_N": 0.441,
+   "track_max_mm": 2.802,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.98550000025242,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.696,
+   "apA_max": 55.75,
+   "dF_max_N": 0.443,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 169.2754999994531,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.698,
+   "apA_max": 55.755,
+   "dF_max_N": 0.433,
+   "track_max_mm": 1.562,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry#3",
+   "t_start": 326.9254999957252,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.717,
+   "apA_max": 55.777,
+   "dF_max_N": 0.412,
+   "track_max_mm": 1.561,
+   "samples": 1398
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 95.505500000274,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.692,
+   "apA_max": 55.725,
+   "dF_max_N": 0.525,
+   "track_max_mm": 1.6,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 88.56050000024084,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.738,
+   "apA_max": 55.801,
+   "dF_max_N": 0.435,
+   "track_max_mm": 1.941,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 140.50050000013354,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.701,
+   "apA_max": 55.759,
+   "dF_max_N": 0.447,
+   "track_max_mm": 2.951,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 48.67050000005037,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.673,
+   "apA_max": 55.713,
+   "dF_max_N": 0.435,
+   "track_max_mm": 2.937,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 48.90550000005149,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.703,
+   "apA_max": 55.727,
+   "dF_max_N": 0.433,
+   "track_max_mm": 2.591,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 127.85550000042846,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.746,
+   "apA_max": 55.763,
+   "dF_max_N": 0.416,
+   "track_max_mm": 1.569,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.170500000196,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.693,
+   "apA_max": 55.745,
+   "dF_max_N": 0.416,
+   "track_max_mm": 1.571,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 129.4905000003939,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.831,
+   "apA_max": 55.892,
+   "dF_max_N": 0.461,
+   "track_max_mm": 3.18,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28141_c1_TF4.json",
+   "carry_phase": "C2_carry",
+   "t_start": 79.42550000019722,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.694,
+   "apA_max": 55.716,
+   "dF_max_N": 0.443,
+   "track_max_mm": 1.603,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "carry_phase": "C2_carry",
+   "t_start": 50.58050000005949,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.716,
+   "apA_max": 55.756,
+   "dF_max_N": 0.374,
+   "track_max_mm": 2.585,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 131.1305000003551,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.739,
+   "apA_max": 55.761,
+   "dF_max_N": 0.407,
+   "track_max_mm": 1.568,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 87.62550000023637,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.708,
+   "apA_max": 55.793,
+   "dF_max_N": 0.554,
+   "track_max_mm": 2.082,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 98.22050000028696,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.638,
+   "apA_max": 55.713,
+   "dF_max_N": 0.4,
+   "track_max_mm": 2.237,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28144_straddle_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 9.200499999999753,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.66,
+   "apA_max": 55.694,
+   "dF_max_N": 0.506,
+   "track_max_mm": 2.214,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28144_straddle_TF5.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 90.54550000025031,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.703,
+   "apA_max": 55.734,
+   "dF_max_N": 0.454,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.636,
+   "apA_max": 55.665,
+   "dF_max_N": 0.426,
+   "track_max_mm": 2.066,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 105.88050000032354,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.691,
+   "apA_max": 55.717,
+   "dF_max_N": 0.429,
+   "track_max_mm": 1.604,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.652,
+   "apA_max": 55.684,
+   "dF_max_N": 0.434,
+   "track_max_mm": 2.009,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28132_c1_TF3.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.654,
+   "apA_max": 55.683,
+   "dF_max_N": 0.482,
+   "track_max_mm": 2.003,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28133_c1_TF4.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.624,
+   "apA_max": 55.656,
+   "dF_max_N": 0.465,
+   "track_max_mm": 2.091,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28134_c1_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.666,
+   "apA_max": 55.699,
+   "dF_max_N": 0.395,
+   "track_max_mm": 2.064,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.652,
+   "apA_max": 55.684,
+   "dF_max_N": 0.434,
+   "track_max_mm": 2.009,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28134_c1_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.666,
+   "apA_max": 55.699,
+   "dF_max_N": 0.395,
+   "track_max_mm": 2.064,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 87.62550000023637,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.708,
+   "apA_max": 55.793,
+   "dF_max_N": 0.554,
+   "track_max_mm": 2.082,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 98.22050000028696,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.638,
+   "apA_max": 55.713,
+   "dF_max_N": 0.4,
+   "track_max_mm": 2.237,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28144_straddle_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 9.200499999999753,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.66,
+   "apA_max": 55.694,
+   "dF_max_N": 0.506,
+   "track_max_mm": 2.214,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28144_straddle_TF5.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 90.54550000025031,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.703,
+   "apA_max": 55.734,
+   "dF_max_N": 0.454,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.98550000025242,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.696,
+   "apA_max": 55.75,
+   "dF_max_N": 0.443,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 169.2754999994531,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.698,
+   "apA_max": 55.755,
+   "dF_max_N": 0.433,
+   "track_max_mm": 1.562,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.14549999950347,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.679,
+   "apA_max": 55.741,
+   "dF_max_N": 0.465,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184_v1",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry",
+   "t_start": 87.62550000023637,
+   "audit_failed": [
+    "ok_no_stand_block"
+   ],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.708,
+   "apA_max": 55.793,
+   "dF_max_N": 0.554,
+   "track_max_mm": 2.082,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184_v1",
+   "record": "tour_28143_c1_TF5.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 98.22050000028696,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.638,
+   "apA_max": 55.713,
+   "dF_max_N": 0.4,
+   "track_max_mm": 2.237,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "carry_phase": "C2_carry",
+   "t_start": 21.010499999996384,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.652,
+   "apA_max": 55.684,
+   "dF_max_N": 0.434,
+   "track_max_mm": 2.009,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.98550000025242,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.696,
+   "apA_max": 55.75,
+   "dF_max_N": 0.443,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 169.2754999994531,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.698,
+   "apA_max": 55.755,
+   "dF_max_N": 0.433,
+   "track_max_mm": 1.562,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.14549999950347,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.679,
+   "apA_max": 55.741,
+   "dF_max_N": 0.465,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.14549999950347,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.679,
+   "apA_max": 55.741,
+   "dF_max_N": 0.465,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry",
+   "t_start": 90.98550000025242,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.696,
+   "apA_max": 55.75,
+   "dF_max_N": 0.443,
+   "track_max_mm": 1.57,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "carry_phase": "C2_carry#2",
+   "t_start": 169.2754999994531,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.698,
+   "apA_max": 55.755,
+   "dF_max_N": 0.433,
+   "track_max_mm": 1.562,
+   "samples": 1399
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "carry_phase": "C2_carry",
+   "t_start": 167.14549999950347,
+   "audit_failed": [],
+   "held": true,
+   "fired": null,
+   "apA_min": 55.679,
+   "apA_max": 55.741,
+   "dF_max_N": 0.465,
+   "track_max_mm": 1.595,
+   "samples": 1398
+  }
+ ],
+ "a2i1": [
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.831,
+   "apA_min_phase": 55.447
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.831,
+   "apA_min_phase": 55.447
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.732,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.732,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.813,
+   "apA_min_phase": 55.417
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.813,
+   "apA_min_phase": 55.417
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.738
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.738
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.714,
+   "apA_min_phase": 55.691
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.714,
+   "apA_min_phase": 55.691
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_11",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.964,
+   "apA_min_phase": 55.452
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_11",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.964,
+   "apA_min_phase": 55.452
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_13",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.81
+  },
+  {
+   "group": "D10",
+   "record": "s28145.json",
+   "phase": "H2_13",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.81
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.661,
+   "apA_min_phase": 55.599
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.661,
+   "apA_min_phase": 55.599
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.711,
+   "apA_min_phase": 55.67
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.711,
+   "apA_min_phase": 55.67
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.856,
+   "apA_min_phase": 55.449
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.856,
+   "apA_min_phase": 55.449
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.746,
+   "apA_min_phase": 55.689
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.746,
+   "apA_min_phase": 55.689
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.742,
+   "apA_min_phase": 55.697
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.742,
+   "apA_min_phase": 55.697
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_11",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.65,
+   "apA_min_phase": 55.542
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_11",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.65,
+   "apA_min_phase": 55.542
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_13",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.9,
+   "apA_min_phase": 55.476
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_13",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.9,
+   "apA_min_phase": 55.476
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_15",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.86,
+   "apA_min_phase": 55.451
+  },
+  {
+   "group": "D10",
+   "record": "s28146.json",
+   "phase": "H2_15",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.86,
+   "apA_min_phase": 55.451
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.394
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.394
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.727,
+   "apA_min_phase": 55.699
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.727,
+   "apA_min_phase": 55.699
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.675,
+   "apA_min_phase": 55.655
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.675,
+   "apA_min_phase": 55.655
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.85,
+   "apA_min_phase": 55.297
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.85,
+   "apA_min_phase": 55.297
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.787
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.787
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_11",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_11",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_13",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.665,
+   "apA_min_phase": 55.642
+  },
+  {
+   "group": "D10",
+   "record": "s28147.json",
+   "phase": "H2_13",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.665,
+   "apA_min_phase": 55.642
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.851,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.851,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.776,
+   "apA_min_phase": 55.745
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.776,
+   "apA_min_phase": 55.745
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.907,
+   "apA_min_phase": 55.467
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.907,
+   "apA_min_phase": 55.467
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.771,
+   "apA_min_phase": 55.718
+  },
+  {
+   "group": "D10",
+   "record": "s28148.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.771,
+   "apA_min_phase": 55.718
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.779,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.779,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.8,
+   "apA_min_phase": 55.398
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.8,
+   "apA_min_phase": 55.398
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.758,
+   "apA_min_phase": 55.727
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.758,
+   "apA_min_phase": 55.727
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.772,
+   "apA_min_phase": 55.418
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.772,
+   "apA_min_phase": 55.418
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 4.37,
+   "apA_min_phase": 4.37
+  },
+  {
+   "group": "D10",
+   "record": "s28149.json",
+   "phase": "H2_9#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 4.37,
+   "apA_min_phase": 4.37
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.866,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.866,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.86,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.86,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.743
+  },
+  {
+   "group": "D10",
+   "record": "s28150.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.743
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.814,
+   "apA_min_phase": 55.406
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.814,
+   "apA_min_phase": 55.406
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.797,
+   "apA_min_phase": 55.744
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.797,
+   "apA_min_phase": 55.744
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.725,
+   "apA_min_phase": 55.662
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.725,
+   "apA_min_phase": 55.662
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.43
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.811,
+   "apA_min_phase": 55.767
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28120_T1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.811,
+   "apA_min_phase": 55.767
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.834,
+   "apA_min_phase": 55.406
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.834,
+   "apA_min_phase": 55.406
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.745
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.745
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.672
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.672
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.94,
+   "apA_min_phase": 55.453
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.94,
+   "apA_min_phase": 55.453
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.823,
+   "apA_min_phase": 55.777
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28121_T1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.823,
+   "apA_min_phase": 55.777
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.448
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.448
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.794,
+   "apA_min_phase": 55.736
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.794,
+   "apA_min_phase": 55.736
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.826,
+   "apA_min_phase": 55.778
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.826,
+   "apA_min_phase": 55.778
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 56.009,
+   "apA_min_phase": 55.545
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 56.009,
+   "apA_min_phase": 55.545
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.92,
+   "apA_min_phase": 55.879
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28122_T2.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.92,
+   "apA_min_phase": 55.879
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.849,
+   "apA_min_phase": 55.421
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.849,
+   "apA_min_phase": 55.421
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.761,
+   "apA_min_phase": 55.713
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.761,
+   "apA_min_phase": 55.713
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.818,
+   "apA_min_phase": 55.771
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.818,
+   "apA_min_phase": 55.771
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 56.002,
+   "apA_min_phase": 55.554
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 56.002,
+   "apA_min_phase": 55.554
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.821
+  },
+  {
+   "group": "D26_handoff_pilot/pilot_tour",
+   "record": "tour_28123_T2.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.821
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.835,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.835,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.767,
+   "apA_min_phase": 55.701
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.767,
+   "apA_min_phase": 55.701
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.818
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29889_st.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.818
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.783,
+   "apA_min_phase": 55.725
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.783,
+   "apA_min_phase": 55.725
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.676
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.676
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.847,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.847,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.772,
+   "apA_min_phase": 55.722
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.772,
+   "apA_min_phase": 55.722
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.734,
+   "apA_min_phase": 55.671
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.734,
+   "apA_min_phase": 55.671
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 57.765,
+   "apA_min_phase": 57.583
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 57.765,
+   "apA_min_phase": 57.583
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.835,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.835,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.769,
+   "apA_min_phase": 55.702
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.769,
+   "apA_min_phase": 55.702
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.829,
+   "apA_min_phase": 55.755
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.829,
+   "apA_min_phase": 55.755
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.966,
+   "apA_min_phase": 55.517
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.966,
+   "apA_min_phase": 55.517
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.107,
+   "apA_min_phase": 54.157
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 55.107,
+   "apA_min_phase": 54.157
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.874,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.874,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.807,
+   "apA_min_phase": 55.759
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.807,
+   "apA_min_phase": 55.759
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.857,
+   "apA_min_phase": 55.802
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.857,
+   "apA_min_phase": 55.802
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.95,
+   "apA_min_phase": 55.507
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.95,
+   "apA_min_phase": 55.507
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 56.268,
+   "apA_min_phase": 54.81
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 56.268,
+   "apA_min_phase": 54.81
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.782,
+   "apA_min_phase": 55.728
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.782,
+   "apA_min_phase": 55.728
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.748,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.748,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.866,
+   "apA_min_phase": 55.442
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.866,
+   "apA_min_phase": 55.442
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 57.737,
+   "apA_min_phase": 57.597
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev2",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 57.737,
+   "apA_min_phase": 57.597
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.448
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.448
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.766,
+   "apA_min_phase": 55.706
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.766,
+   "apA_min_phase": 55.706
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.811,
+   "apA_min_phase": 55.76
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.811,
+   "apA_min_phase": 55.76
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.986,
+   "apA_min_phase": 55.528
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.986,
+   "apA_min_phase": 55.528
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.897,
+   "apA_min_phase": 55.853
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.897,
+   "apA_min_phase": 55.853
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.829,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.829,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.778,
+   "apA_min_phase": 55.724
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.778,
+   "apA_min_phase": 55.724
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.656
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.656
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.45
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.834,
+   "apA_min_phase": 55.792
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.834,
+   "apA_min_phase": 55.792
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.401,
+   "apA_min_phase": 54.94
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.401,
+   "apA_min_phase": 54.94
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 4.488,
+   "apA_min_phase": 4.366
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 4.488,
+   "apA_min_phase": 4.366
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.841,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.841,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.488,
+   "apA_min_phase": 54.991
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.488,
+   "apA_min_phase": 54.991
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 4.629,
+   "apA_min_phase": 4.369
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": false,
+   "apA_last": 4.629,
+   "apA_min_phase": 4.369
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.861,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.703,
+   "apA_min_phase": 55.652
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.703,
+   "apA_min_phase": 55.652
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.802,
+   "apA_min_phase": 55.748
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.802,
+   "apA_min_phase": 55.748
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.939,
+   "apA_min_phase": 55.515
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.939,
+   "apA_min_phase": 55.515
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.81,
+   "apA_min_phase": 55.804
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.81,
+   "apA_min_phase": 55.804
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.841,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.841,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.747,
+   "apA_min_phase": 55.714
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.747,
+   "apA_min_phase": 55.714
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.742,
+   "apA_min_phase": 55.664
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.742,
+   "apA_min_phase": 55.664
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.46
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.924,
+   "apA_min_phase": 55.46
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.804
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev5",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.804
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.678,
+   "apA_min_phase": 55.626
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.678,
+   "apA_min_phase": 55.626
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.918,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.918,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.767
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.767
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.899,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.899,
+   "apA_min_phase": 55.432
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.809
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.809,
+   "apA_min_phase": 55.809
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.774,
+   "apA_min_phase": 55.742
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.774,
+   "apA_min_phase": 55.742
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.758
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.758
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.94,
+   "apA_min_phase": 55.453
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.94,
+   "apA_min_phase": 55.453
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.795,
+   "apA_min_phase": 55.789
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.795,
+   "apA_min_phase": 55.789
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.898,
+   "apA_min_phase": 55.387
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.898,
+   "apA_min_phase": 55.387
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.82,
+   "apA_min_phase": 55.806
+  },
+  {
+   "group": "D26_handoff_pilot/tour_dev6",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.82,
+   "apA_min_phase": 55.806
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.837,
+   "apA_min_phase": 55.401
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.726,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.678,
+   "apA_min_phase": 55.626
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.678,
+   "apA_min_phase": 55.626
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.873,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.873,
+   "apA_min_phase": 55.469
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.818,
+   "apA_min_phase": 55.768
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29878_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.818,
+   "apA_min_phase": 55.768
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.473
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.774,
+   "apA_min_phase": 55.742
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.774,
+   "apA_min_phase": 55.742
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.758
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29890_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.804,
+   "apA_min_phase": 55.758
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.435
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.435
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.781
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev1",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.781
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.839,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.753,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.787,
+   "apA_min_phase": 55.735
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.953,
+   "apA_min_phase": 55.471
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.953,
+   "apA_min_phase": 55.471
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.859,
+   "apA_min_phase": 55.859
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.859,
+   "apA_min_phase": 55.859
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.739,
+   "apA_min_phase": 55.717
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.67,
+   "apA_min_phase": 55.619
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.435
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.435
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.781
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev3",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.817,
+   "apA_min_phase": 55.781
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.858,
+   "apA_min_phase": 55.442
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.858,
+   "apA_min_phase": 55.442
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.8,
+   "apA_min_phase": 55.772
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.8,
+   "apA_min_phase": 55.772
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.748,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.748,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.875,
+   "apA_min_phase": 55.399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.875,
+   "apA_min_phase": 55.399
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.789,
+   "apA_min_phase": 55.739
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29889_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.789,
+   "apA_min_phase": 55.739
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.407
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.407
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.78,
+   "apA_min_phase": 55.753
+  },
+  {
+   "group": "D26_handoff_pilot/turn_dev4",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.78,
+   "apA_min_phase": 55.753
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.822,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.822,
+   "apA_min_phase": 55.412
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.758,
+   "apA_min_phase": 55.734
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.758,
+   "apA_min_phase": 55.734
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.651,
+   "apA_min_phase": 55.614
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.651,
+   "apA_min_phase": 55.614
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.783,
+   "apA_min_phase": 55.39
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.783,
+   "apA_min_phase": 55.39
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.785,
+   "apA_min_phase": 55.76
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28124_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.785,
+   "apA_min_phase": 55.76
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.875,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.875,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.763,
+   "apA_min_phase": 55.724
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.763,
+   "apA_min_phase": 55.724
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.697,
+   "apA_min_phase": 55.634
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.697,
+   "apA_min_phase": 55.634
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.418
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.418
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.766,
+   "apA_min_phase": 55.734
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28125_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.766,
+   "apA_min_phase": 55.734
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.82,
+   "apA_min_phase": 55.378
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.82,
+   "apA_min_phase": 55.378
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.736,
+   "apA_min_phase": 55.714
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.736,
+   "apA_min_phase": 55.714
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.648,
+   "apA_min_phase": 55.605
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.648,
+   "apA_min_phase": 55.605
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.452
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.83,
+   "apA_min_phase": 55.452
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.771,
+   "apA_min_phase": 55.759
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28126_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.771,
+   "apA_min_phase": 55.759
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.903,
+   "apA_min_phase": 55.48
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.903,
+   "apA_min_phase": 55.48
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.754,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.754,
+   "apA_min_phase": 55.716
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.745,
+   "apA_min_phase": 55.683
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.864,
+   "apA_min_phase": 55.388
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.864,
+   "apA_min_phase": 55.388
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.797,
+   "apA_min_phase": 55.743
+  },
+  {
+   "group": "D26_handoff_pilot/turn_pilot",
+   "record": "tour_28127_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.797,
+   "apA_min_phase": 55.743
+  },
+  {
+   "group": "D26_handoff_pilot/turn_smoke",
+   "record": "tour_29899_smokeL.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D26_handoff_pilot/turn_smoke",
+   "record": "tour_29899_smokeL.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.812,
+   "apA_min_phase": 55.405
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.69,
+   "apA_min_phase": 55.651
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.69,
+   "apA_min_phase": 55.651
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.813,
+   "apA_min_phase": 55.441
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.813,
+   "apA_min_phase": 55.441
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.764,
+   "apA_min_phase": 55.423
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.764,
+   "apA_min_phase": 55.423
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.673,
+   "apA_min_phase": 55.65
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.673,
+   "apA_min_phase": 55.65
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.659,
+   "apA_min_phase": 55.57
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28128_c1.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.659,
+   "apA_min_phase": 55.57
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_7",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.728,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_7",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.728,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_9",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.77,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/c3",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_9",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.77,
+   "apA_min_phase": 55.715
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.687,
+   "apA_min_phase": 55.687
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "phase": "H2_1#2",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.814,
+   "apA_min_phase": 55.417
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "phase": "H2_1#2",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.814,
+   "apA_min_phase": 55.417
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.668,
+   "apA_min_phase": 55.634
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28135_c1_TF1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.668,
+   "apA_min_phase": 55.634
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.852,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.852,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.741,
+   "apA_min_phase": 55.741
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_3#2",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.952,
+   "apA_min_phase": 55.474
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_3#2",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.952,
+   "apA_min_phase": 55.474
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.898,
+   "apA_min_phase": 55.455
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28136_straddle_TF1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.898,
+   "apA_min_phase": 55.455
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.764,
+   "apA_min_phase": 55.459
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.764,
+   "apA_min_phase": 55.459
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.714,
+   "apA_min_phase": 55.661
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.714,
+   "apA_min_phase": 55.661
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.693,
+   "apA_min_phase": 55.693
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28137_c1_TF2.json",
+   "phase": "H2_5#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.693,
+   "apA_min_phase": 55.693
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.854,
+   "apA_min_phase": 55.429
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.854,
+   "apA_min_phase": 55.429
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.846,
+   "apA_min_phase": 55.426
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.846,
+   "apA_min_phase": 55.426
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.748,
+   "apA_min_phase": 55.748
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28138_straddle_TF2.json",
+   "phase": "H2_5#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.749,
+   "apA_min_phase": 55.749
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28139_c1_TF3.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28139_c1_TF3.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.816,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.459
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.459
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.902,
+   "apA_min_phase": 55.471
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.902,
+   "apA_min_phase": 55.471
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.971,
+   "apA_min_phase": 55.521
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28140_straddle_TF3.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.971,
+   "apA_min_phase": 55.521
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28141_c1_TF4.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.838,
+   "apA_min_phase": 55.421
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28141_c1_TF4.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.838,
+   "apA_min_phase": 55.421
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28141_c1_TF4.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.79,
+   "apA_min_phase": 55.429
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28141_c1_TF4.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.79,
+   "apA_min_phase": 55.429
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.846,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.846,
+   "apA_min_phase": 55.443
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.903,
+   "apA_min_phase": 55.456
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.903,
+   "apA_min_phase": 55.456
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.9,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28142_straddle_TF4.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.9,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 86.773,
+   "apA_min_phase": 86.416
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_3#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 86.772,
+   "apA_min_phase": 86.772
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28144_straddle_TF5.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.7,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faultpilot",
+   "record": "tour_28144_straddle_TF5.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.7,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.637,
+   "apA_min_phase": 55.637
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "phase": "H2_1#2",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.664,
+   "apA_min_phase": 55.629
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "phase": "H2_1#2",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.664,
+   "apA_min_phase": 55.629
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.828,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28130_c1_TF1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.828,
+   "apA_min_phase": 55.415
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.653
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.654
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28132_c1_TF3.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.685,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28132_c1_TF3.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.685,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28133_c1_TF4.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.682,
+   "apA_min_phase": 55.624
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/faults",
+   "record": "tour_28133_c1_TF4.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.682,
+   "apA_min_phase": 55.624
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.653
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.654
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28144_straddle_TF5.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.7,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/faults",
+   "record": "tour_28144_straddle_TF5.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.7,
+   "apA_min_phase": 55.66
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184_v1",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p184_v1",
+   "record": "tour_28143_c1_TF5.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.792,
+   "apA_min_phase": 55.38
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.653
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/faults",
+   "record": "tour_28131_c1_TF2.json",
+   "phase": "H2_1#2",
+   "rule": "A2",
+   "ok": false,
+   "apA_last": 55.654,
+   "apA_min_phase": 55.654
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/p185/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.881,
+   "apA_min_phase": 55.445
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.865,
+   "apA_min_phase": 55.458
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_28129_straddle.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.863,
+   "apA_min_phase": 55.433
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_1",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.836,
+   "apA_min_phase": 55.409
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_3",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.755,
+   "apA_min_phase": 55.731
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "A2",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  },
+  {
+   "group": "D28_g4_planner/seq_dev/s4_regress",
+   "record": "tour_29899_c1.json",
+   "phase": "H2_5",
+   "rule": "I1",
+   "ok": true,
+   "apA_last": 55.64,
+   "apA_min_phase": 55.607
+  }
+ ]
+}

@@ -11,9 +11,20 @@ INVALID     no manifest or an unparsable one; a record or ledger/start line that
             _interrupted/ file; an inconsistent STARTS.txt; more than MAX_STARTS starts; the manifest's trial list
             differing from the registered list; (scored) frozen paths differing from run.py's, or differing between the
             manifest commit and HEAD, or uncommitted; an artifact or plan SHA-256 differing from the manifest; a record's
-            metadata differing from its manifest entry or from its start; a config without the required values.
+            metadata differing from its manifest entry or from its start; a config without the required values; the
+            manifest's config or skipped_draws differing from the registered list's (when the list document is given);
+            (scored) a config whose failure_reason_map is not all "OTHER" (P-187 #8 a) or whose workers is not 1
+            (P-187 #15 a);
+            a record whose tour-written fault, ops or plan differ from its manifest entry and the hashed plan
+            (binding_problems, pre-review B2);
+            a broken STARTS hash chain (§7.3, R3-69: a chained line whose manifest_sha256 / prev_starts_sha256 do not
+            match; in scored mode, or after a chained line, a line without the chain);
+            (scored) a record without `mem_wait` (§7.1; smoke records of the older runner stay accepted).
 INCOMPLETE  a manifest trial without a record; NOT PASSED once MAX_STARTS starts are used.
 None        integrity holds: the criteria (criteria.py, §5) decide PASS / NOT PASSED.
+Report only (P-188 D-4 a: the runner refuses a start with a dirty frozen path; option b, an integrity finding, was not
+chosen): each STARTS line's `frozen_porcelain` (starts_tree_notes; check_reproduced's "starts_tree_notes"). Also report
+only: smoke STARTS lines accepted without the hash chain (starts_chain_notes; check_reproduced's "starts_chain_notes").
 
 §7.4: a file-read INVALID must reproduce: `check_reproduced` runs the checks twice and reports RERUN_REQUIRED when the
 two runs disagree. Every verdict run is kept by `keep_verdict_run` as verdict_runs/VERDICT_<UTC, microseconds>.md/.json
@@ -42,6 +53,16 @@ MAX_STARTS = 6
 TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "sequence", "plan", "fault", "fault_op", "scored", "draw_seed", "r")
 CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges")
 TMP_SUFFIXES = (".json.tmp",) + tuple(f".{n}.npz.tmp" for n in ARRAY_NAMES)
+FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # run.py copy
+RUNNER_FAILURE_REASON = "OTHER"        # run.py copy: P-187 #8 a, the runner's reason for harness exceptions / void starts
+SCORED_WORKERS = 1                     # run.py copy: P-187 #15 a, scored concurrency 1
+CHAIN_KEYS = ("manifest_sha256", "prev_starts_sha256")   # run.py copy: §7.3 STARTS hash chain (R3-69)
+
+
+def _require(cond: bool) -> None:
+    """A shape check that survives python -O (an assert statement would be stripped)."""
+    if not cond:
+        raise ValueError("unexpected document shape")
 
 
 def sha256(data: bytes) -> str:
@@ -89,8 +110,86 @@ def runner_frozen_paths(runner: Path = RUNNER) -> list[str]:
 
 
 def _git(*args: str) -> str:
-    cmd = ["git", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
+    """Read-only git (--no-optional-locks: `git status` never rewrites the index of the tree it reads)."""
+    cmd = ["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), *args]
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def starts_tree_notes(starts: list[dict]) -> list[str]:
+    """REPORT ONLY (P-188 D-4 a, not an integrity finding): what each STARTS line logged as `frozen_porcelain` (run.py's
+    `git status --porcelain -- FROZEN_PATHS` at that start). D-4 a makes the runner refuse a start with a dirty frozen
+    path; option b (a dirty frozen path as an integrity finding) was not chosen, so these notes never change a status.
+    A line that lists paths means the start was not made by a D-4 runner (or the check was bypassed): reported so the
+    reader sees it. A line without the key comes from a runner before D-4 (e.g. the D10 pilot at e3fa63b); null means
+    the runner did not read git (unit-test runs only)."""
+    notes = []
+    for s in starts:
+        k = s.get("k")
+        if "frozen_porcelain" not in s:
+            notes.append(f"start {k}: frozen-path git status not logged (runner before P-188 D-4 a)")
+        elif s["frozen_porcelain"] is None:
+            notes.append(f"start {k}: frozen-path git status not read (check_git off)")
+        elif s["frozen_porcelain"]:
+            lines = s["frozen_porcelain"] if isinstance(s["frozen_porcelain"], list) else [s["frozen_porcelain"]]
+            notes.append(f"start {k}: frozen paths dirty at the start (refused by a D-4 runner): "
+                         + "; ".join(str(x) for x in lines))
+    return notes
+
+
+def starts_chain_problems(starts_bytes: bytes, manifest_bytes: bytes | None, mode: str) -> tuple[list[str], list[str]]:
+    """§7.3 (R3-69) STARTS hash chain (run.py copy; a test checks they agree): (problems, notes). A line with the chain
+    must carry `manifest_sha256` = SHA-256 of MANIFEST.json and `prev_starts_sha256` = SHA-256 of every STARTS.txt byte
+    before it (the first line: of the empty file). A line without both keys (a runner before R3-69, e.g. the D10 pilot
+    at e3fa63b) is a problem in scored mode, and in smoke mode once a chained line has appeared; otherwise it is
+    accepted with a note (starts_chain_notes). A cut tail is not visible here (review 1 NM1)."""
+    probs: list[str] = []
+    notes: list[str] = []
+    man_sha = None if manifest_bytes is None else sha256(manifest_bytes)
+    prefix, n, chained = b"", 0, False
+    for raw in starts_bytes.splitlines(keepends=True):
+        if not raw.strip():
+            prefix += raw
+            continue
+        n += 1
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict):
+            probs.append(f"STARTS line {n}: not a JSON object (hash chain not checkable)")
+            prefix += raw
+            continue
+        has = [k for k in CHAIN_KEYS if k in obj]
+        if len(has) < len(CHAIN_KEYS):
+            if has or mode == "scored" or chained:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): hash chain keys missing "
+                             f"({[k for k in CHAIN_KEYS if k not in obj]}; §7.3)")
+            else:
+                notes.append(f"start {obj.get('k')}: STARTS line without the hash chain (runner before §7.3 R3-69); "
+                             "accepted in smoke mode")
+        else:
+            chained = True
+            if obj["prev_starts_sha256"] != sha256(prefix):
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): prev_starts_sha256 is not the SHA-256 of the "
+                             "STARTS content before it (an earlier line was changed, removed or inserted)")
+            if obj["manifest_sha256"] != man_sha:
+                probs.append(f"STARTS line {n} (start {obj.get('k')}): manifest_sha256 is not the SHA-256 of "
+                             "MANIFEST.json")
+        prefix += raw
+    return probs, notes
+
+
+def starts_chain(out: Path, mode: str) -> tuple[list[str], list[str]]:
+    """starts_chain_problems on the folder's STARTS.txt and MANIFEST.json (read-only; absent files read as empty /
+    None)."""
+    sp, mp = Path(out) / STARTS, Path(out) / MANIFEST
+    return starts_chain_problems(sp.read_bytes() if sp.exists() else b"", mp.read_bytes() if mp.exists() else None,
+                                 mode)
+
+
+def starts_chain_notes(out: Path, mode: str) -> list[str]:
+    """REPORT ONLY: the STARTS lines accepted without the hash chain (smoke runs of a runner before R3-69)."""
+    return starts_chain(out, mode)[1]
 
 
 def code_problems(manifest: dict, git=_git) -> list[str]:
@@ -110,9 +209,74 @@ def code_problems(manifest: dict, git=_git) -> list[str]:
     return probs
 
 
+def registered_doc(trials_file: Path) -> dict:
+    return json.loads(Path(trials_file).read_text(encoding="utf-8"))
+
+
 def registered_trials(trials_file: Path) -> tuple[str, list[dict]]:
-    doc = json.loads(Path(trials_file).read_text(encoding="utf-8"))
+    doc = registered_doc(trials_file)
     return doc.get("mode"), [{k: t.get(k) for k in TRIAL_FIELDS} for t in doc.get("trials", [])]
+
+
+def op_label(o) -> str:
+    """seq_tour's record encoding of a compiled-plan op (rec["ops"]): "turn:<move>" for a turn, else the op kind (own
+    copy; a test pins it to seq_tour.py's source)."""
+    o = o if isinstance(o, dict) else {}
+    return str(o.get("op")) + (":" + str(o.get("move")) if o.get("op") == "turn" else "")
+
+
+def plan_binding(plan_root: Path, t: dict) -> tuple[list[str] | None, str | None]:
+    """(the record ops the manifest's hashed plan implies, None) or (None, why not)."""
+    try:
+        data = (Path(plan_root) / t["plan"]).read_bytes()
+    except (OSError, TypeError, KeyError) as e:
+        return None, f"plan {t.get('plan')} unreadable ({type(e).__name__})"
+    if sha256(data) != t.get("plan_sha256"):
+        return None, f"plan {t.get('plan')} differs from the manifest's SHA-256"
+    try:
+        ops = json.loads(data).get("ops")
+        _require(isinstance(ops, list))
+    except (ValueError, AttributeError):
+        return None, f"plan {t.get('plan')} has no ops list"
+    return [op_label(o) for o in ops], None
+
+
+def _same_plan(recorded, registered: str) -> bool:
+    """The record's plan path (seq_tour writes the absolute path it opened) names the manifest's repo-relative plan."""
+    if not isinstance(recorded, str) or not recorded:
+        return False
+    r = recorded.replace("\\", "/")
+    return r == registered or r.endswith("/" + registered)
+
+
+def binding_problems(k: tuple, rec: dict, t: dict, plan_ops: list[str] | None, plan_why: str | None) -> list[str]:
+    """Pre-review B2: the tour-written fields must be those of the trial the manifest registers, so a fault trial is
+    never judged as another kind (criteria takes the kind from the record's own `fault`):
+      * rec["fault"] == the manifest's fault: None for a clean trial, else {"id": fault, "op": fault_op, "op_kind":
+        FAULT_OP_KIND[fault]} (seq_tour's format); a missing field cannot be confirmed and is a problem;
+      * rec["ops"] == the ops of the manifest's hashed plan, in seq_tour's encoding (op_label);
+      * rec["plan"] names the manifest's plan file.
+    Not applied to a runner exception record (harness_exception set by run.exception_record: the tour returned
+    nothing, so these fields do not exist); criteria fails such a record ([5.1 harness]), so it can never pass."""
+    if rec.get("harness_exception"):
+        return []
+    bad = []
+    want = None if t.get("fault") is None else {"id": t["fault"], "op": t.get("fault_op"),
+                                                 "op_kind": FAULT_OP_KIND.get(t["fault"])}
+    if "fault" not in rec:
+        bad.append("fault not recorded")
+    else:
+        f = rec["fault"]
+        got = None if f is None else ({x: f.get(x) for x in ("id", "op", "op_kind")} if isinstance(f, dict) else f)
+        if canon(got) != canon(want):
+            bad.append(f"fault {f!r} != registered {want!r}")
+    if plan_ops is None:
+        bad.append(f"ops cannot be checked: {plan_why}")
+    elif rec.get("ops") != plan_ops:
+        bad.append("ops differ from the manifest's hashed plan")
+    if not _same_plan(rec.get("plan"), t.get("plan")):
+        bad.append(f"plan {rec.get('plan')!r} is not the manifest's {t.get('plan')!r}")
+    return [f"record {k}: does not carry its registered trial (B2): {'; '.join(bad)}"] if bad else []
 
 
 def _is_tmp_of(rel_parts: tuple, keys: set) -> bool:
@@ -230,6 +394,11 @@ def record_problems(k: tuple, rec: dict, t: dict, manifest: dict, starts: list[d
     for f in ("loadavg_start", "free_mem_gb_start", "peak_rss_mb", "failure_reason", "load_retries"):
         if f not in rec:
             bad.append(f"{f} (missing)")
+    if mode == "scored":              # §7.1 (P-186 (3), P-187 N-R3-6 a): scored records only; the D10 smoke records
+        if "mem_wait" not in rec:     # were written at e3fa63b without it and stay accepted in smoke mode
+            bad.append("mem_wait (missing)")
+        elif rec["mem_wait"] is not None and not isinstance(rec["mem_wait"], dict):
+            bad.append("mem_wait (not null or an object)")
     if bad:
         probs.append(f"record {k}: metadata differs from the manifest or its start: {bad}")
     return probs
@@ -239,16 +408,16 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
               plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
               frozen_paths: list | None = None, git=_git, repo: Path = REPO):
     """Returns (status, problems, manifest, records). status: "INVALID", "INCOMPLETE", "NOT PASSED" (incomplete after
-    MAX_STARTS starts) or None (integrity holds). The registered list comes from `trials_file` (or `registered`, a list
-    of trial dicts, for tests)."""
+    MAX_STARTS starts) or None (integrity holds). The registered list comes from `trials_file` (or `registered`: the
+    list document as a dict, or for tests a list of trial dicts, which skips the config / skipped_draws comparison)."""
     out = Path(out)
     man_p = out / MANIFEST
     if not man_p.exists():
         return "INVALID", ["no manifest"], {}, {}
     try:
         manifest = json.loads(man_p.read_text(encoding="utf-8"))
-        assert isinstance(manifest, dict) and isinstance(manifest.get("trials"), list)
-    except (ValueError, AssertionError):
+        _require(isinstance(manifest, dict) and isinstance(manifest.get("trials"), list))
+    except ValueError:
         return "INVALID", ["manifest does not parse or has no trial list"], {}, {}
     probs: list[str] = []
     starts = _lines(out / STARTS, "STARTS.txt", probs)
@@ -256,14 +425,26 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
 
     if manifest.get("gate") != "G4" or manifest.get("mode") != mode:
         probs.append(f"manifest gate/mode {manifest.get('gate')}/{manifest.get('mode')} != G4/{mode}")
+    reg_doc = None
     if registered is None:
         if trials_file is None:
             probs.append("no registered trial list given")
             registered = []
         else:
-            reg_mode, registered = registered_trials(trials_file)
-            if reg_mode != mode:
-                probs.append(f"registered list mode {reg_mode} != {mode}")
+            try:
+                reg_doc = registered_doc(trials_file)
+                _require(isinstance(reg_doc, dict) and isinstance(reg_doc.get("trials", []), list))
+            except (OSError, ValueError):
+                return "INVALID", ["the registered trial list does not parse"], manifest, {}
+    elif isinstance(registered, dict):
+        reg_doc = registered
+    if reg_doc is not None:
+        if reg_doc.get("mode") != mode:
+            probs.append(f"registered list mode {reg_doc.get('mode')} != {mode}")
+        registered = reg_doc.get("trials") or []
+        for field in ("config", "skipped_draws"):            # pre-review B4 (a resume compares them; the verdict too)
+            if canon(manifest.get(field)) != canon(reg_doc.get(field)):
+                probs.append(f"manifest {field} differs from the registered {mode} list")
     man_trials = [{k: t.get(k) for k in TRIAL_FIELDS} for t in manifest["trials"]]
     if canon(man_trials) != canon([{k: t.get(k) for k in TRIAL_FIELDS} for t in registered]):
         probs.append(f"manifest trial list differs from the registered {mode} list")
@@ -276,12 +457,19 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
     missing_cfg = [k for k in CONFIG_REQUIRED if cfg.get(k) is None]
     if missing_cfg:
         probs.append(f"manifest config lacks {missing_cfg}")
+    fm = cfg.get("failure_reason_map")
+    if mode == "scored" and isinstance(fm, dict) and any(v != RUNNER_FAILURE_REASON for v in fm.values()):
+        probs.append(f"manifest config failure_reason_map {fm} is not all {RUNNER_FAILURE_REASON!r} (P-187 #8 a)")
+    if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
+        probs.append(f"manifest config workers {cfg.get('workers')!r} != {SCORED_WORKERS} (scored concurrency 1, "
+                     "P-187 #15 a)")
     if mode == "scored":
         fp = frozen_paths if frozen_paths is not None else runner_frozen_paths()
         if manifest.get("frozen_paths") != fp:
             probs.append("manifest frozen paths differ from run.py FROZEN_PATHS")
         if check_code:
             probs += code_problems(manifest, git)
+    probs += starts_chain(out, mode)[0]                       # §7.3 (R3-69) STARTS hash chain
     if check_artifacts:
         probs += artifact_problems(manifest, plan_root, repo)
 
@@ -289,7 +477,7 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
     probs += starts_problems(out, starts, ledger)
     probs += ledger_problems(out, manifest, ledger)
     led = {(x.get("exp"), x.get("tid")): x for x in ledger}
-    recs, missing = {}, []
+    recs, missing, plans = {}, [], {}
     for t in manifest["trials"]:
         k = (t["exp"], t["tid"])
         p = rec_path(out, k)
@@ -302,8 +490,8 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         data = p.read_bytes()
         try:
             rec = json.loads(data)
-            assert isinstance(rec, dict)
-        except (ValueError, AssertionError):
+            _require(isinstance(rec, dict))
+        except ValueError:
             probs.append(f"record {k} does not parse")
             continue
         line = led.get(k)
@@ -333,6 +521,10 @@ def integrity(out: Path, mode: str = "scored", trials_file: Path | None = None, 
         if line is not None and set(line.get("arrays") or {}) != set(files):
             probs.append(f"record {k}: ledger arrays {sorted(line.get('arrays') or {})} != record {sorted(files)}")
         probs += record_problems(k, rec, t, manifest, starts, mode)
+        pk = (t.get("plan"), t.get("plan_sha256"))
+        if pk not in plans:
+            plans[pk] = plan_binding(plan_root, t)
+        probs += binding_problems(k, rec, t, *plans[pk])
         recs[k] = rec
     if probs:
         return "INVALID", probs, manifest, recs
@@ -349,10 +541,13 @@ def check_reproduced(out: Path, **kw) -> dict:
     read on /mnt/c) gives RERUN_REQUIRED, never a verdict."""
     s1, p1, _, r1 = integrity(out, **kw)
     s2, p2, _, r2 = integrity(out, **kw)
+    notes = starts_tree_notes(_lines(Path(out) / STARTS, "STARTS.txt", []))    # report only (P-188 D-4 a)
+    chain_notes = starts_chain_notes(out, kw.get("mode", "scored"))             # report only (R3-69, smoke)
     if (s1, p1) != (s2, p2):
         return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
-                "reproduced": False}
-    return {"status": s1, "problems": p1, "reproduced": True, "n_records": len(r1)}
+                "reproduced": False, "starts_tree_notes": notes, "starts_chain_notes": chain_notes}
+    return {"status": s1, "problems": p1, "reproduced": True, "n_records": len(r1), "starts_tree_notes": notes,
+            "starts_chain_notes": chain_notes}
 
 
 def keep_verdict_run(results_dir: Path, text: str, obj: dict, now: datetime | None = None) -> tuple[Path, Path]:
@@ -386,6 +581,12 @@ def main() -> None:
     res["mode"] = a.mode
     text = (f"# G4 run integrity ({a.mode}): **{res['status'] or 'INTEGRITY OK (criteria decide)'}**\n\n"
             + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
+    if res.get("starts_tree_notes"):
+        text += ("\n\nFrozen-path git status per start (P-188 D-4 a; reported, not an integrity finding):\n"
+                 + "\n".join(f"- {n}" for n in res["starts_tree_notes"]))
+    if res.get("starts_chain_notes"):
+        text += ("\n\nSTARTS lines without the hash chain (§7.3 R3-69; accepted in smoke mode, reported):\n"
+                 + "\n".join(f"- {n}" for n in res["starts_chain_notes"]))
     print(text)
     if a.keep:
         md, js = keep_verdict_run(a.results, text, res)
