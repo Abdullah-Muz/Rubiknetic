@@ -1,0 +1,236 @@
+{
+ "tag": "R1",
+ "trial": "s28148",
+ "stop": "end of phase H4_7: next phase 'SAFE_STOP' at t=225.2810",
+ "bit_identity": {
+  "precision": "bitwise (float64 bit patterns)",
+  "trace_rows_replayed": 43677,
+  "trace_rows_recorded": 43877,
+  "phase_names_match": true,
+  "trace_last_t": 225.28049999812876,
+  "trace_identical": true,
+  "signal_keys_compared": 484,
+  "signal_values_compared": 480450,
+  "signals_identical": true,
+  "first_mismatch": null
+ },
+ "generic": {
+  "rows": 9857,
+  "t_first": 220.353,
+  "t_last": 225.281,
+  "phases": {
+   "H3_7": [
+    220.353,
+    221.3525
+   ],
+   "H4_7": [
+    221.353,
+    225.281
+   ]
+  },
+  "contact_rows": 542250,
+  "nan_fraction_by_column": {
+   "padA0_mindist": 0.343,
+   "padA1_mindist": 0.38
+  },
+  "contact_rows_by_class_pair": {
+   "3-4": 185832,
+   "3-5": 356418
+  },
+  "class_legend": {
+   "other": 0,
+   "armA": 1,
+   "armB": 2,
+   "cubie": 3,
+   "padA": 4,
+   "padB": 5
+  }
+ },
+ "a7d": {
+  "7": {
+   "k": 7,
+   "phase": "H4_7",
+   "padA_z": 0.0001,
+   "sep_mm": 57.0,
+   "t_sep_record": 223.1004999981803,
+   "mean_N_record": -0.6484020235995688,
+   "result_record": "drop",
+   "t_sep_audit_stepwise": 223.099,
+   "cube_weight_N": 0.8839,
+   "W_ref_N": 0.8877,
+   "W_ref_source": "B-only tail of H4",
+   "dip_episode": [
+    221.353,
+    223.42,
+    3990
+   ],
+   "explained_sum_ratio": 1.0536,
+   "explained_total_Az_sum_ratio": 1.0,
+   "slope_dip_on_A_tz": 0.9595,
+   "r2": 0.9919,
+   "at_Fz_min": {
+    "t": 222.7865,
+    "Fz_tared_N": -2.4405,
+    "dip_N": 3.3282,
+    "A_tz_N": 3.3915,
+    "ratio": 1.019
+   },
+   "A7d_window": {
+    "steps": 300,
+    "mean_Fz_tared_noisefree_N": -0.6376,
+    "mean_dip_N": 1.5253,
+    "mean_A_tz_N": 1.5482,
+    "ratio": 1.015,
+    "A_normal_N_at_t_sep": [
+     2.5139,
+     1.9633
+    ],
+    "apA_at_t_sep_mm": 57.0019
+   },
+   "force_balance_z_N": {
+    "rms": 0.002,
+    "max_abs": 0.1121,
+    "Bpads_up_on_cube_vs_FzB_corr": 1.0
+   },
+   "contact": {
+    "A_last_contact_t": 223.5915,
+    "A_last_contact_after_t_sep_s": 0.491,
+    "apA_at_last_contact_mm": 57.8072,
+    "A_last_support_t": 223.2715,
+    "apA_at_last_support_mm": 57.218,
+    "persists_past_sep": true
+   },
+   "snapshots": {
+    "H3_start": {
+     "t": 220.353,
+     "core_yaw_deg": -1.171,
+     "core_rotvec_deg": [
+      0.4,
+      -0.312,
+      -1.171
+     ],
+     "layer_yaw_deg[-1,0,+1]": [
+      -1.045,
+      -1.144,
+      -0.954
+     ],
+     "layer_widening_mm[-1,0,+1]": [
+      0.3,
+      1.138,
+      0.953
+     ],
+     "layer_width_padaxis_mm": [
+      57.782,
+      58.31,
+      58.079
+     ],
+     "padA_gap_mm": 56.274,
+     "apA_mm": 55.771,
+     "A_normal_N": [
+      20.7657,
+      20.1595
+     ]
+    },
+    "H3_end": {
+     "t": 221.3525,
+     "core_yaw_deg": -1.172,
+     "core_rotvec_deg": [
+      0.174,
+      -0.305,
+      -1.172
+     ],
+     "layer_yaw_deg[-1,0,+1]": [
+      -1.041,
+      -1.143,
+      -0.952
+     ],
+     "layer_widening_mm[-1,0,+1]": [
+      0.365,
+      1.107,
+      0.847
+     ],
+     "layer_width_padaxis_mm": [
+      57.79,
+      58.299,
+      57.981
+     ],
+     "padA_gap_mm": 56.275,
+     "apA_mm": 55.778,
+     "A_normal_N": [
+      20.5389,
+      20.028
+     ]
+    },
+    "t_sep": {
+     "t": 223.1005,
+     "core_yaw_deg": -1.127,
+     "core_rotvec_deg": [
+      0.154,
+      -0.311,
+      -1.127
+     ],
+     "layer_yaw_deg[-1,0,+1]": [
+      -1.051,
+      -1.12,
+      -0.974
+     ],
+     "layer_widening_mm[-1,0,+1]": [
+      0.393,
+      1.11,
+      0.917
+     ],
+     "layer_width_padaxis_mm": [
+      57.799,
+      58.299,
+      57.993
+     ],
+     "padA_gap_mm": 57.072,
+     "apA_mm": 57.002,
+     "A_normal_N": [
+      2.5139,
+      1.9633
+     ]
+    },
+    "A_last_contact": {
+     "t": 223.5915,
+     "core_yaw_deg": -1.106,
+     "core_rotvec_deg": [
+      0.156,
+      -0.323,
+      -1.106
+     ],
+     "layer_yaw_deg[-1,0,+1]": [
+      -1.019,
+      -1.085,
+      -1.002
+     ],
+     "layer_widening_mm[-1,0,+1]": [
+      0.415,
+      1.038,
+      0.967
+     ],
+     "layer_width_padaxis_mm": [
+      57.776,
+      58.149,
+      58.01
+     ],
+     "padA_gap_mm": 57.799,
+     "apA_mm": 57.807,
+     "A_normal_N": [
+      0.0873,
+      0.0
+     ]
+    }
+   },
+   "gripped_layers_at_t_sep": [
+    -1,
+    0
+   ],
+   "widening_at_t_sep_mm": 1.11,
+   "verdicts": {
+    "A tangential z explains >= 80 % of the dip": "NOT FALSIFIED",
+    "contact past sep point explained by widening": "NOT FALSIFIED"
+   }
+  }
+ }
+}

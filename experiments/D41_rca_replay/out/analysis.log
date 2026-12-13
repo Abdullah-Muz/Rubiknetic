@@ -1,0 +1,43 @@
+== R1 (s28148): stop end of phase H4_7: next phase 'SAFE_STOP' at t=225.2810
+   bit identity: trace True, signals True; rows 9857 t 220.353..225.281
+   A7d k=7: explained 1.0536 (slope 0.9595, R2 0.9919); window {'steps': 300, 'mean_Fz_tared_noisefree_N': -0.6376, 'mean_dip_N': 1.5253, 'mean_A_tz_N': 1.5482, 'ratio': 1.015, 'A_normal_N_at_t_sep': [2.5139, 1.9633], 'apA_at_t_sep_mm': 57.0019}
+     contact {'A_last_contact_t': 223.5915, 'A_last_contact_after_t_sep_s': 0.491, 'apA_at_last_contact_mm': 57.8072, 'A_last_support_t': 223.2715, 'apA_at_last_support_mm': 57.218, 'persists_past_sep': True}; widening@t_sep 1.11 mm (layers [-1, 0]); verdicts {'A tangential z explains >= 80 % of the dip': 'NOT FALSIFIED', 'contact past sep point explained by widening': 'NOT FALSIFIED'}
+   -> /mnt/c/dev/Rubiknetic/experiments/D41_rca_replay/out/R1/analysis.json
+== R2 (s28150): stop end of phase H4_5: next phase 'SAFE_STOP' at t=148.1325
+   bit identity: trace True, signals True; rows 9357 t 143.4545..148.1325
+   A7d k=5: explained 1.0409 (slope 0.9696, R2 0.9953); window {'steps': 300, 'mean_Fz_tared_noisefree_N': -0.5973, 'mean_dip_N': 1.4822, 'mean_A_tz_N': 1.4926, 'ratio': 1.007, 'A_normal_N_at_t_sep': [2.1046, 1.7063], 'apA_at_t_sep_mm': 57.0001}
+     contact {'A_last_contact_t': 146.418, 'A_last_contact_after_t_sep_s': 0.4575, 'apA_at_last_contact_mm': 57.7704, 'A_last_support_t': 146.1265, 'apA_at_last_support_mm': 57.2306, 'persists_past_sep': True}; widening@t_sep 0.895 mm (layers [-1, 0]); verdicts {'A tangential z explains >= 80 % of the dip': 'NOT FALSIFIED', 'contact past sep point explained by widening': 'NOT FALSIFIED'}
+   -> /mnt/c/dev/Rubiknetic/experiments/D41_rca_replay/out/R2/analysis.json
+== R2c (s28147): stop end of phase H4_5: next phase 'H5_5' at t=189.1510
+   bit identity: trace True, signals True; rows 9861 t 184.221..189.151
+   A7d k=5: explained 1.015 (slope 0.9868, R2 0.9983); window {'steps': 300, 'mean_Fz_tared_noisefree_N': 0.8777, 'mean_dip_N': 0.0005, 'mean_A_tz_N': 0.0004, 'ratio': 0.9029, 'A_normal_N_at_t_sep': [0.0, 0.1015], 'apA_at_t_sep_mm': 57.0052}
+     contact {'A_last_contact_t': 187.131, 'A_last_contact_after_t_sep_s': 0.0305, 'apA_at_last_contact_mm': 57.0452, 'A_last_support_t': 187.0415, 'apA_at_last_support_mm': 56.9406, 'persists_past_sep': True}; widening@t_sep 0.039 mm (layers [-1, 0]); verdicts {'A tangential z explains >= 80 % of the dip': 'NOT FALSIFIED', 'contact past sep point explained by widening': 'FALSIFIED'}
+   -> /mnt/c/dev/Rubiknetic/experiments/D41_rca_replay/out/R2c/analysis.json
+== R3 (s28149): stop end of phase C2_carry#3: next phase 'Z_9' at t=286.9040
+   bit identity: trace True, signals True; rows 17588 t 278.1105..286.904
+   C2_carry#3: cmd step at start [0.0, 0.0, -0.0001, -0.0, 0.0, -0.0, -0.0]; J3 {'cmd_start': 3.1566, 'q_start': 3.1555, 'cmd_min': -3.1763, 'cmd_max': 3.1566, 'q_min': -3.1752, 'q_max': 3.1555, 'q_travel_rad': 6.6041, 'cmd_travel_rad': 6.6084, 't_q_moved_more_than_pi': 280.2565}
+     A speed {'peak_m_s': 7.033, 't_peak': 280.358, 'first_t_over_0.5m_s': 279.934, 'path_mm': 3141.7}; support {'first_A_unsupported_t': 280.1815, 'record_first_unsupported_t': 280.18149999683055}; arm-arm {'first_t': 280.431, 'first_bodies': ['B_right_finger', 'link6'], 'max_pen_mm': 12.759, 'max_fn_N': 689.18}
+   -> /mnt/c/dev/Rubiknetic/experiments/D41_rca_replay/out/R3/analysis.json
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B -u experiments/D41_rca_replay/analyse.py R1 R2 R2c R3"
+	User time (seconds): 4.82
+	System time (seconds): 0.63
+	Percent of CPU this job got: 62%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 118968
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 15682
+	Voluntary context switches: 7753
+	Involuntary context switches: 10
+	Swaps: 0
+	File system inputs: 593140
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

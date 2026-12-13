@@ -1,0 +1,226 @@
+D41 replay R2c: s28147 seed 28147 hold c1 plan experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json
+  window H3_5  stop end of H4_5  MemAvailable 11.2 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+  t=   0.00 s  phase pre          wall     9.3 s  audit rows 0  audit    0.0 s
+  t=   1.00 s  phase pre          wall    19.2 s  audit rows 0  audit    0.0 s
+  t=   2.00 s  phase pre          wall    27.3 s  audit rows 0  audit    0.0 s
+  t=   3.00 s  phase pre          wall    35.1 s  audit rows 0  audit    0.0 s
+  t=   4.00 s  phase pre          wall    43.2 s  audit rows 0  audit    0.0 s
+  t=   5.00 s  phase pre          wall    55.6 s  audit rows 0  audit    0.0 s
+  t=   6.00 s  phase pre          wall    69.0 s  audit rows 0  audit    0.0 s
+  t=   7.00 s  phase H0           wall    82.9 s  audit rows 0  audit    0.0 s
+  t=   8.00 s  phase Z_1          wall   100.2 s  audit rows 0  audit    0.0 s
+  t=   9.00 s  phase Z_1          wall   116.1 s  audit rows 0  audit    0.0 s
+  t=  10.00 s  phase P1_1         wall   132.0 s  audit rows 0  audit    0.0 s
+  t=  11.00 s  phase P1_1         wall   147.7 s  audit rows 0  audit    0.0 s
+  t=  12.00 s  phase H1_1         wall   163.6 s  audit rows 0  audit    0.0 s
+  t=  13.00 s  phase H1_1         wall   179.0 s  audit rows 0  audit    0.0 s
+  t=  14.00 s  phase H2_1         wall   196.6 s  audit rows 0  audit    0.0 s
+  t=  15.00 s  phase H2_1         wall   217.4 s  audit rows 0  audit    0.0 s
+  t=  16.00 s  phase H4_1         wall   237.6 s  audit rows 0  audit    0.0 s
+  t=  17.00 s  phase H4_1         wall   261.0 s  audit rows 0  audit    0.0 s
+  t=  18.00 s  phase H4_1         wall   276.8 s  audit rows 0  audit    0.0 s
+  t=  19.00 s  phase H4_1         wall   290.0 s  audit rows 0  audit    0.0 s
+  t=  20.00 s  phase H5_1         wall   303.1 s  audit rows 0  audit    0.0 s
+  t=  21.00 s  phase H6_1         wall   315.9 s  audit rows 0  audit    0.0 s
+  t=  22.00 s  phase Z_2          wall   328.8 s  audit rows 0  audit    0.0 s
+  t=  23.00 s  phase Z_2          wall   341.3 s  audit rows 0  audit    0.0 s
+  t=  24.00 s  phase Z_2          wall   354.6 s  audit rows 0  audit    0.0 s
+  t=  25.00 s  phase T1_2         wall   368.5 s  audit rows 0  audit    0.0 s
+  t=  26.00 s  phase T1_2         wall   382.5 s  audit rows 0  audit    0.0 s
+  t=  27.00 s  phase T1_2         wall   396.5 s  audit rows 0  audit    0.0 s
+  t=  28.00 s  phase T1_2         wall   409.9 s  audit rows 0  audit    0.0 s
+  t=  29.00 s  phase T1_2         wall   422.9 s  audit rows 0  audit    0.0 s
+  t=  30.00 s  phase T1_2         wall   436.2 s  audit rows 0  audit    0.0 s
+  t=  31.00 s  phase T1_2         wall   448.8 s  audit rows 0  audit    0.0 s
+  t=  32.00 s  phase T1_2         wall   461.7 s  audit rows 0  audit    0.0 s
+  t=  33.00 s  phase R1_2         wall   475.6 s  audit rows 0  audit    0.0 s
+  t=  34.00 s  phase R1_2         wall   489.4 s  audit rows 0  audit    0.0 s
+  t=  35.00 s  phase R1_2         wall   504.0 s  audit rows 0  audit    0.0 s
+  t=  36.00 s  phase R1_2         wall   517.9 s  audit rows 0  audit    0.0 s
+  t=  37.00 s  phase R1_2         wall   530.6 s  audit rows 0  audit    0.0 s
+  t=  38.00 s  phase R2_2         wall   542.0 s  audit rows 0  audit    0.0 s
+  t=  39.00 s  phase R2_2         wall   561.6 s  audit rows 0  audit    0.0 s
+  t=  40.00 s  phase R4_2         wall   580.4 s  audit rows 0  audit    0.0 s
+  t=  41.00 s  phase R4_2         wall   598.7 s  audit rows 0  audit    0.0 s
+  t=  42.00 s  phase R4_2         wall   616.3 s  audit rows 0  audit    0.0 s
+  t=  43.00 s  phase R4_2         wall   631.0 s  audit rows 0  audit    0.0 s
+  t=  44.00 s  phase R5_2         wall   644.9 s  audit rows 0  audit    0.0 s
+  t=  45.00 s  phase R5_2         wall   659.1 s  audit rows 0  audit    0.0 s
+  t=  46.00 s  phase R6_2         wall   675.0 s  audit rows 0  audit    0.0 s
+  t=  47.00 s  phase Z_t2         wall   690.3 s  audit rows 0  audit    0.0 s
+  t=  48.00 s  phase Z_t2         wall   705.8 s  audit rows 0  audit    0.0 s
+  t=  49.00 s  phase TP_t2        wall   721.2 s  audit rows 0  audit    0.0 s
+  t=  50.00 s  phase TP_t2        wall   736.5 s  audit rows 0  audit    0.0 s
+  t=  51.00 s  phase TP_t2        wall   752.0 s  audit rows 0  audit    0.0 s
+  t=  52.00 s  phase TP_t2        wall   767.4 s  audit rows 0  audit    0.0 s
+  t=  53.00 s  phase TP_t2        wall   781.4 s  audit rows 0  audit    0.0 s
+  t=  54.00 s  phase TP_t2        wall   794.9 s  audit rows 0  audit    0.0 s
+  t=  55.00 s  phase TP_t2        wall   808.0 s  audit rows 0  audit    0.0 s
+  t=  56.00 s  phase TP_t2        wall   820.9 s  audit rows 0  audit    0.0 s
+  t=  57.00 s  phase TP_t2        wall   833.6 s  audit rows 0  audit    0.0 s
+  t=  58.00 s  phase TA_t2        wall   846.5 s  audit rows 0  audit    0.0 s
+  t=  59.00 s  phase TA_t2        wall   859.4 s  audit rows 0  audit    0.0 s
+  t=  60.00 s  phase TA_t2        wall   872.4 s  audit rows 0  audit    0.0 s
+  t=  61.00 s  phase TURN_t2      wall   886.0 s  audit rows 0  audit    0.0 s
+  t=  62.00 s  phase TURN_t2      wall   904.3 s  audit rows 0  audit    0.0 s
+  t=  63.00 s  phase TURN_t2      wall   923.2 s  audit rows 0  audit    0.0 s
+  t=  64.00 s  phase TURN_t2      wall   942.3 s  audit rows 0  audit    0.0 s
+  t=  65.00 s  phase TURN_t2      wall   959.6 s  audit rows 0  audit    0.0 s
+  t=  66.00 s  phase TR_t2        wall   975.4 s  audit rows 0  audit    0.0 s
+  t=  67.00 s  phase TR_t2        wall   989.7 s  audit rows 0  audit    0.0 s
+  t=  68.00 s  phase TR_t2        wall  1003.5 s  audit rows 0  audit    0.0 s
+  t=  69.00 s  phase TR_t2        wall  1019.7 s  audit rows 0  audit    0.0 s
+  t=  70.00 s  phase TR_t2        wall  1036.3 s  audit rows 0  audit    0.0 s
+  t=  71.00 s  phase TR_t2        wall  1052.0 s  audit rows 0  audit    0.0 s
+  t=  72.00 s  phase TR_t2        wall  1068.4 s  audit rows 0  audit    0.0 s
+  t=  73.00 s  phase TR_t2        wall  1084.2 s  audit rows 0  audit    0.0 s
+  t=  74.00 s  phase TR_t2        wall  1100.6 s  audit rows 0  audit    0.0 s
+  t=  75.00 s  phase TR_t2        wall  1117.3 s  audit rows 0  audit    0.0 s
+  t=  76.00 s  phase TR_t2        wall  1133.3 s  audit rows 0  audit    0.0 s
+  t=  77.00 s  phase C1_park      wall  1150.7 s  audit rows 0  audit    0.0 s
+  t=  78.00 s  phase C1_park      wall  1168.2 s  audit rows 0  audit    0.0 s
+  t=  79.00 s  phase C2_carry     wall  1184.5 s  audit rows 0  audit    0.0 s
+  t=  80.00 s  phase C2_carry     wall  1200.2 s  audit rows 0  audit    0.0 s
+  t=  81.00 s  phase C2_carry     wall  1215.8 s  audit rows 0  audit    0.0 s
+  t=  82.00 s  phase C2_carry     wall  1231.5 s  audit rows 0  audit    0.0 s
+  t=  83.00 s  phase C2_carry     wall  1247.1 s  audit rows 0  audit    0.0 s
+  t=  84.00 s  phase C2_carry     wall  1262.8 s  audit rows 0  audit    0.0 s
+  t=  85.00 s  phase C2_carry     wall  1277.3 s  audit rows 0  audit    0.0 s
+  t=  86.00 s  phase C3_unpark    wall  1293.1 s  audit rows 0  audit    0.0 s
+  t=  87.00 s  phase C3_unpark    wall  1308.9 s  audit rows 0  audit    0.0 s
+  t=  88.00 s  phase C1_park#2    wall  1324.3 s  audit rows 0  audit    0.0 s
+  t=  89.00 s  phase C1_park#2    wall  1338.4 s  audit rows 0  audit    0.0 s
+  t=  90.00 s  phase C2_carry#2   wall  1352.0 s  audit rows 0  audit    0.0 s
+  t=  91.00 s  phase C2_carry#2   wall  1365.6 s  audit rows 0  audit    0.0 s
+  t=  92.00 s  phase C2_carry#2   wall  1378.8 s  audit rows 0  audit    0.0 s
+  t=  93.00 s  phase C2_carry#2   wall  1392.5 s  audit rows 0  audit    0.0 s
+  t=  94.00 s  phase C2_carry#2   wall  1405.9 s  audit rows 0  audit    0.0 s
+  t=  95.00 s  phase C2_carry#2   wall  1419.4 s  audit rows 0  audit    0.0 s
+  t=  96.00 s  phase C2_carry#2   wall  1433.0 s  audit rows 0  audit    0.0 s
+  t=  97.00 s  phase Z_3          wall  1447.1 s  audit rows 0  audit    0.0 s
+  t=  98.00 s  phase Z_3          wall  1462.0 s  audit rows 0  audit    0.0 s
+  t=  99.00 s  phase P1_3         wall  1476.5 s  audit rows 0  audit    0.0 s
+  t= 100.00 s  phase H1_3         wall  1491.1 s  audit rows 0  audit    0.0 s
+  t= 101.00 s  phase H1_3         wall  1506.8 s  audit rows 0  audit    0.0 s
+  t= 102.00 s  phase H2_3         wall  1521.9 s  audit rows 0  audit    0.0 s
+  t= 103.00 s  phase H2_3         wall  1538.4 s  audit rows 0  audit    0.0 s
+  t= 104.00 s  phase H3_3         wall  1556.1 s  audit rows 0  audit    0.0 s
+  t= 105.00 s  phase H4_3         wall  1573.1 s  audit rows 0  audit    0.0 s
+  t= 106.00 s  phase H4_3         wall  1591.3 s  audit rows 0  audit    0.0 s
+  t= 107.00 s  phase H4_3         wall  1603.3 s  audit rows 0  audit    0.0 s
+  t= 108.00 s  phase H4_3         wall  1615.3 s  audit rows 0  audit    0.0 s
+  t= 109.00 s  phase H5_3         wall  1626.9 s  audit rows 0  audit    0.0 s
+  t= 110.00 s  phase H6_3         wall  1637.6 s  audit rows 0  audit    0.0 s
+  t= 111.00 s  phase Z_4          wall  1649.0 s  audit rows 0  audit    0.0 s
+  t= 112.00 s  phase Z_4          wall  1659.6 s  audit rows 0  audit    0.0 s
+  t= 113.00 s  phase T1_4         wall  1670.0 s  audit rows 0  audit    0.0 s
+  t= 114.00 s  phase T1_4         wall  1680.6 s  audit rows 0  audit    0.0 s
+  t= 115.00 s  phase T1_4         wall  1691.0 s  audit rows 0  audit    0.0 s
+  t= 116.00 s  phase T1_4         wall  1701.8 s  audit rows 0  audit    0.0 s
+  t= 117.00 s  phase T1_4         wall  1712.5 s  audit rows 0  audit    0.0 s
+  t= 118.00 s  phase T1_4         wall  1723.4 s  audit rows 0  audit    0.0 s
+  t= 119.00 s  phase T1_4         wall  1734.6 s  audit rows 0  audit    0.0 s
+  t= 120.00 s  phase T1_4         wall  1745.2 s  audit rows 0  audit    0.0 s
+  t= 121.00 s  phase T1_4         wall  1756.5 s  audit rows 0  audit    0.0 s
+  t= 122.00 s  phase T1_4         wall  1767.4 s  audit rows 0  audit    0.0 s
+  t= 123.00 s  phase R1_4         wall  1779.1 s  audit rows 0  audit    0.0 s
+  t= 124.00 s  phase R1_4         wall  1790.8 s  audit rows 0  audit    0.0 s
+  t= 125.00 s  phase R1_4         wall  1803.3 s  audit rows 0  audit    0.0 s
+  t= 126.00 s  phase R1_4         wall  1814.2 s  audit rows 0  audit    0.0 s
+  t= 127.00 s  phase R1_4         wall  1825.1 s  audit rows 0  audit    0.0 s
+  t= 128.00 s  phase R2_4         wall  1837.1 s  audit rows 0  audit    0.0 s
+  t= 129.00 s  phase R2_4         wall  1854.1 s  audit rows 0  audit    0.0 s
+  t= 130.00 s  phase R4_4         wall  1871.6 s  audit rows 0  audit    0.0 s
+  t= 131.00 s  phase R4_4         wall  1889.3 s  audit rows 0  audit    0.0 s
+  t= 132.00 s  phase R4_4         wall  1906.8 s  audit rows 0  audit    0.0 s
+  t= 133.00 s  phase R4_4         wall  1922.6 s  audit rows 0  audit    0.0 s
+  t= 134.00 s  phase R5_4         wall  1937.5 s  audit rows 0  audit    0.0 s
+  t= 135.00 s  phase R6_4         wall  1952.6 s  audit rows 0  audit    0.0 s
+  t= 136.00 s  phase Z_t4         wall  1967.9 s  audit rows 0  audit    0.0 s
+  t= 137.00 s  phase Z_t4         wall  1983.3 s  audit rows 0  audit    0.0 s
+  t= 138.00 s  phase Z_t4         wall  1999.0 s  audit rows 0  audit    0.0 s
+  t= 139.00 s  phase TP_t4        wall  2013.4 s  audit rows 0  audit    0.0 s
+  t= 140.00 s  phase TP_t4        wall  2027.1 s  audit rows 0  audit    0.0 s
+  t= 141.00 s  phase TP_t4        wall  2040.6 s  audit rows 0  audit    0.0 s
+  t= 142.00 s  phase TP_t4        wall  2054.2 s  audit rows 0  audit    0.0 s
+  t= 143.00 s  phase TP_t4        wall  2067.3 s  audit rows 0  audit    0.0 s
+  t= 144.00 s  phase TP_t4        wall  2081.6 s  audit rows 0  audit    0.0 s
+  t= 145.00 s  phase TP_t4        wall  2096.7 s  audit rows 0  audit    0.0 s
+  t= 146.00 s  phase TP_t4        wall  2110.2 s  audit rows 0  audit    0.0 s
+  t= 147.00 s  phase TP_t4        wall  2123.0 s  audit rows 0  audit    0.0 s
+  t= 148.00 s  phase TA_t4        wall  2135.9 s  audit rows 0  audit    0.0 s
+  t= 149.00 s  phase TA_t4        wall  2149.3 s  audit rows 0  audit    0.0 s
+  t= 150.00 s  phase TURN_t4      wall  2162.7 s  audit rows 0  audit    0.0 s
+  t= 151.00 s  phase TURN_t4      wall  2177.0 s  audit rows 0  audit    0.0 s
+  t= 152.00 s  phase TURN_t4      wall  2199.2 s  audit rows 0  audit    0.0 s
+  t= 153.00 s  phase TURN_t4      wall  2221.2 s  audit rows 0  audit    0.0 s
+  t= 154.00 s  phase TURN_t4      wall  2240.2 s  audit rows 0  audit    0.0 s
+  t= 155.00 s  phase TR_t4        wall  2257.0 s  audit rows 0  audit    0.0 s
+  t= 156.00 s  phase TR_t4        wall  2271.9 s  audit rows 0  audit    0.0 s
+  t= 157.00 s  phase TR_t4        wall  2286.3 s  audit rows 0  audit    0.0 s
+  t= 158.00 s  phase TR_t4        wall  2303.3 s  audit rows 0  audit    0.0 s
+  t= 159.00 s  phase TR_t4        wall  2320.8 s  audit rows 0  audit    0.0 s
+  t= 160.00 s  phase TR_t4        wall  2338.1 s  audit rows 0  audit    0.0 s
+  t= 161.00 s  phase TR_t4        wall  2354.7 s  audit rows 0  audit    0.0 s
+  t= 162.00 s  phase TR_t4        wall  2370.8 s  audit rows 0  audit    0.0 s
+  t= 163.00 s  phase TR_t4        wall  2387.1 s  audit rows 0  audit    0.0 s
+  t= 164.00 s  phase TR_t4        wall  2404.3 s  audit rows 0  audit    0.0 s
+  t= 165.00 s  phase TR_t4        wall  2420.8 s  audit rows 0  audit    0.0 s
+  t= 166.00 s  phase C1_park#3    wall  2437.5 s  audit rows 0  audit    0.0 s
+  t= 167.00 s  phase C1_park#3    wall  2454.6 s  audit rows 0  audit    0.0 s
+  t= 168.00 s  phase C2_carry#3   wall  2471.0 s  audit rows 0  audit    0.0 s
+  t= 169.00 s  phase C2_carry#3   wall  2487.7 s  audit rows 0  audit    0.0 s
+  t= 170.00 s  phase C2_carry#3   wall  2504.2 s  audit rows 0  audit    0.0 s
+  t= 171.00 s  phase C2_carry#3   wall  2520.1 s  audit rows 0  audit    0.0 s
+  t= 172.00 s  phase C2_carry#3   wall  2535.0 s  audit rows 0  audit    0.0 s
+  t= 173.00 s  phase C2_carry#3   wall  2550.3 s  audit rows 0  audit    0.0 s
+  t= 174.00 s  phase C2_carry#3   wall  2566.4 s  audit rows 0  audit    0.0 s
+  t= 175.00 s  phase Z_5          wall  2582.4 s  audit rows 0  audit    0.0 s
+  t= 176.00 s  phase Z_5          wall  2598.0 s  audit rows 0  audit    0.0 s
+  t= 177.00 s  phase Z_5          wall  2614.1 s  audit rows 0  audit    0.0 s
+  t= 178.00 s  phase P1_5         wall  2629.8 s  audit rows 0  audit    0.0 s
+  t= 179.00 s  phase P1_5         wall  2645.0 s  audit rows 0  audit    0.0 s
+  t= 180.00 s  phase P1_5         wall  2660.4 s  audit rows 0  audit    0.0 s
+  t= 181.00 s  phase H1_5         wall  2675.9 s  audit rows 0  audit    0.0 s
+  t= 182.00 s  phase H1_5         wall  2691.4 s  audit rows 0  audit    0.0 s
+  t= 183.00 s  phase H2_5         wall  2707.3 s  audit rows 0  audit    0.0 s
+  t= 184.00 s  phase H2_5         wall  2727.4 s  audit rows 0  audit    0.0 s
+  t= 185.00 s  phase H3_5         wall  2750.0 s  audit rows 1560  audit    2.6 s
+  t= 186.00 s  phase H4_5         wall  2773.1 s  audit rows 3560  audit    5.9 s
+  t= 187.00 s  phase H4_5         wall  2795.1 s  audit rows 5560  audit    9.2 s
+  t= 188.00 s  phase H4_5         wall  2812.4 s  audit rows 7560  audit   12.3 s
+  t= 189.00 s  phase H4_5         wall  2829.0 s  audit rows 9560  audit   15.4 s
+STOP: end of phase H4_5: next phase 'H5_5' at t=189.1510
+BIT_IDENTITY: trace True (36451 rows to t=189.15049999898312), signals True (400964 values), phase names True; first mismatch: None
+MODULES: 37 identical to e3fa63b, identical after CRLF->LF ['experiments/E7_scored_m7/run.py', 'experiments/G3_env/diagnostics/rca_core_physics/rca_run.py', 'experiments/G3_env/diagnostics/squaring/sq_run.py'], differs [], not in e3fa63b: []
+PROVENANCE: artifacts differ [], env differs []
+HOOK: 378302 control steps hooked, AuditedSim steps 378302, every sim step hooked True; ctrl_step overrides ['rca_run.RCAArm.ctrl_step (calls super().ctrl_step(1))']
+AUDIT: 9861 steps from t=184.2204999990997, 491655 contact rows, 48674458 bytes -> /mnt/c/dev/Rubiknetic/experiments/D41_rca_replay/out/R2c
+COST: wall 2826.7 s (window 101.1 s, audit hook 15.9 s), sim to t=189.1509999989831, peak RSS 879 MB
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B -u experiments/D41_rca_replay/replay.py --preset R2c"
+	User time (seconds): 2819.09
+	System time (seconds): 6.40
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 47:19.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 900540
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 284311
+	Voluntary context switches: 84373
+	Involuntary context switches: 9092
+	Swaps: 0
+	File system inputs: 79905
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

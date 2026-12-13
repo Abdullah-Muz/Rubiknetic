@@ -1,0 +1,449 @@
+{
+ "tag": "R3",
+ "trial": {
+  "exp": "D10",
+  "tid": "s28149",
+  "seed": 28149,
+  "hold": "c1",
+  "sequence": "U2 R' F B2 R B",
+  "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+  "fault": null,
+  "fault_op": null,
+  "scored": false,
+  "draw_seed": 528149,
+  "r": 0,
+  "plan_sha256": "4bcb98aabb1fa7248e591fe2304ea2f2d110211a6d68732bf7668b08842815b1"
+ },
+ "config": {
+  "tid": "s28149",
+  "window_phase": "C1_park#3",
+  "stop_phase_end": "C2_carry#3"
+ },
+ "stop": "end of phase C2_carry#3: next phase 'Z_9' at t=286.9040",
+ "exception": null,
+ "sim_time_end_s": 286.9039999966716,
+ "wall_s": 4265.004628331,
+ "wall_in_window_s": 131.79189533899626,
+ "audit_hook_wall_s": 25.79250747480546,
+ "window_t0": 278.10999999687954,
+ "window_steps": 17588,
+ "ctrl_steps_hooked": 573808,
+ "peak_rss_mb": 949.19921875,
+ "mem_available_gb_start": 11.338123321533203,
+ "hooks": {
+  "Handoff.__init__": "/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/handoff.py",
+  "TwoArm.ctrl_step": "/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py"
+ },
+ "ctrl_step_overrides": [
+  "rca_run.RCAArm.ctrl_step (calls super().ctrl_step(1))"
+ ],
+ "audited_sim_steps": 573808,
+ "every_sim_step_hooked": true,
+ "audited_sim_violations": [],
+ "provenance": {
+  "artifacts_checked": 47,
+  "artifacts_differ": [],
+  "plan_in_manifest": true,
+  "env_pilot": {
+   "mujoco": "4.0.1",
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "python": "3.12.3"
+  },
+  "env_now": {
+   "mujoco": "4.0.1",
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "python": "3.12.3"
+  },
+  "env_differs": [],
+  "manifest_commit": "e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke",
+  "rubiknetic_file": "/mnt/c/dev/Rubiknetic/src/rubiknetic/__init__.py"
+ },
+ "modules": {
+  "identical_to_pilot_commit": 37,
+  "identical_after_crlf_to_lf": [
+   "experiments/E7_scored_m7/run.py",
+   "experiments/G3_env/diagnostics/rca_core_physics/rca_run.py",
+   "experiments/G3_env/diagnostics/squaring/sq_run.py"
+  ],
+  "differs": [],
+  "not_in_pilot_commit": []
+ },
+ "modules_identical_list": [
+  "experiments/D10_m5_rest_diagnostic/d10_rest.py",
+  "experiments/D11_rest_slip_count/d11_analyze.py",
+  "experiments/D13_rest_slip_mechanism/d13_analyze.py",
+  "experiments/D13_rest_slip_mechanism/d13_run.py",
+  "experiments/D16_free_core_m7/grip_probe.py",
+  "experiments/D17_real_holder_m7/hold.py",
+  "experiments/D17_real_holder_m7/turn.py",
+  "experiments/D18_two_arm_m7/layout.py",
+  "experiments/D18_two_arm_m7/two_arm.py",
+  "experiments/D26_handoff_pilot/handoff.py",
+  "experiments/D26_handoff_pilot/signals.py",
+  "experiments/D28_g4_planner/seq_tour.py",
+  "experiments/D8_alignment/d8_1b_stage1.py",
+  "experiments/D8_alignment/magnets.py",
+  "experiments/E4_scored_m4/run.py",
+  "experiments/E5_scored_m5/run.py",
+  "experiments/E8_scored_g2/trials.py",
+  "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py",
+  "experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py",
+  "experiments/G3_env/residual/g3_magnets.py",
+  "experiments/G3_env/residual/residual_arm.py",
+  "experiments/P2_robot_model/build_model.py",
+  "src/rubiknetic/__init__.py",
+  "src/rubiknetic/cube_logic/__init__.py",
+  "src/rubiknetic/cube_logic/convert.py",
+  "src/rubiknetic/cube_logic/cubie.py",
+  "src/rubiknetic/cube_logic/geometric.py",
+  "src/rubiknetic/cube_logic/notation.py",
+  "src/rubiknetic/cube_logic/observe.py",
+  "src/rubiknetic/cube_logic/scramble.py",
+  "src/rubiknetic/cube_logic/transitions.py",
+  "src/rubiknetic/cube_physics/__init__.py",
+  "src/rubiknetic/cube_physics/m1_model.py",
+  "src/rubiknetic/cube_physics/magnets.py",
+  "src/rubiknetic/cube_physics/readout.py",
+  "src/rubiknetic/cube_physics/rig.py",
+  "src/rubiknetic/cube_physics/scored.py"
+ ],
+ "bit_identity": {
+  "precision": "bitwise (float64 bit patterns)",
+  "trace_rows_replayed": 56001,
+  "trace_rows_recorded": 59668,
+  "phase_names_match": true,
+  "trace_last_t": 286.90049999667167,
+  "trace_identical": true,
+  "signal_keys_compared": 645,
+  "signal_values_compared": 616014,
+  "signals_identical": true,
+  "first_mismatch": null
+ },
+ "columns": {
+  "t": [
+   0,
+   1
+  ],
+  "ctrl_step": [
+   1,
+   2
+  ],
+  "h_k": [
+   2,
+   3
+  ],
+  "phase": [
+   3,
+   4
+  ],
+  "qA": [
+   4,
+   11
+  ],
+  "ctrlA": [
+   11,
+   18
+  ],
+  "actfA": [
+   18,
+   25
+  ],
+  "qB": [
+   25,
+   32
+  ],
+  "ctrlB": [
+   32,
+   39
+  ],
+  "actfB": [
+   39,
+   46
+  ],
+  "qgA": [
+   46,
+   47
+  ],
+  "ctrl_gA": [
+   47,
+   48
+  ],
+  "actf_gA": [
+   48,
+   49
+  ],
+  "qgB": [
+   49,
+   50
+  ],
+  "ctrl_gB": [
+   50,
+   51
+  ],
+  "actf_gB": [
+   51,
+   52
+  ],
+  "apA_mm": [
+   52,
+   53
+  ],
+  "apB_mm": [
+   53,
+   54
+  ],
+  "padA_z": [
+   54,
+   55
+  ],
+  "baseA_p": [
+   55,
+   58
+  ],
+  "baseA_R": [
+   58,
+   67
+  ],
+  "bodyB_p": [
+   67,
+   70
+  ],
+  "bodyB_R": [
+   70,
+   79
+  ],
+  "core_p": [
+   79,
+   82
+  ],
+  "core_R": [
+   82,
+   91
+  ],
+  "pB_target": [
+   91,
+   94
+  ],
+  "padpos_A0": [
+   94,
+   97
+  ],
+  "padpos_A1": [
+   97,
+   100
+  ],
+  "padpos_B0": [
+   100,
+   103
+  ],
+  "padpos_B1": [
+   103,
+   106
+  ],
+  "padA0_n": [
+   106,
+   107
+  ],
+  "padA0_fn": [
+   107,
+   108
+  ],
+  "padA0_F": [
+   108,
+   111
+  ],
+  "padA0_Ft": [
+   111,
+   114
+  ],
+  "padA0_mindist": [
+   114,
+   115
+  ],
+  "padA1_n": [
+   115,
+   116
+  ],
+  "padA1_fn": [
+   116,
+   117
+  ],
+  "padA1_F": [
+   117,
+   120
+  ],
+  "padA1_Ft": [
+   120,
+   123
+  ],
+  "padA1_mindist": [
+   123,
+   124
+  ],
+  "padB0_n": [
+   124,
+   125
+  ],
+  "padB0_fn": [
+   125,
+   126
+  ],
+  "padB0_F": [
+   126,
+   129
+  ],
+  "padB0_Ft": [
+   129,
+   132
+  ],
+  "padB0_mindist": [
+   132,
+   133
+  ],
+  "padB1_n": [
+   133,
+   134
+  ],
+  "padB1_fn": [
+   134,
+   135
+  ],
+  "padB1_F": [
+   135,
+   138
+  ],
+  "padB1_Ft": [
+   138,
+   141
+  ],
+  "padB1_mindist": [
+   141,
+   142
+  ],
+  "ftB_raw_f": [
+   142,
+   145
+  ],
+  "ftB_raw_tau": [
+   145,
+   148
+  ],
+  "ftB_world_f": [
+   148,
+   151
+  ],
+  "ftB_tared_z": [
+   151,
+   152
+  ],
+  "tare": [
+   152,
+   155
+  ],
+  "core_rotvec_A": [
+   155,
+   158
+  ],
+  "core_rotvec_B": [
+   158,
+   161
+  ],
+  "layer_yawA_deg": [
+   161,
+   164
+  ],
+  "layer_n": [
+   164,
+   167
+  ],
+  "layer_width_padaxis_mm": [
+   167,
+   170
+  ],
+  "layer_width_cubeaxis_mm": [
+   170,
+   173
+  ],
+  "padA_gap_mm": [
+   173,
+   174
+  ]
+ },
+ "phase_names": [
+  "C1_park#3",
+  "C2_carry#3"
+ ],
+ "cube_mass_kg": 0.0901,
+ "gravity": [
+  0.0,
+  0.0,
+  -9.81
+ ],
+ "pitch_m": 0.019,
+ "contacts_rows": 278421,
+ "pad_geoms": {
+  "A": [
+   22,
+   28
+  ],
+  "B": [
+   77,
+   83
+  ]
+ },
+ "cubie_geoms": [
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55
+ ],
+ "contact_columns": [
+  "window_step",
+  "t",
+  "geom1",
+  "geom2",
+  "dist_m",
+  "fn_N",
+  "ft_N",
+  "Fx_on_geom2",
+  "Fy_on_geom2",
+  "Fz_on_geom2",
+  "px",
+  "py",
+  "pz"
+ ],
+ "geom_classes": {
+  "other": 0,
+  "armA": 1,
+  "armB": 2,
+  "cubie": 3,
+  "padA": 4,
+  "padB": 5
+ },
+ "layer_note": "layer index = round(((cubie geom centre - core) . z_A) / pitch), z_A = A's approach axis (gripper frame column 2); yaw = z component (about z_A) of each cubie's residual rotation from the nearest axis-aligned orientation in A's gripper frame, averaged per layer; widths from the cubie geoms' AABBs along A's pad axis (column 1) and along the cube axis nearest to it",
+ "audit_npz_bytes": 40761647
+}
