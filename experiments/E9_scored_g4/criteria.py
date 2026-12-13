@@ -43,7 +43,11 @@ Criterion ids:
   8   thresholds     the recorded online settings and every recorded online decision agree with the registered
                      thresholds of §8 (none retuned). §5.1 (R3-67, review 1 NB2 item 1): an absent `online_decisions`,
                      or no A7d entry (A7d_log, handoff_logs[*].A7d) in a record with a completed handoff, is
-                     NOT_CHECKABLE here and in the clean-tour 5.3 A7d-drop check (both fail; never a silent pass)
+                     NOT_CHECKABLE here and in the clean-tour 5.3 A7d-drop check (both fail; never a silent pass).
+                     D42 records (d42_record; P-195): the P2 start guard and P4 carry-loss settings are recorded, every
+                     executed carry / A receive has its guard (and carry-rule) entry, each decision agrees with its
+                     values, and a D42 stop has its registered label (missing fails); records without D42 fields (the
+                     D10 pilot and earlier) are judged as before
   5.6 verdict        aggregate(): INVALID / INCOMPLETE / PASS / NOT PASSED, Clopper-Pearson bound for G4-1, maxima;
                      a failing judged scored record while trials still lack a record (review 1 NR1) is reported as
                      failed_while_incomplete; its status follows FAILED_WHILE_INCOMPLETE_RULE (None: undecided, the
@@ -158,6 +162,23 @@ TRACE_T_COL = 0                        # trace row (D26 handoff.Handoff.step): t
 TRACE_TIP_FORCE_COLS = (3, 4, 5, 6)    # the four fingertip forces
 TF5_A7D_REASON = "A7d"                 # TF5 branch (i): safe_stop.reason starts with this (seq_tour "A7d: drop ...")
 TF5_A_SEPARATED_REASON = ("A2/I1", "(A separated)")   # TF5 branch (ii), P-184 (2): reason starts with [0], contains [1]
+# ---- D42 online stops and carry-loss rule (D40 carry RCA; P1/P2/P4 approved P-193, settings and labels P-195) ----------
+# seq_tour's three new SAFE_STOP reasons and their state labels. In a clean tour every SAFE_STOP already fails (5.1
+# ops-recorded, 5.4 safe-stop). None is an expected decision of a fault (analyze_faults EXPECTED): a carry or a transit
+# is never a fault op (FAULT_OP_KIND), so the first two always fail 5.1 ops-recorded and S1 in a fault tour; "(A empty)"
+# is its own rule in analyze_faults.stop_rules (not TF2's A2/I1 with A keeping the cube, not TF5 branch (ii)).
+START_STOP_REASON = "carry/transit start discontinuity"    # P2 start guard, before any motion: KNOWN (P-195)
+CARRY_STOP_REASON = "carry loss suspected"                 # P4 carry-loss rule: UNKNOWN
+A_EMPTY_REASON = "A2/I1 failed (A empty)"                  # P4: A closed on nothing at the A2/I1 stop: UNKNOWN
+D42_STOP_STATES = {START_STOP_REASON: "KNOWN", CARRY_STOP_REASON: "UNKNOWN", A_EMPTY_REASON: "UNKNOWN"}
+CARRY_RULE = [2, 5.0, 10.0, 20]        # online_rules["carry_loss"]: A aperture out of its A2 band on 2 consecutive
+                                       # samples, |B F/T - reference| > 5 N, B tracking error > 10 mm; reference = mean
+                                       # of the carry's first 20 samples
+CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N = CARRY_RULE
+START_GUARD_RAD = 0.2                  # online_rules["start_guard_rad"]: P2 start guard (whole 2 pi turns shifted)
+A_EMPTY_MM = 45.0                      # online_rules["a_empty_mm"]: A's aperture below it = A empty (A2/I1 stop)
+D42_ONLINE_RULES = {"carry_loss": CARRY_RULE, "start_guard_rad": START_GUARD_RAD, "a_empty_mm": A_EMPTY_MM}
+CARRY_RULE_WHY = ("A aperture out of band", "B F/T change", "B tracking error")
 
 # ---- §5.3 carries: reported only, with a pre-registered RCA trigger (P-187 N-R3-2 A; D32 carry_slip.py definitions) ----
 CARRY_RCA_TRIGGER_MM = 0.10            # post-carry static drift > 0.10 mm requires a trace RCA (D32 §3; never pass/fail)
@@ -559,6 +580,7 @@ def thresholds_in_force(rec: dict) -> list[str]:
         if not (_num(ts) and _num(td)) or abs(td - ts - A7D_WIN_S) > SIM_DT_S:
             out.append(_f(cid, f"A7d k={a.get('k')}: window t_decision - t_sep = "
                                f"{(td - ts) if _num(ts) and _num(td) else None} != {A7D_WIN_S} s"))
+    out += d42_online_failures(rec)
     for _, _, tag, tl in turn_entries(rec):
         fired = (tl.get("R2") or {}).get("fired") if isinstance(tl.get("R2"), dict) else None
         if fired is not None and not (_num(fired.get("apB_mm")) and fired["apB_mm"] > R2_AP_MM):
@@ -569,6 +591,145 @@ def thresholds_in_force(rec: dict) -> list[str]:
             if not ((_num(tau) and abs(tau) > JAM_FT_STOP_NM) or (_num(lag) and lag > JAM_STALL_LAG_DEG)):
                 out.append(_f(cid, f"jam_stop at {tag}: tau_z {tau} / lag {lag} below {JAM_FT_STOP_NM} N m / "
                                    f"{JAM_STALL_LAG_DEG} deg"))
+    return out
+
+
+def d42_record(rec: dict) -> bool:
+    """A record of the D42 executor (P2 start guard, P4 carry-loss rule): it carries `carry_logs`, a D42 online_rules
+    key or a D42 stop reason. Records without any (the D10 pilot and earlier) are judged as before D42."""
+    orl = rec.get("online_rules") if isinstance(rec.get("online_rules"), dict) else {}
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else {}
+    return ("carry_logs" in rec or any(k in orl for k in D42_ONLINE_RULES)
+            or str(ss.get("reason") or "") in D42_STOP_STATES)
+
+
+def _guard_failures(g, where: str) -> list[str]:
+    """One recorded P2 start guard {shift_rad, shifted, start_dev_rad, joint, ok}: ok iff the deviation left after the
+    shift is <= START_GUARD_RAD; the shift is whole turns."""
+    cid = "8 thresholds"
+    if not isinstance(g, dict):
+        return [_f(cid, f"NOT_CHECKABLE: start_guard of {where} not recorded")]
+    dev, ok, sh = g.get("start_dev_rad"), g.get("ok"), g.get("shift_rad")
+    out = []
+    if not _num(dev) or not isinstance(ok, bool) or ok != (dev <= START_GUARD_RAD):
+        out.append(_f(cid, f"start guard at {where}: ok={ok} but start_dev_rad {dev} vs {START_GUARD_RAD} rad"))
+    if not isinstance(sh, list) or not all(_num(x) and abs(x / (2 * math.pi) - round(x / (2 * math.pi))) < 1e-9
+                                            for x in sh):
+        out.append(_f(cid, f"start guard at {where}: shift_rad {sh} is not whole turns"))
+    elif g.get("shifted") is not any(x != 0 for x in sh):
+        out.append(_f(cid, f"start guard at {where}: shifted={g.get('shifted')} but shift_rad {sh}"))
+    return out
+
+
+def _carry_rule_failures(cr, op: str, phase: str) -> list[str]:
+    """One carry's recorded P4 rule entry (seq_tour.carry_rule_log): a decision consistent with the recorded values."""
+    cid = "8 thresholds"
+    if not isinstance(cr, dict):
+        return [_f(cid, f"NOT_CHECKABLE: carry_rule of carry op {op} ({phase}) not recorded")]
+    out = []
+    fired = cr.get("fired")
+    dmax, tmax = cr.get("dF_max_N"), cr.get("track_max_mm")
+    if not (_num(dmax) and _num(tmax)):
+        return [_f(cid, f"NOT_CHECKABLE: carry op {op}: dF_max_N {dmax} / track_max_mm {tmax}")]
+    if fired is None:
+        if dmax > CARRY_FT_N or tmax > CARRY_TRACK_MM:
+            out.append(_f(cid, f"carry op {op}: rule not fired with dF_max {dmax} N / track_max {tmax} mm "
+                               f"(limits {CARRY_FT_N} N / {CARRY_TRACK_MM} mm)"))
+        return out
+    if not isinstance(fired, dict) or not isinstance(fired.get("why"), list) or not fired["why"]:
+        return [_f(cid, f"carry op {op}: fired entry {str(fired)[:120]} has no reason")]
+    lo, hi = A2_BAND_APA_MM
+    test = {"A aperture out of band": lambda f: _num(f.get("apA_mm")) and not lo <= f["apA_mm"] <= hi,
+            "B F/T change": lambda f: _num(f.get("dF_N")) and f["dF_N"] > CARRY_FT_N,
+            "B tracking error": lambda f: _num(f.get("track_mm")) and f["track_mm"] > CARRY_TRACK_MM}
+    for why in fired["why"]:
+        if why not in test:
+            out.append(_f(cid, f"carry op {op}: unknown carry-rule reason {why!r}"))
+        elif not test[why](fired):
+            out.append(_f(cid, f"carry op {op}: fired '{why}' but apA {fired.get('apA_mm')} mm (band {lo}-{hi}) / "
+                               f"dF {fired.get('dF_N')} N / track {fired.get('track_mm')} mm"))
+    return out
+
+
+def d42_online_failures(rec: dict) -> list[str]:
+    """§8 consistency of the D42 online rules (P-195), D42 records only (d42_record): the registered settings are
+    recorded (online_rules carry_loss / start_guard_rad / a_empty_mm; missing fails); every executed carry has a
+    carry_logs entry with its start guard and, if the guard let it move, its carry-rule entry (missing is
+    NOT_CHECKABLE); every executed A receive has its start guard; each decision agrees with its recorded values; a
+    D42 stop reason has its registered state label and its decision in the record, and a fired carry rule stopped the
+    tour at that carry."""
+    cid = "8 thresholds"
+    if not d42_record(rec):
+        # P-197 (1): a scored record must carry the D42 fields (missing fails); smoke and earlier records are judged
+        # as before D42 (the D10 pilot records were written without them).
+        if rec.get("scored") is True:
+            return [_f(cid, "NOT_CHECKABLE: scored record without the D42 fields (carry_logs, online_rules "
+                            f"{'/'.join(D42_ONLINE_RULES)}); P-197 requires them")]
+        return []
+    out = []
+    orl = rec.get("online_rules") if isinstance(rec.get("online_rules"), dict) else {}
+    for k, v in D42_ONLINE_RULES.items():
+        got = orl.get(k)
+        if (list(got) if isinstance(got, (list, tuple)) else got) != v:
+            out.append(_f(cid, f"online_rules[{k}] = {got} != registered {v}"))
+    kinds = op_kinds(rec)
+    oc = rec.get("ops_completed")
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    sop = ss.get("op") if ss else None
+    last = (oc if _int(oc) else 0) + (1 if ss and _int(sop) and sop == oc else 0)   # + the stopped op
+    cl = rec.get("carry_logs")
+    phases = rec.get("phases") if isinstance(rec.get("phases"), dict) else {}
+    if not isinstance(cl, dict):
+        out.append(_f(cid, "NOT_CHECKABLE: carry_logs not recorded"))
+        cl = {}
+    for i in range(min(last, len(kinds))):
+        if kinds[i] != "carry":
+            continue
+        e = cl.get(str(i))
+        if not isinstance(e, dict):
+            out.append(_f(cid, f"NOT_CHECKABLE: carry_logs has no entry for carry op {i}"))
+            continue
+        out += _guard_failures(e.get("start_guard"), f"carry op {i}")
+        g = e.get("start_guard") if isinstance(e.get("start_guard"), dict) else {}
+        if g.get("ok") is True:
+            names = e.get("phases") if isinstance(e.get("phases"), list) else []
+            c2 = [n for n in names if _phase_matches(str(n), CARRY_PHASES[1])]
+            if not c2:
+                out.append(_f(cid, f"NOT_CHECKABLE: carry op {i} has no {CARRY_PHASES[1]} phase in carry_logs"))
+                continue
+            cr = (phases.get(c2[0]) or {}).get("carry_rule") if isinstance(phases.get(c2[0]), dict) else None
+            out += _carry_rule_failures(cr, str(i), c2[0])
+            fired = cr.get("fired") if isinstance(cr, dict) else None
+            if fired is not None and not (ss and sop == i and ss.get("reason") == CARRY_STOP_REASON):
+                out.append(_f(cid, f"carry op {i}: carry rule fired but the tour was not stopped there with "
+                                   f"'{CARRY_STOP_REASON}' (safe_stop {str(ss)[:100]})"))
+            if e.get("fired", fired) != fired:
+                out.append(_f(cid, f"carry op {i}: carry_logs fired {e.get('fired')} != phase entry {fired}"))
+    hl = rec.get("handoff_logs") if isinstance(rec.get("handoff_logs"), dict) else {}
+    hn = handoff_numbers(rec)
+    for i in range(min(last, len(kinds))):
+        if kinds[i] != "a_receive":
+            continue
+        h = hl.get(str(hn.get(i))) if hn.get(i) is not None else None
+        out += _guard_failures(h.get("start_guard") if isinstance(h, dict) else None, f"A receive op {i}")
+    if ss and str(ss.get("reason") or "") in D42_STOP_STATES:
+        r = ss["reason"]
+        if ss.get("state") != D42_STOP_STATES[r]:
+            out.append(_f(cid, f"SAFE_STOP '{r}' labelled {ss.get('state')}, registered {D42_STOP_STATES[r]} (P-195)"))
+        if r == START_STOP_REASON:
+            g = None
+            if _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "carry":
+                g = (cl.get(str(sop)) or {}).get("start_guard") if isinstance(cl.get(str(sop)), dict) else None
+            elif _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "a_receive":
+                h = hl.get(str(hn.get(sop))) if hn.get(sop) is not None else None
+                g = h.get("start_guard") if isinstance(h, dict) else None
+            if not (isinstance(g, dict) and g.get("ok") is False):
+                out.append(_f(cid, f"SAFE_STOP '{r}' at op {sop} without a failed start guard there"))
+        elif r == CARRY_STOP_REASON:
+            ok = (_int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "carry"
+                  and isinstance(cl.get(str(sop)), dict) and cl[str(sop)].get("fired") is not None)
+            if not ok:
+                out.append(_f(cid, f"SAFE_STOP '{r}' at op {sop} without a fired carry rule there"))
     return out
 
 

@@ -69,6 +69,50 @@ TRACE_EVERY = 10                                               # steps (5 ms)
 SEEDS_OK = (29810, 29899)                                      # P-168 D-9
 
 
+TRACE_BLOCK_ROWS = 4096                                        # P-194 F2: trace rows per preallocated block
+
+
+class TraceBlocks:
+    """P-194 F2 (D44): the audit trace stored in preallocated float64 blocks of TRACE_BLOCK_ROWS rows instead of a list
+    of Python lists (about 1.1 kB per row as objects, 224 B as float64). append(row) takes the same row list as before;
+    np.array(trace) gives exactly the array np.array(list_of_rows) gave (float64, (n, ncols); np.array([]) when empty):
+    every element is converted to float64 once, as np.array does. Rows must all have the same length. Nothing reads the
+    trace during a tour; only the end-of-tour np.array(h.trace)."""
+
+    def __init__(self, block_rows: int = TRACE_BLOCK_ROWS):
+        self._rows = int(block_rows)
+        self._blocks: list[np.ndarray] = []
+        self._fill = 0                                 # rows used in the last block
+        self._ncol = None
+
+    def append(self, row) -> None:
+        r = np.asarray(row, dtype=np.float64)
+        if r.ndim != 1 or (self._ncol is not None and r.shape[0] != self._ncol):
+            raise ValueError(f"trace row of shape {r.shape}; expected ({self._ncol},)")
+        if self._ncol is None:
+            self._ncol = r.shape[0]
+        if not self._blocks or self._fill == self._rows:
+            self._blocks.append(np.empty((self._rows, self._ncol), dtype=np.float64))
+            self._fill = 0
+        self._blocks[-1][self._fill] = r
+        self._fill += 1
+
+    def __len__(self) -> int:
+        return 0 if not self._blocks else (len(self._blocks) - 1) * self._rows + self._fill
+
+    def __bool__(self) -> bool:
+        return len(self) > 0
+
+    def to_array(self) -> np.ndarray:
+        if not self._blocks:
+            return np.array([])
+        return np.concatenate(self._blocks[:-1] + [self._blocks[-1][:self._fill]], axis=0)
+
+    def __array__(self, dtype=None, copy=None):
+        a = self.to_array()
+        return a if dtype is None else a.astype(dtype, copy=False)
+
+
 def rotdeg(Ra, Rb) -> float:
     return float(np.degrees(np.linalg.norm(Rotation.from_matrix(Rb @ Ra.T).as_rotvec())))
 
@@ -86,7 +130,7 @@ class Handoff:
         self.qgB = m.jnt_qposadr[m.joint("B_left_driver_joint").id]
         sid = m.sensor("B_ft_force").id
         self.ft_adr, self.ft_site = int(m.sensor_adr[sid]), m.site("B_ft_site").id
-        self.trace, self.phase, self.k = [], "t0", 0
+        self.trace, self.phase, self.k = TraceBlocks(), "t0", 0     # P-194 F2: float64 blocks (was a list)
         self.min_support = {}
         self.unsupported_steps = {}
         self.mon = None

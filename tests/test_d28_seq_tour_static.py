@@ -40,7 +40,8 @@ CONTROLLER = ["nominal_A", "cube_from_A", "cube_from_B", "fuse", "b_receive", "p
               "h5", "back", "release_checked", "set_B_pads", "roll_B", "tau_now", "null_tau", "a_receive", "t1", "r1",
               "r2", "r4", "r5", "recentre", "z", "b_fk", "b_follow", "b_line", "tt_move", "turn", "turn_y", "tp", "ta",
               "tt", "tr_", "carry", "park", "on_sample", "step_hooked", "a7d_arm", "a7d_finish",
-              "watch_arm", "watch_fired", "watch_finish", "a_separated"]
+              "watch_arm", "watch_fired", "watch_finish", "a_separated",
+              "a_empty", "move_A_watched"]                 # D42 (P2 / P4: tests/test_d42_carry_fixes.py)
 
 
 def _tree():

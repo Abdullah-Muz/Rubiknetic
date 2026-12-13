@@ -61,6 +61,74 @@ JLIM = 2 * np.pi - 0.01                                           # xArm7 J1/J3/
 BRANCH_TOL = 0.2                                                 # rad; end postures closer than this are one branch
 MAX_ALTS = 4
 
+# P1 (D40 carry RCA, s28149 carry 3): reach.wrap maps the +-2 pi joints of an IK solution to [-pi, pi) separately for
+# the grasp (solve_all) and its approach pose (approach_ik); near +-pi they land a full turn apart. At run time the arm
+# reaches the grasp from the approach pose by local IK (seq_tour a_receive r1; B's +-y turn: Cartesian line at the
+# approach posture), so the grasp actually reached is continuous with q_app. Every grasp candidate's q_grasp is
+# therefore unwound to q_app (same posture, whole turns on J1/J3/J5/J7), and the compiled plan is checked for joint
+# continuity along A's run-time chain (continuity_violations): a violation is a compile failure.
+WRAP_JOINTS = (0, 2, 4, 6)                                        # the +-2 pi joints reach.wrap maps (J1, J3, J5, J7)
+CONTINUITY_TOL = 0.2                                              # rad, any joint: an op starts where A actually is
+
+
+def unwind_to(q, ref) -> np.ndarray:
+    """q with each +-2 pi joint moved by the whole turns that bring it nearest ref (the same posture; FK unchanged).
+    Joints that need no turn keep their exact value."""
+    q = np.array(q, float).copy()
+    for j in WRAP_JOINTS:
+        n = np.round((ref[j] - q[j]) / (2 * np.pi))
+        if n != 0:
+            q[j] = q[j] + 2 * np.pi * n
+    return q
+
+
+def _grasp_continuous_with_app(q_grasp, q_app):
+    """P1: q_grasp unwound to q_app (the grasp reached at run time from the approach pose), or None if that posture is
+    outside the +-2 pi joint limits."""
+    qg = unwind_to(q_grasp, q_app)
+    return qg if np.all(np.abs(qg[list(WRAP_JOINTS)]) < JLIM) else None
+
+
+def continuity_violations(ops: list, qA0, tol: float = CONTINUITY_TOL) -> list[dict]:
+    """P1 check on a compiled op list: every A motion starts within `tol` rad (every joint) of where A actually is.
+
+    A's run-time chain: start qA0 (G2's arm-A posture); a turn or a B receive leaves A's joints as they are (after a B
+    receive A retreats from them, and the next transit's retreat was planned from the plan's qA_start); an A receive's
+    transit starts at the retreat planned from qA_start (so qA_start must be A's posture), ends at q_app, and A then
+    reaches the grasp by local IK from q_app, i.e. at q_grasp unwound to q_app; a carry follows its joint waypoints and
+    ends at the last one. Checked: an A receive's qA_start and a carry's first waypoint against A's posture, and an A
+    receive's last transit waypoint against its q_app. Returns [] or one entry per violation."""
+    q = np.asarray(qA0, float)
+    out = []
+
+    def chk(i, kind, what, a, b):
+        dv = np.abs(np.asarray(a, float) - np.asarray(b, float))
+        if float(dv.max()) > tol:
+            out.append({"op": i, "kind": kind, "check": what, "joint": int(np.argmax(dv)) + 1,
+                        "dev_rad": float(dv.max())})
+
+    for i, o in enumerate(ops):
+        p = o.get("plan") or {}
+        c = p.get("chosen")
+        if o.get("op") == "a_receive" and c:
+            chk(i, "a_receive", "transit start posture (qA_start) vs A's posture", p["qA_start"], q)
+            chk(i, "a_receive", "transit end vs q_app", c["waypoints"][-1], c["q_app"])
+            q = unwind_to(c["q_grasp"], c["q_app"])
+        elif o.get("op") == "carry" and c:
+            chk(i, "carry", "carry waypoint 0 vs A's posture", c["waypoints"][0], q)
+            q = np.asarray(c["waypoints"][-1], float)
+    return out
+
+
+def continuity_fail(viol: list[dict], tol: float = CONTINUITY_TOL) -> dict | None:
+    """The compile failure for continuity_violations' result (the first violation), or None."""
+    if not viol:
+        return None
+    v = viol[0]
+    return {"step": None, "op": v["op"], "kind": "continuity",
+            "why": f"op {v['op']} ({v['kind']}): {v['check']} differ by {v['dev_rad']:.4f} rad on J{v['joint']} "
+                   f"(limit {tol} rad; P1)", "violations": viol}
+
 # P-188 G-1 c (D35 7528df2 §6): a carry branch whose minimum static robot-stand clearance along its path is below this
 # is rejected by Compiler.carry. Carries only; measured WITHOUT the finger-mesh hulls (visual-only in the simulation),
 # exactly as D35: D33 precheck.stand_sweep (D33 StandScene = D22 static scene + the simulation's dropped stand box; A
@@ -231,13 +299,15 @@ class Compiler:
                 q = TT.ik1(mA, dA, g["p"], g["R"], [np.array(self.sol["A"]["q"])])
                 if q is not None and np.max(np.abs(q - np.array(self.sol["A"]["q"]))) < 0.05:
                     app = RC.approach_ik(mA, dA, g["p"], g["R"], q)
-                    if app is not None:
-                        cands.append({"gid": gid, "q_grasp": q, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, q),
+                    qg = None if app is None else _grasp_continuous_with_app(q, app["q"])      # P1
+                    if qg is not None:
+                        cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, qg),
                                       "p": g["p"], "R": g["R"]})
             for s in RC.solve_all(mA, dA, g["p"], g["R"], [qret] + LY.SEEDS + self.seeds_A, keep=3):
                 app = RC.approach_ik(mA, dA, g["p"], g["R"], s["q"])
-                if app is not None:
-                    cands.append({"gid": gid, "q_grasp": s["q"], "q_app": app["q"], "margin_deg": s["margin_deg"],
+                qg = None if app is None else _grasp_continuous_with_app(s["q"], app["q"])     # P1
+                if qg is not None:
+                    cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mA, qg),
                                   "p": g["p"], "R": g["R"]})
         for c in list(cands):                       # the same grasp posture with the +-2 pi joints unwound
             sh = np.zeros(7)                        # towards A's present posture (tried after tour_plan's candidates)
@@ -436,8 +506,9 @@ class Compiler:
             pb, Rb = RC.to_base("B", p, g["R"], L)
             for s_ in RC.solve_all(mB, dB, pb, Rb, [self.q_pre, self.q2] + LY.SEEDS + self.seeds_B, keep=3):
                 app = RC.approach_ik(mB, dB, pb, Rb, s_["q"])
-                if app is not None:
-                    cands.append({"gid": gid, "q_grasp": s_["q"], "q_app": app["q"], "margin_deg": s_["margin_deg"],
+                qg = None if app is None else _grasp_continuous_with_app(s_["q"], app["q"])    # P1 (B: the turn
+                if qg is not None:                                                         # sweep checks this posture)
+                    cands.append({"gid": gid, "q_grasp": qg, "q_app": app["q"], "margin_deg": RC.margin_deg(mB, qg),
                                   "p": p, "R": g["R"]})
         results = []
         for c in cands:
@@ -514,6 +585,10 @@ class Compiler:
         if res is None:
             i, ops, fail = self._deep
             res = {"ops": ops, "fail": fail}
+        elif res["fail"] is None:                    # P1: A's run-time joint chain must be continuous (compile failure)
+            cf = continuity_fail(continuity_violations(res["ops"], qA))
+            if cf is not None:
+                res["fail"] = cf
         res["search"] = {"expansions": self._nodes, "dead_ends": len(self._memo)}
         res["carry_stand_gate_mm"] = self.stand_gate_mm      # P-188 G-1 c, recorded in every compiled plan
         return res
