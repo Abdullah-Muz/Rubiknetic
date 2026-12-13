@@ -54,7 +54,7 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | **1 — Cube physics** | Mechanically credible cubie simulation | Verified one-turn and cross-axis consecutive turns driven by external physical torque | **Passed for M7** (2026-11-26), with stated limitations |
 | **2 — Robot integration** | Two xArm7s, grippers, classical controllers | Contact-driven face turn with one arm stabilizing and the other turning | **Passed for M7** (2026-11-28): 128/128 scored trials, with stated limitations |
 | **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
-| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored development; pre-registration drafted, not in force; no scored result |
+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12), causes found and fixes in verification; second and last pilot round planned; pre-registration drafted, not in force; no scored result |
 | **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started (two unscored preparatory studies and a draft plan only) |
 | **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started |
 | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
@@ -84,7 +84,7 @@ A valid solve requires robot-actuated grippers to generate the contact forces/to
 - [Decision log](docs/DECISION_LOG.md).
 - [Phase-by-phase plans](phases/PHASE_0_RESEARCH.md).
 
-## Current status (2026-12-10)
+## Current status (2026-12-13)
 
 Everything below is **simulation only**. Nothing here establishes sim-to-real transfer.
 
@@ -146,9 +146,33 @@ G3 checklist.
   in a 10-tour fault pilot 8 passed and 2 failed (a carry motion touched the robot stand; one cube drop was missed).
   The motion was excluded and the drop rule fixed; the failed drop case passes on rerun. All of this is development
   evidence.
-- The G4 [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft (revision 2), not yet
-  reviewed, frozen or in force. Limits so far: only arm A holds for turns and only arm B turns (no turner/stabiliser
-  swap); no replanning.
+- **First pre-freeze pilot failed (2026-12-12, negative result kept).** Six unscored tours on fresh random
+  sequences (seeds 28145–28150): **2/6 passed**. What held: all 24 turns matched the independent cube-state oracle,
+  the per-handoff cube-pose check passed on all 60 handoffs, and a deliberate kill-and-resume of the runner worked.
+  What failed:
+  - **3 tours: false drop alarms.** In handoffs where arm A releases the cube from above, A's fingertips were still
+    dragging the cube when the drop check ran, so arm B's force sensor read near zero although B held the cube at
+    about 19 N per pad. Exact replays of the pilot tours (bit-identical to the records) confirmed it: A's sideways
+    pad force explains 104–105 % of the reading, and A stayed in contact about 0.5 s past the check point.
+  - **1 tour: cube thrown during a carry.** A planner bug: two stored arm postures differed by one full turn of a
+    wrist-side joint, so the carry spun that joint 360° at up to 7 m/s and flung the cube. About 13 % of compiled
+    plans contained such a mismatch.
+  - Neither cause is in the cube or contact physics.
+- **Fixes (implemented on development branches; verification runs in progress; not yet proven in a pilot):**
+  - planner: every arm motion must start where the previous one ended (0.2 rad tolerance), else the plan is rejected;
+  - executor: a start check before each carry, carry speed limits, and a new cube-loss check during carries;
+  - drop check: a reversed or rising force reading triggers a re-check 0.15 s later instead of a stop (fail-safe
+    stop after 0.6 s). Offline on 199 recorded releases: 0 false alarms in 193 normal releases (was 3), the same 5
+    of 6 recorded drops caught with unchanged delay. Known gap, shared with the old check: a "partial-load" drop in
+    which the released cube comes to rest on arm B's open lower finger is not detected; injected-drop tests are
+    designed for it;
+  - memory: two diagnostic logs trimmed; a regression run was bit-identical to the earlier runs.
+- **Next:** a second pre-freeze pilot on fresh seeds (28151–28160, up to two more for coverage of the geometry that
+  failed). It is the last of at most two pilot rounds the decision log allows before the pre-registration freeze.
+- The G4 [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft, not frozen or in force.
+  A revision-3 candidate has been drafted after one independent pre-review and one review round (both required
+  changes, now addressed in code on a development branch). Limits so far: only arm A holds for turns and only arm B
+  turns (no turner/stabiliser swap); no replanning.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
@@ -156,7 +180,10 @@ G3 checklist.
 [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) is a draft, not approved.
 
 **Not yet done:** any scored G4 run, camera-based state (Phase 5), complete solves (Phase 6) and the evaluation
-release (Phase 7). No autonomous cube solve is claimed.
+release (Phase 7). No autonomous cube solve is claimed. A
+[feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) from the first pilot's numbers shows why:
+a complete solve needs about 100 robot operations, and for an 80 % solve rate the per-operation failure rate
+would have to fall about 23-fold from that pilot's 5.2 %.
 
 ## License
 
