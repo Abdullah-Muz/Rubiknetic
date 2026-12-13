@@ -658,9 +658,14 @@ def d42_online_failures(rec: dict) -> list[str]:
     NOT_CHECKABLE); every executed A receive has its start guard; each decision agrees with its recorded values; a
     D42 stop reason has its registered state label and its decision in the record, and a fired carry rule stopped the
     tour at that carry."""
-    if not d42_record(rec):
-        return []
     cid = "8 thresholds"
+    if not d42_record(rec):
+        # P-197 (1): a scored record must carry the D42 fields (missing fails); smoke and earlier records are judged
+        # as before D42 (the D10 pilot records were written without them).
+        if rec.get("scored") is True:
+            return [_f(cid, "NOT_CHECKABLE: scored record without the D42 fields (carry_logs, online_rules "
+                            f"{'/'.join(D42_ONLINE_RULES)}); P-197 requires them")]
+        return []
     out = []
     orl = rec.get("online_rules") if isinstance(rec.get("online_rules"), dict) else {}
     for k, v in D42_ONLINE_RULES.items():

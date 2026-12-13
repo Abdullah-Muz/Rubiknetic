@@ -87,7 +87,7 @@ def make_exec(mutate=None, interrupt_seed=None):
             cls.started = True
             if trial["seed"] == interrupt_seed:
                 raise MemoryError("synthetic")
-            rec = H.clean_record(trial["seed"], trial["hold"])
+            rec = H.d42_record(trial["seed"], trial["hold"])     # the D42 executor's record (P-197: scored needs it)
             rec["plan"] = "/abs/repo/" + trial["plan"]               # seq_tour writes the absolute path it opened
             if trial["fault"] is not None:
                 rec["fault"] = {"id": trial["fault"], "op": trial["fault_op"], "op_kind": C.FAULT_OP_KIND[trial["fault"]]}

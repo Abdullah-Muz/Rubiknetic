@@ -1875,10 +1875,10 @@ def _crule(fired=None, dmax=0.5, tmax=3.0):
             "track_max_mm": tmax, "f_ref_N": [0.0, 0.0, 20.0]}
 
 
-def d42_record(seed: int = 33000) -> dict:
+def d42_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
     """clean_record as the D42 executor writes it: online_rules with the D42 settings, carry_logs with the start
     guard per carry, the carry rule in the C2_carry phase entry, the start guard in every A receive's handoff log."""
-    rec = clean_record(seed)
+    rec = clean_record(seed, hold, r)
     rec["online_rules"].update({"carry_loss": [2, 5.0, 10.0, 20], "start_guard_rad": 0.2, "a_empty_mm": 45.0})
     kinds = [o.split(":")[0] for o in rec["ops"]]
     cl, n = {}, 0
@@ -1906,6 +1906,23 @@ def test_d42_clean_record_passes_and_pre_d42_records_are_judged_as_before():
     _assert_pass(d42_record())
     rec = clean_record()
     assert not C.d42_record(rec) and C.d42_online_failures(rec) == []
+    _assert_pass(rec)
+    rec["scored"] = False                                  # a smoke record (D10 pilot) without the D42 fields: as before
+    assert C.d42_online_failures(rec) == []
+
+
+def test_d42_fields_are_required_in_scored_records():
+    """P-197 (1): a scored record without the D42 fields fails (NOT_CHECKABLE under "8 thresholds"); with them it
+    passes; smoke records are unaffected."""
+    rec = clean_record()
+    rec["scored"] = True
+    fails = C.d42_online_failures(rec)
+    assert len(fails) == 1 and "NOT_CHECKABLE" in fails[0] and "P-197" in fails[0], fails
+    res = _ev(rec)
+    assert not res["pass"] and any("P-197" in str(f) for f in res["failures"]), res["failures"]
+    rec = d42_record()
+    rec["scored"] = True
+    assert C.d42_online_failures(rec) == []
     _assert_pass(rec)
     # a pre-D42 record with a carry and no D42 field: nothing new is asked of it
     assert "carry" in [o.split(":")[0] for o in rec["ops"]]
