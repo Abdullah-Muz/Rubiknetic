@@ -427,6 +427,9 @@ REVIEWED_SUPPORT_SITES = {
     ("tests/test_d42_memory_fixes.py", "_exec_defs"): (
         "exec of single definitions parsed from SEQ / HANDOFF (constants: seq_tour.rca_log_off, handoff.TraceBlocks)",
         ("experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/handoff.py")),
+    ("tests/test_g4_criteria.py", "test_c2c_window_rule_matches_the_executor"): (
+        "exec of single definitions parsed from SEQ_SRC (seq_tour.a7d_window_decision and the A7D_ constants; P-198)",
+        ("experiments/D28_g4_planner/seq_tour.py",)),
 }
 
 

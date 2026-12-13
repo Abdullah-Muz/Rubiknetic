@@ -103,6 +103,21 @@ FAULTS = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", 
 FAULT, FAULT_OP = None, None
 R2_AP_MM, R2_N = 58.5, 2                             # P-181 R2 calibration (aa70b8c): clean roll window 54.62-56.92 mm
 A7D_WIN_S, A7D_MIN_N = 0.15, 0.11                    # P-182: clean min 0.216 N (n = 87), F5 max 0.013 N (n = 3)
+# P-198 (C2c, D43): a window that is reversed (mean < -A7D_MIN_N) or rising (least-squares slope > A7D_SLOPE_N_S) is
+# not a drop decision: the next A7D_WIN_S window is evaluated instead; still unresolved A7D_HORIZON_S after the
+# separation point -> drop (fail-safe). Window start and threshold unchanged (P-182 basis).
+A7D_SLOPE_N_S, A7D_HORIZON_S = 2.5, 0.6
+
+
+def a7d_window_decision(ts, fz):
+    """C2c decision of one closed A7d window (P-198): ("ok" | "drop" | "recheck", mean_N, slope_N_s)."""
+    m = float(np.mean(fz))
+    slope = float(np.polyfit(np.asarray(ts) - ts[0], fz, 1)[0]) if len(ts) >= 2 and ts[-1] > ts[0] else 0.0
+    if m >= A7D_MIN_N:
+        return "ok", m, slope
+    if m < -A7D_MIN_N or slope > A7D_SLOPE_N_S:
+        return "recheck", m, slope
+    return "drop", m, slope
 RETRY_MAX_TOUR = 3                                   # HD §3 recovery limits
 TF3_INSERTION = 0.025                                # G2-7 two_layer (trials.py: insertion_u 0.025)
 # D40 carry RCA (s28149 carry 3), P2 and P4 (approved; UNSCORED until registered)
@@ -288,7 +303,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     rec.update({"stop_mode": "robot signals (P-181 R1); oracle audit only",
                 "fault": None if FAULT is None else {"id": FAULT, "op": FAULT_OP, "op_kind": FAULTS[FAULT]},
                 "online_rules": {"A2/I1": SG.ACTIVE, "jam_stop": "two_arm FT_STOP / stall", "R2": [R2_AP_MM, R2_N],
-                                 "A7d": [A7D_WIN_S, A7D_MIN_N], "retry_max_tour": RETRY_MAX_TOUR,
+                                 "A7d": [A7D_WIN_S, A7D_MIN_N],
+                                 "A7d_c2c": [A7D_SLOPE_N_S, A7D_HORIZON_S], "retry_max_tour": RETRY_MAX_TOUR,
                                  "carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],
                                  "start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM}})
     if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
@@ -323,17 +339,30 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     a["sep_mm"] = (SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_vert_mm"] if s["padA_z"] > 0.7
                                    else SG.THRESHOLDS[SG.ACTIVE]["a7e_sep_ap_mm"])
                 if s["apA"] > a["sep_mm"]:
-                    a["t_sep"], a["fz"] = s["t"], []
+                    a["t_sep"], a["fz"], a["ts"], a["win_t0"], a["windows"] = s["t"], [], [], s["t"], []
             if a.get("t_sep") is not None:
-                if s["t"] < a["t_sep"] + A7D_WIN_S - 1e-9:
+                if s["t"] < a["win_t0"] + A7D_WIN_S - 1e-9:
                     a["fz"].append(float(s["f"][2] - h.mon.tare[2]))
-                else:
-                    a["mean_N"] = float(np.mean(a["fz"]))
-                    a["t_decision"] = s["t"]
-                    a["result"] = "drop" if a["mean_N"] < A7D_MIN_N else "ok"
-                    a.pop("fz")
-                    if a["result"] == "ok" and ctl["chain_watch"]:       # P-184 (b): A let go before B's check:
-                        watch_arm(a["k"], s["t"])                         # watch from this sample on, no gap
+                    a["ts"].append(float(s["t"]))
+                else:                                                    # a window closed: C2c (P-198)
+                    dec, m, slope = a7d_window_decision(a["ts"], a["fz"])
+                    lo, hi = SG.THRESHOLDS[SG.ACTIVE]["band"]["apB"]
+                    a["windows"].append({"t0": a["win_t0"], "t1": s["t"], "n": len(a["fz"]), "mean_N": m,
+                                         "slope_N_s": slope, "decision": dec,
+                                         "apB_mm": float(s["apB"]), "apB_in_band": bool(lo <= s["apB"] <= hi),
+                                         "A_act_force": float(d.actuator_force[arm.gA]),
+                                         "A_ctrl": float(d.ctrl[arm.gA])})        # logged, not acted on
+                    if dec == "recheck" and s["t"] >= a["t_sep"] + A7D_HORIZON_S - 1e-9:
+                        dec, a["failsafe"] = "drop", True                  # unresolved at the horizon
+                    if dec == "recheck":
+                        a["win_t0"], a["fz"], a["ts"] = s["t"], [], []
+                    else:
+                        a["mean_N"], a["slope_N_s"] = m, slope
+                        a["t_decision"] = s["t"]
+                        a["result"] = dec
+                        a.pop("fz"), a.pop("ts")
+                        if a["result"] == "ok" and ctl["chain_watch"]:   # P-184 (b): A let go before B's check:
+                            watch_arm(a["k"], s["t"])                     # watch from this sample on, no gap
         w = ctl["a7d_watch"]
         if w is not None and w.get("result") is None:                    # A7d watch (P-184 (b)): every 0.15 s window
             w["buf"].append((s["t"], float(s["f"][2] - h.mon.tare[2])))  # until B's A2/I1 check has passed
@@ -368,7 +397,12 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         a = ctl["a7d"]
         ctl["a7d"] = None
         if a is not None:
+            if a.get("result") is None and a.get("windows"):          # P-198: still re-checking when the release
+                a.update({"result": "drop", "failsafe": True,          # ends: unresolved -> drop (fail-safe)
+                          "mean_N": a["windows"][-1]["mean_N"], "slope_N_s": a["windows"][-1]["slope_N_s"],
+                          "t_decision": a["windows"][-1]["t1"]})
             a.pop("fz", None)
+            a.pop("ts", None)
             ctl["a7d_log"].append(a)
         return a
 

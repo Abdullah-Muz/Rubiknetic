@@ -1716,6 +1716,9 @@ CHECKED = {
     "CARRY_RULE": ([SEQ["CARRY_AP_N"], SEQ["CARRY_FT_N"], SEQ["CARRY_TRACK_MM"], SEQ["CARRY_FT_REF_N"]],
                    "seq_tour.py online_rules['carry_loss'] (D42 P4; P-195)"),
     "A7D_MIN_N": (SEQ["A7D_MIN_N"], "seq_tour.py"),
+    "A7D_SLOPE_N_S": (SEQ["A7D_SLOPE_N_S"], "seq_tour.py (C2c; P-198)"),
+    "A7D_HORIZON_S": (SEQ["A7D_HORIZON_S"], "seq_tour.py (C2c; P-198)"),
+    "A7D_C2C": ([SEQ["A7D_SLOPE_N_S"], SEQ["A7D_HORIZON_S"]], "seq_tour.py online_rules['A7d_c2c'] (P-198)"),
     "RETRY_MAX_TOUR": (SEQ["RETRY_MAX_TOUR"], "seq_tour.py"),
     "FAULT_OP_KIND": (SEQ["FAULTS"], "seq_tour.py"),
     "SIGNALS_ACTIVE": (SIG["ACTIVE"], "signals.py"),
@@ -1864,6 +1867,84 @@ def test_d42_online_rules_match_the_executor():
                                   "a_empty_mm": C.A_EMPTY_MM}
 
 
+def _c2c_win(t0, mean, slope, dec):
+    return {"t0": t0, "t1": round(t0 + 0.15, 6), "n": 30, "mean_N": mean, "slope_N_s": slope, "decision": dec,
+            "apB_mm": 55.5, "apB_in_band": True, "A_act_force": 0.0, "A_ctrl": 0.0}
+
+
+def _c2c_rec(windows, result, failsafe=None):
+    """d42_record with release k=1's A7d decision replaced by a C2c chain (in A7d_log and handoff_logs)."""
+    rec = d42_record()
+    a = {"k": 1, "result": result, "sep_mm": 57.0, "t_sep": windows[0]["t0"], "windows": windows,
+         "mean_N": windows[-1]["mean_N"], "slope_N_s": windows[-1]["slope_N_s"], "t_decision": windows[-1]["t1"]}
+    if failsafe is not None:
+        a["failsafe"] = failsafe
+    rec["A7d_log"] = [a if x.get("k") == 1 and x.get("mode") != "watch" else x for x in rec["A7d_log"]]
+    rec["handoff_logs"]["1"]["A7d"] = [dict(a)]
+    return rec
+
+
+def _c2c_8(rec):
+    return [f for f in C.thresholds_in_force(rec) if "A7d" in f]
+
+
+def test_c2c_window_rule_matches_the_executor():
+    """P-198: criteria's window rule equals seq_tour.a7d_window_decision on a grid of means and slopes."""
+    ns = {"np": np}
+    tree = ast.parse(SEQ_SRC)
+    keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "a7d_window_decision"
+            or isinstance(n, ast.Assign) and any(isinstance(t, ast.Tuple) and any(getattr(e, "id", "").startswith(
+                "A7D_") for e in t.elts) for t in n.targets)]
+    exec(compile(ast.Module(body=keep, type_ignores=[]), "seq_tour", "exec"), ns)
+    ts = [0.005 * i for i in range(30)]
+    for mean in (-0.65, -0.12, -0.11, -0.05, 0.0, 0.064, 0.109, 0.11, 0.5):
+        for slope in (-3.0, 0.0, 2.4, 2.6, 10.6):
+            fz = [mean + slope * (t - 0.0725) for t in ts]
+            got, m, sl = ns["a7d_window_decision"](ts, fz)
+            assert got == C.a7d_c2c_window_decision(m, sl), (mean, slope, got)
+
+
+def test_c2c_chains_pass_and_inconsistent_chains_fail():
+    t = 10.0
+    ok2 = [_c2c_win(t, -0.64, 10.6, "recheck"), _c2c_win(t + 0.15, 0.4, 0.2, "ok")]     # the D10 false-alarm shape
+    assert _c2c_8(_c2c_rec(ok2, "ok")) == []
+    drop1 = [_c2c_win(t, 0.01, 0.0, "drop")]
+    assert _c2c_8(_c2c_rec(drop1, "drop")) == []
+    fs = [_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck") for i in range(4)]             # unresolved at 0.6 s
+    assert _c2c_8(_c2c_rec(fs, "drop", failsafe=True)) == []
+    bad = [
+        (_c2c_rec([_c2c_win(t, 0.01, 0.0, "recheck")], "drop", failsafe=True), "decision recheck"),  # wrong decision
+        (_c2c_rec(ok2, "drop"), "result drop"),                                                     # result != last
+        (_c2c_rec(fs, "drop"), "last window re-check"),                                             # no failsafe flag
+        (_c2c_rec([_c2c_win(t, -0.64, 10.6, "recheck"), _c2c_win(t + 0.2, 0.4, 0.2, "ok")], "ok"), "starts at"),
+        (_c2c_rec([_c2c_win(t, 0.4, 0.2, "ok"), _c2c_win(t + 0.15, 0.4, 0.2, "ok")], "ok"), "a later window"),
+        (_c2c_rec(fs + [_c2c_win(t + 0.6, -0.5, 5.0, "recheck"), _c2c_win(t + 0.75, -0.5, 5.0, "recheck")], "drop",
+                  failsafe=True), "horizon"),
+    ]
+    for rec, needle in bad:
+        f = _c2c_8(rec)
+        assert any(needle in x for x in f), (needle, f)
+    rec = _c2c_rec(ok2, "ok")
+    del rec["handoff_logs"]["1"]["A7d"][0]["windows"]
+    rec["A7d_log"] = [x for x in rec["A7d_log"] if x.get("k") != 1]
+    assert any("C2c windows not recorded" in x for x in _c2c_8(rec))
+
+
+def test_c2c_settings_required_in_scored_records_only():
+    rec = d42_record()
+    rec["scored"] = True
+    _assert_pass(rec)
+    del rec["online_rules"]["A7d_c2c"]
+    for a in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
+        a.pop("windows", None)
+    assert any("A7d_c2c" in x for x in C.thresholds_in_force(rec))
+    rec["scored"] = False                                   # smoke (the D10 pilot): V0 records judged as before
+    assert not any("A7d" in x for x in C.thresholds_in_force(rec))
+    rec = d42_record()
+    rec["online_rules"]["A7d_c2c"] = [2.0, 0.6]
+    assert any("online_rules[A7d_c2c]" in x for x in C.thresholds_in_force(rec))
+
+
 def _guard(dev=0.05, shift=None):
     sh = shift or [0.0] * 7
     return {"shift_rad": sh, "shifted": any(x != 0 for x in sh), "start_dev_rad": dev, "joint": 3,
@@ -1890,6 +1971,10 @@ def d42_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
             rec["phases"][f"C2_carry{sfx}"]["carry_rule"] = _crule()
             rec["phases"][f"C2_carry{sfx}"]["slowed_segments"] = []
     rec["carry_logs"] = cl
+    rec["online_rules"]["A7d_c2c"] = [2.5, 0.6]             # P-198: the executor records the C2c settings
+    for a in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
+        if a.get("mode") != "watch" and a.get("t_sep") is not None:
+            a["windows"] = [_c2c_win(a["t_sep"], a["mean_N"], 0.1, "ok" if a["mean_N"] >= 0.11 else "drop")]
     hn = C.handoff_numbers(rec)
     for i, kd in enumerate(kinds):
         if kd == "a_receive":

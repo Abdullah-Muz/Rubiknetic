@@ -154,6 +154,9 @@ A7D_WIN_S = 0.15                       # B's mean tared vertical load over 0.15 
 A7D_MIN_N = 0.11                       # < 0.11 N -> drop
 A7D_SEP_MM = 57.0                      # A's pad separation aperture
 A7D_SEP_VERT_MM = 58.5                 # ... when A's pad axis is vertical
+A7D_SLOPE_N_S = 2.5                    # P-198 C2c: rising window (least-squares slope above this) -> re-check
+A7D_HORIZON_S = 0.6                    # P-198 C2c: still unresolved this long after t_sep -> drop (fail-safe)
+A7D_C2C = [A7D_SLOPE_N_S, A7D_HORIZON_S]   # seq_tour online_rules["A7d_c2c"]
 TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; judged from the last-contact time (P-185 (2); §5.5 TF5-latency)
 TF5_CONTACT_N = 0.05                   # last contact: every fingertip force < 0.05 N ...
 TF5_CONTACT_GONE_S = 0.1               # ... for 0.1 s (P-185 (2); analyze_faults CONTACT_N, CONTACT_GONE_S)
@@ -544,6 +547,10 @@ def thresholds_in_force(rec: dict) -> list[str]:
     else:
         want = {"A2/I1": SIGNALS_ACTIVE, "R2": [R2_AP_MM, R2_N], "A7d": [A7D_WIN_S, A7D_MIN_N],
                 "retry_max_tour": RETRY_MAX_TOUR}
+        if "A7d_c2c" in orl:                                  # P-198: the C2c executor records its settings
+            want["A7d_c2c"] = A7D_C2C
+        elif rec.get("scored") is True:                       # P-198 (as P-197 (1)): a scored record without them fails
+            out.append(_f(cid, f"NOT_CHECKABLE: scored record without online_rules[A7d_c2c] (P-198 C2c, {A7D_C2C})"))
         for k, v in want.items():
             got = orl.get(k)
             if (list(got) if isinstance(got, (list, tuple)) else got) != v:
@@ -573,10 +580,13 @@ def thresholds_in_force(rec: dict) -> list[str]:
                 out.append(_f(cid, f"A7d watch k={a.get('k')}: result {res}, min_mean_N {m} vs {A7D_MIN_N}"))
             continue
         m, ts, td, sep = a.get("mean_N"), a.get("t_sep"), a.get("t_decision"), a.get("sep_mm")
-        if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
-            out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
         if sep not in (A7D_SEP_MM, A7D_SEP_VERT_MM):
             out.append(_f(cid, f"A7d k={a.get('k')}: separation aperture {sep} not {A7D_SEP_MM}/{A7D_SEP_VERT_MM}"))
+        if "windows" in a or isinstance(orl, dict) and "A7d_c2c" in orl:   # P-198 C2c decision chain
+            out += _a7d_c2c_failures(a, cid)
+            continue
+        if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
+            out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
         if not (_num(ts) and _num(td)) or abs(td - ts - A7D_WIN_S) > SIM_DT_S:
             out.append(_f(cid, f"A7d k={a.get('k')}: window t_decision - t_sep = "
                                f"{(td - ts) if _num(ts) and _num(td) else None} != {A7D_WIN_S} s"))
@@ -591,6 +601,59 @@ def thresholds_in_force(rec: dict) -> list[str]:
             if not ((_num(tau) and abs(tau) > JAM_FT_STOP_NM) or (_num(lag) and lag > JAM_STALL_LAG_DEG)):
                 out.append(_f(cid, f"jam_stop at {tag}: tau_z {tau} / lag {lag} below {JAM_FT_STOP_NM} N m / "
                                    f"{JAM_STALL_LAG_DEG} deg"))
+    return out
+
+
+def a7d_c2c_window_decision(mean_n: float, slope_n_s: float) -> str:
+    """P-198 C2c decision of one closed 0.15 s window: "ok" | "recheck" (reversed or rising) | "drop"."""
+    if mean_n >= A7D_MIN_N:
+        return "ok"
+    if mean_n < -A7D_MIN_N or slope_n_s > A7D_SLOPE_N_S:
+        return "recheck"
+    return "drop"
+
+
+def _a7d_c2c_failures(a: dict, cid: str) -> list[str]:
+    """§8 consistency of one C2c release decision (P-198; seq_tour `windows`): the first window starts at t_sep, windows
+    are contiguous and A7D_WIN_S long; each window's decision follows its recorded mean and slope; every window before
+    the last is a re-check; the result is the last window's decision, or drop by the fail-safe (re-check at or after
+    t_sep + A7D_HORIZON_S, or at the end of the release); t_decision and mean_N are the last window's."""
+    k, res, ts, td = a.get("k"), a.get("result"), a.get("t_sep"), a.get("t_decision")
+    ws = a.get("windows")
+    if res is None and ts is None:
+        return []                                          # no separation seen in the release: nothing decided
+    if not isinstance(ws, list) or not ws or not all(isinstance(w, dict) for w in ws):
+        return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: C2c windows not recorded")]
+    out = []
+    if not _num(ts) or not _num(ws[0].get("t0")) or abs(ws[0]["t0"] - ts) > SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: first window starts at {ws[0].get('t0')}, not t_sep {ts}"))
+    for i, w in enumerate(ws):
+        t0, t1, m, sl, dec = w.get("t0"), w.get("t1"), w.get("mean_N"), w.get("slope_N_s"), w.get("decision")
+        if not all(_num(x) for x in (t0, t1, m, sl)):
+            out.append(_f(cid, f"NOT_CHECKABLE: A7d k={k} window {i}: t0/t1/mean_N/slope_N_s not all recorded"))
+            continue
+        if abs(t1 - t0 - A7D_WIN_S) > SIM_DT_S:
+            out.append(_f(cid, f"A7d k={k} window {i}: length {t1 - t0} != {A7D_WIN_S} s"))
+        if i and _num(ws[i - 1].get("t1")) and abs(t0 - ws[i - 1]["t1"]) > SIM_DT_S:
+            out.append(_f(cid, f"A7d k={k} window {i}: starts at {t0}, previous ended at {ws[i - 1]['t1']}"))
+        if dec != a7d_c2c_window_decision(m, sl):
+            out.append(_f(cid, f"A7d k={k} window {i}: decision {dec} but mean {m} N / slope {sl} N/s "
+                               f"(C2c: ok >= {A7D_MIN_N}, re-check < -{A7D_MIN_N} or slope > {A7D_SLOPE_N_S})"))
+        if i < len(ws) - 1 and dec != "recheck":
+            out.append(_f(cid, f"A7d k={k} window {i}: decision {dec} but a later window follows"))
+    last = ws[-1]
+    if last.get("decision") == "recheck":
+        if not (res == "drop" and a.get("failsafe") is True):
+            out.append(_f(cid, f"A7d k={k}: last window re-check but result {res} (failsafe {a.get('failsafe')})"))
+    elif res != last.get("decision") or a.get("failsafe"):
+        out.append(_f(cid, f"A7d k={k}: result {res} but last window {last.get('decision')} "
+                           f"(failsafe {a.get('failsafe')})"))
+    if _num(ts) and _num(last.get("t0")) and last["t0"] > ts + A7D_HORIZON_S + SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: a window starts after the {A7D_HORIZON_S} s horizon"))
+    if not _num(td) or not _num(last.get("t1")) or abs(td - last["t1"]) > SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: t_decision {td} != last window end {last.get('t1')}"))
+    if a.get("mean_N") != last.get("mean_N"):
+        out.append(_f(cid, f"A7d k={k}: mean_N {a.get('mean_N')} != last window mean {last.get('mean_N')}"))
     return out
 
 
