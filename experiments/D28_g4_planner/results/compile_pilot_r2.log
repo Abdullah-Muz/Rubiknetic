@@ -1,0 +1,13 @@
+1 U B2 U R' B R ok  (14, 6) 472.0
+2 R' U2 R' F' L2 R' ok  (18, 6) 652.7
+0 D2 F' R' F' D2 B2 ok  (20, 6) 862.6
+3 R2 L2 U D F D2 ok  (16, 5) 560.2
+4 U' B2 D U2 R2 D' ok  (12, 4) 424.5
+5 U' R' F2 U R' U2 ok  (14, 5) 499.4
+6 F' L' B' L2 U L2 ok  (14, 6) 786.1
+7 R' L D2 L' U R' ok  (18, 6) 766.8
+8 L D2 U F U' F2 ok  (16, 5) 885.3
+10 R2 F' U D2 B2 F ok  (16, 3) 631.2
+9 L' D2 R2 F D F ok  (18, 4) 767.4
+11 B U2 R2 U2 R' B' ok  (16, 8) 619.9
+COMPILED_OK 12 / 12 {} 2872.3 s

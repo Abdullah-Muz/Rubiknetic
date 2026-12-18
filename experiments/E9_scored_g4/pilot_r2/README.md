@@ -211,3 +211,15 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
 - `make_trials.py` — trial-list builder (tested: reproduces `pilot_d10/trials.json`).
 - `check_plans.py` — static plan gate and E_z/handoff counts (tested on D10, D39 and D42 plans).
 - `run_pilot.sh` — launcher (syntax-checked; tested only for its refusal without `trials.json`).
+
+## Status 2026-12-18 (supersedes "not authorised" / "nothing committed" above)
+
+- Authorised by P-196, counting rule and failure path by P-199; preconditions met: carry fixes (P-195), memory fixes
+  (P-194) and C2c (P-198) merged into main (`6b520cf`, tests fixed `aea37cc`).
+- Compiled 528151-528162 on 2026-12-18: 12/12 ok (`results/compile_pilot_r2_k8x568.json`, log
+  `results/compile_pilot_r2.log`), compiler at `aea37cc`+.
+- `check_plans.py` on all 12: 0 failing (`plan_check.json`).
+- P-196 E_z rule: seeds 28151-28160 contain 21 E_z A-to-B releases (>= 15), so 28161/28162 are **not** added; their
+  plans stay committed, unused. Pilot of record = PR2, 10 tours, parity holds (odd straddle, even c1).
+- `trials.json` built with `make_trials.py --seeds 28151-28160 --exp PR2 --hold-rule parity`; `run.py smoke --dry-run`
+  exit 0. Planner wall-time model for the 10 tours: about 30 h.
