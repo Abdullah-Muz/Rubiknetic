@@ -49,6 +49,55 @@ folder. Bytecode writing is off before any import. Every git call, including the
 (integrity's frozen-code check), uses `git --no-optional-locks`, so `git status` never rewrites the index of the tree
 the pilot runs from. Nothing in the tool imports MuJoCo: the dry run of 2026-12-12 ran with `import mujoco` blocked.
 
+## Round-2 pilot (PR2) and other non-D10 runs (branch `g4-pr2-report`, 2026-12-18)
+
+For a runner folder whose manifest label is not `D10` (the round-2 pilot of record `PR2`, P-196/P-199) the report
+takes the label, trial count, seeds and holds from the run's manifest (`pilot` key) instead of D10 constants, and adds
+**section h** (`h_round2`, code in `round2.py`). The D10 report is unchanged: same keys, same wording, no `pilot` key
+and no section h (tested against the committed `results/d10_pilot_final.json`).
+
+What changes for a non-D10 run (labels only, except section h):
+- `decisions.pilot_closure.rule`, `status.pilot_closure.rule`, the D8 `consequence` and the rank-8 rule text name the
+  run's label and size (e.g. "the PR2 pilot ... (10 records ...)");
+- section a's verdict note names the run commit and label (not "P-183 D10 pilot code");
+- section d: `highlight.planned_uses_D33` is counted from the run's own plans (key name kept for the fill helper; the
+  gated round-2 plans have none), plus `n_records_joined`;
+- section f: ledger source `<label>_pilot` (e.g. `PR2_pilot`) instead of `D10_pilot`;
+- section c: `scored_thresholds.min_free_mem_gb` adds the P-193 recorded value (2.0 GB) and a note that its
+  re-derivation from this pilot is open (candidate §9.2).
+
+Section h (UNSCORED; per-tour facts from the records; the per-op attribution and the bounds are report definitions,
+`INFERENCE`):
+- per tour: ops completed / planned, handoffs, SAFE_STOP reason, op index, op kind and state; pass and D8 gate from
+  section a; **C2c** (P-198) per release: windows, re-check (windows > 1), outcome (ok in the first window / ok after n
+  windows / drop / fail-safe drop / no separation seen), time from separation to decision, E_z or not (E_z = an A->B
+  handoff whose A grasp is `n+z`, the `check_plans.py` rule, mapped to the record's handoff number k); A7d watch
+  entries; **P2/P4** (P-195): start-guard shifts (carry and A transit) and stops, carry-rule fires, "A empty" stops,
+  slowed segments, carry margins (A aperture min/max against the 55.01-56.51 mm band, B F/T change max, B tracking
+  max); `missed_detections` (turn / carry); **memory**: `peak_rss_mb`, P, the P-186 (2) rule value and whether it stays
+  within the recorded 2.0 GB (P <= 1365.3 MB), free memory at start against the run's `min_free_mem_gb`, `mem_wait`;
+  wall and simulated time; E_z planned, reached and executed;
+- `counting`: the P-199 (1) rule quoted; figures for **all** tours that ran and for the **core** 28151-28160
+  (`core_equals_all` when no top-up seed ran); per-op failure table (b_receive, a_receive, handoff, turn, carry, all:
+  attempted, failed = the op a tour stopped at, exact two-sided 95 % Clopper-Pearson bounds); tour failure bound;
+  stop reasons; C2c and carry totals;
+- `kill_resume_check`: start 1 exit 3, exactly one record written by start 1 and no RECORD line for it (D36 finding 2),
+  start 2 reconciled exactly that record, not re-run, ledger SHA and orphan SHA equal, todo line "N-1 of N", one
+  resume only, start 2 exit 0; each PASS / FAIL / PENDING (not observable yet); the launcher's `kill_resume 1|0` line
+  is read from `logs/HEAD_at_launch.txt`;
+- `comparison_d10`: D10 computed from its committed records with the same functions (its pass counts and smoke verdict
+  as recorded in `d10_pilot_final.json`, not re-judged, P-193 (a)) beside this pilot;
+- `fill_c2c_d42_fires`: a suggested text for the candidate's hand-filled `FILL: c2c_d42_fires` marker (the fill helper
+  prints it; it never writes a FILL marker).
+
+New options: `--out-dir DIR` (a folder inside `experiments/D36_pilot_report/`; outputs are still refused inside the
+input folder, `pilot_d10/` and `pilot_r2/`), `--robot-xml FILE` (section e's robot MJCF when the git-ignored default
+is absent, e.g. in a worktree: the main tree's `third_party_cad/robot/generated/xarm7_g2_1305+.xml`, read as text),
+`--d10-reference DIR`. Tests: `test_pr2_report.py` (PR2-shaped runner folder made by `run.py`'s own `execute()` from
+the real C2c record `experiments/D46_c2c_check/s28148/tour_28148_straddle.json` and three edited copies with a P4
+carry-loss stop, an A7d fail-safe drop and a P2 start-guard stop; kill after record 1 and resume). The after-pilot
+commands are in `PR2_RUNBOOK.md`.
+
 ## What each section calls
 
 Every module below is imported read-only. Nothing is modified.
