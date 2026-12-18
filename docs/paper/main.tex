@@ -113,8 +113,21 @@ model (two independent implementations, 59 tests), so that the physical model is
 % ---------------------------------------------------------------------------------------------------------
 \section{The Two-Arm System}\label{sec:twoarm}
 
-\textbf{Scene.} Two xArm7 models face each other on one table, \SI{1.0}{m} apart. The cube, with a free \SI{1.7}{g}
-core held only by the cubies, sits between them with its U face toward arm~B.
+\textbf{Scene.} Two xArm7 models face each other on one table, \SI{1.0}{m} apart (Fig.~\ref{fig:scene}). The cube, with
+a free \SI{1.7}{g} core held only by the cubies, sits between them with its U face toward arm~B.
+
+% FIGURE-SCENE (inserted by docs/paper/figs; see render_scene.py)
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.585\columnwidth]{figs/fig_scene.png}\hfill
+\includegraphics[width=0.405\columnwidth]{figs/fig_scene_closeup.png}
+\caption[The two-arm scene]{The two-arm scene in MuJoCo. Left: arm~A holds the D and E layers; arm~B, with the wrist
+force/torque sensor, has its fingertips on the U layer. Right: close-up of the cube and fingertips (stickers are visual
+only; the post below the cube is the start stand, lowered). The image is posed kinematically, with no simulation step, from the grasp-pose joint angles stored in a scored
+record (\path{experiments/E8_scored_g2/results/G2-2/U_s30100.json}) and both grippers at the \SI{57}{mm} cube width;
+it illustrates the nominal grasp, not a frame of a simulated trial.}
+\label{fig:scene}
+\end{figure}
 
 \textbf{Grippers.} Both arms carry parallel-jaw grippers closing at \SI{20}{N}. Arm~A holds the D and E layers with one
 flat $30\times30\times4$\,mm pad per finger; arm~B grips the U layer with $25\times14\times4$\,mm fingertips. Pad friction
@@ -161,7 +174,7 @@ five, followed by two optional rounds.
 
 Turning in this stage used a fixture: two pads clamp a layer and a torque-limited actuator (clipped at
 \SI{1}{N.m}) rotates them. The scored run used seeds never simulated before. \textbf{Verdict: 204/204 trials passed}
-(Table~\ref{tab:g1}); energy and impulse accounting held on all 1{,}376 moves, the \SI{60}{s} rests showed no slip
+(Table~\ref{tab:g1}, Fig.~\ref{fig:margins}); energy and impulse accounting held on all 1{,}376 moves, the \SI{60}{s} rests showed no slip
 events, and there were no integrity violations.
 
 \begin{table}[t]
@@ -197,6 +210,19 @@ Turning torque & \SI{0.191}{N.m} & clip \SI{1.0}{N.m} \\
 \end{tabular}
 \end{table}
 
+% FIGURE-MARGINS (inserted by docs/paper/figs; see make_figs.py)
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_margins.pdf}
+\caption[Worst-case margins, G1 and G2]{Worst case over the scored trials as a percentage of the pre-registered limit,
+for the quantities of Tables~\ref{tab:g1} and~\ref{tab:g2}. Hatched: the limit is a mechanism threshold (G1 fixture
+torque clip, G2 guard stop) rather than a tolerance. Not shown: the G2 causality gap (judged $>0$), steps without
+magnet force (0), and the jam stops ($43.6^\circ$ is 87\,\% of the window's $50^\circ$ upper bound). Sources:
+G1, \path{experiments/E7_scored_m7/G1_REPORT_M7.md}; G2, \path{experiments/E8_scored_g2/verdict.json} with limits from
+\path{G2_REPORT.md}.}
+\label{fig:margins}
+\end{figure}
+
 \textbf{What the magnets and solver settings do.} Without magnets, long sequences fail (half turns 11/22, sequences 22/40,
 snap-back 8/20). At a \SI{0.1}{mm} piece gap one sequence failed, and at a \SI{0.75}{ms} timestep both tested sequences
 failed on penetration: the model must run at $\leq\SI{0.5}{ms}$. Without NoSlip, unjudged warm-up rests exceeded the
@@ -211,7 +237,8 @@ of that while turning.
 
 The scored run executed once without interruption, 138 records in \SI{11519}{s} on eight workers.
 \textbf{Verdict: 128/128 scored trials passed} (Table~\ref{tab:g2}). The 100 turn trials comprised 20 each of U, U$'$
-and U2, 20 five-move sequences and 20 ten-move random U-family sequences: 360 moves with no guard stops. With 0 failures
+and U2, 20 five-move sequences and 20 ten-move random U-family sequences: 360 moves with no guard stops; the largest wrist torque any move reached was
+about half the guard's stop level (Fig.~\ref{fig:g2moves}). With 0 failures
 in 100 trials, the exact one-sided 95\,\% upper bound on the per-trial failure rate is 3.0\,\% (Clopper--Pearson).
 All eight scored negative cases were detected, including both forced jams, which the guard stopped at $43.6^\circ$ and
 $40.8^\circ$ inside the registered 20--$50^\circ$ window.
@@ -250,8 +277,22 @@ Steps without magnet force & 0 & 0 \\
 \end{tabular}
 \end{table}
 
+% FIGURE-G2MOVES (inserted by docs/paper/figs; see make_figs.py)
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_g2_moves.pdf}
+\caption[Per-move wrist torque and turn error, scored G2 turns]{Per-move maximum of the wrist torque $|\tau_z|$ as the
+guard reads it (top; noisy \SI{200}{Hz} samples) and turn error (bottom) for all 360 moves of the 100 scored G2 turn
+trials, in battery order. Dashed: the \SI{1.0}{N.m} guard stop and the $\pm2^\circ$ limit. The scored records store
+per-move maxima, not per-step time series, so no within-turn time series of a scored trial exists; values are from
+\path{experiments/E8_scored_g2/results/G2-{2,3,4}/*.json}, and their maxima equal those in the run's
+\path{verdict.json}.}
+\label{fig:g2moves}
+\end{figure}
+
 \textbf{Margins.} The closest judged margin was the jam stop at 87\,\% of the window's upper bound; every other judged
-quantity stayed at or below 63\,\% of its limit. The pre-registration had named the three tightest margins in advance.
+quantity stayed at or below 63\,\% of its limit (Fig.~\ref{fig:margins}). The pre-registration had named the three
+tightest margins in advance.
 
 \textbf{Cost.} The two-arm scene ran at about 0.04$\times$ real time per process. NoSlip accounts for about 80\,\% of
 each step and the magnets for 16--20\,\%; because NoSlip is part of the validated mechanism, it is not dropped for
