@@ -170,7 +170,7 @@ layout, never from measured cube state. This torque-level control is an abstract
 position or velocity set-points.
 
 \textbf{Sequence.} The cube starts on a stand; arm~A closes on it and the stand drops away. For each move, arm~B closes on
-the U layer, rolls it by $-90^\circ$ (U), $+90^\circ$ (U$'$) or $180^\circ$ (U2), holds, opens, and rolls back with the
+the U layer, rolls it by $-90^\circ$ (U), $+90^\circ$ (U$'$) or $-180^\circ$ (U2), holds, opens, and rolls back with the
 gripper open.
 
 \textbf{Guard.} A modelled six-axis force/torque sensor between arm~B's flange and gripper is sampled at \SI{200}{Hz}
@@ -361,11 +361,13 @@ saw privileged simulator state.
 Two single-seed, 50{,}000-step pilots were evaluated against B0 on the same 33 starts, paired by seed. Pilot~1 reached
 7/33 and fixed none of B0's failures (exact McNemar $p=1.5\times10^{-5}$ against B0), adding failure modes B0 never showed.
 After fixing a reward wrap bug, reducing exploration noise and protecting the release phase, pilot~2 reached 22/33,
-again fixing none of B0's failures ($p=0.5$); three of its four intermediate checkpoints were clearly worse than B0.
+again fixing none of B0's failures ($p=0.5$); all four of its intermediate checkpoints scored below B0 (11--18 of 33,
+each $p\leq0.031$).
 
 A root-cause analysis then showed why. Every B0 failure is excess rotation of the held block in arm~A's grip, and is set
-at the start by the grasp, outside what an arm-B set-point residual can observe or move. An oracle check on fresh seeds
-failed its own gate, so no oracle evaluation was run. We therefore closed this stage as a neutral comparison: it is a
+at the start by the grasp, outside what an arm-B set-point residual can observe or move. A planned oracle test, on a stiffer
+held-block variant under a separate stress distribution, failed its pre-registered entry gate twice on fresh seeds (at
+\SI{80}{N} and \SI{57}{N} push forces), so no oracle evaluation was run. We therefore closed this stage as a neutral comparison: it is a
 negative result for this residual on this task, not for learning on the cube in general. Both pilots were unscored and
 used one training seed each.
 
