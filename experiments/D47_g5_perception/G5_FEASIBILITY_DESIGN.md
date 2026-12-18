@@ -128,9 +128,10 @@ the current `mjData` by the camera service (plan draft §4), never by moving the
   centre, duplicated cubie, unknown facelet.
 - `INFERENCE`: legality is used twice: inside the estimator (completion) and as the independent check of any reported
   state. The completion uses the same validator, so for G5 item 3 ("independent legality validation") the
-  **verdict-side** check should be a second call by the audit/verdict code on the reported string, and its converter
-  should be reviewed against D27's separately written `legality.py` (two implementations agreeing on random and
-  illegal states). Legality is not correctness: a legal misread is possible and only margins, identifiability and
+  **verdict-side** check should be a second call by the audit/verdict code on the reported string, through a
+  separately written converter. `FACT` (DEV): the new validator and D27's separately written `legality.py` agree on
+  1,800 cases (300 reachable scrambles, each also twisted, flipped, edge-swapped, corner-mirrored and recoloured),
+  0 disagreements (`crosscheck_legality.py`). Legality is not correctness: a legal misread is possible and only margins, identifiability and
   agreement with the propagated belief guard against it.
 
 ### 4.3 Confidence / UNKNOWN contract (`PROPOSAL`)

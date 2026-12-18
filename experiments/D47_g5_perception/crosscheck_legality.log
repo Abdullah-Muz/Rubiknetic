@@ -1,0 +1,8 @@
+case: legal by A / total (B agrees unless listed)
+  scramble   300/300
+  twist      0/300
+  flip       0/300
+  edge_swap  0/300
+  mirror     0/300
+  recolour   0/300
+disagreements: 0 []

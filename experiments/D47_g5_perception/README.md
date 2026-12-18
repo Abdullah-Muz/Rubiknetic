@@ -15,6 +15,7 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `out/timing.json` | Render time per image, memory, renderer camera check, projection-vs-segmentation check, image hash |
 | `results.json`, `results_variants.json`, `evaluate.log` | Development results (default estimator; pose-refinement variants) |
 | `view_faces.py`, `view_faces.json` | Which camera's sample gate accepts which world-facing face (estimator inputs only) |
+| `crosscheck_legality.py`, `.log` | The new facelet validator vs D27's separately written `legality.py`: 300 reachable scrambles + 5 illegal variants each (1,800 cases), **0 disagreements** (logic-only scramble draws, no simulation) |
 | `png/` | 9 example renders |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
@@ -122,7 +123,8 @@ Changes made after looking at the probe images (development history, so that nob
   design colours the estimator uses as priors.
 - Wrist mounts are an arbitrary first guess (offset, no cable/mount geometry, free-camera model has no roll).
 - The facelet → cube conversion in `perception/facelets.py` is new code; its tests compare against `cube_logic` on 40
-  scrambles and 6 illegal patterns; it is not yet reviewed.
+  scrambles and 6 illegal patterns, and it agrees with D27's separate implementation on 1,800 cases; not yet
+  reviewed.
 
 Reproduce (WSL, worktree root; one MuJoCo process, ~70 s, ~1 GB):
 ```
