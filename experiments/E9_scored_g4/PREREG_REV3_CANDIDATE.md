@@ -1620,6 +1620,9 @@ any round-2 record; §0.12, §0.17):**
   - **D45 stage 0** (P-198): approval of machine time and the `inject.py` wrapper; what a D45 result changes if C2c
     misses or delays injected E_z drops (P-198 records no consequence; under P-199 (2) any change to §8 after the
     pilot of record voids it).
+  - **Scope of P-199 (2) for non-controller code** (O-9): whether runner, integrity, selfcheck and freeze-tool
+    changes (neither controller paths nor plainly "scoring/report") may follow a passing round 2 under the
+    controller zero-diff and a bitwise regression, as P-187 N-R3-6 a suggests.
 - **Pilot-derived values** (not decisions): the D8 outcome (§5.3) from the pilot of record's D36 report. A
   NOT_CHECKABLE or FAIL goes back as P-186 (4) says (stated for D10; `INFERENCE` for the pilot of record); an
   `INCOMPLETE` pilot goes back to the user under P-188 O-2. The scored `min_free_mem_gb` is set (2.0 GB, P-193).
