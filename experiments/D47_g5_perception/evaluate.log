@@ -1,0 +1,66 @@
+variant refine_pose_6dof               rig3         cover 0.480 acc 0.9846 wrong 4 reported 0 correct 0 confident-wrong 0
+variant refine_pose_6dof               rig3+low     cover 0.704 acc 0.9895 wrong 4 reported 0 correct 0 confident-wrong 0
+variant refine_pose_6dof               rig3+wrist   cover 0.617 acc 0.988 wrong 4 reported 0 correct 0 confident-wrong 0
+variant refine_pose_6dof               wrist_only   cover 0.289 acc 1.0 wrong 0 reported 0 correct 0 confident-wrong 0
+variant refine_pose_6dof               all6         cover 0.765 acc 0.9976 wrong 1 reported 4 correct 4 confident-wrong 0
+variant refine_pose_translation_only   rig3         cover 0.713 acc 0.9792 wrong 8 reported 0 correct 0 confident-wrong 0
+variant refine_pose_translation_only   rig3+low     cover 0.809 acc 0.9794 wrong 9 reported 5 correct 5 confident-wrong 0
+variant refine_pose_translation_only   rig3+wrist   cover 0.733 acc 0.9899 wrong 4 reported 0 correct 0 confident-wrong 0
+variant refine_pose_translation_only   wrist_only   cover 0.341 acc 1.0 wrong 0 reported 0 correct 0 confident-wrong 0
+variant refine_pose_translation_only   all6         cover 0.839 acc 0.9845 wrong 7 reported 7 correct 7 confident-wrong 0
+set           cover     acc  fw  rep  ok wrong   t_s
+rig3          0.663  1.0000   0    0   0     0  0.05
+    0 clean O0_nominal B_grasp_open 42 0 UNKNOWN too_many_unknown (10) None []
+    1 clean O1_Ry90 B_away 42 0 UNKNOWN too_many_unknown (10) None []
+    2 clean O2_Ry180 B_grasp_open 43 0 UNKNOWN too_many_unknown (9) None []
+    3 clean O3_Rx90 B_away 42 0 UNKNOWN too_many_unknown (10) None []
+    4 pose_jitter O0_nominal B_away 24 0 UNKNOWN too_many_unknown (27) None []
+    5 pose_jitter O3_Rx90 B_grasp_open 36 0 UNKNOWN too_many_unknown (16) None []
+    6 light_shade O1_Ry90 B_grasp_open 42 0 UNKNOWN too_many_unknown (10) None []
+    7 light_shade O2_Ry180 B_away 42 0 UNKNOWN too_many_unknown (10) None []
+    8 all_plus_cam_jitter O0_nominal B_grasp_open 21 0 UNKNOWN too_many_unknown (28) None []
+    9 all_plus_cam_jitter O1_Ry90 B_away 24 0 UNKNOWN too_many_unknown (26) None []
+rig3+low      0.765  1.0000   0    6   6     0  0.18
+    0 clean O0_nominal B_grasp_open 47 0 KNOWN completed_by_legality (5 unknown) True []
+    1 clean O1_Ry90 B_away 46 0 KNOWN completed_by_legality (6 unknown) True []
+    2 clean O2_Ry180 B_grasp_open 47 0 KNOWN completed_by_legality (5 unknown) True []
+    3 clean O3_Rx90 B_away 47 0 KNOWN completed_by_legality (5 unknown) True []
+    4 pose_jitter O0_nominal B_away 30 0 UNKNOWN too_many_unknown (22) None []
+    5 pose_jitter O3_Rx90 B_grasp_open 43 0 UNKNOWN too_many_unknown (9) None []
+    6 light_shade O1_Ry90 B_grasp_open 46 0 KNOWN completed_by_legality (6 unknown) True []
+    7 light_shade O2_Ry180 B_away 46 0 KNOWN completed_by_legality (6 unknown) True []
+    8 all_plus_cam_jitter O0_nominal B_grasp_open 31 0 UNKNOWN too_many_unknown (19) None []
+    9 all_plus_cam_jitter O1_Ry90 B_away 30 0 UNKNOWN too_many_unknown (20) None []
+rig3+wrist    0.713  0.9948   2    0   0     0  0.08
+    0 clean O0_nominal B_grasp_open 43 0 UNKNOWN too_many_unknown (9) None []
+    1 clean O1_Ry90 B_away 43 0 UNKNOWN too_many_unknown (9) None []
+    2 clean O2_Ry180 B_grasp_open 44 0 UNKNOWN too_many_unknown (8) None []
+    3 clean O3_Rx90 B_away 43 0 UNKNOWN too_many_unknown (9) None []
+    4 pose_jitter O0_nominal B_away 28 2 UNKNOWN too_many_unknown (23) None [(51, 'U', 'D', 37.79), (52, 'U', 'D', 37.33)]
+    5 pose_jitter O3_Rx90 B_grasp_open 40 0 UNKNOWN too_many_unknown (12) None []
+    6 light_shade O1_Ry90 B_grasp_open 44 0 UNKNOWN too_many_unknown (8) None []
+    7 light_shade O2_Ry180 B_away 43 0 UNKNOWN too_many_unknown (9) None []
+    8 all_plus_cam_jitter O0_nominal B_grasp_open 29 0 UNKNOWN too_many_unknown (21) None []
+    9 all_plus_cam_jitter O1_Ry90 B_away 28 0 UNKNOWN too_many_unknown (22) None []
+wrist_only    0.291  0.9873   2    0   0     0  0.03
+    0 clean O0_nominal B_grasp_open 24 0 UNKNOWN too_many_unknown (26) None []
+    1 clean O1_Ry90 B_away 12 0 UNKNOWN too_many_unknown (36) None []
+    2 clean O2_Ry180 B_grasp_open 24 0 UNKNOWN too_many_unknown (26) None []
+    3 clean O3_Rx90 B_away 15 0 UNKNOWN too_many_unknown (34) None []
+    4 pose_jitter O0_nominal B_away 7 2 UNKNOWN too_many_unknown (41) None [(51, 'U', 'D', 37.79), (52, 'U', 'D', 37.33)]
+    5 pose_jitter O3_Rx90 B_grasp_open 19 0 UNKNOWN too_many_unknown (31) None []
+    6 light_shade O1_Ry90 B_grasp_open 24 0 UNKNOWN too_many_unknown (26) None []
+    7 light_shade O2_Ry180 B_away 11 0 UNKNOWN too_many_unknown (38) None []
+    8 all_plus_cam_jitter O0_nominal B_grasp_open 14 0 UNKNOWN too_many_unknown (36) None []
+    9 all_plus_cam_jitter O1_Ry90 B_away 7 0 UNKNOWN too_many_unknown (41) None []
+all6          0.815  0.9955   2    7   7     0  0.12
+    0 clean O0_nominal B_grasp_open 48 0 KNOWN completed_by_legality (4 unknown) True []
+    1 clean O1_Ry90 B_away 47 0 KNOWN completed_by_legality (5 unknown) True []
+    2 clean O2_Ry180 B_grasp_open 48 0 KNOWN completed_by_legality (4 unknown) True []
+    3 clean O3_Rx90 B_away 48 0 KNOWN completed_by_legality (4 unknown) True []
+    4 pose_jitter O0_nominal B_away 34 2 UNKNOWN too_many_unknown (18) None [(51, 'U', 'D', 37.79), (52, 'U', 'D', 37.33)]
+    5 pose_jitter O3_Rx90 B_grasp_open 47 0 KNOWN completed_by_legality (5 unknown) True []
+    6 light_shade O1_Ry90 B_grasp_open 48 0 KNOWN completed_by_legality (4 unknown) True []
+    7 light_shade O2_Ry180 B_away 47 0 KNOWN completed_by_legality (5 unknown) True []
+    8 all_plus_cam_jitter O0_nominal B_grasp_open 39 0 UNKNOWN too_many_unknown (12) None []
+    9 all_plus_cam_jitter O1_Ry90 B_away 34 0 UNKNOWN too_many_unknown (16) None []

@@ -1,0 +1,2025 @@
+{
+ "status": "UNSCORED DEVELOPMENT RESULT",
+ "refine_pose_6dof": {
+  "config": {
+   "cos_min": 0.2,
+   "grid": 5,
+   "grid_extent": 0.55,
+   "min_area_px": 12.0,
+   "max_chroma_mad": 0.04,
+   "max_logi_mad": 0.35,
+   "ring_ratio": 0.55,
+   "ring_abs": 0.28,
+   "min_intensity": 0.04,
+   "tau_facelet": 4.0,
+   "max_unknown": 6,
+   "refine_pose": true,
+   "refine_max_mm": 4.0,
+   "refine_max_deg": 4.0,
+   "refine_prior": 0.003,
+   "tint_iters": 2,
+   "white_min_rel": 0.6,
+   "white_min_rel_cam": 0.3,
+   "gain_band": 2.5
+  },
+  "score": {
+   "rig3": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.4796,
+    "facelet_accuracy_on_known": 0.9846,
+    "facelets_known_wrong": 4,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.273,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       17,
+       "U",
+       "B",
+       54.64
+      ],
+      [
+       20,
+       "L",
+       "R",
+       6.84
+      ],
+      [
+       23,
+       "F",
+       "R",
+       57.83
+      ],
+      [
+       26,
+       "F",
+       "U",
+       58.34
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       -0.25,
+       -0.5,
+       0.0
+      ],
+      "rot_deg": [
+       -1.25,
+       1.0,
+       0.0
+      ],
+      "score_before": 0.386,
+      "score_after": 0.4404,
+      "at_bound": false
+     },
+     "1": {
+      "dt_mm": [
+       -0.5,
+       -0.75,
+       0.0
+      ],
+      "rot_deg": [
+       -1.5,
+       0.5,
+       -0.5
+      ],
+      "score_before": 0.3796,
+      "score_after": 0.4202,
+      "at_bound": false
+     },
+     "2": {
+      "dt_mm": [
+       -0.25,
+       -0.5,
+       -0.25
+      ],
+      "rot_deg": [
+       -1.25,
+       1.0,
+       0.0
+      ],
+      "score_before": 0.3915,
+      "score_after": 0.4458,
+      "at_bound": false
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       -0.5,
+       -0.25
+      ],
+      "rot_deg": [
+       -1.25,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3718,
+      "score_after": 0.43,
+      "at_bound": false
+     },
+     "4": {
+      "dt_mm": [
+       1.25,
+       1.5,
+       1.5
+      ],
+      "rot_deg": [
+       1.0,
+       1.5,
+       -0.5
+      ],
+      "score_before": 0.1285,
+      "score_after": 0.3864,
+      "at_bound": false
+     },
+     "5": {
+      "dt_mm": [
+       -0.5,
+       -1.5,
+       -1.25
+      ],
+      "rot_deg": [
+       -1.0,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.2589,
+      "score_after": 0.4135,
+      "at_bound": false
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       -0.5,
+       0.25
+      ],
+      "rot_deg": [
+       -1.25,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3649,
+      "score_after": 0.4242,
+      "at_bound": false
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -0.5
+      ],
+      "rot_deg": [
+       -1.25,
+       1.0,
+       -0.25
+      ],
+      "score_before": 0.3489,
+      "score_after": 0.4052,
+      "at_bound": false
+     },
+     "8": {
+      "dt_mm": [
+       0.5,
+       0.5,
+       -2.0
+      ],
+      "rot_deg": [
+       -0.75,
+       0.75,
+       -1.25
+      ],
+      "score_before": 0.0994,
+      "score_after": 0.1953,
+      "at_bound": false
+     },
+     "9": {
+      "dt_mm": [
+       1.0,
+       0.75,
+       0.0
+      ],
+      "rot_deg": [
+       -1.5,
+       1.5,
+       1.5
+      ],
+      "score_before": 0.1043,
+      "score_after": 0.2197,
+      "at_bound": false
+     }
+    }
+   },
+   "rig3+low": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "low_az30_el15"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.7037,
+    "facelet_accuracy_on_known": 0.9895,
+    "facelets_known_wrong": 4,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.296,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       19,
+       "B",
+       "L",
+       42.82
+      ],
+      [
+       20,
+       "L",
+       "R",
+       6.9
+      ],
+      [
+       22,
+       "R",
+       "F",
+       14.69
+      ],
+      [
+       23,
+       "F",
+       "R",
+       65.6
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.317,
+      "score_after": 0.3296,
+      "at_bound": false
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.75,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3093,
+      "score_after": 0.3259,
+      "at_bound": false
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.3215,
+      "score_after": 0.3334,
+      "at_bound": false
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.5,
+       -0.5
+      ],
+      "score_before": 0.3052,
+      "score_after": 0.3193,
+      "at_bound": false
+     },
+     "4": {
+      "dt_mm": [
+       1.25,
+       1.0,
+       1.5
+      ],
+      "rot_deg": [
+       0.5,
+       1.5,
+       0.0
+      ],
+      "score_before": 0.1009,
+      "score_after": 0.3044,
+      "at_bound": false
+     },
+     "5": {
+      "dt_mm": [
+       -0.5,
+       -1.5,
+       -1.0
+      ],
+      "rot_deg": [
+       -1.0,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.2173,
+      "score_after": 0.3175,
+      "at_bound": false
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.2977,
+      "score_after": 0.3139,
+      "at_bound": false
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.5
+      ],
+      "rot_deg": [
+       -0.75,
+       1.0,
+       -0.25
+      ],
+      "score_before": 0.2905,
+      "score_after": 0.3149,
+      "at_bound": false
+     },
+     "8": {
+      "dt_mm": [
+       0.0,
+       0.5,
+       -1.5
+      ],
+      "rot_deg": [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      "score_before": 0.0737,
+      "score_after": 0.1286,
+      "at_bound": false
+     },
+     "9": {
+      "dt_mm": [
+       0.5,
+       0.5,
+       0.0
+      ],
+      "rot_deg": [
+       -1.25,
+       2.0,
+       0.5
+      ],
+      "score_before": 0.0701,
+      "score_after": 0.1381,
+      "at_bound": false
+     }
+    }
+   },
+   "rig3+wrist": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.6167,
+    "facelet_accuracy_on_known": 0.988,
+    "facelets_known_wrong": 4,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.327,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       19,
+       "B",
+       "L",
+       43.93
+      ],
+      [
+       20,
+       "L",
+       "R",
+       7.58
+      ],
+      [
+       22,
+       "R",
+       "F",
+       15.61
+      ],
+      [
+       23,
+       "F",
+       "R",
+       65.71
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       -0.25,
+       -0.5,
+       0.0
+      ],
+      "rot_deg": [
+       -1.0,
+       0.25,
+       0.0
+      ],
+      "score_before": 0.4134,
+      "score_after": 0.4267,
+      "at_bound": false
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.75,
+       0.75,
+       0.0
+      ],
+      "score_before": 0.3832,
+      "score_after": 0.4067,
+      "at_bound": false
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.4215,
+      "score_after": 0.4323,
+      "at_bound": false
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.75,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3769,
+      "score_after": 0.4015,
+      "at_bound": false
+     },
+     "4": {
+      "dt_mm": [
+       1.5,
+       1.25,
+       1.25
+      ],
+      "rot_deg": [
+       1.0,
+       1.5,
+       0.0
+      ],
+      "score_before": 0.101,
+      "score_after": 0.3809,
+      "at_bound": false
+     },
+     "5": {
+      "dt_mm": [
+       -0.25,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.231,
+      "score_after": 0.4118,
+      "at_bound": false
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.399,
+      "score_after": 0.4175,
+      "at_bound": false
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.75,
+       0.75,
+       -0.5
+      ],
+      "score_before": 0.3623,
+      "score_after": 0.3904,
+      "at_bound": false
+     },
+     "8": {
+      "dt_mm": [
+       -0.25,
+       -0.75,
+       -1.25
+      ],
+      "rot_deg": [
+       0.75,
+       0.0,
+       -0.75
+      ],
+      "score_before": 0.0857,
+      "score_after": 0.1569,
+      "at_bound": false
+     },
+     "9": {
+      "dt_mm": [
+       0.5,
+       1.25,
+       -0.75
+      ],
+      "rot_deg": [
+       -1.25,
+       1.0,
+       0.5
+      ],
+      "score_before": 0.14,
+      "score_after": 0.2247,
+      "at_bound": false
+     }
+    }
+   },
+   "wrist_only": {
+    "cameras": [
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.2889,
+    "facelet_accuracy_on_known": 1.0,
+    "facelets_known_wrong": 0,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.1645,
+    "wrong_facelets_by_state": {},
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.25,
+       0.0,
+       1.75
+      ],
+      "score_before": 0.4561,
+      "score_after": 0.4927,
+      "at_bound": false
+     },
+     "1": {
+      "dt_mm": [
+       -0.5,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       -0.25,
+       1.0
+      ],
+      "score_before": 0.3944,
+      "score_after": 0.421,
+      "at_bound": false
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       2.25
+      ],
+      "score_before": 0.4683,
+      "score_after": 0.4814,
+      "at_bound": false
+     },
+     "3": {
+      "dt_mm": [
+       0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       -0.5,
+       1.0
+      ],
+      "score_before": 0.3924,
+      "score_after": 0.4175,
+      "at_bound": false
+     },
+     "4": {
+      "dt_mm": [
+       1.75,
+       1.25,
+       1.0
+      ],
+      "rot_deg": [
+       0.75,
+       1.75,
+       1.0
+      ],
+      "score_before": 0.0173,
+      "score_after": 0.3879,
+      "at_bound": false
+     },
+     "5": {
+      "dt_mm": [
+       -0.75,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       2.0
+      ],
+      "score_before": 0.1878,
+      "score_after": 0.4942,
+      "at_bound": false
+     },
+     "6": {
+      "dt_mm": [
+       -0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "score_before": 0.4521,
+      "score_after": 0.4693,
+      "at_bound": false
+     },
+     "7": {
+      "dt_mm": [
+       -0.5,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.5,
+       -0.25,
+       2.0
+      ],
+      "score_before": 0.4033,
+      "score_after": 0.4569,
+      "at_bound": false
+     },
+     "8": {
+      "dt_mm": [
+       -2.0,
+       -2.25,
+       -1.5
+      ],
+      "rot_deg": [
+       1.0,
+       0.25,
+       1.25
+      ],
+      "score_before": 0.0643,
+      "score_after": 0.2952,
+      "at_bound": false
+     },
+     "9": {
+      "dt_mm": [
+       -2.0,
+       1.0,
+       0.0
+      ],
+      "rot_deg": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "score_before": 0.2486,
+      "score_after": 0.3481,
+      "at_bound": false
+     }
+    }
+   },
+   "all6": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "low_az30_el15",
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.7648,
+    "facelet_accuracy_on_known": 0.9976,
+    "facelets_known_wrong": 1,
+    "states_reported": 4,
+    "states_correct": 4,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.405,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       1,
+       "U",
+       "B",
+       7.16
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.3611,
+      "score_after": 0.3703,
+      "at_bound": false
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.5,
+       -0.5
+      ],
+      "score_before": 0.3256,
+      "score_after": 0.3317,
+      "at_bound": false
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.368,
+      "score_after": 0.3732,
+      "at_bound": false
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.5,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3219,
+      "score_after": 0.3423,
+      "at_bound": false
+     },
+     "4": {
+      "dt_mm": [
+       1.0,
+       1.25,
+       1.5
+      ],
+      "rot_deg": [
+       0.75,
+       1.75,
+       0.25
+      ],
+      "score_before": 0.0849,
+      "score_after": 0.3185,
+      "at_bound": false
+     },
+     "5": {
+      "dt_mm": [
+       -0.25,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.2079,
+      "score_after": 0.3548,
+      "at_bound": false
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       -0.5,
+       0.5,
+       0.0
+      ],
+      "score_before": 0.3466,
+      "score_after": 0.3574,
+      "at_bound": false
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       -0.5,
+       0.75,
+       -0.25
+      ],
+      "score_before": 0.3121,
+      "score_after": 0.3344,
+      "at_bound": false
+     },
+     "8": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       -1.0
+      ],
+      "rot_deg": [
+       1.75,
+       -1.0,
+       0.0
+      ],
+      "score_before": 0.0707,
+      "score_after": 0.1227,
+      "at_bound": false
+     },
+     "9": {
+      "dt_mm": [
+       0.5,
+       1.5,
+       -1.0
+      ],
+      "rot_deg": [
+       -1.0,
+       1.0,
+       0.5
+      ],
+      "score_before": 0.1043,
+      "score_after": 0.1668,
+      "at_bound": false
+     }
+    }
+   }
+  }
+ },
+ "refine_pose_translation_only": {
+  "config": {
+   "cos_min": 0.2,
+   "grid": 5,
+   "grid_extent": 0.55,
+   "min_area_px": 12.0,
+   "max_chroma_mad": 0.04,
+   "max_logi_mad": 0.35,
+   "ring_ratio": 0.55,
+   "ring_abs": 0.28,
+   "min_intensity": 0.04,
+   "tau_facelet": 4.0,
+   "max_unknown": 6,
+   "refine_pose": true,
+   "refine_max_mm": 4.0,
+   "refine_max_deg": 0.0,
+   "refine_prior": 0.003,
+   "tint_iters": 2,
+   "white_min_rel": 0.6,
+   "white_min_rel_cam": 0.3,
+   "gain_band": 2.5
+  },
+  "score": {
+   "rig3": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.713,
+    "facelet_accuracy_on_known": 0.9792,
+    "facelets_known_wrong": 8,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.1245,
+    "wrong_facelets_by_state": {
+     "2": [
+      [
+       26,
+       "D",
+       "L",
+       7.8
+      ]
+     ],
+     "8": [
+      [
+       17,
+       "U",
+       "B",
+       55.7
+      ],
+      [
+       20,
+       "L",
+       "R",
+       6.89
+      ],
+      [
+       22,
+       "R",
+       "F",
+       14.41
+      ],
+      [
+       23,
+       "F",
+       "R",
+       62.52
+      ],
+      [
+       26,
+       "F",
+       "U",
+       63.03
+      ],
+      [
+       46,
+       "U",
+       "L",
+       11.99
+      ]
+     ],
+     "9": [
+      [
+       12,
+       "U",
+       "D",
+       52.9
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.386,
+      "score_after": 0.3917,
+      "at_bound": true
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3796,
+      "score_after": 0.3807,
+      "at_bound": true
+     },
+     "2": {
+      "dt_mm": [
+       -0.25,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3915,
+      "score_after": 0.3989,
+      "at_bound": true
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3718,
+      "score_after": 0.3785,
+      "at_bound": true
+     },
+     "4": {
+      "dt_mm": [
+       1.5,
+       1.0,
+       1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.1285,
+      "score_after": 0.3301,
+      "at_bound": true
+     },
+     "5": {
+      "dt_mm": [
+       -0.5,
+       -1.25,
+       -0.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2589,
+      "score_after": 0.3637,
+      "at_bound": true
+     },
+     "6": {
+      "dt_mm": [
+       -0.25,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3649,
+      "score_after": 0.3703,
+      "at_bound": true
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3489,
+      "score_after": 0.3532,
+      "at_bound": true
+     },
+     "8": {
+      "dt_mm": [
+       0.0,
+       0.75,
+       -1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0994,
+      "score_after": 0.1665,
+      "at_bound": true
+     },
+     "9": {
+      "dt_mm": [
+       0.25,
+       1.0,
+       0.75
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.1043,
+      "score_after": 0.1264,
+      "at_bound": true
+     }
+    }
+   },
+   "rig3+low": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "low_az30_el15"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.8093,
+    "facelet_accuracy_on_known": 0.9794,
+    "facelets_known_wrong": 9,
+    "states_reported": 5,
+    "states_correct": 5,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.34099999999999997,
+    "wrong_facelets_by_state": {
+     "2": [
+      [
+       26,
+       "D",
+       "L",
+       7.8
+      ]
+     ],
+     "5": [
+      [
+       34,
+       "U",
+       "L",
+       69.34
+      ]
+     ],
+     "8": [
+      [
+       17,
+       "U",
+       "B",
+       54.88
+      ],
+      [
+       19,
+       "B",
+       "L",
+       41.41
+      ],
+      [
+       22,
+       "R",
+       "F",
+       14.7
+      ],
+      [
+       23,
+       "F",
+       "R",
+       61.94
+      ],
+      [
+       26,
+       "F",
+       "U",
+       62.44
+      ]
+     ],
+     "9": [
+      [
+       32,
+       "D",
+       "L",
+       19.86
+      ],
+      [
+       34,
+       "D",
+       "L",
+       12.56
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       -0.25,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.317,
+      "score_after": 0.3223,
+      "at_bound": true
+     },
+     "1": {
+      "dt_mm": [
+       -0.25,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3093,
+      "score_after": 0.3117,
+      "at_bound": true
+     },
+     "2": {
+      "dt_mm": [
+       -0.25,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3215,
+      "score_after": 0.327,
+      "at_bound": true
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3052,
+      "score_after": 0.3107,
+      "at_bound": true
+     },
+     "4": {
+      "dt_mm": [
+       1.5,
+       1.0,
+       1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.1009,
+      "score_after": 0.2605,
+      "at_bound": true
+     },
+     "5": {
+      "dt_mm": [
+       -0.5,
+       -1.25,
+       -0.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2173,
+      "score_after": 0.302,
+      "at_bound": true
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2977,
+      "score_after": 0.2982,
+      "at_bound": true
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2905,
+      "score_after": 0.2939,
+      "at_bound": true
+     },
+     "8": {
+      "dt_mm": [
+       0.0,
+       1.5,
+       -1.75
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0737,
+      "score_after": 0.1237,
+      "at_bound": true
+     },
+     "9": {
+      "dt_mm": [
+       0.0,
+       1.5,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0701,
+      "score_after": 0.0848,
+      "at_bound": true
+     }
+    }
+   },
+   "rig3+wrist": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.7333,
+    "facelet_accuracy_on_known": 0.9899,
+    "facelets_known_wrong": 4,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.149,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       20,
+       "L",
+       "R",
+       7.16
+      ],
+      [
+       22,
+       "R",
+       "F",
+       14.72
+      ],
+      [
+       23,
+       "F",
+       "R",
+       61.95
+      ],
+      [
+       26,
+       "F",
+       "U",
+       62.46
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4134,
+      "score_after": 0.4143,
+      "at_bound": true
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3832,
+      "score_after": 0.3881,
+      "at_bound": true
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4215,
+      "score_after": 0.422,
+      "at_bound": true
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       -0.25,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3769,
+      "score_after": 0.38,
+      "at_bound": true
+     },
+     "4": {
+      "dt_mm": [
+       1.5,
+       1.0,
+       1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.101,
+      "score_after": 0.3246,
+      "at_bound": true
+     },
+     "5": {
+      "dt_mm": [
+       -0.25,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.231,
+      "score_after": 0.4014,
+      "at_bound": true
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.399,
+      "score_after": 0.4022,
+      "at_bound": true
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3623,
+      "score_after": 0.3668,
+      "at_bound": true
+     },
+     "8": {
+      "dt_mm": [
+       -0.75,
+       -1.5,
+       -1.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0857,
+      "score_after": 0.1431,
+      "at_bound": true
+     },
+     "9": {
+      "dt_mm": [
+       0.25,
+       1.25,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.14,
+      "score_after": 0.1694,
+      "at_bound": true
+     }
+    }
+   },
+   "wrist_only": {
+    "cameras": [
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.3407,
+    "facelet_accuracy_on_known": 1.0,
+    "facelets_known_wrong": 0,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.0805,
+    "wrong_facelets_by_state": {},
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4561,
+      "score_after": 0.4569,
+      "at_bound": true
+     },
+     "1": {
+      "dt_mm": [
+       0.75,
+       0.0,
+       -0.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3944,
+      "score_after": 0.4134,
+      "at_bound": true
+     },
+     "2": {
+      "dt_mm": [
+       0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4683,
+      "score_after": 0.4696,
+      "at_bound": true
+     },
+     "3": {
+      "dt_mm": [
+       0.5,
+       0.0,
+       -0.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3924,
+      "score_after": 0.4038,
+      "at_bound": true
+     },
+     "4": {
+      "dt_mm": [
+       2.5,
+       1.25,
+       1.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0173,
+      "score_after": 0.3157,
+      "at_bound": true
+     },
+     "5": {
+      "dt_mm": [
+       -0.25,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.1878,
+      "score_after": 0.4584,
+      "at_bound": true
+     },
+     "6": {
+      "dt_mm": [
+       0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4521,
+      "score_after": 0.4532,
+      "at_bound": true
+     },
+     "7": {
+      "dt_mm": [
+       -0.25,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.4033,
+      "score_after": 0.4048,
+      "at_bound": true
+     },
+     "8": {
+      "dt_mm": [
+       -1.25,
+       -2.25,
+       -1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0643,
+      "score_after": 0.2418,
+      "at_bound": true
+     },
+     "9": {
+      "dt_mm": [
+       -1.0,
+       1.25,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2486,
+      "score_after": 0.3168,
+      "at_bound": true
+     }
+    }
+   },
+   "all6": {
+    "cameras": [
+     "rig_az60_el-30",
+     "rig_az270_el15",
+     "rig_az240_el-60",
+     "low_az30_el15",
+     "wristA",
+     "wristB"
+    ],
+    "n_states": 10,
+    "facelet_coverage": 0.8389,
+    "facelet_accuracy_on_known": 0.9845,
+    "facelets_known_wrong": 7,
+    "states_reported": 7,
+    "states_correct": 7,
+    "states_confident_wrong": 0,
+    "estimate_s_median": 0.258,
+    "wrong_facelets_by_state": {
+     "8": [
+      [
+       20,
+       "L",
+       "R",
+       7.29
+      ],
+      [
+       22,
+       "R",
+       "F",
+       14.6
+      ],
+      [
+       23,
+       "F",
+       "R",
+       61.61
+      ],
+      [
+       26,
+       "F",
+       "U",
+       62.11
+      ],
+      [
+       40,
+       "U",
+       "L",
+       60.84
+      ]
+     ],
+     "9": [
+      [
+       32,
+       "D",
+       "L",
+       18.96
+      ],
+      [
+       34,
+       "D",
+       "L",
+       12.59
+      ]
+     ]
+    },
+    "refined_pose_by_state": {
+     "0": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3611,
+      "score_after": 0.3611,
+      "at_bound": true
+     },
+     "1": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3256,
+      "score_after": 0.3272,
+      "at_bound": true
+     },
+     "2": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.368,
+      "score_after": 0.3682,
+      "at_bound": true
+     },
+     "3": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3219,
+      "score_after": 0.3254,
+      "at_bound": true
+     },
+     "4": {
+      "dt_mm": [
+       1.5,
+       1.0,
+       1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0849,
+      "score_after": 0.2707,
+      "at_bound": true
+     },
+     "5": {
+      "dt_mm": [
+       -0.25,
+       -1.0,
+       -1.0
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.2079,
+      "score_after": 0.348,
+      "at_bound": true
+     },
+     "6": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3466,
+      "score_after": 0.3484,
+      "at_bound": true
+     },
+     "7": {
+      "dt_mm": [
+       0.0,
+       0.0,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.3121,
+      "score_after": 0.3158,
+      "at_bound": true
+     },
+     "8": {
+      "dt_mm": [
+       0.0,
+       -1.0,
+       -1.5
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.0707,
+      "score_after": 0.1127,
+      "at_bound": true
+     },
+     "9": {
+      "dt_mm": [
+       -0.25,
+       1.5,
+       -0.25
+      ],
+      "rot_deg": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "score_before": 0.1043,
+      "score_after": 0.1345,
+      "at_bound": true
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,385 @@
+{
+ "rss_mb_start": 174.484375,
+ "build_s": 5.92710775899468,
+ "rss_mb_after_build": 519.78515625,
+ "rss_mb_after_renderer": 677.95703125,
+ "n_images": 60,
+ "render_s_first": 1.4338037069974234,
+ "render_s_median": 1.076060827006586,
+ "render_s_p90": 1.2193470074067592,
+ "render_s_max": 1.5202752970071742,
+ "per_camera_median_s": {
+  "rig_az60_el-30": 1.1784803759946954,
+  "rig_az270_el15": 0.7858431624990772,
+  "rig_az240_el-60": 1.1303309229988372,
+  "low_az30_el15": 0.9554907054916839,
+  "wristA": 1.0873408304978511,
+  "wristB": 1.0510284249976394
+ },
+ "rss_mb_end": 970.48828125,
+ "wall_s_total": 70.95496607199311,
+ "image_size": [
+  640,
+  480
+ ],
+ "renderer": "mujoco.Renderer offscreen, MUJOCO_GL=egl",
+ "mujoco_version": "4.0.1",
+ "git_head": "b585661",
+ "gl_camera_check_state0": [
+  {
+   "camera": "rig_az60_el-30",
+   "pos_err_mm": 2.70608042250261e-05,
+   "fwd_err_deg": 0.004700554613939411
+  },
+  {
+   "camera": "rig_az270_el15",
+   "pos_err_mm": 1.5725793906360214e-05,
+   "fwd_err_deg": 0.009409419882717436
+  },
+  {
+   "camera": "rig_az240_el-60",
+   "pos_err_mm": 3.474403669624449e-05,
+   "fwd_err_deg": 0.010510759521807826
+  },
+  {
+   "camera": "low_az30_el15",
+   "pos_err_mm": 7.909925588321567e-06,
+   "fwd_err_deg": 0.0
+  },
+  {
+   "camera": "wristA",
+   "pos_err_mm": 4.9956849999466506e-06,
+   "fwd_err_deg": 0.0
+  },
+  {
+   "camera": "wristB",
+   "pos_err_mm": 3.2880919863645416e-05,
+   "fwd_err_deg": 0.01115800582141507
+  }
+ ],
+ "projection_vs_segmentation_state0": {
+  "rig_az60_el-30": {
+   "n": 9,
+   "mean_px": 0.21838847208059414,
+   "max_px": 0.3284758128798856
+  },
+  "rig_az270_el15": {
+   "n": 9,
+   "mean_px": 0.28923129246412765,
+   "max_px": 0.4465709553269263
+  },
+  "rig_az240_el-60": {
+   "n": 9,
+   "mean_px": 0.07942319863536956,
+   "max_px": 0.13404946345947927
+  },
+  "low_az30_el15": {
+   "n": 9,
+   "mean_px": 0.15766598717216226,
+   "max_px": 0.2795697683416926
+  }
+ },
+ "per_image": [
+  {
+   "state": 0,
+   "camera": "rig_az60_el-30",
+   "s": 1.4338037069974234
+  },
+  {
+   "state": 0,
+   "camera": "rig_az270_el15",
+   "s": 0.7714045989996521
+  },
+  {
+   "state": 0,
+   "camera": "rig_az240_el-60",
+   "s": 1.120231077002245
+  },
+  {
+   "state": 0,
+   "camera": "low_az30_el15",
+   "s": 0.8933962649898604
+  },
+  {
+   "state": 0,
+   "camera": "wristA",
+   "s": 1.076060827006586
+  },
+  {
+   "state": 0,
+   "camera": "wristB",
+   "s": 1.0848776750062825
+  },
+  {
+   "state": 1,
+   "camera": "rig_az60_el-30",
+   "s": 1.1313473869959125
+  },
+  {
+   "state": 1,
+   "camera": "rig_az270_el15",
+   "s": 0.7840397550025955
+  },
+  {
+   "state": 1,
+   "camera": "rig_az240_el-60",
+   "s": 1.3203423830127576
+  },
+  {
+   "state": 1,
+   "camera": "low_az30_el15",
+   "s": 0.9341851999924984
+  },
+  {
+   "state": 1,
+   "camera": "wristA",
+   "s": 1.093813063998823
+  },
+  {
+   "state": 1,
+   "camera": "wristB",
+   "s": 0.8488242640014505
+  },
+  {
+   "state": 2,
+   "camera": "rig_az60_el-30",
+   "s": 1.161112032001256
+  },
+  {
+   "state": 2,
+   "camera": "rig_az270_el15",
+   "s": 0.8745127350121038
+  },
+  {
+   "state": 2,
+   "camera": "rig_az240_el-60",
+   "s": 1.3849220600095578
+  },
+  {
+   "state": 2,
+   "camera": "low_az30_el15",
+   "s": 1.0471918319963152
+  },
+  {
+   "state": 2,
+   "camera": "wristA",
+   "s": 1.0340077659930103
+  },
+  {
+   "state": 2,
+   "camera": "wristB",
+   "s": 1.0612103510065936
+  },
+  {
+   "state": 3,
+   "camera": "rig_az60_el-30",
+   "s": 1.1784803759946954
+  },
+  {
+   "state": 3,
+   "camera": "rig_az270_el15",
+   "s": 0.785818577001919
+  },
+  {
+   "state": 3,
+   "camera": "rig_az240_el-60",
+   "s": 1.1284641289967112
+  },
+  {
+   "state": 3,
+   "camera": "low_az30_el15",
+   "s": 0.8681142349960282
+  },
+  {
+   "state": 3,
+   "camera": "wristA",
+   "s": 1.139795162001974
+  },
+  {
+   "state": 3,
+   "camera": "wristB",
+   "s": 0.7508623290050309
+  },
+  {
+   "state": 4,
+   "camera": "rig_az60_el-30",
+   "s": 1.2137091150070773
+  },
+  {
+   "state": 4,
+   "camera": "rig_az270_el15",
+   "s": 0.8583290099923033
+  },
+  {
+   "state": 4,
+   "camera": "rig_az240_el-60",
+   "s": 1.109713219004334
+  },
+  {
+   "state": 4,
+   "camera": "low_az30_el15",
+   "s": 0.9018418710038532
+  },
+  {
+   "state": 4,
+   "camera": "wristA",
+   "s": 1.1988567439984763
+  },
+  {
+   "state": 4,
+   "camera": "wristB",
+   "s": 0.9050408640032401
+  },
+  {
+   "state": 5,
+   "camera": "rig_az60_el-30",
+   "s": 1.3270115810009884
+  },
+  {
+   "state": 5,
+   "camera": "rig_az270_el15",
+   "s": 0.8067959259933559
+  },
+  {
+   "state": 5,
+   "camera": "rig_az240_el-60",
+   "s": 1.1079487450042507
+  },
+  {
+   "state": 5,
+   "camera": "low_az30_el15",
+   "s": 1.0062737370026298
+  },
+  {
+   "state": 5,
+   "camera": "wristA",
+   "s": 1.101041683999938
+  },
+  {
+   "state": 5,
+   "camera": "wristB",
+   "s": 1.191289519003476
+  },
+  {
+   "state": 6,
+   "camera": "rig_az60_el-30",
+   "s": 1.3190573860047152
+  },
+  {
+   "state": 6,
+   "camera": "rig_az270_el15",
+   "s": 0.910465431996272
+  },
+  {
+   "state": 6,
+   "camera": "rig_az240_el-60",
+   "s": 1.241898577005486
+  },
+  {
+   "state": 6,
+   "camera": "low_az30_el15",
+   "s": 1.0719543180020992
+  },
+  {
+   "state": 6,
+   "camera": "wristA",
+   "s": 1.0220609430107288
+  },
+  {
+   "state": 6,
+   "camera": "wristB",
+   "s": 1.0408464989886852
+  },
+  {
+   "state": 7,
+   "camera": "rig_az60_el-30",
+   "s": 1.1410518860066077
+  },
+  {
+   "state": 7,
+   "camera": "rig_az270_el15",
+   "s": 0.7858677479962353
+  },
+  {
+   "state": 7,
+   "camera": "rig_az240_el-60",
+   "s": 1.0958094300003722
+  },
+  {
+   "state": 7,
+   "camera": "low_az30_el15",
+   "s": 0.9767962109908694
+  },
+  {
+   "state": 7,
+   "camera": "wristA",
+   "s": 1.0808685969968792
+  },
+  {
+   "state": 7,
+   "camera": "wristB",
+   "s": 0.9054451330011943
+  },
+  {
+   "state": 8,
+   "camera": "rig_az60_el-30",
+   "s": 1.1936044879985275
+  },
+  {
+   "state": 8,
+   "camera": "rig_az270_el15",
+   "s": 0.7413276360020973
+  },
+  {
+   "state": 8,
+   "camera": "rig_az240_el-60",
+   "s": 1.1321977170009632
+  },
+  {
+   "state": 8,
+   "camera": "low_az30_el15",
+   "s": 0.9130111510021379
+  },
+  {
+   "state": 8,
+   "camera": "wristA",
+   "s": 0.9746246129943756
+  },
+  {
+   "state": 8,
+   "camera": "wristB",
+   "s": 1.1616185510065407
+  },
+  {
+   "state": 9,
+   "camera": "rig_az60_el-30",
+   "s": 1.1545970589941135
+  },
+  {
+   "state": 9,
+   "camera": "rig_az270_el15",
+   "s": 0.774187974006054
+  },
+  {
+   "state": 9,
+   "camera": "rig_az240_el-60",
+   "s": 1.1672749849967659
+  },
+  {
+   "state": 9,
+   "camera": "low_az30_el15",
+   "s": 1.0430660370038822
+  },
+  {
+   "state": 9,
+   "camera": "wristA",
+   "s": 1.5202752970071742
+  },
+  {
+   "state": 9,
+   "camera": "wristB",
+   "s": 1.1036168269929476
+  }
+ ],
+ "images_sha256": "55ecc997a1703a731b1d09aa0c998d45b93e486f9c34757018450206a6f85398"
+}
