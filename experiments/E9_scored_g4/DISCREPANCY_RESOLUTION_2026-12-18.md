@@ -151,4 +151,61 @@ runner's existing compute-cap line (§6), which the candidate did not mention.
 
 ## 3. Freeze dry-run on this branch
 
-See the section added by the freeze dry-run commit below (backlog item 3).
+Run 2026-12-18 at `g4-freeze-prep` `9c76097` plus the uncommitted self-review edits (documentation only), in WSL
+(Ubuntu-24.04, `~/.venvs/rubiknetic`), one pytest process per file, `OMP/OPENBLAS/MKL_NUM_THREADS=1`,
+`G2_REQUIRE_SCENE=1`; `G4_SELFCHECK_REAL_SIM` **not** set (it would run a real MuJoCo tour, about 3 h, which this task
+forbids while PR2 runs). This is a dry run, not the freeze procedure of §7.8 (that runs the four groups G1/G2/G3/REST
+with every gate in the main tree, which has the git-ignored robot model and near-field tables).
+
+**3.1 Frozen paths (`FACT`; read-only script over `run.FROZEN_PATHS` and `git ls-files`).**
+- 82 entries, no duplicate; every entry exists and is tracked except `experiments/E9_scored_g4/scored_trials.json`,
+  the one `WRITTEN_AT_FREEZE` entry (absent, as expected before the freeze). Directory entries: compiled `pilot_d10`
+  plans 6 tracked files, `src/rubiknetic/cube_physics` 10, `src/rubiknetic/cube_logic` 8; no untracked file in any.
+- `git status --porcelain -- FROZEN_PATHS`: clean.
+- Frozen paths differing from the PR2 launch commit `2276c24`: only this branch's non-controller files
+  (`criteria.py` comment, `plan_provenance.py` docstring, `run.py` docstring, `scored_list.py`, `verdict.py`,
+  `tests/test_g4_scored_list.py`, `tests/test_g4_verdict.py`). **No controller path differs from `2276c24`**
+  (`git diff --name-only 2276c24 HEAD` over D16/D17/D18/D22/D26/D28/D33, G3_env, P2_robot_model and
+  `src/rubiknetic`: empty). For the record, the controller-path differences from the old base `e3fa63b` are the
+  approved D42/P-194/P-198 changes (`handoff.py`, `analyze_faults.py`, `compile.py`, `seq_tour.py`, D42 fixture).
+- `INFERENCE`: if PR2 passes, the branch's changes are of the kind P-199 (2) allows; the frozen-path set would differ
+  from PR2's manifest only in E9 scoring files and tests, which is why O-9 (scope of P-199 (2)) should be confirmed.
+
+**3.2 `tools/freeze_groups.py list`:** exit 0; groups G1 1 file, G2 1, G3 6, REST 33; no partition problem; no
+unknown environment gate. Preconditions in this worktree: robot model **absent**, magnet near-field tables **absent**
+(both git-ignored, present only in the main tree), `rl` group modules present, the default selfcheck record
+`pilot_d10/run/results/D10/s28145.json` present.
+
+**3.3 Tests (one process per file).**
+
+| File | Result |
+|---|---|
+| `tests/test_g4_criteria.py` | 356 passed |
+| `tests/test_g4_fault_analysis.py` | 38 passed |
+| `tests/test_g4_frames.py` | 25 passed, **1 failed**: `test_scene_frames_match_planner` (ParseXML: the git-ignored robot model is absent in the worktree; with `G2_REQUIRE_SCENE=1` a missing scene fails by design). Without the gate: 25 passed, 1 skipped. Environmental, not a code failure; it must pass in the main tree at the freeze. |
+| `tests/test_g4_handoff_pose.py` | 445 passed |
+| `tests/test_g4_opened_files.py` | 2 passed |
+| `tests/test_g4_plan_provenance.py` | 11 passed |
+| `tests/test_g4_scored_list.py` | 29 passed |
+| `tests/test_g4_selfcheck.py` | 22 passed, 1 skipped (the real-simulation re-run, not enabled here) |
+| `tests/test_g4_verdict.py` | 56 passed |
+| `tests/test_scored_g4_runner.py` | 125 passed |
+| `tests/test_d28_carry_stand_gate.py` | 14 passed |
+| `tests/test_d28_compile_batch_allowed.py` | 4 passed |
+| `tests/test_d28_seq_tour_static.py` | 14 passed |
+| `tests/test_d42_carry_fixes.py` | 20 passed |
+| `tests/test_d42_memory_fixes.py` | 10 passed |
+| `tests/test_freeze_groups.py` | 9 passed |
+| `experiments/D36_pilot_report/test_report.py` | 45 passed, 4 skipped (carry-slip tests need the git-ignored robot model) |
+| `experiments/E9_scored_g4/test_fill_rev3_pilot.py` | 22 passed (re-run after the self-review edits, see below) |
+| `experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py` | 21 passed |
+
+Total 1,268 passed, 1 failed (environmental), 5 skipped (4 environmental, 1 not enabled). No code failure; nothing was
+fixed. **Not run here:** groups G1, G2, G3 and the rest of REST, the slow gates (`G3_SLOW`, `RUBIKNETIC_SLOW`,
+`RUBIKNETIC_VERIFY_G2`) and the real re-run test; they belong to the freeze run in the main tree after PR2.
+
+## 4. Related notes on this branch
+- `docs/G4_FREEZE_OPEN_ITEMS_2026-12-18.md` (`9c76097`): decision brief O-1..O-9 (O-1 = D-3, O-2 = D-1, O-3 = D-2,
+  O-4 = D-9, O-6 = D-12's question).
+- `experiments/E9_scored_g4/REV3_SELF_REVIEW_2026-12-18.md`: adversarial review of the candidate, findings F1-F12;
+  documentation-only fixes applied (F5 in §12 item 16; F1 recorded as a labelled `PROPOSAL` in §0.12).

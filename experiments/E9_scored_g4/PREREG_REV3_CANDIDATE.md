@@ -343,6 +343,12 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
     recorded after the first D10 record that changes this text, each with its P-number and the pilot result it
     followed (addendum §4 step C), or "none"; and likewise every entry recorded after the first record of the
     pre-freeze pilot of record⟧.
+    **`PROPOSAL` (self-review 2026-12-18 F1; not decided):** the two lists above are keyed on DECISION_LOG entries, so a
+    commit that changes scoring, verdict, runner or list code without its own entry (for example `c5edce0` on branch
+    `g4-freeze-prep`, which changed when an NR1 NOT PASSED is final) would not appear. Proposed addition at
+    application: every commit from the pilot of record's launch commit (`2276c24`) to the freeze commit that touches a
+    `FROZEN_PATHS` file, from `git log --format="%h %cI %s" 2276c24..FREEZE -- <FROZEN_PATHS>`, each with the
+    DECISION_LOG row or discrepancy item it implements and whether it can raise P(PASS).
     `FACT` (already known, to be carried into that list): P-192 (NR1 a, NR2 a; scored runs only; the user approved
     before either the user or the assistant had seen a pilot result, but the assistant had read the tail of
     `start2.log`, showing safe stops, before writing the row; P-192's own timing note) and **P-193**, recorded after the D10 results and the D40 RCA
@@ -1959,7 +1965,10 @@ any round-2 record; §0.12, §0.17):**
     rule; a real drop whose first window is reversed or rising is delayed 0.15 s per re-check (up to the 0.6 s
     fail-safe), which can exceed TF5's 0.2 s; no E_z drop has been recorded, so detection in that geometry rests on
     the D45 injection tests if they run before the freeze (§0.17 (d)), otherwise on no test. C2c's calibration rests
-    on 3 false positives and 5 detected drops (D43).
+    on 3 false positives and 5 detected drops (D43). The P-184 (3) watch (A separated before B's check) keeps the earlier
+    rule, a drop on any 0.15 s window mean below 0.11 N with no re-check (`seq_tour.py:367-376`; P-198 does not change it;
+    open, §9.2 O-1); `FACT` (committed records, read-only scan 2026-12-18): it armed in no clean record (D10: 33 A7d
+    releases, D46: 7) and only in the two TF5 28143 reruns of P-184.
 
 ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
 The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every
