@@ -1,4 +1,9 @@
-# G4 D-3 fault smoke tours (DRAFT; UNSCORED; not run, not compiled, not committed)
+# G4 D-3 fault smoke tours (DRAFT; UNSCORED; not run, not compiled; scripts committed in `f34b3b7`)
+
+> **Status note (2026-12-18, later):** the scripts, tests and this README were committed in `f34b3b7`; the plans
+> and `trials.json` do not exist yet. "Nothing here is committed" below refers to the time of writing. Order: after
+> the round-2 pilot (P-199 (3)). Open questions: section "Open questions for the user" and
+> `docs/G4_FREEZE_OPEN_ITEMS_2026-12-18.md` O-8.
 
 **Status: `PROPOSAL`. I prepared this on 2026-12-18 against `main` `aea37cc`, then checked it against `925f28d`, which
 adds P-199 (`63212ad`). I used static reading, read-only git and pure-Python tests only.** No MuJoCo, no compile, no simulation, no git write. A round-2 pilot compile was running in the

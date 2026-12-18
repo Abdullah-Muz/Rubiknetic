@@ -218,12 +218,12 @@ STORED_PASS_RULE = "invalid_if_present"  # decided P-187 #7 a (§5.6 stored-pass
                                        # carrying a `pass` key is INVALID (guard against a second verdict path; the
                                        # runner stores no pass). "compare" (#7 b) is the rejected option
 STORED_PASS_RULES = ("invalid_if_present", "compare")
-# Review 1 NR1, UNDECIDED (a user decision; never guessed): the status of a run that has a manifest trial without a
-# record AND at least one judged scored record that already fails (integrity intact). §5.6 lists INCOMPLETE before NOT
-# PASSED and does not say which wins; P-188 D-6 a is worded for a NOT PASSED run; P-187 #18 a makes the compute cap a
-# stop-and-report trigger. Options: "not_passed" (review NR1 (a): NOT PASSED, which can be final; the missing records
-# are reported) or "incomplete" (the status stays INCOMPLETE until every record exists or the start cap is reached).
-# None (undecided): the status stays INCOMPLETE (never final) and aggregate() reports the situation as unresolved.
+# Review 1 NR1, DECIDED by P-192 NR1 a ("not_passed"): the status of a run that has a manifest trial without a record
+# AND at least one judged scored record that already fails (integrity intact) is NOT PASSED, with the missing records
+# reported. The rejected option "incomplete" kept the status INCOMPLETE until every record exists or the start cap is
+# reached; None (undecided) keeps it INCOMPLETE, never final, and aggregate() lists it as unresolved (the mechanism
+# stays for tests). P-192 makes the NOT PASSED final only once the run has stopped: verdict.py holds "final" until the
+# start cap is used or --run-stopped is given (rev3 candidate DISCREPANCIES D-4).
 FAILED_WHILE_INCOMPLETE_RULE = "not_passed"  # P-192 NR1 a
 FAILED_WHILE_INCOMPLETE_RULES = ("not_passed", "incomplete")
 # §7.1 failure reason, decided P-187 #8 a (FRP Q2's fixed table; Rev3 R3-29). Report only, never part of pass/fail. The
