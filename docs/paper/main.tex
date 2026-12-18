@@ -1,4 +1,6 @@
-% Rubiknetic paper draft 1 (2026-12-13). IEEE conference format.
+% Rubiknetic paper draft 2 (2026-12-18). IEEE conference format.
+% Draft 2: related work and claims revised after docs/research/PAPER_NOVELTY_SEARCH_2026-12-18.md; joint description corrected
+% against src/rubiknetic/cube_physics/m1_model.py (centres on hinges, corners/edges on ball joints).
 % Built from docs/writeup/G1_G2_DRAFT.md (revision 2, fact-checked) and docs/writeup/G3_DRAFT.md.
 % Every number must be re-checked against the cited repository records before submission.
 % Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
@@ -50,17 +52,18 @@ credibly is harder than it looks, because simulation offers shortcuts: an actuat
 angle that is assigned, or a constraint that aligns a layer once it is ``close enough''. Each lets a robot appear to
 turn the cube while the simulator does the work.
 
-This paper reports a cube model that rules out those shortcuts and tests it, first with a fixture and then with two
-simulated robot arms. Our rule is that face rotation is driven only by modelled contact between the robot and the
+Contact-driven simulated cubes already exist~\cite{akkaya2019rubiks,mjpc_rubik}. This paper reports a cube model that rules
+out those shortcuts, and what we could establish about it, first with a fixture and then with two simulated robot arms. Our rule is that face rotation is driven only by modelled contact between the robot and the
 cube; passive internal mechanisms (here, magnet pairs) may act between specific pieces through a fixed force law, but
 never as a layer-level or target-aware alignment force, and nothing writes cube state during evaluation.
 
 We make three contributions:
 \begin{enumerate}
-\item \textbf{A validated contact-driven cube model.} We document its configuration, its abstractions, the regime in
-which it holds, and where it breaks (Sec.~\ref{sec:cube}, \ref{sec:g1}).
-\item \textbf{A two-arm, contact-driven layer turn} on that cube, with controllers that never read cube state, a
-modelled wrist force/torque guard, and pre-registered negative tests (Sec.~\ref{sec:twoarm}, \ref{sec:g2}).
+\item \textbf{A pre-registered validation of a contact-driven cube model} with magnet detents. We document its
+configuration, its abstractions, the regime in which it holds, and where it breaks (Sec.~\ref{sec:cube}, \ref{sec:g1}).
+\item \textbf{A two-arm, parallel-jaw layer turn} on that cube in simulation, with controllers that never read cube state,
+a modelled wrist force/torque guard, pre-registered negative tests and a reported reliability bound
+(Sec.~\ref{sec:twoarm}, \ref{sec:g2}).
 \item \textbf{An evaluation procedure} that applies established practice to a simulated manipulable object:
 pre-registration, frozen code, one-shot zero-tolerance scoring on held-out seeds, bit-identical self-checks, and
 independent review rounds. We do not claim the procedure is new; we report what it caught (Sec.~\ref{sec:defect}).
@@ -71,29 +74,53 @@ solves with camera-derived state, is not addressed here.
 % ---------------------------------------------------------------------------------------------------------
 \section{Related Work}
 
-\textbf{Robot cube solving.} OpenAI solved a real Rubik's cube with a Shadow hand using policies trained in
-simulation with automatic domain randomization~\cite{akkaya2019rubiks}. Li et al.\ solved a simulated $2\times2\times2$
-cube with a simulated Shadow hand using hierarchical reinforcement learning, reporting 90.3\,\% success in
-simulation~\cite{li2019learning}. Closest to our setting, Yang et al.\ solved a real cube with the two parallel-jaw
-grippers of a PR2, one gripper holding two layers while the other turns the third, and showed that pre-touch sensing
-before each regrasp prevents the accumulation of errors~\cite{yang2017pretouch}; they later proposed the cube as a
-manipulation benchmark~\cite{yang2020benchmarking}.
+\textbf{Robot cube solving.} OpenAI solved a real Rubik's cube with a Shadow hand using policies trained in simulation
+with automatic domain randomization~\cite{akkaya2019rubiks}; Li et al.\ solved a simulated $2\times2\times2$ cube with a
+simulated Shadow hand~\cite{li2019learning}. Recent work turns real cubes with a dexterous hand~\cite{liang2026fingr},
+a quadruped's feet~\cite{amiet2026giant} and LLM-generated arm programs~\cite{fan2025autorubikai}. Closest to our
+setting, Yang et al.\ solved a real cube with the two parallel-jaw grippers of a PR2, one gripper holding two layers
+while the other turns the third, and showed that pre-touch sensing before each regrasp prevents the accumulation of
+errors~\cite{yang2017pretouch}; they later proposed the cube as a manipulation benchmark~\cite{yang2020benchmarking}.
+We use the same grasp split, in simulation.
 
-\textbf{Simulated cubes.} A public MuJoCo $3\times3\times3$ model~\cite{zakka2023mujococube} uses chamfered cubelets
-and drives face rotation through actuators on the centre hinges, which our rule forbids. A contact-driven cube in
-simulation is not new in kind; what distinguishes this work is what has been validated about it, and how.
+\textbf{Simulated cubes.} Contact-driven simulated cubes are not new. OpenAI's MuJoCo cube consists of 26 convex cubelets
+whose faces are moved by contact and friction~\cite{akkaya2019rubiks,robogym2020}; the MuJoCo MPC Rubik task removes the
+face motors from a public $3\times3\times3$ model so that a simulated hand turns faces by contact, with face angles in
+the controller's cost~\cite{mjpc_rubik}; and the $3\times3\times3$ model shipped with MuJoCo was recently given calibrated
+inertia, contact detents and seam stops while keeping its face motors~\cite{mujoco2026cube,zakka2023mujococube}.
+Amiet et al.\ turn a giant cube modelled with passive revolute joints and measured joint friction~\cite{amiet2026giant},
+and bimanual lid twisting has been learned on a revolute joint with an artificial brake~\cite{lin2024twisting}. Our
+model shares the basic architecture of these contact cubes (pieces retained about the cube centre, layers grouped only by
+contact). It differs in that its detents come from a modelled magnet force law with a per-step check that the force
+acts, and in that its regime of validity was established in a pre-registered battery, including the configurations in
+which it fails. We are not aware of a simulated two-arm, parallel-jaw layer turn on a contact-driven cube that reports a
+pre-registered reliability bound; prior simulated contact turns use face-angle state in the controller or its
+cost~\cite{mjpc_rubik,akkaya2019rubiks}.
+
+\textbf{Simulation credibility and evaluation practice.} Simulators favour plausibility over accuracy, and calls to
+validate them are long-standing~\cite{choi2021simulation}; contact relaxations in common engines can widen the reality
+gap~\cite{lelidec2024contact}, and real-data validation of contact simulation remains rare and
+partial~\cite{acosta2022validating}. Simulated benchmarks can fail silently through contact artefacts that only per-step
+auditing reveals~\cite{zhou2026simuguard}. Credibility frameworks for computational models exist in other
+fields~\cite{asme2018vv40,nasa2024std7009}. In robot learning, recommended practice includes defining success criteria
+in advance, blind comparisons and statistical reporting~\cite{kressgazit2024empirical,agarwal2021precipice};
+pre-registration has been piloted in machine learning~\cite{albanie2022prereg} but appears rare in robotics (3.38\,\% of
+child--robot interaction studies in one review~\cite{spitale2023reproducibility}). LLM agents are now used to review
+papers and code~\cite{liang2023llmfeedback,bai2026mechevalagent}, but their recall on real errors is
+low~\cite{son2025spot}. We apply these practices together to one simulated object and report what they caught.
 
 \textbf{Tools.} We use MuJoCo~\cite{todorov2012mujoco} and the xArm7 model from MuJoCo Menagerie~\cite{menagerie2022github}.
-
-\textit{Limitation of this section:} a systematic literature search has not yet been carried out; the positioning
-above rests on the project's targeted searches and must be extended before submission.
+Sources were searched on 2026-12-18 across arXiv, publisher pages and code repositories; the search log is kept with the
+project records.
 
 % ---------------------------------------------------------------------------------------------------------
 \section{The Cube Model}\label{sec:cube}
 
-\textbf{Contact cube.} The cube consists of 26 convex rigid cubies at \SI{19}{mm} pitch, each on a ball joint at the
-cube centre at fixed radius, with a \SI{0.05}{mm} piece gap. Layers rotate only through contact forces between
-cubies and with whatever touches them. No constraint is switched at runtime, no weld is used, and an audit on every
+\textbf{Contact cube.} The cube consists of 26 convex rigid cubies at \SI{19}{mm} pitch with a \SI{0.05}{mm} piece gap,
+retained at fixed radius about the cube centre: the 20 corner and edge cubies each on a ball joint at the centre, the
+six centre cubies each on a hinge about its face normal (as in OpenAI's model~\cite{akkaya2019rubiks}), with no actuator on
+any of them. Which pieces move together is not declared anywhere; layers form and rotate only through contact forces
+between cubies and with whatever touches them. No constraint is switched at runtime, no weld is used, and an audit on every
 trial checks that nothing writes cubie state.
 
 \textbf{Edges.} Cubie edges are rounded with radius \SI{2.5}{mm}. This replaced an earlier \SI{1.4}{mm} $45^\circ$
@@ -316,7 +343,9 @@ was rewritten with an explicit disclosure. The controller gains, tuned without m
 Three lessons generalise. (i)~A passive force that only \emph{helps} a task can disappear without any task-level check
 failing; such a force needs a positive per-step check that it acts. (ii)~Self-checks that compare against earlier records
 show only that the code did not change: if the records share the defect, the self-check confirms it. (iii)~A reviewer
-given the code rather than the author's conclusions found what three earlier rounds and the author had missed.
+given the code rather than the author's conclusions found what three earlier rounds and the author had missed. This is a
+single case; LLM reviewers miss most real errors on published benchmarks~\cite{son2025spot}, so such review complements,
+and does not replace, positive runtime checks like (i).
 
 % ---------------------------------------------------------------------------------------------------------
 \section{A Negative Result: Residual RL on the Classical Controller}\label{sec:rl}
@@ -324,7 +353,8 @@ given the code rather than the author's conclusions found what three earlier rou
 We then asked whether a learned residual could improve the classical controller (B0) on a harder variant: every face
 starts misaligned by up to $3$--$6^\circ$ and an episode is three U-family moves. B0 passed 24 of 33 scored pilot
 episodes. A bounded residual on arm~B's set-points (gripper-base position $\pm\SI{3}{mm}$, axis tilt $\pm2^\circ$, wrist roll
-$\pm1.5^\circ$; never torques) was trained with SAC at 20\,Hz using an asymmetric actor--critic, in which only the critic
+$\pm1.5^\circ$; never torques) was trained as a residual policy~\cite{johannink2019residual,silver2018residual} with
+SAC~\cite{haarnoja2018sac} at 20\,Hz using an asymmetric actor--critic~\cite{pinto2017asymmetric}, in which only the critic
 saw privileged simulator state.
 
 Two single-seed, 50{,}000-step pilots were evaluated against B0 on the same 33 starts, paired by seed. Pilot~1 reached
@@ -344,7 +374,8 @@ used one training seed each.
 \begin{itemize}
 \item \textbf{Simulation only.} Nothing here establishes transfer to hardware.
 \item \textbf{Uncalibrated parameters.} Piece clearance, turning torque (scored median \SI{0.103}{N.m}; the only
-verified real-cube figure we found is \SI{0.09}{N.m}), edge radius, pad friction and compliance, and the sensor model are
+verified real-cube measurement we found is \SI{0.09}{N.m}; the MuJoCo cube's documentation lists about \SI{0.17}{N.m}
+breakaway and \SI{0.10}{N.m} turning torque as calibrated values without a stated source~\cite{mujoco2026cube}), edge radius, pad friction and compliance, and the sensor model are
 assumptions, not measurements. The ideal-dipole magnet law may overstate force by up to $1.5\times$.
 \item \textbf{Numerical choices.} Rest stability depends on NoSlip, and the model requires a timestep of at most \SI{0.5}{ms}.
 \item \textbf{Narrow task.} Turns of the U family from one grasp, starts within $\pm\SI{1}{mm}$/$\pm1^\circ$; no regrasp,
@@ -364,6 +395,10 @@ under classical control, within a stated and narrow regime. The pre-registered, 
 passes and, as importantly, surfaced a silent defect that ordinary testing missed. Ongoing work extends the system to
 multi-move tours with handoffs between the arms, camera-derived state, and full solves; those results are not reported
 here and will be pre-registered in the same way.
+
+\section*{Acknowledgment}
+An AI assistant (a large language model) was used, under the author's direction, to draft code, analyses and text for
+this work, and instances of it performed the protocol reviews described in Sec.~\ref{sec:protocol}. % TODO: IEEE requires naming the system and the sections; the author decides the wording.
 
 \section*{Reproducibility}
 Code, pre-registrations, scored records, verdict scripts and the decision log are kept in the project repository
