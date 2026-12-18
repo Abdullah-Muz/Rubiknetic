@@ -309,6 +309,21 @@ def test_older_record_without_new_fields():
     assert t["c2c"]["available"] is False and t["carry"]["available"] is False
 
 
+def test_harness_exception_and_void_records():
+    """A runner exception record (no tour fields) and a void-start record (seq_tour returns before any step)."""
+    exc = {"harness_exception": "Traceback ...", "failure_reason": "OTHER", "start_k": 1, "peak_rss_mb": 300.0}
+    t = R2.tour_summary({"id": "PR2/e", "record": exc, "trial": {"seed": 28151}}, None, {"pass_": False}, 2.0)
+    assert t["harness_exception"] and t["n_ops"] == 0 and t["ops_completed"] is None and t["safe_stop"] is None
+    assert t["c2c"]["available"] is False and t["carry"]["available"] is False
+    void = {k: v for k, v in _base().items() if k in ("seed", "hold", "void", "ops", "online_rules", "plan")}
+    void["void"] = True
+    t2 = R2.tour_summary({"id": "PR2/v", "record": void, "trial": {"seed": 28152}}, None, None, 2.0)
+    assert t2["ops_completed"] is None and sum(v["attempted"] for v in t2["per_op_kind"].values()) == 0
+    f = R2.figures([t, t2])
+    assert f["n_fail"] == 1 and f["n_not_evaluated"] == 1 and f["n_harness_exception"] == 1
+    assert f["tour_failure_cp95"] == list(R2.clopper_pearson(1, 1))
+
+
 # ---- counting, aggregates, comparison -------------------------------------------------------------------------------
 def test_p199_counting_all_and_core(resumed):
     cnt = resumed["h_round2"]["counting"]

@@ -277,8 +277,9 @@ def figures(rows: list[dict]) -> dict:
         if r["safe_stop"]:
             stops[str(r["safe_stop"]["reason"])] = stops.get(str(r["safe_stop"]["reason"]), 0) + 1
     passed = [r for r in rows if r["pass"] is True]
+    failed = [r for r in rows if r["pass"] is False]
     n = len(rows)
-    lo, hi = clopper_pearson(n - len(passed), n)
+    lo, hi = clopper_pearson(len(failed), len(passed) + len(failed))
     hp = sum(r["handoffs_planned"] or 0 for r in rows)
     hcs = [r["handoffs_completed"] for r in rows if _num(r["handoffs_completed"])]
     c2 = [r["c2c"] for r in rows if r["c2c"].get("available")]
@@ -287,8 +288,8 @@ def figures(rows: list[dict]) -> dict:
     pk = [r["memory"]["peak_rss_mb"] for r in rows if _num(r["memory"]["peak_rss_mb"])]
     wl = [r["wall_s"] for r in rows if _num(r["wall_s"])]
     return {
-        "n_tours": n, "n_pass": len(passed), "n_fail": n - len(passed),
-        "tour_failure_cp95": [lo, hi], "n_complete_all_ops": sum(r["complete"] for r in rows),
+        "n_tours": n, "n_pass": len(passed), "n_fail": len(failed),
+        "n_not_evaluated": n - len(passed) - len(failed), "tour_failure_cp95": [lo, hi], "n_complete_all_ops": sum(r["complete"] for r in rows),
         "n_safe_stop": sum(bool(r["safe_stop"]) for r in rows), "stop_reasons": stops,
         "n_harness_exception": sum(r["harness_exception"] for r in rows),
         "handoffs_planned": hp, "handoffs_completed": sum(hcs),
