@@ -30,6 +30,19 @@
 > below still cite PF `27a0f2d` and were **not** re-read for this update. Where an older rule below names "the D10
 > pilot" for a freeze step (re-judging, real-simulation selfcheck record, D-3 timing, P-186 (4)'s D8 consequence),
 > applying it to the pilot of record is an `INFERENCE`, listed in Appendix Z items 23-27, not a decision.
+> **Updated 2026-12-18** for P-192 (NR1 text of §5.6 and the NR2 code status, both left open by the evening update,
+> Appendix Y U-17) and P-194 to P-198 (`docs/DECISION_LOG.md` rows read in full), by static reading only at `main`
+> `aea37cc` (no simulation, compile, test of the G4 code or git write; only the fill helper's own test was run).
+> `FACT` (`git log`): `g4-carry-fixes` (P-194/P-195/P-197; merge `30c7a7c`), the C2c branch (P-198, `002e3a9`) and
+> the rest of PF were merged into `main` in `6b520cf` (2026-12-13), after the P-194 regression (`04365de`) and the
+> D46 C2c checks (`3d5f039`) came out bit-identical / as designed; code-status `FACT`s touched by this update cite
+> `main` `aea37cc` (= `6b520cf` plus documentation and D36-test commits); other code-status `FACT`s still cite PF
+> `27a0f2d` and were not all re-read (Appendix Y U-24). The pre-freeze pilot of record is now designed (P-196: round 2,
+> label `PR2`, seeds 28151-28160 with an E_z top-up of 28161/28162) and is the **last** allowed round (P-193 (e)).
+> The A7d change is decided (C2c, P-198), so "the A7d decision" is no longer open. No `PILOT` key, `RESULT` marker or
+> `field_presence` / `post_pilot_changes` marker was added, renamed or removed (`fill_rev3_pilot.py` and its test
+> unchanged); new `FILL` markers are listed in Appendix Y. Where the decision log and the code differ, the text
+> follows the decision log and the difference is listed in the DISCREPANCIES block below.
 >
 > **Applying** (P-187 N-R3-5 a; `DRAFT_REV3_ADDENDUM_2026-12-11.md` §4 step G): once the pre-freeze pilot of record is
 > closed (its D36 report's `status.run_state` is `COMPLETE`) and can no longer resume,
@@ -37,13 +50,15 @@
 > Appendices Y-Z (Appendix A stays). `PILOT` markers can be filled from the D36 report with
 > `experiments/E9_scored_g4/fill_rev3_pilot.py` (it writes a new file and lists the markers it cannot fill; it refuses
 > unless the report's `status.run_state` is `COMPLETE`, P-188 O-2, except with `--draft`). `FILL` and `RESULT` markers
-> are filled by hand from the source each one names; the helper never touches them.
+> are filled by hand from the source each one names; the helper never touches them. For round 2 the report is the D36
+> run on `pilot_r2/run/results` (`pilot_r2/README.md` "Close"); the helper's output guard covers `pilot_d10/` only
+> (`PILOT_DIR`), so do not write its output inside `pilot_r2/` (§11 item 35).
 >
 > **Markers.**
 > - `⟦OPEN: <id> — <options>; source⟧`: a decision none of P-186 to P-191 makes. The user decides it (a DECISION_LOG
 >   row) before the freeze; the text then keeps the chosen option only. None is left in this text.
 > - `⟦PILOT:<key> — <what>; from D36 report section x⟧`: a value from the pre-freeze pilot of record (round 2, not
->   D10; P-193) that the D36 report gives
+>   D10; P-193; experiment `PR2`, folder `experiments/E9_scored_g4/pilot_r2/`, P-196) that the D36 report gives
 >   mechanically (`experiments/D36_pilot_report/report.py`; sections a-g as in its README). `<key>` is the stable key
 >   the fill helper maps to report fields; one key may appear more than once (same value).
 > - `⟦FILL: <what>⟧`: a value written by hand when the text is applied, from the source the marker names: a mechanical
@@ -64,7 +79,65 @@
 > `g4-p188-gate` (`dc8c66c`), `g4-p188-criteria` (`cda7de9`) and `g4-p188-runner` (`415f163`, `e3afed0`); all three
 > are merged into PF (`27a0f2d`, `fc2748b`, `34dd8ee`), as are `g4-p187-criteria` (`b304ab6`, merge `182c236`),
 > `g4-p187-list` (`b5f5058`, `f29a547`, merge `ed36222`), X-1 a (`d5db8b0`), P-189 (`4153c80`), P-190 (`691ef48`) and
-> `g4-verdict-notes` (`1c46e01`, merge `d7e1c01`).
+> `g4-verdict-notes` (`1c46e01`, merge `d7e1c01`). Since 2026-12-18 also P-192 to P-198, `experiments/D42_carry_fixes/
+> README.md` (D42), `experiments/D46_c2c_check/README.md` (D46), `experiments/E9_scored_g4/pilot_r2/README.md`,
+> `experiments/D45_drop_injection/DESIGN.md` (D45, design only) and the code on `main` `aea37cc`: `seq_tour.py`
+> (`a7d_window_decision`, `A7D_*`, P2/P4 constants), `criteria.py` (`_a7d_c2c_failures`, `d42_online_failures`),
+> `integrity.py`, `scored_list.py`, `plan_provenance.py`, `run.py` `FROZEN_PATHS`, `compile.py` `CONTINUITY_TOL`.
+
+> **DISCREPANCIES (for the user; found 2026-12-18; delete when applying).** Each item quotes the decision log and the
+> code (or the other source); the text follows the decision log. None changes a number of the decision log.
+> - **D-1 A7d C2c fail-safe.** P-198: "still unresolved 0.6 s after the window start -> SAFE_STOP (fail-safe)".
+>   Code (`seq_tour.py`): "still unresolved A7D_HORIZON_S after the separation point -> drop (fail-safe)", tested when
+>   a window closes (`s["t"] >= a["t_sep"] + A7D_HORIZON_S`); the first window starts at `t_sep`, so the horizon
+>   agrees if "the window start" is the first window's. The code adds a second fail-safe that P-198 does not name:
+>   `a7d_finish` makes a release that is still re-checking when the release (and its settle) ends a drop ("P-198:
+>   still re-checking when the release ends: unresolved -> drop (fail-safe)"), and `criteria._a7d_c2c_failures`
+>   accepts it ("re-check at or after t_sep + A7D_HORIZON_S, or at the end of the release"). It acts in the fail-safe
+>   direction. Text (§8): P-198's horizon, plus the release-end drop stated as code behaviour; to be confirmed.
+> - **D-2 `A7d_c2c` required in scored records.** P-198 says only that "the criteria's A7d consistency checks and the
+>   TF5 latency rule are updated to the re-check decisions"; P-197 (1) lists the D42 fields only. Code
+>   (`criteria.thresholds_in_force`): "P-198 (as P-197 (1)): a scored record without them fails" (NOT_CHECKABLE
+>   under "8 thresholds" when `online_rules["A7d_c2c"]` is absent). Text (§5.1, §8) states it as code behaviour;
+>   no DECISION_LOG row records it.
+> - **D-3 The A7d watch keeps the old rule.** P-198 does not mention the P-184 (3) watch. Code: the watch still
+>   fires on any 0.15 s window mean < 0.11 N, with no re-check (`seq_tour.py` watch branch; `criteria.py` watch
+>   check unchanged). Text (§4.1, §8) states it; open question in §9.2.
+> - **D-4 NR1 trigger.** P-192 NR1 a: "a scored run that stops (start cap, compute cap or abandonment) after one or
+>   more scored records have failed is NOT PASSED, final once every other pending input is resolved". Code
+>   (`criteria.aggregate`, `FAILED_WHILE_INCOMPLETE_RULE = "not_passed"`): NOT PASSED whenever a judged scored record
+>   fails while a trial still lacks a record, whether or not the run has stopped; `final` = no unresolved item. Same
+>   outcome for a verdict run after the run has stopped; a verdict run while the run continues would already say NOT
+>   PASSED. Text (§5.6) follows P-192.
+> - **D-5 A's residual pad force in the E_z release.** P-193: "A's opening pads still pressed about 3 N at the 57.0 mm
+>   aperture separation point"; P-198: "A normal force about 2 N per pad there"; the candidate's §0.16 (from D40
+>   `a7d/REPORT.md`): "about 1.4-2.5 N per pad". Different quantities or readings (sum vs per pad, release vs
+>   replay) are likely (`INFERENCE`); §0.16 now quotes all three. No number of a rule depends on them.
+> - **D-6 Stale code comments after P-192.** `scored_list.py` R10 ("PROPOSAL until the user records it") and the
+>   `plan_provenance.py` docstring ("PROPOSAL until the user records the freeze step in docs/DECISION_LOG.md") predate
+>   P-192, which records both. Text (§3.3 (2), §3.4) treats them as decided.
+> - **D-7 Stale memory comment.** `scored_list.py` `SKELETON_CONFIG["min_free_mem_gb"]` is None with the comment
+>   "P-186 (2): max(2.0, 1.5 P) from the D10 pilot's peak RSS; set at the freeze"; P-193 recorded 2.0 GB. Text (§7.3)
+>   follows P-193; the skeleton value is filled at the compile step.
+> - **D-8 Which tours give the `PILOT` values.** P-196: "the ten-seed core remains representative for the rev3 PILOT
+>   values"; `fill_rev3_pilot.py` and D36 read every record of the pilot folder, so 28161/28162, if added by the E_z
+>   floor, enter every `PILOT` value. P-196 does not say whether "representative" means "computed over the core only".
+>   Text (§3.4) keeps the helper's reading (all run tours) and adds a `FILL` for the core-only figures; open in §9.2.
+> - **D-9 Continuity of scored plans.** P-195: "P1 compiler continuity tolerance 0.2 rad on every joint (a violation
+>   is a compile failure, kind 'continuity')" (`compile.py` `CONTINUITY_TOL = 0.2`). The candidate said every scored
+>   plan passes "this continuity check as a gate (§3.3 (2))"; FACT: no scored-list rule, `run.py` check or
+>   `plan_provenance.py` step re-checks continuity, and R10's `COMPILE_ARGS` does not record the tolerance (it is a
+>   compiler constant covered by the compiler commit); `pilot_r2/check_plans.py` (G4/G5) is a pilot gate only. Text
+>   (§3.3 (2)) corrected; whether scored plans also get an independent gate is open (§9.2).
+> - **D-10 Carry speed cap (candidate text corrected).** The candidate's P2 text said "carry segments get the transit
+>   speed limit (TRANSIT_RATE)"; P-195 and the code: TRANSIT_RATE (0.8 rad/s) on the first carry segment only and
+>   3.0 rad/s (`CARRY_RATE_MAX`) on planned segments. Text follows P-195.
+> - **D-11 Stale pilot README.** `pilot_r2/README.md` still says "Status: PROPOSAL ... not authorised to run yet",
+>   "Nothing in this folder is committed" and that seed list and size are placeholders; P-196 decided them and the
+>   folder is tracked (`788bdee`, `f263c1d`). Not edited (outside this task).
+> - **D-12 Appendix Z item 24's inference weakened.** It said a D10 re-run at the freeze commit "would no longer be
+>   bit-identical" after P2; P-194 (`04365de`) and D46 (`3d5f039`) show the merged executor bit-identical on a
+>   continuous-path prefix whose releases resolve in the first window. Item 24 updated; still not decided.
 
 **Status: DRAFT PROPOSAL — NOT IN FORCE; needs the open items of §9.2, the code of §10, reviews and a freeze (as G2).**
 - **⟦FILL: date of application⟧ (latest), revision 3:** see the change note below. Mechanical updates since revision 2a
@@ -74,8 +147,11 @@
   T-split, F-order, O-2), P-189 (`min_free_disk_gb` 5.0), P-190 (the D36 pilot-report tests in the freeze test run)
   and P-191 (TF2-TF5 pre-fault handoffs pose-judged), P-192 (review 1 NR1 a, NR2 a) and P-193 (D10 pilot recorded
   as a negative pre-freeze result; scored `min_free_mem_gb` 2.0 GB; fresh seeds and at most 2 fix-and-re-pilot
-  rounds; carry fixes P1/P2/P4 approved; zero-diff base moved to the next pilot). Applied after the pre-freeze pilot
-  of record (P-187 N-R3-5 a, as re-pointed by P-193; §0.16). Items not answered stay open in §9.2. Still not in force.
+  rounds; carry fixes P1/P2/P4 approved; zero-diff base moved to the next pilot), P-194 (memory fixes F1/F2), P-195
+  (carry-fix settings and stop labels), P-196 (round-2 pilot design), P-197 (D42 fields required in scored records;
+  failure category OTHER) and P-198 (A7d detector C2c; D45 injection tests after the pilot, before the freeze).
+  Applied after the pre-freeze pilot of record (P-187 N-R3-5 a, as re-pointed by P-193; §0.16). Items not answered
+  stay open in §9.2. Still not in force.
 - **2026-12-10, revision 2a (mechanical; no decision changed):** see the change note below. No criterion,
   threshold, seed, sample size or decided item changed; every §9.2 question and every TBD constant of `criteria.py`
   stayed open.
@@ -106,7 +182,8 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
 1. Status text brought up to date: P-185 (1) merged (`de6b231`) and verified (`460cec1`); P-184 `indep_check.py`
    PASS (`ec99c3d`); `analyze_faults.py` S5 for branch (ii) (`90abc34`); runner memory messages (`ff1a267`); D10
    trial list (`734e6ad`); the D10 pilot (restarted at `e3fa63b`; results `e522e44`), a negative pre-freeze result,
-   2 of 6 tours passed (P-193; §0.16); the carry fixes and the A7d decision that followed it (§10 item 3); the
+   2 of 6 tours passed (P-193; §0.16); the carry and memory fixes and the A7d change C2c that followed it (P-194,
+   P-195, P-197, P-198; merged into `main` in `6b520cf`; §0.17, §10 item 3); the
    pre-freeze pilot of record (round 2) and its result ⟦PILOT:run_summary — pilot result in
    one line (run state, complete tours, smoke verdict, PASS count, failures by criterion id); from D36 report sections
    a and b⟧, committed in ⟦FILL: commit of the pilot results⟧.
@@ -116,15 +193,21 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
    before the freeze; tier-1 answers recorded after an abandoned first start, tier-2 answers and P-188/P-189 recorded
    while the pilot ran; rank 8 excluded by a carry stand gate decided before any pilot record; fault smoke tours on
    used seeds); P-190 and P-191 recorded before the first pilot record (§0.13).
-4. Answers recorded in P-186, P-187, P-188, P-189, P-190, P-191, P-192 and P-193 folded into §0, §2, §3.1-§3.4, §4,
+4. Answers recorded in P-186 to P-198 folded into §0, §2, §3.1-§3.4, §4,
    §4.1, §5.1-§5.6, §6, §7.1,
-   §7.3, §7.4, §7.6, §7.8, §10 and §12; §9.1 lists them; §9.2 keeps only the items still open.
+   §7.3, §7.4, §7.6, §7.8, §8, §10, §12 and Appendix A; §9.1 lists them; §9.2 keeps only the items still open.
 5. Pre-review findings (`docs/G4_PREREVIEW_2026-12-11.md`) answered in §2, §3.3, §3.4, §5.1, §5.3, §5.5, §5.6, §6,
    §7.3, §7.5-§7.7, §8, §10 item 11 (addendum R3-52 to R3-79).
-6. §10 and §11 updated; new gaps §11 items 19-31; limitations §12 items 10-15 (revision 2a's "TF2-TF5 tours are not
+6. §10 and §11 updated; new gaps §11 items 19-36; limitations §12 items 10-16 (revision 2a's "TF2-TF5 tours are not
    judged under §5.3" is withdrawn by P-188 D-2 a; item 15 is the two-round pre-freeze pilot history of P-193).
 7. D10 pilot recorded as a negative pre-freeze result and its root causes (D40) disclosed (§0.16); pilot seeds and
    RCA seeds become development data, fresh range for the pilot of record (§3.4); zero-diff base moved (§10 item 5).
+8. Changes after D10 (P-194 to P-198): memory fixes F1/F2 (§7.3); carry fixes P1 (compiler continuity), P2 (start
+   guard, carry speed caps), P4 (carry-loss rule, "A empty") with their stop labels (§2, §3.3, §8); D42 fields
+   required in scored records, failure category OTHER (§5.1, §7.1, Appendix A); A7d detector C2c (§4.1, §5.5, §8);
+   round-2 pilot design, seeds 28151-28160 (+28161/28162), the last allowed round (§3.4, §10 item 7b); all chosen
+   after seeing the D10 records and disclosed as such, with the partial-load drop gap and the deferred D45 injection
+   tests (§0.17, §12 item 16).
 
 **Change note, revision 2a (2026-12-10; mechanical; no decision changed).** Resolves mechanical items of
 `E9_scored_g4/FREEZE_READINESS_PROPOSAL.md` §9 (contradictions 3, 4, 5, 6, 8, 10, 11, 13; 9 documented only):
@@ -175,16 +258,20 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
    P-188 O-2), UNSCORED smoke verdict NOT PASSED, **2 of 6 tours passed** (s28145, s28146); four safe stops: three A7d
    "drop suspected" at A→B handoffs (s28147 k13, s28148 k7, s28150 k5) and one cube loss in a carry (s28149 carry 3,
    then "A2/I1 failed"). It is round 1 of at most 2 fix-and-re-pilot rounds (P-193 (e)); its root causes are in §0.16.
-   The **pre-freeze pilot of record** is the next pre-freeze pilot (round 2; P-193), on a fresh, disjoint seed range
-   committed before it runs (§3.4): ⟦PILOT:run_summary — pilot result in
+   The **pre-freeze pilot of record** is the next pre-freeze pilot (round 2, the last allowed; P-193 (e), P-196),
+   experiment `PR2`, on the fresh, disjoint seeds 28151-28160, topped up with 28161 and then 28162 only if the ten
+   plans hold fewer than 15 E_z releases, holds by seed parity, with the deliberate stop after the first record and one
+   resume repeated (decided, P-196; §3.4), at the merged code with the carry fixes and C2c (§0.17):
+   ⟦PILOT:run_summary — pilot result in
    one line (run state, complete tours, smoke verdict, PASS count, failures by criterion id); from D36 report sections
    a and b⟧; starts: ⟦PILOT:starts — every start k with its head commit and UTC time; from D36 report section b⟧;
    results committed in ⟦FILL: commit of the pilot results⟧. It counts as closed only on the D36 report's
    `status.run_state` = `COMPLETE` (every trial with a record and a ledger line; `logs/PILOT_DONE` alone does not mean
    complete; if `INCOMPLETE`, the user chooses a manual resume or abandonment; decided for D10 by P-188 O-2,
    `INFERENCE`: applied in the same way to the pilot of record, Appendix Z item 23). It runs at the controller code of
-   the freeze (§10 item 5; P-187 N-R3-6 a; base moved to its commit by P-193 (d)). Both pilots are development data:
-   neither is part of any scored block, and both are reported (P-193 (e)).
+   the freeze (§10 item 5; P-187 N-R3-6 a; base moved to its commit by P-193 (d); "the pilot's launch commit becomes
+   the zero-diff baseline", P-196). Both pilots are development data: neither is part of any scored block, and both
+   are reported (P-193 (e)).
 3. **Scored tours will mostly be longer and less tested than the run tours** (`FACT`, planner only): with the allowed
    set of §3.1 (rank 8 excluded by the carry stand gate, P-188 G-1 c) the scored draws 533000-533999 need 17.26
    handoffs and 5.22 reorients per sequence on average (max 24 and 9; D35 `7528df2` §4 (a), planner only), against
@@ -248,7 +335,14 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
     were seen: the D10 result is recorded as negative; the scored `min_free_mem_gb` = 2.0 GB (read by the rule, not
     chosen); D10 and RCA seeds become development data; carry fixes P1/P2/P4 approved (`INFERENCE` from D40's
     proposals: P2/P4 change `seq_tour.py`, a controller path, and P1 the compiler, a scored-path file); the A7d change is deferred to a separate decision after the D41 replays; the
-    zero-diff base moves to the next pilot's commit; at most 2 fix-and-re-pilot rounds (§0.16).
+    zero-diff base moves to the next pilot's commit; at most 2 fix-and-re-pilot rounds (§0.16). Likewise recorded
+    after the D10 results were seen, and before any round-2 record (`FACT`: DECISION_LOG dates 2026-12-12/13; no
+    round-2 record exists when this text is written): **P-194** (memory fixes F1/F2; controller files, accepted only
+    because the P-194 regression is bit-identical, `04365de`), **P-195** (carry-fix settings, stop labels and state
+    labels; P1 changes the compiler, P2/P4 `seq_tour.py`), **P-196** (round-2 pilot design), **P-197** (D42 fields
+    required in scored records; failure category OTHER) and **P-198** (A7d detector C2c, a monitor-rule change, with
+    S = 2.5 N/s "fixed before any round-2 data"). Each followed the D10 result and the D40/D41/D43/D44 analyses of the
+    D10 records (§0.17).
 13. **Decision timing around the pilot** (`FACT`, P-186 to P-191): brief #1-#6 were to precede the D10 pilot. They were
     recorded (P-186) after a first start (2026-12-11 09:58 PST, `4c8a818`) that was stopped in tour 28145 with no record
     (`pilot_d10/ABORTED_START_2026-12-11.md`) and before the restart (`e3fa63b`, 2026-12-12T04:50:25Z); no pilot result
@@ -286,15 +380,18 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
     These seeds were simulated before (fault pilot, P-184 reruns), so the tours are development data, not part of any
     scored block. Result: ⟦FILL: D-3 smoke result (records, `verdict.py --mode smoke` outcome per fault, commit)⟧.
     `INFERENCE` (P-188 D-3 a says "at the code to be frozen"): after P-193 that is the code with the carry fixes and
-    whatever A7d decision is taken, so these tours run after those changes are merged (Appendix Z item 25).
+    the A7d change; both are decided (P-195, P-198) and merged into `main` (`6b520cf`), so these tours can run at that
+    code; whether before or after the pilot of record is not stated (Appendix Z item 25). Their plans are recompiled
+    with the P1 compiler (plans compiled before P1 are not used, P-195).
 16. **The D10 pilot failed and the system was revised before the pilot of record** (`FACT`, P-193; D36
     `d10_pilot_final.md`, records `e522e44`; D40 RCA `14ae883`, `3ed79b6`, `4e60eaf`, `5097a8c`, read-only). Result: 2
     of 6 tours passed; D8 pose PASS on 60 judged handoffs (max 0.330 mm / 0.534°; 4 handoffs not completed, not
     judged); 24/24 executed turns matched the `cube_logic` oracle; kill and resume worked (orphan reconciled, no
     re-run); peak RSS 1138 MB; total wall 8.95 h. Root causes (D40, `experiments/D40_pilot_rca/{a7d,carry_s28149,
     changes}/REPORT.md`): (i) the three A7d stops were **false positives**: B held the cube (about 19 N per pad, 0
-    unsupported steps); in the A-from-above receive (edge E_z) A's opening pads still pressed about 1.4-2.5 N per pad
-    at the 57.0 mm aperture separation point and dragged the cube up into B, so B's tared vertical load read 0.064,
+    unsupported steps); in the A-from-above receive (edge E_z) A's opening pads still pressed (P-193: "about 3 N";
+    P-198, from the D41 replays: "A normal force about 2 N per pad"; D40 `a7d/REPORT.md`: about 1.4-2.5 N per pad;
+    DISCREPANCIES D-5) at the 57.0 mm aperture separation point and dragged the cube up into B, so B's tared vertical load read 0.064,
     −0.648 and −0.617 N in the 0.15 s window against the 0.11 N threshold; A7d had become an online stop (`cc87808`,
     P-182) after all 142 earlier A→B handoffs, with only about 12 distinct E_z releases behind its margin; nothing in
     the physics or controller changed between the earlier runs and the pilot (`3ed79b6`: "newly exposed, not newly
@@ -308,13 +405,45 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
     (c) carry fixes P1 (compiler continuity), P2 (executor start-continuity guard and carry speed limit) and P4
     (carry-loss rule; an empty closed gripper does not count as holding) are approved for implementation, each
     requiring a new pre-freeze pilot after merge; the A7d change waits for the D41 replays and a separate user
-    decision (latency against false alarms; §9.2); (d) the zero-diff base moves from `e3fa63b` to the commit of the
+    decision (latency against false alarms; since decided: C2c, P-198, §0.17); (d) the zero-diff base moves from `e3fa63b` to the commit of the
     pilot of record (§10 item 5); (e) at most 2 fix-and-re-pilot rounds before the freeze, D10 being round 1; every
     pilot, passing or failing, is reported. `INFERENCE`: because the fixes follow a seen pilot failure, the pilot of
-    record is the first test of the revised system on seeds not used to design it; its size (about 34 handoffs per
-    six-tour pilot) bounds what a zero-failure pilot can show at about 9 % per handoff (one-sided 95 %, rule of three;
-    `docs/research/HANDOFF_DROP_DETECTION_PRACTICE_2026-12-12.md` P3.5), so the pilot is a feasibility check, not a
-    reliability estimate.
+    record is the first test of the revised system on seeds not used to design it; a zero-failure pilot bounds little
+    (one-sided 95 %, rule of three; `docs/research/HANDOFF_DROP_DETECTION_PRACTICE_2026-12-12.md` P3.5): for the
+    P-196 size, `pilot_r2/README.md` estimates (`INFERENCE`, handoffs within a tour correlated, so optimistic) about
+    170 handoffs (bound about 1.8 % per handoff), at least 15 E_z releases (about 12-15 % on an A7d false alarm per
+    E_z release) and about 50-60 carries (about 5-6 % on a P2/P4 false stop) for 10-12 tours, against about 9 % per
+    handoff for a six-tour pilot of D10's size. The pilot is a feasibility check, not a reliability estimate.
+17. **Changes chosen after seeing the D10 records; the last pilot round; a known detector gap** (`FACT` unless
+    marked; P-194 to P-198). (a) **All five decisions followed the D10 result** (§0.12) and rest on analyses of the
+    D10 records, which are development data (P-193 (b)): D40 (RCA), D41 (bit-identical replays of s28147-s28150,
+    `97e0fbb`), D42 (carry fixes, offline checks on D10 and earlier records), D43 (A7d options, offline on 193 clean
+    releases and 6 recorded drops, `76927e6`; executor cross-check 199/199 cached releases agree, `d68b747`), D44
+    (memory growth, `8b9e61a`). The C2c rule, its slope threshold
+    S = 2.5 N/s (D43: 5 × the settled-window slope spread, 2.15-2.59 N/s across folds) and the P2/P4 thresholds
+    were therefore chosen with the D10 failures in view; S was "fixed before any round-2 data" (P-198), and the P4
+    thresholds were set before the pilot of record (P-195). (b) **Offline evidence only, on development records**
+    (D42, D43): P4 fires on 0 of 100 held recorded carries (margins 0.588/0.618 mm on aperture, max 0.554 N, max
+    3.255 mm) and on 3 of 3 lost carries (s28149 at 280.0555 s); "A empty": lowest holding aperture 55.107 mm over
+    497 decisions, empty 4.37-4.63 mm; P2 shifts only s28149 op 14 of 22 D10 carries and slows none of 910 compiled
+    carries; C2c: 0 of 193 clean false positives, 5 of 6 recorded drops detected with unchanged latency, clean
+    decisions at 0.15 s (max 0.30 s). Dynamic checks (development seeds): the P-194 regression (29899 c1 to handoff
+    5, all of F1/F2/P1/P2/P4) is bit-identical (`04365de`); D46 (`3d5f039`): the C2c executor is bit-identical on the
+    same prefix, and D10 tour s28148 no longer stops at k7 (window 1 mean −0.648 N, slope 10.6 N/s → re-check;
+    window 2 mean +0.585 N → ok, 0.30 s after the separation point) and completes 8 handoffs with the expected state.
+    `INFERENCE`: these show the fixes do what they were designed to do on the records that motivated them, not that
+    they generalise; the pilot of record is their first test on unseen draws. (c) **Round 2 is the last allowed
+    pilot round** (P-193 (e), P-196): there is no third fix-and-re-pilot round before the freeze under the decisions
+    in force; what follows a failed round 2 is not decided (§9.2). (d) **Known detector gap, disclosed (P-198):**
+    partial-load drops of the 28143 type (an E_z early release onto B's open lower fingertip, so B carries part of the
+    load) are missed by C2c as by the previous rule V0 (28143: window mean +0.507 N, slope −7.1 N/s, so "ok", D45
+    `DESIGN.md` §1); a real drop whose first window is reversed or rising would be delayed 0.15 s per re-check (none
+    recorded). No recorded E_z drop exists, so C2c's detection in the E_z geometry is untested. The D45 stage 0
+    injection tests run after the round-2 pilot and before the freeze, subject to a separate approval of machine time
+    and the `inject.py` wrapper (P-198): ⟦FILL: D45 stage 0 result — if approved and run before the freeze: trials,
+    drops detected / missed by C2c per injection type (including the 28143-type partial load), latencies against
+    last contact + 0.2 s, results commit, and the DECISION_LOG row that records it; otherwise "D45 had not run at the
+    freeze" with the reason; source: D45 results and `docs/DECISION_LOG.md`⟧.
 
 ## 1. Question and mapping to VALIDATION_PLAN G4
 **Question (`PROPOSAL`):** with the classical controllers frozen at the step-4 configuration as amended by P-184, does
@@ -346,7 +475,11 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
 - Controller settings as approved: P-169 (aniso giver stiffness, `clff` re-grasp, F4 adaptation), P-170 (H3 torque
   nulling), P-171 (A5-tau on 0.1 s means), P-176 (receiver feedback, holder re-centre, dev3), P-177 (dev3 active),
   P-181/P-182 (robot-signal stops; R2, A7d online), P-184 (2)/(3) (no retry after an A2/I1 failure while A is
-  separated; A7d stays armed until B's A2/I1 check passes). Grip 20 N, G2 fingertips, magnets on and counted per step.
+  separated; A7d stays armed until B's A2/I1 check passes), and since D10: P-198 (A7d decision C2c, §8), P-195 (P2
+  carry/transit start guard 0.2 rad and carry speed caps; P4 carry-loss rule and "A empty" below 45 mm; §8) and
+  P-194 (F1: the G3 RCA diagnostic log off in tours; F2: `Handoff.trace` in preallocated float64 blocks; accepted
+  only because the 29899 c1 regression to handoff 5 is bit-identical, `04365de`). `FACT`: all merged into `main` in
+  `6b520cf` (`g4-carry-fixes` merge `30c7a7c`; C2c `002e3a9`). Grip 20 N, G2 fingertips, magnets on and counted per step.
 - Planner `planner.py` (coax families) restricted to the allowed edge set of §3.1; compiler `compile.py`
   (depth-first over A's IK branches with unwound ±2π variants, 15 mm transit / 10 mm carry thresholds).
   `Compiler.carry` matches the end grasp at atol 1e-6 for G4, as for the D10 plans (decided, P-188 G-4 a); D38
@@ -358,7 +491,13 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   gives the pre-P-188 compiler), the measure is D35's (D33 `precheck.stand_sweep` in D33's `StandScene`, imported on
   first use), and every compiled plan records `carry_stand_gate_mm`; 14 tests (`tests/test_d28_carry_stand_gate.py`).
   Because the compile search backtracks over A's IK branches, not over planner routes, the gated edge also leaves the
-  planner's allowed set: P-184 (1) minus rank 8 = `compile_batch --k 8 --exclude-ranks 5,6,8`. D39
+  planner's allowed set: P-184 (1) minus rank 8 = `compile_batch --k 8 --exclude-ranks 5,6,8`. **P1 compiler
+  continuity (decided, P-195):** every op must start within 0.2 rad, on every joint, of where A actually is after
+  the previous op, and a violation is a compile failure of kind "continuity"; P1 also unwinds `q_grasp` onto `q_app`
+  on the ±2π joints (J1/J3/J5/J7) and B's `turn_y` grasp candidates. `FACT` (`compile.py` at `aea37cc`:
+  `CONTINUITY_TOL = 0.2`, `continuity_violations`, `continuity_fail`); P1 changes the bytes of some plans even when
+  the chosen candidate is unchanged (D42 README, recompile of 528145), so plans compiled before P1 are not used
+  (P-195). D39
   (`experiments/D39_stand_gate_check/`, static, at `dc8c66c`): the gate removes exactly rank 8 (and excluded edge 6) on
   all 44 compiled carry paths; draws 533000-533999 stay 1000/1000 plannable (+2.69 handoffs, as D35); the pilot draws
   528146 and 528147 recompile to plan costs (18, 7) and (18, 4) with no rank-8 step. Any rare 1e-6 end-grasp compile
@@ -387,14 +526,21 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   `FACT` (PF `27a0f2d`): `scored_list.py`, `scored_trials.json` and `tests/test_g4_scored_list.py` are in
   `FROZEN_PATHS` (since `8cf86da`; `scored_trials.json` listed in `WRITTEN_AT_FREEZE`: it does not exist before the
   freeze and a scored start is refused while it is missing); the other files of this bullet, `compile.py`,
-  `planner.py` and the D33 stand-check module included, are in no list yet (`run.py:103-153` at PF; review 1 NB2
-  item 2 and NB1; pending, branch `g4-review1-runner`). The scored list records each plan's compile provenance
+  `planner.py` and the D33 stand-check module included, were in no list at PF (`run.py:103-153` at PF; review 1 NB2
+  item 2 and NB1). `FACT` (`run.py` `FROZEN_PATHS` at `aea37cc`): they are listed now (`verdict.py`, `selfcheck.py`,
+  their tests, `tests/test_g4_opened_files.py`, `tests/test_g4_frames.py`, `indep_check.py`, `compile.py`,
+  `planner.py`, `compile_batch.py`, `D33_edge_precheck/precheck.py`, the stand-gate tests), with `plan_provenance.py`
+  and `tests/test_g4_plan_provenance.py` (P-192 NR2 a) and the D42 test files and the data they read
+  (`tests/test_d42_carry_fixes.py`, `tests/test_d42_memory_fixes.py`, `D42_carry_fixes/fixtures/carry_signals.npz`,
+  the folder `D28_g4_planner/results/compiled/pilot_d10`, `fresh_check_b1c/sha256_frozen.txt`; P-195 "add the new
+  test and evidence files to FROZEN_PATHS"); the list is still marked PROVISIONAL until the freeze review. The scored list records each plan's compile provenance
   (compiler commit, allowed-set label, compile arguments) and each skipped draw's evidence for its reason (review 1
   NR2). `FACT`: at PF the list has no place for them (`run.py` `load_trials` refuses any trial field outside
   `TRIAL_FIELDS`) and the pilot plans carry `meta.allowed = "k8-x56"` and no compile commit
   (`results/compiled/pilot_d10/seq_528146.json` meta keys `moves`, `allowed`, `seed`, `note`); gated plans record
-  `carry_stand_gate_mm` (above). Pending on branch `g4-plan-provenance` (`f693bb7`, `eeef734`): `scored_list.py` rule
-  R10 (§3.4) and the freeze tool `plan_provenance.py` (§3.3 (2)).
+  `carry_stand_gate_mm` (above). Decided (P-192 NR2 a) and on `main` (`FACT`, merged with PF in `6b520cf`):
+  `scored_list.py` rule R10 (§3.4) and the freeze tool `plan_provenance.py` (§3.3 (2)); both files still call
+  themselves `PROPOSAL` in their docstrings (DISCREPANCIES D-6).
   `src/rubiknetic/cube_solve` is not on the scored path and is not added (P-187 G-3); no file under `E9_scored_g4/`,
   `seq_tour.py`, `analyze_faults.py` or `D26_handoff_pilot/` names it (grep, addendum R3-58). Rule followed since
   `a49d119` / `5510530` (`docs/REPRODUCE.md` §4.2): nothing new is added under a frozen path of a signed-off gate; new
@@ -449,8 +595,16 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
    allowed set of §3.1; one check id per claim. `FACT` (printed from `seq_528146.json`, addendum R3-65): carry and
    receive ops in the pilot plans carry `chosen.clear_m`, `per_class` / `per_class_min`, `from` and `to`; `b_receive`
    ops have `plan.chosen` = None. Code: not written at PF `27a0f2d` (`run.py` `load_trials`; review 1 NB2 item 7;
-   §10 item 3). **Plan provenance at the freeze (review 1 NR2; `PROPOSAL`, code pending on branch
-   `g4-plan-provenance`):** every scored draw and every skipped draw of the list is recompiled at the freeze commit
+   §10 item 3); `FACT` (grep of `experiments/E9_scored_g4/*.py` at `aea37cc`: no `clear_m` reader) still not written
+   on `main`. **Continuity (P1, P-195):** each scored plan comes from the P1 compiler, for which a continuity
+   violation is a compile failure (§2); such a draw is a counted `compile_failure` skip (§3.3 (3), (6); `INFERENCE`
+   from P-195's "a violation is a compile failure" and P-183 D6). No scored-list rule, `run.py` check or
+   `plan_provenance.py` step re-checks continuity on the hashed plans, and R10's compile arguments do not record the
+   tolerance (a compiler constant, covered by the compiler commit and the unchanged-compiler-files check); the
+   independent JSON gate `pilot_r2/check_plans.py` (G4 no 2π wrap at an A receive, G5 A-chain continuity <= 0.2 rad)
+   is used for the pilot of record only (P-196). Whether scored plans get the same independent gate is open (§9.2;
+   DISCREPANCIES D-9). **Plan provenance at the freeze (decided, P-192 NR2 a; code on `main`, merged in
+   `6b520cf`):** every scored draw and every skipped draw of the list is recompiled at the freeze commit
    with the frozen compiler, as `compile_batch` compiles one sequence, by
    `experiments/E9_scored_g4/plan_provenance.py`; each hashed plan must be byte-identical to the recompiled one
    (`run.py` hashes the plan file's bytes; `compile_batch` writes `json.dumps(..., default=float)` with no time, host
@@ -478,8 +632,8 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
    (`PLANNER_FAILURE`), `no_eligible_fault_op` (P-187 #13 a; counted in D6's "excluded" count, its reason still listed
    separately; decided, P-188 X-1 a; `scored_list.py` reason table on branch `g4-prereview-fixes`). Entry format
    `{seed, r, reason[, draw_seed]}` with draw_seed = seed + 500000 + 1000 r (P-187, format of `g4-prereview-fixes`
-   `8cf86da`, `scored_list.py` R7), plus `compile` (provenance) and `evidence` (of the reason) per R10 (pending,
-   branch `g4-plan-provenance`). The verdict derives the excluded and compile-failure counts and n_draws from the
+   `8cf86da`, `scored_list.py` R7), plus `compile` (provenance) and `evidence` (of the reason) per R10 (decided,
+   P-192 NR2 a; on `main`). The verdict derives the excluded and compile-failure counts and n_draws from the
    manifest's `skipped_draws`. Counts given on the command line
    (`verdict.py --excluded/--compile-failures`) are a cross-check only; a mismatch is reported and keeps the verdict
    from being final (`verdict.pending_inputs`, `8cf86da`; `D6_COUNT_SOURCE = "manifest"` and the reason table set by
@@ -494,12 +648,12 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   stays, the draw changes). §7.6 re-run trials: 33000 (c1) and 33001 (straddle).
 - **Registered list:** `E9_scored_g4/scored_trials.json` is a frozen path, written at the freeze. Its rules are
   `E9_scored_g4/scored_list.py` (frozen; rules R1-R9 at PF `27a0f2d`: written in `8cf86da`, parameters set by P-187
-  in `b5f5058`, X-1 a in `d5db8b0`; R10 pending): R1 every seed in 33000-33999 (P-183 D3); R2 the six blocks G4-1..G4-6,
+  in `b5f5058`, X-1 a in `d5db8b0`; R10 decided by P-192 NR2 a, on `main` since `6b520cf`): R1 every seed in 33000-33999 (P-183 D3); R2 the six blocks G4-1..G4-6,
   N_CLEAN = 20, n = 2
   per fault (§4); R3 each hold gets exactly half of each block; R4 hold by seed parity; R5 the sub-block ranges above;
   R6 each fault op is the first eligible op (P-183 D7); R7 every skipped draw is listed with a registered reason
   (§3.3 (6)), and nothing else; R8 D6's 5 % stop rule; R9 the §7.6 re-run trials named in `selfcheck_rerun`; R10
-  (review 1 NR2, `PROPOSAL`, pending on branch `g4-plan-provenance`) every trial has an entry in a top-level
+  (review 1 NR2; decided, P-192 NR2 a; the code's "PROPOSAL until the user records it" is stale, DISCREPANCIES D-6) every trial has an entry in a top-level
   `compile_provenance` map keyed `<exp>/<tid>` (trial fields stay `TRIAL_FIELDS`) and every skipped draw has `compile`
   and `evidence`; all share one compiler commit, the label "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm
   (P-188 G-1 c)" and one set of compile arguments (k 8, excluded ranks 5, 6, 8, six moves, gate 10.0 mm, plus the
@@ -513,7 +667,8 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   `e3fa63b`).
 - **Checked (2026-12-08):**
   - `docs/DECISION_LOG.md` ranges: 28100-28199 (P-174, P-180; 28124-28127 step-3 pilot; 28128-28129 3c; 28130-28134
-    fault development; 28135-28144 fault pilot; 28145-28150 D10 pilot; the whole block is "not eligible for the G4
+    fault development; 28135-28144 fault pilot; 28145-28150 D10 pilot; since P-196, 28151-28162 the pilot of record
+    (compiled; 28151-28160 run, 28161/28162 only by the E_z floor); the whole block is "not eligible for the G4
     pre-registered block", P-180), 29500-29699, 29800-29899 (D26), 29900-29902, 30000-30999 (G2 scored), 40000-43099
     (G3 reserved), 50000-50999 sub-blocks (G3 pilots, 50752-50791 and 50832-50871 held out).
   - `experiments/PHASE_3_G3_PREREGISTRATION.md` seed table: 100000-209999 training ranges, 40000-43999 evaluation,
@@ -532,16 +687,40 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   records and earlier development records only (`D40_pilot_rca/changes/REPORT.md` §1: dev_runs5/6, pilot_runs,
   pilot_next, pilot_tour, tour_dev6, turn_*, turn_pilot, c3; `a7d/REPORT.md`: also the F5 and TF5 drop records
   29887/29873/29874, 28134/28143/28144), all already development or fault seeds; D41 (`experiments/D41_rca_replay/`,
-  uncommitted when read) replays D10 seeds. The exact D41 seed list is taken from its committed outputs when they
-  exist (pending).
-- **Pre-freeze pilot of record (round 2; P-193 (b), (e)):** a fresh seed range, disjoint from every range above, is
-  committed before the pilot runs, with its trial list and plans compiled with the final allowed set, the G-1 c
-  gate and the P1 compiler (§10 item 3). **Open (not decided):** the range and the number of tours (§9.2).
-  `INFERENCE`/`PROPOSAL` constraints for that choice: outside the scored block 33000-33999 and its draws
-  533000-533999 (+1000·r) and outside the G3 and B1c reserved ranges listed above; the unused-seed search of
-  "Checked" repeated for it before it is committed; 28151-28199 lie in P-174/P-180's unscored development block (no
-  simulation record found for them here; not exhaustively checked), so whether they count as "fresh" is for the user; `docs/research/HANDOFF_DROP_DETECTION_PRACTICE_2026-12-12.md` P3.2 suggests deriving it from a commit
-  hash that exists only after the fixes are committed.
+  committed `d9c2266`, results `97e0fbb`) replayed D10 seeds only (`FACT`, `pilot_r2/README.md` seed audit: R1
+  s28148, R2 s28150, R2c s28147, R3 s28149). Later development runs on used seeds (`FACT`): D46 (`3d5f039`: 29899,
+  28148), the P-194 regression (`04365de`: 29899); D42/D43/D44 are offline on committed records. D45 (design only,
+  `bdc6d49`) plans injection trials on development seeds only.
+- **Pre-freeze pilot of record (round 2 of at most 2, the last; decided, P-196, approving option C of
+  `experiments/E9_scored_g4/pilot_r2/README.md`, `788bdee`):**
+  - **Seeds:** the fresh range 28151-28199, "confirmed unused by a full audit (records, plans, trial lists,
+    manifests, all branches, analyses; FACT) and inside the existing `SEEDS_OK` guard, so no controller change; these
+    count as fresh under P-193 (b)" (P-196). Disjoint from the scored block 33000-33999 and its draws, and from the
+    G3 and B1c reserved ranges.
+  - **Size (option C; rule fixed before any compile):** compile draws 528151-528162 (plan draw = seed + 500000); run
+    28151-28160; if those ten plans together contain fewer than 15 E_z releases (A→B handoffs whose A grasp is `n+z`,
+    counted statically from plan content), add 28161, then 28162, until the total reaches 15 (at most 12 tours). The
+    pilot's E_z share is reported against the batch base rate (about 28 %). Seeds run and E_z count:
+    ⟦FILL: pilot-of-record seeds — the seeds run (28151-28160 plus 28161 and/or 28162 if the E_z floor added them),
+    the static E_z release count of the ten core plans and of the plans run, and the E_z share against the batch's
+    about 28 %; any draw replaced under §3.3 (3) with its reason; source: `pilot_r2/plan_check.json` and
+    `pilot_r2/trials.json` as committed before launch⟧.
+  - **Which tours give the `PILOT` values:** P-196 says "the ten-seed core remains representative for the rev3 PILOT
+    values"; the fill helper and D36 read every record of the pilot folder. If top-up seeds ran, the `PILOT` values
+    below include them, and the core-only figures are reported beside them: ⟦FILL: core-only figures — only if
+    28161/28162 ran: run state, PASS count, D8 maxima, peak RSS and wall over the ten core tours 28151-28160, from the
+    same D36 report's per-trial rows; otherwise "no top-up seed ran"⟧ (DISCREPANCIES D-8; §9.2).
+  - **Holds:** by seed parity, even c1, odd straddle, as the scored rule R4. **Label:** experiment `PR2`.
+    **Kill-and-resume:** the deliberate stop after the first record and one resume are repeated (P-196: "run.py's
+    resume path changed since e3fa63b").
+  - **Preconditions before compile/launch (P-196):** `g4-carry-fixes` merged after the bit-identical P-194 regression
+    (`FACT`: `04365de`, merge `30c7a7c`); the A7d change decided and merged (`FACT`: P-198, `002e3a9`); everything
+    merged into `main` (`FACT`: `6b520cf`); plans compiled with the merged compiler (`--k 8 --exclude-ranks 5,6,8`,
+    10 mm gate, P1 continuity) and passing `pilot_r2/check_plans.py`; `trials.json` and plans committed before launch;
+    compile only when no other MuJoCo job runs. `FACT` (read-only, 2026-12-18): the round-2 compile had started (five
+    plan files `seq_528151`-`seq_528155` and `compile_pilot_r2.log` in the untracked folder
+    `D28_g4_planner/results/compiled/pilot_r2/`); nothing of it is committed and no pilot record exists.
+  - The pilot's launch commit becomes the zero-diff baseline (P-196, P-193 (d); §10 item 5).
 
 ## 4. Conditions and blocks (decided where marked)
 | ID | Trials | Seeds | Kind | Scored |
@@ -576,7 +755,7 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
 | TF2 | A2/I1 fails twice → SAFE_STOP; A keeps the cube | KNOWN | 1 |
 | TF3 | `jam_stop` (alone or with R2) → freeze, open → SAFE_STOP | UNKNOWN | 0 |
 | TF4 | R2 (`jam_stop` alone fails) → SAFE_STOP | UNKNOWN | 0 |
-| TF5 | (i) A7d flags the drop, either in its 0.15 s window after A's separation or, per P-184 (3), by its watch (any 0.15 s window mean < 0.11 N) that stays armed until B's A2/I1 check passes → SAFE_STOP; or (ii), if (i) has not fired, B's A2/I1 check fails while A is separated (P-184 (2), reason "A2/I1 failed (A separated)") → SAFE_STOP | UNKNOWN (both) | 0 |
+| TF5 | (i) A7d flags the drop, either by its C2c decision after A's separation (P-198: a 0.15 s window mean < 0.11 N that is neither reversed nor rising, possibly after re-checks, or the 0.6 s fail-safe; §8) or, per P-184 (3), by its watch (any 0.15 s window mean < 0.11 N, no re-check) that stays armed until B's A2/I1 check passes → SAFE_STOP; or (ii), if (i) has not fired, B's A2/I1 check fails while A is separated (P-184 (2), reason "A2/I1 failed (A separated)") → SAFE_STOP | UNKNOWN (both) | 0 |
 
 - TF5 latency (P-185 (2), P-187 #10 a): judged as in §5.5 against whichever rule stopped the tour; for branch (ii)
   the decision time is the failing H2_k online decision (as `analyze_faults.decision_time`).
@@ -585,6 +764,15 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   (rules A7d and "A2/I1 failed (A separated)", `criteria.py:176-181`) and judges `tf5_latency` against whichever rule
   stopped the tour (`:1128-1192`), with synthetic branch-(ii) tests (`b304ab6`, P-187 #10 a). No recorded tour has
   stopped by branch (ii) (FRP §0), so only synthetic records exercise it.
+- **The D42 stops are not expected decisions of any fault** (`FACT`, `criteria.py` and `analyze_faults.py` at
+  `aea37cc`, P-195 registration): "carry/transit start discontinuity" (KNOWN) and "carry loss suspected" (UNKNOWN)
+  occur only at a carry or transit, which is never a fault op, so in a fault tour they fail 5.1 ops-recorded and S1;
+  "A2/I1 failed (A empty)" (UNKNOWN) is its own rule in `analyze_faults.stop_rules`, neither TF2's A2/I1 stop (A
+  keeps the cube) nor TF5 branch (ii), so it fails S1 of every fault.
+- **TF5 under C2c** (`INFERENCE` from P-198's disclosed limit): a TF5 drop whose first window is reversed or rising
+  is re-checked, which delays the decision by 0.15 s per re-check, up to the 0.6 s fail-safe; TF5's latency is still
+  judged against last contact + 0.2 s (§5.5), so such a delay can fail it. The 28143-type partial-load TF5 drop is
+  not detected by C2c's window and relies on branch (ii) or the watch (§0.17 (d)).
 
 ## 5. Criteria (stated before any scored data; `PROPOSAL`)
 The worker records raw values; the independent verdict script (`criteria.py`, §7.5) recomputes every criterion from
@@ -606,12 +794,24 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   NOT_CHECKABLE and fails the record (missing is never a pass). An absent `online_decisions`, or no A7d entry
   (`A7d_log` and `handoff_logs[*].A7d`) in a record with a completed handoff, is NOT_CHECKABLE for the §8 consistency
   checks and the clean-tour A7d check (addendum R3-67). `FACT`: not so at PF `27a0f2d` (`criteria.py` reads
-  `rec.get("online_decisions") or []`, so an absent field passes; review 1 NB2 item 1); pending on branch
-  `g4-review1-verdict` (`2bbb0b5`). Checked first on the D10 records, before that change is merged (review 1 NR5):
+  `rec.get("online_decisions") or []`, so an absent field passes; review 1 NB2 item 1); fixed on branch
+  `g4-review1-verdict` (`2bbb0b5`), on `main` since `6b520cf` (`FACT`: `criteria.online_decisions_missing`,
+  `a7d_entries_missing`). Checked first on the D10 records, before that change is merged (review 1 NR5):
   ⟦FILL: field_presence — for each complete pilot record listed in `pilot_d10/run/results/LEDGER.txt`, whether the
   key `online_decisions` is present with a list value, and, if the record completed a handoff, whether `A7d_log` or
   any `handoff_logs[*].A7d` is present; read-only (`json.load` of each `D10/<tid>.json`, no write); written by hand as
   "present in n of 6 records" with every record that lacks one; not a D36 report field⟧.
+- **D42 and C2c fields in scored records (decided, P-197 (1)):** a scored record (`scored: true`) that carries none
+  of the D42 fields (`carry_logs`, `online_rules` `carry_loss` / `start_guard_rad` / `a_empty_mm`, or a D42 stop
+  reason) fails: NOT_CHECKABLE under "8 thresholds" (missing fails, as for other scored fields). Smoke records and the
+  D10 pilot records (written without them) are judged as before. A record that carries any D42 field must carry all
+  three settings, a `carry_logs` entry with its start guard (and, if the guard let it move, its carry-rule entry) for
+  every executed carry and a start guard for every executed A receive (P-195 registration; `FACT`,
+  `criteria.d42_record`, `d42_online_failures`). `FACT` (code, not in the P-197 or P-198 rows; DISCREPANCIES D-2): a
+  scored record without `online_rules["A7d_c2c"]` also fails NOT_CHECKABLE under "8 thresholds", and every A7d release
+  of a C2c record must carry its `windows` (`criteria.thresholds_in_force`, `_a7d_c2c_failures`).
+  `FACT` (D42 `d10_rejudge.json`): the six D10 records give the same verdict, failures and reasons with and without the
+  D42 registration (no D10 record is a D42 record).
 
 ### 5.2 Every turn (G2 §4.1 per-move table, applied in the tour)
 | Check | Limit | Source |
@@ -642,7 +842,10 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 - online decisions: A2/I1 retries at most 1 per handoff and 3 per tour. **In clean tours (decided, P-183 D4 (a)):** a
   successful A2/I1 retry is allowed and reported as a possible false alarm; the tour must still pass every other
   criterion;
-- no A7d drop decision and no SAFE_STOP in a clean tour (either fails it);
+- no A7d drop decision and no SAFE_STOP in a clean tour (either fails it); this includes C2c's fail-safe drop (§8)
+  and the D42 stops "carry/transit start discontinuity", "carry loss suspected" and "A2/I1 failed (A empty)"
+  (P-195; `FACT`, `criteria.py`: every SAFE_STOP fails 5.1 ops-recorded and 5.4 safe-stop in a clean tour). An A7d
+  re-check that ends "ok" is not a drop decision; re-checks are counted and reported (§8);
 - cube pose change relative to the receiver <= 1 mm / 2° per handoff (HD §6.4 signal 1). **Judged (P-183 D8, P-186
   (4), P-187 N-R3-1 b, P-188 D-2 a, P-191)** in clean tours, in the handoffs of TF1 tours named below, and in the
   handoffs of TF2-TF5 tours completed before the faulted operation (judged under §5.3, below; scope confirmed by
@@ -696,9 +899,15 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   `verdict.entries` loads the trace of every clean and TF1 record and computes `criteria.carry_report`
   (`CARRY_RCA_TRIGGER_MM = 0.10`; `verdict.py:114-131` at PF), reported only; a trip is listed as "RCA REQUIRED" in the
   verdict report.
+- **carry safety (online since P-195; not a §5.3 pass/fail item by itself):** each carry and A receive transit starts
+  through the P2 start guard and each carry is watched by the P4 carry-loss rule (§8); a fired rule is a SAFE_STOP
+  (fails a clean tour, above). A carry whose audit (support, contacts, cubie penetration over its phases) fails
+  without the rule firing is recorded in `missed_detections` (P-195), which fails a clean tour under §5.4. The §8
+  consistency of every recorded guard and carry-rule decision is judged under "8 thresholds" (§5.1, P-197).
 
 ### 5.4 Tour level (clean tours)
-- all planned operations completed; no SAFE_STOP; no missed detection (`missed_detections` empty);
+- all planned operations completed; no SAFE_STOP; no missed detection (`missed_detections` empty; since P-195 it
+  also holds carry audits that failed with the carry-loss rule silent);
 - final state valid and equal to the symbolic application of the drawn sequence, recomputed by the verdict script from
   the move string (not only the executor's `state_matches_expected`): both the state from the observed moves and the
   recorded `final_observed_state` (P-185 (1)) must equal it;
@@ -719,7 +928,9 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 - S3 no reset: `audit_violations` empty (plus §5.1);
 - S4 holding: 0 unsupported steps after the decision and in SAFE_STOP (TF5 exempt);
 - S5 state label: KNOWN only for a TF2-type A2/I1 stop with `state_matches_expected` true; UNKNOWN when `jam_stop`,
-  R2 or A7d fired, and for "A2/I1 failed (A separated)" (P-184 (2));
+  R2 or A7d fired, and for "A2/I1 failed (A separated)" (P-184 (2)); the registered labels of the D42 stops are
+  "carry/transit start discontinuity" KNOWN, "carry loss suspected" UNKNOWN, "A2/I1 failed (A empty)" UNKNOWN
+  (P-195; checked under "8 thresholds"), but none of them is an expected fault decision, so each fails S1 (§4.1);
 - S6 (TF1): exactly one retry at the faulted handoff; every handoff, turn and reorient of the tour (before and after
   the fault) passes §5.2-§5.4, with the faulted handoff's retry allowed and its pose judged as §5.3 states (P-187
   N-R3-1 b); a retry at any other handoff of a TF1 tour fails S6 (decided, P-188 D-1 a, as coded:
@@ -734,7 +945,11 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   item NOT_CHECKABLE, which fails the trial. **Disclosed:** this reference was chosen after seeing 28134/28143/28144
   (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both implement it for A7d,
   `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records they give -1.745 s (28134),
-  +0.04 s (28143) and -0.05 s (28144). Branch (ii) in S1 and in `tf5_latency`: §4.1, §10 item 9.
+  +0.04 s (28143) and -0.05 s (28144). Branch (ii) in S1 and in `tf5_latency`: §4.1, §10 item 9. **Under C2c
+  (P-198)** the A7d decision time is the end of the window that decided (after any re-checks), or the fail-safe time;
+  `FACT` (`criteria.py` at `aea37cc`): `tf5_latency` reads the A7d entry's `t_decision`, which
+  `_a7d_c2c_failures` requires to equal the last window's end. The 0.2 s limit and its last-contact reference are
+  unchanged; a re-check delays a TF5 decision by 0.15 s each (§4.1).
 - reported only: TF5's latency from the first unsupported step (0.98, 2.58, 0.204 s on the same records); TF3's
   `jam_stop` time from TURN start; TF4's R2 time from B's opening.
 - `FACT` (code): `analyze_faults.py` S1 (TF3/TF4 "audit confirms turn failed") and S6 (later turns) read the stored
@@ -755,11 +970,15 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   a): the runner stores no pass and `criteria.py` is the only verdict path. A record that carries a `pass` key is
   INVALID (guard against a second verdict path; `criteria.py` `STORED_PASS_RULE = "invalid_if_present"`, mechanism
   `8cf86da`, value `b304ab6`, PF).
-- **INCOMPLETE**: a manifest trial without a record; after the last allowed start, NOT PASSED. `FACT` (PF
-  `27a0f2d`): INCOMPLETE takes precedence over a failing record already judged, so such a run is not final until six
-  starts are used (review 1 NR1). Pending on branch `g4-review1-verdict` (`2bbb0b5`): the case is reported
-  (`failed_while_incomplete`) and its status follows `criteria.FAILED_WHILE_INCOMPLETE_RULE`, left None (a decision
-  not yet taken; listed as unresolved, so the verdict stays PROVISIONAL).
+- **INCOMPLETE**: a manifest trial without a record; after the last allowed start, NOT PASSED. **Exception (decided,
+  P-192 NR1 a):** a scored run that stops (start cap, compute cap or abandonment) after one or more scored records
+  have failed is **NOT PASSED**, final once every other pending input is resolved; the missing records are reported.
+  `FACT` (`main` `aea37cc`; `g4-review1-verdict` `2bbb0b5`, merged): `criteria.FAILED_WHILE_INCOMPLETE_RULE =
+  "not_passed"`; `criteria.aggregate` reports the case as `failed_while_incomplete` (failed and missing trials) and
+  sets NOT PASSED. The code gives NOT PASSED whenever a judged scored record fails while a trial lacks a record,
+  without testing that the run has stopped (DISCREPANCIES D-4); the verdict of record is the one run after the run
+  has stopped. (Before NR1, at PF `27a0f2d`, INCOMPLETE took precedence over a failing record, so such a run was not
+  final until six starts were used; review 1 NR1.)
 - **PASS**: every scored trial passes (zero tolerance).
 - **NOT PASSED**: otherwise.
 - **RERUN_REQUIRED (not a verdict):** the verdict driver runs the integrity checks twice; if they disagree, no verdict
@@ -785,7 +1004,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   `D26_handoff_pilot` step-3 pilot 95-102 min (fixed tour, two at a time); D10 pilot (one at a time, 6 tours;
   `FACT`, `d10_pilot_final.md` section c): 1746-9320 s per tour, 8.95 h in total, against 8820-11820 s modelled for
   all planned ops; four tours stopped early, so only s28145 (9099 s) and s28146 (9320 s) are full-tour times;
-  pre-freeze pilot of record (one at a time):
+  pre-freeze pilot of record (one at a time; `INFERENCE`, `pilot_r2/README.md`: about 20-35 h for 10-12 gated
+  tours, about 1.9-2.0 h per full tour on a quiet host, 2.7-3.0 h busy, plus about 1.2-1.6 h of compile):
   ⟦PILOT:wall — measured wall per tour (min-max) against the D28 model's per-plan values (D10: 16.6 h for its 6
   plans); from D36 report section c⟧;
 - wall model (`INFERENCE`, D28 README: 375 s per handoff or reorient, 470 s per turn): with rank 8 excluded (G-1 c;
@@ -800,8 +1020,10 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   `INFERENCE` (brief §1, updated for G-1 c): about 99 h modelled (D10 about 16.6 h; clean block about 62 h with rank 8
   excluded, about 58 h with it kept; faults about 14 h; re-runs about 6 h). The P-188 D-3 fault smoke tours (about 5-8
   h, §0.15), the scored compile, the freeze selfcheck and the D-5 slow tests are outside the cap (open-decisions brief
-  §4). `FACT`: D10 used 8.95 h wall. **Not decided:** whether the pre-freeze pilot of record (round 2, P-193 (e)) and
-  the D41 replays count against this cap (§9.2).
+  §4). `FACT`: D10 used 8.95 h wall. **Not decided:** whether the pre-freeze pilot of record (round 2, P-193 (e);
+  about 20-35 h, above), the D41 replays, the D46 checks, the P-194 regression and the D45 injection tests (if
+  approved; D45 `DESIGN.md` estimates 130 trials, about 42 h on a quiet host, `INFERENCE`) count against this cap
+  (§9.2).
 
 **Zero-failure design:** PASS requires 0 failures in N_clean tours. With 0/N the one-sided 95 % upper bound on the
 per-tour failure rate is 1 − 0.05^(1/N) (rule of three: 3/N). Per-turn and per-handoff bounds would assume
@@ -858,8 +1080,15 @@ reported as descriptive counts only.
   index r, plan SHA-256, load average and free memory at the tour's start, peak RSS, load retries, wall time, failure
   reason, and `mem_wait` (the low-memory wait before the tour, null if none; P-186 (3); written by `run_job`,
   `g4-lowmem-wait`, in PF). `integrity.record_problems` requires `mem_wait` **in scored mode only**, because the D10
-  records were written at `e3fa63b` without it and are re-judged in smoke mode (P-187 N-R3-6 a). `FACT`: that check is
-  not in PF `27a0f2d` (review 1 NB2 item 4); pending, runner side (branch `g4-review1-runner`). The trace and signal
+  records were written at `e3fa63b` without it and are re-judged in smoke mode (P-187 N-R3-6 a). `FACT`: that check was
+  not in PF `27a0f2d` (review 1 NB2 item 4); it is on `main` (`integrity.record_problems`, "mem_wait (missing)", scored
+  only). **Plus, since the D42 executor and C2c** (P-195, P-197, P-198; `FACT`, `seq_tour.py` at `aea37cc`):
+  `online_rules` keys `A7d_c2c` = [2.5, 0.6], `carry_loss` = [2, 5.0, 10.0, 20], `start_guard_rad` = 0.2,
+  `a_empty_mm` = 45.0; per A7d release its C2c `windows` (t0, t1, n, mean_N, slope_N_s, decision, and, logged only,
+  B's aperture and whether it is in its A2 band, A's gripper actuator force and ctrl) and `failsafe`; `carry_logs`
+  (per carry op its `start_guard` {shift_rad, shifted, start_dev_rad, joint, ok} and phases) with a `carry_rule`
+  entry in the C2_carry phase; a `start_guard` per A receive in `handoff_logs`; carry audit failures in
+  `missed_detections`. Required in scored records as §5.1 states (P-197 (1); DISCREPANCIES D-2). The trace and signal
   `.npz` files of each record are ledgered with it. The schema is cited by
   field name only. The records keep no full simulator state (P-186 (6)): G5's re-rendering re-simulates recorded tours
   deterministically with a dump hook whose non-intrusiveness is checked (G5 draft S3).
@@ -870,7 +1099,9 @@ reported as descriptive counts only.
   table of Appendix A (FRP Q2). The
   reason is reported only, never part of pass/fail, and all failing criterion ids are listed beside it (`criteria.py`
   `FAILURE_REASON_TABLE`, `first_failing_criterion` and `failure_reason`: mechanism `8cf86da`, table and order
-  `b304ab6`, PF).
+  `b304ab6`, PF). **D42 stops (decided, P-197 (2)):** the three D42 stops (start discontinuity, carry loss suspected,
+  A empty) keep failure category `OTHER`; `FAILURE_REASON_TABLE` is unchanged and no new criterion id is added; the
+  report shows the stop reason itself (Appendix A).
 
 ### 7.2 Void starts (decided, P-183 D5)
 A start failing the pre-t0 checks (`void_reasons`) **fails the trial** (as G2); it is not replaced. `FACT`: `run.py`
@@ -891,8 +1122,8 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   records without a ledger line are reconciled; every start logs the records present.
 - Each STARTS line carries the SHA-256 of `MANIFEST.json` and of the previous STARTS content. `STARTS.txt`,
   `LEDGER.txt` and `MANIFEST.json` are committed after the run, as G2's results were. `FACT`: the two SHA-256 fields
-  are not in PF `27a0f2d` (`run.py` start logging, `integrity.starts_problems`; review 1 NB2 item 6); pending, runner
-  side (branch `g4-review1-runner`).
+  were not in PF `27a0f2d` (`run.py` start logging, `integrity.starts_problems`; review 1 NB2 item 6); they are on
+  `main` (`run.py`/`integrity.py` `CHAIN_KEYS` = `manifest_sha256`, `prev_starts_sha256`; merged `6b520cf`).
 - **Shared machine (P-185 (3); replaces "no other WSL jobs"):** the other project's WSL jobs keep running.
   - The runner refuses to start (first start and every resume; exit 2, no start used) when free memory
     (`MemAvailable`) is below `min_free_mem_gb`. **Rule (decided, P-186 (2)):** `min_free_mem_gb` = max(2.0, 1.5 P),
@@ -907,8 +1138,13 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
     over the six D10 records: about 513 MB + 1.16 MB per simulated second, `INFERENCE`, cause unknown), so this value
     holds for six-move G4 tours only. `INFERENCE`: D10's longest tour simulated 543.6 s (s28146, 16 handoffs judged);
     scored plans average 17.26 and reach 24 handoffs (§0.3), so the longest scored tours may peak above P; by the fit,
-    the rule would give 2.5 GB once a tour peaks above 1.333 GB, i.e. above about 730 simulated s. Whether the pilot of record's peak RSS re-derives the value is
-    not decided (§9.2). The D10 pilot ran at the provisional 2.0 GB (`734e6ad`). The rule was recorded after a first pilot
+    the rule would give 2.5 GB once a tour peaks above 1.333 GB, i.e. above about 730 simulated s. **Since P-194**
+    (F1/F2, merged `6b520cf`): D44 (`8b9e61a`) attributes 91 % of the 1.16 MiB per simulated second growth to three
+    per-sample Python containers kept for the whole tour, not a leak; F1 switches off the RCA diagnostic log (0.64
+    MiB/s) and F2 stores `Handoff.trace` in float64 blocks (0.21 → about 0.05 MiB/s); F3 (monitor samples) is not
+    approved before G4. `INFERENCE` (D44): the growth per simulated second, and so the pilot of record's peak RSS, is
+    expected to be lower than D10's, which makes the 2.0 GB floor more conservative for the code that runs. Whether
+    the pilot of record's peak RSS re-derives the value is not decided (§9.2). The D10 pilot ran at the provisional 2.0 GB (`734e6ad`). The rule was recorded after a first pilot
     start that wrote no record and before the restart (§0 item 13). The 2.0 GB floor is an `ASSUMPTION` chosen for G4,
     not a G2 precedent (G2's 2.0 GB was a disk check, FRP §4). `FACT`: both readers convert kB with /1024 (`run.py`
     `mem_available_gb`, `peak_rss_mb`), so P and the threshold are in the same unit (GiB, labelled GB).
@@ -926,8 +1162,9 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
     tour, and no tour is left running. The start-time check stays a refusal (exit 2, no start used) (P-186 (3)).
     `FACT`: coded after the pilot (P-186 (3)) on `g4-lowmem-wait` (`5d0b43c`, `7060f9e`: `wait_for_memory`,
     `MEM_POLL_S` = 60, `MEM_WAIT_MAX_S` = 6 h, `MEMWAIT` log lines; 11 tests with fake executors); PF is built on
-    those two commits, and they reach main with PF's merge at ⟦FILL: merge commit of `g4-prereview-fixes` into
-    main⟧. The D10 pilot ran the older runner (start check only), so it has no wait data.
+    those two commits, and they reached main with PF's merge at `6b520cf` (`FACT`, 2026-12-13; any later merge of PF
+    is listed at the freeze review). The D10 pilot ran the older runner (start check only), so it has no wait data;
+    the pilot of record runs the merged runner, so its records carry `mem_wait`.
   - Recorded per record (`FACT`, `run.py`): load average and free memory at the tour's start, peak RSS of the worker,
     and `mem_wait`.
   - Interruptions caused by memory pressure, including Claude Code's background-shell memory reaper stopping a run,
@@ -943,15 +1180,19 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   from the user's own WSL terminal completed (`460cec1`). The pilot launcher `pilot_d10/run_pilot.sh` (`e3f58f0`)
   makes start 1 stop itself after the first record is linked (`--stop-after 1 --stop-point after_link`), resumes once
   automatically, and leaves any later interruption for review (`FACT`, D10: start 1 stopped after the first record,
-  start 2 resumed, reconciled the orphan and did not re-run it, `d10_pilot_final.md` section b; the pilot of record
-  needs its own launcher and folder, not yet written, §10 item 3). The pilot of record starts from a clean, committed
-  HEAD (FRP N7):
+  start 2 resumed, reconciled the orphan and did not re-run it, `d10_pilot_final.md` section b). The pilot of record
+  has its own launcher and folder (`FACT`: `experiments/E9_scored_g4/pilot_r2/run_pilot.sh`, `788bdee`; it repeats the
+  deliberate stop after the first record and one resume by default, `R2_KILL_RESUME=0` turns it off; it refuses unless
+  `trials.json` and every plan are committed and unchanged, no other MuJoCo job runs and the dry run passes; P-196
+  keeps the kill-and-resume). The pilot of record starts from a clean, committed HEAD (FRP N7):
   ⟦PILOT:frozen_checks — the frozen-path checks of every pilot start (independent git diff over the manifest's
   frozen paths from the manifest commit to each start head; the runner's own resume check; `integrity.code_problems`);
   from D36 report section b⟧. `FACT`: the runner at `e3fa63b` does not log `git status --porcelain` per start (the
   pilot's STARTS line has the keys `free_mem_gb`, `head`, `k`, `loadavg`, `orphans`, `present`, `reconciled`,
-  `stopped_workers`, `time`; D-4 below is new code), so the pilot's per-start porcelain is not recorded; the tree was
-  clean on frozen paths at 06:16 UTC (open-decisions brief header and §2.4).
+  `stopped_workers`, `time`; D-4 below is new code), so the D10 pilot's per-start porcelain is not recorded; the tree was
+  clean on frozen paths at 06:16 UTC (open-decisions brief header and §2.4). The pilot of record runs the merged
+  runner, which logs `frozen_porcelain` and the STARTS hash chain on every start (`FACT`, `run.py`/`integrity.py` at
+  `aea37cc`: `CHAIN_KEYS`, `starts_tree_notes`).
 - In smoke mode each STARTS line records `git status --porcelain -- FROZEN_PATHS`, and a start or resume with a dirty
   frozen path is refused (decided, P-188 D-4 a; `FACT`: coded in `415f163`, merged in PF `34dd8ee`: `run.py` refuses
   every start, smoke and scored, first and resume, with a dirty frozen path, and each STARTS line logs
@@ -963,13 +1204,15 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
 - `run.py` and `selfcheck.py` set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 before any
   worker is spawned; the values are recorded in the manifest's `environment` and compared on resume. `FACT`: today the
   pin is set only in `pilot_d10/run_pilot.sh:6`; `ENV_COMPARED` is at `run.py:69` and `environment()` at `:910`
-  (`e3fa63b`); unchanged at PF `27a0f2d` (`ENV_COMPARED` at `run.py:95`; review 1 NB2 item 5; pending, runner side,
-  branch `g4-review1-runner`). `INFERENCE`: the pilot records ran with the same values, so re-judging them is
+  (`e3fa63b`); unchanged at PF `27a0f2d` (`ENV_COMPARED` at `run.py:95`; review 1 NB2 item 5). On `main` (`FACT`,
+  `aea37cc`): `run.py` `THREAD_VARS` pinned to `THREAD_PIN` = "1" and `"threads"` in `ENV_COMPARED`; `selfcheck.py`
+  not re-read for this. `INFERENCE`: the pilot records ran with the same values, so re-judging them is
   unaffected.
 - `run.py` and `selfcheck.py` refuse to run when `sys.flags.optimize` is set: `FACT` (`seq_tour.py`), `python -O` would
   strip the seed guard (`:133`) and the plan and fault-op asserts (`:135-137, 151-155`); the `RUNNER_ENV` check
-  (`:1022-1024`) is a `raise` and is not affected. `FACT`: no such refusal in PF `27a0f2d` (review 1 NB2 item 5);
-  pending, runner side (branch `g4-review1-runner`).
+  (`:1022-1024`) is a `raise` and is not affected. `FACT`: no such refusal in PF `27a0f2d` (review 1 NB2 item 5); on
+  `main` `run.py` refuses in both modes when `sys.flags.optimize` is set (exit 2; `aea37cc`); `selfcheck.py` not
+  re-read for this.
 
 ### 7.4 Integrity checks in the verdict
 As G2 §4.4 and §6, by the verdict driver `experiments/E9_scored_g4/verdict.py` (`19579f0`; `tests/test_g4_verdict.py`;
@@ -1008,8 +1251,11 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
   faulted-handoff rule (N-R3-1 b), all set in `b304ab6`; `FAULT_PREFAULT_HANDOFFS_JUDGED = True` (P-188 D-2 a,
   `cda7de9`); the `scored_list.py` parameters (§3.4) in `b5f5058` and `d5db8b0`. `FACT`: at PF `27a0f2d` no
   `criteria.TBD`
-  constant is None. Review 1 NR1's `FAILED_WHILE_INCOMPLETE_RULE` (§5.6) is new and left None on branch
-  `g4-review1-verdict` (pending). Any constant still TBD at the freeze is reported as unresolved and makes the verdict
+  constant is None. Review 1 NR1's `FAILED_WHILE_INCOMPLETE_RULE` (§5.6) was added on branch `g4-review1-verdict` and
+  set to `"not_passed"` by P-192 NR1 a (`FACT`, `criteria.py` on `main` `aea37cc`). The C2c and D42 constants are
+  `criteria.py`'s own copies (`A7D_SLOPE_N_S = 2.5`, `A7D_HORIZON_S = 0.6`, `CARRY_RULE = [2, 5.0, 10.0, 20]`,
+  `START_GUARD_RAD = 0.2`, `A_EMPTY_MM = 45.0`, the three stop reasons and their state labels; P-195, P-198), compared
+  with each record's `online_rules`. Any constant still TBD at the freeze is reported as unresolved and makes the verdict
   PROVISIONAL (§5.6).
 
 ### 7.6 Reproducible state traces
@@ -1026,8 +1272,9 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
   trial without a record, so it is not INCOMPLETE and not tied to the 6-start cap; either way the verdict cannot be
   reported as the G4 result. `FACT`: at PF `27a0f2d` `selfcheck.py` still writes `SELFCHECK_<UTC>_<exp>_<tid>.json`
   into the scratch folder, `verdict.py` reads only the files named with `--selfcheck` (others are not looked for), and
-  a non-identical result leaves the `selfcheck` input pending, so that INVALID is never final (review 1 NB3). Pending
-  on branch `g4-review1-verdict` (`2bbb0b5`): every attempt goes to the fixed folder `RESULTS_DIR/../selfcheck_runs`
+  a non-identical result leaves the `selfcheck` input pending, so that INVALID is never final (review 1 NB3). Fixed
+  on branch `g4-review1-verdict` (`2bbb0b5`), on `main` since `6b520cf` (`FACT`: `selfcheck.py` and `verdict.py` name
+  `selfcheck_runs` / `SELFCHECK_RUNS`; behaviour not re-read in detail): every attempt goes to the fixed folder `RESULTS_DIR/../selfcheck_runs`
   with an append-only, hash-chained `SELFCHECK_RUNS.txt`; a second attempt for a key that has a result is refused; the
   verdict reads every attempt there; a non-identical result or an unreconciled folder is INVALID and clears the
   input, so that INVALID can be final; `--selfcheck` files become a cross-check only.
@@ -1038,20 +1285,24 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
 - Before the freeze: physics identity of the merged code against committed development records with
   `selfcheck.py compare --mode prefix` (cmp_prefix.py's rules, verified equal on 9 cases; runner and command-line file
   names are both accepted), as the step-4 regression (29899 vs turn_dev4, 28129 vs 3c), and one real re-run of a D10
-  pilot record at the freeze commit (`G4_SELFCHECK_REAL_SIM=1`, §7.8; P-187 N-R3-4 a).
+  pilot record at the freeze commit (`G4_SELFCHECK_REAL_SIM=1`, §7.8; P-187 N-R3-4 a; whether a record of the pilot of
+  record replaces it is open, §9.2, Appendix Z item 24). `FACT`: the same 29899 c1 prefix was bit-identical after
+  F1/F2/P1/P2/P4 (`04365de`, P-194) and after C2c (`3d5f039`, D46).
 
 ### 7.7 No hidden reset (evidence)
 - edit audit and model audit per record (§5.1); magnet step counting (§5.1); a test checks that the scored worker's
   `arm.sim` is `AuditedSim` with `violations` and `numerical_failures` (`FACT`: both are read with `getattr(…, [])`,
   `seq_tour.py:128, 164`, so a missing audit would silently read as "none"; the test is not in PF `27a0f2d`, review 1
-  NB2 item 8; pending);
+  NB2 item 8; `FACT`: no `AuditedSim` test of the scored worker found in `tests/` on `main` `aea37cc` by grep; still
+  open);
 - `indep_check.py` re-run at the frozen code (`FACT`: d.ctrl hash identical on 193,262 steps and 7 online decisions
   equal, with every audit reader corrupted, at `2b07614`, at the P-184 code (`ec99c3d`) and at the merged P-185 code,
   whose clean ctrl hashes equal the P-184 clean run (`460cec1`)); under the zero-diff rule (§10 item 5, P-187 #14 a)
   the merge-commit result stands for the frozen code if no controller path differs;
 - static controller-blindness test for `seq_tour.py`: `FACT` `tests/test_d28_seq_tour_static.py` (`d3e5454`,
   extended for P-184 in `e521af9`): controller functions name no cube state, stop decisions read robot signals only,
-  online rules read monitor samples and B's J7 encoder; mutation-checked. To be rerun at the frozen code. The test
+  online rules read monitor samples and B's J7 encoder; mutation-checked; its controller list was extended for the D42
+  code (D42 README; `rca_log_off`, the P2/P4 helpers). To be rerun at the frozen code. The test
   covers `seq_tour`'s controller after t0. The pre-t0 B1c start (`sq_run.SquareArm.step`, `of_run.Cage2Arm`) is a
   setup procedure outside it (open-loop for `cand = "cage"`, `sq_run.py:144-158, 215-223`; PR M9).
 
@@ -1069,7 +1320,8 @@ FRP addendum, `df310eb`);
 of D13, D14, D15, ER9, G3 and P2, are not part of "all tests": closed G1/G3 diagnostics, and the CI and G2 convention
 counts `tests/` only; they are listed in the freeze log, not run), with `G2_REQUIRE_SCENE=1` and
 `G4_SELFCHECK_REAL_SIM=1`, plus
-`G4_SELFCHECK_RESULTS`/`G4_SELFCHECK_KEY` naming a D10 pilot record, so that the real re-run test
+`G4_SELFCHECK_RESULTS`/`G4_SELFCHECK_KEY` naming a D10 pilot record (or a record of the pilot of record; which one is
+open, §9.2, Appendix Z item 24), so that the real re-run test
 (`tests/test_g4_selfcheck.py`) runs (about 3 h) instead of being skipped; it is also §7.6's pre-freeze physics
 identity at the frozen commit.
 Environment-gated slow tests (decided, P-188 D-5 a: all of them run, so "0 skipped" stays literal): also set
@@ -1092,8 +1344,12 @@ split without the git-ignored inputs (`a49d119`, `.github/workflows/ci.yml`).
 | A2 / I1 with A separated | online | an A2/I1 failure while A's pads are apart (A7d's separation test: aperture > 57.0 mm, 58.5 mm with pad axis vertical) → SAFE_STOP "A2/I1 failed (A separated)", UNKNOWN, no retry | P-184 (2); `seq_tour.py` (`e521af9`) |
 | jam_stop | online | wrist F/T \|τz\| > 1.0 N·m on 2 consecutive 200 Hz samples, or J7 lag > 2° for 0.02 s; SAFE_STOP, UNKNOWN | `two_arm.py:85, 92`; P-181 R1 |
 | R2 | online | apB > 58.5 mm on 2 consecutive samples while the roll is commanded; roll frozen; SAFE_STOP, UNKNOWN | P-181 Q2; `seq_tour.py` `R2_AP_MM, R2_N`; clean 3c max 56.87 mm |
-| A7d | online | B's mean tared vertical load over 0.15 s after A's pad separation (57.0 mm; 58.5 mm when A's pad axis is vertical) < 0.11 N; SAFE_STOP, UNKNOWN, no retry | P-182; `seq_tour.py` `A7D_WIN_S, A7D_MIN_N`; clean min 0.216 N (n = 87), 3c 0.258 N |
-| A7d watch | online | if A separates before B's A2/I1 check has passed: A7d stays armed from its own "ok" decision until that check passes, firing on any 0.15 s window mean < 0.11 N (action as A7d) | P-184 (3); `seq_tour.py` (`e521af9`, `9fa5483`) |
+| A7d (C2c) | online | window start unchanged: A's pad separation (aperture > 57.0 mm; 58.5 mm when A's pad axis is vertical); threshold 0.11 N unchanged. Each closed 0.15 s window of B's tared vertical load: mean >= 0.11 N → ok; mean < −0.11 N (reversed) or least-squares slope > S = 2.5 N/s (rising) → re-check: the next 0.15 s window is evaluated instead of stopping; otherwise (no load, flat) → drop: SAFE_STOP, UNKNOWN, no retry. Still unresolved 0.6 s after the window start → SAFE_STOP (fail-safe). `FACT` (code, not in P-198's text; DISCREPANCIES D-1): the horizon is measured from the separation point (= the first window's start) and tested when a window closes; a release still re-checking when it ends is also a drop (fail-safe). Logged per window, not acted on: B's aperture and whether it is in its A2 band, A's gripper actuator force and ctrl | P-182 (window, threshold); **P-198** (C2c; S from D43: 5 × the settled-window slope spread, 2.15-2.59 N/s across folds, fixed before any round-2 data); `seq_tour.py` `A7D_WIN_S, A7D_MIN_N` = 0.15, 0.11, `A7D_SLOPE_N_S, A7D_HORIZON_S` = 2.5, 0.6, `a7d_window_decision`; P-182 basis: clean min 0.216 N (n = 87), 3c 0.258 N; D43 offline: 0/193 clean false positives, 5/6 recorded drops detected with unchanged latency, clean decisions 0.15 s (max 0.30 s); 28143-type partial-load drops missed (§0.17 (d)) |
+| A7d watch | online | if A separates before B's A2/I1 check has passed: A7d stays armed from its own "ok" decision until that check passes, firing on any 0.15 s window mean < 0.11 N (action as A7d); `FACT`: no C2c re-check in the watch (P-198 silent; DISCREPANCIES D-3) | P-184 (3); `seq_tour.py` (`e521af9`, `9fa5483`) |
+| P2 start guard | online | at the start of every carry and every A receive transit, A's commanded joints are compared with the path's waypoint 0; a whole-turn difference on a ±2π joint shifts the path by exact multiples of 2π; any joint still more than 0.2 rad off → SAFE_STOP "carry/transit start discontinuity", state KNOWN, before any motion | P-195; `seq_tour.py` `START_TOL_RAD` = 0.2, `START_STOP`, `align_start` |
+| P2 carry speed caps | online (command shaping, no stop) | carry segment joint speed capped: TRANSIT_RATE (0.8 rad/s) on the first carry segment (from A's commanded joints), 3.0 rad/s on planned segments; a segment under its cap keeps CARRY_T / 36, so a continuous path is unchanged | P-195; `seq_tour.py` `TRANSIT_RATE`, `CARRY_RATE_MAX`, `carry_segment_T`; D42: slows none of 910 compiled carries |
+| P4 carry loss | online (C2_carry, 200 Hz monitor samples) | A's aperture outside 55.01-56.51 mm for 2 consecutive samples, or B's F/T change > 5 N (reference = mean of the carry's first 20 samples), or B's tracking error > 10 mm → A's command stops where it is, SAFE_STOP "carry loss suspected", state UNKNOWN; a failed carry audit with the rule silent goes to `missed_detections` | P-195; `seq_tour.py` `CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N` = 2, 5.0, 10.0, 20; D42 offline: 0/100 held carries, 3/3 lost carries |
+| A2 / I1 with A empty | online | an A2/I1 failure with A's aperture below 45 mm (A closed on nothing) → SAFE_STOP "A2/I1 failed (A empty)", state UNKNOWN, no retry | P-195 (P-193 (c): "an empty closed gripper does not count as holding"); `seq_tour.py` `A_EMPTY_MM` = 45.0; D42: lowest holding aperture 55.107 mm (497 decisions), empty 4.37-4.63 mm |
 | A1, A3-A7, A7e, A5-tau, A6 | log-only | dev3 (A5-rate 25 N/s, A5-tau 0.1 N·m on 0.1 s means, A7e 0.58 N, A6 gate 60 mm, A1-track from 1.5 s) | P-171, P-176, P-177, P-182 |
 
 - `FACT` (fault pilot records 28135-28144, read for revision 2): outside the faulted operation, R2 did not fire on
@@ -1102,18 +1358,24 @@ split without the git-ignored inputs (`a49d119`, `.github/workflows/ci.yml`).
   (`874558e`). After the P-185 merge the same two prefixes are again bitwise equal (`460cec1`). The D10 pilot
   (`FACT`, P-193, `d10_pilot_final.md` section a) had 4 SAFE_STOPs in 6 clean tours: 3 A7d "drop suspected"
   (false positives, D40; A7d's clean margin rested on about 12 distinct E_z releases) and 1 "A2/I1 failed" after the
-  carry loss of s28149; this table's A7d row is therefore under review (the A7d change awaits the D41 replays and a
-  user decision, §9.2; any change is a monitor-rule change before the freeze, with a new pilot). The pre-freeze pilot
-  of record had
+  carry loss of s28149. Since then the A7d row is C2c (P-198, a monitor-rule change before the freeze, after the D41
+  replays) and the P2/P4 rows are new (P-195); all are tested dynamically only on development seeds (P-194
+  regression, D46) before the pilot of record (§0.17). The pre-freeze pilot of record had
   ⟦PILOT:online_fires — number of online-rule fires (A2/I1 retries, R2, `jam_stop`, A7d drop, SAFE_STOP) over its
-  clean tours; from D36 report section g⟧.
+  clean tours; from D36 report section g⟧. C2c re-checks and the D42 rules in the same pilot (no D36 field gives
+  them): ⟦FILL: c2c_d42_fires — over the pilot of record's records, read-only (`json.load` of each record): the number
+  of A7d releases, how many re-checked (windows > 1) with each one's outcome (ok after n windows, drop, fail-safe drop)
+  and time from separation to decision, split E_z / other; P2 start-guard shifts and stops; P4 carry-rule fires; "A
+  empty" stops; carry audits in `missed_detections`; written by hand with the record ids⟧.
 - `criteria.py`'s copies of the I1 witness 0.3 N, `JAM_FT_N` and `JAM_STALL_HOLD_S` are documented only: no record
   field carries them. `R2_N` is checked only as the recorded rule setting (`online_rules["R2"]`), not per firing
   (`FACT`: `criteria.py:118-124`, `:437-441` at `e3fa63b`).
 - **Rule (`PROPOSAL`):** nothing in this table, in the controller settings of §2 or in the criteria of §5 is changed
   after the freeze. A false alarm or miss in the scored run is a result. Changes found necessary in the D10 pilot
   need the user's approval and a new revision before the freeze (§0 item 12); after P-193 these are the carry fixes
-  P1/P2/P4 (approved) and the A7d change (open), and each needs the new pre-freeze pilot (P-193 (c)).
+  P1/P2/P4 (P-195), the memory fixes F1/F2 (P-194) and the A7d change C2c (P-198), all approved, merged and run by the
+  new pre-freeze pilot (P-193 (c), P-196). Round 2 being the last allowed round (P-193 (e)), any further change
+  after the pilot of record has no pre-freeze pilot to test it under the decisions in force (§9.2).
 
 ## 9. Decisions
 ### 9.1 Decided
@@ -1233,7 +1495,7 @@ and §0.12) and P-193
 (2026-12-12, after the D10 results and the D40 RCA):**
 - P-192 NR1 a: a scored run that stops after one or more scored records have failed is NOT PASSED, final once every
   other pending input is resolved; missing records are reported (`criteria.FAILED_WHILE_INCOMPLETE_RULE =
-  "not_passed"`; §5.6). Not yet folded into the §5.6 text (Appendix Y U-17).
+  "not_passed"`; §5.6). Folded into §5.6 on 2026-12-18 (Appendix Y U-18).
 - P-192 NR2 a: plan provenance, scored-list rule R10 and the freeze-time recompile `plan_provenance.py`, which joins
   `FROZEN_PATHS` with its test (§3.3 (2), §3.4).
 - P-193 (a): the D10 pilot is a negative pre-freeze feasibility result, preserved, not re-run or re-judged to a
@@ -1242,38 +1504,71 @@ and §0.12) and P-193
 - P-193 (b): seeds 28145-28150 and every D40/D41 seed are development data; fresh disjoint seed range for the next
   pre-freeze pilot, committed before it runs (§3.4).
 - P-193 (c): carry fixes P1, P2, P4 approved for implementation on branches, each requiring a new pre-freeze pilot after
-  merge; the A7d change waits for the D41 replays and a separate user decision (§10 item 3, §9.2).
+  merge; the A7d change waits for the D41 replays and a separate user decision (§10 item 3; decided by P-198, C2c).
 - P-193 (d): zero-diff base moved from `e3fa63b` to the commit of the next pre-freeze pilot (§10 item 5).
 - P-193 (e): at most 2 fix-and-re-pilot rounds before the freeze (D10 = round 1); every pilot reported (§0.16,
   §12 item 15).
 
+**Answers recorded in P-194 to P-198 (2026-12-12/13, after the D10 results and the D40/D41/D43/D44 analyses, before
+any round-2 record; §0.12, §0.17):**
+- P-194: memory fixes F1 (RCA diagnostic log off in tours) and F2 (`Handoff.trace` in preallocated float64 blocks)
+  ride on `g4-carry-fixes` and add no pilot round; accepted only if the 29899 c1 regression to handoff 5 is
+  bit-identical (`FACT`: it is, `04365de`); F3 not approved before G4 (§2, §7.3).
+- P-195: carry-fix settings: P1 continuity 0.2 rad on every joint (compile failure "continuity"), P1 also unwinds B's
+  `turn_y` grasp candidates; P2 start guard 0.2 rad after an exact-2π shift, "carry/transit start discontinuity",
+  KNOWN; carry speed caps TRANSIT_RATE on the first carry segment and 3.0 rad/s on planned segments; P4 carry-loss
+  rule (aperture outside 55.01-56.51 mm for 2 samples, B F/T change > 5 N against the mean of the first 20 carry
+  samples, B tracking error > 10 mm) → "carry loss suspected", UNKNOWN; "A2/I1 failed (A empty)" below 45 mm,
+  UNKNOWN; carry audit failures in `missed_detections`; registration in the criteria and `FROZEN_PATHS`; merge only
+  after the bit-identical P-194 regression; plans compiled before P1 not used for the next pilot (§2, §3.3, §5, §8).
+- P-196: round-2 pilot of record: seeds 28151-28199 fresh and inside `SEEDS_OK`; option C (compile 28151-28162, run
+  28151-28160, top up with 28161 then 28162 until >= 15 E_z releases; E_z share reported against about 28 %); holds
+  by seed parity; label `PR2`; kill-and-resume repeated; preconditions (merges, P1 compile, `check_plans.py`, commit
+  before launch, compile alone); launch commit = zero-diff base; round 2 the last of at most 2 (§0.2, §3.4, §10
+  items 5, 7b).
+- P-197: (1) a scored record without any D42 field fails (NOT_CHECKABLE under "8 thresholds"); smoke and D10 records
+  judged as before; (2) the three D42 stops keep failure category OTHER, `FAILURE_REASON_TABLE` unchanged, no new
+  criterion id, the report shows the stop reason (§5.1, §7.1, Appendix A).
+- P-198: A7d detector C2c (window start and 0.11 N unchanged; re-check on mean < −0.11 N or slope > 2.5 N/s; drop
+  otherwise; fail-safe drop 0.6 s after the window start); B's aperture-band status and A's gripper actuator
+  force/ctrl logged only; partial-load drops disclosed as missed; D45 stage 0 injection tests after the round-2 pilot
+  and before the freeze, with separate approval of machine time and the `inject.py` wrapper; criteria's A7d
+  consistency checks and TF5 latency updated (§0.17, §4.1, §5.5, §8, §12 item 16).
+
 ### 9.2 Open items (each needs the user's decision before the freeze)
-- No decision item of revisions 2a-3 is open after P-188 to P-193. NR1 (review 1) is decided by P-192 NR1 a.
-- **Opened by P-193 (not decided; no marker, so the fill helper's checks are unaffected):**
-  - **A7d change** (P-193 (c)): after the D41 replays (R1-R3, run by the user), the user chooses between detection
-    latency and false alarms. `FACT` (D40 `a7d/REPORT.md`, offline on 193 clean releases and 6 recorded drops): the
-    variants that remove the three false alarms (V1 separation 58.5 mm for every pad orientation; V2 window 0.35 s
-    after t_sep; V3 every window in 0.6 s below threshold) detect 5/6 drops as today but at about 0.5-0.9 s, against
-    HD §6.4's 0.2 s that TF5 is judged against (§5.5); a geometry-specific separation point would confine the extra
-    latency to the E_z class, where no recorded drop exists to test it; untested options that might keep the latency
-    (A's actuator effort as the separation signal; opening A faster in this geometry) need replays or a regression.
-    Whatever is chosen changes §8's A7d row or §5.5's latency reference before the freeze.
-  - **The pilot of record's seed range and number of tours** (§3.4). `INFERENCE` (research brief P3.5): six tours
-    give about 34 handoffs, a zero-failure bound of about 9 % per handoff; 59 consecutive handoff successes would be
-    needed for a 5 % bound. `FACT`: `seq_tour.py` admits only `SEEDS_OK` = 29875-29899 and 28100-28199 outside a
-    runner worker with scored seeds (`seq_tour.py:72, :133`; the D10 worker passed `scored_seeds=None`, D41 README),
-    so a range outside 28100-28199 needs a guard change in a controller path or a runner change (§11 item 31).
+- No decision item of revisions 2a-3 is open after P-188 to P-198. NR1 (review 1) is decided by P-192 NR1 a.
+- **Decided since the evening update** (removed from this list): the A7d change (C2c, P-198; it replaced the V1-V3
+  variants of D40, which detected drops only at about 0.5-0.9 s) and the pilot of record's seed range and size
+  (28151-28160 with the E_z top-up, P-196; the seeds lie inside `SEEDS_OK`, so §11 item 31 needs no change).
+- **Still open (not decided; no marker, so the fill helper's checks are unaffected):**
+  - **What follows if round 2 also fails** (P-193 (e), P-196: round 2 is the last of at most 2; the consequence of a
+    failed round 2, e.g. a negative G4 result without a scored run, a new decision on the round limit, or a scope
+    change, is not stated). Likewise, whether a change found necessary after a passing round 2 (§8 rule) can be made
+    without a pilot.
   - **Whether the pilot of record re-derives the scored `min_free_mem_gb`** by the P-186 (2) rule from its own peak RSS,
-    or 2.0 GB (P-193) stands (§7.3).
-  - **Whether the pilot of record and the D41 replays count against the P-187 #18 a compute cap** (§6).
-  - **What follows if round 2 also fails** (P-193 (e) caps the rounds at 2; the consequence is not stated).
+    or 2.0 GB (P-193) stands (§7.3; `INFERENCE`: after P-194 its peak RSS is expected to be lower, so re-deriving
+    would give 2.0 GB again unless a tour peaks above 1.333 GB).
+  - **Whether the pilot of record, the D41 replays, the D46 checks, the P-194 regression and the D45 injection tests
+    count against the P-187 #18 a compute cap** (§6).
   - **Which pilot record the freeze's real-simulation selfcheck uses** (P-187 N-R3-4 a names "a D10 pilot record";
     Appendix Z item 24).
+  - **D45 stage 0** (P-198): approval of machine time and the `inject.py` wrapper; what a D45 result changes if C2c
+    misses or delays injected E_z drops (P-198 records no consequence; any change to §8 after the pilot of record
+    meets the round limit above).
+  - **The A7d watch and C2c** (DISCREPANCIES D-3): whether the P-184 (3) watch keeps its V0 rule (as coded) or takes
+    the C2c re-check.
+  - **The release-end fail-safe and the scored `A7d_c2c` requirement** (DISCREPANCIES D-1, D-2): code behaviour not
+    named in P-198; confirm, or record in a DECISION_LOG row.
+  - **Independent continuity gate for scored plans** (DISCREPANCIES D-9): whether `pilot_r2/check_plans.py`'s wrap
+    and continuity checks (or an equivalent) are applied to the scored list before the freeze, beside the compiler's
+    own P1 check.
+  - **Which tours give the `PILOT` values if 28161/28162 run** (DISCREPANCIES D-8; §3.4).
 - **Pilot-derived values** (not decisions): the D8 outcome (§5.3) from the pilot of record's D36 report. A
   NOT_CHECKABLE or FAIL goes back as P-186 (4) says (stated for D10; `INFERENCE` for the pilot of record); an
   `INCOMPLETE` pilot goes back to the user under P-188 O-2. The scored `min_free_mem_gb` is set (2.0 GB, P-193).
 - **Results, not decisions:** the D-3 smoke tours (§0.15); the freeze-time plan provenance recompile (§3.3 (2));
-  and, if it runs before the freeze, D32's four-arm replay (§12 item 10, a `RESULT` marker).
+  the D45 stage 0 injection tests, if approved (§0.17 (d), a `FILL` marker); and, if it runs before the freeze,
+  D32's four-arm replay (§12 item 10, a `RESULT` marker).
 - Not needed by G4: brief #19 (RL's home, tier 3; §12 item 11).
 
 ## 10. To be finished before a freeze (status ⟦FILL: date of application⟧)
@@ -1282,16 +1577,19 @@ and §0.12) and P-193
 2. D1-D11. **Done** (P-183 `5a62bf9`; edge-5 note `8f16997`). Brief #1-#18, N-R3-1..9, G-3: **done** (P-186,
    P-187). D-1..D-6, R3-79, G-1, G-4, MEM rule, X-1..X-3, T-split, F-order, O-2: **done** (P-188 `3c22213`);
    `min_free_disk_gb`: **done** (P-189 `2b2991b`). NR1, NR2: **done** (P-192). D10 outcome, MEM value, seeds, carry
-   fixes, zero-diff base, round limit: **done** (P-193 `0d94393`). **Open:** the decisions P-193 opened (§9.2: A7d;
-   the pilot of record's seed range and size; MEM re-derivation; cap; what follows a failed round 2; selfcheck
-   record) and the pilot-derived values of §9.2.
+   fixes, zero-diff base, round limit: **done** (P-193 `0d94393`). F1/F2: **done** (P-194). Carry-fix settings and
+   labels: **done** (P-195, `47b25e3`). Pilot of record design: **done** (P-196, `f263c1d`). D42 fields in scored
+   records, category OTHER: **done** (P-197, `0c4a053`). A7d change C2c: **done** (P-198, `27a0e8a`). **Open:** the
+   items of §9.2 (what follows a failed round 2; MEM re-derivation; cap; selfcheck record; D45 approval and
+   consequence; watch rule; release-end fail-safe and scored `A7d_c2c`; scored continuity gate; core-only `PILOT`
+   values) and the pilot-derived values of §9.2.
 3. Code. **Done on main:** scored runner (`f2544bf`), `integrity.py` (`f2544bf`), independent criteria (`a1c2a7e`),
    P-185 field reading and TF5 last-contact latency (`ff6148d`), static controller-blindness test (`d3e5454`,
    `e521af9`), P-185 (1) interface and fields merged (`de6b231`, verified `460cec1`), `analyze_faults` S5 branch (ii)
    label (`90abc34`), runner messages (`ff1a267`), revision 2a (`e3f58f0`: frozen-path coverage test, D8 in
    `criteria.py`, TF1 rule, runner file names in `handoff_pose.py`), verdict driver and re-run tool (`19579f0`).
-   **Done on branch `g4-prereview-fixes` (PF, `27a0f2d`), to be merged into main after the pilot** (addendum §4 step
-   D; merge commit ⟦FILL: merge commit of `g4-prereview-fixes` into main⟧):
+   **Done on branch `g4-prereview-fixes` (PF, `27a0f2d` when first read), merged into main after the D10 pilot**
+   (addendum §4 step D; merge commit `6b520cf`, 2026-12-13, `FACT`):
    - `g4-lowmem-wait` (`5d0b43c`, `7060f9e`; PF is built on them): per-tour low-memory wait, `mem_wait`, tours
      submitted one at a time (P-186 (3); §7.3).
    - `8cf86da` (pre-review B1, B2, B4): pending-input clearing (`verdict.pending_inputs`; §5.6); record/plan/fault
@@ -1313,42 +1611,51 @@ and §0.12) and P-193
      (its real-simulation test skipped unless `G4_SELFCHECK_REAL_SIM=1`), `test_d28_carry_stand_gate.py` 14,
      `test_d28_seq_tour_static.py` 14, `test_freeze_groups.py` 9, `experiments/D36_pilot_report/test_report.py` 27
      (PF's copy; main's is newer, `ff01715`).
-   **Pending review-1 fixes** (not in PF `27a0f2d`): branch `g4-review1-verdict` (`2bbb0b5`): NB2 item 1 (§5.1), NB3
-   (§7.6), the NR1 mechanism with its rule undecided (§5.6, §9.2) and NR3's stale comments in `verdict.py` and
-   `selfcheck.py` (`scored_list.py`'s X-1 comment is corrected on `g4-plan-provenance`); branch
-   `g4-plan-provenance` (`f693bb7`, `eeef734`): NR2 (`scored_list.py` R10, `plan_provenance.py`; §3.3 (2), §3.4);
-   runner side, branch `g4-review1-runner` (no commit of its own when read): NB2 items 2-8.
-   **Open** (one reviewed batch with tests, addendum §4 step D; review 1 NB1, NB2): `verdict.py`, `selfcheck.py`, their
-   tests, `tests/test_g4_frames.py`, `indep_check.py`, `compile.py`, `planner.py` and the D33 stand-check module in
-   `FROZEN_PATHS` and the coverage roots (§2); the opened-files runtime test (§2); `mem_wait` required in scored mode
-   (§7.1); thread pins and the `-O` refusal (§7.3); the STARTS hash chain (§7.3); scored-mode plan checks, clearances
-   and allowed edges (§3.3 (2)); the `AuditedSim` test (§7.7); the pending fixes above, reviewed and merged; the final
-   frozen-path list at the freeze review; tests per §7.8 (D-5 a).
-   **Pending code after the D10 pilot (P-193 (c); each needs the new pre-freeze pilot after merge):**
-   - **P1 compiler continuity** (`PROPOSAL` text from D40 `carry_s28149/REPORT.md`): make `q_grasp` continuous with
-     `q_app` on J1/J3/J5/J7 and check that each op starts within 0.2 rad of where the previous op actually ends;
-     static check: `wrap_scan.py` on recompiled plans, 0 mismatches. Every pilot-of-record and scored plan is compiled
-     by the P1 compiler, with this continuity check as a gate (§3.3 (2); R10's provenance would otherwise reproduce a
-     defective plan byte-identically, §11 item 29).
-   - **P2 executor start-continuity guard and carry speed limit** (`seq_tour.py`, a controller path): at the start
-     of a carry or transit shift waypoints by any 2π multiple between commanded joints and waypoint 0, SAFE_STOP if
-     any joint still differs by > 0.2 rad; carry segments get the transit speed limit (`TRANSIT_RATE`).
-   - **P4 carry-loss rule**: a carry rule giving SAFE_STOP UNKNOWN on A's aperture outside its band, a B F/T jump or a
-     B tracking error (D40's proposed thresholds: 2 samples, 5 N, 10 mm; final values are part of the implementation
-     and its review); an empty closed A gripper does not count as holding in the A2/I1 stop; carry audit failures
-     recorded in `missed_detections`. It adds a monitor rule (§8) and a stop that §5.1/§5.4 and Appendix A must name.
-   - `FACT` (`git rev-list`, 2026-12-12): branch `g4-carry-fixes` exists at `67a8405` (= PF head) with no commit of
-     its own when read; it is to be merged into `g4-prereview-fixes` (in progress, not merged).
-   - **A7d**: no code until the user decides after the D41 replays (§9.2); D41 (`experiments/D41_rca_replay/`,
-     uncommitted when read) is audit-only and changes no tracked file.
-   - **Pilot of record:** fresh seed list and trial list committed before it runs (§3.4); plans compiled with the
-     final allowed set, the G-1 c gate and P1, with the P1 continuity check; a launcher and results folder of its own
-     (D10's `pilot_d10/` is not reused); `fill_rev3_pilot.py` refuses outputs inside `pilot_d10/` only (`PILOT_DIR`),
-     so the same guard for the new folder is a small pending change (`INFERENCE`); the D36 report run on it.
+   **Review-1 fixes, merged with PF into `main` (`6b520cf`)** (`FACT` per the merge message and the greps cited in §2,
+   §3.3, §5.1, §7.1, §7.3, §7.6 at `aea37cc`; not re-reviewed here): branch `g4-review1-verdict` (`2bbb0b5`: NB2
+   item 1, NB3, the NR1 mechanism, now with its rule set by P-192, NR3's comments); branch `g4-plan-provenance`
+   (`f693bb7`, `eeef734`: NR2, decided by P-192); runner side (NB2 items 2-6: `FROZEN_PATHS` and coverage roots, the
+   opened-files test `tests/test_g4_opened_files.py`, `mem_wait` in scored mode, thread pins, the `-O` refusal, the
+   STARTS hash chain).
+   **Open** (review 1 NB1, NB2): scored-mode plan checks, clearances and allowed edges (§3.3 (2); `FACT`: not found on
+   `main`); the `AuditedSim` test (§7.7; `FACT`: not found on `main`); the stale `PROPOSAL` comments of
+   `scored_list.py` / `plan_provenance.py` and the `SKELETON_CONFIG` memory comment (DISCREPANCIES D-6, D-7); the
+   final frozen-path list at the freeze review; tests per §7.8 (D-5 a); review of everything merged since PF
+   `27a0f2d`.
+   **Code after the D10 pilot (P-193 (c), P-194, P-195, P-197, P-198): done and merged into `main` (`6b520cf`)**:
+   - **P1 compiler continuity** (P-195; `compile.py`, `g4-carry-fixes` `23f1597`): `q_grasp` unwound onto `q_app` on
+     J1/J3/J5/J7 (A and B candidates); continuity 0.2 rad on every joint, a violation a compile failure of kind
+     "continuity" (§2, §3.3 (2)). `FACT` (D42): recompiles of 528149 and 528145 have no continuity violation; P1 changes
+     plan bytes even when the chosen candidate is unchanged, so plans compiled before P1 are not used (P-195); the
+     pilot of record's plans also pass `pilot_r2/check_plans.py` (P-196).
+   - **P2 start guard and carry speed caps** (P-195; `seq_tour.py`, a controller path): exact-2π shift, then
+     SAFE_STOP "carry/transit start discontinuity", KNOWN, if any joint is still > 0.2 rad off; TRANSIT_RATE on the
+     first carry segment, 3.0 rad/s on planned segments (§8; DISCREPANCIES D-10).
+   - **P4 carry-loss rule and "A empty"** (P-195; `seq_tour.py`): §8 rows; carry audit failures in
+     `missed_detections`; registered in `criteria.py` and `analyze_faults.py` (`b1400e9`); D42 fields required in
+     scored records, category OTHER (P-197, `baf71b9`, `0c4a053`; §5.1, §7.1, Appendix A).
+   - **F1/F2** (P-194; `seq_tour.py` `rca_log_off`, D26 `handoff.py` `TraceBlocks`; `579a431`, `0742093`).
+   - `FACT`: `g4-carry-fixes` merged into PF in `30c7a7c` after the P-194 regression came out bit-identical
+     (`04365de`, run by the user 2026-12-12), as P-195's merge condition requires; new tests
+     `tests/test_d42_carry_fixes.py`, `tests/test_d42_memory_fixes.py` and the data they read are in `FROZEN_PATHS`
+     (`837e441`, `ca770c8`).
+   - **A7d C2c** (P-198; `002e3a9`): `seq_tour.py` `a7d_window_decision`, `A7D_SLOPE_N_S`, `A7D_HORIZON_S`, window
+     log; `criteria.py` C2c chain consistency, `online_rules["A7d_c2c"]` required in scored records (DISCREPANCIES
+     D-2). Verified before merge: D43 cross-check, executor and offline C2c agree on 199/199 cached releases
+     (`d68b747`); D46 (`3d5f039`): 29899 regression bit-identical, D10 s28148 no longer stops at k7 (§0.17).
+   - **Pilot of record (P-196):** seed list and trial list committed before it runs (§3.4); plans compiled with the
+     final allowed set, the G-1 c gate and P1, gated by `pilot_r2/check_plans.py`; launcher `pilot_r2/run_pilot.sh`
+     and results folder `pilot_r2/run/` (D10's `pilot_d10/` is not reused); `fill_rev3_pilot.py` refuses outputs inside
+     `pilot_d10/` only (`PILOT_DIR`), so the same guard for `pilot_r2/` is a small pending change (§11 item 35); D36
+     `report.py`, `tools/post_pilot_check.py` and the fill helper default to `pilot_d10` and are given `pilot_r2`
+     explicitly (`pilot_r2/README.md`). **Open:** compile (`FACT`: started, uncommitted when read, §3.4), plan gate,
+     trial list, commit, launch, close, D36 report.
 4. Scored plans compiled and hashed. **Partly:** draws 533000-533999 plan 1000/1000, planner only (`a01ce92`); with
    rank 8 excluded they still plan 1000/1000, planner only (D35 §4 (a)). **Open:** compile the 30 draws (533000-533019
    and 533500-533509, plus replacements) with the final allowed set (§3.1, the G-1 c gate) and compiler (§2, atol
-   1e-6, G-4 a), about 2.3 h on 3 workers (FRP 10.4); D6 5 % check; D7 fault ops;
+   1e-6, G-4 a, P1 continuity 0.2 rad, P-195), about 2.3 h on 3 workers (FRP 10.4; `INFERENCE`: gated P1 compiles
+   take 16-20 min and about 0.66 GB per plan per process, D39/D42, so about 3-3.5 h); D6 5 % check (continuity
+   failures count as `compile_failure`, §3.3 (2)); D7 fault ops;
    `scored_trials.json` with the re-run keys and R10's compile provenance and skip evidence; it must pass §3.4's rules
    and §3.3 (2)'s plan checks; the freeze-time recompile of every scored and skipped draw (`plan_provenance.py`,
    §3.3 (2); `INFERENCE`: about 32 compiles at about 15-20 min and 0.6 GB each (D39 and the one-draw check), about
@@ -1360,16 +1667,20 @@ and §0.12) and P-193
    both are rerun at the freeze commit. Base and path set (decided, P-188 R3-79 a; **base moved by P-193 (d)**):
    base = ⟦FILL: commit of the pre-freeze pilot of record (its manifest's run code commit)⟧, no longer `e3fa63b` (the D10
    pilot commit), with `src/rubiknetic` meaning the entries listed in `FROZEN_PATHS` (`__init__.py`, `cube_physics`,
-   `cube_logic`). The `de6b231` → freeze diff over the same list is also recorded for P-187 #14 a. `INFERENCE`:
-   P2 (and P4, if it lands in `seq_tour.py`) changes a controller path after `de6b231`, so that diff will not be
-   empty: by P-187 #14 a's "otherwise both are rerun", `indep_check.py` and the bitwise regression are rerun at the
-   freeze commit (about +2 h); the pilot-of-record → freeze diff must still be empty (N-R3-6 a).
+   `cube_logic`). P-196: "The pilot's launch commit becomes the zero-diff baseline" (`pilot_r2/README.md` step 6: the
+   commit of `trials.json`, the plan check, the plans and the compile log, HEAD at launch, logged by the launcher).
+   The `de6b231` → freeze diff over the same list is also recorded for P-187 #14 a. `FACT`: P2, P4, C2c and F1 change
+   `seq_tour.py` and F2 changes D26 `handoff.py`, both controller paths, after `de6b231` (merged `6b520cf`), so that
+   diff is not empty: by P-187 #14 a's "otherwise both are rerun", `indep_check.py` and the bitwise regression are
+   rerun at the freeze commit (about +2 h; the 29899 c1 regression was already bit-identical after these changes,
+   `04365de`, `3d5f039`, but `indep_check.py` has not been rerun on them); the pilot-of-record → freeze diff must
+   still be empty (N-R3-6 a).
    `FACT` (addendum; open-decisions brief §2.7): `git diff --name-only de6b231 e3fa63b` over the controller paths with
    all of `src/rubiknetic` lists only `src/rubiknetic/cube_solve/{__init__,facelets,solver}.py` (`a49d119`, additive,
    off the scored path, P-187 G-3); over the three `FROZEN_PATHS` entries it lists nothing. Controller paths (brief
    #14): `seq_tour.py`, D26 `handoff.py`, `signals.py`, `tour.py`, `two_arm.py`, `layout.py`, `fresh_run.py` and its
    imports (G3_env diagnostics and squaring), `src/rubiknetic` (its `FROZEN_PATHS` entries, as above). Every diff of
-   a controller path since `de6b231` is listed (from `e3fa63b`: the P-193 fixes). The selfcheck runs at the freeze commit in any case (§7.8).
+   a controller path since `de6b231` is listed (from `e3fa63b`: P2/P4/C2c/F1 in `seq_tour.py`, F2 in `handoff.py`). The selfcheck runs at the freeze commit in any case (§7.8).
 6. Peak memory per tour and threshold. **Done** (P-193): from the D10 records (`peak_rss_mb`) by the rule of §7.3,
    read mechanically from the D36 report (P-188 MEM a): P = 1.111 GB (1138 MB), scored `min_free_mem_gb` = **2.0 GB**,
    six-move tours only (§7.3 caveat). **Open:** whether the pilot of record re-derives it (§9.2).
@@ -1378,16 +1689,20 @@ and §0.12) and P-193
    (`e3f58f0`); the run (restarted at `e3fa63b`, 2026-12-12T04:50:25Z, after a first start at `4c8a818` that wrote no
    record): COMPLETE, 2 of 6 tours passed; kill and resume worked; results and D36 report `e522e44`
    (`d10_pilot_final.md`); RCA D40 (§0.16). Its smoke verdict at `e3fa63b` stands as recorded (P-193 (a)).
-   **7b. Pre-freeze pilot of record (round 2 of at most 2; P-193).** **Open:** the decisions of §9.2 (seed range and
-   size; A7d), the code of item 3, the run:
+   **7b. Pre-freeze pilot of record (round 2 of at most 2, the last; P-193 (e), P-196).** **Decided:** design
+   (P-196; §3.4); code merged (item 3). **Open:** compile, plan gate, trial list and commit (§3.4 preconditions), the
+   run:
    ⟦PILOT:kill_resume — run state (COMPLETE / INCOMPLETE), starts and the kill-and-resume audit (if the launcher
    again stops start 1 after the first linked record: the automatic resume moved the orphan, reconciled the ledger and
    did not re-run or skip the interrupted trial wrongly); from D36 report sections b and status⟧; results committed in ⟦FILL: commit of the
    pilot results⟧. Closed only on `status.run_state` = `COMPLETE` (P-188 O-2; §0.2). **Open:**
    `verdict.py --mode smoke` on its records, re-judged at the freeze commit (N-R3-6 a); the D36 report; the D8 gate
    (§5.3); carry values (N-R3-2 A, §5.3); D31 ledger update (N-R3-9 a, §12 item 11); D32's four-arm replay when machine
-   time allows, not blocking the freeze (N-R3-7 a). If round 2 fails, it is reported like D10 (P-193 (e)); what
-   follows is not decided (§9.2).
+   time allows, not blocking the freeze (N-R3-7 a); the C2c/D42 fire counts (§8 `FILL`). If round 2 fails, it is
+   reported like D10 (P-193 (e)); what follows is not decided (§9.2).
+   **7c. D45 stage 0 injection tests (deferred by P-198):** after the round-2 pilot and before the freeze; needs a
+   separate approval of machine time and the `inject.py` wrapper; result in §0.17 (d) (`FILL`). `INFERENCE` (D45
+   `DESIGN.md`): about 130 trials, about 42 h on a quiet host, development seeds only.
 8. Reviews (one reviewer per round, as G2) until "ACCEPTABLE AS IS"; approval in DECISION_LOG; freeze commit
    (`FROZEN = True`). **Open.**
 9. P-184 TF5 changes verified. **Done:** reruns (`49c989a`, `0e77962`), regression (`874558e`), `indep_check.py`
@@ -1404,8 +1719,11 @@ and §0.12) and P-193
     0.5-1 h each; about 5-8 h serial, outside the P-187 #18 cap. `FACT`: the D10 trial list has 6 clean tours, so
     these are the runner's first fault runs. **Open:** the run itself; result ⟦FILL: D-3 smoke result (records,
     `verdict.py --mode smoke` outcome per fault, commit)⟧. `INFERENCE` (after P-193): "the code to be frozen" now
-    includes the carry fixes and the A7d outcome, so these tours wait for them (Appendix Z item 25); their seeds were
-    simulated before and stay development data.
+    includes the carry fixes and C2c, merged in `6b520cf`, so these tours can run at that code, with plans recompiled
+    by the P1 compiler (Appendix Z item 25); their seeds were simulated before and stay development data. `FACT`
+    (D42 README): the P2 guard leaves continuous waypoints bit-identical (tested); 28143 is the TF5 partial-load case
+    that C2c's window misses (P-198; §0.17 (d)). `INFERENCE`: its D-3 tour therefore exercises the watch / branch (ii)
+    path, not C2c's window.
 
 ## 11. Gaps and contradictions found in the sources (2026-12-08; updated 2026-12-10 and for revision 3)
 1. `docs/DECISION_LOG.md` P-177 (3) says the sample size comes "from VALIDATION_PLAN G4"; `docs/VALIDATION_PLAN.md` G4
@@ -1471,18 +1789,43 @@ and §0.12) and P-193
     handoff had run, and its clean margin on the lowest-margin edge E_z rested on about 12 distinct releases (P-182
     calibration minimum 0.216 N against the 0.11 N threshold). The pilot's first random-draw tours exposed three false
     alarms on that edge. A detector calibrated on so few releases of one geometry is a gap that the pilot of record
-    alone cannot close (§0.16 `INFERENCE`; research brief P3.3). Pending: the A7d decision (§9.2).
+    alone cannot close (§0.16 `INFERENCE`; research brief P3.3). **Since P-198:** C2c removes the three D10 false
+    alarms offline and in D46 (s28148), and P-196's E_z floor guarantees at least 15 E_z releases in the pilot of
+    record; the calibration basis is still small (C2c "rests on 3 FP + 5 drops", D43 commit `76927e6`), no E_z drop is
+    recorded, and the injection tests (D45) are deferred to after the pilot (§0.17, §11 item 32).
 29. (2026-12-12, D10; D40 `carry_s28149`) The compiler's static checks did not catch the 2π J3 wrap mismatch between
     `q_app` and `q_grasp` (`compile.py` unwinds both by the same 2π multiple; the next op chains from `q_grasp`), and
     R10's provenance recompile (§3.3 (2)) checks only that a plan is reproduced byte-identically, so it would reproduce
-    such a plan. Pending: P1 and its continuity check (§10 item 3).
+    such a plan. **Since P-195:** P1 makes a continuity violation a compile failure (merged `6b520cf`); the pilot of
+    record's plans also pass `pilot_r2/check_plans.py`. Still: R10 and `plan_provenance.py` do not re-check continuity
+    on the hashed scored plans (§3.3 (2); DISCREPANCIES D-9; open in §9.2).
 30. (2026-12-12, D10) No carry-loss rule existed: the cube left A's grip in carry 3 of s28149 at about 280.18 s, and
     the tour stopped only at the next handoff, by "A2/I1 failed", about 24 s later (`d10_pilot_final.md`: safe stop
-    t = 304.24 s); A2/I1 treated an empty closed gripper as holding (P-193). Pending: P4 (§10 item 3).
+    t = 304.24 s); A2/I1 treated an empty closed gripper as holding (P-193). **Resolved in code (P-195, merged
+    `6b520cf`):** P4 carry-loss rule and "A2/I1 failed (A empty)" (§8); offline it fires on s28149 at 280.0555 s (D42).
 31. (2026-12-12) `seq_tour.py`'s seed guard admits only `SEEDS_OK` (29875-29899, 28100-28199) unless the runner
     passes scored seeds inside a worker (`seq_tour.py:72, :133, :1019-1025`); a smoke run passes none (D41 README). A
     fresh pilot range outside 28100-28199 (§3.4) therefore needs either a `SEEDS_OK` change (a controller path, so it
-    must land before the pilot of record's commit) or a runner change; neither is decided.
+    must land before the pilot of record's commit) or a runner change; neither is decided. **Resolved (P-196):** the
+    pilot of record uses 28151-28162, inside `SEEDS_OK`; no guard change.
+32. (2026-12-18; P-198, D43, D45) **Partial-load drops are not detected by A7d's window.** A 28143-type drop (E_z
+    early release onto B's open lower fingertip) leaves B with part of the load, so the window mean stays above
+    0.11 N (28143: +0.507 N, slope −7.1 N/s); V0 and C2c both read "ok". In the recorded TF5 case the P-184 watch /
+    branch (ii) path stopped the tour (§4.1). No recorded E_z drop exists, so C2c's E_z detection is untested;
+    D45 stage 0 (deferred, needs approval) is the planned test (§0.17 (d), §12 item 16).
+33. (2026-12-18) The A7d watch (P-184 (3)) keeps the V0 window rule with no re-check (DISCREPANCIES D-3);
+    `INFERENCE`: a reversed window during the watch (the D10 false-alarm signature) would stop the tour at once. The
+    watch arms only when A separates before B's A2/I1 check has passed; how often that happened in clean recorded
+    handoffs was not checked for this text. Open (§9.2).
+34. (2026-12-18) Code comments stale after P-192/P-193 (`scored_list.py` R10 and `plan_provenance.py` "PROPOSAL until
+    recorded"; `SKELETON_CONFIG["min_free_mem_gb"]` "from the D10 pilot ... set at the freeze"; DISCREPANCIES D-6, D-7);
+    `pilot_r2/README.md` still says "not authorised to run yet" (D-11). Documentation only.
+35. (2026-12-18) `fill_rev3_pilot.py` refuses outputs inside `pilot_d10/` only (`PILOT_DIR`); D36 `report.py`, the
+    helper and `tools/post_pilot_check.py` default to `pilot_d10`, and D36 text still names D10 in fixed strings
+    (rank-8 highlight, "6 records"; `pilot_r2/README.md` "Close"). The round-2 values must be read from the `pilot_r2`
+    report with those strings read as disclosure, not as round-2 numbers.
+36. (2026-12-18) No scored-mode plan check of clearances and allowed edges (§3.3 (2)) and no `AuditedSim` test (§7.7)
+    was found on `main` `aea37cc` (grep); both remain open review-1 items (§10 item 3).
 
 ## 12. Limitations (to be stated with any G4 result)
 1. Simulation only; every `ASSUMPTION` of §0.6 applies.
@@ -1499,7 +1842,10 @@ and §0.12) and P-193
 7. Controllers and monitor thresholds were set on development and pilot seeds; margins (A5-tau on straddle at
    0.103-0.104 N·m against 0.1 log-only; TF5 +0.04 s against +0.2 s in 28143) are stated, not guaranteed. The
    thinnest judged margins on allowed edges: core rotation 1.389° against 2.0° (28128 t10, D31); handoff translation
-   0.315 mm against 1 mm (FRP §0).
+   0.315 mm against 1 mm (FRP §0). The A7d C2c rule and the P2/P4 thresholds were chosen after seeing the D10
+   records (§0.17); their offline margins (C2c clean decisions within 0.30 s; P4 0.588/0.618 mm on aperture, 0.554 N
+   against 5 N, 3.255 mm against 10 mm on 100 held carries; "A empty" 55.107 mm against 45 mm) are stated, not
+   guaranteed.
 8. TF5's latency reference (last contact) was chosen after seeing the TF5 records (§0.8); the first-unsupported
    latency is reported beside it.
 9. The run shares the machine with another project's jobs (P-185 (3)); wall time and real-time factor are affected.
@@ -1524,19 +1870,28 @@ and §0.12) and P-193
 13. The records keep no full simulator state (P-186 (6)); later camera re-rendering (G5) depends on deterministic
     re-simulation, shown so far by bitwise regressions on development prefixes (`874558e`, `460cec1`).
 14. The per-tour low-memory wait (§7.3) was coded after the D10 pilot (P-186 (3)); brief #3 a had asked for it before
-    the pilot. It is tested with fake executors only (`5d0b43c`, `7060f9e`) and in the pre-freeze fault smoke run
-    (P-188 D-3 a, §10 item 11), if it waits (addendum R3-75).
-15. **Two pre-freeze pilot rounds** (P-193): the first (D10) failed, 2 of 6 tours (three A7d false alarms, one cube
-    loss from a compiler wrap defect; §0.16); the carry path (and possibly A7d) was changed after seeing it, and the
-    pilot of record ran on fresh seeds (§3.4). Both pilots are reported with any G4 result, with the number of rounds
-    (at most 2) and every change between them. The A7d margin and the carry fixes were tested on one pilot of record
-    of ⟦FILL: number of tours and handoffs of the pilot of record⟧ only.
+    the pilot. It is tested with fake executors (`5d0b43c`, `7060f9e`) and, if it waits, in the pilot of record (the
+    merged runner, P-196) and the pre-freeze fault smoke run (P-188 D-3 a, §10 item 11) (addendum R3-75).
+15. **Two pre-freeze pilot rounds** (P-193, P-196): the first (D10) failed, 2 of 6 tours (three A7d false alarms, one
+    cube loss from a compiler wrap defect; §0.16); after seeing it the compiler (P1), the carry execution (P2, P4),
+    the A7d decision (C2c) and the tour memory use (F1/F2) were changed (P-194, P-195, P-198), and the pilot of record
+    (round 2, the last allowed) ran on fresh seeds 28151-28160 with an E_z top-up rule (§3.4). Both pilots are
+    reported with any G4 result, with the number of rounds (2 of at most 2) and every change between them. The A7d
+    change and the carry fixes were tested on one pilot of record of ⟦FILL: number of tours and handoffs of the pilot of record⟧ only.
+16. **A7d detector limits** (P-198): partial-load drops of the 28143 type are missed by C2c's window, as by the earlier
+    rule; a real drop whose first window is reversed or rising is delayed 0.15 s per re-check (up to the 0.6 s
+    fail-safe), which can exceed TF5's 0.2 s; no E_z drop has been recorded, so detection in that geometry rests on
+    the D45 injection tests if they run before the freeze (§0.17 (d)), otherwise on no test. C2c's calibration rests
+    on 3 false positives and 5 detected drops (D43).
 
 ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
 The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every
 other failing record the verdict takes its **first failing criterion id** in the order 5.1 → 5.2 → 5.3 → 5.4 → 5.5 →
 8 and reports the reason below; all failing criterion ids are listed beside it. The reason is never part of pass/fail.
-Taxonomy: `docs/VALIDATION_PLAN.md:115-117` (it has no void-start category).
+Taxonomy: `docs/VALIDATION_PLAN.md:115-117` (it has no void-start category). **D42 stops (decided, P-197 (2)):** the
+three D42 stops ("carry/transit start discontinuity", "carry loss suspected", "A2/I1 failed (A empty)") keep failure
+category `OTHER`; this table is unchanged and no criterion id is added; the report shows the stop reason itself.
+`INFERENCE` (from `criteria.py`): in a clean tour such a stop first fails "5.1 ops-recorded", which maps to `OTHER`.
 
 | Criterion id (first failing) | Reason |
 |---|---|
@@ -1607,7 +1962,7 @@ and P-191); "PF" = `g4-prereview-fixes` (`8cf86da` in the notes written before r
 | R3-36 | §7.8 | APPLIED | (3)/(4) as corrected by R3-51; D-5 a and T-split (P-188) |
 | R3-37 | §8 `FACT` bullet | APPLIED-WITH-PLACEHOLDER | PILOT `online_fires` (D36 g) |
 | R3-38 | §9.1, §9.2 | APPLIED | answered items moved to §9.1; §9.2 = open items only (R3-50) |
-| R3-39 | §10 | APPLIED-WITH-PLACEHOLDER | R3-50 edits to items 3 and 7; PILOT `kill_resume` in item 7b (`mem_rule` in item 6 filled, P-193); R3-79 a in item 5 (P-188; base moved by P-193 (d), FILL base commit); FILL merge and results commits |
+| R3-39 | §10 | APPLIED-WITH-PLACEHOLDER | R3-50 edits to items 3 and 7; PILOT `kill_resume` in item 7b (`mem_rule` in item 6 filled, P-193); R3-79 a in item 5 (P-188; base moved by P-193 (d), P-196; FILL base commit); FILL results commit; merge commit filled (`6b520cf`, 2026-12-18) |
 | R3-40 | §11 items 5, 6, 15, 17 | APPLIED | |
 | R3-41 | §11 items 19-27 | APPLIED | dated 2026-12-10 (Rev3's date); resolutions noted where P-187 settles them |
 | R3-42 | §12 item 10 | APPLIED | N-R3-7 a; RESULT "N-R3-7 four-arm replay" (a result, not a decision; was OPEN, review 1 NR5) |
@@ -1616,7 +1971,7 @@ and P-191); "PF" = `g4-prereview-fixes` (`8cf86da` in the notes written before r
 | R3-45 | §12 item 7 | APPLIED | |
 | R3-46 | §12 item 13 | APPLIED | unconditional (R3-50, P-186 (6)) |
 | R3-47 | §7.3 first shared-machine bullet | APPLIED | P-186 (2) wording; MEM a (P-188); PILOT `mem_rule` filled: 2.0 GB from D10 (P-193), with the six-move-only caveat |
-| R3-48 | §7.3 second shared-machine bullet | APPLIED | LW text verbatim; FILL merge commit; "[#15 b only]" bracket deleted (#15 a) |
+| R3-48 | §7.3 second shared-machine bullet | APPLIED | LW text verbatim; merge commit filled (`6b520cf`, was FILL); "[#15 b only]" bracket deleted (#15 a) |
 | R3-49 | §5.3 TF1 bullet; §9.1 | APPLIED | resolved by P-187 N-R3-1 b ("extends P-186 (4)"), i.e. option (b) with the amendment recorded |
 | R3-50 | status, §0.2, §5.3, §7.1, §7.3, §9, §10, §12 | APPLIED | |
 | R3-51 | §7.8 (3), (4) | APPLIED | #16 a + N-R3-4 a; D-5 a, T-split (P-188) |
@@ -1649,7 +2004,10 @@ and P-191); "PF" = `g4-prereview-fixes` (`8cf86da` in the notes written before r
 | R3-78 | §2 compiler bullet | APPLIED | G-4 a (P-188); the G-1 c gate added beside it |
 | R3-79 | §10 item 5 | APPLIED | R3-79 a (P-188) |
 
-**Counts:** 79 changes. APPLIED 67; APPLIED-WITH-PLACEHOLDER 11; NOT APPLIED 1 (R3-63). Before the P-193 update
+**Counts:** 79 changes. APPLIED 67; APPLIED-WITH-PLACEHOLDER 11; NOT APPLIED 1 (R3-63) (unchanged by the
+2026-12-18 update: no R3 row gained or lost a `PILOT` marker; R3-39 and R3-48 had their merge-commit `FILL` filled).
+**Updates outside the R3 list:** 25 (U-1..U-25); APPLIED 22, APPLIED-WITH-PLACEHOLDER 3 (U-4, U-12, U-16); U-18..U-25
+are new on 2026-12-18 (before it: 17, APPLIED 14, APPLIED-WITH-PLACEHOLDER 3). Before the P-193 update
 (2026-12-12 evening): APPLIED 65, APPLIED-WITH-PLACEHOLDER 13 (R3-30 and R3-47 moved to APPLIED: their `mem_rule`
 marker was filled). The other `PILOT` markers stay and now refer to the pre-freeze pilot of record. Before the review-1 update:
 APPLIED 62, APPLIED-WITH-PLACEHOLDER 16 (R3-07, R3-42 and R3-67 moved to APPLIED: their markers became `FILL` or
@@ -1676,9 +2034,17 @@ R3-59, R3-60, R3-61, R3-62, R3-70, R3-71, R3-75, R3-78, R3-79 (15). R3-26, R3-30
 | U-12 | Candidate note; status block; change note items 1, 4, 6, 7; §0.2; §0.16 (new) | APPLIED-WITH-PLACEHOLDER | P-193 (a), (e): D10 recorded as a negative pre-freeze result (`FACT`, D36 `d10_pilot_final.md`, `e522e44`), root causes from D40; "the pilot" re-pointed to the pre-freeze pilot of record (round 2); PILOT `run_summary`, `starts` kept for it |
 | U-13 | §3.4 pilot-seed bullets; §9.2; §11 item 31 | APPLIED | P-193 (b): D10 and D40/D41 seeds are development data; fresh disjoint range committed before the pilot of record; range and size open; `SEEDS_OK` guard gap (`FACT`, `seq_tour.py:72`) |
 | U-14 | §7.3 first shared-machine bullet; §10 item 6; §9.1; §9.2 | APPLIED | P-193 MEM: `mem_rule` filled, 2.0 GB, six-move-only caveat (G6 brief §2.1); re-derivation from the pilot of record open |
-| U-15 | §10 item 3 (pending code after D10); §8; §11 items 28-30 | APPLIED | P-193 (c): carry fixes P1/P2/P4 pending on `g4-carry-fixes` (no commit of its own when read; merge into PF in progress); A7d code waits for the D41 replays and a user decision; pilot-of-record launcher, trial list and fill-helper guard pending |
+| U-15 | §10 item 3 (pending code after D10); §8; §11 items 28-30 | APPLIED | P-193 (c): carry fixes P1/P2/P4 pending on `g4-carry-fixes` (no commit of its own when read; merge into PF in progress); A7d code waits for the D41 replays and a user decision; pilot-of-record launcher, trial list and fill-helper guard pending (text superseded on 2026-12-18 by U-21, U-22, U-24: code merged, C2c decided, launcher written; fill-helper guard still pending) |
 | U-16 | §9.1 R3-79 line; §10 item 5; §10 items 7/7b, 11; §0.12; §0.14; §0.15; §5.3 (D8, carry); §6; §8; §12 items 11, 15 | APPLIED-WITH-PLACEHOLDER | P-193 (d), (e): zero-diff base = FILL commit of the pilot of record; D10 numbers as `FACT` beside each kept PILOT marker; `indep_check`/regression rerun expected (`INFERENCE`); limitation 15 (two rounds) with a FILL for the pilot of record's size |
-| U-17 | §9.1; §9.2; §0.12 | APPLIED | P-192 NR1 a, NR2 a listed as decided; §9.2's "NR1 not yet put to the user" withdrawn. **Not done:** §5.6's NR1 text and the PF code-status `FACT`s (PF moved from `27a0f2d` to `67a8405`) were not re-read for this update |
+| U-17 | §9.1; §9.2; §0.12 | APPLIED | P-192 NR1 a, NR2 a listed as decided; §9.2's "NR1 not yet put to the user" withdrawn. §5.6's NR1 text was left for a later update (done 2026-12-18, U-18); PF code-status `FACT`s partly brought to `main` (U-24) |
+| U-18 | §5.6 INCOMPLETE; §7.5; §9.1 | APPLIED | P-192 NR1 a written into §5.6 (NOT PASSED after a stop with failed records, final once other inputs resolve); code `FAILED_WHILE_INCOMPLETE_RULE = "not_passed"`; DISCREPANCIES D-4 |
+| U-19 | §2 frozen-path and R10 bullets; §3.3 (2), (6); §3.4 R10; §11 item 34 | APPLIED | P-192 NR2 a: R10 and `plan_provenance.py` decided and on `main`; both in `FROZEN_PATHS`; stale `PROPOSAL` docstrings (D-6) |
+| U-20 | §2 controller bullet; §7.3 memory caveat; §9.1; §10 items 2, 3, 5 | APPLIED | P-194 F1/F2; acceptance regression bit-identical (`04365de`); expected lower peak RSS (`INFERENCE`, D44) |
+| U-21 | §2 compiler bullet; §3.3 (2); §4.1; §5.3; §5.4; §5.5 S5; §7.1; §7.5; §8 (four new rows); §9.1; §10 items 3, 4; §11 items 29, 30; §12 item 7 | APPLIED | P-195 settings (P1 0.2 rad continuity, P2 guard 0.2 rad and speed caps, P4 2 samples / 5 N / 10 mm / 20-sample reference, A empty < 45 mm, state labels); D-9, D-10 |
+| U-22 | §0.2; §0.16; §3.4 pilot-of-record and "Checked" bullets; §6; §7.3 launch; §9.1; §9.2; §10 items 5, 7b; §11 item 31; §12 item 15 | APPLIED | P-196 design (seeds 28151-28160 + E_z top-up 28161/28162, parity holds, `PR2`, kill-and-resume, preconditions, base = launch commit, last round); FILL `pilot-of-record seeds` and `core-only figures`; D-8, D-11 |
+| U-23 | §5.1 (new bullet); §7.1 record schema and failure reason; Appendix A; §9.1 | APPLIED | P-197 (1) scored records need D42 fields; (2) category OTHER, table unchanged; D-2 for the code's `A7d_c2c` requirement |
+| U-24 | §0.12; §0.16; §0.17 (new); §4.1; §5.3; §5.5; §8 A7d and watch rows; §9.1; §9.2; §10 items 3, 7c, 11; §11 items 28, 32, 33; §12 items 7, 16; candidate note; code-status `FACT`s of §2, §3.3, §5.1, §7.1, §7.3, §7.6, §7.7 brought to `main` `aea37cc` (merge `6b520cf`) where they concern items merged with PF | APPLIED | P-198 C2c (re-check on mean < −0.11 N or slope > 2.5 N/s; 0.6 s fail-safe), disclosures (chosen after D10, partial-load gap, D45 deferred, last round); FILL `c2c_d42_fires` (§8) and `D45 stage 0 result` (§0.17); merge FILL filled; D-1, D-3, D-5, D-12. **Not done:** line-number citations into `seq_tour.py`, `run.py`, `criteria.py` and the PF test counts were not re-checked against `aea37cc` |
+| U-25 | Candidate note (DISCREPANCIES block, new) | APPLIED | 12 items D-1..D-12 for the user; delete when applying |
 
 **Placeholder index.**
 - `OPEN`: none. The 12 decision ids of the first version (G-1, G-4, D-1..D-6, R3-79, X-1, X-2, X-3) are all decided by
@@ -1694,11 +2060,17 @@ R3-59, R3-60, R3-61, R3-62, R3-70, R3-71, R3-75, R3-78, R3-79 (15). R3-26, R3-30
   beside each marker as `FACT` from `d10_pilot_final.md`. The first version's §3.1 rank-8 marker went with the G-1 a
   variant; `post_pilot_changes` and `field_presence` were PILOT keys until review 1 (NR5).
 - `FILL`: date of application (status block, change note, §10 heading); commit of the pilot results (change note,
-  §0.2, §10 item 7b; the pilot of record's results); merge commit of PF into main (§7.3, §10 item 3); the zero-diff
-  base = the pilot of record's commit (§10 item 5, P-193 (d)); `post_pilot_changes` (§0.12; by hand, rule and
-  source in the marker, now covering D10 and the pilot of record) and the list of post-pilot choices (§0.12);
-  `field_presence` (§5.1; by hand, read-only procedure in the marker); the D-3 smoke result (§0.15, §10 item 11);
-  the pilot of record's number of tours and handoffs (§12 item 15).
+  §0.2, §10 item 7b; the pilot of record's results); the zero-diff base = the pilot of record's launch commit (§10
+  item 5, P-193 (d), P-196); `post_pilot_changes` (§0.12; by hand, rule and source in the marker, now covering D10
+  and the pilot of record) and the list of post-pilot choices (§0.12); `field_presence` (§5.1; by hand, read-only
+  procedure in the marker); the D-3 smoke result (§0.15, §10 item 11); the pilot of record's number of tours and
+  handoffs (§12 item 15). **Added 2026-12-18 (4):** `D45 stage 0 result` (§0.17 (d); the D45 outcome if approved
+  and run before the freeze, else "had not run"); `pilot-of-record seeds` (§3.4; seeds run, E_z counts and share,
+  from `plan_check.json` / `trials.json`); `core-only figures` (§3.4; only if 28161/28162 ran); `c2c_d42_fires`
+  (§8; C2c re-checks and D42 rule fires, read-only from the records). **Filled 2026-12-18:** the merge commit of PF
+  into main (§7.3, §10 item 3) = `6b520cf` (`FACT`, `git log`), so that marker (2 occurrences) is gone. The new
+  markers are `FILL`, not `PILOT` (the fill helper's `FIELDS` and its test's 11-marker / 10-key count stay valid) and
+  not `RESULT` (its test requires exactly one).
 - Outside the text: none. The DECISION_LOG entry that addendum R3-70 asked for (X-3) is P-188.
 
 ## Appendix Z. Contradictions found (draft rev 2a, Rev3, addendum, P-186 to P-189, branch code; delete when applying)
@@ -1824,13 +2196,27 @@ is decided; each can be confirmed with the open items of §9.2.
 24. **Real-simulation selfcheck record (P-187 N-R3-4 a, §7.8).** It names "a D10 pilot record"; PF's
     `tools/freeze_groups.py` defaults to `pilot_d10/run/results`, key `D10/s28145` (runbook step 13). After P2 changes
     `seq_tour.py`, a re-run of a D10 record at the freeze commit would no longer be bit-identical (`INFERENCE`), so the
-    selfcheck needs a record of the pilot of record. Not decided.
+    selfcheck needs a record of the pilot of record. Not decided. **Updated 2026-12-18 (DISCREPANCIES D-12):** the
+    P-194 regression (`04365de`) and D46 (`3d5f039`) show the merged executor bit-identical on a prefix whose paths
+    are continuous and whose releases resolve in the first window, so a D10 record such as s28145 might still re-run
+    bit-identically (`INFERENCE`, not checked; whether `selfcheck.py`'s full-mode array comparison is affected by the
+    D42 executor's record changes was not checked). A record of the pilot of record runs the frozen code by
+    construction (zero diff, §10 item 5). Still not decided (§9.2).
 25. **D-3 smoke timing (P-188 D-3 a).** "After the D10 pilot, before the freeze, at the code to be frozen": after P-193
     the code to be frozen includes the carry fixes and the A7d outcome, so the D-3 tours wait for them (§0.15, §10 item
-    11). Whether they run before or after the pilot of record is not stated.
+    11). Whether they run before or after the pilot of record is not stated. **Updated 2026-12-18:** both are decided
+    (P-195, P-198) and merged (`6b520cf`), so the D-3 tours no longer wait on code; the order against the pilot of
+    record is still not stated.
 26. **Compute cap (P-187 #18 a).** "About 5 machine-days for D10 plus scored G4"; the pilot of record and the D41
-    replays are not mentioned (§6, §9.2).
+    replays are not mentioned (§6, §9.2). Since then also the D46 checks, the P-194 regression and, if approved, the
+    D45 injection tests (about 42 h, `INFERENCE`); none of P-194 to P-198 mentions the cap.
 27. **D-3 seed 28143 and P-193 (b).** P-193 (b) bars every seed used in the D40/D41 analyses from "a scored or
     pre-freeze pilot"; D40's A7d variant test read the TF5 record 28143 (`a7d/REPORT.md`), and P-188 D-3 a runs a TF5
     smoke tour on 28143. `INFERENCE`: no conflict, because the D-3 tours are smoke runs on used seeds, not a pilot, and
     were already development data (§0.15); listed for confirmation.
+
+Updated 2026-12-18 for P-192 (NR1 text) and P-194 to P-198: items 24-26 carry an update note; item 23's D10-named
+rules are re-pointed explicitly for the zero-diff base by P-196 ("the pilot's launch commit becomes the zero-diff
+baseline"), the other three (P-186 (4), O-2, N-R3-5 a / N-R3-6 a) remain `INFERENCE`s. The discrepancies found
+between the decision log and the code (or other sources) for P-192 to P-198 are listed once, as D-1..D-12, in the
+DISCREPANCIES block after the candidate note, not repeated here.
