@@ -14,6 +14,7 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `out/labels.json` | **Test labels only** (simulator truth via three agreeing routes) |
 | `out/timing.json` | Render time per image, memory, renderer camera check, projection-vs-segmentation check, image hash |
 | `results.json`, `results_variants.json`, `evaluate.log` | Development results (default estimator; pose-refinement variants) |
+| `view_faces.py`, `view_faces.json` | Which camera's sample gate accepts which world-facing face (estimator inputs only) |
 | `png/` | 9 example renders |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 

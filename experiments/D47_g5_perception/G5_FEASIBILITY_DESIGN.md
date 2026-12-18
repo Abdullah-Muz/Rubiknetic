@@ -1,0 +1,278 @@
+# G5 feasibility design: camera-derived cube state, UNKNOWN output, failure detection (D47; DRAFT PROPOSAL)
+
+**Status: DRAFT PROPOSAL — NOT APPROVED, NOT IN FORCE, UNSCORED.** Written 2026-12-18 on branch
+`g5-perception-kickoff` (from `main` `b585661`). DECISION_LOG gate table: G5 NOT STARTED. Nothing here changes a locked
+decision, the master spec, the decision log or a frozen path. Every threshold below is a `PROPOSAL` for a future
+versioned pre-registration; none is set by this file.
+
+Labels: `FACT` (from a committed record, code, approved decision, or a source verified as stated in §13),
+`INFERENCE` (this document's reading), `ASSUMPTION` (taken as true for planning, to be checked), `PROPOSAL` (for the
+user to decide), `DEV` (an unscored development measurement from D47; not validated).
+
+**Relation to existing material.** `experiments/PHASE_5_G5_PLAN_DRAFT.md` (2026-12-10) is the full gate-mapping draft
+(architecture, isolation tests, fault set CF1-CF7, recovery tiers, 16 open questions). This document does not replace
+it. It makes it concrete with the first measurements (D47: render cost, a camera comparison, a working numpy
+estimator with legality completion through `cube_logic`), picks recommended options, and adds the observation
+schedule, a staged validation ladder with numbers, the injected-failure test designs, and the decision list. Where the
+two disagree, the user decides; differences are flagged "(differs from plan draft)".
+
+---
+
+## 1. What D47 established (`FACT` unless marked `DEV`)
+
+| Item | Result | Source |
+|---|---|---|
+| Render cost, 640 x 480 RGB, software EGL (Mesa llvmpipe) on this machine | median 1.01-1.08 s per image on one core; 0.38 s with default llvmpipe threading (~3.6 cores) | `out/timing.json`, README |
+| Memory | scene build +340 MB, one RGB renderer +160 MB; whole probe peak RSS ~0.98 GB | same |
+| Render determinism | two processes, same settings: identical 60-image arrays (same machine/driver) | same |
+| Camera model | numpy pinhole = renderer camera to 3.5e-5 mm / 0.011°; projected sticker centres vs segmentation centroids mean 0.08-0.29 px, max 0.45 px | same |
+| Physically scrambled cube poses without simulation | setting the 26 cubie joints (ball joints at the core centre, centre hinges) to a `cube_logic` state renders a real scrambled assembly; three label routes agree 10/10 | `render_probe.py` |
+| Estimator (`src/rubiknetic/perception/`, numpy only) | 0 confident-wrong states in every camera set; reported states: rig3 0/10, rig3+low 6/10, all six 7/10, all by unique legality completion of 4-6 unread facelets | `results.json` — **DEV** |
+| Hazard | 2 confident wrong facelets (yellow → white, margin 37) from the close wrist camera under 1.5 mm pose error; caught only by the state-level abstention | `results.json` — **DEV** |
+| Pose refinement (RGB-only) | recovers injected translation to ~0.3 mm, but the 6-DoF version has a systematic ~1° bias on clean states; left off | `results_variants.json` — **DEV** |
+| Views × world faces | see §2.2 | `view_faces.json` — **DEV** |
+
+## 2. Camera setup options
+
+### 2.1 Options (`PROPOSAL`; costs and evidence)
+
+| Option | Cameras | Evidence (DEV, D47 10 states; D21/D27 earlier) | Pros | Cons |
+|---|---|---|---|---|
+| A. Fixed rig3 | D21/D27 (60, −30), (270, +15), (240, −60) at 0.6 m | D27: 9/24 held-out states not identifiable at one instant; D47: coverage 0.66, ≥ 11 unread facelets in every state, 0/10 reported | no robot change; fixed calibration | cannot determine the state at one instant near arm A's grip; must fuse over regrasps |
+| B. rig3 + low fixed camera | + (30, +15) at 0.6 m, 0.145 m above the table (toward arm A's side and the bottom) | coverage 0.77, 6/10 reported, 0 wrong facelets | fixed calibration; reads the bottom and the arm-A side | camera near table level next to arm A's base (mount clearance unchecked); cube small (≈ 55 px) |
+| C. rig3 + wrist cameras | + one camera on each gripper base (9 cm up, 7 cm sideways, aimed at the cube) | coverage 0.71, 0/10 reported; wristB useful only when B is at its pre-grasp (6/9 of the B-facing face, 0 when away) | large sticker images (≈ 60 px) of the face toward each arm | extrinsics from FK (joint error → pixel error); close range amplifies cube-pose error (the 2 wrong facelets); cables/mounts; moving occluders |
+| D. Wrist only | wristA + wristB | coverage 0.29, 0/10 | cheapest hardware | insufficient alone |
+| E. All six | A + low + wrist | coverage 0.82, 7/10, 0 wrong states | best single-instant coverage | most cameras, most render cost (6 s core time per observation) |
+
+`INFERENCE`: the fourth fixed camera (B) buys most of the gain (0 → 6 reported states) at one extra fixed camera
+and no new calibration problem; wrist cameras add coverage of the face toward the arm but bring FK-dependent
+extrinsics and the only confident colour errors seen. **Recommendation (`PROPOSAL`): option B (four fixed cameras)
+as the G5 baseline; wrist cameras as an ablation only, not in the baseline** (differs from plan draft, which kept
+three cameras and deferred the fourth until S3).
+
+### 2.2 Which view reads which face (DEV; accepted facelets of 9, mean over 10 states, range)
+
+Faces are named by the world direction they point to (the cube face there depends on the reorientation).
+
+| Camera | +x toward B | −x toward A | +y gripped | −y gripped | +z top | −z bottom |
+|---|---|---|---|---|---|---|
+| rig (60, −30) | 0 | 8.8 (8-9) | 0 | 8.6 (7-9) | 6.8 (3-9) | 0 |
+| rig (270, +15) | 0 | 0 | 8.6 (7-9) | 0 | 0 | 7.1 (2-9) |
+| rig (240, −60) | 5.3 (0-7) | 0 | 5.9 (2-7) | 0 | 6.7 (0-9) | 0 |
+| low (30, +15) | 0 | 3.1 (3-4) | 0 | 7.9 (4-9) | 0 | 6.9 (2-9) |
+| wristA | 0 | 4.2 (4-6) | 0 | 3.5 (2-4) | 6.5 (2-9) | 0 |
+| wristB | 2.9 (0-6) | 0 | 1.2 (0-3) | 0 | 3.4 (0-9) | 0 |
+
+- `INFERENCE`: every world face has a reader, but the face toward arm B is read by one fixed camera only (5.3/9) and
+  the face toward arm A mostly by one; the remaining unknown facelets are edge stickers next to the fingertips.
+- `INFERENCE`: in G4 the cube is reoriented (mean 5.87 reorients and 14.57 handoffs per allowed tour, G4 draft §0.3,
+  via plan draft §14), so each cube face visits several world directions during a tour. Accumulating evidence over
+  verified-unchanged stages (§3) covers the facelets that no single instant shows.
+- Limits: kinematic poses, two arm-B postures (`B_away` is `qpos0`, not a planner posture), G2 grasp of arm A only.
+
+## 3. Observation schedule within a tour (`PROPOSAL`)
+
+Principle: observe only when the cube is already still and no extra robot motion is needed; renders are taken from
+the current `mjData` by the camera service (plan draft §4), never by moving the robot for the camera.
+
+| Point in the G4 executor (`seq_tour`) | Cube situation | What is read | Decision it feeds |
+|---|---|---|---|
+| O0: t0, after arm A's grasp and stand drop, B at pre-grasp | held by A, static | full-state acquisition (all fixed cameras) | belief B0 (KNOWN / UNKNOWN); planner start |
+| O1: before each turn (B open at the grasp, before closing) | held by A, static | pose check (camera pose vs robot-state estimate) + facelets of the layer to turn | GO / REOBSERVE / SAFE_STOP |
+| O2: after each turn (B opened and rolled back) | held by A, static | post-turn hypothesis test (§4.4) on the visible facelets | continue / RETRY / REPLAN / SAFE_STOP (tier per §9 Q6) |
+| O3: after each handoff (receiver holds, giver retreated) | held by the receiver, static | state-unchanged check + newly exposed facelets; pose check | fuse evidence if unchanged; slip / drop detection |
+| O4: after each carry / reorient (A holds at the new pose, B parked) | held by A, static | same as O3 | same as O3 |
+| O5: end of tour or SAFE_STOP settle | static | full-state reading | final label from camera evidence |
+
+- `INFERENCE` (count): 1 + 6 + 6 + 14.6 + 5.9 + 1 ≈ 35 observation points per six-move tour.
+- No observation during a turn or carry (motion blur is not rendered; contact phases are where the robot signals of
+  G4 already act).
+- Evidence fusion rule (`PROPOSAL`): facelet evidence observed at an earlier point is carried to the current belief
+  only through stages whose O2/O3/O4 check accepted "unchanged" (handoff, reorient) or "move X confirmed" (turn), and
+  only by the known whole-cube rotation from robot kinematics. Evidence is never carried through a commanded but
+  unconfirmed move (D27 showed carrying through a commanded U neither helps nor is safe).
+
+## 4. Estimator design
+
+### 4.1 Pipeline (implemented in the prototype unless marked "proposed")
+
+1. **Inputs:** RGB arrays; calibration file (fixed cameras: intrinsics + extrinsics, L0 design values now, L1 RGB-only
+   calibration proposed); cube design (pitch, gap, sticker size; design colours as priors); **assumed cube pose** from
+   robot state (A's FK + the planned grasp; in G4 the in-grip estimate `cube_from_A/B`); its own previous belief.
+2. **Sticker sampling:** project the 54 sticker frames at the assumed pose; per camera keep facelets with view cosine ≥
+   0.2; 5 x 5 grid inside each sticker, 8 points on its black border ring (off the chamfered corners).
+3. **RGB-only gates:** footprint ≥ 12 px², patch chromaticity / log-intensity uniformity, border ring darker than
+   max(0.55 x patch, 0.28), not too dark. A robot part over a sticker also covers its border.
+4. **Colour model:** per camera a light tint from white-labelled samples; per (camera, face plane) a gain with
+   clipping (over-exposure pushes orange toward yellow; D27), gain limited to 2.5x the camera gain; cost =
+   chromaticity + log-intensity distance; constant-cost "other" class; dim achromatic "white" → other.
+5. **Fusion:** weighted sum of per-sample log-likelihoods per facelet; posterior; margin = top-1 minus top-2.
+6. **Per-facelet output:** colour, posterior, margin, number of samples, or UNKNOWN with a reason (unseen / other /
+   low margin, margin < 4).
+7. **Pose consistency:** in the cube frame each centre shows its own face; a confident centre of another colour means
+   the assumed pose is wrong → state UNKNOWN ("centre mismatch").
+8. **State:** colour counts ≤ 9; if all 54 read → legality by `cube_logic`; if 1-6 unknown → enumerate the count-
+   consistent completions, keep those `cube_logic` judges legal; exactly one → KNOWN ("completed"), several →
+   UNKNOWN (ambiguous), none → UNKNOWN (inconsistent). Never a best guess.
+9. **Proposed for G5 (not implemented):** temporal fusion per §3; per-camera alignment residual (bumped-camera
+   detection, CF7); an edge-based cube-pose / layer-angle estimator replacing the biased brightness score (§1); a
+   robot occlusion mask from FK and the robot's own geometry (robot self-model, not cube truth).
+
+### 4.2 Legality check through the independent oracle
+
+- `FACT`: `rubiknetic.perception.facelets.validate` builds a `GeometricCube` from the 54 letters using `cube_logic`'s
+  public geometry (positions in {−1,0,1}³, integer rotations from sticker-normal pairs) and then calls only
+  `cube_logic`'s own checks: `check_legal_assembly()`, `geometric_to_cubie()`, `CubieCube.invariant_violations()`.
+  The G2-frozen package is used read-only. Tests: round trip on 40 random scrambles equal to `cube_logic`'s
+  `geometric_to_cubie`; rejection of a twisted corner, flipped edge, single edge swap (parity), mirrored corner, bad
+  centre, duplicated cubie, unknown facelet.
+- `INFERENCE`: legality is used twice: inside the estimator (completion) and as the independent check of any reported
+  state. The completion uses the same validator, so for G5 item 3 ("independent legality validation") the
+  **verdict-side** check should be a second call by the audit/verdict code on the reported string, and its converter
+  should be reviewed against D27's separately written `legality.py` (two implementations agreeing on random and
+  illegal states). Legality is not correctness: a legal misread is possible and only margins, identifiability and
+  agreement with the propagated belief guard against it.
+
+### 4.3 Confidence / UNKNOWN contract (`PROPOSAL`)
+
+Every observation returns: `label` ∈ {KNOWN, UNKNOWN}; `state` (54-letter string) only if KNOWN; `reason`
+(all_read_legal / completed_by_legality / ambiguous / no_legal_completion / illegal_reading / centre_mismatch /
+colour_count_exceeded / too_many_unknown / camera_fault); per-facelet colour-or-UNKNOWN, margin, sample counts;
+camera pose offset and per-camera residuals; image hashes; latency. UNKNOWN is a safe outcome, never converted to a
+guess by any downstream code; the abstention rate is reported.
+
+### 4.4 Post-turn hypothesis test (proposed)
+
+For commanded move X: hypotheses {X, none, X2, X′, wrong layer (adjacent parallel layer or other axis), misaligned}.
+Each lattice hypothesis predicts all 54 facelets from the belief; score = summed per-facelet log-likelihood over the
+facelets read at O2. Accept X if its score beats every alternative by ≥ τ_h; a confident alternative is a detected
+fault; otherwise REOBSERVE (bounded) then SAFE_STOP. "Misaligned" is detected geometrically (stickers of the turned
+layer off the lattice grid: brightness-alignment score at the lattice pose lower than at ±k° layer rotation).
+
+## 5. What the final planner may and may not read (`PROPOSAL`; extends plan draft §4/§8)
+
+| May read (runtime) | May NOT read (audit / labels only) |
+|---|---|
+| RGB arrays from the camera service | `qpos`/`xpos`/`xmat` of the core or cubies; `cube_logic.observe` readings |
+| calibration file (fixed cameras), wrist-camera extrinsics computed from joint encoders by FK | segmentation renders, geom ids, depth (unless approved) |
+| cube design constants and design colours (priors) | the harness's hidden scramble / recolour map |
+| robot joint encoders, gripper apertures, wrist F/T (G4 robot signals) | G2 per-move audit checks, lattice residuals, magnet counters |
+| its own previous beliefs and commanded moves | `t0_observed_state`, `move.observed_state`, `final_observed_state` (oracle fields) |
+| the planned grasp and whole-cube rotation (commanded, not measured) | label files (`out/labels.json` here) |
+
+Enforcement: module boundary (perception imports no `mujoco`; `estimator.py` already does not), static AST test,
+poison test with a positive control (plan draft §8.2). The D47 split of `out/inputs.json` (runtime) from
+`out/labels.json` (labels) is the file-level version of this rule.
+
+## 6. Held-out variation axes (`PROPOSAL`; ranges to be approved before any held-out render)
+
+| Axis | Development range (D47 used) | Proposed held-out: interpolation / extrapolation |
+|---|---|---|
+| Light intensity per light | 0.6-1.4x | unseen draws in 0.6-1.4x / 0.4-0.6x and 1.4-1.8x |
+| Light colour tint | ±8 % per channel | unseen / ±12 % |
+| Light direction | 5-20° change | unseen / 20-35° |
+| Headlight (ambient fill) | 0.6-1.4x | unseen / 0.4x, 1.8x |
+| Sticker colour | 4 % relative s.d. per channel | unseen / 8 %, plus a hue shift of the orange/red pair |
+| Cube pose in grip (unknown to estimator) | ±1.5 mm, 0.5-2° | unseen / ±3 mm (G2 t0 limit), 2-4° |
+| Fixed-camera extrinsics error | 3 mm, 0.5° (all cameras) | 1 mm, 0.2° / 3 mm, 0.5° on one camera ("bumped") |
+| Image noise / blur / gain | none | Gaussian noise σ 2-4 DN; 1-px blur / σ 6 DN; 2-px blur |
+| Arm postures, grasps, orientations | 2 arm-B postures, G2 grasp, 4 orientations | planner postures from recorded tours (S3), all 24 orientations |
+
+Rule: estimator and thresholds frozen before held-out renders; interpolation and extrapolation reported separately;
+held-out visual draws from a registered stream disjoint from development (plan draft §12).
+
+## 7. Compute estimate (`INFERENCE` from D47 measurements)
+
+- Rendering: ≈ 1.0-1.1 core-s per 640 x 480 image (software EGL). Option B (4 cameras) x 35 observation points ≈
+  150 core-s per tour; option E (6 cameras) ≈ 230 core-s. Against a 2.2-2.9 h six-move tour: 1.5-3 %.
+- Estimation: 0.05-0.2 s per observation (prototype, legality completion included) → < 10 s per tour. Temporal fusion
+  and hypothesis tests add little (hypothesis set ≤ 20 per turn).
+- Memory: +160 MB per RGB renderer per process (one renderer can serve all cameras); fits the G4 free-memory rule.
+- Offline classification battery: after state dumps exist, each held-out visual condition costs 4 renders + 1
+  estimate ≈ 4.5 core-s per state; 300 states x 4 conditions ≈ 1.5 core-h. Cheap; closed-loop tours dominate.
+- `ASSUMPTION`: a machine with GPU EGL would render much faster; not assumed for the budget (CPU-only rule).
+
+## 8. Staged validation plan (`PROPOSAL`; every stage unscored except S8; numbers are proposed pass/fail lines)
+
+| Stage | Question | Method | Pass (proposed) | Fail → |
+|---|---|---|---|---|
+| S0 render (done in D47 for kinematic states) | cost and determinism | 60 renders, repeat process | ≤ 2 core-s / image; bit-identical repeat on the same machine | already met (1.0-1.1 s; identical) |
+| S1 calibration | L1 RGB-only calibration recovers design extrinsics | visual-only target, PnP (OpenCV only if approved, §9 Q7) | ≤ 1 mm and ≤ 0.1° vs L0 per camera; reprojection RMS ≤ 0.5 px | use L0, report as limitation |
+| S2 static reading, development | four-camera estimator on ≥ 100 kinematic states x development visuals | D47 probe scaled (≤ 10 renders per batch run) | 0 confident-wrong states; 0 confident-wrong facelets in reported states; ≥ 50 % states reported at single instants | RCA from images before any change |
+| S3 tour states | readability at real G4 stage poses; fusion across verified stages | deterministic re-simulation of committed dev tours with a state-dump hook (P-186 (6)), proven non-intrusive by `d.ctrl` hash | ≥ 95 % of t0 + fused stage beliefs KNOWN by the end of tour; 0 confident-wrong | fourth/fifth camera or wrist ablation to the user |
+| S4 post-turn test | separation of {X, none, X2, X′, wrong layer, misaligned} | offline from S3 states + controller-target fault runs (CF1-CF3, CF5) on dev seeds | 0 confident wrong hypotheses; ≥ 90 % of faulted turns detected (rest UNKNOWN) | stop, RCA |
+| S5 pose / slip | camera pose − robot-state pose detects CF4 | S3 clean stages + CF4 dev runs | clean 99th percentile < injected-slip 1st percentile (separable); then threshold registered | report overlap; no threshold |
+| S6 isolation | static test, poison test, positive control | one dev tour prefix | identical `d.ctrl` hashes and decisions under poison; decision changes under the image-only positive control | stop |
+| S7 closed loop, dev | camera-gated tours with CF1-CF7 and TF1-TF5 | dev seeds, tier 1 first | 0 missed injected faults (detected or SAFE_STOP UNKNOWN); false corrective actions reported per check type | RCA; pre-registration draft |
+| S8 scored | pre-registered, reviewed, frozen | fresh seed block; held-out visuals | e.g. 0 confident-wrong in ≥ 300 states (95 % upper bound ≈ 1 %); abstention ≤ registered cap; 0 missed detections | G5 NOT PASSED, reported in full |
+
+## 9. Injected-failure tests (backlog item 4; `PROPOSAL`; extends plan draft §9.2)
+
+Injection rules as G4: faults act on controller targets/parameters or on rendering, never on the cube state during
+execution; placed at a registered operation; both holds; G4 robot-signal rules stay active and the record shows
+which channel detected first.
+
+| ID | Failure | Injection (no state edit) | Detected by | Expected decision | Pass line (proposed) |
+|---|---|---|---|---|---|
+| CF1 missed rotation | B's commanded roll set to 0° | controller target | O2 hypothesis test: "none" beats X by ≥ τ_h | tier 1: SAFE_STOP KNOWN (state = pre-turn); tier 2: one RETRY | 100 % detected or UNKNOWN; never "X accepted" |
+| CF2 over-rotation | roll 180° for a quarter turn | controller target | O2: X2 | SAFE_STOP / REPLAN | as CF1 |
+| CF3 partial rotation | roll stopped at 30-60° | controller target | O2: misaligned (lattice score) or none/X after magnet settle | SAFE_STOP UNKNOWN if misaligned | never a confident lattice state while misaligned |
+| CF4 slip in A's grip | A's grip force lowered during B's turn / carry | controller parameter | O1/O3/O4 camera pose − robot-state pose > slip threshold; state check | REOBSERVE → continue if state confirmed and pose within the registered limit, else SAFE_STOP | detection ≥ the S5 separability; 0 false accepts beyond the limit |
+| CF5 wrong layer | B's turn grasp at the two-layer depth / adjacent-layer target | controller target | O2: wrong-layer hypothesis (or G4 jam_stop first) | SAFE_STOP | detected or UNKNOWN |
+| CF6 pose ambiguity | declared setup-time whole-cube rotation by 90° about the pad axis that the planner is not told; or arm postures hiding the needed faces | setup (logged) / posture | centre mismatch (implemented, unit-tested on a synthetic render); identifiability flag | UNKNOWN → REOBSERVE at the next O-point → SAFE_STOP | never a confident state in the wrong frame |
+| CF7 camera faults | one camera black; extreme lighting; a camera's extrinsics perturbed (file unchanged) | render parameters only | per-camera alignment residual; zero accepted samples | drop the camera, UNKNOWN for affected facelets; state only if still identifiable | 0 confident-wrong; D47 cam-jitter states already abstained (DEV) |
+| CF8 drop (G4 A7d) | A's release before B closes (G4 TF5) | controller target | G4 A7d first; O3 cube absent / pose far | SAFE_STOP UNKNOWN | camera agrees with robot signals |
+
+Clean operations: every camera-triggered REOBSERVE, RETRY, REPLAN or SAFE_STOP in a clean tour is a false corrective
+action, reported per check type; G6 compounds them over long solves (plan draft §16).
+
+## 10. Decisions the user must make before a G5 pre-registration (backlog item 4; recommendations are `PROPOSAL`)
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| 1 | Authorise G5 preparation in parallel with the G4 freeze (unscored, one MuJoCo process, memory rule) | now / after G4 sign-off | now, as unscored S1-S5 (like D21/D27/D47) |
+| 2 | Camera hardware model | ideal pinhole RGB only / + noise, blur, distortion / + depth | RGB pinhole + noise and blur as held-out axes; no depth (keeps the claim RGB-only) |
+| 3 | Number and placement of fixed cameras | rig3 / rig3 + low (option B) / more | option B (four fixed cameras; D47: 0 → 6/10 states reported) |
+| 4 | Wrist cameras allowed? | no / ablation only / baseline | ablation only (FK-dependent extrinsics, close-range pose sensitivity, the only confident colour errors in D47) |
+| 5 | Image resolution | 640 x 480 / 1280 x 960 | 640 x 480 baseline; 1280 x 960 only if S2 coverage falls short (≈ 4x render cost) |
+| 6 | Camera definition | free cameras (no model change) / MJCF `<camera>` (model change + physics-invariance check) | free cameras with a versioned calibration file (no frozen model change) |
+| 7 | Tools | numpy only / OpenCV (pinned, licence checked) for PnP and corners | numpy for the estimator; OpenCV only if S1 calibration needs it, as a separate approved dependency |
+| 8 | Compute budget | cap per stage | ≈ 2 compute days for S1-S5 (kinematic + re-simulated states, rendering at ≤ 10 images per batch while other jobs run); closed loop sized after S7 |
+| 9 | Observation schedule | O0-O5 (§3) / fewer points | O0-O5, no extra robot motion for perception |
+| 10 | Recovery tier | tier 1 (detect + SAFE_STOP) / tier 2 (RETRY / REPLAN) | tier 1 for v1; tier 2 only after G6 solver choice (P-148 open) |
+| 11 | Scrambled starts for G5 | sticker re-colouring (D27) / kinematically posed scramble at setup (D47 method, needs a physics settle check) / robot-executed scramble | evaluate D47's posed-scramble setup for physics (settle with magnets, no state edit after t0) as a G5 setup option; disclose it as declared episode setup |
+| 12 | Pass reading | 0 confident-wrong + abstention cap / accuracy % | 0 confident-wrong (zero tolerance, exact bound) + registered abstention cap + 0 missed injected faults |
+| 13 | Rule change for runtime inputs | keep P-181 R1 / add camera images | add "camera images and FK" as runtime inputs for G5 only |
+| 14 | Where the facelet converter/validator lives | `src/rubiknetic/perception` (new, this branch) / under `cube_logic` | keep it in `perception` (cube_logic is G2-frozen); add a second, independently written converter (or D27's) for the verdict-side check |
+| 15 | Seeds | which dev material may be reused; fresh blocks for pilot and scored | D27 seeds 29800-29809 as dev scrambles (already done in D47, disclosed); fresh registered blocks for S7 and S8 |
+
+## 11. Risks seen so far (`INFERENCE`)
+
+1. Single-instant identifiability is the bottleneck, not colour: even all six cameras leave 4-6 facelets unread.
+   Fusion over verified stages is required, so the stage checks (O2-O4) become safety-critical.
+2. Close cameras plus millimetre pose error produce confident wrong facelets (D47 wristA). Any close view needs a
+   reliable pose estimate or must be gated out.
+3. The brightness-based pose refinement is biased (~1°); an unbiased pose / layer-angle estimator is still missing and
+   is needed for CF3 (misaligned) and CF4 (slip).
+4. Software rendering makes camera cost CPU cost; resolution increases are expensive.
+5. Kinematic probe states lack contact-settled poses; S3 (re-simulated tour states) is the real test.
+
+## 12. Limitations of this document
+
+- Planning text plus one small kinematic probe; no simulated tour state was rendered; all estimator numbers are DEV.
+- The view table is from 10 states with two arm-B postures; G4 planner postures differ.
+- Thresholds in §8/§9 are proposals for discussion, chosen from scale arguments, not from data.
+
+## 13. Literature on cube-state recognition from images (short; verified 2026-12-18 unless stated)
+
+| Source | What was checked today | What it establishes for G5 |
+|---|---|---|
+| OpenAI et al., "Solving Rubik's Cube with a Robot Hand", arXiv:1910.07113 (submitted 2019-10-16). https://arxiv.org/abs/1910.07113 ; full text https://ar5iv.labs.arxiv.org/html/1910.07113 (first ~100k of ~198k characters read) | abstract + vision/state-estimation sections | `FACT` (source): three RGB Basler cameras into a ResNet50-based network predicting cube pose and face angles (active axis, active angles mod π/2, absolute top-face angle); a modified Giiker cube supplies face angles to ~5° in most experiments; full-scramble success with vision face angles 0 % vs 20 % with Giiker face angles (10 trials each; ADR XXL policy). `INFERENCE`: face-angle tracking from images is the hard part; G5 should verify discrete outcomes (hypothesis test) rather than track absolute face angles. |
+| Amiet et al., "Solving a Giant Rubik's Cube with a Quadruped Robot", arXiv:2610.24610 (submitted 2026-10-17). https://arxiv.org/abs/2610.24610 ; full text https://arxiv.org/html/2610.24610 | abstract + perception section | `FACT` (source): SAM 3 segmentation, RANSAC/ICP pose with a silhouette IoU ≥ 0.90 gate; faces rectified to 3 x 3 grids, facelets eroded 10 %; mean CIE-Lab colour classified by k-NN (k = 5, 5,819 labelled patches); visibility, validity and centre-colour gates; gates abstain (unseen cells) and aggregation fills gaps across views; classification 100 % indoors, 98.7 % outdoors (errors from specular highlights, overexposure, shadows); complete correct nets 5/5 indoor, 3/5 outdoor; no incorrect labels in aggregated nets; 1.3 s per frame. `INFERENCE`: the same structure as this design (gates + abstention + centre check + multi-view aggregation); its error causes (specular, overexposure) match the D27/D47 observations. Giant cube, RGB-D, different scale: not directly comparable numbers. |
+| dwalton76/rubiks-color-resolver. https://github.com/dwalton76/rubiks-color-resolver | repository page | `FACT`: resolves per-square RGB to six colours for 2x2x2-7x7x7, MIT licence. Use of legality constraints is **not stated on the page** (the 2026-11-28 literature note read the code and reports legal corner/edge sets; not re-verified today). |
+| hkociemba/RubiksCube-TwophaseSolver. https://github.com/hkociemba/RubiksCube-TwophaseSolver | repository page | `FACT`: GPL-3.0; an experimental webcam computer-vision module requiring OpenCV (`vision2.py` in the listing). `INFERENCE`: GPL code must not be copied into this project; reference only (as the literature note says). |
+| Ng, Stanford report, "Rubik's Cube Reconstruction from Images". https://stacks.stanford.edu/file/druid:yj296hj2790/Ng_Rubiks%20Cube_Reconstruction_from_Images.pdf | **not verified today** (the PDF text could not be extracted by the fetch tool) | Cited only through `docs/research/G5_CUBE_STATE_VISION_LITERATURE_2026-11-28.md` (full text read then): YUV normalisation, piece-constraint maximisation, 2 views, 94 % facelets, 69 % error-free. |
+
+Wider bibliography (25 entries with verification levels): `docs/research/G5_CUBE_STATE_VISION_LITERATURE_2026-11-28.md`.
+No source found covers recognition under robot-gripper occlusion with legality-based completion in simulation; that
+gap is stated, not claimed as novelty without a dedicated search.
