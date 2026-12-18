@@ -1,0 +1,348 @@
+"""Multi-view cube-state estimator prototype (UNSCORED; D47). numpy only; reads no simulator state.
+
+Inputs: one RGB uint8 image per calibrated camera, the cameras (``camera.Camera``), the cube design
+(``cube_model.CubeDesign``), the ASSUMED cube pose (R cube->world, centre t; in G5 this comes from robot encoders and
+the plan, never from the simulator), and a ``colour.ColourModel`` holding the design sticker colours as priors.
+
+Steps:
+ 1. Place the 54 stickers at the assumed pose; for each camera keep facelets that face it (cos >= cos_min), project
+    a small grid inside each sticker and a ring of points on the black border around it.
+ 2. Gate each (camera, facelet) sample on RGB only: projected footprint large enough, patch uniform, border ring dark
+    relative to the patch (a robot part over a sticker also covers its border), not too dark.
+ 3. Colour: per camera a light tint (from white-labelled samples), per (camera, face plane) a light gain with
+    clipping, then per-sample log-likelihoods of the 6 colours and an "other" class (``colour``).
+ 4. Fuse samples per facelet (weighted sum of log-likelihoods); posterior, margin (top-1 minus top-2 log-likelihood);
+    a facelet is UNKNOWN when unseen, when every sample was "other", or when the margin is below ``tau_facelet``.
+ 5. Centre facelets: in the cube frame each centre shows its own face. A confident centre reading of another colour
+    means the assumed pose is wrong (pose ambiguity): the state is UNKNOWN.
+ 6. State: if no facelet is UNKNOWN, judge the 54 facelets with the independent oracle (``facelets.validate`` ->
+    cube_logic). If 1..max_unknown facelets are UNKNOWN, enumerate the colour assignments allowed by the counts (nine
+    of each colour) and keep the legal ones; exactly one -> KNOWN (flagged "completed"), several -> UNKNOWN
+    (ambiguous), none -> UNKNOWN (inconsistent). An illegal full reading -> UNKNOWN. Never a guess.
+"""
+from __future__ import annotations
+
+import itertools
+from collections import Counter
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import colour as C
+from .camera import Camera
+from .cube_model import CubeDesign, place
+from .facelets import CENTRE_INDICES, SLOTS, UNKNOWN, validate
+
+KNOWN_LABEL, UNKNOWN_LABEL = "KNOWN", "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class EstimatorConfig:
+    cos_min: float = 0.20
+    grid: int = 5                   # samples per side inside a sticker
+    grid_extent: float = 0.55       # fraction of the sticker half-size covered by the grid
+    min_area_px: float = 12.0       # projected sticker area below this -> sample skipped
+    max_chroma_mad: float = 0.04    # patch uniformity (median absolute deviation of chromaticity)
+    max_logi_mad: float = 0.35      # patch uniformity (median absolute deviation of log intensity)
+    ring_ratio: float = 0.55        # border ring intensity must be below max(ring_ratio * patch intensity, ring_abs)
+    ring_abs: float = 0.28          # (the black plastic renders at about 0.1-0.25; dark stickers are not much brighter)
+    min_intensity: float = 0.04     # patch mean intensity below this -> too dark to read
+    tau_facelet: float = 4.0        # log-likelihood margin for a facelet to be KNOWN
+    max_unknown: int = 6            # legality completion only up to this many UNKNOWN facelets
+    refine_pose: bool = False       # RGB-only cube pose refinement before reading colours (off: D47 dev finding)
+    refine_max_mm: float = 4.0
+    refine_max_deg: float = 4.0
+    refine_prior: float = 0.003
+    tint_iters: int = 2
+    white_min_rel: float = 0.6      # a "white" sample dimmer than this x its face plane's bright level is "other"
+    white_min_rel_cam: float = 0.3  # ... or dimmer than this x the whole camera's bright level
+    gain_band: float = 2.5          # per-face gain limited to [g_cam / band, g_cam * band] (g_cam: whole camera)
+
+
+@dataclass
+class Estimate:
+    facelets: list[str]                       # 54 face letters or UNKNOWN ("?")
+    posterior: np.ndarray                     # (54, K)
+    margin: np.ndarray                        # (54,) log-likelihood margin (0 if unseen)
+    n_samples: np.ndarray                     # (54,) accepted samples per facelet
+    reason: list[str]                         # per facelet: "ok", "unseen", "other", "low_margin"
+    label: str                                # KNOWN / UNKNOWN
+    state: str | None                         # 54-letter facelet string when KNOWN
+    state_reason: str
+    n_completions: int = 0
+    problems: list[str] = field(default_factory=list)
+    per_camera: list[dict] = field(default_factory=list)
+    pose_refinement: dict | None = None        # RGB-only pose correction from the assumed pose (slip signal in G5)
+
+    def summary(self) -> dict:
+        return {"label": self.label, "state": self.state, "state_reason": self.state_reason,
+                "n_unknown_facelets": int(sum(f == UNKNOWN for f in self.facelets)),
+                "n_completions": self.n_completions, "problems": self.problems[:5],
+                "facelets": "".join(self.facelets), "margin": [round(float(m), 2) for m in self.margin],
+                "n_samples": [int(n) for n in self.n_samples], "reason": self.reason, "per_camera": self.per_camera,
+                "pose_refinement": self.pose_refinement}
+
+
+def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a1, a2, cfg: EstimatorConfig):
+    """Per facelet (54): accepted flag, patch median RGB, view cosine, and a gate code."""
+    h = (design.pitch - design.gap) / 2
+    s = design.sticker_half
+    v = cam.pos[None] - cen
+    cosv = (nor * v).sum(1) / np.linalg.norm(v, axis=1)
+    g = np.linspace(-cfg.grid_extent, cfg.grid_extent, cfg.grid) * s
+    du, dv = np.meshgrid(g, g)
+    pts = cen[:, None, :] + du.reshape(1, -1, 1) * a1[:, None, :] + dv.reshape(1, -1, 1) * a2[:, None, :]
+    # border ring: on the black band between the sticker edge (s) and the cubie face edge (h), away from the
+    # chamfered cubie corners (points on the diagonal would land on the chamfer and see the background)
+    ring_r = (s + h) / 2
+    dirs = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 0.5), (-1, -0.5), (0.5, -1), (-0.5, 1)]
+    ring = np.stack([cen + ring_r * (x * a1 + y * a2) for x, y in dirs], 1)
+    corners = np.stack([cen + s * (x * a1 + y * a2) for x, y in [(1, 1), (-1, 1), (-1, -1), (1, -1)]], 1)
+    uv, z = cam.project(pts)
+    uvr, zr = cam.project(ring)
+    uvc, _ = cam.project(corners)
+    x, y = uvc[..., 0], uvc[..., 1]
+    area = 0.5 * np.abs((x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y).sum(1))
+    H, W = img.shape[:2]
+    out_rgb = np.zeros((54, 3))
+    acc = np.zeros(54, bool)
+    code = []
+    for i in range(54):
+        if cosv[i] < cfg.cos_min:
+            code.append("backfacing")
+            continue
+        if not (np.all(z[i] > 0) and np.all(zr[i] > 0)):
+            code.append("behind")
+            continue
+        u_, v_ = uv[i, :, 0], uv[i, :, 1]
+        ur, vr = uvr[i, :, 0], uvr[i, :, 1]
+        if (min(u_.min(), ur.min()) < 1 or min(v_.min(), vr.min()) < 1 or max(u_.max(), ur.max()) > W - 2
+                or max(v_.max(), vr.max()) > H - 2):
+            code.append("outside")
+            continue
+        if area[i] < cfg.min_area_px:
+            code.append("small")
+            continue
+        patch = img[v_.astype(int), u_.astype(int)].astype(float) / 255.0
+        ringv = img[vr.astype(int), ur.astype(int)].astype(float) / 255.0
+        med = np.median(patch, 0)
+        I = med.mean()
+        if I < cfg.min_intensity:
+            code.append("dark")
+            continue
+        ch = C.chroma(patch)
+        if np.median(np.abs(ch - np.median(ch, 0)).sum(1)) > cfg.max_chroma_mad:
+            code.append("nonuniform")
+            continue
+        li = np.log(np.maximum(patch.mean(1), C.EPS))
+        if np.median(np.abs(li - np.median(li))) > cfg.max_logi_mad:
+            code.append("nonuniform")
+            continue
+        if np.median(ringv.mean(1)) > max(cfg.ring_ratio * I, cfg.ring_abs):
+            code.append("ring")
+            continue
+        out_rgb[i] = med
+        acc[i] = True
+        code.append("ok")
+    return acc, out_rgb, cosv, code
+
+
+def _axis_rot(k: int, deg: float) -> np.ndarray:
+    a = np.radians(deg)
+    c, s = np.cos(a), np.sin(a)
+    i, j = [(1, 2), (2, 0), (0, 1)][k]
+    r = np.eye(3)
+    r[i, i], r[i, j], r[j, i], r[j, j] = c, -s, s, c
+    return r
+
+
+def pose_score(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig) -> float:
+    """RGB-only alignment score: mean over cameras and front-facing stickers of (brightest channel inside the sticker)
+    minus (brightest channel on its black border ring). Stickers are coloured or white, the border is black, so the
+    score peaks when the projected sticker grid sits on the image's sticker grid."""
+    cen, nor, a1, a2 = place(design, R, t)
+    s = design.sticker_half
+    h = (design.pitch - design.gap) / 2
+    rr = (s + h) / 2
+    ins = [(0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.75, 0.75), (-0.75, 0.75), (0.75, -0.75),
+           (-0.75, -0.75)]
+    ring = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 0.5), (-1, -0.5), (0.5, -1), (-0.5, 1)]
+    tot, n = 0.0, 0
+    for img, cam in zip(images, cams):
+        v = cam.pos[None] - cen
+        front = (nor * v).sum(1) / np.linalg.norm(v, axis=1) >= cfg.cos_min
+        if not front.any():
+            continue
+        c, e1, e2 = cen[front], a1[front], a2[front]
+        P = np.concatenate([np.stack([c + s * (x * e1 + y * e2) for x, y in ins], 1),
+                            np.stack([c + rr * (x * e1 + y * e2) for x, y in ring], 1)], 1)
+        uv, z = cam.project(P)
+        H, W = img.shape[:2]
+        ok = np.all((z > 0) & (uv[..., 0] >= 0) & (uv[..., 0] < W) & (uv[..., 1] >= 0) & (uv[..., 1] < H), 1)
+        if not ok.any():
+            continue
+        uv = uv[ok].astype(int)
+        val = img[uv[..., 1], uv[..., 0]].max(-1) / 255.0
+        tot += float((val[:, :len(ins)].mean(1) - val[:, len(ins):].mean(1)).sum())
+        n += int(ok.sum())
+    return tot / max(n, 1)
+
+
+def refine_pose(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig):
+    """Coordinate search over 3 translations and 3 small rotations (cube frame about its centre), bounded by
+    refine_max_mm / refine_max_deg, maximising ``pose_score``. Returns (R, t, info)."""
+    R = np.asarray(R, float)
+    t = np.asarray(t, float)
+    dt, rv = np.zeros(3), np.zeros(3)
+
+    def pose(dt_, rv_):
+        Rd = _axis_rot(0, rv_[0]) @ _axis_rot(1, rv_[1]) @ _axis_rot(2, rv_[2])
+        return Rd @ R, t + dt_
+
+    def reg(dt_, rv_):   # weak prior toward the assumed (robot-state) pose: 1 mm or 1 deg costs refine_prior
+        return cfg.refine_prior * (float(np.sum((dt_ * 1e3) ** 2)) + float(np.sum(rv_ ** 2)))
+
+    best = pose_score(images, cams, design, R, t, cfg)
+    s0 = best
+    for step_mm, step_deg in [(1.0, 1.0), (0.5, 0.5), (0.25, 0.25)]:
+        improved = True
+        while improved:
+            improved = False
+            for k in range(6):
+                for sgn in (1, -1):
+                    dt2, rv2 = dt.copy(), rv.copy()
+                    if k < 3:
+                        dt2[k] += sgn * step_mm * 1e-3
+                        if abs(dt2[k]) > cfg.refine_max_mm * 1e-3 + 1e-12:
+                            continue
+                    else:
+                        rv2[k - 3] += sgn * step_deg
+                        if abs(rv2[k - 3]) > cfg.refine_max_deg + 1e-9:
+                            continue
+                    sc = pose_score(images, cams, design, *pose(dt2, rv2), cfg) - reg(dt2, rv2)
+                    if sc > best + 1e-6:
+                        best, dt, rv, improved = sc, dt2, rv2, True
+    R2, t2 = pose(dt, rv)
+    at_bound = bool(np.any(np.abs(dt) >= cfg.refine_max_mm * 1e-3 - 1e-12) or np.any(np.abs(rv) >= cfg.refine_max_deg
+                                                                                     - 1e-9))
+    return R2, t2, {"dt_mm": [round(float(v) * 1e3, 3) for v in dt], "rot_deg": [round(float(v), 3) for v in rv],
+                    "score_before": round(s0, 4), "score_after": round(best, 4), "at_bound": at_bound}
+
+
+def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R: np.ndarray, t: np.ndarray,
+             model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig()) -> Estimate:
+    pose_info = None
+    if cfg.refine_pose:
+        R, t, pose_info = refine_pose(images, cams, design, R, t, cfg)
+    est = _estimate_at(images, cams, design, R, t, model, cfg)
+    est.pose_refinement = pose_info
+    return est
+
+
+def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, cfg: EstimatorConfig) -> Estimate:
+    K = len(model.names)
+    white = model.names.index("U") if "U" in model.names else int(np.argmax(model.albedo.sum(1)))
+    cen, nor, a1, a2 = place(design, R, t)
+    ll_sum = np.zeros((54, K))
+    n_acc = np.zeros(54, int)
+    n_other = np.zeros(54, int)
+    per_cam = []
+    for img, cam in zip(images, cams):
+        acc, rgb, cosv, code = _sample_camera(img, cam, design, cen, nor, a1, a2, cfg)
+        idx = np.nonzero(acc)[0]
+        info = {"camera": cam.name, "accepted": int(acc.sum()), "gates": dict(Counter(code))}
+        if len(idx) == 0:
+            per_cam.append(info)
+            continue
+        x = rgb[idx]
+        faces = np.array([SLOTS[i][0] for i in idx])
+        tint = np.ones(3)
+        for _ in range(cfg.tint_iters + 1):
+            cost = np.zeros((len(idx), K))
+            g_cam, _ = C.fit_gain(model, x, tint)
+            band = tuple(g for g in model.gains if g_cam / cfg.gain_band <= g <= g_cam * cfg.gain_band)
+            gains = {"camera": g_cam}
+            for f in np.unique(faces):
+                m = faces == f
+                g, c = C.fit_gain(model, x[m], tint, band)
+                cost[m] = c
+                gains[str(f)] = g
+            labels = cost.argmin(1)
+            tint_new = C.estimate_tint(model, x, white, labels, tint)
+            if np.allclose(tint_new, tint, atol=1e-3):
+                break
+            tint = tint_new
+        ll = C.log_likelihoods(model, cost)
+        w = np.clip(cosv[idx] / 0.5, 0.3, 1.0)
+        is_other = ll.argmax(1) == K
+        # dim achromatic samples (a shadowed grey robot part reads like a dim white sticker): "other"
+        # reference: the camera's bright level = 90th percentile of the accepted samples' brightest channel
+        inten = x.mean(1)
+        wl = (ll.argmax(1) == white) & ~is_other
+        if wl.any():
+            ref_cam = np.percentile(x.max(1), 90)
+            for f in np.unique(faces):
+                m = faces == f
+                ref_f = np.percentile(x[m].max(1), 90)
+                is_other |= m & wl & ((inten < cfg.white_min_rel * ref_f) | (inten < cfg.white_min_rel_cam * ref_cam))
+        for j, i in enumerate(idx):
+            if is_other[j]:
+                n_other[i] += 1
+                continue
+            ll_sum[i] += w[j] * ll[j, :K]
+            n_acc[i] += 1
+        info.update({"tint": [round(float(v), 3) for v in tint], "gains": gains, "other": int(is_other.sum())})
+        per_cam.append(info)
+
+    post = np.exp(ll_sum - ll_sum.max(1, keepdims=True))
+    post /= post.sum(1, keepdims=True)
+    srt = np.sort(ll_sum, 1)
+    margin = np.where(n_acc > 0, srt[:, -1] - srt[:, -2], 0.0)
+    best = ll_sum.argmax(1)
+    fac, reason = [], []
+    for i in range(54):
+        if n_acc[i] == 0:
+            fac.append(UNKNOWN)
+            reason.append("other" if n_other[i] else "unseen")
+        elif margin[i] < cfg.tau_facelet:
+            fac.append(UNKNOWN)
+            reason.append("low_margin")
+        else:
+            fac.append(model.names[best[i]])
+            reason.append("ok")
+
+    def result(label, state, why, ncomp=0, problems=()):
+        return Estimate(fac, post, margin, n_acc, reason, label, state, why, ncomp, list(problems), per_cam)
+
+    # 5. centres: a confident centre of another colour means the assumed cube pose is wrong
+    bad = [SLOTS[i][0] + "->" + fac[i] for i in CENTRE_INDICES if fac[i] not in (UNKNOWN, SLOTS[i][0])]
+    if bad:
+        return result(UNKNOWN_LABEL, None, "centre_mismatch (pose inconsistent)", problems=bad)
+    full = [SLOTS[i][0] if i in CENTRE_INDICES else fac[i] for i in range(54)]
+    unk = [i for i in range(54) if full[i] == UNKNOWN]
+    counts = Counter(f for f in full if f != UNKNOWN)
+    over = {k: v for k, v in counts.items() if v > 9}
+    if over:
+        return result(UNKNOWN_LABEL, None, "colour_count_exceeded", problems=[f"{k}:{v}" for k, v in over.items()])
+    if not unk:
+        val = validate(full)
+        if val.legal:
+            return result(KNOWN_LABEL, "".join(full), "all_facelets_read_legal")
+        return result(UNKNOWN_LABEL, None, "illegal_reading", problems=val.problems)
+    if len(unk) > cfg.max_unknown:
+        return result(UNKNOWN_LABEL, None, f"too_many_unknown ({len(unk)})")
+    missing = [k for k in model.names for _ in range(9 - counts.get(k, 0))]
+    legal = []
+    for perm in set(itertools.permutations(missing)):
+        cand = list(full)
+        for i, f in zip(unk, perm):
+            cand[i] = f
+        if validate(cand).legal:
+            legal.append("".join(cand))
+            if len(legal) > 1:
+                break
+    if len(legal) == 1:
+        return result(KNOWN_LABEL, legal[0], f"completed_by_legality ({len(unk)} unknown)", 1)
+    if not legal:
+        return result(UNKNOWN_LABEL, None, f"no_legal_completion ({len(unk)} unknown)")
+    return result(UNKNOWN_LABEL, None, f"ambiguous (>=2 legal completions, {len(unk)} unknown)", len(legal))
