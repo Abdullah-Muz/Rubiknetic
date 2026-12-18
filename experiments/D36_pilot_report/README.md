@@ -98,6 +98,11 @@ the real C2c record `experiments/D46_c2c_check/s28148/tour_28148_straddle.json` 
 carry-loss stop, an A7d fail-safe drop and a P2 start-guard stop; kill after record 1 and resume). The after-pilot
 commands are in `PR2_RUNBOOK.md`.
 
+Monitoring while the pilot runs: `python -B experiments/D36_pilot_report/pr2_progress.py [PILOT_DIR] [--json]`
+(standard library only, read-only): tours done and ledgered, starts and log exit lines, the current tour and its
+elapsed time, SAFE_STOPs so far, and an ETA from `pilot_r2/plan_check.json`'s per-plan D28 wall model (also scaled by
+measured / model of the tours that completed every op). Progress only, not a result. Tests: `test_pr2_progress.py`.
+
 ## What each section calls
 
 Every module below is imported read-only. Nothing is modified.
