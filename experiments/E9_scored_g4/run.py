@@ -28,14 +28,15 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
   * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
-    (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value, not set here: it is to be measured
-    before the freeze, §10 item 6). Before each tour the parent checks again (P-186 (3), brief #3 a; tours are
-    submitted to the pool one at a time, each after its check, never queued in advance): below the threshold it waits
-    (only with no tour in flight; with more than one worker, a low reading while tours run defers the next submission
-    until one ends), re-reading every MEM_POLL_S = 60 s and logging one MEMWAIT line per reading (time, free GB,
-    threshold, time waited) through the run log, for at most MEM_WAIT_MAX_S = 6 h; if memory recovers the tour starts
-    and its record carries the wait (mem_wait); if not, the run is interrupted (exit 3; the start is already logged,
-    so it counts against MAX_STARTS), no record is written for that tour and no tour is in flight or queued;
+    (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value with no default here: the trial
+    list's config carries it; scored value 2.0 GB, P-193, scored_list.SKELETON_CONFIG). Before each tour the parent
+    checks again (P-186 (3), brief #3 a; tours are submitted to the pool one at a time, each after its check, never
+    queued in advance): below the threshold it waits (only with no tour in flight; with more than one worker, a low
+    reading while tours run defers the next submission until one ends), re-reading every MEM_POLL_S = 60 s and
+    logging one MEMWAIT line per reading (time, free GB, threshold, time waited) through the run log, for at most
+    MEM_WAIT_MAX_S = 6 h; if memory recovers the tour starts and its record carries the wait (mem_wait); if not,
+    the run is interrupted (exit 3; the start is already logged, so it counts against MAX_STARTS), no record is
+    written for that tour and no tour is in flight or queued;
   * location check: no path in a OneDrive folder; the rubiknetic package from this repository;
   * scored list rules (pre-review B4): a scored start (first and every resume) is refused unless the registered list
     SCORED_TRIALS_FILE exists and scored_list.py finds no undecided rule parameter and no broken rule (D3 range, block

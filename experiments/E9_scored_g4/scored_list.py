@@ -39,8 +39,8 @@ Rules (R-ids are this module's; sources cited):
   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
                     B1; format accepted by P-187), naming exactly the trials whose seeds are the registered re-run
                     seeds (P-187 #12 a: 33000 (c1), 33001 (straddle); Rev3 R3-34)                            decided
-  R10 compile       every plan and every skipped draw carries its compile provenance (G4 review 1 NR2; PROPOSAL
-      provenance    until the user records it). Trial dicts are closed (run.py TRIAL_FIELDS), so the trials' entries
+  R10 compile       every plan and every skipped draw carries its compile provenance (G4 review 1 NR2; decided,
+      provenance    P-192 NR2 a). Trial dicts are closed (run.py TRIAL_FIELDS), so the trials' entries
                     sit beside them: "compile_provenance": {"<exp>/<tid>": {"compiler_commit", "allowed_set",
                     "args"}} with exactly one entry per trial; each skipped draw carries the same three fields under
                     "compile" plus "evidence" of its reason (EVIDENCE_FIELDS). All entries share one compiler_commit
@@ -51,7 +51,7 @@ Rules (R-ids are this module's; sources cited):
                     no operation of the seed's fault kind after the first turn. This rule checks the format only;
                     that each hashed plan and each skip reason is what the frozen compiler gives is checked at the
                     freeze by plan_provenance.py (recompile and compare). R10 applies when the rules carry
-                    "compile_provenance" (the registered rules do; rule sets without the key skip it)      as above
+                    "compile_provenance" (the registered rules do; rule sets without the key skip it)      decided
 
 Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for. Since
 P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for any later change.
@@ -59,7 +59,10 @@ P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for a
 `skeleton()` builds the list the rules expect from the constants alone (blocks, seeds, holds, fault order, re-run keys,
 the decided config values, R10's registered provenance). The fields the compile step (critical path step 7) fills in
 are None: each trial's sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), each provenance
-entry's compiler_commit, args allowed_tag and note, config min_free_mem_gb (P-186 (2), from the D10 pilot). min_free_disk_gb is 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
+entry's compiler_commit, args allowed_tag and note. The config carries the decided values: min_free_mem_gb 2.0
+(P-193: the P-186 (2) rule applied to the D10 pilot's peak RSS, read mechanically as P-188 MEM a; whether the round-2
+pilot of record re-derives it is still open, P-199, and a different value would be set here) and min_free_disk_gb 5.0
+(P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
 
 Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
                         python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
@@ -123,7 +126,7 @@ UNDECIDED = {                  # rule parameter -> the decision it waits for
     "skipped_draw_reasons": "R7 skipped-draw reason vocabulary and D6 categories (N-R3-8 a, brief #13; Rev3 R3-11, "
                             "R3-12)",
 }
-# ---- R10 compile provenance (G4 review 1 NR2; PROPOSAL until recorded in docs/DECISION_LOG.md) -------------------------
+# ---- R10 compile provenance (G4 review 1 NR2; decided, P-192 NR2 a) ---------------------------------------------------
 SEQ_LEN = 6                    # copy of run.SEQ_LEN (§3.3 (1): six-move draws)
 ALLOWED_SET_LABEL = "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)"
 COMPILE_ARGS = {               # compile_batch arguments every scored plan and skipped draw is compiled with
@@ -505,7 +508,8 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
 
 # ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
 SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
-    "min_free_mem_gb": None,   # P-186 (2): max(2.0, 1.5 P) from the D10 pilot's peak RSS; set at the freeze
+    "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
+                               # the round-2 pilot of record is open (P-199): change here only by a DECISION_LOG row
     "min_free_disk_gb": 5.0,   # P-189 (FRP recommendation; about 1.1 GB needed for 30 tours + 2 re-runs)
     "void_policy": "fail",     # P-183 D5
     "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a

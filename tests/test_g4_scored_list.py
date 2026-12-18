@@ -327,7 +327,8 @@ def test_skeleton_from_the_registered_constants():
     assert cfg["failure_reason_map"] == {k: R.RUNNER_FAILURE_REASON for k in R.RUNNER_FAILURES}
     assert cfg["seed_ranges"] == [[33000, 33999]]
     assert cfg["min_free_disk_gb"] == 5.0                                               # P-189
-    assert [p for p in R.config_problems(cfg)] == ["config: min_free_mem_gb is required and not set"]
+    assert cfg["min_free_mem_gb"] == 2.0                                                # P-193 (P-186 (2) rule)
+    assert [p for p in R.config_problems(cfg)] == []
     assert SL.skeleton() == sk and SL.skeleton() is not sk           # built afresh each time
     # R10: one provenance entry per trial, registered label and args, the compile step's fields None
     prov = sk["compile_provenance"]

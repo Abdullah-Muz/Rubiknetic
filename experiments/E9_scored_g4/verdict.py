@@ -14,7 +14,9 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      integrity found any problem; INCOMPLETE / NOT PASSED (after MAX_STARTS starts) when a record is missing; PASS when
      every judged trial passes (zero tolerance); NOT PASSED otherwise. A failing judged scored record while records are
      missing (review 1 NR1) is shown first in the report; its status follows criteria.FAILED_WHILE_INCOMPLETE_RULE
-     (None: undecided, INCOMPLETE and listed as unresolved).
+     (None: undecided, INCOMPLETE and listed as unresolved; "not_passed", P-192 NR1 a: NOT PASSED, final only once
+     the run has stopped: MAX_STARTS starts used, or --run-stopped compute_cap|abandoned; until then the pending
+     input "run_stopped" keeps it PROVISIONAL).
   4. §5.6 / §7.6 (addendum R3-60, review 1 NB3): EVERY selfcheck.py rerun attempt in the registered folder
      RESULTS_DIR/../selfcheck_runs (selfcheck_dir; fixed by the results folder, not chosen by the operator) is read
      for this manifest. A non-identical result, or a folder that does not reconcile with its hash-chained log
@@ -45,8 +47,8 @@ existing name is never overwritten, and there is no "latest" file that would be.
 Usage (WSL, repo root):
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode smoke --trials TRIALS_FILE
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode scored [--trials FILE] [--excluded N
-         --compile-failures N] [--selfcheck SELFCHECK.json ...]   (--excluded/--compile-failures/--selfcheck: cross-
-         checks only)
+         --compile-failures N] [--selfcheck SELFCHECK.json ...] [--run-stopped compute_cap|abandoned]
+         (--excluded/--compile-failures/--selfcheck: cross-checks only)
 Exit codes: 0 PASS, 1 NOT PASSED / INCOMPLETE, 4 INVALID / RERUN_REQUIRED.
 """
 from __future__ import annotations
@@ -93,6 +95,16 @@ UNRESOLVED_INPUTS = {
                    "--excluded / --compile-failures are given (a cross-check only), they equal the derived counts",
     "list_rules": "scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided",
 }
+# P-192 NR1 a: "a scored run that STOPS (start cap, compute cap or abandonment) after one or more scored records have
+# failed is NOT PASSED, final once every other pending input is resolved". criteria.aggregate gives NOT PASSED as soon as
+# a judged scored record fails while a trial lacks a record (PASS is no longer reachable); whether the run has stopped is
+# not in the results folder unless the start cap is used up. So that NOT PASSED stays non-final (input "run_stopped")
+# until MAX_STARTS starts are used or the operator states the stop with --run-stopped (DISCREPANCIES D-4 of the rev3
+# candidate). The status itself never changes here; only "final" waits.
+RUN_STOP_REASONS = ("compute_cap", "abandoned")   # stated by the operator; the start cap is read from STARTS.txt
+RUN_STOPPED_INPUT = ("run_stopped: P-192 NR1 a: NOT PASSED with judged scored record(s) failing while trial(s) lack a "
+                     "record is final only once the run has stopped (start cap, compute cap or abandonment); cleared "
+                     "when MAX_STARTS starts are used or --run-stopped compute_cap|abandoned is given after the stop")
 
 
 def sha256_file(p: Path) -> str:
@@ -405,10 +417,14 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
             plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
             frozen_paths: list | None = None, git=I._git, repo: Path = REPO, excluded: int | None = None,
             compile_failures: int | None = None, selfchecks: list[Path] | None = None,
-            list_rules: dict | None = None) -> dict:
+            list_rules: dict | None = None, run_stopped: str | None = None) -> dict:
     """`registered`: the registered list document (dict) or, for tests, its trial list; `list_rules`: scored_list
-    rules (default: the registered ones, scored_list.current_rules())."""
+    rules (default: the registered ones, scored_list.current_rules()); `run_stopped`: the operator's statement that the
+    run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it changes only whether a NOT
+    PASSED reached with records missing can be final, never the status."""
     out = Path(out)
+    if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
+        raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
     rules = SL.current_rules() if list_rules is None else list_rules
     missing_list = trials_file is not None and not Path(trials_file).is_file()
     if missing_list:
@@ -466,6 +482,12 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     res["selfcheck"] = {"folder": runs["folder"], "attempts": sc_ok, "aborted": runs["aborted"],
                         "nonidentical": runs["nonidentical"], "folder_problems": runs["folder_problems"],
                         "cross_check": sc_notes, "registered": SL.rerun_keys(reg_doc)}
+    res["run_stopped"] = run_stopped
+    if res.get("failed_while_incomplete") and res["status"] == "NOT PASSED":     # P-192 NR1 a: final after a stop
+        stopped = "start_cap" if len(starts) >= C.MAX_STARTS else run_stopped
+        res["failed_while_incomplete"]["run_stopped"] = stopped
+        if stopped is None:
+            pending["run_stopped"] = RUN_STOPPED_INPUT
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
@@ -492,6 +514,9 @@ def report(res: dict) -> str:
         lines += ["", f"**FAILED SCORED RECORD(S) WHILE TRIALS LACK A RECORD (review 1 NR1):** {len(fwi['failed'])} "
                       f"judged scored record(s) fail ({', '.join(fwi['failed'][:10])}) while {len(fwi['missing'])} "
                       f"trial(s) have no record; PASS is no longer reachable. {fwi['note']}."]
+        if "run_stopped" in fwi:                     # P-192 NR1 a: final only once the run has stopped
+            lines += [f"Run stopped: {fwi['run_stopped'] or 'not stated (the verdict stays PROVISIONAL until the start '
+                                                            'cap is used or --run-stopped is given)'}."]
     if res.get("problems"):
         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
     sc = res.get("selfcheck")
@@ -571,13 +596,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--selfcheck", type=Path, nargs="*", default=[],
                     help="cross-check only: selfcheck.py rerun result files, matched against the registered folder "
                          "RESULTS_DIR/../selfcheck_runs, which the verdict reads in full (§7.6, R3-60)")
+    ap.add_argument("--run-stopped", choices=("compute_cap", "abandoned"),
+                    help="the scored run has stopped (P-192 NR1 a): lets a NOT PASSED with missing records be final; "
+                         "the start cap is read from STARTS.txt")
     a = ap.parse_args(argv)
     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
     if trials is None:
         ap.error("--mode smoke needs --trials (the smoke trial list)")
     res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
                                      excluded=a.excluded, compile_failures=a.compile_failures,
-                                     selfchecks=a.selfcheck)
+                                     selfchecks=a.selfcheck, run_stopped=a.run_stopped)
     print(text)
     print(f"\nkept: {md}\n      {js}")
     return EXIT.get(res["status"], 4)

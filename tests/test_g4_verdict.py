@@ -264,9 +264,40 @@ def test_failed_record_while_incomplete_is_reported_first_and_follows_the_rule(t
     text = V.report(res)
     assert "**FAILED SCORED RECORD(S) WHILE TRIALS LACK A RECORD (review 1 NR1):**" in text.split("Problems:")[0]
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
+    # P-192 NR1 a: NOT PASSED at once (PASS unreachable), but final only once the run has stopped
     res = V.verdict(out, **kw)
-    assert res["status"] == "NOT PASSED" and res["final"] is True, (res["unresolved"], res["unresolved_inputs"])
+    assert res["status"] == "NOT PASSED" and res["final"] is False
+    assert res["unresolved_inputs"] == [V.RUN_STOPPED_INPUT] and res["failed_while_incomplete"]["run_stopped"] is None
+    assert "Run stopped: not stated" in V.report(res)
+    for why in ("compute_cap", "abandoned"):
+        res = V.verdict(out, **kw, run_stopped=why)
+        assert res["status"] == "NOT PASSED" and res["final"] is True, (res["unresolved"], res["unresolved_inputs"])
+        assert res["run_stopped"] == why == res["failed_while_incomplete"]["run_stopped"]
+        assert f"Run stopped: {why}." in V.report(res)
     assert V.EXIT[res["status"]] == 1
+    monkeypatch.setattr(C, "MAX_STARTS", res["n_starts"])          # the start cap used up is a stop by itself
+    res = V.verdict(out, **kw)
+    assert res["status"] == "NOT PASSED" and res["final"] is True
+    assert res["failed_while_incomplete"]["run_stopped"] == "start_cap"
+    with pytest.raises(ValueError, match="run_stopped"):
+        V.verdict(out, **kw, run_stopped="start_cap")              # the start cap is read, never stated
+
+
+def test_run_stopped_never_changes_a_status_or_makes_an_incomplete_run_final(tmp_path, monkeypatch):
+    """--run-stopped only lets a NOT PASSED reached with missing records be final (P-192 NR1 a): a run with a missing
+    record and no failing record stays INCOMPLETE and not final, with or without it."""
+    root, raw, out = _run(tmp_path, n=4, mode="scored")
+    _drop_record(out, ("G4-1", "tour_s4"))
+    tf = tmp_path / "scored_trials.json"
+    tf.write_text(json.dumps(raw))
+    _decide_all(monkeypatch)
+    _rerun(out)
+    kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=4)), "registered": None, "trials_file": tf}
+    for why in (None, "abandoned"):
+        res = V.verdict(out, **kw, run_stopped=why)
+        assert res["status"] == "INCOMPLETE" and res["final"] is False and "failed_while_incomplete" not in res, \
+            res.get("problems")
+        assert V.RUN_STOPPED_INPUT not in res["unresolved_inputs"]
 
 
 def test_no_manifest_is_invalid_and_main_keeps_it(tmp_path):
