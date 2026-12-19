@@ -314,7 +314,7 @@ def test_default_walk_stops_at_merge1_before_any_tool(env):
     r = run(env)
     assert r.returncode == 10, r.stderr
     assert "start2 exit 0" in r.stdout and "LEDGER.txt lines: 4" in r.stdout and "STARTS.txt lines: 2" in r.stdout
-    assert "STOP [merge1]" in r.stdout and "bash tools/post_pr2.sh --from report --name pr2_pilot_final" in r.stdout
+    assert "STOP [merge1]" in r.stdout and f"bash {SCRIPT} --from report --name pr2_pilot_final" in r.stdout
     assert "Do NOT merge g4-freeze-prep now" in r.stdout and calls(env) == []
 
 
@@ -487,6 +487,26 @@ def test_whole_walk_never_writes_in_the_pilot_folder_or_git(env):
     assert "mujoco" not in sys.modules
 
 
+# ---- rehearsal 3 (docs/G4_FREEZE_REHEARSAL_3_2026-12-19.md) ----------------------------------------------------------
+def test_continue_command_names_the_script_that_runs_when_it_is_not_the_repositorys_own(env, tmp_path):
+    """Rehearsal 3 R3-1: until merge 2, tools/post_pr2.sh is not in the main tree (it comes with g4-postpilot-prep), so
+    the walk runs from the worktree or a copy; the printed continue command must name that script, not a relative
+    tools/post_pr2.sh that does not exist there. Run as the repository's own tools/post_pr2.sh it stays relative."""
+    copy = tmp_path / "elsewhere" / "post_pr2.sh"
+    copy.parent.mkdir()
+    copy.write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+    r = subprocess.run(["bash", str(copy)], env=env["env"], capture_output=True, text=True, timeout=60,
+                       stdin=subprocess.DEVNULL)
+    assert r.returncode == 10 and f"bash {copy} --from report --name pr2_pilot_final" in r.stdout, r.stdout
+    assert "bash tools/post_pr2.sh --from" not in r.stdout
+    own = env["repo"] / "tools" / "post_pr2.sh"
+    own.write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+    r = subprocess.run(["bash", "tools/post_pr2.sh"], cwd=env["repo"], env=env["env"], capture_output=True, text=True,
+                       timeout=60, stdin=subprocess.DEVNULL)
+    assert r.returncode == 10 and "  bash tools/post_pr2.sh --from report --name pr2_pilot_final" in r.stdout, r.stdout
+    own.unlink()
+
+
 # ---- freeze rehearsal 2026-12-19 findings (F2, W1-W9; docs/G4_FREEZE_REHEARSAL_2026-12-19.md) -----------------------
 PATCH = "experiments/E9_scored_g4/patches/p200_4_extra_rest.patch"
 
@@ -520,6 +540,18 @@ def test_freeze_stop_orders_freeze_tests_before_the_kept_rejudge(env):
     (env["repo"] / "experiments/E9_scored_g4/verdict.py").write_text("# --run-stopped\n")
     r = run(env, "--from", "postmerge", "--outcome", "PASS")
     assert "not here: after the freeze tests" in r.stdout, r.stdout
+
+
+def test_freeze_stop_names_the_patch_series_command_before_the_freeze_tests(env):
+    """P-202 (2): the freeze STOP prints the exact apply_freeze_patches.sh commands (check, then apply) with the derived
+    key, before the freeze tests, and says the script never commits."""
+    _at_freeze_ready(env)
+    out = run(env, "--from", "freeze", "--outcome", "PASS").stdout
+    chk = "bash tools/apply_freeze_patches.sh --check --selfcheck-key PR2/s28151"
+    app = "bash tools/apply_freeze_patches.sh --selfcheck-key PR2/s28151"
+    assert chk in out and app in out, out
+    assert out.index(chk) < out.index(app) < out.index("bash tools/freeze_tests.sh")
+    assert "experiments/E9_scored_g4/patches/APPLY_ORDER.md" in out and "never commits" in out
 
 
 def test_freeze_stop_prints_the_derived_selfcheck_key(env):
@@ -638,7 +670,7 @@ def test_rejudge_disagreement_stops_and_is_never_resolved(env):
     r = run(env, "--from", "report")
     assert r.returncode == 10 and "STOP [rejudge]" in r.stdout and "STOP [p200]" not in r.stdout, r.stdout + r.stderr
     assert "DISAGREE s28155" in r.stdout and "never resolves" in r.stdout
-    assert "bash tools/post_pr2.sh --from p200 --name pr2_pilot_final" in r.stdout
+    assert f"bash {SCRIPT} --from p200 --name pr2_pilot_final" in r.stdout
     assert not (env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").exists()
     rej = json.loads((env["repo"] / REJ).read_text())
     assert rej["status"] == "DISAGREE" and rej["per_tour"]["s28155"]["verify_g4"] is False

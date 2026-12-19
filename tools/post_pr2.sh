@@ -28,7 +28,8 @@
 #   postmerge  read-only: freeze_groups.py list, controller-path zero-diff against 2276c24 (runbook step 7)
 #   d45        STOP D45 stage 0 (approved by P-201 (2), items 1, 2, 6, 7; the user starts it; machine time)
 #   gif        STOP D50 GIF recording (UNSCORED media; machine time; publish only if the re-run passes)
-#   freeze     STOP freeze (runbook step 13: revision 3, review rounds, DECISION_LOG freeze row, freeze_tests.sh, and
+#   freeze     STOP freeze (runbook step 13: revision 3, review rounds, DECISION_LOG freeze row, the P-202 (2) patch
+#              series via tools/apply_freeze_patches.sh (check, apply, per-patch tests, freeze commit), freeze_tests.sh, and
 #              only AFTER the freeze tests the kept verdict.py --mode smoke re-judge of the PR2 records; refused if
 #              pilot_r2/run/verdict_runs/ already exists: freeze rehearsal 2026-12-19 finding F2)
 #
@@ -50,6 +51,7 @@
 # stand-in printing "pid ppid args" lines) and PP_LAUNCH_COMMIT replace the fixed values (tools/test_post_pr2.py).
 {
 REAL_REPO=/mnt/c/dev/Rubiknetic
+SELF=$(readlink -f "$0" 2> /dev/null || echo "$0")    # rehearsal 3 R3-1: before merge 2 this script is not in the main tree
 STEPS="verify merge1 report rejudge p200 derive commit d3 merge2 postmerge d45 gif freeze"
 TEST=${POST_PR2_TEST:-0}
 if [ "$TEST" = 1 ]; then
@@ -80,7 +82,7 @@ while [ $# -gt 0 ]; do
     --outcome) [ $# -ge 2 ] || usage; OUTCOME=$2; shift 2;;
     --name) [ $# -ge 2 ] || usage; NAME=$2; shift 2;;
     --list) LIST=1; shift;;
-    -h|--help) sed -n '2,48p' "$0"; exit 0;;
+    -h|--help) sed -n '2,49p' "$0"; exit 0;;
     *) usage;;
   esac
 done
@@ -96,7 +98,7 @@ next_of() { local n; n=$(( $(idx "$1") + 1 )); echo "$STEPS" | tr ' ' '\n' | sed
 cont() {  # the command that continues after a STOP at step $1
   local nx; nx=$(next_of "$1")
   [ -n "$nx" ] || { echo "(end of the walk: no further step)"; return 0; }
-  printf 'bash tools/post_pr2.sh --from %s --name %s' "$nx" "$NAME"
+  printf 'bash %s --from %s --name %s' "$SELF_CMD" "$nx" "$NAME"
   [ -n "$OUTCOME" ] && printf ' --outcome %s' "$OUTCOME"
   printf '\n'
 }
@@ -112,6 +114,9 @@ stop() {  # stop STEP TITLE [end] (body on stdin); "end": no continue command (t
 }
 
 cd "$REPO" || die "cannot cd to $REPO"
+# continue commands name the script that runs: the repository's own tools/post_pr2.sh (after merge 2) or this file's
+# absolute path (the g4-postpilot-prep worktree or a copy, before merge 2; rehearsal 3 R3-1)
+if [ "$SELF" = "$(readlink -f tools/post_pr2.sh 2> /dev/null)" ]; then SELF_CMD=tools/post_pr2.sh; else SELF_CMD=$SELF; fi
 # ---- refusals at every invocation ----------------------------------------------------------------------------------
 [ -e "$LOGS/PILOT_DONE" ] || die "$LOGS/PILOT_DONE does not exist: PR2 has not ended (run_pilot.sh writes it last)"
 RUNNING=$($PSCMD | PP_RE='(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh' awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["PP_RE"]')
@@ -456,7 +461,7 @@ if run_from derive; then
     stop derive "resume or abandonment (P-188 O-2; template B3)" end <<EOF
 PR2 is neither passed nor failed. The user chooses:
   * manual resume: PR2_RUNBOOK.md step 3 (run.py smoke through run_logged, only while no frozen path differs from
-    $LAUNCH_COMMIT); afterwards start again from the top with a NEW report name: bash tools/post_pr2.sh --name ${NAME}_2
+    $LAUNCH_COMMIT); afterwards start again from the top with a NEW report name: bash $SELF_CMD --name ${NAME}_2
   * abandonment: whether it counts as a failed round 2 for P-199 (2) is not decided anywhere (template A4 ASSUMPTION).
 EOF
   fi
@@ -574,7 +579,14 @@ the freeze tests would fail (test_live_pr2_partial_read_only). The freeze tests 
   case "$SKEY" in ""|NONE*) SKEY="<key: no ledger line in $RESULTS/LEDGER.txt; see derive A6>";; esac
   stop freeze "G4 freeze (runbook step 13)" <<EOF
 Revision 3 applied (fill from derive, FILL markers by hand), review rounds (step 12), O-1..O-9 and F1-F3 decided,
-the freeze row in docs/DECISION_LOG.md (U), then, in this order, all at the freeze commit:
+the freeze row in docs/DECISION_LOG.md (U), then, in this order:
+  0. the approved freeze-time patches (P-202 (2): Appendix B, C, E3A, reason mapping A-C, SR-5, F2 (b); order and
+     per-patch tests in experiments/E9_scored_g4/patches/APPLY_ORDER.md): check the whole series (changes nothing),
+     then apply it (git apply --index, staged; the script never commits), run the per-patch tests listed there, and
+     make the freeze commit with the other freeze edits (U approves):
+       bash tools/apply_freeze_patches.sh --check --selfcheck-key $SKEY && \\
+       bash tools/apply_freeze_patches.sh --selfcheck-key $SKEY
+  then, all at the freeze commit:
   1. freeze tests (dry run first: it must exit 0 with no [MISSING] precondition), selfcheck key from LEDGER.txt
      (P-200 (3); also exported by freeze_tests.sh once E3A is applied):
        bash tools/freeze_tests.sh --dry-run && \\

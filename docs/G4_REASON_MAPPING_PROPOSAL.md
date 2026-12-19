@@ -33,6 +33,7 @@ section order.
 | RM-2 | Adopt part B: within a section, `first_failing_criterion` follows the §5.x text order, as Appendix A already states and `verify_g4.py` already does. Today the code uses the record's failure-list order. Ids that another gate adds (G6's "5.4 scramble") keep list order | adopt (fixes a text/code mismatch) |
 | RM-3 | Apply part C (`tools/verify_g4.py` + its tests) **in the same change** as A. Without it, the independent re-judge (post-PR2 step A3b and any later run) reports a reason DISAGREE on every stopped clean tour (shown on D10: 2 of 6 agree) | required with A |
 | RM-4 | Tell the G6 lane: 16 G6 tests pin `secondary_g4_table == "OTHER"` / `reason_g4_table == "OTHER"`, the old G4 behaviour. With A, the G4 reason equals G6's own reason on the four D10 stops. G6 updates those tests when A lands (G6 merges after the G4 freeze, P-201 (3)) | note to G6 |
+| RM-5 | (added 2026-12-19 after the G6 worker's finding, section 5) Should a jam stop name `EXCESS_FORCE`, and an unregistered stop keep `OTHER`, even when another failure remains (G6's M6e / M6z)? The approval of P-202 (2) assumed G4 and G6 agree on all ten G6 stop cases; with A as written they agree on 7 of 10. No validated diff yet (lane paused) | user decision |
 
 Not affected: the PR2 verdict and the post-PR2 re-judge of the PR2 records (step A3b). Both run before the freeze on
 the unpatched `criteria.py` and the unpatched `verify_g4.py`, so the two judges use the same reason rule.
@@ -106,8 +107,15 @@ s28148 and s28150 HANDOFF_FAILURE / `a7d_drop`; s28149 HANDOFF_FAILURE / `carry_
 
 ## 5. Consistency with G6 and the remaining differences
 
-`FACT`: on the four D10 stops and on G6's ten synthetic stop-rule cases (`test_stop_rule_labels`), G4's new reason
-equals G6's `reason` (these G6 tests fail only on their `secondary_g4_table == "OTHER"` pin; section 7, step 6).
+`FACT`: on the four D10 stops G4's new reason equals G6's `reason`. **Correction (2026-12-19, G6 worker's finding):**
+an earlier version said the same of all ten of G6's synthetic stop-rule cases (`test_stop_rule_labels`). That holds for
+**7 of the 10** only. Those cases take D10 s28148 (a recorded A7d drop at op 10) and replace its `safe_stop.reason`.
+The record keeps its "5.3 A7d-drop" failure, which is not one of the stop's consequences, so part A gives
+`HANDOFF_FAILURE` for every replaced reason. G6 gives `EXCESS_FORCE` for "jam_stop" and "jam_stop+R2" and `OTHER` for
+an unregistered reason. Rule 4 above (unregistered stop: `OTHER`) applies only when nothing else fails. The
+statement about which G6 tests fail (only their `OTHER` pins; section 7, step 6) was correct. Whether G4 should name
+the triggering stop in these cases is decision item **RM-5** (open; see `docs/G4_FREEZE_REHEARSAL_3_2026-12-19.md`,
+"paused" section). The diffs in Appendix A are unchanged by this correction.
 `INFERENCE`, differences that stay by design:
 - **Order.** G6 takes the first failed operation in time; G4 takes section order (5.1 → 5.2 → 5.3 → 5.4 → 5.5 → 8).
   A tour with a 5.2 failure and a later stop gets G4's 5.2 reason.
