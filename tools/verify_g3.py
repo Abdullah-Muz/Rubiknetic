@@ -41,7 +41,7 @@ input files mean the result is not from committed records: exit 1), and `git log
 Exit codes: 0 every check passes; 1 any difference, inconsistency, missing anchor, uncommitted input or write
 attempt; 2 an input is missing (or git is missing when the check is not skipped).
 
-Usage (WSL, repository root; about 1 s and 40 MB on the record host; no MuJoCo import):
+Usage (WSL, repository root; 7-12 s and 19 MB on the record host, records read over /mnt/c; no MuJoCo import):
     ~/.venvs/rubiknetic/bin/python -B tools/verify_g3.py [--repo PATH] [--skip-git-check] [--full]
 """
 from __future__ import annotations

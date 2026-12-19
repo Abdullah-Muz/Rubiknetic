@@ -7,6 +7,8 @@ lists every command and whether it was run on 2026-12-10. Section 8 lists what s
 machine. **Update (2026-12-19, draft on branch `g7-repro-guide`):** section 0 is a short guide for a release reader.
 It covers the environment, what is and is not in git, the read-only verifiers `tools/verify_g1.py` and
 `tools/verify_g2.py` with today's expected output, what the private CAD blocks, and the slim-archive tool.
+**Update (2026-12-19, later the same day):** §0.3 and §4.3 add `tools/verify_g3.py`, a records-only re-check of the
+numbers behind G3's closure (G3 is closed neutral, P-166; it has no gate verdict to re-check).
 
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
@@ -25,6 +27,8 @@ disagree with this section, this section is newer.
 What it does:
 - It re-checks the two **passed** verdicts, G1 (M7, P-95) and G2 (128/128, P-144), from the committed records,
   without simulation.
+- It re-counts the numbers behind G3's closure (B0 24/33, pilot 1 7/33 and 12/33, pilot 2 22/33, fixed/broken pairs,
+  the P-155 Stop) from the committed G3 records, without simulation. G3 is closed neutral (P-166), not passed.
 - Nothing about G3-G6 here is a gate result.
 
 Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
@@ -125,11 +129,58 @@ host (RELEASE_READINESS §2.1: 41/41 artifact hashes match).
 
 When you report a G2 re-check made with `--no-artifacts`, say that the artifact check was not done.
 
+**G3 closure numbers (`tools/verify_g3.py`; added 2026-12-19).** G3 has no gate verdict: it was closed as a neutral
+comparison (P-166) after two UNSCORED single-seed SAC pilots were judged against B0 under P-155. The tool re-counts
+those numbers from the per-episode records with its own code (details and limits in §4.3).
+
+```bash
+$PY -B tools/verify_g3.py                    # G3 closure numbers, with the read-only git check of the inputs
+$PY -B tools/verify_g3.py --skip-git-check   # e.g. an extracted archive, or a worktree whose .git WSL cannot open
+```
+
+Options (`FACT`, the argument parser): `--repo PATH`, `--skip-git-check`, `--full` (a per-seed pass/fail/void table for
+all eight arms). Exit codes: 0 every check passes; 1 any number not reproduced, a record inconsistency, a committed
+summary that differs, a changed document quote, an uncommitted or untracked input, or a write attempt; 2 an input is
+missing, or git cannot run when the check is not skipped (the last line then says INCOMPLETE, not FAIL).
+
+**Expected output (`FACT`, 2026-12-19, branch `g7-repro-guide` at `c1578b5`, WSL, while the G4 pilot ran).**
+`verify_g3.py --skip-git-check`: exit 0 in two runs, 7.0 s and 12.3 s wall (records read over `/mnt/c`), 19 MB peak
+RSS (no MuJoCo import). The output, abridged (the
+53 `[OK]` claim lines and the 15 `[OK]` summary lines are omitted):
+```
+records (40 starts per arm, seeds 50000-50039):
+  B0            scored 33, void 7, unreadable 0; recorded G2 pass 24, judged pass (P-156 (4)) 24; flags re-derived for 0; problems 0
+  ...
+  pilot2_final  scored 33, void 7, unreadable 0; recorded G2 pass 22, judged pass (P-156 (4)) 22; flags re-derived for 33; problems 0
+  void-start seeds identical in all arms: True [50004, 50005, 50006, 50020, 50024, 50036, 50038]
+  episode specification identical to B0's for every seed and arm: True
+recount, paired with B0 by seed (a both pass, b B0 failures fixed, c B0 passes broken, d both fail):
+  B0            24/33 [55.8, 84.9]; failures [50001, 50002, 50003, 50010, 50027, 50030, 50032, 50033, 50034]
+  pilot1_30k    12/33 [22.2, 53.4]; pairs 33: a 12, b 0, c 12, d 9; McNemar p 0.000488; P-155 rule: Stop
+  pilot1_50k    7/33 [10.7, 37.8]; pairs 33: a 7, b 0, c 17, d 9; McNemar p 1.53e-05; P-155 rule: Stop
+  pilot2_10k    18/33 [38.0, 70.2]; pairs 33: a 18, b 0, c 6, d 9; McNemar p 0.0312; P-155 rule: Stop
+  pilot2_20k    13/33 [24.7, 56.3]; pairs 33: a 12, b 1 [50003], c 12, d 8; McNemar p 0.00342; P-155 rule: Stop
+  pilot2_30k    11/33 [19.8, 50.4]; pairs 33: a 11, b 0, c 13, d 9; McNemar p 0.000244; P-155 rule: Stop
+  pilot2_40k    13/33 [24.7, 56.3]; pairs 33: a 13, b 0, c 11, d 9; McNemar p 0.000977; P-155 rule: Stop
+  pilot2_final  22/33 [49.6, 80.2]; pairs 33: a 22, b 0, c 2 [50007, 50018], d 9; McNemar p 0.5; P-155 rule: Stop
+  53 of 53 documented numbers reproduced
+P-155 verdict for the judged model (pilot2_final, P-156 (4)): Stop; documented (P-158): Stop -> reproduced
+document anchors: 22 of 22 quotes found (docs/DECISION_LOG.md, docs/writeup/G3_DRAFT.md, experiments/G3_env/b0_rate/README.md)
+git check of the inputs: SKIPPED (--skip-git-check)
+no-write check of experiments/G3_env: OK, nothing changed
+G3 closure re-check: PASS
+```
+Without `--skip-git-check` in that worktree, from WSL: exit 2 ("INCOMPLETE"), because the worktree's `.git` file
+names a Windows path that WSL's git cannot open. The same check done with Windows git (`git status --porcelain` and
+`git ls-files` over the inputs): all 339 input files tracked and unchanged. On an ordinary clone the tool's own git
+check runs (tested on a throw-away repository, `tests/test_verify_g3.py`).
+
 ### 0.4 What cannot be reproduced without the private CAD, and what needs other inputs
 
 | Task | Needs | Reproducible by a reader? |
 |---|---|---|
 | G1 and G2 verdicts from the records (§0.3) | the clone | **yes** (the G2 artifact step only with the 35 inputs) |
+| G3 closure numbers from the records (§0.3, §4.3) | the clone | **yes** (nothing git-ignored is read) |
 | G2 artifact check; any G2/G4 simulation; G2 scene tests (`G2_REQUIRE_SCENE=1`) | the robot model (BSD-3-Clause sources, rebuilt as in §0.2) and a near-field table | yes in principle, by rebuilding. **Never demonstrated end to end**, and the mesh tools are not locked. |
 | G1/M7 self-check and simulations with magnets; `tests/test_scored_m7.py::test_counts` | near-field tables (`--tables-only`) | yes (rebuild; byte identity unlikely, physics expected equal: `INFERENCE`) |
 | Re-measuring the gripper pad geometry (`experiments/P2_robot_model/measure_g2_step.py`) | the UFACTORY G2 STEP files | **no**. `build_model.py` does not read them; the measured offsets are constants in its source (`FACT`). |
@@ -161,6 +212,22 @@ Built once with `--write` into a scratch folder outside the repository:
 - `tools/verify_g1.py --skip-git-check` gave exit 0, PASS 501/501, report identical (75.7 s, 2,020 MB).
 - So the slim archive is enough to re-check both verdicts (`FACT`). `--skip-git-check` is needed there because the
   archive has no `.git`. The archive was deleted afterwards; nothing was uploaded.
+
+**G3 inputs in the archive (`FACT`, 2026-12-19, dry run with `--list` at `g7-repro-guide` `c1578b5`; no archive built).**
+- The dry run selects 9,011 files, 1.01 GB (drops 962 files, 1.79 GB); 2.4 s, 81 MB peak RSS.
+- Every file `tools/verify_g3.py` reads is kept: 339 of 339 (its `input_paths()`: 320 episode records, 8 eval / B0
+  `summary.json`, 7 analysis `summary.json`, the B0 README, `docs/DECISION_LOG.md`, `docs/writeup/G3_DRAFT.md`,
+  `experiments/E8_scored_g2/trials.py`), plus `tools/verify_g3.py`, `tools/verify_g1.py` and
+  `tests/test_verify_g3.py`. Those inputs total 9.0 MB; `experiments/G3_env/` as a whole keeps 983 files, 14.6 MB.
+- The records are kept by the size rule (`small experiment file`, up to 256 KiB), not by an explicit gate-folder rule;
+  the largest is 53 KB (`train/pilot2/eval_ck10000/ep_50025.json`). `PROPOSAL`: add `experiments/G3_env/` record
+  folders to `GATE_DIRS`, or a test that asserts `verify_g3`'s inputs are kept, so a later, larger record cannot drop
+  out silently.
+- No full archive was built for this check: the G4 pilot shared the machine. `INFERENCE`: the tool needs only those
+  files, because `tests/test_verify_g3.py` runs it with exit 0 on a temporary folder that holds exactly
+  `input_paths()` and nothing else (`--skip-git-check`, as in an extracted archive).
+- The dry run was made from WSL with `GIT_DIR` set to the worktree's git directory, because WSL's git cannot follow
+  the worktree's Windows `.git` path; the tool reads git's object store only.
 
 ---
 
@@ -321,7 +388,7 @@ Notes:
 
 ---
 
-## 4. Re-checking the G1 and G2 verdicts from committed records (no simulation)
+## 4. Re-checking the G1 and G2 verdicts and the G3 closure numbers from committed records (no simulation)
 
 ### 4.1 G1 (M7): `experiments/E7_scored_m7/analyze.py`
 - The script reads records only; it never re-runs a trial.
@@ -380,6 +447,65 @@ print("equal to VERDICT.md:", (E8 / "VERDICT.md").read_text(encoding="utf-8") ==
   - `INFERENCE`: a rebuilt `.npz` table will probably not match byte for byte, because NumPy's `savez` writes zip
     entries with the current time.
   - Without the original files, run with `check_artifacts=False`, and state that the artifact check was not done.
+
+### 4.3 G3 closure numbers: `tools/verify_g3.py` (added 2026-12-19)
+G3 has no scored verdict script to re-run: it was closed as a neutral comparison (P-166) after two UNSCORED pilots.
+Pilot 2 was judged under the P-155 rule (fixed before launch) and recorded as **Stop** (P-158). `tools/verify_g3.py`
+re-counts the numbers behind that closure. Command, expected output and runtime: §0.3.
+
+**Independence (`FACT`, the tool's imports).**
+- It imports nothing from `experiments/G3_env/`. The original analysis (`pilot_analysis/analyze_pilot.py`,
+  `b0_rate/run_b0_rate.py`, `train/eval_policy.py`) is neither imported nor called.
+- It reads the per-episode records `ep_<seed>.json` and does its own classification, pairing, exact McNemar, Wilson
+  interval and P-155 rule.
+- The original outputs (`eval_*/summary.json`, `analysis_*/summary.json`, `b0_rate/results/summary.json`) are read only
+  to compare with the recount.
+- From `tools/verify_g1.py` it shares only the read-only helpers (write guard, before/after listing, git wrapper).
+
+**What it checks.**
+1. Records: 8 arms, 40 starts each (seeds 50000-50039). The arms are B0, pilot 1 at 30k and 50k, and pilot 2 at the
+   10k-40k checkpoints and the final model.
+   - Seed fields agree. Each record is a void start or a scored episode. The judged model path is the expected one
+     (B0: `policy` `zero`).
+   - Void-start seeds and every episode specification are identical in all arms, so pairing by seed is valid.
+   - `g2_pass` agrees with `fail_reasons`. Every number printed in a fail reason is beyond its G2 limit.
+2. Re-derivation for pilot 2 (its records carry G2's per-move flags and trial totals):
+   - The move- and trial-level fail reasons are re-derived with G2's limits. Those limits are re-read as text from
+     `experiments/E8_scored_g2/trials.py`: 1 mm per-move slip, 2 mm and 2 deg trial totals, 4 deg end misalignment.
+   - The re-derived reasons must equal the recorded ones.
+   - The environment hook's per-move flags must equal G2's.
+3. P-156 (4) judging: a truncated, void-in-episode, flag-mismatch or non-finite episode counts as a failure. There were
+   none.
+4. Counts and comparisons:
+   - Per arm: passes and Wilson 95 % intervals.
+   - Paired with B0: a/b/c/d, the fixed and broken seeds, exact McNemar p.
+   - The P-155 verdict per arm.
+   - Each is compared with 53 documented numbers (DECISION_LOG P-155/P-158, `docs/writeup/G3_DRAFT.md`,
+     `experiments/G3_env/b0_rate/README.md`) and with the committed summaries.
+5. Document anchors: every documented number is tied to an exact quote in its source, 22 quotes in all, including
+   P-155's rule text. If a quote changes, the tool fails until its expectation is reviewed.
+
+**Result on the committed records (`FACT`, 2026-12-19).** Every number reproduced; no number failed. Record sources
+are under `experiments/G3_env/`.
+
+| Number | Recount | Record source | Documented in |
+|---|---|---|---|
+| B0 | 24/33 pass, 7 void (seeds 50004-50006, 50020, 50024, 50036, 50038); failures all core rotation, 50010 trial total only | `b0_rate/results/ep_*.json` | P-155, P-158; B0 README; G3 draft |
+| Pilot 1, 30k | 12/33; a 12, b 0, c 12, d 9; p 4.9e-4 | `train/pilot1/eval_sac30k/` | P-155; G3 draft pilot-1 table |
+| Pilot 1, 50k (final) | 7/33; a 7, b 0, c 17, d 9; p 1.5e-5; 4 guard stops | `train/pilot1/eval_sac50k/` | P-155; G3 draft |
+| Pilot 2, 10k / 20k / 30k / 40k | 18 / 13 / 11 / 13 of 33; fixed 0 / 1 (50003) / 0 / 0; broken 6 / 12 / 13 / 11 | `train/pilot2/eval_ck*/` | G3 draft checkpoint table |
+| Pilot 2, final (judged) | 22/33; a 22, b 0, c 2 (50007, 50018), d 9; p 0.5; every per-move failure `ok_core_rot` | `train/pilot2/eval_final/` | P-158; G3 draft G3.7 |
+| P-155 verdict | Stop for the pilot-2 final model; also Stop for pilot 1 (the draft's `INFERENCE`) | the recount above | P-158; G3 draft G3.6 |
+| Committed summaries | 15 of 15 equal to the recount, per seed for the analyses | `*/summary.json` | – |
+
+**Limits (`FACT`).**
+- B0 and pilot-1 records carry only G2's verdict and fail reasons, not the per-move flags. For them pass/fail is G2's
+  recorded classification, checked for consistency, not re-derived.
+- G2's integrity, magnet and start checks are not stored in any G3 record, so for pilot 2 the re-derivation covers the
+  per-move and trial parts of G2's rule only.
+- The models themselves are not re-evaluated (that would be simulation). `train/pilot*/model_sha256.txt` names their
+  hashes, but the model files are not in the repository.
+- G3's later B1c and stress-region numbers (P-162-P-166) are outside this tool.
 
 ---
 
@@ -494,6 +620,7 @@ Two more places to look:
 - G4 scored work is a draft that is not in force (`experiments/E9_scored_g4/`). Its pilot folder `pilot_d10/` holds no
   gate result.
 - G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
+  `tools/verify_g3.py` re-counts the closure numbers from them (§4.3).
 
 ---
 
