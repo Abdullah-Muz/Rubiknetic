@@ -1,9 +1,9 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, fourteenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, fifteenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
-`main` 291); PR2 running, no PR2 result
-used. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
+`main` 291); PR2 running; its six finished interim records (seen early, P-203) are used only in
+`RELIABILITY_UPDATE_PR2_INTERIM.md`, nowhere in the tooling or tests. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
 brackets below).
 
 **G6 gate statement (decision G-31, P-202):** this design (recoloured start, simulator-truth input) does **NOT** meet
@@ -24,6 +24,14 @@ to a temporary copy and runs the affected checks under both; `g4_reason_mapping_
 a patched copy of HEAD: 422 passed, 3 skipped at `2c533b3`, mapping `p202_2` detected
 (`results/g4_reason_mapping_copy_check_2026-12-19.txt`; README §26.1). Three P-202 clarifications written for the user (brief §8.1, sheet), no code
 change: P202-Q1 G-29 scope, P202-Q2 an unrecoverable re-run operator error, P202-Q3 G-26 "b + c" (README §26.2).
+
+**Fifteenth session (`INFERENCE`; PR2 interim, 6 of 10 tours, seen early under P-203):**
+`RELIABILITY_UPDATE_PR2_INTERIM.md` (script `reliability_update.py`, output
+`results/reliability_update_pr2_interim_2026-12-19.json`, 7 tests in `test_d49_reliability_update.py`) updates the G6
+reliability figures. Per-op failures (G4 criteria, any failure): PR2 3/150 = 2.0 % (CP 95 % 0.41-5.73 %; 1/150
+tour-ending), pooled with D10 9/266 = 3.4 %, D10 6/116 = 5.2 %. Projected full-solve success: 13.7 % (PR2), 3.4 %
+(pooled), 0.5 % (D10). 80 % still needs about 9× fewer failures at the PR2 rate. No decision is changed; read-only,
+no simulation; SHA-256 of the six PR2 inputs unchanged.
 
 ## What exists and how it is tested
 
@@ -55,7 +63,7 @@ change: P202-Q1 G-29 scope, P202-Q2 an unrecoverable re-run operator error, P202
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **424 passed, 1 skipped, 0 xfailed** on 2026-12-19, fourteenth session (395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **431 passed, 1 skipped, 0 xfailed** on 2026-12-19, fifteenth session (424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
