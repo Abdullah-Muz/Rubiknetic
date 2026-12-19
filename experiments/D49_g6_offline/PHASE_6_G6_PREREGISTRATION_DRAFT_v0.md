@@ -41,10 +41,10 @@ D49 README, D48 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` ("D4
    the solved home assembly and the registered scramble X is applied logically. A G6 solve is therefore physically a
    long G4-style tour of X's solution from home (`INFERENCE`, outline lines 80-81). The mandatory wording of §3.5 is
    part of every result.
-5. **Full-solve plans with the G4 round-2 edge set are long** (`DEV`, D49 README lines 196-201): 88-108 ops incl. t0,
+5. **Full-solve plans with the G4 round-2 edge set are long** (`DEV`, D49 README lines 225-230): 88-108 ops incl. t0,
    mean 100.2, for five uniform random states (draws 880020-880024); a 10-move short scramble needs 46-55 ops, mean
-   49.0 (`DEV`, README line 424, S0 draws 938000-938009).
-6. **Solver time-outs make some solutions non-reproducible** (`DEV`, README line 193): 13/40 uniform random states
+   49.0 (`DEV`, README line 453, S0 draws 938000-938009).
+6. **Solver time-outs make some solutions non-reproducible** (`DEV`, README line 222): 13/40 uniform random states
    involved a timed-out ladder attempt; the recorded solution is authoritative for those draws (§3.3).
 7. **`ASSUMPTION`s carried from G2/G4** (G4 draft §0 item 6) all apply: M7 clearance and magnet law, pad friction and
    compliance, F/T sensor model and noise, Menagerie joint parameters, collision geometry at the fingertip boxes.
@@ -156,8 +156,8 @@ C6/C7 wait for sign-off. `FACT` (`g6_exec.py` README §11.2): with today's code 
 
 | Stage | Scramble X | Solver policy | Expected ops (`DEV`) | Wall per solve, one process (`INFERENCE`) |
 |---|---|---|---|---|
-| **S — short scramble** (stepping stone; never reported as a "random cube") | `random_scramble(L_s, draw)`, L_s = ⟦PH-1: 10 proposed (8 for more margin; not 12, outline line 125)⟧ | target = L_s, max length 30, phase-1 bound ≥ max(12, L_s), attempts 120 s then 600 s (`stage_solve.py:90-96`) | 46-55, mean 49.0 (README line 424) | 2.97-3.46 h quiet / 4.36-5.08 h busy (README line 427) |
-| **R — random state** (G6 items 4-5) | `uniform_random_state(draw)` (D49 sampler) | target 20, max 30, ladder (12, 30 s) → (13, 60 s) → (14, 120 s) (`stage_solve.py:104-106`) | 88-108, mean 100.2 (README line 199) | 6.4 h quiet / 9.4 h busy at ≈ 98 ops (D48 line 78) |
+| **S — short scramble** (stepping stone; never reported as a "random cube") | `random_scramble(L_s, draw)`, L_s = ⟦PH-1: 10 proposed (8 for more margin; not 12, outline line 125)⟧ | target = L_s, max length 30, phase-1 bound ≥ max(12, L_s), attempts 120 s then 600 s (`stage_solve.py:90-96`) | 46-55, mean 49.0 (README line 453) | 2.97-3.46 h quiet / 4.36-5.08 h busy (README line 456) |
+| **R — random state** (G6 items 4-5) | `uniform_random_state(draw)` (D49 sampler) | target 20, max 30, ladder (12, 30 s) → (13, 60 s) → (14, 120 s) (`stage_solve.py:104-106`) | 88-108, mean 100.2 (README line 228) | 6.4 h quiet / 9.4 h busy at ≈ 98 ops (D48 line 78) |
 
 `INFERENCE` (outline lines 71-73): at D10 case B/C per-op rates a 10-move solve is 1.5-3.5× likelier to succeed than a
 20-move one (D48 §3.3), and it exercises every G6 component at about half the machine time.
@@ -212,7 +212,7 @@ scored rule (P-187 #12 a). Roles as G4: only arm A holds for a turn, only arm B 
 logical state X * P and returns `COLOUR_SOLVED`, `NOT_COLOUR_SOLVED`, `START_NOT_HOME`, `NOT_CHECKABLE` or
 `PATHS_DISAGREE` from three separately written paths (cubie model, `cube_solve.facelets`, geometric sticker model);
 `PATHS_DISAGREE` fails the solve (`g6_verdict.py:350`). On the D10 records read as solves of X = S⁻¹ it reproduces
-2/6 colour-solved (README line 396-399).
+2/6 colour-solved (README line 425-428).
 
 **Mandatory wording in every G6 report, figure caption, abstract and claim** (`recolour.py:41-63`
 `REPORT_WORDING`, reproduced verbatim):
@@ -317,7 +317,7 @@ D48 §1.5): 30 stage-R solves ≈ 8.0 / 11.8 machine-days at c = 1 (quiet / busy
 
 | Item | Value | Source / label |
 |---|---|---|
-| Compile per plan, one core | stage S 18-29 CPU-min; stage R 40-53 CPU-min at 98 ops | README line 425 (`INFERENCE`); D48 line 81 |
+| Compile per plan, one core | stage S 18-29 CPU-min; stage R 40-53 CPU-min at 98 ops | README line 454 (`INFERENCE`); D48 line 81 |
 | S1 compile cap | ⟦PH-7: ≤ 9 CPU-h proposed⟧ | outline line 171; brief G-11 |
 | S3 cap | ⟦PH-7: ≤ 60 machine-h proposed⟧ | outline line 172 |
 | Registered block cap `compute_cap_h` | ⟦PH-7: from N and c after S3; for N_R = 30 at c = 1 about 200-280 h + 20-26 CPU-h compile⟧ | outline lines 172-173 |
@@ -325,7 +325,7 @@ D48 §1.5): 30 stage-R solves ≈ 8.0 / 11.8 machine-days at c = 1 (quiet / busy
 | Per-solve wall cap `per_solve_wall_cap_h` | ⟦PH-16: value; flag-only proposed for S2-S3; watchdog decided before the block⟧ | outline Q-18 |
 | Parallelism c | ⟦PH-8: c = 1 until the C13 probe reports (README §12)⟧ | brief G-10 |
 | Memory gate `min_free_mem_gb` | ⟦PH-9⟧; per-trial threshold = max(`min_free_mem_gb`, D48 peak-RSS estimate + in-flight growth + 2.0 GB floor) | `FACT`, code `g6_exec.py:26-27`, `g6_runner.py:61` (`MEM_FLOOR_GB = 2.0`, P-193 floor) |
-| Peak RSS per tour | stage S 0.75-1.03 GiB (`INFERENCE`, README line 428); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB | D48 line 79 |
+| Peak RSS per tour | stage S 0.75-1.03 GiB (`INFERENCE`, README line 457); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB | D48 line 79 |
 
 ## 7. Run integrity (`PROPOSAL`; as G4 draft §7 unless stated)
 
@@ -373,7 +373,7 @@ a stage-R solve this costs ≈ 2 × 6.4-9.4 h (`INFERENCE`).
 ### 7.7 No hidden reset (evidence)
 
 Edit and model audits per record (G4 §5.1); magnet step counting; `hidden_reset` (one H0, monotonic times, magnet
-counters; `g6_verdict.py:171`), which `FACT` (README line 64-65) cannot detect a reset that rewinds and replays
+counters; `g6_verdict.py:171`), which `FACT` (README line 93-94) cannot detect a reset that rewinds and replays
 bit-identically — §7.6's re-run and the G4 controller-blindness / `indep_check.py` evidence at the frozen code cover
 that gap only partially (stated as a limitation).
 
@@ -456,11 +456,11 @@ apply to the executor as signed off.
 1. **Line drift in sources** (`FACT`): the G6 draft cites `seq_tour.py:88` for `RETRY_MAX_TOUR`
    (`PHASE_6_G6_PLAN_DRAFT.md:45`); at `da155ab` it is `seq_tour.py:121`. The freeze must cite lines at the frozen
    commit.
-2. **"Short scrambles solve in ≤ L_s moves" holds only with target = L_s** (`FACT`, README finding 1, lines 73-77);
+2. **"Short scrambles solve in ≤ L_s moves" holds only with target = L_s** (`FACT`, README finding 1, lines 102-106);
    D48 line 258 assumed it at target 20.
 3. **The G4 failure table maps stops to `OTHER`** (README finding 3) — addressed by §5.3, not by a frozen edit.
 4. **Used-draw list of the G6 draft was incomplete** (README finding 4) — replaced by the registry (§3.4).
-5. **`hidden_reset` cannot see a bit-identical rewind** (README line 64) — limitation (§12).
+5. **`hidden_reset` cannot see a bit-identical rewind** (README line 93) — limitation (§12).
 6. **The S1 launcher's R2 checks only that the named row exists and mentions G6**, not that it approves exactly S1
    (README §16.3).
 

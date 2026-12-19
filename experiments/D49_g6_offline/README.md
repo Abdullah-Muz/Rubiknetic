@@ -9,6 +9,35 @@ opened. Every number about G6 below is an estimate unless marked `FACT`.
 **Labels:** `FACT` = code read / test result / committed record (source given); `INFERENCE` = reading or arithmetic
 done here; `ASSUMPTION` = taken as true, not checked; `PROPOSAL` = for the user to decide.
 
+## Contents
+
+Start with **`STATUS.md`** (one page: what exists, how it is tested, what is untested against real simulation, what
+runs after PR2 / after G4 sign-off). Sections 1-9 are the first session (test counts there are historical; the
+current count is in `STATUS.md`).
+
+| § | Topic | Main files |
+|---|---|---|
+| 1 | What exists (first session) | `src/rubiknetic/g6/`, `g6_pipeline.py`, `g6_verdict.py`, `g6_runner.py` |
+| 2 | How to run | — |
+| 3 | Key results (D10 cross-check, planner reproduction, budget constants) | tests |
+| 4 | What each component does not do (first session) | — |
+| 5 | Findings 1-5 for the user | — |
+| 6 | Decisions (superseded by `G6_DECISION_BRIEF_DRAFT.md`) | — |
+| 7 | Full-solve plan probe (D10 edge set) | — |
+| 8 | Frozen-file changes needed later (C6, C7) | — |
+| 9 | Files (first session) | — |
+| 10 | Compile driver, stage solver, round-2 plan length, findings 3-4 | `g6_compile.py`, `stage_solve.py`, `solver_length_probe.py` |
+| 11 | C4 runner execution path; C6 seed guard; C7 retry budget | `g6_exec.py`, `g6_fake_executor.py` |
+| 12 | C13 throughput probe (prepared, not run) | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` |
+| 13 | C9 in-tour checkpoint (design note only) | `C9_CHECKPOINT_DESIGN.md` |
+| 14 | Tests after the third session | — |
+| 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
+| 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
+| 17 | G6 pre-registration draft v0 (not in force) | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` |
+
+Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-21),
+`STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
+
 ## 1. What exists
 
 | Component | Files | What it does (`FACT`: tested) |

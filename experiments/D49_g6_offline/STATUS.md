@@ -1,0 +1,58 @@
+# D49 G6 offline tooling — STATUS (2026-12-19; UNSCORED; DRAFT)
+
+Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
+line 292); G4 authorised for design and unscored pilots, **not signed off** (line 290); PR2 running, no PR2 result
+used. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
+brackets below).
+
+## What exists and how it is tested
+
+| Component | Files | Tested how (`FACT`) |
+|---|---|---|
+| Cube helpers, uniform sampler, recolouring model | `src/rubiknetic/g6/cube.py` | unit tests; two cube models + two independent sticker-paint builds agree (§1) |
+| Exact intervals | `src/rubiknetic/g6/stats.py` | against bisection and G4 `criteria.cp_upper` (§1) |
+| Scramble → solve → plan specs (C2) | `g6_pipeline.py`, `src/rubiknetic/g6/stage_solve.py` | re-plans the six D10 plans identically; stage solver on 290 symbolic draws, every solution verified in both models (§3, §10.2) |
+| Compile driver (S1) | `g6_compile.py` | **fake compiler only**: byte-identical to the 12 committed PR2 plan files with their recorded compile output; `--dry-run` (planner only) end to end (§10.1) |
+| S1 launcher | `s1_compile.sh` | **fake compile command only**: 34 tests, every refusal (§16) |
+| Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2) |
+| Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
+| Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
+| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 13 tests; inventory found no unregistered use; 34000-34999 block check clean (§15.1) |
+| C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only (§12) |
+| S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
+| Documents | outline, decision brief G-1..G-21, pre-registration draft v0, C9 design, storage policy | wording test for the draft v0 (§17) |
+
+**Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **164 passed, 1 skipped** (the skip is the opt-in slow
+test, `RUBIKNETIC_SLOW=1`), about 4 min in WSL.
+
+## Untested against real simulation (needs MuJoCo; nothing here has run it)
+
+- A real compile of any G6 plan (time per op, failure rate, whether `MAX_EXPANSIONS = 400` suffices at 50-100 ops,
+  peak RSS, the fork pool with the real `compile.py`) — `g6_compile.py`'s `run_compile` real path, `s1_compile.sh`.
+- `g6_exec.py`'s real adapter `SeqTourG6Executor`, artifact hashing, `environment()`, real record contents and sizes
+  at solve length, a real out-of-memory kill, the per-solve wall cap inside a tour.
+- Every G6 time, memory and disk figure (extrapolated from six-move D10 tours, D48 model).
+- The C13 probe (never run); C9 (design only).
+
+## What may run after PR2 ends (each needs the user's approval; `PROPOSAL`)
+
+1. **S1 compile** of the 10 S0 specs: `bash experiments/D49_g6_offline/s1_compile.sh --approval P-NNN
+   --confirm-compile <OUTDIR>` (refuses before `PILOT_DONE` exists, while any G4 job runs, on a dirty tree, without a
+   G6 approval row); ≈ 3.2-4.3 CPU-h, 1.3-1.7 h wall on 3 workers (`INFERENCE`). Re-plan and re-pin the specs first if
+   the PR2 RCA changes the compiler. Decision brief G-12.
+2. **C13 throughput probe** on one approved machine-day after the PR2 report (§12; brief G-10).
+
+## What runs only after G4 sign-off
+
+1. C6 seed-guard and C7 retry-budget routes applied (brief G-9); then `REAL_EXECUTION_ENABLED` may be enabled for
+   G6 preparation runs.
+2. S2 partial solve (seq_tour command line, dev seed), S3a stage-S and S3b stage-R first solves, the multi-solve pilot
+   (brief G-13..G-15).
+3. Decisions PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2, reviews, DECISION_LOG row, freeze
+   (`G6_FROZEN`), then the registered block.
+
+## Not done / not claimed
+
+No seed block, threshold, cap or stage is registered; nothing here is a validated result; no frozen path, main-tree
+file, decision-log row, master-spec or validation-plan text was changed.
