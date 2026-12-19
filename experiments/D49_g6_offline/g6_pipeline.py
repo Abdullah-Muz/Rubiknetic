@@ -46,27 +46,16 @@ from rubiknetic.g6.cube import (Recolouring, cubie_from_record, geometric_from_r
 SPEC_SCHEMA = "d49-g6-plan-spec-v1"
 KINDS = ("random_moves", "uniform_state", "inverse_of_g4_draw")   # the last one only for D10 fixtures (tests)
 
-# Offline draw ranges already used (FACT where a source is given; the list is what D49 found, not a complete search).
-# A G6 draw rule must avoid them (D48 C2; G6 draft §10). Inclusive ranges. G6_PREREG_OUTLINE_DRAFT.md §8 has the full
-# table (simulation seeds and draws) with its search method.
-KNOWN_USED_DRAW_RANGES = (
-    (10000, 10999, "M5 random_scramble(20, trial seed) (E5_scored_m5/run.py:110)"),
-    (17000, 17999, "M6 random_scramble(20, trial seed) (E6_scored_m6/analyze.py:249)"),
-    (29800, 29809, "D27 / D47 colour-reader scrambles random_scramble(25, 29800 + k)"),
-    (178000, 178999, "D28 planner.py feasibility default --seed0 178000 (n = 1000)"),
-    (528100, 528199, "G4 dev seeds 28100-28199 + 500000 (D10 pilot draws 528145-528150)"),
-    (529875, 529899, "G4 dev seeds 29875-29899 + 500000"),
-    (530320, 530339, "G2-era draws near 5303xx (pilot_r2 README seed note)"),
-    (533000, 538999, "G4 scored seeds 33000-33999 + 500000 + 1000 r (r <= 5); D28 coverage draws 533000-533999"),
-    (600000, 602999, "G6 draft §10: solver tests, §5.3 batch, §6 planner draws"),
-    (610000, 610039, "D30 dev pools (gen_pools.py 40 610000)"),
-    (620000, 620039, "D30 held-out pools (gen_pools.py 40 620000)"),
-    (699000, 699004, "G6 draft §10 smoke probes"),
-    (729700, 729779, "D24 physics stream seed + 700000 (seeds 29700-29779; not a scramble draw, listed for safety)"),
-    (829700, 829779, "D24 physics stream seed + 800000 (as above)"),
-    (880000, 880999, "D49 unit tests (this folder; symbolic only)"),
-    (900000, 900399, "G6 draft §10 smoke probes 900000-900004; facelet-test draws (roadmap brief #35)"),
-)
+# Occupied integer ranges a G6 draw must avoid (D48 C2; G6 draft §10). Since 2026-12-19 this is the hand-read
+# registry of the seed / draw audit (``seed_audit.REGISTRY``: used, approved-unused and reserved rows of BOTH spaces,
+# because trial seeds and draws are all numpy ``default_rng(int)`` seeds in one integer namespace). Inclusive ranges.
+# The earlier hand list (16 draw rows) is contained in it; ``seed_audit.py check`` is the full P-196-style check.
+def _known_used() -> tuple:
+    import seed_audit as SA
+    return tuple((e.lo, e.hi, f"{e.space} {e.status}: {e.use} ({e.source})") for e in SA.REGISTRY)
+
+
+KNOWN_USED_DRAW_RANGES = _known_used()
 
 
 def draw_collisions(draws) -> list[str]:

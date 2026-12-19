@@ -1,0 +1,671 @@
+{
+ "label": "UNSCORED DRAFT (D49 seed audit, 2026-12-19): exhaustive token check of two blocks; hits read by hand below",
+ "method": "seed_audit.check_block: every file of the worktree (branch g6-offline-tools, = main da155ab + D49), text < 3 MB by whole-number tokens (hex substrings excluded), file names, registry; every local branch via git ls-tree / cat-file (deduplicated blobs < 3 MB); file names of every other checkout under C:\\dev (31 roots). Excluded everywhere: logs/, experiments/E9_scored_g4/pilot_r2/run/.",
+ "blocks": {
+  "G6": {
+   "block": {
+    "seed_lo": 34000,
+    "seed_hi": 34999,
+    "offset": 700000,
+    "step": 1000,
+    "rmax": 5
+   },
+   "draw_ranges": [
+    [
+     734000,
+     734999
+    ],
+    [
+     735000,
+     735999
+    ],
+    [
+     736000,
+     736999
+    ],
+    [
+     737000,
+     737999
+    ],
+    [
+     738000,
+     738999
+    ],
+    [
+     739000,
+     739999
+    ]
+   ],
+   "registry": [],
+   "files_scanned": 10012,
+   "tree_hits": [
+    {
+     "where": "experiments/G3_env/train/pilot1/episodes.csv:203",
+     "value": 34160,
+     "which": "seed",
+     "text": "train,34160,22355.8,1,200257,U' U2 U2,4.107439772917619,False,-5.9815,150,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/episodes.csv:204",
+     "value": 34240,
+     "which": "seed",
+     "text": "train,34240,22397.4,0,200216,U U U,4.224287895448141,False,-4.3297,195,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/episodes.csv:205",
+     "value": 34240,
+     "which": "seed",
+     "text": "train,34240,22397.4,7,200247,U' U2 U2,3.0167079781950648,False,-7.364,150,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/episodes.csv:206",
+     "value": 34400,
+     "which": "seed",
+     "text": "train,34400,22456.3,3,200243,U U2 U',4.59250330568102,False,-5.206,215,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/sb3_progress.csv:42",
+     "value": 34392,
+     "which": "seed",
+     "text": "16477,34392,0.5739117376506329,2,0.0014928466553101316,0.15832683444023132,-31.423433542251587,164,0.0003,34400"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/sb3_progress.csv:42",
+     "value": 34400,
+     "which": "seed",
+     "text": "16477,34392,0.5739117376506329,2,0.0014928466553101316,0.15832683444023132,-31.423433542251587,164,0.0003,34400"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:203",
+     "value": 34160,
+     "which": "seed",
+     "text": "201,train,34160,22355.8,1,200257,U' U2 U2,4.107439772917619,False,-5.9815,150,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:204",
+     "value": 34240,
+     "which": "seed",
+     "text": "202,train,34240,22397.4,0,200216,U U U,4.224287895448141,False,-4.3297,195,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:205",
+     "value": 34240,
+     "which": "seed",
+     "text": "203,train,34240,22397.4,7,200247,U' U2 U2,3.0167079781950648,False,-7.364,150,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:206",
+     "value": 34400,
+     "which": "seed",
+     "text": "204,train,34400,22456.3,3,200243,U U2 U',4.59250330568102,False,-5.206,215,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:203",
+     "value": 34160,
+     "which": "seed",
+     "text": "202,train,34160,22355.8,50,0.28,0.17474170598814281,0.4166512380904474,-2.663142,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:204",
+     "value": 34240,
+     "which": "seed",
+     "text": "203,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.870358,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:205",
+     "value": 34240,
+     "which": "seed",
+     "text": "204,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.937876,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:206",
+     "value": 34400,
+     "which": "seed",
+     "text": "205,train,34400,22456.3,50,0.26,0.15871527430089563,0.39553157378483916,-2.888096,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac30k/void_starts.csv:18",
+     "value": 34400,
+     "which": "seed",
+     "text": "3,200235,train,34400,22456.3,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/episodes_parsed.csv:203",
+     "value": 34160,
+     "which": "seed",
+     "text": "201,train,34160,22355.8,1,200257,U' U2 U2,4.107439772917619,False,-5.9815,150,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/episodes_parsed.csv:204",
+     "value": 34240,
+     "which": "seed",
+     "text": "202,train,34240,22397.4,0,200216,U U U,4.224287895448141,False,-4.3297,195,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/episodes_parsed.csv:205",
+     "value": 34240,
+     "which": "seed",
+     "text": "203,train,34240,22397.4,7,200247,U' U2 U2,3.0167079781950648,False,-7.364,150,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/episodes_parsed.csv:206",
+     "value": 34400,
+     "which": "seed",
+     "text": "204,train,34400,22456.3,3,200243,U U2 U',4.59250330568102,False,-5.206,215,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/rolling_by_episode.csv:203",
+     "value": 34160,
+     "which": "seed",
+     "text": "202,train,34160,22355.8,50,0.28,0.17474170598814281,0.4166512380904474,-2.663142,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/rolling_by_episode.csv:204",
+     "value": 34240,
+     "which": "seed",
+     "text": "203,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.870358,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/rolling_by_episode.csv:205",
+     "value": 34240,
+     "which": "seed",
+     "text": "204,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.937876,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/rolling_by_episode.csv:206",
+     "value": 34400,
+     "which": "seed",
+     "text": "205,train,34400,22456.3,50,0.26,0.15871527430089563,0.39553157378483916,-2.888096,0.0,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot1/analysis_sac50k/void_starts.csv:18",
+     "value": 34400,
+     "which": "seed",
+     "text": "3,200235,train,34400,22456.3,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:228",
+     "value": 34000,
+     "which": "seed",
+     "text": "train,34000,40423.8,1,200289,U U' U2,3.8083133574584385,True,5.5592,215,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:229",
+     "value": 34240,
+     "which": "seed",
+     "text": "train,34240,40516.2,7,200247,U' U2 U2,3.0167079781950648,True,6.122,235,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:230",
+     "value": 34400,
+     "which": "seed",
+     "text": "train,34400,40571.1,3,200259,U' U' U2,5.499200465376525,True,6.5195,215,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:231",
+     "value": 34920,
+     "which": "seed",
+     "text": "train,34920,40777.0,0,200256,U' U' U',4.702148857682735,False,-3.9993,195,,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:232",
+     "value": 34920,
+     "which": "seed",
+     "text": "train,34920,40777.0,2,200242,U U U,4.635133963237032,,-4.9461,130,move_fail,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/sb3_progress.csv:46",
+     "value": 34000,
+     "which": "seed",
+     "text": "34000,0,15996,33992,0.0003,0.029350680531933904,0.00178868010698352,36701,180,2.0736309736967087,-2.018746852874756"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/sb3_progress.csv:47",
+     "value": 34920,
+     "which": "seed",
+     "text": "34920,0,16456,34912,0.0003,0.034925046376883984,0.0021245118405204266,37054,184,0.12878796458244324,-2.2714695930480957"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/sb3_progress.csv:47",
+     "value": 34912,
+     "which": "seed",
+     "text": "34920,0,16456,34912,0.0003,0.034925046376883984,0.0021245118405204266,37054,184,0.12878796458244324,-2.2714695930480957"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:228",
+     "value": 34000,
+     "which": "seed",
+     "text": "226,train,34000,40423.8,1,200289,U U' U2,3.8083133574584385,True,5.5592,215,,,pass"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:229",
+     "value": 34240,
+     "which": "seed",
+     "text": "227,train,34240,40516.2,7,200247,U' U2 U2,3.0167079781950648,True,6.122,235,,,pass"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:230",
+     "value": 34400,
+     "which": "seed",
+     "text": "228,train,34400,40571.1,3,200259,U' U' U2,5.499200465376525,True,6.5195,215,,,pass"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:231",
+     "value": 34920,
+     "which": "seed",
+     "text": "229,train,34920,40777.0,0,200256,U' U' U',4.702148857682735,False,-3.9993,195,,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:232",
+     "value": 34920,
+     "which": "seed",
+     "text": "230,train,34920,40777.0,2,200242,U U U,4.635133963237032,,-4.9461,130,move_fail,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:228",
+     "value": 34000,
+     "which": "seed",
+     "text": "227,train,34000,40423.8,50,0.46,0.32969652098821567,0.5960112870260735,0.15755199999999994,0.48,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:229",
+     "value": 34240,
+     "which": "seed",
+     "text": "228,train,34240,40516.2,50,0.48,0.3479713519089993,0.6148825520981452,0.3788099999999999,0.46,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:230",
+     "value": 34400,
+     "which": "seed",
+     "text": "229,train,34400,40571.1,50,0.5,0.3664451421899842,0.6335548578100159,0.6172839999999999,0.44,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:231",
+     "value": 34920,
+     "which": "seed",
+     "text": "230,train,34920,40777.0,50,0.5,0.3664451421899842,0.6335548578100159,0.6609639999999999,0.42,0.0,0.0,0.0,0.0,0.0"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:232",
+     "value": 34920,
+     "which": "seed",
+     "text": "231,train,34920,40777.0,50,0.5,0.3664451421899842,0.6335548578100159,0.67173,0.42,0.0,0.0,0.0,0.0,0.0"
+    }
+   ],
+   "self_hits_n": 83,
+   "inventory_overlap": [],
+   "branches": {
+    "n": 32,
+    "unique_blobs": 6199,
+    "hits": [
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:228",
+      "also": 28,
+      "value": 34000,
+      "which": "seed",
+      "text": "227,train,34000,40423.8,50,0.46,0.32969652098821567,0.5960112870260735,0.15755199999999994,0.48,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:229",
+      "also": 28,
+      "value": 34240,
+      "which": "seed",
+      "text": "228,train,34240,40516.2,50,0.48,0.3479713519089993,0.6148825520981452,0.3788099999999999,0.46,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:230",
+      "also": 28,
+      "value": 34400,
+      "which": "seed",
+      "text": "229,train,34400,40571.1,50,0.5,0.3664451421899842,0.6335548578100159,0.6172839999999999,0.44,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:231",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "230,train,34920,40777.0,50,0.5,0.3664451421899842,0.6335548578100159,0.6609639999999999,0.42,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:232",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "231,train,34920,40777.0,50,0.5,0.3664451421899842,0.6335548578100159,0.67173,0.42,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:228",
+      "also": 28,
+      "value": 34000,
+      "which": "seed",
+      "text": "train,34000,40423.8,1,200289,U U' U2,3.8083133574584385,True,5.5592,215,,"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:229",
+      "also": 28,
+      "value": 34240,
+      "which": "seed",
+      "text": "train,34240,40516.2,7,200247,U' U2 U2,3.0167079781950648,True,6.122,235,,"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:230",
+      "also": 28,
+      "value": 34400,
+      "which": "seed",
+      "text": "train,34400,40571.1,3,200259,U' U' U2,5.499200465376525,True,6.5195,215,,"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:231",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "train,34920,40777.0,0,200256,U' U' U',4.702148857682735,False,-3.9993,195,,"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:232",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "train,34920,40777.0,2,200242,U U U,4.635133963237032,,-4.9461,130,move_fail,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/episodes.csv:203",
+      "also": 30,
+      "value": 34160,
+      "which": "seed",
+      "text": "train,34160,22355.8,1,200257,U' U2 U2,4.107439772917619,False,-5.9815,150,,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/episodes.csv:204",
+      "also": 30,
+      "value": 34240,
+      "which": "seed",
+      "text": "train,34240,22397.4,0,200216,U U U,4.224287895448141,False,-4.3297,195,,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/episodes.csv:205",
+      "also": 30,
+      "value": 34240,
+      "which": "seed",
+      "text": "train,34240,22397.4,7,200247,U' U2 U2,3.0167079781950648,False,-7.364,150,,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/episodes.csv:206",
+      "also": 30,
+      "value": 34400,
+      "which": "seed",
+      "text": "train,34400,22456.3,3,200243,U U2 U',4.59250330568102,False,-5.206,215,,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:203",
+      "also": 61,
+      "value": 34160,
+      "which": "seed",
+      "text": "201,train,34160,22355.8,1,200257,U' U2 U2,4.107439772917619,False,-5.9815,150,,,fail"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:204",
+      "also": 61,
+      "value": 34240,
+      "which": "seed",
+      "text": "202,train,34240,22397.4,0,200216,U U U,4.224287895448141,False,-4.3297,195,,,fail"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:205",
+      "also": 61,
+      "value": 34240,
+      "which": "seed",
+      "text": "203,train,34240,22397.4,7,200247,U' U2 U2,3.0167079781950648,False,-7.364,150,,,fail"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/episodes_parsed.csv:206",
+      "also": 61,
+      "value": 34400,
+      "which": "seed",
+      "text": "204,train,34400,22456.3,3,200243,U U2 U',4.59250330568102,False,-5.206,215,,,fail"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/void_starts.csv:18",
+      "also": 61,
+      "value": 34400,
+      "which": "seed",
+      "text": "3,200235,train,34400,22456.3,"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:203",
+      "also": 61,
+      "value": 34160,
+      "which": "seed",
+      "text": "202,train,34160,22355.8,50,0.28,0.17474170598814281,0.4166512380904474,-2.663142,0.0,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:204",
+      "also": 61,
+      "value": 34240,
+      "which": "seed",
+      "text": "203,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.870358,0.0,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:205",
+      "also": 61,
+      "value": 34240,
+      "which": "seed",
+      "text": "204,train,34240,22397.4,50,0.26,0.15871527430089563,0.39553157378483916,-2.937876,0.0,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/analysis_sac30k/rolling_by_episode.csv:206",
+      "also": 61,
+      "value": 34400,
+      "which": "seed",
+      "text": "205,train,34400,22456.3,50,0.26,0.15871527430089563,0.39553157378483916,-2.888096,0.0,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:228",
+      "also": 28,
+      "value": 34000,
+      "which": "seed",
+      "text": "226,train,34000,40423.8,1,200289,U U' U2,3.8083133574584385,True,5.5592,215,,,pass"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:229",
+      "also": 28,
+      "value": 34240,
+      "which": "seed",
+      "text": "227,train,34240,40516.2,7,200247,U' U2 U2,3.0167079781950648,True,6.122,235,,,pass"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:230",
+      "also": 28,
+      "value": 34400,
+      "which": "seed",
+      "text": "228,train,34400,40571.1,3,200259,U' U' U2,5.499200465376525,True,6.5195,215,,,pass"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:231",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "229,train,34920,40777.0,0,200256,U' U' U',4.702148857682735,False,-3.9993,195,,,fail"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:232",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "230,train,34920,40777.0,2,200242,U U U,4.635133963237032,,-4.9461,130,move_fail,,fail"
+     },
+     {
+      "where": "g4-postpilot-prep:docs/DECISION_REGISTER_2026-12-19.md:150",
+      "also": 0,
+      "value": 34000,
+      "which": "seed",
+      "text": "| R-72 | G6 | Seed block and draw rule (Q-8) | seeds 34000-34999, draw = s + 700000 + 1000 r, after a P-196-style audit; \u00a78 as tracked registry | as proposed | "
+     },
+     {
+      "where": "g4-postpilot-prep:docs/DECISION_REGISTER_2026-12-19.md:150",
+      "also": 0,
+      "value": 34999,
+      "which": "seed",
+      "text": "| R-72 | G6 | Seed block and draw rule (Q-8) | seeds 34000-34999, draw = s + 700000 + 1000 r, after a P-196-style audit; \u00a78 as tracked registry | as proposed | "
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/sb3_progress.csv:46",
+      "also": 28,
+      "value": 34000,
+      "which": "seed",
+      "text": "34000,0,15996,33992,0.0003,0.029350680531933904,0.00178868010698352,36701,180,2.0736309736967087,-2.018746852874756"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/sb3_progress.csv:47",
+      "also": 28,
+      "value": 34920,
+      "which": "seed",
+      "text": "34920,0,16456,34912,0.0003,0.034925046376883984,0.0021245118405204266,37054,184,0.12878796458244324,-2.2714695930480957"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/sb3_progress.csv:47",
+      "also": 28,
+      "value": 34912,
+      "which": "seed",
+      "text": "34920,0,16456,34912,0.0003,0.034925046376883984,0.0021245118405204266,37054,184,0.12878796458244324,-2.2714695930480957"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/sb3_progress.csv:42",
+      "also": 30,
+      "value": 34392,
+      "which": "seed",
+      "text": "16477,34392,0.5739117376506329,2,0.0014928466553101316,0.15832683444023132,-31.423433542251587,164,0.0003,34400"
+     },
+     {
+      "where": "g3-pilot2:experiments/G3_env/train/pilot1/sb3_progress.csv:42",
+      "also": 30,
+      "value": 34400,
+      "which": "seed",
+      "text": "16477,34392,0.5739117376506329,2,0.0014928466553101316,0.15832683444023132,-31.423433542251587,164,0.0003,34400"
+     }
+    ],
+    "name_hits": [],
+    "self_hits_n": 14
+   },
+   "other_checkouts_names": {
+    "roots": 31,
+    "files": 293701,
+    "hits": []
+   },
+   "clean_automatic": false,
+   "seconds": 189
+  },
+  "S0": {
+   "block": {
+    "seed_lo": 38000,
+    "seed_hi": 38009,
+    "offset": 900000,
+    "step": 1000,
+    "rmax": 0
+   },
+   "draw_ranges": [
+    [
+     938000,
+     938009
+    ]
+   ],
+   "registry": [
+    {
+     "lo": 38000,
+     "hi": 38009,
+     "space": "seed",
+     "status": "used",
+     "use": "S0 offline planning only: synthetic trial seeds of the D49 S0 dry run (never simulated; never a G6 trial seed)",
+     "source": "D49 s0_dryrun/summary.json",
+     "hit_by": "block seeds"
+    },
+    {
+     "lo": 938000,
+     "hi": 938009,
+     "space": "draw",
+     "status": "used",
+     "use": "S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw)",
+     "source": "D49 s0_dryrun/specs",
+     "hit_by": "block draws"
+    }
+   ],
+   "files_scanned": 10012,
+   "tree_hits": [
+    {
+     "where": "experiments/G3_env/train/pilot2/episodes.csv:254",
+     "value": 38000,
+     "which": "seed",
+     "text": "train,38000,41964.4,5,200301,U2 U2 U,3.9148995854129014,,-5.6589,170,move_fail,"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:254",
+     "value": 38000,
+     "which": "seed",
+     "text": "252,train,38000,41964.4,5,200301,U2 U2 U,3.9148995854129014,,-5.6589,170,move_fail,,fail"
+    },
+    {
+     "where": "experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:254",
+     "value": 38000,
+     "which": "seed",
+     "text": "253,train,38000,41964.4,50,0.4,0.27608389644428605,0.5381856235914368,-0.657574,0.56,0.0,0.0,0.0,0.0,0.0"
+    }
+   ],
+   "self_hits_n": 280,
+   "inventory_overlap": [],
+   "branches": {
+    "n": 32,
+    "unique_blobs": 6199,
+    "hits": [
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/rolling_by_episode.csv:254",
+      "also": 28,
+      "value": 38000,
+      "which": "seed",
+      "text": "253,train,38000,41964.4,50,0.4,0.27608389644428605,0.5381856235914368,-0.657574,0.56,0.0,0.0,0.0,0.0,0.0"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/episodes.csv:254",
+      "also": 28,
+      "value": 38000,
+      "which": "seed",
+      "text": "train,38000,41964.4,5,200301,U2 U2 U,3.9148995854129014,,-5.6589,170,move_fail,"
+     },
+     {
+      "where": "g4-a7d-c2c:experiments/G3_env/train/pilot2/analysis_final/episodes_parsed.csv:254",
+      "also": 28,
+      "value": 38000,
+      "which": "seed",
+      "text": "252,train,38000,41964.4,5,200301,U2 U2 U,3.9148995854129014,,-5.6589,170,move_fail,,fail"
+     }
+    ],
+    "name_hits": [],
+    "self_hits_n": 0
+   },
+   "other_checkouts_names": {
+    "roots": 31,
+    "files": 293701,
+    "hits": []
+   },
+   "clean_automatic": false,
+   "seconds": 211
+  }
+ },
+ "date": "2026-12-19",
+ "hand_read": {
+  "G6": {
+   "verdict": "NO USE FOUND (FACT after reading every hit): trial seeds 34000-34999 and draws 734000-739999 are free in the worktree, every local branch (32) and the file names of every other checkout (31 roots, 293,701 files)",
+   "hits_explained": [
+    "experiments/G3_env/train/pilot1|pilot2/{episodes.csv, analysis_*/episodes_parsed.csv, rolling_by_episode.csv, void_starts.csv, sb3_progress.csv}: the values are the 'timesteps' column (headers 'phase,timesteps,wall_s,env,seed,...', 'env,seed,phase,timesteps,...', 'time/total_timesteps,...'); the seeds in those rows are 2002xx-2003xx (G3 pilot_train block). Same files on branches g3-pilot2 and g4-a7d-c2c.",
+    "branch g4-postpilot-prep: docs/DECISION_REGISTER_2026-12-19.md:150 (R-72) quotes the D49 proposal 'seeds 34000-34999, draw = s + 700000 + 1000 r' (a proposal, not a use)",
+    "experiments/D49_g6_offline/* (83 tree + 14 branch self hits): the D49 outline / README / tests proposing or testing the block"
+   ],
+   "first_run_hits_before_token_fix": "105 tree + 99 branch hits on 2026-12-19 before hex substrings were excluded (SHA-256 fragments in LEDGER / MANIFEST / record files); see seed_audit.BLOCK_TOKEN"
+  },
+  "S0": {
+   "verdict": "the only registry rows hit are the S0 rows themselves (added for this dry run); other hits: G3 pilot2 'timesteps' value 38000 (not a seed)",
+   "hits_explained": [
+    "experiments/G3_env/train/pilot2/{episodes.csv, analysis_final/*.csv}: timesteps 38000"
+   ]
+  }
+ }
+}

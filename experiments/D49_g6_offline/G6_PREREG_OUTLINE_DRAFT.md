@@ -221,73 +221,119 @@ retention (Q-12).
 
 Any controller-path edit before the G4 freeze voids PR2 as pilot of record (P-199 (2)); so C6/C7 wait for sign-off.
 
-## 8. Seeds (D49 finding 4)
+## 8. Seeds (D49 finding 4; replaced 2026-12-19 by the seed / draw audit)
 
-The G6 draft's used-draw list (`PHASE_6_G6_PLAN_DRAFT.md:266-273`) misses D30's 610000-610039 / 620000-620039 and
-others. Method of the table below (`FACT`): regex scan of every `DECISION_LOG.md` row for numeric ranges next to
-"seed / draw / range / block / bank / held"; scan of `experiments/**/*.md` for six-digit ranges; scan of `*.py` for
-seed constants (`SEED*`, `seed0`, `SEEDS_OK`, `DRAW_OFFSET`) and `random_scramble(..., <literal>)`; the G3
-pre-registration seed table; the G5 D47 worktree. **Not a guarantee of completeness**: a recorded freeze-time audit
-as for PR2 (P-196: names, contents, all branches, plans, manifests) is required before any G6 block is registered.
+**Source of truth (`FACT`, code):** `seed_audit.REGISTRY` in `seed_audit.py` (D49 backlog 1); `g6_pipeline.KNOWN_USED_DRAW_RANGES`
+is now derived from it, so the runner dry run and the plan specs warn / refuse on exactly these rows. The tables
+below are rendered from it. Method (`FACT`; reproduces the P-196 audit, `pilot_r2/README.md` "Seed audit", as a tool):
+`seed_audit.py inventory` walks the worktree (9,996 files; 5,911 text files < 3 MB read; 82 larger files and 4,003
+binary files by name only; `logs/` and `pilot_r2/run/` never entered) and extracts every seed / draw mention with
+file:line (plan file names `seq_<draw>.json`, record names `*_s<seed>.*` / `trace_<seed>_*` / `ep_<seed>.json`, JSON
+seed / draw keys and `tid` strings, LEDGER / STARTS lines, keyword-line ranges in text and code, DECISION_LOG rows,
+draw offsets); every record / plan / trial-list / manifest hit outside the registry is listed as UNREGISTERED (**none
+left**, after adding D7 4300-4499, D8 5100-5299, the G1-era blanket 10000-21003, E5 smoke, D16, G2-B1c 31000-31999,
+the G2-4 +500000 streams and the G3 blocks from the G3 pre-registration). Generated report:
+`results/seed_audit_inventory_2026-12-19.md`. PR2 counts as used from its committed `trials.json` only.
 
-### 8.1 Simulation / trial seeds (physics starts)
+**Shared integer namespace (`FACT`, code; `INFERENCE` for the consequence):** trial seeds and scramble draws are both
+`numpy.random.default_rng(int)` seeds (`cube_logic/scramble.py:17`, `g6/cube.py:44`, `E8_scored_g2/trials.py:55,62`,
+`D24 stress_map.py:38`), so a G6 draw must avoid used *seeds* as well as used *draws*, and vice versa; the checks
+compare every number against both columns. The G4 executor's own generators use list entropy
+(`default_rng([seed, 2602])`, D26 `handoff.py:294`) and cannot collide with an integer seed.
 
-| Range | Use | Source |
-|---|---|---|
-| 1000-1999, 2000-2999, 3000-3999 | G1 M1-M2 scored / pilot | `cube_physics/scored.py`, `scored_m2.py`; P-17 |
-| 1400-1419 | G1 | P-33 |
-| 6000-6999 | G1 M4 (scored 6000-6655, bases 6550, 6640) | `E4_scored_m4/run.py:81-99`; P-23, P-32, P-37 |
-| 7000-7999, 8000-8655, 9000-9655, 9800-9803 | G1 rehearsals / M4-M5 dev | P-24-P-30 |
-| 10000-10999 | G1 M5 (scored; base 11000 outside) | `E5_scored_m5/run.py:84-96`; P-31, P-34, P-53, P-68 |
-| 14000-14019 | G1 | P-54, P-55 |
-| 16000-16999 | G1 ER7 / ER9 (incl. 16700-16739, 16900-16999) | `ER7.../er7_run.py:66`, `ER9.../er9g_run.py:92`; P-61-P-74 |
-| 17000-17999 | G1 M6 (scored), M7 17700-17739 | `E6_scored_m6/run.py:111`; P-66-P-92 |
-| 18000-18099 | G1 M7 | `E7_scored_m7/run.py:125`; P-86 |
-| 19000-19655 | G1 D15 / M7 | `D15_rounded_edges/r4_run.py:30`; P-86 |
-| 28100-28150 | G4 development: D26 steps 1-3, 3c, fault dev, fault pilot, D10 pilot | P-174-P-193; pilot_r2 README seed audit |
-| 28151-28162 | G4 PR2 (28151-28160 run; 28161-28162 compiled, unused) | P-196, P-199 |
-| 28163-28199 | inside `SEEDS_OK`, unused as of P-196 | P-196 |
-| 29000-29999 | G2 smoke / pilot range (29100-29104, 29200-29263, 29300-29353, 29400-29453, 29500-29699) | `E8_scored_g2/run.py:48`; P-116-P-131 |
-| 29454+, 29700-29779 | D24 B0 stress map | `D24_b0_stress_map/stress_map.py:33,73` |
-| 29800-29809 | D27 / D47 colour-reader scrambles (G5 development) | `D27_colour_reader/selftest.py:34`; G5 outline Q-L |
-| 29810-29899 | G4 handoff development (D26, D45); 29875-29899 all used | P-168-P-173, P-180 |
-| 29900-29999 | G3 unit tests (29900-29902 P-153) | G3 prereg §3.3 |
-| 30000-30999 | G2 scored | `E8_scored_g2/run.py:47`; P-116, P-141 |
-| 33000-33999 | G4 scored block (33000-33019, 33500-33509 named in P-187) | `criteria.py:129`; P-183, P-188 |
-| 40000-43999, 44000-49999 | G3 evaluation banks V/H/N/neg/OOD; reserve | G3 prereg §3.3; P-159-P-166 |
-| 50000-50999 | G3 development pilots | G3 prereg; P-150-P-166 |
-| 100000-189999, 190000-190999, 200000-209999 | G3 scored training, prefill, pilot training | G3 prereg §3.3 |
+Status: **used** = a record, plan, trial list or committed offline result uses it; **approved-unused** = a
+DECISION_LOG approval names it for a use that has not happened (or will not for these numbers); **reserved** = named
+by a guard, pre-registration, draft or test without an approval to use it.
 
-### 8.2 Offline symbolic scramble draws (`random_scramble` / sampler seeds; no physics)
+### 8.1 Simulation / trial seeds
 
-| Range | Use | Source |
-|---|---|---|
-| 10000-10999, 17000-17999 | M5/M6 `random_scramble(20, trial seed)` (trial seed = draw) | `E5_scored_m5/run.py:110`, `E6.../analyze.py:249` |
-| 29800-29809 | D27 `random_scramble(25, 29800 + k)` | `D27_colour_reader/selftest.py:34` |
-| 178000-178999 | D28 planner / compile_batch / coverage default `--seed0 178000` | `planner.py:20`, `compile_batch.py:5` |
-| 528100-528199, 529875-529899 | G4 dev draws (seed + 500000); 528145-528150 D10, 528151-528162 PR2 | P-183; pilot_r2 README |
-| 530320-530339 | G2-era draws near 5303xx (pilot_r2 README note) | pilot_r2 README |
-| 533000-538999 | G4 scored draws s + 500000 + 1000 r (r ≤ 5); D28/D29/D30/D35/D39 coverage 533000-533999 | `criteria.py:130-131`; P-183 |
-| 600000-602999 | D29 / G6 draft: solver tests 600000-600099, 600700-600999; §5.3 601000-601099; §6 602000-602049 | G6 draft §10 |
-| 610000-610039 | D30 dev pools (also D34 610000-610009, D35, D37) | `D30_g6_edge_value/README.md:73` |
-| 620000-620039 | D30 held-out pools (also D35, D37) | `D30_g6_edge_value/README.md:74` |
-| 699000-699004, 900000-900004 | G6 draft smoke probes | G6 draft §10 |
-| 900000-900399 | facelet-test draws | `docs/ROADMAP_DECISION_BRIEF_2026-12-10.md` #35 |
-| 729700-729779, 829700-829779 | D24 stream seeds + 700000 / + 800000 (not scramble draws; listed for safety) | D49 `KNOWN_USED_DRAW_RANGES` |
-| 880000-880999 | D49 unit tests and probes (880100-880439 solver probe; 880700-880834 stage tests) | this folder |
+| Range | Status | Use | Source |
+|---|---|---|---|
+| 1000-3999 | used | G1 M1-M2 scored / pilot (E1, E2; 1400-1419 P-33) | cube_physics/scored.py; P-17, P-33 |
+| 4300-4499 | used | D7 touch-up records (s4302, s4401) | D7_touchup/results; D7_touchup/run_touchup.py:136 |
+| 5100-5299 | used | D8 stage-1 alignment runs (5100-5232) | D8_alignment/d8_1b_stage1.py:19,80; D8_alignment/results/stage1* |
+| 6000-6999 | used | G1 M4 (scored 6000-6655; bases 6550, 6640) | E4_scored_m4/run.py; P-23, P-32, P-37 |
+| 7000-9999 | used | G1 rehearsals / M4-M5 dev (7000-7999, 8000-8655, 9000-9655, 9800-9803) | P-24..P-30 |
+| 10000-10999 | used | G1 M5 scored (trial seed = random_scramble draw) | E5_scored_m5/run.py; P-31, P-34, P-53 |
+| 10000-21003 | used | G1-era start seeds (blanket used range; incl. E5 smoke 11000-11007 / 11051-11060, D16 21000-21003) | PHASE_3_G3_PREREGISTRATION.md:519; PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md; E5 smoke MANIFEST.json |
+| 14000-14019 | used | G1 | P-54, P-55 |
+| 16000-16999 | used | G1 ER7 / ER9 | ER7 er7_run.py; ER9 er9g_run.py; P-61..P-74 |
+| 17000-17999 | used | G1 M6 scored; M7 17700-17739 | E6_scored_m6/run.py; P-66..P-92 |
+| 18000-18099 | used | G1 M7 | E7_scored_m7/run.py; P-86 |
+| 19000-19655 | used | G1 D15 / M7 | D15_rounded_edges/r4_run.py; P-86 |
+| 28100-28150 | used | G4 development: D26 steps 1-3, 3c, faults, fault pilot, D10 pilot | P-174..P-193; pilot_r2 README seed audit |
+| 28151-28160 | used | G4 round-2 pilot PR2 (committed trials.json; running) | P-196, P-199, P-200; pilot_r2/trials.json |
+| 28161-28162 | approved-unused | PR2 E_z top-up seeds: compiled, not added (21 E_z >= 15) | P-196; pilot_r2 README |
+| 28163-28199 | approved-unused | inside SEEDS_OK; P-196 fresh range approved for the PR2 pilot only | P-196; seq_tour.py SEEDS_OK |
+| 29000-29999 | used | G2 smoke/pilot 29100-29699; D24 29454+, 29700-29779; D27 29800-29809; G4 handoff dev 29810-29899; G3 unit tests 29900-29999 | E8_scored_g2/run.py; D24 stress_map.py; P-116..P-180 |
+| 30000-30999 | used | G2 scored | E8_scored_g2/run.py; P-116, P-141 |
+| 31000-31999 | reserved | G2-B1c scored battery 31000-31709 (draft; G3 closed neutral P-166) | PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md:45,212 |
+| 33000-33999 | approved-unused | G4 scored block (clean 33000-33019, faults 33500-33509) | criteria.py SCORED_SEED_RANGE; P-183 D3, P-187 #12 |
+| 38000-38009 | used | S0 offline planning only: synthetic trial seeds of the D49 S0 dry run (never simulated; never a G6 trial seed) | D49 s0_dryrun/summary.json |
+| 40000-49999 | reserved | G3 evaluation banks V/H/N/neg/OOD and reserve | G3 prereg §3.3; P-159..P-166 |
+| 50000-50999 | used | G3 development pilots (ep_5xxxx) | G3 prereg; P-150..P-166 |
+| 100000-189999 | reserved | G3 scored training starts (pre-screened once, P-151) | PHASE_3_G3_PREREGISTRATION.md §3.3; P-151 |
+| 190000-190999 | reserved | G3 B0 prefill | PHASE_3_G3_PREREGISTRATION.md §3.3 |
+| 200000-209999 | reserved | G3 pilot training starts (SEED_BLOCKS pilot_train; pilot branches not inspected) | PHASE_3_G3_PREREGISTRATION.md §3.3; P-151 |
+| 428145-428150 | reserved | D49 fake-executor test seeds (D10 seeds + 400000; never simulated) | test_d49_exec.py:21 |
 
-### 8.3 Collision rule and candidate block (`PROPOSAL`, Q-8)
+### 8.2 Offline draws and derived streams
 
-- A G6 draw rule `draw = trial seed + offset + 1000 r` must map the whole G6 trial block, with r ≤ 5, outside every
-  range of 8.2, and its trial seeds must lie outside 8.1. G4's +500000 maps 100000-102049 into D29's 600000+ draws,
-  inside G3's training range (D29 seed note); D30's 610000+/620000+ are images of G3 training seeds 110000-110039 /
-  120000-120039 under the same rule (D30 README §4).
-- Candidate (`PROPOSAL`; D49 text search finds no use): **trial seeds 34000-34999**, draw = seed + **700000** + 1000 r
-  → draws 734000-739999 (r ≤ 5), clear of 729700-729779. Sub-blocks: 34000-34099 development and S1-S3, 34100-34199
-  unscored pilot, 34200-34999 scored (sizes after S3). The block needs the same recorded audit as P-196 before use, and
-  C6 (seed guard) after G4 sign-off.
-- `g6_pipeline.KNOWN_USED_DRAW_RANGES` and `g6_runner` dry-run already refuse (scored) or warn (smoke) on a draw in a
-  listed range; the table above should replace that list when approved.
+| Range | Status | Use | Source |
+|---|---|---|---|
+| 10000-10999 | used | M5 random_scramble(20, trial seed) | E5_scored_m5/run.py |
+| 17000-17999 | used | M6 random_scramble(20, trial seed) | E6_scored_m6/analyze.py |
+| 29800-29809 | used | D27 random_scramble(25, 29800 + k) | D27_colour_reader/selftest.py |
+| 178000-178999 | used | D28 planner / compile_batch / coverage default --seed0 178000 | planner.py; compile_batch.py |
+| 528100-528150 | used | G4 dev draws (seed + 500000); D10 528145-528150 | P-183; pilot_r2 README |
+| 528151-528162 | used | PR2 plans (528161-528162 compiled, unused) | P-196; results/compiled/pilot_r2 |
+| 528163-528199 | approved-unused | images of the P-196 seeds 28163-28199 | P-196 |
+| 529000-530999 | used | G2-4 random-sequence streams default_rng(seed + 500000) of G2 seeds 29000-30999 | E8_scored_g2/trials.py:62; PHASE_3_G3_PREREGISTRATION.md:525 |
+| 529100-529150 | reserved | r = 1 images of G4 dev seeds (fault-smoke replacement 529139) | E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py:186 |
+| 529151-529199 | approved-unused | r = 1 images of the P-196 seeds | P-196 |
+| 529875-529899 | used | G4 dev seeds 29875-29899 + 500000 | P-183 |
+| 530000-530999 | used | G2-era draws near 5303xx (530320-530339); r = 2 images of 28xxx | pilot_r2 README |
+| 531000-531999 | reserved | G2-B1c +500000 streams (531320-531339) | PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md:212 |
+| 533000-538999 | approved-unused | G4 scored draws s + 500000 + 1000 r (r <= 5); 533000-533999 also D28-D39 coverage (used offline) | criteria.py; P-183 |
+| 600000-602999 | used | D29 / G6 draft solver tests, batches, planner draws | PHASE_6_G6_PLAN_DRAFT.md §10 |
+| 610000-610039 | used | D30 dev pools (also D34, D35, D37) | D30_g6_edge_value/README.md |
+| 620000-620039 | used | D30 held-out pools (also D35, D37) | D30_g6_edge_value/README.md |
+| 699000-699004 | used | G6 draft smoke probes | PHASE_6_G6_PLAN_DRAFT.md §10 |
+| 729700-729779 | used | D24 physics stream default_rng(seed + 700000), seeds 29700-29779 | D24_b0_stress_map/stress_map.py:38 |
+| 829700-829779 | used | D24 physics stream default_rng(s + 800000) | D24_b0_stress_map/stress_map.py:57,87 |
+| 880000-880999 | used | D49 unit tests and probes (symbolic only) | D49 README |
+| 900000-900399 | used | G6 draft smoke probes; facelet-test draws | G6 draft §10; ROADMAP brief #35 |
+| 938000-938009 | used | S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) | D49 s0_dryrun/specs |
+
+### 8.3 Free blocks and the G6 proposal (`PROPOSAL`, Q-8 / Q-16; decision brief G-7)
+
+- `seed_audit.py free` (`FACT`, 2026-12-19, window 30000-99999, 1000-wide aligned blocks, draw = s + offset + 1000 r,
+  r ≤ 5): with offset 700000 the free blocks start 34000-39999, 51000-77999 (gaps at 78000), 79000-85999...; the
+  same list holds for offset 400000. 32000-32999 is not free (a text mention), 31000-31999 is the G2-B1c reservation,
+  40000-50999 G3.
+- **Proposed G6 block: trial seeds 34000-34999, draw = seed + 700000 + 1000 r (r ≤ 5) → draws 734000-739999** (the
+  outline's earlier candidate). `seed_audit.py check` (`FACT`, `results/seed_audit_checks_2026-12-19.json`, every
+  hit read by hand): **no use** in the worktree (9,996 files), in any of the 32 local branches (6,199 distinct blobs
+  < 3 MB) or in the file names of the 31 other checkouts under `C:\dev` (293,701 files). The only hits are G3 SAC
+  pilot `timesteps` values (34000, 34160, ...; the seeds in those rows are 2002xx-2003xx) and the D49 proposal text
+  itself (also quoted in `g4-postpilot-prep:docs/DECISION_REGISTER_2026-12-19.md:150`). The draws stay clear of
+  D24's +700000 stream (729700-729779).
+- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 34000-34099 G6
+  development (S2/S3 preparation runs), 34100-34199 unscored multi-solve pilot (decision brief G-15), 34200-34999
+  registered block (N set later). Two separate 1000-blocks with the same offset would collide (seed s, r = 1 has the
+  draw of seed s + 1000, r = 0); a second block needs another offset or a gap of ≥ 6000.
+- **Caveat for the first runs (C6 seed guard):** these seeds are outside `seq_tour.SEEDS_OK`, so they can run only
+  through `seed_guard = "runner_seeds"` (G4 scored-seed path reused; acceptance at G4 sign-off) or after a
+  `SEEDS_OK` change. Options for S2/S3 before that (decision brief §3.2): (i) unused dev seeds **28163-28199** — inside
+  `SEEDS_OK`, but P-196 approved 28151-28199 for the PR2 pilot only, so using them for G6 **needs a new explicit
+  user approval** (DECISION_LOG row); (ii) re-use spent dev seeds (28100-28150) with new G6 plans as development
+  runs (no fresh seed consumed; their outcomes are development data anyway, P-193 (b)); (iii) wait for G4 sign-off
+  and use 34000-34099 through `runner_seeds`.
+- **S0 dry-run block (registered as offline planning only):** synthetic trial seeds 38000-38009, draws 938000-938009
+  (`random_scramble(10, draw)`); nothing simulated; never to be used as G6 trial seeds or draws (README §15.3).
+- Before registration the block needs the recorded freeze-time re-run of `seed_audit.py check` (the P-196 practice)
+  and a DECISION_LOG row; this audit is not a completeness guarantee (`.npz` / `.gz` contents, other machines and
+  files > 3 MB were read by name only).
 
 ## 9. Staged plan (`PROPOSAL`; each stage unscored, small, falsifiable; stop and report on failure)
 
@@ -315,7 +361,7 @@ Before G5 passes, S1-S3 are "G6 preparation" runs with simulator-truth input, la
 | Q-5 | Failure-reason rule (finding 3) | primary = first-failed-op reason with the SAFE_STOP refinement; carry drop = `HANDOFF_FAILURE`/`carry_drop` (or approve a new `CUBE_DROPPED` label); G4-table reason kept as secondary |
 | Q-6 | Pass shape (G6 draft Q11) | H1 existence + H3/H4 zero tolerance + H2 reported k/N with exact intervals; no success-rate threshold in v1 |
 | Q-7 | Compile-failure fallback | next draw r + 1 (listed in `skipped_draws`, outside N), not the next solver alternative |
-| Q-8 | Seed block and draw rule (finding 4) | trial seeds 34000-34999, draw = s + 700000 + 1000 r, after a P-196-style audit; adopt §8 as the tracked registry (roadmap brief #35 a) |
+| Q-8 | Seed block and draw rule (finding 4) | trial seeds 34000-34999, draw = s + 700000 + 1000 r (r ≤ 5), sub-blocks 34000-34099 dev / 34100-34199 pilot / 34200-34999 registered; `seed_audit.py check` found no use (2026-12-19, §8.3); re-run the check at the freeze; adopt `seed_audit.REGISTRY` (§8) as the tracked registry (roadmap brief #35 a) |
 | Q-9 | Compute caps | S1 ≤ 9 CPU-h; S3 ≤ 60 machine-h; scored cap after S3 |
 | Q-10 | Parallelism | c = 1 until the D48 D-1 probe; then c from its curve and the memory gate |
 | Q-11 | Retry budget (C7) | per-solve budget ≈ 10 (1 per handoff), changed in `seq_tour.py` and `criteria.py` together after G4 sign-off, or a G6-own thresholds check — the user picks which |
@@ -323,7 +369,7 @@ Before G5 passes, S1-S3 are "G6 preparation" runs with simulator-truth input, la
 | Q-13 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
 | Q-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
 | Q-15 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
-| Q-16 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | `"dev"` (unused dev seeds 28163-28199, no reinterpretation) for S3 first solves; for a registered block either accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker in `seq_tour.py` after sign-off |
+| Q-16 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 34000-34099 via `"runner_seeds"` (§8.3) |
 | Q-17 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
 | Q-18 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
 | Q-19 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |

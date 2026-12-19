@@ -335,3 +335,42 @@ and the recommendation (`PROPOSAL`, = D48 D-6 a): not for the first G6 stages; c
 → **104 passed, 1 skipped** (the opt-in slow test), about 135 s in WSL (84 before + 12 `test_d49_exec.py` + 8
 `test_d49_c13_probe.py`). `G6_PREREG_OUTLINE_DRAFT.md` now references the runner, the probe and the C9 note and lists
 new decisions Q-16 to Q-21.
+
+## 15. Fourth session, 2026-12-19 (G6 offline backlog 1-4; UNSCORED; DRAFT)
+
+No MuJoCo simulation, compile or rendering was run; no frozen path, main-tree file or `pilot_r2/run|logs` file was
+touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts as used from its committed
+`trials.json`). Git was used read-only for the branch scan (`git ls-tree`, `git cat-file --batch`).
+
+### 15.1 Seed / draw usage audit `seed_audit.py` (backlog 1)
+
+- **What it does (`FACT`, code + `test_d49_seed_audit.py`, 14 tests):** reproduces the P-196 audit method
+  (`pilot_r2/README.md` "Seed audit") as a tool. `inventory`: every file of a checkout (names; text < 3 MB by content),
+  extracting seed / draw mentions with file:line from plan names `seq_<draw>.json`, record names (`*_s<seed>.*`,
+  `trace_<seed>_*`, `ep_<seed>.json`), JSON seed / draw keys and `tid` strings (a plain `"seed"` key in an offline
+  result is ambiguous and matched against both columns), LEDGER / STARTS lines, keyword-line ranges and `range(a, b)`
+  in text and code, DECISION_LOG rows (with their P-id) and draw offsets; each mention is classified against the
+  hand-read `REGISTRY` (status used / approved-unused / reserved, use, source), and strong evidence outside it is
+  listed as UNREGISTERED. `check`: an exhaustive whole-number token scan for one block (seeds and every draw image
+  r ≤ rmax) over the worktree, every local branch (deduplicated blobs) and other checkouts' file names; D49's own
+  proposal text is listed separately. `free`: aligned free blocks in a window.
+- **Shared namespace (`FACT`, code):** seeds and draws are both `default_rng(int)` seeds, so every check compares a
+  number with both columns (`G6_PREREG_OUTLINE_DRAFT.md` §8).
+- **Run 2026-12-19 (`FACT`):** inventory of this worktree (9,996 files, 5,911 read, 103 s): **no unregistered strong
+  evidence** after the registry gained D7 4300-4499, D8 5100-5299, the G1-era blanket 10000-21003 (G3 pre-reg),
+  G2-B1c 31000-31999 (reserved), the G2-4 +500000 streams 529000-530999, G3 blocks split by status, D24 streams as
+  used, and D49's fake test seeds 428145-428150. Report: `results/seed_audit_inventory_2026-12-19.md`.
+- **Proposed G6 block (`PROPOSAL`):** trial seeds **34000-34999**, draw = s + 700000 + 1000 r → **734000-739999**;
+  sub-blocks 34000-34099 dev, 34100-34199 pilot, 34200-34999 registered. `check` (`results/seed_audit_checks_2026-12-19.json`):
+  **no use** in the worktree, 32 branches (6,199 blobs) and 31 other checkouts (293,701 file names); hits read by hand
+  are G3 SAC `timesteps` values and the proposal text itself. The first run (before hex substrings were excluded)
+  had 105 + 99 hits, almost all SHA-256 fragments; `BLOCK_TOKEN` now skips them (tested).
+- **Caveat (C6):** the block lies outside `SEEDS_OK`; the first preparation runs need either a new user approval to
+  use 28163-28199 (P-196 approved them for PR2 only), spent dev seeds 28100-28150 re-used with new plans, or G4
+  sign-off + `runner_seeds`. `g6_pipeline.KNOWN_USED_DRAW_RANGES` is now derived from the registry (it contains the
+  old 16-row list; tested).
+- **Outline:** §8 now renders the registry (8.1 seeds, 8.2 draws / streams) and 8.3 the free blocks, the proposal,
+  the sub-blocks and the caveat; Q-8 and Q-16 updated.
+- **Limits:** `.npz` / `.gz` contents and files > 3 MB are read by name only; machines other than this one and
+  `Rubiknetic_private_handoff` were not scanned; G3 pilot branches' records were not opened (their seeds lie in
+  reserved G3 blocks). Not a completeness guarantee; re-run `check` at any freeze.
