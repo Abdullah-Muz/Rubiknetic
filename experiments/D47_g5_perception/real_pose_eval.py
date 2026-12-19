@@ -52,7 +52,9 @@ forbidden names, and a poison test changes the cube columns and checks that ever
 
 Run (WSL, worktree root; one process; only when ``free -g`` shows >= 5 GB available):
   LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B \\
-      experiments/D47_g5_perception/real_pose_eval.py RUN_DIR --name NAME [--max-renders 60] [--dry-run]
+      experiments/D47_g5_perception/real_pose_eval.py RUN_DIR --name NAME [--max-renders 60] [--dry-run] \\
+      [--start-handoff K]   (K: skip the first K eligible handoffs; later shards run as separate, sequential
+                             processes, each <= 60 renders; sharding does not change which instants are eligible)
 """
 from __future__ import annotations
 
@@ -473,7 +475,7 @@ def wrong_read(est, truth) -> list:
     return [sum(est.facelets[i] != truth[i] for i in read), len(read)]
 
 
-def run(run_dir: Path, name: str, max_renders: int, dry: bool) -> dict:
+def run(run_dir: Path, name: str, max_renders: int, dry: bool, start_handoff: int = 0) -> dict:
     t_all = time.perf_counter()
     if not dry and mem_available_gb() < MEM_MIN_GB:
         raise SystemExit(f"MemAvailable {mem_available_gb():.2f} GB < {MEM_MIN_GB}: not starting")
@@ -493,9 +495,14 @@ def run(run_dir: Path, name: str, max_renders: int, dry: bool) -> dict:
     pipe = None if dry else load_pipeline(m)
     world = None if dry else World(m, pipe.cams, max_renders)
     results = []
+    n_eligible = 0
     for ho in handoffs:
         if not ho["used"]:
             results.append(ho)
+            continue
+        n_eligible += 1
+        if n_eligible <= start_handoff:                   # sharding: earlier handoffs belong to an earlier process
+            results.append({**ho, "used": False, "why_not": f"before --start-handoff {start_handoff} (other shard)"})
             continue
         if beliefs[ho["i1"]] is None or beliefs[ho["i2"]] is None:
             results.append({**ho, "used": False, "why_not": "no robot belief at an instant"})
@@ -541,7 +548,7 @@ def run(run_dir: Path, name: str, max_renders: int, dry: bool) -> dict:
             summ[v] = dict(Counter(r[v]["outcome"] for r in used))
     out = {"status": "UNSCORED DEVELOPMENT PLUMBING (D47 step 11 item 1); real tour poses, one recording; not "
                      "held-out evidence; no physics step",
-           "run_dir": str(run_dir), "name": name, "dry_run": dry, "rule": "real_pose_eval.py docstring R1-R6",
+           "run_dir": str(run_dir), "name": name, "dry_run": dry, "start_handoff": start_handoff, "rule": "real_pose_eval.py docstring R1-R6",
            "recording": {"n_poses": int(len(poses)), "nq": int(m.nq),
                          "model_sha256": hashlib.sha256((run_dir / "model.mjb").read_bytes()).hexdigest(),
                          "qpos_sha256": hashlib.sha256(poses.tobytes()).hexdigest()},
@@ -578,8 +585,10 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--max-renders", type=int, default=HARD_MAX_RENDERS)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--start-handoff", type=int, default=0, help="skip the first K eligible handoffs (sharding into "
+                    "several sequential processes of <= 60 renders each)")
     a = ap.parse_args()
-    res = run(Path(a.run_dir), a.name, a.max_renders, a.dry_run)
+    res = run(Path(a.run_dir), a.name, a.max_renders, a.dry_run, a.start_handoff)
     dest = HERE / f"results_real_pose_{a.name}{'_dry' if a.dry_run else ''}.json"
     dest.write_text(json.dumps(res, indent=1, default=str))
     print(json.dumps({"summary": res["summary"], "n_handoffs_used": res["n_handoffs_used"],

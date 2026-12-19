@@ -683,6 +683,37 @@ script's docstring R1-R6):
   tour starts from the home assembly; no turn before the first handoff), lattice deviation <= 0.8°
   (`results_real_pose_tour28146_h1test_dry.json`).
 
+**Plumbing check (`DEV`, after the rule was pushed in `bcf6b3e`; one process, 12 renders, 37 s wall, render median
+0.80 s, peak RSS 0.73 GB, no memory pause; `results_real_pose_tour28146_h1test.json`, images git-ignored, SHA-256 in
+the file; samples `png/real_pose_tour28146_h1test_02.png`, `_10.png`). n = 1 handoff: no rate is claimed.**
+
+| | View 1 (A holds, B at pre-grasp) | View 2 (B holds, A retreated) | Fused |
+|---|---|---|---|
+| outcome | identified (`completed_by_legality`) | UNKNOWN (`too_many_unknown`, 10 unread) | **identified** (`completed_by_legality`, 2 unread) |
+| unread facelets | 7 (FK occlusion mask 5, unseen 2) | 10 (FK occlusion mask 8, unseen 2) | 2 |
+| wrong facelets / read | 0 / 47 | 0 / 44 | - |
+| exposure factors az60 / az270 / az240 / low | 1.0 / 0.72 / 1.0 / 1.0 | 0.81 / 0.72 / 0.40 / 1.0 | - |
+| camera faults | none | none | VERIFIED: overlap 35, min move support 5 (R2) |
+
+- `FACT` (this run): the harness runs end to end on real tour poses: belief from FK, metering + exposed frames,
+  the edge alias check faults no camera, the FK occlusion mask removes the fingers of the real grasps, and fusion
+  over a real A->B regrip turns a view-2 UNKNOWN into a verified KNOWN with 0 wrong facelets.
+- `INFERENCE` / limits: one handoff, and the state is the solved home assembly (the G4 tour starts solved; no turn
+  happens before the first handoff), so colour reading is easy and legality completion of a solved cube is not a
+  hard case; the cube orientation does not change across a handoff, so the two views share the camera geometry and
+  differ only in the gripper occlusion pattern (the real regrip pattern that step 10 could not test). The belief
+  pose error (2.5 mm, mainly 2.3 mm in z) is inside the alignment range here.
+- After the full D50 recording exists (G4 pilot finished; recording to `/tmp/rubiknetic_tour_gif` by default), run in
+  WSL from the worktree root, one process at a time, each only when `free -g` shows >= 5 GB available:
+  ```
+  PYTHONPATH=src OMP_NUM_THREADS=1 python -B experiments/D47_g5_perception/real_pose_eval.py /tmp/rubiknetic_tour_gif --name tour28146_full --dry-run
+  LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/real_pose_eval.py /tmp/rubiknetic_tour_gif --name tour28146_full_s0 --max-renders 60 --start-handoff 0
+  # next shard: K = sum of "n_handoffs_used" of the earlier shards (3-4 handoffs per 60-render process)
+  LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/real_pose_eval.py /tmp/rubiknetic_tour_gif --name tour28146_full_s1 --max-renders 60 --start-handoff K
+  ```
+  `--start-handoff` (added after the plumbing run) only skips eligible handoffs already done by an earlier process;
+  it does not change R1-R6.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

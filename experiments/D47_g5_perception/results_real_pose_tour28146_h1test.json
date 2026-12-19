@@ -1,0 +1,241 @@
+{
+ "status": "UNSCORED DEVELOPMENT PLUMBING (D47 step 11 item 1); real tour poses, one recording; not held-out evidence; no physics step",
+ "run_dir": "/tmp/rubiknetic_tour_gif_test",
+ "name": "tour28146_h1test",
+ "dry_run": false,
+ "rule": "real_pose_eval.py docstring R1-R6",
+ "recording": {
+  "n_poses": 469,
+  "nq": 120,
+  "model_sha256": "0dfa2d7fbeb20e1deaaac45c65de0f50862d29623993e0dc9ff9f9b805d3ae7e",
+  "qpos_sha256": "8934a1c4e96d9632f67c1601944e9f0f184fea39d443880f85d674fe5fe7e528"
+ },
+ "setup_prior": {
+  "R": [
+   [
+    0.0,
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "t": [
+   0.500391,
+   -0.000344,
+   0.299436
+  ]
+ },
+ "handoffs": [
+  {
+   "family": "H",
+   "handoff": "1",
+   "giver": "A",
+   "receiver": "B",
+   "used": true,
+   "i1": 312,
+   "i2": 468,
+   "t1": 21.84049999999445,
+   "t2": 32.7604999999744,
+   "phase1": "P1_1",
+   "phase2": "H6_1",
+   "settle_s": 0.91,
+   "view1": {
+    "index": 312,
+    "t": 21.84049999999445,
+    "phase": "P1_1",
+    "holder": "A",
+    "belief": {
+     "R": [
+      [
+       0.000764,
+       -1.0,
+       -0.000579
+      ],
+      [
+       -0.999999,
+       -0.000764,
+       0.000696
+      ],
+      [
+       -0.000696,
+       0.000578,
+       -1.0
+      ]
+     ],
+     "t": [
+      0.500092,
+      0.000332,
+      0.29965
+     ]
+    },
+    "truth_facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+    "truth_problem": null,
+    "max_lattice_dev_deg": 0.796,
+    "belief_pose_error": {
+     "rot_deg": 0.068,
+     "dt_mm": [
+      -0.839,
+      -0.405,
+      -2.337
+     ]
+    },
+    "exposure": {
+     "rig_az60_el-30": 1.0,
+     "rig_az270_el15": 0.7227,
+     "rig_az240_el-60": 1.0,
+     "low_az30_el15": 1.0
+    },
+    "outcome": "identified",
+    "reason": "completed_by_legality",
+    "n_unknown": 7,
+    "wrong_read": [
+     0,
+     47
+    ],
+    "camera_faults": {},
+    "facelets": "UUUUUUUUURRRRRR??RF??FFFFFFDDDDD?DDDLLLL?LL?LBBBBBBBBB",
+    "reasons_unread": {
+     "robot_occluded": 5,
+     "unseen": 2
+    }
+   },
+   "view2": {
+    "index": 468,
+    "t": 32.7604999999744,
+    "phase": "H6_1",
+    "holder": "B",
+    "belief": {
+     "R": [
+      [
+       0.000872,
+       -0.999999,
+       -0.001304
+      ],
+      [
+       -1.0,
+       -0.000872,
+       0.00039
+      ],
+      [
+       -0.000391,
+       0.001303,
+       -0.999999
+      ]
+     ],
+     "t": [
+      0.500268,
+      0.000158,
+      0.300723
+     ]
+    },
+    "truth_facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+    "truth_problem": null,
+    "max_lattice_dev_deg": 0.785,
+    "belief_pose_error": {
+     "rot_deg": 0.227,
+     "dt_mm": [
+      -0.859,
+      -0.471,
+      -2.321
+     ]
+    },
+    "exposure": {
+     "rig_az60_el-30": 0.8122,
+     "rig_az270_el15": 0.7227,
+     "rig_az240_el-60": 0.4036,
+     "low_az30_el15": 1.0
+    },
+    "outcome": "unknown",
+    "reason": "too_many_unknown",
+    "n_unknown": 10,
+    "wrong_read": [
+     0,
+     44
+    ],
+    "camera_faults": {},
+    "facelets": "UUUUUUU??RRRRRRRRRF??F??F??D??DDDDDDLLLLLLLLLBBBBBBBBB",
+    "reasons_unread": {
+     "robot_occluded": 8,
+     "unseen": 2
+    }
+   },
+   "truth_same_both_views": true,
+   "fused": {
+    "outcome": "identified",
+    "reason": "completed_by_legality",
+    "source": "fused",
+    "n_unknown": 2,
+    "verification": {
+     "n_overlap": 35,
+     "conflicts": [],
+     "min_move_support": 5,
+     "weakest_move": "R2",
+     "decision": "VERIFIED",
+     "detail": ""
+    }
+   }
+  }
+ ],
+ "summary": {
+  "view1": {
+   "identified": 1
+  },
+  "view2": {
+   "unknown": 1
+  },
+  "fused": {
+   "identified": 1
+  }
+ },
+ "n_handoffs_used": 1,
+ "manifest": {
+  "n_renders": 12,
+  "max_renders": 16,
+  "kinds": [
+   "h1_view1:rig_az60_el-30:e1.0",
+   "h1_view1:rig_az270_el15:e1.0",
+   "h1_view1:rig_az270_el15:e0.7227",
+   "h1_view1:rig_az240_el-60:e1.0",
+   "h1_view1:low_az30_el15:e1.0",
+   "h1_view2:rig_az60_el-30:e1.0",
+   "h1_view2:rig_az60_el-30:e0.8122",
+   "h1_view2:rig_az270_el15:e1.0",
+   "h1_view2:rig_az270_el15:e0.7227",
+   "h1_view2:rig_az240_el-60:e1.0",
+   "h1_view2:rig_az240_el-60:e0.4036",
+   "h1_view2:low_az30_el15:e1.0"
+  ],
+  "mujoco_version": "4.0.1",
+  "renderer": "mujoco.Renderer offscreen, MUJOCO_GL=egl",
+  "LP_NUM_THREADS": "1",
+  "render_s_median": 0.7959637665044283,
+  "render_s_max": 0.9920797779923305,
+  "memory_pauses": [],
+  "rss_mb_max": 729.5859375,
+  "images_sha256_all": "3fe02654a29ce5bd173fa9bfa585b0015cb7e47ed2fe9f088316e61b34baf61f",
+  "image_sha256": [
+   "c637e8e29b5869b3daea7a08c899cb032c0c06b7aafcf8c6d1bfa3b1754de922",
+   "aeadcea5df5ada504edb56c9784bc0dd6eb65f368a8ca332d516ee086d7d7eb1",
+   "5da96bd99a5e75153060339645395ed98adc3e66bac49a63eb22f9fe6e58902f",
+   "81b7448f5bf4a817fd8da932eef86aa10e7060985c3c9afda5204c48bcda66af",
+   "22d2ea3ea98f12862d6148f0995546a69bfaa760ed426d6050f5fddb89023da7",
+   "6d926429edbb8abd4b0c4f1e7cf990af130150e6ad1025c3f5125be886e9ba37",
+   "0a7efe2af3009bbc85b443f51efbc4956c6a86522aea9dbf0d1f0815d0ae5b7e",
+   "70e463db421e8e50e85e43edadd81ebc384bcc84978bab72a11e4ca51d1738f6",
+   "fda215bd76ad8d7bfaa2645115a300ca45ae9a0f89b07bf902b1d14a6888ae74",
+   "e11e1efb29eab50026bd6ceac6e8dc228eb64a4748f6751e68d00ffe5ab4ac64",
+   "388563424faa4a9729d70313037b0e262f73cb23cb421cc9b53d84713e5f21a1",
+   "2cfa9924b1e8beb48481281740ea771a358aa51692ba4d19445fc3e80b535975"
+  ]
+ },
+ "wall_s": 37.0
+}
