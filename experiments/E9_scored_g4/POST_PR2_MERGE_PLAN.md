@@ -81,7 +81,9 @@ cube_logic}`).
 ## 4. P-200 (4) `EXTRA_REST` edit (applied in the rehearsal; to apply with the `g4-pr2-report` merge)
 
 `tools/freeze_groups.py` and its own test (`tests/test_freeze_groups.py` asserted the old one-element tuple, so it must
-change in the same commit; neither file is in any `FROZEN_PATHS`):
+change in the same commit; neither file is in any `FROZEN_PATHS`). **Committed as a ready patch (2026-12-19, freeze
+rehearsal M1):** `experiments/E9_scored_g4/patches/p200_4_extra_rest.patch` (`git apply --check` OK against `main` +
+`g4-launcher-fix` + `g4-pr2-report`, and after all seven 9.6 merges; commands in 9.6 and in `tools/post_pr2.sh` merge1):
 
 ```diff
 -EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",)   # P-190: outside testpaths, run in REST
@@ -186,7 +188,7 @@ Run in the main tree only after `start2 exit` is in `start2.log`, no runner/work
 
 ```bash
 cd /c/dev/Rubiknetic   # Git Bash; main tree; only after PR2 has ended
-git status --short     # must be empty apart from pilot_r2/run and logs (untracked)
+git status --short --untracked-files=no   # must print nothing (pilot_r2/run and logs are untracked; W1: ~6 min on this tree)
 git merge --no-ff g4-launcher-fix              # 1. launcher fix + runbook (no frozen path)
 git merge --no-ff g4-pr2-report                # 2. PR2-aware D36 report (no frozen path); then the EXTRA_REST commit:
 #    apply section 4 to tools/freeze_groups.py and tests/test_freeze_groups.py; commit "P-200 (4): EXTRA_REST ..."
@@ -352,9 +354,12 @@ Unchanged conditions: PR2 ended (`start2 exit` in `start2.log`, no runner/worker
 
 ```bash
 cd /c/dev/Rubiknetic   # Git Bash; main tree; only after PR2 has ended
-git status --short     # empty apart from pilot_r2/run and logs (untracked)
+git status --short --untracked-files=no   # must print nothing (pilot_r2/run and logs are untracked; W1: ~6 min on this tree)
 git merge --no-ff g4-launcher-fix              # 1. launcher fix, D-3 option B, controller list (no frozen path)
-git merge --no-ff g4-pr2-report                # 2. PR2-aware D36 report; then the section-4 EXTRA_REST commit
+git merge --no-ff g4-pr2-report                # 2. PR2-aware D36 report; then the section-4 EXTRA_REST commit:
+git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --check
+git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --index
+git commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
 # --- D36 report pr2_pilot_final, P-200 (1) reading, PR2 closure; D-3 option decided (option A: revert bdb4ebc, D-3 now) ---
 git merge --no-ff g4-freeze-prep               # 3. 7 G4 frozen files (scoring 3, runner docstring 1, compiler docstring 1, tests 2)
 git merge --no-ff g4-d45-inject                # 4. D45 wrapper and stage-0 launcher (not run until approved)

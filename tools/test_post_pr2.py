@@ -428,3 +428,118 @@ def test_whole_walk_never_writes_in_the_pilot_folder_or_git(env):
     assert codes == [10] * len(codes)
     assert snapshot(env["repo"] / PR2) == pilot and _git(env["repo"], "rev-parse", "HEAD") == head
     assert "mujoco" not in sys.modules
+
+
+# ---- freeze rehearsal 2026-12-19 findings (F2, W1-W9; docs/G4_FREEZE_REHEARSAL_2026-12-19.md) -----------------------
+PATCH = "experiments/E9_scored_g4/patches/p200_4_extra_rest.patch"
+
+
+def _at_freeze_ready(env):
+    merge1(env)
+    assert run(env, "--from", "report").returncode == 10
+
+
+def test_freeze_refuses_when_verdict_runs_exists(env):
+    """F2: the freeze REST test test_live_pr2_partial_read_only asserts that pilot_r2/run/verdict_runs/ does not exist;
+    the kept re-judge writes it. The freeze step refuses if it already exists (a re-judge ran before the freeze tests)."""
+    _at_freeze_ready(env)
+    vr = env["repo"] / PR2 / "run/verdict_runs"
+    vr.mkdir()
+    r = run(env, "--from", "freeze", "--outcome", "PASS")
+    assert r.returncode == 2 and "verdict_runs" in r.stderr and "freeze tests" in r.stderr, r.stderr
+    assert "STOP [freeze]" not in r.stdout
+    vr.rmdir()
+    r = run(env, "--from", "freeze", "--outcome", "PASS")
+    assert r.returncode == 10 and "STOP [freeze]" in r.stdout, r.stderr
+
+
+def test_freeze_stop_orders_freeze_tests_before_the_kept_rejudge(env):
+    """F2 (a): freeze_tests.sh first, the kept verdict.py --mode smoke re-judge after it, both at the freeze commit."""
+    _at_freeze_ready(env)
+    out = run(env, "--from", "freeze", "--outcome", "PASS").stdout
+    i_tests, i_rejudge = out.index("bash tools/freeze_tests.sh"), out.index("verdict.py")
+    assert i_tests < i_rejudge and "--mode smoke" in out[i_rejudge:]
+    assert "AFTER the freeze tests" in out
+    (env["repo"] / "experiments/E9_scored_g4/verdict.py").write_text("# --run-stopped\n")
+    r = run(env, "--from", "postmerge", "--outcome", "PASS")
+    assert "not here: after the freeze tests" in r.stdout, r.stdout
+
+
+def test_freeze_stop_prints_the_derived_selfcheck_key(env):
+    """W7: the freeze STOP prints the key derived from LEDGER.txt (lowest seed with a ledger line), not <key>."""
+    _at_freeze_ready(env)
+    out = run(env, "--from", "freeze", "--outcome", "PASS").stdout
+    assert "G4_SELFCHECK_KEY=PR2/s28151" in out and "<key>" not in out
+
+
+def test_verify_reports_tracked_changes_and_the_git_time(env):
+    """W1: the read-only status is limited to tracked files, timed, and its result is stated."""
+    r = run(env)
+    assert r.returncode == 10 and "tracked changes: none" in r.stdout and "git status exit 0" in r.stdout, r.stdout
+    assert "git update-index -q --refresh" in r.stdout                 # the hint for the slow /mnt/c case
+    (env["repo"] / "experiments/D28_g4_planner/seq_tour.py").write_text("# edited\n")
+    r = run(env)
+    assert r.returncode == 10 and "WARNING (template A1): tracked changes" in r.stdout
+    assert "experiments/D28_g4_planner/seq_tour.py" in r.stdout
+    code = [x for x in SCRIPT.read_text(encoding="utf-8").splitlines() if not x.lstrip().startswith("#")]
+    sts = [x for x in code if re.search(r"(\$G|\bgit)\s+status\b", x) and not x.lstrip().startswith("echo")]
+    assert sts and all("--untracked-files=no" in x for x in sts), sts
+
+
+def test_p200_unreadable_row7_is_named_in_the_stop(env):
+    """W3: with section e in error, row 7 is UNREADABLE; the P-200 (1) reading stays PASS (row 7 is a finding, not a
+    rule row) but the check file and the STOP name the unknown finding."""
+    merge1(env)
+    env["rep"].write_text(json.dumps(report(errors=("e_carry_slip",))))
+    r = run(env, "--from", "report")
+    assert r.returncode == 10, r.stderr
+    chk = json.loads((env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").read_text())
+    assert chk["mechanical_outcome"] == "PASS" and chk["findings_unknown"] == ["7_n_rca_required"]
+    assert "FINDING UNKNOWN: row 7" in r.stdout and "re-report under a new --name" in r.stdout
+    for f in (env["repo"] / D36 / "results").glob("pr2_pilot_final*"):   # a readable row 7: nothing named
+        f.unlink()
+    env["rep"].write_text(json.dumps(report(n_rca=2)))
+    r = run(env, "--from", "report")
+    chk = json.loads((env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").read_text())
+    assert chk["mechanical_outcome"] == "PASS" and chk["findings_unknown"] == [] and "FINDING UNKNOWN" not in r.stdout
+
+
+def test_merge_stops_follow_merge_plan_9_6(env):
+    """W5, W6: merge plan section 9.6 supersedes section 7; g6/g5 are merged only after the G4 freeze (P-201 (3))."""
+    r = run(env)
+    assert "section 9.6" in r.stdout and "section 7 steps" not in r.stdout
+    _at_freeze_ready(env)
+    out = run(env, "--from", "merge2", "--outcome", "PASS").stdout
+    assert "section 9.6" in out and "section 7 steps" not in out
+    assert not re.search(r"merge --no-ff (g6-offline-tools|g5-perception-kickoff)", out)
+    assert "after the G4 freeze (P-201 (3))" in out
+    assert "section 7 steps" not in SCRIPT.read_text(encoding="utf-8")
+
+
+def test_merge1_prints_the_extra_rest_patch_command(env):
+    """M1: the P-200 (4) EXTRA_REST edit is a committed patch; merge1 prints the exact check/apply/commit commands."""
+    assert (HERE.parent / PATCH).is_file()
+    out = run(env).stdout
+    show = f"git -C /c/dev/Rubiknetic show g4-postpilot-prep:{PATCH}"
+    assert f"{show} | git -C /c/dev/Rubiknetic apply --check" in out
+    assert f"{show} | git -C /c/dev/Rubiknetic apply --index" in out
+    assert 'git -C /c/dev/Rubiknetic commit -m "P-200 (4): EXTRA_REST' in out
+
+
+def test_commit_stop_names_the_orchestrator_files(env):
+    """W8 (commit list): the p200 check and the memory-threshold files are named for the records commit."""
+    _at_freeze_ready(env)
+    out = run(env, "--from", "commit", "--outcome", "PASS").stdout
+    assert f"{D36}/results/pr2_pilot_final_p200_check.json" in out
+    assert f"{D36}/results/pr2_pilot_final_mem_threshold.json" in out
+    assert "PREREG_REV3_CANDIDATE_pr2_pilot_final_filled" in out
+
+
+def test_d3_and_d45_stops_cite_p201(env):
+    """P-201 (1) decided D-3 option B; P-201 (2) approved D45 stage 0 (items 1, 2, 6, 7)."""
+    _at_freeze_ready(env)
+    out = run(env, "--from", "d3", "--outcome", "PASS").stdout
+    assert "P-201 (1)" in out and "Option B" in out
+    (env["repo"] / "experiments/E9_scored_g4/verdict.py").write_text("# --run-stopped\n")
+    out = run(env, "--from", "postmerge", "--outcome", "PASS").stdout
+    assert "P-201 (2)" in out and "Not authorised yet" not in out and "run_stage0.sh --approval P-201" in out

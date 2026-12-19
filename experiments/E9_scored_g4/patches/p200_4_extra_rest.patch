@@ -1,0 +1,55 @@
+P-200 (4) EXTRA_REST edit (POST_PR2_MERGE_PLAN.md section 4), as a ready patch. PROPOSAL until applied by the user's
+merge approval 1 (post_pr2.sh merge1 STOP prints the commands). Applies to main after g4-launcher-fix and g4-pr2-report
+are merged (git apply --check OK 2026-12-19 in a throwaway clone: main 3a52572 + g4-launcher-fix 1f262af +
+g4-pr2-report ac8dc79; also after all seven merges of merge plan 9.6; the merge-2 branches merge after it without
+conflict). There: tools/freeze_groups.py list exit 0 (G1 1 / G2 1 / G3 6 / REST 36, REST ending with the four
+EXTRA_REST files), tests/test_freeze_groups.py 9 passed. Neither file is in any FROZEN_PATHS. git apply ignores this
+header.
+
+diff --git a/tests/test_freeze_groups.py b/tests/test_freeze_groups.py
+index 30e1047..9d7d2d6 100644
+--- a/tests/test_freeze_groups.py
++++ b/tests/test_freeze_groups.py
+@@ -26,8 +26,12 @@ def test_four_groups_partition_the_test_files():
+     assert "tests/test_freeze_groups.py" in gr["REST"] and "tests/test_g4_selfcheck.py" in gr["REST"]
+     assert FG.partition_problems(gr) == []
+     assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST))
+-    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_report.py",) and gr["REST"][-1] == FG.EXTRA_REST[0]  # P-190
+-    assert FG.EXTRA_REST[0] not in FG.outside_testpaths() and FG.outside_testpaths()      # the rest are listed only
++    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_report.py",                   # P-190
++                             "experiments/D36_pilot_report/test_pr2_report.py",               # P-200 (4)
++                             "experiments/D36_pilot_report/test_pr2_progress.py",
++                             "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
++    assert gr["REST"][-len(FG.EXTRA_REST):] == list(FG.EXTRA_REST)
++    assert not set(FG.EXTRA_REST) & set(FG.outside_testpaths()) and FG.outside_testpaths()  # the rest are listed only
+ 
+ 
+ def test_partition_problems_are_found(tmp_path):
+diff --git a/tools/freeze_groups.py b/tools/freeze_groups.py
+index fdc8b80..6c5c4a1 100644
+--- a/tools/freeze_groups.py
++++ b/tools/freeze_groups.py
+@@ -5,8 +5,9 @@ frozen G1/G2 files, FREEZE_READINESS_PROPOSAL.md addendum 2026-12-10; the G3 RL
+   G1    tests/test_scored_m7.py (the frozen G1 runner's tests; test_counts included, unlike CI)
+   G2    tests/test_scored_g2.py (listed in the G2 runner's FROZEN_PATHS, experiments/E8_scored_g2/run.py)
+   G3    every tests/test_g3_*.py (needs the `rl` dependency group)
+-  REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190);
+-        the other experiments/**/test_*.py files are listed, not run (P-190)
++  REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190)
++        and the PR2 report, PR2 progress and fill_rev3 tests (P-200 (4)); the other experiments/**/test_*.py files are
++        listed, not run (P-190)
+ Every environment gate is enabled in every process (GATE_ENV; P-188 D-5 a: no test is skipped by design). Any skipped,
+ failed or errored test, or a non-zero pytest exit, fails the freeze.
+ 
+@@ -38,7 +39,10 @@ G1_FILES = ("tests/test_scored_m7.py",)
+ G2_FILES = ("tests/test_scored_g2.py",)
+ G3_GLOB = "test_g3_*.py"
+ GROUPS = ("G1", "G2", "G3", "REST")
+-EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",)   # P-190: outside testpaths, run in REST
++EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",   # P-190: outside testpaths, run in REST
++              "experiments/D36_pilot_report/test_pr2_report.py",   # P-200 (4): PR2-aware D36 report
++              "experiments/D36_pilot_report/test_pr2_progress.py",
++              "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
+ 
+ # Every environment variable a test reads to decide whether to run (skipif / pytest.skip), set to enable it.
+ GATE_ENV = {

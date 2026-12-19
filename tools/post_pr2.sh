@@ -1,7 +1,8 @@
 #!/bin/bash
 # Post-PR2 orchestrator (PROPOSAL; prepared 2026-12-19 while the round-2 pilot PR2 was running; NOT RUN for real).
 # Walks the post-PR2 steps of docs/G4_POST_PR2_DECISION_BRIEF_TEMPLATE.md Part A (A1-A11), with the merge order of
-# experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md section 7, and STOPS (exit 10) wherever a user decision is required.
+# experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md section 9.6 (which supersedes section 7), and STOPS (exit 10)
+# wherever a user decision is required.
 # It never decides, merges, commits, edits docs/DECISION_LOG.md, or starts a simulation: every automated step only
 # reads files, git and the process list, or writes NEW report files (it never overwrites one).
 #
@@ -14,14 +15,16 @@
 #   derive     A5, A6, A8 (needs --outcome): PASS/FAIL -> pr2_mem_threshold.py (P-200 (2)), selfcheck key (P-200 (3)),
 #              fill_rev3_pilot.py (new file); INCOMPLETE -> STOP resume or abandonment (P-188 O-2), the walk ends
 #   commit     STOP records/logs commit and the PR2 DECISION_LOG row wording (A7; U approves; P-193 (e))
-#   d3         STOP D-3 option (fault_smoke_d3 README "Option A / Option B"; merge plan finding 2); on FAIL: the scope
-#              decision after the RCA first (P-199 (2), O-8 (8) a)
+#   d3         STOP D-3 (option B decided by P-201 (1); the user starts D-3); on FAIL: the scope decision after the
+#              RCA first (P-199 (2), O-8 (8) a)
 #   merge2     STOP merge approval 2: g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep, g7-repro-guide;
-#              g6/g5 only after asking their workers (A9)
+#              g6/g5 only after the G4 freeze (P-201 (3); merge plan 9.6, R2-2, R2-3)
 #   postmerge  read-only: freeze_groups.py list, controller-path zero-diff against 2276c24 (runbook step 7)
-#   d45        STOP D45 stage-0 approval (DESIGN section 9 items 1-3, 6; machine time)
+#   d45        STOP D45 stage 0 (approved by P-201 (2), items 1, 2, 6, 7; the user starts it; machine time)
 #   gif        STOP D50 GIF recording (UNSCORED media; machine time; publish only if the re-run passes)
-#   freeze     STOP freeze (runbook step 13: revision 3, review rounds, DECISION_LOG freeze row, freeze_tests.sh)
+#   freeze     STOP freeze (runbook step 13: revision 3, review rounds, DECISION_LOG freeze row, freeze_tests.sh, and
+#              only AFTER the freeze tests the kept verdict.py --mode smoke re-judge of the PR2 records; refused if
+#              pilot_r2/run/verdict_runs/ already exists: freeze rehearsal 2026-12-19 finding F2)
 #
 # Refusals (exit 2), checked at EVERY invocation before any step (also with --from):
 #   * experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE does not exist (existence check only; the file is not read);
@@ -31,7 +34,7 @@
 #     P-200 (1) reading in <name>_p200_check.json, or that reading being UNDECIDABLE (outside the rule: U decides);
 #     a step after derive with --outcome INCOMPLETE (the walk ends at derive: resume or abandonment);
 #   * a step's precondition fails (report: launcher-fix, pr2-report and EXTRA_REST merged; postmerge: freeze-prep
-#     merged).
+#     merged; freeze: pilot_r2/run/verdict_runs/ absent, existence check only).
 # Exit codes: 0 --list/--help; 10 stopped at a STOP point (user decision needed); 2 refused; 1 a step failed.
 #
 # Usage (WSL, the main tree, after PR2 has ended):
@@ -111,6 +114,20 @@ REPORT=$D36/results/$NAME.json
 CHECK=$D36/results/${NAME}_p200_check.json
 MEMOUT=$D36/results/${NAME}_mem_threshold.json
 FILLED=experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_${NAME}_filled
+VERDICT_RUNS=$PR2/run/verdict_runs                       # written by the kept verdict.py --mode smoke re-judge (F2)
+PATCH200=experiments/E9_scored_g4/patches/p200_4_extra_rest.patch   # P-200 (4) EXTRA_REST edit (on g4-postpilot-prep)
+MAIN_GB=/c/dev/Rubiknetic                                # the main tree as Git Bash sees it (printed commands only)
+selfcheck_key() {  # P-200 (3): the lowest-seed PR2 trial with a ledger line; prints the key list, then the key
+  $P -B -c "import json, re, sys
+keys = []
+for ln in open(sys.argv[1], encoding='utf-8'):
+    if ln.strip():
+        x = json.loads(ln); keys.append(f\"{x['exp']}/{x['tid']}\")
+seed = lambda k: int(re.sub(r'\D', '', k.split('/')[-1]) or 10**9)
+keys = sorted(set(keys), key=seed)
+print('ledgered keys:', keys)
+print('selfcheck key:', keys[0] if keys else 'NONE (no ledger line)')" "$RESULTS/LEDGER.txt"
+}
 if [ "$FROM_I" -gt "$(idx p200)" ]; then
   [ -n "$OUTCOME" ] || die "step '$FROM' comes after the PR2 verdict: give --outcome PASS|FAIL|INCOMPLETE (the user's P-200 (1) reading)"
   [ -f "$CHECK" ] || die "$CHECK is missing: run the p200 step first"
@@ -144,18 +161,32 @@ if run_from verify; then
     [ -f "$RESULTS/$f" ] && echo "$f lines: $(grep -c . "$RESULTS/$f")" || echo "$f: absent"
   done
   echo "expected (template A1): start1 exit 3, start2 exit 0, STARTS 2 lines, LEDGER 10 lines"
-  echo "-- git status (tracked changes must be none; pilot_r2 run/ and logs/ untracked):"
-  $G status --short --untracked-files=no
+  echo "-- git status, tracked files only (tracked changes must be none; pilot_r2 run/ and logs/ are untracked):"
+  echo "   (read-only: on /mnt/c with an index written by Windows git this can take ~6 min; once PR2 has ended, one"
+  echo "    'git update-index -q --refresh' in WSL rewrites .git/index and later calls take seconds; freeze rehearsal W1)"
+  T0=$(date +%s)
+  TRACKED=$($G status --short --untracked-files=no); RC=$?
+  echo "git status exit $RC ($(( $(date +%s) - T0 )) s)"
+  if [ -n "$TRACKED" ]; then
+    echo "WARNING (template A1): tracked changes in the main tree (must be none before merge1; tell the user):"
+    echo "$TRACKED"
+  elif [ "$RC" = 0 ]; then
+    echo "tracked changes: none"
+  fi
 fi
 
 # ---- merge1 (STOP) -------------------------------------------------------------------------------------------------
 run_from merge1 && stop merge1 "merge approval 1 (P-200 (4): report tools are merged only after PR2 ends)" <<EOF
 The D36 PR2 report needs g4-pr2-report; tools/run_logged.sh comes with g4-launcher-fix.
-Approve (U) and run (Git Bash, main tree), POST_PR2_MERGE_PLAN.md section 7 steps 1-2:
-  git -C /c/dev/Rubiknetic merge --no-ff g4-launcher-fix
-  git -C /c/dev/Rubiknetic merge --no-ff g4-pr2-report
-then the EXTRA_REST commit (merge plan section 4: tools/freeze_groups.py + tests/test_freeze_groups.py), and the
-pure tests of merge plan section 7 (freeze_groups.py list exit 0; test_freeze_groups.py; the D36 tests).
+Approve (U) and run (Git Bash, main tree), POST_PR2_MERGE_PLAN.md section 9.6 steps 1-2:
+  git -C $MAIN_GB merge --no-ff g4-launcher-fix
+  git -C $MAIN_GB merge --no-ff g4-pr2-report
+then the EXTRA_REST commit (merge plan section 4: tools/freeze_groups.py + tests/test_freeze_groups.py), from the
+committed patch (validated with git apply --check against main + these two merges):
+  git -C $MAIN_GB show g4-postpilot-prep:$PATCH200 | git -C $MAIN_GB apply --check
+  git -C $MAIN_GB show g4-postpilot-prep:$PATCH200 | git -C $MAIN_GB apply --index
+  git -C $MAIN_GB commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
+and the pure tests of merge plan section 9.6 (freeze_groups.py list exit 0; test_freeze_groups.py; the D36 tests).
 Note: g4-launcher-fix carries D-3 option B (fault_smoke_d3/frozen_check.py). The D-3 option is decided at the d3 STOP;
 option A then reverts that commit on main and runs D-3 before g4-freeze-prep is merged.
 Do NOT merge g4-freeze-prep now (a manual resume would compare frozen files with $LAUNCH_COMMIT).
@@ -228,8 +259,11 @@ else:
           and c["n_pass"] == c["n_tours"] == 10 and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
           and f["5_kill_resume_check"] == "PASS" and f["6_d8_gate"] == "PASS")
     out = "PASS" if ok else "FAIL"
+# rows 7-9 do not decide the outcome (P-200 (1)); an unreadable row 7 means the RCA-trigger finding is unknown
+# (freeze rehearsal 2026-12-19 W3): named here and in the STOP, the outcome is unchanged
+unknown = [k for k in ("7_n_rca_required",) if isinstance(f[k], str) and f[k].startswith("UNREADABLE")]
 res = {"source_report": src, "rule": "P-200 (1): PASS iff rows 1-6 hold (template A4); row 7 is a finding, not a failure",
-       "fields": f, "mechanical_outcome": out, "undecidable_why": why,
+       "fields": f, "mechanical_outcome": out, "undecidable_why": why, "findings_unknown": unknown,
        "status": "mechanical reading for the user's confirmation; not a decision"}
 with open(dst, "x", encoding="utf-8") as fh:
     json.dump(res, fh, indent=1)
@@ -239,6 +273,13 @@ PY
 for k, v in d['fields'].items(): print(f'  {k:24s} {v}')
 print('mechanical P-200 (1) reading:', d['mechanical_outcome'], d['undecidable_why'] or '')" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
+  UNKNOWN=$($P -B -c "import json, sys; print(' '.join(json.load(open(sys.argv[1], encoding='utf-8')).get('findings_unknown', [])))" "$CHECK")
+  UNKNOWN_TEXT=
+  case " $UNKNOWN " in *" 7_n_rca_required "*)
+    UNKNOWN_TEXT="FINDING UNKNOWN: row 7 (RCA-trigger carries, e_carry_slip) is UNREADABLE (section e error; e.g. the
+git-ignored robot MJCF is absent). The P-200 (1) reading above does not depend on row 7, but the finding the user
+must see (P-187 N-R3-2 A) is unknown: re-report under a new --name with the robot MJCF present before confirming.";;
+  esac
   [ -z "$OUTCOME" ] && OUTCOME=$MECH
   [ "$MECH" = UNDECIDABLE ] && OUTCOME=
   stop p200 "PR2 verdict per P-200 (1)" <<EOF
@@ -248,6 +289,7 @@ Mechanical reading: $MECH (file $CHECK). The user confirms it (template A4 rows 
   INCOMPLETE  run state not COMPLETE -> continue with --outcome INCOMPLETE (B3: resume or abandonment, P-188 O-2)
   UNDECIDABLE outside the rule (integrity status, D8 NO_HANDOFF/NO_RECORDS, a section error): the user decides; this
               script refuses to continue (fix the tool and re-report under a new --name, or proceed by hand)
+$UNKNOWN_TEXT
 EOF
 fi
 
@@ -273,15 +315,7 @@ a = json.load(open(sys.argv[2], encoding='utf-8'))['c_resources']['memory_rule_c
 print('min_free_mem_gb', m, '| D36 c_resources.memory_rule_candidates_gb.a', a, '| agree' if float(m) == float(a) else '| DISAGREE: look before going on')
 print('scored_list SKELETON_CONFIG change needed:', 'no (2.0 stands; only the P-199 comment changes)' if float(m) == 2.0 else 'yes (scoring config change + DECISION_LOG row)')" "$MEMOUT" "$REPORT"
   echo "-- A6 selfcheck key (P-200 (3)): lowest-seed PR2 trial with a ledger line"
-  $P -B -c "import json, re, sys
-keys = []
-for ln in open(sys.argv[1], encoding='utf-8'):
-    if ln.strip():
-        x = json.loads(ln); keys.append(f\"{x['exp']}/{x['tid']}\")
-seed = lambda k: int(re.sub(r'\D', '', k.split('/')[-1]) or 10**9)
-keys = sorted(set(keys), key=seed)
-print('ledgered keys:', keys)
-print('selfcheck key:', keys[0] if keys else 'NONE (no ledger line)')" "$RESULTS/LEDGER.txt" || echo "cannot read $RESULTS/LEDGER.txt"
+  selfcheck_key || echo "cannot read $RESULTS/LEDGER.txt"
   echo "-- A8 fill the rev-3 candidate (new files only)"
   if [ -f "$FILLED.md" ]; then echo "$FILLED.md exists: kept"
   else $P -B experiments/E9_scored_g4/fill_rev3_pilot.py "$REPORT" --out "$FILLED.md" --list-json "$FILLED.json"
@@ -292,6 +326,10 @@ fi
 # ---- commit (STOP) -------------------------------------------------------------------------------------------------
 run_from commit && stop commit "commit the PR2 records/logs/report and approve the PR2 DECISION_LOG row (A7)" <<EOF
 PR2_RUNBOOK.md step 6: one commit, explicit git add list, logs force-added, "UNSCORED smoke", counts from A4.
+With the report files, add this walk's two outputs (they are the record of the A4 reading and of A5):
+  $CHECK
+  $MEMOUT
+The filled candidate ($FILLED.md / .json, A8) goes in a separate commit (PR2_RUNBOOK.md step 6).
 The PR2 DECISION_LOG row (P-193 (e): every pilot reported) is worded by A and approved by U: outcome $OUTCOME,
 the MEM value (A5, $MEMOUT), the selfcheck key (A6), RCA items, the launcher hang as a disclosed operational event.
 This script does not commit and never edits docs/DECISION_LOG.md.
@@ -304,31 +342,30 @@ if run_from d3; then
 PR2 FAILED: no third pilot round follows automatically (P-193 (e), P-199 (2)). The user approves the RCA scope
 (template B2 #1) and, after the RCA, decides: stop G4 with a negative result / a new revision with a controller change
 under the user's own exception / re-scope G4 (B2 #2). D-3 waits for that decision. The A9 merges are independent of
-the outcome (B2 #3); the D-3 option below matters only if G4 continues: option A (all 82 frozen paths, revert the
-option-B commit, D-3 before g4-freeze-prep) or option B (controller paths + allowed list, as committed).
+the outcome (B2 #3); D-3 (option B, P-201 (1): controller paths + allowed list, as committed) matters only if G4
+continues.
 EOF
   fi
-  stop d3 "D-3 frozen-path check option (fault_smoke_d3 README; merge plan finding 2)" <<EOF
-  Option A: all 82 frozen paths must equal $LAUNCH_COMMIT. Revert the option-B commit on main
-            (git log --oneline -- experiments/E9_scored_g4/fault_smoke_d3/frozen_check.py names it) and run D-3
-            (runbook step 9: compile_plans.sh then run_smoke.sh, one MuJoCo job at a time) BEFORE merge2.
-  Option B: controller paths ($LAUNCH_COMMIT, tools/post_pilot_check.py CONTROLLER_PATHS) + the allowed list, as
-            committed; D-3 runs AFTER merge2 on the code to be frozen (P-199 (3)). Recommended in the template (B1 #2).
-Also decide whether to adopt the 41-entry controller list (g4-launcher-fix 2a7e8ae). D-3 itself is a machine job the
-user starts; this script never starts it.
+  stop d3 "D-3 fault smoke tours (option B decided by P-201 (1); the user starts D-3)" <<EOF
+Decided by P-201 (1): Option B, controller paths ($LAUNCH_COMMIT, the 41-entry tools/post_pilot_check.py
+CONTROLLER_PATHS from tools/sim_import_graph.py) + the allowed list, as committed on g4-launcher-fix; D-3 runs AFTER
+merge2 on the code to be frozen (P-199 (3)), before D45 stage 0 (P-201 (3)). Option A (all 82 frozen paths equal to
+$LAUNCH_COMMIT, D-3 BEFORE merge2) is not used. Commands: runbook step 9 (compile_plans.sh then run_smoke.sh, one
+MuJoCo job at a time). The user confirms the timing; D-3 is a machine job the user starts; this script never starts it.
 EOF
 fi
 
 # ---- merge2 (STOP) -------------------------------------------------------------------------------------------------
-run_from merge2 && stop merge2 "merge approval 2 (A9; POST_PR2_MERGE_PLAN.md section 7 steps 3-7 and the 2026-12-19 rehearsal 2)" <<EOF
-Approve (U) and run in the main tree, one at a time, with the pure tests of merge plan section 7 after each:
-  git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-prep     # 7 G4 frozen files: scoring/runner-docstring/tests
-  git -C /c/dev/Rubiknetic merge --no-ff g4-d45-inject
-  git -C /c/dev/Rubiknetic merge --no-ff g4-tour-gif
-  git -C /c/dev/Rubiknetic merge --no-ff g4-postpilot-prep
-  git -C /c/dev/Rubiknetic merge --no-ff g7-repro-guide
-  # g6-offline-tools, g5-perception-kickoff: current heads, after asking their workers (template B1 #17)
-Only after the run state is COMPLETE or PR2 is abandoned (A4), and after D-3 if option A was chosen.
+run_from merge2 && stop merge2 "merge approval 2 (A9; POST_PR2_MERGE_PLAN.md section 9.6 steps 3-7)" <<EOF
+Approve (U) and run in the main tree, one at a time, with the pure tests of merge plan section 9.6 after each:
+  git -C $MAIN_GB merge --no-ff g4-freeze-prep     # 7 G4 frozen files: scoring/runner-docstring/tests
+  git -C $MAIN_GB merge --no-ff g4-d45-inject
+  git -C $MAIN_GB merge --no-ff g4-tour-gif
+  git -C $MAIN_GB merge --no-ff g4-postpilot-prep
+  git -C $MAIN_GB merge --no-ff g7-repro-guide
+Not now: g6-offline-tools and g5-perception-kickoff are merged only after the G4 freeze (P-201 (3)), each after
+asking its worker (they change the G4 freeze test grouping; merge plan 9.5 R2-2, R2-3).
+Only after the run state is COMPLETE or PR2 is abandoned (A4).
 EOF
 
 # ---- postmerge (read-only checks) ----------------------------------------------------------------------------------
@@ -348,26 +385,44 @@ for n in ast.parse(open('tools/post_pilot_check.py', encoding='utf-8').read()).b
 else:
     sys.exit(1)") || die "cannot read CONTROLLER_PATHS from tools/post_pilot_check.py"
   ZD=$($G diff --name-only $LAUNCH_COMMIT HEAD -- $CP) || fail "git diff against $LAUNCH_COMMIT failed"
+  echo "kept verdict.py --mode smoke re-judge of the PR2 records (runbook step 7 / 13): not here: after the freeze tests"
+  echo "  (it writes $VERDICT_RUNS/, which the freeze REST test test_live_pr2_partial_read_only refuses; finding F2)"
   if [ -z "$ZD" ]; then echo "controller-path zero-diff against $LAUNCH_COMMIT: empty (runbook step 7; P-199 (2) holds)"
   else echo "controller paths differ from $LAUNCH_COMMIT (P-199 (2): this voids PR2; stop and tell the user):"; echo "$ZD"; exit 1
   fi
 fi
 
 # ---- d45, gif, freeze (STOP) ---------------------------------------------------------------------------------------
-run_from d45 && stop d45 "D45 stage-0 approval (template A10, B1 #15)" <<EOF
-Not authorised yet: DESIGN section 9 items 1-3 and 6 (machine time ~5.5 h quiet / ~13 h loaded + prefix check,
-the inject.py wrapper, ground truth) and what a missed or late injected drop changes (P-198 states no consequence).
-If approved: experiments/D45_drop_injection/STAGE0_READINESS.md and run_stage0.sh, the user's own terminal, one MuJoCo
-job at a time, before the freeze (P-198). This script never starts it.
+run_from d45 && stop d45 "D45 stage 0 (approved by P-201 (2); the user starts it; template A10, B1 #15)" <<EOF
+Approved by P-201 (2): DESIGN section 9 items 1 (stage-0 machine time, ~5.5-6 h quiet / 13-14 h loaded incl. the
+prefix check), 2 (inject.py wrapper), 6 (ground truth and falsifiers), 7 (the 20 stage-0 trials); items 3, 4, 5 are
+NOT approved. After D-3 (P-201 (3)), with g4-d45-inject and g4-launcher-fix merged:
+  experiments/D45_drop_injection/STAGE0_READINESS.md, then run_stage0.sh --approval P-201
+in the user's own terminal, one MuJoCo job at a time, before the freeze (P-198). Still open for the user: what a
+missed or late injected drop changes (P-198 states no consequence). This script never starts it.
 EOF
 run_from gif && stop gif "D50 tour GIF recording (template A10, B1 #16)" <<EOF
 UNSCORED media, no new seed (D10 seed s28146): make_tour_gif.py record (~2.5-3 h, simulation), frames, encode
 (experiments/D50_tour_gif/README.md). Publish to docs/media/ only if the re-run passes. User's go and machine time.
 EOF
-run_from freeze && stop freeze "G4 freeze (runbook step 13)" <<EOF
+if run_from freeze; then
+  # F2 (freeze rehearsal 2026-12-19): the freeze REST test test_live_pr2_partial_read_only asserts that the pilot folder
+  # has no verdict_runs/; the kept re-judge writes it, so it must come after the freeze tests (existence check only)
+  [ -e "$VERDICT_RUNS" ] && die "$VERDICT_RUNS exists: a verdict.py re-judge already wrote into the PR2 pilot folder, so
+the freeze tests would fail (test_live_pr2_partial_read_only). The freeze tests run BEFORE the kept re-judge
+(runbook step 13). Do not delete records: tell the user (move-aside or the snapshot-based test is a user decision)."
+  SKEY=$(selfcheck_key 2> /dev/null | sed -n 's/^selfcheck key: //p')
+  case "$SKEY" in ""|NONE*) SKEY="<key: no ledger line in $RESULTS/LEDGER.txt; see derive A6>";; esac
+  stop freeze "G4 freeze (runbook step 13)" <<EOF
 Revision 3 applied (fill from derive, FILL markers by hand), review rounds (step 12), O-1..O-9 and F1-F3 decided,
-the freeze row in docs/DECISION_LOG.md (U), then tools/freeze_tests.sh with the selfcheck key from derive:
-  G4_SELFCHECK_RESULTS=$RESULTS G4_SELFCHECK_KEY=<key> bash tools/freeze_tests.sh   (~3 h real simulation)
+the freeze row in docs/DECISION_LOG.md (U), then, in this order, all at the freeze commit:
+  1. freeze tests (dry run first: it must exit 0 with no [MISSING] precondition), selfcheck key from LEDGER.txt
+     (P-200 (3); also exported by freeze_tests.sh once E3A is applied):
+       bash tools/freeze_tests.sh --dry-run && \\
+       G4_SELFCHECK_RESULTS=$RESULTS G4_SELFCHECK_KEY=$SKEY bash tools/freeze_tests.sh   (~3 h real simulation)
+  2. only AFTER the freeze tests: the kept re-judge of the PR2 records (P-187 N-R3-6 a; it writes $VERDICT_RUNS/):
+       \$P -B experiments/E9_scored_g4/verdict.py $RESULTS --mode smoke --trials $PR2/trials.json
 Then the scored list and run_scored.sh (G4_SCORED_RUN_READINESS.md). This is the last step of this walk.
 EOF
+fi
 exit 0; }

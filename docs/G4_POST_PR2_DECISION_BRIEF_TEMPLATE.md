@@ -43,15 +43,25 @@ $P -B experiments/D36_pilot_report/pr2_progress.py   # after step A2 (the tool i
   belong to the ended run; list them in the notes and stop them (`kill <pid>`); the launcher then writes its exit line.
 - `PILOT_DONE` alone closes nothing (P-188 O-2). No `PILOT_DONE`: the launcher was stopped; go to A3 under another
   report name and then the INCOMPLETE branch of A4.
+- Tracked changes: `git --no-optional-locks status --short --untracked-files=no` must print nothing (`tools/post_pr2.sh
+  verify` runs it, times it and says "tracked changes: none"). `FACT` (freeze rehearsal 2026-12-19, W1): in WSL over
+  `/mnt/c`, with an index written by Windows git, this one command took ~350 s, so A1 is ~5 min **plus** up to ~6 min
+  for it; once PR2 has ended, one `git update-index -q --refresh` in WSL (writes `.git/index` only) makes later calls
+  take seconds.
 
 ### A2. Merge the report tools first (U approves the merge set; A merges and commits) (~10 min)
 
 P-200 (4): `g4-pr2-report` is merged only after PR2 ends; on merge its three test files join `EXTRA_REST`.
-Commands, the exact `EXTRA_REST` diff and the reason for this order: `POST_PR2_MERGE_PLAN.md` sections 4 and 7.
+Commands, the exact `EXTRA_REST` diff and the reason for this order: `POST_PR2_MERGE_PLAN.md` sections 4 and 9.6
+(9.6 supersedes section 7).
 
 ```bash
 cd /c/dev/Rubiknetic && git merge --no-ff g4-launcher-fix && git merge --no-ff g4-pr2-report   # Git Bash
-# then the EXTRA_REST commit (tools/freeze_groups.py + tests/test_freeze_groups.py), and in WSL:
+# then the EXTRA_REST commit from the committed patch (tools/freeze_groups.py + tests/test_freeze_groups.py):
+git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --check
+git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --index
+git commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
+# and in WSL:
 $P -B tools/freeze_groups.py list > /tmp/fg.json; echo "list exit $?"     # 0 expected
 $P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_freeze_groups.py \
     experiments/D36_pilot_report/test_report.py experiments/D36_pilot_report/test_pr2_report.py \
@@ -104,7 +114,7 @@ EOF
 | 4 | `h_round2.counting.all` | `n_pass` = `n_tours` = 10, `n_fail` 0, `n_not_evaluated` 0 (no top-up seed in `trials.json`) | |
 | 5 | `h_round2.kill_resume_check.overall` | `PASS` (a `FAIL` fails PR2) | |
 | 6 | `a_verdict_criteria.d8_judged_summary.gate` | `PASS` (`FAIL` or `NOT_CHECKABLE` fails PR2) | |
-| 7 | `e_carry_slip.summary.n_rca_required` | any value; > 0 is a finding needing a trace RCA before any G4 claim, **not** a PR2 failure (P-187 N-R3-2 A) | |
+| 7 | `e_carry_slip.summary.n_rca_required` | any value; > 0 is a finding needing a trace RCA before any G4 claim, **not** a PR2 failure (P-187 N-R3-2 A). Unreadable (section e error, e.g. robot MJCF absent): the reading of rows 1-6 stands but the finding is unknown; `post_pr2.sh` says `FINDING UNKNOWN: row 7` and asks for a re-report under a new name before U confirms (W3) | |
 | 8 | `h_round2.counting.core` | reported alongside (P-199 (1)); identical to `all` here | |
 
 - **PR2 PASSES** only if rows 1-6 all hold. **PR2 FAILS** if row 1 is `COMPLETE` and any of rows 2-6 fails.
@@ -134,7 +144,11 @@ controller path), recorded in the PR2 DECISION_LOG row. Either way, the `g4-free
 Record = the lowest-seed PR2 trial with a ledger line (`LEDGER.txt`; expected `PR2/s28151` if ledgered). At the freeze
 run it without code changes through the pass-through inputs of `tools/freeze_tests.sh`:
 `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r2/run/results G4_SELFCHECK_KEY=PR2/s<seed> bash tools/freeze_tests.sh`
-(real simulation, ~3 h, at the freeze only). `PROPOSAL`: also change the defaults in `tools/freeze_groups.py`
+(real simulation, ~3 h, at the freeze only; `tools/post_pr2.sh` prints the key derived here in its `freeze` STOP).
+**Order at the freeze (freeze rehearsal 2026-12-19, F2):** `freeze_tests.sh --dry-run` (must exit 0), then
+`freeze_tests.sh`, and only after them the kept `verdict.py --mode smoke` re-judge of the PR2 records (it writes
+`pilot_r2/run/verdict_runs/`, which the freeze REST test `test_live_pr2_partial_read_only` refuses; `post_pr2.sh`
+refuses the freeze step if that folder already exists). `PROPOSAL`: also change the defaults in `tools/freeze_groups.py`
 (`SELFCHECK_DEFAULT_RESULTS`, key default) and the `freeze_tests.sh` comment, which are not frozen; leave
 `tests/test_g4_selfcheck.py` (a G4 frozen file) unchanged.
 
@@ -144,7 +158,9 @@ run it without code changes through the pass-through inputs of `tools/freeze_tes
 
 ### A7. Commit records, logs and report (A after U confirms; as D10's `e522e44`)
 
-`PR2_RUNBOOK.md` step 6 (explicit `git add` list; logs force-added; `_interrupted/` only if present). One commit,
+`PR2_RUNBOOK.md` step 6 (explicit `git add` list; logs force-added; `_interrupted/` only if present; with the report,
+the two files `tools/post_pr2.sh` writes: `experiments/D36_pilot_report/results/pr2_pilot_final_p200_check.json` (A4)
+and `..._mem_threshold.json` (A5)). One commit,
 "UNSCORED smoke", counts from A4, no verdict wording beyond the report. Then the PR2 DECISION_LOG row (U approves the
 wording; P-193 (e): every pilot reported): outcome by A4, MEM value (A5), selfcheck key (A6), RCA items, the launcher
 hang (2 h 20 min after start 1) as a disclosed operational event.
@@ -153,18 +169,21 @@ hang (2 h 20 min after start 1) as a disclosed operational event.
 
 ```bash
 $P -B experiments/E9_scored_g4/fill_rev3_pilot.py experiments/D36_pilot_report/results/pr2_pilot_final.json \
-    --out experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_filled.md \
-    --list-json experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_filled.json
+    --out experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_pilot_final_filled.md \
+    --list-json experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_pilot_final_filled.json
 ```
 
-Writes a new file only; `FILL` markers by hand (`PR2_RUNBOOK.md` step 5). Applying it is U's decision. On the FAIL
+(File names `PREREG_REV3_CANDIDATE_<report name>_filled.*`, as `tools/post_pr2.sh` writes them; changed 2026-12-19
+from `..._pr2_filled.*`, freeze rehearsal W8.) Writes a new file only; `FILL` markers by hand (`PR2_RUNBOOK.md` step 5). Applying it is U's decision. On the FAIL
 branch it still runs (the PILOT values describe the pilot of record whatever the outcome; `INFERENCE`).
 
 ### A9. Remaining merges (U approves; after A4 COMPLETE or abandonment)
 
-`POST_PR2_MERGE_PLAN.md` section 7, steps 3-7: `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`, `g6-offline-tools`,
-`g5-perception-kickoff` (current heads; ask their workers first). Rehearsed 2026-12-19: no conflict, no controller path
-changed, guarded pure-Python tests pass. Before D-3: decide finding 2 of the merge plan (`run_smoke.sh` refuses after
+`POST_PR2_MERGE_PLAN.md` section 9.6, steps 3-7: `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`,
+`g4-postpilot-prep`, `g7-repro-guide`. **Not in A9:** `g6-offline-tools` and `g5-perception-kickoff` are merged only
+after the G4 freeze (P-201 (3); merge plan 9.5 R2-2, R2-3: they change the G4 freeze test grouping), each after asking
+its worker. Rehearsed 2026-12-19: no conflict, no controller path changed, guarded pure-Python tests pass. D-3 uses
+option B (P-201 (1); merge plan finding 2: `run_smoke.sh` then checks controller paths only, so it runs after
 `g4-freeze-prep`). Then the zero-diff check: `git diff --name-only 2276c24 HEAD -- <controller paths>` empty.
 
 ### A10. Machine jobs after PR2: order (one MuJoCo job at a time)
@@ -199,14 +218,14 @@ Commands: D-3 `docs/G4_POST_PILOT_RUNBOOK.md` step 9 (launchers); D45 `experimen
 Consequences (`FACT` from the decisions): PR2 is the pilot of record; the zero-diff base is `2276c24` (P-193 (d));
 any controller-path change from here on voids it and no third round exists (P-193 (e)). Next steps: A9 merges, D-3
 (A10), D45 stage 0 if approved, scored list compile (runbook step 10), revision 3 applied (step 11), review rounds
-(step 12), freeze (step 13), scored launch (step 14).
+(step 12), freeze (step 13: freeze tests first, the kept re-judge after them, F2), scored launch (step 14).
 
 Pending user decisions (recommendation slots; the recommendations already written are cited):
 
 | # | Decision | Source | Recommendation | U's answer |
 |---|---|---|---|---|
-| 1 | Approve the merge set and order (A2, A9) | merge plan §7 | merge as rehearsed | |
-| 2 | `run_smoke.sh` frozen-path check: controller paths only (a) / D-3 before `g4-freeze-prep` (b) / override (c) | merge plan §6 finding 2 | (a) | |
+| 1 | Approve the merge set and order (A2, A9) | merge plan §9.6 | merge as rehearsed | |
+| 2 | `run_smoke.sh` frozen-path check: controller paths only (a) / D-3 before `g4-freeze-prep` (b) / override (c) | merge plan §6 finding 2 | **decided by P-201 (1)**: option B = (a), 41-entry controller list | |
 | 3 | O-1 A7d watch rule: V0 as coded (A) or C2c re-check (B, controller change: voids PR2) | open items O-1 | A | |
 | 4 | O-2 C2c release-end fail-safe: confirm as coded (A) or remove (B, voids PR2) | O-2 | A | |
 | 5 | O-3 scored `online_rules["A7d_c2c"]` required (A) or not (B) | O-3 | A | |
@@ -219,9 +238,9 @@ Pending user decisions (recommendation slots; the recommendations already writte
 | 12 | F1 list every `FROZEN_PATHS` commit `2276c24..FREEZE` in §0.12 with its row and P(PASS) effect | self-review F1 | adopt | |
 | 13 | F2 a stopped INCOMPLETE scored run (no failed record) is NOT PASSED, final (or: never reported with a pass rate) | self-review F2 | first option (then a verdict.py change) | |
 | 14 | F3 verdict of record = first run after the stop with no pending input; list every `verdict_runs/` file | self-review F3 | adopt | |
-| 15 | D45 stage 0: machine time, `inject.py` wrapper, ground truth (DESIGN §9 items 1-3, 6), and what a missed/late injected drop changes (P-198 states no consequence) | D45 README; cand. §9.2 | ______ | |
+| 15 | D45 stage 0: machine time, `inject.py` wrapper, ground truth (DESIGN §9 items 1-3, 6), and what a missed/late injected drop changes (P-198 states no consequence) | D45 README; cand. §9.2 | **items 1, 2, 6, 7 approved by P-201 (2)** (3-5 not); open: what a missed/late injected drop changes | |
 | 16 | D50 GIF: run now (A10 order) and publish to `docs/media/` only if the re-run passes | D50 README | ______ | |
-| 17 | G5/G6 merges before or after the G4 freeze (their `tests/` files join the G4 freeze REST group) | merge plan §6 finding 3 | ______ | |
+| 17 | G5/G6 merges before or after the G4 freeze (their `tests/` files join the G4 freeze REST group) | merge plan §6 finding 3 | **decided by P-201 (3)**: after the G4 freeze | |
 | 18 | Privacy: Windows user-name redaction branch `privacy-username-redaction` (`d9c8e4b`, 17 tracked files, also edits `docs/DECISION_LOG.md`; local-only by U's choice): merge, keep local, or drop | `docs/PRIVACY_REDACTION_PLAN.md` on that branch | ______ | |
 | 19 | Paper venue and the repository/anonymity question (`paper-draft3`, local-only) | `docs/paper/REVIEW_DRAFT3.md` §3 on `paper-draft3` | ______ | |
 | 20 | PR2 DECISION_LOG row wording (A7) | P-193 (e) | ______ | |
@@ -236,7 +255,7 @@ seeds are development data for any later work (P-193 (b), `INFERENCE` for PR2).
 |---|---|---|---|---|
 | 1 | Approve the RCA scope (read-only analyses of PR2 records and traces; which replays, if any, with machine time) | P-199 (2) | ______ | |
 | 2 | Scope decision after the RCA: stop G4 here with a negative result / new revision with a controller change and the user's own exception to P-193 (e) / re-scope G4 | P-199 (2); P-193 (e); P-188 D-6 a (by analogy) | ______ (after the RCA) | |
-| 3 | Merge set (A2 is needed anyway; A9 merges are independent of PR2's outcome) | merge plan §7 | merge as rehearsed | |
+| 3 | Merge set (A2 is needed anyway; A9 merges are independent of PR2's outcome) | merge plan §9.6 | merge as rehearsed | |
 | 4 | O-1..O-9 and F1-F3: still needed only if G4 continues; defer or decide now | open items; self-review | defer until #2 | |
 | 5 | D45 stage 0, D50 GIF, G5/G6 merges, privacy branch, paper venue (B1 #15-#19) | as B1 | ______ | |
 | 6 | Paper: how the PR2 failure enters the draft (negative result section beside D10) | paper-draft3 | ______ | |
