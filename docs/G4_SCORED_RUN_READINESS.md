@@ -7,6 +7,13 @@ tree was edited; nothing under `experiments/E9_scored_g4/pilot_r2/run/` or `logs
 the freeze, with the user). Labels as `CLAUDE.md`: `FACT`, `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **U** = user,
 **A** = assistant.
 
+**Update 2026-12-19 (later the same day):** the tools for gaps G1, G3 and G4 are written and tested on synthetic
+inputs only (fake seed block 990000-990999; **untested on real data**; no real seed list, draw list or trial list was
+drawn): `seed_search.py` (`3bf489b`), `fill_scored_trials.py` (`095256a`), `run_scored.sh` (`1cc966b`). G2 and G5-G8
+are decisions or freeze-time edits; each is restated with its exact file:line in "Gap status after the tooling work"
+at the end. The step text below is kept as written; where it says "not written" for G1/G3/G4, the end section
+supersedes it.
+
 It continues `docs/G4_POST_PR2_DECISION_BRIEF_TEMPLATE.md` (Part A, "start2 exit" to a user decision) from the point
 where PR2 has **passed** (P-200 (1)) and the merges of `experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md` §7 are done.
 On a PR2 FAIL none of this runs (P-199 (2): RCA, then U's scope decision).
@@ -29,15 +36,15 @@ U's own terminal (P-186 (5)) and logged through `run_logged` (`. tools/run_logge
 |---|---|---|---|---|
 | 0 | Preconditions: PR2 PASS recorded, merges, D-3, open items O-1..O-9 / F1-F3 | decisions (brief B1 #1-#14, #20) | D-3: ~0.4 h compile + 5-8 h | yes |
 | 1 | P-200 (2) memory value and P-200 (3) selfcheck key | approve the DECISION_LOG row | seconds | **yes, new**: `pr2_mem_threshold.py` (this branch); D36 report |
-| 2 | Scored seed list and draws as registered (§3.3, §3.4) + unused-seed search repeated | approve the act; approve the search record | none (offline) | skeleton yes; **seed search: no script** |
+| 2 | Scored seed list and draws as registered (§3.3, §3.4) + unused-seed search repeated | approve the act; approve the search record | none (offline); search ~4-6 min | skeleton yes; seed search: `seed_search.py` (tooling ready, untested on real data) |
 | 3 | Compile the 30 scored draws (+ replacements) | U runs; choose `--allowed-tag`; workers | ~2.3-3.5 h (3 workers) | yes (`compile_batch.py`) |
 | 4 | Plan checks on the compiled plans | O-4 decision (independent gate) | seconds | `check_plans.py` yes; **scored-mode clearance / allowed-edge check in `run.py`: not written** |
-| 5 | Write `scored_trials.json` and check R1-R10 | approve the list (frozen path) | seconds | rules yes; **filler: not written** |
+| 5 | Write `scored_trials.json` and check R1-R10 | approve the list (frozen path) | seconds | rules yes; filler: `fill_scored_trials.py` (tooling ready, untested on real data) |
 | 6 | Revision 3 applied; review rounds | approve diff; reviewer per round | none | – |
 | 7 | Freeze commit; plan provenance recompile; freeze tests incl. selfcheck P-200 (3); zero-diff | approve freeze row; U runs tests | provenance ~3.3 h (3 workers) / ~10 h serial; freeze tests ~3 h+ | yes |
 | 8 | `run.py scored --dry-run` (after the freeze only) | – | seconds | yes |
 | 9 | Memory and disk gate at each start | keep other WSL jobs below the margin | – | yes (runner) |
-| 10 | Scored launch through `run_logged` | U launches, watches | **~78-84 h serial (~3.3-3.5 days)**, cap ~5 machine-days (120 h) | command yes; **`run_scored.sh` launcher: not written** |
+| 10 | Scored launch through `run_logged` | U launches, watches | **~78-84 h serial (~3.3-3.5 days)**, cap ~5 machine-days (120 h) | command yes; launcher: `run_scored.sh` (tooling ready, untested on real data; needs `tools/run_logged.sh` merged) |
 | 11 | Interruptions: kill-and-resume | U decides each resume (≤ 6 starts) | ≤ ~3 h lost per interruption; low-memory waits ≤ 6 h | yes (runner) |
 | 12 | §7.6 re-runs 33000, 33001 | U runs | ~2 × 3 h | yes (`selfcheck.py rerun`) |
 | 13 | Verdict and report; DECISION_LOG row | approve row wording | minutes (UNVERIFIED runtime) | yes (`verdict.py`) |
@@ -240,3 +247,31 @@ DECISION_LOG row (U approves wording).
 | G7 | Allowed-set tag for the scored compile undecided | step 3 | U | `k8-x568-sg10` |
 | G8 | `scored_list.py` comment on `min_free_mem_gb` stale after P-200 | text only | A | replace with "P-200 (2)" (scoring change) |
 | – | Done here: P-200 (2) threshold tool | – | – | `experiments/E9_scored_g4/pr2_mem_threshold.py` |
+
+(Table as first written; G1, G3 and G4 are now tooling ready, see the next section.)
+
+---
+
+## Gap status after the tooling work (2026-12-19; `FACT` unless marked)
+
+Line numbers: `run.py`, `scored_list.py` and `PREREG_REV3_CANDIDATE.md` at `g4-freeze-prep` `0f0258a` (the
+versions to be frozen); `tools/` at this branch (= `main` `da155ab`); runbook and `check_plans.py` at
+`g4-launcher-fix` `2a7e8ae`. Test counts are pytest runs in WSL (`OMP_NUM_THREADS=1`, `PYTHONPATH=src`), all exit 0.
+
+### Tooling ready (untested on real data)
+
+| Gap | Tool (commit) | Tests | What it refuses / how it decides | Still needs |
+|---|---|---|---|---|
+| G1 | `experiments/E9_scored_g4/seed_search.py` (`3bf489b`) | `test_seed_search.py`, 22 (synthetic trees and git repo, fake block 990000-990999) | Never opens `pilot_r2/run` or `pilot_r2/logs` (tree or branches; refuses a root or report inside them); PR2 counted from its committed `trials.json`. PASS = no STRONG hit (record/plan file name, JSON seed/draw field, tid or plan reference, LEDGER/STARTS line, PR2 trial) outside the acknowledged list; REVIEW hits (text, DECISION_LOG approvals with row id) listed with file:line for the hand reading. Built-in acknowledged: the two uses §3.4 names (`coverage_x56_533000.json`, `tests/test_g4_criteria.py`) | U approves running it on 33000-33999 (offset 500000, step 1000, `--rmax` chosen by U) and the record; U decides any `--ack` entry (`INFERENCE`: planner-only uses of draws 533xxx cited in §3.1, e.g. `D35_stand_gate/results/gate_cost.json`, are not on §3.4's list and may report as STRONG); in a Windows-git worktree pass `--git ".../git.exe"`. Smoke on this worktree with a fake block: PASS, 3 min 42 s, 137 MB, 32 branches, 164 files > 3 MB not read (listed) |
+| G3 | `experiments/E9_scored_g4/fill_scored_trials.py` (`095256a`) | `test_fill_scored_trials.py`, 19 (fake seeds, synthetic plans); also 19 passed against `g4-freeze-prep` `run.py` / `scored_list.py` | Copies, never chooses: the seed-list file must equal `scored_list.skeleton()` field by field (holds by parity, §3.2 / P-187 #12 a / R4; nothing else assigns a hold); skips in draw order with R10 provenance and evidence; harness failures, inconsistent plans (scramble, meta, gate, fail), differing compile args/tag/note refused; a missing replacement draw stops with exit 3 and names the draws; never writes the registered path or over a file; fake block refused outside test mode. Validation: `run.load_trials` + `scored_list` R1-R10 (the checks `run.py scored --dry-run` makes; the dry-run itself does not simulate, `run.py:1327-1334`, but refuses while `FROZEN = False`, `run.py:1311-1312`, and reads only the registered path, `run.py:1317-1319`) | U: whether the `--skeleton` JSON is the "registered seed list" input (`PROPOSAL`: yes); the `min_free_mem_gb` value (P-200 (2)); approving the list. `FACT` from the code: with 30 trials D6 admits **one** skipped draw (1/31 = 3.2 %); two (2/32 = 6.25 %) stop the freeze (`scored_list.py:364-370`) |
+| G4 | `experiments/E9_scored_g4/run_scored.sh` (`1cc966b`) | `test_run_scored.py`, 24 (fake `$P` with a spawn-pool + `os._exit(3)` stand-in, synthetic git repo, `RUN_SCORED_TEST=1`; the real repository is refused in test mode) | One start per invocation through `run_logged` (sourced from `tools/run_logged.sh`). Refuses: `FROZEN` not True; `G4_FREEZE_COMMIT` unset/unknown/not an ancestor, a FROZEN_PATHS entry differing from it, dirty or untracked; list/plan/launcher/`run_logged.sh` uncommitted or changed; any tracked change; another MuJoCo job or launcher; memory gate P-200 (2) (value ≥ 2.0, multiple of 0.5, equal to `G4_MEM_THRESHOLD_JSON` when given, MemAvailable ≥ it) and disk (P-189); a failing `run.py scored --dry-run` (run first); stdin not a terminal (P-186 (5)). Never restarts: `RUN_DONE` ends it; a MANIFEST needs U's `--resume` (refused without a MANIFEST, after an exit-0 start, at 6 starts) | `tools/run_logged.sh` on the branch it runs from (g4-launcher-fix merge; until then its tests skip unless `RUN_LOGGED_SH` is set); U approves the launcher, the new operator input `G4_FREEZE_COMMIT`, and the log folder `scored_logs/` (runbook step 14 names `scored_run_log.txt` for the bare command, `docs/G4_POST_PILOT_RUNBOOK.md:568` on `g4-launcher-fix`) |
+
+### Decisions or freeze-time edits (no tool can close them)
+
+| Gap | Where (file:line) | Kind | Who / when |
+|---|---|---|---|
+| G2 | Claim: `PREREG_REV3_CANDIDATE.md:620-629` (§3.3 (2): scored-mode `load_trials` checks `chosen.clear_m` against 15 mm / 10 mm and each op's edge against the allowed set) and `:1686-1687` (§10 item 3 "Open"); code: `run.py:306-398` (`load_trials`; its scored branch `:357-361` checks only the condition and fault), no `clear_m` reader in `experiments/E9_scored_g4/*.py`. `AuditedSim` test: `PREREG_REV3_CANDIDATE.md:1340-1343` (§7.7), not in `tests/` | decision (O-9): write the check in the frozen `run.py` before the freeze (allowed after a passing PR2 under O-9 (A)), or strike the claim from §3.3 (2) and §10 item 3 | U, before step 3 (the check, if written, must exist before the plans are judged) |
+| G5 | `run.py:223` `D10_COMPUTE_H = None` (counted as 0 in the compute line, `run.py:1016-1028`); value 8.95 h by `d10_pilot_final.md` section c; how PR2 and the other runs count toward `COMPUTE_CAP_H` (`run.py:221`) is O-5 | freeze-time edit of a frozen path + decision O-5 | U decides O-5; A sets the value in the freeze commit |
+| G6 | `tools/freeze_groups.py:54` and `:136` (default `G4_SELFCHECK_KEY` = `D10/s28145`), `:53`/`:135` (default results = the D10 pilot); `tools/freeze_tests.sh:11-12` (comment) | non-frozen default change to the P-200 (3) record (`PR2/s<lowest seed with a ledger line>`), or pass the env vars at the freeze run | A after the P-200 (3) value is read (brief A6); not blocking if the env vars are passed |
+| G7 | Allowed-set tag: runbook `docs/G4_POST_PILOT_RUNBOOK.md:495` (`--allowed-tag k8-x568` in the scored compile) vs `:431`/`:501` and `pilot_r2/check_plans.py:141` (`k8-x568-sg10`); `scored_list.py:137` (`COMPILE_ARGS_FREE`: chosen at the compile step, recorded in every plan's meta) | decision | U before step 3 (`PROPOSAL`: `k8-x568-sg10`, so `check_plans.py`'s default and the filler's same-tag check agree) |
+| G8 | `scored_list.py:511-512` (comment "re-derivation from the round-2 pilot of record is open (P-199)") and the docstring `:62-65` (same text); on `main` the value itself is `None` (`scored_list.py` SKELETON_CONFIG on `da155ab`) | freeze-time text edit (P-200 (2) decided the rule); value change only with the DECISION_LOG row if PR2 gives > 2.0 | A in the freeze commit (or with the P-200 (2) value row) |
