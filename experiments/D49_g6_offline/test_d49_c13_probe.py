@@ -138,23 +138,138 @@ def _launch(args, env_extra, cwd):
                           cwd=cwd, timeout=120)
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
-def test_launcher_fake_mode_end_to_end(tmp_path):
+def _git(root, *args):
+    return subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def _fake_repo(tmp_path):
+    """A clean temporary checkout with a file under each executor path the probe checks (src, D28, D26)."""
+    root = tmp_path / "repo"
+    for rel in ("src/rubiknetic/x.py", "experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/a.py",
+                "README.md"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text("x = 1\n")
+    _git(root, "init", "-q", "-b", "work")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "fake checkout")
+    return root
+
+
+def _stub_bin(tmp_path, git_exe_body=None, wslpath_body='echo "$2"'):
+    """A folder of stub `git.exe` / `wslpath` scripts to put first on PATH (no real WSL interop in these tests)."""
+    b = tmp_path / "stubbin"
+    b.mkdir(exist_ok=True)
+    for name, body in (("git.exe", git_exe_body), ("wslpath", wslpath_body)):
+        if body is not None:
+            (b / name).write_text("#!/bin/bash\n" + body + "\n")
+            (b / name).chmod(0o755)
+    return b
+
+
+def _no_interop_path(extra=None):
+    """PATH without the Windows folders (/mnt/...), so the real git.exe of WSL interop cannot be found."""
+    keep = [x for x in os.environ.get("PATH", "").split(":") if x and not x.startswith("/mnt/")]
+    return ":".join(([str(extra)] if extra else []) + keep)
+
+
+def _fake_env(tmp_path, **kw):
     fake = tmp_path / "fake_tour.py"
     fake.write_text(FAKE_TOUR, encoding="utf-8")
     env = {"PROBE_TOUR_CMD": f"{sys.executable} {fake}", "PROBE_IGNORE_JOBS": "1", "PROBE_SAMPLE_S": "0.25",
-           "PROBE_LEVELS": "1 2 8", "PROBE_C8_MIN_MB": str(10 ** 9), "PROBE_PEAK_MB": "1", "PROBE_FLOOR_MB": "1"}
+           "PROBE_LEVELS": "1", "PROBE_PEAK_MB": "1", "PROBE_FLOOR_MB": "1"}
+    env.update(kw)
+    return env
+
+
+def _assert_git_refused(r, out, needle):
+    assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
+    assert "c13_probe REFUSED" in r.stderr and needle in r.stderr, r.stderr
+    assert not out.exists()                                       # nothing written, no tour started
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+def test_launcher_fake_mode_end_to_end(tmp_path):
+    root = _fake_repo(tmp_path)
+    env = _fake_env(tmp_path, PROBE_LEVELS="1 2 8", PROBE_C8_MIN_MB=str(10 ** 9))
     out = tmp_path / "probe"
-    r = _launch(["--confirm-probe", str(out)], env, tmp_path)
+    r = _launch(["--confirm-probe", str(out)], env, root)
     assert r.returncode == 0, r.stderr
     log = (out / "probe.log").read_text()
     assert "fake=1" in log and "LEVEL_SKIP" in log and log.rstrip().splitlines()[-1].startswith("DONE")
+    head = _git(root, "rev-parse", "HEAD").strip()
+    assert f"commit={head} git=git " in log.splitlines()[0]
     assert (out / "c2" / "w2" / "tour.log").read_text().strip() == "fake tour c2w2"   # through run_logged
     res = A.analyse(A.parse_log(log))
     assert res["levels"][1]["tours_ok"] == 1 and res["levels"][2]["tours_ok"] == 2
     assert "skipped" in res["levels"][8]
     assert sum(t["n_samples"] for t in res["levels"][2]["tours"].values()) >= 2      # the sampler found the tours
     assert all(t["peak_hwm_mib"] for t in res["levels"][2]["tours"].values())
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+def test_launcher_refuses_dirty_executor_paths(tmp_path):
+    root = _fake_repo(tmp_path)
+    env = _fake_env(tmp_path)
+    out = tmp_path / "probe"
+    (root / "src" / "rubiknetic" / "x.py").write_text("x = 2\n")                       # tracked change
+    _assert_git_refused(_launch(["--confirm-probe", str(out)], env, root), out, "uncommitted changes")
+    _git(root, "checkout", "--", "src")
+    (root / "experiments" / "D26_handoff_pilot" / "new.py").write_text("y = 1\n")    # untracked counts
+    _assert_git_refused(_launch(["--confirm-probe", str(out)], env, root), out, "new.py")
+    (root / "experiments" / "D26_handoff_pilot" / "new.py").unlink()
+    (root / "README.md").write_text("changed outside the executor's paths\n")         # not checked (by design)
+    assert _launch(["--confirm-probe", str(out)], env, root).returncode == 0
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+def test_launcher_refuses_when_git_cannot_read_the_tree(tmp_path):
+    """The bug this guards against: `git status ... 2> /dev/null` in a tree WSL git cannot read printed nothing, so the
+    dirty-tree check passed silently. Now: WSL git fails, git.exe fails or is absent -> refusal with git's error."""
+    root = _fake_repo(tmp_path)
+    (root / ".git").rename(tmp_path / "moved.git")
+    (root / ".git").write_text("gitdir: C:/Dev/Nowhere/.git/worktrees/repo\n")   # what a Windows worktree link holds
+    (root / "src" / "rubiknetic" / "x.py").write_text("x = 2\n")                   # dirty, but git cannot see it
+    out = tmp_path / "probe"
+    env = _fake_env(tmp_path)
+    stub = _stub_bin(tmp_path, git_exe_body='echo "fatal: stub git.exe cannot read $3" >&2; exit 128')
+    r = _launch(["--confirm-probe", str(out)], {**env, "PATH": _no_interop_path(stub)}, root)
+    _assert_git_refused(r, out, "cannot read the git state")
+    assert "not a git repository" in r.stderr and "stub git.exe cannot read" in r.stderr   # errors shown, not hidden
+    r = _launch(["--confirm-probe", str(out)], {**env, "PATH": _no_interop_path()}, root)  # no git.exe at all
+    _assert_git_refused(r, out, "git.exe or wslpath not available")
+    stub2 = tmp_path / "stub2"
+    stub2.mkdir()
+    (stub2 / "git.exe").write_text("#!/bin/bash\nexit 0\n")
+    (stub2 / "git.exe").chmod(0o755)
+    (stub2 / "wslpath").write_text("#!/bin/bash\nexit 1\n")                     # wslpath fails
+    (stub2 / "wslpath").chmod(0o755)
+    r = _launch(["--confirm-probe", str(out)], {**env, "PATH": _no_interop_path(stub2)}, root)
+    _assert_git_refused(r, out, "wslpath gave no Windows path")
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+def test_launcher_falls_back_to_git_exe(tmp_path):
+    """WSL git cannot follow the .git link; a git.exe stand-in that can read the repository is used instead, and its
+    status is still checked (a dirty executor path refuses through git.exe too)."""
+    root = _fake_repo(tmp_path)
+    real = tmp_path / "moved.git"
+    (root / ".git").rename(real)
+    (root / ".git").write_text("gitdir: C:/Dev/Nowhere/.git/worktrees/repo\n")
+    body = (f'[ "$1" = --no-optional-locks ] && shift; [ "$1" = -C ] && shift 2\n'
+            f'exec git --git-dir="{real}" --work-tree="{root}" -C "{root}" "$@"')
+    stub = _stub_bin(tmp_path, git_exe_body=body)
+    out = tmp_path / "probe"
+    env = _fake_env(tmp_path)
+    env["PATH"] = _no_interop_path(stub)
+    r = _launch(["--confirm-probe", str(out)], env, root)
+    assert r.returncode == 0, r.stderr
+    head = subprocess.run(["git", "--git-dir", str(real), "rev-parse", "HEAD"], capture_output=True, text=True,
+                          check=True).stdout.strip()
+    assert f"commit={head} git=git.exe " in (out / "probe.log").read_text().splitlines()[0]
+    out2 = tmp_path / "probe2"
+    (root / "experiments" / "D28_g4_planner" / "seq_tour.py").write_text("x = 3\n")
+    _assert_git_refused(_launch(["--confirm-probe", str(out2)], env, root), out2, "uncommitted changes")
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")

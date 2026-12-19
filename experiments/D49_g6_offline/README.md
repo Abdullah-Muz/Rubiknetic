@@ -33,7 +33,7 @@ current count is in `STATUS.md`).
 | 14 | Tests after the third session | — |
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
-| 17 | G6 pre-registration draft v0 (not in force) | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` |
+| 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-21),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -546,3 +546,44 @@ traces, hidden reset, storage, **deviations policy**), §8 thresholds, §9 place
 decision brief, §10 freeze to-do, §11 gaps, §12 limitations. Every number is sourced (file:line) or a ⟦PH-n⟧ /
 ⟦FREEZE⟧ placeholder. Test `test_d49_prereg_draft.py` (2 tests): the wording is quoted verbatim from
 `rubiknetic.g6.recolour.REPORT_WORDING`, the status banner is present, and every placeholder used is listed in §9.2.
+
+## 18. Sixth session, 2026-12-19 (G6 offline backlog: launcher fix, review, consistency; UNSCORED; DRAFT)
+
+Appended at the end so that the README line numbers cited by `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` do not move
+(the contents table gained no row). No MuJoCo simulation, compile or rendering was run; `c13_probe.sh` and
+`s1_compile.sh` ran only in their fake modes inside the tests.
+
+### 18.1 `c13_probe.sh`: the dirty-tree check could pass silently (fixed)
+
+- **Bug (`FACT`).** The probe ran `dirty=$(git status --porcelain -- <executor paths> 2> /dev/null)` and refused only
+  if the output was non-empty. In this worktree WSL git exits 128 with `fatal: not a git repository:
+  /mnt/c/dev/Rubiknetic_wt_g6_offline_tools/C:/Dev/Rubiknetic/.git/worktrees/...` (checked 2026-12-19, git 2.43.0):
+  the worktree's `.git` file holds a Windows path. With stderr discarded the output was empty, so the check passed and
+  `COMMIT=$(git rev-parse HEAD)` logged an empty commit. In the fake mode the check did not run at all.
+- **Fix (`FACT`: code + tests).** Same approach as `s1_compile.sh` R5: WSL `git rev-parse --verify HEAD`; if that fails,
+  `git.exe` through WSL interop on `wslpath -w` of the checkout; if neither reads HEAD the probe **refuses** and the
+  refusal quotes both errors; `git status --porcelain -- experiments/D28_g4_planner experiments/D26_handoff_pilot src`
+  failing is a refusal; `git rev-parse` failing is a refusal; the HOST line now logs `git=git|git.exe`. The check now
+  runs in the fake mode too (the working directory is the checkout). Also: an OUTDIR that is not a readable folder is
+  a refusal (was `ls -A ... 2> /dev/null` → "empty"), and a missing `/proc` is a refusal (the job scan would
+  otherwise see no jobs).
+- **Tests** (`test_d49_c13_probe.py`, now 11; whole folder 167 passed, 1 skipped): end to end in a temporary git checkout (logs the commit and `git=git`);
+  dirty tracked / untracked file under an executor path refuses, a change outside them does not (the probe's
+  documented scope); **git unreadable → refuse** with a `.git` file holding a Windows `gitdir:` (the real failure
+  mode) and (a) a failing `git.exe` stand-in, (b) no `git.exe` on PATH, (c) a failing `wslpath`; and the **`git.exe`
+  fallback** with a stand-in that can read the moved repository (runs, logs `git=git.exe`; a dirty executor path still
+  refuses through it). Stand-ins are put first on a PATH from which the Windows folders are removed.
+
+### 18.2 Scan of the other launchers for the same pattern (a safety check that passes when it cannot look)
+
+| File | Finding | Action |
+|---|---|---|
+| `s1_compile.sh` | R5 already refused when neither git works, but hid git's error text; R6 treated an unreadable OUTDIR as empty (`ls -A 2> /dev/null`); R2 `git show main:...` with errors hidden fails closed (no row → refusal); spec hashes fail closed | refusal now quotes git's error (test asserts `not a git repository` is shown); unreadable OUTDIR refuses |
+| `g6_compile.py` `other_g4_jobs` | a missing `/proc` returned "no jobs" (the test asserted `[]`) | now returns a blocking entry, so `--confirm-compile` refuses (exit 3); test updated |
+| `g6_exec.py` | frozen-path status through G4 `run._git` (`check=True`): a git failure raises and becomes `Refusal` (fail closed; from this worktree a real start would refuse) | none |
+| `seed_audit.py` | branch scan uses `check=True` | none |
+| `run_logged.sh` | `2> /dev/null` only on process listing / kill of leftovers (best-effort cleanup, not a check) | none |
+| `g6_runner.py`, `s0_dryrun.py`, `c13_analyze.py`, `g6_pipeline.py` | no git or process check | none |
+
+`INFERENCE`: `g6_compile.py`'s own job markers omit `g6_exec.py` and `c13_probe.sh` (the launchers check them);
+not changed (a second layer only).

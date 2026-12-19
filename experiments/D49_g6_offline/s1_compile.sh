@@ -85,12 +85,15 @@ JOB_RE='seq_tour\.py|(^|[ /])run\.py( |$)|run_pilot\.sh|compile_batch\.py|replay
 
 # ---- git access (needed by R2 for main:docs/DECISION_LOG.md and by R5) -------------------------------------------------
 GIT=()
-if git --no-optional-locks -C "$ROOT" rev-parse --verify -q HEAD > /dev/null 2>&1; then
+GIT_ERR=""
+if GIT_ERR=$(git --no-optional-locks -C "$ROOT" rev-parse --verify HEAD 2>&1 > /dev/null); then
   GIT=(git --no-optional-locks -C "$ROOT")
 elif [ -z "$FAKE" ] && command -v git.exe > /dev/null 2>&1 && command -v wslpath > /dev/null 2>&1; then
-  WROOT=$(wslpath -w "$ROOT" 2> /dev/null)
-  if [ -n "$WROOT" ] && git.exe --no-optional-locks -C "$WROOT" rev-parse --verify -q HEAD > /dev/null 2>&1; then
+  WROOT=$(wslpath -w "$ROOT" 2>&1) || WROOT=""
+  if [ -n "$WROOT" ] && EXE_ERR=$(git.exe --no-optional-locks -C "$WROOT" rev-parse --verify HEAD 2>&1 > /dev/null); then
     GIT=(git.exe --no-optional-locks -C "$WROOT")
+  else
+    GIT_ERR="git: ${GIT_ERR:-no output}; git.exe: ${EXE_ERR:-wslpath gave no Windows path}"
   fi
 fi
 
@@ -130,15 +133,15 @@ BUSY=$(busy_jobs)
 $BUSY"
 
 # ---- R5 clean checkout -------------------------------------------------------------------------------------------------
-[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT (neither git nor git.exe); refusing rather than assuming a clean tree"
+[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT (neither git nor git.exe: $(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' ')); refusing rather than assuming a clean tree"
 DIRTY=$("${GIT[@]}" status --porcelain 2>&1) || refuse "git status failed: $DIRTY"
 [ -z "$DIRTY" ] || refuse "the checkout is not clean (commit or remove these first):
 $(echo "$DIRTY" | head -10)"
 HEAD_SHA=$("${GIT[@]}" rev-parse HEAD | tr -d '\r')
 
 # ---- R6 output folder ----------------------------------------------------------------------------------------------------
-if [ -e "$OUT" ] && { [ ! -d "$OUT" ] || [ -n "$(ls -A "$OUT" 2> /dev/null)" ]; }; then
-  refuse "$OUT exists and is not an empty folder (plan files and the summary are never overwritten)"
+if [ -e "$OUT" ] && { [ ! -d "$OUT" ] || [ ! -r "$OUT" ] || [ -n "$(ls -A "$OUT")" ]; }; then
+  refuse "$OUT exists and is not an empty (readable) folder (plan files and the summary are never overwritten)"
 fi
 
 # ---- R7 pinned specs ------------------------------------------------------------------------------------------------------

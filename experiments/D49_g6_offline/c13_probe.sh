@@ -19,6 +19,10 @@
 #   PROBE_PEAK_MB (800: planning peak RSS of one six-move tour), PROBE_FLOOR_MB (2048: P-193 floor).
 #   Tests only: PROBE_TOUR_CMD (a fake tour command, called as CMD OUTDIR TAG SEED; no simulation) and
 #   PROBE_IGNORE_JOBS=1 (honoured only together with PROBE_TOUR_CMD).
+# Clean-tree check (both modes; the working directory is the checkout): `git status --porcelain` of the executor's
+#   paths must be empty. WSL git cannot follow a worktree whose .git file holds a Windows path (FACT, 2026-12-19: exit
+#   128 "not a git repository"), so git.exe through WSL interop is tried next, as in s1_compile.sh; if neither can
+#   read HEAD, or git status fails, the probe REFUSES and shows git's error (it never assumes a clean tree).
 # Exit: 0 done, 2 refused.
 set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -48,7 +52,10 @@ FAKE=${PROBE_TOUR_CMD:-}
 refuse() { echo "c13_probe REFUSED: $*" >&2; exit 2; }
 [ -n "$OUT" ] || refuse "usage: c13_probe.sh --confirm-probe OUTDIR"
 [ "$CONFIRM" = 1 ] || refuse "prepared only: the probe runs on a user-approved day after PR2 and its report (README §12); pass --confirm-probe"
-if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2> /dev/null)" ]; then refuse "$OUT exists and is not empty"; fi
+if [ -e "$OUT" ] && { [ ! -d "$OUT" ] || [ ! -r "$OUT" ] || [ -n "$(ls -A "$OUT")" ]; }; then
+  refuse "$OUT exists and is not empty (or is not a readable folder)"
+fi
+[ -r /proc/meminfo ] || refuse "no readable /proc (the job check and the sampler need Linux / WSL)"
 memavail_mb() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
 if [ -z "$FAKE" ] || [ "${PROBE_IGNORE_JOBS:-0}" != 1 ]; then
   busy=$(for p in /proc/[0-9]*; do tr '\0' ' ' < "$p/cmdline" 2> /dev/null; echo; done \
@@ -56,14 +63,34 @@ if [ -z "$FAKE" ] || [ "${PROBE_IGNORE_JOBS:-0}" != 1 ]; then
          | grep -v -E 'grep|c13_probe' | head -3)
   [ -z "$busy" ] || refuse "another G4/G6 job is running: $busy"
 fi
-COMMIT=none
 if [ -z "$FAKE" ]; then
   [ -f experiments/D28_g4_planner/seq_tour.py ] || refuse "run from the repository root"
   [ -f "$PLAN" ] || refuse "plan $PLAN not found"
-  dirty=$(git --no-optional-locks status --porcelain -- experiments/D28_g4_planner experiments/D26_handoff_pilot src 2> /dev/null)
-  [ -z "$dirty" ] || refuse "uncommitted changes under the executor's paths: $dirty"
-  COMMIT=$(git rev-parse HEAD)
 fi
+# ---- clean tree (never hidden: an unreadable git state is a refusal, not a clean tree) ---------------------------------
+ROOT=$PWD
+GIT=()
+if GIT_ERR=$(git --no-optional-locks -C "$ROOT" rev-parse --verify HEAD 2>&1 > /dev/null); then
+  GIT=(git --no-optional-locks -C "$ROOT")
+elif command -v git.exe > /dev/null 2>&1 && command -v wslpath > /dev/null 2>&1; then
+  WROOT=$(wslpath -w "$ROOT" 2>&1) || WROOT=""
+  if [ -z "$WROOT" ]; then
+    GIT_ERR="git: ${GIT_ERR:-no output}; wslpath gave no Windows path for $ROOT"
+  elif EXE_ERR=$(git.exe --no-optional-locks -C "$WROOT" rev-parse --verify HEAD 2>&1 > /dev/null); then
+    GIT=(git.exe --no-optional-locks -C "$WROOT")
+  else
+    GIT_ERR="git: ${GIT_ERR:-no output}; git.exe: ${EXE_ERR:-no output}"
+  fi
+else
+  GIT_ERR="git: ${GIT_ERR:-no output}; git.exe or wslpath not available"
+fi
+[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' ')); refusing rather than assuming a clean tree"
+DIRTY=$("${GIT[@]}" status --porcelain -- experiments/D28_g4_planner experiments/D26_handoff_pilot src 2>&1) \
+  || refuse "git status failed: $DIRTY"
+[ -z "$DIRTY" ] || refuse "uncommitted changes under the executor's paths: $DIRTY"
+COMMIT=$("${GIT[@]}" rev-parse --verify HEAD 2>&1) || refuse "git rev-parse HEAD failed: $COMMIT"
+COMMIT=${COMMIT//$'\r'/}
+GIT_VIA=${GIT[0]}
 
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
@@ -72,7 +99,7 @@ RUNID="c13.$$.$(date +%s)"
 now_iso() { date -u +%FT%TZ; }
 now_ts() { date +%s.%N | cut -c1-14; }
 log() { echo "$*" >> "$LOG"; }
-log "HOST t=$(now_iso) ts=$(now_ts) run=$RUNID clk_tck=$(getconf CLK_TCK) nproc=$(nproc) memtotal_mb=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) commit=$COMMIT seed=$SEED hold=$HOLD plan=$PLAN stop_after=${STOP_AFTER:-none} fake=$([ -n "$FAKE" ] && echo 1 || echo 0) sample_s=$SAMPLE_S peak_mb=$PEAK_MB floor_mb=$FLOOR_MB"
+log "HOST t=$(now_iso) ts=$(now_ts) run=$RUNID clk_tck=$(getconf CLK_TCK) nproc=$(nproc) memtotal_mb=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) commit=$COMMIT git=$GIT_VIA seed=$SEED hold=$HOLD plan=$PLAN stop_after=${STOP_AFTER:-none} fake=$([ -n "$FAKE" ] && echo 1 || echo 0) sample_s=$SAMPLE_S peak_mb=$PEAK_MB floor_mb=$FLOOR_MB"
 
 tagged_pids() { grep -lzx "PROBE_RUN=$RUNID" /proc/[0-9]*/environ 2> /dev/null | sed -e 's#^/proc/##' -e 's#/environ$##'; }
 

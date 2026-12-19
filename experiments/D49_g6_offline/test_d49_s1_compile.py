@@ -222,7 +222,9 @@ def test_refuses_on_dirty_tree(env):
 def test_refuses_without_readable_git(env, tmp_path):
     e, p = env
     shutil.rmtree(p["root"] / ".git")
-    _assert_refused(_launch(_ok_args(p), e), p, "cannot read the git state")
+    r = _launch(_ok_args(p), e)
+    _assert_refused(r, p, "cannot read the git state")
+    assert "not a git repository" in r.stderr                    # git's own error is shown, not hidden
 
 
 def test_refuses_changed_spec_even_when_committed(env):
@@ -241,7 +243,7 @@ def test_refuses_non_empty_outdir(env):
     (p["tmp"] / "out").mkdir()
     (p["tmp"] / "out" / "x").write_text("x")
     r = _launch(_ok_args(p), e)
-    assert r.returncode == 2 and "not an empty folder" in r.stderr
+    assert r.returncode == 2 and "not an empty (readable) folder" in r.stderr
     assert not p["arglog"].exists()
 
 

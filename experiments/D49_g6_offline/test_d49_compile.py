@@ -312,7 +312,8 @@ def test_other_g4_jobs_scan(tmp_path):
         (tmp_path / pid / "cmdline").write_bytes(cmd)
     jobs = G.other_g4_jobs(tmp_path, self_pid=0)
     assert [j.split(":")[0] for j in sorted(jobs)] == ["101", "103"]
-    assert G.other_g4_jobs(tmp_path / "missing") == []
+    assert G.other_g4_jobs(tmp_path / "missing") == [f"cannot scan {tmp_path / 'missing'} for running jobs (not a "
+                                                     "directory); refusing rather than assuming none"]   # fail closed
 
 
 class _SeqPool:

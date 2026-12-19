@@ -328,11 +328,12 @@ def dry_run(tasks: list[Task], workers: int, specs: list[dict] | None = None) ->
 
 # ----------------------------------------------------------------------------------------------------- safety
 def other_g4_jobs(proc: Path = Path("/proc"), self_pid: int | None = None) -> list[str]:
-    """Command lines of running G4/compile jobs (read-only scan of /proc/*/cmdline)."""
+    """Command lines of running G4/compile jobs (read-only scan of /proc/*/cmdline). A missing /proc is reported as a
+    blocking entry (the check must not pass because it could not look)."""
     self_pid = os.getpid() if self_pid is None else self_pid
     out = []
     if not proc.is_dir():
-        return out
+        return [f"cannot scan {proc} for running jobs (not a directory); refusing rather than assuming none"]
     for d in proc.iterdir():
         if not d.name.isdigit() or int(d.name) == self_pid:
             continue
