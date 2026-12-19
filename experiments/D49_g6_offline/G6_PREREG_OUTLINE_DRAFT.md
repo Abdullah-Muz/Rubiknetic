@@ -30,6 +30,9 @@ Labels: `FACT` (committed record, code, test result or approved decision; source
 | Solver at the draft's "target 20" | a 10-move scramble is solved in ≈ 20 moves | `FACT` D49 finding 1 |
 | Stage-aware solver (`rubiknetic.g6.stage_solve`) | L_s = 8 / 10: 100/100 solved in exactly L_s moves (fixed target 20: means 13.8 / 16.5); L_s = 12: 49/50; random states: 37/40 at <= 20, 3 at 21 (§2.4) | `DEV` |
 | G6 compile driver (`g6_compile.py`) | compile_batch's per-seed path for supplied moves; byte-identical to the committed PR2 plans with recorded compile output; **untested against a real compile** | `FACT` (tests with a fake compiler) |
+| G6 runner (`g6_exec.py`, README §11) | start / resume bookkeeping on the G4 runner's read-only helpers (manifest, STARTS hash chain, ledger, trial-granularity kill-and-resume, memory gate, compute-cap stop), G6 record = executor record + `g6` block, C5 verdict over a run folder; real starts refused | `FACT` (tests with a fake executor replaying D10 records: 2/6 pass as in D10); **untested against real simulation** |
+| C13 throughput probe (`c13_probe.sh`, `c13_analyze.py`, README §12) | launcher and analysis prepared; **never run** | `FACT` (tests on synthetic logs and fake tours) |
+| C9 checkpoint (`C9_CHECKPOINT_DESIGN.md`) | design only; recommendation: not for the first G6 stages | `PROPOSAL` |
 | PR2 | running; no record read | — |
 
 `INFERENCE` (D48 §3): at 98 ops, solve success S = 50 / 80 / 95 % needs a uniform per-op failure rate ≤ 0.70 / 0.23 /
@@ -148,8 +151,11 @@ and G4 `criteria.cp_upper`).
 Calendar (machine-days, every attempt to completion, compile excluded; D48 §1.5): 30 stage-R solves = 8.0 / 11.8 d at
 c = 1 (quiet / busy); 5.7 / 3.3 / 2.3 d at c = 4 (pessimistic / middle / optimistic contention). **Parallelism:
 c = 1 until the D48 D-1 throughput probe** (one machine-day, unscored dev seeds, c = 1, 2, 4) shows the contention
-curve; the records disagree by 3× (1.2× vs ≈ 4× at c = 2-4). Memory permits c = 4 when ≥ 6-7 GB is free; the runner's
-per-tour free-memory gate (P-186 (3)) stays.
+curve; the records disagree by 3× (1.2× vs ≈ 4× at c = 2-4). The probe is prepared (`c13_probe.sh` → `c13_analyze.py`,
+D49 README §12: identical spent-dev-seed tours, per-minute RSS / CPU / load / MemAvailable, the D48 §1.3 table, the
+D-1 rule) and has not run; it may run after PR2 and its report, on a user-approved day (Q-19). Memory permits c = 4
+when ≥ 6-7 GB is free; the G6 runner keeps the per-tour free-memory gate (P-186 (3)) with a per-trial threshold from
+the D48 peak-RSS estimate (`g6_exec.memory_threshold_gb`).
 
 Proposed caps (`PROPOSAL`, Q-9): S1 compile 5-10 stage-R plans ≈ 5-9 CPU-h; S2 partial solve ≈ 3 h; S3 first solves
 (stage S then R) ≤ 60 machine-h; scored block cap set from N and c after S3 (for N = 30 stage R at c = 1 about
@@ -191,8 +197,10 @@ and a carry drop maps through `5.3 support` to `HANDOFF_FAILURE`.
 ### 5.3 Denominator
 
 N = every started solve trial of the block (P-199 (1) analogue). Skipped draws (planner/compile failure) are listed
-with their rule, outside N. Interrupted and resumed trials restart from t0 (no in-tour checkpoint, D48 D-6 a); an
-interruption is disclosed and the trial re-run counts once.
+with their rule, outside N. Interrupted and resumed trials restart from t0 (no in-tour checkpoint, D48 D-6 a;
+`C9_CHECKPOINT_DESIGN.md`); an interruption is disclosed (STARTS lines, `start_k` in the record) and the trial re-run
+counts once. `FACT` (`g6_exec.py`, tests): a record's presence means the trial is done; a tour lost to an interruption
+leaves no record and is re-run at the next start; at most 6 starts (as G4).
 
 ## 6. Storage (C11; `STORAGE_POLICY_PROPOSAL.md`)
 
@@ -205,7 +213,7 @@ retention (Q-12).
 
 | # | File (frozen) | Change | Why |
 |---|---|---|---|
-| C6 | `D28_g4_planner/seq_tour.py:90` `SEEDS_OK`, assert `:279` | admit the registered G6 seed block, or pass G6 seeds through the runner's scored-seed path | G6 trial seeds lie outside 29875-29899 / 28100-28199 |
+| C6 | `D28_g4_planner/seq_tour.py:90` `SEEDS_OK`, assert `:279` | admit the registered G6 seed block, or pass G6 seeds through the runner's scored-seed path. `g6_exec.py` implements both non-editing options as `config.seed_guard` = `"dev"` (seeds in `SEEDS_OK`) or `"runner_seeds"` (manifest seeds via `scored_tour(scored_seeds=...)` with the `E9_SCORED_G4_RESULTS` marker set by the G6 runner); the latter reuses the P-185 G4 path and needs acceptance at G4 sign-off (Q-16) | G6 trial seeds lie outside 29875-29899 / 28100-28199 |
 | C7 | `seq_tour.py:121` `RETRY_MAX_TOUR = 3` (recorded in `online_rules`, `:307`) **and its copy** `E9_scored_g4/criteria.py:116`, checked by `thresholds_in_force` (`criteria.py:549`) and `_retries` | per-solve retry budget (G6 brief D-10: ≈ 10 for ≈ 59 handoffs); keep 1 per handoff | a stage-R solve has ≈ 4× the handoffs of a six-move tour. **Either** change both files together after sign-off, **or** keep `criteria.py` and give the G6 verdict its own thresholds check (D49 verdict currently inherits 3) |
 | — | `compile.py`, `compile_batch.py` | **none**: `g6_compile.py` drives them unchanged | finding 2 solved without a frozen edit |
 | — | executor record | a `g6` block (scramble, solution, recolouring) written by a G6 runner (new module), not by `seq_tour.py` | recolouring needs no physics change |
@@ -285,9 +293,10 @@ as for PR2 (P-196: names, contents, all branches, plans, manifests) is required 
 
 | Stage | Question | Pass line | Cost (`INFERENCE`) | Depends on |
 |---|---|---|---|---|
-| S0 (done, D48/D49 offline) | pipeline, verdict, ledger, runner skeleton, compile driver, stage solver | unit tests pass | done | — |
+| S0 (done, D48/D49 offline) | pipeline, verdict, ledger, runner (`g6_exec.py`, fake executor only), compile driver, stage solver, C13 probe prepared, C9 design | unit tests pass | done | — |
+| S0b C13 probe | contention curve at c = 1, 2, 4 (8) | report only; D-1 rule | ≈ 1 machine-day | PR2 finished and reported; user-approved day (Q-19) |
 | S1 compile | do stage-R / stage-S plans compile with the G4 round-2 semantics? failure kind per op, CPU time | report only; ≥ 4/5 stage-R plans compile, else RCA | 5-10 plans, 5-9 CPU-h | PR2 finished; no compiler change from the PR2 RCA |
-| S2 partial solve | first ~12 ops of a stage-R plan, development seed | G4 criteria on the executed prefix | ≈ 3 h | S1; G4 sign-off or an approved dev-seed path |
+| S2 partial solve | first ~12 ops of a stage-R plan, development seed | G4 criteria on the executed prefix | ≈ 3 h | S1; G4 sign-off or an approved dev-seed path. `FACT` (code): `seq_tour.scored_tour` calls `run` without `stop_after`, so a partial solve cannot go through the G6 runner; it needs the `seq_tour.py` command line (`--stop-after`, a dev seed in `SEEDS_OK`) (Q-20) |
 | S3a first stage-S solve | one uninterrupted ≈ 50-op solve, colour-solved | §5.1 PASS | ≈ 4-5 h per attempt | S2 |
 | S3b first stage-R solve | one ≈ 98-op solve | §5.1 PASS | ≈ 6-9 h per attempt | S3a |
 | S4 camera in the loop | as S3 with G5's t0 state and checks | §5.1 + G5 rules | + renders | G5 passed |
@@ -314,10 +323,18 @@ Before G5 passes, S1-S3 are "G6 preparation" runs with simulator-truth input, la
 | Q-13 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
 | Q-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
 | Q-15 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
+| Q-16 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | `"dev"` (unused dev seeds 28163-28199, no reinterpretation) for S3 first solves; for a registered block either accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker in `seq_tour.py` after sign-off |
+| Q-17 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
+| Q-18 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
+| Q-19 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |
+| Q-20 | S2 partial-solve path | `seq_tour.py` command line with a dev seed and `--stop-after` (UNSCORED dev run, files as D26/D28 dev tours), not the G6 runner |
+| Q-21 | C9 checkpoint (D48 D-6) | not for the first G6 stages (`C9_CHECKPOINT_DESIGN.md`); count interruptions; reconsider at ≥ 1 per 10 solves |
 
 ## 11. What this outline does not do
 
 - It registers nothing: no seed block, threshold, cap, stage or scramble distribution is in force.
+- The G6 runner has only run against a fake executor (D10 record replays); its real adapter has never run and its
+  command line refuses a real start. The C13 probe has never run. C9 is a design note.
 - No G6 plan has been compiled; no G6 solve has been simulated; the compile driver is untested against a real
   compile; every G6 time and memory figure is an extrapolation from six-move tours.
 - It changes no frozen file, no decision-log row, no master-spec or validation-plan text.

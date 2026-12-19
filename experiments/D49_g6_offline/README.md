@@ -328,3 +328,10 @@ monitor samples, A7d / carry-rule state, magnet and step counters, three NumPy g
 disclosure rules, a cost estimate (≈ 7-12 working days + 2-3 machine-days, including a G4-frozen controller change)
 and the recommendation (`PROPOSAL`, = D48 D-6 a): not for the first G6 stages; count interruptions; reconsider at
 ≥ 1 per 10 solves. Nothing was built or run.
+
+## 14. Tests after the third session
+
+`PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 $P -B -m pytest -q -p no:cacheprovider -o addopts="" experiments/D49_g6_offline`
+→ **104 passed, 1 skipped** (the opt-in slow test), about 135 s in WSL (84 before + 12 `test_d49_exec.py` + 8
+`test_d49_c13_probe.py`). `G6_PREREG_OUTLINE_DRAFT.md` now references the runner, the probe and the C9 note and lists
+new decisions Q-16 to Q-21.
