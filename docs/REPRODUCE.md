@@ -9,6 +9,9 @@ It covers the environment, what is and is not in git, the read-only verifiers `t
 `tools/verify_g2.py` with today's expected output, what the private CAD blocks, and the slim-archive tool.
 **Update (2026-12-19, later the same day):** §0.3 and §4.3 add `tools/verify_g3.py`, a records-only re-check of the
 numbers behind G3's closure (G3 is closed neutral, P-166; it has no gate verdict to re-check).
+**Update (2026-12-19, G4 tooling):** §0.3 and §4.4 add `tools/verify_g4.py`, an independent records-only re-judge of
+G4 tour records. **D10 development records only; scored G4 not yet run.** It has been run on the six D10 pilot
+records (a smoke run, never a G4 verdict); nothing about G4 here is a gate result.
 
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
@@ -29,6 +32,8 @@ What it does:
   without simulation.
 - It re-counts the numbers behind G3's closure (B0 24/33, pilot 1 7/33 and 12/33, pilot 2 22/33, fixed/broken pairs,
   the P-155 Stop) from the committed G3 records, without simulation. G3 is closed neutral (P-166), not passed.
+- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). Today the only committed G4 runner records
+  are the D10 pre-freeze pilot (6 smoke tours, P-193): **D10 development records only; scored G4 not yet run.**
 - Nothing about G3-G6 here is a gate result.
 
 Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
@@ -174,6 +179,53 @@ Without `--skip-git-check` in that worktree, from WSL: exit 2 ("INCOMPLETE"), be
 names a Windows path that WSL's git cannot open. The same check done with Windows git (`git status --porcelain` and
 `git ls-files` over the inputs): all 339 input files tracked and unchanged. On an ordinary clone the tool's own git
 check runs (tested on a throw-away repository, `tests/test_verify_g3.py`).
+
+**G4 tour records (`tools/verify_g4.py`; added 2026-12-19). D10 development records only; scored G4 not yet run.**
+The tool re-judges a G4 run folder from its records with its own code, written from the pre-registration text
+(revision-3 candidate on `g4-freeze-prep`); it never imports `criteria.py`, `verdict.py`, `integrity.py` or the
+executor (details and limits in §4.4). Default input: the D10 pilot (`experiments/E9_scored_g4/pilot_d10/`).
+
+```bash
+$PY -B tools/verify_g4.py --skip-git-check              # the D10 pilot records (default folder and trials file)
+$PY -B tools/g4_criteria_dump.py > /tmp/crit_d10.json   # criteria.py's per-tour output, in its own process
+$PY -B tools/verify_g4.py --skip-git-check --compare /tmp/crit_d10.json
+$PY -B tools/verify_g4.py --results DIR --trials FILE   # another run folder (e.g. the scored run, once it exists)
+```
+
+Options (`FACT`, the argument parser): `--repo PATH`, `--results DIR`, `--trials FILE`, `--compare FILE`,
+`--skip-git-check`, `--require-artifacts` (exit 2 if a manifest artifact is absent; by default absent git-ignored
+artifacts are listed and not hashed), `--full` (every failure of every tour). Exit codes: 0 every run-level check passes
+and the re-judge agrees with every comparison given; 1 an INVALID cause, a disagreement with criteria.py's output, an
+uncommitted or untracked input, or a write attempt; 2 an input is missing, or git cannot run when its check is not
+skipped. The re-judged status itself (PASS / NOT PASSED / INCOMPLETE) does not set the exit code.
+
+**Expected output on the D10 records (`FACT`, 2026-12-19, branch `g7-repro-guide` at `69a6bb0`, WSL, while the G4
+pilot ran).** `verify_g4.py --skip-git-check --compare <dump>`: exit 0, 2.6 s wall, 50 MB peak RSS; the dump itself
+exit 0. The output, abridged (the per-failure detail lines are omitted):
+```
+mode: smoke (manifest commit e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke); 6 registered trials, 6 records, 2 start(s)
+kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger lines: 1
+artifacts: 12 of 47 hashed and compared; 35 absent here (not hashed)
+  note: start 2 ran at HEAD 44f2bd0873a4, not the manifest commit e3fa63bd6e67
+  note: s28145: written by start 1, ledgered by start 2 (reconciled at a resume)
+run-level checks (§5.6, §7.1, §7.3): OK
+  s28145 c1       clean PASS; handoff pose max 0.076 mm / 0.534 deg over 14
+  s28146 straddle clean PASS; handoff pose max 0.330 mm / 0.342 deg over 16
+  s28147 c1       clean FAIL; first 5.1 ops-recorded -> OTHER; ids 5.1 ops-recorded, 5.3 contacts, 5.3 A7d-drop, 5.4 ops-completed, 5.4 safe-stop, 5.4 final-state
+  s28148 straddle clean FAIL; first 5.1 ops-recorded -> OTHER; ids 5.1 ops-recorded, 5.3 A7d-drop, 5.4 ops-completed, 5.4 safe-stop, 5.4 final-state
+  s28149 c1       clean FAIL; first 5.1 ops-recorded -> OTHER; ids 5.1 ops-recorded, 5.3 support, 5.3 contacts, 5.3 retries, 5.4 ops-completed, 5.4 safe-stop, 5.4 final-state
+  s28150 straddle clean FAIL; first 5.1 ops-recorded -> OTHER; ids 5.1 ops-recorded, 5.3 A7d-drop, 5.4 ops-completed, 5.4 safe-stop, 5.4 final-state
+re-judged status: NOT PASSED (smoke run: never a G4 verdict, rev3 §5.6); passes 2/6
+comparison with experiments/D42_carry_fixes/d10_rejudge.json (committed; criteria.py pass and reason): 6 of 6 tours agree (pass, reason)
+comparison with <dump> (criteria.py, separate process): 6 of 6 tours agree (pass, reason, first failing criterion, criterion-id set)
+frozen-path list: manifest frozen_paths (52) differ from experiments/E9_scored_g4/run.py FROZEN_PATHS (82) read as text (smoke run: reported only)
+no-write check of .../pilot_d10/run/results: OK, nothing changed
+G4 re-judge: OK (status NOT PASSED (smoke run: never a G4 verdict, rev3 §5.6))
+```
+Without `--skip-git-check` in this worktree, from WSL: exit 2 ("INCOMPLETE"), as for `verify_g3.py` (the worktree's
+`.git` file names a Windows path). The same check with Windows git: all 30 input files (22 in the results folder, the
+trials file, the 6 compiled plans, the D42 re-judge) tracked and unchanged; 12 manifest frozen paths changed between
+the manifest commit `e3fa63b` and HEAD, which a smoke run reports and does not judge (later G4 work, P-193 to P-199).
 
 ### 0.4 What cannot be reproduced without the private CAD, and what needs other inputs
 
@@ -507,6 +559,75 @@ are under `experiments/G3_env/`.
   hashes, but the model files are not in the repository.
 - G3's later B1c and stress-region numbers (P-162-P-166) are outside this tool.
 
+### 4.4 G4 tour records: `tools/verify_g4.py` (added 2026-12-19; D10 development records only; scored G4 not yet run)
+G4 has no verdict yet: the pre-registration is a draft not in force and the scored run has not started. The only
+committed G4 runner records are the D10 pre-freeze pilot (6 smoke tours 28145-28150 at `e3fa63b`, recorded as a
+negative feasibility result, P-193). `tools/verify_g4.py` is the records-only re-check that SR-7 of
+`docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md` (branch `g4-postpilot-prep`) found missing. Command, expected output and
+runtime: §0.3.
+
+**Independence (`FACT`, the tool's imports; checked by an AST test in `tests/test_verify_g4.py`).**
+- Imports: the standard library, `numpy` (to read a TF5 trace), `tools/verify_g1.py`'s read-only helpers (write
+  guard, before/after listing, git wrapper, frozen-path diff) and `rubiknetic.cube_logic` (state arithmetic). Nothing
+  from `experiments/E9_scored_g4/`, `analyze_faults.py` or the executor; no `importlib`.
+- Every limit is the tool's own copy, written from the pre-registration text (revision-3 candidate,
+  `experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md` on `g4-freeze-prep`); each check names its section.
+- criteria.py's output is only compared with, and is produced in a separate process by `tools/g4_criteria_dump.py`
+  (it calls `criteria.evaluate_record` as `verdict.py` does and prints JSON). For the default folder the tool also
+  compares with the committed D42 re-judge `experiments/D42_carry_fixes/d10_rejudge.json` (criteria.py's pass and
+  reason per record).
+
+**What it re-implements.**
+1. Per tour, §5.1-§5.5 and §8: integrity (harness, numerical failures, edit and model audit, magnets, t0 solved,
+   pre-t0, ops recorded); every turn (oracle and state against `cube_logic`, turn error, drift, penetration, G2's
+   causality rule, drive sign, roll-back, contacts, core slip and rotation, guard); every handoff (support, contacts and
+   penetration per phase, retries, A7d drop in a clean tour, the D8 pose change from `phase_end_core_pose`); tour level
+   (completion, safe stop, missed detections, the drawn sequence recomputed with `random_scramble`, final state, end
+   misalignment); fault tours (D7 placement, S1-S6 from the §4.1 table, penetration, TF5 latency from the trace, the
+   pre-fault turns and ops); §8 settings and decisions (A2 bands, A7d windows incl. C2c and the P-184 watch, the P2
+   start guard, SAFE_STOP labels, D42 / C2c fields required in scored records). Failure reason: Appendix A's table on
+   the first failing criterion in section order.
+2. Run level (§5.6, §7.1, §7.3; G2 §4.4): manifest vs registered trials; ledger SHA-256 recomputed for every record
+   and array; foreign, temporary and unlogged files; starts 1..K (K <= 6), present / reconciled lists, the STARTS hash
+   chain where recorded, every `_interrupted/` file logged with its SHA-256 (kill-and-resume evidence); record metadata
+   and binding (spec, commit, start, scored / smoke, draw seed, plan SHA-256, fault, ops = the hashed plan's ops); plan
+   and artifact hashes; no stored `pass`; frozen paths (INVALID in a scored run, reported in a smoke run). Status:
+   INVALID > NOT PASSED for a failed record while trials lack one (P-192 NR1 a) > INCOMPLETE > PASS / NOT PASSED.
+
+**Result on the D10 records (`FACT`, 2026-12-19).** Run-level checks OK (one orphan moved to `_interrupted/` and
+logged by start 2, its record reconciled; start 2 ran at `44f2bd0`, a smoke run's note). 2 of 6 tours pass (s28145
+c1, s28146 straddle). The four others fail with first failing criterion `5.1 ops-recorded` (a SAFE_STOP in a clean
+tour), Appendix A reason `OTHER`:
+
+| Tour | Stop | Failing criterion ids (independent re-judge) |
+|---|---|---|
+| s28147 c1 | A7d "drop suspected" at handoff 13 | 5.1 ops-recorded; 5.3 contacts (robot-stand contact in `C2_carry#2`); 5.3 A7d-drop; 5.4 ops-completed, safe-stop, final-state |
+| s28148 straddle | A7d "drop suspected" at handoff 7 | 5.1 ops-recorded; 5.3 A7d-drop; 5.4 ops-completed, safe-stop, final-state |
+| s28149 c1 | "A2/I1 failed" at handoff 9, after the cube was lost in carry 3 | 5.1 ops-recorded; 5.3 support (`C2_carry#3` and later phases), contacts (arm-arm in `C2_carry#3`), retries; 5.4 ops-completed, safe-stop, final-state |
+| s28150 straddle | A7d "drop suspected" at handoff 5 | 5.1 ops-recorded; 5.3 A7d-drop; 5.4 ops-completed, safe-stop, final-state |
+
+- Agreement with criteria.py: 6 of 6 tours on pass/fail, reason, first failing criterion and the set of failing
+  criterion ids; 6 of 6 with the committed D42 re-judge. No disagreement.
+- D8 pose change: 60 handoffs judged, all within 1 mm / 2 deg, maximum 0.330 mm / 0.534 deg, the same numbers as P-193
+  and `experiments/D36_pilot_report/results/d10_pilot_final.md`.
+- `INFERENCE`: Appendix A labels all four failures `OTHER` because the stop fails 5.1 first. The causes the D40 RCA and
+  G6's proposed mapping (`g6_reasons.py`, branch `g6-offline-tools`) name are visible in the criterion ids: the
+  stand contact in s28147 (`5.3 contacts`, ROBOT_COLLISION in G6's rule), the A7d stops of s28148 / s28150
+  (`5.3 A7d-drop`), the carry drop of s28149 (`5.3 support` in a carry phase).
+- Cross-check on other committed records (scratch run, not a test): on the 14 committed fault-development records
+  (`experiments/D28_g4_planner/seq_dev/faultpilot/`, `p184/faults/`) the tool and criteria.py give the same failing
+  criterion ids, first criterion and reason, including S1-S6 and the TF5 latencies -1.745, +0.04 and -0.05 s of
+  P-185 (2); those records predate the P-185 fields and fail 5.1 in both.
+
+**Limits (`FACT`).**
+- Not re-implemented: the P4 carry-loss rule's per-sample decisions (no record field holds the samples), the I1 witness
+  decision (no threshold field), the reported-only carry displacement and RCA trigger, per-turn and per-handoff
+  maxima, the §3.4 list rules (`scored_list.py`), and the §7.6 bitwise re-run (simulation).
+- Written from the revision-3 candidate, which is not in force; if the frozen text differs, the tool must be reviewed.
+- Fault-tour checks have been exercised only on synthetic tampers and on development fault records that fail 5.1
+  anyway; no runner fault record exists yet.
+- 35 of the 47 D10 manifest artifacts are git-ignored and absent from this worktree, so they were not hashed.
+
 ---
 
 ## 5. Re-running simulations
@@ -621,6 +742,7 @@ Two more places to look:
   gate result.
 - G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
   `tools/verify_g3.py` re-counts the closure numbers from them (§4.3).
+- `tools/verify_g4.py` re-judges G4 runner records (§4.4); today only the D10 pilot records exist.
 
 ---
 
