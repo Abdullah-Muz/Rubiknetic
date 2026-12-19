@@ -3,7 +3,9 @@
 # hold c1, one tour at a time. DRAFT: not to be run until README.md "Before launch" is complete (plans compiled and
 # gated, trials.json built and reviewed, both committed). P-199 (3): runs AFTER the round-2 pilot, on the code to be
 # frozen; the script refuses before pilot_r2/logs/PILOT_DONE exists and when a frozen path differs from the round-2
-# launch commit (P-199 (2): a frozen controller change voids the pilot of record).
+# launch commit (P-199 (2): a frozen controller change voids the pilot of record). Frozen-path check option B
+# (frozen_check.py: controller paths must match; only its listed scoring/report/doc paths may differ); option A, all
+# 82 FROZEN_PATHS, is the previous commit's check (README "Frozen-path check: options A and B"; user's decision).
 # Modelled on pilot_r2/run_pilot.sh: tee'd start logs with a final "start<k> exit N" line (the format D36 report.py
 # parses), HEAD logged, refusals before any simulation. The start runs through run_logged (tools/run_logged.sh, fixed
 # 2026-12-19): run.py is no longer piped straight into tee, which hung when an orphaned worker kept the pipe open
@@ -41,7 +43,8 @@ PLANS=$($P -B -c "import json,sys; print(' '.join(sorted({t['plan'] for t in jso
 for f in $PLANS; do
   $G ls-files --error-unmatch "$f" > /dev/null 2>&1 || die "plan $f is not committed"
 done
-DIRTY=$($G status --porcelain -- "$T" $PLANS $D/make_trials.py $D/run_smoke.sh tools/run_logged.sh)
+DIRTY=$($G status --porcelain -- "$T" $PLANS $D/make_trials.py $D/run_smoke.sh $D/frozen_check.py tools/run_logged.sh \
+  tools/post_pilot_check.py)
 [ -z "$DIRTY" ] || die "trials.json, a plan or a launcher file differs from the commit: $DIRTY"
 TRACKED=$($G status --porcelain --untracked-files=no)
 if [ -n "$TRACKED" ]; then
@@ -56,11 +59,10 @@ R2L=experiments/E9_scored_g4/pilot_r2/logs
 [ -f "$R2L/PILOT_DONE" ] || die "$R2L/PILOT_DONE is absent: P-199 (3) runs D-3 after the round-2 pilot (close it with D36 first)"
 PH=$(awk '$1 == "head" {print $2; exit}' "$R2L/HEAD_at_launch.txt" 2> /dev/null)
 [ -n "$PH" ] || die "no head line in $R2L/HEAD_at_launch.txt (the round-2 launch commit)"
-FROZEN=$($P -B -c "import sys; sys.path.insert(0, 'experiments/E9_scored_g4'); import run; print(' '.join(run.FROZEN_PATHS))") \
-  || die "cannot read run.FROZEN_PATHS"
-FDIFF=$($G diff --name-only "$PH" HEAD -- $FROZEN)
-[ -z "$FDIFF" ] || die "frozen paths differ from the round-2 launch commit $PH (P-199 (2); user's decision):
-$FDIFF"
+# Frozen-path check, option B (PROPOSAL, README "Frozen-path check: options A and B"; user's decision pending): a
+# controller path (tools/post_pilot_check.py CONTROLLER_PATHS) or a frozen path not on frozen_check.py
+# ALLOWED_TO_DIFFER that differs from the round-2 launch commit refuses; listed scoring/report/doc paths may differ.
+$P -B $D/frozen_check.py --base "$PH" || die "frozen_check.py (option B) refused or failed against the round-2 launch commit $PH (P-199 (2); user's decision)"
 OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|D45_drop_injection' | grep -v grep)
 [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time, runbook 'Conventions'):
 $OTHERS"

@@ -90,7 +90,9 @@ b). The tours find fault-path bugs before the freeze; they are not a scored resu
      - the trials file or a plan is not committed, or differs from the commit;
      - there are tracked changes anywhere in the tree (`D3_ALLOW_DIRTY_MD=1` tolerates changed `*.md` files only);
      - the round-2 pilot has not ended (`pilot_r2/logs/PILOT_DONE` absent; P-199 (3));
-     - a frozen path differs from the round-2 launch commit (`pilot_r2/logs/HEAD_at_launch.txt`; P-199 (2));
+     - a frozen path differs from the round-2 launch commit (`pilot_r2/logs/HEAD_at_launch.txt`; P-199 (2)); which
+       frozen paths count is the user's choice between options A and B (section "Frozen-path check: options A and
+       B"); the script as committed carries option B;
      - another MuJoCo job runs;
      - `check_plans.py` fails;
      - `run.py smoke --dry-run` fails;
@@ -222,8 +224,9 @@ anyway.
 3. Review `trials.json`, `plan_summary.json` and `compile_provenance.json`.
 4. Commit this folder, the plans, the compile summary and the log. This needs the user's go-ahead; nothing is committed
    yet.
-5. Wait until the round-2 pilot is closed (D36 `COMPLETE`; P-199 (3)), and check that no frozen path differs from the
-   pilot's launch commit (`pilot_r2/logs/HEAD_at_launch.txt`).
+5. Wait until the round-2 pilot is closed (D36 `COMPLETE`; P-199 (3)), and check the frozen paths against the
+   pilot's launch commit (`pilot_r2/logs/HEAD_at_launch.txt`) under the option the user chose (section "Frozen-path
+   check: options A and B"; under B, read the diff of every allowed path that differs).
 6. Launch.
 
 ## Commands (WSL, repo root `/mnt/c/dev/Rubiknetic`, user's terminal, foreground)
@@ -273,8 +276,73 @@ foreground running. Once the command has exited it stops leftover tagged process
 lines. After a Ctrl-C it exits 130 after the exit line. Each script body is one `{ ...; exit; }` group, read whole
 before it runs. `run_smoke.sh` also refuses a modified `tools/run_logged.sh`.
 
+## Frozen-path check: options A and B (user's decision; added 2026-12-19)
+
+**Status: `PROPOSAL`. Nothing is decided here.** The post-PR2 merge rehearsal (`g4-postpilot-prep`,
+`experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md` section 6 finding 2) found that the launcher as written refused D-3
+once `g4-freeze-prep` is merged.
+
+`FACT` (2026-12-19, read-only git):
+- `git diff --name-only 2276c24 g4-freeze-prep -- <the 82 run.FROZEN_PATHS>` lists 7 files:
+  - `experiments/E9_scored_g4/{criteria,plan_provenance,run,scored_list,verdict}.py`;
+  - `tests/test_g4_scored_list.py`, `tests/test_g4_verdict.py`.
+- The merge plan (section 3) classes them as scoring, scored-list config, docstring-only (`run.py`,
+  `plan_provenance.py`) and tests. None is a controller path.
+- The same diff from `2276c24` to `main`, `g4-launcher-fix`, `g4-pr2-report`, `g4-d45-inject`, `g4-tour-gif`,
+  `g6-offline-tools` and `g5-perception-kickoff` is empty.
+- P-199 (2): "If round 2 passes, only scoring, report and documentation changes may follow without a new pilot; any
+  change under the frozen controller paths voids the round-2 pilot as the pilot of record." P-199 (3): D-3 runs "on
+  the code to be frozen".
+
+**Option A: all 82 frozen paths** (the check of commit `b8f06ff` and earlier). It refuses when any `run.FROZEN_PATHS`
+entry differs from the round-2 launch commit.
+- For: strictest. D-3 runs exactly the PR2 code, byte for byte, in every frozen file.
+- Against: D-3 must run before `g4-freeze-prep` is merged, so it does not run "the code to be frozen" (P-199 (3)).
+  The differences are the scoring and docstring changes above (`INFERENCE`: they cannot change what a tour does).
+  The alternative is to merge first and override the check by hand, which is not recommended.
+- To choose A: revert the option-B commit on this branch (`git log --oneline -- experiments/E9_scored_g4/fault_smoke_d3/frozen_check.py`
+  names it) before `g4-launcher-fix` is merged, and run D-3 before merging `g4-freeze-prep` (merge plan section 7
+  then changes order).
+
+**Option B: controller paths, plus an explicit allowed list** (the script as committed; `frozen_check.py`).
+- Each frozen path that differs from the round-2 launch commit falls in one class:
+  - **controller**: refused (P-199 (2)). The list is `tools/post_pilot_check.py` `CONTROLLER_PATHS`, loaded from
+    source: 16 entries, the same as runbook step 7's zero-diff list (a test checks this). They are `seq_tour.py`; D26
+    `handoff.py`, `signals.py`, `tour.py`; D18 `two_arm.py`, `layout.py`; G3 `fresh_run.py`, `sq_run.py`,
+    `of_run.py`, `rca_run.py`, `residual_arm.py`, `g3_magnets.py`; E8 `trials.py`; and
+    `src/rubiknetic/{__init__.py, cube_physics, cube_logic}`.
+  - **allowed**: listed on a `note:` line and accepted. This is `frozen_check.ALLOWED_TO_DIFFER`, 8 paths: the 7
+    `g4-freeze-prep` files above, plus `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` (documentation; revision 3
+    may update it). `scored_list.py` may change again under P-200 (2).
+  - **other**: refused. This is any frozen path that is neither a controller path nor on the allowed list, for
+    example D17 `hold.py`, `integrity.py` or `compile.py`.
+- For: D-3 runs on the merged code, as P-199 (3) asks, and the check is the P-199 (2) condition itself. The "other"
+  class keeps the launcher from accepting a frozen change that nobody classified.
+- Against:
+  - The allowed list is by path, not by content. A future code change in `run.py` (listed because `g4-freeze-prep`
+    changes only its docstring) would be accepted. Reading `git diff 2276c24 HEAD -- <allowed paths>` before launch
+    is the reviewer's job.
+  - It adds a file (`frozen_check.py`) and a dependency on `tools/post_pilot_check.py`. The launcher refuses when
+    either has uncommitted changes.
+- Evidence (`FACT`, 2026-12-19, `frozen_check.py --base 2276c24 --head <ref>` in WSL, read-only git):
+  - `HEAD` of this branch: accepted, 0 differences.
+  - `g4-freeze-prep`: accepted, 7 `note:` lines.
+  - `g4-carry-fixes` (an old development branch, used here as a negative example): refused. It differs in the
+    controller path `seq_tour.py` and in 2 unlisted tests.
+  - Tests: 7 new tests in `test_fault_smoke_d3.py`. They cover the lists on the repository sources, agreement with
+    runbook step 7, classification, list consistency, and a synthetic git repository (unchanged, non-frozen, allowed,
+    unlisted, controller, bad base). Slice result: 27 passed, 1 deselected (the test that runs the real script in the
+    main tree).
+
+`INFERENCE`, a finding for either option: `CONTROLLER_PATHS` does not name the frozen modules that `layout.py`
+imports at simulation time (D17 `hold.py` and `turn.py`, `grip_probe.py`, `build_model.py`, and the E7/E5/E4/E1 and
+ER9/ER7 chain). Runbook step 7 calls its "and its imports" reading an `INFERENCE` for the freeze review. Option B
+refuses a change to them as "other", so they cannot slip through D-3. Whether the zero-diff rule's list should include
+them is a question for the freeze review. It is not changed here.
+
 ## Open questions for the user
 
+0. **Frozen-path check:** option A or option B (section above).
 1. **Order:** decided by P-199 (3), after the round-2 pilot. Still open: when to compile (straight after the round-2
    compile, or after the pilot), and whether D-3 runs at all if round 2 fails (P-199 (2) scope decision).
 2. **Hold:** P-188 D-3 a fixes c1 ("c1 seeds of the fault pilot"). The scored parity rule R4 would make these odd seeds
@@ -298,4 +366,5 @@ before it runs. `run_smoke.sh` also refuses a modified `tools/run_logged.sh`.
   the compile.
 - `compile_plans.sh`: compile with refusals, then the `check_plans.py` gate.
 - `run_smoke.sh`: launcher with refusals, tee'd logs (`run_logged`) and an explicit `--resume`.
+- `frozen_check.py`: option B frozen-path check called by `run_smoke.sh` (standard library, read-only git).
 - `test_fault_smoke_d3.py`: pure-Python tests with no MuJoCo, using synthetic plans.

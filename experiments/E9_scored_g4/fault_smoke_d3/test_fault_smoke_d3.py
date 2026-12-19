@@ -261,3 +261,114 @@ def test_run_script_refuses_without_trials_and_bad_args():
 
 def test_no_mujoco_loaded():
     assert "mujoco" not in sys.modules
+
+
+# ---- frozen_check.py (option B of README "Frozen-path check: options A and B"; PROPOSAL) ------------------------------
+import frozen_check as FC  # noqa: E402
+
+FREEZE_PREP_FILES = ("experiments/E9_scored_g4/criteria.py", "experiments/E9_scored_g4/plan_provenance.py",
+                     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/scored_list.py",
+                     "experiments/E9_scored_g4/verdict.py", "tests/test_g4_scored_list.py", "tests/test_g4_verdict.py")
+
+
+def test_frozen_check_lists_on_the_repository_sources():
+    frozen = FC.frozen_paths(REPO)
+    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 82        # ast parse == the imported list
+    ctrl = FC.controller_paths(REPO)
+    assert len(ctrl) == 16 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
+    assert FC.list_problems(frozen, ctrl, FC.ALLOWED_TO_DIFFER) == []   # allowed, controller in FROZEN; disjoint
+    assert set(FREEZE_PREP_FILES) <= set(FC.ALLOWED_TO_DIFFER)        # g4-freeze-prep's 7 frozen files
+    assert len(set(FC.ALLOWED_TO_DIFFER)) == len(FC.ALLOWED_TO_DIFFER) == 8
+
+
+def test_controller_paths_match_runbook_step7():
+    text = (REPO / "docs" / "G4_POST_PILOT_RUNBOOK.md").read_text(encoding="utf-8")
+    sec = text[text.index("## 7. Re-judge the pilot records"):]
+    cp = re.search(r'CP="([^"]+)"', sec).group(1).split()
+    assert tuple(cp) == FC.controller_paths(REPO)
+
+
+def test_classify_freeze_prep_controller_and_unlisted():
+    ctrl, allowed = FC.controller_paths(REPO), FC.ALLOWED_TO_DIFFER
+    c = FC.classify(list(FREEZE_PREP_FILES), ctrl, allowed)
+    assert c == {"controller": [], "allowed": list(FREEZE_PREP_FILES), "other": []}
+    c = FC.classify(["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py",
+                     "experiments/D17_real_holder_m7/hold.py", "experiments/E9_scored_g4/integrity.py"], ctrl, allowed)
+    assert c["controller"] == ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py"]
+    assert c["other"] == ["experiments/D17_real_holder_m7/hold.py", "experiments/E9_scored_g4/integrity.py"]
+    assert not FC.under("src/rubiknetic/cube_logicX/a.py", ["src/rubiknetic/cube_logic"])
+
+
+def test_list_problems_catches_bad_lists():
+    p = FC.list_problems(["a.py", "d"], ("d", "b.py"), ("a.py", "d/x.py", "c.py"))
+    assert p == ["controller path not in FROZEN_PATHS: b.py", "allowed path not in FROZEN_PATHS: c.py",
+                 "allowed path is a controller path: d/x.py"]
+
+
+def _git(repo: Path, *a: str) -> str:
+    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                        "-C", str(repo), *a], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def _synthetic_repo(tmp_path: Path) -> tuple[Path, str]:
+    repo = tmp_path / "repo"
+    frozen = list(FC.ALLOWED_TO_DIFFER) + ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_logic",
+                                           "experiments/D17_real_holder_m7/hold.py"]
+    files = {f: "x = 1\n" for f in frozen if f != "src/rubiknetic/cube_logic"}
+    files["src/rubiknetic/cube_logic/state.py"] = "s = 0\n"
+    files["experiments/E9_scored_g4/run.py"] = f"FROZEN_PATHS = {frozen!r}\n"
+    files["tools/post_pilot_check.py"] = ('CONTROLLER_PATHS = ("experiments/D28_g4_planner/seq_tour.py", '
+                                          '"src/rubiknetic/cube_logic")\n')
+    files["docs/notes.md"] = "not frozen\n"
+    for f, s in files.items():
+        (repo / f).parent.mkdir(parents=True, exist_ok=True)
+        (repo / f).write_text(s, encoding="utf-8")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    return repo, _git(repo, "rev-parse", "HEAD")
+
+
+def _change_and_check(repo: Path, base: str, rel: str, capsys) -> tuple[int, str, str]:
+    p = repo / rel
+    p.write_text(p.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", f"change {rel}")
+    rc = FC.main(["--base", base, "--repo", str(repo)])
+    out = capsys.readouterr()
+    return rc, out.out, out.err
+
+
+def test_main_on_a_synthetic_git_repo(tmp_path, capsys):
+    repo, base = _synthetic_repo(tmp_path)
+    assert FC.main(["--base", base, "--repo", str(repo)]) == 0                       # nothing changed
+    assert "accepted" in capsys.readouterr().out
+    rc, out, _ = _change_and_check(repo, base, "docs/notes.md", capsys)            # not frozen: ignored
+    assert rc == 0 and "note:" not in out
+    for rel in ("experiments/E9_scored_g4/verdict.py", "tests/test_g4_verdict.py"):   # allowed: noted, accepted
+        rc, out, _ = _change_and_check(repo, base, rel, capsys)
+        assert rc == 0 and f"note: frozen path differs, on the allowed scoring/report/documentation list: {rel}" in out
+    rc, _, err = _change_and_check(repo, base, "experiments/D17_real_holder_m7/hold.py", capsys)   # unlisted
+    assert rc == 1 and "neither controller paths nor on ALLOWED_TO_DIFFER" in err and "hold.py" in err
+    assert "CONTROLLER" not in err
+    rc, _, err = _change_and_check(repo, base, "src/rubiknetic/cube_logic/state.py", capsys)       # controller
+    assert rc == 1 and "CONTROLLER paths differ" in err and "src/rubiknetic/cube_logic/state.py" in err
+    assert FC.main(["--base", "0" * 40, "--repo", str(repo)]) == 2                  # unknown base: error, not accept
+    assert "ERROR" in capsys.readouterr().err
+
+
+def test_main_refuses_inconsistent_lists(tmp_path, capsys):
+    repo, base = _synthetic_repo(tmp_path)
+    (repo / "tools/post_pilot_check.py").write_text('CONTROLLER_PATHS = ("experiments/E9_scored_g4/verdict.py",)\n',
+                                                     encoding="utf-8")
+    assert FC.main(["--base", base, "--repo", str(repo)]) == 2
+    assert "allowed path is a controller path" in capsys.readouterr().err
+
+
+def test_run_smoke_uses_option_b_check():
+    text = (HERE / "run_smoke.sh").read_text(encoding="utf-8")
+    assert '$P -B $D/frozen_check.py --base "$PH" || die' in text
+    assert 'diff --name-only "$PH"' not in text                                     # option A's whole-list diff gone
+    dirty = text[text.index("DIRTY=$("):text.index('[ -z "$DIRTY" ]')]
+    assert "$D/frozen_check.py" in dirty and "tools/post_pilot_check.py" in dirty
