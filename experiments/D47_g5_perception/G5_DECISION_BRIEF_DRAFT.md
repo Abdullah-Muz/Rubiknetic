@@ -1,0 +1,106 @@
+# G5 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
+
+Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8). **Nothing here is decided.** This brief merges the
+decision lists of `G5_FEASIBILITY_DESIGN.md` §10 (rows 1-28), `G5_PREREG_OUTLINE_DRAFT.md` §8 (Q-A to Q-Z) and
+`S3_DYNAMIC_READING_DESIGN.md` §7 (S3-a to S3-f) into one deduplicated list in plain language. Each item gives the
+options, the recommendation (`PROPOSAL`), what it blocks, when it must be decided, and whether it needs a
+`docs/DECISION_LOG.md` entry. DECISION_LOG gate table: **G5 NOT STARTED**; G4 is authorised for design and unscored
+pilots (P-168) and not signed off.
+
+"When" uses three levels:
+- **Before pre-registration (PR)**: needed to write the G5 pre-registration; can be decided while G4 is still open.
+- **After G4 sign-off (G4)**: depends on G4's frozen executor or result, or would change a G4 rule.
+- **Later (L)**: can wait until a stage result (S2-S7) is in.
+
+"Log" = a DECISION_LOG entry is needed (it changes a rule, a frozen artifact, a seed block, or a gate reading); "note"
+= recording it in the pre-registration is enough.
+
+Labels: `FACT` (committed record, code, approved decision), `DEV` (unscored D47 measurement), `INFERENCE`,
+`PROPOSAL`.
+
+---
+
+## A. Scope and rules (decide first)
+
+| # | Decision (sources) | Options | Recommendation | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| A1 | Start G5 preparation now? (row 1, Q-A) | now, unscored S1-S5 only / wait for G4 sign-off | now, unscored, one MuJoCo process, memory rule (as D47 has done) | all S1-S5 work | PR (now) | log |
+| A2 | Runtime inputs for G5 (rows 13, 22; Q-M, Q-U) | keep P-181 R1 "robot signals only" / add camera images / add images + robot FK geometry | amend P-181 R1 for G5 only: "robot signals and camera images"; FK of the robot's own joints and geometry allowed for the occlusion mask, never cube bodies | the runtime-input contract, the isolation tests, every closed-loop stage | PR (wording); takes effect for G5 tours only after G4 sign-off | **log** (amends P-181 R1) |
+| A3 | What "pass" means (row 12, Q-G) | 0 confident-wrong + abstention cap + 0 missed injected faults / accuracy % | zero confident-wrong (exact bound), a registered abstention cap, 0 missed injected faults | H1-H4 pass lines | PR | log (gate reading) |
+| A4 | Recovery tier (row 10, Q-F) | tier 1 (detect + SAFE_STOP) / tier 2 (retry, replan) | tier 1 for v1; tier 2 only after the G6 solver choice (P-148 open) | fault-block design | PR | log |
+| A5 | Clean-tour rule (Q-E) | REOBSERVE allowed and reported; a camera-triggered SAFE_STOP fails the clean tour / softer | as written (G4 D4 analogue) | H7, the clean block | PR | note |
+| A6 | Compute cap (row 8, Q-O) | cap per stage | about 2 compute days for S1-S5; closed loop sized after S7 | scheduling | PR | log (cap) |
+| A7 | Seeds (row 15, Q-L) | which material is development; fresh blocks for S7/S8 | D27/D47 seeds 29800-29809 stay development (disclosed); fresh registered blocks for S7 and S8, disjoint from G4's | S7, S8 | PR (S8 block may wait until G4 sign-off) | **log** (seed blocks) |
+| A8 | Scrambled starts (row 11, Q-K) | sticker recolouring (D27) / kinematically posed scramble at setup + physics settle check / robot-executed scramble | evaluate the posed scramble with a settle check (magnets on, no state edit after t0), disclosed as episode setup | closed-loop task distribution | G4 (needs the frozen G4 executor) | log |
+
+## B. Camera model and rig
+
+| # | Decision (sources) | Options | Recommendation | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| B1 | Camera hardware model (row 2, Q-B) | ideal pinhole RGB / + noise, blur, distortion / + depth | RGB pinhole, noise and blur as held-out axes, no depth | held-out axes, S2 | PR | note |
+| B2 | Exposure control (rows 20, 24; Q-T twice) | (i) fixed exposure (as D47 steps 1-7) / (ii) per-camera auto-exposure from a metering frame (D47 step 8) / (iii) HDR float rendering (not available without a model change) | (ii), as the G5 camera model: in step 8 it took fresh bright states from 0/3 to 2/3 identified with 0 wrong facelets (§E); costs one metering frame per camera and observation (or none with a lagging exposure taken from the previous observation point) | S2 bright condition, H2 under bright light | PR | note (camera model) |
+| B3 | Fixed cameras (row 3, Q-C) | rig3 / rig3 + low camera (option B) / more | option B (four fixed cameras): rig3 alone identified 0 states at single instants in every D47 set | S1-S3 | PR | note |
+| B4 | Wrist cameras (row 4, Q-D) | none / ablation only / baseline | ablation only (FK-dependent extrinsics; the only confident colour errors of D47 step 3 came from a wrist view) | ablation scope | PR | note |
+| B5 | Resolution (row 5, Q-H) | 640 x 480 / 1280 x 960 | 640 x 480; larger only if S2 coverage falls short (about 4x render cost) | compute | PR | note |
+| B6 | Camera definition (row 6, Q-I) | free cameras + versioned calibration file / MJCF cameras (model change) | free cameras, no frozen model change | S1 | PR | note |
+| B7 | Tools (row 7, Q-J) | numpy only / OpenCV (pinned, licence checked) | numpy; OpenCV only if S1 calibration needs PnP, as a separately approved dependency | S1 | PR (or L if S1 needs it) | log if OpenCV is added |
+| B8 | Occluder geometry for the FK mask (row 21, Q-V) | rendered geometry / physical incl. hidden pads / convex hulls | the geometry the camera can see (rendered geoms in simulation), stated in the registration | S2 occlusion | PR | note |
+
+## C. Estimator settings to freeze before S2
+
+| # | Decision (sources) | Options | Recommendation | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| C1 | Alignment search range (row 16, Q-P) | ±7 px / ±9 px / larger | ±7 px with the alias check (a larger shift is a camera fault, not a correction) | S2 | PR | note |
+| C2 | Completion cap (row 17, Q-Q) | 6 / 8 / more | 8 unknown facelets | S2 | PR | note |
+| C3 | Saturated orange/yellow handling (rows 19, 20, 25; Q-S, Q-W) | step-6 rule (abstain) / `pair_domain_hue` (legality resolves toward the hue reading; frozen in step 7) / `pair_domain` / off | `pair_domain_hue` (0 wrong facelets on every set; identical to `pair_domain` on all renders so far) | S2 | PR | note |
+| C4 | Where the facelet validator lives (row 14, Q-N) | `perception` (new) / under `cube_logic` (G2-frozen) | keep in `perception`; the verdict side uses D27's separately written `legality.py` (1,800/1,800 agreement, DEV) | verdict tooling | PR | note |
+| C5 | Abstention budget (row 23) | report by reason / cap per reason | report by reason in S2; caps only after S3 | S3 pass lines | L (after S3) | log (caps) |
+
+## D. Turn verification and the observation schedule
+
+| # | Decision (sources) | Options | Recommendation | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| D1 | Observation points (row 9, row 27, S3-a) | generic O0-O5 / G4 phase ends (`H0`, `TP`, `TR`, `H6_k`, `R6_k`, `C2_carry`, `HOLD_end`/`SAFE_STOP`) | the phase ends, no extra robot motion for perception | S3 | G4 (phase names come from the frozen G4 executor) | note |
+| D2 | Gating policy and REOBSERVE (row 27, Q-Y, S3-b, S3-c) | stop on any abstention / stop only on confident faults, abstentions defer | stop only on confident faults; abstentions defer to the next point; SAFE_STOP if no KNOWN belief by the next turn's pre-turn point; REOBSERVE = defer (renders are deterministic) | S3, S7 | PR | log (control rule) |
+| D3 | Misaligned-layer rules (rows 18, 26; Q-R, Q-X, S3-e) | absolute plateau test ≥ 6° (step 5) + relative layer-offset test ≥ 3° (step 7): evidence only / gating at the post-turn point / gating everywhere | see §E item 2: gating at the post-turn point at 3° is supported by the recorded clean turns; phase-end points stay evidence-only until per-layer angles there are measured | S4, CF3 | PR (post-turn point); L (other points, after S3) | log when made gating |
+| D4 | False-alarm target for G6 (row 28, Q-Z, S3-d) | per gating check f | f ≤ 5e-4 per gating check (≤ 5 % solve loss over ~91 gating checks), claimed only with ~6,000 clean checks; otherwise report the bound achieved | G6 planning, H7 | L (after S3) | log (target) |
+| D5 | G6 interface (S3-f) | perception outputs the colour (logical) state; verdict compares through a separate converter | as written | G6 | L (G6 design) | note |
+
+## E. What D47 step 8 adds to these decisions (`DEV`, unscored)
+
+1. **Exposure (B2).** Per-camera auto-exposure emulation (metering frame -> exposure factor from the clipped share and
+   the colour model's brightest face; lights scaled by the factor; settings frozen and pushed before 30 fresh renders).
+   Same 4 fresh states, AE off vs on: bright 0/3 vs **2/3** identified, light_shade 1/1 vs 1/1; 0 wrong facelets and 0
+   confident-wrong in every cell; 0 clipped sticker pixels in any exposed frame. The fixed design exposure already
+   clips 15-44 % of the sticker pixels of the two upper rig cameras in clean light, so an auto-exposure camera changes
+   most frames of those cameras, not only bright ones. The estimator needs the frame's exposure factor as camera
+   metadata (absolute brightness thresholds scale with it); without it darkened cameras were faulted
+   (`poor_alignment`). n = 4 states: no rate is claimed. Combined fresh single-instant identification over steps 6-8
+   for the current settings is not computed (the step-6/7 states were not re-rendered with exposure control).
+2. **Layer-offset threshold (D3).** From 419 recorded clean turns (G2 scored + D10 pilot), the physical bound on the
+   quantity the camera test thresholds is at most 0.83° right after a turn; with the largest image error seen on
+   lattice renders (0.88°) the sum is 1.71°, below 3° in every case (exact 95 % upper bound of a false flag at the
+   post-turn point: 0.71 % per check, limited by n). The phase-end residuals in D10 are per-cubie magnitudes; their
+   loose bound (2 x residual) cannot exclude flags at 3° there (32/202 bounds ≥ 2.12°). `ASSUMPTION`: the
+   post-turn camera observation is taken when the audit's `turn_error_deg` is measured (after arm B opens); later
+   settling by the magnets is not covered. The upper bound 0.71 % is far above the f ≤ 5e-4 G6 target (D4), so
+   gating would rest on the physical margin, not on a demonstrated false-alarm rate.
+
+## F. Items that need a DECISION_LOG entry (summary)
+
+A1 (G5 preparation authorised), **A2 (amend P-181 R1 for runtime cameras and FK)**, A3 (pass reading), A4 (tier 1),
+A6 (compute cap), A7 (seed blocks), A8 (scrambled-start setup), B7 (only if OpenCV is added), C5 (abstention caps,
+later), D2 (gating/control rule), D3 (when the layer-offset test becomes gating), D4 (false-alarm target).
+Everything else can be recorded in the pre-registration text.
+
+## G. Suggested order
+
+1. Now (no G4 dependency): A1, A3, A4, A5, A6, B1, B3-B8, C1-C4, D2; A2's wording; B2 after reading step 8.
+2. After G4 sign-off: A2 takes effect for G5 tours; A7's scored block; A8; D1 (phase names from the frozen executor).
+3. After S3: C5, D3 for the phase-end points, D4.
+
+## H. Limits of this brief
+
+- All evidence is from kinematic posed states and recorded audit fields; no closed-loop G5 tour exists.
+- The recommendations are the D47 author's proposals; none is approved. The deduplication merged rows that ask the
+  same question (e.g. row 13 + row 22 + Q-M + Q-U into A2; row 18 + row 26 + Q-R + Q-X + S3-e into D3).
