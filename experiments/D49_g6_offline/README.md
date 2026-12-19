@@ -717,3 +717,102 @@ launcher refusal test is unchanged and passes.
 ### 19.8 Tests
 
 `FACT`: 234 passed, 1 skipped (was 167 passed, 1 skipped at `64cea81`); 67 new tests, all written failing-first.
+
+## 20. Eighth session, 2026-12-19 (independent re-scorer, G6 reasons, D10 dry verdict; UNSCORED; DRAFT)
+
+No simulation, compile or rendering ran; launchers were not run; no frozen path, main-tree file, OneDrive file or
+`pilot_r2` run/log file was touched. Commits on `g6-offline-tools`: C-1 `b37cf4a`, item 1 `d0fbfd6`, item 2
+expectations `4cb22ed`, item 2 code `5dcbfed`, item 3 `26ef73d`, documents (this section, STATUS, brief, review) in
+the commit after `26ef73d`.
+
+### 20.1 Independent re-scorer (`g6_rescore.py`, `g6_combined.py`; decision G-22)
+
+`FACT` (code, `test_d49_rescore.py`, 27 tests):
+- **What it shares with the primary:** only the files it reads (registered trials file, MANIFEST.json, LEDGER.txt,
+  BEGUN.txt, STARTS.txt, records) and the documented record format (cubie record = Kociemba slot order, "is replaced
+  by" form; geometric record = 26 positions + rotations; criterion ids as names). Imports: standard library + numpy
+  (numpy only because the registered draw rules are defined through `numpy.random.default_rng`); a static test fails
+  on any other import, relative import, `importlib`, `sys.path` or `exec` / `eval`.
+- **What it does not share:** no `g6_verdict`, `g6_integrity`, `g6_exec`, `rubiknetic.g6`, `rubiknetic.cube_logic`,
+  G4 `criteria.py` / `integrity.py`, scipy. Its cube model is a 54-sticker facelet model whose face turns are derived
+  from geometry (sticker = position + normal, clockwise quarter turn = -90° about the outward normal); cubie and
+  geometric records are converted from slot names and geometry; the draw rules (G4 random walk, its inverse,
+  uniform state) are re-implemented from their definitions; thresholds are its own copies (a test re-reads
+  `criteria.py` as text and compares each); intervals are exact Clopper-Pearson by bisection on a log-space binomial
+  tail. Cross-checks (tests may import primary code): facelet model = both oracle models on 300 random sequences; draw
+  rules identical on 43 seeds × 2 lengths; intervals = `g6.stats` to 1e-10 on 8 sample sizes.
+- **Scope:** 36 criterion families (5.1 harness … 5.4 final-state, `5.6 parse`); run level: manifest = registered
+  list (13 fields per trial), ledger SHA-256, records without ledger line / outside the list, binding (seed, hold, g6
+  draw rule / draw / r / solution / plan / plan spec and their SHA-256, every registered scramble field), H3
+  (edit-audit, model-audit, cube-state discontinuity), stored `pass` key, BEGUN hash chain, STARTS numbering. The
+  denominator comes from the registered list (coordinator finding C-1). **Not re-scored** (the primary alone judges
+  them): `8 thresholds`, `5.1 hidden-reset`, `5.3 handoff-pose`, per-op attribution / exposure counts, the
+  skipped-draw rule, code / artifact / frozen-path hashes, foreign files, `_interrupted/`.
+- **Comparison (`compare`):** status, n_registered, run_ended, no_record, never_started, trial ids; per trial the
+  primary's failure ids restricted to the scope = the re-scorer's ids, pass consistency, colour-solved; k (a primary
+  failure confined to out-of-scope families counts as a failure for both and is noted), N, failed tids, colour
+  count, point estimate, two-sided and one-sided bounds (|Δ| ≤ 1e-9). Any disagreement → **RERUN_REQUIRED**; a
+  primary INVALID / RERUN_REQUIRED stands whatever the re-scorer says.
+- **Agreement results:** every fixture run folder agrees (six D10 records; two-trial folder; harness error + void;
+  killed / interrupted run mid-run INCOMPLETE with NO_RECORD, declared stopped, completed). Six record corruptions
+  (turn error, colour state, stand contact, residual, numerical, scramble moves) agree; an out-of-scope corruption
+  (`signals_thresholds`) agrees with a note; a ledger mismatch is INVALID for both; a folder corrupted after the
+  primary ran, and six corrupted primary verdicts (pass flipped, failure id lost, interval, N, colour count, missing
+  ids), each give RERUN_REQUIRED.
+- **RS-1 (found by the re-scorer on its first run, fixed):** the primary bound only the scramble *cubie* to the trial,
+  though its docstring listed "scramble"; a record whose `g6.scramble.moves` differed from the registered moves was a
+  solve failure, not an INVALID run. `g6_integrity.binding_problems` now binds every registered scramble field
+  (failing-first test). The re-scorer and the primary then agree (INVALID).
+- **R10 is not this.** Review R10 / G-24 is the reproducibility re-run of trials (draft §7.6); it still has no code,
+  so every verdict keeps it in `unresolved` and `final: false` (and `G6_FROZEN = False` does too).
+
+### 20.2 G6 failure reasons from record fields (`g6_reasons.py`; decision G-6)
+
+`PROPOSAL` (rule table in the module docstring; first match wins; each rule cites its record field and its source
+file:line, checked by a test that the cited line still holds the named token):
+
+| Rule | Condition (record field) | G6 primary reason / sub-label | Source (read-only) |
+|---|---|---|---|
+| M0 | no record (BEGUN.txt / registered) | OTHER / no_record, not_started | `g6_verdict.NO_RECORD_REASON` |
+| M1 | `harness_exception` / `harness_error` / `aborted` | OTHER / harness | `run.py:541`, `criteria.py:400` |
+| M2 | `fault` not None | OTHER / fault_in_g6_record | `g6_verdict.evaluate_solve` |
+| M3 | `void` | OTHER / void_start | `criteria.py:463` |
+| M4 | `numerical_failures` non-empty | SIM_NUMERICAL_ERROR / numerical | `criteria.py:236` |
+| M5 | first failed op is a carry with `phases[C1_park/C2_carry/C3_unpark(#n)].unsupported_steps` > 0 | HANDOFF_FAILURE / carry_drop | `criteria.py:189`, `:978`; `seq_tour.py:1030` |
+| M6a-f | first failed op = `safe_stop.op`; `safe_stop.reason` (first `+` part): "A7d: drop suspected" / "A2/I1 failed…" / "carry loss suspected" / "carry/transit start discontinuity" / "jam_stop" / "R2" | HANDOFF_FAILURE / a7d_drop, a2i1_failed, carry_drop, start_guard; EXCESS_FORCE / jam_stop; HANDOFF_FAILURE / r2 | `seq_tour.py:654`, `:651`, `:643`, `:133`, `:127`, `:1135-1137`, `:1151` |
+| M6z | same, any other reason | OTHER / unknown_stop_reason | `seq_tour.py:1137` |
+| M7 | otherwise, a failed op exists | G4 table on that op's failures / its first failing id | `criteria.py:235`, `g6_verdict.op_failures` |
+| M8 | tour-level failure only | the solve's G4-table reason / tour_level | `criteria.py:1802` |
+
+The G4-table reason stays the secondary reason, unchanged. `run_verdict` now reports `reason_g6` per trial and
+`reasons_g6` counts. **D10 expected vs derived** (expectations committed first, `4cb22ed`,
+`results/d10_g6_reason_expectations.json`; `test_d49_reasons.py`):
+
+| Record | Expected (rule, reason / sub, op) | Derived | Secondary (G4 table) |
+|---|---|---|---|
+| s28145, s28146 | pass | pass | — |
+| s28147 | M7, ROBOT_COLLISION / 5.3 contacts, op 4 (carry) | same | OTHER |
+| s28148 | M6, HANDOFF_FAILURE / a7d_drop, op 10 | M6a, same | OTHER |
+| s28149 | M5, HANDOFF_FAILURE / carry_drop, op 14 (carry; also ROBOT_COLLISION) | same | OTHER |
+| s28150 | M6, HANDOFF_FAILURE / a7d_drop, op 7 | M6a, same | OTHER |
+
+Reasons, sub-labels, ops and secondary reasons all equal the expectations. Two naming differences, recorded and not
+edited away: the expectations name the rule family (M6) where the code names the sub-rule (M6a), and the plan op
+(`b_receive`) where the per-op attribution names the direction (`a_to_b`).
+
+### 20.3 D10 end-to-end dry verdict (`d10_dry_verdict.py`; SYNTHETIC)
+
+`FACT` (`results/d10_dry_verdict_2026-12-19.json`, `test_d49_dry_verdict.py`): the six D10 records, replayed by the
+FAKE executor through the runner's real bookkeeping into a folder with experiment `SYNTHETIC_D10` and manifest commit
+`SYNTHETIC-D10-DRY` (draw rule `inverse_of_g4_draw`, a fixture kind; recoloured start; frozen-path git check stubbed
+clean; real D49 code hashes), judged by the whole stack: integrity none, primary **REPORTED, k/N = 2/6**, point
+0.333, two-sided 95 % CP [0.0433, 0.7772], one-sided lower 0.0628; re-scorer REPORTED 2/6 with the same bounds (to
+3e-16); **31 fields compared, 0 disagreements, combined REPORTED**; colour-solved 2 (both scorers); G6 reasons
+2 × HANDOFF_FAILURE / a7d_drop, 1 × HANDOFF_FAILURE / carry_drop, 1 × ROBOT_COLLISION / 5.3 contacts (G4 table:
+4 × OTHER); per op 6 / 116 failed (one-sided upper 0.0995, as D48). `final: false` (R10, G6_FROZEN). This is a
+plumbing check on six-move G4 tours, **not a G6 result**.
+
+### 20.4 Tests
+
+`FACT`: **287 passed, 1 skipped** (was 234 passed, 1 skipped at `8584df4`); 53 new tests (C-1 1, RS-1 1, re-scorer 27,
+reasons 23, dry verdict 1); the C-1 and RS-1 tests were written failing-first.
