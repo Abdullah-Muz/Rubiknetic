@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import itertools
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -354,8 +354,18 @@ def _projected_pitch(uv_centres: np.ndarray, groups: np.ndarray) -> float:
     return best
 
 
+def exposure_cfg(cfg: EstimatorConfig, e: float) -> EstimatorConfig:
+    """D47 step 8: the config for a frame taken at exposure factor ``e`` (camera metadata; 1 = design exposure). The
+    absolute brightness thresholds (alignment score floor, border-ring floor, too-dark floor) scale with the exposure;
+    every relative threshold is unchanged. e = 1 returns ``cfg`` itself."""
+    if e == 1.0:
+        return cfg
+    return replace(cfg, align_min_score=cfg.align_min_score * e, ring_abs=cfg.ring_abs * e,
+                   min_intensity=cfg.min_intensity * e)
+
+
 def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
-                  robot_parts=None) -> tuple[list[Camera], list[dict]]:
+                  robot_parts=None, exposures=None) -> tuple[list[Camera], list[dict]]:
     """Per-camera image-shift alignment of the projected sticker grid (RGB only; the assumed pose is not changed).
 
     The shift is the centroid of the plateau of ``shift_scores`` (the score is flat while the sample points stay
@@ -365,12 +375,15 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
     not trusted: bumped camera, large pose error or slip, or no cube in view). With ``align_alias_gap`` > 0 a camera
     whose best score outside the search range (up to about one sticker pitch beyond it) comes close to the in-range
     best is marked "alignment_alias" (the periodic sticker grid can align one pitch off). With ``robot_parts`` and
-    ``occlusion_in_alignment``, stickers covered by the robot (at zero shift) are left out of the score."""
+    ``occlusion_in_alignment``, stickers covered by the robot (at zero shift) are left out of the score.
+    ``exposures`` (optional, per camera): exposure factors of the frames (``exposure_cfg``)."""
     cen, nor, a1, a2 = place(design, R, t)
     P = _grid_points(design, cen, a1, a2)
     r = cfg.align_px
     out_cams, infos = [], []
-    for img, cam in zip(images, cams):
+    cfg0 = cfg
+    for ci, (img, cam) in enumerate(zip(images, cams)):
+        cfg = exposure_cfg(cfg0, exposures[ci] if exposures is not None else 1.0)
         v = cam.pos[None] - cen
         front = (nor * v).sum(1) / np.linalg.norm(v, axis=1) >= cfg.cos_min
         uv, z = cam.project(P[front])
@@ -433,9 +446,11 @@ def _image_fault(img: np.ndarray) -> str | None:
 
 
 def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R: np.ndarray, t: np.ndarray,
-             model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig(), robot_parts=None) -> Estimate:
+             model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig(), robot_parts=None,
+             exposures=None) -> Estimate:
     """``robot_parts``: optional list of (n, 3) world-frame point sets of the robot's own geometry from forward
-    kinematics of its joint encoders (``occlusion``); never cube state. None = no occlusion mask."""
+    kinematics of its joint encoders (``occlusion``); never cube state. None = no occlusion mask. ``exposures``:
+    optional per-camera exposure factors of the frames (camera metadata, D47 step 8; None = all 1)."""
     pose_info = None
     if cfg.refine_pose:
         R, t, pose_info = refine_pose(images, cams, design, R, t, cfg)
@@ -447,13 +462,14 @@ def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R
     align_info = None
     cams = list(cams)
     if cfg.align_px > 0:
-        cams, align_info = align_cameras(images, cams, design, R, t, cfg, robot_parts)
+        cams, align_info = align_cameras(images, cams, design, R, t, cfg, robot_parts, exposures)
         for a in align_info:
             if a["fault"] and a["camera"] not in faults:
                 faults[a["camera"]] = a["fault"]
     use = [i for i, c in enumerate(cams) if not (cfg.drop_faulty_cameras and c.name in faults)]
     est = _estimate_at([images[i] for i in use], [cams[i] for i in use], design, R, t, model, cfg,
-                       n_cams_total=len(cams), robot_parts=robot_parts)
+                       n_cams_total=len(cams), robot_parts=robot_parts,
+                       exposures=[exposures[i] for i in use] if exposures is not None else None)
     est.pose_refinement = pose_info
     est.camera_faults = faults
     if align_info is not None:
@@ -467,7 +483,7 @@ def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R
 
 
 def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, cfg: EstimatorConfig,
-                 n_cams_total: int | None = None, robot_parts=None) -> Estimate:
+                 n_cams_total: int | None = None, robot_parts=None, exposures=None) -> Estimate:
     K = len(model.names)
     white = model.names.index("U") if "U" in model.names else int(np.argmax(model.albedo.sum(1)))
     cen, nor, a1, a2 = place(design, R, t)
@@ -479,8 +495,9 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
     pairs = [(model.names.index(a), model.names.index(b)) for a, b in cfg.sat_pairs
              if a in model.names and b in model.names]
     per_cam = []
-    for img, cam in zip(images, cams):
-        acc, rgb, cosv, code = _sample_camera(img, cam, design, cen, nor, a1, a2, cfg, robot_parts)
+    for ci, (img, cam) in enumerate(zip(images, cams)):
+        cfg_c = exposure_cfg(cfg, exposures[ci] if exposures is not None else 1.0)
+        acc, rgb, cosv, code = _sample_camera(img, cam, design, cen, nor, a1, a2, cfg_c, robot_parts)
         idx = np.nonzero(acc)[0]
         n_robot += np.array([c == "robot" for c in code], int)
         info = {"camera": cam.name, "accepted": int(acc.sum()), "gates": dict(Counter(code))}

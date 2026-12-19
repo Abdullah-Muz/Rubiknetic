@@ -1,0 +1,41 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+D1 tuned_step2 s0_clean {'rig_az60_': (0.4808, 0.3333, 1.664), 'rig_az270': (0.7663, 0.0333, 1.044), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s1_clean {'rig_az60_': (0.4808, 0.2593, 1.664), 'rig_az270': (0.7663, 0.1422, 1.044), 'rig_az240': (0.3808, 0.3616, 2.101), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s2_clean {'rig_az60_': (0.4808, 0.1852, 1.664), 'rig_az270': (0.7663, 0.1978, 1.044), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s3_clean {'rig_az60_': (0.4808, 0.2593, 1.664), 'rig_az270': (0.7227, 0.0889, 1.107), 'rig_az240': (0.3808, 0.3616, 2.101), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s4_pose_jitter {'rig_az60_': (0.4808, 0.1541, 1.664), 'rig_az270': (0.7663, 0.0556, 1.044), 'rig_az240': (0.3808, 0.36, 2.101), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s5_pose_jitter {'rig_az60_': (0.4808, 0.2237, 1.664), 'rig_az270': (0.7663, 0.1956, 1.044), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s6_light_shade {'rig_az60_': (0.5096, 0.2963, 1.57), 'rig_az270': (1.0, 0.0, None), 'rig_az240': (0.4278, 0.3616, 1.87), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s7_light_shade {'rig_az60_': (0.4278, 0.3333, 1.87), 'rig_az270': (1.0, 0.0, None), 'rig_az240': (0.2845, 0.3616, 2.812), 'low_az30_': (1.0, 0.0, None)}
+D1 tuned_step2 s8_all_plus_cam_jitter {'rig_az60_': (0.4278, 0.4356, 1.87), 'rig_az270': (0.607, 0.12, 1.318), 'rig_az240': (1.0, 0.2512, 0.55), 'low_az30_': (1.0, 0.003, None)}
+D1 tuned_step2 s9_all_plus_cam_jitter {'rig_az60_': (0.4278, 0.2607, 1.87), 'rig_az270': (1.0, 0.0, None), 'rig_az240': (0.4036, 0.248, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A0_pose_jitter {'rig_az60_': (0.4808, 0.2563, 1.664), 'rig_az270': (0.7663, 0.0889, 1.044), 'rig_az240': (0.3808, 0.36, 2.101), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A1_pose_jitter {'rig_az60_': (0.4808, 0.2474, 1.664), 'rig_az270': (0.7227, 0.1222, 1.107), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A2_pose_jitter {'rig_az60_': (0.4808, 0.3067, 1.664), 'rig_az270': (0.7227, 0.0889, 1.107), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A3_light_shade {'rig_az60_': (0.5402, 0.2963, 1.481), 'rig_az270': (0.4036, 0.1267, 1.982), 'rig_az240': (0.4535, 0.32, 1.764), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A4_light_shade {'rig_az60_': (0.4808, 0.2963, 1.664), 'rig_az270': (0.7663, 0.1667, 1.044), 'rig_az240': (0.3808, 0.3616, 2.101), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A5_all_plus_cam_jitter {'rig_az60_': (0.7663, 0.117, 1.044), 'rig_az270': (1.0, 0.1333, 0.193), 'rig_az240': (0.3196, 0.3248, 2.503), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A6_all_plus_cam_jitter {'rig_az60_': (1.0, 0.0519, 0.204), 'rig_az270': (1.0, 0.0, None), 'rig_az240': (1.0, 0.12, 0.519), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A7_all_plus_cam_jitter {'rig_az60_': (0.4278, 0.163, 1.87), 'rig_az270': (1.0, 0.0, None), 'rig_az240': (0.3592, 0.2224, 2.227), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A8_pose_jitter {'rig_az60_': (0.5096, 0.2993, 1.57), 'rig_az270': (0.7227, 0.1533, 1.107), 'rig_az240': (0.4278, 0.3616, 1.87), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_A A9_light_shade {'rig_az60_': (0.4278, 0.3333, 1.87), 'rig_az270': (0.682, 0.1511, 1.173), 'rig_az240': (0.2845, 0.3616, 2.812), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_C C0_rig_az60_el-30_1.0deg {'rig_az60_': (1.0, 0.1985, 0.216), 'rig_az270': (0.7663, 0.0333, 1.044), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D1 step5_C C1_rig_az60_el-30_2.0deg {'rig_az60_': (0.4535, 0.1319, 1.764), 'rig_az270': (0.7663, 0.0333, 1.044), 'rig_az240': (0.4036, 0.3616, 1.982), 'low_az30_': (1.0, 0.0, None)}
+D2 tuned_step2 different: []
+D3 tuned_step2  e 1.00 darkened cams 13 id 9/10 cw 0 fw 0 cov 0.830
+D3 tuned_step2  e 0.60 darkened cams 13 id 9/10 cw 0 fw 0 cov 0.830
+D3 tuned_step2  e 0.40 darkened cams 13 id 9/10 cw 0 fw 0 cov 0.830
+D3 tuned_step2  e 0.25 darkened cams 13 id 9/10 cw 0 fw 0 cov 0.830
+D2 step5_A different: []
+D3 step5_A      e 1.00 darkened cams 12 id 7/10 cw 0 fw 0 cov 0.778
+D3 step5_A      e 0.60 darkened cams 12 id 7/10 cw 0 fw 0 cov 0.778
+D3 step5_A      e 0.40 darkened cams 12 id 7/10 cw 0 fw 0 cov 0.778
+D3 step5_A      e 0.25 darkened cams 12 id 7/10 cw 0 fw 0 cov 0.778
+D2 step5_C different: []
+D3 step5_C      e 1.00 darkened cams  2 id 0/2 cw 0 fw 0 cov 0.630
+D3 step5_C      e 0.60 darkened cams  2 id 0/2 cw 0 fw 0 cov 0.630
+D3 step5_C      e 0.40 darkened cams  2 id 0/2 cw 0 fw 0 cov 0.630
+D3 step5_C      e 0.25 darkened cams  2 id 0/2 cw 0 fw 0 cov 0.630

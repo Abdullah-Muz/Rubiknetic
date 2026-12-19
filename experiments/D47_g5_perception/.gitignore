@@ -2,3 +2,5 @@ out/images.npz
 out/step5_images.npz
 out/step6_images.npz
 out/step7_images.npz
+out/step8_images.npz
+out/step8_images_partial.npz
