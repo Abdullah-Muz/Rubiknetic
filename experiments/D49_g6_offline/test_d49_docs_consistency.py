@@ -400,7 +400,8 @@ def test_backticked_module_attributes_exist():
 RUNTIME_NAMES = {"ARRAY_LEDGER.json", "BEGUN.txt", "fake_compile.json", "summary.json", "trials.json", "tour.log",
                  "probe.log", "compile_dryrun_cli.txt", "trials_uncompiled.json", "STARTS.jsonl", "MANIFEST.json",
                  "LEDGER.jsonl", "G6_RUN_ATTEMPTS.jsonl", "verdict.json", "trials_s1.json"}
-OTHER_BRANCH_FILES = {"inject.py", "run_stage0.sh", "render_step9.py", "PREREG_REV3_CANDIDATE.md"}
+OTHER_BRANCH_FILES = {"inject.py", "run_stage0.sh", "render_step9.py", "PREREG_REV3_CANDIDATE.md",
+                      "G4_REASON_MAPPING_PROPOSAL.md"}   # g4-postpilot-prep de3e15f (P-202 (2)), read only
 
 
 def test_backticked_file_names_exist():

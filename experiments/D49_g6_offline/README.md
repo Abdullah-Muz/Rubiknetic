@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19-25 | §25 thirteenth session: the user's decisions P-202 applied (`test_d49_futility.py`); §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
+| 19-26 | §26 fourteenth session: G6 under both G4 reason mappings (P-202 (2); `g4_reason_mode.py`, `test_d49_g4_reason_mapping.py`, `g4_reason_mapping_copy_check.sh`), P-202 clarifications; §25 thirteenth session: the user's decisions P-202 applied (`test_d49_futility.py`); §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -1062,3 +1062,58 @@ Limits and points for the user (`INFERENCE` / `PROPOSAL`):
   under G-6; today the G6 rule table labels it like any failed solve.
 - G-26: P-202 records option c; the code keeps run INVALID for a genuine cubie / facelet disagreement, as the brief's
   recommendation "b + c" said.
+
+## 26. Fourteenth session, 2026-12-19 (G4 reason-mapping readiness; P-202 clarifications; UNSCORED; DRAFT)
+
+No MuJoCo simulation, compile or rendering; no frozen path, main-tree file, DECISION_LOG, VALIDATION_PLAN or master-spec
+text changed; no `pilot_r2/run` or `logs` file read. Suite: see `STATUS.md`.
+
+### 26.1 G6 under both G4 Appendix A reason mappings (P-202 (2); `g4_reason_mode.py`, `test_d49_g4_reason_mapping.py`)
+
+`FACT`: the user approved under P-202 (2) the G4 reason mapping of `docs/G4_REASON_MAPPING_PROPOSAL.md` (branch
+`g4-postpilot-prep`, de3e15f; read only), to be applied at the G4 freeze. It changes only the G4-table reason of a
+stopped clean tour, which G6 reports as its SECONDARY reason (`reason_g4_table`, `secondary_g4_table`), and (part B)
+the within-section order of `first_failing_criterion`. `FACT` (run at `66d4872` in a patched scratch copy before any
+change): 18 G6 tests failed under A + B: the 16 `OTHER` pins the proposal lists (`test_d49_reasons` 15,
+`test_d49_verdict` 1), `test_d49_dry_verdict` (`reasons_g4_table`) and the rule-table citation test (criteria.py lines
+moved by 38 / 41); the docs citation test also reported six moved criteria.py citations in this README.
+
+How it is solved (`FACT`, tested):
+- `g4_reason_mode.mapping_of` names the mapping the loaded criteria implement: the version markers (`reason_detail`,
+  `STOP_REASON_TABLE`, `CRITERION_ORDER`) and two behaviour probes (a synthetic A7d stop; two 5.2 ids in reverse text
+  order) must all agree, otherwise `MappingUnknown` (part A without part B is refused, tested).
+- Explicit expected values for each mapping, nothing loosened: D10 secondary reasons PRE `OTHER` x4 (the committed
+  expectation file) and MAPPED `ROBOT_COLLISION`, `HANDOFF_FAILURE` x3 (the proposal's section 4); the ten stop-rule
+  cases PRE `OTHER`, MAPPED `HANDOFF_FAILURE`; dry-verdict counts; criteria.py citation lines after A + B
+  (`CRITERIA_LINE_AFTER_P202_2`, eight lines; lines below 259 unchanged). `test_d49_reasons`, `test_d49_verdict`,
+  `test_d49_dry_verdict` and `test_d49_docs_consistency` select them by `g4_reason_mode.in_use`.
+- `g4_p202_2/reason_mapping_A.patch`, `_B.patch`: the proposal's Appendix A blocks, extracted with its awk line,
+  SHA-256 pinned (`g4_reason_mode.PATCHES`; equal to the digests of the extraction in the scratchpad).
+- `test_d49_g4_reason_mapping.py` (29 tests): applies the criteria.py hunks of A + B to a COPY in a temporary
+  directory (`git apply` outside any repository; the worktree's criteria.py SHA-256 is checked unchanged), loads it
+  under a private name, swaps it into `g6_verdict`, `g6_reasons`, `g6_integrity` for one test, and runs the D10,
+  stop-rule, part-B order, dry-verdict and citation checks under both mappings. After the G4 freeze (criteria in use
+  already MAPPED) the same tests run on the file in use.
+- `g4_reason_mapping_copy_check.sh WORKDIR`: the whole D49 suite in a `git archive HEAD` copy with A + B applied (one
+  Python process). Run once in this session; result in `STATUS.md`.
+
+What else G6 reports is identical under both mappings (`FACT`, both probes and the tests): pass / fail, G6 primary
+reason, rule, sub-label, op, `also`, first failed op, k/N, colour-solved.
+
+Finding for the G4 lane (`FACT`, probe 2026-12-19): for s28148 with its stop reason replaced by `jam_stop`,
+`jam_stop+R2` or an unregistered reason, the mapped G4 reason is `HANDOFF_FAILURE` (its "5.3 A7d-drop" failure remains
+after the stop's consequences are skipped) while G6's primary reason is `EXCESS_FORCE`, `EXCESS_FORCE`, `OTHER`. The
+proposal's section 5 sentence "on G6's ten synthetic stop-rule cases, G4's new reason equals G6's reason" holds for 7
+of 10; its statement that those G6 tests fail only on the `OTHER` pin is correct. Not a defect of either rule (section
+order vs first failed op, proposal section 5 "Order"); a wording point for the proposal.
+
+At the G4 freeze (`PROPOSAL`): run `g4_reason_mapping_copy_check.sh` on the merged tree before the freeze commit
+(expected: the whole suite passes in the copy); after it, the ordinary suite runs on MAPPED. If the freeze also
+changes other lines of criteria.py, the citation tests report the lines to re-pin (intended).
+
+### 26.2 P-202 clarifications for the user (brief §8.1, sheet; `PROPOSAL`, no code change)
+
+P202-Q1 G-29 binds scored lists only (recommend: confirm). P202-Q2 a re-run folder failing its own integrity check
+voids the run and G-30 forbids a second re-run (recommend: option b, one declared technical re-attempt for a closed
+list of procedural causes when no record / array mismatch was found). P202-Q3 G-26 code = "c for the geometric case +
+INVALID for a real cubie / facelet disagreement" (recommend: keep).

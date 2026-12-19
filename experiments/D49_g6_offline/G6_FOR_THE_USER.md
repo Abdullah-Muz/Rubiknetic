@@ -33,7 +33,8 @@ driver and its launcher; the runner (start / resume, caps, memory gate, a regist
 with run-integrity checks; a second scorer that shares no code with the first but was written by the same team, and
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
-rule (the runner refuses a scored stage-R start unless stage S has a pass). 395 tests pass (1 opt-in slow test
+rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), tested on a patched copy. 424 tests pass (1 opt-in slow test
 skipped; 0 review probes xfailed: the last one, IR-4, now passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
 
@@ -57,6 +58,13 @@ random-state solve 6.4 / 9.4 h (D48:78); 30 random-state solves 8.0 / 11.8 machi
 | G-29 | stage R only if stage S has at least one pass | the runner refuses a scored stage-R start otherwise; an abandoned R counts all its trials as failures |
 | G-30 | every attempt over a registered list is declared and reported, never best-of | already so (attempt registry) |
 | G-24 (iii) | a re-run that is not bit-identical makes the run INVALID | combined verdict INVALID on a mismatch; a chosen trial without a record stays RERUN_REQUIRED (sub-item (iv) still open) |
+
+**Three clarifications of P-202 I need from you** (brief §8.1; `PROPOSAL`): (1) G-29 binds scored lists only, not
+preparation runs (recommend: yes, code today); (2) under G-24 (iii) and G-30 a slip in the re-run folder (a stray
+file, a wrong commit) voids the whole run with no second re-run (recommend: allow one declared technical re-attempt for
+a fixed list of procedural causes when no record or array differed; a real difference still voids the run); (3) G-26:
+the code fails the solve and flags the run for a geometric discontinuity (your "c") but still voids the run when the
+scorer's own colour paths disagree, a code fault no robot can cause (recommend: keep).
 
 **The decisions still open that matter most** (brief `G6_DECISION_BRIEF_DRAFT.md`; all of them sorted by when they are needed: `G6_DECISIONS_SHEET.md`; my recommendations, `PROPOSAL`)
 

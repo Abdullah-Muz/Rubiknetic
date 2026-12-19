@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, thirteenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, fourteenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
@@ -15,6 +15,14 @@ pre-registration draft and the code: G-28 / G-26 c (a cube-state discontinuity f
 for review; only positive audit evidence voids a run), G-31 b (statement above, in every verdict), G-30 a (attempt
 registry unchanged: it already did this), G-29 b, m = 1 (the runner refuses a scored stage-R start without a stage-S
 pass), G-24 (iii) INVALID (a non-identical R10 re-run voids the run). README §25.
+
+**Fourteenth session (`FACT`):** G6 now works under BOTH G4 Appendix A failure-reason mappings, the current one and
+the one approved under P-202 (2) for the G4 freeze (`docs/G4_REASON_MAPPING_PROPOSAL.md`, `g4-postpilot-prep`
+de3e15f): `g4_reason_mode.py` detects the mapping in use (markers and probes must agree) and holds explicit expected
+values for each; the affected tests use them; `test_d49_g4_reason_mapping.py` applies the proposal's criteria.py diff
+to a temporary copy and runs the affected checks under both; `g4_reason_mapping_copy_check.sh` runs the whole suite in
+a patched copy of HEAD (README §26.1). Three P-202 clarifications written for the user (brief §8.1, sheet), no code
+change: P202-Q1 G-29 scope, P202-Q2 an unrecoverable re-run operator error, P202-Q3 G-26 "b + c" (README §26.2).
 
 ## What exists and how it is tested
 
@@ -42,10 +50,11 @@ pass), G-24 (iii) INVALID (a non-identical R10 re-run voids the run). README §2
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
 | Documents | outline, decision brief G-1..G-33 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 | S1 pilot plan, fake-mode recorder (twelfth session) | `S1_PILOT_PLAN.md`, `s1_pilot_dryrun.sh`, `s1_pilot_dryrun/` | recorder run once on 2026-12-19 (about 50 s, no MuJoCo): launcher refusals R1 / R2, fake-checkout happy path, compile `--dry-run`, spec verify, runner dry runs, refused real start / re-run, FAKE-executor verdict chain; not part of the pytest suite (README §24.3) |
+| G4 reason-mapping readiness (fourteenth session; P-202 (2)) | `g4_reason_mode.py`, `g4_p202_2/` (proposal parts A, B, SHA-256 pinned), `g4_reason_mapping_copy_check.sh` | mapping detection (part A alone refused); D10, stop-rule, part-B order, dry-verdict and citation checks with the patched copy swapped in and with the criteria in use; worktree criteria.py checked unchanged; 29 tests in `test_d49_g4_reason_mapping.py`; whole suite in a patched copy (README §26.1) |
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **395 passed, 1 skipped, 0 xfailed** on 2026-12-19, thirteenth session (369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **424 passed, 1 skipped, 0 xfailed** on 2026-12-19, fourteenth session (395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
@@ -112,6 +121,12 @@ SHA-256 rank under a fixed key, a missing original record = not reproduced (G-24
 (never INVALID; G-24 (iv) open); k/N never pooled across stages. Eleventh session: `RECORD_FORMAT_RULE = "invalid_run"`,
 `OLD_FORMAT_RULE = "reject"`, `KEY_ORDER_COMPARED = True` (IR-11, not a user decision); per-solve wall cap = flag only
 (G-32 option a).
+
+**P-202 clarifications for the user (fourteenth session; brief §8.1, sheet):** P202-Q1 confirm G-29 binds scored
+lists only (code today); P202-Q2 a re-run folder that fails its own integrity check voids the run and G-30 forbids a
+second re-run, so an operator slip is unrecoverable (recommended: one declared technical re-attempt for a closed list
+of procedural causes when no record / array mismatch was found; not built); P202-Q3 G-26 code = STATE_DISCONTINUITY
+(solve FAIL + flag) for the geometric case and run INVALID for a real path disagreement (recommended: keep).
 
 ## Not done / not claimed
 
