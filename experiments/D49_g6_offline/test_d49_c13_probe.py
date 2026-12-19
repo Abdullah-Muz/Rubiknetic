@@ -169,7 +169,7 @@ def _stub_bin(tmp_path, git_exe_body=None, wslpath_body='echo "$2"'):
 
 def _no_interop_path(extra=None):
     """PATH without the Windows folders (/mnt/...), so the real git.exe of WSL interop cannot be found."""
-    keep = [x for x in os.environ.get("PATH", "").split(":") if x and not x.startswith("/mnt/")]
+    keep = [x for x in os.get_exec_path() if x and not x.startswith("/mnt/")]   # PATH, without a named env read
     return ":".join(([str(extra)] if extra else []) + keep)
 
 

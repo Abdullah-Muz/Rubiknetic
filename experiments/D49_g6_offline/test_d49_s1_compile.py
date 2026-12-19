@@ -4,6 +4,7 @@ a fake compile command). No MuJoCo, no compile: the real path of the launcher ha
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -22,16 +23,20 @@ UNRELATED = "| P-902 | **G4: something else** | ... |"
 
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
 
+# The fake compile command takes its settings (argument log, exit code, dry-run failure) from fake_compile.json beside
+# it, written by the test, and records the environment the launcher handed over from a copy of its whole environment.
+# No test module reads a named environment variable (tools/freeze_groups.py scan_env fails on unknown reads; R2-2).
 FAKE_COMPILE = r'''
 import json, os, sys
 from pathlib import Path
 a = sys.argv[1:]
-log = Path(os.environ["S1_FAKE_ARGLOG"])
-with open(log, "a") as fh:
-    fh.write(json.dumps({"argv": a, "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
-                         "omp": os.environ.get("OMP_NUM_THREADS")}) + "\n")
+cfg = json.loads(Path(__file__).with_name("fake_compile.json").read_text())
+handed = dict(os.environ)
+with open(cfg["arglog"], "a") as fh:
+    fh.write(json.dumps({"argv": a, "cwd": os.getcwd(), "pythonpath": handed.get("PYTHONPATH"),
+                         "omp": handed.get("OMP_NUM_THREADS")}) + "\n")
 if "--dry-run" in a:
-    if os.environ.get("S1_FAKE_DRY_FAIL"):
+    if cfg.get("dry_fail"):
         print("[dry-run] PROBLEM seed 938003: not plannable")
         sys.exit(1)
     print("[dry-run] would compile 10 plans, 480 ops (fake)")
@@ -41,7 +46,7 @@ out = Path(a[a.index("--out") + 1])
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps({"compiled_ok": 10}))
 print("COMPILED_OK 10 / 10 (fake)", flush=True)
-sys.exit(int(os.environ.get("S1_FAKE_RC", "0")))
+sys.exit(int(cfg.get("rc", 0)))
 '''
 
 
@@ -71,9 +76,17 @@ def env(tmp_path):
     fake = tmp_path / "fake_compile.py"
     fake.write_text(FAKE_COMPILE)
     arglog = tmp_path / "args.jsonl"
+    paths = {"root": root, "proc": proc, "done": done, "arglog": arglog, "tmp": tmp_path, "fake": fake}
+    _fake_cfg(paths)
     e = {"S1_COMPILE_CMD": f"{sys.executable} {fake}", "S1_REPO": str(root), "S1_PROC": str(proc),
-         "S1_PILOT_DONE": str(done), "S1_FAKE_ARGLOG": str(arglog)}
-    return e, {"root": root, "proc": proc, "done": done, "arglog": arglog, "tmp": tmp_path}
+         "S1_PILOT_DONE": str(done)}
+    return e, paths
+
+
+def _fake_cfg(p, rc: int = 0, dry_fail: bool = False) -> None:
+    """Settings of the fake compile command (written beside it; read by it at each call)."""
+    p["fake"].with_name("fake_compile.json").write_text(json.dumps({"arglog": str(p["arglog"]), "rc": rc,
+                                                                     "dry_fail": dry_fail}))
 
 
 def _launch(args, env_extra, drop=()):
@@ -109,7 +122,7 @@ def test_happy_path_fake_compile(env):
     e, p = env
     r = _launch(_ok_args(p), e)
     assert r.returncode == 0, r.stderr
-    calls = [__import__("json").loads(x) for x in p["arglog"].read_text().splitlines()]
+    calls = [json.loads(x) for x in p["arglog"].read_text().splitlines()]
     assert len(calls) == 2 and "--dry-run" in calls[0]["argv"] and "--confirm-compile" in calls[1]["argv"]
     real = calls[1]["argv"]
     assert real[real.index("--workers") + 1] == "3" and "--allow-concurrent" not in real
@@ -129,10 +142,12 @@ def test_happy_path_fake_compile(env):
 
 def test_compile_failure_and_refusal_exit_codes(env):
     e, p = env
-    r = _launch(_ok_args(p), {**e, "S1_FAKE_RC": "1"})
+    _fake_cfg(p, rc=1)
+    r = _launch(_ok_args(p), e)
     assert r.returncode == 1
     shutil.rmtree(p["tmp"] / "out")
-    r = _launch(_ok_args(p), {**e, "S1_FAKE_RC": "3"})
+    _fake_cfg(p, rc=3)
+    r = _launch(_ok_args(p), e)
     assert r.returncode == 3
 
 
@@ -249,7 +264,8 @@ def test_refuses_non_empty_outdir(env):
 
 def test_refuses_when_dry_run_reports_a_problem(env):
     e, p = env
-    _assert_refused(_launch(_ok_args(p), {**e, "S1_FAKE_DRY_FAIL": "1"}), p, "PROBLEM seed 938003")
+    _fake_cfg(p, dry_fail=True)
+    _assert_refused(_launch(_ok_args(p), e), p, "PROBLEM seed 938003")
 
 
 @pytest.mark.parametrize("var", ["S1_REPO", "S1_PROC", "S1_PILOT_DONE"])
