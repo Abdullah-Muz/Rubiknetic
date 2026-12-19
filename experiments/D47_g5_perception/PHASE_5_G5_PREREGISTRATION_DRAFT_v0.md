@@ -23,6 +23,36 @@ PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, read-only).
   validated result). **Placeholders** ⟦PH-n: …⟧ need a user decision (list §9.2); ⟦FREEZE: …⟧ can only be filled at
   the freeze commit.
 
+### v0.1 notes (2026-12-19, D47 step 11; change log only, NOT a new version; v0 text below unchanged)
+
+These notes record what step 11 adds; they change no section text, no placeholder and no recommendation in force
+(nothing is in force). They are to be folded into v1 if the user asks for one.
+
+1. **Disclosure §0 item 2 (update).** One recorded G4 tour state has now been re-rendered: the first A->B handoff of
+   a short D50 test recording (G4 development tour seed 28146, `--stop-after 1`; physics poses recorded by the D50
+   recorder, re-rendered with `mj_forward` only). It is still true that no camera-gated tour exists. Result (`DEV`,
+   n = 1, solved state, 12 renders): view 1 identified, view 2 UNKNOWN (10 unread, fingers of the real grasp), fused
+   identified (VERIFIED, overlap 35), 0 wrong facelets (README step 11 item 1).
+2. **§2 / §7 runtime pose (new proposal E3-5; part of brief A2's runtime-input table).** For re-rendered tour poses the
+   estimator's pose is the robot's belief from FK of the holding gripper + an in-grip estimate (custody from `H0`,
+   transferred at the end of `H3_k` / `R3_k`; `real_pose_eval.py` R2), never the cube's simulated pose; its error is
+   reported on the scoring side (first handoff: 0.07-0.23°, 2.5 mm).
+3. **§7.2 integrity tests (prototype exists).** `real_pose_eval.split_qpos` cuts each recorded pose into robot joint
+   state and cube columns; a static AST test of the runtime functions (with a positive control) and a poison test
+   (garbage cube columns leave robot states, FK and beliefs bit-identical; a robot-joint change moves the belief)
+   are in `tests/test_perception_real_pose.py`. §10 item 2 still requires them for the closed-loop executor hook.
+4. **§9.2 PH-23 / brief D5 (new proposal E3-6).** G5 -> G6 interface: `perception.g6_adapter` converts a KNOWN
+   reading to the G6 cubie record and G6-layout facelet string (recolouring: L = X * P) under the UNKNOWN contract
+   U1-U3 (only a legal KNOWN reading passes; the adapter never completes or guesses; UNKNOWN -> None in the G6 state
+   fields -> G6 NOT_CHECKABLE, solve gate STOP). Tested against a fixture generated from the G6 worktree code.
+5. **§9.2 new ids.** E3-1..E3-4 are now in the brief (§E3) as proposed in v0; step 11 adds **E3-5** (runtime pose
+   source), **E3-6** (G6 UNKNOWN contract; DECISION_LOG entry with D2), **E3-7** (recorded-tour re-rendering of every
+   handoff as an S3 element, after the full D50 recording).
+6. **§11 gap 5 (partly addressed).** One real handoff's occlusion pattern has been measured; real carries (whole-cube
+   reorientation by arm A's path) and the R-family handoffs (B -> A) are not yet rendered; the full D50 recording is
+   needed (command in the README, step 11 item 1).
+7. **§12 limitation (update).** The fusion gain on a real regrip has one data point (solved state): it is not a rate.
+
 ## 0. Disclosure (read first)
 
 1. **Everything below was designed after unscored development on the same simulator, renderer and camera rig**

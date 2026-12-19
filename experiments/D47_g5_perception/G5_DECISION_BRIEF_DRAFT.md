@@ -1,6 +1,6 @@
 # G5 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
 
-Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8; step-9 additions in §E2, 2026-12-19). **Nothing here is decided.** This brief merges the
+Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8; step-9 additions in §E2, steps 10-11 in §E3, 2026-12-19). **Nothing here is decided.** This brief merges the
 decision lists of `G5_FEASIBILITY_DESIGN.md` §10 (rows 1-28), `G5_PREREG_OUTLINE_DRAFT.md` §8 (Q-A to Q-Z) and
 `S3_DYNAMIC_READING_DESIGN.md` §7 (S3-a to S3-f) into one deduplicated list in plain language. Each item gives the
 options, the recommendation (`PROPOSAL`), what it blocks, when it must be decided, and whether it needs a
@@ -115,17 +115,46 @@ New decision items (`PROPOSAL`):
 | E2-5 | Alias-check margin (amends C1) | as frozen (g < 0) / margin δ / two-face confirmation | revise before S2, evaluated offline on the step-5/6 bumped-camera images and the battery (no new render) | S2 | PR | note |
 | E2-3 | Seed block 34700-34739 | record as G5 development (used) | record it in the seed registry as used, G5 development (D47 step 9); never a scored block | A7, seed audit | PR | **log** (seed block) |
 
+## E3. What D47 steps 10-11 add (`DEV`, unscored; added 2026-12-19)
+
+Evidence (README step 10 and step 11):
+- Step 10 item 1: edge alias check (`align_alias_mode="edge"`, `alias_margin.ALIAS10`): 0 false camera faults at
+  exact calibration (old check 2), 0 missed bumps >= 0.5° (old 13); weakest camera rig az270, margin min 0.017.
+- Step 10 item 2: fusion over one commanded reorientation (`fusion.fuse`) on the 22 battery states: 22/22 identified
+  [0.85, 1.00], 0 confident-wrong; negative controls 66/66 UNKNOWN; kinematic stand-in for the regrip (same grasp,
+  arm-B posture and lighting); lagged exposure in view 2 lost nothing (18/22 single view).
+- Step 11 item 1 (`FACT` for this one run, n = 1, no rate): the real-pose harness (`real_pose_eval.py`, rule R1-R6
+  pushed before rendering) on the first real A->B handoff of a recorded G4 development tour (seed 28146, short test
+  recording, solved state): view 1 identified, view 2 UNKNOWN (10 unread, fingers of the real grasp), fused
+  identified (VERIFIED, overlap 35), 0 wrong facelets, 12 renders. The runtime pose was the robot's FK belief
+  (error 0.07-0.23°, 2.5 mm).
+- Step 11 item 2: G5 -> G6 adapter (`perception.g6_adapter`) with an UNKNOWN contract (U1-U3), tested against a
+  fixture made from the G6 worktree code.
+
+| # | Decision | Options | Recommendation (`PROPOSAL`) | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| E3-1 | Alias check (amends C1, closes E2-5) | step-6 gap check (frozen in STEP9) / step-10 edge check with margin (ALIAS10) | edge check; report the az270 margin distribution in a held-out block before adoption | S2 | PR | note |
+| E3-2 | Fusion rule (D1, E2-2) | none (single instants) / `fusion.fuse` (contradiction -> UNKNOWN, min_overlap 9, min_support 2; unverified -> view 2 alone) | `fusion.fuse` with these parameters; never a union without verification | S3, H3 | PR | note |
+| E3-3 | Exposure at the second view (B2) | meter at every observation / lag the previous observation's factor | meter at every observation in S2 and in the real-pose harness (R3); lagged exposure as an S3 variant only (step 10: no loss, n = 22, same lighting) | S2, S3 renders | PR | note |
+| E3-4 | Paired fused cell in S2 | S2 single instants only / plus one commanded reorientation per state | add it as a reported cell without a pass line until S3 | S2 size and compute | PR | note |
+| E3-5 (new) | Runtime cube pose for real-pose evaluation and closed-loop G5 | commanded plan pose / robot belief (FK of the holding gripper + in-grip estimate, transferred at both-hold phases; seq_tour's `cube_from_A` convention) / vision pose refinement | robot belief (R2), with its error vs the simulated pose reported (scoring side only); vision refinement stays off | A2 wording, S3 | PR | note (part of A2's runtime-input table) |
+| E3-6 (new) | G5 -> G6 interface and UNKNOWN contract (D5) | colour state with legality completion inside G6 / adapter with U1-U3 (only a legal KNOWN reading passes; no completion or guess in the adapter; UNKNOWN -> None -> NOT_CHECKABLE / solve STOP) | U1-U3 as in `g6_adapter.py`; the stop action (SAFE_STOP vs re-observe) follows D2 | G6 closed loop, H7 | PR (wording); G6 design | **log** (control rule, with D2) |
+| E3-7 (new) | Real-pose evaluation rule as an S3 element | kinematic stand-ins only / recorded-tour re-rendering (R1 handoff pairs) / closed-loop tours only | recorded-tour re-rendering of every handoff of a development tour (R1), reported per handoff with the truth-change flag; no pass line until registered tours exist; scored use needs a registered recording and seed | S3 | after the full D50 recording (G4 pilot finished) | note |
+
 ## F. Items that need a DECISION_LOG entry (summary)
 
 A1 (G5 preparation authorised), E2-3 (seed block 34700-34739 recorded as G5 development), **A2 (amend P-181 R1 for runtime cameras and FK)**, A3 (pass reading), A4 (tier 1),
 A6 (compute cap), A7 (seed blocks), A8 (scrambled-start setup), B7 (only if OpenCV is added), C5 (abstention caps,
-later), D2 (gating/control rule), D3 (when the layer-offset test becomes gating), D4 (false-alarm target).
+later), D2 (gating/control rule), D3 (when the layer-offset test becomes gating), D4 (false-alarm target), E3-6
+(UNKNOWN contract at the G6 interface, with D2).
 Everything else can be recorded in the pre-registration text.
 
 ## G. Suggested order
 
-1. Now (no G4 dependency): A1, A3, A4, A5, A6, B1, B3-B8, C1-C4, D2; A2's wording; B2 after reading step 8.
-2. After G4 sign-off: A2 takes effect for G5 tours; A7's scored block; A8; D1 (phase names from the frozen executor).
+1. Now (no G4 dependency): A1, A3, A4, A5, A6, B1, B3-B8, C1-C4, D2; A2's wording; B2 after reading step 8;
+   E3-1..E3-6.
+2. After G4 sign-off: A2 takes effect for G5 tours; A7's scored block; A8; D1 (phase names from the frozen executor);
+   E3-7 once the full D50 recording has been evaluated.
 3. After S3: C5, D3 for the phase-end points, D4.
 
 ## H. Limits of this brief

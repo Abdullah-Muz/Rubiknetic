@@ -29,13 +29,17 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `layer_offset_calibration.py`, `.log`, `results_layer_offset.json` | Step 8: clean-turn end offsets from G2 scored and D10 records vs the 3° layer-offset threshold |
 | `G5_DECISION_BRIEF_DRAFT.md` | Step 8: consolidated, deduplicated G5 decision list (DRAFT) |
 | `render_step9.py`, `render_step9.log`, `step9_manifest.json`, `evaluate_step9.py`, `evaluate_step9_*.log`, `step9_tools.py`, `results_step9.json` | Step 9: development battery (155 renders, 22 states), failure analysis, calibration robustness |
-| `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples |
+| `real_pose_eval.py`, `results_real_pose_tour28146_h1test.json`, `results_real_pose_tour28146_h1test_dry.json` | Step 11 item 1: real-pose evaluation harness (recorded G4 tour poses, rule R1-R6) and its plumbing run on the first handoff of the short D50 test recording (12 renders) |
+| `src/rubiknetic/perception/g6_adapter.py`, `tests/fixtures/g5_g6_interface_fixtures.json` | Step 11 item 2: G5 -> G6 interface adapter and its fixture (generated from the G6 worktree code) |
+| `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples + 2 step-11 real-pose samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
 Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelets`, `camera`, `cube_model`, `colour`,
 `estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s); with
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
-`tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests.
+`tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests. With `tests/test_perception_step10.py` (14): 138. Step 11:
+`tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): **158
+tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
 
 ## Probe design (`render_probe.py`)
 
@@ -713,6 +717,32 @@ the file; samples `png/real_pose_tour28146_h1test_02.png`, `_10.png`). n = 1 han
   ```
   `--start-handoff` (added after the plumbing run) only skips eligible handoffs already done by an earlier process;
   it does not change R1-R6.
+
+### Item 2: G5 x G6 interface (`perception/g6_adapter.py`; `PROPOSAL`)
+
+The G6 offline tools (branch `g6-offline-tools`, `src/rubiknetic/g6/cube.py`, `recolour.py`, read there at
+`3e8eb12`, never imported here) take cube states as cubie records `{cp, co, ep, eo}` and facelets in the
+`cube_solve.facelets` (Kociemba URFDLB) layout, and under recolouring (D48 D-3 a) decide colour-solved from the
+physical state P as X * P == identity. Because the camera sees the physical colours, a G5 KNOWN reading is P.
+- `from_reading` (Estimate or FusedReading) -> `G6StateInput`: cubie record (via the independent validator), the
+  G6-layout facelet string (own copy of the order, `G6_FACELET_ORDER`), status, reason, source;
+  `recoloured_logical_state(inp, X)` -> L = X * P and colour-solved; `solve_gate` -> SOLVE / STOP.
+- **UNKNOWN contract (U1-U3):** only label KNOWN with a full 54-letter legal state passes; the adapter never
+  completes, guesses or repairs (an UNKNOWN reading with one unread facelet and a unique completion stays UNKNOWN);
+  UNKNOWN -> None in the G6 state fields (G6's own parser: "state unknown"; `recolour_record` -> NOT_CHECKABLE), solve
+  gate STOP, `require_known` raises. An UNKNOWN reading stops a solve; it is never guessed.
+- Tests (`tests/test_perception_g6_adapter.py`, 8): own order = the fixture's G6 order = `cube_solve` layout; 12
+  fixture cases (G6 `state_record`, `cubie_to_facelets`, `recolour_record` incl. 4 COLOUR_SOLVED and the
+  None -> NOT_CHECKABLE case) reproduced exactly from perception-order readings; never-guess cases; illegal KNOWN
+  state rejected; a fusion conflict reaches G6 as UNKNOWN; the plumbing run's fused reading converts to the solved
+  record. The fixture generator ran in the G6 worktree's environment from a scratch script; its source is embedded
+  in the fixture (no cross-branch import in committed code).
+
+### Item 3: documents
+
+Decision brief §E3 (E3-1..E3-4 from step 10, new E3-5 runtime pose source, E3-6 G6 UNKNOWN contract, E3-7
+recorded-tour re-rendering as an S3 element); pre-registration draft v0 "v0.1 notes" (change log only, v0 text
+unchanged).
 
 ## Limitations
 
