@@ -347,9 +347,12 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             log=print, stop_after: int | None = None, stop_point: str | None = None, kill=None,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
-            tree_status=None, job=None, load_retry_sleep_s: float = 2.0) -> int:
+            tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None) -> int:
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
+    Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
+    ``g6_integrity.registry_path(base)``) before the manifest is written and logs its id in STARTS line 1; a scored first
+    start over a list that already has a declared attempt is refused (G-30).
     Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
     out = Path(out)
     job = job or run_job
@@ -402,7 +405,21 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if comp[0] / 3600.0 + est[nt["tid"]]["wall_h"]["busy"] > cap_h:
             raise Refusal("refusing start: " + compute_line(comp[0], comp[1], cap_h, {
                 "tid": nt["tid"], "wall_h": est[nt["tid"]]["wall_h"]["busy"]}) + " -> above the cap (STOP-AND-REPORT)")
+    attempt_id = None
     if first:
+        reg_path = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base_of(info))
+        reg_sha = GI.registered_list_sha256(doc)
+        rprobs: list[str] = []
+        lines = GI.read_registry(reg_path, rprobs)
+        rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
+        if rprobs:
+            raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))
+        att = GI.declare_attempt(reg_path, reg_sha, doc["mode"], out, R4._now())
+        attempt_id = att["attempt_id"]
+        others = [x for x in lines if x.get("registered_list_sha256") == reg_sha]
+        log(f"ATTEMPT {att['seq']} declared in {reg_path}: id {attempt_id}, registered list {reg_sha[:12]}"
+            + (f"; WARNING: {len(others)} earlier attempt(s) over the same list {[x.get('folder') for x in others]}:"
+               " this repeat is INVALID as a result and is reported beside them (G-30)" if others else ""))
         R4.write_manifest(out, body)
         manifest = json.loads(man.read_text())
     else:
@@ -418,7 +435,8 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                          "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
                          "frozen_porcelain": porcelain, "threads": R4.thread_env(),
                          "manifest_sha256": R4._sha(man.read_bytes()),
-                         "prev_starts_sha256": R4._sha(sp.read_bytes() if sp.exists() else b"")})
+                         "prev_starts_sha256": R4._sha(sp.read_bytes() if sp.exists() else b""),
+                         **({"attempt_id": attempt_id} if start_k == 1 else {})})
     if start_k > 1:
         R4.apply_resume(out, plan, start_k)
     guard_seeds = sorted(t["seed"] for t in doc["trials"]) if cfg["seed_guard"] == "runner_seeds" else None
@@ -547,7 +565,7 @@ def base_of(info: dict) -> Path:
 # --------------------------------------------------------------------------------------------- verdict (read-only)
 def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | None = None, git=None,
                 check_code: bool = True, check_artifacts: bool = True, run_stopped: str | None = None,
-                keep: bool = False) -> dict:
+                keep: bool = False, attempt_registry: Path | None = None, pinned_sha256=None) -> dict:
     """C5 over a run folder: the run-integrity step (``g6_integrity.check_reproduced``: INVALID / RERUN_REQUIRED /
     INCOMPLETE / None, review R1, R3, R8), then g6_verdict.evaluate_solve per present record (with its manifest trial)
     and the solve-level aggregate. ``trials``: the registered trials document (path or dict); without it the run is
@@ -561,7 +579,8 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     out = Path(out)
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     res = GI.check_reproduced(out, registered=reg, plan_root=plan_root, code=code, git=git, check_code=check_code,
-                              check_artifacts=check_artifacts)
+                              check_artifacts=check_artifacts, attempt_registry=attempt_registry,
+                              pinned_sha256=pinned_sha256)
     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
     manifest, recs = res["manifest"] or {}, res["records"]
@@ -598,6 +617,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     if not G6_FROZEN:
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
+         "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -612,6 +632,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                 if _ not in no_record]).items()))}
     if keep:                                          # review R9: every kept verdict run, exclusive create (G4 §7.4)
         text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
+                + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
         v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
     return v

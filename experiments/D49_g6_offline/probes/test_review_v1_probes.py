@@ -65,8 +65,8 @@ def adapted():
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-2
-@pytest.mark.xfail(strict=True, reason="IR-2: a second run folder over the same registered list is judged in "
-                                       "isolation; nothing records or refuses a repeat attempt (no best-of rule)")
+# FIXED (review IR-2): attempt registry + registered-list SHA-256 (g6_integrity.attempt_report / pin_problems); ordinary
+# test now
 def test_ir2_second_attempt_folder_is_not_detected(clean, tmp_path):
     plans, doc, src, out = clean
     out2 = tmp_path / "run_attempt2"

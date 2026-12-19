@@ -42,6 +42,11 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding; a cube-state discontinuity: a turn's observed_state, or the
     final_observed_state, differing from the home state plus every observed move so far (H3_DISCONTINUITY_RULE);
   recolouring: a ``PATHS_DISAGREE`` colour status (PATHS_DISAGREE_RULE, decision G-26).
+  attempts (review IR-2, decision G-30): the registered list's SHA-256 (``registered_list_sha256``) not pinned (scored:
+    REGISTERED_LIST_SHA256, filled in the freeze commit); the folder's attempt id (STARTS line 1) missing, not declared
+    in the hash-chained attempt registry (ATTEMPT_REGISTRY), declared twice or over another list; a broken registry
+    chain; a repeat attempt over the same registered list (REPEAT_ATTEMPT_RULE). Every declared attempt over the list
+    is listed in the verdict (``check_reproduced``'s ``run_attempts``), so attempt 1 names its later attempts.
   NOT_CHECKABLE findings (a field missing) are not run-level causes here: they fail the solve (g6_verdict).
   G6 BEGUN.txt (review R2): its hash chain broken; a line naming a non-manifest trial or a start that does not exist;
     a record without a BEGUN line, or whose start_k is not its trial's last BEGUN start; a trial begun at a start
@@ -61,7 +66,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -102,6 +109,19 @@ STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6
 HOLD_BY_SEED_PARITY = ("c1", "straddle")      # g6_runner.HOLD_BY_SEED_PARITY (draft §3.2; review R7)
 BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt handed to a worker (review R2)
 
+# ---- review IR-2: registered-list pin and run-attempt registry (mirrors G4 P-188 D-6 a; decision G-30 open) --------
+# G4 (decided, P-188 D-6 a; DECISION_LOG `main` line 267; g4-freeze-prep PREREG_REV3_CANDIDATE.md lines 1086-1091,
+# read-only): every attempt and its verdict are reported, no best-of selection, a re-attempt needs a new revision and a
+# fresh registered seed sub-block. G6 counterpart (PROPOSAL, strict default until G-30 is decided):
+REGISTERED_LIST_FIELDS = ("mode", "config", "skipped_draws", "compile_summaries")   # + trials (TRIAL_FIELDS)
+REGISTERED_LIST_SHA256: tuple = ()   # FREEZE: registered_list_sha256() of every registered list, set in the freeze
+#                                      commit; a scored run over a list not in it is INVALID (empty today: none frozen)
+ATTEMPT_REGISTRY = "experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"   # relative to the plan root (= repo)
+REPEAT_ATTEMPT_RULES = ("invalid_repeat",)
+REPEAT_ATTEMPT_RULE = "invalid_repeat"   # G-30 open: a second run folder over the same registered list is INVALID and
+#                                          is reported beside the first; the first stays the result (no best-of)
+SCORED_REPEAT_START_RULE = "refuse"      # the runner refuses a scored first start over an already-declared list
+
 
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
@@ -113,6 +133,131 @@ def code_hashes(root: Path = REPO) -> dict:
 
 def _canon(x):
     return json.loads(json.dumps(x, sort_keys=True))
+
+
+# ------------------------------------------------------------------------------------------ IR-2: list and attempts
+def registered_list_sha256(doc: dict) -> str:
+    """SHA-256 of the canonical JSON of what a run is checked against: mode, config, skipped draws, compile summaries
+    and the trial list restricted to TRIAL_FIELDS (the same fields ``integrity`` compares with the manifest), so it
+    does not depend on whitespace, key order or the runner's added ``plan_hashes``."""
+    doc = doc if isinstance(doc, dict) else {}
+    body = {f: doc.get(f) for f in REGISTERED_LIST_FIELDS}
+    body["trials"] = [{f: t.get(f) for f in TRIAL_FIELDS} for t in doc.get("trials") or [] if isinstance(t, dict)]
+    return _sha(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+
+def registry_path(root: Path = REPO) -> Path:
+    return Path(root) / ATTEMPT_REGISTRY
+
+
+def read_registry(path: Path, probs: list[str] | None = None) -> list[dict]:
+    """The attempt registry: one hash-chained JSON line per declared run attempt (prev_attempt_sha256 = SHA-256 of every
+    byte before the line). Chain or parse problems are appended to ``probs``."""
+    probs = probs if probs is not None else []
+    path = Path(path)
+    out, prefix = [], b""
+    for n, raw in enumerate(path.read_bytes().splitlines(keepends=True) if path.exists() else [], 1):
+        if not raw.strip():
+            prefix += raw
+            continue
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict) or obj.get("prev_attempt_sha256") != _sha(prefix):
+            probs.append(f"attempt registry line {n}: hash chain broken or unparsable (a line changed, removed or "
+                         "inserted)")
+        if isinstance(obj, dict):
+            out.append(obj)
+        prefix += raw
+    return out
+
+
+def attempt_start_problems(lines: list[dict], reg_sha: str, mode: str) -> list[str]:
+    """Runner, before a FIRST start: a scored registered list is run once (G4 P-188 D-6 a mirrored, G-30)."""
+    same = [x for x in lines if x.get("registered_list_sha256") == reg_sha]
+    if mode == "scored" and same and SCORED_REPEAT_START_RULE == "refuse":
+        return [f"registered list {reg_sha[:12]} already has {len(same)} declared attempt(s) "
+                f"{[x.get('folder') for x in same]}: a scored re-attempt needs a new revision and a fresh registered "
+                "seed sub-block (G4 P-188 D-6 a mirrored; G-30)"]
+    return []
+
+
+def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str) -> dict:
+    """Appends one hash-chained line (fsync) declaring a new run attempt; returns it. Called by the runner before the
+    manifest of a first start is written; the attempt id is then logged in STARTS line 1."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = read_registry(path)
+    line = {"seq": len(lines) + 1, "attempt_id": uuid.uuid4().hex, "registered_list_sha256": reg_sha, "mode": mode,
+            "folder": str(Path(folder).resolve()), "time": time,
+            "prev_attempt_sha256": _sha(path.read_bytes() if path.exists() else b"")}
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(line, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    return line
+
+
+def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: list[dict],
+                   registry: Path) -> tuple[list[str], dict]:
+    """(problems, info) for the attempt rules (IR-2). Problems (each makes the run INVALID): no attempt id in STARTS
+    line 1; the attempt not declared in the registry, declared twice or over another list; a broken registry chain; a
+    repeat attempt (ordinal > 1) over the same registered list (REPEAT_ATTEMPT_RULE). ``info`` lists every declared
+    attempt over this registered list and states them, so a first attempt's verdict names its later attempts too."""
+    probs: list[str] = []
+    reg_sha = registered_list_sha256(registered if isinstance(registered, dict) else manifest)
+    lines = read_registry(registry, probs)
+    probs = [f"{p} ({registry})" for p in probs]
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    same = [x for x in lines if x.get("registered_list_sha256") == reg_sha]
+    mine = [x for x in lines if aid is not None and x.get("attempt_id") == aid]
+    ordinal = None
+    if aid is None:
+        probs.append("run folder carries no attempt id (STARTS line 1): not started by a runner that declares its "
+                     "attempts in the attempt registry (IR-2)")
+    elif not mine:
+        probs.append(f"run attempt {aid} is not declared in the attempt registry {registry} (IR-2: every run folder "
+                     "over a registered list is declared)")
+    elif len(mine) > 1:
+        probs.append(f"run attempt {aid} is declared {len(mine)} times in the attempt registry")
+    elif mine[0].get("registered_list_sha256") != reg_sha:
+        probs.append(f"run attempt {aid} was declared over registered list "
+                     f"{str(mine[0].get('registered_list_sha256'))[:12]}, not this list {reg_sha[:12]}")
+    else:
+        ordinal = same.index(mine[0]) + 1
+    if ordinal is not None and ordinal > 1 and REPEAT_ATTEMPT_RULE == "invalid_repeat":
+        probs.append(f"repeat attempt {ordinal} of {len(same)} over registered list {reg_sha[:12]} (earlier: "
+                     f"{[x.get('folder') for x in same[:ordinal - 1]]}): a second run over the same list is not a "
+                     "registered result and is reported beside the first (no best-of; G4 P-188 D-6 a mirrored; G-30)")
+    rows = [{"seq": x.get("seq"), "attempt_id": x.get("attempt_id"), "folder": x.get("folder"), "time": x.get("time"),
+             "this": x.get("attempt_id") == aid} for x in same]
+    if ordinal is None:
+        text = (f"this run folder is not a declared attempt over registered list {reg_sha[:12]}; declared attempts "
+                f"over it: {len(same)}")
+    elif len(same) == 1:
+        text = f"attempt 1 of 1 over registered list {reg_sha[:12]}"
+    else:
+        others = [f"#{r['seq']} {r['folder']}" for r in rows if not r["this"]]
+        text = (f"attempt {ordinal} of {len(same)} over registered list {reg_sha[:12]}; every attempt and its verdict "
+                f"must be reported together (no best-of); other attempt(s): {others}"
+                + ("; this first attempt is the result of record" if ordinal == 1 else
+                   "; this repeat attempt is INVALID (REPEAT_ATTEMPT_RULE)"))
+    return probs, {"registered_list_sha256": reg_sha, "attempt_id": aid, "ordinal": ordinal, "count": len(same),
+                   "attempts": rows, "registry": str(registry), "rule": REPEAT_ATTEMPT_RULE, "statement": text}
+
+
+def pin_problems(reg_sha: str, mode, pinned_sha256) -> list[str]:
+    """The registered list must be the one pinned in the freeze commit (IR-2). ``pinned_sha256``: str / tuple given by
+    the caller (tests, smoke runs); None = REGISTERED_LIST_SHA256 for scored runs, no pin check for smoke runs."""
+    pins = pinned_sha256 if pinned_sha256 is not None else (REGISTERED_LIST_SHA256 if mode == "scored" else None)
+    if pins is None:
+        return []
+    pins = (pins,) if isinstance(pins, str) else tuple(pins)
+    if reg_sha not in pins:
+        return [f"registered list SHA-256 {reg_sha[:12]} is not a pinned registered list "
+                f"({'none pinned' if not pins else [p[:12] for p in pins]}; IR-2: pinned in the freeze commit)"]
+    return []
 
 
 # ------------------------------------------------------------------------------------------------- per record
@@ -223,10 +368,12 @@ def array_problems(out: Path, k: tuple, rec: dict, line: dict | None) -> list[st
 # --------------------------------------------------------------------------------------------------- the run
 def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO, check_artifacts: bool = True,
               check_code: bool = True, code: dict | None = None, git=None, frozen_paths: list | None = None,
-              repo: Path = REPO):
+              repo: Path = REPO, pinned_sha256=None, attempt_registry: Path | None = None):
     """(status, problems, manifest, records): status "INVALID", "INCOMPLETE" or None. ``registered``: the registered
     trials document (dict; required: without it the run is INVALID). ``code``: the current D49 code hashes (tests);
-    None = computed from CODE_FILES. ``git``: read-only git callable (tests); None = G4 integrity's ``_git``."""
+    None = computed from CODE_FILES. ``git``: read-only git callable (tests); None = G4 integrity's ``_git``.
+    ``pinned_sha256`` / ``attempt_registry``: review IR-2 (``pin_problems``, ``attempt_report``); the registry defaults
+    to ``registry_path(plan_root)``."""
     out = Path(out)
     man_p = out / I.MANIFEST
     if not man_p.exists():
@@ -334,6 +481,11 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
         probs += colour_problems(k, rec)
         recs[k] = rec
     probs += begun_problems(out, manifest, starts, begun, recs)
+    # ---- review IR-2: registered list pinned; this folder a declared, first attempt over it
+    probs += pin_problems(registered_list_sha256(registered if isinstance(registered, dict) else manifest), mode,
+                          pinned_sha256)
+    probs += attempt_report(out, registered, manifest, starts,
+                            attempt_registry if attempt_registry is not None else registry_path(plan_root))[0]
     if probs:
         return "INVALID", probs, manifest, recs
     if missing:
@@ -406,9 +558,12 @@ def check_reproduced(out: Path, **kw) -> dict:
     frozen-path git status (G4 starts_tree_notes)."""
     s1, p1, m1, r1 = integrity(out, **kw)
     s2, p2, _m2, _r2 = integrity(out, **kw)
-    notes = I.starts_tree_notes(I._lines(Path(out) / I.STARTS, "STARTS.txt", []))
+    starts = I._lines(Path(out) / I.STARTS, "STARTS.txt", [])
+    notes = I.starts_tree_notes(starts)
+    reg = kw.get("attempt_registry") or registry_path(kw.get("plan_root", REPO))
+    att = attempt_report(out, kw.get("registered"), m1 or {}, starts, reg)[1]     # IR-2: every attempt, stated
     if (s1, p1) != (s2, p2):
         return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
-                "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes}
+                "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes, "run_attempts": att}
     return {"status": s1, "problems": p1, "reproduced": True, "manifest": m1, "records": r1,
-            "starts_tree_notes": notes}
+            "starts_tree_notes": notes, "run_attempts": att}

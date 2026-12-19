@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import os
 
 import numpy as np
@@ -36,12 +37,19 @@ def _run(out, d, doc, ex, **kw):
     return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=ex, **_exec_kw(**kw))
 
 
+def _reg(rerun_out):
+    """Each test's re-run folder declares its attempt in its own registry (review IR-2): the module fixture's original
+    run is shared, and several tests re-run the same subset; test_repeat_rerun_* checks the shared default."""
+    return rerun_out.parent / f"{rerun_out.name}_attempts.jsonl"
+
+
 def _rerun(out, d, doc, rerun_out, ex, k=2, **kw):
+    kw.setdefault("attempt_registry", _reg(rerun_out))
     return RR.run_rerun(out, doc, rerun_out, executor=ex, base=d, env=ENV, head="abc123", k=k, **_exec_kw(**kw))
 
 
 def _cmp(out, d, doc, rerun_out, k=2):
-    return RR.compare_runs(out, rerun_out, doc, d, k=k, **KW)
+    return RR.compare_runs(out, rerun_out, doc, d, k=k, attempt_registry=_reg(rerun_out), **KW)
 
 
 @pytest.fixture(scope="module")
@@ -110,7 +118,7 @@ def test_combined_verdict_with_reproduced_rerun(six, tmp_path):
     d, doc, src, out = six
     rr = tmp_path / "rerun"
     _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
-    v = GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)
     assert v["rerun_status"] == "REPRODUCED" and v["combined_status"] == "REPORTED"
     assert not any("R10" in u for u in v["unresolved"])
     assert v["final"] is False and any("G6_FROZEN" in u for u in v["unresolved"])   # still no frozen pre-reg
@@ -143,7 +151,7 @@ def test_nondeterministic_fake_is_not_reproduced(six, tmp_path, perturb, needle)
     c = _cmp(out, d, doc, rr, k=1)
     assert c["status"] == "NOT_REPRODUCED" and c["rerun_integrity"] is None
     assert all(any(needle in x for x in c["trials"][t]["diffs"]) for t in c["selection"]["tids"]), c["mismatches"]
-    v = GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)            # registered k = RERUN_K_PER_STAGE = 1
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)            # registered k = RERUN_K_PER_STAGE = 1
     assert v["rerun"]["mismatches"] == c["mismatches"]
     assert v["rerun_status"] == "NOT_REPRODUCED" and v["combined_status"] == "RERUN_REQUIRED"
     assert any("R10" in u for u in v["unresolved"])
@@ -178,7 +186,7 @@ def test_mismatch_rule_option_invalid_run(six, tmp_path, monkeypatch):
     rr = tmp_path / "rerun"
     _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src), k=1)
     monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", "invalid_run")
-    assert GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)["combined_status"] == "INVALID"
+    assert GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)["combined_status"] == "INVALID"
 
 
 # ------------------------------------------------------------------------------------- 4 folders and bookkeeping
@@ -198,6 +206,7 @@ def test_rerun_of_another_subset_is_not_reproduced(six, tmp_path):
     sel = RR.select_subset(doc, k=1)["tids"]
     other = next(s for s in (f"s{i}" for i in range(50)) if RR.select_subset(doc, seed=s, k=1)["tids"] != sel)
     RR.run_rerun(out, doc, rr, executor=F.FakeExecutor(src), base=d, env=ENV, head="abc123", seed=other, k=1,
+                 attempt_registry=_reg(rr),
                  **_exec_kw())
     c = _cmp(out, d, doc, rr, k=1)
     assert c["status"] == "NOT_REPRODUCED"
@@ -209,6 +218,7 @@ def test_environment_or_commit_change_is_not_reproduced(six, tmp_path):
     d, doc, src, out = six
     rr = tmp_path / "rerun"
     RR.run_rerun(out, doc, rr, executor=F.FakeExecutor(src), base=d, env={**ENV, "mujoco": "other"}, head="abc123",
+                 attempt_registry=_reg(rr),
                  k=2, **_exec_kw())
     c = _cmp(out, d, doc, rr)
     assert c["status"] == "NOT_REPRODUCED" and any("environment.mujoco" in m for m in c["mismatches"])
@@ -270,7 +280,7 @@ def test_primary_invalid_stands_with_any_rerun(six, tmp_path):
     _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
     bad = json.loads(json.dumps(doc))
     bad["config"]["compute_cap_h"] = 99.0                               # registered list != manifest: INVALID
-    v = GC.combined_verdict(out, bad, d, rerun_out=rr, **KW)
+    v = GC.combined_verdict(out, bad, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)
     assert v["combined_status"] == "INVALID"
 
 
@@ -327,3 +337,20 @@ def test_evidence_citations_hold():
     src = (RO.HERE / "g6_rerun.py").read_text(encoding="utf-8")
     for cite in ("D46_c2c_check/README.md:8", "D28_g4_planner/README.md:83", "D42_carry_fixes/README.md:44-62"):
         assert cite in src
+
+
+def test_repeat_rerun_into_the_shared_registry_is_not_reproduced(tmp_path):
+    """Review IR-2 applies to R10 re-run folders too: a second re-run of the same subset declared in the same (default)
+    registry is a repeat attempt; its folder is INVALID, so the comparison is NOT_REPRODUCED (no best-of re-run)."""
+    two = {t: SIX[t] for t in ("s28145", "s28147")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    o = tmp_path / "o"
+    assert _run(o, d, doc, F.FakeExecutor(src)) == 2
+    for name in ("r1", "r2"):
+        RR.run_rerun(o, doc, tmp_path / name, executor=F.FakeExecutor(src), base=d, env=ENV, head="abc123", k=1,
+                     **_exec_kw())
+    c1 = RR.compare_runs(o, tmp_path / "r1", doc, d, k=1, **KW)
+    assert c1["status"] == "REPRODUCED", c1["mismatches"]
+    c2 = RR.compare_runs(o, tmp_path / "r2", doc, d, k=1, **KW)
+    assert c2["status"] == "NOT_REPRODUCED" and any("repeat attempt 2 of 2" in m for m in c2["mismatches"])

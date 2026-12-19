@@ -178,8 +178,9 @@ def test_harness_error_and_void_records_agree(six, tmp_path):
     d, doc, src, _ = six
     tids = [t["tid"] for t in doc["trials"]]
     ex = F.FakeExecutor(src, outcomes={tids[0]: "void", tids[2]: "harness_error"})
-    assert _run(tmp_path / "o", d, doc, ex) == 6
-    v = combined(tmp_path / "o", d, doc)
+    reg = tmp_path / "attempts.jsonl"                     # own registry: the module fixture's base is shared (IR-2)
+    assert _run(tmp_path / "o", d, doc, ex, attempt_registry=reg) == 6
+    v = combined(tmp_path / "o", d, doc, attempt_registry=reg)
     c = v["comparison"]
     assert c["agree"] and c["combined_status"] == "REPORTED", c["disagreements"]
     assert v["primary"]["aggregate"]["k_success"] == 1                  # only s28146 passes
@@ -199,21 +200,22 @@ def test_killed_and_interrupted_run_agrees_mid_run_and_at_the_end(six, tmp_path)
     d, doc, src, _ = six
     out = tmp_path / "o"
     tids = [t["tid"] for t in doc["trials"]]
+    reg = tmp_path / "attempts.jsonl"                     # own registry: the module fixture's base is shared (IR-2)
     ex = F.FakeExecutor(src, outcomes={tids[3]: "harness_error", tids[4]: "interrupt_once"}, state_dir=tmp_path)
     with pytest.raises(Killed):
-        _run(out, d, doc, ex, stop_after=2, stop_point="after_link", kill=_kill)
+        _run(out, d, doc, ex, stop_after=2, stop_point="after_link", kill=_kill, attempt_registry=reg)
     with pytest.raises(X.Interrupted):
-        _run(out, d, doc, ex)
-    mid = combined(out, d, doc)
+        _run(out, d, doc, ex, attempt_registry=reg)
+    mid = combined(out, d, doc, attempt_registry=reg)
     c = mid["comparison"]
     assert c["agree"] and c["combined_status"] == "INCOMPLETE", c["disagreements"]
     assert mid["rescore"]["no_record"] == [tids[4]] and mid["rescore"]["never_started"] == [tids[5]]
     assert mid["rescore"]["n"] == 5                                     # NO_RECORD counted, never-started not yet
-    stopped = combined(out, d, doc, run_stopped="abandoned")            # the run is declared ended: N = 6
+    stopped = combined(out, d, doc, run_stopped="abandoned", attempt_registry=reg)            # the run is declared ended: N = 6
     assert stopped["comparison"]["agree"] and stopped["comparison"]["combined_status"] == "REPORTED"
     assert stopped["rescore"]["n"] == 6 == stopped["primary"]["aggregate"]["n_started"]
-    assert _run(out, d, doc, ex) == 2
-    end = combined(out, d, doc)
+    assert _run(out, d, doc, ex, attempt_registry=reg) == 2
+    end = combined(out, d, doc, attempt_registry=reg)
     assert end["comparison"]["agree"] and end["comparison"]["combined_status"] == "REPORTED"
     assert end["rescore"]["k_in_scope"] == 2 and end["rescore"]["n"] == 6
 

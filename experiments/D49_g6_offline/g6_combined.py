@@ -28,9 +28,11 @@ import g6_rescore as RS  # noqa: E402
 INTEGRITY_KW = ("code", "git", "check_code", "check_artifacts")   # passed on to the re-run folder's integrity check
 
 
-def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, rerun_out=None, **primary_kw) -> dict:
+def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, rerun_out=None,
+                     rerun_attempt_registry=None, **primary_kw) -> dict:
     """``primary``: a precomputed primary verdict (tests); otherwise g6_exec.run_verdict(out, trials, plan_root,
-    run_stopped=..., **primary_kw). ``rerun_out``: the R10 re-run folder (g6_rerun.run_rerun), or None."""
+    run_stopped=..., **primary_kw). ``rerun_out``: the R10 re-run folder (g6_rerun.run_rerun), or None;
+    ``rerun_attempt_registry``: the attempt registry of the re-run folder (default: the plan root's, review IR-2)."""
     import g6_exec as X
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     root = plan_root if plan_root is not None else X.REPO
@@ -43,7 +45,8 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     rerun = None
     if rerun_out is not None:
         import g6_rerun as RR
-        rerun = RR.compare_runs(out, rerun_out, reg, root, **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
+        rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=rerun_attempt_registry,
+                                **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
             if RR.RERUN_MISMATCH_RULE == "invalid_run":
                 status = "INVALID"

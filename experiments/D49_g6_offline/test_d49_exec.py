@@ -38,9 +38,9 @@ def dev_fixture(tmp_path_factory):
     return d, doc, src
 
 
-def _verdict(out, d, doc):
+def _verdict(out, d, doc, **kw):
     """run_verdict with the registered list, the fixture's plan root, the fake code hashes and a clean git."""
-    return X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
+    return X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", **kw)
 
 
 def _load(d, doc, **kw):
@@ -370,12 +370,13 @@ def test_no_record_trial_stays_in_n_after_the_start_cap(dev_fixture, tmp_path):
     two = {**doc, "trials": doc["trials"][:2]}
     out = tmp_path / "cap6"
     bad = two["trials"][1]["tid"]
+    reg = tmp_path / "attempts.jsonl"                     # own registry: the module fixture's base is shared (IR-2)
     for _ in range(X.MAX_STARTS):
         try:
-            _run(out, d, two, F.FakeExecutor(src, outcomes={bad: "interrupt"}))
+            _run(out, d, two, F.FakeExecutor(src, outcomes={bad: "interrupt"}), attempt_registry=reg)
         except X.Interrupted:
             pass
-    v = _verdict(out, d, two)
+    v = _verdict(out, d, two, attempt_registry=reg)
     a = v["aggregate"]
     assert v["integrity_problems"] == [] and a["run_ended"] and a["run_end_reason"] == "start_cap"
     assert (a["k_success"], a["n_started"], a["status"]) == (1, 2, "REPORTED")
@@ -393,11 +394,13 @@ def test_never_started_trials_count_once_the_run_is_stopped(dev_fixture, tmp_pat
         rec["wall_s"] = 50 * 3600.0
         return key, rec, arrays
     out = tmp_path / "cap"
+    reg = tmp_path / "attempts.jsonl"                     # own registry: the module fixture's base is shared (IR-2)
     with pytest.raises(X.CapReached):
-        _run(out, d, doc, F.FakeExecutor(src), job=heavy)
-    v = _verdict(out, d, doc)["aggregate"]
+        _run(out, d, doc, F.FakeExecutor(src), job=heavy, attempt_registry=reg)
+    v = _verdict(out, d, doc, attempt_registry=reg)["aggregate"]
     assert (v["status"], v["n_started"], v["k_success"], len(v["never_started"])) == ("INCOMPLETE", 2, 2, 4)
-    s = X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", run_stopped="compute_cap")
+    s = X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", run_stopped="compute_cap",
+                      attempt_registry=reg)
     a = s["aggregate"]
     assert (a["status"], a["n_started"], a["k_success"], a["run_end_reason"]) == ("REPORTED", 6, 2, "compute_cap")
     assert a["sub_labels"]["not_started"] == v["never_started"] and len(a["failed_tids"]) == 4

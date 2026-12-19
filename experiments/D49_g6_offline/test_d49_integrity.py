@@ -366,3 +366,83 @@ def test_verdict_is_never_final_while_items_are_unresolved(run):
     v = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git)
     assert v["final"] is False and any("R10" in u for u in v["unresolved"]) and any("G6_FROZEN" in u
                                                                                  for u in v["unresolved"])
+
+
+# ------------------------------------------------------------------------------------------ review IR-2 (tenth session)
+def _exec(out, plans, doc, src, **kw):
+    doc2, info = X.load_g6_trials(doc, base=plans)
+    return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=F.FakeExecutor(src), code=CODE,
+                     log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+                     find_workers=lambda o: [], load_retry_sleep_s=0.0, **kw)
+
+
+def test_registered_list_sha256_ignores_layout_and_runner_fields(run):
+    plans, doc, out = run
+    h = GI.registered_list_sha256(doc)
+    doc2, _info = X.load_g6_trials(doc, base=plans)                 # adds plan_hashes
+    assert GI.registered_list_sha256(doc2) == h == GI.registered_list_sha256(json.loads(json.dumps(doc, indent=3)))
+    assert GI.registered_list_sha256(json.loads((out / R4.MANIFEST).read_text())) == h     # the manifest copy
+    doc3 = json.loads(json.dumps(doc))
+    doc3["trials"][0]["hold"] = "straddle" if doc3["trials"][0]["hold"] == "c1" else "c1"
+    assert GI.registered_list_sha256(doc3) != h
+
+
+def test_pin_mismatch_is_invalid_and_scored_needs_a_pin(run):
+    plans, doc, out = run
+    h = GI.registered_list_sha256(doc)
+    assert check(run, pinned_sha256=h)[0] is None
+    assert_invalid(check(run, pinned_sha256="0" * 64), "not a pinned registered list")
+    assert GI.pin_problems(h, "smoke", None) == []
+    assert GI.REGISTERED_LIST_SHA256 == () and GI.pin_problems(h, "scored", None)      # nothing frozen: scored fails
+
+
+def test_second_attempt_invalid_and_both_verdicts_state_both(clean_run, tmp_path):
+    """IR-2 (mirrors G4 P-188 D-6 a): attempt 2 over the same registered list is INVALID; attempt 1 stays the result
+    and its verdict names attempt 2; both are listed in each verdict."""
+    d, doc, src, out = clean_run
+    plans = tmp_path / "plans"
+    shutil.copytree(d / "plans", plans)
+    shutil.copytree(out, tmp_path / "run1")
+    _exec(tmp_path / "run2", plans, doc, src)
+    v1 = X.run_verdict(tmp_path / "run1", trials=doc, plan_root=plans, code=CODE, git=clean_git)
+    v2 = X.run_verdict(tmp_path / "run2", trials=doc, plan_root=plans, code=CODE, git=clean_git)
+    assert v1["integrity_status"] is None and v1["aggregate"]["status"] == "REPORTED"
+    assert v2["aggregate"]["status"] == "INVALID" and any("repeat attempt 2 of 2" in p for p in v2["integrity_problems"])
+    for v, k in ((v1, 1), (v2, 2)):
+        ra = v["run_attempts"]
+        assert ra["count"] == 2 and ra["ordinal"] == k and [r["this"] for r in ra["attempts"]] == [k == 1, k == 2]
+        assert f"attempt {k} of 2" in ra["statement"]
+    assert "result of record" in v1["run_attempts"]["statement"]
+
+
+def test_undeclared_folder_and_broken_registry_are_invalid(run):
+    plans, doc, out = run
+    reg = GI.registry_path(plans)
+    lines = reg.read_text(encoding="utf-8").splitlines(keepends=True)
+    assert len(lines) == 1
+    reg.write_text("", encoding="utf-8")                              # the declaration removed
+    assert_invalid(check(run), "not declared in the attempt registry")
+    obj = json.loads(lines[0])
+    obj["folder"] = "/elsewhere"                                      # declaration edited: chain still holds (line 1)
+    reg.write_text(json.dumps(obj, sort_keys=True) + "\n", encoding="utf-8")
+    assert check(run)[0] is None                                      # folder text is informational (copies move)
+    reg.write_text(lines[0] + json.dumps({"seq": 2, "prev_attempt_sha256": "x"}) + "\n", encoding="utf-8")
+    assert_invalid(check(run), "hash chain broken")
+
+
+def test_folder_without_attempt_id_is_invalid(run):
+    plans, doc, out = run
+    sp = out / R4.STARTS
+    st = R4.read_lines(sp)
+    st[0].pop("attempt_id")
+    os.chmod(sp, 0o644)
+    sp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in st))
+    assert any("no attempt id" in p for p in check(run)[1])
+
+
+def test_scored_repeat_first_start_is_refused():
+    lines = [{"registered_list_sha256": "a" * 64, "folder": "/runs/1"}]
+    assert GI.attempt_start_problems(lines, "a" * 64, "scored") and not GI.attempt_start_problems(lines, "b" * 64,
+                                                                                                    "scored")
+    assert GI.attempt_start_problems(lines, "a" * 64, "smoke") == []       # smoke: declared, then INVALID as a repeat
+    assert GI.REPEAT_ATTEMPT_RULE in GI.REPEAT_ATTEMPT_RULES
