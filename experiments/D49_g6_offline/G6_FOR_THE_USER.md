@@ -26,8 +26,8 @@ leaves** (decision G-28; see below). `PROPOSAL` (pre-registration draft v1, §1,
 driver and its launcher; the runner (start / resume, caps, memory gate, a register of every run attempt); the verdict
 with run-integrity checks; a second scorer that shares no code with the first but was written by the same team, and
 must agree field by field; G6 failure reasons; the seed registry; and the reproducibility re-run (`g6_rerun.py`: one
-trial per stage, chosen by a fixed rule, must re-run bit for bit). 337 tests pass (1 opt-in slow test skipped; 2 review
-probes still expected to fail until you decide G-28 and the record format, IR-11). All runs use a fake executor that
+trial per stage, chosen by a fixed rule, must re-run bit for bit). 349 tests pass (1 opt-in slow test skipped; 1 review
+probe still expected to fail until you decide G-28; the record-format probe IR-11 is fixed). All runs use a fake executor that
 replays the six D10 records.
 
 **What has never run on the real simulation** (`FACT`): no G6 plan has been compiled, no G6 solve simulated, the

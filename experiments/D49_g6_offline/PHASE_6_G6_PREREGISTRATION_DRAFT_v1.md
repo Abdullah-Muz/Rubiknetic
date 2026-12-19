@@ -52,6 +52,7 @@ finding in its §5).** Still DRAFT v1, not in force.
 | R-7 | Re-scorer described as code-independent, not author-independent; uncovered families in every combined verdict | §7.5, §12 | IR-7 |
 | R-8 | No rate while INCOMPLETE; R10 no-record cases RERUN_REQUIRED, never INVALID (⟦G-24 (iv)⟧); H3 for aborted records with tour data; R10 compares key order; H1 attempts reported | §5.4, §7.6 | IR-8, IR-10, IR-11 (part), IR-12, IR-13 |
 | R-9 | S1 after P-201's queue; S1 plans feasibility-only | §3.4 | IR-9 |
+| R-10 | Record format: the runner writes `g6.execution_order` (lists of the `phases`, `phase_end_core_pose`, `turn_logs`, `handoff_logs` keys in execution order; record block `d49-g6-record-block-v2`); every reader (both scorers, R10) orders by it, never by JSON key order; a record without it (old format) or with lists that are not exactly the keys fails the solve (`[5.1 record-format]`) and makes the run INVALID (`RECORD_FORMAT_RULE`) | §5.1, §7.6 | IR-11 |
 
 ## 0. Disclosure (read first)
 
@@ -368,7 +369,8 @@ hashes (README §20.1).
 - **Comparison, no tolerance** (`TOLERANCES = {}`, `:89`): re-run folder integrity; manifests (commit, environment,
   frozen paths, artifacts, config, code hashes, seed guard, subset trial list); every record field except the host /
   timing fields (`HOST_FIELDS`, `:104-106`) in canonical JSON (bitwise on doubles); every array by file SHA-256 and
-  decoded content; a key-order difference is a difference (review IR-11). A selected trial without an original record
+  decoded content; a key-order difference is a difference (review IR-11; `KEY_ORDER_COMPARED`, strict); a record
+  without a usable `g6.execution_order` (old format) is a mismatch with the format reason. A selected trial without an original record
   (`MISSING_ORIGINAL_RULE`, `:84`), or without a re-run record once the re-run has ended, is a no-record case: combined
   verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv): b, the next trial in the
   stage's ranking, recommended⟧, review IR-10). A harness-exception traceback is compared on its last line.
@@ -478,14 +480,14 @@ attribution, the skipped-draw rule or hashes (§7.5).
 ## 13. Code anchors checked by test
 
 `test_d49_prereg_draft.py` checks that each `file:line` below still holds its token (the D49 code citations of this
-draft): `g6_exec.py:89` G6_FROZEN; `g6_exec.py:90` REAL_EXECUTION_ENABLED; `g6_exec.py:95` RETRY_MAX_TOUR_IN_FORCE;
-`g6_exec.py:103` RUN_STOP_REASONS; `g6_exec.py:104` UNRESOLVED_R10; `g6_integrity.py:91` MAX_STARTS;
-`g6_integrity.py:94` CODE_FILES; `g6_integrity.py:99` G6_BLOCK_BOUND; `g6_integrity.py:104` PATHS_DISAGREE_RULE;
-`g6_integrity.py:106` H3_DISCONTINUITY_RULE; `g6_integrity.py:108` STORED_PASS_RULE; `g6_integrity.py:312`
-binding_problems; `g6_integrity.py:407` def integrity; `g6_integrity.py:594` check_reproduced; `g6_verdict.py:174`
-hidden_reset; `g6_verdict.py:373` NO_RECORD_RULE; `g6_verdict.py:375` NEVER_STARTED_AT_END_RULE; `g6_verdict.py:411`
+draft): `g6_exec.py:91` G6_FROZEN; `g6_exec.py:92` REAL_EXECUTION_ENABLED; `g6_exec.py:97` RETRY_MAX_TOUR_IN_FORCE;
+`g6_exec.py:105` RUN_STOP_REASONS; `g6_exec.py:106` UNRESOLVED_R10; `g6_integrity.py:96` MAX_STARTS;
+`g6_integrity.py:99` CODE_FILES; `g6_integrity.py:104` G6_BLOCK_BOUND; `g6_integrity.py:108` PATHS_DISAGREE_RULE;
+`g6_integrity.py:110` H3_DISCONTINUITY_RULE; `g6_integrity.py:113` STORED_PASS_RULE; `g6_integrity.py:336`
+binding_problems; `g6_integrity.py:433` def integrity; `g6_integrity.py:621` check_reproduced; `g6_verdict.py:184`
+hidden_reset; `g6_verdict.py:392` NO_RECORD_RULE; `g6_verdict.py:394` NEVER_STARTED_AT_END_RULE; `g6_verdict.py:431`
 C-1; `g6_draws.py:44` SKIP_REASONS; `g6_draws.py:47` MAX_R; `g6_draws.py:48` SKIP_STOP_FRACTION; `g6_draws.py:149`
 skipped_draw_problems; `g6_compile.py:94` S1_PASS_RULE; `g6_runner.py:63` MEM_FLOOR_GB; `g6_rescore.py:89`
-OUT_OF_SCOPE; `g6_rescore.py:1055` def compare; `g6_reasons.py:34` RULES; `g6_rerun.py:80` RERUN_SUBSET_RULE;
-`g6_rerun.py:81` RERUN_SEED; `g6_rerun.py:82` RERUN_K_PER_STAGE; `g6_rerun.py:84` MISSING_ORIGINAL_RULE;
-`g6_rerun.py:88` RERUN_MISMATCH_RULE; `g6_rerun.py:89` TOLERANCES.
+OUT_OF_SCOPE; `g6_rescore.py:1107` def compare; `g6_reasons.py:34` RULES; `g6_rerun.py:82` RERUN_SUBSET_RULE;
+`g6_rerun.py:83` RERUN_SEED; `g6_rerun.py:84` RERUN_K_PER_STAGE; `g6_rerun.py:86` MISSING_ORIGINAL_RULE;
+`g6_rerun.py:90` RERUN_MISMATCH_RULE; `g6_rerun.py:91` TOLERANCES.

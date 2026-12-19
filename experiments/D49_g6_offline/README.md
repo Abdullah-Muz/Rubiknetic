@@ -915,3 +915,29 @@ Brief §7 (`a81ff27`): G-28 / G-26 options and consequences (recommendation c), 
 G-24 (iv), G-31 with the exact proposed VALIDATION_PLAN amendment text and the alternative "gate not met by this
 design" statement (VALIDATION_PLAN not edited). Draft v1 revision table R-1..R-9 and anchors re-pinned (`83565d8`).
 One-pager rewritten so a pass cannot be read as "solved a scrambled cube" or "observed" (`a81ff27`).
+
+## 23. Eleventh session, 2026-12-19 (IR-11 record format; real-executor integration design; UNSCORED; DRAFT)
+
+Fake executor only; no MuJoCo simulation, compile or rendering; no frozen path, main-tree, OneDrive or `pilot_r2`
+run / log file touched (G4 `run.py` and `seq_tour.py` read with `git show main:...`; identical to this branch's copies).
+
+### 23.1 IR-11: execution order as explicit lists (`FACT`, `test_d49_record_order.py`)
+
+- New `src/rubiknetic/g6/record_order.py` (in `CODE_FILES`). The runner (`g6_exec.run_job`, the adapter boundary)
+  writes `g6.execution_order = {"schema": "d49-g6-execution-order-v1", phases: [...], phase_end_core_pose: [...],
+  turn_logs: [...], handoff_logs: [...]}` from the executor record's insertion order (= execution order;
+  `criteria.turn_entries` docstring) right after its JSON round trip. Record block schema now `d49-g6-record-block-v2`.
+- Readers: `g6_verdict` (evaluate_solve, phase_ops, op_failures, hidden_reset, g6_tour, colour_block), `g6_integrity`
+  (h3_problems, state_discontinuities, colour_problems), `g6_reasons` (via phase_ops) and the G4 criteria (fed the
+  re-ordered view, nothing changed in them) all see the objects in the listed order. The re-scorer has its own copy
+  (`g6_rescore.ORDER_SCHEMA`, `ORDERED_FIELDS`, `order_problems`, `_turns`; constants checked by static parse).
+- Rejection (strict, named constants): no order block although an ordered object is non-empty (old format, incl. a G4
+  record), wrong schema, unknown keys, or a list that is not exactly the object's keys -> solve fails
+  `[5.1 record-format]` with the reason, nothing order-dependent is judged from key order, and the run is INVALID
+  (`g6_integrity.RECORD_FORMAT_RULE = "invalid_run"`, `record_order.OLD_FORMAT_RULE = "reject"`); the re-scorer is
+  INVALID too (`5.1 record-format` added to `RESCORE_SCOPE`), so the scorers agree.
+- R10: `KEY_ORDER_COMPARED = True` (key order still compared, strict); the order lists are compared like any leaf; a
+  record without a usable order block on either side is a mismatch with the format reason.
+- Probe IR-11 is now an ordinary test (key-sorted copy passes; a permuted order list fails on 5.2 state / 5.4; a record
+  without the block is rejected). A key-sorted copy of a whole fake run folder gives the same combined verdict.
+- Suite: **349 passed, 1 skipped, 1 xfailed** (the xfail is probe IR-4, a user decision, G-28).

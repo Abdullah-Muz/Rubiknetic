@@ -44,6 +44,7 @@ import g6_pipeline as PIPE  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, geometric_to_cubie, parse, to_string  # noqa: E402
 from rubiknetic.g6 import recolour as RCL  # noqa: E402
+from rubiknetic.g6 import record_order as RORD  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
 from rubiknetic.g6.cube import Recolouring, cubie_from_record, geometric_from_record  # noqa: E402
 
@@ -58,6 +59,12 @@ def _f(cid, msg):
     return f"[{cid}] {msg}"
 
 
+def _ordered(rec):
+    """The record with phases / phase_end_core_pose / turn_logs / handoff_logs in g6.execution_order (review IR-11);
+    unchanged when the order block is unusable (evaluate_solve and g6_integrity reject such a record first)."""
+    return RORD.ordered_view(rec)[0] if isinstance(rec, dict) else rec
+
+
 # -------------------------------------------------------------------------------------------- phase -> op attribution
 _TURN_RE = re.compile(r"^[A-Za-z0-9]+_(t\d+)(#\d+)?$")
 _HANDOFF_RE = re.compile(r"^[A-Za-z0-9]+_(\d+)(#\d+)?$")
@@ -68,7 +75,9 @@ _CX_RE = re.compile(r"^C[23]_[A-Za-z]+(#\d+)?$")
 def phase_ops(rec: dict) -> tuple[dict, list[str]]:
     """{phase name: op index (T0 = -1 for the start) or None (tour end)} and the names that could not be attributed.
     seq_tour phase names (FACT, D10 records): H0 start; <X>_<k>(#n) handoff k; <X>_t<j>(#n) turn log t<j>;
-    C1_park(#n) opens carry n, C2_carry / C3_unpark belong to the current carry; SAFE_STOP / HOLD_end end the tour."""
+    C1_park(#n) opens carry n, C2_carry / C3_unpark belong to the current carry; SAFE_STOP / HOLD_end end the tour.
+    Phase order = g6.execution_order.phases (review IR-11), never the JSON key order."""
+    rec = _ordered(rec)
     kinds = C.op_kinds(rec)
     hk = {k: i for i, k in C.handoff_numbers(rec).items()}
     tt = {tag: i for i, _, tag, _ in C.turn_entries(rec)}
@@ -116,6 +125,7 @@ def executed_ops(rec: dict) -> list[int]:
 
 def op_failures(rec: dict) -> dict:
     """Per-op attribution: {"ops": [{index, op, kind, failures, reason}], "unattributed_phases": [...]}; t0 first."""
+    rec = _ordered(rec)
     kinds = C.op_kinds(rec)
     ops = rec.get("ops") or []
     fails: dict[int, list[str]] = {T0: list(C._pre_t0(rec))}
@@ -175,7 +185,8 @@ def hidden_reset(rec: dict) -> list[str]:
     """What a record can show about a hidden mid-episode reset or state edit (beyond criteria.integrity's
     audit_violations / model_audit / magnets / t0 checks): exactly one start phase H0, first; recorded times never go
     backwards (stages, phase_end_core_pose, A7d decisions); magnets.sim_steps == magnets.steps. Not checkable from a
-    record: a reset that rewinds and replays bit-identically (README limits)."""
+    record: a reset that rewinds and replays bit-identically (README limits). Orders from g6.execution_order (IR-11)."""
+    rec = _ordered(rec)
     cid = "5.1 hidden-reset"
     out = []
     names = [str(n) for n in (rec.get("phases") or {})]
@@ -213,6 +224,7 @@ def hidden_reset(rec: dict) -> list[str]:
 
 
 def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
+    rec = _ordered(rec)
     out = []
     ops = rec.get("ops") or []
     kinds = C.op_kinds(rec)
@@ -319,7 +331,8 @@ def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
 def colour_block(rec: dict, trial: dict | None = None) -> dict | None:
     """The recolouring adapter (``rubiknetic.g6.recolour``) on a record: X from the record's g6 block (or, if the
     record has none, from the trial list entry's), the oracle's physical states mapped to the logical state X * P.
-    None when no scramble is available."""
+    None when no scramble is available. Turn order from g6.execution_order (IR-11)."""
+    rec = _ordered(rec)
     g = rec.get("g6") if isinstance(rec.get("g6"), dict) else (trial if isinstance(trial, dict) else None)
     if g is None:
         return None
@@ -339,6 +352,13 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
     if not isinstance(rec, dict):
         return {"pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "ops": [],
                 "exposures": exposure_counts([]), "reason_g4_table": "OTHER", "reason_first_failed_op": None}
+    # review IR-11: execution order comes from g6.execution_order; a record without it (old format) or with an
+    # inconsistent one is rejected with the reason, and no order-dependent check is computed from JSON key order
+    rec, fmt = RORD.ordered_view(rec)
+    if fmt:
+        return {"tid": rec.get("trial_id"), "pass": False, "failures": [_f(RORD.FAILURE_ID, p) for p in fmt],
+                "colour": None, "reason_g4_table": "OTHER", "first_failed_op": None, "reason_first_failed_op": None,
+                "ops": [], "unattributed_phases": [], "exposures": exposure_counts([]), "record_format_rejected": True}
     if rec.get("fault") is not None:
         failures = [_f("5.1 harness", f"fault injection {rec.get('fault')} in a G6 solve record")]
     else:
@@ -539,8 +559,11 @@ def adapt_g4_record(rec: dict) -> dict:
     rule = PIPE.DrawRule("inverse_of_g4_draw", offset=0, length=6)
     sc = PIPE.make_scramble(rule, draw)
     x = cubie_from_record(sc["cubie"])
-    out["g6"] = {"schema": "d49-g6-record-block-v1 (fixture)", "trial_seed": draw, "r": 0,
+    out["g6"] = {"schema": "d49-g6-record-block-v2 (fixture)", "trial_seed": draw, "r": 0,
                  "draw_rule": {"kind": rule.kind, "offset": 0, "length": 6, "step": rule.step}, "draw_seed": draw,
                  "scramble": sc, "solution": rec.get("moves"),
-                 "recolouring": Recolouring(x, sc["moves"]).to_record()}
+                 "recolouring": Recolouring(x, sc["moves"]).to_record(),
+                 # review IR-11: the committed D10 file's object order is seq_tour's execution order (FACT: written by
+                 # json.dump of the executor's insertion-ordered dicts); the fixture records it as the G6 runner would
+                 RORD.ORDER_KEY: RORD.execution_order(rec)}
     return out

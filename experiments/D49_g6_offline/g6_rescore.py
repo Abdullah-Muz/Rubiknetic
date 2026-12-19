@@ -85,7 +85,7 @@ RESCORE_SCOPE = frozenset({
     "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 state",
     "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop",
     "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
-    "5.4 sequence", "5.4 final-state", "5.6 parse"})
+    "5.4 sequence", "5.4 final-state", "5.6 parse", "5.1 record-format"})
 OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
 
 # ============================================================================================= independent cube model
@@ -422,11 +422,54 @@ def _n_handoffs(kinds):
     return sum(k in ("b_receive", "a_receive") for k in kinds)
 
 
+# Review IR-11 (own copy of the documented record format, not imported): the execution order of these objects is the
+# list g6.execution_order[field]; JSON object key order is never used. A test compares these copies with the primary's.
+ORDER_SCHEMA = "d49-g6-execution-order-v1"
+ORDERED_FIELDS = ("phases", "phase_end_core_pose", "turn_logs", "handoff_logs")
+
+
+def order_problems(rec) -> list[str]:
+    """Why the record's execution order is not established by g6.execution_order ([] = it is)."""
+    if not isinstance(rec, dict):
+        return []
+    g = rec.get("g6") if isinstance(rec.get("g6"), dict) else {}
+    eo = g.get("execution_order")
+    present = [f for f in ORDERED_FIELDS if isinstance(rec.get(f), dict)]
+    if eo is None:
+        nonempty = [f for f in present if rec[f]]
+        return [f"record format: no g6.execution_order for {nonempty} (old format; key order is not used)"] \
+            if nonempty else []
+    if not isinstance(eo, dict) or eo.get("schema") != ORDER_SCHEMA:
+        return ["record format: g6.execution_order not an object of schema " + ORDER_SCHEMA]
+    out = []
+    if any(k != "schema" and k not in ORDERED_FIELDS for k in eo):
+        out.append("record format: g6.execution_order has unknown keys")
+    for f in ORDERED_FIELDS:
+        lst = eo.get(f)
+        if f not in present:
+            if lst is not None:
+                out.append(f"record format: order list for absent {f}")
+            continue
+        if not isinstance(lst, list) or len(lst) != len(set(map(str, lst))) or \
+                sorted(map(str, lst)) != sorted(map(str, rec[f])) or not all(isinstance(x, str) for x in lst):
+            out.append(f"record format: g6.execution_order.{f} is not a permutation of the {f} keys")
+    return out
+
+
+def _in_order(rec, field):
+    """[(key, value)] of an ordered object in g6.execution_order order; [] when the order is not established."""
+    obj = rec.get(field)
+    if not isinstance(obj, dict) or order_problems(rec):
+        return []
+    lst = ((rec.get("g6") or {}).get("execution_order") or {}).get(field)
+    return [] if lst is None else [(k, obj[k]) for k in lst]
+
+
 def _turns(rec):
-    """(op index, commanded move, tag, log): turn logs in recorded order matched to the plan's turn ops in order."""
+    """(op index, commanded move, tag, log): turn logs in execution order (g6.execution_order.turn_logs; review
+    IR-11) matched to the plan's turn ops in order."""
     tops, out = _turn_ops(rec), []
-    logs = rec.get("turn_logs")
-    for j, (tag, tl) in enumerate((logs if isinstance(logs, dict) else {}).items()):
+    for j, (tag, tl) in enumerate(_in_order(rec, "turn_logs")):
         i, mv = tops[j] if j < len(tops) else (None, None)
         out.append((i, mv, tag, tl if isinstance(tl, dict) else {}))
     return out
@@ -842,6 +885,11 @@ def score_record(rec, trial=None) -> dict:
     if not isinstance(rec, dict):
         return {"pass_in_scope": False, "failures": [_F("5.6 parse", "record is not an object")],
                 "failure_ids": ["5.6 parse"], "colour_solved": False}
+    fmt = order_problems(rec)
+    if fmt:                                            # review IR-11: rejected, nothing judged from key order
+        fails = [_F("5.1 record-format", x) for x in fmt]
+        return {"pass_in_scope": False, "failures": fails, "failure_ids": ["5.1 record-format"],
+                "colour_solved": False}
     fails = crit_51(rec)
     void = bool(rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")))
     cs = colour_info(rec)
@@ -967,6 +1015,10 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
             continue
         if "pass" in rec:
             probs.append(f"{k[1]}: record stores a pass key")
+        fmt = order_problems(rec)
+        if fmt:                                        # review IR-11: the run is INVALID; no H3 from key order
+            probs += [f"{k[1]}: {x}" for x in fmt]
+            continue
         if rec.get("void") or rec.get("harness_exception") or not (rec.get("phases") or rec.get("turn_logs")):
             continue                                   # no tour data (review IR-13: aborted records WITH data checked)
         if isinstance(rec.get("audit_violations"), list) and rec["audit_violations"]:

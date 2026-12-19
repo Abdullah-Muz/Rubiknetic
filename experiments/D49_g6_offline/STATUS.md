@@ -15,6 +15,7 @@ brackets below).
 | Compile driver (S1) | `g6_compile.py` | **fake compiler only**: byte-identical to the 12 committed PR2 plan files with their recorded compile output; `--dry-run` (planner only) end to end (§10.1) |
 | S1 launcher | `s1_compile.sh` | **fake compile command only**: 34 tests, every refusal (§16) |
 | Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2); a PASS needs `COLOUR_SOLVED`; begun trials without a record count in k/N (§19.2) |
+| Record format (review IR-11) | `src/rubiknetic/g6/record_order.py`, `g6_exec.run_job` | `g6.execution_order` lists; key-sorted records and folders score the same in both scorers; old-format / inconsistent order -> solve `[5.1 record-format]` + run INVALID; R10 flags it; 9 tests in `test_d49_record_order.py`, 2 in `test_d49_integrity.py`, probe IR-11 (§23.1) |
 | Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; RERUN_REQUIRED; 44 tests (§19.1-19.3, §19.5) |
 | Independent re-scorer (G-22) and combined verdict | `g6_rescore.py` (stdlib + numpy only), `g6_combined.py` | own facelet model = both oracle models on 300 sequences; draw rules, intervals and threshold copies cross-checked; every fixture run folder agrees; corrupted folders / primary verdicts → RERUN_REQUIRED; found and fixed RS-1 (scramble moves not bound); 27 tests (§20.1) |
 | G6 failure reasons (G-6, `PROPOSAL`) | `g6_reasons.py` | rule table M0-M8 citing record fields and file:line (citation test); D10 derived = expectations committed first (`4cb22ed`) on reason, sub-label, op, secondary; 23 tests (§20.2) |
@@ -29,7 +30,7 @@ brackets below).
 | Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **337 passed, 1 skipped, 2 xfailed** on 2026-12-19, tenth session (312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the 2 xfailed are review probes IR-4 and IR-11; the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **349 passed, 1 skipped, 1 xfailed** on 2026-12-19, eleventh session (337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the xfail is review probe IR-4 (decision G-28); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)

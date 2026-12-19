@@ -210,9 +210,25 @@ def test_stored_pass_is_invalid(run):
 def test_hidden_reset_is_invalid(run):
     def second_start(r):
         r["phases"] = {**r["phases"], "H0#2": dict(next(iter(r["phases"].values())))}
+        r["g6"]["execution_order"]["phases"].append("H0#2")     # listed by the writer (review IR-11)
     rewrite_record(run[2], tid(run, 0), second_start)
     assert_invalid(check(run), "H3")
     assert_invalid(check(run), "5.1 hidden-reset")
+
+
+def test_record_format_problems_are_invalid_ir11(run):
+    """Review IR-11: a phase missing from g6.execution_order, or a record without the order block (old format), makes
+    the run INVALID with the format reason; H3 is not judged from JSON key order."""
+    rewrite_record(run[2], tid(run, 0), lambda r: r["phases"].update({"H0#2": dict(r["phases"]["H0"])}))
+    res = check(run)
+    assert_invalid(res, "record format")
+    assert not any("H3" in str(p) for p in res[1])
+
+
+def test_old_format_record_is_invalid_ir11(run):
+    rewrite_record(run[2], tid(run, 0), lambda r: r["g6"].pop("execution_order"))
+    res = check(run)
+    assert_invalid(res, "g6.execution_order missing")
 
 
 def test_edit_audit_violation_is_invalid(run):
@@ -485,6 +501,7 @@ def test_hidden_reset_in_an_aborted_record_with_tour_data_is_invalid(run):
     def f(r):
         r["aborted"] = True
         r["phases"] = {**r["phases"], "H0#2": dict(next(iter(r["phases"].values())))}
+        r["g6"]["execution_order"]["phases"].append("H0#2")
     rewrite_record(run[2], tid(run, 0), f)
     assert_invalid(check(run), "H3 violation")
     assert GI.no_tour_data({"harness_exception": "x", "phases": {"H0": {}}}) and GI.no_tour_data({"aborted": True})

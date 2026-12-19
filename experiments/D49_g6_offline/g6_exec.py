@@ -82,6 +82,8 @@ import g6_draws as GD  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_runner as RN  # noqa: E402
 
+from rubiknetic.g6 import record_order as RORD  # noqa: E402
+
 R4 = RN.R4                                           # G4 runner, read-only
 REPO = RO.REPO
 Refusal, Interrupted = R4.Refusal, R4.Interrupted
@@ -96,7 +98,7 @@ RETRY_MAX_TOUR_IN_FORCE = 3                          # seq_tour.RETRY_MAX_TOUR /
 G6_CONFIG_REQUIRED = ("compute_cap_h", "per_solve_wall_cap_h", "seed_guard", "retry_max_tour")
 MAX_STARTS = R4.MAX_STARTS
 LOAD_ATTEMPTS = R4.LOAD_ATTEMPTS
-RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
+RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v2"      # v2: g6.execution_order (review IR-11); v1 records are rejected
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
@@ -338,6 +340,10 @@ def run_job(j: dict, executor) -> tuple[tuple, dict, dict]:
                                   "record": (rec.get("online_rules") or {}).get("retry_max_tour")},
                  "estimate": j["estimate"], "per_solve_wall_cap_h": j["per_solve_wall_cap_h"],
                  "over_per_solve_wall_cap": wall > j["per_solve_wall_cap_h"] * 3600.0}
+    # review IR-11: the execution order of phases / phase_end_core_pose / turn_logs / handoff_logs as explicit lists,
+    # from the executor's insertion-ordered dicts (the JSON round trip above keeps insertion order; the runner
+    # metadata added since touches none of these fields). Readers never use JSON key order (record_order).
+    rec["g6"][RORD.ORDER_KEY] = RORD.execution_order(rec)
     return R4.key_of(j), rec, arrays
 
 

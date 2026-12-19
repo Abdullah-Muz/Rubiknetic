@@ -42,6 +42,10 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding; a cube-state discontinuity: a turn's observed_state, or the
     final_observed_state, differing from the home state plus every observed move so far (H3_DISCONTINUITY_RULE);
   recolouring: a ``PATHS_DISAGREE`` colour status (PATHS_DISAGREE_RULE, decision G-26).
+  record format (review IR-11, RECORD_FORMAT_RULE): a record whose execution order cannot be established from
+    ``g6.execution_order`` (``rubiknetic.g6.record_order``): an old-format record (no order block although it has
+    phases / phase_end_core_pose / turn_logs / handoff_logs), or lists that are not exactly those objects' keys. No
+    criterion falls back to JSON key order; H3 and recolouring are not judged on such a record.
   attempts (review IR-2, decision G-30): the registered list's SHA-256 (``registered_list_sha256``) not pinned (scored:
     REGISTERED_LIST_SHA256, filled in the freeze commit); the folder's attempt id (STARTS line 1) missing, not declared
     in the hash-chained attempt registry (ATTEMPT_REGISTRY), declared twice or over another list; a broken registry
@@ -78,6 +82,7 @@ import g6_draws as GD  # noqa: E402
 import g6_verdict as V  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
+from rubiknetic.g6 import record_order as RORD  # noqa: E402
 
 I = RO.g4_integrity()                                # G4 integrity.py, read-only (imports neither executor nor runner)
 C = V.C                                              # G4 criteria.py, read-only
@@ -95,7 +100,7 @@ CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
     "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py", "g6_reasons.py",
     "g6_rerun.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
-        "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
+        "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py", "record_order.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
 
@@ -106,6 +111,8 @@ H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve")
 H3_DISCONTINUITY_RULE = "invalid_run"  # G-28 open: a record cannot tell a hidden state edit from an unobserved
 #                                        physical slip, so a cube-state discontinuity voids the run by default
 STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6 adopts it)
+RECORD_FORMAT_RULES = ("invalid_run",)
+RECORD_FORMAT_RULE = "invalid_run"   # review IR-11: a record without a usable g6.execution_order makes the run INVALID
 HOLD_BY_SEED_PARITY = ("c1", "straddle")      # g6_runner.HOLD_BY_SEED_PARITY (draft §3.2; review R7)
 BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt handed to a worker (review R2)
 
@@ -267,9 +274,24 @@ def no_tour_data(rec: dict) -> bool:
     return bool(rec.get("void") or rec.get("harness_exception") or not (rec.get("phases") or rec.get("turn_logs")))
 
 
+def format_problems(k: tuple, rec: dict) -> list[str]:
+    """Review IR-11: a record whose execution order cannot be established from g6.execution_order (an old-format
+    record, or lists that are not exactly the objects' keys). Under RECORD_FORMAT_RULE = "invalid_run" the run is
+    INVALID: the record was not written by the registered runner's format, and no criterion may fall back to JSON key
+    order."""
+    if RECORD_FORMAT_RULE != "invalid_run":
+        return []
+    return [f"record {k}: {p}" for p in RORD.order_problems(rec)]
+
+
 def h3_problems(k: tuple, rec: dict) -> list[str]:
-    """Positive H3 evidence (no NOT_CHECKABLE): hidden reset, edit / model audit, cube-state discontinuity."""
+    """Positive H3 evidence (no NOT_CHECKABLE): hidden reset, edit / model audit, cube-state discontinuity. Execution
+    order from g6.execution_order (review IR-11); a record whose order is unusable is reported by format_problems
+    (run INVALID), and H3 is not judged from its JSON key order."""
     if no_tour_data(rec):
+        return []
+    rec, fmt = RORD.ordered_view(rec)
+    if fmt:
         return []
     found = [f for f in V.hidden_reset(rec) if "NOT_CHECKABLE" not in f]
     found += [f for f in C.integrity(rec) if (f.startswith("[5.1 edit-audit]") or f.startswith("[5.1 model-audit]"))
@@ -282,7 +304,9 @@ def h3_problems(k: tuple, rec: dict) -> list[str]:
 def state_discontinuities(rec: dict) -> list[str]:
     """The oracle's physical state must change only through observed moves: after each turn, observed_state = home +
     every observed move so far; at the end, final_observed_state = home + every observed move. Checked only while every
-    observed move up to that point is readable (otherwise NOT_CHECKABLE, a solve failure in criteria / g6_verdict)."""
+    observed move up to that point is readable (otherwise NOT_CHECKABLE, a solve failure in criteria / g6_verdict).
+    Turn order from g6.execution_order (review IR-11)."""
+    rec = RORD.ordered_view(rec)[0]
     out, moves = [], []
     for _i, mv, tag, tl in C.turn_entries(rec):
         pm = tl.get("move") if isinstance(tl.get("move"), dict) else {}
@@ -337,6 +361,8 @@ def colour_problems(k: tuple, rec: dict) -> list[str]:
     if PATHS_DISAGREE_RULE != "invalid_run" or rec.get("void") or any(
             rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
         return []                                    # no tour data to recolour (the solve fails anyway)
+    if RORD.order_problems(rec):
+        return []                                    # format_problems makes the run INVALID (review IR-11)
     col = V.colour_block(rec)
     if col is not None and col.get("status") == "PATHS_DISAGREE":
         paths = col.get("colour_solved_paths") or {}
@@ -515,6 +541,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
         probs += binding_problems(k, rec, t, *plans[pk])
         if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
             probs.append(f"record {k}: carries a stored pass ({rec['pass']!r}); the runner stores none")
+        probs += format_problems(k, rec)
         probs += h3_problems(k, rec)
         probs += colour_problems(k, rec)
         recs[k] = rec

@@ -141,6 +141,10 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     g = r0["g6"]
     assert g["schema"] == X.RECORD_BLOCK_SCHEMA and g["seed_guard"] == "dev" and g["solution"] == r0["moves"]
     assert g["retry_budget"] == {"config": 3, "record": 3} and g["over_per_solve_wall_cap"] is False
+    # review IR-11: the execution order as lists, taken from the executor record's object order
+    eo = g["execution_order"]
+    assert eo["schema"] == "d49-g6-execution-order-v1" and eo["turn_logs"] == list(r0["turn_logs"])
+    assert eo["phases"] == list(r0["phases"]) and eo["handoff_logs"] == list(r0["handoff_logs"])
     r3 = json.loads((exp / f"{tids[3]}.json").read_text())
     assert r3["harness_exception"] and r3["failure_reason"] == "OTHER" and r3["array_files"] == {}
     # C11: an array ledger of the run folder agrees with every record's array_files

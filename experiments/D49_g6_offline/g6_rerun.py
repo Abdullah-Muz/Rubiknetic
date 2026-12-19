@@ -24,7 +24,8 @@ What it does, given a finished G6 run folder ``OUT`` and its registered trials d
        * per selected trial, the two records field by field after removing only ``HOST_FIELDS`` (host load, memory,
          wall time and start bookkeeping, which differ by construction and do not enter any criterion): every other
          leaf must be equal in its canonical JSON text (floats round-trip exactly, so this is bitwise on doubles; NaN
-         and -0.0 are distinguished);
+         and -0.0 are distinguished); JSON key order is compared too (``KEY_ORDER_COMPARED``, strict), and a record
+         without a usable ``g6.execution_order`` (old format, review IR-11) is a mismatch with the format reason;
        * per array file (trace, signals): file SHA-256 equal AND decoded content equal (names, dtype, shape, raw
          bytes). Both are required: content equality explains a byte difference, it does not excuse it;
        * a selected trial without an original record (a NO_RECORD / never-started trial), or without a re-run record
@@ -73,6 +74,8 @@ import g6_exec as X  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_verdict as V  # noqa: E402
 
+from rubiknetic.g6 import record_order as RORD  # noqa: E402
+
 R4 = X.R4                                            # G4 runner, read-only (file layout helpers)
 Refusal = X.Refusal
 
@@ -87,6 +90,10 @@ MISSING_ORIGINAL_RULE = "not_reproduced"   # a selected trial without an origina
 RERUN_MISMATCH_RULES = ("rerun_required", "invalid_run")
 RERUN_MISMATCH_RULE = "rerun_required"
 TOLERANCES: dict = {}               # none: every compared field and array bitwise (see the module docstring)
+# Review IR-11: execution order is carried by g6.execution_order (lists, compared position by position like every other
+# leaf); a record without a usable order block (old format) is a mismatch with the format reason. JSON key order no
+# longer carries meaning, but stays compared (strict default; a re-run of the same executor writes the same order).
+KEY_ORDER_COMPARED = True
 # Review IR-10: a selected trial that leaves no record (none in the original run: a NO_RECORD / never-started trial,
 # i.e. a failed solve; or none in a re-run that has ended) cannot be compared. Strict option, stated in the verdict:
 # such a case is "not reproduced (no record)" and makes the combined verdict RERUN_REQUIRED -- never INVALID, not even
@@ -207,7 +214,7 @@ def leaf_diffs(a, b, path: str = "", out: list | None = None, limit: int = 50) -
     if len(out) >= limit:
         return out
     if isinstance(a, dict) and isinstance(b, dict):
-        if set(a) == set(b) and list(a) != list(b):     # review IR-11: execution order is read from key order
+        if KEY_ORDER_COMPARED and set(a) == set(b) and list(a) != list(b):   # review IR-11 (strict; see constant)
             out.append(f"{path or '<record>'}: key order differs (original {list(a)[:5]} vs re-run {list(b)[:5]})")
         for key in sorted(set(a) | set(b), key=str):
             p = f"{path}.{key}" if path else str(key)
@@ -342,6 +349,8 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
                 incomplete = True
             continue
         ro, rn = json.loads(po.read_bytes()), json.loads(pr.read_bytes())
+        for side, r in (("original", ro), ("re-run", rn)):     # review IR-11: order only from g6.execution_order
+            row["diffs"] += [f"{side} record: {x}" for x in RORD.order_problems(r)]
         co, cn = comparable(ro), comparable(rn)
         row["fields_compared"] = len(set(co) | set(cn))
         row["diffs"] += [f"record {x}" for x in leaf_diffs(co, cn)]

@@ -143,11 +143,24 @@ def test_ir8_incomplete_run_reports_no_rate(tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-11
-@pytest.mark.xfail(strict=True, reason="IR-11: execution order is read from JSON object key order (phases, "
-                                       "turn_logs); a key-sorted (canonical) copy of a passing record fails and is an "
-                                       "H3 violation, while g6_rerun's canonical comparison is blind to key order")
+# FIXED (review IR-11): record block d49-g6-record-block-v2 carries g6.execution_order (lists); every reader orders
+# phases / phase_end_core_pose / turn_logs / handoff_logs by it (rubiknetic.g6.record_order); ordinary test now. The
+# extra assertions show it passes for the right reason: the order comes from the lists, and without them the record
+# is rejected instead of being read in key order.
 def test_ir11_verdict_is_invariant_to_json_key_order(adapted):
     assert V.evaluate_solve(adapted)["pass"] is True
     canon = json.loads(json.dumps(adapted, sort_keys=True))
+    assert list(canon["turn_logs"]) != list(adapted["turn_logs"])           # key order really differs (t10 < t2)
     assert GI.h3_problems(("e", "t"), canon) == []
     assert V.evaluate_solve(canon)["pass"] is True
+    # the order is taken from g6.execution_order: permute its turn list and the same record fails on sequence / state
+    bad = copy.deepcopy(canon)
+    tl = bad["g6"]["execution_order"]["turn_logs"]
+    tl[0], tl[1] = tl[1], tl[0]
+    ev = V.evaluate_solve(bad)
+    assert ev["pass"] is False and any(f.startswith("[5.2 state]") or f.startswith("[5.4") for f in ev["failures"])
+    # an old-format record (no order block) is rejected with the reason, never read in key order
+    old = copy.deepcopy(adapted)
+    del old["g6"]["execution_order"]
+    ev = V.evaluate_solve(old)
+    assert ev["pass"] is False and ev["failures"][0].startswith("[5.1 record-format]") and "IR-11" in ev["failures"][0]

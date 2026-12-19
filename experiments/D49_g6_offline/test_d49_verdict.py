@@ -10,6 +10,7 @@ import pytest
 import d49_readonly as RO
 import g6_verdict as V
 from rubiknetic.cube_logic import SOLVED, invert, parse, to_string
+from rubiknetic.g6 import record_order as RORD
 from rubiknetic.g6 import stats
 from rubiknetic.g6.cube import cubie_record
 
@@ -101,7 +102,12 @@ def test_mutation_final_state_not_colour_solved(adapted):
 
 
 def test_mutation_missing_g6_block(adapted):
+    # no g6 block at all = a G4 record: rejected for its format (review IR-11), with the reason
     ev = _mut(adapted["s28145"], lambda r: r.pop("g6"))
+    assert not ev["pass"] and _ids(ev) == {"5.1 record-format"} and ev["reason_g4_table"] == "OTHER"
+    assert "G4 record without a G6 block" in ev["failures"][0]
+    # an order block but no scramble / solution / recolouring: 5.4 scramble
+    ev = _mut(adapted["s28145"], lambda r: r.update(g6={"execution_order": r["g6"]["execution_order"]}))
     assert not ev["pass"] and "5.4 scramble" in _ids(ev) and ev["reason_g4_table"] == "OTHER"
 
 
@@ -135,7 +141,13 @@ def test_mutation_hidden_reset_signals(adapted):
         items = list(ph.items())
         items.insert(10, ("H0#2", dict(items[0][1])))
         r["phases"] = dict(items)
+        r["g6"]["execution_order"]["phases"].insert(10, "H0#2")    # the writer lists every phase (IR-11)
     assert "5.1 hidden-reset" in _ids(_mut(adapted["s28145"], second_start))
+
+    def second_start_last_in_order(r):   # same phases, but the order list says H0#2 ran first: two starts, H0 not first
+        r["phases"] = {**r["phases"], "H0#2": dict(r["phases"]["H0"])}
+        r["g6"]["execution_order"]["phases"].insert(0, "H0#2")
+    assert "5.1 hidden-reset" in _ids(_mut(adapted["s28145"], second_start_last_in_order))
 
     def pose_back(r):
         k = list(r["phase_end_core_pose"])[20]
