@@ -88,6 +88,9 @@ A valid solve requires robot-actuated grippers to generate the contact forces/to
 
 Everything below is **simulation only**. Nothing here establishes sim-to-real transfer.
 
+All reviews mentioned below (pre-registration reviews, independent re-scoring) were done by AI assistants working
+from the written records, not by human reviewers.
+
 **Phase 1 — cube physics: passed for mechanism M7** ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)).
 - A pre-registered, independently reviewed battery of **204/204 scored trials** passed with zero tolerance
   ([pre-registration](experiments/PHASE_1_M7_PREREGISTRATION.md), [results](experiments/E7_scored_m7/RESULTS.md)).
