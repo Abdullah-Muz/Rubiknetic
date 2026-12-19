@@ -88,11 +88,23 @@ $PY --trial A08; $PY --trial A09; $PY --trial A10; $PY --trial A11; $PY --trial 
 for t in C0-8-1 C0-8-2 C0-10-1 C0-10-2 C0-11-1 C0-11-2 C0-12-1 C0-12-2 C0-13-1 C0-13-2; do $PY --trial $t; done
 ```
 
-Stop the series at the first nonzero exit and report it (DESIGN §8 item 4).
+Stop the series at the first nonzero exit and report it (DESIGN §8 item 4). The `;` lists above do not stop by
+themselves; they show what runs. **Launcher (added 2026-12-19):** `run_stage0.sh` runs the same sequence (dry-runs,
+`--prefix-check A05`, A03-A12, the C0 sweep) through `run_logged` (`tools/run_logged.sh`, from `g4-launcher-fix`), stops
+at the first nonzero exit, logs to `logs/<id>.log` (git-ignored), and refuses without a decision-log approval row:
+
+```bash
+bash experiments/D45_drop_injection/run_stage0.sh --approval P-NNN              # P-NNN: the user's D45 approval row
+bash experiments/D45_drop_injection/run_stage0.sh --approval P-NNN --from A08   # only after a reviewed stop
+```
+
+Readiness review, refusals and machine time: `STAGE0_READINESS.md`.
 
 **Cost.** DESIGN §7 estimates stage 0 at about 5.5 h quiet and 13 h loaded, plus the prefix check. Note:
 `--stop-after k` does not end the tour at the end of handoff k. seq_tour still runs the turns and carries that come
 before handoff k + 1. When handoff k completes without a stop, this tail adds simulated time that DESIGN §7 does not
-count. The audit window closes at the end of `H6_k` regardless.
+count. The audit window closes at the end of `H6_k` regardless. For the ten stage-0 A/D trials the tail is zero
+(`FACT`, 2026-12-19, from the plans): each target b_receive is followed directly by its a_receive, which is handoff
+k + 1, so seq_tour stops there (`seq_tour.py` `if k > stop_after`). The tail matters for stage 1 trials only.
 
 `--list [--stage N]` prints the trial list. `--class C --seed S ...` runs an ad-hoc trial under the same guards.

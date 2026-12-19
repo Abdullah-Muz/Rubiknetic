@@ -28,7 +28,8 @@ SEQ_TOUR = REPO / "experiments" / "D28_g4_planner" / "seq_tour.py"
 HANDOFF = REPO / "experiments" / "D26_handoff_pilot" / "handoff.py"
 SIGNALS = REPO / "experiments" / "D26_handoff_pilot" / "signals.py"
 NEW_FILES = ["experiments/D45_drop_injection/inject.py", "tests/test_d45_inject.py",
-             "experiments/D45_drop_injection/README.md"]
+             "experiments/D45_drop_injection/README.md", "experiments/D45_drop_injection/run_stage0.sh",
+             "experiments/D45_drop_injection/STAGE0_READINESS.md"]
 _MUJOCO_BEFORE = "mujoco" in sys.modules
 
 
@@ -853,6 +854,50 @@ def test_writes_go_to_the_output_folder_only():
         if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "open":
             pytest.fail("inject.py must not call open() directly: " + ast.unparse(node))
 
+
+
+# ---- stage-0 launcher run_stage0.sh (static checks; it is never run by the tests) -------------------------------------
+STAGE0_SH = D45 / "run_stage0.sh"
+
+
+def _stage0_ids() -> list:
+    return [t["id"] for t in json.loads((D45 / "trials_proposed.json").read_text(encoding="utf-8")) if t["stage"] == 0]
+
+
+def test_stage0_launcher_parses():
+    r = subprocess.run(["bash", "-n", str(STAGE0_SH)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+
+
+def test_stage0_launcher_trials_match_the_list_and_readme():
+    text = STAGE0_SH.read_text(encoding="utf-8")
+    trials = next(x for x in text.splitlines() if x.startswith("TRIALS=")).split('"')[1].split()
+    assert trials == _stage0_ids() and len(trials) == 20
+    assert 'PREFIX=A05' in text
+    spec = inj.spec_from_trial(inj.load_trials()["A05"])
+    assert inj.prefix_ref(spec) is not None
+    readme = (D45 / "README.md").read_text(encoding="utf-8")
+    loops = [x for x in readme.splitlines() if x.startswith("for t in ")]
+    assert loops and loops[0].split(";")[0].split()[3:] == trials           # the dry-run loop lists all 20
+    for t in trials:
+        assert inj.seed_refusal(inj.spec_from_trial(inj.load_trials()[t])["executor"],
+                                inj.load_trials()[t]["args"]["seed"]) is None
+
+
+def test_stage0_launcher_logs_stops_and_refuses():
+    text = STAGE0_SH.read_text(encoding="utf-8")
+    assert text.count(". tools/run_logged.sh") == 1 and 'run_logged "$L/$id.log" $P -B -u $D/inject.py "$@"' in text
+    assert "| tee" not in text.replace('| tee -a "$L/$id.log"', "").replace('| tee -a "$L/HEAD_at_launch.txt"', "") \
+        .replace('| tee "$L/STAGE0_DONE"', "")                            # no command output piped into tee
+    one = text[text.index("one() {"):text.index("# ---- the clean prefix check")]
+    assert 'if [ "$RC" != 0 ]; then' in one and "exit 1" in one and "exit 130" in one
+    pre = text[text.index("# ---- pre-flight"):text.index("one() {")]
+    assert "--approval) APPROVAL=$2" in text
+    for need in ("$APPROVAL", "DECISION_LOG.md", "pilot_r2/logs/PILOT_DONE", "--dry-run", "status --porcelain",
+                 "inject\\.py"):
+        assert need in pre, need
+    assert pre.index("--dry-run") < text.index("one \"${PREFIX}_prefix\"")   # dry-runs before any simulation
+    assert "cd /mnt/c/dev/Rubiknetic ||" in text and "OMP_NUM_THREADS=1" in text
 
 def test_no_mujoco_loaded_by_this_module():
     if _MUJOCO_BEFORE:
