@@ -35,7 +35,8 @@ must agree field by field; G6 failure reasons; the seed registry; the reproducib
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
 failure-reason mapping you approved for the G4 freeze (P-202 (2)), tested on a patched copy. 445 tests pass (1 opt-in slow test
-skipped; 0 review probes xfailed: the last one, IR-4, now passes under your G-28 decision). All runs use a fake
+skipped; 7 review probes xfailed: the strict probes of the independent review of the P-202 / P-204 changes,
+`REVIEW_P202_P204_INDEPENDENT.md`, code not changed; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
 
 **What has never run on the real simulation** (`FACT`): no G6 plan has been compiled, no G6 solve simulated, the
