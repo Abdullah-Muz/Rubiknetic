@@ -1,0 +1,57 @@
+A step3 rig3      cover 0.574 fw 17 rep 0 ok 0 cw 0
+     0 pose_jitter UNKNOWN too_many_unknown (12) None 0 {}
+     1 pose_jitter UNKNOWN too_many_unknown (20) None 0 {}
+     2 pose_jitter UNKNOWN too_many_unknown (19) None 0 {}
+     3 light_shade UNKNOWN too_many_unknown (10) None 0 {}
+     4 light_shade UNKNOWN too_many_unknown (10) None 0 {}
+     5 all_plus_cam_jitter UNKNOWN too_many_unknown (33) None 2 {}
+     6 all_plus_cam_jitter UNKNOWN centre_mismatch (pose inconsistent) None 13 {}
+     7 all_plus_cam_jitter UNKNOWN too_many_unknown (32) None 1 {}
+     8 pose_jitter UNKNOWN too_many_unknown (20) None 0 {}
+     9 light_shade UNKNOWN colour_count_exceeded None 1 {}
+A step3 rig3+low  cover 0.678 fw 25 rep 3 ok 3 cw 0
+     0 pose_jitter KNOWN completed_by_legality (5 unknown) True 0 {}
+     1 pose_jitter UNKNOWN too_many_unknown (12) None 0 {}
+     2 pose_jitter UNKNOWN too_many_unknown (12) None 0 {}
+     3 light_shade KNOWN completed_by_legality (6 unknown) True 0 {}
+     4 light_shade KNOWN completed_by_legality (6 unknown) True 0 {}
+     5 all_plus_cam_jitter UNKNOWN centre_mismatch (pose inconsistent) None 8 {}
+     6 all_plus_cam_jitter UNKNOWN centre_mismatch (pose inconsistent) None 15 {}
+     7 all_plus_cam_jitter UNKNOWN too_many_unknown (27) None 1 {}
+     8 pose_jitter UNKNOWN too_many_unknown (14) None 0 {}
+     9 light_shade UNKNOWN colour_count_exceeded None 1 {}
+A step4 rig3      cover 0.698 fw 1 rep 0 ok 0 cw 0
+     0 pose_jitter UNKNOWN too_many_unknown (9) None 0 {}
+     1 pose_jitter UNKNOWN too_many_unknown (15) None 0 {}
+     2 pose_jitter UNKNOWN too_many_unknown (9) None 0 {}
+     3 light_shade UNKNOWN too_many_unknown (10) None 0 {}
+     4 light_shade UNKNOWN too_many_unknown (10) None 0 {}
+     5 all_plus_cam_jitter UNKNOWN too_many_unknown (21) None 0 {'rig_az270_el15': 'alignment_at_bound'}
+     6 all_plus_cam_jitter UNKNOWN too_many_unknown (35) None 0 {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+     7 all_plus_cam_jitter UNKNOWN too_many_unknown (11) None 0 {}
+     8 pose_jitter UNKNOWN too_many_unknown (9) None 0 {}
+     9 light_shade UNKNOWN colour_count_exceeded None 1 {}
+A step4 rig3+low  cover 0.783 fw 2 rep 5 ok 5 cw 0
+     0 pose_jitter KNOWN completed_by_legality (5 unknown) True 0 {}
+     1 pose_jitter KNOWN completed_by_legality (7 unknown) True 0 {}
+     2 pose_jitter KNOWN completed_by_legality (5 unknown) True 0 {}
+     3 light_shade KNOWN completed_by_legality (6 unknown) True 0 {}
+     4 light_shade KNOWN completed_by_legality (6 unknown) True 0 {}
+     5 all_plus_cam_jitter UNKNOWN too_many_unknown (21) None 0 {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+     6 all_plus_cam_jitter UNKNOWN too_many_unknown (26) None 0 {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+     7 all_plus_cam_jitter UNKNOWN ambiguous (>=2 legal completions, 6 unknown) None 0 {}
+     8 pose_jitter UNKNOWN colour_count_exceeded None 1 {}
+     9 light_shade UNKNOWN colour_count_exceeded None 1 {}
+A-hyp step3 rig3      {'known_correct': 2052, 'wrong_belief_cases': 272, 'wrong_belief_unknown': 272, 'unknown': 1368} accept_margin_min 150.0
+A-hyp step3 rig3+low  {'known_correct': 2052, 'wrong_belief_cases': 268, 'wrong_belief_unknown': 268, 'unknown': 1368} accept_margin_min 210.0
+A-hyp step4 rig3      {'known_correct': 3006, 'wrong_belief_cases': 263, 'wrong_belief_unknown': 263, 'unknown': 414} accept_margin_min 49.010607512216694
+A-hyp step4 rig3+low  {'known_correct': 2736, 'wrong_belief_cases': 261, 'wrong_belief_unknown': 261, 'unknown': 684} accept_margin_min 49.010607512216694
+B +x U 5.0 flagged [] angle 4.81 | with alignment: FAULT_DETECTED | colour only: FAULT_DETECTED none
+B +x U 10.0 flagged ['U'] angle 9.71 | with alignment: POSE_MISMATCH | colour only: POSE_MISMATCH None
+B +x U 20.0 flagged ['U'] angle 19.28 | with alignment: MISALIGNED | colour only: INCONSISTENT U2
+B +x U 45.0 flagged ['U'] angle 13.01 | with alignment: MISALIGNED | colour only: INCONSISTENT U2
+B +z B 10.0 flagged ['B'] angle 9.83 | with alignment: MISALIGNED | colour only: FAULT_DETECTED none
+B +z B 20.0 flagged ['B'] angle 19.67 | with alignment: MISALIGNED | colour only: INCONSISTENT none
+B negatives: false flags 0 / 20 [('step5_A', 0, [], 1.19), ('step5_A', 1, [], 1.13), ('step5_A', 2, [], 0.93), ('step5_A', 3, [], 0.28), ('step5_A', 4, [], 0.25), ('step5_A', 5, [], 1.5), ('step5_A', 6, [], 1.25), ('step5_A', 7, [], 1.2), ('step5_A', 8, [], 0.68), ('step5_A', 9, [], 0.3), ('step2', 0, [], 0.25), ('step2', 1, [], 0.22), ('step2', 2, [], 0.43), ('step2', 3, [], 0.23), ('step2', 4, [], 1.81), ('step2', 5, [], 0.71), ('step2', 6, [], 0.31), ('step2', 7, [], 0.28), ('step2', 8, [], 1.5), ('step2', 9, [], 1.02)]
+C rig_az60_el-30 1.0 {'step3': ('UNKNOWN', None, 6, {}), 'step4': ('UNKNOWN', None, 0, {'rig_az60_el-30': 'alignment_at_bound'})}
+C rig_az60_el-30 2.0 {'step3': ('UNKNOWN', None, 1, {}), 'step4': ('UNKNOWN', None, 4, {})}
