@@ -2,11 +2,12 @@
 no simulation, no seed: the synthetic trial list names one fake plan; the fake python stands in for run.py (dry run,
 clean exit, or a spawn pool followed by os._exit(3) as run.py's interruption). Linux/WSL only (/proc, bash).
 
-tools/run_logged.sh is sourced by the launcher; it arrives on main with the g4-launcher-fix merge. Until then set
-RUN_LOGGED_SH to a copy (e.g. `git show g4-launcher-fix:tools/run_logged.sh > /tmp/run_logged.sh`); without either
-these tests skip.
+tools/run_logged.sh is sourced by the launcher; it arrives with the g4-launcher-fix merge (merged first,
+POST_PR2_MERGE_PLAN.md section 7). Without it these tests skip. No environment variable is read: an earlier
+RUN_LOGGED_SH override was removed because tools/freeze_groups.py scan_env reports every environment read in
+experiments/**/test_*.py and an unknown one fails tests/test_freeze_groups.py (merge rehearsal 2, 2026-12-19).
 
-  cd /mnt/c/dev/<worktree> && OMP_NUM_THREADS=1 [RUN_LOGGED_SH=/tmp/run_logged.sh] ~/.venvs/rubiknetic/bin/python -B \
+  cd /mnt/c/dev/<worktree> && OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B \
       -m pytest -q -rA -p no:cacheprovider experiments/E9_scored_g4/test_run_scored.py
 """
 from __future__ import annotations
@@ -30,16 +31,13 @@ COMMIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "
 
 
 def _lib() -> Path | None:
-    for p in (REPO / "tools" / "run_logged.sh", Path(os.environ.get("RUN_LOGGED_SH", "/nonexistent"))):
-        if p.is_file():
-            return p
-    return None
+    p = REPO / "tools" / "run_logged.sh"
+    return p if p.is_file() else None
 
 
 pytestmark = [pytest.mark.skipif(sys.platform != "linux" or not Path("/proc/self/environ").exists(),
                                  reason="needs Linux /proc (WSL)"),
-              pytest.mark.skipif(_lib() is None, reason="tools/run_logged.sh absent (g4-launcher-fix not merged; "
-                                                        "set RUN_LOGGED_SH)")]
+              pytest.mark.skipif(_lib() is None, reason="tools/run_logged.sh absent (g4-launcher-fix not merged)")]
 
 STAND_IN = r'''
 import os, sys, time, json
