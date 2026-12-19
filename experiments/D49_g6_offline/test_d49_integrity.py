@@ -330,3 +330,16 @@ def test_begun_line_for_a_foreign_trial_is_invalid(run):
     R4._append_line(bp, {"start": 1, "exp": "G6fake", "tid": "other", "time": "t",
                          "prev_begun_sha256": R4._sha(bp.read_bytes())})
     assert_invalid(check(run), "is not a manifest trial")
+
+
+# --------------------------------------------------------------------------- R4: skipped draws checked by code
+def test_compile_summary_changed_after_the_run_is_invalid(run):
+    p = run[0] / run[1]["compile_summaries"][0]["path"]
+    p.write_bytes(p.read_bytes() + b" ")
+    assert_invalid(check(run), "skipped-draw rule (R4): compile summary SHA-256 differs")
+
+
+def test_registered_skipped_draws_must_match_the_manifest(run):
+    reg = json.loads(json.dumps(run[1]))
+    reg["compile_summaries"] = []
+    assert_invalid(check(run, registered=reg), "manifest compile_summaries differs")

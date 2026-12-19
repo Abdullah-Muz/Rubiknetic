@@ -401,3 +401,24 @@ def test_never_started_trials_count_once_the_run_is_stopped(dev_fixture, tmp_pat
     assert a["sub_labels"]["not_started"] == v["never_started"] and len(a["failed_tids"]) == 4
     with pytest.raises(ValueError):
         X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", run_stopped="bored")
+
+
+# ----------------------------------------------------------------------------------- R4: skipped-draw refusals
+def test_runner_refuses_an_unlisted_or_unevidenced_skip(dev_fixture):
+    d, doc, src = dev_fixture
+
+    def bad(f):
+        doc2 = json.loads(json.dumps(doc))
+        f(doc2)
+        with pytest.raises(X.Refusal) as e:
+            X.load_g6_trials(doc2, base=d)
+        return str(e.value)
+
+    t0 = doc["trials"][0]
+    assert "not a permitted skip reason" in bad(lambda x: x["skipped_draws"].append(
+        {"seed": t0["seed"], "r": 0, "draw_seed": t0["draw_seed"], "reason": "looked_hard", "evidence": {}}))
+    assert "compiled cleanly and passed the G6 gate" in bad(lambda x: x["skipped_draws"].append(
+        {"seed": t0["seed"], "r": 0, "draw_seed": t0["draw_seed"], "reason": "compile_failure",
+         "evidence": {"compile_summary": doc["compile_summaries"][0]["path"]}}))
+    assert "compile_summaries must be a list" in bad(lambda x: x.pop("compile_summaries"))
+    assert "did not compile cleanly in exactly one" in bad(lambda x: x.update(compile_summaries=[]))

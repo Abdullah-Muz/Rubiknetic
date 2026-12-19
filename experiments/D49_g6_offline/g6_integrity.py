@@ -20,7 +20,9 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
   manifest and registration:
     manifest gate not G6 or mode not the registered mode; no registered trial list given; the manifest's trial list,
     config or skipped_draws differing from the registered list; trial entries with other fields than TRIAL_FIELDS;
-    duplicate trial keys; a config without the required values; (scored) failure_reason_map not all "OTHER" or
+    duplicate trial keys; a config without the required values; the manifest's compile_summaries differing from the
+    registered list's; the skipped-draw rule broken (``g6_draws.skipped_draw_problems`` re-run at verdict time on the
+    manifest, re-hashing every compile summary and evidence spec: review R4); (scored) failure_reason_map not all "OTHER" or
     workers != 1 (as G4 P-187 #8 a, #15 a);
   code, frozen paths, artifacts:
     the manifest's frozen-path list differing from run.py's FROZEN_PATHS; a frozen path differing between the
@@ -53,7 +55,7 @@ G4 causes that do not apply to G6 (``FACT``: reason): TF5 latency / fault-block 
 record carrying a fault is caught by the binding check, fault must be None); G4's ``sequence`` trial field (G6 binds
 ``solution`` and the scramble instead); the G4 selfcheck_runs folder (no G6 reproducibility re-run tool exists yet,
 review R10 / decision G-24: reported as unresolved, so no G6 verdict is final); G4 scored_list.py rules R1-R10 (G6
-equivalents: skipped-draw chain, review R4, and hold parity, review R7, are separate checks).
+equivalents: the skipped-draw rule, review R4, is checked here through g6_draws; hold parity, review R7, below).
 """
 from __future__ import annotations
 
@@ -65,6 +67,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
+import g6_draws as GD  # noqa: E402
 import g6_verdict as V  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
@@ -83,7 +86,7 @@ SCORED_WORKERS = 1
 RUNNER_FAILURE_REASON = "OTHER"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
-    "seed_audit.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
+    "seed_audit.py", "g6_draws.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
         "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
@@ -235,7 +238,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     else:
         if registered.get("mode") != manifest.get("mode"):
             probs.append(f"registered list mode {registered.get('mode')} != manifest mode {manifest.get('mode')}")
-        for field in ("config", "skipped_draws"):
+        for field in ("config", "skipped_draws", "compile_summaries"):
             if _canon(manifest.get(field)) != _canon(registered.get(field)):
                 probs.append(f"manifest {field} differs from the registered list")
         reg_trials = registered.get("trials") if isinstance(registered.get("trials"), list) else []
@@ -268,6 +271,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
         if diff:
             probs.append(f"D49 code differs from the manifest: {diff}")
     probs += I.starts_chain(out, "scored")[0]
+    probs += [f"skipped-draw rule (R4): {p}" for p in GD.skipped_draw_problems(manifest, plan_root, mode)[0]]
     if check_artifacts:
         probs += I.artifact_problems(manifest, plan_root, repo)
         for t in manifest["trials"]:

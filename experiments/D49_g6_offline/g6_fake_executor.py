@@ -182,6 +182,11 @@ def d10_fixture_trials(d: Path, seeds: dict, offset: int, exp: str = "G6fake", m
                        "draw_rule": asdict(rule), "draw_seed": draw, "r": 0,
                        "scramble": {"cubie": sc["cubie"], "moves": sc["moves"]}, "solution": moves,
                        "plan_spec": sp.name, "plan_spec_sha256": _sha(sp), "plan": cp.name, "plan_sha256": _sha(cp)})
+    summ = {"meta": {"seeds": [t["draw_seed"] for t in trials], "specs": [], "driver": "TEST FIXTURE (not a compile)"},
+            "records": [{"j": j, "moves": t["solution"], "fail": None} for j, t in enumerate(trials)],
+            "g6_gates": {str(t["draw_seed"]): {"gates_failed": []} for t in trials}, "g6_gates_failed": []}
+    sp = d / "compile_summary.json"
+    sp.write_text(json.dumps(summ), encoding="utf-8")
     doc = {"mode": mode, "config": base_config(list(seeds.values()), seed_guard, **config_over), "skipped_draws": [],
-           "trials": trials}
+           "compile_summaries": [{"path": sp.name, "sha256": _sha(sp)}], "trials": trials}
     return doc, source_of

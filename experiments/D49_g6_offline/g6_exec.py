@@ -9,7 +9,8 @@ What a start does (modelled on ``experiments/E9_scored_g4/run.py`` = "the G4 run
 loaded READ-ONLY through ``d49_readonly``; its file primitives and resume helpers are CALLED, nothing in it is changed):
   * trials: ``g6_runner.validate_trials`` (C4 dry-run checks: hashes, draw rule, scramble, plan spec re-verified,
     compiled plan "scramble o plan = identity" in both cube models, seeds, budget, memory gate) plus the G6 config
-    (seed guard C6, retry budget C7, caps) and "every trial compiled"; any problem refuses the start (exit 2);
+    (seed guard C6, retry budget C7, caps), "every trial compiled" and the skipped-draw rule against the hashed
+    compile summaries and plan specs (``g6_draws``, review R4); any problem refuses the start (exit 2);
   * first start (empty folder): MANIFEST.json (gate G6, trial list with plan-spec and plan SHA-256, config,
     environment, the G4 FROZEN_PATHS the executor depends on, artifacts, SHA-256 of the D49 runner code, per-trial
     budget estimates), linked atomically (one first start only);
@@ -76,6 +77,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
+import g6_draws as GD  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_runner as RN  # noqa: E402
 
@@ -156,8 +158,8 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
     cfg = doc.get("config") or {}
     trials = doc.get("trials") if isinstance(doc.get("trials"), list) else []
     probs += g6_config_problems(cfg, trials)
-    if not isinstance(doc.get("skipped_draws"), list):
-        probs.append("trials file: skipped_draws must be a list (empty if none)")
+    sk_probs, sk_warn = GD.skipped_draw_problems(doc, base)      # review R4: the r + 1 rule against hashed evidence
+    probs += sk_probs
     if doc.get("mode") == "scored" and not G6_FROZEN:
         probs.append("scored mode: no G6 pre-registration is frozen (G6_FROZEN = False)")
     est, blocks = {}, {}
@@ -186,7 +188,7 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
     if probs:
         raise Refusal("G6 trials file problems:\n  " + "\n  ".join(probs))
     doc["plan_hashes"] = dict(sorted({t["plan"]: t["plan_sha256"] for t in trials}.items()))
-    return doc, {"estimates": est, "blocks": blocks, "warnings": v["warnings"], "totals": v.get("totals"),
+    return doc, {"estimates": est, "blocks": blocks, "warnings": v["warnings"] + sk_warn, "totals": v.get("totals"),
                  "base": str(Path(base).resolve())}
 
 
@@ -210,7 +212,8 @@ def manifest_body(doc: dict, info: dict, commit: str, env: dict, arts: dict | No
     return {"gate": "G6", "status": "UNSCORED DRAFT (D49): not a registered G6 run", "runner": RUNNER_NAME,
             "mode": doc["mode"], "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
             "frozen_paths": list(R4.FROZEN_PATHS), "artifacts": arts or {}, "config": doc["config"],
-            "skipped_draws": doc["skipped_draws"], "trials": [manifest_trial(t) for t in doc["trials"]],
+            "skipped_draws": doc["skipped_draws"], "compile_summaries": doc["compile_summaries"],
+            "trials": [manifest_trial(t) for t in doc["trials"]],
             "g6_code_sha256": code, "seed_guard": seed_guard_record(doc["config"]),
             "estimates": {k: info["estimates"][k] for k in sorted(info["estimates"])}}
 
@@ -220,6 +223,8 @@ def resume_problems(manifest: dict, body: dict, head: str, check_git: bool = Tru
     if manifest.get("gate") != "G6":
         probs.append(f"manifest gate {manifest.get('gate')!r} is not G6 (not a G6 run folder)")
     probs += R4.resume_problems(manifest, body, head, check_git)
+    if R4._norm(manifest.get("compile_summaries")) != R4._norm(body["compile_summaries"]):
+        probs.append("compile_summaries differ from the manifest")
     if R4._norm(manifest.get("g6_code_sha256")) != R4._norm(body["g6_code_sha256"]):
         a, b = manifest.get("g6_code_sha256") or {}, body["g6_code_sha256"]
         probs.append(f"D49 runner code differs from the manifest: {sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))}")
