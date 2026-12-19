@@ -6,7 +6,7 @@
 
 ### Learning-Enabled Bimanual Robotic Manipulation for Physically Solving a Rubik's Cube
 
-**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development · No cube solve claimed**
+**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pre-freeze pilot cannot pass, root-cause analysis under way · No cube solve claimed**
 
 <img src="docs/media/g2_two_arm_u_turn.gif" alt="Two simulated xArm7 arms: arm A holds the cube's lower layers, arm B grips the top layer and turns it a quarter turn by contact" width="480">
 
@@ -54,9 +54,9 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | **1 — Cube physics** | Mechanically credible cubie simulation | Verified one-turn and cross-axis consecutive turns driven by external physical torque | **Passed for M7** (2026-11-26), with stated limitations |
 | **2 — Robot integration** | Two xArm7s, grippers, classical controllers | Contact-driven face turn with one arm stabilizing and the other turning | **Passed for M7** (2026-11-28): 128/128 scored trials, with stated limitations |
 | **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
-| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12), causes found and fixes in verification; second and last pilot round planned; pre-registration drafted, not in force; no scored result |
-| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started (two unscored preparatory studies and a draft plan only) |
-| **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started |
+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second and last pilot round running (2026-12-18/20) and already unable to pass (4 of the first 6 tours passed); root-cause analysis and a scope decision follow; pre-registration not in force; no scored result |
+| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored estimator development and a draft pre-registration on development branches) |
+| **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started (offline judging and planning tools on a development branch; no solve run) |
 | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
 
 > Phase completion is evidence-based. A smooth video alone does not prove physical validity or autonomy. The phases may contain independent parallel tasks but cannot bypass prerequisites.
@@ -84,7 +84,7 @@ A valid solve requires robot-actuated grippers to generate the contact forces/to
 - [Decision log](docs/DECISION_LOG.md).
 - [Phase-by-phase plans](phases/PHASE_0_RESEARCH.md).
 
-## Current status (2026-12-13)
+## Current status (2026-12-19)
 
 Everything below is **simulation only**. Nothing here establishes sim-to-real transfer.
 
@@ -161,7 +161,7 @@ G3 checklist.
     wrist-side joint, so the carry spun that joint 360° at up to 7 m/s and flung the cube. About 13 % of compiled
     plans contained such a mismatch.
   - Neither cause is in the cube or contact physics.
-- **Fixes (implemented on development branches; verification runs in progress; not yet proven in a pilot):**
+- **Fixes (merged into main 2026-12-13/18, all verified on development runs before merging):**
   - planner: every arm motion must start where the previous one ended (0.2 rad tolerance), else the plan is rejected;
   - executor: a start check before each carry, carry speed limits, and a new cube-loss check during carries;
   - drop check: a reversed or rising force reading triggers a re-check 0.15 s later instead of a stop (fail-safe
@@ -169,24 +169,46 @@ G3 checklist.
     of 6 recorded drops caught with unchanged delay. Known gap, shared with the old check: a "partial-load" drop in
     which the released cube comes to rest on arm B's open lower finger is not detected; injected-drop tests are
     designed for it;
-  - memory: two diagnostic logs trimmed; a regression run was bit-identical to the earlier runs.
-- **Next:** a second pre-freeze pilot on fresh seeds (28151–28160, up to two more for coverage of the geometry that
-  failed). It is the last of at most two pilot rounds the decision log allows before the pre-registration freeze.
-- The G4 [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft, not frozen or in force.
-  A revision-3 candidate has been drafted after one independent pre-review and one review round (both required
-  changes, now addressed in code on a development branch). Limits so far: only arm A holds for turns and only arm B
-  turns (no turner/stabiliser swap); no replanning.
+  - memory: trace storage preallocated and two diagnostic logs trimmed (about 1.3 GB per tour instead of about
+    2.7 GB); a regression run was bit-identical to the earlier runs.
+- **Second pre-freeze pilot (running since 2026-12-18, negative result kept).** Ten unscored tours on fresh random
+  sequences (seeds 28151–28160), with fresh plans that all passed an independent plan check. The pass rule, fixed
+  before any result existed, is 10 of 10 tours. The owner chose to look at the first six results early (recorded in
+  the decision log before reading; the pilot was not changed and its verdict is taken only after all ten):
+  **4 of 6 passed, so this round cannot pass.**
+  - What held: no false drop alarms, no cube thrown, and every tour that ran to the end had the final cube state the
+    independent oracle expected.
+  - What failed: one tour ran all 32 operations to the correct state, but in one half turn the cube's core rotated
+    2.2° (limit 2.0°) and the turned layer drifted 1.4° (limit 1.0°); another stopped safely at a handoff when arm
+    B's grip-width check rejected the receive. Both failing tours used the "straddle" hold (arm A holding across two
+    layers); the three "c1" tours all passed. Six tours are too few to say more.
+  - Operation failures: 3 of 150 (2.0 %, 95 % interval 0.4–5.7 %), against 5.2 % in the first pilot.
+- **Root-cause analysis (in progress, from records only).** It points to small orientation offsets carried across
+  handoffs and to the grip-width check never having been calibrated for straddle holds. An independent review found
+  that part of the evidence for the first explanation is a statistical artefact and that the type of move predicts
+  the core rotation better; the analysis is being revised, and replays are prepared for after the pilot.
+- **Next:** this was the last pilot round the decision log allows before the pre-registration freeze, so after the
+  tenth tour the owner chooses the scope (for example fix and re-pilot, c1 holds only, or stop G4 and keep the
+  negative result). The G4 [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft, not frozen
+  or in force. Limits so far: only arm A holds for turns and only arm B turns (no turner/stabiliser swap); no
+  replanning.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
-[colour reader prototype](experiments/D27_colour_reader/README.md)); no camera feeds any controller. A
-[G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) is a draft, not approved.
+[colour reader prototype](experiments/D27_colour_reader/README.md)); no camera feeds any controller. On development
+branches (not merged, unscored): a cube-state estimator that answers "unknown" when unsure. It gave no confident wrong
+reading in any test so far, and fusing two camera views read 22 of 22 test states, but under a realistic colour-camera
+noise model it mostly answers "unknown"; that is being worked on. A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
+pre-registration are drafts, not approved.
+
+**Phase 6 — complete solving:** not started. Offline tools exist on a development branch (scramble-to-plan pipeline,
+judging code, attempt registry, reproducibility checks), reviewed independently three times. No solve has run.
 
 **Not yet done:** any scored G4 run, camera-based state (Phase 5), complete solves (Phase 6) and the evaluation
 release (Phase 7). No autonomous cube solve is claimed. A
-[feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) from the first pilot's numbers shows why:
-a complete solve needs about 100 robot operations, and for an 80 % solve rate the per-operation failure rate
-would have to fall about 23-fold from that pilot's 5.2 %.
+[feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) shows why: a complete solve needs about 100 robot
+operations, and for an 80 % solve rate the per-operation failure rate would have to fall about 23-fold from the first
+pilot's 5.2 % (about 9-fold from the 2.0 % seen in the first six tours of the second pilot).
 
 ## License
 
