@@ -361,6 +361,25 @@ experiments/D47_g5_perception/evaluate_step8.py D` (~11 min) / `E` (~2 min, need
 `LP_NUM_THREADS=1 ... render_step8.py`; `python -B experiments/D47_g5_perception/layer_offset_calibration.py`; tests
 `PYTHONPATH=src:tests pytest -q tests/test_perception*.py` (119).
 
+## Step 9 (2026-12-19): development battery, failure analysis, calibration robustness (`evaluate_step9.py`)
+
+**Frozen before any step-9 render** (this commit): `render_step9.py` (state-sampling rule, seed block, conditions,
+budget and stopping rule), `evaluate_step9.py` (analysis: Parts B, F, C), `step9_tools.py` (exact binomial intervals,
+calibration-error model), tests `tests/test_perception_step9.py` (5). Estimator and exposure settings: the step-8 ones,
+unchanged (`STEP9 = evaluate_step8.STEP8`).
+
+- Seed block **34700-34739, registered here as G5 development (D47 step 9)**: state i = `random_scramble(25, 34700 + i)`,
+  nuisance stream `default_rng([47, s, 11])`; condition `i % 4` (clean, light_shade, bright, pose_jitter), orientation
+  `(i // 4) % 4` (4 development orientations), arm-B posture `i % 3`. Development ranges of design §6 only; no camera
+  jitter. Collision check: no token 34700-34739 in any text file < 3 MB of this worktree or the G6 tools worktree
+  (pilot_r2 not opened), no overlap with the D49 seed-audit registry, and on all local branches only hex hashes and one
+  float wall time (34707.2 s).
+- Budget 160 renders, one process, wait while MemAvailable < 5 GB; per state 4 metering frames + one exposed frame per
+  camera with e < 1; a state is started only if ≥ 8 renders remain; the first state that does not fit ends the run
+  (depends on render counts only). Expected about 22 states (step-8 exposure decisions: 3 exposed frames per state in
+  clean light), not 40: the per-observation metering frame costs renders. Dry run: all 39 planned states pass the
+  three-route label check.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
