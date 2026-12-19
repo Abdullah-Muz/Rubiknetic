@@ -28,6 +28,7 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `render_step8.py`, `render_step8.log`, `step8_manifest.json` | Step 8: 30 fresh renders (settings frozen and pushed first in `171f2dd`), per-image SHA-256 |
 | `layer_offset_calibration.py`, `.log`, `results_layer_offset.json` | Step 8: clean-turn end offsets from G2 scored and D10 records vs the 3° layer-offset threshold |
 | `G5_DECISION_BRIEF_DRAFT.md` | Step 8: consolidated, deduplicated G5 decision list (DRAFT) |
+| `render_step9.py`, `render_step9.log`, `step9_manifest.json`, `evaluate_step9.py`, `evaluate_step9_*.log`, `step9_tools.py`, `results_step9.json` | Step 9: development battery (155 renders, 22 states), failure analysis, calibration robustness |
 | `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
@@ -379,6 +380,33 @@ unchanged (`STEP9 = evaluate_step8.STEP8`).
   (depends on render counts only). Expected about 22 states (step-8 exposure decisions: 3 exposed frames per state in
   clean light), not 40: the per-observation metering frame costs renders. Dry run: all 39 planned states pass the
   three-route label check.
+
+**1. Development battery (`FACT` for the counts; DEVELOPMENT, NOT held-out evidence).** Renders (`render_step9.log`,
+`step9_manifest.json`): **155 of 160**, one process, 10.5 GB available at start, no memory pause, median 0.94 s/image,
+peak RSS 1.0 GB, 155 s wall; 22 states (seeds 34700-34721; the stopping rule ended the run at state 22 with 5 renders
+left); 67 exposed frames (the two upper rig cameras and rig az270 in every state, the low camera once). Samples
+`png/step9_*`. Evaluation `evaluate_step9.py BF` (`evaluate_step9_BF.log`, `results_step9.json` "B").
+
+| Condition | n | AE on (full current pipeline): identified [exact 95 % CI] | UNKNOWN | confident-wrong (one-sided 95 % upper) | wrong / read facelets | AE off (fixed exposure): identified [CI] |
+|---|---|---|---|---|---|---|
+| clean | 6 | 6 [0.54, 1.00] | 0 | 0 (0.39) | 0 / 281 | 5 [0.36, 1.00] |
+| light_shade | 6 | 4 [0.22, 0.96] | 2 (ambiguous) | 0 (0.39) | 0 / 271 | 5 [0.36, 1.00] |
+| bright | 5 | 2 [0.05, 0.85] | 3 (2 cap, 1 ambiguous) | 0 (0.45) | 0 / 221 | 0 [0.00, 0.52] |
+| pose_jitter | 5 | 4 [0.28, 0.99] | 1 (cap) | 0 (0.45) | 0 / 223 | 4 [0.28, 0.99] |
+| **not bright** | 17 | **14 [0.57, 0.96]** | 3 | 0 (0.16) | 0 / 775 | 14 [0.57, 0.96] |
+| **all** | 22 | **16 (72.7 %) [0.50, 0.89]** | 6 [0.11, 0.50] | **0 (0.127; per reported state 0.171)** | **0 / 996** (two-sided upper 0.0037) | 14 [0.41, 0.83] |
+
+- Paired AE on vs off (identified): both 13, AE on only 3 (all bright or pose-jitter), AE off only 1 (a light_shade
+  state: AE on ambiguous with 7 unknowns), neither 5. Coverage 0.838 (AE on) vs 0.821 (AE off).
+- UNKNOWN reasons (AE on): `too_many_unknown` 3 (9-11 unknown non-centre facelets), `ambiguous` 3 (6-8 unknown, ≥ 2
+  legal completions). No legality conflict, no centre mismatch, no camera-fault state. One camera flag in 22 x 4 =
+  88 camera images: `alignment_alias` on rig az270 in a pose-jitter state (a false camera fault; see item 3).
+- Estimator time ≈ 17 s per state in this run (three evaluation processes in parallel with the G4 pilot on the
+  machine; the uncontended step-4 figure was 0.17 s without the occlusion mask; not a timing measurement).
+- `INFERENCE`: the first rate estimate of the full current pipeline is 16/22 = 0.73 (exact 95 % CI 0.50-0.89) at
+  single instants, 14/17 (0.57-0.96) without the bright condition; 0 wrong facelets among 996 read and 0
+  confident-wrong states. n = 22 development states from 4 orientations and 3 arm-B postures: the interval is wide
+  and the states are not held out; the bright condition is still the weak cell (2/5).
 
 ## Limitations
 

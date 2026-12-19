@@ -1,0 +1,30 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+B AE_on  all         n 22 id 16 [0.4978, 0.8927] unk  6 cw 0 (1-sided up 0.1273) fw 0/996 cov 0.838 {'too_many_unknown': 3, 'ambiguous': 3}
+B AE_on  not_bright  n 17 id 14 [0.5657, 0.962] unk  3 cw 0 (1-sided up 0.1616) fw 0/775 cov 0.844 {'too_many_unknown': 1, 'ambiguous': 2}
+B AE_on  clean       n  6 id  6 [0.5407, 1.0] unk  0 cw 0 (1-sided up 0.393) fw 0/281 cov 0.867 {}
+B AE_on  light_shade n  6 id  4 [0.2228, 0.9567] unk  2 cw 0 (1-sided up 0.393) fw 0/271 cov 0.836 {'ambiguous': 2}
+B AE_on  bright      n  5 id  2 [0.0527, 0.8534] unk  3 cw 0 (1-sided up 0.4507) fw 0/221 cov 0.819 {'too_many_unknown': 2, 'ambiguous': 1}
+B AE_on  pose_jitter n  5 id  4 [0.2836, 0.9949] unk  1 cw 0 (1-sided up 0.4507) fw 0/223 cov 0.826 {'too_many_unknown': 1}
+B AE_off all         n 22 id 14 [0.4066, 0.828] unk  8 cw 0 (1-sided up 0.1273) fw 0/975 cov 0.821 {'too_many_unknown': 6, 'ambiguous': 2}
+B AE_off not_bright  n 17 id 14 [0.5657, 0.962] unk  3 cw 0 (1-sided up 0.1616) fw 0/784 cov 0.854 {'too_many_unknown': 1, 'ambiguous': 2}
+B AE_off clean       n  6 id  5 [0.3588, 0.9958] unk  1 cw 0 (1-sided up 0.393) fw 0/277 cov 0.855 {'ambiguous': 1}
+B AE_off light_shade n  6 id  5 [0.3588, 0.9958] unk  1 cw 0 (1-sided up 0.393) fw 0/277 cov 0.855 {'ambiguous': 1}
+B AE_off bright      n  5 id  0 [0.0, 0.5218] unk  5 cw 0 (1-sided up 0.4507) fw 0/191 cov 0.707 {'too_many_unknown': 5}
+B AE_off pose_jitter n  5 id  4 [0.2836, 0.9949] unk  1 cw 0 (1-sided up 0.4507) fw 0/230 cov 0.852 {'too_many_unknown': 1}
+B paired identified: {'both': 13, 'AE_on_only': 3, 'AE_off_only': 1, 'neither': 5}
+F B02_34702_bright_O0_nominal_B_mid completion cap too_many_unknown (11) {'ring / uniformity gate (unmasked occluder or fingertip edge)': 3, 'other_class (dim white / non-sticker colour)': 3, 'no view (geometry: back-facing / out of frame)': 2, 'occlusion (FK robot mask)': 3} {}
+F B03_34703_pose_jitter_O0_nominal_B_grasp_open completion cap too_many_unknown (9) {'ring / uniformity gate (unmasked occluder or fingertip edge)': 2, 'no view (geometry: back-facing / out of frame)': 2, 'occlusion (FK robot mask)': 5} {'rig_az270_el15': 'alignment_alias'}
+F B09_34709_light_shade_O2_Ry180_B_grasp_open ambiguity (>= 2 legal completions within the cap) ambiguous (>=2 legal completions, 8 unknown) {'occlusion (FK robot mask)': 3, 'ring / uniformity gate (unmasked occluder or fingertip edge)': 2, 'other_class (dim white / non-sticker colour)': 1, 'no view (geometry: back-facing / out of frame)': 2} {}
+F B13_34713_light_shade_O3_Rx90_B_away ambiguity (>= 2 legal completions within the cap) ambiguous (>=2 legal completions, 7 unknown) {'no view (geometry: back-facing / out of frame)': 2, 'other_class (dim white / non-sticker colour)': 2, 'occlusion (FK robot mask)': 3} {}
+F B14_34714_bright_O3_Rx90_B_mid ambiguity (>= 2 legal completions within the cap) ambiguous (>=2 legal completions, 6 unknown) {'no view (geometry: back-facing / out of frame)': 2, 'ring / uniformity gate (unmasked occluder or fingertip edge)': 1, 'occlusion (FK robot mask)': 3} {}
+F B18_34718_bright_O0_nominal_B_grasp_open completion cap too_many_unknown (9) {'ring / uniformity gate (unmasked occluder or fingertip edge)': 3, 'other_class (dim white / non-sticker colour)': 1, 'no view (geometry: back-facing / out of frame)': 2, 'occlusion (FK robot mask)': 3} {}
+F N2_B_away_bright completion cap too_many_unknown (9) {'occlusion (FK robot mask)': 3, 'other_class (dim white / non-sticker colour)': 2, 'no view (geometry: back-facing / out of frame)': 2, 'ring / uniformity gate (unmasked occluder or fingertip edge)': 2} {}
+F categories: {'completion cap': 4, 'ambiguity (>= 2 legal completions within the cap)': 3}
+F facelet causes: {'ring / uniformity gate (unmasked occluder or fingertip edge)': 13, 'other_class (dim white / non-sticker colour)': 9, 'no view (geometry: back-facing / out of frame)': 14, 'occlusion (FK robot mask)': 23}
+F what-if cap10                id 17/22 cw 0 fw 0
+F what-if cap12                id 17/22 cw 0 fw 0
+F what-if keep_faulted_cameras id 16/22 cw 0 fw 0
+F fusion proxy: mean fused identified fraction 1.0 over single-instant UNKNOWN states 1.0

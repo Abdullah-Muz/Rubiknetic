@@ -1,0 +1,53 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+B 0 34700 O0_nominal B_grasp_open clean {'rig_az60_': 0.5096, 'rig_az270': 0.7227, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 7
+B 1 34701 O0_nominal B_away light_shade {'rig_az60_': 0.4278, 'rig_az270': 1.0, 'rig_az240': 0.3388, 'low_az30_': 0.9132} renders 14
+B 2 34702 O0_nominal B_mid bright {'rig_az60_': 0.3592, 'rig_az270': 0.5402, 'rig_az240': 0.3015, 'low_az30_': 1.0} renders 21
+B 3 34703 O0_nominal B_grasp_open pose_jitter {'rig_az60_': 0.4808, 'rig_az270': 0.5096, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 28
+B 4 34704 O1_Ry90 B_away clean {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.3808, 'low_az30_': 1.0} renders 35
+B 5 34705 O1_Ry90 B_mid light_shade {'rig_az60_': 0.5727, 'rig_az270': 1.0, 'rig_az240': 0.5096, 'low_az30_': 1.0} renders 41
+B 6 34706 O1_Ry90 B_grasp_open bright {'rig_az60_': 0.3388, 'rig_az270': 0.5727, 'rig_az240': 0.2845, 'low_az30_': 0.7663} renders 49
+B 7 34707 O1_Ry90 B_away pose_jitter {'rig_az60_': 0.5096, 'rig_az270': 0.7663, 'rig_az240': 0.3808, 'low_az30_': 1.0} renders 56
+B 8 34708 O2_Ry180 B_mid clean {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.3808, 'low_az30_': 1.0} renders 63
+B 9 34709 O2_Ry180 B_grasp_open light_shade {'rig_az60_': 0.4808, 'rig_az270': 0.5727, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 70
+B 10 34710 O2_Ry180 B_away bright {'rig_az60_': 0.3808, 'rig_az270': 0.5727, 'rig_az240': 0.3015, 'low_az30_': 1.0} renders 77
+B 11 34711 O2_Ry180 B_mid pose_jitter {'rig_az60_': 0.5096, 'rig_az270': 0.7227, 'rig_az240': 0.3808, 'low_az30_': 1.0} renders 84
+B 12 34712 O3_Rx90 B_grasp_open clean {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 91
+B 13 34713 O3_Rx90 B_away light_shade {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.3592, 'low_az30_': 1.0} renders 98
+B 14 34714 O3_Rx90 B_mid bright {'rig_az60_': 0.3196, 'rig_az270': 0.7227, 'rig_az240': 0.2532, 'low_az30_': 1.0} renders 105
+B 15 34715 O3_Rx90 B_grasp_open pose_jitter {'rig_az60_': 0.5096, 'rig_az270': 0.7227, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 112
+B 16 34716 O0_nominal B_away clean {'rig_az60_': 0.4808, 'rig_az270': 0.5402, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 119
+B 17 34717 O0_nominal B_mid light_shade {'rig_az60_': 0.5096, 'rig_az270': 0.5096, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 126
+B 18 34718 O0_nominal B_grasp_open bright {'rig_az60_': 0.3808, 'rig_az270': 0.7227, 'rig_az240': 0.2845, 'low_az30_': 0.7663} renders 134
+B 19 34719 O0_nominal B_away pose_jitter {'rig_az60_': 0.5096, 'rig_az270': 0.7227, 'rig_az240': 0.3808, 'low_az30_': 1.0} renders 141
+B 20 34720 O1_Ry90 B_mid clean {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.4036, 'low_az30_': 1.0} renders 148
+B 21 34721 O1_Ry90 B_grasp_open light_shade {'rig_az60_': 0.5727, 'rig_az270': 0.7227, 'rig_az240': 0.4808, 'low_az30_': 1.0} renders 155
+stopping rule: state 22 (seed 34722) not started, 5 renders left < 8
+{
+ "status": "UNSCORED DEVELOPMENT renders (D47 step 9 battery; not held-out evidence)",
+ "seed_block": [
+  34700,
+  34739
+ ],
+ "n_states_rendered": 22,
+ "stop": "stopping rule: state 22 (seed 34722) not started, 5 renders left < 8",
+ "n_renders": 155,
+ "max_renders": 160,
+ "image_size": [
+  640,
+  480
+ ],
+ "mujoco_version": "4.0.1",
+ "renderer": "mujoco.Renderer offscreen, MUJOCO_GL=egl",
+ "LP_NUM_THREADS": "1",
+ "mem_available_gb_at_start": 10.45,
+ "memory_pauses": [],
+ "material_emission_max": 0.0,
+ "render_s_median": 0.9377779710048344,
+ "render_s_max": 1.4249856950191315,
+ "rss_mb_max": 1007.6953125,
+ "wall_s": 154.618605502008,
+ "images_sha256_all": "66906a96267cf3fc0b69410eb6d0cda7c1262bdb87862c7dbc26114f75650a2f"
+}

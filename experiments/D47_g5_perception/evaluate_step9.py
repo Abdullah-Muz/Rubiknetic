@@ -28,7 +28,8 @@ Part C (calibration robustness; synthetic, no render): the calibration handed to
   the projected sticker centres (mean = absorbed by the +-7 px alignment; residual after removing the mean).
 
 Run (WSL, worktree root): OMP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src python -B \\
-    experiments/D47_g5_perception/evaluate_step9.py B|F|C|BFC
+    experiments/D47_g5_perception/evaluate_step9.py B|F|C|BFC [k/n]   (k/n: run every n-th Part C config from k;
+    writes results_step9_Ckofn.json; merge with merge_c)
 """
 from __future__ import annotations
 
@@ -404,7 +405,7 @@ def calib_configs(rng) -> list[tuple[str, str, object]]:
     return cf
 
 
-def part_c(on, est_on, res):
+def part_c(on, est_on, res, shard=(0, 1)):
     base = [per_state(c, e) for c, e in zip(on, est_on)]
     base_state = [e.state for e in est_on]
     configs = calib_configs(None)
@@ -413,6 +414,8 @@ def part_c(on, est_on, res):
            "baseline": tally_ci(base), "configs": {}}
     t0 = time.perf_counter()
     for ki, (name, fam, fn) in enumerate(configs):
+        if ki % shard[1] != shard[0]:            # execution sharding only; config list and rng keys unchanged
+            continue
         per, faults, disp, changed = [], Counter(), [], 0
         for si, c in enumerate(on):
             r = np.random.default_rng([47, 9, si, ki])
@@ -444,11 +447,24 @@ def part_c(on, est_on, res):
     res["C"] = out
 
 
+def merge_c(n: int) -> None:
+    """Merge the Part C shard files into results_step9.json (configs in the frozen order)."""
+    res = json.loads(OUT.read_text())
+    shards = [json.loads((HERE / f"results_step9_C{k}of{n}.json").read_text())["C"] for k in range(n)]
+    order = [name for name, _, _ in calib_configs(None)]
+    allc = {k: v for s in shards for k, v in s["configs"].items()}
+    res["C"] = {"note": shards[0]["note"], "baseline": shards[0]["baseline"],
+                "configs": {k: allc[k] for k in order if k in allc}}
+    OUT.write_text(json.dumps(res, indent=1, default=str))
+
+
 # ------------------------------------------------------------------------------------------------ main
 def main() -> None:
     which = sys.argv[1] if len(sys.argv) > 1 else "B"
+    shard = tuple(int(x) for x in sys.argv[2].split("/")) if len(sys.argv) > 2 else (0, 1)
+    out_path = OUT if shard == (0, 1) else HERE / f"results_step9_C{shard[0]}of{shard[1]}.json"
     t0 = time.perf_counter()
-    res = json.loads(OUT.read_text()) if OUT.exists() else {}
+    res = json.loads(out_path.read_text()) if out_path.exists() else {}
     res["status"] = "UNSCORED DEVELOPMENT CHECK (D47 step 9); development seed block 34700-34739; not held-out"
     res["settings"] = {"estimator": "evaluate_step8.STEP8 (= evaluate_step7.STEP7)", "exposure": AE9.__dict__,
                        "gain_low": GAIN_LOW, "completion_cap": CAP}
@@ -461,10 +477,13 @@ def main() -> None:
     if "F" in which:
         part_f(on, est_on, step8_unknown_extra(fk, design, model, fixed), res)
     if "C" in which:
-        part_c(on, est_on, res)
+        part_c(on, est_on, res, shard)
     res[f"wall_s_last_run_{which}"] = round(time.perf_counter() - t0, 1)
-    OUT.write_text(json.dumps(res, indent=1, default=str))
+    out_path.write_text(json.dumps(res, indent=1, default=str))
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == "merge_c":
+        merge_c(int(sys.argv[2]))
+    else:
+        main()
