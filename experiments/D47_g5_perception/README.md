@@ -744,6 +744,93 @@ Decision brief §E3 (E3-1..E3-4 from step 10, new E3-5 runtime pose source, E3-6
 recorded-tour re-rendering as an S3 element); pre-registration draft v0 "v0.1 notes" (change log only, v0 text
 unchanged).
 
+## Step 12 (2026-12-19): camera sensor noise on the existing renders, S2 budget (UNSCORED)
+
+### Item 1: sensor model (PH-1) and the full pipeline under noise (`evaluate_noise.py`, rule N0-N6)
+
+Order (`FACT`, git): sensor model, rule N0-N6, harness and 9 tests committed and pushed in `da8da56` **before** any
+noisy evaluation (one disclosed exception, rule N6: a timing probe with plain Gaussian σ = 2 DN on one state). No
+render, no physics step, no setting changed; the robot model is built in memory for FK only (as in every earlier
+evaluation script); the real-pose part loads the recorded `model.mjb`.
+
+**Model (`sensor_noise.py`; simulator side, the estimator never imports it).** EMVA 1288 linear camera model
+(`FACT`, Release 4.0 Linear, 16 June 2021, eqs. 5, 13, 14, 66-68, read at
+https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf on 2026-12-19): rendered DN -> mean electrons
+(255 DN = full scale) -> Poisson shot noise -> + read noise σ_d -> fixed-pattern DSNU / PRNU per camera -> well clip ->
+x K -> white balance -> optional Bayer RGGB + bilinear demosaic -> + uncorrected dark offset -> round, clip to 8 bit
+(no JPEG). A shorter auto-exposure gives proportionally fewer DN, hence fewer electrons and relatively more shot noise.
+Parameters (sources read 2026-12-19; URLs in `sensor_noise.SOURCES`):
+
+| Level | Full scale (e-) | σ_d (e-) | PRNU / DSNU | Gain | Colour | Offset / blur | Source / status |
+|---|---|---|---|---|---|---|---|
+| low | 11,085 | 2.16 | 0.69 % / 0.34 e- | 0 dB | 3 independent channels, equal QE | 0 / none | FLIR BFS-U3-50S5 mono (IMX264) EMVA page; Matrix Vision BVS CA-BN4-0246ZC EMVA data sheet (IMX530) |
+| nominal | 9,503 | 2.20 | 0.74 % / 0.36 e- | 0 dB | **Bayer RGGB + bilinear demosaic**, QE R/G/B 0.769 / 1 / 0.821 + white balance | 1 DN / σ 0.5 px | same data sheets + FLIR BFS-U3-50S5 colour QE (45.52 / 59.20 / 48.62 %); offset and blur `ASSUMPTION` |
+| pessimistic | 9,503 / 4 | 2.20 | 1.48 % / 0.36 e- | +12 dB | as nominal | 3 DN / σ 1.0 px | gain, doubled PRNU, offset, blur `ASSUMPTION` |
+| stress (diagnostic) | 9,503 / 16 | 2.20 | 1.48 % / 0.36 e- | +24 dB | as nominal | 3 DN / σ 1.5 px | `ASSUMPTION`, no pass line |
+
+`ASSUMPTION`s A-N1..A-N7 (`sensor_noise.ASSUMPTIONS`): one output pixel = one photosite (no binning; conservative);
+render linear in irradiance; clipped render pixels stay clipped; no dark current; read noise in e- unchanged with
+gain; offset / blur / doubled PRNU are judgement values. Corroboration: FLIR BFS-U3-122S6 (IMX304) 2.23-2.28 e-,
+10,917-10,951 e-.
+
+**Results (`DEV`; existing development images; 3 noise seeds per level, pooled n = states x seeds: noise
+realisations of the same states, not independent states; exact 95 % intervals; `results_noise.json`):**
+
+| Cell (states) | none | low | nominal | pessimistic | stress | confident-wrong (every level) |
+|---|---|---|---|---|---|---|
+| AE single view, step 9 + step 8 (26) | 19/26 [0.52, 0.88] | 57/78 [0.62, 0.83] | **0/78** [0, 0.046] | 0/78 | 0/78 | **0** (one-sided upper 0.038 per level) |
+| step-10 view 2, lagged exposure (22) | 18/22 | 54/66 | 0/66 | 0/66 | 0/66 | 0 |
+| **fused, step 10 (22)** | 22/22 [0.85, 1] | 66/66 [0.95, 1] | **35/66** [0.40, 0.65] (seeds 11, 11, 13) | 0/66 | 0/66 | **0** (upper 0.044) |
+| fixed exposure: tuned, 5A, 6F, 7F (33) | 23/33 [0.51, 0.84] | 69/99 [0.60, 0.79] | 0/99 [0, 0.037] | 0/99 | 0/99 | 0 (upper 0.030) |
+| bumped camera 5C, 6G (6) | 1/6 | 3/18 | 0/18 | 0/18 | 0/18 | 0 |
+| negative controls N1-N3 (66 per seed) | 0 KNOWN | 0 KNOWN (198) | 0 KNOWN (198) | 0 KNOWN (198) | 0 KNOWN (198) | 0 (upper 0.015) |
+| real-pose handoff: view 1 / view 2 / fused | id / UNK / id | 3/3 / 0/3 / 3/3 | 0/3 / 0/3 / 0/3 (`reorient_unverified`) | 0 | 0 | 0 |
+| wrong facelets / read facelets (every truth-bearing read, 2,418 estimates in total) | 0 / 3,937 | 0 / 11,785 | **2 / 8,022** (tuned s6, seeds 0 and 1, 1 of 28 each; both states UNKNOWN) | 0 / 5,336 | 1 / 2,802 (UNKNOWN state) | |
+| misaligned layers 5B, 7M (8): KNOWN of a non-lattice cube | 1 (5° layer, flagged by the layer test) | 3 (all flagged) | 0 | 0 | 0 | |
+| layer test: true layer flagged / false flags on 13 negatives | 8/8 / 0 | 24/24 / 0 | 19/24 / 0 | 18/24 / 0 | 18/24 / 0 | no KNOWN-and-unflagged case |
+
+- **Safety claim S-N (rule N5): HOLDS.** 0 confident-wrong states at low, nominal and pessimistic (and stress) in
+  every seed and every set, including fused, N1-N3 and bumped cameras; 3 confident wrong facelets in total, all in
+  states the estimator reported UNKNOWN.
+- **Degradation: severe from nominal upward.** The low level reproduces the noiseless outcome state for state (paired
+  lost 0, gained 0 in every set). At nominal no single view is identified in any set; fusion keeps 35/66. The cause
+  is identifiability, not misreading: the UNKNOWN reason is `too_many_unknown` in 66/66 battery reads (unread
+  "unseen" facelets per battery read 3.1 none -> 14.9 nominal -> 20.7 pessimistic), plus camera faults on unperturbed
+  cameras (nominal: 17 `alignment_alias` + 5 `poor_alignment` in 264 battery camera images; none at low or noiseless):
+  the step-10 A1 criterion (0 false faults at exact calibration) does not hold under nominal noise.
+- Auto-exposure under noise: decisions mostly unchanged (battery, nominal: 199 reduce as rendered, 59 keep, 4
+  flip_reduce, 2 flip_keep); among unchanged "reduce" decisions the relative change of e has median 0 at low and nominal (max 0.26 low, 0.53 nominal; the rendered e_r is read, rule N3).
+
+**Diagnostic RCA (`noise_rca.py`, written after seeing the results, so post hoc; 22 battery states, seed 0,
+nominal keys; `results_noise_rca.json`):**
+
+| Variant (one component changed from nominal) | identified | sticker gate codes (front, in frame, unoccluded): ok / nonuniform / ring |
+|---|---|---|
+| nominal | 0/22 | 1,031 / 436 / 161 |
+| no Bayer | 7/22 | 1,393 / 119 / 116 |
+| no blur | 0/22 | 1,087 / 400 / 141 |
+| no offset | 0/22 | 1,038 / 442 / 148 |
+| temporal noise only (shot + read at nominal well, no Bayer / blur / offset / pattern / QE) | **15/22** | 1,520 / 10 / 98 |
+| optics only (Bayer + blur + offset, no temporal noise) | **0/22** | 1,049 / 410 / 169 |
+| low | 16/22 | 1,519 / 10 / 99 |
+
+- `INFERENCE`: photon shot and read noise of a 9.5-11 ke- sensor cost almost nothing (15/22 vs 16/22). The
+  dominant loss is the **colour-filter mosaic with bilinear demosaicking**: even without temporal noise it makes the
+  estimator's patch-uniformity gate (`max_chroma_mad` 0.04, tuned on full-RGB noiseless renders) reject ≈ 25 % of
+  readable stickers (nonuniform 10 -> 410) and pushes the ring gate up; removing the mosaic alone recovers 7/22, the
+  rest (blur, offset, PRNU, white-balance gain) is not separated further here. The gates' thresholds are not
+  noise-aware.
+- Limits: development states and images only (not held out); the sensor parameters are generic data-sheet values,
+  not the rig's camera; Bayer at the output resolution (no binning) is conservative; bilinear demosaicking is the
+  simplest ISP (cameras often use better ones); lagged view-2 exposure keeps the rendered frames (flips in view 1
+  counted, not re-rendered); compute: A 96 min, R 16 min, X 87 min, RCA 24 min (one process at a time after the
+  first 8 minutes; peak RSS 1.56-1.73 GB per process, above the 1.5 GB guidance that arrived while A was running).
+
+### Item 2: S2 budget
+
+`S2_BUDGET.md`: ≈ 2,100 renders and ≈ 470 estimates, ≈ 2.2-2.4 h at one process for S2 (100 non-bright + 30 bright +
+20 bumps + paired fused cell metered + one real-pose tour); estimation dominates (FK occlusion test).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

@@ -1,0 +1,22 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('none', 0) ['identified', 'unknown', 'identified']
+R real ('low', 0) ['identified', 'unknown', 'identified']
+R real ('low', 1) ['identified', 'unknown', 'identified']
+R real ('low', 2) ['identified', 'unknown', 'identified']
+R real ('nominal', 0) ['unknown', 'unknown', 'unknown']
+R real ('nominal', 1) ['unknown', 'unknown', 'unknown']
+R real ('nominal', 2) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 0) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 1) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 2) ['unknown', 'unknown', 'unknown']
+R real ('stress', 0) ['unknown', 'unknown', 'unknown']
+R real ('stress', 1) ['unknown', 'unknown', 'unknown']
+R real ('stress', 2) ['unknown', 'unknown', 'unknown']
+done R 941.8 s

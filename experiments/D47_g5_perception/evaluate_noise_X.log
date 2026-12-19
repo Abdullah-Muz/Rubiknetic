@@ -1,0 +1,52 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 4 identified of 13
+X tuned_step2 s1_clean 4 identified of 13
+X tuned_step2 s2_clean 4 identified of 13
+X tuned_step2 s3_clean 4 identified of 13
+X tuned_step2 s4_pose_jitter 4 identified of 13
+X tuned_step2 s5_pose_jitter 4 identified of 13
+X tuned_step2 s6_light_shade 4 identified of 13
+X tuned_step2 s7_light_shade 4 identified of 13
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 13
+X tuned_step2 s9_all_plus_cam_jitter 4 identified of 13
+X step5_A A0_pose_jitter 4 identified of 13
+X step5_A A1_pose_jitter 4 identified of 13
+X step5_A A2_pose_jitter 4 identified of 13
+X step5_A A3_light_shade 4 identified of 13
+X step5_A A4_light_shade 4 identified of 13
+X step5_A A5_all_plus_cam_jitter 0 identified of 13
+X step5_A A6_all_plus_cam_jitter 0 identified of 13
+X step5_A A7_all_plus_cam_jitter 0 identified of 13
+X step5_A A8_pose_jitter 4 identified of 13
+X step5_A A9_light_shade 4 identified of 13
+X fresh_F F0_B_mid_pose_jitter 4 identified of 13
+X fresh_F F1_B_away_bright 0 identified of 13
+X fresh_F F2_B_grasp_open_light_shade 4 identified of 13
+X fresh_F F3_B_mid_bright 0 identified of 13
+X fresh_F F4_B_grasp_open_pose_jitter 4 identified of 13
+X fresh_F F5_B_away_light_shade 4 identified of 13
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 13
+X fresh_F F7_B_grasp_open_pose_jitter 4 identified of 13
+X step7_F F0_B_grasp_open_bright 0 identified of 13
+X step7_F F1_B_mid_bright 0 identified of 13
+X step7_F F2_B_away_bright 0 identified of 13
+X step7_F F3_B_grasp_open_light_shade 4 identified of 13
+X step7_F F4_B_mid_pose_jitter 4 identified of 13
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 13
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 13
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 4 identified of 13
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 13
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 13
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 13
+X step5_B B0_+x_5.0deg 0 identified of 13
+X step5_B B1_+x_10.0deg 0 identified of 13
+X step5_B B2_+x_20.0deg 0 identified of 13
+X step5_B B3_+x_45.0deg 0 identified of 13
+X step5_B B4_+z_10.0deg 0 identified of 13
+X step5_B B5_+z_20.0deg 0 identified of 13
+X step7_M M0_+x_5.0deg 0 identified of 13
+X step7_M M1_+z_-5.0deg 0 identified of 13
+done X 5205.7 s

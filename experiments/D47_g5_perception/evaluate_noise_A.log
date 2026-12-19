@@ -1,0 +1,27 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 299 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 584 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 873 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 1157 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 1415 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 1604 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 1942 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 2260 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 2455 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 2733 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 2958 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 3270 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 3457 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 3674 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 3940 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 4230 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 4427 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 4639 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 4913 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 5300 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 5530 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 5772 s
+done A 5782.6 s

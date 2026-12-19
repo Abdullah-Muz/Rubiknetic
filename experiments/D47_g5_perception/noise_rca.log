@@ -1,0 +1,11 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+nominal {'unknown': 22} {'ok': 1031, 'ring': 161, 'nonuniform': 436}
+no_bayer {'identified': 7, 'unknown': 15} {'ok': 1393, 'nonuniform': 119, 'ring': 116}
+no_blur {'unknown': 22} {'ok': 1087, 'ring': 141, 'nonuniform': 400}
+no_offset {'unknown': 22} {'ok': 1038, 'ring': 148, 'nonuniform': 442}
+temporal_only {'identified': 15, 'unknown': 7} {'ok': 1520, 'ring': 98, 'nonuniform': 10}
+optics_only {'unknown': 22} {'ok': 1049, 'ring': 169, 'nonuniform': 410}
+low {'identified': 16, 'unknown': 6} {'ok': 1519, 'ring': 99, 'nonuniform': 10}

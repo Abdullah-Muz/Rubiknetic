@@ -1,0 +1,32 @@
+AE_single_view (step9+step8)/none             n   26 id   19 [0.5221, 0.8843] unk    7 cw 0 (up 0.1088) fw 0/1180
+AE_single_view (step9+step8)/low              n   78 id   57 [0.6184, 0.825] unk   21 cw 0 (up 0.0377) fw 0/3533
+AE_single_view (step9+step8)/nominal          n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 0/2526
+AE_single_view (step9+step8)/pessimistic      n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 0/1682
+AE_single_view (step9+step8)/stress           n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 0/815
+fused (step10)/none                           n   22 id   22 [0.8456, 1.0] unk    0 cw 0 (up 0.1273) fw None/None
+fused (step10)/low                            n   66 id   66 [0.9456, 1.0] unk    0 cw 0 (up 0.0444) fw None/None
+fused (step10)/nominal                        n   66 id   35 [0.4034, 0.6544] unk   31 cw 0 (up 0.0444) fw None/None
+fused (step10)/pessimistic                    n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fused (step10)/stress                         n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fixed_exposure (tuned, 5A, 6F, 7F)/none       n   33 id   23 [0.5129, 0.8441] unk   10 cw 0 (up 0.0868) fw 0/1429
+fixed_exposure (tuned, 5A, 6F, 7F)/low        n   99 id   69 [0.5965, 0.7853] unk   30 cw 0 (up 0.0298) fw 0/4284
+fixed_exposure (tuned, 5A, 6F, 7F)/nominal    n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 2/2842
+fixed_exposure (tuned, 5A, 6F, 7F)/pessimistic n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 0/1907
+fixed_exposure (tuned, 5A, 6F, 7F)/stress     n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 1/1014
+bumped_camera (5C, 6G)/none                   n    6 id    1 [0.0042, 0.6412] unk    5 cw 0 (up 0.393) fw 0/222
+bumped_camera (5C, 6G)/low                    n   18 id    3 [0.0358, 0.4142] unk   15 cw 0 (up 0.1533) fw 0/659
+bumped_camera (5C, 6G)/nominal                n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/369
+bumped_camera (5C, 6G)/pessimistic            n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/205
+bumped_camera (5C, 6G)/stress                 n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/123
+controls N1-N3/none                           n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+controls N1-N3/low                            n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/nominal                        n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/pessimistic                    n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/stress                         n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+real_pose (views + fused)/none                n    3 id    2 [0.0943, 0.9916] unk    1 cw 0 (up 0.6316) fw 0/91
+real_pose (views + fused)/low                 n    9 id    6 [0.2993, 0.9251] unk    3 cw 0 (up 0.2831) fw 0/269
+real_pose (views + fused)/nominal             n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/199
+real_pose (views + fused)/pessimistic         n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/197
+real_pose (views + fused)/stress              n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/146
+layer {"none": {"positives": 8, "true_layer_flagged": 8, "positives_known_and_not_flagged": [], "negatives": 13, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 1, "B1_+x_10.0deg": 1, "B2_+x_20.0deg": 1, "B3_+x_45.0deg": 1, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 1, "M0_+x_5.0deg": 1, "M1_+z_-5.0deg": 1}}, "low": {"positives": 24, "true_layer_flagged": 24, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 3, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 3}}, "nominal": {"positives": 24, "true_layer_flagged": 19, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 1}}, "pessimistic": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 0}}, "stress": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 2}}}
+confident-wrong by level {'none': 0, 'low': 0, 'nominal': 0, 'pessimistic': 0, 'stress': 0} S-N holds True
