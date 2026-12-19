@@ -10,12 +10,16 @@ import json
 import pytest
 
 import d49_readonly as RO
+import g4_reason_mode as GRM
 import g6_reasons as M
 import g6_verdict as V
 
 D10 = RO.REPO / "experiments" / "E9_scored_g4" / "pilot_d10" / "run" / "results" / "D10"
 TIDS = ("s28145", "s28146", "s28147", "s28148", "s28149", "s28150")
 EXPECT = json.loads((RO.HERE / "results" / "d10_g6_reason_expectations.json").read_text(encoding="utf-8"))
+# the G4-table (secondary) reason depends on which G4 Appendix A mapping the criteria.py in use implements (P-202 (2),
+# applied at the G4 freeze): explicit expected values for each in g4_reason_mode; every other value is the same in both
+MODE = GRM.in_use()
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +40,8 @@ def test_d10_derived_reason_equals_the_committed_expectation(derived, tid):
         assert d["reason"] is None and d["rule"] is None
         return
     assert (d["reason"], d["sub_label"], d["op"], d["secondary_g4_table"]) == (
-        e["reason"], e["sub_label"], e["op"], e["secondary_g4_table"]), (tid, d)
+        e["reason"], e["sub_label"], e["op"], GRM.D10_G4_REASON[MODE][tid]), (tid, MODE, d)
+    assert e["secondary_g4_table"] == GRM.D10_G4_REASON[GRM.PRE][tid]     # the committed file = the PRE expectation
     # Naming only (recorded, not hidden; the expectation file is unchanged since 4cb22ed): the expectations name the
     # rule family ("M6") where the code names the sub-rule ("M6a"), and the plan op ("b_receive") where the per-op
     # attribution names the handoff direction ("a_to_b" = g6_verdict.OP_KIND["b_receive"]).
@@ -46,7 +51,8 @@ def test_d10_derived_reason_equals_the_committed_expectation(derived, tid):
 def test_d10_summary_and_the_g4_table_finding(derived):
     assert M.summary(derived) == {
         "HANDOFF_FAILURE / a7d_drop": 2, "HANDOFF_FAILURE / carry_drop": 1, "ROBOT_COLLISION / 5.3 contacts": 1}
-    assert {derived[t]["secondary_g4_table"] for t in TIDS[2:]} == {"OTHER"}       # the finding: all stops OTHER
+    # the finding (PRE): all stops OTHER; under the P-202 (2) mapping the G4 lane's proposal section 4 values
+    assert {t: derived[t]["secondary_g4_table"] for t in TIDS} == GRM.D10_G4_REASON[MODE], MODE
     assert "ROBOT_COLLISION" in derived["s28149"]["also"]                          # arm_arm contact in the same carry
 
 
@@ -71,7 +77,7 @@ def _with_stop(rec, reason):
 def test_stop_rule_labels(adapted, reason, rule, label, sub):
     d = M.g6_reason(_with_stop(adapted["s28148"], reason))       # stop at op 10, the first failed op
     assert (d["rule"], d["reason"], d["sub_label"], d["op"]) == (rule, label, sub, 10)
-    assert d["secondary_g4_table"] == "OTHER"
+    assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[MODE], MODE
 
 
 @pytest.mark.parametrize("change, rule, label", [
@@ -96,10 +102,13 @@ def test_tour_level_only_failure_uses_the_g4_table(adapted):
 
 def test_rule_table_citations_point_at_the_named_tokens():
     """Every rule cites the field's source by file:line (line 0 = anywhere in that file); the cited line must still
-    contain the named token (read-only static check; catches a stale citation)."""
+    contain the named token (read-only static check; catches a stale citation). criteria.py lines are the PRE file's;
+    under the P-202 (2) mapping they are translated by the explicit g4_reason_mode table (checked on the patched copy)."""
     for rid, _cond, _reason, _sub, _fields, sources in M.RULES:
         assert sources, rid
         for f, line, token in sources:
+            if f == M.CRITERIA:
+                line = GRM.criteria_line(line, MODE)
             text = (RO.REPO / f).read_text(encoding="utf-8").splitlines()
             hay = "\n".join(text) if line == 0 else text[line - 1]
             assert token in hay, (rid, f, line, token)

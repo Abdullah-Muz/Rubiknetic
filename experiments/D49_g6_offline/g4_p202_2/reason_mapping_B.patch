@@ -1,0 +1,109 @@
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index 55891ce..129d984 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -2029,7 +2029,10 @@ P-187 #8 a); within a section, in the order the criteria appear in §5.x (open-d
+ `8cf86da` `criteria.failure_reason` returned the first table row that fully matched any failing criterion id (table
+ order, Appendix Z item 9); at PF `27a0f2d` (`b304ab6`) it takes the first failing criterion id
+ (`first_failing_criterion`) and maps it by the first row whose regex fully matches it, which is the decided rule. The
+-rows of this table are `criteria.FAILURE_REASON_TABLE` (`b304ab6`).
++rows of this table are `criteria.FAILURE_REASON_TABLE` (`b304ab6`). Within a section the code took the first id in the
++record's failure list until `criteria.CRITERION_ORDER` (the §5.x text order, as `tools/verify_g4.py`) made it follow
++the order stated here (`docs/G4_REASON_MAPPING_PROPOSAL.md` part B); a failure list holding an id not named in §5.x
++(another gate's addition) keeps the list order within its sections.
+ 
+ ## Appendix Y. Change map (application aid; delete when applying)
+ Status: **APPLIED** (text in place, no `OPEN` or `PILOT` marker; it may carry a `FILL` or `RESULT` marker),
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index 6635ceb..e91a891 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -256,6 +256,24 @@ FAILURE_REASON_TABLE = [
+ ]
+ FAILURE_REASON_SECTIONS = ("5.1", "5.2", "5.3", "5.4", "5.5", "8")   # FRP Q2: "first failing criterion id in the order
+                                                                       # 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8"
++# Within a section (P-188 F-order a; Appendix A: "in the order the criteria appear in §5.x"): criterion ids in the order
++# of the §5.x text, as tools/verify_g4.py CRITERIA_ORDER (G4_REASON_MAPPING_PROPOSAL B; before it, the record's
++# failure-list order decided within a section). Ids of equal rank keep their list order; if any failing id is not in
++# the list (another gate's id, e.g. G6's "5.4 scramble"), list order decides within every section, as before; TF1's "5.5 S6 / ..." re-statements rank as "5.5 S6".
++CRITERION_ORDER = (
++    "5.1 harness", "5.1 numerical", "5.1 edit-audit", "5.1 model-audit", "5.1 magnets", "5.1 magnet-validity",
++    "5.1 t0-solved", "5.1 pre-t0", "5.1 start-contacts", "5.1 ops-recorded",
++    "5.2 oracle", "5.2 state", "5.2 turn-error", "5.2 drift", "5.2 penetration", "5.2 causality", "5.2 drive",
++    "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 fields",
++    "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop", "5.3 handoff-pose",
++    "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 sequence", "5.4 final-state",
++    "5.4 residual-end",
++    "5.5 fault-definition", "5.5 S1", "5.5 S2", "5.5 S3", "5.5 S4", "5.5 S5", "5.5 S6", "5.5 penetration",
++    "5.5 TF5-latency",
++    "8 thresholds",
++    "5.6 parse",
++)
++_CRITERION_RANK = {c: i for i, c in enumerate(CRITERION_ORDER)}
+ # Reason of a clean tour that ended in an online SAFE_STOP (docs/G4_REASON_MAPPING_PROPOSAL.md, approved on condition by
+ # P-202 (2); Appendix A; report only, never part of pass/fail). Such a tour fails "5.1 ops-recorded" first, which maps
+ # to OTHER whatever caused the stop. For the REASON only, the failures that restate the stop are skipped and the first
+@@ -1814,9 +1832,12 @@ def _section_rank(cid: str) -> int:
+ 
+ def first_failing_criterion(failures: list[str]) -> str | None:
+     """P-187 #8 a / FRP Q2: the first failing criterion id in section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8;
+-    within a section, the first in the record's failure list (for §5.2 the earliest failing turn)."""
++    within a section, in the order of the §5.x text (CRITERION_ORDER; P-188 F-order a); equal ranks in list order;
++    list order within a section if any failing id is not in CRITERION_ORDER (an id another gate adds)."""
+     ids = [criterion_id(f) for f in failures]
+-    return min(ids, key=_section_rank) if ids else None      # min() keeps the first of equal rank
++    known = all(c.split(" / ")[0] in _CRITERION_RANK for c in ids)
++    rank = lambda c: (_section_rank(c), _CRITERION_RANK[c.split(" / ")[0]] if known else 0)  # noqa: E731
++    return min(ids, key=rank) if ids else None      # min() keeps the first of equal rank
+ 
+ 
+ def failure_reason(failures: list[str], table=None):
+diff --git a/tests/test_g4_criteria.py b/tests/test_g4_criteria.py
+index 42a489c..0b08ad6 100644
+--- a/tests/test_g4_criteria.py
++++ b/tests/test_g4_criteria.py
+@@ -1368,7 +1368,7 @@ def test_failure_reason_criterion_order_decides_not_table_row_order(monkeypatch)
+     # the failure list order is not the section order either: §8 failures are listed before §5.2 in a record
+     assert C.first_failing_criterion(["[8 thresholds] x", "[5.4 sequence] y", "[5.2 drift] z"]) == "5.2 drift"
+     assert C.first_failing_criterion(["[5.5 S6 / 5.3 contacts] x", "[5.4 residual-end] y"]) == "5.4 residual-end"
+-    assert C.first_failing_criterion(["[5.2 drift] t2", "[5.2 core-rot] t0"]) == "5.2 drift"   # list order within
++    assert C.first_failing_criterion(["[5.2 drift] t2", "[5.2 core-rot] t0"]) == "5.2 drift"   # §5.x order within
+     assert C.first_failing_criterion([]) is None and C.failure_reason([]) is None
+     monkeypatch.setattr(C, "FAILURE_REASON_TABLE", [])
+     assert C.aggregate(_entries([bad]))["failure_reasons"]["T0"]["reason"] is None
+@@ -1771,6 +1771,8 @@ DOCUMENTED_ONLY = {
+     "PREFAULT_FAULTS": "P-188 D-2 a: TF2-TF5 (derived from FAULT_OP_KIND without TF1)",
+     "STORED_PASS_RULES": "brief #7 options a / b (the decided value is the TBD STORED_PASS_RULE)",
+     "FAILURE_REASON_SECTIONS": "FRP Q2 / P-187 #8 a section order (test_failure_reason_table_is_frp_q2)",
++    "CRITERION_ORDER": "P-188 F-order a within-section order, §5.x text (test_first_failing_criterion_within_a_..."
++                       "section_follows_the_section_text_order)",
+     "STOP_CONSEQUENCES": "reason of a stopped clean tour, P-202 (2) (test_reason_of_a_stopped_clean_tour_is_the_first_...)",
+     "STOP_REASON_TABLE": "seq_tour's stop reasons -> reason / sub-label, as G6 g6_reasons M6a-M6f, P-202 (2) "
+                          "(test_reason_of_a_stop_with_nothing_else_failing_is_the_stop_rule)",
+@@ -2272,3 +2274,26 @@ def test_d10_reasons_after_the_mapping_change_and_pass_fail_unchanged():
+                    "s28148": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "a7d_drop")),
+                    "s28149": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "carry_drop")),
+                    "s28150": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "a7d_drop"))}, got
++
++
++def test_first_failing_criterion_within_a_section_follows_the_section_text_order():
++    """P-188 F-order a / Appendix A: "within a section, in the order the criteria appear in §5.x" (CRITERION_ORDER; the
++    same order as tools/verify_g4.py CRITERIA_ORDER), not the record's failure-list order (G4_REASON_MAPPING_PROPOSAL B)."""
++    assert C.first_failing_criterion(["[5.2 core-rot] t0", "[5.2 drift] t2"]) == "5.2 drift"
++    assert C.first_failing_criterion(["[5.3 penetration] phase H1_1", "[5.3 contacts] phase H3_2: arm_arm = 1"]) \
++        == "5.3 contacts"
++    assert C.first_failing_criterion(["[5.3 A7d-drop] x", "[5.3 retries] y", "[5.3 support] z"]) == "5.3 support"
++    assert C.first_failing_criterion(["[5.4 final-state] x", "[5.4 ops-completed] y"]) == "5.4 ops-completed"
++    assert C.first_failing_criterion(["[5.5 TF5-latency] x", "[5.5 S1] y"]) == "5.5 S1"
++    assert C.first_failing_criterion(["[5.5 S6 / 5.3 contacts] x", "[5.5 S2] y"]) == "5.5 S2"   # S6 re-statement = S6
++    assert C.first_failing_criterion(["[5.5 S6] x", "[5.5 S6 / 5.3 contacts] y"]) == "5.5 S6"   # equal rank: list
++    assert C.first_failing_criterion(["[5.2 brand-new] x", "[5.2 guard] y"]) == "5.2 brand-new"  # unlisted: list order
++    assert C.first_failing_criterion(["[5.4 scramble] x", "[5.4 final-state] y"]) == "5.4 scramble"   # G6's id
++    assert C.first_failing_criterion(["[5.4 final-state] y", "[5.4 scramble] x", "[5.3 support] z"]) == "5.3 support"
++    src = (E9 / "criteria.py").read_text(encoding="utf-8")
++    emitted = set(re.findall(r'_f\("([0-9.]+ [A-Za-z0-9-]+)"', src)) | {"5.1 ops-recorded", "5.5 fault-definition",
++                                                                       "8 thresholds"}
++    emitted |= {f"5.5 S{i}" for i in range(1, 7)}
++    assert emitted <= set(C.CRITERION_ORDER), emitted - set(C.CRITERION_ORDER)
++    assert [c.split(" ", 1)[0] for c in C.CRITERION_ORDER] == sorted(
++        (c.split(" ", 1)[0] for c in C.CRITERION_ORDER), key=lambda x: (C.FAILURE_REASON_SECTIONS + ("5.6",)).index(x))

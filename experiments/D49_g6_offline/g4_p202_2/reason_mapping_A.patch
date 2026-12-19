@@ -1,0 +1,333 @@
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index 192db5a..55891ce 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -218,7 +218,8 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
+    RCA seeds become development data, fresh range for the pilot of record (§3.4); zero-diff base moved (§10 item 5).
+ 8. Changes after D10 (P-194 to P-198): memory fixes F1/F2 (§7.3); carry fixes P1 (compiler continuity), P2 (start
+    guard, carry speed caps), P4 (carry-loss rule, "A empty") with their stop labels (§2, §3.3, §8); D42 fields
+-   required in scored records, failure category OTHER (§5.1, §7.1, Appendix A); A7d detector C2c (§4.1, §5.5, §8);
++   required in scored records, failure category OTHER (§5.1, §7.1, Appendix A; reason rule amended by P-202 (2));
++   A7d detector C2c (§4.1, §5.5, §8);
+    round-2 pilot design, seeds 28151-28160 (+28161/28162), the last allowed round (§3.4, §10 item 7b); all chosen
+    after seeing the D10 records and disclosed as such, with the partial-load drop gap and the deferred D45 injection
+    tests (§0.17, §12 item 16).
+@@ -1144,8 +1145,11 @@ reported as descriptive counts only.
+   reason is reported only, never part of pass/fail, and all failing criterion ids are listed beside it (`criteria.py`
+   `FAILURE_REASON_TABLE`, `first_failing_criterion` and `failure_reason`: mechanism `8cf86da`, table and order
+   `b304ab6`, PF). **D42 stops (decided, P-197 (2)):** the three D42 stops (start discontinuity, carry loss suspected,
+-  A empty) keep failure category `OTHER`; `FAILURE_REASON_TABLE` is unchanged and no new criterion id is added; the
+-  report shows the stop reason itself (Appendix A).
++  A empty) add no criterion id and `FAILURE_REASON_TABLE` is unchanged; the report shows the stop reason itself
++  (Appendix A). **Stopped clean tours (P-202 (2), `docs/G4_REASON_MAPPING_PROPOSAL.md`):** the reason of a clean tour
++  that ended in an online SAFE_STOP skips the failures that restate the stop and maps the first remaining failing
++  criterion; if nothing else fails, the stop rule names it (Appendix A, second table; `criteria.reason_detail`). The
++  first failing criterion itself and every pass/fail outcome are unchanged.
+ 
+ ### 7.2 Void starts (decided, P-183 D5)
+ A start failing the pre-t0 checks (`void_reasons`) **fails the trial** (as G2); it is not replaced. `FACT`: `run.py`
+@@ -1578,6 +1582,9 @@ any round-2 record; §0.12, §0.17):**
+ - P-197: (1) a scored record without any D42 field fails (NOT_CHECKABLE under "8 thresholds"); smoke and D10 records
+   judged as before; (2) the three D42 stops keep failure category OTHER, `FAILURE_REASON_TABLE` unchanged, no new
+   criterion id, the report shows the stop reason (§5.1, §7.1, Appendix A).
++- P-202 (2): the reason of a stopped clean tour names its cause (Appendix A; `docs/G4_REASON_MAPPING_PROPOSAL.md`),
++  approved on condition that no D10 pass/fail outcome changes (checked: none changes; the four stopped D10 tours
++  report ROBOT_COLLISION / HANDOFF_FAILURE instead of OTHER). Amends P-197 (2) for clean tours only; report only.
+ - P-198: A7d detector C2c (window start and 0.11 N unchanged; re-check on mean < −0.11 N or slope > 2.5 N/s; drop
+   otherwise; fail-safe drop 0.6 s after the window start); B's aperture-band status and A's gripper actuator
+   force/ctrl logged only; partial-load drops disclosed as missed; D45 stage 0 injection tests after the round-2 pilot
+@@ -1701,7 +1708,8 @@ any round-2 record; §0.12, §0.17):**
+      first carry segment, 3.0 rad/s on planned segments (§8; DISCREPANCIES D-10).
+    - **P4 carry-loss rule and "A empty"** (P-195; `seq_tour.py`): §8 rows; carry audit failures in
+      `missed_detections`; registered in `criteria.py` and `analyze_faults.py` (`b1400e9`); D42 fields required in
+-     scored records, category OTHER (P-197, `baf71b9`, `0c4a053`; §5.1, §7.1, Appendix A).
++     scored records, category OTHER (P-197, `baf71b9`, `0c4a053`; §5.1, §7.1, Appendix A; in a clean tour the reason
++     names the stop rule if nothing else fails, P-202 (2)).
+    - **F1/F2** (P-194; `seq_tour.py` `rca_log_off`, D26 `handoff.py` `TraceBlocks`; `579a431`, `0742093`).
+    - `FACT`: `g4-carry-fixes` merged into PF in `30c7a7c` after the P-194 regression came out bit-identical
+      (`04365de`, run by the user 2026-12-12), as P-195's merge condition requires; new tests
+@@ -1975,9 +1983,22 @@ The runner records `OTHER` for a harness exception or a void start (with the tra
+ other failing record the verdict takes its **first failing criterion id** in the order 5.1 → 5.2 → 5.3 → 5.4 → 5.5 →
+ 8 and reports the reason below; all failing criterion ids are listed beside it. The reason is never part of pass/fail.
+ Taxonomy: `docs/VALIDATION_PLAN.md:115-117` (it has no void-start category). **D42 stops (decided, P-197 (2)):** the
+-three D42 stops ("carry/transit start discontinuity", "carry loss suspected", "A2/I1 failed (A empty)") keep failure
+-category `OTHER`; this table is unchanged and no criterion id is added; the report shows the stop reason itself.
+-`INFERENCE` (from `criteria.py`): in a clean tour such a stop first fails "5.1 ops-recorded", which maps to `OTHER`.
++three D42 stops ("carry/transit start discontinuity", "carry loss suspected", "A2/I1 failed (A empty)") add no
++criterion id and this table is unchanged; the report shows the stop reason itself.
++
++**Stopped clean tours (P-202 (2); `docs/G4_REASON_MAPPING_PROPOSAL.md`).** `FACT` (`criteria.py`): every online
++SAFE_STOP in a clean tour fails "5.1 ops-recorded" first, which alone would map every such tour to `OTHER` whatever
++caused the stop. For the reason only (the first failing criterion id, the listed ids and pass/fail are unchanged), a
++clean tour whose record shows a SAFE_STOP with a recorded reason (a "5.4 safe-stop" failure) skips the failures that
++restate the stop: the "5.1 ops-recorded" failure that names the SAFE_STOP (any other "5.1 ops-recorded" failure stays),
++"5.4 ops-completed", "5.4 safe-stop" and "5.4 final-state". The first remaining failing criterion id, in the order
++above, is mapped by the table below. If none remains, the stop rule (first `+`-component of the stop reason) gives the
++reason by the second table; an unregistered stop reason falls back to the first table on the first failing criterion.
++A sub-label (report only, no new taxonomy label) names the cause more finely: the contact key for "contacts"
++(e.g. `robot_stand`), `carry_drop` for "5.3 support" in a carry phase (`C1_park`, `C2_carry`, `C3_unpark`), otherwise
++`support`, `a7d_drop`, `retries`, `handoff_pose`, or the stop rule's label. Fault tours are unchanged (5.5 and TF1's
++"5.5 S6 / ..." re-statements). The rules are those of G6's proposed mapping (`experiments/D49_g6_offline/
++g6_reasons.py` M5, M6a-M6f), applied in G4's section order instead of G6's first failed operation.
+ 
+ | Criterion id (first failing) | Reason |
+ |---|---|
+@@ -1994,6 +2015,15 @@ category `OTHER`; this table is unchanged and no criterion id is added; the repo
+ | 5.3 support, retries, A7d-drop, handoff-pose; 5.4 ops-completed, safe-stop | `HANDOFF_FAILURE` |
+ | 5.4 sequence, any 5.5, any 8 | `OTHER` |
+ 
++| Stop rule (clean tour, nothing else failing) | Reason | Sub-label |
++|---|---|---|
++| A7d: drop suspected | `HANDOFF_FAILURE` | `a7d_drop` |
++| A2/I1 failed (also "(A separated)", "(A empty)") | `HANDOFF_FAILURE` | `a2i1_failed` |
++| carry loss suspected | `HANDOFF_FAILURE` | `carry_drop` |
++| carry/transit start discontinuity | `HANDOFF_FAILURE` | `start_guard` |
++| jam_stop | `EXCESS_FORCE` | `jam_stop` |
++| R2 | `HANDOFF_FAILURE` | `r2` |
++
+ **Order (decided, P-188 F-order a):** the reason comes from the first failing criterion in section order (FRP Q2,
+ P-187 #8 a); within a section, in the order the criteria appear in §5.x (open-decisions brief §2.16). `FACT`: at
+ `8cf86da` `criteria.failure_reason` returned the first table row that fully matched any failing criterion id (table
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index 29a239c..6635ceb 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -256,6 +256,26 @@ FAILURE_REASON_TABLE = [
+ ]
+ FAILURE_REASON_SECTIONS = ("5.1", "5.2", "5.3", "5.4", "5.5", "8")   # FRP Q2: "first failing criterion id in the order
+                                                                       # 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8"
++# Reason of a clean tour that ended in an online SAFE_STOP (docs/G4_REASON_MAPPING_PROPOSAL.md, approved on condition by
++# P-202 (2); Appendix A; report only, never part of pass/fail). Such a tour fails "5.1 ops-recorded" first, which maps
++# to OTHER whatever caused the stop. For the REASON only, the failures that restate the stop are skipped and the first
++# remaining failing criterion (same section order) is mapped by FAILURE_REASON_TABLE; if nothing else fails, the stop
++# rule names the reason (STOP_REASON_TABLE, the rules of experiments/D49_g6_offline/g6_reasons.py M6a-M6f). The rule
++# applies only when a plain "5.4 safe-stop" failure (clean tours) shows a recorded safe_stop.reason; fault tours (5.5,
++# TF1's "5.5 S6 / 5.4 ..." re-statements) and the first failing criterion itself are unchanged. No criterion id and no
++# taxonomy label is added; the sub-label is a finer report-only name (as G6's).
++STOP_CONSEQUENCES = ("[5.1 ops-recorded] SAFE_STOP ", "[5.4 ops-completed]", "[5.4 safe-stop]", "[5.4 final-state]")
++STOP_REASON_TABLE = [                  # first '+'-component of safe_stop.reason -> reason, sub-label
++    [r"A7d: drop suspected", "HANDOFF_FAILURE", "a7d_drop"],
++    [r"A2/I1 failed.*", "HANDOFF_FAILURE", "a2i1_failed"],
++    [r"carry loss suspected", "HANDOFF_FAILURE", "carry_drop"],
++    [r"carry/transit start discontinuity", "HANDOFF_FAILURE", "start_guard"],
++    [r"jam_stop", "EXCESS_FORCE", "jam_stop"],
++    [r"R2", "HANDOFF_FAILURE", "r2"],
++]
++_SAFE_STOP_REASON = re.compile(r"""'reason': (?:'([^']*)'|"([^"]*)")""")
++_CARRY_PHASE_FAILURE = re.compile(r"phase (C1_park|C2_carry|C3_unpark)(#\d+)?:")
++_CONTACT_KEY = re.compile(r": ([a-z_]+) = ")
+ 
+ TBD = {
+     "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6]; brief #11)",
+@@ -1802,17 +1822,59 @@ def first_failing_criterion(failures: list[str]) -> str | None:
+ def failure_reason(failures: list[str], table=None):
+     """§7.1 (P-187 #8 a): the reason of a failing record from FAILURE_REASON_TABLE (or `table`): the first failing
+     criterion id (first_failing_criterion) mapped by the first row, in registered order, whose regex fully matches it;
+-    None if no row matches it or nothing failed. Report only. Raises ValueError while the table is undecided."""
++    for a clean tour that ended in an online SAFE_STOP, the first failing criterion after the stop's consequences, or the
++    stop rule (reason_detail; G4_REASON_MAPPING_PROPOSAL); None if no row matches it or nothing failed. Report only.
++    Raises ValueError while the table is undecided."""
++    d = reason_detail(failures, table)
++    return None if d is None else d["reason"]
++
++
++def stop_reason_of(failures: list[str]) -> str | None:
++    """safe_stop.reason of a clean tour that stopped online, read from its plain "5.4 safe-stop" failure (the record's
++    safe_stop dict as written by tour_clean); None if there is none or it shows no reason."""
++    for f in failures:
++        if f.startswith("[5.4 safe-stop]"):
++            m = _SAFE_STOP_REASON.search(f)
++            if m:
++                return m.group(1) if m.group(1) is not None else m.group(2)
++    return None
++
++
++def _sub_label(cid: str, failures: list[str]) -> str | None:
++    """Report-only finer name of the reason (G6 g6_reasons sub-labels; no taxonomy label is added)."""
++    same = [f for f in failures if criterion_id(f) == cid]
++    if cid == "5.3 support":
++        return "carry_drop" if any(_CARRY_PHASE_FAILURE.search(f) for f in same) else "support"
++    if cid.endswith("contacts"):
++        m = next((m for m in (_CONTACT_KEY.search(f) for f in same) if m), None)
++        return m.group(1) if m else "contacts"
++    return {"5.3 A7d-drop": "a7d_drop", "5.3 retries": "retries", "5.3 handoff-pose": "handoff_pose"}.get(cid)
++
++
++def reason_detail(failures: list[str], table=None) -> dict | None:
++    """How the reason of a failing record is chosen (report only): {"reason", "criterion" (the id mapped, None for a
++    stop rule), "from", "stop_reason", "sub_label"}; None if nothing failed. Raises ValueError while the table is
++    undecided. The first failing criterion (first_failing_criterion) is not changed by the SAFE_STOP rule."""
+     rows = FAILURE_REASON_TABLE if table is None else table
+     if rows is None:
+         raise ValueError("FAILURE_REASON_TABLE is undecided (brief #8)")
+-    first = first_failing_criterion(failures)
+-    if first is None:
++    if first_failing_criterion(failures) is None:
+         return None
+-    for pattern, reason in rows:
+-        if re.fullmatch(pattern, first):
+-            return reason
+-    return None
++    stop = stop_reason_of(failures)
++    use, src = failures, "first failing criterion"
++    if stop is not None:
++        rest = [f for f in failures if not f.startswith(STOP_CONSEQUENCES)]
++        if rest:
++            use, src = rest, "first failing criterion after the stop's consequences"
++        else:
++            head = stop.split("+")[0]
++            for pattern, reason, sub in STOP_REASON_TABLE:
++                if re.fullmatch(pattern, head):
++                    return {"reason": reason, "criterion": None, "from": "stop rule", "stop_reason": stop,
++                            "sub_label": sub}
++    cid = first_failing_criterion(use)
++    reason = next((r for pattern, r in rows if re.fullmatch(pattern, cid)), None)
++    return {"reason": reason, "criterion": cid, "from": src, "stop_reason": stop, "sub_label": _sub_label(cid, use)}
+ 
+ 
+ def block_of(entry: dict) -> str | None:
+@@ -1911,7 +1973,10 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None,
+                                       for k, v in failed.items()}
+             res["failure_reasons_note"] = ("report only (P-187 #8 a, FRP Q2): the first failing criterion id in "
+                                            "section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8, mapped by "
+-                                           "FAILURE_REASON_TABLE; never part of pass/fail")
++                                           "FAILURE_REASON_TABLE; never part of pass/fail; for a clean tour that "
++                                           "ended in a SAFE_STOP the first failing criterion after the stop's "
++                                           "consequences, or the stop rule (failure_reason_details)")
++            res["failure_reason_details"] = {k: reason_detail(v) for k, v in failed.items()}
+     res["records"] = {k: {"block": r["block"], "kind": r["kind"], "pass": r["pass"], "n_failures": len(r["failures"])}
+                       for k, r in results.items()}
+     blocks: dict = {}
+diff --git a/tests/test_g4_criteria.py b/tests/test_g4_criteria.py
+index 2e9d468..42a489c 100644
+--- a/tests/test_g4_criteria.py
++++ b/tests/test_g4_criteria.py
+@@ -1771,6 +1771,9 @@ DOCUMENTED_ONLY = {
+     "PREFAULT_FAULTS": "P-188 D-2 a: TF2-TF5 (derived from FAULT_OP_KIND without TF1)",
+     "STORED_PASS_RULES": "brief #7 options a / b (the decided value is the TBD STORED_PASS_RULE)",
+     "FAILURE_REASON_SECTIONS": "FRP Q2 / P-187 #8 a section order (test_failure_reason_table_is_frp_q2)",
++    "STOP_CONSEQUENCES": "reason of a stopped clean tour, P-202 (2) (test_reason_of_a_stopped_clean_tour_is_the_first_...)",
++    "STOP_REASON_TABLE": "seq_tour's stop reasons -> reason / sub-label, as G6 g6_reasons M6a-M6f, P-202 (2) "
++                         "(test_reason_of_a_stop_with_nothing_else_failing_is_the_stop_rule)",
+     "TF5_A7D_REASON": "seq_tour's 'A7d: drop suspected' stop reason (test_tf5_expected_restated_as_decided)",
+     "TF5_A_SEPARATED_REASON": "seq_tour's 'A2/I1 failed (A separated)' stop reason, P-184 (2) (same test)",
+     "CARRY_RCA_TRIGGER_MM": "P-187 N-R3-2 A; D32 README §3 (0.10 mm; reported trigger, not a limit)",
+@@ -2101,13 +2104,17 @@ def test_d42_stop_reason_without_its_decision_is_inconsistent():
+     assert any("without a failed start guard there" in f for f in _ev(rec)["failures"])
+ 
+ 
+-def test_d42_failure_reason_of_a_stopped_clean_tour_is_the_existing_mapping():
+-    """No new criterion id: a D42 stop in a clean tour fails 5.1 ops-recorded first (as every SAFE_STOP), mapped by
+-    the decided table; §8 consistency findings map to OTHER ("8 .*")."""
+-    for reason, state in (("carry loss suspected", "UNKNOWN"), ("carry/transit start discontinuity", "KNOWN")):
++def test_d42_failure_reason_of_a_stopped_clean_tour_names_the_stop_rule():
++    """No new criterion id: a D42 stop in a clean tour still fails 5.1 ops-recorded first (as every SAFE_STOP); the
++    reason (report only; G4_REASON_MAPPING_PROPOSAL, P-202 (2)) skips the stop's consequences and, as nothing else
++    fails, names the stop rule (G6 g6_reasons M6c / M6d)."""
++    for (reason, state), sub in zip((("carry loss suspected", "UNKNOWN"), ("carry/transit start discontinuity", "KNOWN")),
++                                    ("carry_drop", "start_guard")):
+         res = _ev(_d42_stopped_at_carry(reason, state))
+         assert C.first_failing_criterion(res["failures"]) == "5.1 ops-recorded"
+-        assert C.failure_reason(res["failures"]) == "OTHER"
++        assert C.failure_reason(res["failures"]) == "HANDOFF_FAILURE"
++        d = C.reason_detail(res["failures"])
++        assert d["from"] == "stop rule" and d["stop_reason"] == reason and d["sub_label"] == sub, d
+ 
+ 
+ # ---- fault tours: no D42 stop is an allowed decision of any fault --------------------------------------------------
+@@ -2173,3 +2180,95 @@ def test_d42_analyze_faults_rules():
+     rec["fault"] = {"id": "TF3", "op": 3, "op_kind": "turn"}
+     assert AF.signal5_state_label(rec)["checks"].get("label_KNOWN") is True
+     assert AF.rules_fired(clean_record()) == {}
++
++
++# ---- reason mapping of clean-tour SAFE_STOPs (docs/G4_REASON_MAPPING_PROPOSAL.md; P-202 (2); report only) -----------
++_SS = "{'k': 13, 'op': 22, 'reason': %r, 't': 80.0, 'state': 'UNKNOWN'}"
++_STOP = ["[5.1 ops-recorded] SAFE_STOP %s is not a stop the fault rules allow (fault None)" % _SS,
++         "[5.4 ops-completed] 22 of 30 planned operations", "[5.4 safe-stop] safe_stop = %s" % _SS,
++         "[5.4 final-state] observed moves ['L', 'R2'] != drawn moves"]
++
++
++def _stopped(reason, *extra):
++    return [x % reason for x in _STOP[:1]] + list(extra) + [_STOP[1], _STOP[2] % reason, _STOP[3]]
++
++
++def test_reason_of_a_stopped_clean_tour_is_the_first_criterion_after_the_stop_consequences():
++    f = _stopped("A7d: drop suspected", "[5.3 contacts] phase C2_carry#2: robot_stand = 1",
++                 "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 13}]")
++    assert C.first_failing_criterion(f) == "5.1 ops-recorded"              # unchanged (section order, P-188 F-order a)
++    assert C.failure_reason(f) == "ROBOT_COLLISION"
++    d = C.reason_detail(f)
++    assert d["criterion"] == "5.3 contacts" and d["sub_label"] == "robot_stand" and d["stop_reason"] == "A7d: drop suspected"
++    f = _stopped("A7d: drop suspected", "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7}]")
++    assert C.failure_reason(f) == "HANDOFF_FAILURE" and C.reason_detail(f)["sub_label"] == "a7d_drop"
++    f = _stopped("A2/I1 failed", "[5.3 support] unsupported_steps_total = 13445",
++                 "[5.3 support] phase C2_carry#3: unsupported_steps = 13445", "[5.3 contacts] phase C2_carry#3: arm_arm = 2",
++                 "[5.3 retries] handoff 9: 2 attempts")
++    d = C.reason_detail(f)
++    assert d["reason"] == "HANDOFF_FAILURE" and d["criterion"] == "5.3 support" and d["sub_label"] == "carry_drop", d
++    f = _stopped("A2/I1 failed", "[5.3 support] unsupported_steps_total = 40", "[5.3 support] phase H3_5: unsupported_steps = 40")
++    assert C.reason_detail(f)["sub_label"] == "support"
++    f = _stopped("jam_stop", "[5.2 guard] t3: jam_stop fired in a clean tour: {'ft': 31.0}")
++    assert C.failure_reason(f) == "EXCESS_FORCE" and C.reason_detail(f)["criterion"] == "5.2 guard"
++
++
++def test_reason_of_a_stop_with_nothing_else_failing_is_the_stop_rule():
++    for stop, want, sub in (("A7d: drop suspected", "HANDOFF_FAILURE", "a7d_drop"),
++                            ("A2/I1 failed (A empty)", "HANDOFF_FAILURE", "a2i1_failed"),
++                            ("carry loss suspected", "HANDOFF_FAILURE", "carry_drop"),
++                            ("carry/transit start discontinuity", "HANDOFF_FAILURE", "start_guard"),
++                            ("jam_stop+R2", "EXCESS_FORCE", "jam_stop"), ("R2", "HANDOFF_FAILURE", "r2")):
++        d = C.reason_detail(_stopped(stop))
++        assert (d["reason"], d["from"], d["sub_label"]) == (want, "stop rule", sub), (stop, d)
++    d = C.reason_detail(_stopped("some new rule"))                         # unknown rule: the table, as before
++    assert d["reason"] == "OTHER" and d["criterion"] == "5.1 ops-recorded" and d["from"] == "first failing criterion"
++
++
++def test_reason_rule_leaves_other_records_unchanged():
++    # another 5.1 ops-recorded failure (not the stop's own) stays first: OTHER
++    f = _stopped("A7d: drop suspected", "[5.1 ops-recorded] 3 turn logs for 4 executed turn ops",
++                 "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7}]")
++    assert C.failure_reason(f) == "OTHER"
++    # no SAFE_STOP (no '5.4 safe-stop'): unchanged; a missing safe_stop key is not a stop
++    assert C.failure_reason(["[5.4 ops-completed] 3 of 30", "[5.4 final-state] x"]) == "HANDOFF_FAILURE"
++    assert C.failure_reason(["[5.1 ops-recorded] ops_completed 3 of 30 planned, no SAFE_STOP",
++                             "[5.4 safe-stop] safe_stop = not recorded"]) == "OTHER"
++    # fault tours: a stop there has no plain '5.4 safe-stop' (TF1 re-states it under 5.5 S6): unchanged
++    f = ["[5.1 ops-recorded] SAFE_STOP {'op': 9, 'reason': 'carry loss suspected'} is not a stop the fault rules allow",
++         "[5.5 S1] expected A2/I1", "[5.5 S6 / 5.4 safe-stop] safe_stop = {'op': 9, 'reason': 'carry loss suspected'}"]
++    assert C.failure_reason(f) == "OTHER" and C.reason_detail(f)["from"] == "first failing criterion"
++    # every single-id reason of FRP Q2 stays as registered (the rule needs a parsed stop reason)
++    for cid, want in FRP_Q2.items():
++        assert C.failure_reason([f"[{cid}] x"]) == want, cid
++
++
++def test_aggregate_reports_reason_details_beside_the_unchanged_reasons():
++    rec = clean_record()
++    rec["phases"]["C2_carry"]["robot_stand"] = 1
++    res = C.aggregate(_entries([rec]))
++    assert res["failure_reasons"]["T0"] == {"reason": "ROBOT_COLLISION", "first_failing": "5.3 contacts",
++                                            "criteria": ["5.3 contacts"]}
++    assert res["failure_reason_details"]["T0"]["criterion"] == "5.3 contacts"
++    assert res["failure_reason_details"]["T0"]["sub_label"] == "robot_stand"
++
++
++D10_RES = E9 / "pilot_d10" / "run" / "results"
++
++
++@pytest.mark.skipif(not (D10_RES / "MANIFEST.json").is_file(), reason="D10 records absent")
++def test_d10_reasons_after_the_mapping_change_and_pass_fail_unchanged():
++    """P-202 (2) condition: no D10 pass/fail outcome changes; the four stopped tours now report their causes, as G6's
++    hand-written expectations (experiments/D49_g6_offline/results/d10_g6_reason_expectations.json, g6-offline-tools)."""
++    man = json.loads((D10_RES / "MANIFEST.json").read_text(encoding="utf-8"))
++    got = {}
++    for t in man["trials"]:
++        rec = json.loads((D10_RES / t["exp"] / f"{t['tid']}.json").read_text(encoding="utf-8"))
++        ev = C.evaluate_record(rec, draw_seed=t.get("draw_seed"), expected_moves=t.get("sequence"), trace=None)
++        d = C.reason_detail(ev["failures"])
++        got[t["tid"]] = (ev["pass"], C.first_failing_criterion(ev["failures"]), d and (d["reason"], d["sub_label"]))
++    assert got == {"s28145": (True, None, None), "s28146": (True, None, None),
++                   "s28147": (False, "5.1 ops-recorded", ("ROBOT_COLLISION", "robot_stand")),
++                   "s28148": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "a7d_drop")),
++                   "s28149": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "carry_drop")),
++                   "s28150": (False, "5.1 ops-recorded", ("HANDOFF_FAILURE", "a7d_drop"))}, got

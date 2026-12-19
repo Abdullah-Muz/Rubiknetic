@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 import d49_readonly as RO
+import g4_reason_mode as GRM
 
 HERE = RO.HERE
 REPO = RO.REPO
@@ -223,7 +224,12 @@ def _token_in(lines: list[str], token: str) -> bool:
     return token in text or re.sub(r"\s+", " ", token) in re.sub(r"\s+", " ", text)
 
 
-def citation_problems(docs, anchors: dict) -> tuple[list[str], list[str]]:
+def citation_problems(docs, anchors: dict, criteria_mode: str | None = None,
+                      criteria_path: Path | None = None) -> tuple[list[str], list[str]]:
+    """criteria.py citations name lines of the PRE file (G4 Appendix A mapping before P-202 (2)); under the mapped
+    criteria they are translated by the explicit g4_reason_mode table (an unlisted moved line is reported broken).
+    ``criteria_path``: read that criteria.py instead of the worktree's (the patched copy, test_d49_g4_reason_mapping)."""
+    mode = GRM.in_use() if criteria_mode is None else criteria_mode
     unregistered, broken = [], []
     for d in docs:
         if not d.is_file():
@@ -235,10 +241,16 @@ def citation_problems(docs, anchors: dict) -> tuple[list[str], list[str]]:
             if key not in anchors:
                 unregistered.append(f"{d.name}:{i} {key}")
                 continue
-            p = _target_path(tgt)
+            p = criteria_path if tgt == "criteria.py" and criteria_path is not None else _target_path(tgt)
             lines = p.read_text(encoding="utf-8").splitlines() if p is not None and p.is_file() else []
             a, _, b = spec.partition("-")
             lo, hi = int(a), int(b or a)
+            if tgt == "criteria.py":
+                try:
+                    lo, hi = GRM.criteria_line(lo, mode), GRM.criteria_line(hi, mode)
+                except KeyError:
+                    broken.append(f"{d.name}:{i} {key}: no line under the {mode} mapping (re-pin)")
+                    continue
             if not (1 <= lo <= hi <= len(lines)) or not _token_in(lines[lo - 1:hi], anchors[key]):
                 broken.append(f"{d.name}:{i} {key} expects {anchors[key]!r}")
     return unregistered, broken

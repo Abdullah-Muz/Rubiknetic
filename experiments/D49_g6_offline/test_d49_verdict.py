@@ -8,6 +8,7 @@ import json
 import pytest
 
 import d49_readonly as RO
+import g4_reason_mode as GRM
 import g6_verdict as V
 from rubiknetic.cube_logic import SOLVED, invert, parse, to_string
 from rubiknetic.g6 import record_order as RORD
@@ -59,8 +60,9 @@ def test_failure_attribution_and_reasons(results):
     assert first["s28148"]["index"] == 10 and first["s28148"]["reason"] == "HANDOFF_FAILURE"
     assert first["s28149"]["index"] == 14 and first["s28149"]["kind"] == "carry"
     assert first["s28150"]["index"] == 7 and first["s28150"]["kind"] == "a_to_b"
-    # FINDING: the G4 table gives OTHER for every stopped clean tour (first failing id '5.1 ops-recorded')
-    assert {results[t]["reason_g4_table"] for t in TIDS[2:]} == {"OTHER"}
+    # FINDING: the G4 table gives OTHER for every stopped clean tour (first failing id '5.1 ops-recorded'); under the
+    # P-202 (2) mapping (applied at the G4 freeze) the causes of G4_REASON_MAPPING_PROPOSAL section 4 (g4_reason_mode)
+    assert {t: results[t]["reason_g4_table"] for t in TIDS} == GRM.D10_G4_REASON[GRM.in_use()]
     s47 = {o["index"]: o for o in results["s28147"]["ops"]}
     assert s47[22]["reason"] == "HANDOFF_FAILURE" and any("A7d" in x for x in s47[22]["failures"])
 
