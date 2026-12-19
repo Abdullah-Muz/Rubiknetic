@@ -18,6 +18,33 @@ Evidence labels:
 
 Every statistical test below is exploratory. It was chosen after the PR2 results were seen.
 
+## Revision 1 (2026-12-19): revised after independent review 0f71be6
+
+Sections 1-6 were revised after the independent review `REVIEW_RCA_INDEPENDENT.md` (commit `0f71be6`, branch
+`g4-rca-review`) and the checks X1-X3 (`X1_X3_PRESTATED.md` at `8bf24f6`, run afterwards: `X1_X3_RESULTS.md` at
+`1cd3694`). The original text is unchanged in git history: `git show 9ebb7fb:experiments/D51_pr2_rca/README.md`
+(identical in `0f71be6`). Section 7's T1-T4 table is a record committed at `515dda3` and is **not** edited; new
+predictions are added after it as T5-T7.
+
+What changed and why:
+1. **Correlation evidence for cause 1 withdrawn.** corr(z0, dz) = -0.63, corr(y0, dy) = -0.88 and
+   corr(|dz|, drift) = 0.75 are not evidence of re-seating. corr(x0, x1 - x0) is negative under almost any model; with
+   z1 independent of z0 it would be -0.78 (review F1). In fact corr(z0, z1) = +0.92 and the slope of z1 on z0 is
+   0.75: offsets mostly persist through a turn. corr(|dz|, drift) is close to a definition, because drift is measured
+   in the core's frame. The "moderate-strong" rating is withdrawn.
+2. **Cause 1 cannot by itself exceed 2° in either failure.** Both starting offsets were below the limit (|r0| 1.58°
+   and 1.41°). t18 ended as far from square as it started (1.58° → 1.55°); t2 overshot square (review F2).
+3. **New cause: move type.** Move type (side × quarter type) explains R² 0.31 of core rotation, against 0.007 for
+   |z0| (review F3). X1: offset size tracks core rotation within +x prime turns (corr 0.94) but not within ±y half
+   turns (0.02 / -0.02). X3: none of the 7 turns over 1.5° is a pure re-seat; each has 1.0-1.6° of rotation
+   perpendicular to "back to square".
+4. **Cause 2 restated as linked to cause 1.** At k7 the B-versus-A roll mismatch was ordinary (z = +0.74); the tail was
+   the inherited cube-in-A offset (-1.60°, the minimum of 36; review F5).
+5. **Comparisons with G2 and D10 qualified** for move mix (review F4); the straddle A2 rate is given empirically
+   (about 1 in 35 closures, review F8); option (b)'s c1 margin corrected (review F10).
+6. **Predictions:** T1-T3 have little power against the rivals; only T4 does (review F6). T5-T7 (X1-X3 on the new
+   tours) are added in section 7, dated, before tours 7-10 were read.
+
 ## Files
 
 | File | What it does |
@@ -82,25 +109,55 @@ The offset was built up across earlier handoffs:
 - `INFERENCE`: two-pad grasps do not constrain rotation about their own pad normal. At +x receives both grippers' pad
   axes are world y, so an error about y passes through unchanged.
 
-### The core moves back toward A's lattice during turns (`FACT` across all 56 turns)
+### What the offsets do during turns (`FACT` across all 56 turns; revised after independent review 0f71be6)
 
-- During a turn the core tends to move back toward A's lattice: corr(pre-turn offset z0, change dz) = -0.63.
-- The size of that move tracks the drift: corr(|dz|, drift) = 0.75.
-- At +x turns the same holds about A's pad normal: corr(y0, dy) = -0.88 (n = 17).
-- On the ±y sides, where all rolls but one have the same sign in the record's convention, the effect is one-sided:
+Withdrawn: the original version cited corr(z0, dz) = -0.63, corr(|dz|, drift) = 0.75 and, at +x, corr(y0, dy) =
+-0.88 (n = 17) as evidence that the core moves back toward A's lattice. The numbers are correct but are not evidence
+for it (Revision 1, item 1): under "z1 independent of z0" corr(z0, dz) would be -0.78, and corr(|dz|, drift) is
+close to a definition.
+
+What the records do show:
+- **Offsets mostly persist through a turn.** corr(z0, z1) = +0.92; slope of z1 on z0 0.75; sd(z1)/sd(z0) 0.81
+  (X2). They shrink by about a quarter on average.
+- **Direction.** 27 of 28 turns with core rotation ≥ 0.8° and |r0| ≥ 0.3° rotate with a positive cosine against
+  -r0 (0.46-0.92; review F1). This is the one direct pointer toward re-seating.
+- **Depends on move type** (X1, X2):
+  - +x prime turns (n = 11; t2's class): the pad-normal offset is reset during the turn, y0 -1.35° to +0.19° →
+    y1 -0.08° to +0.71° (slope about 0). Core rotation tracks |y0| (corr 0.96).
+  - ±y half turns (n = 13 + 6; t18's class): z partly re-seats (slope 0.55 at +y), but core rotation does not
+    track the offset size (corr 0.02 and -0.02).
+- **No large turn is a pure re-seat** (X3). Of the 7 turns over 1.5°, none ended closer than 0.72 × its starting
+  offset. Each had 1.0-1.6° of rotation perpendicular to "back to square".
+- On the ±y sides, where all rolls but one have the same sign in the record's convention, the effect is one-sided
+  (unchanged from the original):
   - Positive z0 values were pulled back: +1.55 → -0.26 (t18, +y); +1.20 → +0.68 (s28151 t20, -y);
     +0.78 → +0.39 (s28155 t6, -y); +0.77 → +0.27 (s28145 t14, +y).
-  - Negative ones hardly moved: -1.76 → -1.67; -1.70 → -1.71; -1.25 → -1.17 (all +y).
+  - Negative ones hardly moved: -1.76 → -1.67; -1.70 → -1.71; -1.25 → -1.17 (all +y). The two largest |z0| on t18's
+    edge gave the smallest rotations, 0.44° and 0.57° (review F3).
+  - A one-sided pattern cannot separate "re-seat toward 0" from "drag to a fixed stop".
+- On t18's edge, runs that started near y0 ≈ 0 moved about -1.3° about A's pad normal, away from the lattice:
+  0.07 → -1.32 (s28154 t6, c1); -0.06 → -1.33 (s28155 t8); -0.29 → -1.53 (t18); +0.46 → -0.97 (s28146 t16)
+  (review F3).
 
-### Interpretation (`INFERENCE`, moderate)
+### Interpretation (`INFERENCE`; revised after independent review 0f71be6)
 
-- The drift excess and the core-rotation excess are one event. B's turn re-seated the core about the face axis, by
-  roughly the inherited offset.
-- `nontarget_drift_deg` is measured in the core's frame (`readout.poses`), so it records the core turning relative to
-  the A-held cubies as drift.
-- The extra torque is consistent with dragging the core.
+- **t18 is roughly the vector sum of two rotations of similar size**, neither above 2° on its own:
+  - a face-axis re-seat of the inherited +1.55° (cause 1);
+  - a rotation of about 1.2-1.3° about A's pad normal, away from the lattice, that recurs on this edge whatever the
+    offset (cause 5 in section 5, new: move type).
+  - √(1.81² + 1.24²) = 2.19°. In norm the core went 1.58° → 1.55° off square: it did not "snap back to square".
+  - "Cause 1 drives it" and "the edge's geometry drives it" fit the records about equally well.
+- The drift excess and the core-rotation excess are probably one event: `nontarget_drift_deg` is measured in the
+  core's frame (`readout.poses`), so it records the core turning relative to the A-held cubies as drift
+  (drift ≈ 0.63·|dz| + 0.2°).
+- Part of the "inherited offset" may be play between the core and the cubies, not the whole cube's orientation in
+  A's grip: |r0| correlates with the stage cubie-lattice residual (r = 0.51); core rotation does not (r = 0.02)
+  (review F12).
+- Torque: over all 56 turns corr(FT τz, core rotation) = -0.08. t18's high torque may be a consequence of the core
+  moving, not its cause (review, cause 4).
 - Whether the A-held layers themselves moved relative to each other cannot be told from the records. They store no
-  per-cubie orientations. Replay Q1 settles it.
+  per-cubie orientations. Replay Q1 (P1b) settles it.
+- Numerical sensitivity of the simulation can be neither supported nor excluded from the records (check X6).
 
 ### Why the online check "missed" it (`FACT`, code)
 
@@ -141,6 +198,9 @@ The offset was built up across earlier handoffs:
   G2's tail (mean 0.32°, sd 0.19°).
 - `INFERENCE`: both limits were set on single turns from a fresh grasp. G4 tours carry orientation offsets inherited
   through handoffs, and PR2's mean per-turn core rotation is 2.7× G2's.
+  - Revised after independent review 0f71be6: the 2.7× ratio and PR2's higher mean than D10 are partly a move-mix
+    effect. PR2 has 18 of 32 turns in the two high-rotation classes (+x prime 9, +y half 9), D10 6 of 24. G2's moves
+    are all at +x from a fresh grasp. The ratio is not evidence that inherited offsets have grown (review F4).
 - `INFERENCE`: the drift metric cannot tell a core re-seat from a rotation of the non-target layers.
 - Changing either limit or definition now would be **post hoc**.
 
@@ -187,6 +247,10 @@ The offset was built up across earlier handoffs:
   handoffs; straddle closures were not used.
 - At straddle the upper margin is 0.46 mm, or 2.3-2.6 sd. A normal-tail estimate gives about 0.5 % per closure, and
   about 5 % per ten-receive straddle tour (`INFERENCE`, n = 35).
+  - Revised after independent review 0f71be6: the empirical rate is 1 of 35 first closures = 2.9 % (Clopper-Pearson
+    95 % 0.07-14.9 %), about 16 % per tour at 6 closures, with a very wide interval (`FACT`, review F8). The width
+    depends on a misalignment whose tail comes from inherited offsets, so the normal tail is not a safe model; the
+    empirical figure should be quoted next to it. PR2 + D10 straddle tours had 3-10 first B closures.
 
 ### The width tracks misalignment about B's approach axis (`FACT`)
 
@@ -201,14 +265,31 @@ The offset was built up across earlier handoffs:
     straddle hold at k5, which was 2.39° about B's pad axis.
   - **+1.80°** of B-versus-A gripper orientation mismatch. This mismatch is systematic at straddle receives
     (+1.52 ± 0.38°); at c1 receives it is +1.02 ± 0.61°.
+- Added after independent review 0f71be6 (`FACT`, review F5, 36 straddle closures):
+  - The sum needs A's approach axis to map onto minus B's approach axis at this receive; the signs above assume it.
+  - The **B-versus-A mismatch at k7 was ordinary**: +1.80° against +1.52 ± 0.38° (z = +0.74), below the maximum of
+    1.88°.
+  - The **cube-in-A part was the tail**: -1.60° against -0.20 ± 0.55° (z = -2.55), the minimum of the 36.
+  - The additive model does not hold well across the straddle rows: (resB_z - misBA_z) on resA_z has slope -0.41,
+    r = -0.38.
+  - The straddle intercept at zero misalignment (55.40 mm, against 55.04 mm for c1) is a 0.36 mm hold offset that the
+    roll mismatch does not explain: contact geometry or clamp.
+  - Without the two k7 rows the straddle correlation is still 0.74 (slope 0.18).
 
-### Interpretation (`INFERENCE`)
+### Interpretation (`INFERENCE`; revised after independent review 0f71be6)
 
 - B was gripping a cube that was in a known state. A2 flagged a closure outside a band that was never calibrated for
-  straddle. The excess came from two tails adding in the same direction.
-- A plausible reason for straddle's higher intercept and doubled slope: with c1 the pads clamp only the outer layer,
+  straddle.
+- Withdrawn: "the excess came from two tails adding in the same direction". Only one part was a tail: the 1.6°
+  cube-in-A offset inherited from k5-k6, the same class of offset as cause 1. **Causes 1 and 2 are linked**: the stop
+  was mostly an inherited offset on top of a straddle baseline (about +0.36 mm hold offset plus a steeper slope) that
+  the band never covered.
+- Consequence for fixes: a per-hold A2 band would also hide a 1.6° inherited offset; squaring the cube in A's grip
+  before a receive would address the tail but not the 0.36 mm baseline.
+- A plausible reason for straddle's higher intercept and steeper slope: with c1 the pads clamp only the outer layer,
   which can re-seat as a face turn. A straddle grip clamps two layers, and a misaligned cube can only align by
-  rotating as a whole in A's grip.
+  rotating as a whole in A's grip. This mechanism predicts **rigid** in replay Q2's P2b; "twist" would refute it
+  (stated here before Q2 runs; review X8).
 - This is consistent with D26's "twist preload in E" under straddle.
 
 ### t2 R' core-rotation excess (2.155°, which already fails s28153 without the stop) (`FACT`)
@@ -217,6 +298,10 @@ The offset was built up across earlier handoffs:
 - The rotation axis is A's pad normal: [0.28, 0.96, -0.09].
 - The pre-turn offset was -1.35° about the pad normal, and the core re-seated by +2.06° to +0.71°. The offset was
   inherited from A's receive at k2 (-1.19°), after B's straddle receive at k1.
+- Added after independent review 0f71be6 (`FACT`, review F2 and X1-X3): |r0| was 1.41°, below 2°. Squaring exactly
+  would have been a 1.41° rotation. The excess came from overshooting square (y1 = +0.71°, the largest of the 11 +x
+  prime turns) and a +0.62° change about A's x axis. In t2's class offset size tracks core rotation closely
+  (corr 0.94), so cause 1 is the better-supported explanation for t2, with the overshoot unexplained.
 - The six +x R' turns after a carry are all high, 1.02-2.16°, in both holds. U' at the start of a tour, with no
   inherited offset, gave 0.15-0.35°.
 - **Both failing tours fail on core rotation.** s28153 would have failed §5.2 even without the A2 stop.
@@ -247,6 +332,10 @@ The offset was built up across earlier handoffs:
 - c1 turns also come near the core-rotation limit: PR2 c1 maximum 1.52° (76 %); D10 c1 1.82° (91 %).
 - Turns are executed at c1 depth in both holds. Any hold effect on turns can only act through the cube state that the
   receives deliver.
+- Added after independent review 0f71be6 (`FACT`, review F10 and §4): the drift hold effect survives tour-level
+  clustering (exact permutation, 6 straddle against 6 c1 tours, PR2 + D10: p = 0.024). Core rotation by hold at tour
+  level: p = 0.53. Move mix differs between tours (review F4), so event-level comparisons by hold are also confounded
+  by move type.
 
 ## 4. This week's fixes
 
@@ -270,12 +359,20 @@ The offset was built up across earlier handoffs:
 
 ## 5. Candidate causes, cheapest checks, fix families
 
-| Rank | Cause (evidence) | Cheapest falsifiable check | Fix families (none would change frozen thresholds) |
-|---|---|---|---|
-| 1 | Inherited cube orientation offsets about pad normals carried through handoffs, re-seated during turns. This drives the core-rotation excess in both failing tours and t18's drift. `INFERENCE`, moderate-strong: correlations -0.63 / -0.88 / 0.75. | (a) Replays Q1/Q1c: timing, and whether the A-held layer moves. (b) Pre-stated out-of-sample prediction on tours 7-10, after PILOT_DONE: section 7. | Re-seat the cube (square it in A's grip) before each turn or receive; reduce the B-versus-A roll mismatch at receives; prefer receive geometries that do not hand a pad-normal error onto a turned face's axis (planner cost). |
-| 2 | Systematic B roll mismatch (+1.5° at straddle) plus straddle's stiff two-layer clamp, which widen B's closure. `FACT` correlation; `INFERENCE` mechanism. | Replays Q2/Q2c: rigid versus inter-layer twist (P2b), retry state (P2c). | Compensate B's roll target; a per-hold A2 band derived from development data (post hoc for PR2); c1-only receives. |
-| 3 | Limits calibrated outside the tour regime: drift measured relative to the core; 2° core rotation set on G2. `INFERENCE`. | Q1 P1b: did the A-held layers actually rotate relative to each other? | A revised metric (drift relative to the A-held layers) or limit, only in a new pre-registration with a rationale independent of PR2 (otherwise post hoc). |
-| 4 | Turn torque demand on this edge (t18 highest of 56). `FACT`; causal role unclear. | Q1 (pad and contact forces in time) | Slower roll; edge exclusion (as for edge 5). |
+Revised after independent review 0f71be6 and X1-X3. Cause ids 1-4 keep their original numbers so that references
+elsewhere (the brief, option designs) stay valid; the new cause is id 5. The original table is in
+`git show 9ebb7fb:experiments/D51_pr2_rca/README.md`.
+
+| Rank | Id | Cause (evidence) | Cheapest falsifiable check | Fix families (none would change frozen thresholds) |
+|---|---|---|---|---|
+| 1 | 1 | Inherited cube orientation offsets about pad normals, carried through handoffs and (partly) re-seated during turns. **A contributor in both core-rotation failures, the main explanation for t2; not by itself enough to exceed 2° in either** (both \|r0\| < 2°). `FACT`: offsets are inherited (k15-k18, k1-k2); 27 of 28 larger rotations point back toward the lattice; within +x prime turns core rotation tracks \|y0\| (corr 0.96, n = 11). `INFERENCE`: **moderate for +x prime turns, weak for ±y half turns** (corr 0.02, n = 13). The earlier correlation evidence (-0.63 / -0.88 / 0.75) is withdrawn (regression-to-the-mean artefact). | X4 (Q1 with the core squared: ≤ 0.5° under cause 1); X1/T5 on tours 7-10 (offset coefficient and within-class correlation); Q1 P1a/P1b for timing and grip slip. | Square the cube in A's grip before each turn or receive; reduce the pad-normal error handed on at receives; planner cost against handing a pad-normal error onto a turned face's axis. X3 suggests squaring removes only the "along" part of large rotations (0.8-1.9°), not the 1.0-1.6° "across" part. |
+| 2 | 5 (new) | **Move type: a rotation of about 1.2-1.4° about A's pad normal in ±y half turns, largely independent of the inherited offset.** `FACT`: class explains R² 0.31 of core rotation, \|z0\| 0.007; on t18's edge cores starting near y0 ≈ 0 moved about -1.3° away from the lattice; X3: 3 of 7 large turns have the Hmc signature, none the pure re-seat one. `INFERENCE`, **plausible**; for t18 about as consistent with the records as cause 1 (t18 ≈ a 1.81° face-axis re-seat ⊕ a 1.24° pad-normal rotation). | X4 (core squared: still 1.2-1.4°, mostly about A's pad normal, under cause 5); X5 (z0 mirrored); X1/T5 on tours 7-10. | Planner cost or exclusion for the ±y half-turn edge (as for edge 5); split the half turn or change B's grasp/roll on that edge; slower roll. Not addressed by squaring the cube. |
+| 3 | 2 | The straddle A2 band was never calibrated for two-layer grips (+0.56 mm shift, of which about 0.36 mm is a hold offset unexplained by roll mismatch), **plus an unusually misaligned cube at k7: the inherited 1.6° cube-in-A offset (cause-1 class)**; the B-versus-A roll mismatch at k7 was ordinary. `FACT` for the shift (robust, also in independent development data) and the k7 decomposition; `INFERENCE` for the mechanism. Linked to cause 1. Did not change s28153's result (t2 had already failed). | Q2/Q2c: P2b rigid (predicted by the stated mechanism) versus twist (refutes it); X7 (Q2 with the cube squared: A2 ≈ 55.78 mm, a pass, if the offset is the tail). | A per-hold A2 band from development data (post hoc for PR2; would also hide a 1.6° inherited offset); square the cube before receives; c1-only receives. |
+| 4 | 3 | Limits calibrated outside the tour regime: drift is measured relative to the core (drift ≈ 0.63·\|dz\| + 0.2°, so it mostly re-measures core motion); 2° set on G2 fresh-grasp turns; part of the "offset" may be core-versus-cubie play (\|r0\| vs lattice residual r = 0.51). `INFERENCE`, plausible. | Q1 P1b: did the A-held layers actually rotate relative to each other? | A revised metric (drift relative to the A-held layers) or limit, only in a new pre-registration with a rationale independent of PR2 (otherwise post hoc). |
+| 5 | 4 | Turn torque demand on this edge (t18 highest of 56). `FACT` that it was highest; over 56 turns corr(FT τz, core rotation) = -0.08. `INFERENCE`: weak; torque may be a consequence of the core moving. | Q1 (pad and contact forces in time) | Slower roll; edge exclusion (as for edge 5). |
+
+Not ranked: numerical sensitivity (neither supported nor excluded; X6). The rival "this week's fixes caused it"
+remains not supported (section 4; the review agrees).
 
 ## 6. Implications for the scope decision (facts and trade-offs, no decision)
 
@@ -291,16 +388,24 @@ The offset was built up across earlier handoffs:
 - Families 1 and 2 are controller changes. They need development evidence on development seeds, then fresh seeds.
 - PR2's s28151 took about 2.5 h of wall time, so 10 tours take about 25-30 h of machine time.
 - Risk: core-rotation margins in tours are thin in both holds.
+- Revised after independent review 0f71be6: a fix aimed at cause 1 alone (squaring the cube) addresses t2's class
+  but, on X1-X3, probably not the ±y half-turn rotation (cause 5). A fix plan needs both, or a planner change for the
+  ±y half-turn edges.
 
 **(b) Narrow G4 to c1 holds.**
-- Removes the straddle A2 issue: c1 margin 0.64 mm, more than 6 sd.
+- Removes the straddle A2 issue. c1 margin (corrected after independent review 0f71be6): 1.01 mm from the c1 mean,
+  about 10 sd; 0.64 mm from the c1 maximum (55.54 mm). The original "0.64 mm, more than 6 sd" mixed the maximum with
+  the sd. The development history has two c1 closures over the band (56.73 and 56.69 mm, `tour_dev2` 29878 and
+  29899, before the pad-axis fix, with the handoff-8 slip; D26 README).
 - Removes the elevated straddle drift.
-- Does not remove the core-rotation tail (c1 up to 91 % of the limit).
+- Does not remove the core-rotation tail (c1 up to 91 % of the limit), nor cause 5 (the high-rotation move classes
+  occur in both holds).
 - Amends P-183 D9 ("both holds balanced"); claims are limited to c1.
 - Still needs a pilot round to stand as a pre-freeze pilot (amended P-193 (e)).
 
 **(c) A pass bar below "all pass", with a statistical rule fixed before more data is seen.**
-- The pass rate is reported with a confidence interval. For example, 16/20 gives a 95 % lower bound of about 0.56.
+- The pass rate is reported with a confidence interval. For example, 16/20 gives a 95 % lower bound of about 0.56
+  (two-sided Clopper-Pearson; the one-sided 95 % bound is 0.60; method named after independent review 0f71be6).
 - Under any rule adopted now, interim results have been seen (P-203) and must be disclosed.
 - For reference: passing 10/10 with 80 % probability needs a per-tour pass rate of at least 0.978.
 
@@ -383,3 +488,58 @@ Run the offline pipeline with
 | T2 | Within straddle closures, corr(A2 width, misalignment about B's approach axis) is at least 0.5, with slope 0.1-0.35 mm/°. | outside these ranges |
 | T3 | Over the new tours' turns, corr(z0, dz) < -0.3 and, at +x, corr(y0, dy) < -0.5. | outside these ranges |
 | T4 | Any new §5.2 core-rotation or drift failure has a pre-turn offset of at least 1.0° along its rotation axis. | a failure without one |
+
+Note added with revision 1 (the T1-T4 table above is unchanged since `515dda3`): the review (F6) found that T3
+cannot tell re-seating from random post-turn offsets (under "z1 independent of z0" it passes with probability 1.000),
+T1 re-tests a shift already established, and T2's slope range includes c1's slope. Only T4 has real power; on the
+existing data t18 would be a near miss (|r0·a| = 1.114 against 1.0). T1-T4 will still be scored as written.
+
+### T5-T7 (added after review, before reading tours 7-10)
+
+Added 2026-12-19 at about 23:45Z on branch `g4-rca-review`, after the independent review (`0f71be6`) and after X1-X3
+were run on the six PR2 + six D10 tours (`1cd3694`). **Tours 7-10 (s28157-s28160, and s28161/s28162 if present) and
+`pilot_r2/logs/` were not read by the author of this section.** The ranges below were chosen with the six-tour
+results in view, so these predictions are out of sample only with respect to tours 7-10. They are scored on the new
+tours' turns only, with the X1-X3 definitions of `X1_X3_PRESTATED.md` (r0, r1, class, axis). No evaluation code for
+the new-tours-only subset exists yet: it must be committed before the new tables are opened (otherwise the scoring is
+done from the tables by the rules below, and that is disclosed).
+
+| Prediction | What it says (cause it tests) | Falsified if | Not testable if |
+|---|---|---|---|
+| T5a | Mean core rotation of the new ±y half turns exceeds that of the new quarter turns by at least 0.3° (cause 5; six-tour value 1.10° vs 0.49°). | the difference is < 0.3° | fewer than 3 turns in either group |
+| T5b | Within the new +x prime turns, corr(core rotation, \|y0\|) ≥ 0.5 (cause 1 in t2's class; six-tour 0.96). | corr < 0.5 | fewer than 4 such turns |
+| T5c | Within the new ±y half turns, corr(core rotation, \|r0\|) < 0.3 (cause 5 against cause 1; six-tour 0.02 / -0.02). | corr ≥ 0.3 | fewer than 5 such turns |
+| T6 | Over all new turns, the slope of z1 on z0 is 0.5-0.95 and sd(z1)/sd(z0) < 1 (partial persistence; six-tour 0.75 and 0.81). | outside these ranges | fewer than 8 new turns |
+| T7 | No new turn with core rotation > 1.5° shows the pure re-seat signature (\|r1\|/\|r0\| ≤ 0.5 and cos(axis, -r0) ≥ 0.8), and every new ±y half turn > 1.5° has at least 1.0° of rotation perpendicular to -r0 (six-tour: 0 of 7 re-seat-like; perpendicular 1.30-1.55° in the ±y half turns). | either part fails | no new turn > 1.5° |
+
+What each outcome means (`INFERENCE`, stated now): T5a and T5c passing with T5b passing is the revised picture
+(cause 1 at +x prime, cause 5 at ±y half turns). T5c or T7 failing would move weight back to cause 1 as the single
+driver. T5b failing would weaken cause 1 in t2's class. T6 outside its range in either direction would contradict
+partial persistence (slope near 1: exact persistence; near 0: no relation).
+
+### X9: record timing of tour 7 (to do after `PILOT_DONE`; not done now)
+
+The tour-7 record may have been written before T1-T4 (`515dda3`, 2026-12-19 21:58Z) or before this section; the
+protection is procedural (not read; `run_offline.sh` refuses new trials while `PILOT_DONE` is absent), not the record
+being absent (review F7). After `PILOT_DONE`, record the mtime of `pilot_r2/run/results/PR2/s28157.json` against
+21:58Z and against the commit time of this section (`git log -1 --format=%cI -- experiments/D51_pr2_rca/README.md` at
+the commit that added "T5-T7"), and state both in the disclosure. Reading the mtime is not done before
+`PILOT_DONE`.
+
+### Suggested order of replays after the pilot (`PROPOSAL`, revision 1; nothing here was run)
+
+Given the revised ranking (cause 1 and cause 5 close for t18; cause 2 linked to cause 1), the most informative order
+is the one that first establishes the replay is valid and stable, then separates cause 1 from cause 5 on t18, then
+tests cause 2. The prepared queue (`tools/after_pilot_queue.sh`, order Q2, Q1, Q2c, Q1c) is not changed here; this is
+a suggestion for the user. X4-X7 need new code (a state snapshot at TA_t18 / H1_7, a diagnostic state edit outside
+any evaluation, disclosed under CLAUDE.md), so they come after the prepared replays.
+
+| Order | Replay | Why now | Pre-stated outcomes |
+|---|---|---|---|
+| 1 | Q1 (s28151 t18, about 1.85 h) | Gate for everything on t18: V1/V2 validity; provides the TA_t18 state for X4-X6. | V1 fails: void, stop the t18 line. P1b "layer static": core-versus-cubie motion, supports cause 3's metric reading. P1b "layer follows": the whole cube turned in A's grip. Added now, to be computed from Q1's audit: the pad-normal component (about -1.24°) happens during the roll and the A-side layer follows it (cause 5: a pivot between A's pads); if it happens outside the roll, cause 5 as a turn-driven rotation is weakened. |
+| 2 | Q2 (s28153 k7, about 45 min) | Cheap; tests cause 2's stated mechanism. | P2b "rigid": consistent with the stated straddle mechanism. "twist": refutes it (X8). P2c is already known from the records (3.39° vs 3.40°) and adds nothing. |
+| 3 | X6 (three perturbed runs from TA_t18) | X4/X5 differences of about 1° mean nothing if the turn is numerically sensitive. | Spread of core rotation < 0.1°: stable, go on to X4. > 0.3°: the 2.19° is not a stable mechanistic quantity; report that and do not interpret X4/X5. |
+| 4 | X4 (Q1 with the core squared in A's grip) | The single most discriminating test between causes 1 and 5. | ≤ 0.5°: cause 1 (squaring is the fix). 1.2-1.4°, mostly about A's pad normal: cause 5 (squaring is not enough). Between 0.5° and 1.2°: both contribute. |
+| 5 | X7 (Q2 with the cube squared before H1_7) | Tests the cause 1 → cause 2 link. | A2 about 55.78 mm (≤ 56.18): the inherited offset made the stop. ≥ 56.18 mm: hold geometry alone. |
+| 6 | Q2c, then Q1c | Controls; lower value once Q1/Q2 are in. | Q2c: P2b on a passing straddle receive, same reading as Q2. Q1c: P1c, core moves < 0.3° during the roll. |
+| 7 | X5 (z0 mirrored) | Only if X4 leaves cause 1 in play. | dz ≈ +1.5°: symmetric re-seat (cause 1). dz ≈ 0: one-sided drag to a stop. |
