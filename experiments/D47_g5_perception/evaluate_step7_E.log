@@ -1,0 +1,70 @@
+E fresh_F      step4_frozen      id  5/8 unk  3 cw 0 fw  2 cov 0.812 satpair 0
+       F3_B_mid_bright UNKNOWN too_many_unknown (13) [(18, 'D', 'L', 19.2), (25, 'D', 'L', 19.3)] {}
+E fresh_F      sat_off           id  5/8 unk  3 cw 0 fw  2 cov 0.824 satpair 0
+       F3_B_mid_bright UNKNOWN too_many_unknown (12) [(18, 'D', 'L', 17.0), (25, 'D', 'L', 17.1)] {}
+E fresh_F      current           id  3/8 unk  5 cw 0 fw  0 cov 0.794 satpair 13
+E fresh_F      tol0.5            id  4/8 unk  4 cw 0 fw  0 cov 0.812 satpair 5
+E fresh_F      pair_domain       id  5/8 unk  3 cw 0 fw  0 cov 0.794 satpair 13
+E fresh_F      pair_domain_hue   id  5/8 unk  3 cw 0 fw  0 cov 0.794 satpair 13
+E fresh_F      pair_domain_tol2  id  5/8 unk  3 cw 0 fw  0 cov 0.787 satpair 16
+E fresh_F      STEP7             id  5/8 unk  3 cw 0 fw  0 cov 0.794 satpair 13
+       F0_B_mid_pose_jitter KNOWN completed_by_legality (10 unknown, 3 pair-restricted) [] {}
+       F1_B_away_bright UNKNOWN too_many_unknown (13) [] {}
+       F2_B_grasp_open_light_shade KNOWN completed_by_legality (8 unknown, 2 pair-restricted) [] {}
+       F3_B_mid_bright UNKNOWN too_many_unknown (13 free + 1 pair-restricted) [] {}
+       F4_B_grasp_open_pose_jitter KNOWN completed_by_legality (5 unknown) [] {}
+       F5_B_away_light_shade KNOWN completed_by_legality (6 unknown) [] {}
+       F6_B_mid_all_plus_cam_jitter UNKNOWN ambiguous (>=2 legal completions, 9 unknown, 2 pair-restricted) [] {}
+       F7_B_grasp_open_pose_jitter KNOWN completed_by_legality (8 unknown, 3 pair-restricted) [] {}
+E fresh_G_bump step4_frozen      id  1/4 unk  3 cw 0 fw 11 cov 0.773 satpair 0
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN centre_mismatch (pose inconsistent) [(21, 'U', 'D', 62.4), (22, 'U', 'F', 24.2), (23, 'D', 'F', 39.4), (39, 'U', 'B', 166.1), (40, 'F', 'L', 128.4), (41, 'R', 'F', 38.6)] {}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN centre_mismatch (pose inconsistent) [(0, 'D', 'L', 7.6), (1, 'U', 'D', 29.7), (3, 'U', 'B', 28.5), (4, 'F', 'U', 58.1), (49, 'U', 'B', 149.2)] {}
+E fresh_G_bump sat_off           id  1/4 unk  3 cw 0 fw  0 cov 0.741 satpair 0
+E fresh_G_bump current           id  0/4 unk  4 cw 0 fw  0 cov 0.713 satpair 10
+E fresh_G_bump tol0.5            id  1/4 unk  3 cw 0 fw  0 cov 0.727 satpair 7
+E fresh_G_bump pair_domain       id  1/4 unk  3 cw 0 fw  0 cov 0.713 satpair 10
+E fresh_G_bump pair_domain_hue   id  1/4 unk  3 cw 0 fw  0 cov 0.713 satpair 10
+E fresh_G_bump pair_domain_tol2  id  1/4 unk  3 cw 0 fw  0 cov 0.704 satpair 12
+E fresh_G_bump STEP7             id  1/4 unk  3 cw 0 fw  0 cov 0.713 satpair 10
+       G0_rig_az270_el15_2.0deg_onF0 KNOWN completed_by_legality (11 unknown, 3 pair-restricted) [] {'rig_az270_el15': 'alignment_at_bound'}
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN too_many_unknown (11 free + 2 pair-restricted) [] {'low_az30_el15': 'alignment_alias'}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN too_many_unknown (11) [] {'rig_az240_el-60': 'alignment_alias'}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (13 free + 4 pair-restricted) [] {'rig_az60_el-30': 'poor_alignment'}
+E step7_F      step4_frozen      id  1/5 unk  4 cw 0 fw  3 cov 0.804 satpair 0
+       F0_B_grasp_open_bright UNKNOWN colour_count_exceeded [(45, 'D', 'L', 15.8), (47, 'D', 'L', 16.5)] {}
+       F1_B_mid_bright UNKNOWN too_many_unknown (12) [(34, 'D', 'L', 16.6)] {}
+E step7_F      sat_off           id  2/5 unk  3 cw 0 fw  3 cov 0.826 satpair 0
+       F0_B_grasp_open_bright UNKNOWN colour_count_exceeded [(45, 'D', 'L', 15.8), (47, 'D', 'L', 16.5)] {}
+       F1_B_mid_bright UNKNOWN too_many_unknown (12) [(34, 'D', 'L', 16.6)] {}
+E step7_F      current           id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 7
+E step7_F      tol0.5            id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 8
+E step7_F      pair_domain       id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 7
+E step7_F      pair_domain_hue   id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 7
+E step7_F      pair_domain_tol2  id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 7
+E step7_F      STEP7             id  2/5 unk  3 cw 0 fw  0 cov 0.807 satpair 7
+       F0_B_grasp_open_bright UNKNOWN ambiguous (>=2 legal completions, 10 unknown, 3 pair-restricted) [] {}
+       F1_B_mid_bright UNKNOWN too_many_unknown (12 free + 1 pair-restricted) [] {}
+       F2_B_away_bright UNKNOWN too_many_unknown (9 free + 3 pair-restricted) [] {}
+       F3_B_grasp_open_light_shade KNOWN completed_by_legality (5 unknown) [] {}
+       F4_B_mid_pose_jitter KNOWN completed_by_legality (5 unknown) [] {}
+E-H step7_F step4 {'unknown': 684, 'wrong_belief_cases': 126, 'wrong_belief_unknown': 126, 'known_correct': 1026} {'INCONSISTENT': 684, 'wb_INCONSISTENT': 126, 'FAULT_DETECTED': 972, 'ACCEPT': 54}
+E-H step7_F step6 {'known_correct': 1710, 'wrong_belief_cases': 126, 'wrong_belief_unknown': 126} {'FAULT_DETECTED': 1620, 'ACCEPT': 90, 'wb_INCONSISTENT': 126}
+E-H step7_F STEP7 {'known_correct': 1710, 'wrong_belief_cases': 126, 'wrong_belief_unknown': 126} {'FAULT_DETECTED': 1620, 'ACCEPT': 90, 'wb_INCONSISTENT': 126}
+L_eval step7_M M0_+x_5.0deg true B 5.0 rel-flag ['B'] abs-flag [] stat {'U': 1.05, 'D': 0.26, 'R': 0.94, 'L': 0.53, 'F': 0.0, 'B': 4.21}
+L_eval step7_M M1_+z_-5.0deg true B -5.0 rel-flag ['B'] abs-flag [] stat {'U': 1.86, 'D': 0.64, 'R': 1.42, 'L': 2.39, 'F': 0.0, 'B': 4.28}
+L_eval step7_F F0_B_grasp_open_bright true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.07, 'R': 0.07, 'L': 0.5, 'F': 0.0, 'B': 0.15}
+L_eval step7_F F1_B_mid_bright true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.03, 'D': 0.0, 'R': 0.29, 'L': 0.08, 'F': 0.08, 'B': 0.0}
+L_eval step7_F F2_B_away_bright true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.27, 'R': 0.48, 'L': 0.18, 'F': 0.0, 'B': 0.41}
+L_eval step7_F F3_B_grasp_open_light_shade true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.12, 'R': 0.0, 'L': 0.26, 'F': 0.21, 'B': 0.01}
+L_eval step7_F F4_B_mid_pose_jitter true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.22, 'R': 0.42, 'L': 0.38, 'F': 0.02, 'B': 0.0}
+L_eval fresh_F F0_B_mid_pose_jitter true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.44, 'D': 0.0, 'R': 0.31, 'L': 0.01, 'F': 0.02, 'B': 0.46}
+L_eval fresh_F F1_B_away_bright true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.25, 'R': 0.0, 'L': 0.03, 'F': 0.0, 'B': 0.07}
+L_eval fresh_F F2_B_grasp_open_light_shade true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.11, 'R': 0.54, 'L': 0.0, 'F': 0.04, 'B': 0.0}
+L_eval fresh_F F3_B_mid_bright true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.13, 'R': 0.0, 'L': 0.35, 'F': 0.01, 'B': 0.27}
+L_eval fresh_F F4_B_grasp_open_pose_jitter true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.57, 'D': 0.0, 'R': 0.35, 'L': 0.18, 'F': 0.01, 'B': 0.0}
+L_eval fresh_F F5_B_away_light_shade true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.16, 'D': 0.0, 'R': 0.0, 'L': 0.15, 'F': 0.33, 'B': 0.14}
+L_eval fresh_F F6_B_mid_all_plus_cam_jitter true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.63, 'D': 0.0, 'R': 0.5, 'L': 0.48, 'F': 0.25, 'B': 0.1}
+L_eval fresh_F F7_B_grasp_open_pose_jitter true None 0.0 rel-flag [] abs-flag [] stat {'U': 0.0, 'D': 0.04, 'R': 0.0, 'L': 0.59, 'F': 0.0, 'B': 0.09}
+L_eval summary {'negatives': 13, 'false_flags_rel': 0, 'max_abs_rel_deg_negatives': 0.93, 'max_stat_deg_negatives': 0.63, 'min_stat_deg_true_layer_positives': 4.21, 'positives': [('M0_+x_5.0deg', True, -4.66, ['B']), ('M1_+z_-5.0deg', True, 4.71, ['B'])]}
+E-L turn {'tag': 'M0_+x_5.0deg', 'estimate': 'UNKNOWN ambiguous (>=2 legal completions, 7 unknown)', 'with_step4_alignment': 'FAULT_DETECTED', 'with_both_alignment_checks': 'MISALIGNED', 'colour_only': 'FAULT_DETECTED'}
+E-L turn {'tag': 'M1_+z_-5.0deg', 'estimate': 'UNKNOWN too_many_unknown (9)', 'with_step4_alignment': 'FAULT_DETECTED', 'with_both_alignment_checks': 'MISALIGNED', 'colour_only': 'FAULT_DETECTED'}

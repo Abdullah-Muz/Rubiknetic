@@ -1,0 +1,475 @@
+{
+ "note": "ESTIMATOR INPUT besides images and calibration.json: assumed cube pose (nominal centre, commanded orientation) and the robot joint state (encoders) for the FK occlusion mask",
+ "states": [
+  {
+   "set": "F",
+   "index": 0,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "set": "F",
+   "index": 1,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "set": "F",
+   "index": 2,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "set": "F",
+   "index": 3,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  {
+   "set": "F",
+   "index": 4,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "set": "M",
+   "index": 0,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "set": "M",
+   "index": 1,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    24,
+    25,
+    26,
+    27
+   ]
+  }
+ ]
+}

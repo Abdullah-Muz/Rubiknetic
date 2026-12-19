@@ -1,0 +1,233 @@
+{
+ "note": "TEST LABELS ONLY (simulator truth); never estimator input",
+ "states": [
+  {
+   "set": "F",
+   "index": 0,
+   "seed": 29808,
+   "scramble": "D2 L B D F D' U2 B2 L D2 U2 B2 R2 D U L F2 D L2 D'",
+   "extra_moves": "U' U F' U'",
+   "orientation": "O0_nominal",
+   "arm_B": "B_grasp_open",
+   "condition": "bright",
+   "truth_facelets": "FDFBUDBFBRRULRUUUBDDULFFBRFLBRUDLRBLDLRFLDFRDLBLFBRUUD",
+   "cube_pose_error": {
+    "dt_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot_deg": 0.0
+   },
+   "visual": {
+    "light_scale": [
+     1.4409870890141139,
+     1.3105813376737587
+    ],
+    "light_tint": [
+     0.93738570835792,
+     0.9648619372268837,
+     0.9488187981001985
+    ],
+    "headlight_scale": 1.4266095456166563
+   },
+   "image_rows": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "set": "F",
+   "index": 1,
+   "seed": 29809,
+   "scramble": "U2 R F2 D R2 U B D R' L2 B2 U' L2 B2 F D' F2 U' L2 D2",
+   "extra_moves": "L2 R' R R'",
+   "orientation": "O1_Ry90",
+   "arm_B": "B_mid",
+   "condition": "bright",
+   "truth_facelets": "FUDRURBDLUULLRFUDBRFFBFUBRFUFRFDBRLRDBURLLFULBBLLBDDDD",
+   "cube_pose_error": {
+    "dt_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot_deg": 0.0
+   },
+   "visual": {
+    "light_scale": [
+     1.3332088427871944,
+     1.475733244294707
+    ],
+    "light_tint": [
+     1.0349956215163207,
+     1.0492050512827595,
+     1.0618649294456752
+    ],
+    "headlight_scale": 1.284972643198778
+   },
+   "image_rows": [
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "set": "F",
+   "index": 2,
+   "seed": 29800,
+   "scramble": "U D F' U2 B2 R' D2 U' L2 D2 R' D2 L2 D B' U' F2 R U2 R'",
+   "extra_moves": "L2 F' L R2",
+   "orientation": "O2_Ry180",
+   "arm_B": "B_away",
+   "condition": "bright",
+   "truth_facelets": "LLUUURLBFDFFBRURBFBRLLFLBBDLDBFDUURDULUULFRDDRDFFBRRDB",
+   "cube_pose_error": {
+    "dt_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot_deg": 0.0
+   },
+   "visual": {
+    "light_scale": [
+     1.3628704387730186,
+     1.6599640675135086
+    ],
+    "light_tint": [
+     0.99926402366211,
+     0.931512218209556,
+     0.9684680201289908
+    ],
+    "headlight_scale": 1.4395239927330212
+   },
+   "image_rows": [
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "set": "F",
+   "index": 3,
+   "seed": 29801,
+   "scramble": "F U R' L' F2 D' L' U R' B F' U' B R2 F2 D' F2 B L2 R",
+   "extra_moves": "F U' L2 D2",
+   "orientation": "O3_Rx90",
+   "arm_B": "B_grasp_open",
+   "condition": "light_shade",
+   "truth_facelets": "DFBBUBRRULLRLRLLULUFBRFUURBRDDFDFFBDFDBRLBULFDDRDBUFUL",
+   "cube_pose_error": {
+    "dt_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot_deg": 0.0
+   },
+   "visual": {
+    "light_scale": [
+     1.1342213854778356,
+     0.7239666611531561
+    ],
+    "light_tint": [
+     1.0777554091857668,
+     1.0505386191195383,
+     0.9362822213768336
+    ],
+    "headlight_scale": 0.7697819510583837
+   },
+   "image_rows": [
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  {
+   "set": "F",
+   "index": 4,
+   "seed": 29802,
+   "scramble": "F2 R F B2 L R F L2 U' L2 B L' B2 F2 L2 F2 D2 L B' L",
+   "extra_moves": "F2 D' B' L'",
+   "orientation": "O0_nominal",
+   "arm_B": "B_mid",
+   "condition": "pose_jitter",
+   "truth_facelets": "LBFBULULDRULRRLBUBRFBFFFFRURDRFDRLLDUUFRLUUDDDDFBBBLDB",
+   "cube_pose_error": {
+    "dt_mm": [
+     -1.386,
+     -1.171,
+     0.595
+    ],
+    "rot_deg": 0.6044069673613828
+   },
+   "visual": {},
+   "image_rows": [
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "set": "M",
+   "index": 0,
+   "seed": 29803,
+   "extra_moves": "L U' U' F2",
+   "orientation": "O1_Ry90",
+   "arm_B": "B_grasp_open",
+   "condition": "misaligned_layer+pose_jitter",
+   "layer_world": "+x",
+   "layer_face": "B",
+   "layer_deg": 5.0,
+   "truth_facelets_lattice_before_misalignment": "RUFLUDBRRBBRDRFUBRLUDBFLFUBLFLFDRFDFUFDLLULRUULBDBBDRD",
+   "cube_pose_error": {
+    "dt_mm": [
+     0.569,
+     0.431,
+     -1.197
+    ],
+    "rot_deg": 1.052652430161006
+   },
+   "image_rows": [
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "set": "M",
+   "index": 1,
+   "seed": 29804,
+   "extra_moves": "L2 U2 F D",
+   "orientation": "O0_nominal",
+   "arm_B": "B_mid",
+   "condition": "misaligned_layer+pose_jitter",
+   "layer_world": "+z",
+   "layer_face": "B",
+   "layer_deg": -5.0,
+   "truth_facelets_lattice_before_misalignment": "DBRUUFDDURRBBRFBLLFRFFFDLBRBRDLDBLLFBRRFLUDDUUULLBDUUF",
+   "cube_pose_error": {
+    "dt_mm": [
+     1.129,
+     0.067,
+     -1.265
+    ],
+    "rot_deg": 1.1292728879784253
+   },
+   "image_rows": [
+    24,
+    25,
+    26,
+    27
+   ]
+  }
+ ]
+}

@@ -6008,5 +6008,2941 @@
    }
   ]
  },
- "wall_s_last_run_LY": 285.8
+ "wall_s_last_run_LY": 285.8,
+ "S_eval": {
+  "note": "evaluation sets; STEP7 (= the variant chosen on dev) frozen before these runs; every variant reported",
+  "chosen": "pair_domain_hue",
+  "sets": {
+   "fresh_F/step4_frozen": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 2,
+    "facelet_coverage": 0.8125,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 38,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 2,
+      "wrong_facelets": [
+       [
+        18,
+        "D",
+        "L",
+        19.2
+       ],
+       [
+        25,
+        "D",
+        "L",
+        19.3
+       ]
+      ],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 8 unknown)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/sat_off": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 2,
+    "facelet_coverage": 0.8241,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 2,
+      "wrong_facelets": [
+       [
+        18,
+        "D",
+        "L",
+        17.0
+       ],
+       [
+        25,
+        "D",
+        "L",
+        17.1
+       ]
+      ],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 8 unknown)",
+      "correct": null,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/current": {
+    "n": 8,
+    "identified": 3,
+    "unknown": 5,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.794,
+    "n_saturated_pair": 13,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 8 unknown)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (14)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/tol0.5": {
+    "n": 8,
+    "identified": 4,
+    "unknown": 4,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8125,
+    "n_saturated_pair": 5,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 8 unknown)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (14)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 8 unknown)",
+      "correct": null,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/pair_domain": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.794,
+    "n_saturated_pair": 13,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (10 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 2 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 9 unknown, 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/pair_domain_hue": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.794,
+    "n_saturated_pair": 13,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (10 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 2 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 9 unknown, 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/pair_domain_tol2": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.787,
+    "n_saturated_pair": 16,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (10 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 2 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown, 2 pair-restricted)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 2,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown, 1 pair-restricted)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 9 unknown, 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_F/STEP7": {
+    "n": 8,
+    "identified": 5,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.794,
+    "n_saturated_pair": 13,
+    "per_state": [
+     {
+      "tag": "F0_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (10 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 2 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F5_B_away_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F6_B_mid_all_plus_cam_jitter",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 9 unknown, 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F7_B_grasp_open_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "fresh_G_bump/step4_frozen": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 11,
+    "facelet_coverage": 0.7731,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "centre_mismatch (pose inconsistent)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 6,
+      "wrong_facelets": [
+       [
+        21,
+        "U",
+        "D",
+        62.4
+       ],
+       [
+        22,
+        "U",
+        "F",
+        24.2
+       ],
+       [
+        23,
+        "D",
+        "F",
+        39.4
+       ],
+       [
+        39,
+        "U",
+        "B",
+        166.1
+       ],
+       [
+        40,
+        "F",
+        "L",
+        128.4
+       ],
+       [
+        41,
+        "R",
+        "F",
+        38.6
+       ]
+      ],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "centre_mismatch (pose inconsistent)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 5,
+      "wrong_facelets": [
+       [
+        0,
+        "D",
+        "L",
+        7.6
+       ],
+       [
+        1,
+        "U",
+        "D",
+        29.7
+       ],
+       [
+        3,
+        "U",
+        "B",
+        28.5
+       ],
+       [
+        4,
+        "F",
+        "U",
+        58.1
+       ],
+       [
+        49,
+        "U",
+        "B",
+        149.2
+       ]
+      ],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (15)",
+      "correct": null,
+      "facelets_known": 36,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/sat_off": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.7407,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (17)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/current": {
+    "n": 4,
+    "identified": 0,
+    "unknown": 4,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.713,
+    "n_saturated_pair": 10,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (17)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/tol0.5": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.7269,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (17)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/pair_domain": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.713,
+    "n_saturated_pair": 10,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (11 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11 free + 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 4 pair-restricted)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/pair_domain_hue": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.713,
+    "n_saturated_pair": 10,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (11 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11 free + 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 4 pair-restricted)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/pair_domain_tol2": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.7037,
+    "n_saturated_pair": 12,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (11 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11 free + 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11 free + 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 38,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 2,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 4 pair-restricted)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "fresh_G_bump/STEP7": {
+    "n": 4,
+    "identified": 1,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.713,
+    "n_saturated_pair": 10,
+    "per_state": [
+     {
+      "tag": "G0_rig_az270_el15_2.0deg_onF0",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (11 unknown, 3 pair-restricted)",
+      "correct": true,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 6,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "G1_low_az30_el15_2.0deg_onF2",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11 free + 2 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 8,
+      "n_saturated_pair": 3,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G2_rig_az240_el-60_1.5deg_onF4",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "G3_rig_az60_el-30_3.0deg_onF7",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13 free + 4 pair-restricted)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 13,
+      "n_saturated_pair": 4,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment"
+      }
+     }
+    ]
+   },
+   "step7_F/step4_frozen": {
+    "n": 5,
+    "identified": 1,
+    "unknown": 4,
+    "confident_wrong": 0,
+    "facelets_wrong": 3,
+    "facelet_coverage": 0.8037,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "colour_count_exceeded",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 2,
+      "wrong_facelets": [
+       [
+        45,
+        "D",
+        "L",
+        15.8
+       ],
+       [
+        47,
+        "D",
+        "L",
+        16.5
+       ]
+      ],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 1,
+      "wrong_facelets": [
+       [
+        34,
+        "D",
+        "L",
+        16.6
+       ]
+      ],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 6 unknown)",
+      "correct": null,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 0,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/sat_off": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 3,
+    "facelet_coverage": 0.8259,
+    "n_saturated_pair": 0,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "colour_count_exceeded",
+      "correct": null,
+      "facelets_known": 46,
+      "facelets_wrong": 2,
+      "wrong_facelets": [
+       [
+        45,
+        "D",
+        "L",
+        15.8
+       ],
+       [
+        47,
+        "D",
+        "L",
+        16.5
+       ]
+      ],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 1,
+      "wrong_facelets": [
+       [
+        34,
+        "D",
+        "L",
+        16.6
+       ]
+      ],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/current": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/tol0.5": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 8,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (13)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 2,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/pair_domain": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 10 unknown, 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9 free + 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/pair_domain_hue": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 10 unknown, 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9 free + 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/pair_domain_tol2": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 10 unknown, 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9 free + 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "step7_F/STEP7": {
+    "n": 5,
+    "identified": 2,
+    "unknown": 3,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "facelet_coverage": 0.8074,
+    "n_saturated_pair": 7,
+    "per_state": [
+     {
+      "tag": "F0_B_grasp_open_bright",
+      "label": "UNKNOWN",
+      "reason": "ambiguous (>=2 legal completions, 10 unknown, 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F1_B_mid_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12 free + 1 pair-restricted)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 1,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F2_B_away_bright",
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9 free + 3 pair-restricted)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 3,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F3_B_grasp_open_light_shade",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 4,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "F4_B_mid_pose_jitter",
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "wrong_facelets": [],
+      "n_robot_occluded": 5,
+      "n_saturated_pair": 0,
+      "camera_faults": {}
+     }
+    ]
+   }
+  }
+ },
+ "H7": {
+  "step4": {
+   "tally": {
+    "unknown": 684,
+    "wrong_belief_cases": 126,
+    "wrong_belief_unknown": 126,
+    "known_correct": 1026
+   },
+   "decisions": {
+    "INCONSISTENT": 684,
+    "wb_INCONSISTENT": 126,
+    "FAULT_DETECTED": 972,
+    "ACCEPT": 54
+   },
+   "examples_confident_wrong": [],
+   "accept_margin_min": 300.0,
+   "undecided_margin_max": null
+  },
+  "step6": {
+   "tally": {
+    "known_correct": 1710,
+    "wrong_belief_cases": 126,
+    "wrong_belief_unknown": 126
+   },
+   "decisions": {
+    "FAULT_DETECTED": 1620,
+    "ACCEPT": 90,
+    "wb_INCONSISTENT": 126
+   },
+   "examples_confident_wrong": [],
+   "accept_margin_min": 300.0,
+   "undecided_margin_max": null
+  },
+  "STEP7": {
+   "tally": {
+    "known_correct": 1710,
+    "wrong_belief_cases": 126,
+    "wrong_belief_unknown": 126
+   },
+   "decisions": {
+    "FAULT_DETECTED": 1620,
+    "ACCEPT": 90,
+    "wb_INCONSISTENT": 126
+   },
+   "examples_confident_wrong": [],
+   "accept_margin_min": 300.0,
+   "undecided_margin_max": null
+  }
+ },
+ "L_eval": {
+  "layer_offsets_kwargs": {
+   "max_deg": 12.0,
+   "step_deg": 0.5,
+   "min_rel_deg": 3.0,
+   "min_rel_gain": 0.01
+  },
+  "rows": [
+   {
+    "set": "step7_M",
+    "tag": "M0_+x_5.0deg",
+    "true_layer": "B",
+    "true_deg": 5.0,
+    "flagged_rel": [
+     "B"
+    ],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -1.05,
+     "D": 0.26,
+     "R": -0.94,
+     "L": 0.53,
+     "F": -0.45,
+     "B": -4.66
+    },
+    "rel_opp_deg": {
+     "U": -1.31,
+     "D": 1.31,
+     "R": -1.47,
+     "L": 1.47,
+     "F": 4.21,
+     "B": -4.21
+    },
+    "stat_deg": {
+     "U": 1.05,
+     "D": 0.26,
+     "R": 0.94,
+     "L": 0.53,
+     "F": 0.0,
+     "B": 4.21
+    },
+    "abs_deg": {
+     "U": -1.39,
+     "D": -0.08,
+     "R": -0.88,
+     "L": 0.59,
+     "F": 0.53,
+     "B": -3.69
+    },
+    "gain": {
+     "U": 0.0103,
+     "D": 0.0042,
+     "R": 0.0225,
+     "L": 0.0007,
+     "F": -0.0031,
+     "B": 0.1715
+    }
+   },
+   {
+    "set": "step7_M",
+    "tag": "M1_+z_-5.0deg",
+    "true_layer": "B",
+    "true_deg": -5.0,
+    "flagged_rel": [
+     "B"
+    ],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 1.86,
+     "D": -0.64,
+     "R": 1.42,
+     "L": -2.39,
+     "F": 0.43,
+     "B": 4.71
+    },
+    "rel_opp_deg": {
+     "U": 2.5,
+     "D": -2.5,
+     "R": 3.81,
+     "L": -3.81,
+     "F": -4.28,
+     "B": 4.28
+    },
+    "stat_deg": {
+     "U": 1.86,
+     "D": 0.64,
+     "R": 1.42,
+     "L": 2.39,
+     "F": 0.0,
+     "B": 4.28
+    },
+    "abs_deg": {
+     "U": 1.13,
+     "D": -1.37,
+     "R": 1.65,
+     "L": -2.16,
+     "F": -0.5,
+     "B": 3.78
+    },
+    "gain": {
+     "U": 0.0096,
+     "D": 0.0033,
+     "R": 0.0249,
+     "L": 0.0266,
+     "F": 0.0027,
+     "B": 0.2064
+    }
+   },
+   {
+    "set": "step7_F",
+    "tag": "F0_B_grasp_open_bright",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.34,
+     "D": 0.4,
+     "R": -0.07,
+     "L": 0.5,
+     "F": -0.31,
+     "B": -0.46
+    },
+    "rel_opp_deg": {
+     "U": -0.07,
+     "D": 0.07,
+     "R": -0.57,
+     "L": 0.57,
+     "F": 0.15,
+     "B": -0.15
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.07,
+     "R": 0.07,
+     "L": 0.5,
+     "F": 0.0,
+     "B": 0.15
+    },
+    "abs_deg": {
+     "U": -0.15,
+     "D": -0.09,
+     "R": 0.08,
+     "L": 0.65,
+     "F": 0.42,
+     "B": 0.27
+    },
+    "gain": {
+     "U": -0.0066,
+     "D": 0.0011,
+     "R": -0.0031,
+     "L": 0.0136,
+     "F": 0.0013,
+     "B": 0.0022
+    }
+   },
+   {
+    "set": "step7_F",
+    "tag": "F1_B_mid_bright",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -0.3,
+     "D": -0.27,
+     "R": -0.29,
+     "L": 0.08,
+     "F": -0.32,
+     "B": -0.24
+    },
+    "rel_opp_deg": {
+     "U": -0.03,
+     "D": 0.03,
+     "R": -0.37,
+     "L": 0.37,
+     "F": -0.08,
+     "B": 0.08
+    },
+    "stat_deg": {
+     "U": 0.03,
+     "D": 0.0,
+     "R": 0.29,
+     "L": 0.08,
+     "F": 0.08,
+     "B": 0.0
+    },
+    "abs_deg": {
+     "U": 0.19,
+     "D": 0.22,
+     "R": -0.03,
+     "L": 0.34,
+     "F": 0.18,
+     "B": 0.26
+    },
+    "gain": {
+     "U": -0.0027,
+     "D": -0.0008,
+     "R": -0.0014,
+     "L": 0.0021,
+     "F": 0.0009,
+     "B": -0.006
+    }
+   },
+   {
+    "set": "step7_F",
+    "tag": "F2_B_away_bright",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -0.17,
+     "D": -0.43,
+     "R": -0.48,
+     "L": 0.18,
+     "F": 0.3,
+     "B": 0.71
+    },
+    "rel_opp_deg": {
+     "U": 0.27,
+     "D": -0.27,
+     "R": -0.66,
+     "L": 0.66,
+     "F": -0.41,
+     "B": 0.41
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.27,
+     "R": 0.48,
+     "L": 0.18,
+     "F": 0.0,
+     "B": 0.41
+    },
+    "abs_deg": {
+     "U": 0.35,
+     "D": 0.08,
+     "R": -0.28,
+     "L": 0.38,
+     "F": -0.26,
+     "B": 0.15
+    },
+    "gain": {
+     "U": -0.0013,
+     "D": -0.0046,
+     "R": 0.0068,
+     "L": 0.0074,
+     "F": -0.0039,
+     "B": -0.0006
+    }
+   },
+   {
+    "set": "step7_F",
+    "tag": "F3_B_grasp_open_light_shade",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.32,
+     "D": 0.44,
+     "R": 0.36,
+     "L": 0.62,
+     "F": -0.21,
+     "B": 0.01
+    },
+    "rel_opp_deg": {
+     "U": -0.12,
+     "D": 0.12,
+     "R": -0.26,
+     "L": 0.26,
+     "F": -0.22,
+     "B": 0.22
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.12,
+     "R": 0.0,
+     "L": 0.26,
+     "F": 0.21,
+     "B": 0.01
+    },
+    "abs_deg": {
+     "U": -0.26,
+     "D": -0.14,
+     "R": -0.38,
+     "L": -0.12,
+     "F": 0.11,
+     "B": 0.33
+    },
+    "gain": {
+     "U": -0.0034,
+     "D": 0.0007,
+     "R": -0.0048,
+     "L": -0.0033,
+     "F": -0.0024,
+     "B": 0.0004
+    }
+   },
+   {
+    "set": "step7_F",
+    "tag": "F4_B_mid_pose_jitter",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.12,
+     "D": 0.34,
+     "R": -0.42,
+     "L": 0.38,
+     "F": -0.27,
+     "B": -0.24
+    },
+    "rel_opp_deg": {
+     "U": -0.22,
+     "D": 0.22,
+     "R": -0.8,
+     "L": 0.8,
+     "F": -0.02,
+     "B": 0.02
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.22,
+     "R": 0.42,
+     "L": 0.38,
+     "F": 0.02,
+     "B": 0.0
+    },
+    "abs_deg": {
+     "U": -0.19,
+     "D": 0.02,
+     "R": -0.76,
+     "L": 0.04,
+     "F": -0.31,
+     "B": -0.29
+    },
+    "gain": {
+     "U": 0.0001,
+     "D": 0.0009,
+     "R": 0.007,
+     "L": 0.0065,
+     "F": -0.0002,
+     "B": -0.0015
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F0_B_mid_pose_jitter",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.72,
+     "D": 0.28,
+     "R": -0.31,
+     "L": 0.01,
+     "F": -0.02,
+     "B": 0.46
+    },
+    "rel_opp_deg": {
+     "U": 0.44,
+     "D": -0.44,
+     "R": -0.32,
+     "L": 0.32,
+     "F": -0.48,
+     "B": 0.48
+    },
+    "stat_deg": {
+     "U": 0.44,
+     "D": 0.0,
+     "R": 0.31,
+     "L": 0.01,
+     "F": 0.02,
+     "B": 0.46
+    },
+    "abs_deg": {
+     "U": -0.31,
+     "D": -0.75,
+     "R": -1.36,
+     "L": -1.04,
+     "F": -0.44,
+     "B": 0.04
+    },
+    "gain": {
+     "U": -0.0076,
+     "D": -0.0001,
+     "R": 0.0037,
+     "L": 0.0,
+     "F": 0.0005,
+     "B": -0.0018
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F1_B_away_bright",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.3,
+     "D": 0.55,
+     "R": 0.04,
+     "L": 0.07,
+     "F": -0.07,
+     "B": -0.14
+    },
+    "rel_opp_deg": {
+     "U": -0.25,
+     "D": 0.25,
+     "R": -0.03,
+     "L": 0.03,
+     "F": 0.07,
+     "B": -0.07
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.25,
+     "R": 0.0,
+     "L": 0.03,
+     "F": 0.0,
+     "B": 0.07
+    },
+    "abs_deg": {
+     "U": -0.21,
+     "D": 0.04,
+     "R": 0.09,
+     "L": 0.12,
+     "F": 0.25,
+     "B": 0.18
+    },
+    "gain": {
+     "U": -0.0093,
+     "D": 0.0041,
+     "R": -0.0003,
+     "L": 0.0004,
+     "F": -0.0001,
+     "B": 0.002
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F2_B_grasp_open_light_shade",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -0.18,
+     "D": -0.29,
+     "R": -0.54,
+     "L": -0.01,
+     "F": -0.18,
+     "B": -0.15
+    },
+    "rel_opp_deg": {
+     "U": 0.11,
+     "D": -0.11,
+     "R": -0.54,
+     "L": 0.54,
+     "F": -0.04,
+     "B": 0.04
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.11,
+     "R": 0.54,
+     "L": 0.0,
+     "F": 0.04,
+     "B": 0.0
+    },
+    "abs_deg": {
+     "U": 0.34,
+     "D": 0.23,
+     "R": -0.26,
+     "L": 0.27,
+     "F": 0.23,
+     "B": 0.26
+    },
+    "gain": {
+     "U": -0.0023,
+     "D": 0.0031,
+     "R": 0.001,
+     "L": -0.0001,
+     "F": 0.0001,
+     "B": -0.0039
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F3_B_mid_bright",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -0.23,
+     "D": -0.36,
+     "R": 0.06,
+     "L": 0.41,
+     "F": -0.01,
+     "B": 0.27
+    },
+    "rel_opp_deg": {
+     "U": 0.13,
+     "D": -0.13,
+     "R": -0.35,
+     "L": 0.35,
+     "F": -0.28,
+     "B": 0.28
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.13,
+     "R": 0.0,
+     "L": 0.35,
+     "F": 0.01,
+     "B": 0.27
+    },
+    "abs_deg": {
+     "U": 0.23,
+     "D": 0.1,
+     "R": -0.21,
+     "L": 0.15,
+     "F": -0.14,
+     "B": 0.14
+    },
+    "gain": {
+     "U": -0.0008,
+     "D": -0.0012,
+     "R": -0.0006,
+     "L": 0.003,
+     "F": -0.0023,
+     "B": 0.0012
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F4_B_grasp_open_pose_jitter",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.61,
+     "D": 0.04,
+     "R": -0.35,
+     "L": 0.18,
+     "F": -0.71,
+     "B": -0.7
+    },
+    "rel_opp_deg": {
+     "U": 0.57,
+     "D": -0.57,
+     "R": -0.53,
+     "L": 0.53,
+     "F": -0.01,
+     "B": 0.01
+    },
+    "stat_deg": {
+     "U": 0.57,
+     "D": 0.0,
+     "R": 0.35,
+     "L": 0.18,
+     "F": 0.01,
+     "B": 0.0
+    },
+    "abs_deg": {
+     "U": -0.49,
+     "D": -1.06,
+     "R": 0.3,
+     "L": 0.83,
+     "F": 0.44,
+     "B": 0.45
+    },
+    "gain": {
+     "U": -0.0059,
+     "D": -0.0002,
+     "R": -0.0028,
+     "L": 0.0006,
+     "F": -0.0001,
+     "B": -0.0002
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F5_B_away_light_shade",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.31,
+     "D": 0.15,
+     "R": 0.23,
+     "L": 0.38,
+     "F": -0.33,
+     "B": 0.14
+    },
+    "rel_opp_deg": {
+     "U": 0.16,
+     "D": -0.16,
+     "R": -0.15,
+     "L": 0.15,
+     "F": -0.47,
+     "B": 0.47
+    },
+    "stat_deg": {
+     "U": 0.16,
+     "D": 0.0,
+     "R": 0.0,
+     "L": 0.15,
+     "F": 0.33,
+     "B": 0.14
+    },
+    "abs_deg": {
+     "U": -0.07,
+     "D": -0.22,
+     "R": -0.32,
+     "L": -0.17,
+     "F": -0.02,
+     "B": 0.45
+    },
+    "gain": {
+     "U": -0.0029,
+     "D": -0.0,
+     "R": -0.0033,
+     "L": -0.0016,
+     "F": 0.0011,
+     "B": 0.0036
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F6_B_mid_all_plus_cam_jitter",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": 0.93,
+     "D": 0.3,
+     "R": -0.5,
+     "L": 0.48,
+     "F": -0.25,
+     "B": 0.1
+    },
+    "rel_opp_deg": {
+     "U": 0.63,
+     "D": -0.63,
+     "R": -0.98,
+     "L": 0.98,
+     "F": -0.35,
+     "B": 0.35
+    },
+    "stat_deg": {
+     "U": 0.63,
+     "D": 0.0,
+     "R": 0.5,
+     "L": 0.48,
+     "F": 0.25,
+     "B": 0.1
+    },
+    "abs_deg": {
+     "U": -0.47,
+     "D": -1.09,
+     "R": -0.78,
+     "L": 0.2,
+     "F": -0.08,
+     "B": 0.27
+    },
+    "gain": {
+     "U": 0.011,
+     "D": 0.0031,
+     "R": 0.0063,
+     "L": 0.0094,
+     "F": 0.003,
+     "B": 0.0028
+    }
+   },
+   {
+    "set": "fresh_F",
+    "tag": "F7_B_grasp_open_pose_jitter",
+    "true_layer": null,
+    "true_deg": 0.0,
+    "flagged_rel": [],
+    "unmeasured": [],
+    "flagged_abs_step4": [],
+    "rel_deg": {
+     "U": -0.58,
+     "D": -0.62,
+     "R": 0.01,
+     "L": 0.6,
+     "F": -0.14,
+     "B": -0.22
+    },
+    "rel_opp_deg": {
+     "U": 0.04,
+     "D": -0.04,
+     "R": -0.59,
+     "L": 0.59,
+     "F": 0.09,
+     "B": -0.09
+    },
+    "stat_deg": {
+     "U": 0.0,
+     "D": 0.04,
+     "R": 0.0,
+     "L": 0.59,
+     "F": 0.0,
+     "B": 0.09
+    },
+    "abs_deg": {
+     "U": 0.04,
+     "D": 0.0,
+     "R": -0.57,
+     "L": 0.01,
+     "F": -0.35,
+     "B": -0.44
+    },
+    "gain": {
+     "U": -0.0003,
+     "D": -0.0078,
+     "R": -0.0001,
+     "L": 0.0144,
+     "F": -0.0007,
+     "B": 0.0012
+    }
+   }
+  ],
+  "summary": {
+   "negatives": 13,
+   "false_flags_rel": 0,
+   "max_abs_rel_deg_negatives": 0.93,
+   "max_stat_deg_negatives": 0.63,
+   "min_stat_deg_true_layer_positives": 4.21,
+   "positives": [
+    [
+     "M0_+x_5.0deg",
+     true,
+     -4.66,
+     [
+      "B"
+     ]
+    ],
+    [
+     "M1_+z_-5.0deg",
+     true,
+     4.71,
+     [
+      "B"
+     ]
+    ]
+   ]
+  },
+  "turn_checks": [
+   {
+    "tag": "M0_+x_5.0deg",
+    "estimate": "UNKNOWN ambiguous (>=2 legal completions, 7 unknown)",
+    "with_step4_alignment": "FAULT_DETECTED",
+    "with_both_alignment_checks": "MISALIGNED",
+    "colour_only": "FAULT_DETECTED"
+   },
+   {
+    "tag": "M1_+z_-5.0deg",
+    "estimate": "UNKNOWN too_many_unknown (9)",
+    "with_step4_alignment": "FAULT_DETECTED",
+    "with_both_alignment_checks": "MISALIGNED",
+    "colour_only": "FAULT_DETECTED"
+   }
+  ]
+ },
+ "wall_s_last_run_E": 505.6
 }
