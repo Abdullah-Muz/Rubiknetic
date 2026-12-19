@@ -11,9 +11,10 @@ D49_PATHS = ("experiments/D49_g6_offline", "src/rubiknetic/g6")
 
 
 def _frozen_lists() -> list[str]:
-    """Every string in a FROZEN_PATHS / *_FROZEN_PATHS list literal of experiments/*/run.py (static parse)."""
+    """Every string in a FROZEN_PATHS / *_FROZEN_PATHS list literal of experiments/*/run.py and
+    experiments/*/*/run.py (static parse)."""
     out = []
-    for p in sorted(RO.REPO.glob("experiments/*/run.py")):
+    for p in sorted(RO.REPO.glob("experiments/*/run.py")) + sorted(RO.REPO.glob("experiments/*/*/run.py")):
         tree = ast.parse(p.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.endswith("FROZEN_PATHS")
@@ -34,6 +35,19 @@ def test_no_d49_file_under_a_frozen_path():
                 assert not (rel == fp or rel.startswith(fp + "/")), f"{rel} is under frozen path {fp}"
             for fp in frozen:                                   # and no frozen path lies inside a D49 folder
                 assert not fp.startswith(d + "/")
+
+
+G4_TREATED_AS_FROZEN = ("experiments/D28_g4_planner/compile.py", "experiments/D28_g4_planner/compile_batch.py",
+                        "experiments/D28_g4_planner/seq_tour.py", "experiments/E9_scored_g4")
+
+
+def test_g4_files_used_by_d49_are_frozen_or_treated_so():
+    """The compile driver's inputs are on the G4 list (or treated as frozen: everything under E9_scored_g4)."""
+    frozen = _frozen_lists()
+    for fp in G4_TREATED_AS_FROZEN[:3]:
+        assert fp in frozen, fp
+    for d in D49_PATHS:
+        assert not d.startswith(G4_TREATED_AS_FROZEN[3])
 
 
 def test_loading_frozen_modules_writes_no_bytecode():
