@@ -140,3 +140,77 @@ re-runs the same draws.
 `test_d49_cube.py`, `test_d49_stats.py`, `test_d49_pipeline.py`, `test_d49_verdict.py`, `test_d49_ledger.py`,
 `test_d49_runner.py`, `test_d49_frozen_guard.py`; package `src/rubiknetic/g6/` (`__init__.py`, `cube.py`, `stats.py`,
 `ledger.py`). Offline draws used by tests: 880000-880999 (`random_scramble` / sampler seeds; symbolic only).
+
+## 10. Additions 2026-12-19 (second D49 session; UNSCORED; DRAFT)
+
+No MuJoCo simulation, compile or rendering was run; no frozen path, main-tree file or `pilot_r2/run|logs` file was
+touched. New: `g6_compile.py`, `src/rubiknetic/g6/stage_solve.py`, `solver_length_probe.py` (+ its result
+`results/solver_lengths_2026-12-19.json`), `G6_PREREG_OUTLINE_DRAFT.md`, tests `test_d49_compile.py`,
+`test_d49_stage_solve.py`. Changed: `g6_pipeline.py` (default planner = round-2 allowed set; `stage_policy` option;
+re-plan with the spec's own allowed set; longer used-draw list), `test_d49_pipeline.py`, `test_d49_frozen_guard.py`
+(also scans `experiments/*/*/run.py`; asserts the G4 compile files are frozen).
+
+### 10.1 Finding 2 addressed: G6 compile driver `g6_compile.py` (**untested against a real compile**)
+
+- `FACT` (code): loads the frozen `compile_batch.py` read-only (private name, bytecode off), calls its own `_init(8,
+  [5, 6, 8])` (allowed set, graph, `Compiler()` with the default 10 mm stand gate; P1 0.2 rad and `MAX_EXPANSIONS`
+  are module constants inside `compile`) and runs a line-for-line copy of `_one`/`_one_inner` with the move string
+  supplied instead of `random_scramble(L, seed)`. Same `Pool(workers, initializer=_init)` model and summary layout.
+  Plan file `seq_<draw>.json` = compile_batch layout + trailing `g6` provenance key; never overwritten. After the
+  compile: pilot_r2 `check_plans.check_plan` gates G2-G5 (G1 replaced by "meta.moves = solution") and turn ops =
+  solution. `--dry-run` plans with compile_batch's own allowed set (a stub compiler that raises if constructed) and
+  prints ops, CPU and wall estimates (D48: 24.2-32.2 CPU-s per op). A real compile requires `--confirm-compile` and
+  refuses while a G4 job (seq_tour / E9 run.py / compile_batch / run_pilot.sh) is in `/proc`.
+- Equivalence, `FACT` (tests with a fake compiler): identical planner and compiler call arguments and records, and
+  byte-identical plan files, against compile_batch's own `_one_inner` on the 12 PR2 draws and 2 scored-range draws;
+  with the fake compiler returning the recorded compile output, the driver re-creates all 12 committed
+  `results/compiled/pilot_r2/seq_5281xx.json` **byte for byte** and the committed summary records; allowed set =
+  `compile_batch.allowed_set(8, [5,6,8])` = run edges + ranks 1-4, 7; `compile_batch.py` sha256 pinned
+  (`d50f7def...`, main da155ab).
+- **Untested** (needs MuJoCo): the real `Compiler` on a ~100-op plan (time, failure rate, whether 400 DFS expansions
+  suffice), loading the real compile.py through the private loader, the fork-based Pool with that module, the real
+  `run_compile` path (marked `pragma: no cover`), peak RSS.
+
+### 10.2 Finding 1 addressed: stage-aware solve `rubiknetic.g6.stage_solve`
+
+`policy_for_stage`: short random walk (L_s <= 12): target = L_s, max length 30, phase-1 bound >= L_s, attempts 120 s
+then 600 s; random state: target 20, ladder (12, 30 s) -> (13, 60 s) -> (14, 120 s). Optional downward iterative
+deepening (`minimise`) proves minimality when the search is exhausted without a time-out. Solver input is read from
+the geometric model; every solution is checked in both models; `reproducible` = no attempt timed out.
+`build_plan_spec(..., stage_policy=...)` uses it. `INFERENCE` (`guarantee_note`): with the phase-1 bound >= L_s and no
+time-out a solution of <= L_s moves is always found.
+
+`FACT` (`solver_length_probe.py`, 2026-12-19, 4,076 s single process, peak RSS 105 MB; result
+`results/solver_lengths_2026-12-19.json`; all solutions verified in both models):
+
+| Stage | Lengths | Target met | Fixed target 20 on the same draws (mean) |
+|---|---|---|---|
+| L_s = 8, 100 draws | all 8 (minimal: 100/100) | 100/100 | 13.8 (8-20) |
+| L_s = 10, 100 draws | all 10 (minimal: 99/100) | 100/100 | 16.5 (10-20) |
+| L_s = 12, 50 draws | 11: 1, 12: 48, 14: 1 | 49/50 (880312: best 14 after 720 s, timed out) | 17.6 (12-20) |
+| uniform state, 40 draws | 17-21, mean 19.8 (20: 30, 21: 3) | 37/40 (25 at the first attempt) | — |
+
+13/40 random states involved a timed-out ladder attempt (not bit-reproducible; the recorded solution is
+authoritative). `PROPOSAL`: stage S with L_s <= 10.
+
+### 10.3 New finding 5: the round-2 allowed set lengthens full-solve plans
+
+`FACT` (static planner, 2026-12-19, uniform draws 880020-880024 at target 20, same solutions): with the G4 round-2 set
+(rank 8 also out, P-188 G-1 c) the plans need **88-108 ops incl. t0, mean 100.2 (handoffs mean 60.0)**, against 84-96,
+mean 91.2 (handoffs 50.4) with the D10 set used in §7. D48's planning value 98.4 ops is therefore about right for the
+round-2 set, not conservative; at 100 ops, S = 80 % needs p <= 0.22 % per op. The §7 table above used the D10 set.
+
+### 10.4 Findings 3 and 4
+
+- Finding 3 (failure reason): a G6 rule is proposed in `G6_PREREG_OUTLINE_DRAFT.md` §5.2 (primary = first-failed-op
+  reason with SAFE_STOPs labelled by their triggering rule; carry drop = `HANDOFF_FAILURE`/`carry_drop` or a new
+  `CUBE_DROPPED` label; G4-table reason kept as secondary). Nothing in `criteria.py` changes.
+- Finding 4 (seeds): `G6_PREREG_OUTLINE_DRAFT.md` §8 has a used-seed table (simulation seeds and offline draws) with
+  its search method; it is not a completeness guarantee (a P-196-style audit is required). `KNOWN_USED_DRAW_RANGES`
+  gained 10000-10999, 17000-17999, 29800-29809, 530320-530339 and 900000-900399. Candidate G6 block (`PROPOSAL`):
+  trial seeds 34000-34999, draw = s + 700000 + 1000 r.
+
+### 10.5 Tests
+
+`$P -B -m pytest -p no:cacheprovider -o addopts="" experiments/D49_g6_offline` -> **84 passed, 1 skipped** (opt-in slow test), about 105 s (WSL,
+`OMP_NUM_THREADS=1`, `PYTHONPATH=<worktree>/src`).
