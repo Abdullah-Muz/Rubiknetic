@@ -261,9 +261,15 @@ def pin_problems(reg_sha: str, mode, pinned_sha256) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------- per record
+def no_tour_data(rec: dict) -> bool:
+    """Void starts and harness-exception records carry no tour; any other record without phases and turn logs neither
+    (review IR-13: an aborted / harness_error record WITH tour data is checked for H3 like any other)."""
+    return bool(rec.get("void") or rec.get("harness_exception") or not (rec.get("phases") or rec.get("turn_logs")))
+
+
 def h3_problems(k: tuple, rec: dict) -> list[str]:
     """Positive H3 evidence (no NOT_CHECKABLE): hidden reset, edit / model audit, cube-state discontinuity."""
-    if rec.get("void") or any(rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
+    if no_tour_data(rec):
         return []
     found = [f for f in V.hidden_reset(rec) if "NOT_CHECKABLE" not in f]
     found += [f for f in C.integrity(rec) if (f.startswith("[5.1 edit-audit]") or f.startswith("[5.1 model-audit]"))
@@ -333,9 +339,41 @@ def colour_problems(k: tuple, rec: dict) -> list[str]:
         return []                                    # no tour data to recolour (the solve fails anyway)
     col = V.colour_block(rec)
     if col is not None and col.get("status") == "PATHS_DISAGREE":
-        return [f"record {k}: recolouring PATHS_DISAGREE (oracle-model inconsistency; G-26 strict default: the run "
-                f"is INVALID): {col.get('colour_solved_paths')}"]
+        paths = col.get("colour_solved_paths") or {}
+        if col.get("geometric_matches_final") is False and paths.get("cubie") == paths.get("facelets"):
+            # review IR-4: the geometric path is dropped because final_observed_state != the cube built from the
+            # observed moves -- the SAME physical event as the H3 end discontinuity, not a second code fault
+            return [f"record {k}: recolouring PATHS_DISAGREE caused by a cube-state discontinuity (geometric cube from "
+                    "the observed moves != final_observed_state): the same event as the H3 discontinuity, not a "
+                    "cubie / facelet code inconsistency (G-26 / G-28 open; strict default: the run is INVALID): "
+                    f"{paths}"]
+        return [f"record {k}: recolouring PATHS_DISAGREE (cubie / facelet paths disagree: oracle-model or code "
+                f"inconsistency; G-26 strict default: the run is INVALID): {paths}"]
     return []
+
+
+DISCONTINUITY_NOTE = (
+    "A record cannot tell an unobserved physical slip or drop (a robot failure) from a hidden state edit (an integrity "
+    "fault). G-28 open; strict default H3_DISCONTINUITY_RULE = {rule!r}: {effect}. Under the alternative 'fail_solve' "
+    "each listed solve would FAIL (reason from its first failed op) and the run would be scored with every other "
+    "result kept (review IR-4).")
+
+
+def discontinuity_report(recs: dict) -> dict:
+    """Review IR-4: every cube-state discontinuity in the run's records, with what the open rule does to it, so the
+    verdict text says it either way. {"trials": [{exp, tid, where}], "rule", "statement"}."""
+    rows = []
+    for k, rec in sorted(recs.items(), key=lambda kv: str(kv[0])):
+        if isinstance(rec, dict) and not no_tour_data(rec):
+            where = state_discontinuities(rec)
+            if where:
+                rows.append({"exp": k[0], "tid": k[1], "where": where})
+    effect = ("the whole run is INVALID and reports no rate" if H3_DISCONTINUITY_RULE == "invalid_run"
+              else "each listed solve fails; the run is scored")
+    return {"trials": rows, "rule": H3_DISCONTINUITY_RULE,
+            "statement": (f"{len(rows)} record(s) with a cube-state discontinuity: "
+                          f"{[r['tid'] for r in rows]}. " + DISCONTINUITY_NOTE.format(
+                              rule=H3_DISCONTINUITY_RULE, effect=effect)) if rows else None}
 
 
 def array_problems(out: Path, k: tuple, rec: dict, line: dict | None) -> list[str]:

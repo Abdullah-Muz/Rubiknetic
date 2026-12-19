@@ -618,6 +618,8 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
+         "state_discontinuities": GI.discontinuity_report(recs),   # review IR-4: stated whatever G-28 decides
+         "h1": h1_report(per),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -633,9 +635,24 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     if keep:                                          # review R9: every kept verdict run, exclusive create (G4 §7.4)
         text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
+                + f"Cube-state discontinuities: {v['state_discontinuities']['statement'] or 'none'}\n\n"
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
         v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
     return v
+
+
+def h1_report(per: dict) -> dict:
+    """Review IR-12 (``PROPOSAL``; the definition is decision G-5's wording): H1 "uninterrupted" = the passing record's
+    tour ran from t0 to its end in one worker process (always so for a record: there is no in-tour checkpoint, D48 D-6
+    a); earlier attempts of the same trial that were interrupted without a record are listed beside it. {stage: [{tid,
+    attempts, earlier_interrupted_attempts}]} for every PASS."""
+    out: dict = {}
+    for tid, p in per.items():
+        if p.get("pass") is True:
+            a = p.get("attempts") or 0
+            out.setdefault(p.get("stage"), []).append({"tid": tid, "attempts": a,
+                                                       "earlier_interrupted_attempts": max(0, a - 1)})
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------- CLI

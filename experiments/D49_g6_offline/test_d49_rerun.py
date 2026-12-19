@@ -403,3 +403,11 @@ def test_repeat_rerun_into_the_shared_registry_is_not_reproduced(tmp_path):
     assert c1["status"] == "REPRODUCED", c1["mismatches"]
     c2 = RR.compare_runs(o, tmp_path / "r2", doc, d, k=1, **KW)
     assert c2["status"] == "NOT_REPRODUCED" and any("repeat attempt 2 of 2" in m for m in c2["mismatches"])
+
+
+def test_key_order_difference_is_a_mismatch_ir11():
+    """Review IR-11 (partial fix): execution order is read from JSON key order (phases, turn_logs), so R10 treats a
+    different key order as a difference."""
+    a = {"turn_logs": {"t1": 1, "t2": 2}}
+    b = {"turn_logs": {"t2": 2, "t1": 1}}
+    assert any("key order differs" in x for x in RR.leaf_diffs(a, b)) and RR.leaf_diffs(a, json.loads(json.dumps(a))) == []

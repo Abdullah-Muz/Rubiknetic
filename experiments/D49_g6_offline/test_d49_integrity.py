@@ -446,3 +446,46 @@ def test_scored_repeat_first_start_is_refused():
                                                                                                     "scored")
     assert GI.attempt_start_problems(lines, "a" * 64, "smoke") == []       # smoke: declared, then INVALID as a repeat
     assert GI.REPEAT_ATTEMPT_RULE in GI.REPEAT_ATTEMPT_RULES
+
+
+# ------------------------------------------------------------------------------- review IR-4, IR-13 (tenth session)
+def _slip(rec):
+    """An unobserved quarter turn after the last observed move (the IR-4 probe's scenario)."""
+    from rubiknetic.cube_logic import SOLVED, parse
+    from rubiknetic.g6.cube import cubie_record
+    obs = [((tl.get("move") or {}).get("observed_move")) for tl in rec["turn_logs"].values()]
+    rec["final_observed_state"] = cubie_record(SOLVED.apply_all(parse(" ".join(obs) + " U")))
+
+
+def test_unobserved_slip_is_stated_as_one_event_whatever_g28_decides(run):
+    """IR-4 (G-26 / G-28 open; the code keeps the strict default): the slip gives the H3 discontinuity and a
+    PATHS_DISAGREE that now says it is the same event, and the verdict states what the open rule does to it."""
+    plans, doc, out = run
+    t = tid(run, 0)
+    rewrite_record(out, t, _slip)
+    st, probs, _m, _r = check(run)
+    assert st == "INVALID" and GI.H3_DISCONTINUITY_RULE == "invalid_run"
+    assert any("caused by a cube-state discontinuity" in p and "same event" in p for p in probs), probs
+    v = X.run_verdict(out, trials=doc, plan_root=plans, code=CODE, git=clean_git)
+    sd = v["state_discontinuities"]
+    assert [r["tid"] for r in sd["trials"]] == [t] and sd["rule"] == "invalid_run"
+    assert "INVALID" in sd["statement"] and "fail_solve" in sd["statement"] and "slip" in sd["statement"]
+    assert v["trials"][t]["pass"] is False                              # the solve fails under either option
+
+
+def test_clean_run_states_no_discontinuity(run):
+    plans, doc, out = run
+    v = X.run_verdict(out, trials=doc, plan_root=plans, code=CODE, git=clean_git)
+    assert v["state_discontinuities"] == {"trials": [], "rule": "invalid_run", "statement": None}
+    assert v["h1"] == {"inverse_of_g4_draw": [{"tid": tid(run, 0), "attempts": 1, "earlier_interrupted_attempts": 0}]}
+
+
+def test_hidden_reset_in_an_aborted_record_with_tour_data_is_invalid(run):
+    """IR-13: a record flagged aborted / harness_error but carrying tour data is checked for H3."""
+    def f(r):
+        r["aborted"] = True
+        r["phases"] = {**r["phases"], "H0#2": dict(next(iter(r["phases"].values())))}
+    rewrite_record(run[2], tid(run, 0), f)
+    assert_invalid(check(run), "H3 violation")
+    assert GI.no_tour_data({"harness_exception": "x", "phases": {"H0": {}}}) and GI.no_tour_data({"aborted": True})
+    assert not GI.no_tour_data({"aborted": True, "phases": {"H0": {}}})

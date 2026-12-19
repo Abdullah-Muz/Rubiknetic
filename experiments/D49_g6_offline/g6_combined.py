@@ -26,6 +26,13 @@ sys.path.insert(0, str(HERE))
 import g6_rescore as RS  # noqa: E402
 
 INTEGRITY_KW = ("code", "git", "check_code", "check_artifacts")   # passed on to the re-run folder's integrity check
+# Review IR-7: what the re-scorer's agreement does and does not establish, carried in every combined verdict.
+RESCORE_INDEPENDENCE = ("code-independent second implementation (no shared code, static test) written by the same "
+                        "author team from the same draft; not author-independent (review IR-7)")
+UNCOVERED_BY_RESCORE = tuple(RS.OUT_OF_SCOPE) + (
+    "per-op attribution and exposure counts", "skipped-draw rule (g6_draws)", "code / artifact / frozen-path hashes",
+    "foreign files and _interrupted/", "registered-list pin and run-attempt registry (IR-2)",
+    "recolouring three-path status beyond colour-solved")
 
 
 def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, rerun_out=None,
@@ -65,6 +72,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "combined_status": status, "comparison": cmp, "primary": primary, "rescore": rs,
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
             "rerun_statement": rerun_statement,
+            "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
             "unresolved": unresolved, "final": not unresolved}
 
 

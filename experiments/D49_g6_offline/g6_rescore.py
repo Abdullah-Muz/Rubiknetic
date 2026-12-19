@@ -967,8 +967,8 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
             continue
         if "pass" in rec:
             probs.append(f"{k[1]}: record stores a pass key")
-        if rec.get("void") or any(rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
-            continue
+        if rec.get("void") or rec.get("harness_exception") or not (rec.get("phases") or rec.get("turn_logs")):
+            continue                                   # no tour data (review IR-13: aborted records WITH data checked)
         if isinstance(rec.get("audit_violations"), list) and rec["audit_violations"]:
             probs.append(f"{k[1]}: H3: edit-audit violations recorded")
         ma = rec.get("model_audit")

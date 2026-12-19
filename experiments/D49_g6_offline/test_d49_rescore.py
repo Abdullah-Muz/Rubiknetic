@@ -386,3 +386,13 @@ def test_two_stage_folder_k_over_n_per_stage_never_pooled(six, monkeypatch):
     bad = copy.deepcopy(v["primary"])
     bad["aggregate"]["per_stage"]["S"]["k_success"] += 1
     assert RS.compare(bad, q)["combined_status"] == "RERUN_REQUIRED"
+
+
+def test_combined_verdict_states_rescore_independence_and_gaps(six):
+    """Review IR-7: every combined verdict says the re-scorer is code-independent, not author-independent, and lists
+    the families and checks it does not cover."""
+    d, doc, _, out = six
+    v = combined(out, d, doc)
+    assert "not author-independent" in v["rescore_independence"]
+    assert set(RS.OUT_OF_SCOPE) <= set(v["uncovered_by_rescore"]) and any("skipped-draw" in x
+                                                                           for x in v["uncovered_by_rescore"])

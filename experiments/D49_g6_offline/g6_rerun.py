@@ -207,6 +207,8 @@ def leaf_diffs(a, b, path: str = "", out: list | None = None, limit: int = 50) -
     if len(out) >= limit:
         return out
     if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) == set(b) and list(a) != list(b):     # review IR-11: execution order is read from key order
+            out.append(f"{path or '<record>'}: key order differs (original {list(a)[:5]} vs re-run {list(b)[:5]})")
         for key in sorted(set(a) | set(b), key=str):
             p = f"{path}.{key}" if path else str(key)
             if key not in a or key not in b:
