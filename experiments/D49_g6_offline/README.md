@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md` |
+| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -1008,3 +1008,24 @@ cap), C before the freeze of the G6 pre-registration (G-31, G-28, G-1, G-3, G-5,
 G-18, G-22..G-24, G-26, G-27, G-29, G-30), D later (G-16, G-17, G-21). Each row: one-line options, the brief's
 recommendation and the code behaviour today; G-9, G-28, G-31, G-32, G-33 are marked as also touching G4. The
 consistency test checks its constants and that it lists every G-id.
+
+### 24.3 S1 short-scramble pilot plan (`S1_PILOT_PLAN.md`, `PROPOSAL`; `s1_pilot_dryrun.sh`)
+
+The first real G6 activity proposed for after G4 sign-off: Part 1 = the S1 compile of the 10 S0 specs (feasibility
+only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles
+stay unseen until the G-7 row) at c = 1, one R10 re-run, verdict and combined verdict. Gated on G4 sign-off, P-201's
+queue, the decision sheet's sections A / B, approval rows and six tool gaps found while writing it (`FACT`): no real
+runner path (T-1), no G4-freeze pin (T-2), the S1 launcher pins only the S0 spec hashes (T-3), no trial-list builder
+for dev seeds (T-4), the G6 block is not in the seed registry (T-5), the adapter never checked on a current-executor
+record (T-6). Estimates (`INFERENCE`, README lines 455-459 and D48): about 4.2-5.6 CPU-h of compile and 14-16 h quiet /
+19-22 h busy wall; peak RSS per tour 754-1,034 MiB (memory gate ≈ 3.0 GB free). Stop rules S-1..S-8 (no
+outcome-dependent stop; N fixed); continuing needs a VALID run, a bit-for-bit R10 and measurements within 1.5 × of the
+estimates, not a pass (≈ 21 % chance of ≥ 1 pass in 3 at D10's per-op rate).
+
+`s1_pilot_dryrun.sh OUTDIR` ran every command of the plan in the mode that is safe today, one process at a time
+(about 50 s; transcript `s1_pilot_dryrun/transcript_2026-12-19.txt`, paths shortened): exits 2 / 2 / 0 for the
+launcher (R1, R2, fake checkout), 0 for the compile `--dry-run` (480 ops, 3.23-4.29 CPU-h), 0 for spec verify and the
+skeleton dry run, 2 for the runner on an uncompiled list, 0 for the runner dry run on the compiled fixture list, 2 for
+the real start and the real re-run (`REAL_EXECUTION_ENABLED = False`), 0 for the FAKE-executor chain (combined
+REPORTED 2/6), 4 for the CLI verdict / combined on that folder (INVALID: synthetic commit, expected), 4 for R10 compare
+without a re-run (NOT_REPRODUCED). It is a recorder, not a test; the suite does not run it.

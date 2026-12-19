@@ -63,4 +63,5 @@ merges, D-3 smoke tours, D45 stage 0; one MuJoCo job at a time), and this branch
 Then: (1) you choose the G-9 routes, so G6 seeds and a solve-sized retry budget can run; (2) the S1 compile of the 10
 short-scramble plans (feasibility only, never simulated for G6; needs your approval row); (3) a partial solve and the
 first full short-scramble solve on development seeds, each reported, plus the first real reproducibility re-run of one
-of them; (4) only then the remaining decisions, reviews, a DECISION_LOG row and the freeze of the pre-registration.
+of them (proposed as one pilot, with commands, time and stop rules: `S1_PILOT_PLAN.md`); (4) only then the remaining
+decisions, reviews, a DECISION_LOG row and the freeze of the pre-registration.

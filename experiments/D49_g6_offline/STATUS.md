@@ -30,6 +30,7 @@ brackets below).
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
 | Documents | outline, decision brief G-1..G-33 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
+| S1 pilot plan, fake-mode recorder (twelfth session) | `S1_PILOT_PLAN.md`, `s1_pilot_dryrun.sh`, `s1_pilot_dryrun/` | recorder run once on 2026-12-19 (about 50 s, no MuJoCo): launcher refusals R1 / R2, fake-checkout happy path, compile `--dry-run`, spec verify, runner dry runs, refused real start / re-run, FAKE-executor verdict chain; not part of the pytest suite (README §24.3) |
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
@@ -59,6 +60,8 @@ test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 2. **C13 throughput probe** on one approved machine-day after the PR2 report (§12; brief G-10).
 
 ## What runs only after G4 sign-off
+
+Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 52000-52002 at c = 1 + one R10 re-run; about 4.2-5.6 CPU-h of compile and 14-16 h quiet / 19-22 h busy wall (`INFERENCE`); gated on G4 sign-off, sheet sections A / B and six tool gaps (T-1..T-6); every command dry-run in fake mode by `s1_pilot_dryrun.sh` (transcript `s1_pilot_dryrun/transcript_2026-12-19.txt`).
 
 1. C6 seed-guard and C7 retry-budget routes applied (brief G-9); the G4 freeze commit pinned for G6 starts and the
    adapter contract test re-run there (G-33); one current-executor record (approved dev-seed S2) through
