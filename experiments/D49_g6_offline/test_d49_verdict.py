@@ -71,7 +71,7 @@ def test_aggregate_solve_level(results):
     assert agg["solve_success"]["lower_one_sided_95"] == pytest.approx(stats.lower_bound(2, 6))
     assert agg["failed_tids"] == list(TIDS[2:])
     assert agg["reasons_first_failed_op"] == {"ROBOT_COLLISION": 1, "HANDOFF_FAILURE": 3}
-    inc = V.aggregate(list(results.values())[:3], n_registered=6)
+    inc = V.aggregate(list(results.values())[:3], n_registered=6, never_started=list(TIDS[3:]))
     assert inc["status"] == "INCOMPLETE"
 
 
@@ -197,3 +197,18 @@ def test_draw_rule_timeout_fails_the_solve_instead_of_crashing(adapted, monkeypa
     monkeypatch.setattr(V.PIPE, "make_scramble", boom)
     r = V.evaluate_solve(adapted["s28145"])
     assert r["pass"] is False and any("draw rule not recomputable" in f for f in r["failures"])
+
+
+# ------------------------------------------------------------------------------- coordinator finding C-1 (eighth session)
+def test_aggregate_refuses_a_denominator_that_does_not_cover_the_registered_list(results):
+    """C-1: with n_registered given, every registered trial must be accounted for exactly once (a result, a NO_RECORD
+    trial or a never-started trial). A caller passing run_ended=True with an incomplete never_started list would
+    otherwise shrink N silently; the aggregate is then INVALID and reports no rate."""
+    res = list(results.values())
+    bad = V.aggregate(res[:3], n_registered=6, never_started=["s28149"], run_ended=True)
+    assert bad["status"] == "INVALID" and "solve_success" not in bad and bad["denominator_problems"], bad
+    dup = V.aggregate(res[:3], n_registered=5, no_record=["x"], never_started=["x"], run_ended=True)
+    assert dup["status"] == "INVALID" and any("both" in p for p in dup["denominator_problems"]), dup
+    ok = V.aggregate(res[:3], n_registered=6, never_started=["s28148", "s28149", "s28150"], run_ended=True)
+    assert ok["status"] == "REPORTED" and ok["n_started"] == 6 and ok["denominator_problems"] == []
+    assert V.aggregate(res[:3], n_registered=6, never_started=["s28148", "s28149", "s28150"])["status"] == "INCOMPLETE"

@@ -390,6 +390,23 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     if NO_RECORD_RULE not in NO_RECORD_RULES or NEVER_STARTED_AT_END_RULE not in NEVER_STARTED_AT_END_RULES:
         raise ValueError("G-27 rule constant not in its option list")
     no_record, never_started = list(no_record or []), list(never_started or [])
+    # Coordinator finding C-1: with n_registered given, every registered trial is accounted for exactly once (a
+    # result, a NO_RECORD trial or a never-started trial); otherwise N could shrink silently (e.g. run_ended=True with
+    # an incomplete never_started list). Fail closed: the aggregate is INVALID and reports no rate.
+    den = []
+    if set(no_record) & set(never_started):
+        den.append(f"trial(s) {sorted(set(no_record) & set(never_started))} listed both as no_record and never_started")
+    if len(set(no_record)) != len(no_record) or len(set(never_started)) != len(never_started):
+        den.append("a trial is listed twice in no_record or never_started")
+    if n_registered is not None and len(results) + len(no_record) + len(never_started) != n_registered:
+        den.append(f"{len(results)} results + {len(no_record)} no_record + {len(never_started)} never_started != "
+                   f"{n_registered} registered trials")
+    if den:
+        return {"label": "UNSCORED offline verdict (D49 DRAFT); no G6 pass threshold is registered",
+                "status": "INVALID", "denominator_problems": den, "n_registered": n_registered,
+                "n_with_record": len(results), "no_record": no_record, "never_started": never_started,
+                "failed_tids": [r.get("tid") for r in results if not r["pass"]],
+                "note": "the trial lists do not account for every registered trial exactly once (C-1): no rate"}
     counted = (no_record if NO_RECORD_RULE == "count_as_failure" else []) + (
         never_started if run_ended and NEVER_STARTED_AT_END_RULE == "count_as_failure" else [])
     n = len(results) + len(counted)
@@ -402,7 +419,8 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
            "no_record": no_record, "never_started": never_started, "counted_without_record": counted,
            "run_ended": run_ended, "run_end_reason": run_end_reason,
            "rules": {"no_record": NO_RECORD_RULE, "never_started_at_end": NEVER_STARTED_AT_END_RULE},
-           "skipped": skipped or [], "status": "INCOMPLETE" if missing and not run_ended else "REPORTED"}
+           "skipped": skipped or [], "status": "INCOMPLETE" if missing and not run_ended else "REPORTED",
+           "denominator_problems": []}
     if integrity_status in RUN_INVALID_STATUSES:
         out.update(status=integrity_status, failed_tids=[r.get("tid") for r in results if not r["pass"]],
                    note="run-level integrity failure: no solve-level rate, interval or per-op rate is reported")

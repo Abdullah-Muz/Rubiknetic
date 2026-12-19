@@ -235,3 +235,9 @@ left to the user under the G-id named (brief §2, §6); where the fix embodies t
 | R30 | Low | decision G-3 | solution choice wording |
 | R31 | Low | open | outline wording (outline not edited) |
 | R32 | Low | expected | hashes change until the freeze |
+
+## 5. Coordinator findings (eighth session, 2026-12-19; `FACT` unless labelled)
+
+| Id | Sev. | Status | Finding / fix |
+|---|---|---|---|
+| C-1 | Med | **fixed** (this commit; failing-first test `test_aggregate_refuses_a_denominator_that_does_not_cover_the_registered_list`) | `g6_verdict.aggregate()` built N from `len(results) + len(counted)` and used `n_registered` only for the INCOMPLETE status, so a caller passing `run_ended=True` with an incomplete `never_started` list would have shrunk N silently (`g6_exec.run_verdict` derives both lists from the manifest, and integrity checks manifest = registered list, so the existing path was sound). Now, with `n_registered` given, `len(results) + len(no_record) + len(never_started)` must equal it and the two lists must be disjoint and duplicate-free; otherwise the aggregate is **INVALID** with `denominator_problems` and no rate (fail closed, not an exception). The independent re-scorer (`g6_rescore.py`, G-22) derives its denominator from the registered trials file itself, never from the primary's lists |
