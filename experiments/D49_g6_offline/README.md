@@ -374,3 +374,32 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
 - **Limits:** `.npz` / `.gz` contents and files > 3 MB are read by name only; machines other than this one and
   `Rubiknetic_private_handoff` were not scanned; G3 pilot branches' records were not opened (their seeds lie in
   reserved G3 blocks). Not a completeness guarantee; re-run `check` at any freeze.
+
+### 15.2 Recolouring adapter `rubiknetic.g6.recolour` (backlog 2; D48 D-3 a)
+
+- **What it does (`FACT`, code + `test_d49_recolour.py`, 7 tests):** given an executor record (the cube physically
+  home at t0) and a registered scramble X, maps the oracle's physical states (`t0_observed_state`, per-turn
+  `move.observed_state`, `final_observed_state`) to the logical state L = X * P and decides "colour-solved for X"
+  (L = identity, i.e. P = X⁻¹) by three separately written paths: the cubie model, `cube_solve.facelets` (one colour per
+  face of L) and the geometric sticker model (physical `GeometricCube` rebuilt from the observed moves, which must equal
+  the oracle's final state, carrying X's paint). Status `COLOUR_SOLVED` / `NOT_COLOUR_SOLVED` / `START_NOT_HOME` /
+  `NOT_CHECKABLE` / `PATHS_DISAGREE`; per-turn and final logical distance (misplaced / twisted corners, misplaced /
+  flipped edges) as the progress measure of a failed solve.
+- **Verdict hook:** `g6_verdict.colour_block` (X from the record's `g6` block, or from the trial entry if the record
+  has none) runs on every solve; each result carries `colour` (summary), `PATHS_DISAGREE` adds a `5.4 final-state`
+  failure, and `aggregate` reports `recolouring` (claim term, method sentence, colour-solved count, status counts,
+  and any PASS that is not colour-solved — none possible by construction, tested). `g6_exec.CODE_FILES` now hashes
+  `recolour.py` and `seed_audit.py`.
+- **Tests (`FACT`):** synthetic records (12 short scrambles: colour-solved by all three paths, distance 0 only at the
+  last turn; truncated one turn early: not colour-solved, paths agree; a uniform random state with and without its
+  move sequence; a wrong X; start not home; missing final state; missing observed move; an oracle final inconsistent
+  with the observed moves → `PATHS_DISAGREE`). **D10 records** read as solves of X = S⁻¹: s28145 and s28146
+  `COLOUR_SOLVED` (final distance 0); s28147, s28148, s28149, s28150 `NOT_COLOUR_SOLVED` with 8, 16, 13, 19 pieces
+  wrong at the end (5, 2, 4, 1 of 6 turns executed) — the same 2/6 as the D10 G4 outcome; any unrelated X is never
+  colour-solved; the adapted D10 fixtures through `evaluate_solve`: every PASS is colour-solved.
+- **What a report must say (`PROPOSAL`, outline §2.2, Q-13, decision brief G-1):** `REPORT_WORDING` in
+  `src/rubiknetic/g6/recolour.py` — claim term "colour-solved (recoloured start)"; the method sentence; what it shows
+  (every turn, handoff and regrasp of X's solution executed through contact; final permutation P = X⁻¹); what it does
+  not show (not a physically scrambled assembly; physical pieces end at X⁻¹, not home; no perception unless G5 is
+  reported; identical simulated pieces are an `ASSUMPTION` to disclose); forbidden phrases; per-result fields (X,
+  draw rule and draw, solution, P, X * P, the three path results, `physical_start_home`).

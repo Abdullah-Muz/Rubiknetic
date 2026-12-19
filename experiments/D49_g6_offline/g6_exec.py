@@ -91,8 +91,8 @@ LOAD_ATTEMPTS = R4.LOAD_ATTEMPTS
 RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
-    "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "d49_readonly.py")) + tuple(
-    f"src/rubiknetic/g6/{n}" for n in ("__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py"))
+    "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "d49_readonly.py", "seed_audit.py")) + tuple(
+    f"src/rubiknetic/g6/{n}" for n in ("__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")

@@ -40,6 +40,7 @@ import d49_readonly as RO  # noqa: E402
 import g6_pipeline as PIPE  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, geometric_to_cubie, parse, to_string  # noqa: E402
+from rubiknetic.g6 import recolour as RCL  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
 from rubiknetic.g6.cube import Recolouring, cubie_from_record, geometric_from_record  # noqa: E402
 
@@ -311,6 +312,25 @@ def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------- recolouring
+def colour_block(rec: dict, trial: dict | None = None) -> dict | None:
+    """The recolouring adapter (``rubiknetic.g6.recolour``) on a record: X from the record's g6 block (or, if the
+    record has none, from the trial list entry's), the oracle's physical states mapped to the logical state X * P.
+    None when no scramble is available."""
+    g = rec.get("g6") if isinstance(rec.get("g6"), dict) else (trial if isinstance(trial, dict) else None)
+    if g is None:
+        return None
+    try:
+        x, mv = RCL.scramble_from_g6_block(g)
+    except (KeyError, ValueError, TypeError) as e:
+        return {"status": "NOT_CHECKABLE", "notes": [f"scramble unreadable: {e}"], "colour_solved": False}
+    sol = g.get("solution")
+    try:
+        return RCL.recolour_record(rec, x, mv, sol if isinstance(sol, str) and sol.strip() else None)
+    except (ValueError, IndexError) as e:
+        return {"status": "NOT_CHECKABLE", "notes": [f"recolouring failed: {e}"], "colour_solved": False}
+
+
 # ---------------------------------------------------------------------------------------------------- per solve
 def evaluate_solve(rec, trial: dict | None = None) -> dict:
     if not isinstance(rec, dict):
@@ -326,9 +346,14 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
         failures += C.all_turns(rec, clean=True) + C.handoff_criteria(rec, clean=True) + g6_tour(rec, trial)
     elif rec.get("void"):
         failures.append(_f("5.1 pre-t0", "void start (counted as a failed solve, P-183 D5 (a) as G4)"))
+    colour = colour_block(rec)
+    if not void and colour is not None and colour.get("status") == "PATHS_DISAGREE":
+        failures.append(_f("5.4 final-state", "recolouring: colour-solved paths disagree (oracle-model "
+                                              f"inconsistency): {colour.get('colour_solved_paths')}"))
     po = op_failures(rec) if not void or rec.get("phases") else {"ops": [], "unattributed_phases": []}
     first = next((o for o in po["ops"] if o["failures"]), None)
     return {"tid": rec.get("trial_id"), "pass": not failures, "failures": failures,
+            "colour": None if colour is None else RCL.summary(colour),
             "reason_g4_table": C.failure_reason(failures, G6_FAILURE_REASON_TABLE) if failures else None,
             "first_failed_op": None if first is None else {k: first[k] for k in ("index", "op", "kind", "reason")},
             "reason_first_failed_op": None if first is None else first["reason"],
@@ -367,6 +392,14 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     out["reasons_g4_table"] = dict(Counter(r["reason_g4_table"] for r in results if not r["pass"]))
     out["reasons_first_failed_op"] = dict(Counter(r["reason_first_failed_op"] for r in results if not r["pass"]))
     out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]]
+    cols = [r.get("colour") for r in results]
+    out["recolouring"] = {"claim_term": RCL.REPORT_WORDING["claim_term"],
+                          "colour_solved": sum(bool(c and c.get("colour_solved")) for c in cols),
+                          "status_counts": dict(Counter((c or {}).get("status") for c in cols)),
+                          "pass_but_not_colour_solved": [r.get("tid") for r in results
+                                                         if r["pass"] and not (r.get("colour") or {}).get(
+                                                             "colour_solved")],
+                          "method_sentence": RCL.REPORT_WORDING["method_sentence"]}
     return out
 
 

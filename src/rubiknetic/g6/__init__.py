@@ -7,4 +7,7 @@ adds nothing to either.
                representation (cube physically at home, logically relabelled to a scramble X; success = colour-solved).
 * ``stats``  -- exact (Clopper-Pearson) binomial intervals for solve-level k/N and per-op rates.
 * ``ledger`` -- C11 SHA-256 ledger of record arrays kept outside git, with a verify command.
+* ``recolour`` -- recolouring adapter: an executor record's oracle states mapped to the logical state X * P of a
+               registered scramble X; "colour-solved" by cubie, facelet and geometric paths; the required report
+               wording (``REPORT_WORDING``).
 """

@@ -80,6 +80,17 @@ by the cubie model and by a geometric sticker-paint model built two independent 
 changes. `INFERENCE`: with recolouring a G6 solve is physically a long G4-style tour of the solution from home; the
 claim must not be worded as a physically scrambled assembly.
 
+**Adapter and required wording (`FACT`, code + `test_d49_recolour.py`; 2026-12-19):** `rubiknetic.g6.recolour.recolour_record`
+maps any executor record whose cube starts home (`t0_solved` and `t0_observed_state` = solved) to the logical state
+X * P for the registered X (from the record's or the trial list's `g6` block) and returns `COLOUR_SOLVED`,
+`NOT_COLOUR_SOLVED`, `START_NOT_HOME`, `NOT_CHECKABLE` or `PATHS_DISAGREE` (cubie, facelet and geometric paths;
+disagreement fails the solve in `g6_verdict`), plus the logical distance from solved per turn and at the end. Every
+G6 report must use `REPORT_WORDING`: the claim term **"colour-solved (recoloured start)"**, its method sentence
+("... the registered scramble X is applied logically by relabelling the stickers (recolouring), not by physically
+scrambling the cube ... X * P = identity ..."), what it shows / does not show, and none of the forbidden phrases
+("solved a scrambled cube", "physically scrambled", "unscrambled the cube", "returned the cube to its solved state")
+in a claim. The verdict's aggregate carries the claim term, the method sentence and the colour-solved count.
+
 ### 2.3 Plan and compile (fixed semantics)
 
 - Planner: D28 `planner.plan` over the **G4 round-2 allowed set** (run edges + greedy ranks 1-4, 7 of
