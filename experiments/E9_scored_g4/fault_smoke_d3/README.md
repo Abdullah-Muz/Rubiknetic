@@ -35,7 +35,8 @@ b). The tours find fault-path bugs before the freeze; they are not a scored resu
        `meta.allowed`) and `pilot_r2/check_plans.py`'s default.
      - The gate is now committed, so the runbook's "UNVERIFIED" note no longer applies.
      - Thread pins are exported.
-     - The script checks `${PIPESTATUS[0]}`.
+     - The script takes the exit code inside the pipeline (`run_logged`, `tools/run_logged.sh`; it replaced a bare
+       `| tee` with `${PIPESTATUS[0]}` on 2026-12-19, see "Launcher hang").
      - The compiler commit is recorded.
      - The script runs the static gate `pilot_r2/check_plans.py`.
    - The command is in `compile_plans.sh`. It refuses while any other MuJoCo job runs, the round-2 `compile_batch.py`
@@ -84,7 +85,7 @@ b). The tours find fault-path bugs before the freeze; they are not a scored resu
      | 28141 | 528141 | R2 U2 F2 U2 D2 R2 |
      | 28143 | 528143 | D B2 D2 F' L R' |
 4. **Launch.** `run_smoke.sh` is modelled on `pilot_r2/run_pilot.sh`. It runs one start, in the foreground, with one
-   worker, and tees the log to `logs/start<k>.log` ending with a `start<k> exit N` line.
+   worker, and tees the log to `logs/start<k>.log` (through `run_logged`) ending with a `start<k> exit N` line.
    - It refuses when:
      - the trials file or a plan is not committed, or differs from the commit;
      - there are tracked changes anywhere in the tree (`D3_ALLOW_DIRTY_MD=1` tolerates changed `*.md` files only);
@@ -260,6 +261,18 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
 - The outcome fills `⟦FILL: D-3 smoke result⟧` in the candidate. A failing fault tour is a finding for the user before
   the freeze. Report it whatever it shows.
 
+## Launcher hang (`FACT`, 2026-12-19) and fix
+
+The round-2 launcher piped run.py straight into `tee`. After start 1's deliberate `os._exit(3)`, an orphaned spawn
+worker and the resource_tracker kept the pipe open, and the launcher hung for 2 h 20 min (`pilot_r2/README.md`,
+"Launcher hang"). `run_smoke.sh` and `compile_plans.sh` had the same pattern. A D-3 start has no deliberate stop, but
+any runner death that skips the pool shutdown (SIGKILL, an out-of-memory kill of the parent, a `Pool` worker left by
+`compile_batch.py`) would hang them the same way. Both now run their command through `run_logged`
+(`tools/run_logged.sh`; tests `tools/test_run_logged.py`, no MuJoCo). It keeps `tee`, the exit-code line and
+foreground running. Once the command has exited it stops leftover tagged processes and lists them on `launcher:`
+lines. After a Ctrl-C it exits 130 after the exit line. Each script body is one `{ ...; exit; }` group, read whole
+before it runs. `run_smoke.sh` also refuses a modified `tools/run_logged.sh`.
+
 ## Open questions for the user
 
 1. **Order:** decided by P-199 (3), after the round-2 pilot. Still open: when to compile (straight after the round-2
@@ -284,5 +297,5 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
 - `make_trials.py`: trial list builder. Writes `trials.json`, `compile_provenance.json` and `plan_summary.json` after
   the compile.
 - `compile_plans.sh`: compile with refusals, then the `check_plans.py` gate.
-- `run_smoke.sh`: launcher with refusals, tee'd logs and an explicit `--resume`.
+- `run_smoke.sh`: launcher with refusals, tee'd logs (`run_logged`) and an explicit `--resume`.
 - `test_fault_smoke_d3.py`: pure-Python tests with no MuJoCo, using synthetic plans.

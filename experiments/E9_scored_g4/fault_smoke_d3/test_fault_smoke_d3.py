@@ -229,7 +229,7 @@ def _compile_batch_flags() -> set:
 
 def test_compile_script_uses_existing_flags_and_the_fixed_draws():
     text = (HERE / "compile_plans.sh").read_text(encoding="utf-8")
-    blk = text[text.index("$P -B compile_batch.py"):text.index("RC=")]
+    blk = text[text.index("$P -B compile_batch.py"):text.index("|| RC=$?")]
     used = set(re.findall(r"(--[a-z][a-z-]*)", blk))
     assert {"--seeds", "--k", "--exclude-ranks", "--allowed-tag", "--workers", "--keep", "--out", "--note"} <= used
     assert used <= _compile_batch_flags(), used - _compile_batch_flags()
