@@ -128,6 +128,16 @@ run_from() { [ "$FROM_I" -le "$(idx "$1")" ]; }
 if run_from verify; then
   echo "== [verify] A1: PR2 has ended (read-only)"
   echo "processes matching run.py / seq_tour / run_pilot.sh: none"
+  # template A1 also checks spawn workers and the resource_tracker (the 2026-12-19 hang: they outlived run.py); listed,
+  # not refused, because another job's pool matches the same pattern (freeze rehearsal 2026-12-19 finding)
+  LEFT=$($PSCMD | PP_RE='multiprocessing[.]spawn|resource_tracker' awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["PP_RE"]')
+  if [ -n "$LEFT" ]; then
+    echo "WARNING (template A1): spawn worker / resource_tracker processes are running; if they belong to the ended PR2"
+    echo "run, note them and stop them (kill <pid>) before the report; if they belong to another job, wait for it:"
+    echo "$LEFT"
+  else
+    echo "spawn worker / resource_tracker processes: none"
+  fi
   echo "-- $LOGS:"; ls "$LOGS"
   for f in "$LOGS"/start*.log; do [ -f "$f" ] && { echo "-- tail $f"; tail -n 3 "$f"; }; done
   for f in STARTS.txt LEDGER.txt; do

@@ -187,6 +187,24 @@ def test_unrelated_processes_do_not_refuse(env, line):
     assert r.returncode == 10 and "STOP [merge1]" in r.stdout, r.stderr
 
 
+@pytest.mark.parametrize("line", [
+    "6001 1 /home/u/.venvs/rubiknetic/bin/python -c from multiprocessing.spawn import spawn_main; "
+    "spawn_main(tracker_fd=8, pipe_handle=13) --multiprocessing-fork",
+    "6002 1 /home/u/.venvs/rubiknetic/bin/python -c from multiprocessing.resource_tracker import main;main(7)",
+])
+def test_verify_lists_leftover_spawn_workers_without_refusing(env, line):
+    """Template A1 checks spawn workers and the resource_tracker (the 2026-12-19 launcher hang); verify lists them as a
+    warning (they may belong to another job, so no refusal); freeze rehearsal 2026-12-19 finding."""
+    r = run(env)
+    assert r.returncode == 10 and "spawn worker / resource_tracker processes: none" in r.stdout, r.stderr
+    env["ps"].write_text(env["ps"].read_text() + line + "\n")
+    r = run(env)
+    assert r.returncode == 10 and "STOP [merge1]" in r.stdout, r.stderr
+    assert "WARNING (template A1): spawn worker / resource_tracker" in r.stdout and line.split()[0] in r.stdout
+    r = run(env, "--from", "report")                              # verify only: later steps do not list them
+    assert "spawn worker" not in r.stdout
+
+
 def test_own_process_lines_are_ignored(env):
     # the ps stand-in cannot know the script's PID, so check the awk filter on $1/$2 == me by reading the source
     text = SCRIPT.read_text(encoding="utf-8")
