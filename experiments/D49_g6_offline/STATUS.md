@@ -14,16 +14,18 @@ brackets below).
 | Scramble → solve → plan specs (C2) | `g6_pipeline.py`, `src/rubiknetic/g6/stage_solve.py` | re-plans the six D10 plans identically; stage solver on 290 symbolic draws, every solution verified in both models (§3, §10.2) |
 | Compile driver (S1) | `g6_compile.py` | **fake compiler only**: byte-identical to the 12 committed PR2 plan files with their recorded compile output; `--dry-run` (planner only) end to end (§10.1) |
 | S1 launcher | `s1_compile.sh` | **fake compile command only**: 34 tests, every refusal (§16) |
-| Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2) |
+| Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2); a PASS needs `COLOUR_SOLVED`; begun trials without a record count in k/N (§19.2) |
+| Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; RERUN_REQUIRED; 44 tests (§19.1-19.3, §19.5) |
+| Skipped-draw rule (review R4) | `g6_draws.py` | synthetic summaries / specs: 12 unit tests; runner refusal and verdict INVALID (§19.4) |
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
 | Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 13 tests; inventory found no unregistered use; 34000-34999 block check clean (§15.1) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
-| Documents | outline, decision brief G-1..G-27 (the single open-decision list; id map brief §6), pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3 |
+| Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **167 passed, 1 skipped** (the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **230 passed, 1 skipped** on 2026-12-19, seventh session (was 167; the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
@@ -49,14 +51,17 @@ test, `RUBIKNETIC_SLOW=1`), about 4 min in WSL.
    G6 preparation runs.
 2. S2 partial solve (seq_tour command line, dev seed), S3a stage-S and S3b stage-R first solves, the multi-solve pilot
    (brief G-13..G-15).
-3. Decisions G-1..G-27 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
-   onto them, brief §6), the High findings of `REVIEW_DRAFT_v0.md` fixed in code, reviews, DECISION_LOG row, freeze
-   (`G6_FROZEN`), then the registered block.
+3. Decisions G-1..G-28 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
+   onto them, brief §6; the code implements the strictest option of G-8, G-25..G-28 as named constants until
+   decided), the open review items (R10 re-run tool, R14 registry exemption; review §4), reviews, DECISION_LOG row,
+   freeze (`G6_FROZEN`), then the registered block.
 
 ## Open decisions
 
-One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-27; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
-to it (README §18.4).
+One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-28; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
+to it (README §18.4). Code behaviour under the open ones (strict defaults): `PATHS_DISAGREE_RULE`,
+`H3_DISCONTINUITY_RULE` = run INVALID (G-26, G-28); `NO_RECORD_RULE`, `NEVER_STARTED_AT_END_RULE` = failure in N
+(G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8).
 
 ## Not done / not claimed
 

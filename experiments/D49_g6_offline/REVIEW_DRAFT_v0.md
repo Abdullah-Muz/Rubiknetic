@@ -1,5 +1,7 @@
 # Sceptical review of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` (2026-12-19; UNSCORED; DRAFT)
 
+**Seventh session:** status per finding (fixed in commit / decision G-x / open) in §4.
+
 **Status: review of a draft that is NOT IN FORCE.** Written in the sixth D49 session as an outside reviewer would:
 every number and file:line of the draft was checked against the outline, the decision brief, STATUS, the README,
 D48, the G4 draft, VALIDATION_PLAN, DECISION_LOG (all read through git; nothing in the main tree was opened) and the
@@ -199,3 +201,37 @@ draft says INVALID / three paths. Consistency only (outline not edited).
 
 Not applied (decisions or code changes for the user): R1-R16, R25-R31. The test `test_d49_prereg_draft.py` still
 passes (wording verbatim, every placeholder listed).
+
+## 4. Status per finding (seventh session, 2026-12-19; `FACT` unless labelled)
+
+Fixed = the code or text now does what the finding asked, with tests (commit on `g6-offline-tools`). Decision =
+left to the user under the G-id named (brief §2, §6); where the fix embodies that decision, the code implements the
+**strictest** option as a named constant and the brief states the code behaviour. Open = neither.
+
+| Id | Sev. | Status | Where / what |
+|---|---|---|---|
+| R1 | High | **fixed** in `d0553b2` | `g6_integrity.py`: run-level INVALID / RERUN_REQUIRED / INCOMPLETE from every G4 §5.6 cause that applies (mapping in README §19.1), H3 violations, `PATHS_DISAGREE`; `run_verdict` reports no rate for an INVALID run; 24 mutated-folder tests (`test_d49_integrity.py`) |
+| R2 | High | **fixed** in `f5f94b9`; rule = decision G-27 | runner writes hash-chained `BEGUN.txt`; NO_RECORD / NOT_STARTED reported separately; strict defaults `NO_RECORD_RULE = "count_as_failure"`, `NEVER_STARTED_AT_END_RULE = "count_as_failure"` (`g6_verdict.py`); 7 tests |
+| R3 | High | **fixed** in `66895f5` | `g6_integrity.binding_problems`: tour seed / hold required and equal, fault None, executed ops = hashed plan ops, plan path, g6 block fields, metadata plan SHA-256; 11 tests |
+| R4 | High | **fixed** in `646497e`; values = decision G-8 | `g6_draws.py`: skipped draws checked against hashed compile summaries / plan specs (permitted reasons only, chain r' < r complete, no clean compile listed, no draw compiled twice, every trial draw compiled cleanly once, r ≤ `MAX_R`, stop fraction); runner refuses, verdict INVALID; strict default: compile harness exception not a permitted reason; 15 tests |
+| R5 | Med | **fixed** in `d0553b2` (code) / `the item-3 documents commit` (draft text); decision G-26 open | one behaviour: `PATHS_DISAGREE_RULE = "invalid_run"` — the solve fails and the run is INVALID; draft §3.5 / §5.4 say so |
+| R6 | Med | **fixed** in `f2ef501` | `evaluate_solve`: a PASS needs recolouring status `COLOUR_SOLVED`; test |
+| R7 | Med | **fixed** in `f2ef501` | hold = seed parity: `validate_trials` problem (scored) / warning (smoke); `g6_integrity` INVALID cause (scored); tests |
+| R8 | Med | **fixed** in `d0553b2`; G-22 stays open | the verdict's integrity step imports neither runner nor executor and reuses G4 `integrity.py` read-only (static-import test); draft §7.5 corrected |
+| R9 | Med | **fixed** in `d0553b2` / `f2ef501` | `check_reproduced` (RERUN_REQUIRED) in `d0553b2`; `verdict --keep` keeps every run in exclusive-create mode (G4 `keep_verdict_run`) in `f2ef501` |
+| R10 | Med | **open** (code) / decision G-24 (subset) | no G6 re-run tool; every verdict carries it in `unresolved` and `final: false` (`f2ef501`) |
+| R11 | Med | decision G-15 | register "R runs once S is complete, whatever its k" or another rule before the freeze |
+| R12 | Med | decision G-4 + freeze to-do | spec generated once by a logged command, hashes committed before compile; `g6_draws` now refuses a draw compiled in two summaries (compile side only) |
+| R13 | Med | decision G-2 | what counts as "nontrivial" for G6 item 4 |
+| R14 | Med | open (freeze to-do under G-7) | exempt the G6 block's own registry rows for the G6 trial list |
+| R15 | Med | **strict default** in `f2ef501`; decision G-25 open | `g6_compile.S1_PASS_RULE = "all"`; `s1_reading` in every summary: PASS only if every plan compiles and passes the gate, else RCA |
+| R16 | Med | decision G-11 (disclosed) | compute used stays a lower bound; `BEGUN.txt` now counts the attempts that left no record (per trial `attempts`) |
+| R17-R24 | Low | fixed (sixth session, E1-E8) | — |
+| R25 | Low | decision G-5 | headline interval |
+| R26 | Low | open (wording) | seeds checked against `config.seed_ranges` only; freeze-time `seed_audit.py check` |
+| R27 | Low | partly (`f5f94b9`) | `attempts` per trial reported; comparison with `_interrupted/` evidence not built |
+| R28 | Low | **fixed** in `f2ef501` | `g6_tour` catches the solver time-out (RuntimeError) as a solve failure; test |
+| R29 | Low | open (wording) | limitation "k/N conditional on plannable and compilable draws" (draft §12 now says it, `the item-3 documents commit`) |
+| R30 | Low | decision G-3 | solution choice wording |
+| R31 | Low | open | outline wording (outline not edited) |
+| R32 | Low | expected | hashes change until the freeze |

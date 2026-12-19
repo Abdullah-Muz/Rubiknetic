@@ -113,9 +113,9 @@ RL (brief G-21: classical baseline first, P-148 (a)); replanning after a failure
 
 ### 2.1 Tools and hashes to be pinned at the freeze (`PROPOSAL`)
 
-The freeze commit pins the SHA-256 of every file below in the G6 manifest (as `g6_exec.CODE_FILES`, `g6_exec.py:93-95`,
-does today for 12 of the 15 D49 files below; not yet for `g6_compile.py`, `s1_compile.sh`, `run_logged.sh`) and in
-this document. The values shown are **draft-time values at `34f12a9` (first 16 hex digits), for orientation only;
+The freeze commit pins the SHA-256 of every file below in the G6 manifest (as `g6_exec.CODE_FILES` =
+`g6_integrity.CODE_FILES` does today for 12 of the 15 D49 files below, plus `g6_integrity.py` and `g6_draws.py` added
+in the seventh session; not yet for `g6_compile.py`, `s1_compile.sh`, `run_logged.sh`) and in this document. The values shown are **draft-time values at `34f12a9` (first 16 hex digits), for orientation only;
 they will change** and are not a registration.
 
 | Role | File | Draft-time SHA-256 (16 hex) |
@@ -183,7 +183,10 @@ scored rule (P-187 #12 a). Roles as G4: only arm A holds for a turn, only arm B 
    (S1 launcher pattern, README §16). Post-compile gates: pilot_r2 `check_plans.check_plan` G2-G5 with G1 replaced by
    "meta.moves = the G6 solution", and compiled turn ops = solution (`g6_compile.py:1-46`). A compile or gate failure
    is listed in `skipped_draws` (outside N) and the trial takes r + 1 (⟦PH-13⟧; brief G-8 a), never the next solver
-   alternative, so plan selection depends on compile outcome only through this listed rule.
+   alternative, so plan selection depends on compile outcome only through this listed rule. `FACT` (code
+   `g6_draws.py`, review R4 fixed): each listed draw carries hashed evidence of a permitted reason (plan spec status,
+   or a registered compile summary's record / gate result); the runner refuses and the verdict invalidates a list
+   that breaks the rule.
 5. **Stop rule** (`PROPOSAL`, mirrors G4 P-183 D6, G4 draft line 172): if more than ⟦PH-13: 5 % proposed⟧ of the draws
    needed are skipped (planner or compile), or any trial needs r > ⟦PH-24: 5 proposed⟧, the pre-registration does not
    freeze and the result is reported.
@@ -212,8 +215,10 @@ scored rule (P-187 #12 a). Roles as G4: only arm A holds for a turn, only arm B 
 **Method (`FACT`, code `recolour.py`; `test_d49_recolour.py`):** the cube is physically home at t0
 (`t0_observed_state` = solved); X is applied logically. `recolour_record` maps the oracle's physical states to the
 logical state X * P and returns `COLOUR_SOLVED`, `NOT_COLOUR_SOLVED`, `START_NOT_HOME`, `NOT_CHECKABLE` or
-`PATHS_DISAGREE` from three separately written paths (cubie model, `cube_solve.facelets`, geometric sticker model);
-`PATHS_DISAGREE` fails the solve (`g6_verdict.py:350`). On the D10 records read as solves of X = S⁻¹ it reproduces
+`PATHS_DISAGREE` from three separately written paths (cubie model, `cube_solve.facelets`, geometric sticker model).
+`PATHS_DISAGREE` fails the solve **and** makes the run INVALID (§5.4; `g6_integrity.PATHS_DISAGREE_RULE =
+"invalid_run"`, the strict default while decision G-26 is open); any other status than `COLOUR_SOLVED` fails the solve
+(review R6). On the D10 records read as solves of X = S⁻¹ it reproduces
 2/6 colour-solved (README line 425-428).
 
 **Mandatory wording in every G6 report, figure caption, abstract and claim** (`recolour.py:41-63`
@@ -289,12 +294,17 @@ criterion id in section order; an online SAFE_STOP in an otherwise clean tour fi
 
 ### 5.4 Verdict (as G4 draft §5.6, adapted)
 
-- **INVALID:** any G4 §5.6 cause (missing manifest, unparsable record, ledger mismatch, foreign / temporary files,
-  inconsistent STARTS chain, frozen path differing from the manifest commit or dirty, trial list differing from the
-  registered list, artifact SHA-256 mismatch incl. every compiled plan and plan spec), any H3 violation, any
-  `PATHS_DISAGREE`, or a failed reproducibility re-run (§7.6).
-- **INCOMPLETE:** a manifest trial without a record (`g6_verdict.py:373` compares record and trial counts only; it
-  does not distinguish "after the last allowed start", see `REVIEW_DRAFT_v0.md` R2).
+- **INVALID** (`FACT`, code `g6_integrity.py`, README §19.1): any G4 §5.6 cause (missing manifest, unparsable record,
+  ledger mismatch, foreign / temporary files, inconsistent STARTS chain, frozen path differing from the manifest
+  commit or dirty, trial list / config / skipped draws differing from the registered list, artifact SHA-256 mismatch
+  incl. every compiled plan and plan spec, record metadata or tour fields not those of its manifest trial), the D49
+  code differing from the manifest, a broken skipped-draw rule (§3.3), a broken BEGUN log, any H3 violation (incl. a
+  cube-state discontinuity, decision G-28), any `PATHS_DISAGREE` (G-26), or (`PROPOSAL`, no code yet: review R10) a
+  failed reproducibility re-run (§7.6). The integrity checks run twice; a disagreement is RERUN_REQUIRED. An INVALID
+  run reports no rate.
+- **INCOMPLETE:** a manifest trial without a record while the run can still resume. A trial begun (BEGUN.txt) without
+  a record counts as a failed solve in N at once; once the run has ended (last start used, or a stated compute-cap /
+  abandonment stop) never-started trials count too (decision G-27, strict defaults in `g6_verdict.py`).
 - **REPORTED** (H2 has no threshold in v1): k/N per stage with intervals; H1 met or not per stage; H5, H6, H7.
 - There is no PASS/NOT PASSED on a rate in v1 (⟦PH-14⟧). The G6 gate's checklist pass is the user's sign-off decision
   on the reported result against VALIDATION_PLAN line 102.
@@ -349,21 +359,25 @@ As G4 (P-183 D5, G4 draft lines 410-413): a start failing the pre-t0 checks fail
 
 As G4 draft §7.3 (lines 415-436): trial granularity, no in-tour checkpoint (brief G-16 a; `C9_CHECKPOINT_DESIGN.md`);
 a tour lost to an interruption leaves no record and is re-run from t0 at the next start, disclosed by the STARTS line
-and `start_k`; at most `MAX_STARTS` = 6 starts (`g6_exec.py:89` = G4 `run.py:202`); still INCOMPLETE after that is
-reported INCOMPLETE. `FACT` (`test_d49_exec.py`): kill-after-link, MemoryError and load-error resumes reproduce the
+and `start_k` and by its `BEGUN.txt` lines (one per attempt handed to a worker); at most `MAX_STARTS` = 6 starts
+(`g6_exec.MAX_STARTS` = G4 `run.py:202`). A begun trial that never leaves a record is a failed solve in k/N (reason
+`OTHER`, sub-label `no_record`); once the run has ended, never-started trials count too (decision G-27; strict
+defaults in `g6_verdict.py`, review R2 fixed). `FACT` (`test_d49_exec.py`): kill-after-link, MemoryError and load-error resumes reproduce the
 G4 runner's behaviour on the fake executor. Interruptions per 10 solves are reported; ≥ 1 per 10 reopens C9
 (brief G-16).
 
 ### 7.4 Integrity checks in the verdict
 
-As G4 §7.4: read-only, deterministic, re-runnable; every verdict run kept in exclusive-create mode
-(`g6_exec.py verdict --out DIR` runs C5 after the integrity checks, README §11.1).
+As G4 §7.4: read-only, deterministic, re-runnable (`g6_integrity.check_reproduced`: twice, RERUN_REQUIRED on
+disagreement); every verdict run kept in exclusive-create mode with `g6_exec.py verdict --out DIR --trials FILE
+--keep` (G4 `keep_verdict_run`; README §19.1, §19.5).
 
 ### 7.5 Independent analysis
 
-The verdict imports nothing from the executor; it reuses G4 `criteria.py` (independently written, G4 draft §7.5)
-read-only through `d49_readonly.py` (no bytecode written next to a frozen file) and adds G6 checks recomputed from raw
-record values: scramble from the draw rule, solution identity in both models, recolouring by three paths. `FACT`: on
+The verdict imports nothing from the executor; its integrity step (`g6_integrity.py`) imports neither the executor
+nor the G6 / G4 runner and reuses G4 `integrity.py` read-only (review R8, fixed); it reuses G4 `criteria.py`
+(independently written, G4 draft §7.5) read-only through `d49_readonly.py` (no bytecode written next to a frozen file)
+and adds G6 checks recomputed from raw record values: scramble from the draw rule, solution identity in both models, recolouring by three paths. `FACT`: on
 D10 fixtures pass/fail equals G4 `evaluate_record` (`test_d49_verdict.py`). ⟦PH-22: whether an independently written
 second G6 verdict is required, as G4's `criteria.py` was for `analyze_faults.py`⟧.
 
@@ -414,7 +428,7 @@ apply to the executor as signed off.
 
 ### 9.2 Placeholders needing the user's decision (each maps to the brief)
 
-The brief's G-n ids are the single decision list (map: brief §6; review-added G-25..G-27 have no placeholder yet).
+The brief's G-n ids are the single decision list (map: brief §6; review-added G-25..G-28 have no placeholder yet; the code behaviour under each is stated in the brief).
 
 | PH | Decision | Brief | Proposal |
 |---|---|---|---|
@@ -469,8 +483,9 @@ The brief's G-n ids are the single decision list (map: brief §6; review-added G
 5. **`hidden_reset` cannot see a bit-identical rewind** (README line 93) — limitation (§12).
 6. **The S1 launcher's R2 checks only that the named row exists and mentions G6**, not that it approves exactly S1
    (README §16.3).
-7. **Review of this draft (sixth session):** `REVIEW_DRAFT_v0.md` lists the places where this text promises a check
-   the code does not make (run-level INVALID, denominator, record binding, skipped draws, ...) and the edits applied.
+7. **Review of this draft (sixth session):** `REVIEW_DRAFT_v0.md` lists the places where this text promised a check
+   the code did not make (run-level INVALID, denominator, record binding, skipped draws, ...) and the edits applied.
+   Seventh session: the four High findings and R5-R9, R15, R28 are fixed in code; status per finding in review §4.
 
 ## 12. Limitations (to be stated with any G6 result)
 
@@ -482,3 +497,4 @@ The brief's G-n ids are the single decision list (map: brief §6; review-added G
 - Solutions with a timed-out solver attempt are not bit-reproducible; the recorded solution is authoritative.
 - No in-tour checkpoint: interruptions restart a solve from t0 (disclosed).
 - Short-scramble results (stage S) are never reported as random-cube results.
+- k/N is conditional on plannable and compilable draws: draws skipped under §3.3 are outside N (listed; review R29).

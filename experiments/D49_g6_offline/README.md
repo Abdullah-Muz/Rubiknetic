@@ -34,8 +34,9 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
+| 19 | Seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes | `g6_integrity.py`, `g6_draws.py`, `test_d49_integrity.py`, `test_d49_draws.py` |
 
-Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-27, the single decision list, id map §6),
+Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-28, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
 
 ## 1. What exists
@@ -609,3 +610,81 @@ specs, `PATHS_DISAGREE` severity, no-record trials in N). Its new §6 maps every
 2026-12-12 brief D-1..D-10 (D-4, RSS growth, had been dropped by the merge; now mapped to G-11), draft PH-1..PH-26 and
 review R-id to one G-id. The outline's §10 table has a G column, the draft's §9.2 names G-22..G-24, STATUS and this
 README refer to G-1..G-27. No recommendation was changed except that G-22..G-27 now carry one (`PROPOSAL`).
+
+## 19. Seventh session, 2026-12-19 (review findings fixed in code; UNSCORED; DRAFT)
+
+The four High findings of `REVIEW_DRAFT_v0.md` are fixed in code with failing-first tests, the Medium findings that
+were code or text errors are fixed, the rest are decisions in the brief (status per finding: review §4). Where a fix
+embodies an open decision, the code implements the **strictest** option (the one that can never count a failure as a
+success) as a named constant, and the brief states the code behaviour. No simulation, compile or rendering ran; no
+frozen path, main-tree file or `pilot_r2` run/log file was touched.
+
+### 19.1 Run-level INVALID (`g6_integrity.py`; review R1, R8)
+
+`FACT` (code, `test_d49_integrity.py`): `run_verdict` now runs `g6_integrity.check_reproduced` (twice; a disagreement
+is RERUN_REQUIRED) before any solve is judged; INVALID or RERUN_REQUIRED becomes the run's status and no rate,
+interval or per-op rate is reported. The module imports neither the executor nor the G6 or G4 runner; it reuses G4
+`integrity.py` read-only (`d49_readonly.g4_integrity()`; integrity.py is a G4 frozen path and imports neither either).
+The verdict now needs the registered trials file (`verdict --out DIR --trials FILE`; without it: INVALID).
+
+G4 §5.6 / `integrity.py` causes **mapped** (each an INVALID cause for G6): no / unparsable manifest; unparsable
+STARTS / LEDGER line or record; ledger SHA-256 mismatch; record without ledger line; ledger key duplicated, without
+record or not in the manifest; array file missing / unlisted / differing; foreign files and folders, temporary files,
+unlogged `_interrupted/` files; STARTS numbering, more than `MAX_STARTS` starts, a present record now missing or
+changed, ledger start out of range, reconciled line not in its plan; broken STARTS hash chain (required on every line);
+manifest gate / mode; trial list, config and skipped_draws differing from the registered list; trial-entry fields;
+duplicate keys; required config values; (scored) failure_reason_map all OTHER and workers = 1; frozen-path list =
+run.py's; frozen paths unchanged between the manifest commit and HEAD and clean (git unreadable fails closed);
+artifact and compiled-plan SHA-256; record metadata vs manifest entry and start (G4 `record_problems`); G4
+`binding_problems` (fault, ops, plan); stored `pass` key (G4 P-187 #7 a). **G6 additions:** D49 code hashes
+(`CODE_FILES`, now incl. `g6_integrity.py`, `g6_draws.py`) vs the manifest; plan-spec SHA-256; H3 violations
+(positive `hidden_reset` findings, G4 `5.1 edit-audit` / `5.1 model-audit` findings, a cube-state discontinuity:
+a turn's `observed_state` or the `final_observed_state` differing from home + every observed move so far,
+`H3_DISCONTINUITY_RULE = "invalid_run"`, decision G-28); `PATHS_DISAGREE` (`PATHS_DISAGREE_RULE = "invalid_run"`,
+G-26); R3 binding (§19.3); BEGUN.txt (§19.2); the skipped-draw rule (§19.4); (scored) hold parity (R7).
+**Not mapped** (`FACT`: reason): TF5 latency and fault-block kind (G6 v1 has no fault trials; a record with a fault
+fails the binding check); G4's `sequence` field (G6 binds solution and scramble); the selfcheck_runs folder (no G6
+re-run tool, R10: listed in `unresolved`, so `final` is false); G4 scored_list rules (replaced by `g6_draws` and the
+hold-parity check). NOT_CHECKABLE findings (a field missing) are not run-level causes: they fail the solve.
+
+### 19.2 Trials that never leave a record (`BEGUN.txt`; review R2, decision G-27)
+
+The runner appends one hash-chained line `{start, exp, tid, time, prev_begun_sha256}` (fsync) to `BEGUN.txt` before
+it hands a trial to a worker. The verdict reports per trial `NO_RECORD` (begun, no record; with `attempts`) or
+`NOT_STARTED`; `aggregate` counts every NO_RECORD trial as a failed solve in N (reason OTHER, sub-label `no_record`;
+`NO_RECORD_RULE = "count_as_failure"`) and, once the run has ended (MAX_STARTS used, or `verdict --run-stopped
+compute_cap|abandoned`), every never-started trial too (`NEVER_STARTED_AT_END_RULE = "count_as_failure"`, sub-label
+`not_started`). While the run can resume the status is INCOMPLETE. Integrity: chain, start range, manifest key, every
+record begun in the start that wrote it and not re-begun after.
+
+### 19.3 Record bound to its manifest trial (review R3)
+
+`g6_integrity.binding_problems`: the tour's `seed` and `hold` must be present and equal to the trial (stricter than
+G4, which checks them only when present); fault None, executed ops = the hashed plan's ops, plan path = the trial's
+plan (G4 `binding_problems`); the record's g6 block (trial seed, r, draw rule, draw, scramble, solution, plan / plan
+spec and their SHA-256) = the trial; metadata `plan_sha256` (G4 `record_problems`). Harness-exception records carry
+no tour fields and are exempt from those only.
+
+### 19.4 Skipped draws checked by code (`g6_draws.py`; review R4, decision G-8)
+
+Trials files carry `compile_summaries` ([{path, sha256}] of `g6_compile.py` summaries) and each skipped draw
+`{seed, r, draw_seed, reason, evidence}`. Permitted reasons: `solver_failed` / `planner_failure` (a hashed plan spec
+with that status, or a summary record failing with kind `graph`), `compile_failure` (summary record failed, kind not
+`graph`; kind `harness` is **not** permitted: strict default), `g6_gate_failure` (compiled, in `g6_gates_failed`).
+Also: no draw in two summaries; no listed draw compiled cleanly; every trial's own draw compiled cleanly in exactly
+one summary; every r' < r listed exactly once; r ≤ `MAX_R` = 5 (PH-24); skipped share ≤ `SKIP_STOP_FRACTION` = 5 %
+(PH-13; scored: problem, smoke: warning). The runner refuses a start on any problem; the verdict re-runs the check on
+the manifest (re-hashing every summary and spec) and makes the run INVALID.
+
+### 19.5 Medium findings fixed (review R5-R9, R15, R28)
+
+R5: one behaviour for `PATHS_DISAGREE` (solve FAIL and run INVALID; draft §3.5 / §5.4). R6: a PASS needs recolouring
+status `COLOUR_SOLVED`. R7: hold = seed parity (scored problem, smoke warning, scored integrity cause). R8: §19.1.
+R9: `verdict --keep` keeps every verdict run (G4 `keep_verdict_run`, exclusive create). R10 not built: every verdict
+lists it in `unresolved` (`final: false`). R15: `g6_compile.S1_PASS_RULE = "all"` (strict default, G-25 open), each
+summary carries `s1_reading`. R28: a solver time-out while re-deriving the scramble fails the solve instead of
+crashing the verdict.
+
+### 19.6 Tests
+
+`FACT`: 230 passed, 1 skipped (was 167 passed, 1 skipped at `64cea81`); 63 new tests, all written failing-first.
