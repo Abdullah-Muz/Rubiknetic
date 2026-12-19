@@ -639,6 +639,15 @@ identified ≥ view-1 identified on the paired states; the rest reported.
 - Lagged exposure (view 2 reused view 1's auto-exposure factor at the new orientation) gave 18/22 single-view with 0
   confident-wrong: no loss against metering in this paired set (decision E3-3 / brief B2).
 
+### Item 3: G5 pre-registration draft v0
+
+`PHASE_5_G5_PREREGISTRATION_DRAFT_v0.md` (DRAFT v0, NOT IN FORCE; requires G4 sign-off and user decisions): hypotheses H1-H7
+mapped to VALIDATION_PLAN G5, stages S1-S4 (S5-S8 listed), state distribution, seeds, camera model and calibration
+tolerance, the UNKNOWN contract, statistics, integrity rules (runtime-input table, module boundary, static AST test,
+poison test with positive control, record audit), deviations, limitations; 23 placeholders PH-1..PH-23 mapped to the
+decision brief ids, plus proposed new ids E3-1 (alias check), E3-2 (fusion), E3-3 (lagged exposure), E3-4 (paired
+fused cell in S2).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
