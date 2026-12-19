@@ -573,15 +573,15 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         if k not in recs:
             if att.get(k):
                 no_record.append(t.get("tid"))
-                per[t.get("tid")] = {"status": "NO_RECORD", "attempts": att[k]}
+                per[t.get("tid")] = {"status": "NO_RECORD", "attempts": att[k], "stage": V.stage_of(t)}
             else:
                 never.append(t.get("tid"))
-                per[t.get("tid")] = {"status": "NOT_STARTED"}
+                per[t.get("tid")] = {"status": "NOT_STARTED", "stage": V.stage_of(t)}
             continue
         r = V.evaluate_solve(recs[k], t)
         results.append(r)
         g6r = RSN.g6_reason(recs[k], r)
-        per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
+        per[t["tid"]] = {"pass": r["pass"], "stage": V.stage_of(t), "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
                          "n_failures": len(r["failures"]), "attempts": att.get(k, 0),
                          # for the independent re-scorer's field-by-field comparison (g6_rescore.compare, G-22)
@@ -592,7 +592,8 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     run_ended = n_starts >= MAX_STARTS or run_stopped is not None
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
-                      run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None)
+                      run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None,
+                      stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
     unresolved = list(UNRESOLVED)
     if not G6_FROZEN:
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")

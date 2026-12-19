@@ -376,9 +376,24 @@ NEVER_STARTED_AT_END_RULE = "count_as_failure"   # once the run has ended, a reg
 NO_RECORD_REASON = "OTHER"                   # VALIDATION_PLAN taxonomy, no new label; sub-label "no_record"
 
 
+# Review IR-3: the stage of a trial = its draw-rule kind (stage S: random_moves; stage R: uniform_state). One key for
+# the verdict, the R10 subset (g6_rerun uses stage_of) and the re-scorer (its own copy, checked by a test).
+STAGE_KEY = ("draw_rule", "kind")
+UNSTAGED = "unstaged"                        # aggregate() called without a stage map (one list, unit tests)
+UNKNOWN_STAGE = "<no stage>"                 # a tid missing from the stage map: a C-1 denominator problem
+
+
+def stage_of(t: dict) -> str:
+    x = t
+    for k in STAGE_KEY:
+        x = x.get(k) if isinstance(x, dict) else None
+    return str(x)
+
+
 def aggregate(results: list[dict], n_registered: int | None = None, skipped: list[dict] | None = None,
               conf: float = 0.95, integrity_status: str | None = None, no_record: list | None = None,
-              never_started: list | None = None, run_ended: bool = False, run_end_reason: str | None = None) -> dict:
+              never_started: list | None = None, run_ended: bool = False, run_end_reason: str | None = None,
+              stages: dict | None = None) -> dict:
     """Solve-level k/N (every started solve; void starts count as failures) with exact intervals, per-kind
     exposures with one-sided exact upper bounds, reasons. ``skipped``: draws skipped before the run (e.g. compile
     failure), reported, not in N (as G4 D6; PROPOSAL). ``integrity_status`` (g6_integrity): INVALID or RERUN_REQUIRED
@@ -386,7 +401,10 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     ``no_record``: trials begun (BEGUN.txt) without a record; ``never_started``: trials never begun; ``run_ended``:
     no further start can add a record (start cap used, or a stop stated). Decision G-27 (strict defaults
     NO_RECORD_RULE, NEVER_STARTED_AT_END_RULE): each such trial is a failed solve in N (reason OTHER, sub-label
-    no_record / not_started), reported separately; while the run can still resume the status is INCOMPLETE."""
+    no_record / not_started), reported separately; while the run can still resume the status is INCOMPLETE and no
+    rate, interval or per-op rate is given (review IR-8). ``stages`` ({tid: stage}): k/N, intervals, per-op rates and
+    colour-solved counts are given per stage in ``per_stage``; with more than one stage none of them is pooled
+    (review IR-3); with one stage the run-level fields equal that stage's."""
     if NO_RECORD_RULE not in NO_RECORD_RULES or NEVER_STARTED_AT_END_RULE not in NEVER_STARTED_AT_END_RULES:
         raise ValueError("G-27 rule constant not in its option list")
     no_record, never_started = list(no_record or []), list(never_started or [])
@@ -398,6 +416,10 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
         den.append(f"trial(s) {sorted(set(no_record) & set(never_started))} listed both as no_record and never_started")
     if len(set(no_record)) != len(no_record) or len(set(never_started)) != len(never_started):
         den.append("a trial is listed twice in no_record or never_started")
+    if stages is not None:
+        nost = [t for t in [r.get("tid") for r in results] + no_record + never_started if t not in stages]
+        if nost:
+            den.append(f"trial(s) {nost} have no stage in the stage map (IR-3: k/N is per stage)")
     if n_registered is not None and len(results) + len(no_record) + len(never_started) != n_registered:
         den.append(f"{len(results)} results + {len(no_record)} no_record + {len(never_started)} never_started != "
                    f"{n_registered} registered trials")
@@ -414,21 +436,81 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     missing = len(no_record) + len(never_started)
     if n_registered is not None:
         missing = max(missing, n_registered - len(results))
+    incomplete = bool(missing) and not run_ended
     out = {"label": "UNSCORED offline verdict (D49 DRAFT); no G6 pass threshold is registered",
            "n_started": n, "k_success": k, "n_registered": n_registered, "n_with_record": len(results),
            "no_record": no_record, "never_started": never_started, "counted_without_record": counted,
            "run_ended": run_ended, "run_end_reason": run_end_reason,
            "rules": {"no_record": NO_RECORD_RULE, "never_started_at_end": NEVER_STARTED_AT_END_RULE},
-           "skipped": skipped or [], "status": "INCOMPLETE" if missing and not run_ended else "REPORTED",
-           "denominator_problems": []}
+           "skipped": skipped or [], "status": "INCOMPLETE" if incomplete else "REPORTED",
+           "denominator_problems": [], "stage_key": ".".join(STAGE_KEY)}
     if integrity_status in RUN_INVALID_STATUSES:
         out.update(status=integrity_status, failed_tids=[r.get("tid") for r in results if not r["pass"]],
                    note="run-level integrity failure: no solve-level rate, interval or per-op rate is reported")
         return out
+    # Review IR-3: k/N, intervals and per-op rates per stage only (draft v1 §5.4 "k/N per stage", §6.1 "stages never
+    # pooled"). ``stages``: {tid: stage} for every registered trial (g6_exec.run_verdict builds it with ``stage_of``);
+    # None = one stage (unit tests on a single list).
+    st_of = (lambda t: stages.get(t, UNKNOWN_STAGE)) if stages is not None else (lambda t: UNSTAGED)
+    order = list(dict.fromkeys([st_of(t) for t in (stages or {})] + [st_of(r.get("tid")) for r in results]
+                               + [st_of(t) for t in no_record + never_started]))
+    per_stage = {}
+    for s in order:
+        rs = [r for r in results if st_of(r.get("tid")) == s]
+        nr_s, ns_s = [t for t in no_record if st_of(t) == s], [t for t in never_started if st_of(t) == s]
+        cs = [t for t in counted if st_of(t) == s]
+        per_stage[s] = _stage_block(rs, cs, nr_s, ns_s, conf, bool(nr_s or ns_s) and not run_ended)
+    out["per_stage"] = per_stage
+    nr = [NO_RECORD_REASON] * len(counted)
+    out["reasons_g4_table"] = dict(Counter([r["reason_g4_table"] for r in results if not r["pass"]] + nr))
+    out["reasons_first_failed_op"] = dict(Counter([r["reason_first_failed_op"] for r in results if not r["pass"]]
+                                                  + nr))
+    out["sub_labels"] = {"no_record": [t for t in counted if t in no_record],
+                         "not_started": [t for t in counted if t not in no_record]}
+    out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]] + counted
+    if len(per_stage) == 1:                       # one stage: its k/N, intervals and rates are the run's
+        only = next(iter(per_stage.values()))
+        for key in ("solve_success", "per_op", "recolouring"):
+            if key in only:
+                out[key] = only[key]
+        if incomplete:
+            out["note"] = INCOMPLETE_NOTE
+    else:                                         # never pooled across stages (review IR-3)
+        out.pop("k_success")
+        out["pooled"] = POOLED_NOTE
+    return out
+
+
+INCOMPLETE_NOTE = ("INCOMPLETE: the run can still resume; no solve-level rate, interval or per-op rate is reported "
+                   "over the trials that happen to have records (review IR-8)")
+POOLED_NOTE = ("never: k/N, intervals, per-op rates and colour-solved counts are reported per stage only "
+               "(per_stage; draft v1 §5.4 / §6.1, review IR-3)")
+
+
+def _stage_block(results: list[dict], counted: list, no_record_s: list, never_s: list, conf: float,
+                 incomplete: bool) -> dict:
+    """k/N, exact intervals, per-op exposure and colour-solved counts of ONE stage. While ``incomplete`` (the run
+    can still resume and this stage has a trial without a record) no rate or interval is given (review IR-8)."""
+    n, k = len(results) + len(counted), sum(bool(r["pass"]) for r in results)
+    b = {"n_started": n, "k_success": k, "n_with_record": len(results), "no_record": no_record_s,
+         "never_started": never_s, "counted_without_record": counted,
+         "status": "INCOMPLETE" if incomplete else "REPORTED",
+         "failed_tids": [r.get("tid") for r in results if not r["pass"]] + counted}
+    cols = [r.get("colour") for r in results]
+    b["recolouring"] = {"claim_term": RCL.REPORT_WORDING["claim_term"],
+                        "colour_solved": sum(bool(c and c.get("colour_solved")) for c in cols),
+                        "status_counts": dict(Counter((c or {}).get("status") for c in cols)),
+                        "pass_but_not_colour_solved": [r.get("tid") for r in results
+                                                       if r["pass"] and not (r.get("colour") or {}).get(
+                                                           "colour_solved")],
+                        "method_sentence": RCL.REPORT_WORDING["method_sentence"]}
+    if incomplete:
+        b["note"] = INCOMPLETE_NOTE
+        return b
     if n:
         lo, hi = stats.clopper_pearson(k, n, conf)
-        out["solve_success"] = {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi],
-                                f"lower_one_sided_{int(conf * 100)}": stats.lower_bound(k, n, conf)}
+        b["solve_success"] = {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi],
+                              f"lower_one_sided_{int(conf * 100)}": stats.lower_bound(k, n, conf)}
     tot = {kd: {"exposed": 0, "failed": 0} for kd in KINDS}
     for r in results:
         for kd, v in r["exposures"].items():
@@ -442,23 +524,8 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     E, F = sum(v["exposed"] for v in tot.values()), sum(v["failed"] for v in tot.values())
     per["all_ops"] = {"exposed": E, "failed": F, "rate": F / E if E else None,
                       f"upper_one_sided_{int(conf * 100)}": stats.upper_bound(F, E, conf) if E else None}
-    out["per_op"] = per
-    nr = [NO_RECORD_REASON] * len(counted)
-    out["reasons_g4_table"] = dict(Counter([r["reason_g4_table"] for r in results if not r["pass"]] + nr))
-    out["reasons_first_failed_op"] = dict(Counter([r["reason_first_failed_op"] for r in results if not r["pass"]]
-                                                  + nr))
-    out["sub_labels"] = {"no_record": [t for t in counted if t in no_record],
-                         "not_started": [t for t in counted if t not in no_record]}
-    out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]] + counted
-    cols = [r.get("colour") for r in results]
-    out["recolouring"] = {"claim_term": RCL.REPORT_WORDING["claim_term"],
-                          "colour_solved": sum(bool(c and c.get("colour_solved")) for c in cols),
-                          "status_counts": dict(Counter((c or {}).get("status") for c in cols)),
-                          "pass_but_not_colour_solved": [r.get("tid") for r in results
-                                                         if r["pass"] and not (r.get("colour") or {}).get(
-                                                             "colour_solved")],
-                          "method_sentence": RCL.REPORT_WORDING["method_sentence"]}
-    return out
+    b["per_op"] = per
+    return b
 
 
 # ------------------------------------------------------------------------------------------- fixtures (tests only)

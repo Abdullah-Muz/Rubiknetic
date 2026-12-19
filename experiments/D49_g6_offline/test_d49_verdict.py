@@ -233,3 +233,35 @@ def test_aggregate_refuses_a_denominator_that_does_not_cover_the_registered_list
     ok = V.aggregate(res[:3], n_registered=6, never_started=["s28148", "s28149", "s28150"], run_ended=True)
     assert ok["status"] == "REPORTED" and ok["n_started"] == 6 and ok["denominator_problems"] == []
     assert V.aggregate(res[:3], n_registered=6, never_started=["s28148", "s28149", "s28150"])["status"] == "INCOMPLETE"
+
+
+# ---------------------------------------------------------------------------------- review IR-3, IR-8 (tenth session)
+def test_aggregate_per_stage_and_no_pooling(results):
+    """IR-3: with a stage map k/N is per stage; with two stages no pooled k/N, interval or per-op rate is given; a tid
+    without a stage is a C-1 denominator problem (INVALID, no rate)."""
+    res = list(results.values())
+    tids = [r["tid"] for r in res]
+    one = V.aggregate(res, n_registered=6, stages={t: "S" for t in tids})
+    assert set(one["per_stage"]) == {"S"} and one["solve_success"] == one["per_stage"]["S"]["solve_success"]
+    two = V.aggregate(res, n_registered=6, stages={t: ("S" if i < 3 else "R") for i, t in enumerate(tids)})
+    assert set(two["per_stage"]) == {"S", "R"} and "pooled" in two
+    for x in ("k_success", "solve_success", "per_op", "recolouring"):
+        assert x not in two, x
+    assert sum(b["n_started"] for b in two["per_stage"].values()) == 6
+    assert sum(b["k_success"] for b in two["per_stage"].values()) == one["k_success"]
+    bad = V.aggregate(res, n_registered=6, stages={t: "S" for t in tids[:5]})
+    assert bad["status"] == "INVALID" and "solve_success" not in bad and bad["denominator_problems"]
+
+
+def test_incomplete_stage_reports_no_rate(results):
+    """IR-8: a stage with a trial without a record, while the run can resume, carries counts but no rate; a complete
+    stage of the same run still reports its own k/N."""
+    res = list(results.values())
+    tids = [r["tid"] for r in res]
+    st = {t: ("S" if i < 3 else "R") for i, t in enumerate(tids)}
+    st["x"] = "R"
+    a = V.aggregate(res, n_registered=7, never_started=["x"], stages=st)
+    assert a["status"] == "INCOMPLETE"
+    assert a["per_stage"]["R"]["status"] == "INCOMPLETE" and "solve_success" not in a["per_stage"]["R"]
+    assert "per_op" not in a["per_stage"]["R"] and a["per_stage"]["S"]["status"] == "REPORTED"
+    assert "solve_success" in a["per_stage"]["S"]

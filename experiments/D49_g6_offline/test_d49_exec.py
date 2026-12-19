@@ -111,12 +111,13 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     assert mid["integrity_problems"] == [] and mid["aggregate"]["status"] == "INCOMPLETE"
     # review R2: the interrupted trial was begun (BEGUN.txt) and left no record: a failed solve in k/N (G-27 strict
     # default), reported separately; the never-begun trial is not counted while the run can still resume
-    assert mid["trials"][tids[4]] == {"status": "NO_RECORD", "attempts": 1}
-    assert mid["trials"][tids[5]] == {"status": "NOT_STARTED"}
+    assert mid["trials"][tids[4]] == {"status": "NO_RECORD", "attempts": 1, "stage": "inverse_of_g4_draw"}
+    assert mid["trials"][tids[5]] == {"status": "NOT_STARTED", "stage": "inverse_of_g4_draw"}
     a = mid["aggregate"]
     assert (a["k_success"], a["n_started"], a["n_with_record"]) == (2, 5, 4) and not a["run_ended"]
     assert a["no_record"] == [tids[4]] and a["never_started"] == [tids[5]] and tids[4] in a["failed_tids"]
     assert a["sub_labels"] == {"no_record": [tids[4]], "not_started": []}
+    assert "solve_success" not in a and "per_op" not in a          # review IR-8: no rate while INCOMPLETE
     # start 3: completes the remaining two trials
     assert _run(out, d, doc, ex) == 2
     assert [s["k"] for s in R4.read_lines(out / R4.STARTS)] == [1, 2, 3]
@@ -379,7 +380,7 @@ def test_no_record_trial_stays_in_n_after_the_start_cap(dev_fixture, tmp_path):
     assert v["integrity_problems"] == [] and a["run_ended"] and a["run_end_reason"] == "start_cap"
     assert (a["k_success"], a["n_started"], a["status"]) == (1, 2, "REPORTED")
     assert a["solve_success"]["point"] == 0.5 and a["reasons_g4_table"] == {"OTHER": 1}
-    assert a["sub_labels"]["no_record"] == [bad] and v["trials"][bad] == {"status": "NO_RECORD", "attempts": 6}
+    assert a["sub_labels"]["no_record"] == [bad] and v["trials"][bad] == {"status": "NO_RECORD", "attempts": 6, "stage": "inverse_of_g4_draw"}
 
 
 def test_never_started_trials_count_once_the_run_is_stopped(dev_fixture, tmp_path):

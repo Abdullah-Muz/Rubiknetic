@@ -344,3 +344,43 @@ def test_cli_exit_codes(six, capsys):
     # the CLI uses the real git / code hashes, so on a fixture folder the primary is INVALID: exit 4, never 0
     assert GC.main(["--out", str(out), "--trials", str(tf), "--base", str(d)]) == 4
     assert json.loads(capsys.readouterr().out)["combined_status"] in ("INVALID", "RERUN_REQUIRED")
+
+
+# ------------------------------------------------------------------------------------------- review IR-3 (tenth session)
+def test_stage_key_is_one_key_in_verdict_rerun_and_rescore():
+    """IR-3: the verdict's k/N, the R10 subset and the re-scorer group trials by the same stage key."""
+    import g6_rerun as RR
+    import g6_verdict as V
+    assert RS.STAGE_KEY == V.STAGE_KEY == RR.STAGE_KEY
+    t = {"draw_rule": {"kind": "uniform_state", "offset": 1}}
+    assert RS.stage_of(t) == V.stage_of(t) == RR.stage_of(t) == "uniform_state"
+    assert RS.stage_of({}) == V.stage_of({}) == "None"
+
+
+def test_two_stage_folder_k_over_n_per_stage_never_pooled(six, monkeypatch):
+    """IR-3: with two stages (here forced by seed parity on the six D10 replays: odd 28145/47/49 = "S", even = "R")
+    both scorers report k/N and intervals per stage, neither reports a pooled k/N, and they agree stage by stage."""
+    import g6_verdict as V
+    d, doc, _, out = six
+    par = lambda t: "S" if (t.get("seed") or 0) % 2 else "R"           # noqa: E731
+    monkeypatch.setattr(V, "stage_of", par)
+    monkeypatch.setattr(RS, "stage_of", par)
+    v = combined(out, d, doc)
+    c, a, q = v["comparison"], v["primary"]["aggregate"], v["rescore"]
+    assert c["agree"] and c["combined_status"] == "REPORTED", c["disagreements"]
+    assert set(a["per_stage"]) == set(q["per_stage"]) == {"S", "R"}
+    for x in ("k_success", "solve_success", "per_op", "recolouring"):
+        assert x not in a, x                                           # nothing pooled
+    assert "k_in_scope" not in q and "interval_in_scope" not in q and "pooled" in a and "pooled" in q
+    ks = {s: (b["k_success"], b["n_started"]) for s, b in a["per_stage"].items()}
+    assert ks == {s: (b["k_in_scope"], b["n"]) for s, b in q["per_stage"].items()}
+    assert sum(k for k, _ in ks.values()) == 2 and sum(n for _, n in ks.values()) == 6
+    assert any(x.startswith("[S].solve_success") for x in c["compared"])
+    assert any(x.startswith("[R].solve_success") for x in c["compared"])
+    # a primary that pools across stages disagrees with the re-scorer
+    bad = copy.deepcopy(v["primary"])
+    bad["aggregate"]["solve_success"] = {"point": 2 / 6}
+    assert RS.compare(bad, q)["combined_status"] == "RERUN_REQUIRED"
+    bad = copy.deepcopy(v["primary"])
+    bad["aggregate"]["per_stage"]["S"]["k_success"] += 1
+    assert RS.compare(bad, q)["combined_status"] == "RERUN_REQUIRED"

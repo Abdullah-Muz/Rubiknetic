@@ -78,8 +78,7 @@ def test_ir2_second_attempt_folder_is_not_detected(clean, tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-3
-@pytest.mark.xfail(strict=True, reason="IR-3: k/N is pooled over every manifest trial; draft §5.4 / §6.1 promise "
-                                       "k/N per stage, H1 per stage, stages never pooled")
+# FIXED (review IR-3): aggregate and re-scorer give k/N per stage (per_stage); ordinary test now
 def test_ir3_verdict_reports_per_stage(clean):
     plans, doc, src, out = clean
     agg = _verdict(out, plans, doc)["aggregate"]
@@ -131,8 +130,7 @@ def test_ir6_verdict_does_not_depend_on_a_wall_clock_solver(adapted, monkeypatch
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-8
-@pytest.mark.xfail(strict=True, reason="IR-8: an INCOMPLETE aggregate still carries a point estimate and exact "
-                                       "interval over the trials that happen to have records")
+# FIXED (review IR-8): no rate, interval or per-op rate while INCOMPLETE; ordinary test now
 def test_ir8_incomplete_run_reports_no_rate(tmp_path):
     d = tmp_path / "plans"
     doc, src = F.d10_fixture_trials(d, TWO, 500000)

@@ -26,7 +26,7 @@
  "combined_status": "REPORTED",
  "scorers_agree": true,
  "disagreements": [],
- "fields_compared": 31,
+ "fields_compared": 39,
  "comparison_notes": [],
  "primary": {
   "integrity_status": null,
@@ -70,7 +70,7 @@
   },
   "final": false,
   "unresolved": [
-   "G6 reproducibility re-run (draft \u00a77.6) has no code (review R10, decision G-24): no G6 verdict is final",
+   "R10: the reproducibility re-run (draft \u00a77.6; g6_rerun.py, subset rule G-24 open) is not part of this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED",
    "G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict"
   ]
  },

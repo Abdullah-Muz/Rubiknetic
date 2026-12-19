@@ -69,6 +69,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import g6_exec as X  # noqa: E402
 import g6_integrity as GI  # noqa: E402
+import g6_verdict as V  # noqa: E402
 
 R4 = X.R4                                            # G4 runner, read-only (file layout helpers)
 Refusal = X.Refusal
@@ -77,7 +78,7 @@ Refusal = X.Refusal
 RERUN_SUBSET_RULE = "sha256_rank_per_stage"
 RERUN_SEED = "g6-r10-subset-v1"     # a selection key, not a simulation seed (hashed with exp / tid only)
 RERUN_K_PER_STAGE = 1               # G-24 option a: 2 trials for a two-stage block, one per stage
-STAGE_KEY = ("draw_rule", "kind")   # stage = the trial's draw-rule kind (stage S: g4 random walk; stage R: uniform)
+STAGE_KEY = V.STAGE_KEY             # stage = the trial's draw-rule kind; ONE key with the verdict's k/N (review IR-3)
 MISSING_ORIGINAL_RULE = "not_reproduced"   # a selected trial without an original record cannot be reproduced
 # what NOT_REPRODUCED does to the combined verdict (G-24 (iii) open): "rerun_required" (this task's rule, the default)
 # or "invalid_run" (the G4 precedent: P-188 X-2 b, DECISION_LOG line 267, "a non-identical result is INVALID")
@@ -114,10 +115,7 @@ def rank_key(seed: str, t: dict) -> str:
 
 
 def stage_of(t: dict) -> str:
-    x = t
-    for k in STAGE_KEY:
-        x = (x or {}).get(k) if isinstance(x, dict) else None
-    return str(x)
+    return V.stage_of(t)                # the verdict's stage function (review IR-3: R10 groups as k/N does)
 
 
 def select_subset(doc: dict, seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE) -> dict:
