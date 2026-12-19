@@ -164,8 +164,9 @@ def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[s
 
 
 def colour_problems(k: tuple, rec: dict) -> list[str]:
-    if PATHS_DISAGREE_RULE != "invalid_run" or rec.get("void"):
-        return []
+    if PATHS_DISAGREE_RULE != "invalid_run" or rec.get("void") or any(
+            rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
+        return []                                    # no tour data to recolour (the solve fails anyway)
     col = V.colour_block(rec)
     if col is not None and col.get("status") == "PATHS_DISAGREE":
         return [f"record {k}: recolouring PATHS_DISAGREE (oracle-model inconsistency; G-26 strict default: the run "
@@ -300,6 +301,10 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
             probs.append(f"record {k}: ledger SHA-256 differs")
         probs += array_problems(out, k, rec, line)
         probs += I.record_problems(k, rec, t, manifest, starts, mode)
+        pk = (t.get("plan"), t.get("plan_sha256"))
+        if pk not in plans:
+            plans[pk] = I.plan_binding(plan_root, t)
+        probs += binding_problems(k, rec, t, *plans[pk])
         if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
             probs.append(f"record {k}: carries a stored pass ({rec['pass']!r}); the runner stores none")
         probs += h3_problems(k, rec)

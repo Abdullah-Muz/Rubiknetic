@@ -271,3 +271,33 @@ def test_run_verdict_reports_invalid_over_the_solve_results(run):
     assert v["integrity_status"] == "INVALID" and v["aggregate"]["status"] == "INVALID"
     assert "solve_success" not in v["aggregate"]          # no k/N is reported for an INVALID run
 
+# ------------------------------------------------------------------------------- R3: record bound to its trial
+@pytest.mark.parametrize("change, needle", [
+    (lambda r: r.update(seed=r["seed"] + 1), "tour ['seed'] missing or != the manifest trial's"),
+    (lambda r: r.pop("seed"), "tour ['seed'] missing or != the manifest trial's"),
+    (lambda r: r.update(hold="straddle" if r["hold"] == "c1" else "c1"), "tour ['hold'] missing or !="),
+    (lambda r: r.update(plan_sha256="0" * 64), "metadata differs from the manifest"),
+    (lambda r: r["g6"].update(plan_sha256="0" * 64), "g6 block ['plan_sha256'] != the manifest trial's"),
+    (lambda r: r["g6"].update(plan_spec_sha256="0" * 64), "g6 block ['plan_spec_sha256']"),
+    (lambda r: r["g6"].update(trial_seed=r["g6"]["trial_seed"] + 1), "g6 block ['trial_seed']"),
+    (lambda r: r.update(ops=r["ops"][:-1]), "ops differ from the manifest's hashed plan"),
+    (lambda r: r.update(plan="/elsewhere/other_plan.json"), "is not the manifest's"),
+    (lambda r: r.update(fault={"id": "TF1", "op": 3, "op_kind": "b_receive"}), "(B2): fault"),
+])
+def test_record_must_carry_its_manifest_trial(run, change, needle):
+    rewrite_record(run[2], tid(run, 0), change)
+    assert_invalid(check(run), needle)
+
+
+def test_g6_block_bound_even_for_a_harness_exception_record(run):
+    """A harness-exception record has no tour fields (exempt from seed / hold / ops binding) but its g6 block, written
+    by the runner from the manifest, is still bound."""
+    def exc(r):
+        for f in ("seed", "hold", "ops", "plan", "fault"):
+            r.pop(f, None)
+        r["harness_exception"] = "Traceback: fake"
+    rewrite_record(run[2], tid(run, 1), exc)
+    res = check(run)
+    assert res[:2] == (None, []), res[1]
+    rewrite_record(run[2], tid(run, 1), lambda r: r["g6"].update(draw_seed=1))
+    assert_invalid(check(run), "g6 block ['draw_seed']")
