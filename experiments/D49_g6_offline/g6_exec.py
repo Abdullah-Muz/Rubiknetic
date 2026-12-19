@@ -70,6 +70,7 @@ import os
 import re
 import sys
 import time
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor
 from concurrent.futures import wait as futures_wait
 from pathlib import Path
@@ -554,6 +555,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     g6_verdict.NO_RECORD_RULE); a trial never begun is NOT_STARTED (counted once the run has ended under
     g6_verdict.NEVER_STARTED_AT_END_RULE). The run has ended when MAX_STARTS starts are used or ``run_stopped``
     (RUN_STOP_REASONS: the operator states a compute-cap stop or an abandonment) is given."""
+    import g6_reasons as RSN
     import g6_verdict as V
     out = Path(out)
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
@@ -577,12 +579,15 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
             continue
         r = V.evaluate_solve(recs[k], t)
         results.append(r)
+        g6r = RSN.g6_reason(recs[k], r)
         per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
                          "n_failures": len(r["failures"]), "attempts": att.get(k, 0),
                          # for the independent re-scorer's field-by-field comparison (g6_rescore.compare, G-22)
                          "failure_ids": sorted({f.split("]", 1)[0].lstrip("[") for f in r["failures"]}),
-                         "colour_solved": bool((r.get("colour") or {}).get("colour_solved"))}
+                         "colour_solved": bool((r.get("colour") or {}).get("colour_solved")),
+                         # G6 primary reason (g6_reasons rule table; brief G-6 open); reason_g4_table = secondary
+                         "reason_g6": {x: g6r[x] for x in ("rule", "reason", "sub_label", "op", "also")}}
     run_ended = n_starts >= MAX_STARTS or run_stopped is not None
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
@@ -595,7 +600,14 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
          "starts": n_starts,
-         "trials": per, "aggregate": agg}
+         "trials": per, "aggregate": agg,
+         "reasons_g6": dict(sorted(Counter(
+             [f"{p['reason_g6']['reason']} / {p['reason_g6']['sub_label']}" for p in per.values()
+              if (p.get("reason_g6") or {}).get("reason")]
+             + [f"{V.NO_RECORD_REASON} / no_record" for _ in agg.get("counted_without_record", [])
+                if _ in no_record]
+             + [f"{V.NO_RECORD_REASON} / not_started" for _ in agg.get("counted_without_record", [])
+                if _ not in no_record]).items()))}
     if keep:                                          # review R9: every kept verdict run, exclusive create (G4 §7.4)
         text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))

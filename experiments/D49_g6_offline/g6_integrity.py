@@ -86,7 +86,7 @@ SCORED_WORKERS = 1
 RUNNER_FAILURE_REASON = "OTHER"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
-    "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
+    "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py", "g6_reasons.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
         "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
