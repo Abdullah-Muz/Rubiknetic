@@ -1,6 +1,6 @@
 # G5 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
 
-Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8; step-9 additions in §E2, steps 10-11 in §E3, 2026-12-19). **Nothing here is decided.** This brief merges the
+Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8; step-9 additions in §E2, steps 10-11 in §E3, step 12 in §E4, 2026-12-19). **Nothing here is decided.** This brief merges the
 decision lists of `G5_FEASIBILITY_DESIGN.md` §10 (rows 1-28), `G5_PREREG_OUTLINE_DRAFT.md` §8 (Q-A to Q-Z) and
 `S3_DYNAMIC_READING_DESIGN.md` §7 (S3-a to S3-f) into one deduplicated list in plain language. Each item gives the
 options, the recommendation (`PROPOSAL`), what it blocks, when it must be decided, and whether it needs a
@@ -37,7 +37,7 @@ Labels: `FACT` (committed record, code, approved decision), `DEV` (unscored D47 
 
 | # | Decision (sources) | Options | Recommendation | Blocks | When | Log |
 |---|---|---|---|---|---|---|
-| B1 | Camera hardware model (row 2, Q-B) | ideal pinhole RGB / + noise, blur, distortion / + depth | RGB pinhole, noise and blur as held-out axes, no depth | held-out axes, S2 | PR | note |
+| B1 | Camera hardware model (row 2, Q-B) | ideal pinhole RGB / + noise, blur, distortion / + depth | RGB pinhole, noise and blur as held-out axes, no depth (**step 12: superseded by the proposal E4-1**, noise in development, sensor model `sensor_noise.py`) | held-out axes, S2 | PR | note |
 | B2 | Exposure control (rows 20, 24; Q-T twice) | (i) fixed exposure (as D47 steps 1-7) / (ii) per-camera auto-exposure from a metering frame (D47 step 8) / (iii) HDR float rendering (not available without a model change) | (ii), as the G5 camera model: in step 8 it took fresh bright states from 0/3 to 2/3 identified with 0 wrong facelets (§E); costs one metering frame per camera and observation (or none with a lagging exposure taken from the previous observation point) | S2 bright condition, H2 under bright light | PR | note (camera model) |
 | B3 | Fixed cameras (row 3, Q-C) | rig3 / rig3 + low camera (option B) / more | option B (four fixed cameras): rig3 alone identified 0 states at single instants in every D47 set | S1-S3 | PR | note |
 | B4 | Wrist cameras (row 4, Q-D) | none / ablation only / baseline | ablation only (FK-dependent extrinsics; the only confident colour errors of D47 step 3 came from a wrist view) | ablation scope | PR | note |
@@ -141,6 +141,23 @@ Evidence (README step 10 and step 11):
 | E3-6 (new) | G5 -> G6 interface and UNKNOWN contract (D5) | colour state with legality completion inside G6 / adapter with U1-U3 (only a legal KNOWN reading passes; no completion or guess in the adapter; UNKNOWN -> None -> NOT_CHECKABLE / solve STOP) | U1-U3 as in `g6_adapter.py`; the stop action (SAFE_STOP vs re-observe) follows D2 | G6 closed loop, H7 | PR (wording); G6 design | **log** (control rule, with D2) |
 | E3-7 (new) | Real-pose evaluation rule as an S3 element | kinematic stand-ins only / recorded-tour re-rendering (R1 handoff pairs) / closed-loop tours only | recorded-tour re-rendering of every handoff of a development tour (R1), reported per handoff with the truth-change flag; no pass line until registered tours exist; scored use needs a registered recording and seed | S3 | after the full D50 recording (G4 pilot finished) | note |
 
+## E4. What D47 step 12 adds (`DEV`, unscored; added 2026-12-19)
+
+Evidence (README step 12; `results_noise.json`, `results_noise_rca.json`; rule N0-N6 pushed in `da8da56` before the
+runs): an EMVA 1288 sensor model (`sensor_noise.py`; data-sheet parameters from FLIR BFS-U3-50S5 / BFS-U3-122S6 and
+Matrix Vision BVS CA-BN4-0246ZC EMVA reports, read 2026-12-19) applied to every existing image set, 3 seeds x 4 levels,
+2,418 estimates. `FACT`: **0 confident-wrong at every level** (single view, fused, N1-N3, bumped cameras); low level
+(3-channel, 11 ke-) = noiseless outcome state for state; **nominal (colour Bayer, 9.5 ke-, 0 dB): single view 0/78
+(AE sets) and 0/99 (fixed exposure), fused 35/66**; pessimistic and stress 0. Post-hoc RCA: temporal noise alone
+costs 1 of 16 battery states; the Bayer mosaic with bilinear demosaicking alone costs all 16 (patch-uniformity gate
+`max_chroma_mad` rejects ≈ 25 % of readable stickers); unperturbed cameras get alignment faults under nominal noise.
+
+| # | Decision | Options | Recommendation (`PROPOSAL`) | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| E4-1 (amends B1 / PH-1) | Camera noise model | (a) ideal pinhole RGB, noise as held-out axis only (v0) / (b) EMVA sensor model in development and in S2, levels as `sensor_noise.LEVELS` / (c) choose a 3-channel or binned camera model (= low level) as the design camera | **(b)**: the v0 plan (a) would put the first noise exposure in a held-out block, where the step-12 result predicts ≈ 0 identifications; noise belongs in development. Model the camera as a colour Bayer camera (nominal) unless the user decides on (c) as a hardware choice (stated as an assumption about the real rig). Keep pessimistic as a reported cell and stress as a diagnostic | S2 freeze, H2 | PR (wording); hardware choice (c) is the user's | note; (c) would be a log entry (camera hardware) |
+| E4-2 (new) | Estimator revision for colour-camera images (before S2) | none / noise-aware gates (uniformity and ring thresholds from the predicted per-pixel σ of the EMVA model at the patch level, or chroma from a median-filtered / 2x2-binned patch) / a better demosaic in the camera model (not a fix of the estimator) | noise-aware gates developed on the existing development images with the nominal model (no render needed), then this step's rule N0-N6 re-run unchanged (≈ 3.7 h at one process; ≈ 35 min reduced loop); confident-wrong must stay 0 and A1 (0 false camera faults) must be re-checked under noise | S2 | before S2 | note |
+| E4-3 (new) | Safety claim under noise | report only / pass line | keep "0 confident-wrong under the adopted noise level" as part of H1 in S2 (step 12: 0 in 2,418 estimates, development) | H1 | PR | note |
+
 ## F. Items that need a DECISION_LOG entry (summary)
 
 A1 (G5 preparation authorised), E2-3 (seed block 34700-34739 recorded as G5 development), **A2 (amend P-181 R1 for runtime cameras and FK)**, A3 (pass reading), A4 (tier 1),
@@ -155,6 +172,7 @@ Everything else can be recorded in the pre-registration text.
    E3-1..E3-6.
 2. After G4 sign-off: A2 takes effect for G5 tours; A7's scored block; A8; D1 (phase names from the frozen executor);
    E3-7 once the full D50 recording has been evaluated.
+   E4-1 and E4-2 before the S2 freeze (E4-1 option (c) is a hardware choice for the user).
 3. After S3: C5, D3 for the phase-end points, D4.
 
 ## H. Limits of this brief

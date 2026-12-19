@@ -31,6 +31,8 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `render_step9.py`, `render_step9.log`, `step9_manifest.json`, `evaluate_step9.py`, `evaluate_step9_*.log`, `step9_tools.py`, `results_step9.json` | Step 9: development battery (155 renders, 22 states), failure analysis, calibration robustness |
 | `real_pose_eval.py`, `results_real_pose_tour28146_h1test.json`, `results_real_pose_tour28146_h1test_dry.json` | Step 11 item 1: real-pose evaluation harness (recorded G4 tour poses, rule R1-R6) and its plumbing run on the first handoff of the short D50 test recording (12 renders) |
 | `src/rubiknetic/perception/g6_adapter.py`, `tests/fixtures/g5_g6_interface_fixtures.json` | Step 11 item 2: G5 -> G6 interface adapter and its fixture (generated from the G6 worktree code) |
+| `sensor_noise.py`, `evaluate_noise.py`, `evaluate_noise_*.log`, `results_noise*.json`, `noise_rca.py`, `noise_rca.log`, `tests/test_perception_noise.py` | Step 12 item 1: EMVA 1288 camera sensor model (simulator side), evaluation rule N0-N6 and harness, results on every existing image set, post-hoc RCA |
+| `S2_BUDGET.md` | Step 12 item 2: S2 machine-time and render budget at one process |
 | `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples + 2 step-11 real-pose samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
@@ -38,8 +40,8 @@ Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelet
 `estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s); with
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
 `tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests. With `tests/test_perception_step10.py` (14): 138. Step 11:
-`tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): **158
-tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
+`tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): 158
+tests. Step 12: `tests/test_perception_noise.py` (9): **167 tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
 
 ## Probe design (`render_probe.py`)
 

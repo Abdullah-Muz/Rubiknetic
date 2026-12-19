@@ -53,6 +53,23 @@ These notes record what step 11 adds; they change no section text, no placeholde
    needed (command in the README, step 11 item 1).
 7. **§12 limitation (update).** The fusion gain on a real regrip has one data point (solved state): it is not a rate.
 
+Step 12 additions (2026-12-19; still change log only):
+
+8. **PH-1 / §3.4 camera model (new evidence; proposal E4-1 in the brief).** `sensor_noise.py` implements the EMVA 1288
+   linear camera model (shot noise scaled by exposure, read noise, DSNU / PRNU, gain, dark offset, blur, Bayer
+   demosaic, 8-bit, no JPEG) with data-sheet parameters (sources and access dates in the module). On every existing
+   image set (`DEV`, 2,418 estimates, rule pushed first): 0 confident-wrong at every level; low (3-channel) = noiseless;
+   **nominal (colour Bayer, 0 dB) single view 0/78 and 0/99, fused 35/66**. The v0 text "noise / blur only as held-out
+   axes" would therefore put the first noise exposure into a held-out block; E4-1 proposes noise in development and in
+   S2 instead, and E4-2 an estimator revision (noise-aware gates) before S2. The §3.4 sentence and PH-1 stay as in v0
+   until the user decides.
+9. **H1 / §5 (proposal E4-3).** "0 confident-wrong under the adopted noise level" as part of H1 in S2.
+10. **§6.3 compute (update).** `S2_BUDGET.md` replaces the §6.3 estimate: ≈ 2,100 renders and ≈ 470 estimates, ≈ 2.2-2.4 h
+    at one process (estimation ≈ 70 %); the §6.3 figure (≈ 900 renders) covered single-view cells only.
+11. **§12 limitation (new).** Development renders are noiseless full-RGB images; every D47 rate before step 12 is a
+    rate for an ideal camera, and the step-10 A1 result (0 false camera faults) does not hold under the nominal noise
+    level (22 alignment faults in 264 unperturbed battery camera images).
+
 ## 0. Disclosure (read first)
 
 1. **Everything below was designed after unscored development on the same simulator, renderer and camera rig**
