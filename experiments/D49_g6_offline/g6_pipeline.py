@@ -1,8 +1,9 @@
 """D49 C2: G6 scramble -> solution -> plan pipeline (UNSCORED; DRAFT PROPOSAL; no MuJoCo, no compile).
 
 registered draw rule -> scramble (random walk ``random_scramble(L_s, draw)`` or uniform random state) -> solver (target
-20 by default, ``cube_solve.solver.solve``) -> D28 planner (``planner.plan`` over the G4 allowed set, pure Python) ->
-a PLAN SPEC: the pre-compile half of a ``compile_batch --keep`` plan file (meta, plan_cost, steps, unrun_edges) plus a
+20 by default, ``cube_solve.solver.solve``; or the stage-aware ``rubiknetic.g6.stage_solve``) -> D28 planner
+(``planner.plan`` over the G4 round-2 allowed set, pure Python) -> a PLAN SPEC: the pre-compile half of a
+``compile_batch --keep`` plan file (meta, plan_cost, steps, unrun_edges) plus a
 ``g6`` block with the scramble in both cube models, the solver result, the recolouring (D48 D-3 a) and the checks.
 
 Every check is made with the independent oracle (``cube_logic``), never by trusting the solver or planner:
@@ -17,8 +18,8 @@ compile result into the spec (tested with recorded D10 plans and a fake compiler
 
 FINDING (FACT, read from the code): neither existing compile CLI accepts a G6 solution with the G4 allowed set:
 ``compile.py --moves`` builds its own allowed set from ``--allowed k8`` and cannot exclude ranks 5-6 (P-184 (1)),
-and ``compile_batch.py`` only compiles ``random_scramble(L, seed)`` draws. A G6 compile therefore needs a new thin
-driver that calls ``compile.Compiler().compile(spec["steps"])`` (``compile_spec`` below; UNTESTED, never run).
+and ``compile_batch.py`` only compiles ``random_scramble(L, seed)`` draws. The G6 compile driver is ``g6_compile.py``
+(2026-12-19; equivalence with compile_batch tested with a fake compiler; untested against a real compile).
 
 Usage (WSL, repo root, PYTHONPATH=src):
   python experiments/D49_g6_offline/g6_pipeline.py spec --seed S --kind random_moves --length 10 --offset O --out F
@@ -46,11 +47,16 @@ SPEC_SCHEMA = "d49-g6-plan-spec-v1"
 KINDS = ("random_moves", "uniform_state", "inverse_of_g4_draw")   # the last one only for D10 fixtures (tests)
 
 # Offline draw ranges already used (FACT where a source is given; the list is what D49 found, not a complete search).
-# A G6 draw rule must avoid them (D48 C2; G6 draft §10). Inclusive ranges.
+# A G6 draw rule must avoid them (D48 C2; G6 draft §10). Inclusive ranges. G6_PREREG_OUTLINE_DRAFT.md §8 has the full
+# table (simulation seeds and draws) with its search method.
 KNOWN_USED_DRAW_RANGES = (
+    (10000, 10999, "M5 random_scramble(20, trial seed) (E5_scored_m5/run.py:110)"),
+    (17000, 17999, "M6 random_scramble(20, trial seed) (E6_scored_m6/analyze.py:249)"),
+    (29800, 29809, "D27 / D47 colour-reader scrambles random_scramble(25, 29800 + k)"),
     (178000, 178999, "D28 planner.py feasibility default --seed0 178000 (n = 1000)"),
     (528100, 528199, "G4 dev seeds 28100-28199 + 500000 (D10 pilot draws 528145-528150)"),
     (529875, 529899, "G4 dev seeds 29875-29899 + 500000"),
+    (530320, 530339, "G2-era draws near 5303xx (pilot_r2 README seed note)"),
     (533000, 538999, "G4 scored seeds 33000-33999 + 500000 + 1000 r (r <= 5); D28 coverage draws 533000-533999"),
     (600000, 602999, "G6 draft §10: solver tests, §5.3 batch, §6 planner draws"),
     (610000, 610039, "D30 dev pools (gen_pools.py 40 610000)"),
@@ -59,7 +65,7 @@ KNOWN_USED_DRAW_RANGES = (
     (729700, 729779, "D24 physics stream seed + 700000 (seeds 29700-29779; not a scramble draw, listed for safety)"),
     (829700, 829779, "D24 physics stream seed + 800000 (as above)"),
     (880000, 880999, "D49 unit tests (this folder; symbolic only)"),
-    (900000, 900004, "G6 draft §10 smoke probes"),
+    (900000, 900399, "G6 draft §10 smoke probes 900000-900004; facelet-test draws (roadmap brief #35)"),
 )
 
 
@@ -155,6 +161,30 @@ def solve_scramble(sc: dict, settings: SolverSettings = SolverSettings(), n_alte
     return out
 
 
+def solve_scramble_staged(sc: dict, policy, n_alternatives: int = 0, alt_timeout_s: float = 20.0) -> dict:
+    """As ``solve_scramble`` but with the stage-aware call (``rubiknetic.g6.stage_solve``, D49 finding 1): target =
+    L_s for short random-walk stages, target 20 with a retry ladder for random states. Same output keys, plus
+    ``stage`` (the full stage record: policy, attempts, minimise, both-model verification)."""
+    from rubiknetic.cube_solve.solver import solve_many
+    from rubiknetic.g6.stage_solve import stage_solve
+    x = scramble_state(sc)
+    rec = stage_solve(x, policy, scramble_moves=sc.get("moves"))
+    first = policy.ladder[0]
+    settings = SolverSettings(target_length=policy.target_length, max_length=policy.max_length,
+                              timeout_s=first.timeout_s, max_phase1_depth=first.max_phase1_depth)
+    out = {"settings": asdict(settings), "status": "solved" if rec["solution"] is not None else "not_found",
+           "length": rec["length"], "elapsed_s": rec["elapsed_s"], "timed_out": not rec["reproducible"],
+           "nodes": sum(a["nodes"] or 0 for a in rec["attempts"] + rec["minimise"]["steps"]),
+           "reason": rec["status"], "reproducible": rec["reproducible"],
+           "solution": rec["solution"] if rec["status"] in ("TARGET_MET", "TARGET_MISSED") else None,
+           "alternatives": [], "stage": rec}
+    if out["solution"] is not None and n_alternatives > 0:
+        alts = solve_many(x, max_length=rec["length"] + 2, max_solutions=n_alternatives + 1, timeout_s=alt_timeout_s,
+                          max_phase1_depth=max(a.max_phase1_depth for a in policy.ladder))
+        out["alternatives"] = [to_string(a) for a in alts if to_string(a) != out["solution"]][:n_alternatives]
+    return out
+
+
 def solution_checks(sc: dict, solution: str) -> dict:
     """scramble o solution = identity in both models, and the recolouring's colour-solved checks."""
     mv = parse(solution)
@@ -172,12 +202,20 @@ def solution_checks(sc: dict, solution: str) -> dict:
 
 
 # -------------------------------------------------------------------------------------------------------------- planner
-class Planner:
-    """D28 planner over the G4 allowed set (P-184 (1): run edges + greedy ranks 1-4, 7, 8 of coverage_coax_L6.json;
-    the D10 pilot tag "k8-x56"). Own copy of compile_batch.greedy_edges (compile_batch imports MuJoCo through
-    compile.py); the tests check it by re-planning the committed D10 plans and comparing their steps exactly."""
+# Allowed sets (FACT): D10 pilot = run edges + greedy ranks 1-4, 7, 8 (P-184 (1), tag "k8-x56"); G4 round 2 (PR2, the
+# pilot of record, P-196) = run edges + greedy ranks 1-4, 7 (rank 8 also out, P-188 G-1 c; compile_batch
+# --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10). G6 uses the round-2 set (D49 g6_compile.G4_R2).
+ALLOWED_D10 = {"k": 8, "exclude_ranks": (5, 6), "tag": "k8-x56"}
+ALLOWED_G4_R2 = {"k": 8, "exclude_ranks": (5, 6, 8), "tag": "k8-x568-sg10"}
 
-    def __init__(self, k: int = 8, exclude_ranks=(5, 6), tag: str = "k8-x56"):
+
+class Planner:
+    """D28 planner over a G4 allowed set (default: the round-2 set ALLOWED_G4_R2; ALLOWED_D10 for the D10 plans).
+    Own copy of compile_batch.greedy_edges (compile_batch imports MuJoCo through compile.py); the tests check it by
+    re-planning the committed D10 and round-2 plans and comparing their steps exactly, and g6_compile's tests check it
+    against compile_batch's own allowed_set."""
+
+    def __init__(self, k: int = 8, exclude_ranks=(5, 6, 8), tag: str = "k8-x568-sg10"):
         self.PL = RO.planner()
         self.B, self.G, self.start = self.PL.load("coax")
         self.RUN = self.PL.run_edges()
@@ -211,11 +249,16 @@ def plan_counts(steps: list[dict]) -> dict:
 # ---------------------------------------------------------------------------------------------------------- plan spec
 def build_plan_spec(trial_seed: int, rule: DrawRule, r: int = 0, settings: SolverSettings = SolverSettings(),
                     planner: Planner | None = None, n_alternatives: int = 0, plan_alternatives: bool = True,
-                    alt_timeout_s: float = 20.0) -> dict:
+                    alt_timeout_s: float = 20.0, stage_policy=None) -> dict:
+    """``stage_policy`` (a ``rubiknetic.g6.stage_solve.StagePolicy``, e.g. ``policy_for_stage(rule.kind,
+    rule.length)``): use the stage-aware solve instead of the fixed ``settings`` (D49 finding 1)."""
     t0 = time.perf_counter()
     draw = rule.draw_seed(trial_seed, r)
     sc = make_scramble(rule, draw)
-    so = solve_scramble(sc, settings, n_alternatives, alt_timeout_s)
+    if stage_policy is not None:
+        so = solve_scramble_staged(sc, stage_policy, n_alternatives, alt_timeout_s)
+    else:
+        so = solve_scramble(sc, settings, n_alternatives, alt_timeout_s)
     if so["solution"] is None:
         return {"g6": {"schema": SPEC_SCHEMA, "status": "SOLVER_FAILED", "trial_seed": trial_seed, "r": r,
                        "draw_rule": asdict(rule), "draw_seed": draw, "scramble": sc, "solver": so}}
@@ -312,7 +355,14 @@ def verify_plan_spec(spec: dict, planner: Planner | None = None, replan: bool = 
         if plan_turn_moves(spec["steps"]) != [str(m) for m in parse(sol)]:
             out.append("plan turn steps != solution")
         if replan:
-            p = (planner or Planner()).plan(sol)
+            if planner is None:                       # re-plan with the spec's own allowed set
+                al = g.get("allowed") or {}
+                planner = Planner(al.get("k", 8), tuple(al.get("exclude_ranks", (5, 6, 8))),
+                                  al.get("tag", "k8-x568-sg10"))
+            elif list(planner.exclude_ranks) != list((g.get("allowed") or {}).get("exclude_ranks",
+                                                                                   planner.exclude_ranks)):
+                out.append("planner allowed set != the spec's allowed set")
+            p = planner.plan(sol)
             if p is None or p["steps"] != spec["steps"] or p["plan_cost"] != spec.get("plan_cost"):
                 out.append("re-planning the solution does not reproduce the recorded steps / cost")
     if resolve:
@@ -320,7 +370,11 @@ def verify_plan_spec(spec: dict, planner: Planner | None = None, replan: bool = 
         if not so.get("reproducible"):
             out.append("solver result was time-bounded: re-solve not comparable (recorded solution is authoritative)")
         else:
-            again = solve_scramble(sc, SolverSettings(**so["settings"]))
+            if so.get("stage"):
+                from rubiknetic.g6.stage_solve import StagePolicy
+                again = solve_scramble_staged(sc, StagePolicy.from_record(so["stage"]["policy"]))
+            else:
+                again = solve_scramble(sc, SolverSettings(**so["settings"]))
             if again["solution"] != sol:
                 out.append("re-solving gives a different solution")
     return out
@@ -346,11 +400,11 @@ def attach_compile(spec: dict, compiled: dict) -> dict:
     return out
 
 
-def compile_spec(spec: dict) -> dict:  # pragma: no cover - needs MuJoCo; UNTESTED, never run in D49
-    """UNTESTED (needs MuJoCo kinematics; D48 C3 S1). Compile a spec's steps with the frozen D28 compiler."""
-    sys.path.insert(0, str(RO.REPO / "experiments" / "D28_g4_planner"))
-    CP = RO.load_frozen(RO.REPO / "experiments" / "D28_g4_planner" / "compile.py", "d49_ro_d28_compile")
-    return attach_compile(spec, CP.Compiler().compile(spec["steps"]))
+def compile_spec(spec: dict) -> dict:  # pragma: no cover
+    """Superseded (2026-12-19) by ``g6_compile.py``, which reproduces compile_batch's per-seed path with the G4
+    round-2 semantics (tested for equivalence with a fake compiler). Kept as a name only, so that there is one compile
+    path."""
+    raise NotImplementedError("use experiments/D49_g6_offline/g6_compile.py (G4 round-2 compile semantics)")
 
 
 # ------------------------------------------------------------------------------------------------------------------ CLI

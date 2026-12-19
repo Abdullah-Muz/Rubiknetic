@@ -47,9 +47,15 @@ def test_make_scramble_both_models():
     assert SOLVED.apply_all(parse(u["moves"])) == P.uniform_random_state(OFF + 2)
 
 
-def test_planner_reproduces_committed_d10_plans(planner):
+@pytest.fixture(scope="module")
+def planner_d10():
+    return P.Planner(**{**P.ALLOWED_D10, "exclude_ranks": tuple(P.ALLOWED_D10["exclude_ranks"])})
+
+
+def test_planner_reproduces_committed_d10_plans(planner_d10):
     """Own allowed-set copy (k8 minus ranks 5, 6) re-plans the six committed D10 plans exactly (steps, cost, unrun
     edges): the planner side of the pipeline is the one the D10 pilot used."""
+    planner = planner_d10
     files = sorted(D10_PLANS.glob("seq_*.json"))
     assert len(files) == 6
     for f in files:
@@ -59,6 +65,18 @@ def test_planner_reproduces_committed_d10_plans(planner):
         assert p["steps"] == d["steps"] and p["plan_cost"] == d["plan_cost"] and p["unrun_edges"] == d["unrun_edges"]
         # compiled turn ops of the committed plan equal its move string (used by attach_compile / the runner)
         assert P.compiled_turn_moves(d) == [str(m) for m in parse(d["meta"]["moves"])]
+
+
+def test_planner_default_reproduces_committed_round2_plans(planner):
+    """The default allowed set (round 2: k8 minus ranks 5, 6, 8) re-plans the twelve committed PR2 plans exactly."""
+    assert planner.tag == "k8-x568-sg10" and planner.exclude_ranks == (5, 6, 8)
+    files = sorted((D10_PLANS.parent / "pilot_r2").glob("seq_*.json"))
+    assert len(files) == 12
+    for f in files:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        assert d["meta"]["allowed"] == planner.tag
+        p = planner.plan(d["meta"]["moves"])
+        assert p["steps"] == d["steps"] and p["plan_cost"] == d["plan_cost"] and p["unrun_edges"] == d["unrun_edges"]
 
 
 def test_finding_target20_does_not_shorten_short_scrambles():
