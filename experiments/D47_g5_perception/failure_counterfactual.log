@@ -1,0 +1,6 @@
+white-sticker gates (other_class + ring/uniformity)  recovered 6/7 [('B02', 5, True), ('B03', 7, True), ('B09', 5, False), ('B13', 5, True), ('B14', 5, True), ('B18', 5, True), ('N2_', 5, True)]
+other_class only (dim-white rule)                    recovered 3/7 [('B02', 8, False), ('B03', 9, False), ('B09', 7, False), ('B13', 5, True), ('B14', 6, False), ('B18', 8, True), ('N2_', 7, True)]
+ring/uniformity gate only                            recovered 4/7 [('B02', 8, False), ('B03', 7, True), ('B09', 6, False), ('B13', 7, False), ('B14', 5, True), ('B18', 6, True), ('N2_', 7, True)]
+FK occlusion mask only                               recovered 7/7 [('B02', 8, True), ('B03', 4, True), ('B09', 5, True), ('B13', 4, True), ('B14', 3, True), ('B18', 6, True), ('N2_', 6, True)]
+geometry only (no camera view)                       recovered 5/7 [('B02', 9, False), ('B03', 7, True), ('B09', 6, True), ('B13', 5, True), ('B14', 4, False), ('B18', 7, True), ('N2_', 7, True)]
+other_class + ring/uniformity unread facelets that are truly white: {'n_unread': 22, 'n_white': 17}

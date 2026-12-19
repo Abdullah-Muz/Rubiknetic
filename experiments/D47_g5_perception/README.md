@@ -408,6 +408,49 @@ left); 67 exposed frames (the two upper rig cameras and rig az270 in every state
   confident-wrong states. n = 22 development states from 4 orientations and 3 arm-B postures: the interval is wide
   and the states are not held out; the bright condition is still the weak cell (2/5).
 
+**2. Failure analysis** (`evaluate_step9.py` Part F, `results_step9.json` "F"; `failure_counterfactual.py`,
+`failure_counterfactual.log`, "F_counterfactual"). The 6 UNKNOWN battery states plus the step-8 bright state left
+UNKNOWN (9 unknowns), 7 states. Categories were fixed in the script before the run; facelet causes come from the
+estimator's own gate codes (no label); labels are used only to score the what-ifs.
+
+| State category (`FACT`) | States | Which |
+|---|---|---|
+| completion cap (`too_many_unknown`, 9-11 unread non-centre facelets) | **4** | B02 bright (11), B03 pose_jitter (9), B18 bright (9), step-8 N2 bright (9) |
+| ambiguity (6-8 unread, ≥ 2 legal completions) | **3** | B09 light_shade (8), B13 light_shade (7), B14 bright (6) |
+| occlusion / clipping / alignment flag / legality conflict / other as the deciding cause | 0 / 0 / 0 / 0 / 0 | B03 had one camera flagged (`alignment_alias`, rig az270) but no facelet depended on it only; keeping faulted cameras changes nothing (16/22) |
+
+| Cause of the 59 unread non-centre facelets in these 7 states (`FACT`) | Facelets | Note |
+|---|---|---|
+| FK robot occlusion mask (`robot_occluded`) | 23 (39 %) | 3-5 per state: stickers behind arm A's fingers / arm B |
+| no camera view (back-facing or out of frame for every live camera) | 14 (24 %) | 2 per state, the same slots (e.g. U at (-1,-1,1), (0,-1,1) in the nominal orientation) |
+| ring / uniformity gate | 13 (22 %) | 8 of 13 are white stickers |
+| "other" class (dim-white rule) | 9 (15 %) | **9 of 9 are white stickers** |
+| clipping (`saturated_pair`), low margin | 0, 0 | auto-exposure removed clipping losses |
+
+What-ifs (diagnostic; never adopted; recovered = unique legal completion within cap 8):
+
+| What-if | Recovered UNKNOWN states | Battery identified |
+|---|---|---|
+| completion cap 10 or 12 (`evaluate_step9.py` F) | 1 of 6 battery | 17/22, 0 confident-wrong, 0 wrong facelets |
+| keep alignment-faulted cameras | 0 | 16/22 |
+| perfect reading of the white-sticker gate losses (other + ring/uniformity) | 6 of 7 | (21/22 + N2) |
+| ... dim-white rule only / ring gate only | 3 of 7 / 4 of 7 | |
+| perfect reading behind the FK mask (not physically possible at that instant) | 7 of 7 | |
+| **fusion proxy: read set united with that of any battery state at another whole-cube orientation** | **7 of 7 (every pairing)** | 22/22 |
+
+- `INFERENCE`: no UNKNOWN state is caused by clipping, alignment or a legality conflict any more; what remains is
+  identifiability: 4-5 stickers per state that no camera can see at that instant (fingers, back faces) plus 2-5
+  white stickers lost to the safety gates, which together exceed the completion cap or leave ≥ 2 legal completions.
+- **Proposed next fix (`PROPOSAL`, not implemented):** S3 evidence fusion over a verified reorient or handoff (design
+  §3 rule: carry facelets only through stages whose O3/O4 check confirmed "unchanged", by the known whole-cube
+  rotation). It needs no estimator change and no tuning render. Expected gain: every UNKNOWN state recovered in the
+  fusion proxy (fused identification 22/22 vs 16/22 at single instants); `ASSUMPTION`s of the proxy: readability
+  depends on geometry, not colours, and reads stay correct (0/996 wrong so far); the real S3 test needs re-simulated
+  tour states. Second candidate (estimator-level, needs new development renders, so not done here): re-examine the
+  dim-white rule and the ring gate for white stickers (17 of 22 gate losses are white; upper bound +5 battery
+  states), re-validated against the step-5 hazard the dim-white rule exists for (a grey robot link read as white).
+  Raising the cap to 10 gains only 1 state and weakens the legality check: not recommended.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
