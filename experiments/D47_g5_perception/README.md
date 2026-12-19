@@ -451,6 +451,49 @@ What-ifs (diagnostic; never adopted; recovered = unique legal completion within 
   states), re-validated against the step-5 hazard the dim-white rule exists for (a grey robot link read as white).
   Raising the cap to 10 gains only 1 state and weakens the legality check: not recommended.
 
+**3. Calibration robustness (synthetic; no render).** `evaluate_step9.py C` run as two shards (`C 0/2`, `C 1/2`, logs
+`evaluate_step9_C0of2.log` / `_C1of2.log`, merged into `results_step9.json` "C"; sharding is execution plumbing, the
+config list and random keys `default_rng([47, 9, state, config])` are those committed in `a0fad51`), and
+`calibration_alias_gaps.py` (`calibration_alias_gaps.log`, "C_alias_gaps": alignment only, the alias-check margin).
+The calibration handed to the estimator is perturbed on all four cameras; the 22 battery images (AE on) are unchanged.
+Baseline 16/22. 32 configs x 22 states = **704 perturbed estimates: 0 confident-wrong states**; 2 wrong facelets in
+total (2° rotation, both in UNKNOWN states).
+
+| Calibration error (all 4 cameras) | Mean image shift of the stickers (px) | Residual after the shift (px) | Identified (Δ vs 16) | Camera faults in 88 images |
+|---|---|---|---|---|
+| principal point ±2 px (4 directions) | 2.0 | 0 | 16 (0) each | 1 alias (the nominal one) |
+| translation ±1 mm, right / up | 1.0 | 0.05 | 13-18 | 1-4 alias |
+| translation ±1 mm, forward | 0.01 | 0.07 | 15, 17 | 1-4 alias |
+| roll ±0.5° | 0.05 | 0.38 | 16, 16 | 2 alias |
+| pan / tilt ±0.5° | **5.06** | 0.02 | 13-16 (−3..0) | 1-3 **at bound** + 1-4 alias |
+| focal +1 % / −1 % | 0.06 | 0.43 | **9 (−7)** / 18 (+2) | **13 alias** / 1 alias |
+| combined, random within the bounds (4 draws) | median 2.2-2.5, max 6.4-7.0 | ≤ 0.51 | 13-17 | 3-4 alias, ≤ 1 at bound |
+| combined, every axis at its bound (2 draws) | median 4.6-4.8, max 8.6 | ≤ 0.63 | **5, 6** | 16-21 at bound + 4-7 alias |
+| extrapolation: rotation 1 / 1.5 / 2 / 3° | 9.6 / 13 / 18 / 26 | 0.7-2.2 | 0 (all cameras flagged) | 68-86 of 88 |
+| extrapolation: translation 3 mm / pp 5 px / focal −3 % / focal +3 % | 2.4 / 5.0 / 0.2 / 0.2 | 0.2 / 0 / 1.3 / 1.3 | 14 / 17 / 15 / **0** | 4 / 4 / 0 / 26 alias |
+
+Alias-check margin (alignment only; gap g, fault when g < 0): nominal calibration, per camera (min, median): rig az60
+(0.35, 0.42), rig az240 (0.26, 0.30), **rig az270 (−0.28, 0.09)**, **low camera (0.02, 0.17)**; 7 of 88 camera images
+have g < 0.05. Focal +0.25 % / +0.5 % / +1 % give 3 / 1 / 13 alias faults (not monotone).
+
+- `INFERENCE`: (a) No calibration error in or beyond the tested range produced a wrong state: shift-like errors are
+  either absorbed by the ±7 px alignment or flagged (at bound / alias), so calibration error costs abstention, not
+  safety. (b) The geometric budget is the alignment range: errors that move the image ≤ about 3 px (principal point
+  2 px, translation 1-3 mm, roll 0.5°) cost no at-bound faults; 0.5° pan/tilt (5 px) uses most of the range and
+  produces at-bound faults once the cube-pose error adds its own shift; all axes at their bounds (up to 8.6 px) halve
+  identification. (c) The focal-length sensitivity is not geometric (residual 0.43 px at 1 %): the alias check has
+  almost no margin on rig az270 and the low camera, so a sub-pixel scale change flips it (13 false faults at +1 %,
+  1 false fault even at nominal). The alias check, not the calibration, is the fragile part.
+- **Calibration tolerance proposal (`PROPOSAL`, for the outline §5 S1):** per fixed camera, against the true camera:
+  rotation about axes perpendicular to the optical axis ≤ 0.25° (≈ 2.5 px), roll ≤ 0.5°, translation ≤ 1 mm,
+  principal point ≤ 2 px, focal length ≤ 0.5 %; and as the controlling quantity, the predicted mean image shift of the
+  cube's sticker centres ≤ 3 px and the residual after removing it ≤ 0.5 px, so that ≥ 4 px of the ±7 px range stay
+  for cube-pose error. Runtime check: the per-camera alignment shift is itself a calibration monitor (median |shift|
+  over a tour's observations > 3 px → recalibration flag; evidence only). The S1 accuracy target (≤ 1 mm, ≤ 0.1°,
+  RMS ≤ 0.5 px) lies inside this tolerance. Before S2: give the alias check a margin (e.g. fault only when g < −δ, or
+  require the out-of-range peak at about one pitch on ≥ 2 face planes), evaluated offline on the 6 bumped-camera
+  images of steps 5-6 and the battery (no new render); not implemented here.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

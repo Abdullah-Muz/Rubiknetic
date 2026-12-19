@@ -2230,5 +2230,7213 @@
    }
   }
  },
- "wall_s_last_run_BF": 583.1
+ "wall_s_last_run_BF": 583.1,
+ "F_counterfactual": {
+  "note": "what-if scored with labels: unread facelets of the named causes assumed read correctly; recovered = unique legal completion within the cap",
+  "fixes": {
+   "white-sticker gates (other_class + ring/uniformity)": {
+    "recovered": 6,
+    "of": 7,
+    "per_state": [
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "remaining_unknown": 7,
+      "recovered": true
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "remaining_unknown": 5,
+      "recovered": false
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "N2_B_away_bright",
+      "remaining_unknown": 5,
+      "recovered": true
+     }
+    ]
+   },
+   "other_class only (dim-white rule)": {
+    "recovered": 3,
+    "of": 7,
+    "per_state": [
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "remaining_unknown": 8,
+      "recovered": false
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "remaining_unknown": 9,
+      "recovered": false
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "remaining_unknown": 7,
+      "recovered": false
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "remaining_unknown": 6,
+      "recovered": false
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "remaining_unknown": 8,
+      "recovered": true
+     },
+     {
+      "tag": "N2_B_away_bright",
+      "remaining_unknown": 7,
+      "recovered": true
+     }
+    ]
+   },
+   "ring/uniformity gate only": {
+    "recovered": 4,
+    "of": 7,
+    "per_state": [
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "remaining_unknown": 8,
+      "recovered": false
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "remaining_unknown": 7,
+      "recovered": true
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "remaining_unknown": 6,
+      "recovered": false
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "remaining_unknown": 7,
+      "recovered": false
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "remaining_unknown": 6,
+      "recovered": true
+     },
+     {
+      "tag": "N2_B_away_bright",
+      "remaining_unknown": 7,
+      "recovered": true
+     }
+    ]
+   },
+   "FK occlusion mask only": {
+    "recovered": 7,
+    "of": 7,
+    "per_state": [
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "remaining_unknown": 8,
+      "recovered": true
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "remaining_unknown": 4,
+      "recovered": true
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "remaining_unknown": 4,
+      "recovered": true
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "remaining_unknown": 3,
+      "recovered": true
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "remaining_unknown": 6,
+      "recovered": true
+     },
+     {
+      "tag": "N2_B_away_bright",
+      "remaining_unknown": 6,
+      "recovered": true
+     }
+    ]
+   },
+   "geometry only (no camera view)": {
+    "recovered": 5,
+    "of": 7,
+    "per_state": [
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "remaining_unknown": 9,
+      "recovered": false
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "remaining_unknown": 7,
+      "recovered": true
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "remaining_unknown": 6,
+      "recovered": true
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "remaining_unknown": 5,
+      "recovered": true
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "remaining_unknown": 4,
+      "recovered": false
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "remaining_unknown": 7,
+      "recovered": true
+     },
+     {
+      "tag": "N2_B_away_bright",
+      "remaining_unknown": 7,
+      "recovered": true
+     }
+    ]
+   }
+  },
+  "gate_losses_true_colour_white": {
+   "n_unread": 22,
+   "n_white": 17
+  }
+ },
+ "C_alias_gaps": {
+  "note": "alias-check margin on the battery images (alignment only), nominal and single-axis calibration errors applied to all four cameras",
+  "configs": {
+   "nominal": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.276,
+    "gap_p10": 0.061,
+    "gap_median": 0.275,
+    "n_gap_below_0.05": 7,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.354,
+      0.422
+     ],
+     "rig_az270_el15": [
+      -0.276,
+      0.089
+     ],
+     "rig_az240_el-60": [
+      0.263,
+      0.298
+     ],
+     "low_az30_el15": [
+      0.02,
+      0.167
+     ]
+    },
+    "shift_px_median": 0.1,
+    "shift_px_max": 2.15
+   },
+   "f+1%": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 75,
+     "alignment_alias": 13
+    },
+    "gap_min": -0.213,
+    "gap_p10": -0.01,
+    "gap_median": 0.231,
+    "n_gap_below_0.05": 24,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.232,
+      0.374
+     ],
+     "rig_az270_el15": [
+      -0.213,
+      0.018
+     ],
+     "rig_az240_el-60": [
+      0.219,
+      0.262
+     ],
+     "low_az30_el15": [
+      -0.102,
+      0.097
+     ]
+    },
+    "shift_px_median": 0.29,
+    "shift_px_max": 2.29
+   },
+   "f-1%": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.136,
+    "gap_p10": 0.163,
+    "gap_median": 0.304,
+    "n_gap_below_0.05": 1,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.301,
+      0.431
+     ],
+     "rig_az270_el15": [
+      -0.136,
+      0.175
+     ],
+     "rig_az240_el-60": [
+      0.249,
+      0.318
+     ],
+     "low_az30_el15": [
+      0.139,
+      0.285
+     ]
+    },
+    "shift_px_median": 0.0,
+    "shift_px_max": 2.12
+   },
+   "pp+2x": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.276,
+    "gap_p10": 0.061,
+    "gap_median": 0.274,
+    "n_gap_below_0.05": 7,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.355,
+      0.422
+     ],
+     "rig_az270_el15": [
+      -0.276,
+      0.089
+     ],
+     "rig_az240_el-60": [
+      0.263,
+      0.299
+     ],
+     "low_az30_el15": [
+      0.02,
+      0.167
+     ]
+    },
+    "shift_px_median": 2.0,
+    "shift_px_max": 4.02
+   },
+   "pp+2y": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.274,
+    "gap_p10": 0.061,
+    "gap_median": 0.275,
+    "n_gap_below_0.05": 7,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.354,
+      0.422
+     ],
+     "rig_az270_el15": [
+      -0.274,
+      0.089
+     ],
+     "rig_az240_el-60": [
+      0.263,
+      0.298
+     ],
+     "low_az30_el15": [
+      0.02,
+      0.167
+     ]
+    },
+    "shift_px_median": 2.0,
+    "shift_px_max": 4.08
+   },
+   "pan+0.5": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 82,
+     "alignment_alias": 4,
+     "alignment_at_bound": 2
+    },
+    "gap_min": -0.253,
+    "gap_p10": 0.051,
+    "gap_median": 0.281,
+    "n_gap_below_0.05": 9,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.365,
+      0.436
+     ],
+     "rig_az270_el15": [
+      -0.253,
+      0.068
+     ],
+     "rig_az240_el-60": [
+      0.258,
+      0.298
+     ],
+     "low_az30_el15": [
+      0.055,
+      0.206
+     ]
+    },
+    "shift_px_median": 5.0,
+    "shift_px_max": 6.34
+   },
+   "tilt+0.5": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 86,
+     "alignment_alias": 1,
+     "alignment_at_bound": 1
+    },
+    "gap_min": -0.267,
+    "gap_p10": 0.081,
+    "gap_median": 0.284,
+    "n_gap_below_0.05": 6,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.342,
+      0.411
+     ],
+     "rig_az270_el15": [
+      -0.267,
+      0.104
+     ],
+     "rig_az240_el-60": [
+      0.162,
+      0.304
+     ],
+     "low_az30_el15": [
+      0.055,
+      0.215
+     ]
+    },
+    "shift_px_median": 5.0,
+    "shift_px_max": 7.03
+   },
+   "roll+0.5": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 86,
+     "alignment_alias": 2
+    },
+    "gap_min": -0.278,
+    "gap_p10": 0.052,
+    "gap_median": 0.3,
+    "n_gap_below_0.05": 9,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.356,
+      0.39
+     ],
+     "rig_az270_el15": [
+      -0.278,
+      0.068
+     ],
+     "rig_az240_el-60": [
+      0.243,
+      0.309
+     ],
+     "low_az30_el15": [
+      0.131,
+      0.273
+     ]
+    },
+    "shift_px_median": 0.16,
+    "shift_px_max": 2.24
+   },
+   "t_right+1mm": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 84,
+     "alignment_alias": 4
+    },
+    "gap_min": -0.259,
+    "gap_p10": 0.04,
+    "gap_median": 0.275,
+    "n_gap_below_0.05": 10,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.346,
+      0.423
+     ],
+     "rig_az270_el15": [
+      -0.259,
+      0.071
+     ],
+     "rig_az240_el-60": [
+      0.258,
+      0.294
+     ],
+     "low_az30_el15": [
+      0.038,
+      0.199
+     ]
+    },
+    "shift_px_median": 1.0,
+    "shift_px_max": 2.68
+   },
+   "t_fwd+1mm": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 84,
+     "alignment_alias": 4
+    },
+    "gap_min": -0.338,
+    "gap_p10": 0.034,
+    "gap_median": 0.269,
+    "n_gap_below_0.05": 12,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.323,
+      0.397
+     ],
+     "rig_az270_el15": [
+      -0.338,
+      0.049
+     ],
+     "rig_az240_el-60": [
+      0.253,
+      0.288
+     ],
+     "low_az30_el15": [
+      0.04,
+      0.186
+     ]
+    },
+    "shift_px_median": 0.05,
+    "shift_px_max": 2.15
+   },
+   "f+0.5%": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.16,
+    "gap_p10": 0.106,
+    "gap_median": 0.252,
+    "n_gap_below_0.05": 2,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.295,
+      0.381
+     ],
+     "rig_az270_el15": [
+      -0.16,
+      0.12
+     ],
+     "rig_az240_el-60": [
+      0.232,
+      0.276
+     ],
+     "low_az30_el15": [
+      0.019,
+      0.173
+     ]
+    },
+    "shift_px_median": 0.18,
+    "shift_px_max": 2.17
+   },
+   "f+0.25%": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 85,
+     "alignment_alias": 3
+    },
+    "gap_min": -0.112,
+    "gap_p10": 0.034,
+    "gap_median": 0.254,
+    "n_gap_below_0.05": 11,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.323,
+      0.398
+     ],
+     "rig_az270_el15": [
+      -0.112,
+      0.056
+     ],
+     "rig_az240_el-60": [
+      0.245,
+      0.285
+     ],
+     "low_az30_el15": [
+      0.026,
+      0.179
+     ]
+    },
+    "shift_px_median": 0.02,
+    "shift_px_max": 2.15
+   },
+   "f-0.5%": {
+    "n_cameras": 88,
+    "faults": {
+     "none": 87,
+     "alignment_alias": 1
+    },
+    "gap_min": -0.17,
+    "gap_p10": 0.099,
+    "gap_median": 0.276,
+    "n_gap_below_0.05": 3,
+    "gap_min_median_per_camera": {
+     "rig_az60_el-30": [
+      0.332,
+      0.452
+     ],
+     "rig_az270_el15": [
+      -0.17,
+      0.122
+     ],
+     "rig_az240_el-60": [
+      0.258,
+      0.296
+     ],
+     "low_az30_el15": [
+      0.066,
+      0.205
+     ]
+    },
+    "shift_px_median": 0.03,
+    "shift_px_max": 2.1
+   }
+  }
+ },
+ "C": {
+  "note": "calibration handed to the estimator perturbed; images unchanged; all four cameras perturbed in every config (random draws independent per camera, rng default_rng([47, 9, state, config]); no new integer seed)",
+  "baseline": {
+   "n": 22,
+   "identified": 16,
+   "unknown": 6,
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "facelet_coverage": 0.8384,
+   "reported": 16,
+   "identified_rate": 0.7273,
+   "identified_ci95": [
+    0.4978,
+    0.8927
+   ],
+   "unknown_rate": 0.2727,
+   "unknown_ci95": [
+    0.1073,
+    0.5022
+   ],
+   "confident_wrong_ci95": [
+    0.0,
+    0.1544
+   ],
+   "confident_wrong_upper95_one_sided": 0.1273,
+   "confident_wrong_per_reported_upper95": 0.1707,
+   "facelets_read": 996,
+   "wrong_facelets_per_read_ci95": [
+    0.0,
+    0.0037
+   ],
+   "reasons": {
+    "too_many_unknown": 3,
+    "ambiguous": 3
+   }
+  },
+  "configs": {
+   "f+1%": {
+    "family": "bound",
+    "n": 22,
+    "identified": 9,
+    "identified_ci95": [
+     0.2071,
+     0.6365
+    ],
+    "unknown": 13,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 11,
+     "ambiguous": 2
+    },
+    "identified_delta_vs_baseline": -7,
+    "camera_faults": {
+     "alignment_alias": 13
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.06,
+     "max": 0.1
+    },
+    "residual_px_max": 0.43,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "f-1%": {
+    "family": "bound",
+    "n": 22,
+    "identified": 18,
+    "identified_ci95": [
+     0.5972,
+     0.9481
+    ],
+    "unknown": 4,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 1,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 2,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 2,
+    "mean_shift_px": {
+     "median": 0.06,
+     "max": 0.1
+    },
+    "residual_px_max": 0.43,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pp(+2,+0)px": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 2.0,
+     "max": 2.0
+    },
+    "residual_px_max": 0.0,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pp(-2,+0)px": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 2.0,
+     "max": 2.0
+    },
+    "residual_px_max": 0.0,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pp(+0,+2)px": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 2.0,
+     "max": 2.0
+    },
+    "residual_px_max": 0.0,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pp(+0,-2)px": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 2.0,
+     "max": 2.0
+    },
+    "residual_px_max": 0.0,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pan+0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 13,
+    "identified_ci95": [
+     0.3635,
+     0.7929
+    ],
+    "unknown": 9,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 6,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -3,
+    "camera_faults": {
+     "alignment_alias": 4,
+     "alignment_at_bound": 2
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 5.06,
+     "max": 5.06
+    },
+    "residual_px_max": 0.02,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pan-0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 14,
+    "identified_ci95": [
+     0.4066,
+     0.828
+    ],
+    "unknown": 8,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 5,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -2,
+    "camera_faults": {
+     "alignment_alias": 1,
+     "alignment_at_bound": 3
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 5.06,
+     "max": 5.06
+    },
+    "residual_px_max": 0.02,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "tilt+0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 15,
+    "identified_ci95": [
+     0.4513,
+     0.8614
+    ],
+    "unknown": 7,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 4,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -1,
+    "camera_faults": {
+     "alignment_alias": 1,
+     "alignment_at_bound": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 5.06,
+     "max": 5.06
+    },
+    "residual_px_max": 0.02,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "tilt-0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 3,
+     "alignment_at_bound": 2
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 5.06,
+     "max": 5.06
+    },
+    "residual_px_max": 0.02,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "roll+0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 2
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 0.05,
+     "max": 0.09
+    },
+    "residual_px_max": 0.38,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "roll-0.5deg": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 2,
+     "ambiguous": 4
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 2
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.05,
+     "max": 0.09
+    },
+    "residual_px_max": 0.38,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_right+1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 13,
+    "identified_ci95": [
+     0.3635,
+     0.7929
+    ],
+    "unknown": 9,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 6,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -3,
+    "camera_faults": {
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.99,
+     "max": 1.0
+    },
+    "residual_px_max": 0.05,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_right-1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 18,
+    "identified_ci95": [
+     0.5972,
+     0.9481
+    ],
+    "unknown": 4,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 1
+    },
+    "identified_delta_vs_baseline": 2,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 2,
+    "mean_shift_px": {
+     "median": 0.99,
+     "max": 1.0
+    },
+    "residual_px_max": 0.05,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_up+1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.99,
+     "max": 1.0
+    },
+    "residual_px_max": 0.05,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_up-1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 16,
+    "identified_ci95": [
+     0.4978,
+     0.8927
+    ],
+    "unknown": 6,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 0,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.99,
+     "max": 1.0
+    },
+    "residual_px_max": 0.05,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_fwd+1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 15,
+    "identified_ci95": [
+     0.4513,
+     0.8614
+    ],
+    "unknown": 7,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 4,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -1,
+    "camera_faults": {
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 0.01,
+     "max": 0.02
+    },
+    "residual_px_max": 0.07,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "t_fwd-1mm": {
+    "family": "bound",
+    "n": 22,
+    "identified": 17,
+    "identified_ci95": [
+     0.5463,
+     0.9218
+    ],
+    "unknown": 5,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 2,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": 1,
+    "camera_faults": {
+     "alignment_alias": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 0.01,
+     "max": 0.02
+    },
+    "residual_px_max": 0.07,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "combined_within_0": {
+    "family": "combined",
+    "n": 22,
+    "identified": 17,
+    "identified_ci95": [
+     0.5463,
+     0.9218
+    ],
+    "unknown": 5,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 2
+    },
+    "identified_delta_vs_baseline": 1,
+    "camera_faults": {
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 2.27,
+     "max": 6.75
+    },
+    "residual_px_max": 0.51,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "combined_within_1": {
+    "family": "combined",
+    "n": 22,
+    "identified": 15,
+    "identified_ci95": [
+     0.4513,
+     0.8614
+    ],
+    "unknown": 7,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 4,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -1,
+    "camera_faults": {
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 2.35,
+     "max": 6.35
+    },
+    "residual_px_max": 0.5,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "combined_within_2": {
+    "family": "combined",
+    "n": 22,
+    "identified": 13,
+    "identified_ci95": [
+     0.3635,
+     0.7929
+    ],
+    "unknown": 9,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 6,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -3,
+    "camera_faults": {
+     "alignment_alias": 4,
+     "alignment_at_bound": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 2.54,
+     "max": 6.53
+    },
+    "residual_px_max": 0.49,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "combined_within_3": {
+    "family": "combined",
+    "n": 22,
+    "identified": 14,
+    "identified_ci95": [
+     0.4066,
+     0.828
+    ],
+    "unknown": 8,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 4,
+     "ambiguous": 4
+    },
+    "identified_delta_vs_baseline": -2,
+    "camera_faults": {
+     "alignment_alias": 3,
+     "alignment_at_bound": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 2,
+    "mean_shift_px": {
+     "median": 2.18,
+     "max": 6.99
+    },
+    "residual_px_max": 0.48,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "combined_corner_0": {
+    "family": "combined",
+    "n": 22,
+    "identified": 5,
+    "identified_ci95": [
+     0.0782,
+     0.4537
+    ],
+    "unknown": 17,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 16,
+     "ambiguous": 1
+    },
+    "identified_delta_vs_baseline": -11,
+    "camera_faults": {
+     "alignment_at_bound": 21,
+     "alignment_alias": 7
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 4.83,
+     "max": 8.63
+    },
+    "residual_px_max": 0.63,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias"
+      }
+     }
+    ]
+   },
+   "combined_corner_1": {
+    "family": "combined",
+    "n": 22,
+    "identified": 6,
+    "identified_ci95": [
+     0.1073,
+     0.5022
+    ],
+    "unknown": 16,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 16
+    },
+    "identified_delta_vs_baseline": -10,
+    "camera_faults": {
+     "alignment_at_bound": 16,
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 4.57,
+     "max": 8.39
+    },
+    "residual_px_max": 0.62,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     }
+    ]
+   },
+   "rot1.0deg_randaxis": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 0,
+    "identified_ci95": [
+     0.0,
+     0.1544
+    ],
+    "unknown": 22,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 15,
+     "camera_fault": 7
+    },
+    "identified_delta_vs_baseline": -16,
+    "camera_faults": {
+     "alignment_at_bound": 59,
+     "alignment_alias": 8,
+     "poor_alignment": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 9.57,
+     "max": 10.13
+    },
+    "residual_px_max": 0.74,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     }
+    ]
+   },
+   "rot1.5deg_randaxis": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 0,
+    "identified_ci95": [
+     0.0,
+     0.1544
+    ],
+    "unknown": 22,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "camera_fault": 11,
+     "too_many_unknown": 11
+    },
+    "identified_delta_vs_baseline": -16,
+    "camera_faults": {
+     "alignment_alias": 29,
+     "alignment_at_bound": 44,
+     "poor_alignment": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 13.01,
+     "max": 15.19
+    },
+    "residual_px_max": 1.13,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_alias"
+      }
+     }
+    ]
+   },
+   "rot2.0deg_randaxis": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 0,
+    "identified_ci95": [
+     0.0,
+     0.1544
+    ],
+    "unknown": 22,
+    "confident_wrong": 0,
+    "facelets_wrong": 2,
+    "reasons": {
+     "camera_fault": 20,
+     "too_many_unknown": 2
+    },
+    "identified_delta_vs_baseline": -16,
+    "camera_faults": {
+     "alignment_at_bound": 42,
+     "alignment_alias": 37,
+     "poor_alignment": 7
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 18.07,
+     "max": 20.28
+    },
+    "residual_px_max": 1.49,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 2,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     }
+    ]
+   },
+   "rot3.0deg_randaxis": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 0,
+    "identified_ci95": [
+     0.0,
+     0.1544
+    ],
+    "unknown": 22,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "camera_fault": 19,
+     "too_many_unknown": 3
+    },
+    "identified_delta_vs_baseline": -16,
+    "camera_faults": {
+     "alignment_at_bound": 48,
+     "poor_alignment": 9,
+     "alignment_alias": 28
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 26.18,
+     "max": 30.4
+    },
+    "residual_px_max": 2.22,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "poor_alignment",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "poor_alignment",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_at_bound",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_at_bound",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "camera_fault",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az60_el-30": "alignment_alias",
+       "rig_az270_el15": "alignment_at_bound",
+       "rig_az240_el-60": "alignment_alias",
+       "low_az30_el15": "alignment_at_bound"
+      }
+     }
+    ]
+   },
+   "t3mm_randdir": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 14,
+    "identified_ci95": [
+     0.4066,
+     0.828
+    ],
+    "unknown": 8,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 5,
+     "ambiguous": 3
+    },
+    "identified_delta_vs_baseline": -2,
+    "camera_faults": {
+     "alignment_alias": 4
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 2.43,
+     "max": 2.99
+    },
+    "residual_px_max": 0.22,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "pp5px_randdir": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 17,
+    "identified_ci95": [
+     0.5463,
+     0.9218
+    ],
+    "unknown": 5,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 2
+    },
+    "identified_delta_vs_baseline": 1,
+    "camera_faults": {
+     "alignment_alias": 3,
+     "alignment_at_bound": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 5.0,
+     "max": 5.0
+    },
+    "residual_px_max": 0.0,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "rig_az240_el-60": "alignment_at_bound"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   },
+   "f+3%": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 0,
+    "identified_ci95": [
+     0.0,
+     0.1544
+    ],
+    "unknown": 22,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 22
+    },
+    "identified_delta_vs_baseline": -16,
+    "camera_faults": {
+     "alignment_alias": 25,
+     "poor_alignment": 1
+    },
+    "n_camera_images": 88,
+    "known_state_changed": 0,
+    "mean_shift_px": {
+     "median": 0.19,
+     "max": 0.29
+    },
+    "residual_px_max": 1.3,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "poor_alignment"
+      }
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias",
+       "low_az30_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az270_el15": "alignment_alias"
+      }
+     }
+    ]
+   },
+   "f-3%": {
+    "family": "extrapolation",
+    "n": 22,
+    "identified": 15,
+    "identified_ci95": [
+     0.4513,
+     0.8614
+    ],
+    "unknown": 7,
+    "confident_wrong": 0,
+    "facelets_wrong": 0,
+    "reasons": {
+     "too_many_unknown": 3,
+     "ambiguous": 4
+    },
+    "identified_delta_vs_baseline": -1,
+    "camera_faults": {},
+    "n_camera_images": 88,
+    "known_state_changed": 1,
+    "mean_shift_px": {
+     "median": 0.19,
+     "max": 0.29
+    },
+    "residual_px_max": 1.3,
+    "per_state": [
+     {
+      "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B01_34701_light_shade_O0_nominal_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B02_34702_bright_O0_nominal_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B04_34704_clean_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B08_34708_clean_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B10_34710_bright_O2_Ry180_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B14_34714_bright_O3_Rx90_B_mid",
+      "label": "UNKNOWN",
+      "reason_code": "ambiguous",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B16_34716_clean_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+      "label": "UNKNOWN",
+      "reason_code": "too_many_unknown",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B20_34720_clean_O1_Ry90_B_mid",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     },
+     {
+      "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+      "label": "KNOWN",
+      "reason_code": "completed_by_legality",
+      "facelets_wrong": 0,
+      "camera_faults": {}
+     }
+    ]
+   }
+  }
+ }
 }

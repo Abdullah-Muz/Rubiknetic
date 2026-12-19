@@ -1,0 +1,20 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+C f+1%                   bound         id  9/22 (d -7) cw 0 fw 0 faults {'alignment_alias': 13} shift med/max 0.06/0.10 px resid max 0.43 px  [314 s]
+C pp(+2,+0)px            bound         id 16/22 (d +0) cw 0 fw 0 faults {'alignment_alias': 1} shift med/max 2.00/2.00 px resid max 0.00 px  [441 s]
+C pp(+0,+2)px            bound         id 16/22 (d +0) cw 0 fw 0 faults {'alignment_alias': 1} shift med/max 2.00/2.00 px resid max 0.00 px  [577 s]
+C pan+0.5deg             bound         id 13/22 (d -3) cw 0 fw 0 faults {'alignment_alias': 4, 'alignment_at_bound': 2} shift med/max 5.06/5.06 px resid max 0.02 px  [978 s]
+C tilt+0.5deg            bound         id 15/22 (d -1) cw 0 fw 0 faults {'alignment_alias': 1, 'alignment_at_bound': 1} shift med/max 5.06/5.06 px resid max 0.02 px  [1309 s]
+C roll+0.5deg            bound         id 16/22 (d +0) cw 0 fw 0 faults {'alignment_alias': 2} shift med/max 0.05/0.09 px resid max 0.38 px  [1625 s]
+C t_right+1mm            bound         id 13/22 (d -3) cw 0 fw 0 faults {'alignment_alias': 4} shift med/max 0.99/1.00 px resid max 0.05 px  [1956 s]
+C t_up+1mm               bound         id 16/22 (d +0) cw 0 fw 0 faults {'alignment_alias': 1} shift med/max 0.99/1.00 px resid max 0.05 px  [2294 s]
+C t_fwd+1mm              bound         id 15/22 (d -1) cw 0 fw 0 faults {'alignment_alias': 4} shift med/max 0.01/0.02 px resid max 0.07 px  [2625 s]
+C combined_within_0      combined      id 17/22 (d +1) cw 0 fw 0 faults {'alignment_alias': 4} shift med/max 2.27/6.75 px resid max 0.51 px  [2985 s]
+C combined_within_2      combined      id 13/22 (d -3) cw 0 fw 0 faults {'alignment_alias': 4, 'alignment_at_bound': 1} shift med/max 2.54/6.53 px resid max 0.49 px  [3324 s]
+C combined_corner_0      combined      id  5/22 (d -11) cw 0 fw 0 faults {'alignment_at_bound': 21, 'alignment_alias': 7} shift med/max 4.83/8.63 px resid max 0.63 px  [3592 s]
+C rot1.0deg_randaxis     extrapolation id  0/22 (d -16) cw 0 fw 0 faults {'alignment_at_bound': 59, 'alignment_alias': 8, 'poor_alignment': 1} shift med/max 9.57/10.13 px resid max 0.74 px  [3682 s]
+C rot2.0deg_randaxis     extrapolation id  0/22 (d -16) cw 0 fw 2 faults {'alignment_at_bound': 42, 'alignment_alias': 37, 'poor_alignment': 7} shift med/max 18.07/20.28 px resid max 1.49 px  [3697 s]
+C t3mm_randdir           extrapolation id 14/22 (d -2) cw 0 fw 0 faults {'alignment_alias': 4} shift med/max 2.43/2.99 px resid max 0.22 px  [4051 s]
+C f+3%                   extrapolation id  0/22 (d -16) cw 0 fw 0 faults {'alignment_alias': 25, 'poor_alignment': 1} shift med/max 0.19/0.29 px resid max 1.30 px  [4347 s]
