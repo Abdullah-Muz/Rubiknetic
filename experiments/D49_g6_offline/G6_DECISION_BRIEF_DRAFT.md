@@ -326,3 +326,56 @@ G4 tour (tenth session).
 | G-30 | a: every attempt declared and reported, never best-of (as P-188 D-6 a) | already so; constants final | §2 row, §7.3; v1 D-3 |
 | G-29 | b, m = 1: stage R only if stage S has ≥ 1 pass | `g6_exec.futility_problems` refuses a scored stage-R start; `futility_abandonment` | §2 row, §7.2; v1 D-4 |
 | G-24 (iii) | a non-identical re-run makes the run INVALID (as P-188 X-2 b) | `RERUN_MISMATCH_RULE = "invalid_run"`; no-record case unchanged (RERUN_REQUIRED, never INVALID; (iv) open) | §2 row, §7.4; v1 D-5 |
+
+### 8.1 Three clarifications of P-202 for the user (fourteenth session, 2026-12-19; nothing decided here)
+
+Labels as above. These are questions about the scope of rules already decided, not new G-ids. The code is unchanged by
+this section; "code today" is `FACT` at this branch's HEAD.
+
+**P202-Q1 (G-29 scope): does the futility rule apply to preparation runs?** `FACT`: `g6_exec.futility_problems` returns
+no problem for a list whose mode is not in `g6_exec.FUTILITY_MODES` (`("scored",)`), so a preparation (smoke) list may
+contain stage-R trials without any stage-S pass; only a scored stage-R start (and resume) needs the stage-S combined
+verdict with ≥ 1 PASS. `PROPOSAL`: confirm that G-29 governs **scored lists only**. Reasons (`INFERENCE`): the S3b
+first stage-R solves and the multi-solve pilot (G-13..G-15) exist to measure stage-R time, memory and failure modes
+before the freeze, which the rule cannot judge; preparation results are never scored or pooled (G-14 label "G6
+preparation"); each preparation run already needs its own approval row, so the machine time stays under the user's
+control. Alternative: apply G-29 to preparation lists too (then no stage-R solve runs before a stage-S pass; stage-R
+compile and run time stay unmeasured until then). Recommendation: **scored lists only** (code today).
+
+**P202-Q2 (G-24 (iii) with G-30): an operator error in the R10 re-run folder cannot be recovered.** `FACT`:
+`g6_rerun.compare_runs` runs `g6_integrity.check_reproduced` on the re-run folder; a status INVALID or RERUN_REQUIRED
+there is added to the mismatches, so the comparison is NOT_REPRODUCED even when every compared record field and array
+is equal; `g6_combined.combined_verdict` then makes the whole run INVALID (`g6_rerun.RERUN_MISMATCH_RULE =
+"invalid_run"`, G-24 (iii)). A second re-run over the same subset is a repeat attempt over a declared list, refused in
+scored mode (`g6_integrity.SCORED_REPEAT_START_RULE = "refuse"`, G-30; §7.3 "R10 re-run folders follow the same
+rule"). So a procedural slip in the re-run folder alone (a stray or missing file, a hand edit, a re-run started from
+another commit or with other code SHA-256s, a broken attempt-registry entry) voids the original block, and the only way
+on is a new pre-registration revision and a fresh sub-block (8.0-11.8 machine-days for a 30-solve stage-R block at
+c = 1, D48:35-36). `FACT`: the per-trial record and array comparison still runs when the re-run folder fails its
+integrity check (`compare_runs` continues after the integrity step), and its findings are kept apart from the
+integrity findings (per-trial `diffs`). Options:
+
+| Option | What happens | Consequences (`INFERENCE`) |
+|---|---|---|
+| a) as today | any re-run-folder integrity failure → run INVALID; no second re-run | simplest, outcome-blind; one operator slip loses the block |
+| b) one technical re-attempt for procedural causes only | if every re-run-folder problem is in a closed list of procedural causes fixed before the freeze (foreign / missing files, manifest commit or code SHA-256 not the original's, attempt-registry declaration) **and** the record / array comparison found no genuine mismatch, the combined verdict is RERUN_REQUIRED (not INVALID) and exactly one further re-run of the same subset into a fresh folder at the same commit is allowed, declared in the attempt registry with the cause; both attempts are reported; any genuine mismatch in either attempt, any other integrity cause, or a second integrity failure → INVALID | cannot hide a non-reproduction: the failed attempt's records are still compared and a mismatch there still voids the run; the subset is the same (SHA-256 rank, outcome-blind); with a deterministic executor a second attempt adds no chance of a "better" result; needs a cause classifier in `compare_runs` and a registry exemption for the one re-attempt (not built) |
+| c) RERUN_REQUIRED without a re-attempt | the run is never final, never INVALID on this alone | as G-24 (iv) a: a status that nothing can cure |
+
+Recommendation: **b**, decided before the freeze; code stays a until then.
+
+**P202-Q3 (G-26): the code keeps "run INVALID" for a real cubie / facelet disagreement; P-202 said "option c".**
+`FACT` (`rubiknetic.g6.recolour.recolour_record`; `g6_integrity.colour_problems`; `g6_verdict.evaluate_solve`): two
+different events are told apart. (1) The geometric cube rebuilt from the observed moves differs from
+`final_observed_state` while the cubie and facelet paths agree: status `STATE_DISCONTINUITY`, the solve fails and the
+run is flagged for review and scored (option c, the G-28 c rule). (2) The colour-solved paths disagree with each other
+(cubie vs facelets, or the geometric path where it matches the final state): status `PATHS_DISAGREE`, the solve fails
+**and** the run is INVALID (`g6_integrity.PATHS_DISAGREE_RULE = "invalid_run"`, option b's effect). So the code is
+"c for the geometric case + b for a path disagreement". Why (`FACT` for the first sentence, `INFERENCE` after): both
+the cubie and the facelet path are computed from the same `final_observed_state` and the same scramble, so no physical
+event can make them disagree; a disagreement means the oracle model or the scoring code is wrong, and then no verdict
+of that run can be trusted. Option c as written in the sheet ("geometric case follows G-28") names only case (1); §7.1
+already recorded "`PATHS_DISAGREE` now means cubie and facelet paths disagree (a code inconsistency, run INVALID)".
+Question: **does P-202's "c" include keeping INVALID for case (2)** (code today), or should case (2) also only fail the
+solve (option a for that case)? Recommendation: **keep INVALID for case (2)**: it is triggered by a code fault, not by a
+robot outcome, so voiding cannot depend on how a solve went, and a scorer that contradicts itself must stop the run,
+not score it.

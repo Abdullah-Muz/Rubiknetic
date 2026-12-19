@@ -13,6 +13,14 @@ G-30 a (every attempt declared and reported, never best-of), G-29 b with m = 1 (
 the runner refuses a scored stage-R start otherwise), G-24 (iii) INVALID (a non-identical re-run voids the run). The
 rows below say **DECIDED** for these; the code column shows the decided behaviour.
 
+## P-202 clarifications (questions for you; fourteenth session; details and options in the brief §8.1)
+
+| Id | Question | Options | Recommendation | Code today |
+|---|---|---|---|---|
+| P202-Q1 (G-29) | Does the futility rule bind preparation runs? | a) scored lists only; b) preparation lists too | a (S3b / pilot must measure stage R before the freeze; each preparation run has its own approval row) | a: `g6_exec.FUTILITY_MODES` = scored only |
+| P202-Q2 (G-24 (iii) + G-30) | A re-run folder failing its own integrity check voids the run and no second re-run is allowed: an operator slip is unrecoverable | a) as today; b) one declared technical re-attempt for a closed list of procedural causes when no record / array mismatch was found (any genuine mismatch still INVALID); c) RERUN_REQUIRED, no re-attempt | b, fixed before the freeze | a |
+| P202-Q3 (G-26) | P-202 chose "c"; the code also keeps INVALID for a real cubie / facelet disagreement ("b + c") | a) keep INVALID for a path disagreement (a code fault); b) solve FAIL only for it too | a (no physical event can cause it; voiding cannot depend on an outcome) | `STATE_DISCONTINUITY` → solve FAIL + flag; `PATHS_DISAGREE` → solve FAIL + run INVALID |
+
 ## A. Before the S1 compile (earliest: after P-201's queue; one MuJoCo job at a time)
 
 | G | Question | Options | Recommendation | Code today |
