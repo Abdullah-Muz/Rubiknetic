@@ -6,3 +6,7 @@ out/step8_images.npz
 out/step8_images_partial.npz
 out/step9_images.npz
 out/step9_images_partial.npz
+out/step10_images.npz
+results_step10_alias.json
+results_step10_alias_*of*.json
+alias_margin_build_*.log

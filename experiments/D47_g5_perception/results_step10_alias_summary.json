@@ -1,0 +1,401 @@
+{
+ "status": "UNSCORED DEVELOPMENT CHECK (D47 step 10 item 1): alignment only, existing images, synthetic calibration errors; no render",
+ "new_settings": {
+  "align_alias_mode": "edge",
+  "align_alias_lambda": 0.5,
+  "align_alias_margin": 0.0,
+  "align_alias_ncand": 8,
+  "align_alias_min_rel": 0.25,
+  "align_alias_pitches": 2.0,
+  "align_alias_max_px": 40
+ },
+ "n_records": 7043,
+ "old": {
+  "A1_exact_false_faults": {
+   "n_faults": 2,
+   "n_images": 297,
+   "by_camera": {
+    "rig_az270_el15": 2
+   },
+   "by_code": {
+    "alignment_alias": 2
+   }
+  },
+  "exact_misaligned_layer_faults": [
+   1,
+   32
+  ],
+  "jitter_0.5deg_3mm_faults": [
+   5,
+   20
+  ],
+  "A3_rendered_bumps_faulted": {
+   "n": 6,
+   "faulted": 6,
+   "codes": [
+    [
+     "step5_C0",
+     "rig_az60_el-30",
+     "bump_rendered_1.0deg",
+     "alignment_at_bound"
+    ],
+    [
+     "step6_G2",
+     "rig_az240_el-60",
+     "bump_rendered_1.5deg",
+     "alignment_alias"
+    ],
+    [
+     "step5_C1",
+     "rig_az60_el-30",
+     "bump_rendered_2.0deg",
+     "alignment_alias"
+    ],
+    [
+     "step6_G3",
+     "rig_az60_el-30",
+     "bump_rendered_3.0deg",
+     "poor_alignment"
+    ],
+    [
+     "step6_G0",
+     "rig_az270_el15",
+     "bump_rendered_2.0deg",
+     "alignment_at_bound"
+    ],
+    [
+     "step6_G1",
+     "low_az30_el15",
+     "bump_rendered_2.0deg",
+     "alignment_alias"
+    ]
+   ]
+  },
+  "A3_ladder_bumps": {
+   "n": 3520,
+   "faulted": 3168,
+   "compensated": 340,
+   "missed": 12,
+   "missed_by_rot_deg": {
+    "1.25": 2,
+    "1.0": 2,
+    "1.5": 2,
+    "1.75": 2,
+    "2.0": 4
+   },
+   "missed_by_camera": {
+    "rig_az270_el15": 7,
+    "low_az30_el15": 5
+   },
+   "missed_cases": [
+    [
+     "rot1.25_(1, 0, 0)",
+     2,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -12.657
+     ],
+     17.587
+    ],
+    [
+     "rot1.0_(1, 0, 0)",
+     3,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -10.126
+     ],
+     14.598
+    ],
+    [
+     "rot1.25_(1, 0, 0)",
+     3,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -12.657
+     ],
+     16.837
+    ],
+    [
+     "rot1.5_(1, 0, 0)",
+     3,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -15.189
+     ],
+     15.461
+    ],
+    [
+     "rot1.75_(1, 0, 0)",
+     3,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -17.72
+     ],
+     16.891
+    ],
+    [
+     "rot2.0_(1, 0, 0)",
+     3,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -20.252
+     ],
+     15.605
+    ],
+    [
+     "rot1.0_(1, 0, 0)",
+     16,
+     "rig_az270_el15",
+     [
+      -0.0,
+      -10.126
+     ],
+     14.286
+    ],
+    [
+     "rot2.0_(-1, 0, 0)",
+     6,
+     "low_az30_el15",
+     [
+      0.002,
+      20.266
+     ],
+     18.266
+    ],
+    [
+     "rot2.0_(-1, 0, 0)",
+     17,
+     "low_az30_el15",
+     [
+      0.002,
+      20.266
+     ],
+     18.266
+    ],
+    [
+     "rot1.5_(-1, 0, 0)",
+     18,
+     "low_az30_el15",
+     [
+      0.001,
+      15.195
+     ],
+     18.195
+    ],
+    [
+     "rot1.75_(-1, 0, 0)",
+     18,
+     "low_az30_el15",
+     [
+      0.002,
+      17.73
+     ],
+     17.94
+    ],
+    [
+     "rot2.0_(-1, 0, 0)",
+     18,
+     "low_az30_el15",
+     [
+      0.002,
+      20.266
+     ],
+     18.266
+    ]
+   ]
+  },
+  "A4_ladder_non_bump_faults": {
+   "n": 352,
+   "faults": 15,
+   "by_config": {
+    "rot0.25_(1, 0, 0)": 2,
+    "rot0.25_(0, -1, 0)": 6,
+    "rot0.25_(-1, 0, 0)": 1,
+    "rot0.25_(0, 1, 0)": 6
+   }
+  },
+  "A3_c704_bumps": {
+   "n": 1038,
+   "faulted": 390,
+   "compensated": 647,
+   "missed": 1,
+   "missed_by_rot_deg": {
+    "2.0": 1
+   },
+   "missed_by_camera": {
+    "rig_az270_el15": 1
+   },
+   "missed_cases": [
+    [
+     "rot2.0deg_randaxis",
+     17,
+     "rig_az270_el15",
+     [
+      -4.537,
+      -14.796
+     ],
+     15.196
+    ]
+   ]
+  },
+  "A4_c704_non_bump_faults": {
+   "n": 1778,
+   "faults": 76,
+   "by_config": {
+    "f+1%": 13,
+    "f-1%": 1,
+    "pp(+2,+0)px": 1,
+    "pp(-2,+0)px": 1,
+    "pp(+0,+2)px": 1,
+    "pp(+0,-2)px": 1,
+    "roll-0.5deg": 2,
+    "t_right+1mm": 4,
+    "t_right-1mm": 1,
+    "t_up+1mm": 1,
+    "t_up-1mm": 1,
+    "t_fwd+1mm": 4,
+    "t_fwd-1mm": 1,
+    "combined_within_0": 4,
+    "combined_within_1": 3,
+    "combined_within_2": 4,
+    "combined_within_3": 2,
+    "t3mm_randdir": 4,
+    "pp5px_randdir": 1,
+    "f+3%": 26
+   }
+  }
+ },
+ "new": {
+  "A1_exact_false_faults": {
+   "n_faults": 0,
+   "n_images": 297,
+   "by_camera": {},
+   "by_code": {}
+  },
+  "exact_misaligned_layer_faults": [
+   5,
+   32
+  ],
+  "jitter_0.5deg_3mm_faults": [
+   5,
+   20
+  ],
+  "A3_rendered_bumps_faulted": {
+   "n": 6,
+   "faulted": 6,
+   "codes": [
+    [
+     "step5_C0",
+     "rig_az60_el-30",
+     "bump_rendered_1.0deg",
+     "alignment_at_bound"
+    ],
+    [
+     "step6_G2",
+     "rig_az240_el-60",
+     "bump_rendered_1.5deg",
+     "alignment_alias"
+    ],
+    [
+     "step5_C1",
+     "rig_az60_el-30",
+     "bump_rendered_2.0deg",
+     "alignment_alias"
+    ],
+    [
+     "step6_G3",
+     "rig_az60_el-30",
+     "bump_rendered_3.0deg",
+     "poor_alignment"
+    ],
+    [
+     "step6_G0",
+     "rig_az270_el15",
+     "bump_rendered_2.0deg",
+     "alignment_at_bound"
+    ],
+    [
+     "step6_G1",
+     "low_az30_el15",
+     "bump_rendered_2.0deg",
+     "alignment_alias"
+    ]
+   ]
+  },
+  "A3_ladder_bumps": {
+   "n": 3520,
+   "faulted": 3177,
+   "compensated": 343,
+   "missed": 0,
+   "missed_by_rot_deg": {},
+   "missed_by_camera": {},
+   "missed_cases": []
+  },
+  "A4_ladder_non_bump_faults": {
+   "n": 352,
+   "faults": 0,
+   "by_config": {}
+  },
+  "A3_c704_bumps": {
+   "n": 1038,
+   "faulted": 373,
+   "compensated": 665,
+   "missed": 0,
+   "missed_by_rot_deg": {},
+   "missed_by_camera": {},
+   "missed_cases": []
+  },
+  "A4_c704_non_bump_faults": {
+   "n": 1778,
+   "faults": 27,
+   "by_config": {
+    "pp(+0,+2)px": 1,
+    "combined_within_2": 1,
+    "combined_within_3": 1,
+    "pp5px_randdir": 2,
+    "f+3%": 22
+   }
+  }
+ },
+ "A2_margin_exact_per_camera": {
+  "rig_az60_el-30": {
+   "new_m_min": 0.235,
+   "new_m_p05": 0.282,
+   "new_m_median": 0.403,
+   "n": 80,
+   "old_gap_min": 0.338,
+   "old_gap_median": 0.444
+  },
+  "rig_az270_el15": {
+   "new_m_min": 0.017,
+   "new_m_p05": 0.193,
+   "new_m_median": 0.322,
+   "n": 78,
+   "old_gap_min": -0.276,
+   "old_gap_median": 0.124
+  },
+  "rig_az240_el-60": {
+   "new_m_min": 0.249,
+   "new_m_p05": 0.382,
+   "new_m_median": 0.608,
+   "n": 80,
+   "old_gap_min": 0.232,
+   "old_gap_median": 0.308
+  },
+  "low_az30_el15": {
+   "new_m_min": 0.411,
+   "new_m_p05": 0.45,
+   "new_m_median": 0.572,
+   "n": 59,
+   "old_gap_min": 0.02,
+   "old_gap_median": 0.198
+  }
+ },
+ "records_file": "results_step10_alias.json (git-ignored, 7043 per-image records; regenerate with alias_margin.py build k/4 + merge 4)"
+}

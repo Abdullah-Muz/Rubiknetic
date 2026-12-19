@@ -538,6 +538,47 @@ calibration, as it would at runtime); the estimator timings in this run are cont
   22 nominal battery states and a 6-state synthetic ladder. The rule is fixed on a development split (synthetic
   ladder on battery states 0-10 plus the step-2..8 exact images) and then reported on everything.
 
+
+**Statistic (implemented, `estimator.edge_alias_test`, `EstimatorConfig.align_alias_mode="edge"`; default stays
+`"gap"`, so STEP6-STEP9 are unchanged):** a wrong alignment by a lattice shift d moves the whole sticker grid; it
+differs from the correct one only at the grid's edges. For each out-of-range candidate d (3x3 local maxima of the
+shift score over ±(r + 2 pitches + 2) px, capped at 40 px; score ≥ 0.25 of the in-range best; top 8):
+T = stickers onto which no same-face sticker lands under d − d_in, L = stickers whose shifted centre lands on no
+same-face sticker; A = T stickers passing the read gates at d_in, B = L stickers passing at d;
+Z = (A − B)/max(A + B, 1); g = 1 − (score at d)/(best in-range score) on the step-6 scale. Per candidate
+m_d = Z + λ·g, m = min_d m_d, fault `alignment_alias` if m < 0. Settings `alias_margin.ALIAS10`: λ 0.5, margin 0,
+8 candidates, 2 pitches, ±40 px. `FACT`: `shift_scores_fast` (sliding windows) equals the loop version to 1e-12
+(test) and is ≈ 6x faster.
+
+**How λ was chosen (disclosure):** scratch tables over λ ∈ {0, 0.25, 0.5, 0.75, 1} printed the development split and
+the remaining images side by side; λ = 0.5 was the only value with 0 exact false faults and 0 missed bumps. The
+dev / report split is therefore weak; the result is development evidence on the same images, not a held-out test.
+
+**Result (`DEV`, `alias_margin.py`, 7,043 single-camera alignments, `results_step10_alias_summary.json`):**
+
+| Criterion | Old gap check (STEP8/STEP9) | New edge check |
+|---|---|---|
+| A1 false camera faults at exact calibration (297 images) | 2 (rig az270, alias) | **0** — met |
+| A2 per-camera margin at exact calibration, min (5th pct): rig az60 / az270 / az240 / low | 0.34 / **−0.28** / 0.23 / 0.02 (gap units) | 0.235 (0.28) / **0.017** (0.19) / 0.249 (0.38) / 0.411 (0.45) — > 0 met; target ≥ 0.1 **not met on az270** (2 of 78 images below 0.1: step-6 F6 0.017, one battery frame 0.060) |
+| A3 rendered bumps 1-3° faulted | 6/6 | **6/6** — met |
+| A3 synthetic ladder bumps ≥ 0.5° (3,520) faulted / compensated / missed | 3,168 / 340 / **12** (az270 7, low 5) | 3,177 / 343 / **0** — met |
+| A3 704-set bumps (1,038) faulted / compensated / missed | 390 / 647 / **1** | 373 / 665 / **0** — met |
+| A4 ladder 0.25° (below bump size, 352) faults | 15 | 0 |
+| A4 704-set non-bump configs (1,778) faults | 76 (f+1 % 13, f+3 % 26, translations 1 mm 13, ...) | 27 (f+3 % 22, outside the tolerance; pp 5 px random 2, pp(0,+2) 1, combined 2) |
+| misaligned-layer images (32; reported only) faults | 1 | 5 |
+| jitter 0.5°/3 mm images (20; reported only) faults | 5 | 5 |
+
+- A4 battery: the new check faults no camera on the 88 battery frames, and it does not change any alignment shift,
+  so the battery result equals step 9's "keep alignment-faulted cameras" what-if: **16/22 identified, 0
+  confident-wrong** (no re-run needed; paired with step 9's 16/22 the identified set is the same).
+- `INFERENCE`: the new check removes the false faults at exact and 1 % focal calibration and the 13 missed bumps of the
+  old check. Its weakest camera is still rig az270 (low elevation, grid edges partly hidden by arm A), now with a
+  positive but small margin on 2 images; a held-out block should report its margin distribution before adoption.
+- More faults on misaligned-layer images (1 → 5): a turned layer breaks the grid-edge symmetry; those cameras are
+  dropped (safe), and the post-turn misalignment test is unaffected.
+- Tests: `tests/test_perception_step10.py` (fast scores equal; no fault and m > 0.1 on synthetic clean images with and
+  without a 3 px offset; 1-2° bumps faulted with no confident-wrong; exact ±1-pitch shifts faulted).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
