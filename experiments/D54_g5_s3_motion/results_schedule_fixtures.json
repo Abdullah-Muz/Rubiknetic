@@ -1,0 +1,792 @@
+{
+ "status": "UNSCORED DEVELOPMENT (D54); scheduler on compiled fixture plans; pose-based visibility model (optimistic, see visibility.py); no render",
+ "plans": {
+  "d22_tour": {
+   "moves": "U L R D B F",
+   "digest": "f6fac6bcbead2fa1",
+   "build_s": 1.721,
+   "summary": {
+    "n_phases": 114,
+    "n_candidates": 78,
+    "n_possible": 78,
+    "n_o_points_possible": 25,
+    "n_gating_possible": 18,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 53,
+      "possible": 53,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 10,
+      "possible": 10,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 10
+  },
+  "dev/seq_178000": {
+   "moves": "U' D R2 B' R2 B2",
+   "digest": "9f48169b531f6117",
+   "build_s": 1.591,
+   "summary": {
+    "n_phases": 125,
+    "n_candidates": 89,
+    "n_possible": 89,
+    "n_o_points_possible": 30,
+    "n_gating_possible": 23,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 59,
+      "possible": 59,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 10,
+      "possible": 10,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 9
+  },
+  "dev/seq_178046": {
+   "moves": "U R' B' D2 U F",
+   "digest": "55aa831fb27f5bb3",
+   "build_s": 1.366,
+   "summary": {
+    "n_phases": 118,
+    "n_candidates": 82,
+    "n_possible": 82,
+    "n_o_points_possible": 27,
+    "n_gating_possible": 20,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 55,
+      "possible": 55,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 10,
+      "possible": 10,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 3,
+      "possible": 3,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 10
+  },
+  "pilot_d10/seq_528145": {
+   "moves": "L R2 F2 L2 U2 D",
+   "digest": "d0e85f2d78ca43fb",
+   "build_s": 1.58,
+   "summary": {
+    "n_phases": 148,
+    "n_candidates": 100,
+    "n_possible": 100,
+    "n_o_points_possible": 30,
+    "n_gating_possible": 23,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 70,
+      "possible": 70,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 14,
+      "possible": 14,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 2,
+      "possible": 2,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 8
+  },
+  "pilot_d10/seq_528146": {
+   "moves": "F' B R B2 R2 F2",
+   "digest": "b6d09831b76fd660",
+   "build_s": 1.457,
+   "summary": {
+    "n_phases": 177,
+    "n_candidates": 123,
+    "n_possible": 123,
+    "n_o_points_possible": 38,
+    "n_gating_possible": 31,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 85,
+      "possible": 85,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 8,
+      "possible": 8,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 16,
+      "possible": 16,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 9
+  },
+  "pilot_d10/seq_528147": {
+   "moves": "R2 L B2 F R B'",
+   "digest": "b766c180391852ff",
+   "build_s": 1.224,
+   "summary": {
+    "n_phases": 155,
+    "n_candidates": 107,
+    "n_possible": 107,
+    "n_o_points_possible": 33,
+    "n_gating_possible": 26,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 74,
+      "possible": 74,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 14,
+      "possible": 14,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 5,
+      "possible": 5,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 9
+  },
+  "pilot_d10/seq_528148": {
+   "moves": "L B L2 F2 U' F",
+   "digest": "e702a68e56d8a379",
+   "build_s": 1.223,
+   "summary": {
+    "n_phases": 170,
+    "n_candidates": 116,
+    "n_possible": 116,
+    "n_o_points_possible": 35,
+    "n_gating_possible": 28,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 81,
+      "possible": 81,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 16,
+      "possible": 16,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 5,
+      "possible": 5,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 9
+  },
+  "pilot_d10/seq_528149": {
+   "moves": "U2 R' F B2 R B",
+   "digest": "1e7d4bf21f1857ca",
+   "build_s": 1.508,
+   "summary": {
+    "n_phases": 137,
+    "n_candidates": 95,
+    "n_possible": 95,
+    "n_o_points_possible": 30,
+    "n_gating_possible": 23,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 65,
+      "possible": 65,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 12,
+      "possible": 12,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 4,
+      "possible": 4,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 10
+  },
+  "pilot_d10/seq_528150": {
+   "moves": "B L2 D' F2 U' L'",
+   "digest": "6f1a27c01ed8492f",
+   "build_s": 1.854,
+   "summary": {
+    "n_phases": 153,
+    "n_candidates": 105,
+    "n_possible": 105,
+    "n_o_points_possible": 32,
+    "n_gating_possible": 25,
+    "by_point": {
+     "O0": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     },
+     "extra": {
+      "candidates": 73,
+      "possible": 73,
+      "why_not": {}
+     },
+     "O3": {
+      "candidates": 14,
+      "possible": 14,
+      "why_not": {}
+     },
+     "O4": {
+      "candidates": 4,
+      "possible": 4,
+      "why_not": {}
+     },
+     "O1": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O2": {
+      "candidates": 6,
+      "possible": 6,
+      "why_not": {}
+     },
+     "O5": {
+      "candidates": 1,
+      "possible": 1,
+      "why_not": {}
+     }
+    },
+    "n_turns": 6
+   },
+   "o_point_visible": {
+    "O0": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O1": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O2": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O3": {
+     "min": 48,
+     "median": 49.0,
+     "max": 50
+    },
+    "O4": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    },
+    "O5": {
+     "min": 48,
+     "median": 48.0,
+     "max": 48
+    }
+   },
+   "o_point_min_discriminating": 9
+  }
+ },
+ "totals": {
+  "O0": 9,
+  "O1": 54,
+  "O2": 54,
+  "O3": 116,
+  "O4": 38,
+  "O5": 9,
+  "extra_possible": 615,
+  "extra_candidates": 615,
+  "n_plans": 9,
+  "o_points_per_tour_mean": 31.11,
+  "gating_per_tour_mean": 24.11
+ },
+ "d47_step11_situations": {
+  "P1_1": {
+   "n_visible": 48,
+   "n_unseen_by_model": 6,
+   "grips": [
+    [
+     "A",
+     "COAX-p97:n-x:y+y",
+     true
+    ]
+   ],
+   "note": "A holds at the G2 pose, B at its +x pre-grasp (D47 step 11 view 1: 7 unread)"
+  },
+  "H6_1": {
+   "n_visible": 50,
+   "n_unseen_by_model": 4,
+   "grips": [
+    [
+     "B",
+     "COAX-c1:n+x:y+y",
+     true
+    ]
+   ],
+   "note": "B holds alone, A retreated (D47 step 11 view 2: 10 unread)"
+  }
+ },
+ "runtime_s": 14.47
+}
