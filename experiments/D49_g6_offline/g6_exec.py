@@ -579,7 +579,10 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         results.append(r)
         per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
-                         "n_failures": len(r["failures"]), "attempts": att.get(k, 0)}
+                         "n_failures": len(r["failures"]), "attempts": att.get(k, 0),
+                         # for the independent re-scorer's field-by-field comparison (g6_rescore.compare, G-22)
+                         "failure_ids": sorted({f.split("]", 1)[0].lstrip("[") for f in r["failures"]}),
+                         "colour_solved": bool((r.get("colour") or {}).get("colour_solved"))}
     run_ended = n_starts >= MAX_STARTS or run_stopped is not None
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,

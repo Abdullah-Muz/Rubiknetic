@@ -280,6 +280,9 @@ def test_run_verdict_reports_invalid_over_the_solve_results(run):
     (lambda r: r["g6"].update(plan_sha256="0" * 64), "g6 block ['plan_sha256'] != the manifest trial's"),
     (lambda r: r["g6"].update(plan_spec_sha256="0" * 64), "g6 block ['plan_spec_sha256']"),
     (lambda r: r["g6"].update(trial_seed=r["g6"]["trial_seed"] + 1), "g6 block ['trial_seed']"),
+    # RS-1 (found by the independent re-scorer, eighth session): the registered scramble MOVES are bound too, not
+    # only the scramble cubie state (the docstring listed "scramble"; the code compared the cubie only)
+    (lambda r: r["g6"]["scramble"].update(moves="U"), "g6 block ['scramble'] != the manifest trial's"),
     (lambda r: r.update(ops=r["ops"][:-1]), "ops differ from the manifest's hashed plan"),
     (lambda r: r.update(plan="/elsewhere/other_plan.json"), "is not the manifest's"),
     (lambda r: r.update(fault={"id": "TF1", "op": 3, "op_kind": "b_receive"}), "(B2): fault"),

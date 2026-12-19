@@ -1,0 +1,1097 @@
+"""D49 G-22: an INDEPENDENT second implementation of the G6 verdict (UNSCORED; DRAFT PROPOSAL; not in force).
+
+Purpose (draft PH-22, decision brief G-22 option b): re-score a G6 run folder without sharing code with the primary
+verdict (``g6_verdict.py``, ``g6_integrity.py``, ``g6_exec.run_verdict``, ``src/rubiknetic/g6``), the G4 criteria
+(``criteria.py``, ``integrity.py``) or the cube oracle (``rubiknetic.cube_logic``). It shares only the FILES it reads
+(the registered trials file, MANIFEST.json, LEDGER.txt, BEGUN.txt, STARTS.txt, the records) and the documented record
+format. Imports: the Python standard library and numpy (numpy only to reproduce the registered draw rules, which are
+defined in terms of ``numpy.random.default_rng``). A static test enforces this (``test_d49_rescore.py``).
+
+What is written independently here (``FACT`` = code below; every part is cross-checked by tests against the primary):
+  * cube model: a 54-sticker facelet model whose face turns are DERIVED from 3-D geometry (each sticker = position +
+    outward normal; a clockwise quarter turn = rotation by -90 deg about the face normal), not typed-in tables;
+    cubie records ({cp, co, ep, eo}, Kociemba slot order, "is replaced by" form) are converted to sticker
+    permutations from the slot NAMES (URF, UFL, ...) and geometry; geometric records ({positions, rotations}) are
+    converted from geometry (home position = R^T * position); a state is a tuple s with s[j] = the home sticker now at
+    position j; colour-solved under recolouring X (the cube painted at home so that it reads X) means
+    face(s_X[s_P[j]]) = face(j) for every sticker j;
+  * draw rules (the published definitions, re-implemented): random_moves = the G4 random-walk scramble
+    (default_rng(draw); face = FACES[integers(6)], no repeat of the last face, no X Y X with Y opposite X; quarter
+    turns integers(1, 4)), inverse_of_g4_draw = its inverse, uniform_state = permutation(8), permutation(12), parity
+    fix (swap ep[10], ep[11]), integers(0, 3, 7) twists, integers(0, 2, 11) flips, last of each from the sum rule;
+  * per-solve criteria over the families in RESCORE_SCOPE (5.1 harness ... 5.4 final-state; list below), written from
+    the G4 rev3 / G6 draft definitions with their own copies of the thresholds (a test compares each copy with the
+    frozen source by a static parse, never by import);
+  * run bookkeeping: manifest trials = registered trials (fields), LEDGER SHA-256 of every record, no record without
+    a ledger line or outside the registered list, BEGUN hash chain, STARTS numbering, record bound to its trial;
+  * the denominator, from the REGISTERED trials file itself (coordinator finding C-1): N = trials with a record +
+    begun-without-record trials + (once the run has ended) never-started trials;
+  * exact Clopper-Pearson bounds by bisection on an exact binomial tail computed in log space (no scipy).
+
+NOT re-scored here (``FACT``; the primary alone judges them; ``compare`` treats a primary failure confined to these
+families as outside the re-scorer's scope, never as agreement on a pass): ``8 thresholds`` (online settings and
+decisions), ``5.1 hidden-reset`` (time monotonicity), ``5.3 handoff-pose`` (pose matrices), per-op attribution and
+exposure counts, the recolouring adapter's three-path status beyond colour-solved, the skipped-draw rule
+(``g6_draws``), code / artifact / frozen-path hashes, foreign files, ``_interrupted/``. A run the primary finds
+INVALID stays INVALID whatever this scorer says.
+
+Combined verdict (``compare``; G1/G2 precedent: an independent re-check that disagrees forces a re-run): any
+disagreement on a compared field makes the combined verdict RERUN_REQUIRED.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+
+LABEL = "UNSCORED independent G6 re-score (D49 g6_rescore.py, G-22); not a registered verdict"
+
+# ------------------------------------------------------------------------------------- thresholds (own copies)
+# Values from the G4 rev3 registration as frozen in experiments/E9_scored_g4/criteria.py; a test re-reads that file as
+# text (ast) and compares every copy. Nothing is imported from it.
+TURN_ERROR_MAX_DEG = 2.0
+NONTARGET_DRIFT_MAX_DEG = 1.0
+PEN_CUBIE_MAX_MM = 0.5
+ROLLBACK_ROT_MAX_DEG = 1.0
+CORE_SLIP_MOVE_MAX_MM = 1.0
+CORE_ROT_MOVE_MAX_DEG = 2.0
+RESIDUAL_END_MAX_DEG = 4.0
+MAGNET_TILT_MAX_DEG = 5.0
+STAND_DROP_SHIFT_MAX_MM = 1.0
+T0_OFFSET_MAX_MM = 3.0
+SIM_DT_S = 0.0005
+RETRY_MAX_HANDOFF = 1
+RETRY_MAX_TOUR = 3
+CONTACT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand", "robot_block", "cube_stand")
+START_CONTACT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand", "robot_block")
+MODEL_AUDIT_KEYS = ("actuators_on_cube", "equalities_on_cube", "tendons_on_cube", "gravcomp_on_cube")
+FAULTS_WITH_ALLOWED_STOP = ("TF2", "TF3", "TF4", "TF5")
+MAX_STARTS = 6
+RUN_STOP_REASONS = ("compute_cap", "abandoned")
+CONF = 0.95
+
+RESCORE_SCOPE = frozenset({
+    "5.1 harness", "5.1 numerical", "5.1 edit-audit", "5.1 model-audit", "5.1 magnets", "5.1 magnet-validity",
+    "5.1 t0-solved", "5.1 pre-t0", "5.1 start-contacts", "5.1 ops-recorded",
+    "5.2 oracle", "5.2 fields", "5.2 turn-error", "5.2 drift", "5.2 penetration", "5.2 causality", "5.2 drive",
+    "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 state",
+    "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop",
+    "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
+    "5.4 sequence", "5.4 final-state", "5.6 parse"})
+OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
+
+# ============================================================================================= independent cube model
+FACES = "URFDLB"
+NORMAL = {"U": (0, 0, 1), "R": (1, 0, 0), "F": (0, -1, 0), "D": (0, 0, -1), "L": (-1, 0, 0), "B": (0, 1, 0)}
+# sticker grid of each face as drawn in the standard net: (right, down) unit vectors in the cube frame
+_GRID = {"U": ((1, 0, 0), (0, -1, 0)), "R": ((0, 1, 0), (0, 0, -1)), "F": ((1, 0, 0), (0, 0, -1)),
+         "D": ((1, 0, 0), (0, 1, 0)), "L": ((0, -1, 0), (0, 0, -1)), "B": ((-1, 0, 0), (0, 0, -1))}
+CORNER_SLOTS = ("URF", "UFL", "ULB", "UBR", "DFR", "DLF", "DBL", "DRB")      # cubie-record slot order (format)
+EDGE_SLOTS = ("UR", "UF", "UL", "UB", "DR", "DF", "DL", "DB", "FR", "FL", "BL", "BR")
+
+
+def _add(*vs):
+    return tuple(sum(c) for c in zip(*vs))
+
+
+def _mul(k, v):
+    return tuple(k * c for c in v)
+
+
+def _dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+STICKERS = []                                     # index -> (position of its piece, outward normal)
+for _f in FACES:
+    _r, _d = _GRID[_f]
+    for _row in range(3):
+        for _col in range(3):
+            STICKERS.append((_add(NORMAL[_f], _mul(_col - 1, _r), _mul(_row - 1, _d)), NORMAL[_f]))
+INDEX = {s: i for i, s in enumerate(STICKERS)}
+IDENTITY = tuple(range(54))
+
+
+def face_of(i: int) -> str:
+    return FACES[i // 9]
+
+
+def _quarter(n, v):
+    """Clockwise quarter turn seen from outside the face with outward normal n: rotation by -90 deg about n."""
+    c = _cross(n, v)
+    return _add(_mul(-1, c), _mul(_dot(n, v), n))
+
+
+def _move_perm(face: str) -> tuple:
+    n = NORMAL[face]
+    dest = list(range(54))
+    for i, (p, m) in enumerate(STICKERS):
+        if _dot(p, n) == 1:
+            dest[i] = INDEX[(_quarter(n, p), _quarter(n, m))]
+    return tuple(dest)
+
+
+QUARTER = {f: _move_perm(f) for f in FACES}
+_TOKEN = re.compile(r"^([URFDLB])(|'|2|2')$")
+
+
+def parse_moves(seq) -> list[tuple[str, int]] | None:
+    """'R U2 F'' -> [(face, quarter turns 1/2/3)]; None if any token is not a face turn."""
+    if not isinstance(seq, str):
+        return None
+    out = []
+    for tok in seq.split():
+        m = _TOKEN.match(tok)
+        if not m:
+            return None
+        out.append((m.group(1), {"": 1, "'": 3, "2": 2, "2'": 2}[m.group(2)]))
+    return out
+
+
+def moves_text(mv) -> str:
+    return " ".join(f + {1: "", 2: "2", 3: "'"}[q] for f, q in mv)
+
+
+def one_move(s) -> str | None:
+    """Normal form of a single recorded move ('R', "R'", 'R2'), or None."""
+    mv = parse_moves(s) if isinstance(s, str) else None
+    return moves_text(mv) if mv is not None and len(mv) == 1 else None
+
+
+def norm_seq(s) -> str | None:
+    mv = parse_moves(s) if isinstance(s, str) else None
+    return None if mv is None else moves_text(mv)
+
+
+def apply(state, mv) -> tuple:
+    s = list(state)
+    for f, q in mv:
+        d = QUARTER[f]
+        for _ in range(q % 4):
+            t = [0] * 54
+            for i in range(54):
+                t[d[i]] = s[i]
+            s = t
+    return tuple(s)
+
+
+def invert_moves(mv):
+    return [(f, 4 - q) for f, q in reversed(mv)]
+
+
+def inverse_state(s) -> tuple:
+    out = [0] * 54
+    for j, h in enumerate(s):
+        out[h] = j
+    return tuple(out)
+
+
+def colour_solved(x_state, p_state) -> bool:
+    """Recolouring: home sticker h carries the colour that X shows at position h, i.e. face(x_state[h]); the cube
+    reads solved when every position j shows face(j)."""
+    return all(face_of(x_state[p_state[j]]) == face_of(j) for j in range(54))
+
+
+def _slot_facelets(name):
+    pos = _add(*[NORMAL[c] for c in name])
+    return tuple(INDEX[(pos, NORMAL[c])] for c in name)
+
+
+CF = tuple(_slot_facelets(n) for n in CORNER_SLOTS)
+EF = tuple(_slot_facelets(n) for n in EDGE_SLOTS)
+
+
+def _parity(p) -> int:
+    seen, par = [False] * len(p), 0
+    for i in range(len(p)):
+        if not seen[i]:
+            j, c = i, 0
+            while not seen[j]:
+                seen[j] = True
+                j = p[j]
+                c += 1
+            par ^= (c - 1) & 1
+    return par
+
+
+def cubie_problem(d) -> str | None:
+    """Why a recorded {cp, co, ep, eo} is not a reachable cube state (None if it is)."""
+    if not isinstance(d, dict):
+        return "not an object"
+    try:
+        cp, co, ep, eo = ([int(v) if not isinstance(v, bool) else None for v in d[k]] for k in ("cp", "co", "ep", "eo"))
+    except (KeyError, TypeError, ValueError) as e:
+        return f"unreadable ({type(e).__name__})"
+    if sorted(cp) != list(range(8)) or sorted(ep) != list(range(12)):
+        return "cp / ep not permutations"
+    if len(co) != 8 or len(eo) != 12 or any(v not in (0, 1, 2) for v in co) or any(v not in (0, 1) for v in eo):
+        return "co / eo out of range"
+    if sum(co) % 3 or sum(eo) % 2:
+        return "twist / flip sum rule violated"
+    if _parity(cp) != _parity(ep):
+        return "corner and edge permutation parities differ"
+    return None
+
+
+def cubie_state(d) -> tuple | None:
+    """Sticker permutation of a cubie record (None if it is not a reachable state). Slot i holds piece cp[i] with
+    twist co[i]: piece j's n-th facelet sits on slot i's facelet (n + twist) mod 3 (Kociemba's facelet construction,
+    here carrying sticker identities instead of colours)."""
+    if cubie_problem(d) is not None:
+        return None
+    s = list(range(54))
+    for i in range(8):
+        j, o = int(d["cp"][i]), int(d["co"][i])
+        for n in range(3):
+            s[CF[i][(n + o) % 3]] = CF[j][n]
+    for i in range(12):
+        j, o = int(d["ep"][i]), int(d["eo"][i])
+        for n in range(2):
+            s[EF[i][(n + o) % 2]] = EF[j][n]
+    return tuple(s)
+
+
+def geometric_state(d) -> tuple | None:
+    """Sticker permutation of a geometric record {positions (26x3), rotations (26x3x3)} (None if not an assembled
+    cube): a piece with rotation R at position p came from home position R^T p; its sticker with home normal n is now
+    at (p, R n)."""
+    try:
+        P, Rs = d["positions"], d["rotations"]
+        if len(P) != 26 or len(Rs) != 26:
+            return None
+        s, used = [None] * 54, set()
+        for p, R in zip(P, Rs):
+            p = tuple(int(v) for v in p)
+            R = [[int(v) for v in row] for row in R]
+            if any(len(row) != 3 for row in R) or len(p) != 3:
+                return None
+            if any(_dot(R[a], R[b]) != (a == b) for a in range(3) for b in range(3)):
+                return None
+            det = (R[0][0] * (R[1][1] * R[2][2] - R[1][2] * R[2][1]) - R[0][1] * (R[1][0] * R[2][2] - R[1][2] * R[2][0])
+                   + R[0][2] * (R[1][0] * R[2][1] - R[1][1] * R[2][0]))
+            if det != 1:
+                return None
+            home = tuple(sum(R[r][c] * p[r] for r in range(3)) for c in range(3))      # R^T p
+            if home in used or all(v == 0 for v in home):
+                return None
+            used.add(home)
+            for a in range(3):
+                if home[a]:
+                    n = tuple((home[a] if b == a else 0) for b in range(3))
+                    rn = tuple(sum(R[r][c] * n[c] for c in range(3)) for r in range(3))
+                    j, h = INDEX[(p, rn)], INDEX[(home, n)]
+                    if s[j] is not None:
+                        return None
+                    s[j] = h
+        return tuple(s) if None not in s else None
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+
+# ============================================================================================ draw rules (re-written)
+_OPP = {"U": "D", "D": "U", "R": "L", "L": "R", "F": "B", "B": "F"}
+
+
+def g4_random_walk(length: int, seed: int) -> list[tuple[str, int]]:
+    rng = np.random.default_rng(seed)
+    mv: list[tuple[str, int]] = []
+    while len(mv) < length:
+        f = FACES[int(rng.integers(6))]
+        if mv and mv[-1][0] == f:
+            continue
+        if len(mv) >= 2 and mv[-1][0] == _OPP[f] and mv[-2][0] == f:
+            continue
+        mv.append((f, int(rng.integers(1, 4))))
+    return mv
+
+
+def uniform_cubie(seed: int) -> dict:
+    rng = np.random.default_rng(seed)
+    cp = [int(x) for x in rng.permutation(8)]
+    ep = [int(x) for x in rng.permutation(12)]
+    if _parity(cp) != _parity(ep):
+        ep[10], ep[11] = ep[11], ep[10]
+    co = [int(x) for x in rng.integers(0, 3, size=7)]
+    co.append((-sum(co)) % 3)
+    eo = [int(x) for x in rng.integers(0, 2, size=11)]
+    eo.append(sum(eo) % 2)
+    return {"cp": cp, "co": co, "ep": ep, "eo": eo}
+
+
+def draw_state(rule: dict, draw: int) -> tuple:
+    """(sticker state of the draw, move text or None). Raises ValueError for an unknown or malformed rule."""
+    kind = rule.get("kind")
+    if kind in ("random_moves", "inverse_of_g4_draw"):
+        L = rule.get("length")
+        if not (isinstance(L, int) and L > 0):
+            raise ValueError(f"{kind} needs a positive length")
+        mv = g4_random_walk(L, draw)
+        if kind == "inverse_of_g4_draw":
+            mv = invert_moves(mv)
+        return apply(IDENTITY, mv), moves_text(mv)
+    if kind == "uniform_state":
+        return cubie_state(uniform_cubie(draw)), None
+    raise ValueError(f"unknown draw rule kind {kind!r}")
+
+
+# ======================================================================================== exact binomial intervals
+def _log_pmf(i, n, p):
+    if p <= 0.0:
+        return 0.0 if i == 0 else -math.inf
+    if p >= 1.0:
+        return 0.0 if i == n else -math.inf
+    return (math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * math.log(p)
+            + (n - i) * math.log1p(-p))
+
+
+def binom_cdf(k: int, n: int, p: float) -> float:
+    """P(X <= k), X ~ Bin(n, p), summed in log space."""
+    if k < 0:
+        return 0.0
+    if k >= n:
+        return 1.0
+    terms = [_log_pmf(i, n, p) for i in range(k + 1)]
+    m = max(terms)
+    return 0.0 if m == -math.inf else min(1.0, math.exp(m) * sum(math.exp(t - m) for t in terms))
+
+
+def _solve_decreasing(f, target: float) -> float:
+    """p in [0, 1] with f(p) = target for f decreasing in p (bisection to float resolution)."""
+    lo, hi = 0.0, 1.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if f(mid) > target:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-15:
+            break
+    return (lo + hi) / 2
+
+
+def cp_two_sided(k: int, n: int, conf: float = CONF) -> tuple[float, float]:
+    a = 1.0 - conf
+    lo = 0.0 if k == 0 else _solve_decreasing(lambda p: binom_cdf(k - 1, n, p), 1.0 - a / 2)
+    hi = 1.0 if k == n else _solve_decreasing(lambda p: binom_cdf(k, n, p), a / 2)
+    return lo, hi
+
+
+def cp_lower_one_sided(k: int, n: int, conf: float = CONF) -> float:
+    return 0.0 if k == 0 else _solve_decreasing(lambda p: binom_cdf(k - 1, n, p), conf)
+
+
+# ================================================================================================ per-solve criteria
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _F(cid: str, msg: str) -> str:
+    return f"[{cid}] {msg}"
+
+
+def cid_of(failure: str) -> str:
+    return failure.split("]", 1)[0].lstrip("[")
+
+
+def _kinds(rec):
+    return [str(o).split(":")[0] for o in (rec.get("ops") or [])]
+
+
+def _turn_ops(rec):
+    return [(i, str(o).split(":", 1)[1] if ":" in str(o) else "") for i, o in enumerate(rec.get("ops") or [])
+            if str(o).split(":")[0] == "turn"]
+
+
+def _n_handoffs(kinds):
+    return sum(k in ("b_receive", "a_receive") for k in kinds)
+
+
+def _turns(rec):
+    """(op index, commanded move, tag, log): turn logs in recorded order matched to the plan's turn ops in order."""
+    tops, out = _turn_ops(rec), []
+    logs = rec.get("turn_logs")
+    for j, (tag, tl) in enumerate((logs if isinstance(logs, dict) else {}).items()):
+        i, mv = tops[j] if j < len(tops) else (None, None)
+        out.append((i, mv, tag, tl if isinstance(tl, dict) else {}))
+    return out
+
+
+def _state_field(d, key):
+    """(state, None) or (None, why) for a recorded cubie state d[key]."""
+    if not isinstance(d, dict) or key not in d:
+        return None, f"NOT_CHECKABLE: {key} not recorded"
+    if d[key] is None:
+        return None, f"{key} is None (oracle reading invalid)"
+    why = cubie_problem(d[key])
+    return (None, f"{key}: {why}") if why else (cubie_state(d[key]), None)
+
+
+def _a7d_entries(rec):
+    log = rec.get("A7d_log")
+    ents = [a for a in (log if isinstance(log, list) else []) if isinstance(a, dict)]
+    hl = rec.get("handoff_logs")
+    for h in (hl.values() if isinstance(hl, dict) else []):
+        a7 = h.get("A7d") if isinstance(h, dict) else None
+        for a in (a7 if isinstance(a7, list) else []):
+            if isinstance(a, dict) and a not in ents:
+                ents.append(a)
+    return ents
+
+
+def crit_51(rec) -> list[str]:
+    out = []
+    if rec.get("fault") is not None:
+        out.append(_F("5.1 harness", f"fault {rec.get('fault')} in a G6 solve"))
+    for k in ("harness_exception", "harness_error", "aborted"):
+        if rec.get(k):
+            out.append(_F("5.1 harness", f"{k} set"))
+    if "numerical_failures" not in rec:
+        out.append(_F("5.1 numerical", "numerical_failures not recorded"))
+    elif rec["numerical_failures"]:
+        out.append(_F("5.1 numerical", "numerical failures recorded"))
+    if not isinstance(rec.get("audit_violations"), list) or rec["audit_violations"]:
+        out.append(_F("5.1 edit-audit", f"audit_violations = {str(rec.get('audit_violations'))[:80]}"))
+    ma = rec.get("model_audit")
+    if not isinstance(ma, dict):
+        out.append(_F("5.1 model-audit", "model_audit not recorded"))
+    else:
+        for k in MODEL_AUDIT_KEYS:
+            if k not in ma or ma[k]:
+                out.append(_F("5.1 model-audit", f"{k} = {ma.get(k, 'not recorded')}"))
+    mg = rec.get("magnets")
+    if not isinstance(mg, dict):
+        out.append(_F("5.1 magnets", "magnets not recorded"))
+    else:
+        st = mg.get("steps")
+        if not (_int(st) and st > 0):
+            out.append(_F("5.1 magnets", f"steps {st}"))
+        if mg.get("steps_without_magnet_force") != 0:
+            out.append(_F("5.1 magnets", "steps without magnet force"))
+        if mg.get("sim_steps") != st:
+            out.append(_F("5.1 magnets", "sim_steps != steps"))
+        t = rec.get("sim_time_s")
+        if not _num(t):
+            out.append(_F("5.1 magnets", "sim_time_s not recorded"))
+        elif _int(st) and st != round(t / SIM_DT_S):
+            out.append(_F("5.1 magnets", "steps != sim_time_s / dt"))
+        tilt = mg.get("max_near_tilt_deg")
+        if not _num(tilt) or tilt > MAGNET_TILT_MAX_DEG:
+            out.append(_F("5.1 magnet-validity", f"tilt {tilt}"))
+        if mg.get("near_perpendicular") != 0:
+            out.append(_F("5.1 magnet-validity", "near_perpendicular"))
+    if rec.get("t0_solved") is not True:
+        out.append(_F("5.1 t0-solved", f"t0_solved = {rec.get('t0_solved')}"))
+    s0, why = _state_field(rec, "t0_observed_state")
+    if s0 is None or s0 != IDENTITY:
+        out.append(_F("5.1 t0-solved", why or "t0_observed_state not solved"))
+    # pre-t0
+    if rec.get("void") is not False:
+        out.append(_F("5.1 pre-t0", f"void = {rec.get('void')}"))
+    t0 = rec.get("t0")
+    if not isinstance(t0, dict):
+        out.append(_F("5.1 pre-t0", "t0 block not recorded"))
+    else:
+        vr = t0.get("void_reasons")
+        if not isinstance(vr, list) or vr:
+            out.append(_F("5.1 pre-t0", f"void_reasons {vr}"))
+        start = t0.get("start") if isinstance(t0.get("start"), dict) else {}
+        v = start.get("stand_drop_shift_mm")
+        if not _num(v) or v > STAND_DROP_SHIFT_MAX_MM:
+            out.append(_F("5.1 pre-t0", f"stand drop {v}"))
+        v = start.get("core_offset_from_nominal_mm")
+        if not _num(v) or v > T0_OFFSET_MAX_MM:
+            out.append(_F("5.1 pre-t0", f"t0 offset {v}"))
+        sc = t0.get("start_contacts")
+        if not isinstance(sc, dict):
+            out.append(_F("5.1 start-contacts", "start_contacts not recorded"))
+        else:
+            for k in START_CONTACT_KEYS:
+                if sc.get(k) != 0:
+                    out.append(_F("5.1 start-contacts", f"{k} = {sc.get(k)}"))
+            v = sc.get("pen_cubie")
+            if not _num(v) or v > PEN_CUBIE_MAX_MM:
+                out.append(_F("5.1 start-contacts", f"pen_cubie {v}"))
+    out += _ops_recorded(rec)
+    return out
+
+
+def _ops_recorded(rec) -> list[str]:
+    cid = "5.1 ops-recorded"
+    ops = rec.get("ops")
+    if not isinstance(ops, list) or not ops:
+        return [_F(cid, "plan ops not recorded")]
+    kinds, out = _kinds(rec), []
+    oc, ss, fault, sa = rec.get("ops_completed"), rec.get("safe_stop"), rec.get("fault"), rec.get("stop_after")
+    if sa is not None and (not _int(sa) or sa < _n_handoffs(kinds)):
+        out.append(_F(cid, f"stop_after {sa} cuts the plan"))
+    if not _int(oc):
+        return out + [_F(cid, f"ops_completed = {oc}")]
+    stopped_turn = 0
+    if ss:
+        sop = ss.get("op") if isinstance(ss, dict) else None
+        allowed = (isinstance(fault, dict) and fault.get("id") in FAULTS_WITH_ALLOWED_STOP and _int(sop)
+                   and sop == fault.get("op"))
+        if not allowed:
+            out.append(_F(cid, f"SAFE_STOP {ss} without an allowing fault"))
+        if oc != sop:
+            out.append(_F(cid, f"ops_completed {oc} != stopped op {sop}"))
+        if _int(sop) and 0 <= sop < len(kinds) and kinds[sop] == "turn":
+            stopped_turn = 1
+    elif oc != len(ops):
+        out.append(_F(cid, f"ops_completed {oc} of {len(ops)}, no SAFE_STOP"))
+    n_turns = kinds[:oc].count("turn") + stopped_turn
+    tl = rec.get("turn_logs")
+    if not isinstance(tl, dict):
+        out.append(_F(cid, "turn_logs not recorded"))
+    elif len(tl) != n_turns:
+        out.append(_F(cid, f"{len(tl)} turn logs for {n_turns} executed turns"))
+    else:
+        for i, mv, tag, t in _turns(rec):
+            if t.get("face") != mv:
+                out.append(_F(cid, f"turn log {tag} face {t.get('face')} != commanded {mv}"))
+    if rec.get("handoffs_completed") != _n_handoffs(kinds[:oc]):
+        out.append(_F(cid, "handoffs_completed != handoff ops completed"))
+    return out
+
+
+def _turn(tl, commanded, tag) -> list[str]:
+    p = f"{tag} {commanded}: "
+    pm = tl.get("move")
+    if not isinstance(pm, dict):
+        return [_F("5.2 oracle", p + "turn record missing")]
+    out = []
+    mv, obs = pm.get("move"), pm.get("observed_move")
+    if one_move(commanded) is None:
+        out.append(_F("5.2 oracle", p + "no commanded turn"))
+    elif one_move(mv) != one_move(commanded):
+        out.append(_F("5.2 oracle", p + f"executed {mv}"))
+    if one_move(obs) is None or one_move(obs) != one_move(mv):
+        out.append(_F("5.2 oracle", p + f"observed {obs}"))
+
+    def val(key):
+        v = pm.get(key)
+        if not _num(v):
+            out.append(_F("5.2 fields", p + f"{key} not recorded"))
+            return None
+        return v
+
+    for key, lim, cid, absval in (("turn_error_deg", TURN_ERROR_MAX_DEG, "5.2 turn-error", True),
+                                  ("nontarget_drift_deg", NONTARGET_DRIFT_MAX_DEG, "5.2 drift", False),
+                                  ("pen_cubie_mm", PEN_CUBIE_MAX_MM, "5.2 penetration", False)):
+        v = val(key)
+        if v is not None and (abs(v) if absval else v) > lim:
+            out.append(_F(cid, p + f"{key} {v}"))
+    if "t_tip_force_s" not in pm or "t_layer_motion_rel_core_s" not in pm:
+        out.append(_F("5.2 causality", p + "timing not recorded"))
+    else:
+        tf, tm = pm["t_tip_force_s"], pm["t_layer_motion_rel_core_s"]
+        if tm is not None and not (_num(tf) and _num(tm) and tf <= tm):
+            out.append(_F("5.2 causality", p + "layer moved before tip force"))
+    if "jam_stop" not in pm:
+        out.append(_F("5.2 fields", p + "jam_stop not recorded"))
+    jam = pm.get("jam_stop")
+    v = val("drive_impulse_Nms")
+    if v is not None and not (v > 0.0 or jam is not None):
+        out.append(_F("5.2 drive", p + "drive impulse not positive"))
+    v = val("rollback_rot_deg")
+    if v is not None and v > ROLLBACK_ROT_MAX_DEG:
+        out.append(_F("5.2 rollback", p + f"rollback {v}"))
+    if pm.get("rollback_state_unchanged") is not True:
+        out.append(_F("5.2 rollback", p + "rollback changed the state"))
+    for k in CONTACT_KEYS:
+        if pm.get(k + "_max") != 0:
+            out.append(_F("5.2 contacts", p + f"{k}_max = {pm.get(k + '_max')}"))
+    for key, lim, cid in (("core_slip_mm", CORE_SLIP_MOVE_MAX_MM, "5.2 core-slip"),
+                          ("core_rot_deg", CORE_ROT_MOVE_MAX_DEG, "5.2 core-rot")):
+        v = val(key)
+        if v is not None and v > lim:
+            out.append(_F(cid, p + f"{key} {v}"))
+    if jam is not None:
+        out.append(_F("5.2 guard", p + "jam_stop fired"))
+    r2 = tl.get("R2")
+    if not isinstance(r2, dict) or "fired" not in r2:
+        out.append(_F("5.2 guard", p + "R2 log not recorded"))
+    elif r2["fired"] is not None:
+        out.append(_F("5.2 guard", p + "R2 fired"))
+    return out
+
+
+def crit_52(rec) -> list[str]:
+    out, exp, chain = [], IDENTITY, True
+    for i, mv, tag, tl in _turns(rec):
+        pm = tl.get("move") if isinstance(tl.get("move"), dict) else {}
+        obs = one_move(pm.get("observed_move"))
+        if chain and obs is not None:
+            exp = apply(exp, parse_moves(obs))
+        else:
+            chain = False
+        out += _turn(tl, mv, tag)
+        got, why = _state_field(pm, "observed_state")
+        if got is None:
+            out.append(_F("5.2 state", f"{tag}: {why}"))
+        elif not chain:
+            out.append(_F("5.2 state", f"{tag}: expected state not computable"))
+        elif got != exp:
+            out.append(_F("5.2 state", f"{tag}: observed_state != home + observed moves"))
+    return out
+
+
+def _is_phase(name, base):
+    return name == base or re.fullmatch(re.escape(base) + r"#\d+", name) is not None
+
+
+def crit_53(rec) -> list[str]:
+    out = []
+    if rec.get("unsupported_steps_total") != 0:
+        out.append(_F("5.3 support", "unsupported_steps_total != 0"))
+    if rec.get("first_unsupported_t", "missing") is not None:
+        out.append(_F("5.3 support", "first_unsupported_t set"))
+    P = rec.get("phases")
+    if not isinstance(P, dict) or not P:
+        return out + [_F("5.3 support", "phases not recorded")]
+    for name, ph in P.items():
+        ph = ph if isinstance(ph, dict) else {}
+        if ph.get("unsupported_steps") != 0:
+            out.append(_F("5.3 support", f"phase {name} unsupported"))
+        for k in CONTACT_KEYS:
+            if ph.get(k) != 0:
+                out.append(_F("5.3 contacts", f"phase {name}: {k}"))
+        v = ph.get("pen_cubie")
+        if not _num(v) or v > PEN_CUBIE_MAX_MM:
+            out.append(_F("5.3 penetration", f"phase {name}: pen_cubie {v}"))
+    # retries
+    hnums, kk = [], 0
+    for kd in _kinds(rec):
+        if kd in ("b_receive", "a_receive"):
+            kk += 1
+            hnums.append(kk)
+    names, HL, tot = list(P), rec.get("handoff_logs") or {}, 0
+    for k in sorted(set(hnums)):
+        n_ph = sum(_is_phase(str(n), f"H1_{k}") for n in names)
+        hl = HL.get(str(k)) if isinstance(HL, dict) else None
+        att = hl.get("attempts") if isinstance(hl, dict) else None
+        if hl is None and n_ph == 0:
+            continue
+        r = max(n_ph - 1, 0)
+        tot += r
+        if att is not None and max(len(att) - 1, 0) != r:
+            out.append(_F("5.3 retries", f"handoff {k}: attempts log disagrees with H1 phases"))
+        if r > RETRY_MAX_HANDOFF:
+            out.append(_F("5.3 retries", f"handoff {k}: {r} retries"))
+        last_ok = None if not att else (isinstance(att[-1], dict) and att[-1].get("A2_ok") is True
+                                        and att[-1].get("I1_ok") is True)
+        if r and last_ok is not True:
+            out.append(_F("5.3 retries", f"handoff {k}: retry without a passing attempt"))
+    if tot > RETRY_MAX_TOUR:
+        out.append(_F("5.3 retries", f"{tot} retries in the tour"))
+    if rec.get("retries") != tot:
+        out.append(_F("5.3 retries", "rec.retries != H1 phase count"))
+    # A7d (clean tour)
+    if not isinstance(rec.get("online_decisions"), list):
+        out.append(_F("5.3 A7d-drop", "NOT_CHECKABLE: online_decisions"))
+    hc = rec.get("handoffs_completed")
+    ents = _a7d_entries(rec)
+    if not _int(hc) or (hc >= 1 and not ents):
+        out.append(_F("5.3 A7d-drop", "NOT_CHECKABLE: A7d entries"))
+    if any(a.get("result") == "drop" for a in ents):
+        out.append(_F("5.3 A7d-drop", "A7d drop decision"))
+    return out
+
+
+def colour_info(rec) -> bool:
+    """Colour-solved as the report counts it: the start was the solved home assembly (t0_solved and
+    t0_observed_state), the final_observed_state colour-solves the scramble X under recolouring, and the observed moves
+    reproduce that final state (every observed move readable). False when anything is missing."""
+    g = rec.get("g6") if isinstance(rec.get("g6"), dict) else None
+    sc = (g or {}).get("scramble") if isinstance((g or {}).get("scramble"), dict) else {}
+    x = cubie_state(sc.get("cubie"))
+    if x is None or rec.get("t0_solved") is not True or _state_field(rec, "t0_observed_state")[0] != IDENTITY:
+        return False
+    fin = _state_field(rec, "final_observed_state")[0]
+    obs = [one_move(((tl.get("move") if isinstance(tl.get("move"), dict) else {}) or {}).get("observed_move"))
+           for _, _, _, tl in _turns(rec)]
+    if fin is None or any(o is None for o in obs):
+        return False
+    return colour_solved(x, fin) and apply(IDENTITY, parse_moves(" ".join(obs))) == fin
+
+
+def crit_54(rec, trial) -> tuple[list[str], dict]:
+    """G6 tour level. Returns (failures, info)."""
+    out, info = [], {}
+    ops = rec.get("ops") or []
+    kinds = _kinds(rec)
+    if rec.get("ops_completed") != len(ops) or not ops:
+        out.append(_F("5.4 ops-completed", "not every op completed"))
+    if rec.get("handoffs_completed") != _n_handoffs(kinds):
+        out.append(_F("5.4 ops-completed", "not every handoff completed"))
+    if rec.get("safe_stop", "missing") is not None:
+        out.append(_F("5.4 safe-stop", f"safe_stop = {rec.get('safe_stop', 'not recorded')}"))
+    md = rec.get("missed_detections")
+    if not isinstance(md, list) or md:
+        out.append(_F("5.4 missed-detections", f"{md}"))
+    v = rec.get("residual_end_max_deg")
+    if not _num(v) or v > RESIDUAL_END_MAX_DEG:
+        out.append(_F("5.4 residual-end", f"{v}"))
+    g = rec.get("g6")
+    if not isinstance(g, dict):
+        return out + [_F("5.4 scramble", "g6 block not recorded")], info
+    sc = g.get("scramble") if isinstance(g.get("scramble"), dict) else {}
+    x = cubie_state(sc.get("cubie"))
+    rc = g.get("recolouring") if isinstance(g.get("recolouring"), dict) else None
+    lt0 = cubie_state(rc.get("logical_t0")) if rc else None
+    if x is None or lt0 is None:
+        out.append(_F("5.4 scramble", "scramble / recolouring unreadable"))
+        out.append(_F("5.4 final-state", "colour state not computable"))
+        return out, info
+    if lt0 != x:
+        out.append(_F("5.4 scramble", "recolouring logical_t0 != scramble"))
+    if sc.get("moves") is not None:
+        smv = parse_moves(sc.get("moves"))
+        if smv is None or apply(IDENTITY, smv) != x:
+            out.append(_F("5.4 scramble", "scramble moves do not realise the scramble state"))
+        if geometric_state(sc.get("geometric") or {}) != x:
+            out.append(_F("5.4 scramble", "geometric scramble state != cubie state"))
+    try:
+        rule = g["draw_rule"]
+        r = g.get("r", 0)
+        draw = int(g["trial_seed"]) + int(rule["offset"]) + int(rule.get("step", 1000)) * int(r)
+        if r < 0 or draw != sc.get("draw") or draw != g.get("draw_seed"):
+            out.append(_F("5.4 scramble", "draw seed != draw rule value"))
+        elif draw_state(rule, draw)[0] != x:
+            out.append(_F("5.4 scramble", "scramble != state recomputed from the draw rule"))
+    except (KeyError, TypeError, ValueError) as e:
+        out.append(_F("5.4 scramble", f"draw rule not recomputable: {e}"))
+    if trial is not None and (cubie_state((trial.get("scramble") or {}).get("cubie")) != x
+                              or trial.get("draw_seed") != g.get("draw_seed")):
+        out.append(_F("5.4 scramble", "record scramble / draw != registered trial"))
+    sol = parse_moves(g.get("solution")) if isinstance(g.get("solution"), str) else None
+    if not sol:
+        out.append(_F("5.4 sequence", "solution not a move sequence"))
+        out.append(_F("5.4 final-state", "colour state not computable"))
+        return out, info
+    s_txt = moves_text(sol)
+    if norm_seq(rec.get("moves")) != s_txt:
+        out.append(_F("5.4 sequence", "record moves != solution"))
+    if trial is not None and norm_seq(trial.get("solution")) != s_txt:
+        out.append(_F("5.4 sequence", "solution != registered trial"))
+    if [one_move(m) for _, m in _turn_ops(rec)] != [moves_text([m]) for m in sol]:
+        out.append(_F("5.4 sequence", "plan turn ops != solution"))
+    if apply(x, sol) != IDENTITY:
+        out.append(_F("5.4 sequence", "scramble then solution is not the identity"))
+    expected = inverse_state(x)                      # physical final state that colour-solves X
+    if apply(IDENTITY, sol) != expected:
+        out.append(_F("5.4 final-state", "solution does not end at inverse(scramble)"))
+    obs = [one_move(((tl.get("move") if isinstance(tl.get("move"), dict) else {}) or {}).get("observed_move"))
+           for _, _, _, tl in _turns(rec)]
+    if any(o is None for o in obs) or len(obs) != len(sol):
+        out.append(_F("5.4 final-state", "observed moves do not form the solution"))
+    else:
+        p_obs = apply(IDENTITY, parse_moves(" ".join(obs)))
+        if p_obs != expected or not colour_solved(x, p_obs):
+            out.append(_F("5.4 final-state", "observed moves do not colour-solve the cube"))
+    fin, why = _state_field(rec, "final_observed_state")
+    if fin is None:
+        out.append(_F("5.4 final-state", why))
+    else:
+        if fin != expected or not colour_solved(x, fin):
+            out.append(_F("5.4 final-state", "final_observed_state does not colour-solve the cube"))
+    for k in ("state_valid_after", "state_matches_expected"):
+        if rec.get(k) is not True:
+            out.append(_F("5.4 final-state", f"{k} = {rec.get(k)}"))
+    return out, info
+
+
+def discontinuities(rec) -> list[str]:
+    """The cube's physical state may change only through observed moves: each turn's observed_state and the
+    final_observed_state must equal home + the observed moves so far (checked while every observed move so far is
+    readable and the recorded state is a valid cube state; otherwise the solve fails on 5.2 / 5.4 instead)."""
+    out, st = [], IDENTITY
+    for _i, mv, tag, tl in _turns(rec):
+        pm = tl.get("move") if isinstance(tl.get("move"), dict) else {}
+        om = one_move(pm.get("observed_move"))
+        if om is None:
+            return out
+        st = apply(st, parse_moves(om))
+        got = _state_field(pm, "observed_state")[0]
+        if got is not None and got != st:
+            out.append(f"cube-state discontinuity at {tag} {mv}")
+    fin = _state_field(rec, "final_observed_state")[0]
+    if fin is not None and fin != st:
+        out.append("cube-state discontinuity at the end (final_observed_state)")
+    return out
+
+
+def score_record(rec, trial=None) -> dict:
+    """One solve: failures within RESCORE_SCOPE, pass_in_scope, colour_solved."""
+    if not isinstance(rec, dict):
+        return {"pass_in_scope": False, "failures": [_F("5.6 parse", "record is not an object")],
+                "failure_ids": ["5.6 parse"], "colour_solved": False}
+    fails = crit_51(rec)
+    void = bool(rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")))
+    cs = colour_info(rec)
+    if not void:
+        fails += crit_52(rec) + crit_53(rec)
+        fails += crit_54(rec, trial)[0]
+        if isinstance(rec.get("g6"), dict) and not cs and not any(cid_of(f) == "5.4 final-state" for f in fails):
+            fails.append(_F("5.4 final-state", "not colour-solved by every path (start, final state, observed moves)"))
+    return {"pass_in_scope": not fails, "failures": fails, "failure_ids": sorted({cid_of(f) for f in fails}),
+            "colour_solved": cs}
+
+
+# ===================================================================================================== run folder
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _jsonl(path: Path, name: str, probs: list) -> list:
+    if not path.exists():
+        return []
+    out = []
+    for n, raw in enumerate(path.read_bytes().splitlines(), 1):
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            probs.append(f"{name} line {n} unparsable")
+            continue
+        out.append(obj)
+    return out
+
+
+TRIAL_COMPARED = ("exp", "tid", "seed", "hold", "draw_rule", "draw_seed", "r", "scramble", "solution", "plan",
+                  "plan_sha256", "plan_spec", "plan_spec_sha256")
+
+
+def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> dict:
+    """Independent re-score of a G6 run folder against the registered trials document (path or dict)."""
+    out = Path(out)
+    probs: list[str] = []
+    reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
+    rtr = reg.get("trials") if isinstance(reg, dict) else None
+    if not isinstance(rtr, list) or not rtr or not all(isinstance(t, dict) for t in rtr):
+        return {"label": LABEL, "status": "INVALID", "problems": ["registered trials list unreadable or empty"]}
+    if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
+        raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
+    keys = [(t.get("exp"), t.get("tid")) for t in rtr]
+    if len(set(keys)) != len(keys):
+        probs.append("registered trials list has duplicate (exp, tid)")
+    byk = dict(zip(keys, rtr))
+    # manifest
+    try:
+        man = json.loads((out / "MANIFEST.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"label": LABEL, "status": "INVALID", "problems": ["manifest missing or unparsable"]}
+    mtr = man.get("trials") if isinstance(man, dict) else None
+    if not isinstance(mtr, list) or [(t.get("exp"), t.get("tid")) for t in mtr if isinstance(t, dict)] != keys:
+        probs.append("manifest trial list != registered trial list")
+    else:
+        for t, m in zip(rtr, mtr):
+            for f in TRIAL_COMPARED:
+                if t.get(f) != m.get(f):
+                    probs.append(f"{t.get('tid')}: manifest {f} != registered")
+    # ledger and records
+    ledger = _jsonl(out / "LEDGER.txt", "LEDGER.txt", probs)
+    lk = {}
+    for ln in ledger:
+        k = (ln.get("exp"), ln.get("tid")) if isinstance(ln, dict) else None
+        if k is None or k in lk:
+            probs.append(f"ledger line {k} duplicated or malformed")
+            continue
+        lk[k] = ln
+        if k not in byk:
+            probs.append(f"ledger line for unregistered trial {k}")
+    recs = {}
+    for k, ln in lk.items():
+        p = out / str(k[0]) / f"{k[1]}.json"
+        if not p.is_file():
+            probs.append(f"ledger line without record {k}")
+            continue
+        b = p.read_bytes()
+        if _sha(b) != ln.get("sha256"):
+            probs.append(f"record {k} SHA-256 != ledger")
+            continue
+        try:
+            recs[k] = json.loads(b)
+        except ValueError:
+            probs.append(f"record {k} unparsable")
+    exps = {str(k[0]) for k in keys}
+    for e in sorted(exps):
+        d = out / e
+        for p in (sorted(d.glob("*.json")) if d.is_dir() else []):
+            if (e, p.stem) not in lk:
+                probs.append(f"record {e}/{p.name} has no ledger line")
+    # binding: the record belongs to its registered trial (harness-exception records carry no tour fields)
+    for k, rec in recs.items():
+        t = byk.get(k) or {}
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("harness_exception"):
+            continue
+        if rec.get("seed") != t.get("seed") or rec.get("hold") != t.get("hold"):
+            probs.append(f"{k[1]}: record seed / hold != registered trial")
+        g = rec.get("g6") if isinstance(rec.get("g6"), dict) else {}
+        for f in ("draw_rule", "draw_seed", "r", "solution", "plan", "plan_sha256", "plan_spec", "plan_spec_sha256"):
+            if g.get(f) != t.get(f):
+                probs.append(f"{k[1]}: record g6.{f} != registered trial")
+        gs, ts = g.get("scramble") or {}, t.get("scramble") or {}
+        if not isinstance(gs, dict) or not isinstance(ts, dict) or any(gs.get(f) != ts.get(f) for f in ts):
+            probs.append(f"{k[1]}: record g6.scramble != registered trial")
+        if g.get("trial_seed") != t.get("seed"):
+            probs.append(f"{k[1]}: record g6.trial_seed != registered seed")
+    # run-level evidence of a hidden state edit (H3; draft section 1.1: a violation makes the run INVALID) and a stored
+    # pass flag (as G4 P-187 #7 a); void and harness-exception records carry no tour data
+    for k, rec in recs.items():
+        if not isinstance(rec, dict):
+            continue
+        if "pass" in rec:
+            probs.append(f"{k[1]}: record stores a pass key")
+        if rec.get("void") or any(rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
+            continue
+        if isinstance(rec.get("audit_violations"), list) and rec["audit_violations"]:
+            probs.append(f"{k[1]}: H3: edit-audit violations recorded")
+        ma = rec.get("model_audit")
+        if isinstance(ma, dict) and any(ma.get(x) for x in MODEL_AUDIT_KEYS):
+            probs.append(f"{k[1]}: H3: model audit finding")
+        probs += [f"{k[1]}: H3: {x}" for x in discontinuities(rec)]
+    # BEGUN (hash chain over the bytes before each line) and STARTS
+    begun, prefix = [], b""
+    bp = out / "BEGUN.txt"
+    for n, raw in enumerate(bp.read_bytes().splitlines(keepends=True) if bp.exists() else [], 1):
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict) or obj.get("prev_begun_sha256") != _sha(prefix):
+            probs.append(f"BEGUN.txt line {n}: hash chain broken or unparsable")
+        else:
+            begun.append(obj)
+            if (obj.get("exp"), obj.get("tid")) not in byk:
+                probs.append(f"BEGUN.txt line {n}: unregistered trial")
+        prefix += raw
+    starts = _jsonl(out / "STARTS.txt", "STARTS.txt", probs)
+    for n, s in enumerate(starts, 1):
+        if not isinstance(s, dict) or s.get("k") != n:
+            probs.append(f"STARTS.txt line {n}: numbering")
+    if len(starts) > MAX_STARTS:
+        probs.append(f"{len(starts)} starts > {MAX_STARTS}")
+    begun_keys = {(b.get("exp"), b.get("tid")) for b in begun}
+    for k in recs:
+        if k not in begun_keys:
+            probs.append(f"{k[1]}: record without a BEGUN line")
+    run_ended = len(starts) >= MAX_STARTS or run_stopped is not None
+    # per trial
+    per, no_rec, never = {}, [], []
+    for k in keys:
+        tid = k[1]
+        if k in recs:
+            s = score_record(recs[k], byk[k])
+            per[tid] = {"status": "RECORD", **s}
+        elif k in begun_keys:
+            no_rec.append(tid)
+            per[tid] = {"status": "NO_RECORD", "pass_in_scope": False}
+        else:
+            never.append(tid)
+            per[tid] = {"status": "NOT_STARTED", "pass_in_scope": False}
+    n = sum(v["status"] == "RECORD" for v in per.values()) + len(no_rec) + (len(never) if run_ended else 0)
+    k_in = sum(bool(v.get("pass_in_scope")) for v in per.values() if v["status"] == "RECORD")
+    status = "INVALID" if probs else ("INCOMPLETE" if (no_rec or never) and not run_ended else "REPORTED")
+    res = {"label": LABEL, "status": status, "problems": probs, "n_registered": len(keys), "starts": len(starts),
+           "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
+           "k_in_scope": k_in, "colour_solved": sum(bool(v.get("colour_solved")) for v in per.values()),
+           "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+    if status != "INVALID" and n:
+        lo, hi = cp_two_sided(k_in, n, conf)
+        res["interval_in_scope"] = {"point": k_in / n, "two_sided": [lo, hi],
+                                    "lower_one_sided": cp_lower_one_sided(k_in, n, conf)}
+    return res
+
+
+# ======================================================================================== comparison (both verdicts)
+TOL = 1e-9
+
+
+def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
+    """Field-by-field comparison of the primary verdict (g6_exec.run_verdict output, which must carry per-trial
+    failure_ids) with this re-score. Combined status: the primary's INVALID / RERUN_REQUIRED stands; otherwise any
+    disagreement -> RERUN_REQUIRED; otherwise the primary status."""
+    dis, notes, compared = [], [], []
+    pa = primary.get("aggregate") or {}
+    pst, qst = pa.get("status"), rs.get("status")
+
+    def check(name, a, b, ok=None):
+        compared.append(name)
+        if not (ok if ok is not None else a == b):
+            dis.append(f"{name}: primary {a!r} != re-score {b!r}")
+
+    if pst in ("INVALID", "RERUN_REQUIRED"):
+        if qst != "INVALID":
+            notes.append("primary run-level status "
+                         f"{pst}; the re-scorer found no run-level cause (its checks are a subset): the run stays {pst}")
+        return {"combined_status": pst, "agree": qst == "INVALID", "disagreements": [], "notes": notes,
+                "compared": ["status"], "primary_status": pst, "rescore_status": qst}
+    if qst == "INVALID":
+        dis.append(f"status: re-scorer INVALID ({'; '.join(rs.get('problems', [])[:5])}), primary {pst}")
+        return {"combined_status": "RERUN_REQUIRED", "agree": False, "disagreements": dis, "notes": notes,
+                "compared": ["status"], "primary_status": pst, "rescore_status": qst}
+    check("status", pst, qst)
+    check("n_registered", pa.get("n_registered"), rs.get("n_registered"))
+    check("run_ended", pa.get("run_ended"), rs.get("run_ended"))
+    check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
+    check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
+    pt, qt = primary.get("trials") or {}, rs.get("trials") or {}
+    check("trial ids", sorted(pt), sorted(qt))
+    k_exp, failed = 0, []
+    for tid in sorted(set(pt) & set(qt)):
+        p, q = pt[tid], qt[tid]
+        if q.get("status") != "RECORD":
+            check(f"{tid}.status", p.get("status"), q.get("status"))
+            continue
+        if "failure_ids" not in p:
+            dis.append(f"{tid}: primary verdict carries no failure_ids (cannot compare)")
+            continue
+        pid = set(p["failure_ids"])
+        check(f"{tid}.pass_consistent", p.get("pass"), not pid, ok=bool(p.get("pass")) == (not pid))
+        check(f"{tid}.failure_ids_in_scope", sorted(pid & RESCORE_SCOPE), q.get("failure_ids"))
+        outside = sorted(pid - RESCORE_SCOPE)
+        if outside and q.get("pass_in_scope"):
+            notes.append(f"{tid}: primary FAIL only on criteria outside the re-scorer's scope {outside}")
+        if q.get("pass_in_scope") and not outside:
+            k_exp += 1
+        else:
+            failed.append(tid)
+        check(f"{tid}.colour_solved", p.get("colour_solved"), q.get("colour_solved"))
+    counted = list(rs.get("no_record") or []) + (list(rs.get("never_started") or []) if rs.get("run_ended") else [])
+    n = rs.get("n")
+    check("n_started", pa.get("n_started"), n)
+    check("k_success", pa.get("k_success"), k_exp)
+    check("failed_tids", sorted(pa.get("failed_tids") or []), sorted(failed + counted))
+    check("colour_solved", (pa.get("recolouring") or {}).get("colour_solved"), rs.get("colour_solved"))
+    ss = pa.get("solve_success")
+    if n:
+        lo, hi = cp_two_sided(k_exp, n, conf)
+        lb = cp_lower_one_sided(k_exp, n, conf)
+        c = int(conf * 100)
+        if not isinstance(ss, dict):
+            dis.append("solve_success: missing in the primary")
+        else:
+            pp = ss.get(f"cp{c}_two_sided") or [None, None]
+            check("solve_success.point", ss.get("point"), k_exp / n,
+                  ok=_num(ss.get("point")) and abs(ss["point"] - k_exp / n) <= TOL)
+            check("solve_success.two_sided", pp, [lo, hi],
+                  ok=all(_num(a) for a in pp) and abs(pp[0] - lo) <= TOL and abs(pp[1] - hi) <= TOL)
+            pl = ss.get(f"lower_one_sided_{c}")
+            check("solve_success.lower_one_sided", pl, lb, ok=_num(pl) and abs(pl - lb) <= TOL)
+    agree = not dis
+    return {"combined_status": pst if agree else "RERUN_REQUIRED", "agree": agree, "disagreements": dis,
+            "notes": notes, "compared": compared, "primary_status": pst, "rescore_status": qst}

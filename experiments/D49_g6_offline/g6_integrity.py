@@ -86,7 +86,7 @@ SCORED_WORKERS = 1
 RUNNER_FAILURE_REASON = "OTHER"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
-    "seed_audit.py", "g6_draws.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
+    "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
         "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
@@ -159,7 +159,8 @@ def hold_parity_problems(trials: list[dict]) -> list[str]:
 
 def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[str]:
     """R3: G4 binding (fault, ops = hashed plan ops, plan path) plus the tour's seed / hold (required) and the g6
-    block (``G6_BLOCK_BOUND``, scramble cubie) equal to the manifest trial."""
+    block (``G6_BLOCK_BOUND``, and every registered scramble field: cubie and moves, RS-1) equal to the manifest
+    trial."""
     probs = []
     if not rec.get("harness_exception"):
         probs += I.binding_problems(k, rec, t, plan_ops, plan_why)
@@ -171,7 +172,9 @@ def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[s
         return probs + [f"record {k}: g6 block missing (R3)"]
     want = {f: t.get("seed" if f == "trial_seed" else f) for f in G6_BLOCK_BOUND}
     bad = [f for f, v in want.items() if _canon(g.get(f)) != _canon(v)]
-    if _canon((g.get("scramble") or {}).get("cubie")) != _canon((t.get("scramble") or {}).get("cubie")):
+    gs, ts = g.get("scramble"), t.get("scramble")      # RS-1: every registered scramble field (cubie AND moves)
+    if not isinstance(gs, dict) or not isinstance(ts, dict) or any(_canon(gs.get(f)) != _canon(v)
+                                                                   for f, v in ts.items()):
         bad.append("scramble")
     if bad:
         probs.append(f"record {k}: g6 block {bad} != the manifest trial's (R3)")
