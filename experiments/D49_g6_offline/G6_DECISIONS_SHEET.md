@@ -1,4 +1,4 @@
-# G6 decisions sheet (2026-12-19; DRAFT; six design rules decided by P-202, the rest open)
+# G6 decisions sheet (2026-12-19; DRAFT; six design rules decided by P-202, three clarifications by P-204, the rest open)
 
 Condensed from `G6_DECISION_BRIEF_DRAFT.md` (the single list, G-1..G-33; details, sources and id map there). Sorted by
 **when** the answer is first needed. Options are one line each; the recommendation is the brief's (`PROPOSAL`);
@@ -13,13 +13,16 @@ G-30 a (every attempt declared and reported, never best-of), G-29 b with m = 1 (
 the runner refuses a scored stage-R start otherwise), G-24 (iii) INVALID (a non-identical re-run voids the run). The
 rows below say **DECIDED** for these; the code column shows the decided behaviour.
 
-## P-202 clarifications (questions for you; fourteenth session; details and options in the brief §8.1)
+## P-202 clarifications: DECIDED by P-204 (4) (2026-12-19, `main` commit 3b9dfaf; draft, not in force)
 
-| Id | Question | Options | Recommendation | Code today |
-|---|---|---|---|---|
-| P202-Q1 (G-29) | Does the futility rule bind preparation runs? | a) scored lists only; b) preparation lists too | a (S3b / pilot must measure stage R before the freeze; each preparation run has its own approval row) | a: `g6_exec.FUTILITY_MODES` = scored only |
-| P202-Q2 (G-24 (iii) + G-30) | A re-run folder failing its own integrity check voids the run and no second re-run is allowed: an operator slip is unrecoverable | a) as today; b) one declared technical re-attempt for a closed list of procedural causes when no record / array mismatch was found (any genuine mismatch still INVALID); c) RERUN_REQUIRED, no re-attempt | b, fixed before the freeze | a |
-| P202-Q3 (G-26) | P-202 chose "c"; the code also keeps INVALID for a real cubie / facelet disagreement ("b + c") | a) keep INVALID for a path disagreement (a code fault); b) solve FAIL only for it too | a (no physical event can cause it; voiding cannot depend on an outcome) | `STATE_DISCONTINUITY` → solve FAIL + flag; `PATHS_DISAGREE` → solve FAIL + run INVALID |
+Asked in the fourteenth session (brief §8.1); the user approved every recommendation ("all approved"). Applied in the
+sixteenth session (README §27). Labels: `FACT` for the code column.
+
+| Id | Question | Decided (P-204 (4)) | Code now |
+|---|---|---|---|
+| P202-Q1 (G-29) | Does the futility rule bind preparation runs? | (a) **scored lists only**: preparation runs may measure stage R | unchanged: `g6_exec.FUTILITY_MODES` = scored only; a test starts a preparation stage-R list without a stage-S pass and refuses the same list as scored |
+| P202-Q2 (G-24 (iii) + G-30) | A re-run folder failing its own check was unrecoverable | (b) **one declared re-attempt** of the R10 re-run, only for the pre-listed procedural causes `stray_or_partial_file`, `wrong_launch_argument`, `host_interruption_before_first_record` (`g6_rerun.RERUN_REATTEMPT_CAUSES`), only if no record or array of the first re-run differed; declared in the attempt registry before it starts; reported in every verdict; a second re-attempt refused; a real difference still INVALID | `g6_rerun.run_reattempt`, `g6_rerun.reattempt_problems`, `g6_integrity.REATTEMPT_KIND`, `REATTEMPT_MAX = 1`; 12 tests |
+| P202-Q3 (G-26) | Keep INVALID for a real cubie / facelet disagreement? | (c) **keep INVALID** (a code fault, not a physical event) | unchanged: `PATHS_DISAGREE_RULE = "invalid_run"`; `STATE_DISCONTINUITY` → solve FAIL + flag |
 
 ## A. Before the S1 compile (earliest: after P-201's queue; one MuJoCo job at a time)
 
@@ -62,11 +65,11 @@ rows below say **DECIDED** for these; the code column shows the decided behaviou
 | G-18 | Storage of arrays | a) outside git + SHA-256 ledger; b) commit all / LFS | a + off-machine copy | `rubiknetic.g6.ledger` |
 | G-22 | Second verdict | a) primary only; b) combined with the re-scorer | b (code-independent, not author-independent) | `g6_combined` built |
 | G-23 | `MAX_STARTS` | 6 as G4 / other | 6 | `MAX_STARTS = 6` |
-| G-24 | R10 re-run subset | (i) rule; (ii) k; (iii) severity; (iv) no-record case | **(iii) DECIDED (P-202): INVALID**; open: fixed rule; 1 per stage; next-ranked trial | `RERUN_K_PER_STAGE = 1`, `RERUN_MISMATCH_RULE = "invalid_run"`, `NO_RECORD_RERUN_RULE = "rerun_required"` |
-| G-26 | `PATHS_DISAGREE` severity | a) solve FAIL; b) run INVALID; c) geometric case follows G-28 | **DECIDED (P-202): c** (b kept for a cubie / facelet disagreement) | `PATHS_DISAGREE_RULE = "invalid_run"`; geometric case = status `STATE_DISCONTINUITY` |
+| G-24 | R10 re-run subset | (i) rule; (ii) k; (iii) severity; (iv) no-record case | **(iii) DECIDED (P-202): INVALID**; with G-30: one declared re-attempt for pre-listed procedural causes only (**P-204 (4)(b)**); open: fixed rule; 1 per stage; next-ranked trial | `RERUN_K_PER_STAGE = 1`, `RERUN_MISMATCH_RULE = "invalid_run"`, `NO_RECORD_RERUN_RULE = "rerun_required"`, `g6_rerun.RERUN_REATTEMPT_CAUSES` |
+| G-26 | `PATHS_DISAGREE` severity | a) solve FAIL; b) run INVALID; c) geometric case follows G-28 | **DECIDED (P-202): c** (b kept for a cubie / facelet disagreement: confirmed **P-204 (4)(c)**) | `PATHS_DISAGREE_RULE = "invalid_run"`; geometric case = status `STATE_DISCONTINUITY` |
 | G-27 | Begun trials without a record | a) failures in k/N; b) exclude | a | `NO_RECORD_RULE = "count_as_failure"`, `NEVER_STARTED_AT_END_RULE = "count_as_failure"` |
-| G-29 | Futility rule for stage R | a) none; b) R only if S has ≥ m passes; c) size N_R from expected k | **DECIDED (P-202): b, m = 1** | `FUTILITY_MIN_STAGE_S_PASSES = 1`; `g6_exec.futility_problems` refuses a scored stage-R start |
-| G-30 | Repeat attempts over one list | a) as G4 P-188 D-6 a; b) repeats of smoke lists allowed; c) one technical re-attempt | **DECIDED (P-202): a** | `REPEAT_ATTEMPT_RULE = "invalid_repeat"`, `SCORED_REPEAT_START_RULE = "refuse"` (unchanged) |
+| G-29 | Futility rule for stage R | a) none; b) R only if S has ≥ m passes; c) size N_R from expected k | **DECIDED (P-202): b, m = 1**; scored lists only (**P-204 (4)(a)**) | `FUTILITY_MIN_STAGE_S_PASSES = 1`; `g6_exec.futility_problems` refuses a scored stage-R start; preparation lists not bound |
+| G-30 | Repeat attempts over one list | a) as G4 P-188 D-6 a; b) repeats of smoke lists allowed; c) one technical re-attempt | **DECIDED (P-202): a**; exception: one declared R10 re-attempt (**P-204 (4)(b)**, see above) | `REPEAT_ATTEMPT_RULE = "invalid_repeat"`, `SCORED_REPEAT_START_RULE = "refuse"`; `g6_integrity.REATTEMPT_KIND` line accepted only by the R10 comparison |
 
 ## D. Later / at report time (only when evidence arrives)
 

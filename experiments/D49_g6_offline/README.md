@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19-26 | §26 fourteenth session: G6 under both G4 reason mappings (P-202 (2); `g4_reason_mode.py`, `test_d49_g4_reason_mapping.py`, `g4_reason_mapping_copy_check.sh`), P-202 clarifications; §25 thirteenth session: the user's decisions P-202 applied (`test_d49_futility.py`); §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
+| 19-27 | §27 sixteenth session: the user's decisions P-204 (4) applied (G-29 scored lists only; one declared R10 re-attempt for pre-listed procedural causes; G-26 path disagreement stays INVALID); §26 fourteenth session: G6 under both G4 reason mappings (P-202 (2); `g4_reason_mode.py`, `test_d49_g4_reason_mapping.py`, `g4_reason_mapping_copy_check.sh`), P-202 clarifications; §25 thirteenth session: the user's decisions P-202 applied (`test_d49_futility.py`); §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -1119,3 +1119,37 @@ P202-Q1 G-29 binds scored lists only (recommend: confirm). P202-Q2 a re-run fold
 voids the run and G-30 forbids a second re-run (recommend: option b, one declared technical re-attempt for a closed
 list of procedural causes when no record / array mismatch was found). P202-Q3 G-26 code = "c for the geometric case +
 INVALID for a real cubie / facelet disagreement" (recommend: keep).
+
+All three were decided by P-204 (4) on 2026-12-19 as recommended (§27).
+
+## 27. Sixteenth session, 2026-12-19 (the user's decisions P-204 (4) applied; UNSCORED; DRAFT)
+
+`FACT`: `DECISION_LOG.md` row P-204 on `main` (commit 3b9dfaf), approved 2026-12-19 ("all approved"), item (4): the
+three P-202 clarifications of §26.2 / brief §8.1, decided as recommended, for the pre-registration draft (not in force).
+No MuJoCo simulation, compile or rendering; fake executor only; no frozen path touched.
+
+- (a) G-29 binds **scored lists only**. Code unchanged (`g6_exec.FUTILITY_MODES`); the comment now says DECIDED. New
+  test `test_p204_a_preparation_list_is_not_blocked_and_a_scored_list_is` (`test_d49_futility.py`): a preparation
+  stage-R list starts through the runner without a stage-S verdict; the same list as scored is refused under G-29.
+- (b) **One declared re-attempt of an R10 re-run** (G-24 with G-30). Code: `g6_rerun.RERUN_REATTEMPT_CAUSES` (three
+  pre-listed procedural causes, `stray_or_partial_file`, `wrong_launch_argument`, `host_interruption_before_first_record`,
+  each matched by fixed patterns on the problem text), `g6_rerun.reattempt_problems` (allowed only if the first re-run
+  failed its own folder integrity check or the manifest comparison, every problem matches a listed cause, the declared
+  causes are exactly those found, no record or array differed, no selected trial lacked a record, and every decodable
+  leftover of a cut write equals the original), `g6_rerun.run_reattempt` (refuses, or declares a hash-chained
+  `g6_integrity.REATTEMPT_KIND` line before `g6_exec.execute` starts the re-attempt with it; a second re-attempt is
+  refused), `g6_rerun.compare_runs` (the registry picks the folders; both attempts reported in `reattempt`; a
+  disallowed, second or undeclared re-attempt is a mismatch, so INVALID), `g6_integrity.attempt_report`
+  (`reattempt_ok`, set only by the R10 comparison; elsewhere a re-attempt line is a repeat attempt), combined verdict
+  fields `rerun_reattempt` / `rerun_reattempt_statement`. `INFERENCE`: a launch with another trials file, subset or mode
+  is declared over another registered list, so it is outside `wrong_launch_argument` (refused: the subset list then
+  has no first attempt). 12 new tests in `test_d49_rerun.py`, written first: each allowed cause (re-attempt declared,
+  REPORTED, both scorers agree, same result whichever declared folder is given), disallowed cause names and problems,
+  interruption cause in a folder where a trial began, nothing to re-attempt, a differing record (refused, and INVALID
+  when forced past the refusal), a differing decodable leftover, an undeclared re-attempt (INVALID; an undeclared line
+  cannot start), a second re-attempt (refused; a hand-declared third line INVALID), a re-attempt line outside R10.
+- (c) G-26: a cubie / facelet path disagreement **keeps the run INVALID**. Code unchanged (`PATHS_DISAGREE_RULE`);
+  its comment now says DECIDED. New test `test_p204_c_paths_disagree_stays_run_invalid_decided`.
+
+Documents: brief §2 rows, §7.2, §8 table, §8.1 (each question DECIDED); sheet; draft v1 D-6..D-8, §4, §7.6, §9.1, §9.2;
+one-pager; STATUS. Line citations into `g6_integrity.py` and `g6_exec.py` re-pinned (code above them grew).

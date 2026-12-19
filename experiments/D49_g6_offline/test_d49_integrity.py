@@ -297,6 +297,24 @@ def test_paths_disagree_makes_the_run_invalid(run, monkeypatch):
     assert_invalid(check(run), "PATHS_DISAGREE")
 
 
+def test_p204_c_paths_disagree_stays_run_invalid_decided(run, monkeypatch):
+    """P-204 (4)(c), 2026-12-19: a disagreement between the scorer's own colour paths (cubie vs facelets) keeps making
+    the run INVALID (a code fault, not a physical event); no k/N is reported. The constant says it is decided."""
+    assert GI.PATHS_DISAGREE_RULE == "invalid_run" and GI.PATHS_DISAGREE_RULE in GI.PATHS_DISAGREE_RULES
+    src = (RO.HERE / "g6_integrity.py").read_text(encoding="utf-8")
+    assert any(line.startswith('PATHS_DISAGREE_RULE = "invalid_run"') and "P-204 (4)(c) DECIDED" in line
+               for line in src.splitlines())
+    real = GI.V.colour_block
+
+    def fake(rec, trial=None):
+        out = real(rec, trial)
+        return {**out, "status": "PATHS_DISAGREE"} if rec.get("trial_id") == run[1]["trials"][0]["tid"] else out
+    monkeypatch.setattr(GI.V, "colour_block", fake)
+    v = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git)
+    assert v["integrity_status"] == "INVALID" and v["aggregate"]["status"] == "INVALID"
+    assert "solve_success" not in v["aggregate"]
+
+
 def test_rerun_required_when_checks_do_not_reproduce(run, monkeypatch):
     calls = []
     real = GI.integrity

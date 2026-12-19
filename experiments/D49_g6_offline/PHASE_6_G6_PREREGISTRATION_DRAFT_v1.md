@@ -28,9 +28,9 @@ single decision list; G-32 / G-33 added in the eleventh session); `REVIEW_DRAFT_
 | # | Change | Where | Source (`FACT` unless labelled) |
 |---|---|---|---|
 | 1 | Every decision is a G-id placeholder ⟦G-n⟧; PH-1..PH-26 mapped once (§9.2); review-added G-25..G-28 now have placeholders (v0 had none, v0:431) | all, §9.2 | brief §6 id map |
-| 2 | **Run integrity:** the run-level INVALID that v0 promised (v0:297-304) is now computed: `g6_integrity.integrity` (`g6_integrity.py:432`), run twice by `check_reproduced` (`:620`) → RERUN_REQUIRED on disagreement; G4 `integrity.py` reused read-only (review R1, R8) | §5.4, §7.4 | README §19.1 (line 622) |
+| 2 | **Run integrity:** the run-level INVALID that v0 promised (v0:297-304) is now computed: `g6_integrity.integrity` (`g6_integrity.py:517`), run twice by `check_reproduced` (`:707`) → RERUN_REQUIRED on disagreement; G4 `integrity.py` reused read-only (review R1, R8) | §5.4, §7.4 | README §19.1 (line 622) |
 | 3 | **Denominator:** BEGUN.txt per attempt; a begun trial without a record is a failed solve in N (`NO_RECORD_RULE`, `g6_verdict.py:393`); never-started trials count once the run has ended (`NEVER_STARTED_AT_END_RULE`, `:395`); `aggregate` is INVALID unless the trial lists cover the registered list exactly once (C-1, `g6_verdict.py:431-451`) | §5.4, §6.2 | review R2; README §19.2 (line 651), §20.1 |
-| 4 | **Record binding:** each record's runner metadata, tour seed / hold / fault / ops / plan path and `g6` block bound to its manifest trial (`binding_problems`, `g6_integrity.py:336`), including every registered scramble field (RS-1, `:351-354`) | §7.1 | review R3; README §19.3 (line 661), §20.1 |
+| 4 | **Record binding:** each record's runner metadata, tour seed / hold / fault / ops / plan path and `g6` block bound to its manifest trial (`binding_problems`, `g6_integrity.py:421`), including every registered scramble field (RS-1, `:436-439`) | §7.1 | review R3; README §19.3 (line 661), §20.1 |
 | 5 | **Skipped draws:** the r + 1 rule checked against hashed evidence (`g6_draws.skipped_draw_problems`, `g6_draws.py:149`); reasons `g6_draws.py:44`; `MAX_R = 5` (`:47`), `SKIP_STOP_FRACTION = 0.05` (`:48`); runner refuses, verdict invalidates | §3.3 | review R4; README §19.4 (line 669) |
 | 6 | **Independent re-scorer:** `g6_rescore.py` (stdlib + numpy only) + `g6_combined.py`; any disagreement → RERUN_REQUIRED. v0's proposal "not required" (v0:456) becomes ⟦G-22: b, the combined verdict⟧ | §7.5 | README §20.1 (line 729) |
 | 7 | **G6 failure reasons:** rule table M0-M8 (`g6_reasons.py:34-67`), G4 table as secondary; D10 replay derived = expectations committed first (`4cb22ed`) | §5.3 | README §20.2 (line 770) |
@@ -66,6 +66,15 @@ finding in its §5).** Still DRAFT v1, not in force.
 | D-3 | **Repeat attempts:** every run attempt over a registered list is declared and reported, never best-of; the attempt registry already did exactly this (G4 P-188 D-6 a); constants now final | §5.4 | ⟦G-30 DECIDED (P-202): a⟧ |
 | D-4 | **Futility rule:** stage R runs only if stage S has at least one PASS; the runner refuses a scored stage-R start without a REPORTED stage-S combined verdict showing ≥ 1 PASS (`g6_exec.futility_problems`); an abandoned stage R is reported with every registered trial a never-started failure (`g6_exec.futility_abandonment`) | §4 | ⟦G-29 DECIDED (P-202): b, m = 1⟧ |
 | D-5 | **R10 severity:** a non-identical reproducibility re-run makes the run INVALID (`RERUN_MISMATCH_RULE = "invalid_run"`, as G4 P-188 X-2 b). Sub-items (i) subset rule, (ii) k and (iv) no-record case stay open with their code placeholders; a no-record case stays RERUN_REQUIRED, never INVALID | §1.1 H8, §5.4, §7.6 | ⟦G-24 (iii) DECIDED (P-202): INVALID⟧ |
+
+**Revisions after the user's decisions P-204 (4) (sixteenth session, 2026-12-19; `FACT`: P-204 on `main`, commit
+3b9dfaf, "all approved").** Still DRAFT v1, not in force; the G6 gate stays NOT STARTED.
+
+| # | Change | Where | Decision |
+|---|---|---|---|
+| D-6 | **Futility scope:** the G-29 rule binds scored lists only; preparation runs may measure stage R without a stage-S pass (`FUTILITY_MODES = ("scored",)`, unchanged) | §4 | ⟦G-29 scope DECIDED (P-204 (4)(a)): scored lists only⟧ |
+| D-7 | **One declared R10 re-attempt:** if the first R10 re-run failed only for pre-listed procedural causes (`g6_rerun.RERUN_REATTEMPT_CAUSES`: `stray_or_partial_file`, `wrong_launch_argument`, `host_interruption_before_first_record`) and no record or array of it differed from the original, one re-attempt into a fresh folder is allowed, declared in the attempt registry before it starts, reported in every verdict; a second re-attempt is refused (`REATTEMPT_MAX = 1`); a real difference still makes the run INVALID | §5.4, §7.6 | ⟦G-24 + G-30 DECIDED (P-204 (4)(b))⟧ |
+| D-8 | **Path disagreement:** a disagreement between the scorer's own cubie and facelet paths keeps making the run INVALID (a code fault, not a physical event; `PATHS_DISAGREE_RULE = "invalid_run"`, unchanged) | §3.5, §5.4 | ⟦G-26 confirmed (P-204 (4)(c))⟧ |
 
 ## 0. Disclosure (read first)
 
@@ -262,8 +271,9 @@ is complete, whatever its k" (review R11, superseded); otherwise R is a stated a
 count as never-started failures under G-27, so the rule cannot raise any rate. `FACT` (code, fake runs only): the
 runner refuses a scored stage-R start unless it is given the stage-S combined verdict, REPORTED (complete, both
 scorers agree), stage S only, attempt 1 over a pinned registered list, with ≥ 1 PASS (`g6_exec.futility_problems`;
-`test_d49_futility.py`); `g6_exec.futility_abandonment` gives the abandoned stage R's k/N. Scope (`PROPOSAL`): the rule
-governs the registered (scored) blocks; preparation (smoke) lists are outside it. One trial per spawned process.
+`test_d49_futility.py`); `g6_exec.futility_abandonment` gives the abandoned stage R's k/N. Scope (⟦G-29 scope DECIDED
+(P-204 (4)(a)): scored lists only⟧, D-6): the rule governs the registered (scored) blocks; preparation (smoke) lists are
+outside it, so preparation runs may measure stage R. One trial per spawned process.
 
 ## 5. Criteria (stated before any registered data; implemented as drafts)
 
@@ -295,7 +305,7 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
 
 ### 5.4 Verdict
 
-- **INVALID** (`FACT`, `g6_integrity.py:432`, causes listed in its docstring): any mapped G4 §5.6 cause; manifest
+- **INVALID** (`FACT`, `g6_integrity.py:517`, causes listed in its docstring): any mapped G4 §5.6 cause; manifest
   gate / mode, trial list, config, skipped draws or compile summaries differing from the registered list; D49 code
   differing from the manifest; artifact, plan or plan-spec SHA-256 mismatch; a record not bound to its manifest trial
   (§7.1); a stored `pass` key (`STORED_PASS_RULE`, `g6_integrity.py:113`); a broken skipped-draw rule; a broken
@@ -309,7 +319,7 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
   scored and **flagged for review** (`state_discontinuities.flag_for_review`, combined `flagged_for_review`; both
   scorers must list the same trials). The flag starts a root-cause analysis and never changes the verdict (review
   IR-4; probe IR-4 is now an ordinary passing test).
-- **RERUN_REQUIRED:** the integrity checks do not reproduce (`check_reproduced`, `g6_integrity.py:620`); the primary
+- **RERUN_REQUIRED:** the integrity checks do not reproduce (`check_reproduced`, `g6_integrity.py:707`); the primary
   verdict and the independent re-scorer disagree on any compared field (§7.5); a selected R10 trial without a record
   (never INVALID, stated; ⟦G-24 (iv)⟧ open, review IR-10).
 - **Denominator (C-1, ⟦G-27: a⟧):** N = every registered trial that began, plus — once the run has ended (last of
@@ -361,7 +371,7 @@ target (`docs/VALIDATION_PLAN.md:100`)⟧.
 
 `g6_exec.py` calls the G4 runner's file primitives and resume helpers unchanged; MANIFEST (gate G6, code hashes §2.1,
 seed-guard record, per-trial estimates), STARTS hash chain, BEGUN.txt per attempt (hash-chained), LEDGER (record and
-array SHA-256). Record = executor record + runner metadata + `g6` block. **Binding** (`g6_integrity.py:336`): runner
+array SHA-256). Record = executor record + runner metadata + `g6` block. **Binding** (`g6_integrity.py:421`): runner
 metadata, the tour's own seed and hold (required, stricter than G4), fault (must be None), ops = the hashed plan's ops,
 plan path, and the `g6` block (`G6_BLOCK_BOUND`, `g6_integrity.py:104`, plus every registered scramble field, RS-1)
 must equal the manifest trial; otherwise INVALID.
@@ -414,7 +424,21 @@ hashes (README §20.1).
   mismatch makes the combined verdict INVALID and says so (`rerun_statement`), as the G4 precedent (P-188 X-2 b,
   `docs/DECISION_LOG.md:267`: "a non-identical result is INVALID"). `INFERENCE`: a re-run folder that fails its own
   integrity check (e.g. a stray file) is also listed as a mismatch and therefore also voids the run; with G-30 a
-  second R10 re-run is a repeat attempt, so such an operator error cannot be repaired by re-running.
+  second R10 re-run is a repeat attempt, so such an operator error cannot be repaired by re-running, except by the one
+  declared re-attempt below.
+- **One declared re-attempt** (⟦G-24 + G-30 DECIDED (P-204 (4)(b))⟧; `g6_rerun.run_reattempt`,
+  `g6_rerun.reattempt_problems`): allowed only if the first re-run failed its own folder integrity check or the
+  manifest comparison, every such problem matches one of the pre-listed procedural causes of
+  `g6_rerun.RERUN_REATTEMPT_CAUSES` (`stray_or_partial_file`: a foreign file or directory, an unlogged `_interrupted/`
+  file, a temporary or orphaned file of a cut write, any decodable one compared with the original first;
+  `wrong_launch_argument`: other D49 code SHA-256s or compared environment keys in the manifest;
+  `host_interruption_before_first_record`: no or unparsable manifest / STARTS line or no attempt id, in a folder where
+  no trial began), the declared causes are exactly those found, and no record or array of the first re-run differed
+  and no selected trial lacked a record. It is declared in the hash-chained attempt registry before it starts
+  (`g6_integrity.REATTEMPT_KIND`, attempt 2 of 2 over the subset list, naming attempt 1); the registry, not the
+  operator, decides which folders are compared; both attempts are reported (`reattempt` in the comparison,
+  `rerun_reattempt` / `rerun_reattempt_statement` in the combined verdict); a re-attempt that was not allowed, a second
+  re-attempt (`REATTEMPT_MAX = 1`) or an undeclared second re-run makes the run INVALID.
 - **Evidence for "no tolerance"** (`FACT`, read-only): G4 clean-path prefixes bit-identical under `cmp_prefix.py`
   (`experiments/D46_c2c_check/README.md:8`: trace 1 + signals 407 arrays, 0 diffs vs two references;
   `experiments/D28_g4_planner/README.md:83`, `:186`, `:314-331`; procedure `experiments/D42_carry_fixes/README.md:44-62`).
@@ -443,7 +467,7 @@ The G4 values in force at sign-off, unchanged, except the retry budget (§2.2 C7
 
 ## 9. Decisions
 
-### 9.1 Decided — G6 design rules G-24 (iii), G-26 (c), G-28 (c), G-29 (b, m = 1), G-30 (a), G-31 (b) by P-202 (`main` commit 085334c, 2026-12-19; for this draft, not in force until the freeze). The G6 gate stays NOT STARTED (`docs/DECISION_LOG.md:292` on this branch, `main` line 293). G4 decisions P-183..P-200 apply to the executor.
+### 9.1 Decided — G6 design rules G-24 (iii), G-26 (c), G-28 (c), G-29 (b, m = 1), G-30 (a), G-31 (b) by P-202 (`main` commit 085334c, 2026-12-19; for this draft, not in force until the freeze); their clarifications by P-204 (4) (`main` commit 3b9dfaf, 2026-12-19): G-29 scored lists only, one declared R10 re-attempt for pre-listed procedural causes (G-24 with G-30), G-26 path disagreement stays INVALID (D-6..D-8). The G6 gate stays NOT STARTED (`docs/DECISION_LOG.md:292` on this branch, `main` line 293). G4 decisions P-183..P-200 apply to the executor.
 
 ### 9.2 Open decisions, and those decided by P-202 (brief ids; v0 PH map; code behaviour today)
 
@@ -472,13 +496,13 @@ The G4 values in force at sign-off, unchanged, except the retry budget (§2.2 C7
 | G-21 | RL placement | PH-23 | out of G6 v1 | — |
 | G-22 | second verdict | PH-22 | **b** (was "not required" in v0) | `g6_combined.py` |
 | G-23 | `MAX_STARTS` | PH-25 | 6 | `g6_integrity.py:96` |
-| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; open: (i) fixed rule; (ii) 1 per stage; (iv) next trial in the stage's ranking | `g6_rerun.py:82-92` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED) |
+| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; one declared re-attempt for pre-listed procedural causes (**P-204 (4)(b)**, D-7); open: (i) fixed rule; (ii) 1 per stage; (iv) next trial in the stage's ranking | `g6_rerun.py:82-92` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED) |
 | G-25 | S1 pass line | — | a, all 10 | `g6_compile.py:94` |
-| G-26 | `PATHS_DISAGREE` severity | — | **DECIDED (P-202): c** (geometric case = `STATE_DISCONTINUITY`, follows G-28); a cubie / facelet disagreement stays run INVALID | `g6_integrity.py:109`, `recolour.recolour_record` |
+| G-26 | `PATHS_DISAGREE` severity | — | **DECIDED (P-202): c** (geometric case = `STATE_DISCONTINUITY`, follows G-28); a cubie / facelet disagreement stays run INVALID (confirmed **P-204 (4)(c)**, D-8) | `g6_integrity.py:109`, `recolour.recolour_record` |
 | G-27 | no-record trials in N | — | a, count as failure | `g6_verdict.py:393-395` |
 | G-28 | cube-state discontinuity severity | — | **DECIDED (P-202): c**, solve FAIL + run flagged for review | `g6_integrity.py:111` (`"fail_solve_and_flag"`) |
-| G-29 | stage-R futility rule | — | **DECIDED (P-202): b, m = 1**, R only if S gives ≥ 1 PASS | `g6_exec.futility_problems` (scored stage-R start refused otherwise) |
-| G-30 | repeat attempts, list pin, attempt registry | — | **DECIDED (P-202): a**, as G4 P-188 D-6 a | `g6_integrity.py:128` `REPEAT_ATTEMPT_RULE` |
+| G-29 | stage-R futility rule | — | **DECIDED (P-202): b, m = 1**, R only if S gives ≥ 1 PASS; scored lists only (**P-204 (4)(a)**, D-6) | `g6_exec.futility_problems` (scored stage-R start refused otherwise) |
+| G-30 | repeat attempts, list pin, attempt registry | — | **DECIDED (P-202): a**, as G4 P-188 D-6 a; exception: the one declared R10 re-attempt (P-204 (4)(b), D-7) | `g6_integrity.py:128` `REPEAT_ATTEMPT_RULE` |
 | G-31 | G6 gate text vs recoloured design | — | **DECIDED (P-202): b**, state "not met as written"; amend only if the user later asks | `REPORT_WORDING["gate_status"]` in every verdict |
 | G-32 | per-solve wall cap inside a tour (`REAL_EXECUTOR_INTEGRATION.md` PFD-3) | — | a, flag only, for the first preparation runs; b / c decided before the freeze from S3 wall times | flag only: `over_per_solve_wall_cap` (`g6_exec.py:342`) |
 | G-33 | pin the G4 freeze for G6 runs (PFD-6; part of the freeze slot) | — | a, record the freeze commit and refuse a start unless the G4 FROZEN_PATHS equal it | dirty-tree check only (`g6_exec.py:17`) |
@@ -525,8 +549,8 @@ attribution, the skipped-draw rule or hashes (§7.5).
 draft): `g6_exec.py:91` G6_FROZEN; `g6_exec.py:92` REAL_EXECUTION_ENABLED; `g6_exec.py:97` RETRY_MAX_TOUR_IN_FORCE;
 `g6_exec.py:105` RUN_STOP_REASONS; `g6_exec.py:106` UNRESOLVED_R10; `g6_integrity.py:96` MAX_STARTS;
 `g6_integrity.py:99` CODE_FILES; `g6_integrity.py:104` G6_BLOCK_BOUND; `g6_integrity.py:109` PATHS_DISAGREE_RULE;
-`g6_integrity.py:111` H3_DISCONTINUITY_RULE; `g6_integrity.py:113` STORED_PASS_RULE; `g6_integrity.py:336`
-binding_problems; `g6_integrity.py:432` def integrity; `g6_integrity.py:620` check_reproduced; `g6_verdict.py:184`
+`g6_integrity.py:111` H3_DISCONTINUITY_RULE; `g6_integrity.py:113` STORED_PASS_RULE; `g6_integrity.py:421`
+binding_problems; `g6_integrity.py:517` def integrity; `g6_integrity.py:707` check_reproduced; `g6_verdict.py:184`
 hidden_reset; `g6_verdict.py:393` NO_RECORD_RULE; `g6_verdict.py:395` NEVER_STARTED_AT_END_RULE; `g6_verdict.py:431`
 C-1; `g6_draws.py:44` SKIP_REASONS; `g6_draws.py:47` MAX_R; `g6_draws.py:48` SKIP_STOP_FRACTION; `g6_draws.py:149`
 skipped_draw_problems; `g6_compile.py:94` S1_PASS_RULE; `g6_runner.py:63` MEM_FLOOR_GB; `g6_rescore.py:89`

@@ -42,13 +42,13 @@ g6_exec.execute (parent) ──spawn──> g6_exec.run_job (worker) ──> Seq
 
 Rules:
 
-1. **Frozen files are called, never changed.** `SeqTourG6Executor` (g6_exec.py 694-746) imports `seq_tour` exactly
+1. **Frozen files are called, never changed.** `SeqTourG6Executor` (g6_exec.py 701-753) imports `seq_tour` exactly
    as G4's adapter does and calls only its public P-185 interface: `reset_phase`, `simulation_started`,
    `scored_tour`, `RETRY_MAX_TOUR` (read), `TR.MagnetSystem.uninstall` (teardown) and `TA.H.M4.table_path`
    (artifacts). It does not monkey-patch, subclass or set module globals. The only process-level input besides the
    arguments is the environment marker `E9_SCORED_G4_RESULTS`. `execute` sets it to the G6 results folder
-   (g6_exec.py 506-509) for its own process tree. `seq_tour` reads it only when `scored_seeds` is passed, which
-   happens under `seed_guard = "runner_seeds"` only (g6_exec.py 452). The G4 runner's own helpers (file primitives,
+   (g6_exec.py 513-516) for its own process tree. `seq_tour` reads it only when `scored_seeds` is passed, which
+   happens under `seed_guard = "runner_seeds"` only (g6_exec.py 459). The G4 runner's own helpers (file primitives,
    resume, memory wait, `exception_record`) are loaded read-only from source by `d49_readonly.g4_runner()`. Nothing
    is written next to a frozen file. A test checks that the call uses the frozen signature's keywords and that the
    G4 metadata names are unchanged (`test_real_adapter_calls_the_frozen_entry_point_with_its_signature`, static

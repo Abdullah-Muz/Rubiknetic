@@ -354,7 +354,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
             tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None,
-            stage_s_verdict: dict | None = None) -> int:
+            stage_s_verdict: dict | None = None, reattempt: dict | None = None) -> int:
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
     Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
@@ -362,7 +362,9 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     start over a list that already has a declared attempt is refused (G-30).
     Decision G-29 (P-202): a scored stage-R list starts (and resumes) only with ``stage_s_verdict``, the combined
     verdict of its stage S showing at least one pass (``futility_problems``); otherwise the start is refused.
-    Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
+    P-204 (4)(b): ``reattempt`` = the R10 re-attempt line already declared by ``g6_rerun.run_reattempt``; the first start
+    then uses its attempt id instead of declaring a new attempt (refused unless it is in the registry, for this folder
+    and list, as attempt 2 of 2). Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
     out = Path(out)
     job = job or run_job
     cfg = doc["config"]
@@ -421,14 +423,19 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         reg_sha = GI.registered_list_sha256(doc)
         rprobs: list[str] = []
         lines = GI.read_registry(reg_path, rprobs)
-        rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
+        if reattempt is not None:                     # P-204 (4)(b): declared before this start, never here
+            rprobs += GI.reattempt_start_problems(lines, reattempt, reg_sha, out)
+        else:
+            rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
         if rprobs:
             raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))
-        att = GI.declare_attempt(reg_path, reg_sha, doc["mode"], out, R4._now())
+        att = reattempt if reattempt is not None else GI.declare_attempt(reg_path, reg_sha, doc["mode"], out, R4._now())
         attempt_id = att["attempt_id"]
-        others = [x for x in lines if x.get("registered_list_sha256") == reg_sha]
+        others = [x for x in lines if x.get("registered_list_sha256") == reg_sha and x is not att and x != att]
         log(f"ATTEMPT {att['seq']} declared in {reg_path}: id {attempt_id}, registered list {reg_sha[:12]}"
-            + (f"; WARNING: {len(others)} earlier attempt(s) over the same list {[x.get('folder') for x in others]}:"
+            + (f"; R10 re-attempt (P-204 (4)(b)) of {att.get('reattempt_of')}, cause(s) {att.get('causes')}; both "
+               "attempts are reported" if reattempt is not None else
+               f"; WARNING: {len(others)} earlier attempt(s) over the same list {[x.get('folder') for x in others]}:"
                " this repeat is INVALID as a result and is reported beside them (G-30)" if others else ""))
         R4.write_manifest(out, body)
         manifest = json.loads(man.read_text())
@@ -748,8 +755,8 @@ class SeqTourG6Executor:  # pragma: no cover  (needs MuJoCo; never run by D49)
 # ------------------------------------------------------------------------------- decision G-29: futility rule (stage R)
 # DECIDED (P-202, 2026-12-19; brief G-29 option b, m = 1): stage R runs only if stage S has at least one PASS; otherwise
 # stage R is a stated abandonment whose registered trials count as never-started failures (G-27), so the rule cannot
-# raise any rate. Stage = draw-rule kind (g6_verdict.STAGE_KEY). Scope (PROPOSAL, stated in the docs): the rule governs
-# the registered (scored) block; preparation (smoke) lists are not stages of it.
+# raise any rate. Stage = draw-rule kind (g6_verdict.STAGE_KEY). Scope DECIDED (P-204 (4)(a), 2026-12-19): the rule
+# governs scored lists only (FUTILITY_MODES); preparation (smoke) lists may measure stage R without a stage-S pass.
 STAGE_S, STAGE_R = "random_moves", "uniform_state"
 FUTILITY_RULE = "stage_r_needs_stage_s_pass"
 FUTILITY_MIN_STAGE_S_PASSES = 1

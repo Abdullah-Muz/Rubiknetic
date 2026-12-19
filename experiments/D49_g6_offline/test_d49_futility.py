@@ -146,3 +146,22 @@ def test_scored_stage_r_refusal_names_the_futility_rule(stage_s_run, tmp_path):
     with pytest.raises(X.Refusal) as e:
         _start(tmp_path / "r", doc2, info, tmp_path / "att.jsonl", executor=F.FakeExecutor(src))
     assert "G-29" in str(e.value) and "G6_FROZEN" in str(e.value)
+
+
+def test_p204_a_preparation_list_is_not_blocked_and_a_scored_list_is(stage_s_run, tmp_path):
+    """P-204 (4)(a), 2026-12-19: the G-29 futility rule applies to scored lists only, so a preparation (smoke) list may
+    measure stage R without any stage-S pass; the same list registered as scored is refused under G-29."""
+    assert X.FUTILITY_MODES == ("scored",)
+    d, doc, src, _v = stage_s_run
+    doc2, info = _as_stage_r(doc, d)
+    assert doc2["mode"] == "smoke" and {t["draw_rule"]["kind"] for t in doc2["trials"]} == {X.STAGE_R}
+    assert X.futility_problems(doc2, None) == []
+    out = tmp_path / "prep_r"
+    assert _start(out, doc2, info, tmp_path / "att_p.jsonl", executor=F.FakeExecutor(src)) == 2   # no stage-S verdict
+    scored = copy.deepcopy(doc2)
+    scored["mode"] = "scored"
+    probs = X.futility_problems(scored, None)
+    assert probs and all("G-29" in p for p in probs) and any("no stage-S combined verdict" in p for p in probs)
+    with pytest.raises(X.Refusal, match="G-29"):
+        _start(tmp_path / "scored_r", scored, info, tmp_path / "att_s2.jsonl", executor=F.FakeExecutor(src))
+    assert not (tmp_path / "scored_r").exists()

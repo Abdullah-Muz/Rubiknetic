@@ -416,3 +416,249 @@ def test_key_order_difference_is_a_mismatch_ir11():
     a = {"turn_logs": {"t1": 1, "t2": 2}}
     b = {"turn_logs": {"t2": 2, "t1": 1}}
     assert any("key order differs" in x for x in RR.leaf_diffs(a, b)) and RR.leaf_diffs(a, json.loads(json.dumps(a))) == []
+
+
+# ------------------------------------------------------------- 6 P-204 (4)(b): one declared re-attempt of an R10 re-run
+P204_CAUSES = ("stray_or_partial_file", "wrong_launch_argument", "host_interruption_before_first_record")
+
+
+class _HostDown(Exception):
+    """Stands for the host stopping the process (a kill between declaring the attempt and writing the manifest)."""
+
+
+@pytest.fixture
+def p204(tmp_path):
+    """A finished two-trial original run (one stage, so the registered subset is one trial) and an R10 registry."""
+    two = {t: SIX[t] for t in ("s28145", "s28147")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    o = tmp_path / "o"
+    assert _run(o, d, doc, F.FakeExecutor(src)) == 2
+    return {"d": d, "doc": doc, "src": src, "o": o, "reg": tmp_path / "r10_attempts.jsonl", "tmp": tmp_path}
+
+
+def _first(c, ex=None, **kw):
+    """The first R10 re-run of the registered subset, declared in the R10 registry."""
+    r1 = c["tmp"] / "r1"
+    RR.run_rerun(c["o"], c["doc"], r1, executor=ex or F.FakeExecutor(c["src"]), base=c["d"], env=kw.pop("env", ENV),
+                 head="abc123", attempt_registry=c["reg"], **_exec_kw(**kw))
+    return r1
+
+
+def _cmb(c, folder):
+    return GC.combined_verdict(c["o"], c["doc"], c["d"], rerun_out=folder, rerun_attempt_registry=c["reg"], **KW)
+
+
+def _reattempt(c, first, folder, causes, ex=None):
+    return RR.run_reattempt(c["o"], c["doc"], first, folder, list(causes), executor=ex or F.FakeExecutor(c["src"]),
+                            base=c["d"], env=ENV, head="abc123", attempt_registry=c["reg"], check_kw=KW, **_exec_kw())
+
+
+def _sub_sha(c):
+    doc2, _info = X.load_g6_trials(RR.subset_document(c["doc"], RR.select_subset(c["doc"])), base=c["d"])
+    return GI.registered_list_sha256(doc2)
+
+
+def _sel_key(c):
+    return tuple(RR.select_subset(c["doc"])["keys"][0])
+
+
+def _stray(c, r1):
+    (r1 / "notes.txt").write_text("operator note left in the re-run folder")
+
+
+def _partial(c, r1):
+    exp, tid = _sel_key(c)
+    (r1 / exp / f".{tid}.json.tmp").write_bytes(b'{"trial_id": "cut')
+
+
+def _make_first(c, cause, monkeypatch):
+    if cause == "stray_or_partial_file":
+        r1 = _first(c)
+        _stray(c, r1)
+        _partial(c, r1)
+    elif cause == "wrong_launch_argument":              # launched in another environment (e.g. the wrong venv)
+        r1 = _first(c, env={**ENV, "numpy": "other"})
+    else:                                               # host stops the first start before the manifest is written
+        def down(out, body):
+            raise _HostDown("host stopped")
+        monkeypatch.setattr(X.R4, "write_manifest", down)
+        with pytest.raises(_HostDown):
+            r1 = _first(c)
+        monkeypatch.undo()
+        r1 = c["tmp"] / "r1"
+    return r1
+
+
+def test_p204_reattempt_constants_are_the_decided_list():
+    assert tuple(RR.RERUN_REATTEMPT_CAUSES) == P204_CAUSES
+    assert RR.REATTEMPT_RULE == "one_declared_reattempt_for_listed_procedural_causes" and GI.REATTEMPT_MAX == 1
+    assert GI.REATTEMPT_KIND == "rerun_reattempt"
+    for what, pats in RR.RERUN_REATTEMPT_CAUSES.values():
+        assert what and pats
+    # nothing that could hide a difference or follow from an outcome is listed
+    for p in ("record ('G6fake', 's1'): ledger SHA-256 differs", "ledger key ('G6fake', 's1') has no record",
+              "record ('G6fake', 's1'): array trace SHA-256 differs from the record",
+              "attempt registry line 2: hash chain broken or unparsable (a line changed, removed or inserted)",
+              "repeat attempt 2 of 2 over registered list abc", "integrity checks did not reproduce",
+              "LEDGER.txt line 3 does not parse", "manifest commit differs",
+              "run attempt abc was declared over registered list 7f3ad38c9c5e, not this list 3b65d393af7c",
+              "manifest trial list differs from the registered list", "re-run trial list != the selected subset"):
+        assert RR.classify_problem(p) is None, p
+
+
+@pytest.mark.parametrize("cause", P204_CAUSES)
+def test_p204_each_allowed_cause_permits_one_declared_reattempt(p204, cause, monkeypatch):
+    c = p204
+    r1 = _make_first(c, cause, monkeypatch)
+    c1 = RR.compare_runs(c["o"], r1, c["doc"], c["d"], attempt_registry=c["reg"], **KW)
+    assert c1["status"] == "NOT_REPRODUCED" and c1["reattempt"] is None
+    assert c1["rerun_integrity"] == (None if cause == "wrong_launch_argument" else "INVALID")
+    assert set(RR.classify_problems(c1)[0]) == {cause} and RR.classify_problems(c1)[1] == [], c1["mismatches"]
+    assert _cmb(c, r1)["combined_status"] == "INVALID"          # before the re-attempt: G-24 (iii) as decided
+    r2 = c["tmp"] / "r2"
+    res = _reattempt(c, r1, r2, [cause])
+    assert res["written"] == 1 and res["reattempt"]["kind"] == GI.REATTEMPT_KIND
+    probs = []
+    lines = GI.read_registry(c["reg"], probs)
+    assert probs == [] and len(lines) == 2                     # hash-chained, declared before the start
+    assert lines[1]["reattempt_of"] == lines[0]["attempt_id"] and lines[1]["causes"] == [cause]
+    assert R4.read_lines(r2 / R4.STARTS)[0]["attempt_id"] == lines[1]["attempt_id"]
+    for given in (r2, r1):                                     # the registry, not the caller, picks the folders
+        v = _cmb(c, given)
+        assert v["combined_status"] == "REPORTED" and v["rerun_status"] == "REPRODUCED", v["rerun"]["mismatches"]
+        assert v["comparison"]["agree"] is True                # both scorers agree
+        ra = v["rerun_reattempt"]
+        assert ra["allowed"] is True and ra["declared"]["causes"] == [cause] and ra["first_status"] == "NOT_REPRODUCED"
+        assert "P-204 (4)(b)" in v["rerun_reattempt_statement"] and str(r1) in v["rerun_reattempt_statement"]
+        assert not any("R10" in u for u in v["unresolved"])
+    v0 = GC.combined_verdict(c["o"], c["doc"], c["d"], **KW)   # the original run's own verdict is unchanged
+    assert v0["rerun_reattempt"] is None and v0["combined_status"] == "REPORTED"
+
+
+def test_p204_disallowed_cause_names_and_problems_are_refused(p204):
+    c = p204
+    r1 = _first(c)
+    _stray(c, r1)
+    with pytest.raises(X.Refusal, match="pre-listed procedural causes"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["operator_judgement"])
+    with pytest.raises(X.Refusal, match="not the cause"):      # declared causes must be exactly those found
+        _reattempt(c, r1, c["tmp"] / "r2", ["wrong_launch_argument"])
+    with pytest.raises(X.Refusal, match="not the cause"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file", "host_interruption_before_first_record"])
+    lp = r1 / R4.LEDGER                                        # a problem outside the list (a damaged ledger)
+    os.chmod(lp, 0o644)
+    with open(lp, "a") as f:
+        f.write("not json\n")
+    with pytest.raises(X.Refusal, match="outside the pre-listed"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
+    assert not (c["tmp"] / "r2").exists() and len(GI.read_registry(c["reg"])) == 1     # nothing declared or written
+
+
+def test_p204_interruption_cause_needs_a_folder_where_no_trial_began(p204):
+    """A folder that lost its manifest AFTER trials ran shows the interruption problem text, but a trial began there:
+    an interruption during or after a trial could follow from that trial, so it is not the listed cause."""
+    c = p204
+    r1 = _first(c)
+    os.chmod(r1 / R4.MANIFEST, 0o644)
+    (r1 / R4.MANIFEST).unlink()
+    c1 = RR.compare_runs(c["o"], r1, c["doc"], c["d"], attempt_registry=c["reg"], **KW)
+    assert set(RR.classify_problems(c1)[0]) == {"host_interruption_before_first_record"}
+    assert RR.trial_activity(r1)
+    with pytest.raises(X.Refusal, match="no trial began"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["host_interruption_before_first_record"])
+
+
+def test_p204_reattempt_refused_when_nothing_failed(p204):
+    c = p204
+    r1 = _first(c)                                             # a clean, REPRODUCED first re-run
+    with pytest.raises(X.Refusal, match="not NOT_REPRODUCED"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
+
+
+def test_p204_differing_record_is_still_invalid(p204):
+    c = p204
+    r1 = _first(c, F.NondeterministicFakeExecutor(c["src"]))
+    _stray(c, r1)
+    with pytest.raises(X.Refusal, match="differed from the original"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
+    # forced past the refusal (declared by hand): the verdict re-checks the first re-run and stays INVALID
+    reg_lines = GI.read_registry(c["reg"])
+    r2 = c["tmp"] / "r2"
+    line = GI.declare_attempt(c["reg"], _sub_sha(c), "smoke", r2, "t", extra={
+        "kind": GI.REATTEMPT_KIND, "reattempt_of": reg_lines[0]["attempt_id"], "causes": ["stray_or_partial_file"],
+        "first_folder": str(r1.resolve())})
+    doc2, info = X.load_g6_trials(RR.subset_document(c["doc"], RR.select_subset(c["doc"])), base=c["d"])
+    X.execute(r2, doc2, info, "abc123+smoke", ENV, "abc123", executor=F.FakeExecutor(c["src"]),
+              attempt_registry=c["reg"], reattempt=line, **_exec_kw())
+    v = _cmb(c, r2)
+    assert v["combined_status"] == "INVALID" and v["rerun_reattempt"]["allowed"] is False
+    assert any("differed from the original" in m for m in v["rerun"]["mismatches"])
+    assert "NOT allowed" in v["rerun_reattempt_statement"]
+
+
+def test_p204_decodable_leftover_that_differs_blocks_the_reattempt(p204):
+    c = p204
+    r1 = _first(c)
+    exp, tid = _sel_key(c)
+    rec = json.loads((c["o"] / exp / f"{tid}.json").read_text())
+    rec["sim_time_s"] = float(np.nextafter(rec["sim_time_s"], np.inf))
+    (r1 / exp / f".{tid}.json.tmp").write_text(json.dumps(rec))
+    with pytest.raises(X.Refusal, match="decodable leftover"):
+        _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
+
+
+def test_p204_undeclared_reattempt_is_invalid(p204):
+    c = p204
+    r1 = _first(c)
+    _stray(c, r1)
+    r2 = c["tmp"] / "r2"
+    RR.run_rerun(c["o"], c["doc"], r2, executor=F.FakeExecutor(c["src"]), base=c["d"], env=ENV, head="abc123",
+                 attempt_registry=c["reg"], **_exec_kw())     # a plain second re-run (smoke: started with a warning)
+    for given in (r2, r1):
+        v = _cmb(c, given)
+        assert v["combined_status"] == "INVALID" and v["rerun_reattempt"] is None
+    assert any("repeat attempt 2 of 2" in m for m in _cmb(c, r2)["rerun"]["mismatches"])
+    # a re-attempt line that is not in the registry cannot start
+    fake = {"kind": GI.REATTEMPT_KIND, "attempt_id": "0" * 32, "registered_list_sha256": _sub_sha(c),
+            "folder": str((c["tmp"] / "r3").resolve())}
+    doc2, info = X.load_g6_trials(RR.subset_document(c["doc"], RR.select_subset(c["doc"])), base=c["d"])
+    with pytest.raises(X.Refusal, match="declared before it starts"):
+        X.execute(c["tmp"] / "r3", doc2, info, "abc123+smoke", ENV, "abc123", executor=F.FakeExecutor(c["src"]),
+                  attempt_registry=c["reg"], reattempt=fake, **_exec_kw())
+
+
+def test_p204_second_reattempt_is_refused_and_invalid(p204):
+    c = p204
+    r1 = _first(c)
+    _stray(c, r1)
+    r2 = c["tmp"] / "r2"
+    _reattempt(c, r1, r2, ["stray_or_partial_file"])
+    (r2 / "notes.txt").write_text("again")
+    for first in (r2, r1):
+        with pytest.raises(X.Refusal, match="second re-attempt is refused"):
+            _reattempt(c, first, c["tmp"] / "r3", ["stray_or_partial_file"])
+    (r2 / "notes.txt").unlink()
+    assert _cmb(c, r2)["combined_status"] == "REPORTED"
+    lines = GI.read_registry(c["reg"])                         # a third line declared by hand
+    GI.declare_attempt(c["reg"], _sub_sha(c), "smoke", c["tmp"] / "r3", "t", extra={
+        "kind": GI.REATTEMPT_KIND, "reattempt_of": lines[0]["attempt_id"], "causes": ["stray_or_partial_file"],
+        "first_folder": str(r1.resolve())})
+    v = _cmb(c, r2)
+    assert v["combined_status"] == "INVALID" and any("second re-attempt is refused" in m
+                                                     for m in v["rerun"]["mismatches"])
+
+
+def test_p204_reattempt_line_is_a_repeat_outside_the_r10_comparison(p204):
+    c = p204
+    r1 = _first(c)
+    _stray(c, r1)
+    r2 = c["tmp"] / "r2"
+    _reattempt(c, r1, r2, ["stray_or_partial_file"])
+    sub = RR.subset_document(c["doc"], RR.select_subset(c["doc"]))
+    plain = GI.check_reproduced(r2, registered=sub, plan_root=c["d"], attempt_registry=c["reg"], **KW)
+    assert plain["status"] == "INVALID" and any("R10 re-attempt" in p and "repeat attempt 2 of 2" in p
+                                                for p in plain["problems"])
+    ok = GI.check_reproduced(r2, registered=sub, plan_root=c["d"], attempt_registry=c["reg"], reattempt_ok=True, **KW)
+    assert ok["status"] is None and ok["run_attempts"]["reattempt"]["causes"] == ["stray_or_partial_file"]
+    assert "R10 re-attempt" in ok["run_attempts"]["statement"]

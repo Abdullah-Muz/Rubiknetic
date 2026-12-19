@@ -1,4 +1,4 @@
-# G6 in one page (for the user; 2026-12-19; DRAFT; your decisions of P-202 applied)
+# G6 in one page (for the user; 2026-12-19; DRAFT; your decisions of P-202 and P-204 (4) applied)
 
 > **This design does NOT meet the G6 gate as written.** Solves that start from a recoloured cube and use
 > simulator-truth state do not satisfy VALIDATION_PLAN G6: nothing observes a scrambled cube (item 2), and the
@@ -34,7 +34,7 @@ with run-integrity checks; a second scorer that shares no code with the first bu
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
-failure-reason mapping you approved for the G4 freeze (P-202 (2)), tested on a patched copy. 431 tests pass (1 opt-in slow test
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), tested on a patched copy. 445 tests pass (1 opt-in slow test
 skipped; 0 review probes xfailed: the last one, IR-4, now passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
 
@@ -67,12 +67,15 @@ random-state solve 6.4 / 9.4 h (D48:78); 30 random-state solves 8.0 / 11.8 machi
 | G-30 | every attempt over a registered list is declared and reported, never best-of | already so (attempt registry) |
 | G-24 (iii) | a re-run that is not bit-identical makes the run INVALID | combined verdict INVALID on a mismatch; a chosen trial without a record stays RERUN_REQUIRED (sub-item (iv) still open) |
 
-**Three clarifications of P-202 I need from you** (brief §8.1; `PROPOSAL`): (1) G-29 binds scored lists only, not
-preparation runs (recommend: yes, code today); (2) under G-24 (iii) and G-30 a slip in the re-run folder (a stray
-file, a wrong commit) voids the whole run with no second re-run (recommend: allow one declared technical re-attempt for
-a fixed list of procedural causes when no record or array differed; a real difference still voids the run); (3) G-26:
-the code fails the solve and flags the run for a geometric discontinuity (your "c") but still voids the run when the
-scorer's own colour paths disagree, a code fault no robot can cause (recommend: keep).
+**Your three clarifications of P-202 (P-204 (4), 2026-12-19), now in the draft and the code** (brief §8.1; draft
+v1 D-6..D-8; `FACT` for the code): (a) G-29 binds scored lists only, so preparation runs may measure stage R (code
+unchanged; a new test runs a preparation stage-R list without a stage-S pass and refuses the same list as scored);
+(b) one declared re-attempt of the reproducibility re-run is allowed, only for three pre-listed procedural causes (a
+stray or partial file in the re-run folder; a re-run launched from another checkout or environment; the host stopping
+the re-run before any trial began) and only if no record or array of the first re-run differed; it is declared in
+the attempt registry before it starts, both attempts appear in every verdict, a second re-attempt is refused and a
+real difference still makes the run INVALID (`g6_rerun.run_reattempt`, 12 tests); (c) a disagreement between the
+scorer's own colour paths still makes the run INVALID (code unchanged, now marked decided).
 
 **The decisions still open that matter most** (brief `G6_DECISION_BRIEF_DRAFT.md`; all of them sorted by when they are needed: `G6_DECISIONS_SHEET.md`; my recommendations, `PROPOSAL`)
 

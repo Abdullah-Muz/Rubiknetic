@@ -9,6 +9,9 @@ R10: a NOT_REPRODUCED re-run with a genuine mismatch makes the combined status I
 "invalid_run"``: G-24 (iii) DECIDED, P-202, 2026-12-19, as the G4 precedent P-188 X-2 b); a no-record case alone makes
 it RERUN_REQUIRED, never INVALID (G-24 (iv) open, stated in ``rerun_statement``); only a REPRODUCED re-run removes the
 R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
+R10 re-attempt (P-204 (4)(b)): the attempt registry, not the caller, decides which re-run folders count; a declared
+re-attempt is reported in ``rerun_reattempt`` / ``rerun_reattempt_statement`` (both attempts), and one that was not
+allowed is a mismatch, so the run is INVALID.
 Review flag (G-28 / G-26 option (c), P-202): a cube-state discontinuity fails its solve and sets ``flagged_for_review``
 (both scorers must list the same trials); the flag starts a root-cause analysis and never changes the status.
 Every combined verdict carries the G-31 statement (``g6_gate_statement``): this design does not meet G6 as written.
@@ -87,6 +90,9 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],          # G-31, P-202
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
             "rerun_statement": rerun_statement,
+            # P-204 (4)(b): the one declared R10 re-attempt, both attempts reported (None: no re-attempt declared)
+            "rerun_reattempt": None if rerun is None else rerun.get("reattempt"),
+            "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
             "unresolved": unresolved, "final": not unresolved}
 
@@ -100,7 +106,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rerun-out", type=Path, default=None, help="R10 re-run folder (g6_rerun.py)")
     a = ap.parse_args(argv)
     v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out)
-    keys = ("label", "combined_status", "comparison", "rerun_status", "unresolved", "final")
+    keys = ("label", "combined_status", "comparison", "rerun_status", "rerun_reattempt_statement", "unresolved",
+            "final")
     print(json.dumps({k: v[k] for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

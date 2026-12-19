@@ -106,7 +106,7 @@ G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan
 
 # ---- user decisions (decided ones say so; open ones keep the STRICTEST option, never a failure counted a success) --
 PATHS_DISAGREE_RULES = ("invalid_run", "fail_solve")
-PATHS_DISAGREE_RULE = "invalid_run"   # G-26: a cubie / facelet disagreement (code fault): solve fails AND run INVALID
+PATHS_DISAGREE_RULE = "invalid_run"   # G-26, P-204 (4)(c) DECIDED: cubie / facelet paths disagree (code fault): INVALID
 H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve", "fail_solve_and_flag")
 H3_DISCONTINUITY_RULE = "fail_solve_and_flag"  # G-28 / G-26 option (c), DECIDED (P-202, 2026-12-19): a discontinuity
 #                       fails that solve and flags the run for review; only positive audit evidence voids a run
@@ -128,6 +128,13 @@ REPEAT_ATTEMPT_RULES = ("invalid_repeat",)
 REPEAT_ATTEMPT_RULE = "invalid_repeat"   # G-30 DECIDED (P-202): a second run folder over the same list is INVALID and
 #                                          is reported beside the first; the first stays the result (no best-of)
 SCORED_REPEAT_START_RULE = "refuse"      # the runner refuses a scored first start over an already-declared list
+# P-204 (4)(b), 2026-12-19 (G-24 with G-30): ONE declared re-attempt of an R10 reproducibility re-run, for the
+# procedural causes listed in g6_rerun.RERUN_REATTEMPT_CAUSES only. Its registry line carries this kind, the attempt id
+# of the first re-run (reattempt_of), the declared causes and the first re-run's folder. It is accepted only where
+# the R10 comparison asks for it (``reattempt_ok``); anywhere else it is a repeat attempt (G-30). A second re-attempt
+# is refused at declaration and makes the comparison INVALID.
+REATTEMPT_KIND = "rerun_reattempt"
+REATTEMPT_MAX = 1
 
 
 def _sha(b: bytes) -> str:
@@ -190,14 +197,15 @@ def attempt_start_problems(lines: list[dict], reg_sha: str, mode: str) -> list[s
     return []
 
 
-def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str) -> dict:
+def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str, extra: dict | None = None) -> dict:
     """Appends one hash-chained line (fsync) declaring a new run attempt; returns it. Called by the runner before the
-    manifest of a first start is written; the attempt id is then logged in STARTS line 1."""
+    manifest of a first start is written; the attempt id is then logged in STARTS line 1. ``extra``: further fields
+    (an R10 re-attempt's kind, reattempt_of, causes, first_folder; P-204 (4)(b))."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = read_registry(path)
     line = {"seq": len(lines) + 1, "attempt_id": uuid.uuid4().hex, "registered_list_sha256": reg_sha, "mode": mode,
-            "folder": str(Path(folder).resolve()), "time": time,
+            "folder": str(Path(folder).resolve()), "time": time, **(extra or {}),
             "prev_attempt_sha256": _sha(path.read_bytes() if path.exists() else b"")}
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(line, sort_keys=True) + "\n")
@@ -207,11 +215,14 @@ def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str
 
 
 def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: list[dict],
-                   registry: Path) -> tuple[list[str], dict]:
+                   registry: Path, reattempt_ok: bool = False) -> tuple[list[str], dict]:
     """(problems, info) for the attempt rules (IR-2). Problems (each makes the run INVALID): no attempt id in STARTS
     line 1; the attempt not declared in the registry, declared twice or over another list; a broken registry chain; a
     repeat attempt (ordinal > 1) over the same registered list (REPEAT_ATTEMPT_RULE). ``info`` lists every declared
-    attempt over this registered list and states them, so a first attempt's verdict names its later attempts too."""
+    attempt over this registered list and states them, so a first attempt's verdict names its later attempts too.
+    ``reattempt_ok`` (P-204 (4)(b); only the R10 comparison sets it): this folder may be the one declared R10
+    re-attempt (REATTEMPT_KIND line, attempt 2 of 2, naming attempt 1); ``reattempt_line_problems`` checks its form;
+    whether its causes were allowed is decided by ``g6_rerun.compare_runs``."""
     probs: list[str] = []
     reg_sha = registered_list_sha256(registered if isinstance(registered, dict) else manifest)
     lines = read_registry(registry, probs)
@@ -233,25 +244,99 @@ def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: l
                      f"{str(mine[0].get('registered_list_sha256'))[:12]}, not this list {reg_sha[:12]}")
     else:
         ordinal = same.index(mine[0]) + 1
-    if ordinal is not None and ordinal > 1 and REPEAT_ATTEMPT_RULE == "invalid_repeat":
+    is_re = ordinal is not None and mine[0].get("kind") == REATTEMPT_KIND
+    if is_re and reattempt_ok:                       # P-204 (4)(b): the one declared R10 re-attempt, form checked here
+        probs += reattempt_line_problems(mine[0], same)
+    elif ordinal is not None and ordinal > 1 and REPEAT_ATTEMPT_RULE == "invalid_repeat":
         probs.append(f"repeat attempt {ordinal} of {len(same)} over registered list {reg_sha[:12]} (earlier: "
                      f"{[x.get('folder') for x in same[:ordinal - 1]]}): a second run over the same list is not a "
-                     "registered result and is reported beside the first (no best-of; G4 P-188 D-6 a mirrored; G-30)")
+                     "registered result and is reported beside the first (no best-of; G4 P-188 D-6 a mirrored; G-30)"
+                     + ("; it is declared as an R10 re-attempt (P-204 (4)(b)), which is valid only as a reproducibility"
+                        " re-run folder compared by g6_rerun.compare_runs" if is_re else ""))
     rows = [{"seq": x.get("seq"), "attempt_id": x.get("attempt_id"), "folder": x.get("folder"), "time": x.get("time"),
-             "this": x.get("attempt_id") == aid} for x in same]
+             "this": x.get("attempt_id") == aid, "kind": x.get("kind", "attempt"),
+             **({"reattempt_of": x.get("reattempt_of"), "causes": x.get("causes")}
+                if x.get("kind") == REATTEMPT_KIND else {})} for x in same]
+    re_rows = [r for r in rows if r["kind"] == REATTEMPT_KIND]
+    re_text = (f"; declared R10 re-attempt(s) (P-204 (4)(b)): "
+               f"{[(r['seq'], r['folder'], r['causes']) for r in re_rows]}" if re_rows else "")
     if ordinal is None:
         text = (f"this run folder is not a declared attempt over registered list {reg_sha[:12]}; declared attempts "
                 f"over it: {len(same)}")
     elif len(same) == 1:
         text = f"attempt 1 of 1 over registered list {reg_sha[:12]}"
+    elif is_re and reattempt_ok:
+        text = (f"R10 re-attempt: attempt {ordinal} of {len(same)} over registered list {reg_sha[:12]}, of attempt 1 "
+                f"{same[0].get('folder')}, declared cause(s) {mine[0].get('causes')}; both attempts are reported "
+                "(P-204 (4)(b); allowed only if the R10 comparison accepts the first attempt's causes)")
     else:
         others = [f"#{r['seq']} {r['folder']}" for r in rows if not r["this"]]
         text = (f"attempt {ordinal} of {len(same)} over registered list {reg_sha[:12]}; every attempt and its verdict "
                 f"must be reported together (no best-of); other attempt(s): {others}"
                 + ("; this first attempt is the result of record" if ordinal == 1 else
                    "; this repeat attempt is INVALID (REPEAT_ATTEMPT_RULE)"))
+    text += re_text
     return probs, {"registered_list_sha256": reg_sha, "attempt_id": aid, "ordinal": ordinal, "count": len(same),
-                   "attempts": rows, "registry": str(registry), "rule": REPEAT_ATTEMPT_RULE, "statement": text}
+                   "attempts": rows, "registry": str(registry), "rule": REPEAT_ATTEMPT_RULE, "statement": text,
+                   "reattempt": dict(mine[0]) if is_re else None}
+
+
+# ------------------------------------------------------------------- P-204 (4)(b): the one declared R10 re-attempt
+def reattempt_line_problems(line: dict, same: list[dict]) -> list[str]:
+    """Form of a declared R10 re-attempt line among the attempts ``same`` over its (subset) list: it is attempt 2,
+    attempt 1 is an ordinary attempt and the one it names, and no further attempt exists (REATTEMPT_MAX = 1)."""
+    probs = []
+    pre = "R10 re-attempt (P-204 (4)(b)): "
+    pos = next((i for i, x in enumerate(same) if x is line or x == line), None)
+    if pos != 1:
+        probs.append(pre + f"it is attempt {None if pos is None else pos + 1} over its list, not attempt 2 (it must "
+                     "follow exactly one first re-run)")
+    if same and same[0].get("kind") == REATTEMPT_KIND:
+        probs.append(pre + "attempt 1 over the list is itself a re-attempt")
+    if same and line.get("reattempt_of") != same[0].get("attempt_id"):
+        probs.append(pre + f"it names attempt {line.get('reattempt_of')!r}, not attempt 1 {same[0].get('attempt_id')!r}")
+    n_re = sum(1 for x in same if x.get("kind") == REATTEMPT_KIND)
+    if len(same) > 1 + REATTEMPT_MAX or n_re > REATTEMPT_MAX:
+        probs.append(pre + f"{len(same)} attempts ({n_re} re-attempt(s)) over the list: at most {REATTEMPT_MAX} "
+                     "re-attempt; a second re-attempt is refused")
+    return probs
+
+
+def reattempt_declare_problems(same: list[dict], first_folder: Path, folder: Path, causes) -> list[str]:
+    """Before an R10 re-attempt is declared (g6_rerun.run_reattempt): exactly one attempt over the subset list, an
+    ordinary attempt, in ``first_folder``; the new folder is another folder; at least one cause is declared."""
+    pre = "R10 re-attempt (P-204 (4)(b)): "
+    probs = []
+    if len(same) != 1:
+        probs.append(pre + f"the subset list has {len(same)} declared attempt(s); a re-attempt follows exactly one "
+                     "declared first re-run" + ("; a second re-attempt is refused" if len(same) > 1 else ""))
+    elif same[0].get("kind") == REATTEMPT_KIND:
+        probs.append(pre + "the declared attempt is itself a re-attempt; a second re-attempt is refused")
+    elif Path(str(same[0].get("folder"))).resolve() != Path(first_folder).resolve():
+        probs.append(pre + f"the first re-run declared over the subset is {same[0].get('folder')}, not {first_folder}")
+    if Path(folder).resolve() == Path(first_folder).resolve():
+        probs.append(pre + "the re-attempt folder is the first re-run's folder")
+    if not causes:
+        probs.append(pre + "no cause declared")
+    return probs
+
+
+def reattempt_start_problems(lines: list[dict], line, reg_sha: str, out: Path) -> list[str]:
+    """Runner, before the first start of a declared R10 re-attempt: the line is in the registry as written (declared
+    BEFORE this start), over this list, for this folder, and it is attempt 2 of 2 over the list."""
+    pre = "R10 re-attempt (P-204 (4)(b)): "
+    if not isinstance(line, dict) or line.get("kind") != REATTEMPT_KIND:
+        return [pre + "the given declaration is not a re-attempt line"]
+    if line not in lines:
+        return [pre + "not declared in the attempt registry (it must be declared before it starts)"]
+    probs = []
+    if line.get("registered_list_sha256") != reg_sha:
+        probs.append(pre + "declared over another registered list")
+    if Path(str(line.get("folder"))).resolve() != Path(out).resolve():
+        probs.append(pre + f"declared for folder {line.get('folder')}, not {Path(out).resolve()}")
+    same = [x for x in lines if x.get("registered_list_sha256") == reg_sha]
+    probs += reattempt_line_problems(line, same)
+    return probs
 
 
 def pin_problems(reg_sha: str, mode, pinned_sha256) -> list[str]:
@@ -431,12 +516,13 @@ def array_problems(out: Path, k: tuple, rec: dict, line: dict | None) -> list[st
 # --------------------------------------------------------------------------------------------------- the run
 def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO, check_artifacts: bool = True,
               check_code: bool = True, code: dict | None = None, git=None, frozen_paths: list | None = None,
-              repo: Path = REPO, pinned_sha256=None, attempt_registry: Path | None = None):
+              repo: Path = REPO, pinned_sha256=None, attempt_registry: Path | None = None,
+              reattempt_ok: bool = False):
     """(status, problems, manifest, records): status "INVALID", "INCOMPLETE" or None. ``registered``: the registered
     trials document (dict; required: without it the run is INVALID). ``code``: the current D49 code hashes (tests);
     None = computed from CODE_FILES. ``git``: read-only git callable (tests); None = G4 integrity's ``_git``.
     ``pinned_sha256`` / ``attempt_registry``: review IR-2 (``pin_problems``, ``attempt_report``); the registry defaults
-    to ``registry_path(plan_root)``."""
+    to ``registry_path(plan_root)``. ``reattempt_ok``: set only by the R10 comparison (P-204 (4)(b), attempt_report)."""
     out = Path(out)
     man_p = out / I.MANIFEST
     if not man_p.exists():
@@ -549,7 +635,8 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     probs += pin_problems(registered_list_sha256(registered if isinstance(registered, dict) else manifest), mode,
                           pinned_sha256)
     probs += attempt_report(out, registered, manifest, starts,
-                            attempt_registry if attempt_registry is not None else registry_path(plan_root))[0]
+                            attempt_registry if attempt_registry is not None else registry_path(plan_root),
+                            reattempt_ok)[0]
     if probs:
         return "INVALID", probs, manifest, recs
     if missing:
@@ -625,7 +712,8 @@ def check_reproduced(out: Path, **kw) -> dict:
     starts = I._lines(Path(out) / I.STARTS, "STARTS.txt", [])
     notes = I.starts_tree_notes(starts)
     reg = kw.get("attempt_registry") or registry_path(kw.get("plan_root", REPO))
-    att = attempt_report(out, kw.get("registered"), m1 or {}, starts, reg)[1]     # IR-2: every attempt, stated
+    att = attempt_report(out, kw.get("registered"), m1 or {}, starts, reg,       # IR-2: every attempt, stated
+                         bool(kw.get("reattempt_ok")))[1]
     if (s1, p1) != (s2, p2):
         return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
                 "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes, "run_attempts": att}
