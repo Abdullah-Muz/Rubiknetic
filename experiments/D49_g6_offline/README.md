@@ -873,3 +873,9 @@ added), run integrity, denominator (C-1, G-27), record binding (R3, RS-1), skipp
 52000-52999, the medium fixes, pinned-file list instead of stale draft-time hashes, the synthetic dry verdict as
 plumbing evidence. Every number is cited `file:line` (v0 lines for carried text) or is a placeholder; §13 lists 33
 D49 code anchors that a test re-checks; the test also checks the banner, the verbatim wording and the G-id map.
+
+### 21.4 One-pager for the user (`G6_FOR_THE_USER.md`)
+
+Under one page, plain words: what a G6 run would show, what is built and tested (fakes only), what has never run on
+the real simulation, machine-time estimates (each cited), the 8 decisions that matter most (G-7, G-1, G-2, G-5, G-9,
+G-11, G-22, G-24) with recommendations, and what happens first after G4 sign-off. `PROPOSAL` throughout.
