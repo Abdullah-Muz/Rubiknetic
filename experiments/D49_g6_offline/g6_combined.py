@@ -1,11 +1,16 @@
 """D49 G-22: combined G6 verdict = primary verdict (``g6_exec.run_verdict``) + independent re-score
-(``g6_rescore.rescore``), compared field by field (``g6_rescore.compare``). UNSCORED; DRAFT PROPOSAL; not in force.
+(``g6_rescore.rescore``), compared field by field (``g6_rescore.compare``); plus, when a re-run folder is given, the
+R10 reproducibility comparison (``g6_rerun.compare_runs``, G-24 placeholder rule). UNSCORED; DRAFT PROPOSAL; not in
+force.
 
 This file is the only place where the two scorers meet; ``g6_rescore.py`` itself imports no primary code. Any
 disagreement makes the combined status RERUN_REQUIRED (G1/G2 precedent); a primary INVALID / RERUN_REQUIRED stands.
+R10: a NOT_REPRODUCED re-run makes the combined status RERUN_REQUIRED (an INVALID stands); only a REPRODUCED re-run
+removes the R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python experiments/D49_g6_offline/g6_combined.py --out DIR --trials FILE [--run-stopped compute_cap|abandoned]
+         [--rerun-out DIR]
 Exit codes: 0 REPORTED (both agree), 1 INCOMPLETE, 4 INVALID / RERUN_REQUIRED.
 """
 from __future__ import annotations
@@ -19,19 +24,33 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import g6_rescore as RS  # noqa: E402
 
+INTEGRITY_KW = ("code", "git", "check_code", "check_artifacts")   # passed on to the re-run folder's integrity check
 
-def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, **primary_kw) -> dict:
+
+def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, rerun_out=None, **primary_kw) -> dict:
     """``primary``: a precomputed primary verdict (tests); otherwise g6_exec.run_verdict(out, trials, plan_root,
-    run_stopped=..., **primary_kw)."""
+    run_stopped=..., **primary_kw). ``rerun_out``: the R10 re-run folder (g6_rerun.run_rerun), or None."""
+    import g6_exec as X
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
+    root = plan_root if plan_root is not None else X.REPO
     if primary is None:
-        import g6_exec as X
-        primary = X.run_verdict(out, reg, plan_root if plan_root is not None else X.REPO, run_stopped=run_stopped,
-                                **primary_kw)
+        primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
     rs = RS.rescore(out, reg, run_stopped=run_stopped)
     cmp = RS.compare(primary, rs)
-    return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22)",
-            "combined_status": cmp["combined_status"], "comparison": cmp, "primary": primary, "rescore": rs}
+    status = cmp["combined_status"]
+    unresolved = list(primary.get("unresolved") or [])
+    rerun = None
+    if rerun_out is not None:
+        import g6_rerun as RR
+        rerun = RR.compare_runs(out, rerun_out, reg, root, **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
+        if rerun["status"] == "NOT_REPRODUCED" and status != "INVALID":
+            status = "RERUN_REQUIRED"
+        if rerun["status"] == "REPRODUCED":
+            unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
+    return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
+            "combined_status": status, "comparison": cmp, "primary": primary, "rescore": rs,
+            "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
+            "unresolved": unresolved, "final": not unresolved}
 
 
 def main(argv=None) -> int:
@@ -40,9 +59,11 @@ def main(argv=None) -> int:
     ap.add_argument("--trials", type=Path, required=True)
     ap.add_argument("--base", type=Path, default=None, help="root of the trial file's relative paths")
     ap.add_argument("--run-stopped", choices=RS.RUN_STOP_REASONS)
+    ap.add_argument("--rerun-out", type=Path, default=None, help="R10 re-run folder (g6_rerun.py)")
     a = ap.parse_args(argv)
-    v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped)
-    print(json.dumps({k: v[k] for k in ("label", "combined_status", "comparison")}, indent=1, default=str))
+    v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out)
+    keys = ("label", "combined_status", "comparison", "rerun_status", "unresolved", "final")
+    print(json.dumps({k: v[k] for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0
 

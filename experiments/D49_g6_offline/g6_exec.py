@@ -101,8 +101,9 @@ RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
 RUN_STOP_REASONS = ("compute_cap", "abandoned")
-UNRESOLVED = ("G6 reproducibility re-run (draft §7.6) has no code (review R10, decision G-24): no G6 verdict is "
-              "final",)       # stated by the operator (verdict --run-stopped), as G4 P-192
+UNRESOLVED_R10 = ("R10: the reproducibility re-run (draft §7.6; g6_rerun.py, subset rule G-24 open) is not part of "
+                  "this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED")
+UNRESOLVED = (UNRESOLVED_R10,)
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
 

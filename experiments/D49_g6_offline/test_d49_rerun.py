@@ -1,0 +1,319 @@
+"""D49 review R10 / decision G-24: the G6 reproducibility re-run (g6_rerun.py) and its effect on the combined verdict.
+FAKE executor only (replays committed D10 records; no simulation), plus a deliberately non-deterministic fake.
+Does not read any pilot_r2 file. UNSCORED."""
+from __future__ import annotations
+
+import io
+import json
+import os
+
+import numpy as np
+import pytest
+
+import d49_readonly as RO
+import g6_combined as GC
+import g6_exec as X
+import g6_fake_executor as F
+import g6_integrity as GI
+import g6_rerun as RR
+
+R4 = X.R4
+ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake", "threads": {}}
+CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64}
+SIX = {t: int(t[1:]) for t in F.D10_TIDS}
+KW = {"code": CODE, "git": lambda *a: ""}
+
+
+def _exec_kw(**kw):
+    for k, v in {"in_process": True, "check_git": False, "mem_available": lambda: 10.0, "find_workers": lambda o: [],
+                 "load_retry_sleep_s": 0.0, "code": CODE, "log": lambda s: None}.items():
+        kw.setdefault(k, v)
+    return kw
+
+
+def _run(out, d, doc, ex, **kw):
+    doc2, info = X.load_g6_trials(doc, base=d)
+    return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=ex, **_exec_kw(**kw))
+
+
+def _rerun(out, d, doc, rerun_out, ex, k=2, **kw):
+    return RR.run_rerun(out, doc, rerun_out, executor=ex, base=d, env=ENV, head="abc123", k=k, **_exec_kw(**kw))
+
+
+def _cmp(out, d, doc, rerun_out, k=2):
+    return RR.compare_runs(out, rerun_out, doc, d, k=k, **KW)
+
+
+@pytest.fixture(scope="module")
+def six(tmp_path_factory):
+    d = tmp_path_factory.mktemp("rr6")
+    doc, src = F.d10_fixture_trials(d, SIX, 500000)
+    out = d / "run"
+    assert _run(out, d, doc, F.FakeExecutor(src)) == 6
+    return d, doc, src, out
+
+
+# ------------------------------------------------------------------------------------------------ 1 the subset rule
+def test_subset_rule_is_fixed_outcome_blind_and_per_stage(six):
+    d, doc, _, _ = six
+    assert (RR.RERUN_SUBSET_RULE, RR.RERUN_K_PER_STAGE, RR.MISSING_ORIGINAL_RULE) == (
+        "sha256_rank_per_stage", 1, "not_reproduced") and RR.TOLERANCES == {}
+    a = RR.select_subset(doc)
+    assert a == RR.select_subset(json.loads(json.dumps(doc)))             # a pure function of the list
+    assert len(a["tids"]) == 1 and list(a["stages"]) == ["inverse_of_g4_draw"]  # one stage in the fixture: 1 trial
+    # outcome-blind: the selection reads no record (a list whose files do not exist gives the same subset)
+    bare = {"trials": [{k: t[k] for k in ("exp", "tid", "draw_rule")} for t in doc["trials"]]}
+    assert RR.select_subset(bare)["tids"] == a["tids"]
+    # ranking = SHA-256(seed|exp|tid); another seed gives (in general) another subset; k >= group size takes all
+    keys = sorted(doc["trials"], key=lambda t: RR.rank_key(RR.RERUN_SEED, t))
+    assert a["tids"] == [keys[0]["tid"]]
+    assert {RR.select_subset(doc, seed=f"s{i}")["tids"][0] for i in range(40)} == {t["tid"] for t in doc["trials"]}
+    assert RR.select_subset(doc, k=10)["tids"] == [t["tid"] for t in doc["trials"]]
+    # two stages: one trial from each, returned in registered order
+    two = json.loads(json.dumps(doc))
+    for t in two["trials"][3:]:
+        t["draw_rule"]["kind"] = "uniform_random_state"
+    b = RR.select_subset(two)
+    assert len(b["tids"]) == 2 and set(b["stages"]) == {"inverse_of_g4_draw", "uniform_random_state"}
+    order = [t["tid"] for t in two["trials"]]
+    assert b["tids"] == sorted(b["tids"], key=order.index)
+    with pytest.raises(ValueError):
+        RR.select_subset(doc, k=0)
+
+
+def test_rerun_module_is_pinned_in_the_manifest_code_list():
+    assert "experiments/D49_g6_offline/g6_rerun.py" in GI.CODE_FILES
+    assert "R10" in X.UNRESOLVED_R10 and X.UNRESOLVED == (X.UNRESOLVED_R10,)
+
+
+# ------------------------------------------------------------------------------------- 2 a deterministic re-run
+def test_deterministic_rerun_reproduces_and_clears_r10(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    r = _rerun(out, d, doc, rr, F.FakeExecutor(src))
+    assert r["written"] == 2 and r["selection"]["tids"] == RR.select_subset(doc, k=2)["tids"]
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "REPRODUCED" and c["mismatches"] == [] and c["rerun_integrity"] is None, c["mismatches"]
+    for tid in r["selection"]["tids"]:
+        row = c["trials"][tid]
+        assert row["fields_compared"] > 40 and row["arrays_compared"] == 2 and row["diffs"] == []
+    # the host fields really differ between the two executions and are excluded, nothing else
+    tid = r["selection"]["tids"][0]
+    a = json.loads((out / "G6fake" / f"{tid}.json").read_text())
+    b = json.loads((rr / "G6fake" / f"{tid}.json").read_text())
+    assert a["wall_s"] != b["wall_s"] and set(RR.HOST_FIELDS) <= set(a)
+    v = GC.combined_verdict(out, doc, d, **KW)                         # no re-run folder given: R10 stays open
+    assert v["rerun"] is None and any("R10" in u for u in v["unresolved"]) and v["final"] is False
+
+
+def test_combined_verdict_with_reproduced_rerun(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)
+    assert v["rerun_status"] == "REPRODUCED" and v["combined_status"] == "REPORTED"
+    assert not any("R10" in u for u in v["unresolved"])
+    assert v["final"] is False and any("G6_FROZEN" in u for u in v["unresolved"])   # still no frozen pre-reg
+
+
+def test_harness_error_and_safe_stop_records_reproduce(tmp_path):
+    two = {t: SIX[t] for t in ("s28147", "s28148")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    tids = [t["tid"] for t in doc["trials"]]
+    out = tmp_path / "o"
+    assert _run(out, d, doc, F.FakeExecutor(src, outcomes={tids[0]: "harness_error"})) == 2
+    rr = tmp_path / "r"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src, outcomes={tids[0]: "harness_error"}))
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "REPRODUCED", c["mismatches"]
+    # a different outcome on the re-run (the tour now runs) is a mismatch
+    rr2 = tmp_path / "r2"
+    _rerun(out, d, doc, rr2, F.FakeExecutor(src))
+    c2 = _cmp(out, d, doc, rr2)
+    assert c2["status"] == "NOT_REPRODUCED" and any("harness_exception" in m for m in c2["mismatches"])
+
+
+# --------------------------------------------------------------------------------- 3 non-deterministic executors
+@pytest.mark.parametrize("perturb, needle", [("record_float", "sim_time_s"), ("array", "array trace")])
+def test_nondeterministic_fake_is_not_reproduced(six, tmp_path, perturb, needle):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src, perturb=perturb), k=1)
+    c = _cmp(out, d, doc, rr, k=1)
+    assert c["status"] == "NOT_REPRODUCED" and c["rerun_integrity"] is None
+    assert all(any(needle in x for x in c["trials"][t]["diffs"]) for t in c["selection"]["tids"]), c["mismatches"]
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)            # registered k = RERUN_K_PER_STAGE = 1
+    assert v["rerun"]["mismatches"] == c["mismatches"]
+    assert v["rerun_status"] == "NOT_REPRODUCED" and v["combined_status"] == "RERUN_REQUIRED"
+    assert any("R10" in u for u in v["unresolved"])
+
+
+def test_nondeterministic_fake_differs_from_itself(six, tmp_path):
+    """The non-deterministic fake is genuinely non-deterministic: two of its own runs are not bitwise equal (or, in
+    the 1-in-3 case of equal ulp steps, still differ from the deterministic original)."""
+    d, doc, src, out = six
+    ex = F.NondeterministicFakeExecutor(src, perturb="record_float")
+    vals = set()
+    for i in range(6):
+        rr = tmp_path / f"r{i}"
+        _rerun(out, d, doc, rr, ex, k=1)
+        tid = RR.select_subset(doc, k=1)["tids"][0]
+        vals.add(json.loads((rr / "G6fake" / f"{tid}.json").read_text())["sim_time_s"])
+    orig = json.loads((out / "G6fake" / f"{tid}.json").read_text())["sim_time_s"]
+    assert orig not in vals and len(vals) >= 2
+
+
+def test_host_only_perturbation_still_reproduces(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src, perturb="host_only"))
+    assert _cmp(out, d, doc, rr)["status"] == "REPRODUCED"
+
+
+# ------------------------------------------------------------------------------------- 4 folders and bookkeeping
+def test_refusals(six, tmp_path):
+    d, doc, src, out = six
+    for bad in (out, out / "inner", out.parent):
+        with pytest.raises(X.Refusal):
+            _rerun(out, d, doc, bad, F.FakeExecutor(src))
+    with pytest.raises(X.Refusal, match="no manifest"):
+        _rerun(tmp_path / "nothing", d, doc, tmp_path / "r", F.FakeExecutor(src))
+    assert RR.main(["run", "--out", str(out), "--rerun-out", str(tmp_path / "r"), "--trials", "x.json"]) == 2
+
+
+def test_rerun_of_another_subset_is_not_reproduced(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    sel = RR.select_subset(doc, k=1)["tids"]
+    other = next(s for s in (f"s{i}" for i in range(50)) if RR.select_subset(doc, seed=s, k=1)["tids"] != sel)
+    RR.run_rerun(out, doc, rr, executor=F.FakeExecutor(src), base=d, env=ENV, head="abc123", seed=other, k=1,
+                 **_exec_kw())
+    c = _cmp(out, d, doc, rr, k=1)
+    assert c["status"] == "NOT_REPRODUCED"
+    assert any("re-run folder integrity INVALID" in m for m in c["mismatches"])
+    assert any("trial list != the selected subset" in m for m in c["mismatches"])
+
+
+def test_environment_or_commit_change_is_not_reproduced(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    RR.run_rerun(out, doc, rr, executor=F.FakeExecutor(src), base=d, env={**ENV, "mujoco": "other"}, head="abc123",
+                 k=2, **_exec_kw())
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "NOT_REPRODUCED" and any("environment.mujoco" in m for m in c["mismatches"])
+
+
+def test_tampered_rerun_record_is_not_reproduced(six, tmp_path):
+    """A re-run record edited with its ledger line kept consistent passes the folder integrity, so only the
+    field-by-field comparison can catch it."""
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src))
+    tid = RR.select_subset(doc, k=2)["tids"][1]
+    p = rr / "G6fake" / f"{tid}.json"
+    rec = json.loads(p.read_text())
+    rec["residual_end_max_deg"] = float(np.nextafter(rec["residual_end_max_deg"], np.inf))
+    data = json.dumps(rec, indent=1).encode()
+    os.chmod(p, 0o644)
+    p.write_bytes(data)
+    lp = rr / R4.LEDGER
+    lines = R4.read_lines(lp)
+    for x in lines:
+        if x["tid"] == tid:
+            x["sha256"] = R4._sha(data)
+    os.chmod(lp, 0o644)
+    lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "NOT_REPRODUCED" and c["rerun_integrity"] is None
+    assert c["trials"][tid]["diffs"] and "residual_end_max_deg" in c["trials"][tid]["diffs"][0]
+
+
+def test_incomplete_rerun_keeps_r10_open(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    sel = RR.select_subset(doc, k=2)["tids"]
+    with pytest.raises(X.Interrupted):
+        _rerun(out, d, doc, rr, F.FakeExecutor(src, outcomes={sel[1]: "interrupt"}))
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "INCOMPLETE" and c["rerun_integrity"] == "INCOMPLETE" and not c["mismatches"]
+
+
+def test_missing_original_record_is_not_reproduced(tmp_path):
+    two = {t: SIX[t] for t in ("s28145", "s28146")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    tids = [t["tid"] for t in doc["trials"]]
+    out = tmp_path / "o"
+    with pytest.raises(X.Interrupted):                                  # the original loses trial 2 (NO_RECORD)
+        _run(out, d, doc, F.FakeExecutor(src, outcomes={tids[1]: "interrupt"}))
+    rr = tmp_path / "r"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src))
+    c = _cmp(out, d, doc, rr)
+    assert c["status"] == "NOT_REPRODUCED"
+    assert c["trials"][tids[1]]["original"] is False and "cannot be reproduced" in c["trials"][tids[1]]["diffs"][0]
+
+
+def test_primary_invalid_stands_with_any_rerun(six, tmp_path):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
+    bad = json.loads(json.dumps(doc))
+    bad["config"]["compute_cap_h"] = 99.0                               # registered list != manifest: INVALID
+    v = GC.combined_verdict(out, bad, d, rerun_out=rr, **KW)
+    assert v["combined_status"] == "INVALID"
+
+
+# ------------------------------------------------------------------------------------------------- 5 unit helpers
+def _npz(compressed: bool, x) -> bytes:
+    buf = io.BytesIO()
+    (np.savez_compressed if compressed else np.savez)(buf, tr=x)
+    return buf.getvalue()
+
+
+def test_array_comparison_is_bitwise_on_bytes_and_content():
+    x = np.arange(6.0).reshape(2, 3)
+    assert RR.array_diffs(_npz(True, x), _npz(True, x.copy()), "a") == []
+    same_content = RR.array_diffs(_npz(True, x), _npz(False, x), "a")    # equal arrays, different container bytes
+    assert same_content == ["a: file SHA-256 differs"]
+    y = x.copy()
+    y[1, 2] = np.nextafter(y[1, 2], np.inf)
+    d = RR.array_diffs(_npz(True, x), _npz(True, y), "a")
+    assert "a: array tr differs (bytes)" in d
+    assert any("dtype" in m for m in RR.array_diffs(_npz(True, x), _npz(True, x.astype(np.float32)), "a"))
+
+
+def test_leaf_diffs_distinguish_nan_negative_zero_and_ulps():
+    assert RR.leaf_diffs({"a": [1.0, {"b": float("nan")}]}, {"a": [1.0, {"b": float("nan")}]}) == []
+    assert RR.leaf_diffs({"a": 0.0}, {"a": -0.0}) != []
+    assert RR.leaf_diffs({"a": 1.0}, {"a": float(np.nextafter(1.0, 2.0))}) != []
+    assert RR.leaf_diffs({"a": 1}, {"b": 1}) == ["a: only in original", "b: only in re-run"]
+    assert RR.comparable({"wall_s": 1, "g6": {"over_per_solve_wall_cap": True, "x": 1}, "y": 2}) == {
+        "g6": {"x": 1}, "y": 2}
+
+
+def test_compare_cli_exit_codes(six, tmp_path, capsys):
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
+    tf = tmp_path / "trials.json"
+    tf.write_text(json.dumps(doc))
+    # the CLI uses the real git / code hashes, so the fixture re-run folder fails its integrity check: never 0
+    assert RR.main(["compare", "--out", str(out), "--rerun-out", str(rr), "--trials", str(tf), "--base", str(d)]) == 4
+    assert json.loads(capsys.readouterr().out)["status"] == "NOT_REPRODUCED"
+    assert RR.main(["select", "--trials", str(tf)]) == 0
+    assert json.loads(capsys.readouterr().out)["tids"] == RR.select_subset(doc)["tids"]
+
+
+def test_evidence_citations_hold():
+    """The determinism evidence the module docstring cites still says what it is cited for (read-only)."""
+    d46 = (RO.REPO / "experiments" / "D46_c2c_check" / "README.md").read_text(encoding="utf-8").splitlines()
+    assert "Bit-identical" in d46[7] and "407 arrays" in d46[7]
+    d28 = (RO.REPO / "experiments" / "D28_g4_planner" / "README.md").read_text(encoding="utf-8").splitlines()
+    assert "bit for bit" in d28[82] and "409 signal arrays" in d28[82]
+    assert "bitwise equal" in d28[185]
+    d42 = (RO.REPO / "experiments" / "D42_carry_fixes" / "README.md").read_text(encoding="utf-8").splitlines()
+    assert "bitwise prefix regression" in d42[43]
+    src = (RO.HERE / "g6_rerun.py").read_text(encoding="utf-8")
+    for cite in ("D46_c2c_check/README.md:8", "D28_g4_planner/README.md:83", "D42_carry_fixes/README.md:44-62"):
+        assert cite in src

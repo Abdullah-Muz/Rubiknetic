@@ -643,8 +643,9 @@ a turn's `observed_state` or the `final_observed_state` differing from home + ev
 `H3_DISCONTINUITY_RULE = "invalid_run"`, decision G-28); `PATHS_DISAGREE` (`PATHS_DISAGREE_RULE = "invalid_run"`,
 G-26); R3 binding (§19.3); BEGUN.txt (§19.2); the skipped-draw rule (§19.4); (scored) hold parity (R7).
 **Not mapped** (`FACT`: reason): TF5 latency and fault-block kind (G6 v1 has no fault trials; a record with a fault
-fails the binding check); G4's `sequence` field (G6 binds solution and scramble); the selfcheck_runs folder (no G6
-re-run tool, R10: listed in `unresolved`, so `final` is false); G4 scored_list rules (replaced by `g6_draws` and the
+fails the binding check); G4's `sequence` field (G6 binds solution and scramble); the selfcheck_runs folder (the G6
+re-run is a separate folder compared by `g6_rerun.py`, R10, §21.1; listed in `unresolved` until a REPRODUCED
+comparison is combined); G4 scored_list rules (replaced by `g6_draws` and the
 hold-parity check). NOT_CHECKABLE findings (a field missing) are not run-level causes: they fail the solve.
 
 ### 19.2 Trials that never leave a record (`BEGUN.txt`; review R2, decision G-27)
@@ -680,8 +681,8 @@ the manifest (re-hashing every summary and spec) and makes the run INVALID.
 
 R5: one behaviour for `PATHS_DISAGREE` (solve FAIL and run INVALID; draft §3.5 / §5.4). R6: a PASS needs recolouring
 status `COLOUR_SOLVED`. R7: hold = seed parity (scored problem, smoke warning, scored integrity cause). R8: §19.1.
-R9: `verdict --keep` keeps every verdict run (G4 `keep_verdict_run`, exclusive create). R10 not built: every verdict
-lists it in `unresolved` (`final: false`). R15: `g6_compile.S1_PASS_RULE = "all"` (strict default, G-25 open), each
+R9: `verdict --keep` keeps every verdict run (G4 `keep_verdict_run`, exclusive create). R10: built in the ninth session
+(`g6_rerun.py`, §21.1); until a REPRODUCED re-run is combined every verdict lists it in `unresolved`. R15: `g6_compile.S1_PASS_RULE = "all"` (strict default, G-25 open), each
 summary carries `s1_reading`. R28: a solver time-out while re-deriving the scramble fails the solve instead of
 crashing the verdict.
 
@@ -763,8 +764,8 @@ the commit after `26ef73d`.
   though its docstring listed "scramble"; a record whose `g6.scramble.moves` differed from the registered moves was a
   solve failure, not an INVALID run. `g6_integrity.binding_problems` now binds every registered scramble field
   (failing-first test). The re-scorer and the primary then agree (INVALID).
-- **R10 is not this.** Review R10 / G-24 is the reproducibility re-run of trials (draft §7.6); it still has no code,
-  so every verdict keeps it in `unresolved` and `final: false` (and `G6_FROZEN = False` does too).
+- **R10 is not this.** Review R10 / G-24 is the reproducibility re-run of trials (draft §7.6); built separately in the
+  ninth session (`g6_rerun.py`, §21.1). `G6_FROZEN = False` keeps `final: false` in any case.
 
 ### 20.2 G6 failure reasons from record fields (`g6_reasons.py`; decision G-6)
 
@@ -809,10 +810,53 @@ clean; real D49 code hashes), judged by the whole stack: integrity none, primary
 0.333, two-sided 95 % CP [0.0433, 0.7772], one-sided lower 0.0628; re-scorer REPORTED 2/6 with the same bounds (to
 3e-16); **31 fields compared, 0 disagreements, combined REPORTED**; colour-solved 2 (both scorers); G6 reasons
 2 × HANDOFF_FAILURE / a7d_drop, 1 × HANDOFF_FAILURE / carry_drop, 1 × ROBOT_COLLISION / 5.3 contacts (G4 table:
-4 × OTHER); per op 6 / 116 failed (one-sided upper 0.0995, as D48). `final: false` (R10, G6_FROZEN). This is a
-plumbing check on six-move G4 tours, **not a G6 result**.
+4 × OTHER); per op 6 / 116 failed (one-sided upper 0.0995, as D48). `final: false` (R10, G6_FROZEN; the committed
+report's `unresolved` text predates `g6_rerun.py` and is left as generated). This is a plumbing check on six-move G4 tours, **not a G6 result**.
 
 ### 20.4 Tests
 
 `FACT`: **287 passed, 1 skipped** (was 234 passed, 1 skipped at `8584df4`); 53 new tests (C-1 1, RS-1 1, re-scorer 27,
 reasons 23, dry verdict 1); the C-1 and RS-1 tests were written failing-first.
+
+## 21. Ninth session, 2026-12-19 (R10 re-run tool, pre-registration draft v1, one-pager; UNSCORED; DRAFT)
+
+No simulation, compile or rendering; FAKE executor only; no frozen path, main-tree or OneDrive file touched; no
+pilot_r2 run / logs file read.
+
+### 21.1 Reproducibility re-run (`g6_rerun.py`; review R10, decision G-24)
+
+- `FACT` (code): **subset rule** `RERUN_SUBSET_RULE = "sha256_rank_per_stage"`: trials grouped by draw-rule kind
+  (stage); in each group the `RERUN_K_PER_STAGE = 1` trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid) are
+  taken, `RERUN_SEED = "g6-r10-subset-v1"`. A pure function of the registered list: no record or outcome is read
+  (test). `g6_rerun.py` is in `g6_integrity.CODE_FILES`, so the rule is pinned by SHA-256 in every manifest. This is
+  the G-24 placeholder (option a's count, chosen by a fixed rule instead of by hand); G-24 stays open.
+- `FACT` (code): **re-run** through the same runner (`g6_exec.load_g6_trials` + `execute`) into a separate folder
+  (refused inside / around / equal to the original), at the original manifest commit, subset document = registered
+  config, compile summaries and the subset's own skipped draws.
+- `FACT` (code): **comparison**, no tolerances (`TOLERANCES = {}`): the re-run folder passes `g6_integrity` against
+  the subset document; manifests equal on gate, mode, runner, commit, compared environment keys, frozen paths,
+  artifacts, config, compile summaries, D49 code hashes, seed guard; re-run trial list = the selected subset of the
+  original's; per record every field except `HOST_FIELDS` (wall_s, loadavg_start, free_mem_gb_start, peak_rss_mb,
+  mem_wait, load_retries, start_k, start_head; g6.over_per_solve_wall_cap) equal in canonical JSON (bitwise on
+  doubles); per array file SHA-256 **and** decoded content (dtype, shape, raw bytes) equal; a selected trial without
+  an original record is NOT_REPRODUCED (`MISSING_ORIGINAL_RULE`). `g6_combined.combined_verdict(..., rerun_out=DIR)`:
+  NOT_REPRODUCED -> RERUN_REQUIRED (INVALID stands); REPRODUCED removes the R10 item from `unresolved`; INCOMPLETE or
+  none leaves it.
+- `FACT` (determinism evidence, read-only): G4 clean-path prefixes bit-identical under `cmp_prefix.py` —
+  `D46_c2c_check/README.md:8` (trace 1 + signals 407 arrays, 0 diffs vs two references), `D28_g4_planner/README.md:83`,
+  `:186`, `:314-331`; procedure `D42_carry_fixes/README.md:44-62`. numpy 2.5.4 writes `.npz` entries with the fixed
+  zip time 1980-01-01 (checked in WSL), so equal arrays give equal file bytes. `ASSUMPTION`: a 50-100-op G6 solve is as
+  deterministic as those 9-22-op prefixes; never shown.
+- Difference from draft v0 §7.6 (`FACT`): v0 says a mismatch makes the run INVALID and compares arrays only; the code
+  gives RERUN_REQUIRED (task instruction; recorded in draft v1 as decision G-24 (iii)) and compares record fields too.
+- Known limit (`INFERENCE`): in scored mode the skip-fraction stop rule (PH-13) would be evaluated on the subset.
+
+### 21.2 Tests
+
+`FACT`: **307 passed, 1 skipped** (was 287 / 1); 20 new tests in `test_d49_rerun.py`: subset rule (fixed,
+outcome-blind, per stage), code pin, deterministic re-run REPRODUCED and R10 cleared in the combined verdict,
+harness-error records reproduce, a deliberately non-deterministic fake (`NondeterministicFakeExecutor`, 1-3 ulp
+random step in a record float or a trace element) NOT_REPRODUCED and combined RERUN_REQUIRED, the fake differs from
+itself, host-only control reproduces, refusals, another subset / another environment / a tampered re-run record /
+a missing original record NOT_REPRODUCED, interrupted re-run INCOMPLETE, primary INVALID stands, bitwise array and
+leaf comparison (NaN, -0.0, 1 ulp), CLI exit codes, evidence citations still hold.

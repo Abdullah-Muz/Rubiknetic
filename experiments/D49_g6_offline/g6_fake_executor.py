@@ -133,6 +133,39 @@ class FakeExecutor:
         return rec, arrays
 
 
+class NondeterministicFakeExecutor(FakeExecutor):
+    """TEST FAKE for the R10 re-run (``g6_rerun.py``): as ``FakeExecutor``, but every tour is perturbed by a random
+    1-3 ulp step (``os.urandom``) in one place, so no two executions are bitwise equal:
+      "record_float"  rec["sim_time_s"] (a deterministic physics field, not a host field)
+      "array"         one element of the trace array
+      "host_only"     only host / timing fields that the comparison excludes (wall_s is set by the runner, so this
+                      perturbs nothing the executor returns: a control that must still REPRODUCE)."""
+    PERTURB = ("record_float", "array", "host_only")
+
+    def __init__(self, *a, perturb: str = "record_float", **kw):
+        super().__init__(*a, **kw)
+        if perturb not in self.PERTURB:
+            raise ValueError(f"perturb {perturb!r} not in {self.PERTURB}")
+        self.perturb = perturb
+
+    def run_tour(self, trial: dict, guard_seeds) -> tuple[dict, dict]:
+        import numpy as np
+        rec, arrays = super().run_tour(trial, guard_seeds)
+        steps = 1 + os.urandom(1)[0] % 3
+
+        def bump(x: float) -> float:
+            for _ in range(steps):
+                x = float(np.nextafter(x, np.inf))
+            return x
+        if self.perturb == "record_float" and isinstance(rec.get("sim_time_s"), float):
+            rec["sim_time_s"] = bump(rec["sim_time_s"])
+        elif self.perturb == "array":
+            tr = arrays["trace"]["tr"].copy()
+            tr[0, 0] = bump(float(tr[0, 0]))
+            arrays["trace"]["tr"] = tr
+        return rec, arrays
+
+
 # ------------------------------------------------------------------------------------------------- fixture trials
 def base_config(seeds, seed_guard: str = "dev", **over) -> dict:
     cfg = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "fail",

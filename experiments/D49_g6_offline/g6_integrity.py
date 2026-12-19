@@ -53,9 +53,9 @@ None        integrity holds; g6_verdict decides each solve.
 
 G4 causes that do not apply to G6 (``FACT``: reason): TF5 latency / fault-block kind (G6 v1 has no fault trials; a
 record carrying a fault is caught by the binding check, fault must be None); G4's ``sequence`` trial field (G6 binds
-``solution`` and the scramble instead); the G4 selfcheck_runs folder (no G6 reproducibility re-run tool exists yet,
-review R10 / decision G-24: reported as unresolved, so no G6 verdict is final); G4 scored_list.py rules R1-R10 (G6
-equivalents: the skipped-draw rule, review R4, is checked here through g6_draws; hold parity, review R7, below).
+``solution`` and the scramble instead); the G4 selfcheck_runs folder (the G6 reproducibility re-run is a separate
+folder compared by g6_rerun.py, review R10 / decision G-24; until a REPRODUCED comparison is combined with the verdict
+it stays unresolved); G4 scored_list.py rules R1-R10 (G6 equivalents: the skipped-draw rule, review R4, is checked here through g6_draws; hold parity, review R7, below).
 """
 from __future__ import annotations
 
@@ -86,7 +86,8 @@ SCORED_WORKERS = 1
 RUNNER_FAILURE_REASON = "OTHER"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
-    "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py", "g6_reasons.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
+    "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py", "g6_reasons.py",
+    "g6_rerun.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
         "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
