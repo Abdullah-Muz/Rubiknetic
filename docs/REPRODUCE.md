@@ -4,13 +4,163 @@
 [`../phases/PHASE_7_EVALUATION.md`](../phases/PHASE_7_EVALUATION.md)). This is **not** a G7 pass. It covers the two
 passed gates (G1 for M7, P-95; G2 128/128, P-144) and where the unscored development work since then is kept. Section 7
 lists every command and whether it was run on 2026-12-10. Section 8 lists what still blocks a reproduction on a clean
-machine.
+machine. **Update (2026-12-19, draft on branch `g7-repro-guide`):** section 0 is a short guide for a release reader.
+It covers the environment, what is and is not in git, the read-only verifiers `tools/verify_g1.py` and
+`tools/verify_g2.py` with today's expected output, what the private CAD blocks, and the slim-archive tool.
 
 **Labels** (as in `CLAUDE.md`):
-- `FACT`: read from a committed file or record, or measured on 2026-12-10 as stated.
+- `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
+  stated.
 - `INFERENCE`: a reading of those facts.
 - `PROPOSAL`: a procedure that has not been run.
 - `NOT MEASURED`: no record gives the number.
+
+---
+
+## 0. Quick guide for a reader of a release (DRAFT 2026-12-19, G7 groundwork; `PROPOSAL` until G7)
+
+This section is the short path. Sections 1-8 below are the detailed reference, written on 2026-12-10/11; where they
+disagree with this section, this section is newer.
+
+What it does:
+- It re-checks the two **passed** verdicts, G1 (M7, P-95) and G2 (128/128, P-144), from the committed records,
+  without simulation.
+- Nothing about G3-G6 here is a gate result.
+
+Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
+- Each command was checked against the code (argument parsers of `tools/verify_g1.py`, `tools/verify_g2.py`,
+  `experiments/D8_alignment/d8_1b_checks.py`).
+- The two verifiers were run in a fresh worktree that held only tracked files, with a guard that makes any MuJoCo
+  model build or renderer raise. No build was attempted.
+- The round-2 G4 pilot was running on the same host. Timings are therefore for a busy machine.
+
+### 0.1 Environment
+
+| Item | Record host (`FACT`, §1.1) | What a reader needs |
+|---|---|---|
+| OS | WSL2 Ubuntu 24.04 on Windows 11 | Ubuntu 24.04, native or WSL2. Clone to a path **outside OneDrive** (§2). |
+| Python | system 3.12.3 (`/usr/bin/python3.12`) | Python 3.12 (`requires-python ==3.12.*`) |
+| Packages | `uv.lock`; the record venv equals its Linux resolution (29 distributions) | uv 0.13.5, then `uv sync --locked` (§1.3). Core: `mujoco==4.0.1`, `numpy==2.5.4`, `scipy==1.18.1`; `pytest==9.2.0` in the default `dev` group. The `rl` group is needed for G3 work only. |
+| Disk | – | a clone downloads about 1.7 GiB (pack); the tracked tree is 2.8 GB (RELEASE_READINESS §1.2) |
+| RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check |
+| `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/paper/figs/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
+
+```bash
+# Ubuntu 24.04 / WSL2; a clone outside OneDrive (PROPOSAL: §1.3 has not been run on a clean machine)
+curl -LsSf https://astral.sh/uv/0.13.5/install.sh | sh
+git clone https://github.com/Abdullah-Muz/Rubiknetic.git ~/src/Rubiknetic && cd ~/src/Rubiknetic
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --python /usr/bin/python3.12
+PY=~/.venvs/rubiknetic/bin/python
+```
+
+`CI` (`.github/workflows/ci.yml`) runs `uv sync --locked` on GitHub's Ubuntu image. That is the existing evidence that
+the lock installs cleanly (RELEASE_READINESS §2.2 item 3).
+
+### 0.2 What is in git and what is not
+
+| Material | In git? | How a reader gets it |
+|---|---|---|
+| Code (`src/`, `experiments/**/*.py`, `tools/`, `tests/`), pre-registrations, `docs/DECISION_LOG.md` | yes | the clone |
+| G1 scored records and report (`experiments/E7_scored_m7/`: `results/`, `results_nomag/`, `RESULTS.md`, `MANIFEST.json`; about 894 MB) | yes | the clone |
+| G2 scored records and verdict (`experiments/E8_scored_g2/`: `results/`, `VERDICT.md`, `verdict.json`; 5.6 MB) | yes | the clone |
+| Robot model: `third_party_cad/robot/generated/xarm7_g2_1305+.xml`, its gripper calibration JSON, `g2_meshes/*_g2.stl`, and the Menagerie / xarm_ros2 meshes it references | **no** (git-ignored `third_party_cad/`) | Rebuild it from the BSD-3-Clause UFACTORY sources at the commits in `experiments/P2_robot_model/README.md`, with `convert_g2_meshes.py` (needs trimesh 5.2.1 and pycollada 0.9.3, **not in the lock**) and `build_model.py --revision 1305+` (§1.4). This has never been rebuilt from scratch and compared with the G2 manifest hashes. A bundle of the 35 G2 inputs is a pending decision (RELEASE_READINESS §5 D5). |
+| Magnet near-field tables (`experiments/*/tables/*.npz`, e.g. `experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz`) | **no** (git-ignored caches; own work) | `$PY -B experiments/D8_alignment/d8_1b_checks.py --tables-only` builds the nominal 4×2 mm N35 tables into `experiments/D8_alignment/results/tables/` and stops (`d8_1b_checks.py` `main()`; about 8 min per the D8 README; it imports MuJoCo but builds no scene in this mode). Other sizes: `--size TAG --scale S`. A rebuilt `.npz` is probably not byte-identical to the manifest's (zip timestamps, `INFERENCE`). |
+| **Private CAD:** UFACTORY G2 STEP zips, `third_party_cad/robot/g2_step_derived/` (`*.glb`, `step_measurements.json`); GrabCAD cube (`*.snapshot.*.zip`, `third_party_cad/Assembled_Rubiks_Cube.glb`, `m3_hulls_*.json`) | **no, and cannot be shipped** (STEP: no licence; GrabCAD: terms unverified; RELEASE_READINESS §1.1 rows 6-8) | not obtainable from this project |
+| Development outputs (`runs/`, `logs/`, D28 `results/compiled/batch*/`, render frames) | no (git-ignored) | regenerated by the experiment that wrote them |
+
+### 0.3 Re-check the verdicts (no simulation; read-only)
+
+Both tools write nothing:
+- a Python audit hook refuses writes under the repository;
+- the gate folder is listed before and after the run;
+- git is used read-only.
+
+Run them from the repository root.
+
+```bash
+$PY -B tools/verify_g1.py                    # G1 (M7)
+$PY -B tools/verify_g2.py --no-artifacts     # G2, on a clone without the 35 git-ignored inputs
+$PY -B tools/verify_g2.py                    # G2 with the artifact SHA-256 check (needs those inputs)
+```
+
+Options (`FACT`, the argument parsers): `--repo PATH`, `--skip-git-check` (for a tree without usable git, e.g. an
+extracted archive), `--full` (print the whole report), `--max-diff N`. `verify_g2.py` also has `--no-artifacts`.
+Exit codes: 0 identical to the committed verdict; 1 different (or a write attempt or a frozen-path difference for G2);
+2 an input is missing.
+
+**Expected output (`FACT`, 2026-12-19, tracked files only).**
+
+`verify_g1.py`: exit 0, 85.7 s wall, 2,031 MB peak RSS. The output:
+```
+G1 verdict (Option A, quantitative/categorical): PASS
+records: 501; manifest trials: 501; registered not run: 2; violations: 0; missing: 0
+regenerated report equal to committed experiments/E7_scored_m7/RESULTS.md: True
+frozen-path check: manifest commit 2708ba4272ef vs HEAD da155abd6e92, 25 pathspecs
+  changed between manifest commit and HEAD: 5
+    pyproject.toml
+    src/rubiknetic/cube_solve/__init__.py
+    src/rubiknetic/cube_solve/facelets.py
+    src/rubiknetic/cube_solve/solver.py
+    uv.lock
+  uncommitted or untracked: 0
+no-write check of experiments/E7_scored_m7: OK, nothing changed
+```
+The five changed paths are the additive drift of §8 item 3. G1 has no code check, so they are reported and do not
+change the exit code. Accepting them is an open decision (RELEASE_READINESS §5 D6).
+
+`verify_g2.py --no-artifacts`: exit 0, 14.7 s wall, 120 MB peak RSS. The output:
+```
+scored 128, reported only 10; turn trials 100, failures 0
+artifact SHA-256 check: SKIPPED (--no-artifacts)
+result equal to committed experiments/E8_scored_g2/verdict.json: True
+report text equal to committed experiments/E8_scored_g2/VERDICT.md: True
+frozen-path check: manifest commit a3e4c9830656 vs HEAD da155abd6e92, 26 pathspecs
+  changed between manifest commit and HEAD: 0
+no-write check of experiments/E8_scored_g2: OK, nothing changed
+```
+
+`verify_g2.py` without the flag: on a clone it gives **exit 2** in about 2 s. The message is "git-ignored inputs
+missing ... `third_party_cad/robot/generated/xarm7_g2_1305+.xml`". With the original inputs it passed on the record
+host (RELEASE_READINESS §2.1: 41/41 artifact hashes match).
+
+When you report a G2 re-check made with `--no-artifacts`, say that the artifact check was not done.
+
+### 0.4 What cannot be reproduced without the private CAD, and what needs other inputs
+
+| Task | Needs | Reproducible by a reader? |
+|---|---|---|
+| G1 and G2 verdicts from the records (§0.3) | the clone | **yes** (the G2 artifact step only with the 35 inputs) |
+| G2 artifact check; any G2/G4 simulation; G2 scene tests (`G2_REQUIRE_SCENE=1`) | the robot model (BSD-3-Clause sources, rebuilt as in §0.2) and a near-field table | yes in principle, by rebuilding. **Never demonstrated end to end**, and the mesh tools are not locked. |
+| G1/M7 self-check and simulations with magnets; `tests/test_scored_m7.py::test_counts` | near-field tables (`--tables-only`) | yes (rebuild; byte identity unlikely, physics expected equal: `INFERENCE`) |
+| Re-measuring the gripper pad geometry (`experiments/P2_robot_model/measure_g2_step.py`) | the UFACTORY G2 STEP files | **no**. `build_model.py` does not read them; the measured offsets are constants in its source (`FACT`). |
+| Re-deriving the cube dimensions from the GrabCAD model: D3 M3 prototype (`experiments/D3_m3_prototype/run.py`, `tools/decompose_cad.py`, `tools/kdop_clip.py`), ER4 fit (`experiments/ER4_core_magnet_fit/er4_fit_geometry.py`), ER9 side checks (`side_checks/realfit/`) | the GrabCAD cube files | **no**. The measured numbers are committed (`src/rubiknetic/cube_physics/magnets.py` `REAL_RADIUS`, the ER4/ER9 records). |
+| Bit-identical re-simulation on other hardware | – | not claimed: shown on one host only (§8 item 4) |
+
+`INFERENCE`:
+- No gate verdict and no gate simulation depends on the private CAD. It was used for measurements whose results are
+  committed.
+- What a reader cannot repeat is those measurements themselves.
+
+### 0.5 Slim archive (`PROPOSAL`, RELEASE_READINESS §5 D4 (b))
+
+`tools/make_release_archive.py` selects code, docs, the G1/G2 scored folders and the small experiment files of one
+commit. It takes them from git's object store only, so git-ignored and private files cannot enter.
+- It refuses if a private pattern is tracked.
+- It is a dry run by default.
+- With `--write --out FILE.tar.gz` it builds a deterministic archive with an `ARCHIVE_MANIFEST.json`.
+- It never uploads anything.
+- Tests: `tools/test_make_release_archive.py` (synthetic repository; run by hand).
+
+Dry run at `main` `da155ab` (`FACT`, 2026-12-19): 9,000 files, 1.01 GB kept, of which the G1/G2 folders are 1,105
+files and 899.9 MB. It drops 962 files, 1.79 GB of larger development data, which stays in the tagged repository.
+
+Built once with `--write` into a scratch folder outside the repository:
+- 254.6 MB compressed, 978 MB extracted; 286 s to build.
+- In the extracted tree, `tools/verify_g2.py --skip-git-check --no-artifacts` gave exit 0 (10.6 s, 120 MB), identical
+  to the committed verdict.
+- `tools/verify_g1.py --skip-git-check` gave exit 0, PASS 501/501, report identical (75.7 s, 2,020 MB).
+- So the slim archive is enough to re-check both verdicts (`FACT`). `--skip-git-check` is needed there because the
+  archive has no `.git`. The archive was deleted afterwards; nothing was uploaded.
 
 ---
 
