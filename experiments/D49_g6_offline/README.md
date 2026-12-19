@@ -503,3 +503,17 @@ mentions G6, not that it approves exactly this compile — the user names the ro
 
 `test_d49_s1_compile.py`: 34 tests (WSL; skipped elsewhere), about 14 s. Whole folder: **162 passed, 1 skipped** (was 128
 + 1 skipped; the skip is the opt-in slow test), 231 s in WSL.
+
+## 17. G6 pre-registration draft v0 (fifth session, 2026-12-19; DRAFT v0 — NOT IN FORCE)
+
+`PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` (476 lines) turns the outline into full pre-registration text in the G4
+draft's section structure: §0 disclosure, §1 hypotheses H1-H7 and the VALIDATION_PLAN G6 mapping, §2 system under test
+with the tool list and **draft-time** SHA-256s to be pinned at the freeze (§2.1) and the C6/C7 frozen-file items,
+§3 stages S/R, holds, solve-plan-compile rules with the r + 1 fallback and stop rule, seeds and draws (registry,
+proposed 34000-34999 block), recolouring with `REPORT_WORDING` quoted verbatim, §4 blocks, §5 per-solve criteria,
+per-op attribution, failure-reason rule and verdict states, §6 exact-interval statistics (no rate threshold in v1),
+sample size, caps and memory gate, §7 run integrity (runner, voids, interruptions, independent analysis, reproducible
+traces, hidden reset, storage, **deviations policy**), §8 thresholds, §9 placeholders PH-1..PH-26 mapped to the
+decision brief, §10 freeze to-do, §11 gaps, §12 limitations. Every number is sourced (file:line) or a ⟦PH-n⟧ /
+⟦FREEZE⟧ placeholder. Test `test_d49_prereg_draft.py` (2 tests): the wording is quoted verbatim from
+`rubiknetic.g6.recolour.REPORT_WORDING`, the status banner is present, and every placeholder used is listed in §9.2.
