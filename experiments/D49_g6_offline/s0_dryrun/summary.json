@@ -1,0 +1,657 @@
+{
+ "label": "UNSCORED DRAFT (D49 S0): offline planning only; nothing compiled or simulated; draws never to be reused",
+ "date": "2026-12-19",
+ "block": {
+  "trial_seeds": [
+   38000,
+   38009
+  ],
+  "draw_rule": {
+   "kind": "random_moves",
+   "offset": 900000,
+   "length": 10,
+   "step": 1000
+  },
+  "draws": [
+   938000,
+   938009
+  ]
+ },
+ "stage": {
+  "L_s": 10,
+  "policy": {
+   "name": "short_L10",
+   "target_length": 10,
+   "max_length": 30,
+   "ladder": [
+    {
+     "max_phase1_depth": 12,
+     "timeout_s": 120.0
+    },
+    {
+     "max_phase1_depth": 12,
+     "timeout_s": 600.0
+    }
+   ],
+   "minimise": false,
+   "minimise_timeout_s": 60.0,
+   "notes": "target = scramble length; phase-1 bound >= L_s guarantees a hit absent a time-out (INFERENCE, guarantee_note); max length 30 so that a timed-out attempt still returns its best solution; second attempt with 5x the time"
+  }
+ },
+ "pipeline_s": 10.5,
+ "per_solve": [
+  {
+   "trial_seed": 38000,
+   "draw": 938000,
+   "scramble": "L' B' R2 D' B' F2 D' U2 R B'",
+   "solution": "B R' U2 D F2 B D R2 B L",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 32,
+    "reorients": 7,
+    "turns": 10,
+    "ops_incl_t0": 50
+   },
+   "compile_dry_run_ops": 49,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    19.8,
+    26.3
+   ],
+   "sim_s": 997.2,
+   "wall_h": {
+    "quiet": 3.31,
+    "busy": 4.86
+   },
+   "peak_rss_mib": {
+    "d44": 782,
+    "d48_high": 1012
+   },
+   "disk_mb": 46.9
+  },
+  {
+   "trial_seed": 38001,
+   "draw": 938001,
+   "scramble": "B D B R L' B' R' F' U R2",
+   "solution": "R2 U' F R B R' L B' D' B'",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 30,
+    "reorients": 9,
+    "turns": 10,
+    "ops_incl_t0": 50
+   },
+   "compile_dry_run_ops": 49,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    19.8,
+    26.3
+   ],
+   "sim_s": 974.9,
+   "wall_h": {
+    "quiet": 3.24,
+    "busy": 4.75
+   },
+   "peak_rss_mib": {
+    "d44": 776,
+    "d48_high": 1000
+   },
+   "disk_mb": 45.8
+  },
+  {
+   "trial_seed": 38002,
+   "draw": 938002,
+   "scramble": "F' L U L2 R2 F B' D R U'",
+   "solution": "U R' D' F' B R2 L2 U' L' F",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 28,
+    "reorients": 8,
+    "turns": 10,
+    "ops_incl_t0": 47
+   },
+   "compile_dry_run_ops": 46,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    18.6,
+    24.7
+   ],
+   "sim_s": 925.5,
+   "wall_h": {
+    "quiet": 3.07,
+    "busy": 4.51
+   },
+   "peak_rss_mib": {
+    "d44": 763,
+    "d48_high": 976
+   },
+   "disk_mb": 43.5
+  },
+  {
+   "trial_seed": 38003,
+   "draw": 938003,
+   "scramble": "R U2 B' D U L' D R U' R2",
+   "solution": "R2 U R' D' L U' D' B U2 R'",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 26,
+    "reorients": 10,
+    "turns": 10,
+    "ops_incl_t0": 47
+   },
+   "compile_dry_run_ops": 46,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    18.6,
+    24.7
+   ],
+   "sim_s": 903.1,
+   "wall_h": {
+    "quiet": 3.0,
+    "busy": 4.4
+   },
+   "peak_rss_mib": {
+    "d44": 757,
+    "d48_high": 965
+   },
+   "disk_mb": 42.4
+  },
+  {
+   "trial_seed": 38004,
+   "draw": 938004,
+   "scramble": "F2 R2 L' D L2 F2 L' R2 U2 D2",
+   "solution": "U2 D2 R2 L F2 L2 D' R2 L F2",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 28,
+    "reorients": 10,
+    "turns": 10,
+    "ops_incl_t0": 49
+   },
+   "compile_dry_run_ops": 48,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    19.4,
+    25.8
+   ],
+   "sim_s": 943.5,
+   "wall_h": {
+    "quiet": 3.13,
+    "busy": 4.6
+   },
+   "peak_rss_mib": {
+    "d44": 768,
+    "d48_high": 985
+   },
+   "disk_mb": 44.3
+  },
+  {
+   "trial_seed": 38005,
+   "draw": 938005,
+   "scramble": "B2 F2 D' R2 D2 L B D2 B2 F2",
+   "solution": "F2 B2 D2 B' L' D2 R2 D F2 B2",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 28,
+    "reorients": 8,
+    "turns": 10,
+    "ops_incl_t0": 47
+   },
+   "compile_dry_run_ops": 46,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    18.6,
+    24.7
+   ],
+   "sim_s": 925.5,
+   "wall_h": {
+    "quiet": 3.07,
+    "busy": 4.51
+   },
+   "peak_rss_mib": {
+    "d44": 763,
+    "d48_high": 976
+   },
+   "disk_mb": 43.5
+  },
+  {
+   "trial_seed": 38006,
+   "draw": 938006,
+   "scramble": "L' D2 U R2 U2 R B R B U'",
+   "solution": "U B' R' B' R' U2 R2 U' D2 L",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 32,
+    "reorients": 12,
+    "turns": 10,
+    "ops_incl_t0": 55
+   },
+   "compile_dry_run_ops": 54,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    21.8,
+    29.0
+   ],
+   "sim_s": 1042.4,
+   "wall_h": {
+    "quiet": 3.46,
+    "busy": 5.08
+   },
+   "peak_rss_mib": {
+    "d44": 794,
+    "d48_high": 1034
+   },
+   "disk_mb": 49.0
+  },
+  {
+   "trial_seed": 38007,
+   "draw": 938007,
+   "scramble": "L F L U' F2 B' D' B' L R2",
+   "solution": "R2 L' B D F2 B U L' F' L'",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 30,
+    "reorients": 8,
+    "turns": 10,
+    "ops_incl_t0": 49
+   },
+   "compile_dry_run_ops": 48,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    19.4,
+    25.8
+   ],
+   "sim_s": 965.9,
+   "wall_h": {
+    "quiet": 3.21,
+    "busy": 4.71
+   },
+   "peak_rss_mib": {
+    "d44": 774,
+    "d48_high": 996
+   },
+   "disk_mb": 45.4
+  },
+  {
+   "trial_seed": 38008,
+   "draw": 938008,
+   "scramble": "F R L' U R L' F' U R' F'",
+   "solution": "F R U' F R' L U' R' L F'",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 30,
+    "reorients": 9,
+    "turns": 10,
+    "ops_incl_t0": 50
+   },
+   "compile_dry_run_ops": 49,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    19.8,
+    26.3
+   ],
+   "sim_s": 974.9,
+   "wall_h": {
+    "quiet": 3.24,
+    "busy": 4.75
+   },
+   "peak_rss_mib": {
+    "d44": 776,
+    "d48_high": 1000
+   },
+   "disk_mb": 45.8
+  },
+  {
+   "trial_seed": 38009,
+   "draw": 938009,
+   "scramble": "U L F2 D2 R' D' R' U2 L D",
+   "solution": "D' L' U2 R D R D2 F2 L' U'",
+   "solution_length": 10,
+   "reproducible": true,
+   "solver_status": "TARGET_MET",
+   "counts": {
+    "handoffs": 26,
+    "reorients": 9,
+    "turns": 10,
+    "ops_incl_t0": 46
+   },
+   "compile_dry_run_ops": 45,
+   "spec_steps_equal_round2_replan": true,
+   "compile_cpu_min": [
+    18.1,
+    24.2
+   ],
+   "sim_s": 894.1,
+   "wall_h": {
+    "quiet": 2.97,
+    "busy": 4.36
+   },
+   "peak_rss_mib": {
+    "d44": 754,
+    "d48_high": 960
+   },
+   "disk_mb": 42.0
+  }
+ ],
+ "compile_dry_run": {
+  "semantics": {
+   "k": 8,
+   "exclude_ranks": [
+    5,
+    6,
+    8
+   ],
+   "allowed_tag": "k8-x568-sg10",
+   "gate_mm": 10.0,
+   "tol_rad": 0.2
+  },
+  "estimate": {
+   "plans": 10,
+   "ops_total": 480,
+   "cpu_s_per_op": [
+    24.2,
+    32.2
+   ],
+   "cpu_min_per_plan": [
+    [
+     19.8,
+     26.3
+    ],
+    [
+     19.8,
+     26.3
+    ],
+    [
+     18.6,
+     24.7
+    ],
+    [
+     18.6,
+     24.7
+    ],
+    [
+     19.4,
+     25.8
+    ],
+    [
+     18.6,
+     24.7
+    ],
+    [
+     21.8,
+     29.0
+    ],
+    [
+     19.4,
+     25.8
+    ],
+    [
+     19.8,
+     26.3
+    ],
+    [
+     18.1,
+     24.2
+    ]
+   ],
+   "cpu_h_total": [
+    3.23,
+    4.29
+   ],
+   "workers": 3,
+   "wall_h": [
+    1.26,
+    1.68
+   ],
+   "rss_gb": 1.98,
+   "label": "INFERENCE: D48 linear model; full-length plans never compiled (S1)"
+  },
+  "problems": [],
+  "compile_batch_sha256": "d50f7def717016f46e1c984a86e89223fc4eaefd3d71f00f86d684b7594e2113",
+  "compile_batch_sha256_expected": "d50f7def717016f46e1c984a86e89223fc4eaefd3d71f00f86d684b7594e2113"
+ },
+ "runner_skeleton_dry_run": {
+  "ok": true,
+  "problems": [],
+  "warnings": [
+   "s0_38000: draw 938000 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38001: draw 938001 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38002: draw 938002 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38003: draw 938003 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38004: draw 938004 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38005: draw 938005 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38006: draw 938006 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38007: draw 938007 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38008: draw 938008 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38009: draw 938009 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))"
+  ],
+  "totals": {
+   "wall_h": {
+    "quiet": 31.7,
+    "busy": 46.5
+   },
+   "max_peak_rss_mib": 1034,
+   "label": "INFERENCE: D48 budget model; untested at solve length"
+  }
+ },
+ "runner_exec_dry_run": {
+  "label": "DRY RUN (nothing executed)",
+  "mode": "smoke",
+  "n_trials": 10,
+  "trials": [
+   {
+    "tid": "s0_38000",
+    "seed": 38000,
+    "hold": "c1",
+    "ops": 50,
+    "sim_s": 997.2,
+    "wall_h": {
+     "quiet": 3.31,
+     "busy": 4.86
+    },
+    "peak_rss_mib": {
+     "d44": 782,
+     "d48_high": 1012
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38001",
+    "seed": 38001,
+    "hold": "straddle",
+    "ops": 50,
+    "sim_s": 974.9,
+    "wall_h": {
+     "quiet": 3.24,
+     "busy": 4.75
+    },
+    "peak_rss_mib": {
+     "d44": 776,
+     "d48_high": 1000
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38002",
+    "seed": 38002,
+    "hold": "c1",
+    "ops": 47,
+    "sim_s": 925.5,
+    "wall_h": {
+     "quiet": 3.07,
+     "busy": 4.51
+    },
+    "peak_rss_mib": {
+     "d44": 763,
+     "d48_high": 976
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38003",
+    "seed": 38003,
+    "hold": "straddle",
+    "ops": 47,
+    "sim_s": 903.1,
+    "wall_h": {
+     "quiet": 3.0,
+     "busy": 4.4
+    },
+    "peak_rss_mib": {
+     "d44": 757,
+     "d48_high": 965
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38004",
+    "seed": 38004,
+    "hold": "c1",
+    "ops": 49,
+    "sim_s": 943.5,
+    "wall_h": {
+     "quiet": 3.13,
+     "busy": 4.6
+    },
+    "peak_rss_mib": {
+     "d44": 768,
+     "d48_high": 985
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38005",
+    "seed": 38005,
+    "hold": "straddle",
+    "ops": 47,
+    "sim_s": 925.5,
+    "wall_h": {
+     "quiet": 3.07,
+     "busy": 4.51
+    },
+    "peak_rss_mib": {
+     "d44": 763,
+     "d48_high": 976
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38006",
+    "seed": 38006,
+    "hold": "c1",
+    "ops": 55,
+    "sim_s": 1042.4,
+    "wall_h": {
+     "quiet": 3.46,
+     "busy": 5.08
+    },
+    "peak_rss_mib": {
+     "d44": 794,
+     "d48_high": 1034
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38007",
+    "seed": 38007,
+    "hold": "straddle",
+    "ops": 49,
+    "sim_s": 965.9,
+    "wall_h": {
+     "quiet": 3.21,
+     "busy": 4.71
+    },
+    "peak_rss_mib": {
+     "d44": 774,
+     "d48_high": 996
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38008",
+    "seed": 38008,
+    "hold": "c1",
+    "ops": 50,
+    "sim_s": 974.9,
+    "wall_h": {
+     "quiet": 3.24,
+     "busy": 4.75
+    },
+    "peak_rss_mib": {
+     "d44": 776,
+     "d48_high": 1000
+    },
+    "mem_threshold_gb_alone": 4.0
+   },
+   {
+    "tid": "s0_38009",
+    "seed": 38009,
+    "hold": "straddle",
+    "ops": 46,
+    "sim_s": 894.1,
+    "wall_h": {
+     "quiet": 2.97,
+     "busy": 4.36
+    },
+    "peak_rss_mib": {
+     "d44": 754,
+     "d48_high": 960
+    },
+    "mem_threshold_gb_alone": 4.0
+   }
+  ],
+  "totals": {
+   "wall_h": {
+    "quiet": 31.7,
+    "busy": 46.5
+   },
+   "max_peak_rss_mib": 1034,
+   "label": "INFERENCE: D48 budget model; untested at solve length"
+  },
+  "warnings": [
+   "s0_38000: draw 938000 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38001: draw 938001 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38002: draw 938002 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38003: draw 938003 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38004: draw 938004 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38005: draw 938005 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38006: draw 938006 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38007: draw 938007 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38008: draw 938008 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))",
+   "s0_38009: draw 938009 in used range 938000-938009 (draw used: S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw) (D49 s0_dryrun/specs))"
+  ],
+  "seed_guard": {
+   "mode": "runner_seeds",
+   "entry": "seq_tour.scored_tour -> seq_tour.run(seed, hold, plan_path) (stop_after default)",
+   "scored_seeds": "manifest trial seeds",
+   "marker": "E9_SCORED_G4_RESULTS",
+   "status": "PROPOSAL (C6): needs G4 sign-off before real use"
+  },
+  "retry_max_tour": 3,
+  "compute_cap_h": 60.0,
+  "real_execution_enabled": false
+ },
+ "notes": [
+  "runner skeleton: plans are uncompiled (plan null); ok=True means no problem other than that",
+  "runner exec dry run used SYNTHETIC compiled plans (one op per step) in a scratch folder; the real compile (S1) may add or change ops",
+  "estimates are INFERENCE from the D48 / D10 budget model (sim s per op kind, RTF quiet 0.0837 / busy 0.057, RSS 513 MiB + 0.27-0.50 MiB per sim s)"
+ ]
+}

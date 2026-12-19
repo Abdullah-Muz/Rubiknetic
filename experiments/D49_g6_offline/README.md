@@ -403,3 +403,35 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
   not show (not a physically scrambled assembly; physical pieces end at X⁻¹, not home; no perception unless G5 is
   reported; identical simulated pieces are an `ASSUMPTION` to disclose); forbidden phrases; per-result fields (X,
   draw rule and draw, solution, P, X * P, the three path results, `physical_start_home`).
+
+### 15.3 S0 offline dry run `s0_dryrun.py` → `s0_dryrun/` (backlog 3; planner only)
+
+- **What ran (`FACT`, 2026-12-19, WSL, one process, 35 s wall, peak RSS 116 MB):** 10 stage-S plan specs (L_s = 10,
+  `policy_for_stage("random_moves", 10)`, D28 planner over the G4 round-2 set `k8-x568-sg10`) for synthetic trial
+  seeds 38000-38009, draw = s + 900000 → **draws 938000-938009, registered in `seed_audit.REGISTRY` as "offline
+  planning only"** (the scrambles have been seen; never G6 trial seeds or draws); every spec re-verified
+  (`verify_plan_spec`, re-plan). Then, without MuJoCo: `g6_compile.py --dry-run` (CLI output
+  `s0_dryrun/compile_dryrun_cli.txt`; stub compiler; compile_batch SHA-256 = pinned), `g6_runner.py dry-run` on
+  `s0_dryrun/trials_uncompiled.json` (ok, no problems; 10 warnings = the S0 registry rows), and the `g6_exec` dry run
+  (`load_g6_trials` + `dry_run_report`) on the same trials with **SYNTHETIC** compiled plans (one op per step,
+  scratch folder, not committed; the runner refuses uncompiled trials). Committed: `specs/spec_9380xx.json` (10),
+  `summary.json`, `trials_uncompiled.json`, `compile_dryrun_cli.txt`; test `test_d49_s0.py` (4 tests).
+- **Numbers (`FACT` = planner output; everything else `INFERENCE` from the D48 / D10 budget model):**
+
+| Quantity | Per solve (10 draws) | Total |
+|---|---|---|
+| Solution length (stage solver) | 10 moves each, all `TARGET_MET`, all reproducible (no time-out) | — |
+| Ops incl. t0 (`FACT`) | 46-55, mean 49.0 (handoffs 26-32, mean 29.0; carries 7-12, mean 9.0; turns 10) | 490 |
+| Compile estimate (24.2-32.2 CPU-s per op) | 18.1-29.0 CPU-min | 3.23-4.29 CPU-h; 1.26-1.68 h wall on 3 workers; ≈ 2.0 GB RSS |
+| Simulated time | 894-1,042 s (mean 955) | 9,547 s |
+| Tour wall, one process (RTF 0.0837 quiet / 0.057 busy) | 2.97-3.46 h quiet / 4.36-5.08 h busy (mean 3.17 / 4.65) | 31.7 h quiet / 46.5 h busy at c = 1 |
+| Peak RSS (513 MiB + 0.27 / 0.50 MiB per sim s) | 754-794 / 960-1,034 MiB | — |
+| Disk (47 KB per sim s) | 42-49 MB | ≈ 455 MB |
+| Memory gate | per-trial threshold 4.0 GB (= `min_free_mem_gb`; computed need 1.01 GB + 2.0 GB floor = 3.0 GB); static gate 1 × 1,034 MiB + 2.0 GB = 3.0 GB ≤ 4.0 GB: passes | — |
+
+- `INFERENCE`: stage S ≈ 49 ops matches D48's 4.87 ops per move + 1 (≈ 50) and is about half of a stage-R solve
+  (≈ 100 ops with the round-2 set, §10.3); 10 stage-S attempts to completion fit a 60 machine-h S3 cap at c = 1 on a
+  busy host (46.5 h), with no margin for a second round. The S1 compile of these 10 plans would take ≈ 3.2-4.3 CPU-h.
+- **Limits:** no compile (the real compiler may add, change or fail ops; `MAX_EXPANSIONS = 400` untested at this
+  length); the synthetic compiled plans only exercise the runner's bookkeeping; RTF, RSS slope and per-op sim time are
+  D10-based assumptions.
