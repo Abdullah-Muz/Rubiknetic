@@ -879,3 +879,39 @@ D49 code anchors that a test re-checks; the test also checks the banner, the ver
 Under one page, plain words: what a G6 run would show, what is built and tested (fakes only), what has never run on
 the real simulation, machine-time estimates (each cited), the 8 decisions that matter most (G-7, G-1, G-2, G-5, G-9,
 G-11, G-22, G-24) with recommendations, and what happens first after G4 sign-off. `PROPOSAL` throughout.
+
+## 22. Tenth session, 2026-12-19 (independent review of draft v1 handled; UNSCORED; DRAFT)
+
+Input: `REVIEW_DRAFT_v1_INDEPENDENT.md` (cold review at `3e8eb12`: 3 High, 6 Medium, 5 Low) and its probes. Status per
+finding: that file's §5. Fake executor only; no MuJoCo simulation, compile or rendering; no frozen path, main-tree or
+`pilot_r2` run / log file touched. Suite: **337 passed, 1 skipped, 2 xfailed** (probes IR-4, IR-11 stay strict-xfail).
+
+### 22.1 Code (`FACT`, tests named in each commit)
+
+- **IR-6** (`099b450`): `g6_pipeline.scramble_cubie` recomputes a draw's scramble state without the solver; the verdict
+  no longer calls `make_scramble` (whose uniform-state path runs the wall-clock-limited solver), so a busy verdict host
+  cannot fail a completed solve. R28's "time-out fails the solve" rule is gone.
+- **IR-3, IR-8** (`d667046`): `g6_verdict.aggregate(..., stages=)` and `g6_rescore.rescore` give k/N, exact intervals,
+  per-op rates and colour-solved counts in `per_stage`; with more than one stage none of them is pooled; `compare`
+  checks each stage. One stage key (`g6_verdict.STAGE_KEY`, `stage_of`) for the verdict and the R10 subset; the
+  re-scorer's copy is checked by a test. No rate or interval while INCOMPLETE. Synthetic dry verdict regenerated (39
+  fields compared, was 31).
+- **IR-2** (`ef3255b`): `registered_list_sha256` (canonical hash of mode, config, skipped draws, compile summaries and
+  the trial list); `REGISTERED_LIST_SHA256` pins it at the freeze (scored runs over an unpinned list are INVALID); the
+  runner declares every first start in a hash-chained attempt registry (`ATTEMPT_REGISTRY`; attempt id in STARTS line
+  1) and refuses a scored repeat; `integrity()` makes an undeclared folder, a broken registry or a repeat attempt
+  INVALID (`REPEAT_ATTEMPT_RULE`, G-30); every verdict lists all attempts over its list (`run_attempts`). Mirrors G4
+  P-188 D-6 a (read-only citation).
+- **IR-10** (`fe53c08`): R10 `no_record_cases` (no original record, or none after the re-run ended) are kept apart from
+  mismatches and make the combined verdict RERUN_REQUIRED, never INVALID, with a `rerun_statement`; tracebacks are
+  compared on their last line.
+- **IR-4 text, IR-13, IR-11 part, IR-7, IR-12** (`83565d8`): `state_discontinuities` in every verdict (rule, effect,
+  alternative); slip-type PATHS_DISAGREE labelled as the same event; H3 on aborted records with tour data (both
+  scorers); R10 key-order comparison; `rescore_independence` / `uncovered_by_rescore` in the combined verdict; `h1`.
+
+### 22.2 Documents (`PROPOSAL`)
+
+Brief §7 (`a81ff27`): G-28 / G-26 options and consequences (recommendation c), G-29 futility rule, G-30 repeat attempts,
+G-24 (iv), G-31 with the exact proposed VALIDATION_PLAN amendment text and the alternative "gate not met by this
+design" statement (VALIDATION_PLAN not edited). Draft v1 revision table R-1..R-9 and anchors re-pinned (`83565d8`).
+One-pager rewritten so a pass cannot be read as "solved a scrambled cube" or "observed" (`a81ff27`).

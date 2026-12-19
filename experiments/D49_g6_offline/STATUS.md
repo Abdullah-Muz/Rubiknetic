@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, ninth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, tenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292); G4 authorised for design and unscored pilots, **not signed off** (line 290); PR2 running, no PR2 result
@@ -29,7 +29,7 @@ brackets below).
 | Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **312 passed, 1 skipped** on 2026-12-19, ninth session (was 287 in the eighth, 234 at `8584df4`; the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **337 passed, 1 skipped, 2 xfailed** on 2026-12-19, tenth session (312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the 2 xfailed are review probes IR-4 and IR-11; the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
@@ -62,15 +62,25 @@ test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
    (registry exemption; review §4; R10's re-run tool is built, its subset rule is G-24), reviews, DECISION_LOG row,
    freeze (`G6_FROZEN`), then the registered block.
 
+## Tenth session: independent review of draft v1
+
+`REVIEW_DRAFT_v1_INDEPENDENT.md` (3 High, 6 Medium, 5 Low) handled; status per finding in its §5 (README §22). Code:
+registered-list pin + run-attempt registry (IR-2), per-stage k/N in both scorers (IR-3), no solver at verdict time
+(IR-6), no rate while INCOMPLETE (IR-8), R10 no-record cases RERUN_REQUIRED never INVALID (IR-10), slip scenario stated
+in every verdict (IR-4), H3 on aborted records with data (IR-13), re-scorer independence stated (IR-7). Decisions added:
+G-29 (futility), G-30 (repeat attempts), G-31 (gate text), G-24 (iv); G-26 / G-28 written up (brief §7).
+
 ## Open decisions
 
-One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-28; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
+One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-31; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
 to it (README §18.4). Code behaviour under the open ones (strict defaults): `PATHS_DISAGREE_RULE`,
 `H3_DISCONTINUITY_RULE` = run INVALID (G-26, G-28); `NO_RECORD_RULE`, `NEVER_STARTED_AT_END_RULE` = failure in N
 (G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8); `aggregate` INVALID when
 the trial lists do not cover the registered list exactly once (C-1); G6 primary reason = `g6_reasons` rule table, G4
 table secondary (G-6); combined verdict RERUN_REQUIRED on any primary / re-scorer disagreement (G-22); R10 subset = 1 trial per stage by
-SHA-256 rank under a fixed key, any re-run mismatch -> RERUN_REQUIRED, a missing original record = not reproduced (G-24).
+SHA-256 rank under a fixed key, any re-run mismatch -> RERUN_REQUIRED, a missing original record = not reproduced (G-24). Tenth session: `REPEAT_ATTEMPT_RULE = "invalid_repeat"`,
+`SCORED_REPEAT_START_RULE = "refuse"`, `REGISTERED_LIST_SHA256 = ()` (G-30); `NO_RECORD_RERUN_RULE = "rerun_required"`
+(never INVALID; G-24 (iv)); k/N never pooled across stages.
 
 ## Not done / not claimed
 

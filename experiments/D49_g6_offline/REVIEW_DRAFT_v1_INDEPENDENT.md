@@ -235,3 +235,26 @@ High findings (R1-R4) are fixed in code, and I found no way round those fixes (�
 v0 items I did not raise and still consider valid: R25 (headline interval), R26 (seeds checked only against
 `seed_ranges`), R29 (k/N conditional on compilable draws; v1 §12 should say it in the result text, not only in the
 limitations).
+
+## 5. Status per finding (tenth session, 2026-12-19; added by the D49 worker, not by the reviewer)
+
+Branch `g6-offline-tools`. Suite after the fixes: **337 passed, 1 skipped, 2 xfailed** (was 312 / 1 / 6). Probes: IR-2,
+IR-3, IR-6 and IR-8 now pass for the stated reason and are ordinary tests (xfail removed); IR-4 and IR-11 stay
+strict-xfail (a user decision and a record-format change). Fake executor only; no simulation, compile or rendering.
+
+| Id | Status | Where |
+|---|---|---|
+| IR-1 (High) | **decision G-31** (amendment text and "gate not met" statement in brief §7.5; recommendation: state "not met" now); H4 reworded, §1.2 row added, one-pager says what a pass claims | `a81ff27`, `83565d8` |
+| IR-2 (High) | **fixed in code** (list SHA-256 pin, hash-chained attempt registry, repeat attempt INVALID and stated beside the first, scored repeat start refused; also for R10 folders); rule itself **decision G-30** (code: strict default) | `ef3255b` |
+| IR-3 (Medium) | **fixed** (per-stage k/N, intervals, per-op rates in both scorers; never pooled; one stage key incl. R10) | `d667046` |
+| IR-4 (High) | **decision G-28 / G-26** (brief §7.1: three options and consequences; recommendation c); code keeps `invalid_run`; the scenario is now stated in the verdict (`state_discontinuities`, PATHS_DISAGREE "same event" text); probe still xfail | `83565d8`, `a81ff27` |
+| IR-5 (Medium) | **decision G-29** (futility rule; recommendation m = 1; expected k computed) | `a81ff27` |
+| IR-6 (Medium) | **fixed** (no solver at verdict time, `g6_pipeline.scramble_cubie`; R28 rule dropped); re-scorer never solved | `099b450` |
+| IR-7 (Medium) | **fixed in wording** (combined verdict: `rescore_independence`, `uncovered_by_rescore`; v1 §7.5, §12; brief G-22); author-independent rewrite remains option b' of G-22 | `83565d8` |
+| IR-8 (Low) | **fixed** (no rate / interval / per-op rate while INCOMPLETE, run or stage, both scorers) | `d667046` |
+| IR-9 (Medium) | **fixed in documents** (G-12 after P-201's queue, one MuJoCo job at a time; S1 plans feasibility-only in v1 §3.4) | `a81ff27`, `83565d8` |
+| IR-10 (Medium) | **fixed in code** (no-record cases apart from mismatches: RERUN_REQUIRED, never INVALID, stated; ended re-run without record; traceback compared on its last line); substitution rule **decision G-24 (iv)** | `fe53c08` |
+| IR-11 (Low) | **open (part fixed)**: R10 now compares key order; the verdict still reads execution order from key order (needs an ordinal per phase / turn log in the record format) | `83565d8` |
+| IR-12 (Low) | **fixed in reporting** (`h1`: each PASS with its attempts); definition is G-5 wording (brief) | `83565d8` |
+| IR-13 (Low) | **fixed** (H3 exempts only records without tour data, both scorers) | `83565d8` |
+| IR-14 (Low) | **open, in brief G-4** (one logged, hashed pipeline batch per draw; a second invocation is a deviation) | `a81ff27` |
