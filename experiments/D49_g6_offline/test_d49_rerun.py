@@ -153,8 +153,10 @@ def test_nondeterministic_fake_is_not_reproduced(six, tmp_path, perturb, needle)
     assert all(any(needle in x for x in c["trials"][t]["diffs"]) for t in c["selection"]["tids"]), c["mismatches"]
     v = GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)            # registered k = RERUN_K_PER_STAGE = 1
     assert v["rerun"]["mismatches"] == c["mismatches"]
-    assert v["rerun_status"] == "NOT_REPRODUCED" and v["combined_status"] == "RERUN_REQUIRED"
+    # G-24 (iii) DECIDED (P-202, as G4 P-188 X-2 b): a non-identical re-run makes the run INVALID
+    assert v["rerun_status"] == "NOT_REPRODUCED" and v["combined_status"] == "INVALID"
     assert any("R10" in u for u in v["unresolved"])
+    assert "INVALID" in v["rerun_statement"] and "P-202" in v["rerun_statement"]
 
 
 def test_nondeterministic_fake_differs_from_itself(six, tmp_path):
@@ -179,14 +181,16 @@ def test_host_only_perturbation_still_reproduces(six, tmp_path):
     assert _cmp(out, d, doc, rr)["status"] == "REPRODUCED"
 
 
-def test_mismatch_rule_option_invalid_run(six, tmp_path, monkeypatch):
-    """G-24 (iii): the G4 precedent (P-188 X-2 b: a non-identical re-run is INVALID) is one constant away."""
+def test_mismatch_rule_decided_invalid_run(six, tmp_path, monkeypatch):
+    """G-24 (iii) DECIDED (P-202, 2026-12-19): a non-identical reproducibility re-run makes the run INVALID, as the G4
+    precedent P-188 X-2 b. The superseded placeholder 'rerun_required' stays selectable as a named alternative."""
     d, doc, src, out = six
-    assert RR.RERUN_MISMATCH_RULE == "rerun_required" and RR.RERUN_MISMATCH_RULES == ("rerun_required", "invalid_run")
+    assert RR.RERUN_MISMATCH_RULE == "invalid_run" and RR.RERUN_MISMATCH_RULES == ("rerun_required", "invalid_run")
     rr = tmp_path / "rerun"
     _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src), k=1)
-    monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", "invalid_run")
     assert GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)["combined_status"] == "INVALID"
+    monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", "rerun_required")
+    assert GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), **KW)["combined_status"] == "RERUN_REQUIRED"
 
 
 # ------------------------------------------------------------------------------------- 4 folders and bookkeeping
@@ -278,7 +282,8 @@ def test_missing_original_record_is_not_reproduced(tmp_path):
 def test_no_record_case_is_rerun_required_never_invalid_and_stated(tmp_path, monkeypatch, rule):
     """Review IR-10: a selected trial without an original record makes the combined verdict RERUN_REQUIRED under
     either RERUN_MISMATCH_RULE (never INVALID), with a statement saying why; the run's status therefore does not
-    swing between INVALID and REPORTED on that trial's outcome."""
+    swing between INVALID and REPORTED on that trial's outcome. G-24 (iii) is decided "invalid_run" (P-202) for
+    genuine mismatches; the no-record case (G-24 (iv)) stays open and keeps this code default, as the brief states."""
     monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", rule)
     two = {t: SIX[t] for t in ("s28145", "s28146")}
     d = tmp_path / "p"

@@ -60,6 +60,14 @@ REPORT_WORDING = {
     "per_result_fields": ("scramble X (cubie record and, if any, its move sequence)", "draw rule and draw",
                           "solution executed", "final physical state P", "logical state X * P",
                           "colour_solved by each of the three paths", "physical_start_home"),
+    # decision G-31 (DECIDED, P-202, 2026-12-19): stated in every G6 document and report; VALIDATION_PLAN unchanged
+    "gate_status": (
+        "This design does NOT meet the VALIDATION_PLAN G6 gate as written (decision G-31, P-202). Item 2 (\"system "
+        "observes\") is not met: no scrambled cube is observed; the executor receives X and its solution with "
+        "simulator-truth state. The Pass line (\"independently verified solved states\") is not met literally: the "
+        "physical cube ends at X^-1 and is verified by the simulator's own oracle and a second scorer by the same "
+        "team. A result is evidence towards items 1, 3, 4 and 5, reported as \"colour-solved (recoloured start)\"; "
+        "G6 cannot be signed off on this design alone. The gate text is amended only if the user later asks."),
 }
 
 
@@ -117,8 +125,10 @@ def recolour_record(rec: dict, x: CubieCube, scramble_moves: str | None = None,
 
     Status: ``COLOUR_SOLVED`` (all three paths agree it is) / ``NOT_COLOUR_SOLVED`` (all agree it is not) /
     ``START_NOT_HOME`` (t0 not recorded as the solved home assembly: recolouring does not apply) /
-    ``NOT_CHECKABLE`` (final state missing or invalid) / ``PATHS_DISAGREE`` (an oracle-model inconsistency: never
-    a pass)."""
+    ``NOT_CHECKABLE`` (final state missing or invalid) / ``STATE_DISCONTINUITY`` (the geometric cube rebuilt from
+    the observed moves differs from final_observed_state while the cubie and facelet paths agree: a cube-state
+    discontinuity such as an unobserved slip, decision G-26 option (c) / G-28, P-202; never a pass) /
+    ``PATHS_DISAGREE`` (the cubie and facelet paths disagree: an oracle-model or code inconsistency; never a pass)."""
     rc = Recolouring(x, scramble_moves)
     out = {"schema": SCHEMA, "label": "UNSCORED DRAFT (D49 recolouring adapter)",
            "claim": REPORT_WORDING["claim_term"], "scramble": cubie_record(x), "scramble_moves": scramble_moves,
@@ -167,8 +177,10 @@ def recolour_record(rec: dict, x: CubieCube, scramble_moves: str | None = None,
             paths["geometric"] = colour_solved_geometric(g, rc.paint())
     out["colour_solved_paths"] = paths
     vals = {v for v in paths.values() if v is not None}
-    if len(vals) > 1 or (out.get("geometric_matches_final") is False):
-        out["status"] = "PATHS_DISAGREE"
+    if len(vals) > 1:
+        out["status"] = "PATHS_DISAGREE"            # cubie / facelet (or geometric) paths disagree: code fault
+    elif out.get("geometric_matches_final") is False:
+        out["status"] = "STATE_DISCONTINUITY"       # G-26 (c): the physical event of G-28, not a code fault
     elif vals == {True}:
         out["status"] = "COLOUR_SOLVED" if paths["geometric"] is not None else "NOT_CHECKABLE"
         if paths["geometric"] is None:

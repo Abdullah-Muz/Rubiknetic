@@ -8,7 +8,7 @@ What it does, given a finished G6 run folder ``OUT`` and its registered trials d
   1. SELECT (``select_subset``): the re-run subset is a pure function of the registered trial list and constants fixed
      before the run (``RERUN_SUBSET_RULE``, ``RERUN_SEED``, ``RERUN_K_PER_STAGE``). Trials are grouped by stage (their
      draw-rule kind, ``STAGE_KEY``); inside each group every trial is ranked by SHA-256("seed|exp|tid") and the first k
-     are taken. No record, outcome or run file is read, so the choice cannot depend on results. G-24 is open: these
+     are taken. No record, outcome or run file is read, so the choice cannot depend on results. G-24 (i), (ii) open: these
      constants are the placeholder (strictest simple option: seeded, outcome-blind, one per stage as G-24 option a's
      count, but chosen by a fixed rule instead of by hand). ``g6_rerun.py`` is in ``g6_integrity.CODE_FILES``, so the
      constants are pinned by SHA-256 in every G6 manifest.
@@ -33,8 +33,8 @@ What it does, given a finished G6 run folder ``OUT`` and its registered trials d
          genuine mismatches (``MISSING_ORIGINAL_RULE``; review IR-10: ``NO_RECORD_RERUN_RULE`` makes such a case
          RERUN_REQUIRED in the combined verdict, never INVALID, and says so).
      Status: NOT_REPRODUCED if any mismatch; otherwise INCOMPLETE if the re-run folder lacks a record; otherwise
-     REPRODUCED. ``g6_combined.combined_verdict(..., rerun_out=DIR)`` turns NOT_REPRODUCED into RERUN_REQUIRED (a
-     primary INVALID stands) and clears the R10 item from ``unresolved`` only on REPRODUCED.
+     REPRODUCED. ``g6_combined.combined_verdict(..., rerun_out=DIR)`` turns a genuine mismatch into INVALID (G-24 (iii),
+     P-202), a no-record case into RERUN_REQUIRED, and clears the R10 item from ``unresolved`` only on REPRODUCED.
 
 Why no tolerance list (``FACT``, read-only sources, nothing re-run here): the G4 executor's clean-path regressions were
 bit-identical every time they were checked with ``experiments/D28_g4_planner/cmp_prefix.py`` (trace and every signal
@@ -45,8 +45,8 @@ arrays, TF5 reruns, 193,262 steps with identical per-step ctrl hashes); D42 ``ex
 fixed zip time 1980-01-01, so equal arrays give equal ``.npz`` bytes under one environment. ``ASSUMPTION``: the
 evidence covers prefixes to handoff 5 and fault tours of about 9-22 ops on one machine, never a 50-100-op G6 solve; a
 full-length tour may still diverge (thread scheduling is pinned to 1 thread by the runner). A tolerance may only be
-added before the G6 freeze with evidence; a mismatch in a registered re-run is RERUN_REQUIRED and an RCA, never a
-tolerance chosen afterwards.
+added before the G6 freeze with evidence; a mismatch in a registered re-run makes the run INVALID (G-24 (iii), P-202)
+and starts an RCA, never a tolerance chosen afterwards.
 
 Known limit (``INFERENCE``, open under G-24): the subset document keeps only its own trials' skipped draws, so in
 scored mode ``g6_draws``' skip-fraction stop rule (PH-13) is evaluated on the subset; a scored re-run with any skipped
@@ -79,16 +79,16 @@ from rubiknetic.g6 import record_order as RORD  # noqa: E402
 R4 = X.R4                                            # G4 runner, read-only (file layout helpers)
 Refusal = X.Refusal
 
-# ---- G-24 placeholders (strictest simple option; fixed before the run, pinned by the manifest's code SHA-256) ------
+# ---- G-24 (i), (ii), (iv) placeholders, (iii) decided P-202 (fixed before the run, pinned by the code SHA-256) -----
 RERUN_SUBSET_RULE = "sha256_rank_per_stage"
 RERUN_SEED = "g6-r10-subset-v1"     # a selection key, not a simulation seed (hashed with exp / tid only)
 RERUN_K_PER_STAGE = 1               # G-24 option a: 2 trials for a two-stage block, one per stage
 STAGE_KEY = V.STAGE_KEY             # stage = the trial's draw-rule kind; ONE key with the verdict's k/N (review IR-3)
 MISSING_ORIGINAL_RULE = "not_reproduced"   # a selected trial without an original record cannot be reproduced
-# what NOT_REPRODUCED does to the combined verdict (G-24 (iii) open): "rerun_required" (this task's rule, the default)
-# or "invalid_run" (the G4 precedent: P-188 X-2 b, DECISION_LOG line 267, "a non-identical result is INVALID")
+# what a genuine NOT_REPRODUCED mismatch does to the combined verdict: G-24 (iii) DECIDED (P-202, 2026-12-19) =
+# "invalid_run", as the G4 precedent P-188 X-2 b (DECISION_LOG line 267, "a non-identical result is INVALID")
 RERUN_MISMATCH_RULES = ("rerun_required", "invalid_run")
-RERUN_MISMATCH_RULE = "rerun_required"
+RERUN_MISMATCH_RULE = "invalid_run"
 TOLERANCES: dict = {}               # none: every compared field and array bitwise (see the module docstring)
 # Review IR-11: execution order is carried by g6.execution_order (lists, compared position by position like every other
 # leaf); a record without a usable order block (old format) is a mismatch with the format reason. JSON key order no
@@ -97,9 +97,9 @@ KEY_ORDER_COMPARED = True
 # Review IR-10: a selected trial that leaves no record (none in the original run: a NO_RECORD / never-started trial,
 # i.e. a failed solve; or none in a re-run that has ended) cannot be compared. Strict option, stated in the verdict:
 # such a case is "not reproduced (no record)" and makes the combined verdict RERUN_REQUIRED -- never INVALID, not even
-# under RERUN_MISMATCH_RULE = "invalid_run" -- so the run's status never swings between INVALID and REPORTED on
-# whether a selected trial happened to fail without a record. (G-24 (iv) open; the reviewer's alternative, the
-# next trial in the stage's SHA-256 ranking, is an option in the brief and not implemented.)
+# under RERUN_MISMATCH_RULE = "invalid_run" (decided, P-202) -- so the run's status never swings between INVALID and
+# REPORTED on whether a selected trial happened to fail without a record. (G-24 (iv) open; the brief recommends the
+# next trial in the stage's SHA-256 ranking, option b, not implemented; this is the code default a until decided.)
 NO_RECORD_RERUN_RULES = ("rerun_required",)
 NO_RECORD_RERUN_RULE = "rerun_required"
 # a harness-exception record's traceback carries file paths and line numbers of the host checkout; it is compared on

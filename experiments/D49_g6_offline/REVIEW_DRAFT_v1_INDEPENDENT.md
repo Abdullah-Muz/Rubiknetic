@@ -242,18 +242,22 @@ Branch `g6-offline-tools`. Suite after the fixes: **337 passed, 1 skipped, 2 xfa
 IR-3, IR-6 and IR-8 now pass for the stated reason and are ordinary tests (xfail removed); IR-4 and IR-11 stay
 strict-xfail (a user decision and a record-format change). Fake executor only; no simulation, compile or rendering.
 
+**Thirteenth session (2026-12-19), after the user's decisions P-202 (`main` commit 085334c):** IR-1, IR-2, IR-4, IR-5
+and the severity part of the R10 rule are now **decided** and applied (rows below, "thirteenth session"); probe IR-4
+passes as an ordinary test (no xfail left). Suite: **395 passed, 1 skipped, 0 xfailed**.
+
 | Id | Status | Where |
 |---|---|---|
-| IR-1 (High) | **decision G-31** (amendment text and "gate not met" statement in brief §7.5; recommendation: state "not met" now); H4 reworded, §1.2 row added, one-pager says what a pass claims | `a81ff27`, `83565d8` |
-| IR-2 (High) | **fixed in code** (list SHA-256 pin, hash-chained attempt registry, repeat attempt INVALID and stated beside the first, scored repeat start refused; also for R10 folders); rule itself **decision G-30** (code: strict default) | `ef3255b` |
+| IR-1 (High) | **DECIDED: G-31 b (P-202)** — the design does NOT meet the G6 gate as written; stated in every D49 G6 document and every verdict (`REPORT_WORDING["gate_status"]`, `g6_gate_statement`); VALIDATION_PLAN unchanged, amended only if the user later asks. Earlier: amendment text and statement in brief §7.5; H4 reworded, §1.2 row added | `a81ff27`, `83565d8`; thirteenth session |
+| IR-2 (High) | **fixed in code** (list SHA-256 pin, hash-chained attempt registry, repeat attempt INVALID and stated beside the first, scored repeat start refused; also for R10 folders); rule **DECIDED: G-30 a (P-202)**, which the code already implemented (constants now final, test `test_g30_decided_every_attempt_declared_and_reported_never_best_of`) | `ef3255b`; thirteenth session |
 | IR-3 (Medium) | **fixed** (per-stage k/N, intervals, per-op rates in both scorers; never pooled; one stage key incl. R10) | `d667046` |
-| IR-4 (High) | **decision G-28 / G-26** (brief §7.1: three options and consequences; recommendation c); code keeps `invalid_run`; the scenario is now stated in the verdict (`state_discontinuities`, PATHS_DISAGREE "same event" text); probe still xfail | `83565d8`, `a81ff27` |
-| IR-5 (Medium) | **decision G-29** (futility rule; recommendation m = 1; expected k computed) | `a81ff27` |
+| IR-4 (High) | **DECIDED: G-28 / G-26 c (P-202), fixed in code** — a cube-state discontinuity fails that solve and flags the run for review (`H3_DISCONTINUITY_RULE = "fail_solve_and_flag"`, both scorers, compared field); the geometric-path case is recolouring status `STATE_DISCONTINUITY`, so `PATHS_DISAGREE` means only a cubie / facelet disagreement (still INVALID); only positive audit evidence voids a run; probe IR-4 is an ordinary passing test | `83565d8`, `a81ff27`; thirteenth session |
+| IR-5 (Medium) | **DECIDED: G-29 b, m = 1 (P-202), enforced in code** — `g6_exec.futility_problems` refuses a scored stage-R start without a REPORTED stage-S combined verdict with ≥ 1 PASS; `futility_abandonment` reports an abandoned R (every trial a never-started failure); `test_d49_futility.py` | `a81ff27`; thirteenth session |
 | IR-6 (Medium) | **fixed** (no solver at verdict time, `g6_pipeline.scramble_cubie`; R28 rule dropped); re-scorer never solved | `099b450` |
 | IR-7 (Medium) | **fixed in wording** (combined verdict: `rescore_independence`, `uncovered_by_rescore`; v1 §7.5, §12; brief G-22); author-independent rewrite remains option b' of G-22 | `83565d8` |
 | IR-8 (Low) | **fixed** (no rate / interval / per-op rate while INCOMPLETE, run or stage, both scorers) | `d667046` |
 | IR-9 (Medium) | **fixed in documents** (G-12 after P-201's queue, one MuJoCo job at a time; S1 plans feasibility-only in v1 §3.4) | `a81ff27`, `83565d8` |
-| IR-10 (Medium) | **fixed in code** (no-record cases apart from mismatches: RERUN_REQUIRED, never INVALID, stated; ended re-run without record; traceback compared on its last line); substitution rule **decision G-24 (iv)** | `fe53c08` |
+| IR-10 (Medium) | **fixed in code** (no-record cases apart from mismatches: RERUN_REQUIRED, never INVALID, stated; ended re-run without record; traceback compared on its last line); substitution rule **decision G-24 (iv)**, still open; the severity of a genuine mismatch is **DECIDED: G-24 (iii) INVALID (P-202)**, `RERUN_MISMATCH_RULE = "invalid_run"` | `fe53c08`; thirteenth session |
 | IR-11 (Low) | **fixed in code** (eleventh session): record block `d49-g6-record-block-v2` carries `g6.execution_order` (lists of the `phases`, `phase_end_core_pose`, `turn_logs`, `handoff_logs` keys, written by `g6_exec.run_job` from the executor's insertion order; `src/rubiknetic/g6/record_order.py`); both scorers and R10 order by it, never by key order; an old-format record (or lists that are not exactly the keys) fails the solve `[5.1 record-format]` and makes the run INVALID (`RECORD_FORMAT_RULE`), with the reason; R10 still compares key order (`KEY_ORDER_COMPARED`, strict) and flags a format problem; probe IR-11 now an ordinary test with right-reason checks (permuted order list fails; no order list rejected) | `83565d8`, `bd7a699` |
 | IR-12 (Low) | **fixed in reporting** (`h1`: each PASS with its attempts); definition is G-5 wording (brief) | `83565d8` |
 | IR-13 (Low) | **fixed** (H3 exempts only records without tour data, both scorers) | `83565d8` |

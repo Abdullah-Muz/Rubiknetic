@@ -103,8 +103,8 @@ RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
 RUN_STOP_REASONS = ("compute_cap", "abandoned")
-UNRESOLVED_R10 = ("R10: the reproducibility re-run (draft §7.6; g6_rerun.py, subset rule G-24 open) is not part of "
-                  "this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED")
+UNRESOLVED_R10 = ("R10: the reproducibility re-run (draft §7.6; g6_rerun.py; a mismatch is INVALID, G-24 (iii)) is not "
+                  "part of this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED")
 UNRESOLVED = (UNRESOLVED_R10,)
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
@@ -353,12 +353,15 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             log=print, stop_after: int | None = None, stop_point: str | None = None, kill=None,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
-            tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None) -> int:
+            tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None,
+            stage_s_verdict: dict | None = None) -> int:
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
     Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
     ``g6_integrity.registry_path(base)``) before the manifest is written and logs its id in STARTS line 1; a scored first
     start over a list that already has a declared attempt is refused (G-30).
+    Decision G-29 (P-202): a scored stage-R list starts (and resumes) only with ``stage_s_verdict``, the combined
+    verdict of its stage S showing at least one pass (``futility_problems``); otherwise the start is refused.
     Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
     out = Path(out)
     job = job or run_job
@@ -368,6 +371,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available())
     if doc["mode"] == "scored":
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
+    probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
     status_fn = tree_status if tree_status is not None else (R4.frozen_status if check_git else None)
     porcelain = None
     if status_fn is not None:
@@ -582,6 +586,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     (RUN_STOP_REASONS: the operator states a compute-cap stop or an abandonment) is given."""
     import g6_reasons as RSN
     import g6_verdict as V
+    from rubiknetic.g6 import recolour as RCL
     out = Path(out)
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     res = GI.check_reproduced(out, registered=reg, plan_root=plan_root, code=code, git=git, check_code=check_code,
@@ -624,7 +629,8 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
-         "state_discontinuities": GI.discontinuity_report(recs),   # review IR-4: stated whatever G-28 decides
+         "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
+         "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
          "h1": h1_report(per),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
@@ -642,6 +648,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
                 + f"Cube-state discontinuities: {v['state_discontinuities']['statement'] or 'none'}\n\n"
+                + f"G6 gate: {v['g6_gate_statement']}\n\n"
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
         v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
     return v
@@ -736,6 +743,77 @@ class SeqTourG6Executor:  # pragma: no cover  (needs MuJoCo; never run by D49)
     def artifact_paths() -> list[str]:
         st = SeqTourG6Executor._mod()
         return [str(st.TA.H.M4.table_path(st.TA.H.R.magnet_params_for({})))]
+
+
+# ------------------------------------------------------------------------------- decision G-29: futility rule (stage R)
+# DECIDED (P-202, 2026-12-19; brief G-29 option b, m = 1): stage R runs only if stage S has at least one PASS; otherwise
+# stage R is a stated abandonment whose registered trials count as never-started failures (G-27), so the rule cannot
+# raise any rate. Stage = draw-rule kind (g6_verdict.STAGE_KEY). Scope (PROPOSAL, stated in the docs): the rule governs
+# the registered (scored) block; preparation (smoke) lists are not stages of it.
+STAGE_S, STAGE_R = "random_moves", "uniform_state"
+FUTILITY_RULE = "stage_r_needs_stage_s_pass"
+FUTILITY_MIN_STAGE_S_PASSES = 1
+FUTILITY_MODES = ("scored",)
+
+
+def _stage_s_k(v: dict) -> tuple[dict, object]:
+    st = ((((v or {}).get("primary") or {}).get("aggregate") or {}).get("per_stage") or {})
+    return st, (st.get(STAGE_S) or {}).get("k_success")
+
+
+def futility_problems(doc: dict, stage_s_verdict: dict | None, pinned_sha256=None) -> list[str]:
+    """G-29: reasons to refuse a start of ``doc`` (empty = allowed). Applies to lists in FUTILITY_MODES that contain
+    stage-R trials. ``stage_s_verdict``: the combined verdict (g6_combined.combined_verdict) of the stage-S run of the
+    same block; it must be REPORTED (complete, both scorers agree, not INVALID), contain stage S only, be the result of
+    record (attempt 1) over a pinned registered list (scored: g6_integrity.REGISTERED_LIST_SHA256 unless
+    ``pinned_sha256`` is given), and show at least FUTILITY_MIN_STAGE_S_PASSES passes in stage S."""
+    import g6_verdict as V
+    kinds = {V.stage_of(t) for t in doc.get("trials") or []}
+    mode = doc.get("mode")
+    if mode not in FUTILITY_MODES or STAGE_R not in kinds:
+        return []
+    pre = f"G-29 futility rule ({FUTILITY_RULE}, P-202): "
+    if kinds != {STAGE_R}:
+        return [pre + f"a list with stage-R trials must be stage R only (its own list, run after stage S); kinds "
+                      f"{sorted(kinds)}"]
+    v = stage_s_verdict
+    if not isinstance(v, dict):
+        return [pre + "stage R start refused: no stage-S combined verdict given (stage R runs only if stage S has at "
+                      f"least {FUTILITY_MIN_STAGE_S_PASSES} pass)"]
+    probs = []
+    st, k = _stage_s_k(v)
+    status = v.get("combined_status")
+    if status != "REPORTED":
+        probs.append(pre + f"the stage-S combined verdict is {status}, not REPORTED (stage S must be complete, scored "
+                           "and agreed by both scorers)")
+    if set(st) != {STAGE_S}:
+        probs.append(pre + f"the stage-S verdict must contain only stage S ({STAGE_S}); its stages: {sorted(st)}")
+    elif not isinstance(k, int) or k < FUTILITY_MIN_STAGE_S_PASSES:
+        probs.append(pre + f"stage S has {k} pass(es) < {FUTILITY_MIN_STAGE_S_PASSES}: stage R is abandoned (its "
+                           "trials count as never-started failures, futility_abandonment)")
+    ra = ((v.get("primary") or {}).get("run_attempts") or {})
+    if ra.get("ordinal") != 1:
+        probs.append(pre + f"the stage-S verdict is not attempt 1 over its list (ordinal {ra.get('ordinal')!r}; G-30)")
+    probs += [pre + p for p in GI.pin_problems(str(ra.get("registered_list_sha256")), mode, pinned_sha256)]
+    return probs
+
+
+def futility_abandonment(doc_r: dict, stage_s_verdict: dict | None, pinned_sha256=None) -> dict:
+    """G-29: the report of an abandoned stage R (stage S without a pass): every registered stage-R trial is a
+    never-started failure in k/N (G-27, NEVER_STARTED_AT_END_RULE), run ended with the stated reason. Raises
+    ValueError if the rule admits stage R (nothing is abandoned) or the list is not stage R."""
+    import g6_verdict as V
+    probs = futility_problems({**doc_r, "mode": FUTILITY_MODES[0]}, stage_s_verdict, pinned_sha256)
+    _st, k = _stage_s_k(stage_s_verdict or {})
+    if (stage_s_verdict or {}).get("combined_status") != "REPORTED" or not any("pass(es) <" in p for p in probs):
+        raise ValueError("stage R is not abandoned under G-29 (stage S has a pass, or the stage-S verdict is not "
+                         f"final and REPORTED): {probs}")
+    tids = [t.get("tid") for t in doc_r["trials"]]
+    reason = f"abandoned (G-29 futility rule, P-202: stage S has {k} pass(es))"
+    agg = V.aggregate([], n_registered=len(tids), never_started=tids, run_ended=True, run_end_reason=reason,
+                      stages={t.get("tid"): V.stage_of(t) for t in doc_r["trials"]})
+    return {"rule": FUTILITY_RULE, "aggregate": agg, "statement": f"Stage R not run: {reason}; its {len(tids)} "
+            "registered trials count as never-started failures (G-27), so the rule cannot raise any rate."}
 
 
 def main(argv=None) -> int:

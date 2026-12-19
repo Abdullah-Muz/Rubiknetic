@@ -1,10 +1,20 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, twelfth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, thirteenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
 `main` 291); PR2 running, no PR2 result
 used. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
 brackets below).
+
+**G6 gate statement (decision G-31, P-202):** this design (recoloured start, simulator-truth input) does **NOT** meet
+the VALIDATION_PLAN G6 gate as written; G6 cannot be signed off on it alone; the gate text is amended only if the user
+later asks.
+
+**Thirteenth session (`FACT`):** the user's decisions P-202 (2026-12-19, `main` commit 085334c) applied to the
+pre-registration draft and the code: G-28 / G-26 c (a cube-state discontinuity fails that solve and flags the run
+for review; only positive audit evidence voids a run), G-31 b (statement above, in every verdict), G-30 a (attempt
+registry unchanged: it already did this), G-29 b, m = 1 (the runner refuses a scored stage-R start without a stage-S
+pass), G-24 (iii) INVALID (a non-identical R10 re-run voids the run). README §25.
 
 ## What exists and how it is tested
 
@@ -18,11 +28,12 @@ brackets below).
 | Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2); a PASS needs `COLOUR_SOLVED`; begun trials without a record count in k/N (§19.2) |
 | Record format (review IR-11) | `src/rubiknetic/g6/record_order.py`, `g6_exec.run_job` | `g6.execution_order` lists; key-sorted records and folders score the same in both scorers; old-format / inconsistent order -> solve `[5.1 record-format]` + run INVALID; R10 flags it; 9 tests in `test_d49_record_order.py`, 2 in `test_d49_integrity.py`, probe IR-11 (§23.1) |
 | Real-executor adapter contract | `g6_adapter_contract.py`, `REAL_EXECUTOR_INTEGRATION.md` | over the six committed D10 records (read-only): 45 of 46 executor fields derivable (`carry_logs` missing: D10 predates D42), `mem_wait` the only absent runner field, g6 block runner-supplied, `execution_order` / `retry_budget` derivable; `run_job` writes every listed field and changes no executor value; every field the scorers read is listed; frozen `scored_tour` signature by static parse; 7 tests in `test_d49_adapter_contract.py` (§23.2) |
-| Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; RERUN_REQUIRED; 56 tests in `test_d49_integrity.py` (§19.1-19.3, §19.5; count at HEAD) |
-| Independent re-scorer (G-22) and combined verdict | `g6_rescore.py` (stdlib + numpy only), `g6_combined.py` | own facelet model = both oracle models on 300 sequences; draw rules, intervals and threshold copies cross-checked; every fixture run folder agrees; corrupted folders / primary verdicts → RERUN_REQUIRED; found and fixed RS-1 (scramble moves not bound); 30 tests in `test_d49_rescore.py` (§20.1; count at HEAD) |
+| Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3 audit evidence, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; a cube-state discontinuity → solve FAIL + review flag, run scored (G-28 c, P-202); RERUN_REQUIRED; 60 tests in `test_d49_integrity.py` (§19.1-19.3, §19.5, §25; count at HEAD) |
+| Independent re-scorer (G-22) and combined verdict | `g6_rescore.py` (stdlib + numpy only), `g6_combined.py` | own facelet model = both oracle models on 300 sequences; draw rules, intervals and threshold copies cross-checked; every fixture run folder agrees; corrupted folders / primary verdicts → RERUN_REQUIRED; found and fixed RS-1 (scramble moves not bound); both scorers list the same discontinuity-flagged trials (compared field, G-28 c); 31 tests in `test_d49_rescore.py` (§20.1; count at HEAD) |
 | G6 failure reasons (G-6, `PROPOSAL`) | `g6_reasons.py` | rule table M0-M8 citing record fields and file:line (citation test); D10 derived = expectations committed first (`4cb22ed`) on reason, sub-label, op, secondary; 23 tests in `test_d49_reasons.py` (§20.2) |
-| Reproducibility re-run (review R10; G-24 open) | `g6_rerun.py` | **fake executor only**: fixed outcome-blind subset (`sha256_rank_per_stage`, 1 per stage), re-run into a separate folder, every non-host record field and every array bitwise, no tolerance; a deliberately non-deterministic fake -> NOT_REPRODUCED -> combined RERUN_REQUIRED (or INVALID under `RERUN_MISMATCH_RULE = "invalid_run"`, the G4 precedent); 27 tests in `test_d49_rerun.py` (§21.1; count at HEAD) |
-| D10 dry verdict (SYNTHETIC) | `d10_dry_verdict.py`, `results/d10_dry_verdict_2026-12-19.json` | full stack on a synthetic six-record folder: 2/6, CP95 [0.043, 0.777], 39 fields compared (`"fields_compared": 39`, regenerated in the tenth session), 0 disagreements, combined REPORTED ; 1 test in `test_d49_dry_verdict.py` (§20.3) |
+| Reproducibility re-run (review R10; G-24 (iii) decided, P-202) | `g6_rerun.py` | **fake executor only**: fixed outcome-blind subset (`sha256_rank_per_stage`, 1 per stage), re-run into a separate folder, every non-host record field and every array bitwise, no tolerance; a deliberately non-deterministic fake -> NOT_REPRODUCED -> combined INVALID (`RERUN_MISMATCH_RULE = "invalid_run"`, as G4 P-188 X-2 b); a selected trial without a record -> RERUN_REQUIRED, never INVALID (G-24 (iv) open); 27 tests in `test_d49_rerun.py` (§21.1; count at HEAD) |
+| D10 dry verdict (SYNTHETIC) | `d10_dry_verdict.py`, `results/d10_dry_verdict_2026-12-19.json` | full stack on a synthetic six-record folder: 2/6, CP95 [0.043, 0.777], 40 fields compared (`"fields_compared": 40`, regenerated in the thirteenth session: + the G-28 review-flag field), 0 disagreements, combined REPORTED ; 1 test in `test_d49_dry_verdict.py` (§20.3) |
+| Stage-R futility rule (G-29 b, m = 1, P-202) | `g6_exec.futility_problems`, `g6_exec.futility_abandonment` | synthetic stage-S verdicts and a fake stage-S run: a scored stage-R start is refused without a REPORTED stage-S combined verdict (stage S only, attempt 1, pinned list) with ≥ 1 PASS, and starts after one; mixed S/R list refused; abandoned R = every trial a never-started failure; 18 tests in `test_d49_futility.py` (§25) |
 | Skipped-draw rule (review R4) | `g6_draws.py` | synthetic summaries / specs: 12 tests in `test_d49_draws.py`; runner refusal and verdict INVALID (§19.4) |
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
 | Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
@@ -34,7 +45,7 @@ brackets below).
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **369 passed, 1 skipped, 1 xfailed** on 2026-12-19, twelfth session (356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the xfail is review probe IR-4 (decision G-28); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **395 passed, 1 skipped, 0 xfailed** on 2026-12-19, thirteenth session (369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
@@ -72,7 +83,7 @@ Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`
    freeze pin (G-33, G6-side only).
 2. S2 partial solve (seq_tour command line, dev seed), S3a stage-S and S3b stage-R first solves, the multi-solve pilot
    (brief G-13..G-15).
-3. Decisions G-1..G-33 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
+3. The open decisions of G-1..G-33 of the decision brief (P-202 decided G-24 (iii), G-26, G-28, G-29, G-30, G-31) (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
    onto them, brief §6; the code implements the strictest option of G-8, G-25..G-28 as named constants until
    decided; G-22 option b, the independent re-scorer, is now built), the open review item R14
    (registry exemption; review §4; R10's re-run tool is built, its subset rule is G-24), reviews, DECISION_LOG row,
@@ -89,18 +100,21 @@ G-29 (futility), G-30 (repeat attempts), G-31 (gate text), G-24 (iv); G-26 / G-2
 ## Open decisions
 
 One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-33 (G-32, G-33 added in the eleventh session); condensed and sorted by when each answer is first needed (before S1 / before the first G6 start / before the freeze / later) in `G6_DECISIONS_SHEET.md` (twelfth session; G4-touching ones marked); §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
-to it (README §18.4). Code behaviour under the open ones (strict defaults): `PATHS_DISAGREE_RULE`,
-`H3_DISCONTINUITY_RULE` = run INVALID (G-26, G-28); `NO_RECORD_RULE`, `NEVER_STARTED_AT_END_RULE` = failure in N
-(G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8); `aggregate` INVALID when
+to it (README §18.4). **Decided (P-202, 2026-12-19), code now:** `H3_DISCONTINUITY_RULE = "fail_solve_and_flag"`
+(G-28 c: solve FAIL + review flag), recolouring status `STATE_DISCONTINUITY` and `PATHS_DISAGREE_RULE = "invalid_run"`
+for a cubie / facelet disagreement only (G-26 c), `RERUN_MISMATCH_RULE = "invalid_run"` (G-24 (iii)),
+`FUTILITY_MIN_STAGE_S_PASSES = 1` (G-29), `REPEAT_ATTEMPT_RULE = "invalid_repeat"` (G-30, unchanged), the G-31
+statement in every verdict. Code behaviour under the open ones (strict defaults): `NO_RECORD_RULE`,
+`NEVER_STARTED_AT_END_RULE` = failure in N (G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8); `aggregate` INVALID when
 the trial lists do not cover the registered list exactly once (C-1); G6 primary reason = `g6_reasons` rule table, G4
 table secondary (G-6); combined verdict RERUN_REQUIRED on any primary / re-scorer disagreement (G-22); R10 subset = 1 trial per stage by
-SHA-256 rank under a fixed key, any re-run mismatch -> RERUN_REQUIRED, a missing original record = not reproduced (G-24). Tenth session: `REPEAT_ATTEMPT_RULE = "invalid_repeat"`,
-`SCORED_REPEAT_START_RULE = "refuse"`, `REGISTERED_LIST_SHA256 = ()` (G-30); `NO_RECORD_RERUN_RULE = "rerun_required"`
-(never INVALID; G-24 (iv)); k/N never pooled across stages. Eleventh session: `RECORD_FORMAT_RULE = "invalid_run"`,
+SHA-256 rank under a fixed key, a missing original record = not reproduced (G-24 (i), (ii)). Tenth session: `SCORED_REPEAT_START_RULE = "refuse"`, `REGISTERED_LIST_SHA256 = ()` (G-30); `NO_RECORD_RERUN_RULE = "rerun_required"`
+(never INVALID; G-24 (iv) open); k/N never pooled across stages. Eleventh session: `RECORD_FORMAT_RULE = "invalid_run"`,
 `OLD_FORMAT_RULE = "reject"`, `KEY_ORDER_COMPARED = True` (IR-11, not a user decision); per-solve wall cap = flag only
 (G-32 option a).
 
 ## Not done / not claimed
 
 No seed block, threshold, cap or stage is registered; nothing here is a validated result; no frozen path, main-tree
-file, decision-log row, master-spec or validation-plan text was changed.
+file, decision-log row, master-spec or validation-plan text was changed (P-202 was recorded on `main` by the user's
+session, not here).

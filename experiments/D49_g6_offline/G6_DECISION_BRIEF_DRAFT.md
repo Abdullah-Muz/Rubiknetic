@@ -1,6 +1,8 @@
 # G6 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
 
-**Status: DRAFT for the user. Nothing here is decided, registered or approved.** Written 2026-12-19 on branch
+**Status: DRAFT for the user. Six G6 design rules are DECIDED by the user (P-202, 2026-12-19; `main` commit 085334c):
+G-24 (iii), G-26, G-28, G-29, G-30, G-31 (marked DECIDED below, §8). Everything else is undecided; nothing is registered
+or in force (the decided rules apply to the pre-registration draft, which is not frozen).** Written 2026-12-19 on branch
 `g6-offline-tools` (D49, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`). It merges into one deduplicated list the
 open G6 questions from five places:
 
@@ -18,7 +20,8 @@ open G6 questions from five places:
 the table in §6 maps every Q-, D48 D-, 2026-12-12 brief D-, PH- and review R-id to one G-id, so each question appears
 once.
 
-`DECISION_LOG.md` has **no G6 decision yet** (gate table: G6 NOT STARTED; G4 not signed off; PR2 running). Labels:
+`DECISION_LOG.md` (`main`) has **one G6 decision row, P-202** (approved 2026-12-19: the six design rules of §8; not on
+this branch); gate table: G6 NOT STARTED; G4 not signed off; PR2 running. Labels:
 `FACT` (source given), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
 
 **When columns.** *Before G6 pre-reg* = must be fixed in the G6 pre-registration (cannot change after it is frozen).
@@ -69,14 +72,14 @@ change, a threshold or the pre-registration itself).
 | G-21 | **RL placement for G6** | brief D-6, roadmap #19 | RL comparison after the classical G6 baseline; or "RL neutral for v1" | not a G6-v1 decision; keep classical baseline first (P-148 (a)) | nothing in G6 v1 | later | yes when decided |
 | G-22 | **Second, independently written G6 verdict?** | draft PH-22 | a) no: reuse G4 `criteria.py` read-only (independent of the executor); b) yes, as G4 had `criteria.py` beside `analyze_faults.py` | was **a**; **now b is built** (eighth session): `g6_rescore.py` (stdlib + numpy only; own cube model, draw rules, criteria over 36 families, bookkeeping, intervals) and `g6_combined.py` (field-by-field comparison; any disagreement → RERUN_REQUIRED). Recommendation now **b** (registered as the combined verdict), because it already found one primary gap (RS-1, scramble moves not bound) on its first run. **Review IR-7 (tenth session):** it is a *code-independent second implementation by the same author team*, not author-independent; every combined verdict now says so (`g6_combined.RESCORE_INDEPENDENCE`) and lists what it does not cover (`UNCOVERED_BY_RESCORE`). If G1/G2-style independence is wanted, someone who has not read the primary writes it from the registered text (option b'). Out of its scope: `8 thresholds`, `5.1 hidden-reset`, `5.3 handoff-pose`, per-op attribution, skipped-draw rule, code / artifact / frozen-path hashes (README §20.1) | verdict design | before G6 pre-reg | yes (in the pre-reg) |
 | G-23 | **`MAX_STARTS` for a G6 run** | draft PH-25 | 6 as G4 (`run.py:202`); other | **6, as G4** | runner config | before G6 pre-reg | yes (in the pre-reg) |
-| G-24 | **Reproducibility re-run subset** (draft §7.6) | draft PH-26, review R10 | a) 2 pre-listed trials, one per stage; b) more; c) none | **a** (≈ 3.0-5.1 h + 6.4-9.4 h); **code exists (ninth session, `PROPOSAL`):** `g6_rerun.py` implements the strictest simple placeholder: 1 trial per stage chosen by SHA-256 rank under a fixed key (`RERUN_SEED`), outcome-blind, pinned in the manifest; every record field except host / timing fields and every array compared bitwise, no tolerance; a selected trial without an original record = not reproduced; NOT_REPRODUCED -> combined RERUN_REQUIRED (v0 §7.6 said INVALID: sub-decision) (README §21.1). Open: (i) hand-listed vs fixed-rule subset, (ii) k, (iii) severity RERUN_REQUIRED vs INVALID (`g6_rerun.RERUN_MISMATCH_RULE`; the G4 precedent P-188 X-2 b, DECISION_LOG line 267, is INVALID), **(iv) (tenth session, review IR-10)** a selected trial that left no record (§7.4). Recommendation: (i) fixed rule, (ii) 1 per stage, (iii) **INVALID**, as G4, for genuine mismatches; (iv) see §7.4 | §7.6, §10 | before G6 pre-reg | yes (in the pre-reg) |
+| G-24 | **Reproducibility re-run subset** (draft §7.6) | draft PH-26, review R10 | a) 2 pre-listed trials, one per stage; b) more; c) none | **(iii) DECIDED (P-202, 2026-12-19): a non-identical re-run makes the run INVALID** (as P-188 X-2 b; code `RERUN_MISMATCH_RULE = "invalid_run"`; (i), (ii), (iv) still open). Earlier text: **a** (≈ 3.0-5.1 h + 6.4-9.4 h); **code exists (ninth session, `PROPOSAL`):** `g6_rerun.py` implements the strictest simple placeholder: 1 trial per stage chosen by SHA-256 rank under a fixed key (`RERUN_SEED`), outcome-blind, pinned in the manifest; every record field except host / timing fields and every array compared bitwise, no tolerance; a selected trial without an original record = not reproduced; NOT_REPRODUCED -> combined RERUN_REQUIRED until P-202, now INVALID (v0 §7.6 said INVALID) (README §21.1). Open: (i) hand-listed vs fixed-rule subset, (ii) k, (iii) severity RERUN_REQUIRED vs INVALID (`g6_rerun.RERUN_MISMATCH_RULE`; the G4 precedent P-188 X-2 b, DECISION_LOG line 267, is INVALID), **(iv) (tenth session, review IR-10)** a selected trial that left no record (§7.4). Recommendation: (i) fixed rule, (ii) 1 per stage, (iii) **INVALID**, as G4, for genuine mismatches; (iv) see §7.4 | §7.6, §10 | before G6 pre-reg | yes (in the pre-reg) |
 | G-25 | **S1 pass / RCA line for the 10 stage-S specs** | review R15; outline line 355 (stage-R rule only) | a) all 10 compile and pass the G6 gate, else RCA; b) ≥ 8/10; c) outline's ≥ 4/5 rule applied to stage R only, stage S report-only | none yet (`PROPOSAL` for the user: a or b). **Code (strict default):** `g6_compile.S1_PASS_RULE = "all"` = option a; each summary carries `s1_reading` (PASS / RCA) | reading of S1 | before S1 runs | yes (with the S1 approval row) |
-| G-26 | **`PATHS_DISAGREE`: solve FAIL or run INVALID?** | review R5 (draft §3.5 vs §5.4); review IR-4 | a) solve FAIL (code today, outline line 87); b) run INVALID (draft §5.4); c) (IR-4) `PATHS_DISAGREE` = cubie and facelet paths disagree only; "geometric cube ≠ final_observed_state" is the physical discontinuity of G-28, not a code fault | **b for a cubie / facelet disagreement, plus c** (tenth session; §7.1): an oracle-model disagreement is an integrity fault, but the geometric-path case is the same event as G-28's discontinuity and follows G-28. **Code (strict default):** `g6_integrity.PATHS_DISAGREE_RULE = "invalid_run"`: the solve fails **and** the run is INVALID (option a would only drop the run-level cause) | verdict, §3.5, §5.4 | before G6 pre-reg | yes (in the pre-reg) |
+| G-26 | **`PATHS_DISAGREE`: solve FAIL or run INVALID?** | review R5 (draft §3.5 vs §5.4); review IR-4 | a) solve FAIL (outline line 87); b) run INVALID (draft §5.4); c) (IR-4) `PATHS_DISAGREE` = cubie and facelet paths disagree only; "geometric cube ≠ final_observed_state" is the physical discontinuity of G-28, not a code fault | **DECIDED (P-202, 2026-12-19): c** (with b kept for a genuine cubie / facelet disagreement, as recommended in §7.1). **Code (thirteenth session):** `recolour_record` returns `STATE_DISCONTINUITY` for the geometric-path case (solve FAIL + review flag under G-28); `PATHS_DISAGREE` now means cubie / facelet paths disagree, `g6_integrity.PATHS_DISAGREE_RULE = "invalid_run"`: solve fails **and** run INVALID | verdict, §3.5, §5.4 | before G6 pre-reg | yes (in the pre-reg) |
 | G-27 | **Started trials that never leave a record** | review R2 (draft H5, §7.3) | a) count as failed solves in the headline k/N (reason `OTHER`, `no_record`) once the run ends; b) exclude and report INCOMPLETE only (code today) | **a** (otherwise repeated crashes, likely the long solves, leave N). **Code (strict default):** `g6_verdict.NO_RECORD_RULE = "count_as_failure"` (a begun trial without a record is a failure in N at once; INCOMPLETE until the run ends) and `NEVER_STARTED_AT_END_RULE = "count_as_failure"` (after the start cap or a stated stop, never-started trials also count); option b = `"exclude"` / `"report_separately"` | verdict, H5 | before G6 pre-reg | yes (in the pre-reg) |
-| G-28 | **Cube-state discontinuity: run INVALID or solve FAIL?** A turn's `observed_state` (or the final state) differing from home + every observed move | review R1 fix (seventh session); review IR-4 (tenth) | a) run INVALID (a hidden state edit cannot be told apart from an unobserved slip in a record); b) solve FAIL only, as G4 §5.2 "state"; c) solve FAIL + the run flagged (report-only; positive audit evidence alone voids a run) | **c** (tenth session; consequences in §7.1). **Code (strict default, unchanged until decided):** `g6_integrity.H3_DISCONTINUITY_RULE = "invalid_run"` = a; the verdict now states every discontinuity and what each option does to it (`state_discontinuities`) | verdict, H3 | before G6 pre-reg | yes (in the pre-reg) |
-| G-29 | **Futility rule for stage R** (review IR-5) | review IR-5; draft v1:233 | a) none: R runs once S is complete, whatever its k (v1 today, review R11); b) pre-registered: R runs only if S gives ≥ m passes, else R is a stated abandonment whose trials count as never-started failures (G-27), so the rule cannot inflate a rate; c) size N_R from the expected k | **b, m = 1**, decided before S runs, with the expected k under the D10 rate printed next to each N (§7.2) | §4, §6.2 | before G6 pre-reg | yes (in the pre-reg) |
-| G-30 | **Repeat attempts over one registered list** (review IR-2) | review IR-2; G4 P-188 D-6 a | a) as G4 D-6 a: every attempt and its verdict reported, a second run folder over the same list INVALID, a re-attempt needs a new revision and a fresh registered sub-block; b) a) for scored lists, repeats of preparation (smoke) lists allowed but listed; c) one "technical" re-attempt after a non-outcome INVALID cause, both reported | **a** (§7.3). **Code (strict default):** `g6_integrity.REPEAT_ATTEMPT_RULE = "invalid_repeat"`, `SCORED_REPEAT_START_RULE = "refuse"`, registered list pinned by `registered_list_sha256` (`REGISTERED_LIST_SHA256` filled at the freeze), attempt registry `ATTEMPT_REGISTRY` (location to fix at the freeze) | runner, verdict | before G6 pre-reg | yes (in the pre-reg) |
-| G-31 | **G6 gate text vs the recoloured, simulator-truth design** (review IR-1) | review IR-1; `docs/VALIDATION_PLAN.md:94-102` | a) amend the G6 gate text for v1 (user-approved, logged before the freeze; text in §7.5); b) state that v1 does not meet G6 item 2 and the Pass line as written, so G6 cannot be signed off on v1 alone (text in §7.5) | **b** as the statement in force now; a only if the user decides a recoloured simulator-truth G6 is the intended G6 scope (§7.5) | what a G6 pass may claim; G6 sign-off | before G6 pre-reg | yes (a: a VALIDATION_PLAN change row) |
+| G-28 | **Cube-state discontinuity: run INVALID or solve FAIL?** A turn's `observed_state` (or the final state) differing from home + every observed move | review R1 fix (seventh session); review IR-4 (tenth) | a) run INVALID (a hidden state edit cannot be told apart from an unobserved slip in a record); b) solve FAIL only, as G4 §5.2 "state"; c) solve FAIL + the run flagged (report-only; positive audit evidence alone voids a run) | **DECIDED (P-202, 2026-12-19): c** (consequences in §7.1). **Code (thirteenth session):** `g6_integrity.H3_DISCONTINUITY_RULE = "fail_solve_and_flag"`: the solve fails (5.2 state / 5.4 final-state), the run is scored and flagged for review (`state_discontinuities.flag_for_review`, combined `flagged_for_review`); the re-scorer has its own copy and both must list the same trials; probe IR-4 is an ordinary passing test | verdict, H3 | before G6 pre-reg | yes (in the pre-reg) |
+| G-29 | **Futility rule for stage R** (review IR-5) | review IR-5; draft v1 §4 | a) none: R runs once S is complete, whatever its k (v1 before P-202, review R11); b) pre-registered: R runs only if S gives ≥ m passes, else R is a stated abandonment whose trials count as never-started failures (G-27), so the rule cannot inflate a rate; c) size N_R from the expected k | **DECIDED (P-202, 2026-12-19): b, m = 1**; print the expected k under the D10 rate next to each N (§7.2). **Code (thirteenth session):** `g6_exec.futility_problems` refuses a scored stage-R start without a REPORTED stage-S combined verdict with ≥ 1 PASS; `futility_abandonment` reports an abandoned R | §4, §6.2 | before G6 pre-reg | yes (P-202) |
+| G-30 | **Repeat attempts over one registered list** (review IR-2) | review IR-2; G4 P-188 D-6 a | a) as G4 D-6 a: every attempt and its verdict reported, a second run folder over the same list INVALID, a re-attempt needs a new revision and a fresh registered sub-block; b) a) for scored lists, repeats of preparation (smoke) lists allowed but listed; c) one "technical" re-attempt after a non-outcome INVALID cause, both reported | **DECIDED (P-202, 2026-12-19): a** (§7.3); the code already did exactly this. **Code (now the decided values):** `g6_integrity.REPEAT_ATTEMPT_RULE = "invalid_repeat"`, `SCORED_REPEAT_START_RULE = "refuse"`, registered list pinned by `registered_list_sha256` (`REGISTERED_LIST_SHA256` filled at the freeze), attempt registry `ATTEMPT_REGISTRY` (location to fix at the freeze) | runner, verdict | before G6 pre-reg | yes (in the pre-reg) |
+| G-31 | **G6 gate text vs the recoloured, simulator-truth design** (review IR-1) | review IR-1; `docs/VALIDATION_PLAN.md:94-102` | a) amend the G6 gate text for v1 (user-approved, logged before the freeze; text in §7.5); b) state that v1 does not meet G6 item 2 and the Pass line as written, so G6 cannot be signed off on v1 alone (text in §7.5) | **DECIDED (P-202, 2026-12-19): b** — recoloured simulator-truth solves do NOT meet the G6 gate as written; the gate is amended (a) only if the user later asks. Stated in every D49 G6 document and every verdict (`REPORT_WORDING["gate_status"]`) | what a G6 pass may claim; G6 sign-off | before G6 pre-reg | yes (a: a VALIDATION_PLAN change row) |
 | G-32 | **Per-solve wall cap: how it acts inside a tour** (`REAL_EXECUTOR_INTEGRATION.md` PFD-3) | eleventh session; `seq_tour.scored_tour` has no time limit (`seq_tour.py:1251-1269`) | a) flag only (code today: `over_per_solve_wall_cap` after the tour); b) runner watchdog kills the worker at the cap (no record: a NO_RECORD failure under G-27, no G4 change); c) a `seq_tour` time-limit parameter ending the tour with a recorded stop (a G4 frozen-file change after sign-off) | **a** for the first preparation runs; decide b / c before the G6 pre-reg with S3 wall times | what an over-long solve counts as | before G6 pre-reg | yes if c (frozen-file change) |
 | G-33 | **Pin the G4 freeze for G6 runs** (`REAL_EXECUTOR_INTEGRATION.md` §2 rule 4, PFD-6) | eleventh session | a) record the G4 freeze commit in G6 code and refuse a start unless the G4 FROZEN_PATHS equal it (`git diff --quiet`), re-running the adapter contract test there; b) rely on the dirty-tree check only (code today) | **a** | that G6 runs the signed-off G4 executor | after G4 sign-off | yes (with the freeze) |
 
@@ -141,7 +144,8 @@ twice; G-12's compile fits in one evening after PR2 ends.
 
 ## 5. What this brief does not do
 
-- It decides nothing and registers nothing; every recommendation is a `PROPOSAL`.
+- It decides nothing itself and registers nothing; every undecided recommendation is a `PROPOSAL`. The user's
+  decisions are recorded in `DECISION_LOG.md` (P-202 on `main`) and marked DECIDED here.
 - It reads no PR2 run file; no simulation, compile or rendering was run for it.
 - It does not edit the decision log, the master spec, the validation plan or any frozen file.
 
@@ -199,38 +203,42 @@ Every option below that the code does not implement yet is marked so. Labels as 
 
 ### 7.1 IR-4: a cube-state discontinuity (G-28) and its `PATHS_DISAGREE` twin (G-26)
 
-`FACT` (probe `test_ir4_unobserved_slip_fails_the_solve_not_the_run`, still strict-xfail because the code keeps the
-strict default; test `test_unobserved_slip_is_stated_as_one_event_whatever_g28_decides`): in a clean two-trial folder,
-one extra quarter turn after the last observed move (what an unobserved layer slip or a drop at the final release
-leaves) makes `integrity()` INVALID with two causes, the H3 end discontinuity and a `PATHS_DISAGREE`. The second is the
-same event: `recolour_record` drops the geometric path when the cube built from the observed moves differs from
-`final_observed_state`. Since this session the second cause says so ("caused by a cube-state discontinuity ... the
-same event"), and every verdict carries `state_discontinuities` (which trials, where, and what each option of G-28
-does to them).
+**DECIDED (P-202, 2026-12-19): option c for G-28 and G-26.** `FACT` (code, thirteenth session; probe
+`test_ir4_unobserved_slip_fails_the_solve_not_the_run`, now an ordinary passing test, and
+`test_unobserved_slip_is_one_event_a_failed_solve_and_a_review_flag`): in a clean two-trial folder, one extra quarter
+turn after the last observed move (what an unobserved layer slip or a drop at the final release leaves) now gives no
+run-level cause: the solve fails (5.4 final-state), the recolouring status is `STATE_DISCONTINUITY` (one event, not a
+second `PATHS_DISAGREE`), the run is scored (REPORTED) and flagged for review, and both scorers agree, including on
+the flagged trial. Before P-202 the same folder was INVALID with two causes (the H3 end discontinuity and a
+`PATHS_DISAGREE`). The table below is kept as the record of what was decided.
 
 | Option | What happens to the slip | Consequences (`INFERENCE` unless marked) |
 |---|---|---|
-| a) run INVALID (code today) | the solve fails AND the whole run is INVALID; no rate is reported (v1:276) | one slip in any solve removes every other result of the block from the reported record: a 30-solve stage-R block is 8.0 / 11.8 machine-days at c = 1 (D48:35-36); slips and drops are the expected failure mode at D10's rates (D10: 3 A7d stops + 1 carry drop in 6 tours, P-193), so the scenario is likely, not exotic. Never counts a failure as a success. With G-30 a (now in code) the block cannot be re-run over the same list, so recovery needs a new revision and a fresh sub-block; before G-30 it invited an outcome-dependent re-run |
+| a) run INVALID (code before P-202) | the solve fails AND the whole run is INVALID; no rate is reported (v1:306) | one slip in any solve removes every other result of the block from the reported record: a 30-solve stage-R block is 8.0 / 11.8 machine-days at c = 1 (D48:35-36); slips and drops are the expected failure mode at D10's rates (D10: 3 A7d stops + 1 carry drop in 6 tours, P-193), so the scenario is likely, not exotic. Never counts a failure as a success. With G-30 a (now in code) the block cannot be re-run over the same list, so recovery needs a new revision and a fresh sub-block; before G-30 it invited an outcome-dependent re-run |
 | b) solve FAIL only, as G4 | the solve fails (reason from G-6's table); the run is scored | matches G4 rev3 §5.2 (`g4-freeze-prep:experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md:854`, "state = symbolic expectation" is a per-turn trial criterion); a hidden state edit that leaves a discontinuity is then scored as a failed solve, not as an integrity fault, i.e. still never a success; positive evidence (edit audit, model audit, `hidden_reset`) still voids the run. An edit that leaves no discontinuity is undetectable by this check under every option |
 | c) solve FAIL + run flagged (report-only) | as b), and the verdict lists the discontinuity with the statement already implemented | as b); the flag must not let anyone void the run after seeing results: it triggers an RCA, never a verdict change. Only positive audit evidence makes the run INVALID |
 
-**Recommendation (`PROPOSAL`): c**, with reason `CONTACT_SLIP` / sub-label `state_discontinuity` when the
-discontinuity follows a turn or release op and `OTHER` / `state_discontinuity` otherwise (both labels exist in
-`docs/VALIDATION_PLAN.md:117`; final wording under G-6). For G-26: `PATHS_DISAGREE` should mean "cubie and facelet paths
-disagree" (a code inconsistency, run INVALID, option b), and "geometric cube ≠ final_observed_state" should be reported
-as the G-28 discontinuity, not as `PATHS_DISAGREE` (option c; needs a `recolour.py` status change, not made). **Code
-until decided:** `H3_DISCONTINUITY_RULE = PATHS_DISAGREE_RULE = "invalid_run"` (strict); the scenario is stated in the
-verdict either way.
+**Decided: c** (P-202). Implemented: `H3_DISCONTINUITY_RULE = "fail_solve_and_flag"`; for G-26, `PATHS_DISAGREE` now
+means "cubie and facelet paths disagree" (a code inconsistency, run INVALID, `PATHS_DISAGREE_RULE = "invalid_run"`),
+and "geometric cube ≠ final_observed_state" is the recolouring status `STATE_DISCONTINUITY`, reported as the G-28
+discontinuity (the `recolour.py` status change is made). Still open (`PROPOSAL`, under G-6): the failure-reason label,
+recommended `CONTACT_SLIP` / sub-label `state_discontinuity` when the discontinuity follows a turn or release op and
+`OTHER` / `state_discontinuity` otherwise (both labels exist in `docs/VALIDATION_PLAN.md:117`); today the reason comes
+from the G6 rule table as for any failed solve.
 
 ### 7.2 IR-5: a futility rule for stage R (G-29)
 
-`INFERENCE` (recomputed from v1:65-66, D10 per-op 6/116 = 5.17 %): P(solve) = 0.9483^49 = 7.4 % for a 49-op stage-S
+`INFERENCE` (recomputed from v1:79-80, D10 per-op 6/116 = 5.17 %): P(solve) = 0.9483^49 = 7.4 % for a 49-op stage-S
 solve and 0.9483^98 = 0.55 % for a 98-op stage-R solve; P(≥ 1 pass) = 79 % in 20 stage-S solves and 15 % in 30 stage-R
 solves; expected k = 1.5 of 20 and 0.17 of 30. At that rate stage R is expected to give no pass for 8-12 machine-days.
 **Recommendation: b, m = 1:** stage R starts only if stage S gives at least one PASS; otherwise R is a stated
 abandonment (its trials count as never-started failures under G-27, so the rule cannot raise any rate), decided and
 logged before S runs. Print the expected k under the D10 rate (and under any later measured rate) beside every N.
-Not in code (no stage scheduling exists in the runner; a block is one registered list per stage).
+**DECIDED (P-202, 2026-12-19): b, m = 1.** Code (thirteenth session; fake runs only): `g6_exec.futility_problems`
+refuses a scored stage-R start (and resume) unless given the stage-S combined verdict that is REPORTED, stage S only,
+attempt 1 over a pinned registered list, with ≥ 1 PASS; a list mixing S and R trials is refused;
+`g6_exec.futility_abandonment` reports an abandoned R with every trial a never-started failure (k = 0 of N_R).
+Scope (`PROPOSAL`): preparation (smoke) lists are outside the rule (`FUTILITY_MODES = ("scored",)`).
 
 ### 7.3 IR-2: repeat attempts (G-30)
 
@@ -242,7 +250,10 @@ already has an attempt; the verdict makes an undeclared folder, a broken registr
 every attempt over the list in `run_attempts` (attempt 1 names the later ones as INVALID repeats; the first stays the
 result of record). This mirrors G4 P-188 D-6 a (`main` `docs/DECISION_LOG.md:267`; candidate text
 `PREREG_REV3_CANDIDATE.md:1086-1091` on `g4-freeze-prep`, read-only). R10 re-run folders follow the same rule.
-**Recommendation: a.** To fix at the freeze: the registry's location (now `experiments/D49_g6_offline/results/`), that
+**DECIDED (P-202, 2026-12-19): a** — the code above already does exactly this (no code change; the constants are
+now the decided values). Note (`FACT`): each verdict lists every attempt over the list (folder, sequence, time); each
+attempt's own verdict is computed from its own folder, so "every attempt and its verdict reported" means reporting
+those verdicts together. To fix at the freeze: the registry's location (now `experiments/D49_g6_offline/results/`), that
 it is committed with every run, and the pin values. Known limit (`INFERENCE`): someone who deletes the whole registry
 and re-declares only a later folder is not caught by the code; the committed registry's git history is the check.
 
@@ -251,7 +262,8 @@ and re-declares only a later folder is not caught by the code; the committed reg
 `FACT` (code, this session): a selected trial without an original record (a NO_RECORD / never-started trial, i.e. a
 failed solve), or without a re-run record once the re-run has ended, is a `no_record_case`, kept apart from genuine
 mismatches. Under `NO_RECORD_RERUN_RULE = "rerun_required"` it makes the combined verdict RERUN_REQUIRED and **never
-INVALID**, also under `RERUN_MISMATCH_RULE = "invalid_run"`, and the combined verdict says why (`rerun_statement`). So
+INVALID**, also under `RERUN_MISMATCH_RULE = "invalid_run"` (decided for genuine mismatches by P-202, G-24 (iii)), and
+the combined verdict says why (`rerun_statement`). (iv) itself is still open. So
 the run's status no longer swings between INVALID (under G-24 (iii) = INVALID) and REPORTED on whether a selected
 trial failed without a record. A harness-exception traceback is compared on its last line only
 (`HARNESS_EXCEPTION_COMPARED`), because its frames carry host paths.
@@ -268,7 +280,7 @@ trial failed without a record. A harness-exception traceback is compared on its 
 
 `FACT`: `docs/VALIDATION_PLAN.md:97` "System **observes**, plans and executes"; `:99` "independently verified full
 solve"; `:102` Pass: "independently verified **solved states**". Under v1 the physical cube ends at X⁻¹, not solved
-(v1:215-216); the executor receives X and the plan from the registry with simulator-truth state at t0 (v1:105), so
+(v1:235-236); the executor receives X and the plan from the registry with simulator-truth state at t0 (v1:122), so
 nothing observes a scrambled cube; and "independently verified" rests on three code paths over one oracle reading plus
 a code-independent second scorer (§2 G-22), not on an observer independent of the simulator. Two texts for the user
 (`PROPOSAL`; neither is in force; VALIDATION_PLAN is not edited here):
@@ -297,7 +309,20 @@ before the G6 freeze):
 > sign-off needs a revision that integrates G5 observation and, if a physically solved end state is required, a
 > physically scrambled start (G-1 b or c).
 
-**Recommendation: b** as the statement in force now (it is true without changing any gate); a only if the user
-decides that a recoloured, simulator-truth G6 is the intended G6 scope, recorded as a VALIDATION_PLAN change. Either
-way: v1's H4 now reads "three code paths over one oracle reading" and the one-pager says the physical task is a long
+**DECIDED (P-202, 2026-12-19): b** — statement (b) is stated in every D49 G6 document and carried in every verdict
+(`rubiknetic.g6.recolour.REPORT_WORDING["gate_status"]`, `g6_gate_statement`); VALIDATION_PLAN is not edited; a is
+applied only if the user later asks. Either way: v1's H4 now reads "three code paths over one oracle reading" and the one-pager says the physical task is a long
 G4 tour (tenth session).
+
+## 8. Decisions recorded by the user (P-202, 2026-12-19)
+
+`FACT`: `DECISION_LOG.md` row P-202 on `main` (commit 085334c), "all approved", item (3) "G6 design rules
+(pre-registration draft, not in force)". What each one changed here (thirteenth session):
+
+| G | Decided | Code | Documents |
+|---|---|---|---|
+| G-28 / G-26 | c: a state discontinuity fails that solve and flags the run for review; only positive audit evidence voids a run | `H3_DISCONTINUITY_RULE = "fail_solve_and_flag"` (both scorers); recolouring `STATE_DISCONTINUITY`; flag in primary, re-score and combined verdict, compared field | §2 rows, §7.1; v1 D-1 |
+| G-31 | b: recoloured simulator-truth solves do NOT meet the G6 gate as written; amended only if the user later asks | `REPORT_WORDING["gate_status"]` in every verdict | §2 row, §7.5; v1 D-2, §0 item 9 |
+| G-30 | a: every attempt declared and reported, never best-of (as P-188 D-6 a) | already so; constants final | §2 row, §7.3; v1 D-3 |
+| G-29 | b, m = 1: stage R only if stage S has ≥ 1 pass | `g6_exec.futility_problems` refuses a scored stage-R start; `futility_abandonment` | §2 row, §7.2; v1 D-4 |
+| G-24 (iii) | a non-identical re-run makes the run INVALID (as P-188 X-2 b) | `RERUN_MISMATCH_RULE = "invalid_run"`; no-record case unchanged (RERUN_REQUIRED, never INVALID; (iv) open) | §2 row, §7.4; v1 D-5 |

@@ -24,6 +24,7 @@ import d49_readonly as RO
 import g6_combined as GC
 import g6_exec as X
 import g6_fake_executor as F
+import g6_integrity as GI
 import g6_pipeline as PIPE
 import g6_rescore as RS
 from rubiknetic.cube_logic import SOLVED, GeometricCube, parse, random_scramble, to_string
@@ -256,13 +257,33 @@ def test_record_corruptions_both_fail_and_agree(six_copy, name, fn, ids):
     rewrite_record(out, tid, fn)
     v = combined(out, d, doc)
     c = v["comparison"]
-    if name in ("not colour-solved", "scramble moves"):                # H3 discontinuity / bound field: INVALID
+    if name == "scramble moves":                                       # bound field: INVALID
         assert c["combined_status"] == "INVALID" and v["rescore"]["status"] == "INVALID", (name, v["rescore"])
         assert c["agree"], name
         return
     assert c["agree"] and c["combined_status"] == "REPORTED", (name, c["disagreements"])
     assert ids <= set(v["rescore"]["trials"][tid]["failure_ids"]), name
     assert v["primary"]["aggregate"]["k_success"] == 1
+    # G-28 option (c) (P-202): a cube-state discontinuity ("not colour-solved" sets the final state to home, which the
+    # observed moves do not give) fails the solve and flags the run in BOTH scorers; the run is scored
+    flagged = [tid] if name == "not colour-solved" else []
+    assert v["rescore"]["state_discontinuities"] == flagged, name
+    assert [r["tid"] for r in v["primary"]["state_discontinuities"]["trials"]] == flagged, name
+    assert v["flagged_for_review"] is bool(flagged), name
+
+
+def test_discontinuity_rule_copy_and_flag_disagreement_forces_rerun(six_copy):
+    """The re-scorer's copy of the G-28 rule equals the primary's; a primary verdict that lists other flagged trials
+    than the re-scorer's is a disagreement (RERUN_REQUIRED)."""
+    assert RS.H3_DISCONTINUITY_RULE == GI.H3_DISCONTINUITY_RULE == "fail_solve_and_flag"
+    d, doc, out = six_copy
+    prim = X.run_verdict(out, doc, d, code=CODE, git=lambda *a: "")
+    assert prim["state_discontinuities"]["trials"] == []
+    bad = copy.deepcopy(prim)
+    bad["state_discontinuities"]["trials"] = [{"exp": "G6fake", "tid": doc["trials"][0]["tid"], "where": ["x"]}]
+    v = GC.combined_verdict(out, doc, d, primary=bad)
+    assert v["combined_status"] == "RERUN_REQUIRED"
+    assert any(x.startswith("state_discontinuities") for x in v["comparison"]["disagreements"])
 
 
 def test_out_of_scope_failure_is_not_a_disagreement(six_copy):

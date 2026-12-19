@@ -87,6 +87,10 @@ RESCORE_SCOPE = frozenset({
     "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
     "5.4 sequence", "5.4 final-state", "5.6 parse", "5.1 record-format"})
 OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
+# Decision G-28 / G-26 option (c) (P-202, 2026-12-19; copy of g6_integrity.H3_DISCONTINUITY_RULE, a test compares the
+# two): a cube-state discontinuity fails that solve (5.2 state / 5.4 final-state below) and flags the run for review;
+# it is not a run-level cause. "invalid_run" (superseded option a) would make it one.
+H3_DISCONTINUITY_RULE = "fail_solve_and_flag"
 
 # ============================================================================================= independent cube model
 FACES = "URFDLB"
@@ -1009,7 +1013,9 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
         if g.get("trial_seed") != t.get("seed"):
             probs.append(f"{k[1]}: record g6.trial_seed != registered seed")
     # run-level evidence of a hidden state edit (H3; draft section 1.1: a violation makes the run INVALID) and a stored
-    # pass flag (as G4 P-187 #7 a); void and harness-exception records carry no tour data
+    # pass flag (as G4 P-187 #7 a); void and harness-exception records carry no tour data. A cube-state discontinuity
+    # is positive evidence of nothing but a changed state: it fails the solve and flags the run (G-28 (c), P-202)
+    flagged = []
     for k, rec in recs.items():
         if not isinstance(rec, dict):
             continue
@@ -1026,7 +1032,11 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
         ma = rec.get("model_audit")
         if isinstance(ma, dict) and any(ma.get(x) for x in MODEL_AUDIT_KEYS):
             probs.append(f"{k[1]}: H3: model audit finding")
-        probs += [f"{k[1]}: H3: {x}" for x in discontinuities(rec)]
+        disc = discontinuities(rec)
+        if disc and H3_DISCONTINUITY_RULE == "invalid_run":
+            probs += [f"{k[1]}: H3: {x}" for x in disc]
+        elif disc:
+            flagged.append(k[1])
     # BEGUN (hash chain over the bytes before each line) and STARTS
     begun, prefix = [], b""
     bp = out / "BEGUN.txt"
@@ -1088,7 +1098,8 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
         per_stage[st] = b
     res = {"label": LABEL, "status": status, "problems": probs, "n_registered": len(keys), "starts": len(starts),
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
-           "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY),
+           "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
+           "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
            "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
@@ -1132,6 +1143,9 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     check("run_ended", pa.get("run_ended"), rs.get("run_ended"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
+    # G-28 (c) (P-202): both scorers flag the same trials for a cube-state discontinuity
+    check("state_discontinuities", sorted(str(r.get("tid")) for r in (primary.get("state_discontinuities") or {}).get(
+        "trials") or []), sorted(rs.get("state_discontinuities") or []))
     pt, qt = primary.get("trials") or {}, rs.get("trials") or {}
     check("trial ids", sorted(pt), sorted(qt))
     k_exp, failed = 0, []

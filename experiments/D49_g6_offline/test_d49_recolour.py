@@ -92,7 +92,20 @@ def test_start_not_home_missing_final_and_inconsistent_oracle():
     r = _synthetic(sol)
     r["final_observed_state"] = cubie_record(SOLVED.apply_all(parse(sol + " U")))  # oracle final != observed moves
     b = RCL.recolour_record(r, x, None, sol)
-    assert b["status"] == "PATHS_DISAGREE" and b["geometric_matches_final"] is False
+    # G-26 option (c) (P-202): the geometric-path case is the cube-state discontinuity of G-28, not PATHS_DISAGREE
+    assert b["status"] == "STATE_DISCONTINUITY" and b["geometric_matches_final"] is False
+    assert b["colour_solved"] is False
+
+
+def test_paths_disagree_means_cubie_and_facelet_paths_disagree(monkeypatch):
+    """G-26 option (c) (P-202): PATHS_DISAGREE is reserved for a cubie / facelet code inconsistency."""
+    sc = parse("R U F' L2 D")
+    x, sol = SOLVED.apply_all(sc), to_string(invert(sc))
+    assert RCL.recolour_record(_synthetic(sol), x, None, sol)["status"] == "COLOUR_SOLVED"
+    real = RCL.facelets_uniform
+    monkeypatch.setattr(RCL, "facelets_uniform", lambda c: not real(c))
+    b = RCL.recolour_record(_synthetic(sol), x, None, sol)
+    assert b["status"] == "PATHS_DISAGREE" and b["colour_solved"] is False
 
 
 def test_logical_distance_counts():
@@ -144,12 +157,12 @@ def test_verdict_hook_on_adapted_d10(d10):
     g = V.adapt_g4_record(rec)["g6"]
     assert V.colour_block(rec) is None
     assert V.colour_block(rec, trial=g)["status"] == "COLOUR_SOLVED"
-    # an inconsistent oracle fails the solve through the hook
+    # a cube-state discontinuity at the end (oracle final != observed moves) fails the solve through the hook
     bad = V.adapt_g4_record(d10["s28145"])
     bad["final_observed_state"] = cubie_record(SOLVED.apply_all(parse(bad["moves"] + " U")))
     out = V.evaluate_solve(bad)
-    assert not out["pass"] and out["colour"]["status"] == "PATHS_DISAGREE"
-    assert any("paths disagree" in f for f in out["failures"])
+    assert not out["pass"] and out["colour"]["status"] == "STATE_DISCONTINUITY"
+    assert any("STATE_DISCONTINUITY" in f for f in out["failures"])
 
 
 def test_report_wording_is_complete():
@@ -160,3 +173,12 @@ def test_report_wording_is_complete():
     assert "X * P = identity" in w["method_sentence"] and "not by physically scrambling" in w["method_sentence"]
     for phrase in w["forbidden_phrases"]:
         assert phrase not in w["method_sentence"].lower() and phrase not in w["what_it_shows"].lower()
+
+
+def test_g31_gate_statement_is_in_the_report_wording():
+    """Decision G-31 (P-202, 2026-12-19): recoloured simulator-truth solves do NOT meet the G6 gate as written; every
+    report carries the statement (the gate text is amended only if the user later asks)."""
+    g = RCL.REPORT_WORDING["gate_status"]
+    assert g.startswith("This design does NOT meet the VALIDATION_PLAN G6 gate as written")
+    for needle in ("observes", "solved states", "cannot be signed off", "P-202"):
+        assert needle in g, needle

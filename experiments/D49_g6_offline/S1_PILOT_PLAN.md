@@ -76,7 +76,9 @@ Within the proposed caps (G-11): compile ≤ 9 CPU-h, S2-S3 ≤ 60 machine-h. Pr
   gate means RCA, and Part 2 does not start.
 - **S-3** Part 1 above 9 CPU-h, or measured CPU per op outside 24.2-32.2 s by more than 50 %: stop and re-estimate.
 - **S-4** Part 2: integrity INVALID, RERUN_REQUIRED, a harness exception, a begun trial without a record, any H3 /
-  hidden-reset finding, an out-of-memory kill or a memory-gate refusal: stop after the current trial; RCA.
+  hidden-reset finding, an out-of-memory kill or a memory-gate refusal: stop after the current trial; RCA. An R10
+  mismatch makes the run INVALID (G-24 (iii), decided P-202). A cube-state discontinuity is not a stop by itself: the
+  solve fails and the run is flagged for review (G-28 c, decided P-202); its RCA follows the pilot.
 - **S-5** A solve over `per_solve_wall_cap_h` (flag only, G-32 a): let it finish, then stop and re-budget.
 - **S-6** The runner stops itself before a trial whose busy estimate would cross `compute_cap_h`.
 - **S-7** N = 3 is fixed; a failed solve is **not** a stop reason (no outcome-dependent stopping). The R10 trial is the
@@ -97,6 +99,7 @@ Continue only if **all** hold:
 **A pass is not required to continue the tooling path.** At D10's per-op rate (6/116 = 5.17 %) a 49-op solve
 succeeds with ≈ 7.4 %: expected 0.22 passes in 3, P(≥ 1 pass) ≈ 21 % (`INFERENCE`, brief §7.2 arithmetic). A 0/3
 result is expected, reported with its reasons, and does not stop this pilot; whether stage R may follow is G-29
-(recommended: only after ≥ 1 stage-S pass). **Do not continue** to any larger stage if item 2 fails (RCA of
+(decided P-202: only after ≥ 1 stage-S pass; the runner refuses a scored stage-R start otherwise). Every report of this
+pilot also states that the design does not meet the G6 gate as written (G-31, decided P-202). **Do not continue** to any larger stage if item 2 fails (RCA of
 determinism or scoring), or if the observed per-op failure rate is clearly worse than D10's (e.g. above 3 × 5.17 %):
 then the limit is executor reliability, which is a G4 question, not more G6 machine time.

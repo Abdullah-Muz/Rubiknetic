@@ -236,7 +236,22 @@ def test_edit_audit_violation_is_invalid(run):
     assert_invalid(check(run), "5.1 edit-audit")
 
 
-def test_cube_state_discontinuity_is_invalid(run):
+def _flagged_not_invalid(run, t, failure_id):
+    """Decision G-28 / G-26 option (c) (P-202): a cube-state discontinuity fails that solve and flags the run for
+    review; the run itself stays scored (no run-level cause)."""
+    st, probs, _m, _r = check(run)
+    assert st is None and probs == [], probs
+    plans, doc, out = run
+    v = X.run_verdict(out, trials=doc, plan_root=plans, code=CODE, git=clean_git)
+    assert v["integrity_status"] is None and v["aggregate"]["status"] == "REPORTED"
+    assert v["trials"][t]["pass"] is False and failure_id in v["trials"][t]["failure_ids"]
+    sd = v["state_discontinuities"]
+    assert [r["tid"] for r in sd["trials"]] == [t] and sd["flag_for_review"] is True
+    assert sd["rule"] == "fail_solve_and_flag" and "never a verdict change" in sd["statement"]
+    return v
+
+
+def test_cube_state_discontinuity_fails_the_solve_and_flags_the_run(run):
     C = RO.criteria()
 
     def jump(r):
@@ -244,17 +259,31 @@ def test_cube_state_discontinuity_is_invalid(run):
         first, last = ents[0][3]["move"], ents[-1][3]["move"]
         last["observed_state"] = json.loads(json.dumps(first["observed_state"]))
     rewrite_record(run[2], tid(run, 0), jump)
-    res = check(run)
-    assert_invalid(res, "cube-state discontinuity")
+    _flagged_not_invalid(run, tid(run, 0), "5.2 state")
 
 
-def test_final_state_discontinuity_is_invalid(run):
+def test_final_state_discontinuity_fails_the_solve_and_flags_the_run(run):
     C = RO.criteria()
 
     def jump(r):
         r["final_observed_state"] = json.loads(json.dumps(C.turn_entries(r)[0][3]["move"]["observed_state"]))
     rewrite_record(run[2], tid(run, 0), jump)
-    assert_invalid(check(run), "final_observed_state != state from the observed moves")
+    v = _flagged_not_invalid(run, tid(run, 0), "5.4 final-state")
+    assert any("at the end" in w for w in v["state_discontinuities"]["trials"][0]["where"])
+
+
+def test_discontinuity_rule_is_decided_option_c():
+    """P-202 (2026-12-19): G-28 / G-26 option (c). The strict option stays selectable only as a named alternative."""
+    assert GI.H3_DISCONTINUITY_RULE == "fail_solve_and_flag" and GI.H3_DISCONTINUITY_RULE in GI.H3_DISCONTINUITY_RULES
+    assert GI.PATHS_DISAGREE_RULE == "invalid_run"          # a genuine cubie / facelet disagreement (code fault)
+    assert GI.state_discontinuities({"turn_logs": {}}) == []
+
+
+def test_discontinuity_under_the_old_strict_option_still_voids(run, monkeypatch):
+    """The superseded option a stays a working alternative (so the decision is a constant, not a code path)."""
+    monkeypatch.setattr(GI, "H3_DISCONTINUITY_RULE", "invalid_run")
+    rewrite_record(run[2], tid(run, 0), _slip)
+    assert_invalid(check(run), "cube-state discontinuity")
 
 
 def test_paths_disagree_makes_the_run_invalid(run, monkeypatch):
@@ -464,6 +493,17 @@ def test_scored_repeat_first_start_is_refused():
     assert GI.REPEAT_ATTEMPT_RULE in GI.REPEAT_ATTEMPT_RULES
 
 
+def test_g30_decided_every_attempt_declared_and_reported_never_best_of():
+    """Decision G-30 (P-202, 2026-12-19, option a = G4 P-188 D-6 a): the registry already does exactly this, so the
+    constants are the decided values (not placeholders): every first start is declared; a scored re-attempt over the
+    same list is refused (a re-attempt needs a new revision and a fresh registered sub-block); any later folder over
+    the list (smoke) is INVALID as a result and is listed beside the first, which stays the result of record."""
+    assert GI.REPEAT_ATTEMPT_RULES == ("invalid_repeat",) and GI.REPEAT_ATTEMPT_RULE == "invalid_repeat"
+    assert GI.SCORED_REPEAT_START_RULE == "refuse"
+    one = [{"registered_list_sha256": "a" * 64, "folder": "/runs/1"}]
+    assert "new revision" in GI.attempt_start_problems(one, "a" * 64, "scored")[0]
+
+
 # ------------------------------------------------------------------------------- review IR-4, IR-13 (tenth session)
 def _slip(rec):
     """An unobserved quarter turn after the last observed move (the IR-4 probe's scenario)."""
@@ -473,27 +513,41 @@ def _slip(rec):
     rec["final_observed_state"] = cubie_record(SOLVED.apply_all(parse(" ".join(obs) + " U")))
 
 
-def test_unobserved_slip_is_stated_as_one_event_whatever_g28_decides(run):
-    """IR-4 (G-26 / G-28 open; the code keeps the strict default): the slip gives the H3 discontinuity and a
-    PATHS_DISAGREE that now says it is the same event, and the verdict states what the open rule does to it."""
+def test_unobserved_slip_is_one_event_a_failed_solve_and_a_review_flag(run):
+    """IR-4, decided by G-28 / G-26 option (c) (P-202): the slip is reported once, as a cube-state discontinuity (the
+    recolouring status says STATE_DISCONTINUITY, not PATHS_DISAGREE), the solve fails, the run is scored and flagged
+    for review; the flag triggers a root-cause analysis and never changes the verdict."""
     plans, doc, out = run
     t = tid(run, 0)
     rewrite_record(out, t, _slip)
-    st, probs, _m, _r = check(run)
-    assert st == "INVALID" and GI.H3_DISCONTINUITY_RULE == "invalid_run"
-    assert any("caused by a cube-state discontinuity" in p and "same event" in p for p in probs), probs
+    st, probs, _m, recs = check(run)
+    assert st is None and probs == [], probs
+    assert GI.V.colour_block(recs[(doc["trials"][0]["exp"], t)])["status"] == "STATE_DISCONTINUITY"
     v = X.run_verdict(out, trials=doc, plan_root=plans, code=CODE, git=clean_git)
     sd = v["state_discontinuities"]
-    assert [r["tid"] for r in sd["trials"]] == [t] and sd["rule"] == "invalid_run"
-    assert "INVALID" in sd["statement"] and "fail_solve" in sd["statement"] and "slip" in sd["statement"]
-    assert v["trials"][t]["pass"] is False                              # the solve fails under either option
+    assert [r["tid"] for r in sd["trials"]] == [t] and sd["rule"] == "fail_solve_and_flag"
+    assert sd["flag_for_review"] is True
+    for needle in ("slip", "fails", "flagged for review", "never a verdict change", "positive audit evidence"):
+        assert needle in sd["statement"], needle
+    assert v["trials"][t]["pass"] is False and v["aggregate"]["status"] == "REPORTED"
 
 
 def test_clean_run_states_no_discontinuity(run):
     plans, doc, out = run
     v = X.run_verdict(out, trials=doc, plan_root=plans, code=CODE, git=clean_git)
-    assert v["state_discontinuities"] == {"trials": [], "rule": "invalid_run", "statement": None}
+    assert v["state_discontinuities"] == {"trials": [], "rule": "fail_solve_and_flag", "flag_for_review": False,
+                                          "statement": None}
     assert v["h1"] == {"inverse_of_g4_draw": [{"tid": tid(run, 0), "attempts": 1, "earlier_interrupted_attempts": 0}]}
+
+
+def test_every_verdict_carries_the_g31_gate_statement(run):
+    """G-31 (P-202): the primary and the combined verdict both state that this design does not meet G6 as written."""
+    import g6_combined as GC
+    from rubiknetic.g6 import recolour as RCL
+    plans, doc, out = run
+    v = GC.combined_verdict(out, doc, plans, code=CODE, git=clean_git)
+    assert v["primary"]["g6_gate_statement"] == v["g6_gate_statement"] == RCL.REPORT_WORDING["gate_status"]
+    assert "does NOT meet" in v["g6_gate_statement"]
 
 
 def test_hidden_reset_in_an_aborted_record_with_tour_data_is_invalid(run):

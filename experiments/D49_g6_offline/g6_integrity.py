@@ -39,9 +39,9 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     fail as solves);
   H3 (draft §1.1: "a violation makes the run INVALID") on every record that is neither void nor a harness exception:
     a positive ``g6_verdict.hidden_reset`` finding (second H0, times going back, magnet step counters); a positive
-    G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding; a cube-state discontinuity: a turn's observed_state, or the
-    final_observed_state, differing from the home state plus every observed move so far (H3_DISCONTINUITY_RULE);
-  recolouring: a ``PATHS_DISAGREE`` colour status (PATHS_DISAGREE_RULE, decision G-26).
+    G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding. NOT a run-level cause (G-28 / G-26 option (c), P-202): a
+    cube-state discontinuity (observed_state / final_observed_state != home + observed moves) fails the solve and flags
+  the run for review (H3_DISCONTINUITY_RULE); recolouring: ``PATHS_DISAGREE`` = cubie / facelet paths disagree (G-26).
   record format (review IR-11, RECORD_FORMAT_RULE): a record whose execution order cannot be established from
     ``g6.execution_order`` (``rubiknetic.g6.record_order``): an old-format record (no order block although it has
     phases / phase_end_core_pose / turn_logs / handoff_logs), or lists that are not exactly those objects' keys. No
@@ -104,28 +104,28 @@ CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
 
-# ---- user decisions: the STRICTEST option is the default (never counts a failure as a success) ---------------------
+# ---- user decisions (decided ones say so; open ones keep the STRICTEST option, never a failure counted a success) --
 PATHS_DISAGREE_RULES = ("invalid_run", "fail_solve")
-PATHS_DISAGREE_RULE = "invalid_run"   # G-26 open: "invalid_run" = the solve fails (g6_verdict) AND the run is INVALID
-H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve")
-H3_DISCONTINUITY_RULE = "invalid_run"  # G-28 open: a record cannot tell a hidden state edit from an unobserved
-#                                        physical slip, so a cube-state discontinuity voids the run by default
+PATHS_DISAGREE_RULE = "invalid_run"   # G-26: a cubie / facelet disagreement (code fault): solve fails AND run INVALID
+H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve", "fail_solve_and_flag")
+H3_DISCONTINUITY_RULE = "fail_solve_and_flag"  # G-28 / G-26 option (c), DECIDED (P-202, 2026-12-19): a discontinuity
+#                       fails that solve and flags the run for review; only positive audit evidence voids a run
 STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6 adopts it)
 RECORD_FORMAT_RULES = ("invalid_run",)
 RECORD_FORMAT_RULE = "invalid_run"   # review IR-11: a record without a usable g6.execution_order makes the run INVALID
 HOLD_BY_SEED_PARITY = ("c1", "straddle")      # g6_runner.HOLD_BY_SEED_PARITY (draft §3.2; review R7)
 BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt handed to a worker (review R2)
 
-# ---- review IR-2: registered-list pin and run-attempt registry (mirrors G4 P-188 D-6 a; decision G-30 open) --------
+# ---- review IR-2: registered-list pin and run-attempt registry (G4 P-188 D-6 a; G-30 DECIDED option a, P-202) ----
 # G4 (decided, P-188 D-6 a; DECISION_LOG `main` line 267; g4-freeze-prep PREREG_REV3_CANDIDATE.md lines 1086-1091,
 # read-only): every attempt and its verdict are reported, no best-of selection, a re-attempt needs a new revision and a
-# fresh registered seed sub-block. G6 counterpart (PROPOSAL, strict default until G-30 is decided):
+# fresh registered seed sub-block. G6 counterpart (G-30 decided as exactly this, P-202, 2026-12-19):
 REGISTERED_LIST_FIELDS = ("mode", "config", "skipped_draws", "compile_summaries")   # + trials (TRIAL_FIELDS)
 REGISTERED_LIST_SHA256: tuple = ()   # FREEZE: registered_list_sha256() of every registered list, set in the freeze
 #                                      commit; a scored run over a list not in it is INVALID (empty today: none frozen)
 ATTEMPT_REGISTRY = "experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"   # relative to the plan root (= repo)
 REPEAT_ATTEMPT_RULES = ("invalid_repeat",)
-REPEAT_ATTEMPT_RULE = "invalid_repeat"   # G-30 open: a second run folder over the same registered list is INVALID and
+REPEAT_ATTEMPT_RULE = "invalid_repeat"   # G-30 DECIDED (P-202): a second run folder over the same list is INVALID and
 #                                          is reported beside the first; the first stays the result (no best-of)
 SCORED_REPEAT_START_RULE = "refuse"      # the runner refuses a scored first start over an already-declared list
 
@@ -296,7 +296,7 @@ def h3_problems(k: tuple, rec: dict) -> list[str]:
     found = [f for f in V.hidden_reset(rec) if "NOT_CHECKABLE" not in f]
     found += [f for f in C.integrity(rec) if (f.startswith("[5.1 edit-audit]") or f.startswith("[5.1 model-audit]"))
               and "not recorded" not in f]
-    if H3_DISCONTINUITY_RULE == "invalid_run":
+    if H3_DISCONTINUITY_RULE == "invalid_run":         # superseded option a; decided rule: discontinuity_report
         found += state_discontinuities(rec)
     return [f"record {k}: H3 violation: {f}" for f in found]
 
@@ -364,39 +364,38 @@ def colour_problems(k: tuple, rec: dict) -> list[str]:
     if RORD.order_problems(rec):
         return []                                    # format_problems makes the run INVALID (review IR-11)
     col = V.colour_block(rec)
+    # G-26 option (c) (P-202): "geometric cube != final_observed_state" is the recolouring status STATE_DISCONTINUITY,
+    # the same physical event as the G-28 discontinuity (solve FAIL + review flag, discontinuity_report), not this cause
     if col is not None and col.get("status") == "PATHS_DISAGREE":
-        paths = col.get("colour_solved_paths") or {}
-        if col.get("geometric_matches_final") is False and paths.get("cubie") == paths.get("facelets"):
-            # review IR-4: the geometric path is dropped because final_observed_state != the cube built from the
-            # observed moves -- the SAME physical event as the H3 end discontinuity, not a second code fault
-            return [f"record {k}: recolouring PATHS_DISAGREE caused by a cube-state discontinuity (geometric cube from "
-                    "the observed moves != final_observed_state): the same event as the H3 discontinuity, not a "
-                    "cubie / facelet code inconsistency (G-26 / G-28 open; strict default: the run is INVALID): "
-                    f"{paths}"]
         return [f"record {k}: recolouring PATHS_DISAGREE (cubie / facelet paths disagree: oracle-model or code "
-                f"inconsistency; G-26 strict default: the run is INVALID): {paths}"]
+                f"inconsistency; G-26: the run is INVALID): {col.get('colour_solved_paths')}"]
     return []
 
 
 DISCONTINUITY_NOTE = (
     "A record cannot tell an unobserved physical slip or drop (a robot failure) from a hidden state edit (an integrity "
-    "fault). G-28 open; strict default H3_DISCONTINUITY_RULE = {rule!r}: {effect}. Under the alternative 'fail_solve' "
-    "each listed solve would FAIL (reason from its first failed op) and the run would be scored with every other "
-    "result kept (review IR-4).")
+    "fault). Decision G-28 / G-26 option (c) (P-202, 2026-12-19), H3_DISCONTINUITY_RULE = {rule!r}: {effect}")
+DISCONTINUITY_EFFECT = {
+    "fail_solve_and_flag": (
+        "each listed solve fails (its failed criteria and first failed op give the reason) and the run is scored with "
+        "every other result kept; the run is flagged for review: the flag triggers a root-cause analysis and is never "
+        "a verdict change; only positive audit evidence (hidden reset, edit audit, model audit) voids a run."),
+    "fail_solve": "each listed solve fails; the run is scored (no review flag).",
+    "invalid_run": "the whole run is INVALID and reports no rate (superseded option a)."}
 
 
 def discontinuity_report(recs: dict) -> dict:
-    """Review IR-4: every cube-state discontinuity in the run's records, with what the open rule does to it, so the
-    verdict text says it either way. {"trials": [{exp, tid, where}], "rule", "statement"}."""
+    """Review IR-4 / decision G-28 (c): every cube-state discontinuity in the run's records and what the decided rule
+    does to it. {"trials": [{exp, tid, where}], "rule", "flag_for_review", "statement"}."""
     rows = []
     for k, rec in sorted(recs.items(), key=lambda kv: str(kv[0])):
         if isinstance(rec, dict) and not no_tour_data(rec):
             where = state_discontinuities(rec)
             if where:
                 rows.append({"exp": k[0], "tid": k[1], "where": where})
-    effect = ("the whole run is INVALID and reports no rate" if H3_DISCONTINUITY_RULE == "invalid_run"
-              else "each listed solve fails; the run is scored")
+    effect = DISCONTINUITY_EFFECT[H3_DISCONTINUITY_RULE]
     return {"trials": rows, "rule": H3_DISCONTINUITY_RULE,
+            "flag_for_review": bool(rows) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
             "statement": (f"{len(rows)} record(s) with a cube-state discontinuity: "
                           f"{[r['tid'] for r in rows]}. " + DISCONTINUITY_NOTE.format(
                               rule=H3_DISCONTINUITY_RULE, effect=effect)) if rows else None}

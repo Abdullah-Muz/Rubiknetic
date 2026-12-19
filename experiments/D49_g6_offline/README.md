@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
+| 19-25 | §25 thirteenth session: the user's decisions P-202 applied (`test_d49_futility.py`); §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet, S1 pilot plan | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md`, `S1_PILOT_PLAN.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -1029,3 +1029,36 @@ skeleton dry run, 2 for the runner on an uncompiled list, 0 for the runner dry r
 the real start and the real re-run (`REAL_EXECUTION_ENABLED = False`), 0 for the FAKE-executor chain (combined
 REPORTED 2/6), 4 for the CLI verdict / combined on that folder (INVALID: synthetic commit, expected), 4 for R10 compare
 without a re-run (NOT_REPRODUCED). It is a recorder, not a test; the suite does not run it.
+
+## 25. Thirteenth session, 2026-12-19 (the user's decisions P-202 applied; UNSCORED; DRAFT)
+
+`FACT`: `DECISION_LOG.md` row P-202 on `main` (commit 085334c), approved 2026-12-19 ("all approved"), item (3): G6
+design rules for the pre-registration draft, not in force. Applied here with tests written first; fake executor only;
+no MuJoCo simulation, compile or rendering; no frozen path, main-tree file, VALIDATION_PLAN or DECISION_LOG text
+changed. Suite: **395 passed, 1 skipped, 0 xfailed** (was 369 / 1 / 1).
+
+**G6 gate statement (G-31 b):** this design (recoloured start, simulator-truth input) does **NOT** meet the
+VALIDATION_PLAN G6 gate as written; G6 cannot be signed off on it alone; the gate text is amended only if the user
+later asks. Code: `rubiknetic.g6.recolour.REPORT_WORDING["gate_status"]`, carried as `g6_gate_statement` in every
+primary (`g6_exec.run_verdict`, also in the kept verdict text) and combined verdict. Tests:
+`test_g31_gate_statement_is_in_the_report_wording`, `test_every_verdict_carries_the_g31_gate_statement`.
+
+| Decision | Code change (`FACT`) | Tests |
+|---|---|---|
+| G-28 / G-26 c | `g6_integrity.H3_DISCONTINUITY_RULE = "fail_solve_and_flag"`: a cube-state discontinuity is no longer a run-level cause; the solve already fails on 5.2 state (per turn) or 5.4 final-state (end) in both scorers; `discontinuity_report` adds `flag_for_review` and says the flag starts an RCA and never changes the verdict, and that only positive audit evidence voids a run. `recolour_record` returns the new status `STATE_DISCONTINUITY` when the geometric cube from the observed moves ≠ `final_observed_state` while cubie and facelet paths agree, so `PATHS_DISAGREE` means only a cubie / facelet disagreement (`PATHS_DISAGREE_RULE = "invalid_run"`, unchanged). The re-scorer has its own copy of the rule, lists `state_discontinuities` without a run-level cause, and `compare` checks both lists (one more compared field: the dry-verdict report now has `"fields_compared": 40`, regenerated). The combined verdict carries `flagged_for_review` and `review_flags` | probe IR-4 (now an ordinary test: run scored, solve fails, one event, combined REPORTED and agreed); integrity: per-turn and end discontinuity, decided-constant test, superseded option a still voids; recolour: `STATE_DISCONTINUITY`, `PATHS_DISAGREE` only for a cubie / facelet disagreement; re-score: flagged trial in both scorers, copy check, flag disagreement → RERUN_REQUIRED |
+| G-31 b | statement above | above |
+| G-30 a | none needed: the attempt registry (IR-2) already declares every first start, refuses a scored re-attempt over the same list ("a re-attempt needs a new revision and a fresh registered seed sub-block"), makes any later folder over the list INVALID and lists every attempt in each verdict (attempt 1 stays the result of record). Comments now say DECIDED | `test_g30_decided_every_attempt_declared_and_reported_never_best_of` (+ the IR-2 tests) |
+| G-29 b, m = 1 | `g6_exec.futility_problems(doc, stage_s_verdict)`: for lists in `FUTILITY_MODES = ("scored",)` with stage-R (`uniform_state`) trials, refuses unless the list is stage R only and the given stage-S combined verdict is REPORTED, contains stage S (`random_moves`) only, is attempt 1 over a pinned registered list and has ≥ `FUTILITY_MIN_STAGE_S_PASSES` = 1 PASS; `execute(..., stage_s_verdict=)` applies it at every start (refused before anything is written). `futility_abandonment` reports an abandoned stage R: every registered trial a never-started failure (G-27), run ended, reason stated | `test_d49_futility.py` (18) |
+| G-24 (iii) | `g6_rerun.RERUN_MISMATCH_RULE = "invalid_run"`: a genuine R10 mismatch makes the combined verdict INVALID, with `rerun_statement`; a no-record case alone stays RERUN_REQUIRED, never INVALID (G-24 (iv) open, as brief §7.4); (i) subset rule and (ii) k unchanged placeholders | rerun: non-deterministic fake → INVALID; decided-rule test with the superseded option; no-record case under both rules |
+
+Limits and points for the user (`INFERENCE` / `PROPOSAL`):
+- G-29 scope: the rule is enforced for scored lists only; preparation (smoke) lists such as the S1 pilot's are outside
+  it (`PROPOSAL`; `FUTILITY_MODES` is one constant). Because nothing is frozen, `REGISTERED_LIST_SHA256` is empty and a
+  scored stage-R start is refused on the pin as well.
+- G-24 (iii): a re-run folder that fails its own integrity check (e.g. a stray file) is listed as a mismatch, so it
+  also voids the run; with G-30 a second R10 re-run is a repeat attempt, so such an operator error cannot be repaired
+  by re-running. Whether that is intended is for the user.
+- G-28 c: the failure-reason label of a discontinuity (recommended `CONTACT_SLIP` / `state_discontinuity`) is still
+  under G-6; today the G6 rule table labels it like any failed solve.
+- G-26: P-202 records option c; the code keeps run INVALID for a genuine cubie / facelet disagreement, as the brief's
+  recommendation "b + c" said.

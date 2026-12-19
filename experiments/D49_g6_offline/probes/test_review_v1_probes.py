@@ -1,8 +1,8 @@
 """Probes for REVIEW_DRAFT_v1_INDEPENDENT.md (UNSCORED; fake executor only; no simulation; no pilot_r2 file read).
 
-Each probe asserts the behaviour the pre-registration draft v1 promises or a reviewer would expect, and is marked
-``xfail(strict=True)`` with the finding id, because the code at 3e8eb12 does not behave that way. When a finding is
-fixed, its probe XPASSes (strict) and must be turned into an ordinary test or removed.
+Each probe asserts the behaviour the pre-registration draft v1 promises or a reviewer would expect. A probe was marked
+``xfail(strict=True)`` with the finding id while the code did not behave that way; every finding here is now fixed
+(IR-4 by decision G-28 / G-26 option (c), P-202, 2026-12-19) and each probe is an ordinary test.
 Run: pytest -q -p no:cacheprovider -o addopts="" experiments/D49_g6_offline/probes
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ import pytest
 D49 = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D49))
 
+import g6_combined as GC  # noqa: E402
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_integrity as GI  # noqa: E402
@@ -86,9 +87,10 @@ def test_ir3_verdict_reports_per_stage(clean):
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-4
-@pytest.mark.xfail(strict=True, reason="IR-4: a physical cube-state discontinuity (e.g. an unobserved layer slip) "
-                                       "makes the whole run INVALID (H3_DISCONTINUITY_RULE), not a failed solve as "
-                                       "in G4 §5.2 'state'")
+# FIXED by decision G-28 / G-26 option (c) (P-202, 2026-12-19): a cube-state discontinuity (e.g. an unobserved layer
+# slip) fails that solve and flags the run for review; it no longer voids the run (H3_DISCONTINUITY_RULE =
+# "fail_solve_and_flag"). The geometric-path case of recolouring is reported as the same event (STATE_DISCONTINUITY),
+# not as PATHS_DISAGREE. Only positive audit evidence voids a run. Ordinary test now; both scorers agree.
 def test_ir4_unobserved_slip_fails_the_solve_not_the_run(clean, tmp_path):
     plans, doc, src, out = clean
     shutil.copytree(out, tmp_path / "run")
@@ -108,13 +110,23 @@ def test_ir4_unobserved_slip_fails_the_solve_not_the_run(clean, tmp_path):
             x["sha256"] = R4._sha(data)
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    assert GI.H3_DISCONTINUITY_RULE == "fail_solve_and_flag"
     st, probs, _m, _r = GI.integrity(out, registered=doc, plan_root=plans, code=CODE, git=_git)
-    assert any("discontinuity" in q for q in probs)                 # the slip is seen ...
-    # ... the slip is the only change, yet it gives two run-level causes: the H3 discontinuity AND a recolouring
-    # PATHS_DISAGREE described as an "oracle-model inconsistency" (geometric path != final_observed_state)
-    assert all("discontinuity" in q or "PATHS_DISAGREE" in q for q in probs), probs
-    assert any("PATHS_DISAGREE" in q for q in probs)
-    assert st != "INVALID"                                          # ... expected: solve FAIL, run still scored
+    assert st is None and probs == [], probs                        # the run is scored (no run-level cause)
+    v = _verdict(out, plans, doc)
+    assert v["trials"][tid]["pass"] is False                        # ... the slipped solve fails
+    assert "5.4 final-state" in v["trials"][tid]["failure_ids"]
+    sd = v["state_discontinuities"]
+    assert [r["tid"] for r in sd["trials"]] == [tid] and sd["flag_for_review"] is True
+    assert "flagged for review" in sd["statement"] and "positive audit evidence" in sd["statement"]
+    cb = V.colour_block(rec)
+    assert cb["status"] == "STATE_DISCONTINUITY" and cb["geometric_matches_final"] is False   # one event, not two
+    agg = v["aggregate"]
+    assert agg["status"] == "REPORTED" and agg["k_success"] == 0 and agg["n_started"] == 2
+    c = GC.combined_verdict(out, doc, plans, code=CODE, git=_git)   # both scorers agree on all of it
+    assert c["comparison"]["agree"] and c["combined_status"] == "REPORTED", c["comparison"]["disagreements"]
+    assert c["rescore"]["state_discontinuities"] == [tid] and c["flagged_for_review"] is True
+    assert "state_discontinuities" in c["comparison"]["compared"]
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-6

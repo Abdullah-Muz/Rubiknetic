@@ -5,9 +5,13 @@ force.
 
 This file is the only place where the two scorers meet; ``g6_rescore.py`` itself imports no primary code. Any
 disagreement makes the combined status RERUN_REQUIRED (G1/G2 precedent); a primary INVALID / RERUN_REQUIRED stands.
-R10: a NOT_REPRODUCED re-run makes the combined status RERUN_REQUIRED (an INVALID stands; or INVALID under
-``g6_rerun.RERUN_MISMATCH_RULE = "invalid_run"``, the G4 precedent P-188 X-2 b, G-24 (iii) open); only a REPRODUCED re-run
-removes the R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
+R10: a NOT_REPRODUCED re-run with a genuine mismatch makes the combined status INVALID (``g6_rerun.RERUN_MISMATCH_RULE =
+"invalid_run"``: G-24 (iii) DECIDED, P-202, 2026-12-19, as the G4 precedent P-188 X-2 b); a no-record case alone makes
+it RERUN_REQUIRED, never INVALID (G-24 (iv) open, stated in ``rerun_statement``); only a REPRODUCED re-run removes the
+R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
+Review flag (G-28 / G-26 option (c), P-202): a cube-state discontinuity fails its solve and sets ``flagged_for_review``
+(both scorers must list the same trials); the flag starts a root-cause analysis and never changes the status.
+Every combined verdict carries the G-31 statement (``g6_gate_statement``): this design does not meet G6 as written.
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python experiments/D49_g6_offline/g6_combined.py --out DIR --trials FILE [--run-stopped compute_cap|abandoned]
@@ -41,6 +45,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     run_stopped=..., **primary_kw). ``rerun_out``: the R10 re-run folder (g6_rerun.run_rerun), or None;
     ``rerun_attempt_registry``: the attempt registry of the re-run folder (default: the plan root's, review IR-2)."""
     import g6_exec as X
+    from rubiknetic.g6 import recolour as RCL
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     root = plan_root if plan_root is not None else X.REPO
     if primary is None:
@@ -57,19 +62,29 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
         if rerun["status"] == "NOT_REPRODUCED":
             if rerun["mismatches"] and RR.RERUN_MISMATCH_RULE == "invalid_run":
                 status = "INVALID"
+                rerun_statement = (
+                    f"R10 not reproduced: {len(rerun['mismatches'])} mismatch(es) between the original and the re-run. "
+                    f"Under RERUN_MISMATCH_RULE = {RR.RERUN_MISMATCH_RULE!r} (G-24 (iii), decided P-202, as G4 "
+                    "P-188 X-2 b) a non-identical reproducibility re-run makes the run INVALID; no rate is reported.")
             elif status != "INVALID":
                 status = "RERUN_REQUIRED"
-            if rerun.get("no_record_cases"):         # review IR-10: stated, never INVALID on a no-record case alone
+            if rerun.get("no_record_cases") and not rerun["mismatches"]:   # review IR-10: never INVALID on this alone
                 rerun_statement = (
                     f"R10 not reproduced because selected trial(s) left no record: {rerun['no_record_cases']}. Under "
                     f"NO_RECORD_RERUN_RULE = {RR.NO_RECORD_RERUN_RULE!r} this makes the combined verdict "
                     "RERUN_REQUIRED and never INVALID, whatever RERUN_MISMATCH_RULE says, so the run's status does "
                     "not swing between INVALID and REPORTED on whether a selected trial failed without a record; "
-                    "this status depends on that outcome and is stated here, not applied silently (G-24 (iv) open)")
+                    "this status depends on that outcome and is stated here, not applied silently (G-24 (iv) open; "
+                    "G-24 (iii), decided P-202, makes a genuine mismatch INVALID)")
         if rerun["status"] == "REPRODUCED":
             unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
+    sd = primary.get("state_discontinuities") or {}
     return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
             "combined_status": status, "comparison": cmp, "primary": primary, "rescore": rs,
+            # G-28 (c), P-202: report-only; starts an RCA, never changes combined_status
+            "flagged_for_review": bool(sd.get("flag_for_review") or rs.get("flag_for_review")),
+            "review_flags": [x for x in (sd.get("statement"),) if x],
+            "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],          # G-31, P-202
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
             "rerun_statement": rerun_statement,
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),

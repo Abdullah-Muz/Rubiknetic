@@ -16,8 +16,8 @@ versions. G4 criteria are reused READ-ONLY by import (``d49_readonly.criteria()`
                   check), residual-end;
               5.1 hidden-reset (this module): one t0, monotonic stage / phase / A7d times, magnet step counters.
   PASS = no failure, including recolouring status COLOUR_SOLVED (cubie, facelet and geometric paths agree it is
-  colour-solved; review R6). A PATHS_DISAGREE status fails the solve here and makes the run INVALID
-  (g6_integrity.PATHS_DISAGREE_RULE, decision G-26). Every started solve is counted (a void start fails, G4 P-183
+  colour-solved; review R6). PATHS_DISAGREE (cubie / facelet paths disagree) fails the solve and voids the run (G-26);
+  STATE_DISCONTINUITY fails the solve only, the run is flagged (G-28 (c), P-202). Every started solve counts (G4 P-183
   D5 (a); a begun trial without a record, decision G-27: aggregate).
 
 Per-op exposure and failure attribution (D48 §3): each executed op (t0, A->B = b_receive, B->A = a_receive, carry,
