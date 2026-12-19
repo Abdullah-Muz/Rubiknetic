@@ -449,3 +449,57 @@ Nothing is decided.
 
 `experiments/D49_g6_offline/test_d49_*.py`: **128 passed, 1 skipped** (was 104 passed, 1 skipped): + 13 seed audit, + 7 recolouring, + 4 S0
 (the skip is unchanged). The commit message of backlog 1 says "14 tests"; the correct count is 13.
+
+## 16. S1 compile launcher `s1_compile.sh` — PREPARED, NOT RUN (fifth session, 2026-12-19; UNSCORED; DRAFT)
+
+No MuJoCo simulation, compile or rendering was run; no frozen path, main-tree file or `pilot_r2/run|logs` file was
+touched. New: `s1_compile.sh`, `test_d49_s1_compile.py`. **The launcher's real path has never run; every test uses a
+fake compile command.**
+
+### 16.1 What it would do (`FACT`: code)
+
+Compile the 10 S0 stage-S plan specs (`s0_dryrun/specs/spec_938000-938009.json`, §15.3) with
+`g6_compile.py --specs <10> --keep OUTDIR/plans --out OUTDIR/summary.json --workers 3 --confirm-compile` (G4 round-2
+semantics, §10.1; never `--allow-concurrent`), after a `--dry-run` preflight of the same specs, with the compile's
+output going through the `run_logged` copy (`run_logged.sh`) into `OUTDIR/s1_compile.log`. The log header records
+launch time, host, MemAvailable, HEAD, the approval id with its decision-log row and source, the PILOT_DONE path
+("existence checked, not read"), the SHA-256s of `g6_compile.py`, `compile_batch.py` and the 10 specs, and the dry
+run's estimate. Expected cost (`INFERENCE`, `s0_dryrun/compile_dryrun_cli.txt`): 480 ops, 3.2-4.3 CPU-h, 1.3-1.7 h wall
+on 3 workers, about 2 GB RSS.
+
+### 16.2 Refusals (exit 2, nothing written; each covered by a test with a fake environment)
+
+| # | Refuses when | Test |
+|---|---|---|
+| R1 | `--confirm-compile` missing, or no OUTDIR | `test_refuses_without_confirm` |
+| R2 | `--approval` missing / not `P-NNN` / not a row `\| P-NNN \|` of `docs/DECISION_LOG.md` (checkout file, else committed `main:docs/DECISION_LOG.md` through git) / the row does not mention G6 | `test_refuses_without_approval_row` (6 cases, incl. a prefix id); `test_approval_row_committed_on_main_only_is_accepted` |
+| R3 | `experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE` does not exist in the tree PR2 runs from (`/mnt/c/dev/Rubiknetic`, `run_pilot.sh`). **Existence only** (`[ -e ]`); the tests make the marker unreadable (mode 000) and the happy path still passes | `test_refuses_before_pilot_done`, `test_happy_path_fake_compile` |
+| R4 | a process whose command line matches `seq_tour.py`, a `run.py`, `run_pilot.sh`, `compile_batch.py`, `*replay.py`, `inject.py`, `run_stage0.sh`, `plan_provenance.py`, `g6_compile.py`, `g6_exec.py` or `c13_probe.sh` is in `/proc` (scanned in bash, so the pattern cannot match its own grep; re-checked after the preflight) | `test_refuses_while_a_job_runs` (13 command lines), `test_unrelated_processes_do_not_block` |
+| R5 | `git status --porcelain` (untracked included) is not empty, or git cannot read the tree (WSL git cannot follow this worktree's Windows `.git` link; the launcher then tries `git.exe` through WSL interop, and refuses if neither works) | `test_refuses_on_dirty_tree`, `test_refuses_without_readable_git` |
+| R6 | OUTDIR exists and is not an empty folder | `test_refuses_non_empty_outdir` |
+| R7 | a spec is missing or its SHA-256 differs from the value pinned in the launcher (even if committed) | `test_refuses_changed_spec_even_when_committed`, `test_pinned_spec_hashes_match_committed_specs` |
+| R8 | the `g6_compile.py --dry-run` preflight exits non-zero | `test_refuses_when_dry_run_reports_a_problem` |
+| — | a test-only override (`S1_REPO`, `S1_PROC`, `S1_PILOT_DONE`) is set without the fake compile command `S1_COMPILE_CMD` | `test_test_overrides_refused_in_real_mode` |
+
+Exit codes after a launch: 0 every plan compiled and passed the G6 gates; 1 a plan failed (or the compiler crashed);
+3 `g6_compile.py` itself refused; 130 Ctrl-C (`test_compile_failure_and_refusal_exit_codes`). A real-mode smoke on
+this worktree (2026-12-19) was taken only as far as R2 (`--approval P-0` → "not a row"; `P-20` → "does not mention
+G6"; no `--confirm-compile` → R1), which exercised the `git.exe` fallback for the `main:` lookup; nothing else ran.
+
+### 16.3 When it may run (`PROPOSAL`; decision brief G-12, outline Q-15)
+
+After PR2 has ended (PILOT_DONE written; its report need not be finished for a compile, but the PR2 RCA must not
+have changed the compiler — if it did, the specs are re-planned and re-pinned first), with no other job running, on
+a DECISION_LOG row that approves S1 machine time and mentions G6, from a clean checkout of this branch (or of `main`
+after a merge the user approves). Command (WSL, the user's own terminal, foreground):
+`bash experiments/D49_g6_offline/s1_compile.sh --approval P-NNN --confirm-compile <OUTDIR>`; keep OUTDIR outside git
+or commit `summary.json` + plan files afterwards as a separate step.
+
+**Limits:** the real `g6_compile.py` compile path is untested (§10.1); the launcher's process markers are a list, not
+a guarantee that no other heavy job runs (the other project's load is not detected); R2 checks that a row exists and
+mentions G6, not that it approves exactly this compile — the user names the row.
+
+### 16.4 Tests
+
+`test_d49_s1_compile.py`: 34 tests (WSL; skipped elsewhere), about 14 s. Whole folder: **162 passed, 1 skipped** (was 128
++ 1 skipped; the skip is the opt-in slow test), 231 s in WSL.

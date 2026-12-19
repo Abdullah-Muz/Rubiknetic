@@ -1,0 +1,257 @@
+"""D49 S1 compile launcher (s1_compile.sh): every refusal and the fake-compile happy path, in a FAKE environment (a
+temporary git checkout holding copies of the S0 specs and a decision log, a /proc stand-in, a PILOT_DONE stand-in and
+a fake compile command). No MuJoCo, no compile: the real path of the launcher has never run."""
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import d49_readonly as RO
+
+HERE = RO.REPO / "experiments" / "D49_g6_offline"
+LAUNCHER = HERE / "s1_compile.sh"
+SPEC_REL = Path("experiments/D49_g6_offline/s0_dryrun/specs")
+APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | ... |"
+UNRELATED = "| P-902 | **G4: something else** | ... |"
+
+pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+
+FAKE_COMPILE = r'''
+import json, os, sys
+from pathlib import Path
+a = sys.argv[1:]
+log = Path(os.environ["S1_FAKE_ARGLOG"])
+with open(log, "a") as fh:
+    fh.write(json.dumps({"argv": a, "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
+                         "omp": os.environ.get("OMP_NUM_THREADS")}) + "\n")
+if "--dry-run" in a:
+    if os.environ.get("S1_FAKE_DRY_FAIL"):
+        print("[dry-run] PROBLEM seed 938003: not plannable")
+        sys.exit(1)
+    print("[dry-run] would compile 10 plans, 480 ops (fake)")
+    sys.exit(0)
+assert "--confirm-compile" in a
+out = Path(a[a.index("--out") + 1])
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(json.dumps({"compiled_ok": 10}))
+print("COMPILED_OK 10 / 10 (fake)", flush=True)
+sys.exit(int(os.environ.get("S1_FAKE_RC", "0")))
+'''
+
+
+def _git(root, *args):
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                   capture_output=True, text=True)
+
+
+@pytest.fixture
+def env(tmp_path):
+    """A clean fake checkout + every other condition met; returns (env dict, paths)."""
+    root = tmp_path / "repo"
+    (root / SPEC_REL).mkdir(parents=True)
+    for f in sorted((HERE / "s0_dryrun" / "specs").glob("spec_9380*.json")):
+        shutil.copyfile(f, root / SPEC_REL / f.name)
+    (root / "docs").mkdir()
+    (root / "docs" / "DECISION_LOG.md").write_text(f"# log\n\n| ID | Decision |\n|---|---|\n{APPROVED}\n{UNRELATED}\n")
+    _git(root, "init", "-q", "-b", "work")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "fake checkout")
+    proc = tmp_path / "proc"
+    (proc / "4242").mkdir(parents=True)
+    (proc / "4242" / "cmdline").write_bytes(b"python\0-u\0train_policy.py\0--runs\0run_py_like\0")
+    done = tmp_path / "PILOT_DONE"
+    done.write_text("DONE\n")
+    done.chmod(0)                       # unreadable: the launcher may test existence only, never read it
+    fake = tmp_path / "fake_compile.py"
+    fake.write_text(FAKE_COMPILE)
+    arglog = tmp_path / "args.jsonl"
+    e = {"S1_COMPILE_CMD": f"{sys.executable} {fake}", "S1_REPO": str(root), "S1_PROC": str(proc),
+         "S1_PILOT_DONE": str(done), "S1_FAKE_ARGLOG": str(arglog)}
+    return e, {"root": root, "proc": proc, "done": done, "arglog": arglog, "tmp": tmp_path}
+
+
+def _launch(args, env_extra, drop=()):
+    e = {k: v for k, v in os.environ.items() if not k.startswith("S1_")}
+    e.update(env_extra)
+    for k in drop:
+        e.pop(k, None)
+    return subprocess.run(["bash", str(LAUNCHER), *args], capture_output=True, text=True, env=e, timeout=120)
+
+
+def _ok_args(p):
+    return ["--approval", "P-901", "--confirm-compile", str(p["tmp"] / "out")]
+
+
+def _assert_refused(r, p, needle):
+    assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
+    assert "s1_compile REFUSED" in r.stderr and needle in r.stderr, r.stderr
+    assert not (p["tmp"] / "out").exists()                       # a refusal writes nothing
+    assert not p["arglog"].exists() or "--confirm-compile" not in p["arglog"].read_text()
+
+
+def test_pinned_spec_hashes_match_committed_specs():
+    text = LAUNCHER.read_text(encoding="utf-8")
+    block = text.split('SPECS_SHA256="', 1)[1].split('"', 1)[0]
+    pinned = dict(line.split() for line in block.strip().splitlines())
+    files = sorted((HERE / "s0_dryrun" / "specs").glob("spec_9380*.json"))
+    assert len(pinned) == len(files) == 10
+    for f in files:
+        assert pinned[f.name] == hashlib.sha256(f.read_bytes()).hexdigest()
+
+
+def test_happy_path_fake_compile(env):
+    e, p = env
+    r = _launch(_ok_args(p), e)
+    assert r.returncode == 0, r.stderr
+    calls = [__import__("json").loads(x) for x in p["arglog"].read_text().splitlines()]
+    assert len(calls) == 2 and "--dry-run" in calls[0]["argv"] and "--confirm-compile" in calls[1]["argv"]
+    real = calls[1]["argv"]
+    assert real[real.index("--workers") + 1] == "3" and "--allow-concurrent" not in real
+    specs = real[real.index("--specs") + 1].split(",")
+    assert [Path(s).name for s in specs] == [f"spec_93800{i}.json" for i in range(10)]
+    out = (p["tmp"] / "out").resolve()
+    assert real[real.index("--keep") + 1] == str(out / "plans")
+    assert real[real.index("--out") + 1] == str(out / "summary.json")
+    assert calls[1]["cwd"] == str(p["root"]) and calls[1]["pythonpath"] == str(p["root"] / "src")
+    assert calls[1]["omp"] == "1"
+    log = (out / "s1_compile.log").read_text()
+    assert "approval=P-901 source=docs/DECISION_LOG.md (checkout)" in log
+    assert "COMPILED_OK 10 / 10 (fake)" in log                      # through run_logged
+    assert "fake=1" in log and "exit=0" in log and log.count("S1_COMPILE spec ") == 10
+    assert "(existence checked, not read)" in log
+
+
+def test_compile_failure_and_refusal_exit_codes(env):
+    e, p = env
+    r = _launch(_ok_args(p), {**e, "S1_FAKE_RC": "1"})
+    assert r.returncode == 1
+    shutil.rmtree(p["tmp"] / "out")
+    r = _launch(_ok_args(p), {**e, "S1_FAKE_RC": "3"})
+    assert r.returncode == 3
+
+
+def test_refuses_without_confirm(env):
+    e, p = env
+    _assert_refused(_launch(["--approval", "P-901", str(p["tmp"] / "out")], e), p, "--confirm-compile")
+    _assert_refused(_launch(["--approval", "P-901", "--confirm-compile"], e), p, "usage")
+
+
+@pytest.mark.parametrize("args,needle", [
+    ([], "no --approval"),
+    (["--approval", "901"], "not a decision-log id"),
+    (["--approval", "P-901; rm -rf x"], "not a decision-log id"),
+    (["--approval", "P-999"], "is not a row"),
+    (["--approval", "P-90"], "is not a row"),                       # prefix of P-901 is not P-901
+    (["--approval", "P-902"], "does not mention G6"),
+])
+def test_refuses_without_approval_row(env, args, needle):
+    e, p = env
+    _assert_refused(_launch([*args, "--confirm-compile", str(p["tmp"] / "out")], e), p, needle)
+
+
+def test_approval_row_committed_on_main_only_is_accepted(env):
+    e, p = env
+    root = p["root"]
+    _git(root, "checkout", "-q", "-b", "main")
+    log = root / "docs" / "DECISION_LOG.md"
+    log.write_text(log.read_text() + "| P-903 | **G6: S1 compile approved on main** |\n")
+    _git(root, "commit", "-q", "-am", "approval on main")
+    _git(root, "checkout", "-q", "work")                            # the checkout's own log lacks P-903
+    assert "P-903" not in log.read_text()
+    r = _launch(["--approval", "P-903", "--confirm-compile", str(p["tmp"] / "out")], e)
+    assert r.returncode == 0, r.stderr
+    assert "source=main:docs/DECISION_LOG.md (committed)" in (p["tmp"] / "out" / "s1_compile.log").read_text()
+
+
+def test_refuses_before_pilot_done(env):
+    e, p = env
+    p["done"].chmod(0o600)
+    p["done"].unlink()
+    _assert_refused(_launch(_ok_args(p), e), p, "PR2 has not ended")
+
+
+@pytest.mark.parametrize("cmd", [
+    b"/home/u/.venvs/r/bin/python\0-u\0experiments/D28_g4_planner/seq_tour.py\0--seed\x0028151\0",
+    b"python\0-u\0experiments/E9_scored_g4/run.py\0smoke\0--trials\0t.json\0",
+    b"python\0run.py\0",
+    b"bash\0experiments/E9_scored_g4/pilot_r2/run_pilot.sh\0",
+    b"python\0-B\0experiments/D28_g4_planner/compile_batch.py\0--n\x0012\0",
+    b"python\0experiments/D41_rca_replay/replay.py\0R3\0",
+    b"python\0experiments/D12_turn_stall/d12_replay.py\0",
+    b"python\0experiments/D45_drop_injection/inject.py\0--trial\x003\0",
+    b"bash\0experiments/D45_drop_injection/run_stage0.sh\0",
+    b"python\0experiments/E9_scored_g4/plan_provenance.py\0",
+    b"python\0experiments/D49_g6_offline/g6_compile.py\0--confirm-compile\0",
+    b"python\0experiments/D49_g6_offline/g6_exec.py\0run\0",
+    b"bash\0experiments/D49_g6_offline/c13_probe.sh\0--confirm-probe\0o\0",
+])
+def test_refuses_while_a_job_runs(env, cmd):
+    e, p = env
+    (p["proc"] / "777").mkdir()
+    (p["proc"] / "777" / "cmdline").write_bytes(cmd)
+    _assert_refused(_launch(_ok_args(p), e), p, "777: ")
+
+
+def test_unrelated_processes_do_not_block(env):
+    e, p = env
+    for i, c in enumerate([b"python\0-m\0pytest\0experiments/D49_g6_offline\0", b"vim\0rerun.py.txt\0",
+                           b"python\0my_run.py\0", b"bash\0experiments/D49_g6_offline/s1_compile.sh\0"]):
+        (p["proc"] / str(900 + i)).mkdir()
+        (p["proc"] / str(900 + i) / "cmdline").write_bytes(c)
+    (p["proc"] / "950").mkdir()                                     # a process that vanished (no cmdline)
+    r = _launch(_ok_args(p), e)
+    assert r.returncode == 0, r.stderr
+
+
+def test_refuses_on_dirty_tree(env):
+    e, p = env
+    spec = p["root"] / SPEC_REL / "spec_938000.json"
+    spec.write_bytes(spec.read_bytes() + b" ")
+    _assert_refused(_launch(_ok_args(p), e), p, "not clean")
+    _git(p["root"], "checkout", "--", str(spec))
+    (p["root"] / "stray.txt").write_text("x")                      # untracked counts as dirty
+    _assert_refused(_launch(_ok_args(p), e), p, "not clean")
+
+
+def test_refuses_without_readable_git(env, tmp_path):
+    e, p = env
+    shutil.rmtree(p["root"] / ".git")
+    _assert_refused(_launch(_ok_args(p), e), p, "cannot read the git state")
+
+
+def test_refuses_changed_spec_even_when_committed(env):
+    e, p = env
+    spec = p["root"] / SPEC_REL / "spec_938004.json"
+    spec.write_bytes(spec.read_bytes().replace(b"\n", b"\n ", 1))
+    _git(p["root"], "commit", "-q", "-am", "edit a spec")
+    _assert_refused(_launch(_ok_args(p), e), p, "spec_938004.json has SHA-256")
+    spec.unlink()
+    _git(p["root"], "commit", "-q", "-am", "drop a spec")
+    _assert_refused(_launch(_ok_args(p), e), p, "spec_938004.json not found")
+
+
+def test_refuses_non_empty_outdir(env):
+    e, p = env
+    (p["tmp"] / "out").mkdir()
+    (p["tmp"] / "out" / "x").write_text("x")
+    r = _launch(_ok_args(p), e)
+    assert r.returncode == 2 and "not an empty folder" in r.stderr
+    assert not p["arglog"].exists()
+
+
+def test_refuses_when_dry_run_reports_a_problem(env):
+    e, p = env
+    _assert_refused(_launch(_ok_args(p), {**e, "S1_FAKE_DRY_FAIL": "1"}), p, "PROBLEM seed 938003")
+
+
+@pytest.mark.parametrize("var", ["S1_REPO", "S1_PROC", "S1_PILOT_DONE"])
+def test_test_overrides_refused_in_real_mode(env, var):
+    e, p = env
+    r = _launch(_ok_args(p), {var: e[var]})                        # no S1_COMPILE_CMD: real mode
+    _assert_refused(r, p, f"{var} is a test-only override")
