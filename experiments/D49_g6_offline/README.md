@@ -276,3 +276,46 @@ kill + two resumes and the C5 verdict: 2/6 pass = the D10 outcome, harness recor
 interruption; C11 array ledger agrees with every record; void start; load error, changed plan, wrong retry budget;
 resume refusals and `MAX_STARTS`; trial-list refusals; `runner_seeds` guard path with seeds outside `SEEDS_OK`;
 compute cap; memory threshold and wait; spawned two-worker pool; CLI).
+
+## 12. C13 parallel throughput probe — PREPARED, NOT RUN (D48 D-1; UNSCORED)
+
+Files: `c13_probe.sh` (launcher), `run_logged.sh` (unchanged copy of `tools/run_logged.sh` from branch
+`g4-launcher-fix` at `a9b09ef`; a test compares it with the original), `c13_analyze.py` (log → D48 §1.3 table),
+`test_d49_c13_probe.py` (8 tests: synthetic logs incl. a pessimistic curve, failed / missing tours, parser notes, CLI;
+the launcher end to end in its fake-tour mode with a CPU-burning Python stub; refusals; the run_logged copy).
+**The probe has never run; nothing in this section is a measurement.**
+
+### 12.1 What it would do (`FACT`: code; durations are `INFERENCE`)
+
+- Levels c = 1, 2, 4, then 8 only if MemAvailable ≥ 11 GB (11,264 MB) at that level's start; any level is skipped if
+  MemAvailable < c × 800 MB + 2,048 MB. Each level starts c **identical** tours of the frozen executor's command line
+  (`seq_tour.py --seed 28145 --hold c1 --plan .../pilot_d10/seq_528145.json`, its own `SEEDS_OK` guard, no runner, no
+  scored path, thread variables pinned to 1) and waits for all of them before the next level.
+- Every 60 s: per tour process VmRSS, VmHWM, CPU ticks; load average; MemAvailable (`SAMPLE` lines). Tours are found
+  by a probe-specific environment marker; each tour's output goes through `run_logged` into its own `tour.log`.
+- `c13_analyze.py OUTDIR` gives per level: per-tour RTF (sim_time_s / wall_s from the tour JSON), aggregate RTF
+  (summed simulated s / level span), speed-up vs c = 1 next to D48's pessimistic / middle / optimistic values, per-tour
+  slowdown, peak VmHWM, RSS slope per simulated s, min MemAvailable, mean load, a per-minute RTF estimate from CPU
+  share (`INFERENCE`: constant simulated s per CPU s), the nearest D48 scenario, the D-1 rule (< 1.5× at c = 2 → stay at
+  c = 1) and machine-days for 30 / 100 full solves at 1,930 simulated s each.
+- Why seed 28145 with the D10 plan: a committed plan whose D10 tour completed every op (500.6 simulated s); re-using a
+  spent development seed for a throughput-only run consumes no fresh seed. Outcomes are not used. With today's main
+  (C2c, P1/P2/P4) the tour may differ from D10; identical tours stay identical to each other (deterministic), which is
+  what the contention measurement needs.
+- Duration (`INFERENCE` from D48 §1.3 at RTF 0.084 alone): c = 1 ≈ 1.7 h; c = 2 ≈ 1.8-2.7 h; c = 4 ≈ 1.9-4.7 h;
+  c = 8 ≈ 3.2-8.8 h (optimistic-pessimistic) → about 9-18 h, one machine-day. `PROBE_STOP_AFTER=K` shortens every
+  tour (stop before handoff K+1) if the day is short. Disk: about 25 MB of arrays per tour, about 0.4 GB for 15 tours
+  (keep outside git; commit `probe.log`, the tour JSONs and the analysis).
+
+### 12.2 When it may run (`PROPOSAL`; all must hold)
+
+1. PR2 (G4 round-2 pilot) has finished and its report / RCA is written (D48 D-1 a), and no other G4 / G6 job runs
+   (the launcher refuses while `seq_tour.py`, the E9 runner, `compile_batch`, `run_pilot.sh`, `g6_compile.py` or
+   `g6_exec.py` is in `/proc`).
+2. The user approves the day (one machine-day; the other project's load is logged, not controlled) and the commit to
+   measure (a clean checkout; the launcher refuses uncommitted changes under the executor's paths and logs the commit).
+3. If the PR2 RCA changes the controller, the probe runs on the changed commit (throughput depends on the code).
+
+Command (WSL, repository root): `bash experiments/D49_g6_offline/c13_probe.sh --confirm-probe <OUTDIR outside git>`,
+preferably inside `tools/run_logged.sh`-style logging or `nohup`; then `python experiments/D49_g6_offline/c13_analyze.py
+<OUTDIR> --json probe.json --md probe.md`.
