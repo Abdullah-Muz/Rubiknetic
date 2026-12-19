@@ -1,0 +1,122 @@
+# G6 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
+
+**Status: DRAFT for the user. Nothing here is decided, registered or approved.** Written 2026-12-19 on branch
+`g6-offline-tools` (D49, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`). It merges into one deduplicated list the
+open G6 questions from four places:
+
+- D48 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` decisions **D-1..D-9** (written "D48 D-n");
+- the G6 pre-registration outline `G6_PREREG_OUTLINE_DRAFT.md` §10 **Q-1..Q-21** ("Q-n");
+- the earlier G6 brief `docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md` decisions D-1..D-10 ("brief D-n"), where the
+  outline did not already carry them;
+- this session's audit, recolouring adapter and S0 dry run (README §15).
+
+`DECISION_LOG.md` has **no G6 decision yet** (gate table: G6 NOT STARTED; G4 not signed off; PR2 running). Labels:
+`FACT` (source given), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
+
+**When columns.** *Before G6 pre-reg* = must be fixed in the G6 pre-registration (cannot change after it is frozen).
+*After G4 sign-off* = needs the frozen, signed-off G4 executor, or edits a G4-frozen file, or uses G4 machine time
+that must not overlap PR2 / the freeze; the earliest moment is noted (several only need "after PR2 ends").
+*Later* = only when evidence arrives (S2/S3 results, interruptions, a reviewer's need). **Log** = whether the answer
+needs a `DECISION_LOG.md` row (yes for anything that approves seeds, machine time, a frozen-file change, a taxonomy
+change, a threshold or the pre-registration itself).
+
+---
+
+## 1. The five decisions that matter most now
+
+| # | Decision | Recommendation (`PROPOSAL`) | Why now |
+|---|---|---|---|
+| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | §2 G-7 | every G6 run, even S2, needs seeds; the audit found the outline's candidate collides with nothing but its own text (§3) |
+| G-1 | Recolouring as the scramble realisation, and its exact report wording | a, with `REPORT_WORDING` | it decides what a G6 claim may say; every record and report carries it |
+| G-2 | Stages: short scramble (L_s = 10) first, then random state | c | S0 shows stage S at about half the ops of stage R (§4) |
+| G-9 | Frozen-file changes after G4 sign-off: seed guard (C6) and retry budget (C7) | decide the route at sign-off | without them no G6 run can use non-dev seeds or a solve-sized retry budget |
+| G-5 | Result shape: first verified solve + k/N with exact interval, zero-tolerance integrity | a | the pre-registration's pass lines rest on it |
+
+---
+
+## 2. Full list (deduplicated)
+
+| ID | Decision (plain language) | Sources | Options | Recommendation (`PROPOSAL`) | Blocks | When | Log |
+|---|---|---|---|---|---|---|---|
+| G-1 | **How the scramble is realised, and what a report must say.** The simulated cube always starts solved. | D48 D-3, Q-13, README §6 #8 | a) recolouring: cube physically home, stickers logically relabelled to X; success = "colour-solved"; b) build a physically scrambled assembly (model work + validation); c) robots execute the scramble first (doubles tour time) | **a**, worded exactly as `rubiknetic.g6.recolour.REPORT_WORDING` (claim term "colour-solved (recoloured start)", method sentence, what it shows / does not show, forbidden phrases; README §15.2). Revisit b only if a reviewer-facing claim needs a physical scramble | S2-S5 claims; paper text | before G6 pre-reg (wording); a is already what the tools implement | yes |
+| G-2 | **Short scramble first, or straight to a random cube?** | D48 D-4, Q-4 | a) random state only (~20-move solution, ~100 ops); b) short only; c) short (L_s = 10, ~49 ops in S0) first, reported as a stepping stone, then random state | **c**. A 10-move solve exercises every component at about half the ops; whether "10 moves" counts as "nontrivial" for G6 item 4 is the user's call | stage list in the pre-reg; S3a | before G6 pre-reg | yes |
+| G-3 | **Solver and which solution is executed** | Q-1, Q-2, brief D-8, P-148 (b) | solver: in-house two-phase vs a robot-cost-aware search; solution: a) shortest under the stage policy; b) re-rank alternatives by planner cost / expected failure | in-house two-phase, every solution verified in both cube models; **a** as baseline, b only as a reported comparison; no GPL code | plan specs for S1+ | before G6 pre-reg | yes |
+| G-4 | **Solver settings per stage** (the draft's "target 20" solves a 10-move scramble in ~20 moves) | Q-3, README finding 1 | stage S: target = L_s; stage R: target 20 with a time ladder; accept a verified 21 or skip the draw; minimise on/off | stage S target = L_s ≤ 10 (100/100 met in the probe); stage R target 20, ladder 30/60/120 s, accept 21 (3/40); recorded solution authoritative (13/40 random states not bit-reproducible); minimise off | plan specs; reproducibility statement | before G6 pre-reg | yes (in the pre-reg) |
+| G-5 | **What counts as a G6 result** (pass shape and evidence route) | D48 D-2, Q-6, brief D-1, roadmap C11 | a) ≥ 1 verified solve + k/N with exact 95 % interval, zero-tolerance integrity / model agreement, no rate threshold; b) 0 failures in N; c) a lower-bound threshold (e.g. ≥ 50 %) | **a**. At plausible post-fix rates no feasible N certifies a high rate; per-op numbers are reported but carry no claim (independence is an assumption) | pre-reg §1, §5; verdict status | before G6 pre-reg | yes |
+| G-6 | **Failure-reason rule** (G4's table maps every SAFE_STOP to `OTHER`) | Q-5, README finding 3 | keep the G4 table; primary = first-failed-op reason with SAFE_STOP refinement; carry drop as `HANDOFF_FAILURE`/`carry_drop` or a new `CUBE_DROPPED` label | primary = first-failed-op reason; G4-table reason as secondary; `carry_drop` sub-label (a new label is a VALIDATION_PLAN change) | verdict, taxonomy (H5) | before G6 pre-reg | yes (a new label also needs a VALIDATION_PLAN edit) |
+| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (§3) | blocks: see §3; draw rule `draw = seed + offset + 1000 r`, r ≤ 5; first-run seeds: (i) unused dev seeds 28163-28199 (inside `SEEDS_OK`, but P-196 approved them for PR2 only); (ii) a fresh G6 sub-block through the `runner_seeds` path; (iii) re-use spent dev seeds (28100-28150) with new G6 plans; (iv) widen `SEEDS_OK` after sign-off | §3 block (trial seeds 34000-34999, draw + 700000) after the recorded audit; first runs: see §3.2 | every G6 run from S2 on | block: before G6 pre-reg; dev seeds: before S2 (after PR2) | yes (both) |
+| G-8 | **Compile-failure fallback** | Q-7 | next draw r + 1 (listed, outside N); next solver alternative | **r + 1**, so plan selection never depends on compile outcome beyond a listed rule | S1, trial lists | before G6 pre-reg | yes (in the pre-reg) |
+| G-9 | **Frozen-file changes after G4 sign-off**: seed guard (C6) and retry budget (C7) | Q-11, Q-16, brief D-10, README §8 | C6: `runner_seeds` path (G4 scored-seed path reused for G6 seeds, no edit) or widen `SEEDS_OK` / add a G6 marker in `seq_tour.py`. C7: change `RETRY_MAX_TOUR` in `seq_tour.py` **and** `criteria.py` together, or keep them and give the G6 verdict its own thresholds check | C6: accept `runner_seeds` at G4 sign-off (no frozen edit). C7: per-solve budget ≈ 10 (1 per handoff), route chosen by the user; set from S2/S3 retry counts | any non-dev-seed G6 run; any solve with > 3 retries | after G4 sign-off | yes |
+| G-10 | **Parallelism and the throughput probe** | D48 D-1, Q-10, Q-19, brief D-3 | a) one machine-day probe at c = 1, 2, 4 (8) after PR2; b) plan at c = 1 and never probe; c) run at c = 4 untested | **a**, on the post-PR2 commit, spent dev seed 28145 + D10 plan (identical tours; `c13_probe.sh`), c = 1 until it reports | block calendar (27 vs 7-19 machine-days per 100 solves) | after G4 sign-off (earliest: after PR2 and its report) | yes (machine day) |
+| G-11 | **Compute caps and how they act** | Q-9, Q-17, Q-18, brief D-2 | values: S1 ≤ 9 CPU-h, S3 ≤ 60 machine-h, scored cap after S3; semantics: runner stops itself before a trial that would cross the cap (implemented) vs operator stop (G4); per-solve wall cap: flag only vs watchdog | as listed; runner self-stop; per-solve cap flag-only for S2-S3, decide watchdog before a registered block | S1-S5 approvals | values per stage: before each stage; scored cap: before G6 pre-reg | yes |
+| G-12 | **Full-solve compile (S1): when** | D48 D-8, Q-15, brief D-5 | a) after PR2 ends, 5-10 plans when no tour runs (`g6_compile.py --dry-run` then `--confirm-compile`); b) later | **a**; S0 gives the plan list template (§4) | S2, S3; budget inputs | after G4 sign-off (earliest: after PR2 ends; redo if the PR2 RCA changes the compiler) | yes (machine time) |
+| G-13 | **Partial solve (S2) path** | Q-20 | `seq_tour.py` command line with a dev seed and `--stop-after` (UNSCORED dev run); G6 runner (cannot stop early: `scored_tour` has no `stop_after`) | command line | S2 | after G4 sign-off (needs a dev seed, G-7) | yes (run approval) |
+| G-14 | **First solves before G5** | Q-14, G6 draft Q9 | yes, labelled "G6 preparation", simulator-truth input; no | **yes**, labelled | S2-S3 | before S2 | yes |
+| G-15 | **Gate the registered block on a small multi-solve pilot** | brief D-7 | a) S5 only after S3 succeeds and an unscored 3-5-solve pilot is compatible with the budget; b) S5 straight after S3/S4 | **a** | S5 | before G6 pre-reg | yes |
+| G-16 | **In-tour checkpoint / resume (C9)** | D48 D-6, Q-21 | a) not for the first stages; count interruptions; b) build now (≈ 7-12 working days + 2-3 machine-days, touches a G4-frozen controller) | **a**; reconsider at ≥ 1 interruption per 10 solves | nothing now | later | no (yes if built) |
+| G-17 | **Recovery scope** (replan from observed state) | D48 D-7 | a) none beyond the A2/I1 retry; b) build replan first (needs G5) | **a** | nothing now | later | no |
+| G-18 | **Storage of G6 arrays** | D48 D-9, Q-12, README §6 #7 | a) arrays outside git with SHA-256 ledger for blocks > 10 solves; b) commit everything; git LFS | **a**, plus an off-machine copy; keep all arrays | S5 (and S3 if large) | before G6 pre-reg | yes (archive location) |
+| G-19 | **Edge set and carry tolerance for G6** | brief D-9, P-188 G-4 a | a) the G4 round-2 set unchanged (ranks 5, 6, 8 out); b) validate D30's top edges after sign-off; c) carry end-grasp tolerance 1e-4 (D38) | **a** for the first G6 stages; b / c only as separate, pre-registered changes after G4 sign-off | plan length (~100 ops for stage R with the round-2 set) | after G4 sign-off | yes if changed |
+| G-20 | **What to build before G4 sign-off** | D48 D-5 | a) offline tools only (done: D49); b) wait | **a** (D49 followed it; confirm) | nothing | now (confirmation) | optional |
+| G-21 | **RL placement for G6** | brief D-6, roadmap #19 | RL comparison after the classical G6 baseline; or "RL neutral for v1" | not a G6-v1 decision; keep classical baseline first (P-148 (a)) | nothing in G6 v1 | later | yes when decided |
+
+`INFERENCE` on dependencies: G-7 and G-9 together decide whether the first G6 preparation run (S2) needs any new
+approval beyond machine time; G-2/G-4 decide the S1 plan list; G-5/G-6/G-11/G-18 are the pre-registration's core.
+
+## 3. Seeds (G-7) — from the audit (`seed_audit.py`, README §15.1)
+
+### 3.1 Registered block
+
+- `FACT` (audit 2026-12-19, `results/seed_audit_inventory_2026-12-19.md`, `results/seed_audit_checks_2026-12-19.json`):
+  every seed and draw use found in the repository is now in one registry (`seed_audit.REGISTRY`, outline §8) with
+  status used / approved-unused / reserved; no record, plan or trial list uses a number outside it. Seeds and draws
+  share one number space, so a G6 draw must avoid used seeds too.
+- `FACT`: free 1000-blocks (draw offset 700000, r ≤ 5) in 30000-99999 start at 34000-39999, 51000-77999 and
+  79000-85999. The checked candidate **34000-34999 (draws 734000-739999)** has no use in the worktree, any of the 32
+  local branches or the file names of the 31 other checkouts; every hit was read by hand (G3 SAC `timesteps` values
+  and the proposal text itself).
+- **Recommendation (`PROPOSAL`):** register trial seeds **34000-34999**, draw = seed + 700000 + 1000 r (r ≤ 5), split
+  inside the one block: **34000-34099 development** (S2/S3 preparation once allowed), **34100-34199 multi-solve pilot**
+  (G-15), **34200-34999 registered** (N chosen in the pre-reg). Re-run `seed_audit.py check` at the freeze and record
+  it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).
+- Needs: a DECISION_LOG row (block + draw rule) and, for running, the C6 route (G-9).
+
+### 3.2 Seeds for the first preparation runs (S2, S3)
+
+The G4 seed guard (`seq_tour.SEEDS_OK`, frozen) accepts only the dev ranges and the G4 scored block, so the block in
+3.1 cannot run before the C6 route is chosen. Options (none is approved):
+
+| Option | What it costs | Approval needed |
+|---|---|---|
+| (i) unused dev seeds **28163-28199** | nothing technical: inside `SEEDS_OK`, `seed_guard = "dev"`, the S2 `--stop-after` command line works | **a new explicit user approval**: P-196 approved 28151-28199 for the PR2 pilot only; also confirm PR2 will not need them as replacements |
+| (ii) re-use spent dev seeds 28100-28150 with new G6 plans | no fresh seed consumed; the executor's RNG streams repeat those of earlier dev tours (list entropy per seed), which is acceptable for unscored development runs only | user OK (a re-use, recorded) |
+| (iii) wait for G4 sign-off, then **34000-34099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-off (G-9) + G-7 row |
+| (iv) widen `SEEDS_OK` / add a G6 marker | an edit to a G4-frozen file | after sign-off, a frozen-file change row |
+
+`PROPOSAL`: **(iii)** if the user is content to start S2 after sign-off; otherwise **(ii)** for the S2 partial solve
+(development data, no new range consumed) and ask for (i) only if a fresh RNG stream matters.
+
+## 4. S0 numbers relevant to G-2, G-11, G-12
+
+From the S0 offline dry run (README §15.3; planner only, nothing compiled or simulated; draws 938000-938009 are
+registered as "offline planning only"). Planner output is `FACT`; times, memory and disk are `INFERENCE` from the
+D48 budget model (D10 per-op sim times, RTF 0.0837 quiet / 0.057 busy).
+
+| Quantity (10 stage-S solves, L_s = 10, G4 round-2 set) | Value |
+|---|---|
+| Solution length | 10 moves each, all target met, all reproducible |
+| Ops per solve incl. t0 | 46-55, mean 49 (about half of stage R's ~100) |
+| Compile (S1) | 18-29 CPU-min per plan; 3.2-4.3 CPU-h for 10; 1.3-1.7 h wall on 3 workers; ~2 GB RAM |
+| Wall per solve, one process | 3.0-3.5 h quiet / 4.4-5.1 h busy |
+| 10 solves at c = 1 | 32 h quiet / 47 h busy (fits a 60 machine-h S3 cap once, no second round) |
+| Peak memory per tour | 0.75-1.03 GiB; memory gate (4.0 GB free) passes |
+| Disk per solve | 42-49 MB |
+
+`INFERENCE` for the decisions: G-2 c is cheap enough to try first; G-11's S1 cap of 9 CPU-h covers 10 short plans
+twice; G-12's compile fits in one evening after PR2 ends.
+
+## 5. What this brief does not do
+
+- It decides nothing and registers nothing; every recommendation is a `PROPOSAL`.
+- It reads no PR2 run file; no simulation, compile or rendering was run for it.
+- It does not edit the decision log, the master spec, the validation plan or any frozen file.

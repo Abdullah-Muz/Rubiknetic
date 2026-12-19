@@ -344,7 +344,7 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
 
 ### 15.1 Seed / draw usage audit `seed_audit.py` (backlog 1)
 
-- **What it does (`FACT`, code + `test_d49_seed_audit.py`, 14 tests):** reproduces the P-196 audit method
+- **What it does (`FACT`, code + `test_d49_seed_audit.py`, 13 tests):** reproduces the P-196 audit method
   (`pilot_r2/README.md` "Seed audit") as a tool. `inventory`: every file of a checkout (names; text < 3 MB by content),
   extracting seed / draw mentions with file:line from plan names `seq_<draw>.json`, record names (`*_s<seed>.*`,
   `trace_<seed>_*`, `ep_<seed>.json`), JSON seed / draw keys and `tid` strings (a plain `"seed"` key in an offline
@@ -435,3 +435,17 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
 - **Limits:** no compile (the real compiler may add, change or fail ops; `MAX_EXPANSIONS = 400` untested at this
   length); the synthetic compiled plans only exercise the runner's bookkeeping; RTF, RSS slope and per-op sim time are
   D10-based assumptions.
+
+### 15.4 G6 decision brief `G6_DECISION_BRIEF_DRAFT.md` (backlog 4)
+
+One deduplicated, plain-language list **G-1..G-21** merging D48 D-1..D-9, outline Q-1..Q-21 and the 2026-12-12
+brief's D-1..D-10 where not already covered; each row: sources, options, recommendation (`PROPOSAL`), what it
+blocks, when (before G6 pre-reg / after G4 sign-off / later) and whether it needs a DECISION_LOG row. §1 the five
+most urgent (G-7 seeds, G-1 recolouring wording, G-2 short scramble first, G-9 C6/C7 frozen changes at sign-off,
+G-5 result shape); §3 the seed proposal and the first-run options with their approval needs; §4 the S0 numbers.
+Nothing is decided.
+
+### 15.5 Tests
+
+`experiments/D49_g6_offline/test_d49_*.py`: **128 passed, 1 skipped** (was 104 passed, 1 skipped): + 13 seed audit, + 7 recolouring, + 4 S0
+(the skip is unchanged). The commit message of backlog 1 says "14 tests"; the correct count is 13.
