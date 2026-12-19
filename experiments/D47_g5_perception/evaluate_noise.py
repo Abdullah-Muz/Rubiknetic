@@ -78,7 +78,18 @@ from rubiknetic.perception.fusion import FusionConfig, _decide, fuse  # noqa: E4
 from rubiknetic.perception.hypothesis import layer_offsets, predict_after  # noqa: E402
 
 FIX4 = list(E9.FIX4)
-CFG = replace(E9.STEP9, **AM.ALIAS10)
+CFG12 = replace(E9.STEP9, **AM.ALIAS10)
+# ---- D47 step 13 (DEVELOPMENT; protocol D0-D6 in noise_dev.py): the rule N0-N6 above is re-run UNCHANGED with only
+# the estimator config replaced, selected by D47_PIPELINE=step13; the step-13 result files carry the suffix "13" so the
+# step-12 files are not overwritten. STEP13 holds the step-13 estimator settings (filled in after tuning on the
+# tuning set of protocol D1; empty = the step-12 config).
+STEP13: dict = {}
+CFG13 = replace(CFG12, **STEP13)
+PIPELINE = __import__("os").environ.get("D47_PIPELINE", "step12")
+if PIPELINE not in ("step12", "step13"):
+    raise SystemExit(f"D47_PIPELINE must be step12 or step13, not {PIPELINE}")
+CFG = CFG13 if PIPELINE == "step13" else CFG12
+SUFFIX = "13" if PIPELINE == "step13" else ""
 AE = E9.AE9
 FCFG = FusionConfig(max_unknown=CFG.max_unknown)
 KEY = 4713
@@ -274,6 +285,9 @@ def part_r(res):
     gfk = RPE.GripperFK(m)
     beliefs = RPE.track_beliefs([gfk.poses(js) for js in robot_states], list(lab["phase"]), *RPE.setup_prior(m))
     pipe = RPE.load_pipeline(m)
+    assert pipe.cfg == CFG12
+    if PIPELINE == "step13":
+        pipe = replace(pipe, cfg=CFG)
     assert pipe.cfg == CFG
     rgb = np.load(HERE / "out" / "real_pose_tour28146_h1test_images.npz")["rgb"]
     kinds = rr["manifest"]["kinds"]
@@ -430,10 +444,11 @@ def merge(res_all):
 def main() -> None:
     part = sys.argv[1]
     if part == "merge":
-        res_all = {p: json.loads((HERE / f"results_noise_{p}.json").read_text()) for p in ("A", "R", "X")
-                   if (HERE / f"results_noise_{p}.json").exists()}
+        res_all = {p: json.loads((HERE / f"results_noise{SUFFIX}_{p}.json").read_text()) for p in ("A", "R", "X")
+                   if (HERE / f"results_noise{SUFFIX}_{p}.json").exists()}
         out = merge(res_all)
-        (HERE / "results_noise.json").write_text(json.dumps(out, indent=1, default=str))
+        out["pipeline"] = PIPELINE
+        (HERE / f"results_noise{SUFFIX}.json").write_text(json.dumps(out, indent=1, default=str))
         for k, t in out["groups"].items():
             print(f"{k:45s} n {t['n']:4d} id {t['identified']:4d} {t['identified_ci95']} unk {t['unknown']:4d} "
                   f"cw {t['confident_wrong']} (up {t['confident_wrong_upper95_one_sided']}) "
@@ -442,14 +457,15 @@ def main() -> None:
         print("confident-wrong by level", out["confident_wrong_by_level"], "S-N holds", out["safety_claim_S_N_holds"])
         return
     t0 = time.perf_counter()
-    res = {"part": part, "rule": "evaluate_noise.py docstring N0-N6", "runs": RUNS}
+    res = {"part": part, "rule": "evaluate_noise.py docstring N0-N6", "runs": RUNS, "pipeline": PIPELINE,
+           "cfg": CFG.__dict__}
     {"A": part_a, "R": part_r, "X": part_x}[part](res)
     res["wall_s"] = round(time.perf_counter() - t0, 1)
     res["rss_mb_max"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if SMOKE:
         print(json.dumps(res, default=str)[:3000])
         return
-    (HERE / f"results_noise_{part}.json").write_text(json.dumps(res, indent=1, default=str))
+    (HERE / f"results_noise{SUFFIX}_{part}.json").write_text(json.dumps(res, indent=1, default=str))
     print("done", part, res["wall_s"], "s", flush=True)
 
 
