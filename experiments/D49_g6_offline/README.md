@@ -319,3 +319,12 @@ the launcher end to end in its fake-tour mode with a CPU-burning Python stub; re
 Command (WSL, repository root): `bash experiments/D49_g6_offline/c13_probe.sh --confirm-probe <OUTDIR outside git>`,
 preferably inside `tools/run_logged.sh`-style logging or `nohup`; then `python experiments/D49_g6_offline/c13_analyze.py
 <OUTDIR> --json probe.json --md probe.md`.
+
+## 13. C9 in-tour checkpoint / resume — design note only
+
+`C9_CHECKPOINT_DESIGN.md`: where the executor's state lives (only the physics is covered by `mj_getState`; controller,
+monitor samples, A7d / carry-rule state, magnet and step counters, three NumPy generators and the op-loop closures of
+`seq_tour.run` are Python objects), a bitwise resumed-vs-uninterrupted proof with negative controls, the hidden-reset
+disclosure rules, a cost estimate (≈ 7-12 working days + 2-3 machine-days, including a G4-frozen controller change)
+and the recommendation (`PROPOSAL`, = D48 D-6 a): not for the first G6 stages; count interruptions; reconsider at
+≥ 1 per 10 solves. Nothing was built or run.
