@@ -74,9 +74,19 @@ EOF
 
 - `COMPLETE` (every trial has a record and a ledger line): the pilot is closed (P-188 O-2, quoted below). Go on.
 - `INCOMPLETE`: the pilot is **not** closed. Quoted rule: "if INCOMPLETE the user chooses a manual resume or
-  abandonment" (P-188 O-2). A manual resume is the `run.py smoke` command of `run_pilot.sh`, by hand, foreground, with
-  `tee`, only while no frozen path differs from the pilot commit (`pilot_r2/README.md` "Close"). Then repeat from step 1
-  with a new report name.
+  abandonment" (P-188 O-2). A manual resume is the `run.py smoke` command of `run_pilot.sh`, by hand, foreground,
+  logged through `run_logged` (`tools/run_logged.sh`, branch `g4-launcher-fix`), not a bare `| tee` (it hung after
+  start 1's `os._exit(3)` on 2026-12-19), only while no frozen path differs from the pilot commit
+  (`pilot_r2/README.md` "Close"). From `/mnt/c/dev/Rubiknetic`, with `k` = number of `logs/start*.log` + 1:
+  `. tools/run_logged.sh; L=experiments/E9_scored_g4/pilot_r2/logs; RC=0; run_logged $L/start$k.log
+  ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py smoke --trials
+  experiments/E9_scored_g4/pilot_r2/trials.json --smoke-dir experiments/E9_scored_g4/pilot_r2/run || RC=$?; echo
+  "start$k exit $RC" | tee -a $L/start$k.log` (check the arguments against `run_pilot.sh` `ARGS` first). Then repeat
+  from step 1 with a new report name.
+- **Pass rule (decided after this runbook was written, P-200 (1)):** PR2 passes only if every tour that runs passes the
+  G4 criteria with zero tolerance and the run state is `COMPLETE`; a kill-and-resume check `FAIL` and a D8 `FAIL` or
+  `NOT_CHECKABLE` also fail PR2; a carry-drift RCA-trigger trip is a finding, not a failure. This answers the open
+  question of step 7.
 - `kill_resume_check` should be `PASS` (P-196 repeated the stop and resume because `run.py`'s resume path changed
   since `e3fa63b`). A `FAIL` item is reported as found; it does not change the run state.
 
