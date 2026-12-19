@@ -29,6 +29,7 @@ Every statistical test below is exploratory. It was chosen after the PR2 results
 | `analyse.py` | Writes `results/summary.json`: all numbers quoted below, the tests (fixed RNG seed) and reference distributions (G2 scored moves, development history). |
 | `run_offline.sh` | Runs all of the above in about 2 min, CPU only, under 0.3 GB. Re-running gives byte-identical tables and summary. |
 | `replay_pr2.py`, `analyse_replay.py`, `py_blobs_2276c24.tsv` | Replays and checks prepared for after the pilot (section 7). Not run. |
+| `OPTION_DESIGNS.md`, `option_numbers.py` | Costs of scope options A (fix + pilot), B (c1 only) and E (revised metric): files and frozen status, decision rows to amend, fix candidates with pre-stated tests, machine time (PROPOSAL, no option chosen). `option_numbers.py` is offline (tables + D22 `reach.json`), writes `results/option_numbers.json`. |
 
 ## 1. s28151 turn t18 (D2, op 27): what happened
 

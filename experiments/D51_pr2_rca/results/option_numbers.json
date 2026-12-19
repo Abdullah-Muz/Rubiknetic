@@ -1,0 +1,980 @@
+{
+ "label": "FACT = computed from the committed D51 tables / D22 reach.json; counterfactuals are INFERENCE (observational, after the PR2 interim read, P-203)",
+ "S1_turn_margins": {
+  "c1/PR2": {
+   "n_turns": 18,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 1.5201,
+    "frac_of_limit_max": 0.7601,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 1,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 0.5228,
+    "frac_of_limit_max": 0.5228,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.3408,
+    "frac_of_limit_max": 0.1704,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.179,
+    "frac_of_limit_max": 0.358,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.339,
+    "frac_of_limit_max": 0.339,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.064,
+    "frac_of_limit_max": 0.064,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.5117,
+    "frac_of_limit_max": 0.5117,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.7663
+  },
+  "c1/D10": {
+   "n_turns": 15,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 1.8167,
+    "frac_of_limit_max": 0.9083,
+    "n_ge_90pct": 1,
+    "n_ge_75pct": 1,
+    "n_over": 0,
+    "turns_ge_90pct": [
+     "D10 s28145 t12 U2 -y: 1.817"
+    ]
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 0.6419,
+    "frac_of_limit_max": 0.6419,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.3186,
+    "frac_of_limit_max": 0.1593,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.161,
+    "frac_of_limit_max": 0.322,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.2738,
+    "frac_of_limit_max": 0.2738,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.0303,
+    "frac_of_limit_max": 0.0303,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.4927,
+    "frac_of_limit_max": 0.4927,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.6909
+  },
+  "c1/both": {
+   "n_turns": 33,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 1.8167,
+    "frac_of_limit_max": 0.9083,
+    "n_ge_90pct": 1,
+    "n_ge_75pct": 2,
+    "n_over": 0,
+    "turns_ge_90pct": [
+     "D10 s28145 t12 U2 -y: 1.817"
+    ]
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 0.6419,
+    "frac_of_limit_max": 0.6419,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.3408,
+    "frac_of_limit_max": 0.1704,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.179,
+    "frac_of_limit_max": 0.358,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.339,
+    "frac_of_limit_max": 0.339,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.064,
+    "frac_of_limit_max": 0.064,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.5117,
+    "frac_of_limit_max": 0.5117,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.6909
+  },
+  "straddle/PR2": {
+   "n_turns": 14,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 2.1949,
+    "frac_of_limit_max": 1.0975,
+    "n_ge_90pct": 2,
+    "n_ge_75pct": 4,
+    "n_over": 2,
+    "turns_ge_90pct": [
+     "PR2 s28151 t18 D2 +y: 2.195",
+     "PR2 s28153 t2 R' +x: 2.155"
+    ]
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 1.3911,
+    "frac_of_limit_max": 1.3911,
+    "n_ge_90pct": 1,
+    "n_ge_75pct": 1,
+    "n_over": 1,
+    "turns_ge_90pct": [
+     "PR2 s28151 t18 D2 +y: 1.391"
+    ]
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.3543,
+    "frac_of_limit_max": 0.1772,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.1755,
+    "frac_of_limit_max": 0.351,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.3654,
+    "frac_of_limit_max": 0.3654,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.0318,
+    "frac_of_limit_max": 0.0318,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.6042,
+    "frac_of_limit_max": 0.6042,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.6331
+  },
+  "straddle/D10": {
+   "n_turns": 9,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 1.519,
+    "frac_of_limit_max": 0.7595,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 1,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 0.646,
+    "frac_of_limit_max": 0.646,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.1469,
+    "frac_of_limit_max": 0.0735,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.1642,
+    "frac_of_limit_max": 0.3284,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.2183,
+    "frac_of_limit_max": 0.2183,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.0331,
+    "frac_of_limit_max": 0.0331,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.5334,
+    "frac_of_limit_max": 0.5334,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.6345
+  },
+  "straddle/both": {
+   "n_turns": 23,
+   "core_rot_deg": {
+    "limit": 2.0,
+    "max": 2.1949,
+    "frac_of_limit_max": 1.0975,
+    "n_ge_90pct": 2,
+    "n_ge_75pct": 5,
+    "n_over": 2,
+    "turns_ge_90pct": [
+     "PR2 s28151 t18 D2 +y: 2.195",
+     "PR2 s28153 t2 R' +x: 2.155"
+    ]
+   },
+   "drift_deg": {
+    "limit": 1.0,
+    "max": 1.3911,
+    "frac_of_limit_max": 1.3911,
+    "n_ge_90pct": 1,
+    "n_ge_75pct": 1,
+    "n_over": 1,
+    "turns_ge_90pct": [
+     "PR2 s28151 t18 D2 +y: 1.391"
+    ]
+   },
+   "turn_error_deg": {
+    "limit": 2.0,
+    "max": 0.3543,
+    "frac_of_limit_max": 0.1772,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "pen_cubie_mm": {
+    "limit": 0.5,
+    "max": 0.1755,
+    "frac_of_limit_max": 0.351,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "core_slip_mm": {
+    "limit": 1.0,
+    "max": 0.3654,
+    "frac_of_limit_max": 0.3654,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "rollback_rot_deg": {
+    "limit": 1.0,
+    "max": 0.0331,
+    "frac_of_limit_max": 0.0331,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "ft_tau_z_max_Nm (online FT_STOP)": {
+    "limit": 1.0,
+    "max": 0.6042,
+    "frac_of_limit_max": 0.6042,
+    "n_ge_90pct": 0,
+    "n_ge_75pct": 0,
+    "n_over": 0,
+    "turns_ge_90pct": []
+   },
+   "R2_aperture_headroom_mm_min": 1.6331
+  }
+ },
+ "S1b_A2_margins": {
+  "c1": {
+   "n": 40,
+   "mean_mm": 55.1654,
+   "sd_mm": 0.1017,
+   "max_mm": 55.5404,
+   "min_margin_hi_mm": 0.6396,
+   "sd_to_upper_edge": 9.9731,
+   "n_margin_hi_lt_0p15mm (10 % of the 1.5 mm band)": 0,
+   "n_over": 0
+  },
+  "straddle": {
+   "n": 36,
+   "mean_mm": 55.7244,
+   "sd_mm": 0.1995,
+   "max_mm": 56.255,
+   "min_margin_hi_mm": -0.075,
+   "sd_to_upper_edge": 2.2841,
+   "n_margin_hi_lt_0p15mm (10 % of the 1.5 mm band)": 4,
+   "n_over": 2
+  }
+ },
+ "S2_reach_receives": {
+  "A->B hold COAX-p97:n+y:y+z": {
+   "parallel": [
+    "COAX-c1:n-y:y+z",
+    "COAX-c1:n-y:y-z"
+   ],
+   "orthogonal": [
+    "COAX-c1:n+x:y+y",
+    "COAX-c1:n+x:y-y",
+    "COAX-c1:n+z:y+x",
+    "COAX-c1:n+z:y-x",
+    "COAX-c1:n-y:y+x",
+    "COAX-c1:n-y:y-x"
+   ]
+  },
+  "A->B hold COAX-p97:n+z:y-y": {
+   "parallel": [],
+   "orthogonal": [
+    "COAX-c1:n+x:y+z",
+    "COAX-c1:n+x:y-z",
+    "COAX-c1:n+y:y+x",
+    "COAX-c1:n+y:y-x",
+    "COAX-c1:n-y:y+x",
+    "COAX-c1:n-y:y-x"
+   ]
+  },
+  "A->B hold COAX-p97:n-x:y+y": {
+   "parallel": [
+    "COAX-c1:n+x:y+y",
+    "COAX-c1:n+x:y-y"
+   ],
+   "orthogonal": [
+    "COAX-c1:n+x:y+z",
+    "COAX-c1:n+x:y-z",
+    "COAX-c1:n+y:y+z",
+    "COAX-c1:n+y:y-z",
+    "COAX-c1:n+z:y+x",
+    "COAX-c1:n+z:y-x",
+    "COAX-c1:n-y:y+z",
+    "COAX-c1:n-y:y-z"
+   ]
+  },
+  "A->B hold COAX-p97:n-y:y+z": {
+   "parallel": [
+    "COAX-c1:n+y:y+z",
+    "COAX-c1:n+y:y-z"
+   ],
+   "orthogonal": [
+    "COAX-c1:n+x:y+y",
+    "COAX-c1:n+x:y-y",
+    "COAX-c1:n+y:y+x",
+    "COAX-c1:n+y:y-x",
+    "COAX-c1:n+z:y+x",
+    "COAX-c1:n+z:y-x"
+   ]
+  },
+  "B->A hold COAX-c1:n+x:y+y": {
+   "parallel": [
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n-x:y-y"
+   ],
+   "orthogonal": [
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n+y:y-z",
+    "COAX-p97:n+z:y+x",
+    "COAX-p97:n+z:y-x",
+    "COAX-p97:n-x:y+z",
+    "COAX-p97:n-x:y-z",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-y:y-z"
+   ]
+  },
+  "B->A hold COAX-c1:n+x:y+z": {
+   "parallel": [
+    "COAX-p97:n-x:y+z",
+    "COAX-p97:n-x:y-z"
+   ],
+   "orthogonal": [
+    "COAX-p97:n+y:y+x",
+    "COAX-p97:n+y:y-x",
+    "COAX-p97:n+z:y+y",
+    "COAX-p97:n+z:y-y",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n-x:y-y",
+    "COAX-p97:n-y:y+x",
+    "COAX-p97:n-y:y-x"
+   ]
+  },
+  "B->A hold COAX-c1:n+x:y-y": {
+   "parallel": [
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n-x:y-y"
+   ],
+   "orthogonal": [
+    "COAX-p97:n+y:y+z",
+    "COAX-p97:n+y:y-z",
+    "COAX-p97:n+z:y+x",
+    "COAX-p97:n+z:y-x",
+    "COAX-p97:n-x:y+z",
+    "COAX-p97:n-x:y-z",
+    "COAX-p97:n-y:y+z",
+    "COAX-p97:n-y:y-z"
+   ]
+  },
+  "B->A hold COAX-c1:n+x:y-z": {
+   "parallel": [
+    "COAX-p97:n-x:y+z",
+    "COAX-p97:n-x:y-z"
+   ],
+   "orthogonal": [
+    "COAX-p97:n+y:y+x",
+    "COAX-p97:n+y:y-x",
+    "COAX-p97:n+z:y+y",
+    "COAX-p97:n+z:y-y",
+    "COAX-p97:n-x:y+y",
+    "COAX-p97:n-x:y-y",
+    "COAX-p97:n-y:y+x",
+    "COAX-p97:n-y:y-x"
+   ]
+  }
+ },
+ "S3_close_squaring": {
+  "c1/orthogonal": {
+   "n": 13,
+   "a2_mean_mm": 55.1734,
+   "a2_max_mm": 55.5404,
+   "|res_x| H1 -> H2 (mean deg)": [
+    0.5773,
+    0.4284
+   ],
+   "|res_y| H1 -> H2 (mean deg)": [
+    0.6552,
+    0.6124
+   ],
+   "|res_z| H1 -> H2 (mean deg)": [
+    0.9799,
+    0.9666
+   ]
+  },
+  "c1/parallel": {
+   "n": 27,
+   "a2_mean_mm": 55.1616,
+   "a2_max_mm": 55.34,
+   "|res_x| H1 -> H2 (mean deg)": [
+    0.5778,
+    0.4002
+   ],
+   "|res_y| H1 -> H2 (mean deg)": [
+    0.6241,
+    0.6365
+   ],
+   "|res_z| H1 -> H2 (mean deg)": [
+    1.342,
+    1.2104
+   ]
+  },
+  "straddle/orthogonal": {
+   "n": 14,
+   "a2_mean_mm": 55.7646,
+   "a2_max_mm": 56.1033,
+   "|res_x| H1 -> H2 (mean deg)": [
+    0.6101,
+    0.5867
+   ],
+   "|res_y| H1 -> H2 (mean deg)": [
+    0.5928,
+    0.5534
+   ],
+   "|res_z| H1 -> H2 (mean deg)": [
+    1.2681,
+    1.2351
+   ]
+  },
+  "straddle/parallel": {
+   "n": 22,
+   "a2_mean_mm": 55.6987,
+   "a2_max_mm": 56.255,
+   "|res_x| H1 -> H2 (mean deg)": [
+    0.3315,
+    0.2964
+   ],
+   "|res_y| H1 -> H2 (mean deg)": [
+    1.036,
+    1.0225
+   ],
+   "|res_z| H1 -> H2 (mean deg)": [
+    1.69,
+    1.6225
+   ]
+  },
+  "axes": "B gripper axes: x third, y pad normal, z approach (closure_pose.py)"
+ },
+ "S4_roll_compensation": {
+  "c1": {
+   "n": 40,
+   "corr(a2, |resB_z|)": 0.6281,
+   "fit a2 = a + b |resB_z|": [
+    55.0276,
+    0.1126
+   ],
+   "corr(a2, resB_z signed)": 0.6275,
+   "misBA_z mean/sd deg": [
+    1.0188,
+    0.609
+   ],
+   "resB_z mean/sd deg": [
+    1.2043,
+    0.6102
+   ],
+   "cube-in-A part mean/sd deg": [
+    0.1854,
+    0.4349
+   ],
+   "observed a2 max / mean mm": [
+    55.5404,
+    55.1654
+   ],
+   "counterfactual a2 max / mean mm (mis removed)": [
+    55.3899,
+    55.0687
+   ],
+   "counterfactual min margin to 56.18 mm": 0.7901,
+   "counterfactual widest 3": [
+    [
+     "s28154",
+     "H2_1",
+     55.5404,
+     55.3899
+    ],
+    [
+     "s28149",
+     "H2_1",
+     55.34,
+     55.1024
+    ],
+    [
+     "s28152",
+     "H2_7",
+     55.3067,
+     55.1979
+    ]
+   ]
+  },
+  "straddle": {
+   "n": 36,
+   "corr(a2, |resB_z|)": 0.8645,
+   "fit a2 = a + b |resB_z|": [
+    55.3668,
+    0.2343
+   ],
+   "corr(a2, resB_z signed)": 0.8358,
+   "misBA_z mean/sd deg": [
+    1.5217,
+    0.3771
+   ],
+   "resB_z mean/sd deg": [
+    1.5031,
+    0.7828
+   ],
+   "cube-in-A part mean/sd deg": [
+    -0.0186,
+    0.588
+   ],
+   "observed a2 max / mean mm": [
+    56.255,
+    55.7244
+   ],
+   "counterfactual a2 max / mean mm (mis removed)": [
+    55.8331,
+    55.4631
+   ],
+   "counterfactual min margin to 56.18 mm": 0.3469,
+   "counterfactual widest 3": [
+    [
+     "s28153",
+     "H2_7",
+     56.255,
+     55.8331
+    ],
+    [
+     "s28153",
+     "H2_7#2",
+     56.2219,
+     55.7945
+    ],
+    [
+     "s28148",
+     "H2_3",
+     56.1033,
+     55.7046
+    ]
+   ]
+  }
+ },
+ "S5_turn_reseat": {
+  "n": 56,
+  "corr(core_rot, |d|)": 1.0,
+  "axes": "A gripper axes: x third, y pad normal, z approach (= the turned face's axis, COAX); in A's pad plane: x, z",
+  "turns_core_rot_ge_1p5": [
+   {
+    "id": "PR2 s28151 t18 D2 +y straddle",
+    "core_rot": 2.1949,
+    "drift": 1.3911,
+    "pre_xyz": [
+     -0.0675,
+     -0.2909,
+     1.5486
+    ],
+    "d_xyz": [
+     0.0046,
+     -1.2402,
+     -1.8109
+    ],
+    "dominant": "pad plane (x,z)"
+   },
+   {
+    "id": "PR2 s28153 t2 R' +x straddle",
+    "core_rot": 2.1552,
+    "drift": 0.3886,
+    "pre_xyz": [
+     0.3147,
+     -1.3496,
+     0.2624
+    ],
+    "d_xyz": [
+     0.611,
+     2.0571,
+     -0.1999
+    ],
+    "dominant": "pad normal (y)"
+   },
+   {
+    "id": "D10 s28145 t12 U2 -y c1",
+    "core_rot": 1.8167,
+    "drift": 0.6419,
+    "pre_xyz": [
+     0.1403,
+     -0.8399,
+     -1.0741
+    ],
+    "d_xyz": [
+     -0.8733,
+     1.58,
+     0.204
+    ],
+    "dominant": "pad normal (y)"
+   },
+   {
+    "id": "PR2 s28155 t8 U2 +y straddle",
+    "core_rot": 1.6744,
+    "drift": 0.4903,
+    "pre_xyz": [
+     0.989,
+     -0.0591,
+     -0.1235
+    ],
+    "d_xyz": [
+     -1.0246,
+     -1.2725,
+     -0.367
+    ],
+    "dominant": "pad normal (y)"
+   },
+   {
+    "id": "PR2 s28151 t10 R' +x straddle",
+    "core_rot": 1.5604,
+    "drift": 0.4948,
+    "pre_xyz": [
+     0.5237,
+     -1.2268,
+     0.6844
+    ],
+    "d_xyz": [
+     0.3394,
+     1.5189,
+     -0.113
+    ],
+    "dominant": "pad normal (y)"
+   },
+   {
+    "id": "PR2 s28156 t10 R' +x c1",
+    "core_rot": 1.5201,
+    "drift": 0.2421,
+    "pre_xyz": [
+     0.332,
+     -1.1737,
+     -0.661
+    ],
+    "d_xyz": [
+     0.6847,
+     1.3545,
+     0.0851
+    ],
+    "dominant": "pad normal (y)"
+   },
+   {
+    "id": "D10 s28146 t16 F2 +y straddle",
+    "core_rot": 1.519,
+    "drift": 0.2984,
+    "pre_xyz": [
+     -0.1422,
+     0.46,
+     -1.2709
+    ],
+    "d_xyz": [
+     0.4253,
+     -1.4322,
+     0.2748
+    ],
+    "dominant": "pad normal (y)"
+   }
+  ],
+  "counterfactual (upper bound) A1: pad-plane re-seat removed": {
+   "n_ge_1p5": 3,
+   "n_ge_1p8": 1,
+   "n_over_2": 1,
+   "max": 2.0571
+  },
+  "counterfactual (upper bound) A3: pad-normal re-seat removed": {
+   "n_ge_1p5": 1,
+   "n_ge_1p8": 1,
+   "n_over_2": 0,
+   "max": 1.8109
+  },
+  "observed": {
+   "n_ge_1p5": 7,
+   "n_ge_1p8": 3,
+   "n_over_2": 2,
+   "max": 2.1949
+  },
+  "by side: mean |pre| x/y/z deg": {
+   "+x": [
+    0.3181,
+    0.6004,
+    0.3169,
+    17
+   ],
+   "+y": [
+    0.3021,
+    0.6181,
+    0.7195,
+    27
+   ],
+   "-y": [
+    0.3673,
+    0.5531,
+    0.5318,
+    12
+   ]
+  }
+ },
+ "S6_normal_tails": {
+  "c1/PR2": {
+   "n_turns": 18,
+   "core_rot_deg": {
+    "mean": 0.7264,
+    "sd": 0.5298,
+    "p_turn": 0.0081,
+    "p_tour_6_turns": 0.0477,
+    "P_10_of_10": 0.6135,
+    "P_30_of_30": 0.2309
+   },
+   "drift_deg": {
+    "mean": 0.2349,
+    "sd": 0.1242,
+    "p_turn": 0.0,
+    "p_tour_6_turns": 0.0,
+    "P_10_of_10": 1.0,
+    "P_30_of_30": 1.0
+   }
+  },
+  "c1/both": {
+   "n_turns": 33,
+   "core_rot_deg": {
+    "mean": 0.7558,
+    "sd": 0.5219,
+    "p_turn": 0.0086,
+    "p_tour_6_turns": 0.0503,
+    "P_10_of_10": 0.5968,
+    "P_30_of_30": 0.2126
+   },
+   "drift_deg": {
+    "mean": 0.2547,
+    "sd": 0.1356,
+    "p_turn": 0.0,
+    "p_tour_6_turns": 0.0,
+    "P_10_of_10": 1.0,
+    "P_30_of_30": 1.0
+   }
+  },
+  "straddle/PR2": {
+   "n_turns": 14,
+   "core_rot_deg": {
+    "mean": 1.1516,
+    "sd": 0.5802,
+    "p_turn": 0.0718,
+    "p_tour_6_turns": 0.3606,
+    "P_10_of_10": 0.0114,
+    "P_30_of_30": 0.0
+   },
+   "drift_deg": {
+    "mean": 0.4567,
+    "sd": 0.3214,
+    "p_turn": 0.0455,
+    "p_tour_6_turns": 0.2438,
+    "P_10_of_10": 0.0612,
+    "P_30_of_30": 0.0002
+   }
+  },
+  "straddle/both": {
+   "n_turns": 23,
+   "core_rot_deg": {
+    "mean": 0.9854,
+    "sd": 0.5721,
+    "p_turn": 0.0381,
+    "p_tour_6_turns": 0.2077,
+    "P_10_of_10": 0.0975,
+    "P_30_of_30": 0.0009
+   },
+   "drift_deg": {
+    "mean": 0.3999,
+    "sd": 0.2774,
+    "p_turn": 0.0153,
+    "p_tour_6_turns": 0.0882,
+    "P_10_of_10": 0.3974,
+    "P_30_of_30": 0.0627
+   }
+  },
+  "A2_c1": {
+   "p_closure": 9.99e-24,
+   "p_tour_8_B_receives": 0.0
+  },
+  "A2_straddle": {
+   "p_closure": 0.0112,
+   "p_tour_8_B_receives": 0.086
+  }
+ }
+}
