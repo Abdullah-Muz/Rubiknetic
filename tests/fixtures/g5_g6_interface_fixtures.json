@@ -1,0 +1,2379 @@
+{
+ "note": "TEST FIXTURE generated from the G6 offline tools (branch worktree Rubiknetic_wt_g6_offline_tools) by a scratch script (source embedded below); consumed by tests/test_perception_g6_adapter.py",
+ "g6_worktree_head": "3e8eb127ac8a22e71c091e4ce9447ae811d01f0a",
+ "g6_files": [
+  "src/rubiknetic/g6/cube.py",
+  "src/rubiknetic/g6/recolour.py",
+  "src/rubiknetic/cube_solve/facelets.py"
+ ],
+ "g6_facelet_position": [
+  [
+   "U",
+   [
+    -1,
+    1,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    -1,
+    0,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    1,
+    0,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    -1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    0,
+    -1,
+    1
+   ]
+  ],
+  [
+   "U",
+   [
+    1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    0,
+    1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    -1,
+    0
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    1,
+    0
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    0,
+    -1
+   ]
+  ],
+  [
+   "R",
+   [
+    1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "F",
+   [
+    -1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "F",
+   [
+    0,
+    -1,
+    1
+   ]
+  ],
+  [
+   "F",
+   [
+    1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "F",
+   [
+    -1,
+    -1,
+    0
+   ]
+  ],
+  [
+   "F",
+   [
+    0,
+    -1,
+    0
+   ]
+  ],
+  [
+   "F",
+   [
+    1,
+    -1,
+    0
+   ]
+  ],
+  [
+   "F",
+   [
+    -1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "F",
+   [
+    0,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "F",
+   [
+    1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    -1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    0,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    -1,
+    0,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    0,
+    0,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    1,
+    0,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    -1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    0,
+    1,
+    -1
+   ]
+  ],
+  [
+   "D",
+   [
+    1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    1,
+    1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    0,
+    1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    -1,
+    1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    1,
+    0
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    0,
+    0
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    -1,
+    0
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    0,
+    -1
+   ]
+  ],
+  [
+   "L",
+   [
+    -1,
+    -1,
+    -1
+   ]
+  ],
+  [
+   "B",
+   [
+    1,
+    1,
+    1
+   ]
+  ],
+  [
+   "B",
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  [
+   "B",
+   [
+    -1,
+    1,
+    1
+   ]
+  ],
+  [
+   "B",
+   [
+    1,
+    1,
+    0
+   ]
+  ],
+  [
+   "B",
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  [
+   "B",
+   [
+    -1,
+    1,
+    0
+   ]
+  ],
+  [
+   "B",
+   [
+    1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "B",
+   [
+    0,
+    1,
+    -1
+   ]
+  ],
+  [
+   "B",
+   [
+    -1,
+    1,
+    -1
+   ]
+  ]
+ ],
+ "g6_recolour_schema": "d49-g6-recolour-v1",
+ "cases": [
+  {
+   "seed": 5100,
+   "moves": "U' L' B' L' D'",
+   "physical_cubie": {
+    "cp": [
+     1,
+     6,
+     5,
+     2,
+     0,
+     4,
+     7,
+     3
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "ep": [
+     1,
+     2,
+     6,
+     3,
+     11,
+     4,
+     5,
+     7,
+     8,
+     10,
+     9,
+     0
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "physical_facelets_g6": "DBBDUUDUUFFLRRURBBBLLBFFRRUDDFDDRBBULLLLLLRFFUUFRBFRDD",
+   "scramble_x": {
+    "cp": [
+     4,
+     0,
+     3,
+     7,
+     5,
+     2,
+     1,
+     6
+    ],
+    "co": [
+     2,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "ep": [
+     11,
+     0,
+     1,
+     3,
+     5,
+     6,
+     2,
+     7,
+     8,
+     10,
+     9,
+     4
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "recolour_status": "COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "colour_solved": true,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5101,
+   "moves": "R U' F2 L F2 D2 B2",
+   "physical_cubie": {
+    "cp": [
+     7,
+     2,
+     5,
+     0,
+     1,
+     3,
+     4,
+     6
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     2,
+     1,
+     2,
+     2,
+     2
+    ],
+    "ep": [
+     1,
+     2,
+     10,
+     5,
+     4,
+     7,
+     11,
+     8,
+     3,
+     9,
+     0,
+     6
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "DDRBUUUUDRFUBRLFRLLLBFFUUBUBDLBDDFFBLLBRLLDRRFFFDBUDRR",
+   "scramble_x": {
+    "cp": [
+     2,
+     6,
+     1,
+     7,
+     0,
+     4,
+     3,
+     5
+    ],
+    "co": [
+     2,
+     2,
+     2,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "ep": [
+     4,
+     10,
+     11,
+     1,
+     9,
+     3,
+     5,
+     0,
+     6,
+     7,
+     8,
+     2
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     5,
+     1,
+     4,
+     2,
+     6,
+     7,
+     0,
+     3
+    ],
+    "co": [
+     1,
+     2,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "ep": [
+     10,
+     11,
+     8,
+     3,
+     9,
+     0,
+     2,
+     6,
+     1,
+     7,
+     4,
+     5
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5102,
+   "moves": "L' R U' L U R' L2 B' F2",
+   "physical_cubie": {
+    "cp": [
+     0,
+     4,
+     5,
+     1,
+     6,
+     2,
+     7,
+     3
+    ],
+    "co": [
+     2,
+     0,
+     2,
+     0,
+     0,
+     2,
+     2,
+     1
+    ],
+    "ep": [
+     0,
+     5,
+     6,
+     3,
+     4,
+     1,
+     9,
+     11,
+     10,
+     8,
+     7,
+     2
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "physical_facelets_g6": "LBUDUUDDRFRLLRULRUFFUFFBUFBLUDFDDRRRFLRDLRDLBFUDLBBBBB",
+   "scramble_x": {
+    "cp": [
+     2,
+     5,
+     1,
+     6,
+     3,
+     0,
+     7,
+     4
+    ],
+    "co": [
+     2,
+     1,
+     2,
+     2,
+     0,
+     2,
+     1,
+     2
+    ],
+    "ep": [
+     6,
+     0,
+     8,
+     3,
+     5,
+     11,
+     4,
+     9,
+     2,
+     1,
+     10,
+     7
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     2,
+     3,
+     0,
+     5,
+     7,
+     1,
+     4,
+     6
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "ep": [
+     6,
+     11,
+     4,
+     3,
+     5,
+     0,
+     1,
+     7,
+     10,
+     2,
+     9,
+     8
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5103,
+   "moves": "L2 U' L R U' L2 F U D B2 D",
+   "physical_cubie": {
+    "cp": [
+     4,
+     2,
+     3,
+     0,
+     1,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     2,
+     2,
+     0,
+     2,
+     2,
+     2,
+     0,
+     2
+    ],
+    "ep": [
+     8,
+     6,
+     2,
+     11,
+     0,
+     7,
+     10,
+     4,
+     9,
+     5,
+     1,
+     3
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "UBRLUFLDFRRUFRBURBBLDFFLDBLLDFBDUDRRBUUFLDLLFFRRUBUDDB",
+   "scramble_x": {
+    "cp": [
+     3,
+     4,
+     1,
+     2,
+     0,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "ep": [
+     4,
+     10,
+     2,
+     11,
+     7,
+     9,
+     1,
+     5,
+     0,
+     8,
+     6,
+     3
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "recolour_status": "COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "colour_solved": true,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5104,
+   "moves": "R2 L' U2 F' R2 B L F R' B D L2 F'",
+   "physical_cubie": {
+    "cp": [
+     5,
+     3,
+     7,
+     0,
+     2,
+     4,
+     1,
+     6
+    ],
+    "co": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "ep": [
+     7,
+     0,
+     10,
+     9,
+     8,
+     5,
+     1,
+     11,
+     3,
+     4,
+     6,
+     2
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "DLULUBRRDLDFBRLBFLUUFDFUFFLRDUFDRFBBRBBLLRUUDRFBUBDDRL",
+   "scramble_x": {
+    "cp": [
+     6,
+     7,
+     5,
+     2,
+     0,
+     1,
+     3,
+     4
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1
+    ],
+    "ep": [
+     11,
+     9,
+     0,
+     3,
+     5,
+     8,
+     4,
+     2,
+     6,
+     1,
+     10,
+     7
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     1,
+     2,
+     4,
+     6,
+     5,
+     0,
+     7,
+     3
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1
+    ],
+    "ep": [
+     2,
+     11,
+     10,
+     1,
+     6,
+     8,
+     9,
+     7,
+     3,
+     5,
+     4,
+     0
+    ],
+    "eo": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5105,
+   "moves": "R' U L2 D' R2 D B' F U2 L' F2 U2 R2 U2 L",
+   "physical_cubie": {
+    "cp": [
+     2,
+     4,
+     6,
+     1,
+     3,
+     0,
+     7,
+     5
+    ],
+    "co": [
+     1,
+     1,
+     1,
+     2,
+     1,
+     2,
+     0,
+     1
+    ],
+    "ep": [
+     6,
+     4,
+     7,
+     10,
+     5,
+     9,
+     11,
+     0,
+     2,
+     8,
+     3,
+     1
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "physical_facelets_g6": "LLFDUDRRBULUURFBDDDDLFFLUFURLRRDFDRFDBFULRBBFLBBUBBLUR",
+   "scramble_x": {
+    "cp": [
+     7,
+     6,
+     5,
+     0,
+     2,
+     1,
+     4,
+     3
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     2,
+     0,
+     1
+    ],
+    "ep": [
+     2,
+     6,
+     11,
+     5,
+     4,
+     8,
+     7,
+     3,
+     9,
+     0,
+     1,
+     10
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     5,
+     2,
+     4,
+     6,
+     0,
+     7,
+     3,
+     1
+    ],
+    "co": [
+     2,
+     2,
+     1,
+     2,
+     1,
+     0,
+     1,
+     0
+    ],
+    "ep": [
+     7,
+     4,
+     3,
+     1,
+     8,
+     0,
+     10,
+     2,
+     11,
+     9,
+     5,
+     6
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5106,
+   "moves": "U' R U2 F2 L2 B2 U2 B U2 L2 U' D R B2 D2 B D",
+   "physical_cubie": {
+    "cp": [
+     0,
+     4,
+     2,
+     3,
+     7,
+     6,
+     1,
+     5
+    ],
+    "co": [
+     1,
+     2,
+     2,
+     1,
+     1,
+     2,
+     0,
+     0
+    ],
+    "ep": [
+     9,
+     8,
+     7,
+     10,
+     3,
+     2,
+     4,
+     1,
+     0,
+     5,
+     11,
+     6
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ]
+   },
+   "physical_facelets_g6": "LLRDUFFFFULBRRDRBLRRRFFUDUDBLBDDUUFDBBDBLDLRLUBULBRFUF",
+   "scramble_x": {
+    "cp": [
+     0,
+     6,
+     2,
+     3,
+     1,
+     7,
+     5,
+     4
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     2,
+     1,
+     0,
+     1,
+     2
+    ],
+    "ep": [
+     8,
+     7,
+     5,
+     4,
+     6,
+     9,
+     11,
+     2,
+     1,
+     0,
+     3,
+     10
+    ],
+    "eo": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "recolour_status": "COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "colour_solved": true,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5107,
+   "moves": "L2 D2 L B F' D2 F D2 L2 U D' B2 R' D B' R2 B' F L'",
+   "physical_cubie": {
+    "cp": [
+     0,
+     7,
+     5,
+     4,
+     1,
+     3,
+     2,
+     6
+    ],
+    "co": [
+     1,
+     2,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2
+    ],
+    "ep": [
+     2,
+     3,
+     6,
+     8,
+     4,
+     9,
+     7,
+     11,
+     0,
+     10,
+     1,
+     5
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "physical_facelets_g6": "DFRDUURUFULFURDFRLBBRBFRBLURFLDDDBBBLLDFLLLBUDRFFBUDRU",
+   "scramble_x": {
+    "cp": [
+     7,
+     6,
+     4,
+     0,
+     1,
+     2,
+     5,
+     3
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     2,
+     1,
+     0,
+     2,
+     1
+    ],
+    "ep": [
+     5,
+     9,
+     0,
+     1,
+     8,
+     11,
+     4,
+     7,
+     2,
+     10,
+     6,
+     3
+    ],
+    "eo": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     7,
+     3,
+     2,
+     1,
+     6,
+     0,
+     4,
+     5
+    ],
+    "co": [
+     1,
+     0,
+     0,
+     2,
+     2,
+     0,
+     0,
+     1
+    ],
+    "ep": [
+     0,
+     1,
+     4,
+     2,
+     8,
+     10,
+     7,
+     3,
+     5,
+     6,
+     9,
+     11
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5108,
+   "moves": "L B' D' B R' L' B R L2 F' D2 F' D2 F R2 L' F' U2 D L2 R'",
+   "physical_cubie": {
+    "cp": [
+     0,
+     6,
+     5,
+     3,
+     2,
+     7,
+     4,
+     1
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     2,
+     2,
+     2,
+     1,
+     0
+    ],
+    "ep": [
+     4,
+     11,
+     1,
+     9,
+     10,
+     5,
+     7,
+     0,
+     3,
+     6,
+     8,
+     2
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "physical_facelets_g6": "FFBUURDBFUDUURUULFBRRDFBDFBRDLBDBRUUDFLRLLFDBRLLLBFLRD",
+   "scramble_x": {
+    "cp": [
+     5,
+     1,
+     7,
+     2,
+     0,
+     3,
+     6,
+     4
+    ],
+    "co": [
+     1,
+     2,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     3,
+     2,
+     7,
+     1,
+     6,
+     4,
+     9,
+     10,
+     5,
+     11,
+     8,
+     0
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     5,
+     6,
+     3,
+     2,
+     7,
+     4,
+     0,
+     1
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "ep": [
+     6,
+     0,
+     2,
+     11,
+     8,
+     4,
+     10,
+     3,
+     1,
+     9,
+     5,
+     7
+    ],
+    "eo": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5109,
+   "moves": "U D' F2 L' R' B2 R' U' L2 B' R' D' R2 U2 R2 U' R L2 D R' U D' F'",
+   "physical_cubie": {
+    "cp": [
+     1,
+     0,
+     7,
+     3,
+     6,
+     2,
+     4,
+     5
+    ],
+    "co": [
+     2,
+     1,
+     0,
+     2,
+     0,
+     0,
+     2,
+     2
+    ],
+    "ep": [
+     1,
+     4,
+     9,
+     0,
+     3,
+     2,
+     8,
+     6,
+     10,
+     5,
+     7,
+     11
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "DUBLUFFRFLUUBRRLBFUDUDFLBLBUUDFDUFDLRFRBLFDRLRRBBBDDLR",
+   "scramble_x": {
+    "cp": [
+     1,
+     0,
+     5,
+     3,
+     6,
+     7,
+     4,
+     2
+    ],
+    "co": [
+     2,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "ep": [
+     3,
+     0,
+     5,
+     4,
+     1,
+     9,
+     7,
+     10,
+     6,
+     2,
+     8,
+     11
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "recolour_status": "COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "colour_solved": true,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5110,
+   "moves": "R' L2 D2 F' R' U' L B L U2 B D B2 F R2 L' U2 D L2 U2 F2 L' B2 R U'",
+   "physical_cubie": {
+    "cp": [
+     1,
+     5,
+     7,
+     2,
+     6,
+     0,
+     4,
+     3
+    ],
+    "co": [
+     1,
+     1,
+     1,
+     2,
+     1,
+     2,
+     0,
+     1
+    ],
+    "ep": [
+     8,
+     6,
+     4,
+     0,
+     3,
+     9,
+     1,
+     7,
+     11,
+     10,
+     2,
+     5
+    ],
+    "eo": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "BRLRUFFLLURUBRFBUUDDFLFRUFDRLLUDBDBRDDLLLBRFFBURDBUBDF",
+   "scramble_x": {
+    "cp": [
+     7,
+     5,
+     3,
+     6,
+     4,
+     0,
+     1,
+     2
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     0,
+     1,
+     0,
+     2,
+     0
+    ],
+    "ep": [
+     4,
+     3,
+     2,
+     0,
+     7,
+     1,
+     9,
+     10,
+     11,
+     8,
+     6,
+     5
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     5,
+     0,
+     2,
+     3,
+     1,
+     7,
+     4,
+     6
+    ],
+    "co": [
+     2,
+     1,
+     1,
+     1,
+     0,
+     2,
+     1,
+     1
+    ],
+    "ep": [
+     11,
+     9,
+     7,
+     4,
+     0,
+     8,
+     3,
+     10,
+     5,
+     6,
+     2,
+     1
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  },
+  {
+   "seed": 5111,
+   "moves": "R U' B2 F2 R' U B U D' R D B D2 B2 L2 R' B L2 R' B2 D' L' F2 U D2 B2 L'",
+   "physical_cubie": {
+    "cp": [
+     7,
+     0,
+     2,
+     5,
+     4,
+     3,
+     6,
+     1
+    ],
+    "co": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     0,
+     2,
+     0
+    ],
+    "ep": [
+     4,
+     11,
+     5,
+     7,
+     0,
+     9,
+     8,
+     2,
+     3,
+     6,
+     1,
+     10
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "physical_facelets_g6": "UDLFURRRDRDDBRLRUFFBBLFURLFUFDFDRBLULDUFLDDRBFBBBBULUL",
+   "scramble_x": {
+    "cp": [
+     6,
+     3,
+     4,
+     1,
+     2,
+     7,
+     5,
+     0
+    ],
+    "co": [
+     1,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ep": [
+     4,
+     1,
+     11,
+     10,
+     9,
+     8,
+     0,
+     3,
+     7,
+     2,
+     5,
+     6
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ]
+   },
+   "recolour_status": "NOT_COLOUR_SOLVED",
+   "logical_final": {
+    "cp": [
+     0,
+     6,
+     4,
+     7,
+     2,
+     1,
+     5,
+     3
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     2,
+     2
+    ],
+    "ep": [
+     9,
+     6,
+     8,
+     3,
+     4,
+     2,
+     7,
+     11,
+     10,
+     0,
+     1,
+     5
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "colour_solved": false,
+   "recolour_status_if_final_unknown": "NOT_CHECKABLE",
+   "recolour_notes_if_final_unknown": [
+    "final_observed_state None (oracle reading invalid: state unknown)"
+   ]
+  }
+ ],
+ "generator_source": "\"\"\"Generates tests/fixtures/g5_g6_interface_fixtures.json from the G6 worktree's code (read-only import, run with\nPYTHONPATH=<g6 worktree>/src). Not committed as code (no cross-branch import in committed code); its source text is\nembedded in the fixture for provenance.\"\"\"\nimport json, subprocess, sys\nfrom pathlib import Path\nfrom rubiknetic.cube_logic import random_scramble\nfrom rubiknetic.cube_logic.cubie import SOLVED\nfrom rubiknetic.cube_logic.notation import to_string\nfrom rubiknetic.cube_solve.facelets import FACELET_POSITION, cubie_to_facelets\nfrom rubiknetic.g6 import cube as G6C\nfrom rubiknetic.g6 import recolour as G6R\nimport rubiknetic.g6 as g6pkg\n\nG6 = Path(g6pkg.__file__).resolve().parents[3]\nout = {\"note\": \"TEST FIXTURE generated from the G6 offline tools (branch worktree Rubiknetic_wt_g6_offline_tools) by a \"\n               \"scratch script (source embedded below); consumed by tests/test_perception_g6_adapter.py\",\n       \"g6_worktree_head\": subprocess.run([\"git\", \"-C\", str(G6), \"rev-parse\", \"HEAD\"], capture_output=True,\n                                          text=True).stdout.strip(),\n       \"g6_files\": [\"src/rubiknetic/g6/cube.py\", \"src/rubiknetic/g6/recolour.py\", \"src/rubiknetic/cube_solve/facelets.py\"],\n       \"g6_facelet_position\": [[f, list(p)] for f, p in FACELET_POSITION],\n       \"g6_recolour_schema\": G6R.SCHEMA, \"cases\": []}\nfor k in range(12):\n    seed = 5100 + k\n    moves = to_string(list(random_scramble(5 + 2 * k, seed)))\n    sr = G6C.state_record(moves)\n    P = G6C.cubie_from_record(sr[\"cubie\"])\n    X = G6C.uniform_random_state(seed) if k % 3 else G6C.inverse(P)      # every third case: P = X^-1 (colour-solved)\n    rec = {\"t0_solved\": True, \"t0_observed_state\": G6C.cubie_record(SOLVED),\n           \"turn_logs\": {\"t0\": {\"move\": {\"observed_move\": moves, \"observed_state\": sr[\"cubie\"]}}},\n           \"final_observed_state\": sr[\"cubie\"]}\n    rr = G6R.recolour_record(rec, X)\n    rec_unknown = dict(rec, final_observed_state=None)\n    ru = G6R.recolour_record(rec_unknown, X)\n    out[\"cases\"].append({\"seed\": seed, \"moves\": moves, \"physical_cubie\": sr[\"cubie\"],\n                         \"physical_facelets_g6\": \"\".join(cubie_to_facelets(P)), \"scramble_x\": G6C.cubie_record(X),\n                         \"recolour_status\": rr[\"status\"], \"logical_final\": rr.get(\"logical_final\"),\n                         \"colour_solved\": rr.get(\"colour_solved\"), \"recolour_status_if_final_unknown\": ru[\"status\"],\n                         \"recolour_notes_if_final_unknown\": ru[\"notes\"]})\nout[\"generator_source\"] = Path(__file__).read_text()\ndest = Path(sys.argv[1])\ndest.parent.mkdir(parents=True, exist_ok=True)\ndest.write_text(json.dumps(out, indent=1) + \"\\n\")\nprint(\"cases\", len(out[\"cases\"]), [c[\"recolour_status\"] for c in out[\"cases\"]], out[\"cases\"][0][\"recolour_status_if_final_unknown\"])\n"
+}
