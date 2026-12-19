@@ -223,3 +223,182 @@ Scratch files (not in the repository): the guard is a `sitecustomize.py` that wr
 the model-building entry points and `Renderer` with functions that raise and log; it is put first on `PYTHONPATH` so
 child Python processes inherit it. The frozen-path check parses `*FROZEN_PATHS` assignments with `ast` from the
 `run.py` files exported by `git show merge-rehearsal:<path>`. Both took seconds; total test wall time about 10 min.
+
+---
+
+## 9. Merge rehearsal 2 with the heads of 2026-12-19 (evening) (`FACT` unless labelled)
+
+Re-run because sections 1-8 predate several commits (launcher-fix `bdb4ebc`..`2a7e8ae`, the readiness tools on this
+branch, `g4-d45-inject` `d086e72`, `g4-tour-gif` `a8fc89c`, and the new branch `g7-repro-guide`). **Sections 1-8 are
+kept as the record of rehearsal 1; where they differ, this section supersedes them.** Same rules: nothing in the main
+tree edited, nothing under `pilot_r2/run/` or `pilot_r2/logs/` read, no MuJoCo model built (guard: 0 attempts), no
+merge into `main`. Unlike rehearsal 1, it ran in a **throwaway clone** in the session scratchpad (not in a worktree),
+deleted afterwards.
+
+### 9.1 Heads merged
+
+| # | Branch | Head | Files vs its merge base | `FROZEN_PATHS` files |
+|---|---|---|---|---|
+| 1 | `g4-launcher-fix` | `2a7e8ae` | 13 | none |
+| 2 | `g4-postpilot-prep` | `f9b5987` (`2b390d4` + finding R2-1's fix) | 15 | none |
+| 3 | `g4-pr2-report` | `ac8dc79` | 13 | none |
+| 4 | `g4-freeze-prep` | `0f0258a` | 13 | 7 (section 9.4) |
+| 5 | `g4-d45-inject` | `d086e72` | 6 | none |
+| 6 | `g4-tour-gif` | `a8fc89c` | 3 | none |
+| 7 | `g7-repro-guide` | `49fce2d` | 7 | none |
+| later | `g6-offline-tools` | `601e3d8` | new folders `experiments/D49_g6_offline/`, `src/rubiknetic/g6/` | none |
+| later | `g5-perception-kickoff` | `a0fad51` | new folders `experiments/D47_g5_perception/`, `src/rubiknetic/perception/` **and 6 `tests/test_perception*.py`** | none |
+
+After the rehearsal, two new-file-only commits followed: `g4-postpilot-prep` `0c4e032` (`tools/post_pr2.sh` and
+`tools/test_post_pr2.py`, 40 passed in the worktree) and `g7-repro-guide` `47f2054` (`docs/G7_TECH_REPORT_DRAFT.md`).
+`INFERENCE`: neither touches a frozen path, a freeze-group file or an `experiments/**/test_*.py` file (tools/ and docs/
+are not scanned by `freeze_groups`), so the results below stand; re-run 9.3 at merge time with the then-current heads.
+
+Order: section 7's order with `g4-postpilot-prep` after the launcher fix and `g7-repro-guide` last, then the
+section-4 `EXTRA_REST` edit as its own commit. The backlog's order (launcher-fix, postpilot-prep, pr2-report,
+d45-inject, freeze-prep, tour-gif, g7) gives **the identical tree** (`3ac8640`, compared with `git rev-parse
+HEAD^{tree}`), so the order among these seven does not matter for content.
+
+### 9.2 Conflicts
+
+**None** in the seven merges, and none when `g6-offline-tools` and `g5-perception-kickoff` are merged on top. The
+only files changed by two branches are the two READMEs of rehearsal 1 (`pilot_r2/README.md`,
+`fault_smoke_d3/README.md`; launcher-fix and freeze-prep), auto-merged as before.
+
+### 9.3 Tests on the merged tree (WSL, guard on `PYTHONPATH`, `OMP_NUM_THREADS=1`, one process per row)
+
+`.git` is a directory in the clone, so no `GIT_DIR` workaround was needed; `RUN_LOGGED_SH` was not set (the merged
+`tools/run_logged.sh` is used). Peak RSS per row at most 244 MB (row K); the guard recorded 0 blocked model-building attempts in all rows.
+
+| Row | Files | Result | exit |
+|---|---|---|---|
+| A | `tools/test_run_logged.py`, `tools/test_sim_import_graph.py`, `tools/test_post_pilot_check.py` | 32 passed | 0 |
+| B | `tests/test_freeze_groups.py` (with the section-4 edit) | first pass 1 failed, 8 passed (finding R2-1); after `f9b5987`: **9 passed** | 1, then **0** |
+| C | D36 `test_report.py`, `test_pr2_report.py`, `test_pr2_progress.py` | 75 passed, 5 skipped (environment: 4 need the git-ignored robot MJCF, 1 the PR2 manifest) | 0 |
+| D | E9 `test_fill_rev3_pilot.py`, `test_fill_scored_trials.py`, `test_pr2_mem_threshold.py`, `test_run_scored.py`, `test_seed_search.py` | 118 passed (before and after `f9b5987`; `test_run_scored.py` runs, not skipped) | 0 |
+| E | `fault_smoke_d3/test_fault_smoke_d3.py` (1 deselected: runs the real `run_smoke.sh`, which changes into the main tree) | 27 passed | 0 |
+| F | `tests/test_g4_verdict.py`, `tests/test_g4_scored_list.py` | 85 passed | 0 |
+| G | `tests/test_g4_criteria.py` | 356 passed, 1 report-only warning | 0 |
+| H | `tests/test_d45_inject.py` | 127 passed | 0 |
+| J | `experiments/G7_ablations/test_existing_evidence.py`, `tools/test_make_release_archive.py` | 29 passed | 0 |
+| – | `tools/freeze_groups.py list` | first pass exit 1 (`unknown_env` RUN_LOGGED_SH); after `f9b5987`: **exit 0**, G1 1 / G2 1 / G3 6 / REST 37, `unknown_env` {}, `partition_problems` [], REST ends with the 4 EXTRA_REST files | 1, then **0** |
+
+With `g6-offline-tools` and `g5-perception-kickoff` merged on top (rows on that tree):
+
+| Row | Files | Result | exit |
+|---|---|---|---|
+| B3 | `tests/test_freeze_groups.py` | **1 failed**, 8 passed (finding R2-2) | 1 |
+| I | 6 `tests/test_perception*.py` | 124 passed (pure Python: numpy and `rubiknetic.perception` only) | 0 |
+| K | `experiments/D49_g6_offline/` | 167 passed, 1 skipped (opt-in `RUBIKNETIC_SLOW`) | 0 |
+| – | `tools/freeze_groups.py list` | exit 1: G1 1 / G2 1 / G3 6 / REST 43 (the 6 perception files join REST), `unknown_env` = the 6 D49 names of R2-2, `partition_problems` [] | 1 |
+
+Not run, as in section 5: every test that builds a scene or compiles (G1/G2/G3 groups, `test_g4_plan_provenance.py`,
+`test_scored_g4_runner.py`, `test_g4_selfcheck.py`); the full freeze run is `tools/freeze_tests.sh` at the freeze.
+
+### 9.4 Frozen files that differ from the PR2 launch commit `2276c24` after the merges
+
+Method: union of every `*FROZEN_PATHS` list in `experiments/**/run.py` (E4-E9; 132 entries, 100 distinct; string
+literals collected through list concatenation) against `git diff --name-only 2276c24 HEAD` (86 changed files; 244
+with g6/g5); class from `tools/sim_import_graph.py` `audit()["frozen_classes"]` at the merged head
+(`sim_import_graph.py` exit 0: 41 CONTROLLER_PATHS, every reachable frozen file on the list, 0 unclassified).
+
+| File (all from `g4-freeze-prep`; all G4 `FROZEN_PATHS`) | Class (`sim_import_graph`) | Change |
+|---|---|---|
+| `experiments/E9_scored_g4/verdict.py` | scoring | `--run-stopped` (P-192 NR1 a) |
+| `experiments/E9_scored_g4/criteria.py` | scoring | comment only |
+| `experiments/E9_scored_g4/scored_list.py` | scoring | `min_free_mem_gb` 2.0 and docstrings |
+| `experiments/E9_scored_g4/run.py` | **runner** | module docstring only (diff read: 8 lines of text) |
+| `experiments/E9_scored_g4/plan_provenance.py` | compiler (section 3 called it a "freeze tool") | module docstring only |
+| `tests/test_g4_verdict.py`, `tests/test_g4_scored_list.py` | tests-docs | tests of the two code changes |
+
+- **Controller class: none.** The runbook step 7 zero-diff (`git diff --name-only 2276c24 HEAD -- <41 CONTROLLER_PATHS>`)
+  is empty on the merged tree, with and without g6/g5. No E4-E8 (G1, G2 or older gate) frozen file differs.
+- Same 7 files as rehearsal 1; the new commits since then (launcher-fix's D-3 option B and controller list, the
+  readiness tools, D45 stage 0, D50 snippet, G7 tools) touch no frozen path.
+- `INFERENCE` unchanged from section 3: the merges do not void PR2 under P-199 (2); `g4-freeze-prep` still waits until
+  PR2 has ended and is closed (manual-resume comparison).
+
+### 9.5 Findings of rehearsal 2
+
+- **R2-1 (fixed on this branch, `f9b5987`).** `experiments/E9_scored_g4/test_run_scored.py` read
+  `os.environ.get("RUN_LOGGED_SH")`. `tools/freeze_groups.py` `scan_env` scans every `experiments/**/test_*.py` for
+  environment reads, and an unknown one fails `tests/test_freeze_groups.py::test_every_env_read_in_tests_is_known_and_every_gate_is_used`
+  (a REST test, so the freeze run) and makes `freeze_groups.py list` exit 1. With `g4-launcher-fix` merged first the
+  override is unnecessary; it was removed (the tests skip only if `tools/run_logged.sh` is absent). After the fix:
+  row B 9 passed, `list` exit 0, row D unchanged.
+- **R2-2 (open; `g6-offline-tools` is read-only for this worker).** The same check fails once `g6-offline-tools` is
+  merged: its D49 tests read six environment variables (`PATH`, `PYTHONPATH`, `OMP_NUM_THREADS`, `S1_FAKE_ARGLOG`,
+  `S1_FAKE_DRY_FAIL`, `S1_FAKE_RC`, in `test_d49_c13_probe.py` and `test_d49_s1_compile.py`) that are neither in
+  `GATE_ENV` nor in `NON_GATE_ENV`. So g6 is new-folder-only in its files but **not** neutral for the G4 freeze tools.
+  `PROPOSAL`, one of: (a) merge g6 after the G4 freeze (recommended; nothing in G4 needs it); (b) the g6 worker changes
+  those tests (5 of the 6 reads sit inside a fake-`$P` script held as a string literal in `test_d49_s1_compile.py`,
+  i.e. false positives of `scan_env`'s text scan; the values could reach the stand-in as arguments or a JSON file
+  instead); (c) add them to
+  `freeze_groups.NON_GATE_ENV` with a reason each (a freeze-tool change, outside `FROZEN_PATHS`, with its test).
+- **R2-3 (`g5-perception-kickoff`).** Not new-folder-only: its 6 `tests/test_perception*.py` files join the G4 freeze
+  REST group (finding 3 of section 6; 3 files more than at rehearsal 1). They passed (row I, 124, no skip, no MuJoCo). Recommendation unchanged: merge
+  after the G4 freeze, or keep those tests free of skips and MuJoCo.
+- **R2-4.** `g7-repro-guide` adds `tools/test_make_release_archive.py` and `experiments/G7_ablations/test_existing_evidence.py`;
+  both are outside every freeze group (`tools/`; `experiments/` "listed only") and read no environment variable, so
+  they do not affect the freeze run. Its merge can come any time after merge 2 (no frozen path).
+- Section 6 finding 2 (D-3 `run_smoke.sh`) is now addressed on `g4-launcher-fix` by option B (`bdb4ebc`, controller
+  list corrected to 41 entries in `2a7e8ae`); option A or B is a user decision (fault_smoke_d3 README). Under option
+  A, `bdb4ebc` is reverted on `main` and D-3 runs before `g4-freeze-prep` is merged.
+
+### 9.6 Updated merge sequence (`PROPOSAL`; replaces section 7's list; the user approves the merge set)
+
+Unchanged conditions: PR2 ended (`start2 exit` in `start2.log`, no runner/worker process, `logs/PILOT_DONE`).
+`tools/post_pr2.sh` (this branch) walks these steps with STOP points.
+
+```bash
+cd /c/dev/Rubiknetic   # Git Bash; main tree; only after PR2 has ended
+git status --short     # empty apart from pilot_r2/run and logs (untracked)
+git merge --no-ff g4-launcher-fix              # 1. launcher fix, D-3 option B, controller list (no frozen path)
+git merge --no-ff g4-pr2-report                # 2. PR2-aware D36 report; then the section-4 EXTRA_REST commit
+# --- D36 report pr2_pilot_final, P-200 (1) reading, PR2 closure; D-3 option decided (option A: revert bdb4ebc, D-3 now) ---
+git merge --no-ff g4-freeze-prep               # 3. 7 G4 frozen files (scoring 3, runner docstring 1, compiler docstring 1, tests 2)
+git merge --no-ff g4-d45-inject                # 4. D45 wrapper and stage-0 launcher (not run until approved)
+git merge --no-ff g4-tour-gif                  # 5. D50 GIF recorder
+git merge --no-ff g4-postpilot-prep            # 6. readiness tools, post_pr2.sh, this plan (may also go before step 3)
+git merge --no-ff g7-repro-guide               # 7. G7 groundwork (no frozen path)
+# later, after the G4 freeze (R2-2, R2-3), each after asking its worker:  g6-offline-tools, g5-perception-kickoff
+```
+
+After each merge, the pure checks of section 7 plus the new tests (WSL, main tree; `.git` is a directory there):
+
+```bash
+cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 && P=~/.venvs/rubiknetic/bin/python
+$P -B tools/freeze_groups.py list > /tmp/fg.json; echo "list exit $?"            # 0
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_freeze_groups.py tools/test_run_logged.py \
+    tools/test_sim_import_graph.py tools/test_post_pilot_check.py tools/test_post_pr2.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/D36_pilot_report/test_report.py \
+    experiments/D36_pilot_report/test_pr2_report.py experiments/D36_pilot_report/test_pr2_progress.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/E9_scored_g4/test_fill_rev3_pilot.py \
+    experiments/E9_scored_g4/test_fill_scored_trials.py experiments/E9_scored_g4/test_pr2_mem_threshold.py \
+    experiments/E9_scored_g4/test_run_scored.py experiments/E9_scored_g4/test_seed_search.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_g4_verdict.py tests/test_g4_scored_list.py tests/test_g4_criteria.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_d45_inject.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/G7_ablations/test_existing_evidence.py tools/test_make_release_archive.py
+$P -B tools/sim_import_graph.py; echo "sim_import_graph exit $?"                  # 0
+git --no-optional-locks diff --name-only 2276c24 HEAD -- $($P -B -c "import ast
+for n in ast.parse(open('tools/post_pilot_check.py').read()).body:
+    if isinstance(n, ast.Assign) and any(getattr(t, 'id', None) == 'CONTROLLER_PATHS' for t in n.targets):
+        print(' '.join(ast.literal_eval(n.value)))")                                  # must print nothing
+```
+
+### 9.7 Exact rehearsal commands (reproducible; Git Bash, then WSL)
+
+```bash
+S=<scratchpad>; git clone -q --no-checkout /c/dev/Rubiknetic $S/mr && cd $S/mr
+git remote set-url --push origin DISABLED                      # the clone can never push
+git checkout -q -b merge-rehearsal2 origin/main                # da155ab
+for b in g4-launcher-fix g4-postpilot-prep g4-pr2-report g4-freeze-prep g4-d45-inject g4-tour-gif g7-repro-guide; do
+  git merge -q --no-ff --no-edit origin/$b || break
+done
+# section-4 EXTRA_REST edit applied by a small script, committed in the clone only
+git merge-tree --write-tree HEAD origin/g6-offline-tools; git merge-tree --write-tree HEAD origin/g5-perception-kickoff
+# order check: same merges in the backlog order on another branch, compare `git rev-parse HEAD^{tree}`
+# tests: the rows of 9.3, PYTHONPATH=<guard dir>:src (the section-8 guard), one pytest process per row
+# frozen files: ast over experiments/**/run.py *FROZEN_PATHS, git diff --name-only 2276c24 HEAD, sim_import_graph.audit()
+rm -rf $S/mr                                                    # deleted after the rehearsal
+```
