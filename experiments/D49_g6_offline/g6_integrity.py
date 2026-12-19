@@ -23,7 +23,7 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     duplicate trial keys; a config without the required values; the manifest's compile_summaries differing from the
     registered list's; the skipped-draw rule broken (``g6_draws.skipped_draw_problems`` re-run at verdict time on the
     manifest, re-hashing every compile summary and evidence spec: review R4); (scored) failure_reason_map not all "OTHER" or
-    workers != 1 (as G4 P-187 #8 a, #15 a);
+    workers != 1 (as G4 P-187 #8 a, #15 a); (scored) a hold not following its seed's parity (review R7);
   code, frozen paths, artifacts:
     the manifest's frozen-path list differing from run.py's FROZEN_PATHS; a frozen path differing between the
     manifest commit and HEAD, or uncommitted; git not readable (fails closed); the D49 code (CODE_FILES) differing from
@@ -98,6 +98,7 @@ H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve")
 H3_DISCONTINUITY_RULE = "invalid_run"  # G-28 open: a record cannot tell a hidden state edit from an unobserved
 #                                        physical slip, so a cube-state discontinuity voids the run by default
 STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6 adopts it)
+HOLD_BY_SEED_PARITY = ("c1", "straddle")      # g6_runner.HOLD_BY_SEED_PARITY (draft §3.2; review R7)
 BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt handed to a worker (review R2)
 
 
@@ -147,6 +148,13 @@ def state_discontinuities(rec: dict) -> list[str]:
     if fin is not None and fin != SOLVED.apply_all(moves):
         out.append("cube-state discontinuity at the end: final_observed_state != state from the observed moves")
     return out
+
+
+def hold_parity_problems(trials: list[dict]) -> list[str]:
+    """R7 (scored runs): each trial's hold follows its seed's parity."""
+    return [f"trial {t.get('exp')}/{t.get('tid')}: hold {t.get('hold')} != {HOLD_BY_SEED_PARITY[t['seed'] % 2]} "
+            "(seed parity, R7)" for t in trials if isinstance(t.get("seed"), int)
+            and t.get("hold") != HOLD_BY_SEED_PARITY[t["seed"] % 2]]
 
 
 def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[str]:
@@ -257,6 +265,8 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     fm = cfg.get("failure_reason_map")
     if mode == "scored" and isinstance(fm, dict) and any(v != RUNNER_FAILURE_REASON for v in fm.values()):
         probs.append(f"manifest config failure_reason_map {fm} is not all {RUNNER_FAILURE_REASON!r}")
+    if mode == "scored":
+        probs += hold_parity_problems(manifest["trials"])
     if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
         probs.append(f"manifest config workers {cfg.get('workers')!r} != {SCORED_WORKERS} (scored)")
     # ---- code, frozen paths, artifacts

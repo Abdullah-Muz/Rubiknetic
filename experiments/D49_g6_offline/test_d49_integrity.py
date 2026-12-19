@@ -343,3 +343,23 @@ def test_registered_skipped_draws_must_match_the_manifest(run):
     reg = json.loads(json.dumps(run[1]))
     reg["compile_summaries"] = []
     assert_invalid(check(run, registered=reg), "manifest compile_summaries differs")
+
+
+# ------------------------------------------------------------------------------------ review R7, R9, R10 (item 2)
+def test_hold_parity_is_a_scored_integrity_cause():
+    trials = [{"exp": "e", "tid": "a", "seed": 34000, "hold": "straddle"}, {"exp": "e", "tid": "b", "seed": 34001,
+                                                                            "hold": "straddle"}]
+    assert GI.hold_parity_problems(trials) == ["trial e/a: hold straddle != c1 (seed parity, R7)"]
+
+
+def test_verdict_runs_kept_in_exclusive_create_mode(run):
+    a = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git, keep=True)
+    b = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git, keep=True)
+    kept = sorted((run[2].parent / "verdict_runs").iterdir())
+    assert len(kept) == 4 and a["kept"] != b["kept"]
+
+
+def test_verdict_is_never_final_while_items_are_unresolved(run):
+    v = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git)
+    assert v["final"] is False and any("R10" in u for u in v["unresolved"]) and any("G6_FROZEN" in u
+                                                                                 for u in v["unresolved"])

@@ -15,7 +15,10 @@ versions. G4 criteria are reused READ-ONLY by import (``d49_readonly.criteria()`
                   the physical expectation inverse(X); colour-solved by the cubie check AND the geometric sticker
                   check), residual-end;
               5.1 hidden-reset (this module): one t0, monotonic stage / phase / A7d times, magnet step counters.
-  PASS = no failure. Every started solve is counted (a void start fails, G4 P-183 D5 (a)).
+  PASS = no failure, including recolouring status COLOUR_SOLVED (cubie, facelet and geometric paths agree it is
+  colour-solved; review R6). A PATHS_DISAGREE status fails the solve here and makes the run INVALID
+  (g6_integrity.PATHS_DISAGREE_RULE, decision G-26). Every started solve is counted (a void start fails, G4 P-183
+  D5 (a); a begun trial without a record, decision G-27: aggregate).
 
 Per-op exposure and failure attribution (D48 §3): each executed op (t0, A->B = b_receive, B->A = a_receive, carry,
 turn) is attributed the failures of its own phases, turn checks, retries, A7d decisions, handoff pose (D8) and the
@@ -253,7 +256,7 @@ def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
             out.append(_f("5.4 scramble", f"draw {sc.get('draw')} / {g.get('draw_seed')} != rule value {draw}"))
         elif PIPE.make_scramble(rule, draw)["cubie"] != sc["cubie"]:
             out.append(_f("5.4 scramble", f"scramble != state recomputed from draw {draw} ({rule.kind})"))
-    except (KeyError, TypeError, ValueError) as e:
+    except (KeyError, TypeError, ValueError, RuntimeError) as e:          # RuntimeError: solver time-out (R28)
         out.append(_f("5.4 scramble", f"draw rule not recomputable: {e}"))
     if trial is not None:
         if (trial.get("scramble") or {}).get("cubie") != sc.get("cubie") or trial.get("draw_seed") != g.get(
@@ -350,6 +353,9 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
     if not void and colour is not None and colour.get("status") == "PATHS_DISAGREE":
         failures.append(_f("5.4 final-state", "recolouring: colour-solved paths disagree (oracle-model "
                                               f"inconsistency): {colour.get('colour_solved_paths')}"))
+    elif not void and colour is not None and colour.get("status") != "COLOUR_SOLVED":
+        failures.append(_f("5.4 final-state", f"recolouring status {colour.get('status')}: a PASS needs "
+                                              "COLOUR_SOLVED by all three paths (review R6)"))
     po = op_failures(rec) if not void or rec.get("phases") else {"ops": [], "unattributed_phases": []}
     first = next((o for o in po["ops"] if o["failures"]), None)
     return {"tid": rec.get("trial_id"), "pass": not failures, "failures": failures,

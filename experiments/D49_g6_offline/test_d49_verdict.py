@@ -176,3 +176,24 @@ def test_trial_list_cross_check(adapted):
     assert V.evaluate_solve(a, trial)["pass"]
     trial2 = dict(trial, solution="U")
     assert "5.4 sequence" in _ids(V.evaluate_solve(a, trial2))
+
+
+# ------------------------------------------------------------------------------------ review R6, R28 (item 2)
+def test_pass_needs_colour_solved_by_all_three_paths(adapted, monkeypatch):
+    """R6: a solve whose recolouring status is not COLOUR_SOLVED (e.g. NOT_CHECKABLE after an exception in one path)
+    cannot pass, even if the cubie and geometric checks of g6_tour pass."""
+    rec = adapted["s28145"]
+    assert V.evaluate_solve(rec)["pass"] is True
+    monkeypatch.setattr(V, "colour_block", lambda r, trial=None: {"status": "NOT_CHECKABLE", "colour_solved": False,
+                                                                  "notes": ["facelet path raised"]})
+    r = V.evaluate_solve(rec)
+    assert r["pass"] is False and any("COLOUR_SOLVED" in f and "R6" in f for f in r["failures"]), r["failures"]
+
+
+def test_draw_rule_timeout_fails_the_solve_instead_of_crashing(adapted, monkeypatch):
+    """R28: a solver time-out while re-deriving the scramble is a solve failure, not a verdict crash."""
+    def boom(rule, draw):
+        raise RuntimeError("could not derive a move sequence")
+    monkeypatch.setattr(V.PIPE, "make_scramble", boom)
+    r = V.evaluate_solve(adapted["s28145"])
+    assert r["pass"] is False and any("draw rule not recomputable" in f for f in r["failures"])

@@ -84,7 +84,8 @@ def test_fixture_trials_validate_with_replan(dev_fixture):
     doc2, info = X.load_g6_trials(doc, base=d, planner=planner, replan=True)
     assert set(info["blocks"]) == {t["tid"] for t in doc["trials"]}
     assert all(e["ops"] > 0 for e in info["estimates"].values())
-    assert len(info["warnings"]) == 6                         # D10 draws are in a known-used range: smoke warns
+    w = info["warnings"]                                       # smoke warns: D10 draws are in a known-used range,
+    assert len(w) == 12 and sum("seed parity, R7" in x for x in w) == 6   # and D10 holds are odd c1 / even straddle
 
 
 # --------------------------------------------------------------------------------- end to end with kill + resume

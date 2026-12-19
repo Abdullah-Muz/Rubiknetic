@@ -350,3 +350,14 @@ def test_run_compile_loop_and_summary(tmp_path, r2, r2_results):
         assert G.plan_file(tmp_path / "k", sd).read_bytes() == r2[sd][0].read_bytes()
     with pytest.raises(FileExistsError):
         G.run_compile(tasks[:0], 1, out, [], None, pool_factory=_SeqPool)
+
+
+def test_s1_reading_strict_default():
+    """R15 / decision G-25 (open): strict default S1_PASS_RULE = "all": S1 reads PASS only if every plan compiled
+    and passed the G6 gate; anything else is RCA."""
+    ok = {"meta": {"n": 10}, "compiled_ok": 10, "g6_gates_failed": []}
+    assert G.S1_PASS_RULE == "all"
+    assert G.s1_reading(ok)["result"] == "PASS"
+    assert G.s1_reading({**ok, "compiled_ok": 9})["result"] == "RCA"
+    assert G.s1_reading({**ok, "g6_gates_failed": ["938003"]})["result"] == "RCA"
+    assert G.s1_reading({**ok, "meta": {"n": 0}, "compiled_ok": 0})["result"] == "RCA"

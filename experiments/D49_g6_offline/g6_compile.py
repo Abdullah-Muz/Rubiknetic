@@ -88,6 +88,10 @@ CPU_S_PER_OP = (24.2, 32.2)            # D48 §1.1: CPU-s per compiled op, one p
 COMPILE_RSS_GB = 0.66                  # pilot_r2 README: a gated compile uses about 659 MB per process (D39, D42)
 G4_JOB_MARKERS = ("seq_tour.py", "E9_scored_g4/run.py", "compile_batch.py", "run_pilot.sh", "g6_compile.py")
 COMPILED_SCHEMA = "d49-g6-compiled-v1"
+# Decision G-25 (open; review R15): the S1 pass / RCA line for the stage-S specs. STRICT DEFAULT "all": S1 reads PASS
+# only if every plan compiled and passed the G6 gate; anything else is RCA (option b, >= 8/10, is not implemented).
+S1_PASS_RULES = ("all",)
+S1_PASS_RULE = "all"
 
 _CB: dict[str, types.ModuleType] = {}
 
@@ -271,6 +275,19 @@ def gate_compiled(plan: dict, expected_moves: str, qA0=None) -> dict:
     return {**res, "gates_failed": fails}
 
 
+def s1_reading(summary: dict) -> dict:
+    """The S1 reading of a compile summary under S1_PASS_RULE (G-25 open; strict default "all")."""
+    if S1_PASS_RULE not in S1_PASS_RULES:
+        raise ValueError(f"S1_PASS_RULE {S1_PASS_RULE!r} not in {S1_PASS_RULES}")
+    n = (summary.get("meta") or {}).get("n", 0)
+    ok = summary.get("compiled_ok", 0)
+    gates = list(summary.get("g6_gates_failed") or [])
+    passed = n > 0 and ok == n and not gates
+    return {"rule": S1_PASS_RULE, "plans": n, "compiled_ok": ok, "g6_gates_failed": gates,
+            "result": "PASS" if passed else "RCA",
+            "note": "decision G-25 open; strict default: every plan must compile and pass the G6 gate, else RCA"}
+
+
 # -------------------------------------------------------------------------------------------------------- estimate
 def estimate(n_ops_per_plan: list[int], workers: int) -> dict:
     """CPU and wall estimate (INFERENCE; D48 §1.1 linear model, 24.2-32.2 CPU-s per compiled op, one plan per
@@ -450,6 +467,7 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
                    (r["fail"]["kind"], r["fail"].get("why")) for r in fails).most_common()},
                "records": recs, "g6_gates": gates,
                "g6_gates_failed": sorted(s for s, g in gates.items() if g["gates_failed"])}
+    summary["s1_reading"] = s1_reading(summary)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "x", encoding="utf-8") as fh:
         fh.write(json.dumps(summary, indent=1, default=float))

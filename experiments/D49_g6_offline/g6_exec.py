@@ -99,7 +99,9 @@ RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
-RUN_STOP_REASONS = ("compute_cap", "abandoned")       # stated by the operator (verdict --run-stopped), as G4 P-192
+RUN_STOP_REASONS = ("compute_cap", "abandoned")
+UNRESOLVED = ("G6 reproducibility re-run (draft §7.6) has no code (review R10, decision G-24): no G6 verdict is "
+              "final",)       # stated by the operator (verdict --run-stopped), as G4 P-192
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
 
@@ -542,7 +544,8 @@ def base_of(info: dict) -> Path:
 
 # --------------------------------------------------------------------------------------------- verdict (read-only)
 def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | None = None, git=None,
-                check_code: bool = True, check_artifacts: bool = True, run_stopped: str | None = None) -> dict:
+                check_code: bool = True, check_artifacts: bool = True, run_stopped: str | None = None,
+                keep: bool = False) -> dict:
     """C5 over a run folder: the run-integrity step (``g6_integrity.check_reproduced``: INVALID / RERUN_REQUIRED /
     INCOMPLETE / None, review R1, R3, R8), then g6_verdict.evaluate_solve per present record (with its manifest trial)
     and the solve-level aggregate. ``trials``: the registered trials document (path or dict); without it the run is
@@ -581,11 +584,20 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None)
-    return {"label": "UNSCORED D49 verdict over a G6 runner folder", "integrity_status": res["status"],
-            "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
-            "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
-            "starts": n_starts,
-            "trials": per, "aggregate": agg}
+    unresolved = list(UNRESOLVED)
+    if not G6_FROZEN:
+        unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
+    v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
+         "integrity_status": res["status"],
+         "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
+         "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
+         "starts": n_starts,
+         "trials": per, "aggregate": agg}
+    if keep:                                          # review R9: every kept verdict run, exclusive create (G4 §7.4)
+        text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
+                + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
+        v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
+    return v
 
 
 # ------------------------------------------------------------------------------------------------------- CLI
@@ -683,9 +695,10 @@ def main(argv=None) -> int:
     v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
     v.add_argument("--base", type=Path, default=REPO, help="root of the trial file's relative paths (tests)")
     v.add_argument("--run-stopped", choices=RUN_STOP_REASONS, help="the run has stopped (compute cap / abandoned)")
+    v.add_argument("--keep", action="store_true", help="keep this run under verdict_runs/ (exclusive create; R9)")
     a = ap.parse_args(argv)
     if a.cmd == "verdict":
-        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped)
+        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, keep=a.keep)
         print(json.dumps(r, indent=1, default=str))
         st = r["aggregate"]["status"]
         return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

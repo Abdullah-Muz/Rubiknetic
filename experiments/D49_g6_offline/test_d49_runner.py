@@ -117,6 +117,23 @@ def test_dry_run_detects_problems(trials_dir, planner, tmp_path):
     assert has(r, "turn ops != solution") and has(r, "!= identity")
 
 
+def test_hold_follows_seed_parity(trials_dir, planner):
+    """R7: hold = seed parity (even c1, odd straddle; draft §3.2, as G4 P-187 #12 a): a problem in scored mode, a
+    warning in smoke mode."""
+    def swap(doc, d):
+        doc["trials"][0]["hold"], doc["trials"][1]["hold"] = doc["trials"][1]["hold"], doc["trials"][0]["hold"]
+
+    def scored_swap(doc, d):
+        swap(doc, d)
+        doc["mode"] = "scored"
+        for t in doc["trials"]:
+            t["scored"] = True
+    r = _bad(trials_dir, planner, scored_swap)
+    assert any("hold straddle != c1 (seed parity" in p for p in r["problems"]), r["problems"]
+    r = _bad(trials_dir, planner, swap)
+    assert not any("seed parity" in p for p in r["problems"]) and any("seed parity" in w for w in r["warnings"])
+
+
 def test_uncompiled_trial_is_noted(trials_dir, planner):
     r = _bad(trials_dir, planner, lambda doc, d: doc["trials"][0].update(plan=None, plan_sha256=None))
     assert r["ok"] and r["trials"][0]["plan"].startswith("not compiled")
