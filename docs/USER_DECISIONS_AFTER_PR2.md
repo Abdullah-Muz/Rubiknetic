@@ -35,6 +35,7 @@ Plain-language extract of `docs/DECISION_REGISTER_2026-12-19.md` (ids R-xx), upd
 | R-14 (O-8) | Smoke-tour details: hold c1, label D3F, timing, compile replacement rule | as listed in the register |
 | R-17 | Record the G4 tour GIF (development tour 28146, ~3 h) and publish only if the re-run passes | yes, after the smoke tours |
 | freeze | The freeze-time edits: recommended set in `docs/G4_FREEZE_EDITS_PROPOSAL.md` (independently checked: applies cleanly, one predicted test change) | adopt the recommended set |
+| P-202 (2) | **Clearer failure reasons** (`docs/G4_REASON_MAPPING_PROPOSAL.md`). Today every clean tour that stopped online reads "OTHER". With the change it names the cause (stand contact → ROBOT_COLLISION, A7d drop / carry loss → HANDOFF_FAILURE). Your condition holds on D10: no pass/fail changes. Apply the judge change and the second judge's matching change together at the freeze; G6 then updates 16 tests | adopt (parts A, B, C together) |
 
 ## Step 2b: if PR2 FAILS or is INCOMPLETE
 

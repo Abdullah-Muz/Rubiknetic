@@ -458,4 +458,9 @@ only) and verify_g4 agreed 6/6 on D10 and on the 14 committed fault-development 
 limits (no P4 per-sample carry-loss decision, no I1 witness decision, reported-only carry values) are printed in
 `<name>_rejudge.txt`; a P4 or I1 fire in PR2 would be judged by criteria.py alone on those points.
 If the reason mapping of `docs/G4_REASON_MAPPING_PROPOSAL.md` is applied to criteria.py at the freeze, verify_g4's
-reason rule must change with it (that document's companion diff), or the comparison reports a reason disagreement.
+reason rule must change with it (that document's part C), or the comparison reports a reason disagreement (`FACT`,
+clone, D10: 2 of 6 agree without part C, 6 of 6 with it). The PR2 re-judge itself is unaffected (both judges
+unpatched before the freeze). `INFERENCE`: until part B, criteria.py orders ids within a section by the record's
+list order and verify_g4 by the §5.x text order; a PR2 tour failing two ids of one section could therefore stop A3b
+with a "first failing criterion" DISAGREE and the same id set (a known difference, not a judging error; the user
+decides).

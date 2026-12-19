@@ -295,6 +295,7 @@ Pending user decisions (recommendation slots; the recommendations already writte
 | 18 | Privacy: Windows user-name redaction branch `privacy-username-redaction` (`d9c8e4b`, 17 tracked files, also edits `docs/DECISION_LOG.md`; local-only by U's choice): merge, keep local, or drop | `docs/PRIVACY_REDACTION_PLAN.md` on that branch | ______ | |
 | 19 | Paper venue and the repository/anonymity question (`paper-draft3`, local-only) | `docs/paper/REVIEW_DRAFT3.md` §3 on `paper-draft3` | ______ | |
 | 20 | PR2 DECISION_LOG row wording (A7) | P-193 (e) | ______ | |
+| 21 | P-202 (2) reason mapping at the freeze: stopped clean tours name their cause (RM-1 condition met on D10: no pass/fail change, OTHER → ROBOT_COLLISION / HANDOFF_FAILURE ×3); RM-2 within-section text order; RM-3 `verify_g4.py` companion in the same change; RM-4 note to G6 (16 `OTHER` pins) | `docs/G4_REASON_MAPPING_PROPOSAL.md` | adopt A+B+C together | |
 
 ### B2. If PR2 FAILS (P-199 (2): no third round; RCA; next step is U's scope decision)
 
@@ -332,3 +333,6 @@ seeds are development data for any later work (P-193 (b), `INFERENCE` for PR2).
 5. verify_g4's "frozen_paths (52) differ ... (82)" and "35 absent here (not hashed)" lines (A3b): report-only
    observations from the D10 records in a worktree (an older manifest; git-ignored inputs absent), not problems. For
    PR2 in the main tree neither is expected (A3b table); an artifact SHA-256 that differs is a real INVALID.
+6. An A3b DISAGREE on "first failing criterion" only, with the same pass/fail and criterion-id set: `INFERENCE`, the
+   known within-section order difference (criteria.py: record list order; verify_g4: §5.x text order;
+   `docs/G4_REASON_MAPPING_PROPOSAL.md` part B). It is still a STOP; the user decides, `post_pr2.sh` never resolves it.
