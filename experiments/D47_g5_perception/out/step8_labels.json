@@ -1,0 +1,97 @@
+{
+ "note": "TEST LABELS ONLY (simulator truth); never estimator input",
+ "states": [
+  {
+   "set": "N",
+   "index": 0,
+   "seed": 29805,
+   "scramble": "L D2 B2 F L2 R2 D F L' B' F' D F' D2 U2 F2 U' D B2 U'",
+   "extra_moves": "R D2 B' R'",
+   "orientation": "O3_Rx90",
+   "arm_B": "B_grasp_open",
+   "condition": "bright",
+   "truth_facelets": "DDUUUFRLBRRLLRBLDBBDUDFUUBDRLFRDRDLLBFDBLBRUFFFLRBUUFF",
+   "visual": {
+    "light_scale": [
+     1.6721244847630887,
+     1.6722064563795513
+    ],
+    "light_tint": [
+     1.013324782911123,
+     1.0212851131155884,
+     1.0617641810058633
+    ],
+    "headlight_scale": 1.2739047046054954
+   }
+  },
+  {
+   "set": "N",
+   "index": 1,
+   "seed": 29806,
+   "scramble": "D' F2 D2 L2 U2 B2 F' L2 R F' L2 R D B R' L D' R U R",
+   "extra_moves": "F2 L2 L2 R",
+   "orientation": "O2_Ry180",
+   "arm_B": "B_mid",
+   "condition": "bright",
+   "truth_facelets": "FFUFUUDFRURFDRFULBLRBRFBLLLBBFUDDLBRRDFRLBBLURUDLBDDUD",
+   "visual": {
+    "light_scale": [
+     1.4630900231167738,
+     1.6692415825119298
+    ],
+    "light_tint": [
+     1.0101726418820454,
+     1.0648835840162953,
+     1.073367619744321
+    ],
+    "headlight_scale": 1.5729866467662175
+   }
+  },
+  {
+   "set": "N",
+   "index": 2,
+   "seed": 29807,
+   "scramble": "L R U' B2 D U2 B2 D' U' R U B D L2 U' D' R D2 R2 F",
+   "extra_moves": "D D' U' U2",
+   "orientation": "O1_Ry90",
+   "arm_B": "B_away",
+   "condition": "bright",
+   "truth_facelets": "DBUBUUBFRFBRLRRFLLDLUFFDDDUFRLRDBBDBLRRLLULFRBDFUBUDFU",
+   "visual": {
+    "light_scale": [
+     1.5438454994251276,
+     1.3919880681057373
+    ],
+    "light_tint": [
+     1.0724152360692325,
+     0.9860629843332867,
+     0.9415389721560529
+    ],
+    "headlight_scale": 1.4052659623284098
+   }
+  },
+  {
+   "set": "N",
+   "index": 3,
+   "seed": 29803,
+   "scramble": "F' B' D2 L' B' L R B R2 D L' R2 D2 L2 B L2 B' F' R2 U",
+   "extra_moves": "B2 U' L' R'",
+   "orientation": "O0_nominal",
+   "arm_B": "B_grasp_open",
+   "condition": "light_shade",
+   "truth_facelets": "RLFFUDFLUBBRLRBRUDDDRBFULUDBRBDDBUFLDRLRLLLFUUFFRBDBUF",
+   "visual": {
+    "light_scale": [
+     0.8450382027679786,
+     1.3920348615135913
+    ],
+    "light_tint": [
+     1.052377391301875,
+     0.9786989558265697,
+     0.9596970838974269
+    ],
+    "headlight_scale": 0.7264157740014485
+   }
+  }
+ ]
+}

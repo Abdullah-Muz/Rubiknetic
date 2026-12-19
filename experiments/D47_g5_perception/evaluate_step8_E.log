@@ -1,0 +1,35 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+E paired_all AE_off_STEP7  id 1/4 unk 3 cw 0 fw 0 cov 0.750 satpair 2
+       N0_B_grasp_open_bright UNKNOWN too_many_unknown (14) [] {}
+       N1_B_mid_bright UNKNOWN too_many_unknown (12 free + 1 pair-restricted) [] {}
+       N2_B_away_bright UNKNOWN too_many_unknown (14 free + 1 pair-restricted) [] {}
+       N3_B_grasp_open_light_shade KNOWN completed_by_legality (5 unknown) [] {}
+E paired_all AE_on_STEP8   id 3/4 unk 1 cw 0 fw 0 cov 0.843 satpair 0
+       N0_B_grasp_open_bright KNOWN completed_by_legality (6 unknown) [] {}
+       N1_B_mid_bright KNOWN completed_by_legality (6 unknown) [] {}
+       N2_B_away_bright UNKNOWN too_many_unknown (9) [] {}
+       N3_B_grasp_open_light_shade KNOWN completed_by_legality (7 unknown) [] {}
+E paired_bright AE_off_STEP7  id 0/3 unk 3 cw 0 fw 0 cov 0.704 satpair 2
+       N0_B_grasp_open_bright UNKNOWN too_many_unknown (14) [] {}
+       N1_B_mid_bright UNKNOWN too_many_unknown (12 free + 1 pair-restricted) [] {}
+       N2_B_away_bright UNKNOWN too_many_unknown (14 free + 1 pair-restricted) [] {}
+E paired_bright AE_on_STEP8   id 2/3 unk 1 cw 0 fw 0 cov 0.846 satpair 0
+       N0_B_grasp_open_bright KNOWN completed_by_legality (6 unknown) [] {}
+       N1_B_mid_bright KNOWN completed_by_legality (6 unknown) [] {}
+       N2_B_away_bright UNKNOWN too_many_unknown (9) [] {}
+E paired_not_bright AE_off_STEP7  id 1/1 unk 0 cw 0 fw 0 cov 0.889 satpair 0
+       N3_B_grasp_open_light_shade KNOWN completed_by_legality (5 unknown) [] {}
+E paired_not_bright AE_on_STEP8   id 1/1 unk 0 cw 0 fw 0 cov 0.833 satpair 0
+       N3_B_grasp_open_light_shade KNOWN completed_by_legality (7 unknown) [] {}
+E exposure N0_B_grasp_open_bright {'rig_az60_': 0.3388, 'rig_az270': 0.7227, 'rig_az240': 0.3015, 'low_az30_': 0.8611} AE complete True
+E linearity N0_B_grasp_open_bright {'rig_az60_el-30': {'e': 0.3388, 'image_n_px': 98025, 'image_mean_abs_dn': 72.182, 'image_max_abs_dn': 165.0, 'sticker_n_px': 416, 'sticker_mean_abs_dn': 0.269, 'sticker_p99_abs_dn': 4.0, 'sticker_max_abs_dn': 15.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az270_el15': {'e': 0.7227, 'image_n_px': 267608, 'image_mean_abs_dn': 50.414, 'image_max_abs_dn': 69.0, 'sticker_n_px': 366, 'sticker_mean_abs_dn': 0.189, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 18.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az240_el-60': {'e': 0.3015, 'image_n_px': 31302, 'image_mean_abs_dn': 1.481, 'image_max_abs_dn': 106.0, 'sticker_n_px': 399, 'sticker_mean_abs_dn': 0.363, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 24.0, 'sticker_clipped_frac_exposed': 0.0}, 'low_az30_el15': {'e': 0.8611, 'image_n_px': 261271, 'image_mean_abs_dn': 23.349, 'image_max_abs_dn': 35.0, 'sticker_n_px': 611, 'sticker_mean_abs_dn': 0.193, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 9.0, 'sticker_clipped_frac_exposed': 0.0}}
+E exposure N1_B_mid_bright {'rig_az60_': 0.3388, 'rig_az270': 0.4278, 'rig_az240': 0.2532, 'low_az30_': 0.8122} AE complete True
+E linearity N1_B_mid_bright {'rig_az60_el-30': {'e': 0.3388, 'image_n_px': 96849, 'image_mean_abs_dn': 72.14, 'image_max_abs_dn': 165.0, 'sticker_n_px': 375, 'sticker_mean_abs_dn': 0.268, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 15.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az270_el15': {'e': 0.4278, 'image_n_px': 264243, 'image_mean_abs_dn': 108.966, 'image_max_abs_dn': 142.0, 'sticker_n_px': 329, 'sticker_mean_abs_dn': 0.363, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 48.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az240_el-60': {'e': 0.2532, 'image_n_px': 24313, 'image_mean_abs_dn': 1.397, 'image_max_abs_dn': 91.0, 'sticker_n_px': 269, 'sticker_mean_abs_dn': 0.289, 'sticker_p99_abs_dn': 5.0, 'sticker_max_abs_dn': 38.0, 'sticker_clipped_frac_exposed': 0.0}, 'low_az30_el15': {'e': 0.8122, 'image_n_px': 249293, 'image_mean_abs_dn': 32.713, 'image_max_abs_dn': 47.0, 'sticker_n_px': 603, 'sticker_mean_abs_dn': 0.323, 'sticker_p99_abs_dn': 3.0, 'sticker_max_abs_dn': 13.0, 'sticker_clipped_frac_exposed': 0.0}}
+E exposure N2_B_away_bright {'rig_az60_': 0.3808, 'rig_az270': 0.5402, 'rig_az240': 0.3015, 'low_az30_': 1.0} AE complete True
+E linearity N2_B_away_bright {'rig_az60_el-30': {'e': 0.3808, 'image_n_px': 116876, 'image_mean_abs_dn': 53.786, 'image_max_abs_dn': 154.0, 'sticker_n_px': 375, 'sticker_mean_abs_dn': 0.207, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 14.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az270_el15': {'e': 0.5402, 'image_n_px': 264366, 'image_mean_abs_dn': 87.966, 'image_max_abs_dn': 114.0, 'sticker_n_px': 342, 'sticker_mean_abs_dn': 0.248, 'sticker_p99_abs_dn': 4.75, 'sticker_max_abs_dn': 34.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az240_el-60': {'e': 0.3015, 'image_n_px': 26667, 'image_mean_abs_dn': 1.296, 'image_max_abs_dn': 102.0, 'sticker_n_px': 351, 'sticker_mean_abs_dn': 0.409, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 15.0, 'sticker_clipped_frac_exposed': 0.0}}
+E exposure N3_B_grasp_open_light_shade {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.4278, 'low_az30_': 1.0} AE complete True
+E linearity N3_B_grasp_open_light_shade {'rig_az60_el-30': {'e': 0.4808, 'image_n_px': 151410, 'image_mean_abs_dn': 36.602, 'image_max_abs_dn': 129.0, 'sticker_n_px': 500, 'sticker_mean_abs_dn': 0.167, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 1.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az270_el15': {'e': 0.7227, 'image_n_px': 270493, 'image_mean_abs_dn': 49.836, 'image_max_abs_dn': 69.0, 'sticker_n_px': 429, 'sticker_mean_abs_dn': 0.244, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 16.0, 'sticker_clipped_frac_exposed': 0.0}, 'rig_az240_el-60': {'e': 0.4278, 'image_n_px': 93776, 'image_mean_abs_dn': 0.526, 'image_max_abs_dn': 80.0, 'sticker_n_px': 399, 'sticker_mean_abs_dn': 0.413, 'sticker_p99_abs_dn': 1.0, 'sticker_max_abs_dn': 43.0, 'sticker_clipped_frac_exposed': 0.0}}
+E exposure recomputed equal: True

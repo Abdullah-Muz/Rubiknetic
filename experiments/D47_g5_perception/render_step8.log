@@ -1,0 +1,26 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+N 0 29805 R D2 B' R' O3_Rx90 B_grasp_open bright {'rig_az60_': 0.3388, 'rig_az270': 0.7227, 'rig_az240': 0.3015, 'low_az30_': 0.8611} complete renders 8
+N 1 29806 F2 L2 L2 R O2_Ry180 B_mid bright {'rig_az60_': 0.3388, 'rig_az270': 0.4278, 'rig_az240': 0.2532, 'low_az30_': 0.8122} complete renders 16
+N 2 29807 D D' U' U2 O1_Ry90 B_away bright {'rig_az60_': 0.3808, 'rig_az270': 0.5402, 'rig_az240': 0.3015, 'low_az30_': 1.0} complete renders 23
+N 3 29803 B2 U' L' R' O0_nominal B_grasp_open light_shade {'rig_az60_': 0.4808, 'rig_az270': 0.7227, 'rig_az240': 0.4278, 'low_az30_': 1.0} complete renders 30
+{
+ "status": "UNSCORED development renders (D47 step 8)",
+ "n_renders": 30,
+ "image_size": [
+  640,
+  480
+ ],
+ "mujoco_version": "4.0.1",
+ "renderer": "mujoco.Renderer offscreen, MUJOCO_GL=egl",
+ "LP_NUM_THREADS": "1",
+ "mem_available_gb_at_start": 9.88,
+ "material_emission_max": 0.0,
+ "render_s_median": 1.0823225380008807,
+ "render_s_max": 1.4431931599974632,
+ "rss_mb_max": 858.32421875,
+ "wall_s": 38.48361053899862,
+ "images_sha256_all": "c6c036ba4c146fa7757b30d09a69c553acd5e93e4e283b539c608449ff7a0aeb"
+}

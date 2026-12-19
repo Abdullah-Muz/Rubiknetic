@@ -140,8 +140,18 @@ def linearity(c):
         a, b = c["met"][n].astype(float), c["exp"][n].astype(float)
         unclipped = a.max(-1) < 250
         d = np.abs(b - np.rint(a * e))[unclipped]
-        out[n] = {"e": e, "n_px": int(unclipped.sum()), "max_abs_dn": float(d.max()), "mean_abs_dn": round(float(
-            d.mean()), 3), "p999_abs_dn": float(np.percentile(d, 99.9))}
+        # sticker region only (lit surfaces; the whole image includes the unlit skybox, which the exposure emulation
+        # does not scale; region check added after the first E run, a diagnostic only)
+        uv, _ = X.metering_points(c["cams"][n], c["design"], c["R"], c["t"], AE8)
+        ra, rb = a[uv[..., 1], uv[..., 0]].reshape(-1, 3), b[uv[..., 1], uv[..., 0]].reshape(-1, 3)
+        ok = ra.max(-1) < 250
+        dr = np.abs(rb - np.rint(ra * e))[ok]
+        out[n] = {"e": e, "image_n_px": int(unclipped.sum()), "image_mean_abs_dn": round(float(d.mean()), 3),
+                  "image_max_abs_dn": float(d.max()), "sticker_n_px": int(ok.sum()),
+                  "sticker_mean_abs_dn": round(float(dr.mean()), 3) if ok.any() else None,
+                  "sticker_p99_abs_dn": float(np.percentile(dr, 99)) if ok.any() else None,
+                  "sticker_max_abs_dn": float(dr.max()) if ok.any() else None,
+                  "sticker_clipped_frac_exposed": round(float((rb.max(-1) >= 250).mean()), 4)}
     return out
 
 
