@@ -292,11 +292,88 @@ general (`INFERENCE`, `:379-380`).
 > **PLACEHOLDER.** From `docs/THIRD_PARTY_LICENSES.md` and `docs/RELEASE_READINESS_2026-12-18.md` §1 (inventory and
 > history audit) once the open release decisions are taken (`docs/G7_PLAN_DRAFT.md:49`, `:157-159`). "Rubik's Cube"
 > is a trademark; the README disclaimer applies.
+> Re-verified audit with gaps L1-L9 and proposed `NOTICE`/README text: `docs/G7_LICENCE_AUDIT.md` (2026-12-19).
 
 ## 10. Related work and claim audit
-> **PLACEHOLDER.** Phase 7 task 7; source `docs/research/PAPER_NOVELTY_SEARCH_2026-12-18.md`
-> (`docs/G7_PLAN_DRAFT.md:139`). The G1/G2 related-work text is in `docs/writeup/G1_G2_DRAFT.md:68-118`; the claim
-> audit for G4+ has not been done (`docs/G7_PLAN_DRAFT.md:50`).
+
+> **Sources and limits.** Every source below is recorded in one of three notes, and no other source is used:
+> - `docs/research/PAPER_NOVELTY_SEARCH_2026-12-18.md` (IDs `S…`; accessed 2026-12-18);
+> - `docs/research/G4_BIMANUAL_REGRASP_LITERATURE_2026-11-28.md` (IDs `G4-…`; accessed 2026-11-28);
+> - `docs/research/G5_CUBE_STATE_VISION_LITERATURE_2026-11-28.md` (rows `G5#…`; accessed 2026-11-28).
+>
+> The level each note records is shown as FULL, ABS (abstract only) or META (bibliographic only). A statement
+> about a source is `FACT` only at that level. **Nothing was re-read for this section.** None of the searches
+> queried Google Scholar or IEEE Xplore, and none was systematic (novelty search §"Scope limits"). Every "not found"
+> below is therefore an `INFERENCE` from those searches, not proof of absence.
+
+### 10.1 Related work
+
+**Simulated, contact-driven cubes.** Contact-driven simulated cubes are not new.
+- OpenAI's MuJoCo cube has 26 convex cubelets, with each centre on a hinge, and relies "on the cubelet shapes,
+  contact forces and friction" (S1, FULL). Its environments are public in robogym (S2, FULL).
+- The MuJoCo MPC `rubik` task deletes the face motors so that a simulated Shadow Hand turns faces by contact. Its
+  cost uses face joint angles, and its scrambles are written into `qpos` (S14, FULL).
+- On 2026-11-30 the 3×3×3 model shipped with MuJoCo gained calibrated inertia, 1,054 contact pairs including detent
+  pairs, and stated torques of ~0.17 N·m breakaway and ~0.10 N·m kinetic. It keeps centre hinges and six face motors,
+  and the source of its calibration is not stated (S13, FULL; the earlier model is S12/G4-22).
+- Amiet et al. model a giant cube with two passive revolute joints and measured friction, and train a quadruped to
+  turn it (S5, FULL).
+- A concurrent MuJoCo 2×2×2 holds all cubies on ball joints and lets contact restrict their motion (S11, FULL, README).
+- Lin et al. learn two-handed lid twisting on a revolute joint with an artificial brake (S24, FULL).
+
+**Robot cube manipulation with parallel grippers and two arms.**
+- Yang, Lancaster and Smith's PR2 is the closest system and uses the same grasp split as this project: one
+  parallel-jaw gripper holds two layers while the other turns the third (G4-01, G4-02, FULL).
+  - On hardware it solved 8/10 scrambles with pre-touch sensing and 0/10 without.
+  - All of its failures occurred at a regrasp (G4-02, FULL).
+  - The authors later proposed the cube as a benchmark (G4-03, FULL).
+- The Warsaw IRp-6 pair used position-force control while the kinematic chain was closed (G4-04, FULL).
+- Fan and Yuan run a single Franka arm in CoppeliaSim and on hardware, with LLM-generated per-move scripts. They
+  report 79 % end-to-end success, and their paper does not describe the cube's simulated physics (S7, FULL).
+- Dexterous-hand solvers are a different embodiment: OpenAI on hardware (S1), Li et al. in simulation (G4-20, FULL; S3) and
+  FINGR on hardware (S6, FULL).
+
+**Regrasp and handover.**
+- Dual-arm regrasp planners search graphs of collision-free grasps and check the two grippers against each other at
+  the handover pose. They are kinematic and do not model contact during the handoff (G4-10, G4-12, FULL).
+- Costanzo et al. control the force transfer of a parallel-gripper handover under torsional load, with slip-triggered
+  regrasp. This is one demonstration with no success rate (G4-16, FULL).
+- Nagahama et al. reduce object pose uncertainty by bimanual regrasps between flat pads (G4-18, FULL).
+
+**Camera-derived cube state** (for G5).
+- Classical pipelines normalise colour, average each facelet and classify it. Cube legality constraints are the main
+  defence against errors (G5#3, G5#4, full text; G5#10, code).
+- OpenAI tracked pose and face angles but not sticker colours. Its full-scramble success fell from 20 % to 0 % when
+  face angles came from vision instead of an instrumented cube (G5#1, full text).
+- Amiet et al. read full colour state from partial RGB-D views, of a cube at rest (G5#2, full text).
+
+**Simulation credibility and evaluation practice.**
+- Simulators favour plausibility over accuracy, and validating them is a stated open problem (S25, FULL). Contact
+  relaxations can widen the reality gap (S27, ABS), and validation against real data is partial (S26, ABS).
+- Contact artefacts can fail simulated benchmarks silently and be found by per-step auditing (S28, ABS).
+- Recommended practice in robot learning includes defining success criteria in advance, blind comparison and
+  statistical reporting (S34, FULL; S35, ABS).
+- Pre-registration has been piloted in machine learning (S36, META). One review found it in 3.38 % of 296
+  child-robot interaction papers (S37, FULL).
+- LLM reviewers have low recall on real errors (S45, ABS), and a code-reading reviewer reports higher agreement with
+  humans (S43, ABS).
+- Method references for G3: residual RL (S47, S48, ABS), asymmetric actor-critic (S49, ABS) and SAC (S50, META).
+
+### 10.2 Claim audit (`INFERENCE` from the sources above; `PROPOSAL` for wording)
+
+| Gate | Claim this report may make | Closest prior work | Status |
+|---|---|---|---|
+| G1 | A contact-driven cube model whose regime of validity was set by a pre-registered battery, including the configurations where it fails; detents come from a modelled passive magnet force law | S1, S2, S13, S14, S5, S11 | **Survives, narrowed.** Do not claim a contact-driven simulated cube is new. The distinguishing points are the validation evidence and the magnet detents (S13 uses contact cams; S1 and S11 have no detents). **Correction needed:** the novelty search's sharpest proposed distinction, that no hinge defines a layer axis (§1.3), does not hold for the code. `src/rubiknetic/cube_physics/m1_model.py:189` puts each centre cubie on a hinge about its face normal, as OpenAI does (S1). `docs/paper/main.tex:121-122` already says so. §2.1 above, copied from `docs/writeup/G1_G2_DRAFT.md:124` ("each on a ball joint"), should be corrected the same way. |
+| G2 | In simulation, two parallel-jaw arms turn a layer of a fully contact-driven cube, with controllers that never read cube state, and with a pre-registered reliability bound | G4-01 to G4-03 (hardware, same grasp split); S14 (simulation, contact, but the cost reads face angles); S7 (simulation, one arm) | **Survives, narrowed** to simulation and to the reliability evidence. Use the wording proposed in novelty search §1.2 claim 2. Do not write "first two-arm cube turn" or "first contact-driven robot turn in simulation". |
+| G3 | A narrow, task-specific negative result: residual SAC did not beat the classical controller | S47, S48 (S48 reports improvement in MuJoCo tasks) | **Survives as a narrow negative.** Cite the methods. |
+| G4 | (pending the scored run) Multi-move tours with handoffs between two parallel grippers on a contact-driven cube | G4-01 to G4-03 (hardware); G4-10, G4-12 (kinematic planners); S15 (bimanual humanoid cube in Isaac Lab, student page, mechanics not described) | **Open.** The G4 note (§1 item 7) found no simulation of contact-driven turns plus parallel-gripper handoffs (2026-11-28). The later novelty search adds S15 and S7, neither with a contact-driven cube and parallel jaws. Re-search before any G4 claim. |
+| G5 | (pending) State from fixed cameras with grippers occluding the cube during manipulation | G5#1, G5#2, G5#3 | **Open.** G5 note §1: no published system covers that combination. Each source covers part of it. |
+| G6 | (pending) Integrated solves | S1, G4-02, S5 (hardware); S7 (simulation and hardware, 79 %) | **Open.** Simulated full solves exist (S7), so any G6 claim must rest on the contact-driven cube, the parallel-jaw embodiment and pre-registered numbers. |
+
+Before publication, still to do:
+- the novelty search's text changes (its §1.4);
+- a re-run of its queries (§5 of that note) after G4-G6;
+- a full re-read of every ABS/META source that is cited for content.
 
 ---
 
@@ -308,7 +385,8 @@ general (`INFERENCE`, `:379-380`).
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | G6 pre-registration, scored solves, report |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
-| 8 (verifiers), 9, 10 | decisions G7-4, G7-5, the release decisions D1-D9, the claim audit |
+| 8 (verifiers), 9 | decisions G7-4, G7-5, the release decisions D1-D9 (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
+| 10.2 (G4-G6 rows) | G4-G6 results and a re-run of the novelty-search queries |
 
 Not done here: no fact-check of this draft; no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`,
 `docs/DECISION_LOG.md` or the specification; no simulation.
