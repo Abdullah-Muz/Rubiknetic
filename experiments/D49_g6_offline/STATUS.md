@@ -21,7 +21,8 @@ the one approved under P-202 (2) for the G4 freeze (`docs/G4_REASON_MAPPING_PROP
 de3e15f): `g4_reason_mode.py` detects the mapping in use (markers and probes must agree) and holds explicit expected
 values for each; the affected tests use them; `test_d49_g4_reason_mapping.py` applies the proposal's criteria.py diff
 to a temporary copy and runs the affected checks under both; `g4_reason_mapping_copy_check.sh` runs the whole suite in
-a patched copy of HEAD (README §26.1). Three P-202 clarifications written for the user (brief §8.1, sheet), no code
+a patched copy of HEAD: 422 passed, 3 skipped at `2c533b3`, mapping `p202_2` detected
+(`results/g4_reason_mapping_copy_check_2026-12-19.txt`; README §26.1). Three P-202 clarifications written for the user (brief §8.1, sheet), no code
 change: P202-Q1 G-29 scope, P202-Q2 an unrecoverable re-run operator error, P202-Q3 G-26 "b + c" (README §26.2).
 
 ## What exists and how it is tested

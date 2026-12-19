@@ -1095,7 +1095,9 @@ How it is solved (`FACT`, tested):
   stop-rule, part-B order, dry-verdict and citation checks under both mappings. After the G4 freeze (criteria in use
   already MAPPED) the same tests run on the file in use.
 - `g4_reason_mapping_copy_check.sh WORKDIR`: the whole D49 suite in a `git archive HEAD` copy with A + B applied (one
-  Python process). Run once in this session; result in `STATUS.md`.
+  Python process). `FACT`, run at HEAD `2c533b3` (transcript `results/g4_reason_mapping_copy_check_2026-12-19.txt`):
+  mapping detected in the copy `p202_2`; **422 passed, 3 skipped** (the opt-in slow test; the part-A-alone test,
+  which needs a PRE base; the C13 test that needs branch `g4-launcher-fix`, not in a copy without git data).
 
 What else G6 reports is identical under both mappings (`FACT`, both probes and the tests): pass / fail, G6 primary
 reason, rule, sub-label, op, `also`, first failed op, k/N, colour-solved.

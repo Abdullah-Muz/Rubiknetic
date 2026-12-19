@@ -1,0 +1,16 @@
+Mem:              14           5           4           0           4           8
+worktree /mnt/c/dev/Rubiknetic_wt_g6_offline_tools HEAD 2c533b35a0f8337d6d66b92670887a6d2002d5e5
+copy     /tmp/g6_p202_2_cc_1224295
+criteria.py before: b0b8afd835f123f98ba087d71797c0e60994bb56b6ccc1ce578091c50e32daf9
+criteria.py after:  df3416e94db769290dd6354154382f236fde9b23ca533f3f853d05b726048cfd  (parts A + B applied in the copy)
+mapping detected in the copy: p202_2
+pytest experiments/D49_g6_offline -rs
+.......................s................................................ [ 16%]
+............................................s........................... [ 33%]
+......s................................................................. [ 67%]
+=========================== short test summary info ============================
+SKIPPED [1] experiments/D49_g6_offline/test_d49_c13_probe.py:301: branch g4-launcher-fix commit a9b09ef not reachable from here
+SKIPPED [1] experiments/D49_g6_offline/test_d49_g4_reason_mapping.py:81: criteria.py in use already implements the mapping (no PRE base to apply part A alone to)
+SKIPPED [1] experiments/D49_g6_offline/test_d49_pipeline.py:178: opt-in: RUBIKNETIC_SLOW=1 (about 1-2 min)
+422 passed, 3 skipped in 217.55s (0:03:37)
+exit 0
