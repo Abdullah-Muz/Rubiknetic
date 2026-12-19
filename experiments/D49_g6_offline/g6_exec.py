@@ -354,7 +354,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
             tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None,
-            stage_s_verdict: dict | None = None, reattempt: dict | None = None) -> int:
+            stage_s_verdict: dict | None = None, reattempt: dict | None = None, r10_log: bool = False) -> int:
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
     Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
@@ -364,7 +364,12 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     verdict of its stage S showing at least one pass (``futility_problems``); otherwise the start is refused.
     P-204 (4)(b): ``reattempt`` = the R10 re-attempt line already declared by ``g6_rerun.run_reattempt``; the first start
     then uses its attempt id instead of declaring a new attempt (refused unless it is in the registry, for this folder
-    and list, as attempt 2 of 2). Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
+    and list, as attempt 2 of 2).
+    Review F2: STARTS line 1 carries the declaration's registry anchor (``g6_integrity.registry_anchor``).
+    Review F1: ``r10_log`` (set by g6_rerun for every R10 re-run) marks the declared attempt ``r10_log: true``; for
+    such an attempt every start logs R10_BEGUN (before BEGUN.txt) and R10_RECORD lines in the attempt registry and an
+    R10_SEAL line (every file of the folder) when the start ends, by return or by exception (a hard kill leaves none).
+    Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
     out = Path(out)
     job = job or run_job
     cfg = doc["config"]
@@ -386,6 +391,10 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     if probs:
         raise Refusal("refusing start: " + "; ".join(probs))
     body = manifest_body(doc, info, commit, env, arts, code)
+    adm = futility_admission(doc, stage_s_verdict)                 # review F3: what admitted stage R, re-checked later
+    if adm is not None:
+        body["g29_admission"] = adm
+    reg_path = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base_of(info))
     man = out / R4.MANIFEST
     stopped: list[dict] = []
     first = not man.exists()
@@ -417,9 +426,8 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if comp[0] / 3600.0 + est[nt["tid"]]["wall_h"]["busy"] > cap_h:
             raise Refusal("refusing start: " + compute_line(comp[0], comp[1], cap_h, {
                 "tid": nt["tid"], "wall_h": est[nt["tid"]]["wall_h"]["busy"]}) + " -> above the cap (STOP-AND-REPORT)")
-    attempt_id = None
+    attempt_id, anchor, log_events = None, None, False
     if first:
-        reg_path = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base_of(info))
         reg_sha = GI.registered_list_sha256(doc)
         rprobs: list[str] = []
         lines = GI.read_registry(reg_path, rprobs)
@@ -429,8 +437,11 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
         if rprobs:
             raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))
-        att = reattempt if reattempt is not None else GI.declare_attempt(reg_path, reg_sha, doc["mode"], out, R4._now())
+        att = reattempt if reattempt is not None else GI.declare_attempt(
+            reg_path, reg_sha, doc["mode"], out, R4._now(), extra={"r10_log": True} if r10_log else None)
         attempt_id = att["attempt_id"]
+        anchor = GI.registry_anchor(reg_path, attempt_id)            # review F2
+        log_events = bool(att.get("r10_log"))                        # review F1
         others = [x for x in lines if x.get("registered_list_sha256") == reg_sha and x is not att and x != att]
         log(f"ATTEMPT {att['seq']} declared in {reg_path}: id {attempt_id}, registered list {reg_sha[:12]}"
             + (f"; R10 re-attempt (P-204 (4)(b)) of {att.get('reattempt_of')}, cause(s) {att.get('causes')}; both "
@@ -444,6 +455,10 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         plan = R4.plan_resume(out, manifest, start_k)
         if plan["problems"]:
             raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
+        s1 = starts[0] if starts and isinstance(starts[0], dict) else {}
+        attempt_id = s1.get("attempt_id")
+        decl = [x for x in GI.read_registry(reg_path) if attempt_id is not None and x.get("attempt_id") == attempt_id]
+        log_events = bool(decl and decl[0].get("r10_log"))           # review F1: the declaration decides, not the caller
     present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if R4.record_path(out, R4.key_of(t)).exists())
     sp = out / R4.STARTS
     R4._append_line(sp, {"k": start_k, "time": R4._now(), "head": head, "present": present, "runner": RUNNER_NAME,
@@ -453,7 +468,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                          "frozen_porcelain": porcelain, "threads": R4.thread_env(),
                          "manifest_sha256": R4._sha(man.read_bytes()),
                          "prev_starts_sha256": R4._sha(sp.read_bytes() if sp.exists() else b""),
-                         **({"attempt_id": attempt_id} if start_k == 1 else {})})
+                         **({"attempt_id": attempt_id, "registry_anchor": anchor} if start_k == 1 else {})})
     if start_k > 1:
         R4.apply_resume(out, plan, start_k)
     guard_seeds = sorted(t["seed"] for t in doc["trials"]) if cfg["seed_guard"] == "runner_seeds" else None
@@ -475,7 +490,10 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if R4.is_void(rec):
             rec = void_policy(rec, cfg)
         spt = stop_point if (stop_after is not None and written + 1 == stop_after) else None
-        R4.write_trial_files(out, key, rec, arrays, start_k, spt, kill)
+        led = R4.write_trial_files(out, key, rec, arrays, start_k, spt, kill)
+        if log_events:                                # review F1: the record's SHA-256s, outside the folder
+            GI.append_event(reg_path, GI.R10_RECORD, attempt_id, out, R4._now(), exp=key[0], tid=key[1],
+                            start=start_k, record_sha256=led["sha256"], arrays=led["arrays"])
         written += 1
         log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
             f"exception={bool(rec.get('harness_exception'))}")
@@ -492,6 +510,9 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     def _begin(j):
         """BEGUN.txt line before the tour is handed over (review R2): the verdict's started set. Hash-chained."""
         bp = out / GI.BEGUN
+        if log_events:                                # review F1: begun evidence outside the folder, logged first
+            GI.append_event(reg_path, GI.R10_BEGUN, attempt_id, out, R4._now(), exp=j["exp"], tid=j["tid"],
+                            start=start_k)
         R4._append_line(bp, {"start": start_k, "exp": j["exp"], "tid": j["tid"], "time": R4._now(),
                              "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b"")})
 
@@ -573,6 +594,9 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                 os.environ.pop(v, None)
             else:
                 os.environ[v] = x
+        if log_events:                                # review F1: the folder's state when this start ended
+            GI.append_event(reg_path, GI.R10_SEAL, attempt_id, out, R4._now(), start=start_k,
+                            files=GI.folder_files(out))
 
 
 def base_of(info: dict) -> Path:
@@ -601,6 +625,10 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                               pinned_sha256=pinned_sha256)
     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
+    g29 = g29_recheck(reg, res["manifest"] or {}, pinned_sha256) if res["manifest"] else []
+    if g29:                                           # review F3: G-29 re-checked by the verdict; a failure voids the run
+        res = {**res, "status": "INVALID",
+               "problems": [p for p in (res["problems"] if res["status"] != "INCOMPLETE" else []) if p] + g29}
     manifest, recs = res["manifest"] or {}, res["records"]
     n_starts = len(GI.I._lines(out / R4.STARTS, "STARTS.txt", []))
     att = GI.attempts(GI.begun_lines(out))
@@ -635,6 +663,8 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     if not G6_FROZEN:
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
+         "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)
+         "g29_recheck": g29,
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
@@ -768,16 +798,26 @@ def _stage_s_k(v: dict) -> tuple[dict, object]:
     return st, (st.get(STAGE_S) or {}).get("k_success")
 
 
+def futility_applies(doc: dict) -> bool:
+    import g6_verdict as V
+    return isinstance(doc, dict) and doc.get("mode") in FUTILITY_MODES and STAGE_R in {
+        V.stage_of(t) for t in doc.get("trials") or [] if isinstance(t, dict)}
+
+
 def futility_problems(doc: dict, stage_s_verdict: dict | None, pinned_sha256=None) -> list[str]:
     """G-29: reasons to refuse a start of ``doc`` (empty = allowed). Applies to lists in FUTILITY_MODES that contain
     stage-R trials. ``stage_s_verdict``: the combined verdict (g6_combined.combined_verdict) of the stage-S run of the
-    same block; it must be REPORTED (complete, both scorers agree, not INVALID), contain stage S only, be the result of
-    record (attempt 1) over a pinned registered list (scored: g6_integrity.REGISTERED_LIST_SHA256 unless
-    ``pinned_sha256`` is given), and show at least FUTILITY_MIN_STAGE_S_PASSES passes in stage S."""
+    same block; it must be REPORTED (complete, both scorers agree, not INVALID) and FINAL (``final`` true, nothing
+    unresolved, its R10 re-run REPRODUCED: review F3, so it can no longer become INVALID under G-24 (iii)), contain
+    stage S only, be the result of record (attempt 1) over a pinned registered list (scored:
+    g6_integrity.REGISTERED_LIST_SHA256 unless ``pinned_sha256`` is given), belong to the same block (review F3: the
+    stage-R list names ``block`` and ``stage_s_registered_list_sha256``, both in its registered-list SHA-256; the
+    verdict's ``primary.block`` and registered-list SHA-256 must equal them), and show at least
+    FUTILITY_MIN_STAGE_S_PASSES passes in stage S."""
     import g6_verdict as V
     kinds = {V.stage_of(t) for t in doc.get("trials") or []}
     mode = doc.get("mode")
-    if mode not in FUTILITY_MODES or STAGE_R not in kinds:
+    if not futility_applies(doc):
         return []
     pre = f"G-29 futility rule ({FUTILITY_RULE}, P-202): "
     if kinds != {STAGE_R}:
@@ -798,11 +838,61 @@ def futility_problems(doc: dict, stage_s_verdict: dict | None, pinned_sha256=Non
     elif not isinstance(k, int) or k < FUTILITY_MIN_STAGE_S_PASSES:
         probs.append(pre + f"stage S has {k} pass(es) < {FUTILITY_MIN_STAGE_S_PASSES}: stage R is abandoned (its "
                            "trials count as never-started failures, futility_abandonment)")
+    if v.get("final") is not True or v.get("unresolved"):
+        probs.append(pre + f"the stage-S combined verdict is not final (final {v.get('final')!r}, unresolved "
+                           f"{v.get('unresolved')!r}): it can still change, e.g. become INVALID under G-24 (iii) (review "
+                           "F3)")
+    if v.get("rerun_status") != "REPRODUCED":
+        probs.append(pre + f"the stage-S R10 re-run is {v.get('rerun_status')!r}, not REPRODUCED (review F3)")
     ra = ((v.get("primary") or {}).get("run_attempts") or {})
     if ra.get("ordinal") != 1:
         probs.append(pre + f"the stage-S verdict is not attempt 1 over its list (ordinal {ra.get('ordinal')!r}; G-30)")
     probs += [pre + p for p in GI.pin_problems(str(ra.get("registered_list_sha256")), mode, pinned_sha256)]
+    block, want = doc.get("block"), doc.get("stage_s_registered_list_sha256")
+    if not block or not want:
+        probs.append(pre + "the stage-R list names no block and stage-S registered list (fields block, "
+                           "stage_s_registered_list_sha256; review F3)")
+    else:
+        if ra.get("registered_list_sha256") != want:
+            probs.append(pre + f"the stage-S verdict is over registered list {str(ra.get('registered_list_sha256'))[:12]}"
+                               f", not the stage-S list {want[:12]} named by the stage-R list (review F3)")
+        if (v.get("primary") or {}).get("block") != block:
+            probs.append(pre + f"the stage-S verdict is of block {(v.get('primary') or {}).get('block')!r}, not "
+                               f"{block!r} (review F3)")
     return probs
+
+
+def futility_admission(doc: dict, stage_s_verdict: dict | None) -> dict | None:
+    """Review F3: what admitted a stage-R start under G-29, written into its manifest (``g29_admission``) so the verdict
+    re-checks it (``g29_recheck``). None when the rule does not apply."""
+    if not futility_applies(doc) or not isinstance(stage_s_verdict, dict):
+        return None
+    v = stage_s_verdict
+    st, _k = _stage_s_k(v)
+    p = v.get("primary") or {}
+    return {"rule": FUTILITY_RULE, "block": p.get("block"), "combined_status": v.get("combined_status"),
+            "final": v.get("final"), "unresolved": list(v.get("unresolved") or []),
+            "rerun_status": v.get("rerun_status"), "per_stage": st,
+            "run_attempts": {k: (p.get("run_attempts") or {}).get(k) for k in ("registered_list_sha256", "ordinal")},
+            "stage_s_verdict_sha256": hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode()).hexdigest()}
+
+
+def g29_recheck(reg: dict | None, manifest: dict, pinned_sha256=None) -> list[str]:
+    """Review F3: the verdict re-checks G-29 for a stage-R run from the admission its manifest recorded (no admission =
+    the start was not admitted under G-29). Problems make the run INVALID."""
+    doc = reg if isinstance(reg, dict) else manifest
+    if not futility_applies(doc):
+        return []
+    adm = manifest.get("g29_admission")
+    if not isinstance(adm, dict):
+        return ["G-29 (review F3): this stage-R run's manifest records no G-29 admission (no stage-S verdict admitted "
+                "its start)"]
+    v = {"combined_status": adm.get("combined_status"), "final": adm.get("final"), "unresolved": adm.get("unresolved"),
+         "rerun_status": adm.get("rerun_status"),
+         "primary": {"block": adm.get("block"), "aggregate": {"per_stage": adm.get("per_stage") or {}},
+                     "run_attempts": adm.get("run_attempts") or {}}}
+    return [f"{p} (re-checked at verdict time from the manifest's g29_admission)"
+            for p in futility_problems(doc, v, pinned_sha256)]
 
 
 def futility_abandonment(doc_r: dict, stage_s_verdict: dict | None, pinned_sha256=None) -> dict:
@@ -819,8 +909,10 @@ def futility_abandonment(doc_r: dict, stage_s_verdict: dict | None, pinned_sha25
     reason = f"abandoned (G-29 futility rule, P-202: stage S has {k} pass(es))"
     agg = V.aggregate([], n_registered=len(tids), never_started=tids, run_ended=True, run_end_reason=reason,
                       stages={t.get("tid"): V.stage_of(t) for t in doc_r["trials"]})
+    from rubiknetic.g6 import recolour as RCL
     return {"rule": FUTILITY_RULE, "aggregate": agg, "statement": f"Stage R not run: {reason}; its {len(tids)} "
-            "registered trials count as never-started failures (G-27), so the rule cannot raise any rate."}
+            "registered trials count as never-started failures (G-27), so the rule cannot raise any rate.",
+            "g6_gate_statement": RCL.REPORT_WORDING["gate_status"]}                # G-31, review D3
 
 
 def main(argv=None) -> int:

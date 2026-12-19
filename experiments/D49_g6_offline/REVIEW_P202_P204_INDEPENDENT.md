@@ -9,6 +9,24 @@ fails at its stated assertion (checked with `--runxfail`).
 
 Counts: **High 1, Medium 4, Low 4** (5 code findings with 7 probes; 4 document findings).
 
+## Status of the findings (added by the G6 worker after the fix, 2026-12-19; the review text below is unchanged)
+
+`FACT` (fake-executor tests only; no MuJoCo). The 7 strict-xfail probes are now ordinary passing tests in
+`probes/test_review_p202_p204_probes.py` (no xfail marker left), with 10 more tests of the same attacks and their
+variants (17 in all).
+
+| Id | Sev. | Status | How (code / docs) |
+|---|---|---|---|
+| F1 | High | FIXED | The runner logs R10 evidence in the attempt registry, outside the folder (`g6_integrity.R10_BEGUN`, `R10_RECORD` with record / array SHA-256s, `R10_SEAL` with the folder's file list at the end of every start); every comparison of a first re-run is recorded (`R10_COMPARISON`, `g6_rerun.record_comparison`, also by the `compare` command) before a re-attempt can be declared. The first re-run is compared as a finished attempt. `reattempt_problems` refuses on: a differing record / array / leftover in this or any recorded comparison; any selected trial with any begun evidence but no record compared equal (and still matching its logged SHA-256s); any file named for a selected trial anywhere in the folder that differs or cannot be compared (strict); for the interruption cause, any registry evidence that a trial began or a start ended; a missing folder (interruption with no evidence excepted); a folder that lost a sealed file or changed after its last recorded comparison; a first re-run not started by `g6_rerun`. F1a, F1b, F1c are passing tests asserting refusal and INVALID when the re-attempt is forced. |
+| F2 | Medium | FIXED | Every registry line also goes into an append-only heads file (`<registry>.heads.jsonl`: line count, registry SHA-256, line SHA-256, previous head SHA-256; `g6_integrity.heads_problems`), and STARTS line 1 of each folder carries a `registry_anchor` (its declaration's position, SHA-256 and registry-prefix SHA-256). Dropping or editing a line breaks the heads file; rewriting the heads file too breaks every later folder's anchor. Every verdict states the registry head. Limit (`INFERENCE`): a consistent rewrite of registry, heads file and every affected STARTS file is not detected by files alone; committing the registry (or its head) to git at each declaration is a `PROPOSAL`. |
+| F3 | Medium | FIXED | `futility_problems` accepts only a REPORTED and FINAL (R10 REPRODUCED, nothing unresolved) stage-S combined verdict of the same `block` whose registered-list SHA-256 equals the `stage_s_registered_list_sha256` the stage-R list names (both tie fields are hashed into the list's own pin). The admission is written to the manifest (`g29_admission`) and `run_verdict` re-checks it (`g6_exec.g29_recheck`); a failed re-check makes the run INVALID. |
+| D1 | Medium | FIXED | Draft v1 §7.6 and D-7, brief §8.1 and its rows, sheet P202-Q2, one-pager (b) now state the conditions the code checks. |
+| D2 | Medium | FIXED | Draft v1 H3 row and the one-pager: only positive audit evidence voids a run; an undetected hidden state edit leaves the trace of a slip and, under P-202, only fails that solve and flags the run. |
+| F4 | Low | FIXED (strict option) | A recolouring `STATE_DISCONTINUITY` that the cube_logic replay of the same observed moves does not see is a code fault: `colour_problems` reports it as `PATHS_DISAGREE` (geometric path) and the run is INVALID. Chosen over "flag only" because it cannot fail a solve for a slip that did not happen. |
+| F5 | Low | FIXED | The `g6_combined` CLI prints `g6_gate_statement`, `flagged_for_review`, `review_flags`, the R10 statements, `unresolved` and `final`. |
+| D3 | Low | FIXED | The R10 comparison and the stage-R abandonment report now carry the G-31 statement; the docs list exactly where it appears (primary and combined verdicts, R10 comparison, abandonment report, combined CLI; not the re-scorer's own result, reported only inside the combined verdict, kept free of shared code). "Both attempts in every verdict" now reads "in every R10 comparison and every combined verdict given a re-run folder". |
+| D4 | Low | FIXED | `g4_reason_mode` has a third mode `MAPPED_D` (`p204_3`, parts A + B + D), told apart by the marker `STOP_RULES_NAMED_FIRST` and a jam-stop probe; part D patch copied byte-identically from `g4-postpilot-prep` (`g4_p202_2/reason_mapping_D.patch`, SHA-256 checked); `STOP_CASE_G4_REASON` is per mode and per case (A+B+D: jam stops EXCESS_FORCE, unregistered OTHER); `test_stop_rule_labels` and the criteria-citation tests run under all three modes; the copy-check script takes `PARTS=ABD`. |
+
 ## High
 
 ### F1: a re-attempt cause is accepted even when the selected trial was never compared (P-204 (4)(b) bypass)
@@ -146,7 +164,7 @@ a part-D marker and a jam-stop probe once that diff exists.
   scorers' discontinuity lists is compared and gives RERUN_REQUIRED. `PATHS_DISAGREE` takes precedence over
   `STATE_DISCONTINUITY`.
 
-## Probes (all `xfail(strict=True)`; they read no `pilot_r2` file)
+## Probes (all `xfail(strict=True)` at review time; ordinary passing tests since the fix; they read no `pilot_r2` file)
 `test_F1a_mismatch_hidden_in_a_foreign_directory_is_not_a_procedural_cause`,
 `test_F1b_deleted_first_rerun_folder_is_not_a_host_interruption`,
 `test_F1c_begun_trial_without_record_blocks_the_reattempt`,

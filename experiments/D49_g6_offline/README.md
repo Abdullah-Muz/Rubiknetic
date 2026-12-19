@@ -1153,3 +1153,41 @@ No MuJoCo simulation, compile or rendering; fake executor only; no frozen path t
 
 Documents: brief §2 rows, §7.2, §8 table, §8.1 (each question DECIDED); sheet; draft v1 D-6..D-8, §4, §7.6, §9.1, §9.2;
 one-pager; STATUS. Line citations into `g6_integrity.py` and `g6_exec.py` re-pinned (code above them grew).
+
+## 28. Seventeenth session, 2026-12-19 (fixes for the independent review of P-202 / P-204; UNSCORED; DRAFT)
+
+`FACT`: every finding of `REVIEW_P202_P204_INDEPENDENT.md` (High F1; Medium F2, F3, D1, D2; Low F4, F5, D3, D4) is
+fixed on this branch; the per-finding table is in the review file ("Status of the findings"). Fake executor only; no
+MuJoCo simulation, compile or rendering; no frozen path touched; nothing under `pilot_r2/` read. The 7 strict-xfail
+probes are ordinary passing tests now, with 10 more (`probes/test_review_p202_p204_probes.py`, 17 tests).
+
+- **F1 (re-attempt could hide a mismatch).** Evidence outside the folder: `g6_exec.execute(..., r10_log=True)` (set by
+  `g6_rerun.run_rerun` and `run_reattempt`) appends `R10_BEGUN` before each BEGUN line, `R10_RECORD` with the record and
+  array SHA-256s after each write, and `R10_SEAL` with the folder's file list at the end of each start, to the attempt
+  registry (`g6_integrity.append_event`; event lines name `of_attempt`, never an attempt id, so attempt counting is
+  unchanged). Every comparison of a first re-run is recorded (`R10_COMPARISON`, `g6_rerun.record_comparison`;
+  `run_reattempt` and the `compare` command) before a re-attempt can be declared, and the first re-run is compared as a
+  finished attempt (`FIRST_RERUN_ENDED`). `reattempt_problems` refuses on any recorded or current difference, any begun
+  selected trial without a record compared equal, any undecodable file named for a selected trial (anywhere, incl.
+  foreign and `_interrupted/` directories), an interruption the registry contradicts, a missing folder, a folder that
+  lost a sealed file or changed since its recorded comparison, or a first re-run not started by `g6_rerun`.
+- **F2 (registry chain anchored only inside the file).** Heads file `<registry>.heads.jsonl` written with every line
+  (`g6_integrity._append_registry`, `heads_problems`); STARTS line 1 carries `registry_anchor`; the verdict states the
+  registry head. `INFERENCE` (limit): a consistent rewrite of the registry, the heads file and every affected STARTS
+  file is not detected; committing the registry head to git at each declaration is a `PROPOSAL`.
+- **F3 (G-29 trusted any stage-S verdict).** `g6_exec.futility_problems` needs a FINAL stage-S verdict (R10 REPRODUCED,
+  nothing unresolved) of the same `block` and of the stage-S list named by the stage-R list's
+  `stage_s_registered_list_sha256` (both tie fields hashed into `registered_list_sha256`); manifest `g29_admission`;
+  `run_verdict` re-checks it (`g6_exec.g29_recheck`, output `g29_recheck`).
+- **F4 (strict option).** A recolouring `STATE_DISCONTINUITY` that the cube_logic replay does not see is a code fault:
+  `g6_integrity.colour_problems` reports a geometric `PATHS_DISAGREE`; the run is INVALID.
+- **F5.** `g6_combined` CLI prints the G-31 statement, `flagged_for_review`, `review_flags`, the R10 statements,
+  `unresolved`, `final`.
+- **D1-D3.** Draft v1 (H3 row, D-2, D-4, D-7, §4, §5.3, §5.4, §7.6, §9.2 G-26), brief (§7.5, §8.1, §8 rows), sheet,
+  one-pager and STATUS state what the code checks; the G-31 statement is now also in the R10 comparison and the
+  abandonment report, and the docs list where it appears (not the re-scorer's own result).
+- **D4.** `g4_reason_mode.MAPPED_D` (`p204_3`, parts A + B + D; marker `STOP_RULES_NAMED_FIRST`, jam-stop probe);
+  `g4_p202_2/reason_mapping_D.patch` byte copy of `g4-postpilot-prep:experiments/E9_scored_g4/patches/09_reason_mapping_D.patch`
+  (SHA-256 `7423d6aa…` pinned); `STOP_CASE_G4_REASON[mode][case]`; `g4_reason_mapping_copy_check.sh` takes `PARTS=ABD`.
+- Suite: **478 passed, 1 skipped, 0 xfailed** (was 445 / 1 / 7). Citations into `g6_integrity.py`, `g6_rerun.py`,
+  `g6_exec.py` and draft v1 re-pinned (code and text above them grew).

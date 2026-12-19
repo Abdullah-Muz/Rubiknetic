@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 
 import pytest
 
@@ -20,14 +21,17 @@ SHA = "a" * 64
 
 
 def _doc(kinds, mode="scored"):
-    return {"mode": mode, "trials": [{"tid": f"t{i}", "draw_rule": {"kind": k}} for i, k in enumerate(kinds)]}
+    """A synthetic list; it names its block and stage-S list (review F3 tie fields)."""
+    return {"mode": mode, "block": "B1", "stage_s_registered_list_sha256": SHA,
+            "trials": [{"tid": f"t{i}", "draw_rule": {"kind": k}} for i, k in enumerate(kinds)]}
 
 
-def _sv(status="REPORTED", k=1, stages=(X.STAGE_S,), sha=SHA, ordinal=1):
-    """A synthetic stage-S combined verdict (only the fields the futility rule reads)."""
-    return {"combined_status": status,
-            "primary": {"aggregate": {"status": status,
-                                      "per_stage": {s: {"k_success": k, "status": status} for s in stages}},
+def _sv(status="REPORTED", k=1, stages=(X.STAGE_S,), sha=SHA, ordinal=1, final=True):
+    """A synthetic stage-S combined verdict (only the fields the futility rule reads); final by default (review F3)."""
+    return {"combined_status": status, "final": final, "unresolved": [] if final else [X.UNRESOLVED_R10],
+            "rerun_status": "REPRODUCED" if final else None,
+            "primary": {"block": "B1", "aggregate": {"status": status,
+                                                     "per_stage": {s: {"k_success": k, "status": status} for s in stages}},
                         "run_attempts": {"registered_list_sha256": sha, "ordinal": ordinal}}}
 
 
@@ -51,6 +55,8 @@ def test_stage_s_list_is_never_held_back():
     (_sv(stages=("inverse_of_g4_draw",)), "only stage S"),
     (_sv(ordinal=2), "attempt 1"),
     (_sv(sha="b" * 64), "not a pinned registered list"),
+    (_sv(final=False), "not final"),                   # review F3
+    (_sv(final=False), "not REPRODUCED"),
 ])
 def test_stage_r_start_refused_without_a_stage_s_pass(verdict, needle):
     probs = X.futility_problems(_doc(["uniform_state"] * 2), verdict, pinned_sha256=SHA)
@@ -111,32 +117,59 @@ def stage_s_run(tmp_path):
     return d, doc, src, v
 
 
-def _as_stage_r(doc, d):
+def _as_stage_r(doc, d, stage_s_sha=None):
     doc2, info = X.load_g6_trials(copy.deepcopy(doc), base=d)
     doc2 = copy.deepcopy(doc2)
     for t in doc2["trials"]:
         t["draw_rule"] = {**t["draw_rule"], "kind": X.STAGE_R}
+    if stage_s_sha is not None:                       # review F3: the stage-R list names its block and stage-S list
+        doc2["block"], doc2["stage_s_registered_list_sha256"] = "B1", stage_s_sha
     return doc2, info
+
+
+def _final(v, block="B1"):
+    """The stage-S combined verdict once final (its R10 re-run REPRODUCED and nothing unresolved; review F3). Today no
+    verdict can be final (G6_FROZEN = False), so the runner path is exercised with this stand-in."""
+    return {**v, "final": True, "unresolved": [], "rerun_status": "REPRODUCED",
+            "primary": {**v["primary"], "block": block}}
 
 
 def test_runner_refuses_stage_r_without_stage_s_pass_and_starts_after_one(stage_s_run, tmp_path, monkeypatch):
     d, doc, src, v = stage_s_run
     monkeypatch.setattr(X, "FUTILITY_MODES", ("smoke", "scored"))     # exercise the full path on a smoke list
     monkeypatch.setattr(X, "STAGE_S", "inverse_of_g4_draw")           # the D10 fixture's stage plays stage S
-    doc2, info = _as_stage_r(doc, d)
+    doc2, info = _as_stage_r(doc, d, v["primary"]["run_attempts"]["registered_list_sha256"])
     out = tmp_path / "stage_r"
     with pytest.raises(X.Refusal, match="G-29"):
         _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src))
     assert not out.exists() and not (tmp_path / "att_r.jsonl").exists()     # refused before anything is written
-    zero = copy.deepcopy(v)
+    zero = copy.deepcopy(_final(v))
     for st in zero["primary"]["aggregate"]["per_stage"].values():
         st["k_success"] = 0
     with pytest.raises(X.Refusal, match="0 pass"):
         _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src), stage_s_verdict=zero)
+    with pytest.raises(X.Refusal, match="not final"):                        # review F3: R10 still unresolved
+        _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src), stage_s_verdict=v)
+    with pytest.raises(X.Refusal, match="of block 'B2'"):                    # review F3: another block's stage S
+        _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src),
+               stage_s_verdict=_final(v, "B2"))
     assert not out.exists()
-    assert _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src), stage_s_verdict=v) == 2
+    assert _start(out, doc2, info, tmp_path / "att_r.jsonl", executor=F.FakeExecutor(src),
+                  stage_s_verdict=_final(v)) == 2
     man = json.loads((out / "MANIFEST.json").read_text())
     assert {t["draw_rule"]["kind"] for t in man["trials"]} == {X.STAGE_R}
+    assert man["g29_admission"]["final"] is True and man["g29_admission"]["block"] == "B1"
+    # review F3: the verdict re-checks G-29 from the recorded admission
+    rv = X.run_verdict(out, doc2, d, code=CODE, git=lambda *a: "", attempt_registry=tmp_path / "att_r.jsonl")
+    # (this synthetic folder is INVALID for another reason: its draw-rule kind was rewritten after compiling, so the
+    # records' g6 blocks still name the old kind; only the G-29 part is checked here)
+    assert rv["g29_recheck"] == [] and not any("G-29" in p for p in rv["integrity_problems"])
+    os.chmod(out / "MANIFEST.json", 0o644)
+    man["g29_admission"]["final"] = False                 # an admission that would not pass: the verdict voids the run
+    (out / "MANIFEST.json").write_text(json.dumps(man))
+    rv = X.run_verdict(out, doc2, d, code=CODE, git=lambda *a: "", attempt_registry=tmp_path / "att_r.jsonl")
+    assert rv["integrity_status"] == "INVALID" and any("re-checked at verdict time" in p
+                                                       for p in rv["integrity_problems"])
 
 
 def test_scored_stage_r_refusal_names_the_futility_rule(stage_s_run, tmp_path):

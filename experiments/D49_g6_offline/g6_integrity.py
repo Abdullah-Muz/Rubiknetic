@@ -41,7 +41,9 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     a positive ``g6_verdict.hidden_reset`` finding (second H0, times going back, magnet step counters); a positive
     G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding. NOT a run-level cause (G-28 / G-26 option (c), P-202): a
     cube-state discontinuity (observed_state / final_observed_state != home + observed moves) fails the solve and flags
-  the run for review (H3_DISCONTINUITY_RULE); recolouring: ``PATHS_DISAGREE`` = cubie / facelet paths disagree (G-26).
+  the run for review (H3_DISCONTINUITY_RULE); recolouring: ``PATHS_DISAGREE`` = cubie / facelet paths disagree (G-26);
+    also a recolouring STATE_DISCONTINUITY that the cube_logic replay of the same observed moves does not see (the
+    geometric path disagrees with the scorer's own replay: a code fault; review F4, strict option).
   record format (review IR-11, RECORD_FORMAT_RULE): a record whose execution order cannot be established from
     ``g6.execution_order`` (``rubiknetic.g6.record_order``): an old-format record (no order block although it has
     phases / phase_end_core_pose / turn_logs / handoff_logs), or lists that are not exactly those objects' keys. No
@@ -51,6 +53,9 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     in the hash-chained attempt registry (ATTEMPT_REGISTRY), declared twice or over another list; a broken registry
     chain; a repeat attempt over the same registered list (REPEAT_ATTEMPT_RULE). Every declared attempt over the list
     is listed in the verdict (``check_reproduced``'s ``run_attempts``), so attempt 1 names its later attempts.
+    Review F2: the registry's heads file not matching it (``heads_problems``), or the folder's STARTS line 1 registry
+    anchor (its declaration's position, SHA-256 and registry prefix SHA-256) no longer matching the registry; the
+    verdict states the registry head (SHA-256 and line count).
   NOT_CHECKABLE findings (a field missing) are not run-level causes here: they fail the solve (g6_verdict).
   G6 BEGUN.txt (review R2): its hash chain broken; a line naming a non-manifest trial or a start that does not exist;
     a record without a BEGUN line, or whose start_k is not its trial's last BEGUN start; a trial begun at a start
@@ -121,6 +126,10 @@ BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt han
 # read-only): every attempt and its verdict are reported, no best-of selection, a re-attempt needs a new revision and a
 # fresh registered seed sub-block. G6 counterpart (G-30 decided as exactly this, P-202, 2026-12-19):
 REGISTERED_LIST_FIELDS = ("mode", "config", "skipped_draws", "compile_summaries")   # + trials (TRIAL_FIELDS)
+# Review F3 (G-29): a registered list of a two-stage block names its block; a stage-R list also names the registered-list
+# SHA-256 of its stage S. Both are part of the registered-list SHA-256 when present, so pinning the stage-R list pins the
+# pair (lists without them keep their earlier SHA-256).
+G29_TIE_FIELDS = ("block", "stage_s_registered_list_sha256")
 REGISTERED_LIST_SHA256: tuple = ()   # FREEZE: registered_list_sha256() of every registered list, set in the freeze
 #                                      commit; a scored run over a list not in it is INVALID (empty today: none frozen)
 ATTEMPT_REGISTRY = "experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"   # relative to the plan root (= repo)
@@ -135,6 +144,25 @@ SCORED_REPEAT_START_RULE = "refuse"      # the runner refuses a scored first sta
 # is refused at declaration and makes the comparison INVALID.
 REATTEMPT_KIND = "rerun_reattempt"
 REATTEMPT_MAX = 1
+# Review F2 (2026-12-19): the registry's own hash chain can be recomputed by anyone after a line is dropped, so it is
+# anchored outside the file twice. (1) Every append also appends one hash-chained line to the HEADS file beside it
+# (``heads_path``: n_lines, SHA-256 of the whole registry after the append); at verdict time every head must still
+# match the registry's prefix of n_lines lines and the last head must count every line (``heads_problems``). (2) The
+# runner writes the declaring line's position, its SHA-256 and the SHA-256 of the registry up to and including it into
+# STARTS line 1 of the run folder (``registry_anchor``); at verdict time it must still match (``attempt_report``), so
+# dropping, changing or inserting any line before a folder's own declaration makes that folder INVALID. Limit
+# (``INFERENCE``): someone who rewrites the registry, the heads file AND every later run folder's STARTS chain
+# consistently is not detected by files alone; committing the registry after each declaration (PROPOSAL, not
+# automated here) would add a third anchor.
+HEADS_SUFFIX = ".heads"
+# Review F1 (2026-12-19): an R10 re-run started through g6_rerun (attempt line ``r10_log``: true) logs, in the same
+# hash-chained registry, outside its own folder: one R10_BEGUN line before each trial is handed over (before BEGUN.txt),
+# one R10_RECORD line after each record is written (record and array SHA-256s), one R10_SEAL line when a start ends
+# (every file of the folder with SHA-256 and size), and g6_rerun records each comparison of a first re-run as one
+# R10_COMPARISON line. Event lines carry ``of_attempt`` (never ``attempt_id`` or ``registered_list_sha256``), so they
+# are never counted as attempts. g6_rerun.reattempt_problems reads them as evidence a folder cannot erase.
+R10_BEGUN, R10_RECORD, R10_SEAL, R10_COMPARISON = "r10_begun", "r10_record", "r10_seal", "r10_comparison"
+R10_EVENT_KINDS = (R10_BEGUN, R10_RECORD, R10_SEAL, R10_COMPARISON)
 
 
 def _sha(b: bytes) -> str:
@@ -156,6 +184,7 @@ def registered_list_sha256(doc: dict) -> str:
     does not depend on whitespace, key order or the runner's added ``plan_hashes``."""
     doc = doc if isinstance(doc, dict) else {}
     body = {f: doc.get(f) for f in REGISTERED_LIST_FIELDS}
+    body.update({f: doc[f] for f in G29_TIE_FIELDS if f in doc})     # review F3: hashed only when present
     body["trials"] = [{f: t.get(f) for f in TRIAL_FIELDS} for t in doc.get("trials") or [] if isinstance(t, dict)]
     return _sha(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
@@ -197,21 +226,132 @@ def attempt_start_problems(lines: list[dict], reg_sha: str, mode: str) -> list[s
     return []
 
 
-def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str, extra: dict | None = None) -> dict:
-    """Appends one hash-chained line (fsync) declaring a new run attempt; returns it. Called by the runner before the
-    manifest of a first start is written; the attempt id is then logged in STARTS line 1. ``extra``: further fields
-    (an R10 re-attempt's kind, reattempt_of, causes, first_folder; P-204 (4)(b))."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    lines = read_registry(path)
-    line = {"seq": len(lines) + 1, "attempt_id": uuid.uuid4().hex, "registered_list_sha256": reg_sha, "mode": mode,
-            "folder": str(Path(folder).resolve()), "time": time, **(extra or {}),
-            "prev_attempt_sha256": _sha(path.read_bytes() if path.exists() else b"")}
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(line, sort_keys=True) + "\n")
+def heads_path(path: Path) -> Path:
+    """The registry's heads file (review F2): ``X.jsonl`` -> ``X.heads.jsonl``."""
+    p = Path(path)
+    return p.with_name(p.stem + HEADS_SUFFIX + p.suffix)
+
+
+def _append_fsync(path: Path, raw: bytes) -> None:
+    with open(path, "ab") as f:
+        f.write(raw)
         f.flush()
         os.fsync(f.fileno())
+
+
+def _append_registry(path: Path, obj: dict) -> dict:
+    """Appends one hash-chained registry line (prev_attempt_sha256 = SHA-256 of every byte before it) and one heads
+    line (review F2), both with fsync; returns the line as written."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    before = path.read_bytes() if path.exists() else b""
+    line = {**obj, "prev_attempt_sha256": _sha(before)}
+    raw = (json.dumps(line, sort_keys=True) + "\n").encode("utf-8")
+    _append_fsync(path, raw)
+    hp = heads_path(path)
+    hb = hp.read_bytes() if hp.exists() else b""
+    head = {"n_lines": sum(1 for x in (before + raw).splitlines() if x.strip()), "registry_sha256": _sha(before + raw),
+            "line_sha256": _sha(raw), "prev_head_sha256": _sha(hb)}
+    _append_fsync(hp, (json.dumps(head, sort_keys=True) + "\n").encode("utf-8"))
     return line
+
+
+def declare_attempt(path: Path, reg_sha: str, mode: str, folder: Path, time: str, extra: dict | None = None) -> dict:
+    """Appends one hash-chained line (fsync) declaring a new run attempt; returns it. Called by the runner before the
+    manifest of a first start is written; the attempt id is then logged in STARTS line 1 with the line's registry
+    anchor (review F2). ``extra``: further fields (an R10 re-attempt's kind, reattempt_of, causes, first_folder;
+    P-204 (4)(b); ``r10_log`` for an R10 re-run, review F1)."""
+    path = Path(path)
+    lines = read_registry(path)
+    return _append_registry(path, {"seq": len(lines) + 1, "attempt_id": uuid.uuid4().hex,
+                                   "registered_list_sha256": reg_sha, "mode": mode,
+                                   "folder": str(Path(folder).resolve()), "time": time, **(extra or {})})
+
+
+def append_event(path: Path, kind: str, of_attempt, folder: Path, time: str, **fields) -> dict:
+    """Review F1: one R10 evidence line (R10_EVENT_KINDS) in the attempt registry, hash-chained like a declaration."""
+    if kind not in R10_EVENT_KINDS:
+        raise ValueError(f"unknown registry event kind {kind!r}")
+    path = Path(path)
+    return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": kind, "of_attempt": of_attempt,
+                                   "folder": str(Path(folder).resolve()), "time": time, **fields})
+
+
+def events_of(lines: list[dict], attempt_id, kinds=R10_EVENT_KINDS) -> list[dict]:
+    """The R10 evidence lines of one attempt, in registry order."""
+    return [x for x in lines if x.get("kind") in kinds and attempt_id is not None and x.get("of_attempt") == attempt_id]
+
+
+def folder_files(folder: Path) -> dict:
+    """{relative path: {sha256, size}} of every file below ``folder`` (empty if it does not exist)."""
+    f = Path(folder)
+    if not f.is_dir():
+        return {}
+    out = {}
+    for p in sorted(f.rglob("*")):
+        if p.is_file():
+            b = p.read_bytes()
+            out[p.relative_to(f).as_posix()] = {"sha256": _sha(b), "size": len(b)}
+    return out
+
+
+def registry_anchor(path: Path, attempt_id) -> dict | None:
+    """Review F2: where the declaration of ``attempt_id`` sits in the registry: {seq (1-based among non-empty lines),
+    line_sha256, prefix_sha256 (every byte up to and including the line)}; None if it is not declared."""
+    path = Path(path)
+    prefix, n = b"", 0
+    for raw in path.read_bytes().splitlines(keepends=True) if path.exists() else []:
+        prefix += raw
+        if not raw.strip():
+            continue
+        n += 1
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and attempt_id is not None and obj.get("attempt_id") == attempt_id \
+                and "registered_list_sha256" in obj:
+            return {"seq": n, "line_sha256": _sha(raw), "prefix_sha256": _sha(prefix)}
+    return None
+
+
+def heads_problems(path: Path) -> list[str]:
+    """Review F2: the heads file must be an unbroken chain, every head must match the registry's prefix of its n_lines
+    lines, and the last head must count every registry line (a dropped, changed, inserted or unlogged line breaks it)."""
+    path, hp = Path(path), heads_path(path)
+    data = path.read_bytes() if path.exists() else b""
+    ends, prefix = [], b""
+    for raw in data.splitlines(keepends=True):
+        prefix += raw
+        if raw.strip():
+            ends.append(prefix)
+    if not hp.exists():
+        return [f"attempt registry has {len(ends)} line(s) but no heads file {hp.name} (review F2 anchor)"] if ends \
+            else []
+    probs, hprefix, last = [], b"", None
+    for k, raw in enumerate(hp.read_bytes().splitlines(keepends=True), 1):
+        if not raw.strip():
+            hprefix += raw
+            continue
+        try:
+            h = json.loads(raw)
+        except ValueError:
+            h = None
+        if not isinstance(h, dict) or h.get("prev_head_sha256") != _sha(hprefix):
+            probs.append(f"attempt registry heads line {k}: hash chain broken or unparsable (review F2)")
+        hprefix += raw
+        if not isinstance(h, dict):
+            continue
+        n = h.get("n_lines")
+        if not isinstance(n, int) or not 1 <= n <= len(ends) or _sha(ends[n - 1]) != h.get("registry_sha256"):
+            probs.append(f"attempt registry heads line {k}: the registry's first {n!r} line(s) no longer match the "
+                         "head written when they were appended (a line was removed, changed or inserted; review F2)")
+        last = h
+    if (last or {}).get("n_lines") != len(ends):
+        probs.append(f"attempt registry has {len(ends)} line(s) but its heads file counts "
+                     f"{(last or {}).get('n_lines')!r} (a line was removed or appended without the registry code; "
+                     "review F2)")
+    return probs
 
 
 def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: list[dict],
@@ -244,6 +384,16 @@ def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: l
                      f"{str(mine[0].get('registered_list_sha256'))[:12]}, not this list {reg_sha[:12]}")
     else:
         ordinal = same.index(mine[0]) + 1
+    probs += [f"{p} ({registry})" for p in heads_problems(registry)]          # review F2: anchor outside the file
+    if ordinal is not None:                                                    # review F2: anchor in the run folder
+        anchor, cur = starts[0].get("registry_anchor"), registry_anchor(registry, aid)
+        if not isinstance(anchor, dict):
+            probs.append(f"run attempt {aid}: STARTS line 1 carries no attempt-registry anchor (the runner writes one; "
+                         "review F2)")
+        elif anchor != cur:
+            probs.append(f"attempt registry rewritten: the declaration of run attempt {aid} or a line before it was "
+                         f"changed, removed or inserted after this folder's first start (STARTS line 1 anchor {anchor} "
+                         f"!= registry now {cur}; review F2)")
     is_re = ordinal is not None and mine[0].get("kind") == REATTEMPT_KIND
     if is_re and reattempt_ok:                       # P-204 (4)(b): the one declared R10 re-attempt, form checked here
         probs += reattempt_line_problems(mine[0], same)
@@ -276,9 +426,12 @@ def attempt_report(out: Path, registered: dict | None, manifest: dict, starts: l
                 + ("; this first attempt is the result of record" if ordinal == 1 else
                    "; this repeat attempt is INVALID (REPEAT_ATTEMPT_RULE)"))
     text += re_text
+    rb = Path(registry).read_bytes() if Path(registry).exists() else b""
+    head = {"registry_sha256": _sha(rb), "lines": sum(1 for x in rb.splitlines() if x.strip())}
+    text += f"; attempt registry head {head['registry_sha256'][:12]} ({head['lines']} line(s); review F2)"
     return probs, {"registered_list_sha256": reg_sha, "attempt_id": aid, "ordinal": ordinal, "count": len(same),
                    "attempts": rows, "registry": str(registry), "rule": REPEAT_ATTEMPT_RULE, "statement": text,
-                   "reattempt": dict(mine[0]) if is_re else None}
+                   "reattempt": dict(mine[0]) if is_re else None, "registry_head": head}
 
 
 # ------------------------------------------------------------------- P-204 (4)(b): the one declared R10 re-attempt
@@ -454,6 +607,13 @@ def colour_problems(k: tuple, rec: dict) -> list[str]:
     if col is not None and col.get("status") == "PATHS_DISAGREE":
         return [f"record {k}: recolouring PATHS_DISAGREE (cubie / facelet paths disagree: oracle-model or code "
                 f"inconsistency; G-26: the run is INVALID): {col.get('colour_solved_paths')}"]
+    # Review F4 (strict option): STATE_DISCONTINUITY is the physical event only when the cube_logic replay of the same
+    # observed moves (state_discontinuities) finds it too; otherwise the recolouring's geometric path disagrees with the
+    # scorer's own replay -- a code fault, never a robot failure -- and the run is INVALID like PATHS_DISAGREE.
+    if col is not None and col.get("status") == "STATE_DISCONTINUITY" and not state_discontinuities(rec):
+        return [f"record {k}: recolouring PATHS_DISAGREE (geometric path: geometric cube != final_observed_state, but "
+                "the cube_logic replay of the same observed moves equals it: the scorer's own paths disagree, a code "
+                "fault, not a physical discontinuity; review F4, G-26 / P-204 (4)(c): the run is INVALID)"]
     return []
 
 

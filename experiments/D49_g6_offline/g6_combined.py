@@ -106,9 +106,10 @@ def main(argv=None) -> int:
     ap.add_argument("--rerun-out", type=Path, default=None, help="R10 re-run folder (g6_rerun.py)")
     a = ap.parse_args(argv)
     v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out)
-    keys = ("label", "combined_status", "comparison", "rerun_status", "rerun_reattempt_statement", "unresolved",
-            "final")
-    print(json.dumps({k: v[k] for k in keys}, indent=1, default=str))
+    # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
+    keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
+            "rerun_status", "rerun_statement", "rerun_reattempt_statement", "unresolved", "final")
+    print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0
 

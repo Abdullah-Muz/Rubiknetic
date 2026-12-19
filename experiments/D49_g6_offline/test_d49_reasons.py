@@ -77,7 +77,7 @@ def _with_stop(rec, reason):
 def test_stop_rule_labels(adapted, reason, rule, label, sub):
     d = M.g6_reason(_with_stop(adapted["s28148"], reason))       # stop at op 10, the first failed op
     assert (d["rule"], d["reason"], d["sub_label"], d["op"]) == (rule, label, sub, 10)
-    assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[MODE], MODE
+    assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[MODE][reason], MODE    # per case (A + B + D, review D4)
 
 
 @pytest.mark.parametrize("change, rule, label", [

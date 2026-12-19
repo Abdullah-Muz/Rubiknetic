@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, sixteenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, seventeenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
@@ -10,9 +10,17 @@ brackets below).
 the VALIDATION_PLAN G6 gate as written; G6 cannot be signed off on it alone; the gate text is amended only if the user
 later asks.
 
+**Seventeenth session (`FACT`, fake executor only):** every finding of the independent review
+`REVIEW_P202_P204_INDEPENDENT.md` fixed (table in that file): F1 the R10 re-attempt can no longer hide a mismatch
+(registry evidence outside the folder, recorded comparisons, strict refusals); F2 attempt registry anchored by a heads
+file and a STARTS-line anchor; F3 G-29 needs a FINAL stage-S verdict of the same block and list, re-checked at verdict
+time; F4 a geometric colour-path fault is INVALID (strict option); F5 combined CLI prints the gate statement and review
+flag; D1-D3 docs match the code; D4 third G4 reason mode A + B + D (`MAPPED_D`). Limit (`INFERENCE`): a consistent
+rewrite of registry, heads file and STARTS files is not detected by files alone. README §28.
+
 **Thirteenth session (`FACT`):** the user's decisions P-202 (2026-12-19, `main` commit 085334c) applied to the
 pre-registration draft and the code: G-28 / G-26 c (a cube-state discontinuity fails that solve and flags the run
-for review; only positive audit evidence voids a run), G-31 b (statement above, in every verdict), G-30 a (attempt
+for review; only positive audit evidence voids a run), G-31 b (statement above, in the primary and combined verdicts, the R10 comparison, the abandonment report and the combined CLI), G-30 a (attempt
 registry unchanged: it already did this), G-29 b, m = 1 (the runner refuses a scored stage-R start without a stage-S
 pass), G-24 (iii) INVALID (a non-identical R10 re-run voids the run). README §25.
 
@@ -38,7 +46,7 @@ force) applied: (a) G-29 binds scored lists only (code unchanged, now marked DEC
 preparation stage-R list without a stage-S pass and refuses it as scored); (b) one declared R10 re-attempt for the
 pre-listed procedural causes `stray_or_partial_file`, `wrong_launch_argument`, `host_interruption_before_first_record`
 (`g6_rerun.RERUN_REATTEMPT_CAUSES`), only if no record or array of the first re-run differed; declared in the attempt
-registry before it starts; reported in every verdict; a second re-attempt refused; a real difference still INVALID
+registry before it starts; reported in every R10 comparison and combined verdict given a re-run folder; a second re-attempt refused; a real difference still INVALID
 (`g6_rerun.run_reattempt`, `g6_rerun.reattempt_problems`, `g6_integrity.REATTEMPT_KIND`; 12 new tests); (c) a
 cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked DECIDED). README §27.
 
@@ -59,7 +67,7 @@ cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked 
 | G6 failure reasons (G-6, `PROPOSAL`) | `g6_reasons.py` | rule table M0-M8 citing record fields and file:line (citation test); D10 derived = expectations committed first (`4cb22ed`) on reason, sub-label, op, secondary; 23 tests in `test_d49_reasons.py` (§20.2) |
 | Reproducibility re-run (review R10; G-24 (iii) decided, P-202) | `g6_rerun.py` | **fake executor only**: fixed outcome-blind subset (`sha256_rank_per_stage`, 1 per stage), re-run into a separate folder, every non-host record field and every array bitwise, no tolerance; a deliberately non-deterministic fake -> NOT_REPRODUCED -> combined INVALID (`RERUN_MISMATCH_RULE = "invalid_run"`, as G4 P-188 X-2 b); a selected trial without a record -> RERUN_REQUIRED, never INVALID (G-24 (iv) open); one declared re-attempt for pre-listed procedural causes only (P-204 (4)(b)); 39 tests in `test_d49_rerun.py` (§21.1; count at HEAD) |
 | D10 dry verdict (SYNTHETIC) | `d10_dry_verdict.py`, `results/d10_dry_verdict_2026-12-19.json` | full stack on a synthetic six-record folder: 2/6, CP95 [0.043, 0.777], 40 fields compared (`"fields_compared": 40`, regenerated in the thirteenth session: + the G-28 review-flag field), 0 disagreements, combined REPORTED ; 1 test in `test_d49_dry_verdict.py` (§20.3) |
-| Stage-R futility rule (G-29 b, m = 1, P-202) | `g6_exec.futility_problems`, `g6_exec.futility_abandonment` | synthetic stage-S verdicts and a fake stage-S run: a scored stage-R start is refused without a REPORTED stage-S combined verdict (stage S only, attempt 1, pinned list) with ≥ 1 PASS, and starts after one; mixed S/R list refused; abandoned R = every trial a never-started failure; a preparation stage-R list is not bound (P-204 (4)(a)); 19 tests in `test_d49_futility.py` (§25) |
+| Stage-R futility rule (G-29 b, m = 1, P-202) | `g6_exec.futility_problems`, `g6_exec.futility_abandonment` | synthetic stage-S verdicts and a fake stage-S run: a scored stage-R start is refused without a REPORTED stage-S combined verdict (stage S only, attempt 1, pinned list) with ≥ 1 PASS, and starts after one; mixed S/R list refused; abandoned R = every trial a never-started failure; a preparation stage-R list is not bound (P-204 (4)(a)); 21 tests in `test_d49_futility.py` (§25) |
 | Skipped-draw rule (review R4) | `g6_draws.py` | synthetic summaries / specs: 12 tests in `test_d49_draws.py`; runner refusal and verdict INVALID (§19.4) |
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
 | Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
@@ -68,11 +76,11 @@ cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked 
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
 | Documents | outline, decision brief G-1..G-33 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 | S1 pilot plan, fake-mode recorder (twelfth session) | `S1_PILOT_PLAN.md`, `s1_pilot_dryrun.sh`, `s1_pilot_dryrun/` | recorder run once on 2026-12-19 (about 50 s, no MuJoCo): launcher refusals R1 / R2, fake-checkout happy path, compile `--dry-run`, spec verify, runner dry runs, refused real start / re-run, FAKE-executor verdict chain; not part of the pytest suite (README §24.3) |
-| G4 reason-mapping readiness (fourteenth session; P-202 (2)) | `g4_reason_mode.py`, `g4_p202_2/` (proposal parts A, B, SHA-256 pinned), `g4_reason_mapping_copy_check.sh` | mapping detection (part A alone refused); D10, stop-rule, part-B order, dry-verdict and citation checks with the patched copy swapped in and with the criteria in use; worktree criteria.py checked unchanged; 29 tests in `test_d49_g4_reason_mapping.py`; whole suite in a patched copy (README §26.1) |
+| G4 reason-mapping readiness (fourteenth session; P-202 (2)) | `g4_reason_mode.py`, `g4_p202_2/` (proposal parts A, B, SHA-256 pinned), `g4_reason_mapping_copy_check.sh` | mapping detection (part A alone refused); D10, stop-rule, part-B order, dry-verdict and citation checks with the patched copy swapped in and with the criteria in use; worktree criteria.py checked unchanged; 43 tests in `test_d49_g4_reason_mapping.py`; whole suite in a patched copy (README §26.1) |
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **445 passed, 1 skipped, 7 xfailed** on 2026-12-19, sixteenth session; the 7 xfailed are the strict probes of the independent review `REVIEW_P202_P204_INDEPENDENT.md` (F1-F5, `probes/test_review_p202_p204_probes.py`, code not changed) (431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **478 passed, 1 skipped, 0 xfailed** on 2026-12-19, seventeenth session (fixes for the independent review `REVIEW_P202_P204_INDEPENDENT.md`: its 7 strict-xfail probes F1-F5 now pass as ordinary tests, with 10 more, 17 tests in `probes/test_review_p202_p204_probes.py`) (445 + 7 xfailed in the sixteenth; 431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)

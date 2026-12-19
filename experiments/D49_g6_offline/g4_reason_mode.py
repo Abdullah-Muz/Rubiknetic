@@ -16,6 +16,10 @@ How (no frozen file is touched; the criteria module is only called):
     (``PROBE_ORDER``; list order before, section text order after).
 Both must agree on one mapping; anything else (part A without part B, a marker without the behaviour, a changed
 probe answer) raises ``MappingUnknown`` -- a test then fails instead of guessing which expectations apply.
+Review D4: P-204 (3) approved a part D (jam stops EXCESS_FORCE, unregistered stops OTHER, even when other failures
+remain; G4 lane patch 09, awaiting review there). A third mode ``MAPPED_D`` (parts A + B + D) is told apart by the
+marker ``STOP_RULES_NAMED_FIRST`` and a jam-stop probe (``PROBE_JAM``: OTHER / HANDOFF_FAILURE / EXCESS_FORCE), and
+``STOP_CASE_G4_REASON`` holds a value per stop case for each mode.
 
 ``PATCHES``: parts A and B of the proposal, extracted byte-identically from its Appendix A with the proposal's awk line
 (SHA-256 below; the same digest is checked in ``test_d49_g4_reason_mapping.py``). ``patched_criteria`` applies only
@@ -33,22 +37,35 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PRE = "pre_p202_2"          # G4 criteria before the P-202 (2) mapping (main 085334c, g4-freeze-prep 0f0258a)
 MAPPED = "p202_2"           # docs/G4_REASON_MAPPING_PROPOSAL.md parts A + B applied (at the G4 freeze)
-MODES = (PRE, MAPPED)
+MAPPED_D = "p204_3"         # parts A + B + D (P-204 (3): jam stops EXCESS_FORCE, unregistered stops OTHER; review D4)
+MODES = (PRE, MAPPED, MAPPED_D)
+MODE_PARTS = {PRE: (), MAPPED: ("A", "B"), MAPPED_D: ("A", "B", "D")}
 SOURCE = "g4-postpilot-prep de3e15f docs/G4_REASON_MAPPING_PROPOSAL.md, Appendix A"
+SOURCE_D = ("g4-postpilot-prep 3c04385 experiments/E9_scored_g4/patches/09_reason_mapping_D.patch (copied byte for "
+            "byte; AWAITING REVIEW on that branch; only its criteria.py hunks are applied here)")
 PATCH_DIR = HERE / "g4_p202_2"
 PATCHES = (                 # (file, SHA-256 of the extracted block); applied in this order
     ("reason_mapping_A.patch", "388c7eb3450081a20dd13dc576c44b52e98a73d7e6f5fb241026bf01bf3725c6"),
     ("reason_mapping_B.patch", "856848aa011224a202acd34d8156a2ec9b5db3118760e8e146537aea6edb5fc0"),
+    ("reason_mapping_D.patch", "7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d"),
 )
 CRITERIA_REL = "experiments/E9_scored_g4/criteria.py"
 _SS = "{'k': 13, 'op': 10, 'reason': 'A7d: drop suspected', 't': 40.0, 'state': 'UNKNOWN'}"
 PROBE_STOP = [f"[5.1 ops-recorded] SAFE_STOP {_SS} in a clean tour (no fault rule allows it)",
               "[5.4 ops-completed] 10 of 30 planned operations", f"[5.4 safe-stop] safe_stop = {_SS}",
               "[5.4 final-state] observed moves differ from the drawn moves"]
-PROBE_STOP_ANSWER = {PRE: "OTHER", MAPPED: "HANDOFF_FAILURE"}
+PROBE_STOP_ANSWER = {PRE: "OTHER", MAPPED: "HANDOFF_FAILURE", MAPPED_D: "HANDOFF_FAILURE"}
 PROBE_ORDER = ["[5.2 core-rot] t0", "[5.2 drift] t2"]
-PROBE_ORDER_ANSWER = {PRE: "5.2 core-rot", MAPPED: "5.2 drift"}
-MARKERS = {"A": ("reason_detail", "STOP_REASON_TABLE"), "B": ("CRITERION_ORDER",)}
+PROBE_ORDER_ANSWER = {PRE: "5.2 core-rot", MAPPED: "5.2 drift", MAPPED_D: "5.2 drift"}
+# review D4: a jam stop with another failure remaining (part D's case): PRE -> the stop's own 5.1 failure (OTHER);
+# A + B -> the first remaining failure "5.3 A7d-drop" (HANDOFF_FAILURE); A + B + D -> the stop rule (EXCESS_FORCE)
+_SJ = "{'k': 13, 'op': 10, 'reason': 'jam_stop', 't': 40.0, 'state': 'UNKNOWN'}"
+PROBE_JAM = [f"[5.1 ops-recorded] SAFE_STOP {_SJ} in a clean tour (no fault rule allows it)",
+             "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7}]",
+             "[5.4 ops-completed] 10 of 30 planned operations", f"[5.4 safe-stop] safe_stop = {_SJ}",
+             "[5.4 final-state] observed moves differ from the drawn moves"]
+PROBE_JAM_ANSWER = {PRE: "OTHER", MAPPED: "HANDOFF_FAILURE", MAPPED_D: "EXCESS_FORCE"}
+MARKERS = {"A": ("reason_detail", "STOP_REASON_TABLE"), "B": ("CRITERION_ORDER",), "D": ("STOP_RULES_NAMED_FIRST",)}
 
 # ---- explicit expected G4-table (SECONDARY) reasons per mapping; nothing else G6 reports differs between them -------
 # D10 (the six committed records seen as G6 solves). PRE: results/d10_g6_reason_expectations.json "secondary_g4_table"
@@ -60,7 +77,11 @@ D10_G4_REASON = {
     MAPPED: {"s28145": None, "s28146": None, "s28147": "ROBOT_COLLISION", "s28148": "HANDOFF_FAILURE",
              "s28149": "HANDOFF_FAILURE", "s28150": "HANDOFF_FAILURE"},
 }
-D10_G4_REASON_COUNTS = {PRE: {"OTHER": 4}, MAPPED: {"HANDOFF_FAILURE": 3, "ROBOT_COLLISION": 1}}
+# A + B + D: none of the four stopped D10 tours is a jam stop or an unregistered stop, so part D changes none of them
+# (FACT on the G4 lane, patch 09's commit message; reproduced through G6 in test_d49_g4_reason_mapping.py)
+D10_G4_REASON[MAPPED_D] = dict(D10_G4_REASON[MAPPED])
+D10_G4_REASON_COUNTS = {PRE: {"OTHER": 4}, MAPPED: {"HANDOFF_FAILURE": 3, "ROBOT_COLLISION": 1},
+                        MAPPED_D: {"HANDOFF_FAILURE": 3, "ROBOT_COLLISION": 1}}
 # test_d49_reasons.test_stop_rule_labels: s28148 with its safe_stop.reason replaced by each of ten stop reasons. PRE:
 # OTHER (first failing id "5.1 ops-recorded"). MAPPED (derived by hand from proposal section 2, then checked): the
 # record keeps its "5.3 A7d-drop" failure (A7d_log drop decision at op 10), which is not one of the stop's consequences
@@ -69,7 +90,19 @@ D10_G4_REASON_COUNTS = {PRE: {"OTHER": 4}, MAPPED: {"HANDOFF_FAILURE": 3, "ROBOT
 # "jam_stop+R2" and an unregistered reason the mapped G4 reason (HANDOFF_FAILURE) differs from G6's primary reason
 # (EXCESS_FORCE / EXCESS_FORCE / OTHER); the proposal's section 5 sentence "on G6's ten synthetic stop-rule cases, G4's
 # new reason equals G6's reason" holds for 7 of the 10 cases only (its test-failure statement is correct).
-STOP_CASE_G4_REASON = {PRE: "OTHER", MAPPED: "HANDOFF_FAILURE"}
+# Review D4: under A + B + D (P-204 (3)) the value depends on the stop: "jam_stop" and "jam_stop+R2" name EXCESS_FORCE
+# by the stop rule even though "5.3 A7d-drop" remains, an unregistered stop keeps OTHER, the other seven keep
+# HANDOFF_FAILURE -- G4's reason then equals G6's primary reason in all ten (the patch's own G6 case table). So every
+# mode maps each of the ten stops (STOP_CASES) to its expected value.
+STOP_CASES = ("A7d: drop suspected", "A2/I1 failed", "A2/I1 failed (A separated)", "A2/I1 failed (A empty)",
+              "carry loss suspected", "carry/transit start discontinuity", "jam_stop", "jam_stop+R2", "R2",
+              "something new")
+STOP_CASE_G4_REASON = {
+    PRE: {s: "OTHER" for s in STOP_CASES},
+    MAPPED: {s: "HANDOFF_FAILURE" for s in STOP_CASES},
+    MAPPED_D: {**{s: "HANDOFF_FAILURE" for s in STOP_CASES}, "jam_stop": "EXCESS_FORCE", "jam_stop+R2": "EXCESS_FORCE",
+               "something new": "OTHER"},
+}
 
 # ---- criteria.py line citations (g6_reasons.RULES, README / brief / draft ANCHORS) under each mapping ---------------
 # Parts A + B insert 38 lines after base line 258 (A: 20, B: 18) and B grows first_failing_criterion by 3 lines, so a
@@ -78,6 +111,10 @@ STOP_CASE_G4_REASON = {PRE: "OTHER", MAPPED: "HANDOFF_FAILURE"}
 # freeze moves lines again: the citation tests then fail and the citations are re-pinned (intended).
 CRITERIA_UNCHANGED_BELOW = 259
 CRITERIA_LINE_AFTER_P202_2 = {400: 438, 463: 501, 493: 531, 549: 587, 743: 781, 770: 808, 978: 1016, 1802: 1843}
+# Part D inserts its lines after _sub_label (line 1872 of the A + B file, offset -6 from the patch's base), below every
+# cited line (the highest is 1843), so a citation has the same line under A + B + D as under A + B (checked on the
+# patched copy in test_d49_g4_reason_mapping.py).
+CRITERIA_PART_D_INSERTED_AFTER = 1872
 
 
 class MappingUnknown(RuntimeError):
@@ -86,11 +123,11 @@ class MappingUnknown(RuntimeError):
 
 def criteria_line(line: int, mode: str) -> int:
     """The line a criteria.py citation of the PRE file has under ``mode``; KeyError for an unlisted moved line."""
+    if mode not in MODES:
+        raise ValueError(mode)
     if mode == PRE or line == 0 or line < CRITERIA_UNCHANGED_BELOW:
         return line
-    if mode != MAPPED:
-        raise ValueError(mode)
-    return CRITERIA_LINE_AFTER_P202_2[line]
+    return CRITERIA_LINE_AFTER_P202_2[line]          # MAPPED and MAPPED_D (part D moves no cited line)
 
 
 _IN_USE: list = []
@@ -105,16 +142,18 @@ def in_use() -> str:
 
 
 def mapping_of(C) -> str:
-    """PRE or MAPPED for a loaded criteria module; raises MappingUnknown unless marker and probes agree."""
+    """PRE, MAPPED or MAPPED_D for a loaded criteria module; raises MappingUnknown unless markers (parts A, B, D) and
+    the three probes (stop, order, jam stop; review D4) agree on exactly one mode."""
     has = {p: all(hasattr(C, n) for n in names) for p, names in MARKERS.items()}
     stop, order = C.failure_reason(PROBE_STOP), C.first_failing_criterion(PROBE_ORDER)
+    jam = C.failure_reason(PROBE_JAM)
     for mode in MODES:
-        want_marker = mode == MAPPED
-        if (has["A"] == want_marker and has["B"] == want_marker and stop == PROBE_STOP_ANSWER[mode]
-                and order == PROBE_ORDER_ANSWER[mode]):
+        if (all(has[p] == (p in MODE_PARTS[mode]) for p in MARKERS) and stop == PROBE_STOP_ANSWER[mode]
+                and order == PROBE_ORDER_ANSWER[mode] and jam == PROBE_JAM_ANSWER[mode]):
             return mode
-    raise MappingUnknown(f"G4 criteria implement neither mapping cleanly: markers {has}, stop probe {stop!r}, "
-                         f"order probe {order!r} (expected {PROBE_STOP_ANSWER} / {PROBE_ORDER_ANSWER})")
+    raise MappingUnknown(f"G4 criteria implement none of the mappings cleanly: markers {has}, stop probe {stop!r}, "
+                         f"order probe {order!r}, jam probe {jam!r} (expected {PROBE_STOP_ANSWER} / "
+                         f"{PROBE_ORDER_ANSWER} / {PROBE_JAM_ANSWER})")
 
 
 def patch_digest_problems() -> list[str]:
@@ -153,7 +192,8 @@ def apply_to_copy(criteria_src: Path, workdir: Path, parts: tuple = ("A", "B")) 
 
 
 def patched_criteria(criteria_src: Path, workdir: Path, parts: tuple = ("A", "B")):
-    """The criteria module with the P-202 (2) mapping applied to a temporary copy (tests only; private module name)."""
+    """The criteria module with the P-202 (2) mapping (``parts``; ("A", "B", "D") adds P-204 (3) part D) applied to a
+    temporary copy (tests only; private module name)."""
     import d49_readonly as RO
     dst = apply_to_copy(criteria_src, workdir, parts)
     return RO.load_frozen(dst, "d49_ro_g4_criteria_p202_2_" + "".join(parts))

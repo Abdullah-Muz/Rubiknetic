@@ -40,6 +40,8 @@ def mapped(tmp_path_factory):
     implements it (after the G4 freeze), that file itself; otherwise a patched temporary copy."""
     if GRM.in_use() == GRM.MAPPED:
         return RO.criteria(), RO.CRITERIA_PATH
+    if GRM.in_use() == GRM.MAPPED_D:
+        pytest.skip("criteria.py in use already implements A + B + D (no A + B-only file to test)")
     before = _sha(RO.CRITERIA_PATH)
     work = tmp_path_factory.mktemp("p202_2_copy")
     mod = GRM.patched_criteria(RO.CRITERIA_PATH, work)
@@ -48,9 +50,24 @@ def mapped(tmp_path_factory):
     return mod, RO.Path(mod.__file__)
 
 
-@pytest.fixture(params=["in_use", "mapped"])
-def crit(request, mapped, monkeypatch):
-    mod = RO.criteria() if request.param == "in_use" else mapped[0]
+@pytest.fixture(scope="module")
+def mapped_d(tmp_path_factory):
+    """Review D4: (criteria module implementing parts A + B + D, its file): the worktree's file if it already does,
+    else a temporary copy patched with the missing parts (never a frozen file in a real worktree)."""
+    mode = GRM.in_use()
+    if mode == GRM.MAPPED_D:
+        return RO.criteria(), RO.CRITERIA_PATH
+    before = _sha(RO.CRITERIA_PATH)
+    work = tmp_path_factory.mktemp("p204_3_copy")
+    mod = GRM.patched_criteria(RO.CRITERIA_PATH, work, parts=("D",) if mode == GRM.MAPPED else ("A", "B", "D"))
+    assert _sha(RO.CRITERIA_PATH) == before
+    assert RO.REPO not in RO.Path(mod.__file__).resolve().parents
+    return mod, RO.Path(mod.__file__)
+
+
+@pytest.fixture(params=["in_use", "mapped", "mapped_d"])
+def crit(request, monkeypatch):
+    mod = RO.criteria() if request.param == "in_use" else request.getfixturevalue(request.param)[0]
     for m in (V, M, GI):
         monkeypatch.setattr(m, "C", mod)
     return GRM.mapping_of(mod), mod
@@ -68,11 +85,24 @@ def test_patch_files_are_the_proposal_blocks():
         assert f"diff --git a/{GRM.CRITERIA_REL} b/{GRM.CRITERIA_REL}" in text, name
 
 
-def test_mode_detection(mapped):
+def test_mode_detection(mapped, mapped_d):
     assert GRM.in_use() in GRM.MODES
     assert GRM.mapping_of(mapped[0]) == GRM.MAPPED
+    assert GRM.mapping_of(mapped_d[0]) == GRM.MAPPED_D              # review D4: part D is told apart from A + B
     if GRM.in_use() == GRM.PRE:
         assert GRM.mapping_of(RO.criteria()) == GRM.PRE and not hasattr(RO.criteria(), "reason_detail")
+
+
+def test_part_d_patch_is_the_g4_lane_patch_and_moves_no_cited_line(mapped, mapped_d):
+    """Review D4: patch 09 copied byte for byte (SHA-256 pinned); its criteria.py hunk inserts below every cited line."""
+    assert GRM.patch_digest_problems() == []
+    text = (GRM.PATCH_DIR / "reason_mapping_D.patch").read_text(encoding="utf-8")
+    assert "STOP_RULES_NAMED_FIRST" in text and f"diff --git a/{GRM.CRITERIA_REL}" in text
+    a = mapped[1].read_text(encoding="utf-8").splitlines()
+    d = mapped_d[1].read_text(encoding="utf-8").splitlines()
+    assert a[:GRM.CRITERIA_PART_D_INSERTED_AFTER] == d[:GRM.CRITERIA_PART_D_INSERTED_AFTER]
+    assert max(GRM.CRITERIA_LINE_AFTER_P202_2.values()) < GRM.CRITERIA_PART_D_INSERTED_AFTER
+    assert GRM.mapping_of(mapped_d[0]) == GRM.MAPPED_D and mapped_d[0].failure_reason(GRM.PROBE_JAM) == "EXCESS_FORCE"
 
 
 def test_partial_application_is_refused(tmp_path):
@@ -81,6 +111,8 @@ def test_partial_application_is_refused(tmp_path):
         pytest.skip("criteria.py in use already implements the mapping (no PRE base to apply part A alone to)")
     with pytest.raises(GRM.MappingUnknown):
         GRM.mapping_of(GRM.patched_criteria(RO.CRITERIA_PATH, tmp_path, parts=("A",)))
+    with pytest.raises(GRM.MappingUnknown):                       # review D4: part D without part B is no mode either
+        GRM.mapping_of(GRM.patched_criteria(RO.CRITERIA_PATH, tmp_path / "ad", parts=("A", "D")))
 
 
 def test_d10_reasons_under_both_mappings(crit):
@@ -116,7 +148,9 @@ def test_stop_rule_cases_under_both_mappings(crit, stop):
             "carry/transit start discontinuity": ("M6d", "HANDOFF_FAILURE"), "jam_stop": ("M6e", "EXCESS_FORCE"),
             "jam_stop+R2": ("M6e", "EXCESS_FORCE"), "R2": ("M6f", "HANDOFF_FAILURE"), "something new": ("M6z", "OTHER")}
     assert (d["rule"], d["reason"], d["op"]) == (*want[stop], 10)
-    assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[mode], (mode, stop)
+    assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[mode][stop], (mode, stop)
+    if mode == GRM.MAPPED_D:                                      # review D4: part D makes G4's reason equal G6's
+        assert d["secondary_g4_table"] == want[stop][1], stop
     assert d["also"] == ([] if want[stop][1] == "HANDOFF_FAILURE" else ["HANDOFF_FAILURE"])
 
 
@@ -148,6 +182,20 @@ def test_dry_verdict_under_the_mapping(mapped, monkeypatch, tmp_path):
     for row in want.values():
         row["reason_g4_table"] = GRM.D10_G4_REASON[GRM.MAPPED][row["d10_source"]]
     assert want == rep["per_trial"]
+
+
+def test_criteria_citations_after_part_d(mapped_d):
+    """Review D4: every cited criteria.py line holds its token in the A + B + D file at the line g4_reason_mode gives."""
+    import test_d49_docs_consistency as DC
+    unregistered, broken = DC.citation_problems(DC.DOCS, DC.ANCHORS, criteria_mode=GRM.MAPPED_D,
+                                                criteria_path=mapped_d[1])
+    assert not unregistered and not broken, broken
+    text = mapped_d[1].read_text(encoding="utf-8").splitlines()
+    for *_x, sources in M.RULES:
+        for f, line, tok in sources:
+            if f == M.CRITERIA and line:
+                n = GRM.criteria_line(line, GRM.MAPPED_D)
+                assert DC._token_in(text[n - 1:n], tok), (line, n, tok)
 
 
 def test_criteria_citations_after_the_mapping(mapped):

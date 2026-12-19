@@ -35,6 +35,11 @@ What it does, given a finished G6 run folder ``OUT`` and its registered trials d
      Status: NOT_REPRODUCED if any mismatch; otherwise INCOMPLETE if the re-run folder lacks a record; otherwise
      REPRODUCED. ``g6_combined.combined_verdict(..., rerun_out=DIR)`` turns a genuine mismatch into INVALID (G-24 (iii),
      P-202), a no-record case into RERUN_REQUIRED, and clears the R10 item from ``unresolved`` only on REPRODUCED.
+  4. RE-ATTEMPT (``run_reattempt``, P-204 (4)(b)) and its evidence (review F1): every re-run started here logs R10
+     evidence in the attempt registry (g6_integrity R10_BEGUN / R10_RECORD / R10_SEAL); the comparison of a first
+     re-run is recorded there (R10_COMPARISON, ``record_comparison``, also by the ``compare`` command) before a
+     re-attempt can be declared; ``reattempt_problems`` (see RERUN_REATTEMPT_CAUSES) reads that evidence, so a
+     difference, once compared, cannot be hidden by renaming, emptying or deleting anything in the folder.
 
 Why no tolerance list (``FACT``, read-only sources, nothing re-run here): the G4 executor's clean-path regressions were
 bit-identical every time they were checked with ``experiments/D28_g4_planner/cmp_prefix.py`` (trace and every signal
@@ -74,6 +79,7 @@ import g6_exec as X  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_verdict as V  # noqa: E402
 
+from rubiknetic.g6 import recolour as RCL  # noqa: E402
 from rubiknetic.g6 import record_order as RORD  # noqa: E402
 
 R4 = X.R4                                            # G4 runner, read-only (file layout helpers)
@@ -119,16 +125,24 @@ EXIT = {"REPRODUCED": 0, "INCOMPLETE": 1, "NOT_REPRODUCED": 4}
 # ---- P-204 (4)(b), DECIDED 2026-12-19 (G-24 with G-30): ONE declared re-attempt of an R10 re-run --------------------
 # Allowed only when (1) the first re-run failed its OWN folder integrity check or the manifest comparison, and every
 # one of those problems falls under one of the pre-listed procedural causes below, each matched by a fixed
-# pattern on the problem text (nothing matched = not allowed); (2) no record or array of the first re-run differed from
-# the original (a real difference makes the run INVALID: G-24 (iii), P-202), no selected trial lacked a record, and
-# every leftover of a cut write of a selected trial that can still be decoded equals the original; (3) the declared
-# causes are exactly the causes found; (4) it is declared in the hash-chained attempt registry BEFORE it starts
-# (g6_integrity.REATTEMPT_KIND line, attempt 2 of 2 over the subset list); a second re-attempt is refused
-# (g6_integrity.REATTEMPT_MAX). Both attempts are reported in every comparison and combined verdict. The causes are
-# derived from the brief §8.1 P202-Q2 cases; none can follow from an outcome. Deliberately NOT listed: a missing or
-# hand-edited record / ledger / array (could hide a difference), a broken registry chain, a repeat attempt, a re-run
-# folder whose integrity check does not reproduce (RERUN_REQUIRED), a no-record case (G-24 (iv)), anything after a
-# trial began that is not a leftover file (an interruption during a trial could follow from that trial).
+# pattern on the problem text (nothing matched = not allowed); (2) the first re-run, compared as a FINISHED attempt
+# (review F1), shows no record, array or leftover difference from the original in that comparison or in any comparison
+# of it recorded in the registry (a real difference makes the run INVALID: G-24 (iii), P-202); every selected trial
+# with ANY sign of having begun (the registry's R10_BEGUN / R10_RECORD lines, BEGUN / LEDGER lines, any file named for
+# it anywhere in the folder) has a record that was compared and found equal and still has the SHA-256s the runner
+# logged when it wrote it; every leftover of a selected trial decodes and equals the original (strict: one that cannot
+# be compared blocks); for host_interruption_before_first_record no trial began at all (registry evidence, not the
+# folder's); otherwise no selected trial lacks a record; the folder still holds every file of its last R10_SEAL and
+# exactly the files of its last recorded comparison, which precedes the re-attempt (a missing folder blocks, except an
+# interruption with no evidence at all); the first re-run's declaration has r10_log (started by g6_rerun); (3) the
+# declared causes are exactly the causes found; (4) it is declared in the hash-chained, anchored attempt registry
+# BEFORE it starts (g6_integrity.REATTEMPT_KIND line, attempt 2 of 2 over the subset list); a second re-attempt is
+# refused (g6_integrity.REATTEMPT_MAX). Both attempts are reported in every R10 comparison and every combined verdict
+# given a re-run folder (the primary verdict has no R10 part). The causes are derived from the brief §8.1 P202-Q2
+# cases; none can follow from an outcome. Deliberately NOT listed: a missing or hand-edited record / ledger / array
+# (could hide a difference), a broken registry chain, a repeat attempt, a re-run folder whose integrity check does not
+# reproduce (RERUN_REQUIRED), a no-record case (G-24 (iv)). A "foreign directory" stays a stray-file problem only
+# because its content is opened: a file in it named for a selected trial is compared like a leftover (review F1).
 REATTEMPT_RULE = "one_declared_reattempt_for_listed_procedural_causes"
 RERUN_REATTEMPT_CAUSES: dict[str, tuple[str, tuple[str, ...]]] = {
     "stray_or_partial_file": (
@@ -143,8 +157,9 @@ RERUN_REATTEMPT_CAUSES: dict[str, tuple[str, tuple[str, ...]]] = {
         (r"manifest g6_code_sha256 differs$", r"manifest environment\.[\w.]+ differs: ",
          r"D49 code differs from the manifest: ")),
     "host_interruption_before_first_record": (
-        "the host stopped the re-run's first start before any trial began (no record, no BEGUN line, nothing in a "
-        "trial directory), leaving a folder that cannot be resumed",
+        "the host stopped the re-run's first start before any trial began, leaving a folder that cannot be resumed; "
+        "established from the attempt registry (no R10_BEGUN, R10_RECORD or R10_SEAL line of the attempt), not from "
+        "the folder, which must also show no record, BEGUN line or trial file (review F1)",
         (r"no manifest$", r"manifest does not parse or has no trial list$", r"run folder carries no attempt id ",
          r"STARTS\.txt line \d+ does not parse$", r"STARTS line \d+: not a JSON object")),
 }
@@ -236,7 +251,8 @@ def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dic
     reg = _load_doc(trials)
     sel = select_subset(reg, seed, k)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
-    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, **execute_kw)
+    # review F1: every R10 re-run logs its begun trials, records and end-of-start folder state in the attempt registry
+    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=True, **execute_kw)
     return {"selection": sel, "written": n}
 
 
@@ -355,7 +371,11 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
         res["reattempt"] = None
         return res
     first_folder, re_folder = Path(str(lines[0].get("folder"))), Path(str(rx[0].get("folder")))
-    first = _compare_one(out, first_folder, sel, sub, plan_root, None, False, integrity_kw)
+    # review F1: the first re-run is compared as a FINISHED attempt (a re-attempt abandons it): a selected trial without
+    # a record is a no-record case, never "incomplete"
+    first = _compare_one(out, first_folder, sel, sub, plan_root, FIRST_RERUN_ENDED, False, integrity_kw)
+    allx = GI.read_registry(Path(registry))
+    re_index = next((i for i, x in enumerate(allx) if x == rx[0]), None)
     second = _compare_one(out, re_folder, sel, sub, plan_root, rerun_stopped, True, integrity_kw)
     probs = []
     if rerun_out.resolve() not in (first_folder.resolve(), re_folder.resolve()):
@@ -370,7 +390,8 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
         probs.append("the re-attempt does not name the first re-run's attempt id")
     if Path(str(rx[0].get("first_folder"))).resolve() != first_folder.resolve():
         probs.append("the re-attempt's first_folder is not the first declared re-run folder")
-    probs += reattempt_problems(first, rx[0].get("causes"), out, first_folder, sel)
+    probs += reattempt_problems(first, rx[0].get("causes"), out, first_folder, sel, registry=registry,
+                                first_line=lines[0], before_index=re_index)
     res = dict(second)
     res["mismatches"] = [f"R10 re-attempt not allowed (P-204 (4)(b)): {p}" for p in probs] + list(second["mismatches"])
     res["status"] = "NOT_REPRODUCED" if (res["mismatches"] or res["no_record_cases"]) else second["status"]
@@ -387,9 +408,10 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
             f"R10 re-attempt (P-204 (4)(b)): the first re-run {first_folder} was {first['status']} (folder integrity "
             f"{first['rerun_integrity']}); one re-attempt {re_folder} was declared in the attempt registry before it "
             f"started (seq {rx[0].get('seq')}, cause(s) {rx[0].get('causes')}). "
-            + ("Its causes are pre-listed procedural causes and no record or array of the first re-run differed from "
-               f"the original, so the re-attempt is the comparison of record: {second['status']}. Both attempts are "
-               "reported." if allowed else
+            + ("Its causes are pre-listed procedural causes; no record, array or leftover of the first re-run differed "
+               "from the original in any recorded comparison; every selected trial that began there has a record that "
+               "was compared and found equal and still matches the registry's R10 evidence; so the re-attempt is the "
+               f"comparison of record: {second['status']}. Both attempts are reported." if allowed else
                f"It is NOT allowed: {probs}; the R10 check fails and the run is INVALID (G-24 (iii), P-202). Both "
                "attempts are reported."))}
     return res
@@ -436,48 +458,146 @@ def trial_activity(folder) -> list[str]:
     return act
 
 
+def _leftover_kind(rest: str):
+    """What a file named ``<tid>.<rest>`` (leading dot stripped) of a selected trial holds: "record", an array name,
+    or None (unknown)."""
+    if rest == "json" or rest.startswith("json."):
+        return "record"
+    return next((n for n in GI.I.ARRAY_NAMES if rest == f"{n}.npz" or rest.startswith(f"{n}.npz.")), None)
+
+
 def leftover_diffs(out, first_folder, sel: dict) -> tuple[list[str], list[str]]:
-    """Leftovers of a cut write of a selected trial in the first re-run folder (a record or array temp file, an array
-    file without its record). Each one that still decodes is compared with the original record / array like a record
-    (a difference blocks the re-attempt); one that does not decode is a note (a cut file)."""
+    """Every file of a selected trial in the first re-run folder other than its own record and array files (a record or
+    array temp file, an orphan moved to _interrupted/, an array file without its record, a copy in a foreign or renamed
+    directory: review F1): any file below the folder whose name, without a leading dot, starts with "<tid>.". Each one
+    is decoded and compared with the original record / array like a record (a difference blocks the re-attempt). One
+    that does not decode, or whose kind is unknown, cannot be compared: it is returned in the second list, and under the
+    strict option (review F1) it blocks the re-attempt too."""
     out, first = Path(out), Path(first_folder)
-    diffs, notes = [], []
+    diffs, uncomparable = [], []
+    files = sorted(p for p in first.rglob("*") if p.is_file()) if first.is_dir() else []
     for key in [tuple(x) for x in sel["keys"]]:
         exp, tid = key
-        cands = [(first / exp / f".{tid}.json.tmp", None)]
-        cands += [(first / exp / f".{tid}.{n}.npz.tmp", n) for n in GI.I.ARRAY_NAMES]
-        if not R4.record_path(first, key).exists():
-            cands += [(R4.array_path(first, key, n), n) for n in GI.I.ARRAY_NAMES]
-        for path, name in cands:
-            if not path.is_file():
+        own = {R4.record_path(first, key)}
+        if R4.record_path(first, key).exists():
+            own |= {R4.array_path(first, key, n) for n in GI.I.ARRAY_NAMES}
+        for path in files:
+            name = path.name[1:] if path.name.startswith(".") else path.name
+            if path in own or not name.startswith(f"{tid}."):
                 continue
-            data = path.read_bytes()
             rel = path.relative_to(first).as_posix()
-            if name is None:
+            kind = _leftover_kind(name[len(tid) + 1:])
+            data = path.read_bytes()
+            if kind is None:
+                uncomparable.append(f"{rel}: a file named for selected trial {tid} of unknown kind (not comparable)")
+            elif kind == "record":
                 try:
                     rec = json.loads(data)
                     if not isinstance(rec, dict):
                         raise ValueError("not an object")
                 except ValueError:
-                    notes.append(f"{rel}: cut record file (does not decode), not comparable")
+                    uncomparable.append(f"{rel}: cut record file (does not decode), not comparable")
                     continue
                 po = R4.record_path(out, key)
                 if po.exists():
                     diffs += [f"{rel}: {x}" for x in leaf_diffs(comparable(json.loads(po.read_bytes())),
                                                                   comparable(rec))]
-                continue
-            if npz_content(data)[0] is None:
-                notes.append(f"{rel}: cut array file (does not decode), not comparable")
-                continue
-            ao = R4.array_path(out, key, name)
-            if ao.exists():
-                diffs += [f"{rel}: {x}" for x in array_diffs(ao.read_bytes(), data, f"array {name}")]
-    return diffs, notes
+                else:
+                    uncomparable.append(f"{rel}: no original record to compare it with")
+            elif npz_content(data)[0] is None:
+                uncomparable.append(f"{rel}: cut array file (does not decode), not comparable")
+            else:
+                ao = R4.array_path(out, key, kind)
+                if ao.exists():
+                    diffs += [f"{rel}: {x}" for x in array_diffs(ao.read_bytes(), data, f"array {kind}")]
+                else:
+                    uncomparable.append(f"{rel}: no original array {kind} to compare it with")
+    return diffs, uncomparable
 
 
-def reattempt_problems(first: dict, causes, out, first_folder, sel: dict) -> list[str]:
+# ---- review F1: evidence of the first re-run that its folder cannot erase (the attempt registry's R10 lines) ------
+FIRST_RERUN_ENDED = "abandoned"     # a declared re-attempt abandons the first re-run: it is compared as finished
+APPEND_ONLY_FILES = (R4.STARTS, R4.LEDGER, GI.BEGUN)   # may only grow after a seal (a later start appends to them)
+
+
+def attempt_line_of(lines: list[dict], folder) -> dict | None:
+    """The ordinary (not re-attempt) declaration whose folder is ``folder``."""
+    f = Path(folder).resolve()
+    return next((x for x in lines if "registered_list_sha256" in x and x.get("kind") != GI.REATTEMPT_KIND
+                 and Path(str(x.get("folder"))).resolve() == f), None)
+
+
+def record_comparison(registry, folder, cmp: dict, out, sel: dict, attempt_id=None) -> dict:
+    """Review F1: appends the comparison ``cmp`` of an R10 re-run folder to the attempt registry (R10_COMPARISON line:
+    status, the trials whose record or array differed, leftover differences, the folder's files). Called before any
+    re-attempt can be declared (``run_reattempt``) and by the ``compare`` command, so a comparison that showed a
+    difference stays on record whatever happens to the folder afterwards."""
+    registry, folder = Path(registry), Path(folder)
+    if attempt_id is None:
+        line = attempt_line_of(GI.read_registry(registry), folder)
+        attempt_id = (line or {}).get("attempt_id") or (cmp.get("rerun_attempts") or {}).get("attempt_id")
+    rd = {t: list(r["diffs"][:5]) for t, r in (cmp.get("trials") or {}).items() if r.get("compared") and r.get("diffs")}
+    ld, lu = leftover_diffs(out, folder, sel)
+    return GI.append_event(registry, GI.R10_COMPARISON, attempt_id, folder, R4._now(), status=cmp.get("status"),
+                           record_diffs=rd, leftover_diffs=ld[:5], leftover_uncomparable=lu[:5],
+                           files=GI.folder_files(folder))
+
+
+def first_rerun_evidence(first_folder, sel: dict, lines: list[dict], attempt_id) -> dict:
+    """Per selected trial, every sign that it began in the first re-run: R10_BEGUN / R10_RECORD lines in the registry,
+    BEGUN.txt and LEDGER.txt lines and files named for it in the folder. Also the attempt's seals and recorded
+    comparisons."""
+    f = Path(first_folder)
+    ev = GI.events_of(lines, attempt_id)
+    begun_f = GI.begun_lines(f) if f.is_dir() else []
+    ledger_f = GI.I._lines(f / R4.LEDGER, "LEDGER.txt", []) if f.is_dir() else []
+    files = [p for p in f.rglob("*") if p.is_file()] if f.is_dir() else []
+    per = {}
+    for exp, tid in [tuple(x) for x in sel["keys"]]:
+        signs = [f"registry {x['kind']} line (seq {x.get('seq')})" for x in ev
+                 if x.get("kind") in (GI.R10_BEGUN, GI.R10_RECORD) and (x.get("exp"), x.get("tid")) == (exp, tid)]
+        signs += [f"{GI.BEGUN} line (start {x.get('start')})" for x in begun_f if (x.get("exp"), x.get("tid")) == (exp, tid)]
+        signs += [f"{R4.LEDGER} line" for x in ledger_f if (x.get("exp"), x.get("tid")) == (exp, tid)]
+        signs += [p.relative_to(f).as_posix() for p in files
+                  if (p.name[1:] if p.name.startswith(".") else p.name).startswith(f"{tid}.")]
+        per[tid] = {"key": (exp, tid), "signs": signs,
+                    "records": [x for x in ev if x.get("kind") == GI.R10_RECORD and (x.get("exp"), x.get("tid")) == (exp, tid)]}
+    return {"trials": per, "events": ev, "seals": [x for x in ev if x.get("kind") == GI.R10_SEAL],
+            "comparisons": [x for x in ev if x.get("kind") == GI.R10_COMPARISON]}
+
+
+def seal_problems(folder, seal: dict) -> list[str]:
+    """The folder against its last R10_SEAL: every sealed file still present with the sealed bytes (an append-only log
+    may only have grown: its sealed bytes are a prefix). Files added since are not listed here (they are classified as
+    the comparison's problems)."""
+    f, probs = Path(folder), []
+    for rel, s in sorted((seal.get("files") or {}).items()):
+        p = f / rel
+        if not p.is_file():
+            probs.append(f"{rel}: sealed at the end of start {seal.get('start')} and now missing, moved or renamed")
+            continue
+        b = p.read_bytes()
+        size = s.get("size") if isinstance(s, dict) else None
+        if rel in APPEND_ONLY_FILES and isinstance(size, int) and len(b) >= size:
+            b = b[:size]
+        if not isinstance(s, dict) or GI._sha(b) != s.get("sha256") or len(b) != size:
+            probs.append(f"{rel}: changed since it was sealed at the end of start {seal.get('start')}")
+    return probs
+
+
+def reattempt_problems(first: dict, causes, out, first_folder, sel: dict, *, registry=None, first_line=None,
+                       before_index=None) -> list[str]:
     """Why the first re-run's comparison ``first`` does NOT allow the declared R10 re-attempt (empty = allowed;
-    P-204 (4)(b))."""
+    P-204 (4)(b)). ``first`` should be the comparison of the first re-run as a FINISHED attempt (``compare_runs`` and
+    ``run_reattempt`` compare it with ``rerun_stopped = FIRST_RERUN_ENDED``). ``registry``: the attempt registry
+    (default: the one named in ``first``); ``first_line``: the first re-run's declaration (default: found by folder);
+    ``before_index``: position of the re-attempt declaration in the registry (recorded comparisons must precede it).
+    Review F1 adds, on top of the P-204 checks: the declaration logs R10 evidence; every selected trial with any sign of
+    having begun (registry R10 lines, BEGUN / LEDGER lines, files named for it) has a record that was compared and found
+    equal and that still has the SHA-256s logged when it was written; for the interruption cause no trial began at
+    all; the folder exists (interruption cause with no evidence at all excepted) and still holds every file of its last
+    seal; at least one comparison of it was recorded before the re-attempt, none recorded a difference, and the latest
+    one lists exactly the folder's current files; no leftover of a selected trial differs or is uncomparable."""
     probs = []
     causes = list(causes or [])
     if not causes:
@@ -497,24 +617,84 @@ def reattempt_problems(first: dict, causes, out, first_folder, sel: dict) -> lis
     if first.get("folder_problems") or first.get("original_problems"):
         probs.append(f"folder / original problems are not procedural causes: "
                      f"{(first.get('folder_problems') or []) + (first.get('original_problems') or [])}")
-    if first.get("no_record_cases"):
-        probs.append(f"a selected trial without a record (G-24 (iv)) is not a procedural cause: "
-                     f"{first['no_record_cases']}")
-    diffs = {t: r["diffs"] for t, r in (first.get("trials") or {}).items() if r.get("diffs")}
+    trials = first.get("trials") or {}
+    diffs = {t: r["diffs"] for t, r in trials.items() if r.get("compared") and r.get("diffs")}
     if diffs:
         probs.append(f"a record or array of the first re-run differed from the original (G-24 (iii), P-202: the run "
                      f"is INVALID): {diffs}")
-    ldiffs, _notes = leftover_diffs(out, first_folder, sel)
+    ldiffs, lunc = leftover_diffs(out, first_folder, sel)
     if ldiffs:
         probs.append(f"a decodable leftover of a cut write differs from the original: {ldiffs[:5]}")
+    if lunc:
+        probs.append(f"a leftover of a selected trial cannot be compared with the original (strict, review F1: it "
+                     f"could hide a difference): {lunc[:5]}")
     found, other = classify_problems(first)
     if other:
         probs.append(f"problem(s) outside the pre-listed procedural causes: {other[:5]}")
     if set(found) != set(causes):
         probs.append(f"declared cause(s) {sorted(set(causes))} are not the cause(s) found {sorted(found)}")
-    if "host_interruption_before_first_record" in found and trial_activity(first_folder):
+    interruption = "host_interruption_before_first_record" in set(found) | set(causes)
+    if interruption and trial_activity(first_folder):
         probs.append(f"host_interruption_before_first_record needs a folder in which no trial began; found "
                      f"{trial_activity(first_folder)[:5]}")
+    # ---- review F1: evidence outside the folder (attempt registry R10 lines)
+    registry = registry if registry is not None else (first.get("rerun_attempts") or {}).get("registry")
+    if registry is None:
+        return probs + ["no attempt registry: the first re-run's R10 evidence cannot be checked (review F1)"]
+    lines = GI.read_registry(Path(registry))
+    first_line = first_line if first_line is not None else attempt_line_of(lines, first_folder)
+    if not isinstance(first_line, dict) or not first_line.get("attempt_id"):
+        return probs + [f"the first re-run {first_folder} has no declaration in the attempt registry (review F1)"]
+    if not first_line.get("r10_log"):
+        probs.append("the first re-run was not started by g6_rerun (its declaration does not log R10 evidence, "
+                     "r10_log): nothing outside its folder shows which trials began (review F1)")
+    ev = first_rerun_evidence(first_folder, sel, lines, first_line["attempt_id"])
+    began = {t: e["signs"] for t, e in ev["trials"].items() if e["signs"]}
+    for tid, signs in began.items():
+        r = trials.get(tid) or {}
+        if not (r.get("compared") and not r.get("diffs")):
+            probs.append(f"selected trial {tid} began in the first re-run ({signs[:4]}) but has no record that was "
+                         "compared and found equal: it may hide a difference (review F1)")
+    if interruption and (began or ev["seals"]):
+        probs.append(f"host_interruption_before_first_record: the registry shows that a trial began or a start ended "
+                     f"in the first re-run ({sorted(began)}, {len(ev['seals'])} seal(s)); not an interruption before "
+                     "the first record (review F1)")
+    if first.get("no_record_cases") and not (interruption and not began):
+        probs.append(f"a selected trial without a record (G-24 (iv)) is not a procedural cause: "
+                     f"{first['no_record_cases']}")
+    f = Path(first_folder)
+    for tid, e in ev["trials"].items():
+        if not e["records"]:
+            continue
+        last = e["records"][-1]
+        p = R4.record_path(f, e["key"])
+        if not p.is_file() or GI._sha(p.read_bytes()) != last.get("record_sha256"):
+            probs.append(f"selected trial {tid}: its record is missing or differs from the SHA-256 logged in the "
+                         f"registry when it was written (seq {last.get('seq')}; review F1)")
+        for n, sha in (last.get("arrays") or {}).items():
+            a = R4.array_path(f, e["key"], n)
+            if not a.is_file() or GI._sha(a.read_bytes()) != sha:
+                probs.append(f"selected trial {tid}: array {n} is missing or differs from the SHA-256 logged in the "
+                             "registry when it was written (review F1)")
+    if not f.is_dir() and not (interruption and not began and not ev["seals"]
+                               and not any(x.get("files") for x in ev["comparisons"])):
+        probs.append(f"the first re-run folder {first_folder} is missing (review F1: a declared folder that ran or was "
+                     "compared must stay in place)")
+    if ev["seals"]:
+        probs += [f"first re-run folder (review F1): {p}" for p in seal_problems(f, ev["seals"][-1])]
+    idx = {id(x): i for i, x in enumerate(lines)}
+    recorded = [x for x in ev["comparisons"] if before_index is None or idx.get(id(x), 0) < before_index]
+    if not recorded:
+        probs.append("no comparison of the first re-run was recorded in the attempt registry before the re-attempt "
+                     "(record_comparison; review F1)")
+    bad = [x.get("seq") for x in ev["comparisons"] if x.get("record_diffs") or x.get("leftover_diffs")]
+    if bad:
+        probs.append(f"a recorded comparison of the first re-run found a record, array or leftover difference "
+                     f"(registry seq {bad}): G-24 (iii), P-202, the run is INVALID and no re-attempt can hide it "
+                     "(review F1)")
+    if recorded and recorded[-1].get("files") != GI.folder_files(f):
+        probs.append("the first re-run folder changed after its last recorded comparison (files added, removed or "
+                     "changed; review F1)")
     return probs
 
 
@@ -564,6 +744,7 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
             else:
                 incomplete = True
             continue
+        row["compared"] = True                         # review F1: both records exist and were compared
         ro, rn = json.loads(po.read_bytes()), json.loads(pr.read_bytes())
         for side, r in (("original", ro), ("re-run", rn)):     # review IR-11: order only from g6.execution_order
             row["diffs"] += [f"{side} record: {x}" for x in RORD.order_problems(r)]
@@ -587,7 +768,8 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
                 f"g6.{x}" for x in HOST_FIELDS_G6], "missing_original_rule": MISSING_ORIGINAL_RULE,
             "rerun_folder": str(rerun_out), "folder_problems": fprobs, "original_problems": oprobs,
             "manifest_diffs": mdiffs, "rerun_integrity_problems": [p for p in rr["problems"] if isinstance(p, str)],
-            "rerun_attempts": rr.get("run_attempts")}
+            "rerun_attempts": rr.get("run_attempts"),
+            "g6_gate_statement": RCL.REPORT_WORDING["gate_status"]}            # G-31, review D3
 
 
 def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, base: Path = X.REPO, env: dict,
@@ -607,20 +789,24 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     probs = folder_problems(out, rerun_out) + [f"first re-run: {p}" for p in folder_problems(first, rerun_out)]
     rprobs: list[str] = []
     same = [x for x in GI.read_registry(registry, rprobs) if x.get("registered_list_sha256") == reg_sha]
-    probs += rprobs + GI.reattempt_declare_problems(same, first, rerun_out, causes)
+    probs += rprobs + GI.heads_problems(registry) + GI.reattempt_declare_problems(same, first, rerun_out, causes)
     man_p = out / R4.MANIFEST
     if not man_p.exists():
         probs.append(f"no manifest in {out} (not a G6 run folder)")
     cmp1 = None
     if not probs:
-        cmp1 = compare_runs(out, first, reg, base, seed=seed, k=k, attempt_registry=registry, **(check_kw or {}))
-        probs += reattempt_problems(cmp1, causes, out, first, sel)
+        # review F1: the first re-run compared as a FINISHED attempt, and the comparison recorded in the registry
+        # BEFORE anything is decided, so a refused or forced re-attempt can never erase a difference it showed
+        cmp1 = compare_runs(out, first, reg, base, seed=seed, k=k, attempt_registry=registry,
+                            rerun_stopped=FIRST_RERUN_ENDED, **(check_kw or {}))
+        record_comparison(registry, first, cmp1, out, sel, attempt_id=same[0].get("attempt_id"))
+        probs += reattempt_problems(cmp1, causes, out, first, sel, registry=registry, first_line=same[0])
     if probs:
         raise Refusal("refusing R10 re-attempt (P-204 (4)(b)): " + "; ".join(probs))
     manifest = json.loads(man_p.read_text(encoding="utf-8"))
     line = GI.declare_attempt(registry, reg_sha, doc["mode"], rerun_out, R4._now(), extra={
         "kind": GI.REATTEMPT_KIND, "reattempt_of": same[0]["attempt_id"], "causes": sorted(set(causes)),
-        "first_folder": str(first.resolve())})
+        "first_folder": str(first.resolve()), "r10_log": True})
     n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, attempt_registry=registry,
                   reattempt=line, **execute_kw)
     return {"selection": sel, "written": n, "reattempt": line, "first_comparison": cmp1}
@@ -650,8 +836,13 @@ def main(argv=None) -> int:
               file=sys.stderr)
         return X.EXIT_REFUSED
     r = compare_runs(a.out, a.rerun_out, a.trials, a.base)
-    print(json.dumps({k: r[k] for k in ("label", "status", "selection", "rerun_integrity", "mismatches", "trials",
-                                        "reattempt")},
+    recorded = None
+    registry = GI.registry_path(a.base)
+    if r["reattempt"] is None and attempt_line_of(GI.read_registry(registry), a.rerun_out) is not None:
+        # review F1: every comparison of a declared R10 re-run made by this command is recorded in the registry
+        recorded = record_comparison(registry, a.rerun_out, r, a.out, r["selection"]).get("seq")
+    print(json.dumps({**{k: r[k] for k in ("label", "status", "selection", "rerun_integrity", "mismatches", "trials",
+                                           "reattempt")}, "recorded_comparison_seq": recorded},
                      indent=1, default=list))
     return EXIT[r["status"]]
 

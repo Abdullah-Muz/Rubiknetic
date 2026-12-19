@@ -214,7 +214,7 @@ the flagged trial. Before P-202 the same folder was INVALID with two causes (the
 
 | Option | What happens to the slip | Consequences (`INFERENCE` unless marked) |
 |---|---|---|
-| a) run INVALID (code before P-202) | the solve fails AND the whole run is INVALID; no rate is reported (v1:316) | one slip in any solve removes every other result of the block from the reported record: a 30-solve stage-R block is 8.0 / 11.8 machine-days at c = 1 (D48:35-36); slips and drops are the expected failure mode at D10's rates (D10: 3 A7d stops + 1 carry drop in 6 tours, P-193), so the scenario is likely, not exotic. Never counts a failure as a success. With G-30 a (now in code) the block cannot be re-run over the same list, so recovery needs a new revision and a fresh sub-block; before G-30 it invited an outcome-dependent re-run |
+| a) run INVALID (code before P-202) | the solve fails AND the whole run is INVALID; no rate is reported (v1:319) | one slip in any solve removes every other result of the block from the reported record: a 30-solve stage-R block is 8.0 / 11.8 machine-days at c = 1 (D48:35-36); slips and drops are the expected failure mode at D10's rates (D10: 3 A7d stops + 1 carry drop in 6 tours, P-193), so the scenario is likely, not exotic. Never counts a failure as a success. With G-30 a (now in code) the block cannot be re-run over the same list, so recovery needs a new revision and a fresh sub-block; before G-30 it invited an outcome-dependent re-run |
 | b) solve FAIL only, as G4 | the solve fails (reason from G-6's table); the run is scored | matches G4 rev3 §5.2 (`g4-freeze-prep:experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md:854`, "state = symbolic expectation" is a per-turn trial criterion); a hidden state edit that leaves a discontinuity is then scored as a failed solve, not as an integrity fault, i.e. still never a success; positive evidence (edit audit, model audit, `hidden_reset`) still voids the run. An edit that leaves no discontinuity is undetectable by this check under every option |
 | c) solve FAIL + run flagged (report-only) | as b), and the verdict lists the discontinuity with the statement already implemented | as b); the flag must not let anyone void the run after seeing results: it triggers an RCA, never a verdict change. Only positive audit evidence makes the run INVALID |
 
@@ -281,7 +281,7 @@ trial failed without a record. A harness-exception traceback is compared on its 
 
 `FACT`: `docs/VALIDATION_PLAN.md:97` "System **observes**, plans and executes"; `:99` "independently verified full
 solve"; `:102` Pass: "independently verified **solved states**". Under v1 the physical cube ends at X⁻¹, not solved
-(v1:244-245); the executor receives X and the plan from the registry with simulator-truth state at t0 (v1:131), so
+(v1:246-247); the executor receives X and the plan from the registry with simulator-truth state at t0 (v1:131), so
 nothing observes a scrambled cube; and "independently verified" rests on three code paths over one oracle reading plus
 a code-independent second scorer (§2 G-22), not on an observer independent of the simulator. Two texts for the user
 (`PROPOSAL`; neither is in force; VALIDATION_PLAN is not edited here):
@@ -311,6 +311,8 @@ before the G6 freeze):
 > physically scrambled start (G-1 b or c).
 
 **DECIDED (P-202, 2026-12-19): b** — statement (b) is stated in every D49 G6 document and carried in every verdict
+(primary, combined, R10 comparison, futility abandonment, combined CLI; the re-scorer's own result is reported only
+inside the combined verdict; review D3)
 (`rubiknetic.g6.recolour.REPORT_WORDING["gate_status"]`, `g6_gate_statement`); VALIDATION_PLAN is not edited; a is
 applied only if the user later asks. Either way: v1's H4 now reads "three code paths over one oracle reading" and the one-pager says the physical task is a long
 G4 tour (tenth session).
@@ -323,12 +325,12 @@ G4 tour (tenth session).
 | G | Decided | Code | Documents |
 |---|---|---|---|
 | G-28 / G-26 | c: a state discontinuity fails that solve and flags the run for review; only positive audit evidence voids a run | `H3_DISCONTINUITY_RULE = "fail_solve_and_flag"` (both scorers); recolouring `STATE_DISCONTINUITY`; flag in primary, re-score and combined verdict, compared field | §2 rows, §7.1; v1 D-1 |
-| G-31 | b: recoloured simulator-truth solves do NOT meet the G6 gate as written; amended only if the user later asks | `REPORT_WORDING["gate_status"]` in every verdict | §2 row, §7.5; v1 D-2, §0 item 9 |
+| G-31 | b: recoloured simulator-truth solves do NOT meet the G6 gate as written; amended only if the user later asks | `REPORT_WORDING["gate_status"]` in the primary and combined verdicts, the R10 comparison, the futility-abandonment report and the combined CLI (not in the re-scorer's own result, reported only inside the combined verdict; review D3) | §2 row, §7.5; v1 D-2, §0 item 9 |
 | G-30 | a: every attempt declared and reported, never best-of (as P-188 D-6 a) | already so; constants final | §2 row, §7.3; v1 D-3 |
 | G-29 | b, m = 1: stage R only if stage S has ≥ 1 pass | `g6_exec.futility_problems` refuses a scored stage-R start; `futility_abandonment` | §2 row, §7.2; v1 D-4 |
 | G-24 (iii) | a non-identical re-run makes the run INVALID (as P-188 X-2 b) | `RERUN_MISMATCH_RULE = "invalid_run"`; no-record case unchanged (RERUN_REQUIRED, never INVALID; (iv) open) | §2 row, §7.4; v1 D-5 |
 | G-29 scope (P-204 (4)(a)) | scored lists only | unchanged (`FUTILITY_MODES`); new runner test | §2 row, §7.2, §8.1; v1 D-6 |
-| G-24 + G-30 (P-204 (4)(b)) | one declared R10 re-attempt for pre-listed procedural causes, only if nothing differed | `g6_rerun.RERUN_REATTEMPT_CAUSES`, `g6_rerun.run_reattempt`, `g6_rerun.reattempt_problems`, `g6_integrity.REATTEMPT_KIND`; 12 tests | §2 rows, §8.1; v1 D-7, §7.6 |
+| G-24 + G-30 (P-204 (4)(b)) | one declared R10 re-attempt for pre-listed procedural causes, refused if anything ever differed or a selected trial began without a record compared equal (review F1) | `g6_rerun.RERUN_REATTEMPT_CAUSES`, `g6_rerun.run_reattempt`, `g6_rerun.reattempt_problems`, `g6_integrity.REATTEMPT_KIND`; 12 tests | §2 rows, §8.1; v1 D-7, §7.6 |
 | G-26 (P-204 (4)(c)) | INVALID kept for a cubie / facelet path disagreement | unchanged (`PATHS_DISAGREE_RULE`); new test | §2 row, §8.1; v1 D-8 |
 
 ### 8.1 Three clarifications of P-202 (fourteenth session) — DECIDED by P-204 (4), 2026-12-19
@@ -377,14 +379,22 @@ integrity / manifest problem text (anything unmatched is not allowed):
 
 | Cause | What it covers (`FACT`: the patterns in code) |
 |---|---|
-| `stray_or_partial_file` | a foreign file or directory in the re-run folder, an unlogged file in `_interrupted/`, a temporary file at verdict time, an array file without its record; any such leftover of a selected trial that still decodes is first compared with the original (a difference blocks the re-attempt) |
+| `stray_or_partial_file` | a foreign file or directory in the re-run folder, an unlogged file in `_interrupted/`, a temporary file at verdict time, an array file without its record; any file named for a selected trial anywhere in the folder (also inside a foreign or renamed directory) is decoded and compared with the original: a difference, or a file that cannot be decoded or compared, blocks the re-attempt (strict, review F1) |
 | `wrong_launch_argument` | the re-run was launched from another checkout or environment: manifest D49 code SHA-256s or compared environment keys differ. A launch with another trials file, subset or mode is declared over another registered list and is not covered |
-| `host_interruption_before_first_record` | no manifest, an unparsable manifest or STARTS line, or no attempt id in STARTS line 1, AND no trial began in the folder (no record, no BEGUN or LEDGER line, nothing in a trial directory) |
+| `host_interruption_before_first_record` | no manifest, an unparsable manifest or STARTS line, or no attempt id in STARTS line 1, AND no trial began: the attempt registry holds no `R10_BEGUN`, `R10_RECORD` or `R10_SEAL` line of the attempt (evidence outside the folder, review F1), and the folder shows no record, BEGUN or LEDGER line or trial file |
 
 A re-attempt is allowed only if (`g6_rerun.reattempt_problems`): the first re-run is NOT_REPRODUCED because it failed
 its own folder integrity check or the manifest comparison; every such problem matches a listed cause; the declared
-causes are exactly the causes found; no record or array of the first re-run differed and no selected trial lacked a
-record. `g6_rerun.run_reattempt` refuses otherwise (nothing written), and refuses unless the first re-run is the only
+causes are exactly the causes found. `FACT` (code after the independent review F1, 2026-12-19): the first re-run is
+compared as a finished attempt, and the re-attempt is refused if any record, array or decodable leftover of it differed
+from the original in that comparison or in any comparison recorded in the registry (`R10_COMPARISON`; `run_reattempt`
+and the `compare` command record each comparison before a re-attempt can be declared); if any selected trial shows any
+sign of having begun (registry `R10_BEGUN` / `R10_RECORD` lines written by the runner, BEGUN / LEDGER lines, a file named
+for it anywhere in the folder) without a record compared equal that still has its logged SHA-256s; if a leftover of a
+selected trial cannot be compared (strict); if, for the interruption cause, any trial began or start ended; otherwise if
+any selected trial lacks a record; if the folder is missing (interruption with no evidence excepted), lost a file of
+its last `R10_SEAL`, or changed since its last recorded comparison; if the first re-run was not started by
+`g6_rerun` (no `r10_log`). `g6_rerun.run_reattempt` refuses otherwise (nothing declared), and refuses unless the first re-run is the only
 attempt declared over the subset list; it then appends a hash-chained `g6_integrity.REATTEMPT_KIND` line (naming the
 first attempt, the causes and the first folder) to the attempt registry **before** `g6_exec.execute` starts the
 re-attempt with that declaration. `g6_rerun.compare_runs` takes the folders from the registry (not from the caller),
@@ -394,9 +404,12 @@ second re-attempt (`REATTEMPT_MAX = 1`) or an undeclared second re-run is a mism
 R10 comparison a re-attempt line is a repeat attempt (G-30). Deliberately not listed (`INFERENCE`: each could hide a
 difference or follow from an outcome): a missing or hand-edited record, ledger or array; a broken registry chain; a
 folder whose integrity checks do not reproduce; a no-record case (G-24 (iv), still open); an interruption after a
-trial began that left no leftover file. Tests: 12 `test_p204_*` tests in `test_d49_rerun.py` (every allowed cause,
+trial began. Tests: 12 `test_p204_*` tests in `test_d49_rerun.py` (every allowed cause,
 disallowed causes, a differing record still INVALID, an undeclared re-attempt INVALID, a second re-attempt refused,
-both scorers agreeing).
+both scorers agreeing) and the review-fix tests in `probes/test_review_p202_p204_probes.py` (a renamed trial folder,
+a deleted first re-run, a begun trial without a record, the original copied over a differing record, a recorded
+difference, an undecodable leftover, a first re-run not started by `g6_rerun`, a folder changed after its recorded
+comparison: each refused, and INVALID when forced).
 
 **P202-Q3 (G-26): the code keeps "run INVALID" for a real cubie / facelet disagreement; P-202 said "option c".**
 `FACT` (`rubiknetic.g6.recolour.recolour_record`; `g6_integrity.colour_problems`; `g6_verdict.evaluate_solve`): two

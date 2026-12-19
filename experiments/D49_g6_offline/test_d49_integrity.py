@@ -488,7 +488,10 @@ def test_undeclared_folder_and_broken_registry_are_invalid(run):
     obj = json.loads(lines[0])
     obj["folder"] = "/elsewhere"                                      # declaration edited: chain still holds (line 1)
     reg.write_text(json.dumps(obj, sort_keys=True) + "\n", encoding="utf-8")
-    assert check(run)[0] is None                                      # folder text is informational (copies move)
+    assert_invalid(check(run), "attempt registry rewritten")          # review F2: the STARTS line 1 anchor
+    assert_invalid(check(run), "no longer match the head")            # review F2: the heads file
+    reg.write_text(lines[0], encoding="utf-8")
+    assert check(run)[0] is None                                      # restored byte for byte: valid again
     reg.write_text(lines[0] + json.dumps({"seq": 2, "prev_attempt_sha256": "x"}) + "\n", encoding="utf-8")
     assert_invalid(check(run), "hash chain broken")
 

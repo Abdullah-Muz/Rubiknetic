@@ -467,9 +467,16 @@ def _stray(c, r1):
     (r1 / "notes.txt").write_text("operator note left in the re-run folder")
 
 
+def _decl(c):
+    """The attempt declarations in the R10 registry (R10 evidence lines, review F1, are not attempts)."""
+    return [x for x in GI.read_registry(c["reg"]) if "registered_list_sha256" in x]
+
+
 def _partial(c, r1):
+    """A leftover temporary file of the selected trial that still decodes and equals the original (an undecodable one
+    blocks the re-attempt under review F1's strict option: test_f1_undecodable_leftover_blocks_the_reattempt)."""
     exp, tid = _sel_key(c)
-    (r1 / exp / f".{tid}.json.tmp").write_bytes(b'{"trial_id": "cut')
+    (r1 / exp / f".{tid}.json.tmp").write_bytes((r1 / exp / f"{tid}.json").read_bytes())
 
 
 def _make_first(c, cause, monkeypatch):
@@ -520,8 +527,10 @@ def test_p204_each_allowed_cause_permits_one_declared_reattempt(p204, cause, mon
     res = _reattempt(c, r1, r2, [cause])
     assert res["written"] == 1 and res["reattempt"]["kind"] == GI.REATTEMPT_KIND
     probs = []
-    lines = GI.read_registry(c["reg"], probs)
+    GI.read_registry(c["reg"], probs)
+    lines = _decl(c)
     assert probs == [] and len(lines) == 2                     # hash-chained, declared before the start
+    assert GI.heads_problems(c["reg"]) == []                   # review F2: the heads file matches
     assert lines[1]["reattempt_of"] == lines[0]["attempt_id"] and lines[1]["causes"] == [cause]
     assert R4.read_lines(r2 / R4.STARTS)[0]["attempt_id"] == lines[1]["attempt_id"]
     for given in (r2, r1):                                     # the registry, not the caller, picks the folders
@@ -552,7 +561,9 @@ def test_p204_disallowed_cause_names_and_problems_are_refused(p204):
         f.write("not json\n")
     with pytest.raises(X.Refusal, match="outside the pre-listed"):
         _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
-    assert not (c["tmp"] / "r2").exists() and len(GI.read_registry(c["reg"])) == 1     # nothing declared or written
+    assert not (c["tmp"] / "r2").exists() and len(_decl(c)) == 1     # nothing declared or written
+    # review F1: every refused attempt still recorded the comparison it was refused on
+    assert len([x for x in GI.read_registry(c["reg"]) if x.get("kind") == GI.R10_COMPARISON]) == 4
 
 
 def test_p204_interruption_cause_needs_a_folder_where_no_trial_began(p204):
@@ -583,7 +594,7 @@ def test_p204_differing_record_is_still_invalid(p204):
     with pytest.raises(X.Refusal, match="differed from the original"):
         _reattempt(c, r1, c["tmp"] / "r2", ["stray_or_partial_file"])
     # forced past the refusal (declared by hand): the verdict re-checks the first re-run and stays INVALID
-    reg_lines = GI.read_registry(c["reg"])
+    reg_lines = _decl(c)
     r2 = c["tmp"] / "r2"
     line = GI.declare_attempt(c["reg"], _sub_sha(c), "smoke", r2, "t", extra={
         "kind": GI.REATTEMPT_KIND, "reattempt_of": reg_lines[0]["attempt_id"], "causes": ["stray_or_partial_file"],
@@ -640,7 +651,7 @@ def test_p204_second_reattempt_is_refused_and_invalid(p204):
             _reattempt(c, first, c["tmp"] / "r3", ["stray_or_partial_file"])
     (r2 / "notes.txt").unlink()
     assert _cmb(c, r2)["combined_status"] == "REPORTED"
-    lines = GI.read_registry(c["reg"])                         # a third line declared by hand
+    lines = _decl(c)                                           # a third line declared by hand
     GI.declare_attempt(c["reg"], _sub_sha(c), "smoke", c["tmp"] / "r3", "t", extra={
         "kind": GI.REATTEMPT_KIND, "reattempt_of": lines[0]["attempt_id"], "causes": ["stray_or_partial_file"],
         "first_folder": str(r1.resolve())})

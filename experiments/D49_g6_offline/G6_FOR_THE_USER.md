@@ -12,9 +12,11 @@ starts in its solved assembly and the scramble is applied "on paper" by relabell
 **Physically, a G6 solve is a long G4 tour** (about 49 operations for a 10-move scramble, about 100 for a random
 state) that starts from the solved cube and ends with the pieces at X⁻¹. A success is reported as **"colour-solved
 (recoloured start)"**, never as "solved a scrambled cube". The result is a count k of N per stage with an exact 95 %
-interval; every started solve counts and every failure gets a reason. Any sign of a hidden reset or bookkeeping fault
-voids the run. A cube-state discontinuity (what an unobserved physical slip or drop leaves) fails that solve and flags
-the run for review, but no longer voids it (decision G-28, P-202). `PROPOSAL` (pre-registration draft v1, §1, §3.5).
+interval; every started solve counts and every failure gets a reason. Positive evidence of a hidden reset, a state edit
+seen by the edit audit, or a bookkeeping fault voids the run. A cube-state discontinuity (what an unobserved physical
+slip or drop leaves) fails that solve and flags the run for review, but no longer voids it (decision G-28, P-202).
+Note: a hidden state edit that the audit does not catch leaves the same trace as a slip, so under P-202 it too only
+fails that solve and flags the run. `PROPOSAL` (pre-registration draft v1, §1, §3.5).
 
 **What a G6 pass would and would not claim** (review IR-1, decision G-31, decided P-202):
 
@@ -34,9 +36,9 @@ with run-integrity checks; a second scorer that shares no code with the first bu
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
-failure-reason mapping you approved for the G4 freeze (P-202 (2)), tested on a patched copy. 445 tests pass (1 opt-in slow test
-skipped; 7 review probes xfailed: the strict probes of the independent review of the P-202 / P-204 changes,
-`REVIEW_P202_P204_INDEPENDENT.md`, code not changed; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. 478 tests pass (1 opt-in slow test
+skipped; 0 review probes xfailed: the 7 strict probes of the independent review of the P-202 / P-204 changes,
+`REVIEW_P202_P204_INDEPENDENT.md`, now pass after the fixes of 2026-12-19; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
 
 **What has never run on the real simulation** (`FACT`): no G6 plan has been compiled, no G6 solve simulated, the
@@ -62,7 +64,7 @@ random-state solve 6.4 / 9.4 h (D48:78); 30 random-state solves 8.0 / 11.8 machi
 
 | G-id | Decided | What the code does now |
 |---|---|---|
-| G-31 | recoloured simulator-truth solves do **not** meet the G6 gate as written | every verdict carries the statement; VALIDATION_PLAN unchanged |
+| G-31 | recoloured simulator-truth solves do **not** meet the G6 gate as written | the primary and combined verdicts, the reproducibility comparison, the stage-R abandonment report and the combined-verdict command line carry the statement (the second scorer's own result does not; it is reported only inside the combined verdict); VALIDATION_PLAN unchanged |
 | G-28 / G-26 | an unobserved slip fails that solve and flags the run; only positive audit evidence voids a run | both scorers fail the solve, list the flagged trials and must agree |
 | G-29 | stage R only if stage S has at least one pass | the runner refuses a scored stage-R start otherwise; an abandoned R counts all its trials as failures |
 | G-30 | every attempt over a registered list is declared and reported, never best-of | already so (attempt registry) |
@@ -73,10 +75,16 @@ v1 D-6..D-8; `FACT` for the code): (a) G-29 binds scored lists only, so preparat
 unchanged; a new test runs a preparation stage-R list without a stage-S pass and refuses the same list as scored);
 (b) one declared re-attempt of the reproducibility re-run is allowed, only for three pre-listed procedural causes (a
 stray or partial file in the re-run folder; a re-run launched from another checkout or environment; the host stopping
-the re-run before any trial began) and only if no record or array of the first re-run differed; it is declared in
-the attempt registry before it starts, both attempts appear in every verdict, a second re-attempt is refused and a
-real difference still makes the run INVALID (`g6_rerun.run_reattempt`, 12 tests); (c) a disagreement between the
-scorer's own colour paths still makes the run INVALID (code unchanged, now marked decided).
+the re-run before any trial began, as shown by the attempt register, not by the folder). It is refused if any
+record, array or leftover of the first re-run ever differed in a comparison, and if any chosen trial began there
+without a record that was compared and found equal. Every re-run logs, outside its folder, which trials began, what
+each record's checksum was and which files the folder held, and every comparison is recorded before a re-attempt can
+be declared, so a difference cannot be hidden by renaming, emptying or deleting anything (independent review F1,
+fixed 2026-12-19). The re-attempt is declared in the attempt register before it starts; both attempts appear in every
+reproducibility comparison and every combined verdict that includes the re-run; a second re-attempt is refused and a
+real difference still makes the run INVALID (`g6_rerun.run_reattempt`); (c) a disagreement between the scorer's own
+colour paths still makes the run INVALID (and so, since the review fix F4, does a geometric colour path that disagrees
+with the scorer's own replay).
 
 **The decisions still open that matter most** (brief `G6_DECISION_BRIEF_DRAFT.md`; all of them sorted by when they are needed: `G6_DECISIONS_SHEET.md`; my recommendations, `PROPOSAL`)
 
