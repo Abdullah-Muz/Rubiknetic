@@ -343,7 +343,17 @@ experiments/D26_handoff_pilot/tour.py experiments/D18_two_arm_m7/two_arm.py expe
 experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py experiments/G3_env/diagnostics/squaring/sq_run.py
 experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py experiments/G3_env/diagnostics/rca_core_physics/rca_run.py
 experiments/G3_env/residual/residual_arm.py experiments/G3_env/residual/g3_magnets.py experiments/E8_scored_g2/trials.py
-src/rubiknetic/__init__.py src/rubiknetic/cube_physics src/rubiknetic/cube_logic"
+src/rubiknetic/__init__.py src/rubiknetic/cube_physics src/rubiknetic/cube_logic
+experiments/D17_real_holder_m7/hold.py experiments/D17_real_holder_m7/turn.py experiments/D16_free_core_m7/grip_probe.py
+experiments/P2_robot_model/build_model.py experiments/E7_scored_m7/run.py experiments/E7_scored_m7/analyze.py
+experiments/E5_scored_m5/run.py experiments/E5_scored_m5/analyze.py experiments/E4_scored_m4/run.py experiments/E1_scored/run.py
+experiments/D8_alignment/d8_1b_stage1.py experiments/D8_alignment/magnets.py experiments/D10_m5_rest_diagnostic/d10_rest.py
+experiments/D13_rest_slip_mechanism/d13_run.py experiments/D13_rest_slip_mechanism/d13_analyze.py
+experiments/D11_rest_slip_count/d11_analyze.py experiments/ER9_anchored_core_layouts/er9g_run.py
+experiments/ER9_anchored_core_layouts/er9g_layouts.py experiments/ER9_anchored_core_layouts/er9g_stats.py
+experiments/ER9_anchored_core_layouts/er9g_scan.py experiments/ER9_anchored_core_layouts/er9g_replay.py
+experiments/ER9_anchored_core_layouts/er9_probe.py experiments/ER9_anchored_core_layouts/er9_layout.py
+experiments/ER7_core_magnet_rehearsal/er7_run.py experiments/ER7_core_magnet_rehearsal/er7_analyze.py"
 git --no-optional-locks diff --name-only e3fa63b HEAD -- $CP       # must print nothing (R3-79 a)
 git --no-optional-locks diff --name-only de6b231 HEAD -- $CP       # must print nothing (P-187 #14 a)
 ```
@@ -353,6 +363,19 @@ git --no-optional-locks diff --name-only de6b231 HEAD -- $CP       # must print 
   "Its imports" is taken here from the `run.py` `FROZEN_PATHS` comments ("imported by fresh_run.py" and onwards:
   `sq_run`, `of_run`, `rca_run`, `residual_arm`, `g3_magnets`, E8 `trials.py`): `INFERENCE`, to be confirmed at the
   freeze review. The checker uses the same list (`CONTROLLER_PATHS`).
+- **Changed 2026-12-19 (`PROPOSAL`, user decision; branch `g4-launcher-fix`): 16 → 41 entries.** The list above
+  now also holds the 25 frozen files that `layout.py` loads in the simulation worker and that the 16-entry reading of
+  "its imports" missed: D17 `hold.py`, `turn.py`; D16 `grip_probe.py`; P2 `build_model.py`; and the `load_e7` chain
+  (E7/E5/E4/E1 `run.py`/`analyze.py`, D8 `d8_1b_stage1.py`/`magnets.py`, D10, D11, D13, ER9, ER7). Source: the static
+  import graph `tools/sim_import_graph.py` from `seq_tour.py` (`tools/test_sim_import_graph.py` fails if a reachable
+  frozen file is missing from `CONTROLLER_PATHS`, and checks it against the frozen G4 coverage scan). D26 `tour.py`
+  stays although `seq_tour.py` does not import it (brief #14 names it). **Effect on this step and on
+  `tools/post_pilot_check.py`** (which uses the same list): the zero-diff rule is stricter, never looser. `FACT`
+  (2026-12-19, read-only `git diff --name-only`): none of the 25 differs between `de6b231`, `e3fa63b`, `2276c24`
+  (PR2 launch) and the heads of `main`, `g4-launcher-fix`, `g4-freeze-prep`, `g4-pr2-report`, `g4-d45-inject`,
+  `g4-tour-gif`, `g5-perception-kickoff`, `g6-offline-tools`, so both diffs above still print nothing and the
+  checker's controller-path row is unchanged for D10 and PR2. If the user keeps the 16-entry list, revert that commit
+  (`git log --oneline -- tools/post_pilot_check.py` names it) and this CP block with it (a test keeps them equal).
 - **Success:** `verdict.py` exit 0 (PASS; 1 = NOT PASSED/INCOMPLETE, 4 = INVALID/RERUN_REQUIRED, verdict.py
   docstring); it writes `pilot_d10/run/verdict_runs/VERDICT_<UTC>.{md,json}` (exclusive create), which A commits
   with the two diff outputs. Smoke mode skips `integrity.code_problems` (PF `integrity.py:400-405`), so the frozen

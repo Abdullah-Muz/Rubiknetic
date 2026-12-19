@@ -275,7 +275,8 @@ def test_frozen_check_lists_on_the_repository_sources():
     frozen = FC.frozen_paths(REPO)
     assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 82        # ast parse == the imported list
     ctrl = FC.controller_paths(REPO)
-    assert len(ctrl) == 16 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
+    assert len(ctrl) == 41 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
+    assert "experiments/D17_real_holder_m7/hold.py" in ctrl     # 2026-12-19 extension (tools/sim_import_graph.py)
     assert FC.list_problems(frozen, ctrl, FC.ALLOWED_TO_DIFFER) == []   # allowed, controller in FROZEN; disjoint
     assert set(FREEZE_PREP_FILES) <= set(FC.ALLOWED_TO_DIFFER)        # g4-freeze-prep's 7 frozen files
     assert len(set(FC.ALLOWED_TO_DIFFER)) == len(FC.ALLOWED_TO_DIFFER) == 8
@@ -294,8 +295,9 @@ def test_classify_freeze_prep_controller_and_unlisted():
     assert c == {"controller": [], "allowed": list(FREEZE_PREP_FILES), "other": []}
     c = FC.classify(["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py",
                      "experiments/D17_real_holder_m7/hold.py", "experiments/E9_scored_g4/integrity.py"], ctrl, allowed)
-    assert c["controller"] == ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py"]
-    assert c["other"] == ["experiments/D17_real_holder_m7/hold.py", "experiments/E9_scored_g4/integrity.py"]
+    assert c["controller"] == ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py",
+                               "experiments/D17_real_holder_m7/hold.py"]       # a controller path since 2026-12-19
+    assert c["other"] == ["experiments/E9_scored_g4/integrity.py"]
     assert not FC.under("src/rubiknetic/cube_logicX/a.py", ["src/rubiknetic/cube_logic"])
 
 

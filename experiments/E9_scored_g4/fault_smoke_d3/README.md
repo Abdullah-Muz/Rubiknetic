@@ -307,15 +307,16 @@ entry differs from the round-2 launch commit.
 **Option B: controller paths, plus an explicit allowed list** (the script as committed; `frozen_check.py`).
 - Each frozen path that differs from the round-2 launch commit falls in one class:
   - **controller**: refused (P-199 (2)). The list is `tools/post_pilot_check.py` `CONTROLLER_PATHS`, loaded from
-    source: 16 entries, the same as runbook step 7's zero-diff list (a test checks this). They are `seq_tour.py`; D26
-    `handoff.py`, `signals.py`, `tour.py`; D18 `two_arm.py`, `layout.py`; G3 `fresh_run.py`, `sq_run.py`,
-    `of_run.py`, `rca_run.py`, `residual_arm.py`, `g3_magnets.py`; E8 `trials.py`; and
-    `src/rubiknetic/{__init__.py, cube_physics, cube_logic}`.
+    source, the same as runbook step 7's zero-diff list (a test checks this). Brief #14's 16 entries are
+    `seq_tour.py`; D26 `handoff.py`, `signals.py`, `tour.py`; D18 `two_arm.py`, `layout.py`; G3 `fresh_run.py`,
+    `sq_run.py`, `of_run.py`, `rca_run.py`, `residual_arm.py`, `g3_magnets.py`; E8 `trials.py`; and
+    `src/rubiknetic/{__init__.py, cube_physics, cube_logic}`. **Since 2026-12-19 (`PROPOSAL`) 41 entries**: plus the
+    25 simulation-time imports of `layout.py` (section "Controller-path completeness audit" below).
   - **allowed**: listed on a `note:` line and accepted. This is `frozen_check.ALLOWED_TO_DIFFER`, 8 paths: the 7
     `g4-freeze-prep` files above, plus `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` (documentation; revision 3
     may update it). `scored_list.py` may change again under P-200 (2).
   - **other**: refused. This is any frozen path that is neither a controller path nor on the allowed list, for
-    example D17 `hold.py`, `integrity.py` or `compile.py`.
+    example `integrity.py` or `compile.py` (D17 `hold.py` was "other" until the 41-entry list).
 - For: D-3 runs on the merged code, as P-199 (3) asks, and the check is the P-199 (2) condition itself. The "other"
   class keeps the launcher from accepting a frozen change that nobody classified.
 - Against:
@@ -334,15 +335,45 @@ entry differs from the round-2 launch commit.
     unlisted, controller, bad base). Slice result: 27 passed, 1 deselected (the test that runs the real script in the
     main tree).
 
-`INFERENCE`, a finding for either option: `CONTROLLER_PATHS` does not name the frozen modules that `layout.py`
-imports at simulation time (D17 `hold.py` and `turn.py`, `grip_probe.py`, `build_model.py`, and the E7/E5/E4/E1 and
-ER9/ER7 chain). Runbook step 7 calls its "and its imports" reading an `INFERENCE` for the freeze review. Option B
-refuses a change to them as "other", so they cannot slip through D-3. Whether the zero-diff rule's list should include
-them is a question for the freeze review. It is not changed here.
+### Controller-path completeness audit (2026-12-19; tool `FACT`, list change `PROPOSAL`)
+
+The earlier finding (`INFERENCE`): the 16-entry `CONTROLLER_PATHS` does not name the frozen modules that `layout.py`
+imports at simulation time. It is now checked by a static import graph and a corrected list is proposed, in two
+separate commits on this branch (`git log --oneline -- tools/sim_import_graph.py tools/post_pilot_check.py`).
+
+- **Tool** (`tools/sim_import_graph.py`, standard library, ast only; same resolution rules as the frozen G4 coverage
+  scan in `tests/test_scored_g4_runner.py`, which a test checks): roots `seq_tour.py` (what `run.py`'s
+  `SeqTourExecutor` imports in the worker) and `run.py`'s worker side (`run_job`, `SeqTourExecutor` and what they
+  reference). `python3 -B tools/sim_import_graph.py` prints the classes; exit 1 if a reachable frozen file is missing
+  from `CONTROLLER_PATHS`.
+- **Result** (`FACT`, 2026-12-19, this branch): the worker can load 52 repository files from `seq_tour.py`, plus
+  `run.py` itself; every one is frozen. The 82 frozen paths fall into controller 41 (40 reachable, plus D26 `tour.py`,
+  named by brief #14 but not imported by `seq_tour.py`), runner 1 (`run.py`), compiler 12, scoring 10, tests/docs 18.
+  **25 reachable frozen files were missing** from the 16 entries: D17 `hold.py`, `turn.py`; D16 `grip_probe.py`;
+  P2 `build_model.py`; E7 `run.py`, `analyze.py`; E5 `run.py`, `analyze.py`; E4 `run.py`; E1 `run.py`; D8
+  `d8_1b_stage1.py`, `magnets.py`; D10 `d10_rest.py`; D13 `d13_run.py`, `d13_analyze.py`; D11 `d11_analyze.py`; ER9
+  `er9g_run.py`, `er9g_layouts.py`, `er9g_stats.py`, `er9g_scan.py`, `er9g_replay.py`, `er9_probe.py`,
+  `er9_layout.py`; ER7 `er7_run.py`, `er7_analyze.py`. The scan is conservative: some of these are reached only
+  inside functions a tour may never call (for example `er9g_run.py` from an E7 `run.py` function).
+- **Proposed change** (second commit): `CONTROLLER_PATHS` 16 → 41 entries (the 16, then the 25), runbook step 7's
+  `CP` block to match, and `tools/test_sim_import_graph.py::test_every_reachable_frozen_file_is_a_controller_path`,
+  which fails if a frozen file reachable from `seq_tour.py` is missing from the list.
+  `tools/post_pilot_check.py` is not a frozen path (no gate's `FROZEN_PATHS` names `tools/`), so it is changed here.
+- **Effect on the post-pilot sequence** (`tools/post_pilot_check.py`, runbook steps 1-7): the controller-path row and
+  the zero-diff rule cover 25 more files; stricter, never looser. `FACT` (read-only `git diff --name-only`): none of
+  the 25 differs between `de6b231`, `e3fa63b`, `2276c24` (PR2 launch) and the heads of `main`, `g4-launcher-fix`,
+  `g4-freeze-prep`, `g4-pr2-report`, `g4-d45-inject`, `g4-tour-gif`, `g5-perception-kickoff`,
+  `g6-offline-tools`, so no check that passed before is refused now, and option B's evidence above is unchanged.
+- **`run.py`**: it runs in the worker (spawn re-imports it; `run_job` drives the tour) but is the harness, not a
+  controller. It stays on `ALLOWED_TO_DIFFER` (its `g4-freeze-prep` change is docstring only). Whether runner code may
+  change after a passing PR2 is open item O-9 (`docs/G4_FREEZE_OPEN_ITEMS_2026-12-18.md`, branch `g4-freeze-prep`).
+- **To keep the 16-entry list instead:** revert the second commit; option B then refuses a change to the 25 as
+  "other", so they still cannot slip through D-3.
 
 ## Open questions for the user
 
-0. **Frozen-path check:** option A or option B (section above).
+0. **Frozen-path check:** option A or option B (section above); and whether to adopt the 41-entry controller list
+   (section "Controller-path completeness audit").
 1. **Order:** decided by P-199 (3), after the round-2 pilot. Still open: when to compile (straight after the round-2
    compile, or after the pilot), and whether D-3 runs at all if round 2 fails (P-199 (2) scope decision).
 2. **Hold:** P-188 D-3 a fixes c1 ("c1 seeds of the fault pilot"). The scored parity rule R4 would make these odd seeds

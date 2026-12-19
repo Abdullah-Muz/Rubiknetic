@@ -9,11 +9,15 @@ report and documentation changes may follow without a new pilot". Each frozen pa
   * controller  -> REFUSED (P-199 (2): the round-2 pilot would no longer be the pilot of record; user's decision);
   * allowed     -> listed on a "note:" line and accepted (ALLOWED_TO_DIFFER: the explicit scoring/report/documentation
                    list below; every entry is a frozen path and none is a controller path, tests check both);
-  * other       -> REFUSED (a frozen path that is neither a controller path nor on the allowed list, e.g. the
-                   simulation-time imports of layout.py such as D17 hold.py: P-199 (2) does not name them, so the
-                   launcher does not guess; adding one to ALLOWED_TO_DIFFER is a reviewed edit of this file).
+  * other       -> REFUSED (a frozen path that is neither a controller path nor on the allowed list, e.g.
+                   integrity.py or compile.py: the launcher does not guess; adding one to ALLOWED_TO_DIFFER is a
+                   reviewed edit of this file).
 Controller paths: `tools/post_pilot_check.py` CONTROLLER_PATHS (the list of docs/G4_POST_PILOT_RUNBOOK.md step 7, the
-zero-diff rule's list; a test checks the two agree), loaded from source, not copied.
+zero-diff rule's list; a test checks the two agree), loaded from source, not copied. Since 2026-12-19 (PROPOSAL) it has
+41 entries: the 16 of brief #14 plus the 25 frozen files layout.py loads in the simulation worker (D17 hold.py and the
+rest of its chain), found by tools/sim_import_graph.py; tools/test_sim_import_graph.py fails if a frozen file reachable
+from seq_tour.py is missing from it. run.py also runs in the worker (the harness, not a controller) and stays on
+ALLOWED_TO_DIFFER (open item O-9; README "Frozen-path check").
 
 Read-only git: `git --no-optional-locks -C <repo> diff --name-only <base> <head> -- <frozen paths>`.
 

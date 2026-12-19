@@ -111,3 +111,19 @@ def test_classify_frozen_rules():
                  "experiments/D28_g4_planner/compile.py": "compiler", "experiments/E9_scored_g4/verdict.py": "scoring",
                  "tests/t.py": "tests-docs", "doc.md": "tests-docs", "x/new.py": "unclassified",
                  "experiments/D26_handoff_pilot/tour.py": "controller"}
+
+
+def test_every_reachable_frozen_file_is_a_controller_path():
+    """The completeness rule (2026-12-19): every G4 frozen file that the simulation worker can load from seq_tour.py
+    is on tools/post_pilot_check.py CONTROLLER_PATHS (the zero-diff list of runbook step 7 and of the D-3 option-B
+    check). Fails when a frozen controller module is added or a new import reaches one that is not listed."""
+    r = S.audit(REPO)
+    assert not r["problems"], r["problems"]
+    assert r["missing_from_controller_list"] == [], r["missing_from_controller_list"]
+    ctrl = S.controller_paths(REPO)
+    frozen = S.frozen_paths(REPO)
+    assert all(c in frozen for c in ctrl), [c for c in ctrl if c not in frozen]      # entries are frozen paths
+    assert r["controller_entries_not_reachable"] == []         # nothing listed that the worker cannot load (tour.py
+    assert set(ctrl) == set(r["proposed_controller_list"])     # is the one named exception, NAMED_CONTROLLER)
+    assert len(ctrl) == len(set(ctrl)) == 41
+    assert S.RUN_PY not in ctrl                                 # the harness is not a controller path (O-9)
