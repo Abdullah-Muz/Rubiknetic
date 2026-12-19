@@ -86,6 +86,25 @@ class EstimatorConfig:
     align_alias_check: bool = False
     align_alias_gap: float = 0.0
     align_alias_max_px: int = 32
+    # ---- D47 step 10 (2026-12-19): alias check with a margin ("edge" mode; "gap" = the step-6 check above) ----
+    # Candidates: local maxima (3 x 3) of the shift score OUTSIDE +-align_px, out to +-(align_px + align_alias_pitches
+    # x pitch + 2 px) (at most align_alias_max_px), scoring at least align_alias_min_rel of (best inside - median);
+    # the best align_alias_ncand of them. For a candidate shift d against the in-range plateau shift d_in, only the
+    # stickers that can tell the two apart are used: T = stickers onto which no same-face sticker lands when the grid
+    # moves by d - d_in (seen only under d_in), L = stickers that land on no same-face sticker (off the face under d).
+    # A = how many T stickers pass the estimator's own read gates (``_sample_camera``, no occlusion mask) at d_in,
+    # B = how many L stickers pass them at d; Z = (A - B) / max(A + B, 1) in [-1, 1] (+1: only the in-range alignment
+    # explains the edge rows; -1: only the candidate does). With g_d = (best inside - score(d)) / (best inside -
+    # median) (the step-6 gap for that candidate), the statistic is m = min over candidates of Z + lambda * g_d, and
+    # the camera is faulted ("alignment_alias") when m < align_alias_margin. The edge counts normalise by the number
+    # of stickers that carry alias information (feature density), so the margin does not depend on how many rows a
+    # camera sees.
+    align_alias_mode: str = "gap"
+    align_alias_lambda: float = 0.5
+    align_alias_margin: float = 0.0
+    align_alias_ncand: int = 8
+    align_alias_min_rel: float = 0.25
+    align_alias_pitches: float = 1.0
     # saturated orange/yellow rule: a sample whose brightest channel (patch median) is >= sat_level is clipped, so
     # its own colour does not bound the light gain from above, and at a high enough gain orange clips to yellow.
     # For such a sample each class of a ``sat_pairs`` pair gets its best log-likelihood over every gain its face-plane
@@ -339,6 +358,23 @@ def shift_scores(img: np.ndarray, uv: np.ndarray, r: int) -> np.ndarray | None:
     return sc
 
 
+def shift_scores_fast(img: np.ndarray, uv: np.ndarray, r: int) -> np.ndarray | None:
+    """``shift_scores`` computed with one strided window per grid point (same values up to float summation order;
+    D47 step 10, used by the edge alias test's extended search only, so the frozen alignment is untouched)."""
+    H, W = img.shape[:2]
+    keep = ((uv[..., 0].min(1) >= r) & (uv[..., 1].min(1) >= r) & (uv[..., 0].max(1) < W - r - 1)
+            & (uv[..., 1].max(1) < H - r - 1))
+    if not keep.any():
+        return None
+    u = uv[keep, :, 0].astype(int)
+    v = uv[keep, :, 1].astype(int)
+    M = img.max(-1).astype(float) / 255.0
+    win = np.lib.stride_tricks.sliding_window_view(M, (2 * r + 1, 2 * r + 1))
+    val = win[v - r, u - r]                                  # (k, 17, 2r+1, 2r+1): [a, b] = M[v + a - r, u + b - r]
+    n_in = len(_INS)
+    return (val[:, :n_in].mean(1) - val[:, n_in:].mean(1)).mean(0)
+
+
 def _projected_pitch(uv_centres: np.ndarray, groups: np.ndarray) -> float:
     """Image sticker pitch (pixels): per face plane the median distance from each projected sticker centre to its
     nearest neighbour on the same face; the largest over faces (a grazing face has a small pitch, the face seen
@@ -411,7 +447,12 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
         info = {"camera": cam.name, "shift_px": [round(du, 2), round(dv, 2)], "score0": round(float(sc[r, r]), 4),
                 "score_best": round(best, 4), "score_median": round(med, 4), "plateau_px": int(plateau.sum()),
                 "n_stickers": int(ok.sum()), "n_robot_excluded": n_rob, "fault": fault}
-        if cfg.align_alias_check:
+        if cfg.align_alias_check and cfg.align_alias_mode == "edge" and fault is None:
+            info["alias"] = edge_alias_test(img, cam, design, cen, nor, a1, a2, np.nonzero(front)[0][ok], uv[ok],
+                                            (du, dv), cfg)
+            if fault is None and info["alias"].get("fault"):
+                fault = info["fault"] = info["alias"]["fault"]
+        elif cfg.align_alias_check and cfg.align_alias_mode != "edge":
             fr_faces = np.array([SLOTS[i][0] for i in np.nonzero(front)[0]])
             pitch = _projected_pitch(uv[ok][:, 0], fr_faces[ok])
             R_ext = int(min(cfg.align_alias_max_px, r + np.ceil(pitch) + 2))
@@ -436,6 +477,86 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
         out_cams.append(c2 if fault is None else cam)
         infos.append(info)
     return out_cams, infos
+
+
+def _shifted(cam: Camera, d) -> Camera:
+    return Camera(cam.name, cam.pos, cam.right, cam.up, cam.forward, cam.f, cam.cx + float(d[0]), cam.cy + float(d[1]),
+                  cam.width, cam.height)
+
+
+def _edge_sets(uv_c: np.ndarray, faces: np.ndarray, delta: np.ndarray, pitch_face: dict) -> tuple[np.ndarray,
+                                                                                                    np.ndarray]:
+    """For a grid move ``delta`` (px): L = stickers whose centre lands on no same-face sticker centre (within half the
+    face's pitch); T = stickers on which no same-face sticker lands."""
+    L = np.zeros(len(uv_c), bool)
+    T = np.zeros(len(uv_c), bool)
+    for f in np.unique(faces):
+        m = np.nonzero(faces == f)[0]
+        d = np.linalg.norm(uv_c[m][:, None] + delta - uv_c[m][None], axis=-1)
+        L[m] = d.min(1) > pitch_face[f] / 2
+        T[m] = d.min(0) > pitch_face[f] / 2
+    return L, T
+
+
+def edge_alias_test(img, cam: Camera, design: CubeDesign, cen, nor, a1, a2, idx: np.ndarray, uv: np.ndarray, d_in,
+                    cfg: EstimatorConfig) -> dict:
+    """The step-10 alias check (``align_alias_mode="edge"``; see EstimatorConfig). ``idx``: facelet indices of the
+    front-facing in-frame stickers, ``uv``: their projected grid points (n, 17, 2) at zero shift, ``d_in``: the
+    in-range plateau shift, ``cfg``: the frame's (exposure-scaled) config. Returns the statistic m, the per-candidate
+    numbers and ``fault`` ("alignment_alias", "alignment_alias_unchecked" or None)."""
+    r = cfg.align_px
+    faces = np.array([SLOTS[i][0] for i in idx])
+    pitch = _projected_pitch(uv[:, 0], faces)
+    pf = {}
+    for f in np.unique(faces):
+        c = uv[faces == f, 0]
+        if len(c) >= 2:
+            dd = np.linalg.norm(c[:, None] - c[None], axis=-1)
+            dd[np.arange(len(dd)), np.arange(len(dd))] = np.inf
+            pf[f] = float(np.median(dd.min(1)))
+        else:
+            pf[f] = pitch
+    R_ext = int(min(cfg.align_alias_max_px, r + np.ceil(cfg.align_alias_pitches * pitch) + 2))
+    ext = shift_scores_fast(img, uv, R_ext)
+    if ext is None or R_ext <= r:
+        return {"note": "extended search not possible", "fault": "alignment_alias_unchecked"}
+    inner = np.zeros_like(ext, bool)
+    inner[R_ext - r:R_ext + r + 1, R_ext - r:R_ext + r + 1] = True
+    b_in, med = float(ext[inner].max()), float(np.median(ext))
+    span = max(b_in - med, 1e-9)
+    loc = (ext == _max3(ext)) & ~inner & ((ext - med) >= cfg.align_alias_min_rel * span)
+    flat = np.where(loc, ext, -np.inf).ravel()
+    order = [q for q in np.argsort(flat)[::-1][:cfg.align_alias_ncand] if np.isfinite(flat[q])]
+    d_in = np.asarray(d_in, float)
+    cam_in = _shifted(cam, d_in)
+    acc_in = _sample_camera(img, cam_in, design, cen, nor, a1, a2, cfg)[0][idx]
+    uv_c, _ = cam_in.project(cen[idx])
+    cands, m = [], np.inf
+    for q in order:
+        a, b = np.unravel_index(q, ext.shape)
+        d = np.array([b - R_ext, a - R_ext], float)
+        L, T = _edge_sets(uv_c, faces, d - d_in, pf)
+        acc = _sample_camera(img, _shifted(cam, d), design, cen, nor, a1, a2, cfg)[0][idx]
+        A, B = int(acc_in[T].sum()), int(acc[L].sum())
+        Z = (A - B) / max(A + B, 1)
+        g = (b_in - float(ext[a, b])) / span
+        mc = Z + cfg.align_alias_lambda * g
+        m = min(m, mc)
+        cands.append({"shift": [int(d[0]), int(d[1])], "A": A, "B": B, "nT": int(T.sum()), "nL": int(L.sum()),
+                      "Z": round(Z, 3), "g": round(g, 3), "m": round(mc, 3)})
+    m = float(m) if cands else float("inf")
+    return {"mode": "edge", "pitch_px": round(pitch, 2), "R_ext": R_ext, "m": round(m, 4) if cands else None,
+            "candidates": cands, "fault": "alignment_alias" if m < cfg.align_alias_margin else None}
+
+
+def _max3(a: np.ndarray) -> np.ndarray:
+    """3 x 3 maximum filter (edge-padded), numpy only."""
+    p = np.pad(a, 1, mode="edge")
+    out = a.copy()
+    for i in range(3):
+        for j in range(3):
+            out = np.maximum(out, p[i:i + a.shape[0], j:j + a.shape[1]])
+    return out
 
 
 def _image_fault(img: np.ndarray) -> str | None:
