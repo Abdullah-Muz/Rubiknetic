@@ -15,6 +15,8 @@ risks 6-7. Each change is marked with the date. Pre-registration outline: `G5_PR
 *Updated 2026-12-19 (D47 step 7, marked "step 7"): §1 rows, §3 note (S3 design note), §4.1 item 12, §8 S2/S4 notes,
 §10 row 20 updated and rows 24-28 added, §11 risk 9. S3 timing and false-alarm analysis: `S3_DYNAMIC_READING_DESIGN.md`.*
 §8 S2 requirements and pass lines, §10 rows 16 and 19 updated and rows 20-23 added, §11 risks 6-8.*
+*Updated 2026-12-19 (D47 step 8, marked "step 8"): §1 rows, §4.1 item 12(c) and item 13, §10 rows 20, 24, 26
+updated and rows 29-30 added, §11 risk 10. Consolidated decision list: `G5_DECISION_BRIEF_DRAFT.md`.*
 
 **Relation to existing material.** `experiments/PHASE_5_G5_PLAN_DRAFT.md` (2026-12-10) is the full gate-mapping draft
 (architecture, isolation tests, fault set CF1-CF7, recovery tiers, 16 open questions). This document does not replace
@@ -50,6 +52,9 @@ two disagree, the user decides; differences are flagged "(differs from plan draf
 | *(step 7)* Hypothesis battery with the step-6 estimator (option B; identical cases for step 4 and step 6) | 0 confident-wrong in every set; UNKNOWN step 4 → step 6: tuned 0 → 0, step-5 fresh 684 → 0, step-6 fresh 342 → 0, bumped 342 → 0 and 684 → 0, new step-7 fresh 684 → 0; every clean post-turn case ACCEPTED; all wrong-belief cases UNKNOWN | `results_step7.json` (H, E) — **DEV** |
 | *(step 7)* Saturated-pair resolution by legality (`sat_resolve`), chosen on dev images only by a pre-written rule (`pair_domain_hue`), frozen and pushed (`55ddc5d`) before 28 new renders | dev: tuned 7 → 9/10, step-5 fresh 7/10 (unchanged); step-6 fresh (not used for the choice) 3 → 5/8; **new fresh 2/5 (step-6 rule 2/5, step 4 1/5 with 3 wrong facelets)**; 0 wrong facelets and 0 confident-wrong in every set | `results_step7.json` (S_dev, S_eval) — **DEV** |
 | *(step 7)* Relative layer-offset test (`layer_offsets`), frozen before rendering | dev: 5° layer flagged (5.06°), 0/20 false flags (max 0.88°); synthetic: 4-8° 100 %, 3° 11/24, 0 false flags over 168 cases with 0.5-2° grip rotation error; **new: both 5° layers under grip pose error flagged (4.2°, 4.3°), 0/13 false flags (max 0.63°)**; the post-turn test with it returns MISALIGNED, without it FAULT_DETECTED (a confident lattice state while 5° off) | `results_step7.json` (L_dev, L_synthetic, L_eval) — **DEV** |
+| *(step 8)* Per-camera auto-exposure emulation (`perception/exposure.py`; exposure-aware thresholds in `estimate`), frozen and pushed (`171f2dd`) before 30 new renders (4 fresh states: 3 bright, 1 light_shade; metering frame + exposed frame per camera) | same states, AE off (STEP7, fixed exposure) vs AE on (STEP8): **bright 0/3 → 2/3 identified**; light_shade 1/1 → 1/1 (coverage 0.889 → 0.833); 0 wrong facelets, 0 confident-wrong in every cell; `saturated_pair` facelets 2 → 0; 0 clipped sticker pixels in any exposed frame; exposure decisions re-computed from stored metering frames: identical | `results_step8.json` (E), `step8_manifest.json` — **DEV** |
+| *(step 8)* Fixed design exposure on the existing images | 15-44 % of the sticker sample pixels of the two upper rig cameras clipped even in clean light (low camera 0-0.3 %); AE would set e ≈ 0.28-0.54 there | `results_step8.json` (D1) — **DEV** |
+| *(step 8)* Layer-offset threshold vs recorded clean turns (G2 scored + D10, audit fields only) | physical bound right after a turn (|turn error| + non-target drift) max 0.83° over 419 clean turns; + 0.88° image error < 3° in every case; phase-end bounds (2 x per-cubie residual) too loose to decide | `results_layer_offset.json` — `FACT` for the record values, `INFERENCE` for the bound |
 
 ## 2. Camera setup options
 
@@ -183,7 +188,20 @@ the current `mjData` by the camera service (plan draft §4), never by moving the
     sign and the image prefers the offset (score gain ≥ 0.01 against each reference). A whole-cube grip rotation
     moves all three layers together and cancels; a wrong reference moves both outer layers together and is not
     flagged. Unmeasurable layers are reported, never flagged. Complements `layer_alignment` (≥ 6°, absolute).
-    (c) Exposure control (`PROPOSAL`, not implemented): see §10 row 24.
+    (c) Exposure control (`PROPOSAL`, not implemented): see §10 row 24. *(step 8: implemented as item 13.)*
+13. **Added 2026-12-19 (D47 step 8; implemented, DEV; `FACT` for the code):** *per-camera auto-exposure emulation*
+    (`perception/exposure.py`). From one metering frame (image + calibration + commanded pose; the stickers' sample
+    grid as the metering region): clipped share ≤ 1 % → exposure unchanged (never raised above the design exposure);
+    otherwise e = 0.8 / peak, peak = the largest face-plane gain of the colour model fitted to the per-sticker medians
+    (the top of the cost plateau, since clipped samples bound the gain only from below), floor 0.25. The renderer
+    applies e by scaling every light (diffuse, ambient, specular; headlight too): MuJoCo's fixed-function lighting is
+    linear in light colour before 8-bit clipping, so this equals a sensor exposure change for lit surfaces (checked:
+    sticker pixels match round(e x metering) to mean ≤ 0.41 DN); the unlit skybox is not scaled. The estimator takes
+    the frame's exposure factor as camera metadata and scales its absolute brightness thresholds (alignment score
+    floor, ring floor, dark floor; `estimator.exposure_cfg`), and its colour gain grid continues down to 0.06
+    (`exposure.extended_gains`). Without the scaled thresholds, darkened cameras were faulted `poor_alignment`
+    (development log D0). Cost: 4 extra renders per observation (metering) or none with a lagging exposure taken
+    from the previous observation point.
 
 ### 4.2 Legality check through the independent oracle
 
@@ -243,7 +261,7 @@ results in §1 (rows dated 2026-12-19).
 
 | May read (runtime) | May NOT read (audit / labels only) |
 |---|---|
-| RGB arrays from the camera service | `qpos`/`xpos`/`xmat` of the core or cubies; `cube_logic.observe` readings |
+| RGB arrays from the camera service; *(step 8)* each frame's exposure factor (camera metadata, set by the camera's own metering of its images) | `qpos`/`xpos`/`xmat` of the core or cubies; `cube_logic.observe` readings |
 | calibration file (fixed cameras), wrist-camera extrinsics computed from joint encoders by FK | segmentation renders, geom ids, depth (unless approved) |
 | cube design constants and design colours (priors) | the harness's hidden scramble / recolour map |
 | robot joint encoders, gripper apertures, wrist F/T (G4 robot signals); *(step 6)* FK of them on the robot's own geometry (occlusion mask) | G2 per-move audit checks, lattice residuals, magnet counters; *(step 6)* any cube body / geom / joint in the FK model |
@@ -339,15 +357,17 @@ action, reported per check type; G6 compounds them over long solves (plan draft 
 | 17 *(added 2026-12-19)* | Completion cap | 6 / 8 / more | 8 (no gain beyond 8 in D47; more unknowns mean fewer legality constraints to catch misreads) |
 | 18 *(added 2026-12-19)* | Misaligned-layer rule | flag ≥ 6° (D47) / lower / combine with a magnet-settle wait | keep ≥ 6° as a starting point; measure in S4 whether the magnets re-centre offsets < 6° before deciding |
 | 19 *(added 2026-12-19)* | Facelet-level hazards found in step 5 | FK robot occlusion mask; saturated-channel rule for orange/yellow | build both before S2 (they target the only two confident misreads on fresh images). *(step 6: both built; fresh confident wrong facelets 13 → 0)* |
-| 20 *(step 6; step 7 update)* | Saturation rule strength | as frozen (tol 1.0, all model gains) / tighter (tol 0.5: tuned 8/10 instead of 7/10 in the dev sweep) / off and rely on state-level checks / prevent clipping at the source (exposure control in the camera model) | keep the rule for S2 (it removed the only fresh misreads), and decide the camera exposure model (#2): an auto-exposure or HDR-like camera would remove most clipping and its abstentions |
+| 20 *(step 6; step 7 update)* | Saturation rule strength | as frozen (tol 1.0, all model gains) / tighter (tol 0.5: tuned 8/10 instead of 7/10 in the dev sweep) / off and rely on state-level checks / prevent clipping at the source (exposure control in the camera model) | keep the rule for S2 (it removed the only fresh misreads), and decide the camera exposure model (#2): an auto-exposure or HDR-like camera would remove most clipping and its abstentions. *(step 8: with auto-exposure no sticker pixel clipped in any exposed frame and no `saturated_pair` facelet remained; keep the rule as a safety net)* |
 | 21 *(step 6)* | Occluder model | rendered geometry only (as now) / physical geometry incl. hidden pads / convex hulls (more conservative) | the geometry the camera can actually see; in simulation the rendered geoms; record the robot joint state with every observation (runtime input, §5) |
 | 22 *(step 6)* | Robot FK as a runtime input | allow (robot self-model + encoders) / forbid | allow, extending #13: FK of the robot's own joints and geometry only; the FK model must not expose cube bodies to the perception code (perception still imports no `mujoco`; FK runs in the robot-state service) |
 | 23 *(step 6)* | Abstention budget | report only / cap per reason | report by reason in S2; set caps only after S3 (fusion over stages is expected to recover most `robot_occluded` / `saturated_pair` facelets) |
-| 24 *(step 7)* | Exposure / clipping at the source (Q-T) | (i) fixed exposure (as now) / (ii) per-camera auto-exposure emulated by a metering render: measure the clipped fraction in the projected cube region (image + assumed pose only), scale every light (and headlight) by 1/k and render again; MuJoCo's fixed pipeline is linear in light colours before clipping, so this equals a sensor exposure change (2 renders per observation, or 1 using the previous O-point's exposure like a real camera's lagging AE) / (iii) render without clipping (float buffer / HDR) — not available in the current renderer path, would need a model change | (ii) as a held-out-free camera-model option to evaluate in S2 on the bright condition: step 7 shows the saturation rules are safe (0 wrong facelets) but the 3 bright fresh states stay UNKNOWN with 9-12 free unknowns, so legality resolution alone does not recover them. Needs the camera-model decision (#2) first |
+| 24 *(step 7)* | Exposure / clipping at the source (Q-T) | (i) fixed exposure (as now) / (ii) per-camera auto-exposure emulated by a metering render: measure the clipped fraction in the projected cube region (image + assumed pose only), scale every light (and headlight) by 1/k and render again; MuJoCo's fixed pipeline is linear in light colours before clipping, so this equals a sensor exposure change (2 renders per observation, or 1 using the previous O-point's exposure like a real camera's lagging AE) / (iii) render without clipping (float buffer / HDR) — not available in the current renderer path, would need a model change | (ii) as a held-out-free camera-model option to evaluate in S2 on the bright condition: step 7 shows the saturation rules are safe (0 wrong facelets) but the 3 bright fresh states stay UNKNOWN with 9-12 free unknowns, so legality resolution alone does not recover them. Needs the camera-model decision (#2) first. *(step 8: (ii) implemented and evaluated on 4 fresh states, AE off vs on: bright 0/3 → 2/3 identified, light_shade 1/1 → 1/1, 0 wrong facelets; recommend (ii) as the G5 camera model, with the exposure factor passed to the estimator as metadata; decide metering-per-observation vs lagging exposure)* |
 | 25 *(step 7)* | Saturated-pair resolution | `pair_domain_hue` (frozen) / `pair_domain` (also accepts the legality-forced colour against the hue reading) | keep `pair_domain_hue` for S2 (pre-written rule; identical on all renders); revisit only if S2 shows hue-conflict abstentions, which are exactly the fully clipped orange cases `pair_domain` resolves correctly in synthetic tests |
-| 26 *(step 7)* | Layer-offset test in the post-turn decision | evidence only / gating (MISALIGNED → SAFE_STOP) | combine with `layer_alignment` in the O2 decision but keep it non-gating until S3/S4 show clean G2 turns end < 3° (audit-side lattice residuals answer this without rendering); a 5° offset is otherwise a confident lattice state |
+| 26 *(step 7)* | Layer-offset test in the post-turn decision | evidence only / gating (MISALIGNED → SAFE_STOP) | combine with `layer_alignment` in the O2 decision but keep it non-gating until S3/S4 show clean G2 turns end < 3° (audit-side lattice residuals answer this without rendering); a 5° offset is otherwise a confident lattice state. *(step 8: audit records answer it for the post-turn point: 419 clean turns, bound ≤ 0.83° + image error 0.88° < 3°; recommend making it gating at the post-turn point at 3° (a decision-log entry), evidence-only at other phase ends until their per-layer angles are measured; a 0.71 % exact upper bound per check is not a demonstrated false-alarm rate)* |
 | 27 *(step 7)* | S3 observation schedule and gating | `S3_DYNAMIC_READING_DESIGN.md` §2, §7 | phase-end O-points; stop only on confident faults; abstentions defer; REOBSERVE = defer (renders are deterministic) |
 | 28 *(step 7)* | False-alarm budget for G6 | per gating check f | f ≤ 5e-4 for ≤ 5 % solve loss over ~91 gating checks; claimed only with ~6,000 clean checks (S3 note §4) |
+| 29 *(step 8)* | Exposure metadata as a runtime input | the estimator receives each frame's exposure factor / it must infer exposure from the image | receive it (a real camera reports exposure with each frame; it is camera-side data, not cube state); include it in the §5 runtime-input list |
+| 30 *(step 8)* | Metering cost | metering frame per camera and observation (4 extra renders, as evaluated) / lagging exposure from the previous observation point (no extra render; first point of a tour at the design exposure) | evaluate the lagging variant in S2/S3 before choosing; it matches real cameras and costs nothing, but the first observation of a tour and lighting changes are read at a stale exposure |
 
 ## 11. Risks seen so far (`INFERENCE`)
 
@@ -376,6 +396,11 @@ action, reported per check type; G6 compounds them over long solves (plan draft 
    not on the new bright states (2/5, the three bright ones UNKNOWN with 9-12 free unknowns): single-instant
    identification on fresh renders is 7/13 over steps 6-7 combined for STEP7, near the proposed S2 50 % line and below
    it under bright light. Over-exposure is the limiting nuisance; exposure control (row 24) or fusion (S3) is needed.
+
+10. *(step 8)* Exposure control recovered 2 of 3 fresh bright states (0/3 → 2/3) at no facelet error, but n = 4
+   states; the third bright state stays UNKNOWN with 9 unknowns (cap 8). The emulation scales lights, which equals a
+   sensor exposure only for lit surfaces (verified on sticker pixels); a real camera's noise floor at low exposure
+   (e down to 0.25) is not modelled (no noise yet), so darker frames are only as good as the noise model allows.
 
 ## 12. Limitations of this document
 

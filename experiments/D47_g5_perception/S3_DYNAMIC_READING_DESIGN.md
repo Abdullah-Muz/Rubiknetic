@@ -165,5 +165,5 @@ is X · P (`CubieCube.multiply`: apply X, then P); colour-solved iff P = inverse
 | S3-b | Gating policy | stop only on confident faults; abstentions defer to the next O-point; SAFE_STOP if no KNOWN belief by the next turn's O1 |
 | S3-c | Meaning of REOBSERVE | defer (no re-render: identical images in simulation) |
 | S3-d | False-alarm target | f ≤ 5e-4 per gating check claimed only with ≥ ≈ 6,000 clean checks; otherwise report the bound achieved |
-| S3-e | Layer-offset test gating | evidence only until S3/S4 show clean turns end < 3° (or the threshold is raised) |
+| S3-e | Layer-offset test gating | evidence only until S3/S4 show clean turns end < 3° (or the threshold is raised). *(2026-12-19, step 8: recorded clean turns bound the statistic at ≤ 0.83° right after a turn (419 turns, G2 + D10; `results_layer_offset.json`): gating candidate at the post-turn point; other phase ends stay evidence-only)* |
 | S3-f | G6 interface | perception outputs the colour (logical) state; verdict compares with `Recolouring.logical_state` through a separate converter |

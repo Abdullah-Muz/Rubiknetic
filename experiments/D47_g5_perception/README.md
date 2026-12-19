@@ -23,12 +23,18 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `robot_fk.py` | Step 6: robot self-model occluders (rendered robot geoms as world meshes) from the robot joint state by `mj_kinematics`; reads no cube state |
 | `evaluate_step6.py`, `evaluate_step6_E.log`, `evaluate_step6_F.log`, `results_step6.json` | Step 6: the three additions alone and combined vs step 4, on all existing images (E) and on the fresh step-6 renders (F) |
 | `render_step6.py`, `step6_manifest.json` | Step 6: 36 fresh renders (settings frozen and pushed first in `671d6ca`), per-image SHA-256 |
-| `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples |
+| `evaluate_step7.py`, `render_step7.py`, `step7_manifest.json`, `results_step7.json`, `S3_DYNAMIC_READING_DESIGN.md` | Step 7 (see below) |
+| `evaluate_step8.py`, `evaluate_step8_D.log`, `evaluate_step8_D0_no_exposure_thresholds.log`, `evaluate_step8_E.log`, `results_step8.json` | Step 8: auto-exposure emulation, development (D) and evaluation (E) |
+| `render_step8.py`, `render_step8.log`, `step8_manifest.json` | Step 8: 30 fresh renders (settings frozen and pushed first in `171f2dd`), per-image SHA-256 |
+| `layer_offset_calibration.py`, `.log`, `results_layer_offset.json` | Step 8: clean-turn end offsets from G2 scored and D10 records vs the 3° layer-offset threshold |
+| `G5_DECISION_BRIEF_DRAFT.md` | Step 8: consolidated, deduplicated G5 decision list (DRAFT) |
+| `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
 Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelets`, `camera`, `cube_model`, `colour`,
 `estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s); with
-`tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests.
+`tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
+`tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19).
 
 ## Probe design (`render_probe.py`)
 
@@ -290,6 +296,70 @@ G6 recolouring link).
 Reproduce (WSL, worktree root): `OMP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src python -B
 experiments/D47_g5_perception/evaluate_step7.py H|S|LY|E` (H ~15 min, S ~12 min, LY ~25 min, E ~20 min);
 `LP_NUM_THREADS=1 MUJOCO_GL=egl ... render_step7.py`; tests `pytest -q tests/test_perception*.py` (110).
+
+## Step 8 (2026-12-19): auto-exposure emulation, layer-offset calibration, decision brief (`evaluate_step8.py`)
+
+Order (`FACT`, git): exposure code, settings, `render_step8.py` and `evaluate_step8.py` committed and pushed in
+`171f2dd` **before** the 30 renders; evaluation `421f6b0`; layer-offset calibration `80b7566`; brief `85a3c4f`.
+
+**1. Auto-exposure emulation** (`perception/exposure.py`, design §4.1 item 13). Per camera, from one metering frame
+(image + calibration + commanded pose only): if ≤ 1 % of the stickers' sample pixels are clipped the exposure stays;
+otherwise e = 0.8 / peak (peak = brightest face-plane gain of the colour model fitted to the frame, plateau top),
+floor 0.25. The renderer applies e by scaling every light; the estimator gets e as camera metadata (absolute
+brightness thresholds scaled, `estimator.exposure_cfg`) and a gain grid continued to 0.06.
+
+Development (existing images only; `evaluate_step8_D.log`):
+- The fixed design exposure already clips 15-44 % of the sticker pixels of the two upper rig cameras in clean light
+  (low camera 0-0.3 %); the rule would set e ≈ 0.28-0.54 there, so AE changes most frames, not only bright ones.
+- Extended gain grid: identical readings on all 22 dev states (tuned, step-5 fresh, step-5 bumped).
+- Digitally darkened unclipped cameras (exact up to rounding) at e = 0.6 / 0.4 / 0.25: first version 9/10 → 4/10 →
+  0/10 on the tuned set (darkened cameras faulted `poor_alignment`, absolute score floor; `..._D0_...log`); with the
+  exposure-aware thresholds 9/10, 7/10 (step-5), 0/2 (bumped) unchanged at every e, 0 wrong facelets.
+
+Evaluation (30 renders: 4 fresh states x 4 metering frames + 14 exposed frames; one process, 9.9 GB available, median
+1.08 s/image, peak RSS 858 MB; every state AE-complete; samples `png/step8_N0_bright_az240_{metering,exposed}.png`:
+orange reads as yellow in the metering frame, as orange in the exposed frame):
+
+| Set (same states, paired) | n | AE off (STEP7, fixed exposure): identified / UNKNOWN / confident-wrong; wrong facelets | AE on (STEP8): identified / UNKNOWN / confident-wrong; wrong facelets |
+|---|---|---|---|
+| **bright** | 3 | 0 / 3 / 0; 0 (14, 13, 15 unknown) | **2 / 1 / 0; 0** (third: 9 unknown, cap 8) |
+| light_shade | 1 | 1 / 0 / 0; 0 | 1 / 0 / 0; 0 (coverage 0.889 → 0.833) |
+| all | 4 | 1 / 3 / 0; 0 (coverage 0.750) | 3 / 1 / 0; 0 (coverage 0.843) |
+
+- Exposure factors chosen: upper rig cameras 0.25-0.48, rig az270 0.43-0.72, low camera 0.81-1.0; re-computed from the
+  stored metering frames: identical. `saturated_pair` facelets 2 → 0; no clipped sticker pixel in any exposed frame.
+- Emulation check (diagnostic added after the first E run): sticker pixels unclipped in the metering frame equal
+  round(e x metering) to mean ≤ 0.41 DN, p99 ≤ 5 DN (a few pixels up to 48 DN); the whole-image difference is large
+  because the unlit skybox is not scaled (background only).
+- `INFERENCE`: over-exposure was the limiting nuisance of steps 6-7 and exposure control removes it at the source;
+  n = 4 states, so no rate is claimed. Not done: the lagging variant (exposure from the previous observation point),
+  sensor noise at low exposure, the step-6/7 fresh states re-rendered with AE.
+
+**2. Layer-offset threshold from recorded clean turns** (`layer_offset_calibration.py`; audit records only). The
+quantity the camera test thresholds (relative angle of an outer layer against the middle and the opposite layer) is
+bounded right after a turn by |turn_error_deg| + nontarget_drift_deg:
+
+| Source | clean turns | median | p99 | max (deg) |
+|---|---|---|---|---|
+| G2 scored (G2-1..6; G2-7 fault injections excluded) | 395 | 0.20 | 0.49 | 0.58 |
+| D10 G4 pilot | 24 | 0.31 | 0.82 | 0.83 |
+| all | 419 | 0.21 | 0.58 | 0.83 |
+
+- Bound + largest image error on lattice renders (0.88°) ≤ 1.71° < 3° in every clean turn: 0/419 could be flagged
+  (exact 95 % upper bound 0.71 % per post-turn check, n-limited; the G6 target 5e-4 needs ~6,000 checks).
+- D10 phase ends (202 stages): only per-cubie residual magnitudes are recorded (max 1.55°); the loose bound 2 x residual
+  (max 3.10°) cannot rule out flags there (32/202 ≥ 2.12°). Per-layer angles at phase ends need S3 re-simulation.
+- Fault-injection positives (G2-7 jam, open mid-turn): 31-57° turned-layer error. 5° rendered positives: 4.2-5.06°.
+- **Proposal:** keep 3°; status changes from "evidence only" to "gating candidate at the post-turn point" (margin
+  1.29° to the clean bound, 1.2° to the smallest 5° positive; needs a decision-log entry); evidence-only at other
+  phase ends. `ASSUMPTION`: the post-turn observation is taken when `turn_error_deg` is measured (after B opens).
+
+**3.** `G5_DECISION_BRIEF_DRAFT.md`: design §10, outline §8 and S3 §7 merged into one list (A-D groups, when, log).
+
+Reproduce (WSL, worktree root): `OMP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src python -B
+experiments/D47_g5_perception/evaluate_step8.py D` (~11 min) / `E` (~2 min, needs the step-8 renders);
+`LP_NUM_THREADS=1 ... render_step8.py`; `python -B experiments/D47_g5_perception/layer_offset_calibration.py`; tests
+`PYTHONPATH=src:tests pytest -q tests/test_perception*.py` (119).
 
 ## Limitations
 
