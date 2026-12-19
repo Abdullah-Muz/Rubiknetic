@@ -250,6 +250,47 @@ so the mask's fresh test only covers arm A's grasp and arm B's grasp pose; the o
 over-exposed face ambiguous, so bright faces lose yellow/orange reads; the alias check reaches at most ±32 px (≈ 3°
 bumps at 0.6 m are flagged by other codes); the hypothesis battery was not re-run with step 6.
 
+## Step 7 (2026-12-19): battery re-run, saturated-pair resolution, relative layer offset (`evaluate_step7.py`)
+
+Order (`FACT`, git): item 1 (battery) `6fef453`; settings for items 2-3 chosen on development images and frozen with
+`render_step7.py` in `55ddc5d` (pushed) **before** the 28 renders; S3 note `4dc2a74`; evaluation `496ffa0`. Renders:
+one process, 7.4 GB available at start, median 1.08 s/image, peak RSS 796 MB; `out/step7_images.npz` not committed,
+`step7_manifest.json` holds every SHA-256; samples `png/step7_*`.
+
+**1. Hypothesis battery with the step-6 estimator** (option B; for each set step 4 and step 6 see identical cases):
+0 confident-wrong everywhere; UNKNOWN (step 4 → step 6): tuned 0 → 0, step-5 fresh 684 → 0, step-6 fresh 342 → 0,
+step-5 bumped 342 → 0, step-6 bumped 684 → 0, step-7 fresh 684 → 0; all wrong-belief cases UNKNOWN; every clean
+post-turn case ACCEPTED. The step-4 UNKNOWNs came from misread facelets the step-6 additions removed.
+
+**2. Saturation options** (all with the step-6 mask and alias check; identified / wrong facelets; option B):
+
+| Variant | tuned (dev) | step-5 fresh (dev) | step-5 bumped (dev) | step-6 fresh | step-6 bumped | **step-7 fresh (new)** |
+|---|---|---|---|---|---|---|
+| step 4 (frozen, no mask) | 9/10; 0 | 5/10; 2 | 0/2; 4 | 5/8; 2 | 1/4; 11 | 1/5; 3 |
+| sat_off | 9/10; 0 | 6/10; 1 | 0/2; 0 | 5/8; 2 | 1/4; 0 | 2/5; 3 |
+| (a) current (step 6) | 7/10; 0 | 7/10; 0 | 0/2; 0 | 3/8; 0 | 0/4; 0 | 2/5; 0 |
+| (a') tol 0.5 | 8/10; 0 | 7/10; 0 | 0/2; 0 | 4/8; 0 | 1/4; 0 | 2/5; 0 |
+| (b) pair_domain | 9/10; 0 | 7/10; 0 | 0/2; 0 | 5/8; 0 | 1/4; 0 | 2/5; 0 |
+| (b') **pair_domain_hue = STEP7** | 9/10; 0 | 7/10; 0 | 0/2; 0 | 5/8; 0 | 1/4; 0 | **2/5; 0** |
+| pair_domain + tol 2.0 | 9/10; 0 | 7/10; 0 | 0/2; 0 | 5/8; 0 | 1/4; 0 | 2/5; 0 |
+
+0 confident-wrong states in every cell. Choice by a rule written before Part S ran (0 wrong facelets on dev, most
+identified, tie → most conservative): `pair_domain_hue`. (c) exposure control: proposal only (design §10 row 24).
+The step-6 fresh set was seen in the step-6 RCA but not used for the choice; the step-7 set is the clean fresh test,
+where the new rule gains nothing over the step-6 rule: the three bright states stay UNKNOWN (9-12 free unknowns).
+
+**3. Relative layer offset** (`layer_offsets`, 3°): dev 5° layer flagged (5.06°), 0/20 false flags (max 0.88°);
+synthetic 168 cases: 4-8° 100 %, 3° 11/24, 2° 0/24, 0 false flags; new renders: both 5° layers with grip pose error
+flagged (4.2°, 4.3°), 0/13 false flags (max 0.63°); post-turn test with it MISALIGNED, with `layer_alignment` alone
+FAULT_DETECTED (a confident lattice state). Margin on the new renders (4.2° vs 3°) is smaller than on dev (5.06°).
+
+**4.** `S3_DYNAMIC_READING_DESIGN.md` (observation points by G4 phase, checks per tour/solve, false-alarm compounding,
+G6 recolouring link).
+
+Reproduce (WSL, worktree root): `OMP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src python -B
+experiments/D47_g5_perception/evaluate_step7.py H|S|LY|E` (H ~15 min, S ~12 min, LY ~25 min, E ~20 min);
+`LP_NUM_THREADS=1 MUJOCO_GL=egl ... render_step7.py`; tests `pytest -q tests/test_perception*.py` (110).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

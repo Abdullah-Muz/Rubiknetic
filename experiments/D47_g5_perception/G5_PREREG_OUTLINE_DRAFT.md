@@ -14,6 +14,7 @@ Labels: `FACT` (committed record, code or approved decision), `INFERENCE`, `ASSU
 D47 development measurement; never a validated result).
 
 *Updated 2026-12-19 (D47 step 6; changes marked "step 6"): §0 rows, §3 runtime inputs, §5 S1/S2, §6 CF7, §8 Q-P, Q-S
+*Updated 2026-12-19 (D47 step 7; changes marked "step 7"): §0 rows, §5 S2/S3/S4 notes, §8 Q-T updated, Q-W..Q-Z added.*
 and new Q-T to Q-V.*
 
 ---
@@ -30,6 +31,7 @@ and new Q-T to Q-V.*
 | Bumped camera | 1° flagged; 2° missed (aliasing at one sticker pitch), state still UNKNOWN | `results_step5.json` |
 | *(step 6)* Step-6 estimator (FK robot occlusion mask, alignment alias check, saturated orange/yellow rule), frozen and pushed before 36 fresh renders | fresh states: 3/8 identified (step 4: 5/8), 0 confident-wrong, wrong facelets 2 → 0; fresh bumped cameras (1.5-3°): flagged 4/4 (step 4: 2/4), wrong facelets 11 → 0 | `results_step6.json`, README Step 6 |
 | *(step 6)* Same on the existing images (development for step 6) | tuned 9 → 7/10; step-5 fresh-nuisance 5 → 7/10 with 0 wrong facelets (was 2); step-5 2° bump flagged | `results_step6.json` |
+| *(step 7)* Saturated-pair resolution by legality (`pair_domain_hue`, chosen on dev only, frozen and pushed before 28 renders); relative layer-offset test (3°, frozen) | new fresh states 2/5 identified (step-6 rule 2/5), step-6 fresh 5/8 (3/8), 0 wrong facelets, 0 confident-wrong; both new 5° misaligned layers flagged, 0/13 false flags; hypothesis battery 0 confident-wrong, 0 UNKNOWN on every set with the step-6 estimator | `results_step7.json`, README Step 7 |
 | Render cost | ≈ 0.94-1.1 core-s per 640 x 480 image (software EGL) | `out/timing.json`, `step5_manifest.json` |
 
 `INFERENCE`: the zero-confident-wrong results so far come from the state-level checks (legality, colour counts,
@@ -128,6 +130,7 @@ so the extrapolation "bumped camera" axis measures abstention, not reading.
 | S2 static reading (dev) | *(step 6)* step-6 estimator (mask, alias check, saturation rule), ≥ 100 posed states × dev visuals, including near-cube arm-B planner postures, an over-exposure condition and ≥ 20 one-camera bumps of 1-3° | *(step 6, revised)* 0 confident-wrong states; 0 wrong facelets in reported states; ≤ 0.5 % confident wrong facelets among read facelets (each in an UNKNOWN state); 100 % of 1-3° bumps flagged with 0 wrong facelets from the bumped camera; 0 reads of robot pixels (audit); ≥ 50 % identified at single instants under interpolation visuals without camera jitter (DEV today: 3/8 fresh, so this line is at risk); abstention reported by reason | RCA from images first; if the 50 % line fails, decide exposure control (Q-T) or rely on fusion (S3) before changing thresholds |
 | S3 tour states | readability at G4 stage poses; fusion over verified stages | ≥ 95 % KNOWN by tour end (fused); 0 confident-wrong | camera/ablation decision to the user |
 | S4 post-turn test | separation of 19 outcomes + misaligned | 0 confident wrong hypotheses; ≥ 90 % of faulted turns detected; misaligned ≥ 10° always UNKNOWN | stop, RCA |
+| *(step 7 note)* S2-S4 | estimator STEP7 (adds legality resolution of saturated pairs); O2 decision uses `layer_alignment` + `layer_offsets`; S3 schedule and gating per `S3_DYNAMIC_READING_DESIGN.md` | S2 must include ≥ 20 bright-condition states (step 7: bright fresh 0/3 identified); S4 must measure clean-turn end offsets against the 3° layer-offset threshold before it gates | — |
 | S5 pose / slip | camera pose − robot-state pose detects CF4 | clean 99th percentile < injected-slip 1st percentile (else no threshold) | report overlap |
 | S6 isolation | static, poison, positive control | as H5 | stop |
 | S7 closed loop (dev) | camera-gated tours with CF1-CF8 | 0 missed injected faults; false corrective actions reported | RCA; full pre-registration |
@@ -190,6 +193,11 @@ Clean operations: every camera-triggered corrective action is a false corrective
 | Q-T (step 6) | Over-exposure | keep the saturation rule (abstain) / tighter tolerance / model camera exposure control | keep the rule for S2; decide whether the G5 camera model includes exposure control (a design-level choice, Q-B) |
 | Q-U (step 6) | Robot FK and geometry as runtime input | allow FK of the robot's own joints and visible geometry; never cube bodies | allow (extends Q-M) |
 | Q-V (step 6) | Occluder geometry | rendered geometry in simulation / physical incl. hidden pads | the geometry the camera can see; state it in the registration |
+| Q-T (step 7 update) | Over-exposure | legality resolution added (STEP7); bright fresh states still UNKNOWN | evaluate auto-exposure emulation (metering render, lights scaled by 1/k; design §10 row 24) in S2 as a camera-model option |
+| Q-W (step 7) | Saturated-pair resolution variant | `pair_domain_hue` / `pair_domain` | `pair_domain_hue` (frozen; identical on renders so far) |
+| Q-X (step 7) | Layer-offset test role | evidence only / gating | evidence only until clean-turn offsets are measured (S4) |
+| Q-Y (step 7) | S3 gating policy and REOBSERVE meaning | per S3 note §2 | stop only on confident faults; abstentions defer to the next O-point |
+| Q-Z (step 7) | Per-check false-alarm target for G6 | f per gating check | f ≤ 5e-4, claimed only with the data volume to bound it (S3 note §4) |
 
 ## 9. What this outline does not do
 
