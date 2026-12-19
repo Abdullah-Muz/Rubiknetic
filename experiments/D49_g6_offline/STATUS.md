@@ -85,7 +85,7 @@ G-29 (futility), G-30 (repeat attempts), G-31 (gate text), G-24 (iv); G-26 / G-2
 
 ## Open decisions
 
-One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-33 (G-32, G-33 added in the eleventh session); §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
+One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-33 (G-32, G-33 added in the eleventh session); condensed and sorted by when each answer is first needed (before S1 / before the first G6 start / before the freeze / later) in `G6_DECISIONS_SHEET.md` (twelfth session; G4-touching ones marked); §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
 to it (README §18.4). Code behaviour under the open ones (strict defaults): `PATHS_DISAGREE_RULE`,
 `H3_DISCONTINUITY_RULE` = run INVALID (G-26, G-28); `NO_RECORD_RULE`, `NEVER_STARTED_AT_END_RULE` = failure in N
 (G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8); `aggregate` INVALID when

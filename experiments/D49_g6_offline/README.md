@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py` |
+| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test, decision sheet | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py`, `G6_DECISIONS_SHEET.md` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -999,3 +999,12 @@ Mismatches found and fixed (documents changed to match the code; no code was wro
 | 8 | STATUS | integrity 44, re-scorer 27, re-run 21 tests; dry verdict "31 fields" | 56, 30, 27 (collected at HEAD); 39 fields (`results/d10_dry_verdict_2026-12-19.json`) |
 | 9 | README contents | stopped at §19; "G-1..G-28" | one row for §19-§24 (kept on one line so README line citations do not move); G-1..G-33 |
 | 10 | README §20.3 | "31 fields compared" (eighth-session text) | note: 39 since the tenth-session regeneration |
+
+### 24.2 Decision sheet (`G6_DECISIONS_SHEET.md`, `PROPOSAL`)
+
+Every open G-id of the brief, sorted by when the answer is first needed: A before the S1 compile (G-12, G-25, G-2,
+G-4, G-19, G-20, G-11's S1 cap), B before the first G6 start (G-9, G-33, G-32, G-7, G-13, G-14, G-10, G-11's S2-S3
+cap), C before the freeze of the G6 pre-registration (G-31, G-28, G-1, G-3, G-5, G-6, G-8, G-11's block cap, G-15,
+G-18, G-22..G-24, G-26, G-27, G-29, G-30), D later (G-16, G-17, G-21). Each row: one-line options, the brief's
+recommendation and the code behaviour today; G-9, G-28, G-31, G-32, G-33 are marked as also touching G4. The
+consistency test checks its constants and that it lists every G-id.

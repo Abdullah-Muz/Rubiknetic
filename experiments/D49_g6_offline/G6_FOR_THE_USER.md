@@ -41,7 +41,7 @@ workers (`README.md:455`); one short (10-move) solve 3.0-3.5 h on a quiet host, 
 random-state solve 6.4 / 9.4 h (D48:78); 30 random-state solves 8.0 / 11.8 machine-days at one process, 100 solves
 26.7 / 39 (D48:35-36); the reproducibility re-run of one solve per stage about 9.4-14.5 h (draft v1 §7.6).
 
-**The decisions that matter most** (brief `G6_DECISION_BRIEF_DRAFT.md`; my recommendations, `PROPOSAL`)
+**The decisions that matter most** (brief `G6_DECISION_BRIEF_DRAFT.md`; all of them sorted by when they are needed: `G6_DECISIONS_SHEET.md`; my recommendations, `PROPOSAL`)
 
 | G-id | Question | Recommendation |
 |---|---|---|
