@@ -1,0 +1,388 @@
+"""D49 C5: offline G6 per-solve criteria and solve-level verdict (UNSCORED; DRAFT PROPOSAL; not in force).
+
+A G6 record is ASSUMED (no G6 record exists yet) to be a seq_tour/G4 record of the executed solution plus a ``g6``
+block (scramble in both models, its draw rule, the solution, the recolouring). With recolouring (D48 D-3 a) the
+cube is physically home at t0, so every G4 criterion that judges the PHYSICAL cube applies unchanged; only the
+tour-level sequence and final-state checks (G4: six moves from ``random_scramble(6, draw)``) are replaced by G6
+versions. G4 criteria are reused READ-ONLY by import (``d49_readonly.criteria()``; criteria.py is G4-frozen):
+
+  per solve:  5.1 integrity (criteria.integrity), 8 thresholds (criteria.thresholds_in_force),
+              5.2 every turn incl. the per-turn physical state chain (criteria.all_turns, clean rules),
+              5.3 every handoff / carry phase (criteria.handoff_criteria, clean rules),
+              5.4 (G6 versions, this module): ops-completed, safe-stop, missed-detections, scramble (recomputed from
+                  the draw rule, both models), sequence (record moves == solution == plan turn ops; scramble o
+                  solution = identity in both models), final-state (observed moves and final_observed_state equal
+                  the physical expectation inverse(X); colour-solved by the cubie check AND the geometric sticker
+                  check), residual-end;
+              5.1 hidden-reset (this module): one t0, monotonic stage / phase / A7d times, magnet step counters.
+  PASS = no failure. Every started solve is counted (a void start fails, G4 P-183 D5 (a)).
+
+Per-op exposure and failure attribution (D48 §3): each executed op (t0, A->B = b_receive, B->A = a_receive, carry,
+turn) is attributed the failures of its own phases, turn checks, retries, A7d decisions, handoff pose (D8) and the
+SAFE_STOP that ends at it. Reasons use criteria.FAILURE_REASON_TABLE (G4, P-187 #8 a) with one G6 row prepended.
+
+Solve level (D48 D-2 a): k/N with a two-sided exact Clopper-Pearson interval and the one-sided lower bound.
+FINDING (INFERENCE, D10 records): under the G4 table every online SAFE_STOP in a clean tour gets reason OTHER,
+because its first failing criterion is '5.1 ops-recorded'; the per-op reason (e.g. HANDOFF_FAILURE) is reported
+beside it here so the G6 taxonomy keeps the information (decision for the user, README Q).
+"""
+from __future__ import annotations
+
+import copy
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import d49_readonly as RO  # noqa: E402
+import g6_pipeline as PIPE  # noqa: E402
+
+from rubiknetic.cube_logic import SOLVED, geometric_to_cubie, parse, to_string  # noqa: E402
+from rubiknetic.g6 import stats  # noqa: E402
+from rubiknetic.g6.cube import Recolouring, cubie_from_record, geometric_from_record  # noqa: E402
+
+C = RO.criteria()
+G6_FAILURE_REASON_TABLE = [[r"5\.4 scramble", "OTHER"]] + [list(r) for r in C.FAILURE_REASON_TABLE]
+OP_KIND = {"b_receive": "a_to_b", "a_receive": "b_to_a", "carry": "carry", "turn": "turn"}
+KINDS = ("t0", "a_to_b", "b_to_a", "carry", "turn")
+T0 = -1
+
+
+def _f(cid, msg):
+    return f"[{cid}] {msg}"
+
+
+# -------------------------------------------------------------------------------------------- phase -> op attribution
+_TURN_RE = re.compile(r"^[A-Za-z0-9]+_(t\d+)(#\d+)?$")
+_HANDOFF_RE = re.compile(r"^[A-Za-z0-9]+_(\d+)(#\d+)?$")
+_C1_RE = re.compile(r"^C1_park(#(\d+))?$")
+_CX_RE = re.compile(r"^C[23]_[A-Za-z]+(#\d+)?$")
+
+
+def phase_ops(rec: dict) -> tuple[dict, list[str]]:
+    """{phase name: op index (T0 = -1 for the start) or None (tour end)} and the names that could not be attributed.
+    seq_tour phase names (FACT, D10 records): H0 start; <X>_<k>(#n) handoff k; <X>_t<j>(#n) turn log t<j>;
+    C1_park(#n) opens carry n, C2_carry / C3_unpark belong to the current carry; SAFE_STOP / HOLD_end end the tour."""
+    kinds = C.op_kinds(rec)
+    hk = {k: i for i, k in C.handoff_numbers(rec).items()}
+    tt = {tag: i for i, _, tag, _ in C.turn_entries(rec)}
+    carries = [i for i, k in enumerate(kinds) if k == "carry"]
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    out, bad, cur = {}, [], None
+    for name in (rec.get("phases") or {}):
+        n = str(name)
+        if n == "H0":
+            out[n] = T0
+        elif (m := _TURN_RE.match(n)) and m.group(1) in tt:
+            out[n] = tt[m.group(1)]
+        elif (m := _HANDOFF_RE.match(n)) and int(m.group(1)) in hk:
+            out[n] = hk[int(m.group(1))]
+        elif m := _C1_RE.match(n):
+            j = int(m.group(2) or 1)
+            cur = carries[j - 1] if j <= len(carries) else None
+            out[n] = cur
+            if cur is None:
+                bad.append(n)
+        elif _CX_RE.match(n) and cur is not None:
+            out[n] = cur
+        elif n == "SAFE_STOP":
+            sop = ss.get("op") if ss else None
+            out[n] = sop if isinstance(sop, int) else None
+        elif n == "HOLD_end":
+            out[n] = None
+        else:
+            out[n] = None
+            bad.append(n)
+    return out, bad
+
+
+def executed_ops(rec: dict) -> list[int]:
+    """Op indices exposed in the tour: the completed ops plus the op a SAFE_STOP ended at."""
+    oc = rec.get("ops_completed")
+    n = len(rec.get("ops") or [])
+    ex = list(range(min(oc, n))) if isinstance(oc, int) else []
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    sop = ss.get("op") if ss else None
+    if isinstance(sop, int) and 0 <= sop < n and sop not in ex:
+        ex.append(sop)
+    return ex
+
+
+def op_failures(rec: dict) -> dict:
+    """Per-op attribution: {"ops": [{index, op, kind, failures, reason}], "unattributed_phases": [...]}; t0 first."""
+    kinds = C.op_kinds(rec)
+    ops = rec.get("ops") or []
+    fails: dict[int, list[str]] = {T0: list(C._pre_t0(rec))}
+    for i in executed_ops(rec):
+        fails[i] = []
+    pmap, bad = phase_ops(rec)
+    P = rec.get("phases") or {}
+    for name, i in pmap.items():
+        if i is None or i not in fails:
+            continue
+        fails[i] += C._phase_failures(P, [name])
+    for i, _mv, _tag, _tl in C.turn_entries(rec):
+        if i in fails:
+            fails[i] += C.all_turns(rec, clean=True, after_op=i - 1, before_op=i + 1)
+    hk = {k: i for i, k in C.handoff_numbers(rec).items()}
+    for k, v in C.retry_counts(rec).items():
+        i = hk.get(k)
+        if i not in fails:
+            continue
+        r = v["from_phases"]
+        if r > C.RETRY_MAX_HANDOFF:
+            fails[i].append(_f("5.3 retries", f"handoff {k}: {r} retries > {C.RETRY_MAX_HANDOFF}"))
+        if r and v["last_attempt_ok"] is not True:
+            fails[i].append(_f("5.3 retries", f"handoff {k}: retry not followed by a passing attempt"))
+    for a in C._a7d_entries(rec):
+        if a.get("result") == "drop":
+            i = hk.get(int(a["k"])) if str(a.get("k", "")).isdigit() else None
+            if i in fails:
+                fails[i].append(_f("5.3 A7d-drop", f"handoff {a.get('k')}: A7d drop decision"))
+    if C.JUDGE_HANDOFF_POSE:
+        for h in C.handoff_pose_changes(rec)["handoffs"]:
+            i = hk.get(h.get("k"))
+            if i in fails and h.get("status") != "PASS":
+                fails[i].append(_f("5.3 handoff-pose", f"handoff {h.get('k')}: {h.get('status')}"))
+    ss = rec.get("safe_stop") if isinstance(rec.get("safe_stop"), dict) else None
+    if ss and isinstance(ss.get("op"), int) and ss["op"] in fails:
+        fails[ss["op"]].append(_f("5.4 safe-stop", f"op {ss['op']}: {ss.get('reason')} (state {ss.get('state')})"))
+    out = []
+    for i in sorted(fails):
+        kind = "t0" if i == T0 else OP_KIND.get(kinds[i], kinds[i])
+        fl = list(dict.fromkeys(fails[i]))          # de-duplicate, keep order
+        out.append({"index": i, "op": "t0" if i == T0 else ops[i], "kind": kind, "failures": fl,
+                    "reason": C.failure_reason(fl, G6_FAILURE_REASON_TABLE) if fl else None})
+    return {"ops": out, "unattributed_phases": bad}
+
+
+def exposure_counts(per_op: list[dict]) -> dict:
+    exp, fail = Counter(), Counter()
+    for o in per_op:
+        exp[o["kind"]] += 1
+        fail[o["kind"]] += bool(o["failures"])
+    return {k: {"exposed": exp[k], "failed": fail[k]} for k in KINDS}
+
+
+# -------------------------------------------------------------------------------------------------- G6 tour criteria
+def hidden_reset(rec: dict) -> list[str]:
+    """What a record can show about a hidden mid-episode reset or state edit (beyond criteria.integrity's
+    audit_violations / model_audit / magnets / t0 checks): exactly one start phase H0, first; recorded times never go
+    backwards (stages, phase_end_core_pose, A7d decisions); magnets.sim_steps == magnets.steps. Not checkable from a
+    record: a reset that rewinds and replays bit-identically (README limits)."""
+    cid = "5.1 hidden-reset"
+    out = []
+    names = [str(n) for n in (rec.get("phases") or {})]
+    starts = [n for n in names if n == "H0" or n.startswith("H0#")]
+    if not names:
+        out.append(_f(cid, "NOT_CHECKABLE: phases not recorded"))
+    elif starts != ["H0"] or names[0] != "H0":
+        out.append(_f(cid, f"start phases {starts} (first phase {names[0]!r}): expected exactly one H0, first"))
+
+    def mono(seq, what):
+        prev = None
+        for j, t in enumerate(seq):
+            if not C._num(t):
+                return [_f(cid, f"NOT_CHECKABLE: {what}[{j}] time {t!r}")]
+            if prev is not None and t < prev - C.TIME_EPS_S:
+                return [_f(cid, f"{what}: time goes back at entry {j} ({prev} -> {t})")]
+            prev = t
+        return []
+
+    st = rec.get("stages")
+    if not isinstance(st, list):
+        out.append(_f(cid, "NOT_CHECKABLE: stages not recorded"))
+    else:
+        out += mono([s.get("t") if isinstance(s, dict) else None for s in st], "stages")
+    pe = rec.get("phase_end_core_pose")
+    if not isinstance(pe, dict):
+        out.append(_f(cid, "NOT_CHECKABLE: phase_end_core_pose not recorded"))
+    else:
+        out += mono([v.get("t") if isinstance(v, dict) else None for v in pe.values()], "phase_end_core_pose")
+    out += mono([a.get("t_sep") for a in C._a7d_entries(rec) if "t_sep" in a], "A7d t_sep")
+    mg = rec.get("magnets")
+    if isinstance(mg, dict) and "sim_steps" in mg and mg.get("sim_steps") != mg.get("steps"):
+        out.append(_f(cid, f"magnets.sim_steps {mg.get('sim_steps')} != magnets.steps {mg.get('steps')}"))
+    return out
+
+
+def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
+    out = []
+    ops = rec.get("ops") or []
+    kinds = C.op_kinds(rec)
+    if rec.get("ops_completed") != len(ops) or not ops:
+        out.append(_f("5.4 ops-completed", f"{rec.get('ops_completed')} of {len(ops)} planned operations"))
+    if rec.get("handoffs_completed") != C.n_handoffs_in(kinds):
+        out.append(_f("5.4 ops-completed", f"handoffs_completed {rec.get('handoffs_completed')} of "
+                                           f"{C.n_handoffs_in(kinds)} planned"))
+    if rec.get("safe_stop", "missing") is not None:
+        out.append(_f("5.4 safe-stop", f"safe_stop = {rec.get('safe_stop', 'not recorded')}"))
+    md = rec.get("missed_detections")
+    if not isinstance(md, list) or md:
+        out.append(_f("5.4 missed-detections", f"missed_detections = {md}"))
+    r = rec.get("residual_end_max_deg")
+    if not C._num(r) or r > C.RESIDUAL_END_MAX_DEG:
+        out.append(_f("5.4 residual-end", f"residual_end_max_deg {r} (limit {C.RESIDUAL_END_MAX_DEG})"))
+    g = rec.get("g6")
+    if not isinstance(g, dict):
+        return out + [_f("5.4 scramble", "g6 block not recorded: scramble, solution and recolouring unknown")]
+    # ---- scramble (both models; recomputed from the draw rule) and recolouring
+    sc = g.get("scramble") or {}
+    try:
+        x = cubie_from_record(sc["cubie"])
+        rc = Recolouring.from_record(g["recolouring"])
+    except (KeyError, ValueError, TypeError) as e:
+        return out + [_f("5.4 scramble", f"scramble / recolouring unreadable: {e}")]
+    if rc.logical_t0 != x:
+        out.append(_f("5.4 scramble", "recolouring logical_t0 != recorded scramble state"))
+    if sc.get("moves") is not None:
+        if SOLVED.apply_all(parse(sc["moves"])) != x:
+            out.append(_f("5.4 scramble", "scramble moves do not realise the scramble state"))
+        try:
+            if geometric_to_cubie(geometric_from_record(sc["geometric"])) != x:
+                out.append(_f("5.4 scramble", "scramble geometric state != cubie state"))
+        except (KeyError, ValueError, TypeError) as e:
+            out.append(_f("5.4 scramble", f"scramble geometric state unreadable: {e}"))
+    try:
+        rule = PIPE.DrawRule(**g["draw_rule"])
+        draw = rule.draw_seed(g["trial_seed"], g.get("r", 0))
+        if draw != sc.get("draw") or draw != g.get("draw_seed"):
+            out.append(_f("5.4 scramble", f"draw {sc.get('draw')} / {g.get('draw_seed')} != rule value {draw}"))
+        elif PIPE.make_scramble(rule, draw)["cubie"] != sc["cubie"]:
+            out.append(_f("5.4 scramble", f"scramble != state recomputed from draw {draw} ({rule.kind})"))
+    except (KeyError, TypeError, ValueError) as e:
+        out.append(_f("5.4 scramble", f"draw rule not recomputable: {e}"))
+    if trial is not None:
+        if (trial.get("scramble") or {}).get("cubie") != sc.get("cubie") or trial.get("draw_seed") != g.get(
+                "draw_seed"):
+            out.append(_f("5.4 scramble", "record scramble / draw != trial list"))
+    # ---- sequence
+    sol = g.get("solution")
+    try:
+        sol_mv = parse(str(sol))
+    except (ValueError, IndexError):
+        sol_mv = []
+    if not sol_mv:
+        return out + [_f("5.4 sequence", f"solution {sol!r} not a move sequence")]
+    s = to_string(sol_mv)
+    if C._norm_seq(rec.get("moves")) != s:
+        out.append(_f("5.4 sequence", f"moves {rec.get('moves')!r} != g6 solution {s!r}"))
+    if trial is not None and C._norm_seq(trial.get("solution")) != s:
+        out.append(_f("5.4 sequence", f"solution {s!r} != trial list {trial.get('solution')!r}"))
+    planned = [C._norm_move(m) for _, m in C.turn_op_moves(rec)]
+    if planned != [str(m) for m in sol_mv]:
+        out.append(_f("5.4 sequence", f"plan turn ops {planned} != solution {s!r}"))
+    if x.apply_all(sol_mv) != SOLVED:
+        out.append(_f("5.4 sequence", "scramble o solution != identity (cubie model)"))
+    if sc.get("geometric") is not None:
+        try:
+            if not geometric_from_record(sc["geometric"]).apply_all(sol_mv).is_solved():
+                out.append(_f("5.4 sequence", "scramble o solution != identity (geometric model)"))
+        except (ValueError, TypeError, KeyError):
+            pass                                           # reported under 5.4 scramble above
+    # ---- final state: physical expectation, colour-solved by both models
+    exp_phys = rc.expected_physical_final()
+    if SOLVED.apply_all(sol_mv) != exp_phys:
+        out.append(_f("5.4 final-state", "physical state after the solution != inverse(scramble)"))
+    obs = [C._norm_move(((tl.get("move") or {}) if isinstance(tl.get("move"), dict) else {}).get("observed_move"))
+           for _, _, _, tl in C.turn_entries(rec)]
+    if any(m is None for m in obs) or len(obs) != len(sol_mv):
+        out.append(_f("5.4 final-state", f"observed moves {obs} do not form the {len(sol_mv)}-move solution"))
+    else:
+        cs = rc.colour_solved_after(" ".join(obs))
+        if SOLVED.apply_all(parse(" ".join(obs))) != exp_phys:
+            out.append(_f("5.4 final-state", "state from observed moves != inverse(scramble)"))
+        if not (cs["cubie"] and cs["geometric"] and cs["physical_models_agree"]):
+            out.append(_f("5.4 final-state", f"observed moves do not colour-solve the cube: {cs}"))
+    fin, why = C.observed_cube(rec, "final_observed_state")
+    if fin is None:
+        out.append(_f("5.4 final-state", why))
+    else:
+        if fin != exp_phys:
+            out.append(_f("5.4 final-state", "final_observed_state != inverse(scramble) (expected physical state)"))
+        if not rc.colour_solved(fin):
+            out.append(_f("5.4 final-state", "final_observed_state is not colour-solved (logical = X * final)"))
+    if rec.get("state_valid_after") is not True:
+        out.append(_f("5.4 final-state", f"state_valid_after = {rec.get('state_valid_after')}"))
+    if rec.get("state_matches_expected") is not True:
+        out.append(_f("5.4 final-state", f"physical state_matches_expected = {rec.get('state_matches_expected')}"))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- per solve
+def evaluate_solve(rec, trial: dict | None = None) -> dict:
+    if not isinstance(rec, dict):
+        return {"pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "ops": [],
+                "exposures": exposure_counts([]), "reason_g4_table": "OTHER", "reason_first_failed_op": None}
+    if rec.get("fault") is not None:
+        failures = [_f("5.1 harness", f"fault injection {rec.get('fault')} in a G6 solve record")]
+    else:
+        failures = []
+    failures += C.integrity(rec) + C.thresholds_in_force(rec) + hidden_reset(rec)
+    void = rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted"))
+    if not void:
+        failures += C.all_turns(rec, clean=True) + C.handoff_criteria(rec, clean=True) + g6_tour(rec, trial)
+    elif rec.get("void"):
+        failures.append(_f("5.1 pre-t0", "void start (counted as a failed solve, P-183 D5 (a) as G4)"))
+    po = op_failures(rec) if not void or rec.get("phases") else {"ops": [], "unattributed_phases": []}
+    first = next((o for o in po["ops"] if o["failures"]), None)
+    return {"tid": rec.get("trial_id"), "pass": not failures, "failures": failures,
+            "reason_g4_table": C.failure_reason(failures, G6_FAILURE_REASON_TABLE) if failures else None,
+            "first_failed_op": None if first is None else {k: first[k] for k in ("index", "op", "kind", "reason")},
+            "reason_first_failed_op": None if first is None else first["reason"],
+            "ops": po["ops"], "unattributed_phases": po["unattributed_phases"],
+            "exposures": exposure_counts(po["ops"])}
+
+
+def aggregate(results: list[dict], n_registered: int | None = None, skipped: list[dict] | None = None,
+              conf: float = 0.95) -> dict:
+    """Solve-level k/N (every started solve; void starts count as failures) with exact intervals, per-kind
+    exposures with one-sided exact upper bounds, reasons. ``skipped``: trials that never started (e.g. compile
+    failure -> PLANNER_FAILURE), reported, not in N (as G4 D6; PROPOSAL)."""
+    n = len(results)
+    k = sum(bool(r["pass"]) for r in results)
+    out = {"label": "UNSCORED offline verdict (D49 DRAFT); no G6 pass threshold is registered",
+           "n_started": n, "k_success": k, "n_registered": n_registered, "skipped": skipped or [],
+           "status": "INCOMPLETE" if n_registered is not None and n < n_registered else "REPORTED"}
+    if n:
+        lo, hi = stats.clopper_pearson(k, n, conf)
+        out["solve_success"] = {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi],
+                                f"lower_one_sided_{int(conf * 100)}": stats.lower_bound(k, n, conf)}
+    tot = {kd: {"exposed": 0, "failed": 0} for kd in KINDS}
+    for r in results:
+        for kd, v in r["exposures"].items():
+            tot[kd]["exposed"] += v["exposed"]
+            tot[kd]["failed"] += v["failed"]
+    per = {}
+    for kd, v in tot.items():
+        e, f = v["exposed"], v["failed"]
+        per[kd] = {**v, "rate": (f / e) if e else None,
+                   f"upper_one_sided_{int(conf * 100)}": stats.upper_bound(f, e, conf) if e else None}
+    E, F = sum(v["exposed"] for v in tot.values()), sum(v["failed"] for v in tot.values())
+    per["all_ops"] = {"exposed": E, "failed": F, "rate": F / E if E else None,
+                      f"upper_one_sided_{int(conf * 100)}": stats.upper_bound(F, E, conf) if E else None}
+    out["per_op"] = per
+    out["reasons_g4_table"] = dict(Counter(r["reason_g4_table"] for r in results if not r["pass"]))
+    out["reasons_first_failed_op"] = dict(Counter(r["reason_first_failed_op"] for r in results if not r["pass"]))
+    out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]]
+    return out
+
+
+# ------------------------------------------------------------------------------------------- fixtures (tests only)
+def adapt_g4_record(rec: dict) -> dict:
+    """FIXTURE ONLY: a G4 six-move record seen as a G6 'solve' of the scramble X = inverse(sequence), i.e. scramble
+    draw rule 'inverse_of_g4_draw' (length 6, offset 0, trial seed = the record's random_scramble draw). Physically
+    nothing changes (the cube was home at t0 and executed the sequence), so this exercises the G6 verdict on real
+    executor records. The result is NOT a G6 record of any real solve."""
+    out = copy.deepcopy(rec)
+    draw = (rec.get("plan_meta") or {}).get("seed")
+    rule = PIPE.DrawRule("inverse_of_g4_draw", offset=0, length=6)
+    sc = PIPE.make_scramble(rule, draw)
+    x = cubie_from_record(sc["cubie"])
+    out["g6"] = {"schema": "d49-g6-record-block-v1 (fixture)", "trial_seed": draw, "r": 0,
+                 "draw_rule": {"kind": rule.kind, "offset": 0, "length": 6, "step": rule.step}, "draw_seed": draw,
+                 "scramble": sc, "solution": rec.get("moves"),
+                 "recolouring": Recolouring(x, sc["moves"]).to_record()}
+    return out
