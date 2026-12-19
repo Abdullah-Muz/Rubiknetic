@@ -3,7 +3,7 @@
 **Status: DRAFT v0 — NOT IN FORCE. UNSCORED. Requires G4 sign-off and user decisions.** Nothing here is registered,
 approved, frozen or validated: no seed block, scramble distribution, threshold, cap, sample size or tool hash is in
 force. Written 2026-12-19 on branch `g6-offline-tools` (D49, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`) from
-`G6_PREREG_OUTLINE_DRAFT.md` ("the outline"), `G6_DECISION_BRIEF_DRAFT.md` ("the brief", decisions G-1..G-21), the
+`G6_PREREG_OUTLINE_DRAFT.md` ("the outline"), `G6_DECISION_BRIEF_DRAFT.md` ("the brief", decisions G-1..G-27), the
 D49 README, D48 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` ("D48") and the G6 plan draft
 `experiments/PHASE_6_G6_PLAN_DRAFT.md` ("the G6 draft"), in the section structure of the G4 pre-registration draft
 (`experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`, revision 2a; revision-3 candidate
@@ -414,6 +414,8 @@ apply to the executor as signed off.
 
 ### 9.2 Placeholders needing the user's decision (each maps to the brief)
 
+The brief's G-n ids are the single decision list (map: brief §6; review-added G-25..G-27 have no placeholder yet).
+
 | PH | Decision | Brief | Proposal |
 |---|---|---|---|
 | PH-1 | stages and L_s; is 10 moves "nontrivial" | G-2 | S (L_s = 10) then R |
@@ -437,11 +439,11 @@ apply to the executor as signed off.
 | PH-19 | recolouring and its wording | G-1 | a, `REPORT_WORDING` verbatim |
 | PH-20 | edge set | G-19 | round-2 set unchanged |
 | PH-21 | — (reserved for the freeze: hashes, commit) | — | ⟦FREEZE⟧ |
-| PH-22 | second independent G6 verdict | — (new) | not required; G4 `criteria.py` is reused |
+| PH-22 | second independent G6 verdict | G-22 | not required; G4 `criteria.py` is reused |
 | PH-23 | RL placement | G-21 | out of G6 v1 |
 | PH-24 | max replacement index r | G-8 | r ≤ 5 |
-| PH-25 | `MAX_STARTS` | — (new) | 6, as G4 |
-| PH-26 | reproducibility re-run subset | — (new) | 2 trials, one per stage |
+| PH-25 | `MAX_STARTS` | G-23 | 6, as G4 |
+| PH-26 | reproducibility re-run subset | G-24 | 2 trials, one per stage |
 
 ## 10. To be finished before a freeze
 

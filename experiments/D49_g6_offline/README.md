@@ -35,7 +35,7 @@ current count is in `STATUS.md`).
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
 
-Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-21),
+Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-27, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
 
 ## 1. What exists
@@ -600,3 +600,12 @@ of k/N; (R3) the verdict never binds a record's executor seed, hold and plan to 
 draw → r + 1" rule is free input that nothing checks (post-hoc plan selection possible). 11 edits of fact or reference
 were applied (draft lines 25-26, §1.2 item 5 "27 machine-days busy" → 27 quiet / 39 busy, §2.1, §3.4, §5.3, §5.4,
 §6.3 and brief §4 "0.75-1.03 GiB" → 754-1,034 MiB, §7.6, §10 item 2, §11 item 7); no decision was changed.
+
+### 18.4 Consistency pass: one list of open decisions
+
+`G6_DECISION_BRIEF_DRAFT.md` is now the single list: G-1..G-21 as before plus **G-22..G-24** (the draft's new
+placeholders PH-22, PH-25, PH-26) and **G-25..G-27** (decisions raised by the review: S1 pass line for the stage-S
+specs, `PATHS_DISAGREE` severity, no-record trials in N). Its new §6 maps every outline Q-1..Q-21, D48 D-1..D-9,
+2026-12-12 brief D-1..D-10 (D-4, RSS growth, had been dropped by the merge; now mapped to G-11), draft PH-1..PH-26 and
+review R-id to one G-id. The outline's §10 table has a G column, the draft's §9.2 names G-22..G-24, STATUS and this
+README refer to G-1..G-27. No recommendation was changed except that G-22..G-27 now carry one (`PROPOSAL`).

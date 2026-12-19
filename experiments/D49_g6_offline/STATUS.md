@@ -20,7 +20,7 @@ brackets below).
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 13 tests; inventory found no unregistered use; 34000-34999 block check clean (§15.1) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
-| Documents | outline, decision brief G-1..G-21, pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3 |
+| Documents | outline, decision brief G-1..G-27 (the single open-decision list; id map brief §6), pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
 no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **167 passed, 1 skipped** (the skip is the opt-in slow
@@ -49,8 +49,14 @@ test, `RUBIKNETIC_SLOW=1`), about 4 min in WSL.
    G6 preparation runs.
 2. S2 partial solve (seq_tour command line, dev seed), S3a stage-S and S3b stage-R first solves, the multi-solve pilot
    (brief G-13..G-15).
-3. Decisions PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2, reviews, DECISION_LOG row, freeze
+3. Decisions G-1..G-27 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
+   onto them, brief §6), the High findings of `REVIEW_DRAFT_v0.md` fixed in code, reviews, DECISION_LOG row, freeze
    (`G6_FROZEN`), then the registered block.
+
+## Open decisions
+
+One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-27; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
+to it (README §18.4).
 
 ## Not done / not claimed
 

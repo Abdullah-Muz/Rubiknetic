@@ -63,7 +63,7 @@ the remaining trials. `INFERENCE`: the trials that crash repeatedly are likely t
 reported rate is biased upward. G4 instead reports NOT PASSED once `MAX_STARTS` are used (`integrity.py` header).
 *Fix:* register that, once the run ends (last start used, or a cap stop), every **started** trial without a record
 counts as a failed solve in the headline k/N (reason `OTHER`, sub-label `no_record`), never-started trials after a
-cap stop are listed separately, and `aggregate` gets the started set from STARTS / the ledger, not from the records.
+cap stop are listed separately (decision G-27, brief §6), and `aggregate` gets the started set from STARTS / the ledger, not from the records.
 
 **R3 — The verdict does not bind a record to its manifest trial (seed, hold, plan).** `FACT`: `g6_verdict.py` never
 reads the record's executor `seed`, `hold` or plan SHA-256 (no occurrence in the file); `g6_tour` compares only the
@@ -89,7 +89,7 @@ planner result; skipped share ≤ ⟦PH-13⟧) as integrity causes.
 ### Medium
 
 **R5 — `PATHS_DISAGREE`: solve FAIL or run INVALID?** §3.5 (line 214: "fails the solve (`g6_verdict.py:350`)") vs §5.4
-(line 293: INVALID). Code and outline line 87: fails the solve. A decision for the user; the draft must say one.
+(line 293: INVALID). Code and outline line 87: fails the solve. Decision G-26 (brief §6); the draft must say one.
 
 **R6 — H4 "every PASS colour-solved by all three paths" is not what decides a PASS.** Lines 70, 261. `FACT`: a PASS
 needs the cubie and geometric checks in `g6_tour` (`g6_verdict.py:291-309`); the facelet path can only fail a solve
@@ -134,7 +134,7 @@ to-do):* exempt the G6 block's own rows for the G6 trial list, with a test.
 
 **R15 — S1 pass line does not fit the prepared S1.** §10 item 2 (line 446) cited outline line 355 ("≥ 4/5 stage-R plans
 compile, else RCA"); the prepared S1 (`s1_compile.sh`, STATUS) compiles 10 **stage-S** specs. No pass / RCA rule exists
-for them — a decision for the user. Reference corrected (§3, E9).
+for them — decision G-25 (brief §6). Reference corrected (§3, E9).
 
 **R16 — Compute used is a lower bound.** §6.3 line 324, H6 line 72. `FACT`: used compute = summed `wall_s` of the
 run's records (`g6_exec.py:24-25`, "a lower bound"); tours lost to interruptions are not counted, so the cap and H6 can
@@ -173,7 +173,7 @@ so a time-out crashes the verdict (fails closed). Compare `uniform_random_state(
 **R29** — Limitations (§12) should state that k/N is conditional on plannable and compilable draws (planner / compile
 failures are outside N).
 **R30** — Solution choice wording: the draft (§3.3 item 2) says "first solution meeting the target" (= code, minimise
-off); outline Q-2 and brief G-3 say "shortest under the stage policy". They differ for stage R. Align when PH-2
+off); outline Q-2 and brief G-3 say "shortest under the stage policy". They differ for stage R. Align when G-3 (PH-2)
 is decided (not changed here: it is a proposal's wording).
 **R31** — Outline H6 (line 56) says the cap stops the run "as G4 NR1 (P-192)", but `g6_exec.py:25-26` and outline Q-17
 say G4 only logs and the G6 self-stop is new; outline H3/H4 (lines 53-54) say "voids the run" / "both models" where the

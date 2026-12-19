@@ -363,29 +363,31 @@ Before G5 passes, S1-S3 are "G6 preparation" runs with simulator-truth input, la
 
 ## 10. Decisions still needed from the user (each with a recommendation; none decided here)
 
-| # | Decision | Recommendation (`PROPOSAL`) |
-|---|---|---|
-| Q-1 | Solver (P-148 (b), G6 draft Q1) | in-house two-phase as baseline, verified by both models per solve; no GPL code |
-| Q-2 | Solution choice (G6 draft Q2) | option A (shortest within the stage policy) as baseline; B (re-rank alternatives by planner cost) only as a reported comparison |
-| Q-3 | Stage policy (finding 1) | stage S: target = L_s ≤ 10 (max length 30, phase-1 bound ≥ L_s); stage R: target 20 with the (12/30 s, 13/60 s, 14/120 s) ladder, accept a verified 21 (3/40 in the probe) rather than skip the draw; the recorded solution is authoritative (13/40 random states not bit-reproducible); minimise off (on only for reporting) |
-| Q-4 | Stages and L_s (D48 D-4) | c: stage S (L_s = 10) first, reported as a short-scramble solve; then stage R |
-| Q-5 | Failure-reason rule (finding 3) | primary = first-failed-op reason with the SAFE_STOP refinement; carry drop = `HANDOFF_FAILURE`/`carry_drop` (or approve a new `CUBE_DROPPED` label); G4-table reason kept as secondary |
-| Q-6 | Pass shape (G6 draft Q11) | H1 existence + H3/H4 zero tolerance + H2 reported k/N with exact intervals; no success-rate threshold in v1 |
-| Q-7 | Compile-failure fallback | next draw r + 1 (listed in `skipped_draws`, outside N), not the next solver alternative |
-| Q-8 | Seed block and draw rule (finding 4) | trial seeds 34000-34999, draw = s + 700000 + 1000 r (r ≤ 5), sub-blocks 34000-34099 dev / 34100-34199 pilot / 34200-34999 registered; `seed_audit.py check` found no use (2026-12-19, §8.3); re-run the check at the freeze; adopt `seed_audit.REGISTRY` (§8) as the tracked registry (roadmap brief #35 a) |
-| Q-9 | Compute caps | S1 ≤ 9 CPU-h; S3 ≤ 60 machine-h; scored cap after S3 |
-| Q-10 | Parallelism | c = 1 until the D48 D-1 probe; then c from its curve and the memory gate |
-| Q-11 | Retry budget (C7) | per-solve budget ≈ 10 (1 per handoff), changed in `seq_tour.py` and `criteria.py` together after G4 sign-off, or a G6-own thresholds check — the user picks which |
-| Q-12 | Storage | arrays outside git with ledger for blocks > 10 solves; archive + off-machine copy; keep all arrays |
-| Q-13 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
-| Q-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
-| Q-15 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
-| Q-16 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 34000-34099 via `"runner_seeds"` (§8.3) |
-| Q-17 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
-| Q-18 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
-| Q-19 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |
-| Q-20 | S2 partial-solve path | `seq_tour.py` command line with a dev seed and `--stop-after` (UNSCORED dev run, files as D26/D28 dev tours), not the G6 runner |
-| Q-21 | C9 checkpoint (D48 D-6) | not for the first G6 stages (`C9_CHECKPOINT_DESIGN.md`); count interruptions; reconsider at ≥ 1 per 10 solves |
+Ids: the decision brief's **G-n** is the single list (map: `G6_DECISION_BRIEF_DRAFT.md` §6); column G gives it.
+
+| # | G | Decision | Recommendation (`PROPOSAL`) |
+|---|---|---|---|
+| Q-1 | G-3 | Solver (P-148 (b), G6 draft Q1) | in-house two-phase as baseline, verified by both models per solve; no GPL code |
+| Q-2 | G-3 | Solution choice (G6 draft Q2) | option A (shortest within the stage policy) as baseline; B (re-rank alternatives by planner cost) only as a reported comparison |
+| Q-3 | G-4 | Stage policy (finding 1) | stage S: target = L_s ≤ 10 (max length 30, phase-1 bound ≥ L_s); stage R: target 20 with the (12/30 s, 13/60 s, 14/120 s) ladder, accept a verified 21 (3/40 in the probe) rather than skip the draw; the recorded solution is authoritative (13/40 random states not bit-reproducible); minimise off (on only for reporting) |
+| Q-4 | G-2 | Stages and L_s (D48 D-4) | c: stage S (L_s = 10) first, reported as a short-scramble solve; then stage R |
+| Q-5 | G-6 | Failure-reason rule (finding 3) | primary = first-failed-op reason with the SAFE_STOP refinement; carry drop = `HANDOFF_FAILURE`/`carry_drop` (or approve a new `CUBE_DROPPED` label); G4-table reason kept as secondary |
+| Q-6 | G-5 | Pass shape (G6 draft Q11) | H1 existence + H3/H4 zero tolerance + H2 reported k/N with exact intervals; no success-rate threshold in v1 |
+| Q-7 | G-8 | Compile-failure fallback | next draw r + 1 (listed in `skipped_draws`, outside N), not the next solver alternative |
+| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 34000-34999, draw = s + 700000 + 1000 r (r ≤ 5), sub-blocks 34000-34099 dev / 34100-34199 pilot / 34200-34999 registered; `seed_audit.py check` found no use (2026-12-19, §8.3); re-run the check at the freeze; adopt `seed_audit.REGISTRY` (§8) as the tracked registry (roadmap brief #35 a) |
+| Q-9 | G-11 | Compute caps | S1 ≤ 9 CPU-h; S3 ≤ 60 machine-h; scored cap after S3 |
+| Q-10 | G-10 | Parallelism | c = 1 until the D48 D-1 probe; then c from its curve and the memory gate |
+| Q-11 | G-9 | Retry budget (C7) | per-solve budget ≈ 10 (1 per handoff), changed in `seq_tour.py` and `criteria.py` together after G4 sign-off, or a G6-own thresholds check — the user picks which |
+| Q-12 | G-18 | Storage | arrays outside git with ledger for blocks > 10 solves; archive + off-machine copy; keep all arrays |
+| Q-13 | G-1 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
+| Q-14 | G-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
+| Q-15 | G-12 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
+| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 34000-34099 via `"runner_seeds"` (§8.3) |
+| Q-17 | G-11 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
+| Q-18 | G-11 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
+| Q-19 | G-10 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |
+| Q-20 | G-13 | S2 partial-solve path | `seq_tour.py` command line with a dev seed and `--stop-after` (UNSCORED dev run, files as D26/D28 dev tours), not the G6 runner |
+| Q-21 | G-16 | C9 checkpoint (D48 D-6) | not for the first G6 stages (`C9_CHECKPOINT_DESIGN.md`); count interruptions; reconsider at ≥ 1 per 10 solves |
 
 ## 11. What this outline does not do
 

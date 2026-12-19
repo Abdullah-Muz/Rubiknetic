@@ -2,13 +2,19 @@
 
 **Status: DRAFT for the user. Nothing here is decided, registered or approved.** Written 2026-12-19 on branch
 `g6-offline-tools` (D49, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`). It merges into one deduplicated list the
-open G6 questions from four places:
+open G6 questions from five places:
 
 - D48 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` decisions **D-1..D-9** (written "D48 D-n");
 - the G6 pre-registration outline `G6_PREREG_OUTLINE_DRAFT.md` §10 **Q-1..Q-21** ("Q-n");
 - the earlier G6 brief `docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md` decisions D-1..D-10 ("brief D-n"), where the
   outline did not already carry them;
 - this session's audit, recolouring adapter and S0 dry run (README §15).
+- the pre-registration draft v0 placeholders **PH-1..PH-26** and its review `REVIEW_DRAFT_v0.md` (findings R-n), added
+  in the sixth session as **G-22..G-27**.
+
+**This brief is the single list of open G6 decisions.** Every other D49 document refers to a decision by its G-id;
+the table in §6 maps every Q-, D48 D-, 2026-12-12 brief D-, PH- and review R-id to one G-id, so each question appears
+once.
 
 `DECISION_LOG.md` has **no G6 decision yet** (gate table: G6 NOT STARTED; G4 not signed off; PR2 running). Labels:
 `FACT` (source given), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
@@ -59,6 +65,12 @@ change, a threshold or the pre-registration itself).
 | G-19 | **Edge set and carry tolerance for G6** | brief D-9, P-188 G-4 a | a) the G4 round-2 set unchanged (ranks 5, 6, 8 out); b) validate D30's top edges after sign-off; c) carry end-grasp tolerance 1e-4 (D38) | **a** for the first G6 stages; b / c only as separate, pre-registered changes after G4 sign-off | plan length (~100 ops for stage R with the round-2 set) | after G4 sign-off | yes if changed |
 | G-20 | **What to build before G4 sign-off** | D48 D-5 | a) offline tools only (done: D49); b) wait | **a** (D49 followed it; confirm) | nothing | now (confirmation) | optional |
 | G-21 | **RL placement for G6** | brief D-6, roadmap #19 | RL comparison after the classical G6 baseline; or "RL neutral for v1" | not a G6-v1 decision; keep classical baseline first (P-148 (a)) | nothing in G6 v1 | later | yes when decided |
+| G-22 | **Second, independently written G6 verdict?** | draft PH-22 | a) no: reuse G4 `criteria.py` read-only (independent of the executor); b) yes, as G4 had `criteria.py` beside `analyze_faults.py` | **a**, unless the review's R1/R8 integrity step is not built on G4 `integrity.py` | verdict design | before G6 pre-reg | yes (in the pre-reg) |
+| G-23 | **`MAX_STARTS` for a G6 run** | draft PH-25 | 6 as G4 (`run.py:202`); other | **6, as G4** | runner config | before G6 pre-reg | yes (in the pre-reg) |
+| G-24 | **Reproducibility re-run subset** (draft §7.6) | draft PH-26, review R10 | a) 2 pre-listed trials, one per stage; b) more; c) none | **a** (≈ 3.0-5.1 h + 6.4-9.4 h); needs code (none exists) | §7.6, §10 | before G6 pre-reg | yes (in the pre-reg) |
+| G-25 | **S1 pass / RCA line for the 10 stage-S specs** | review R15; outline line 355 (stage-R rule only) | a) all 10 compile and pass the G6 gate, else RCA; b) ≥ 8/10; c) outline's ≥ 4/5 rule applied to stage R only, stage S report-only | none yet (`PROPOSAL` for the user: a or b) | reading of S1 | before S1 runs | yes (with the S1 approval row) |
+| G-26 | **`PATHS_DISAGREE`: solve FAIL or run INVALID?** | review R5 (draft §3.5 vs §5.4) | a) solve FAIL (code today, outline line 87); b) run INVALID (draft §5.4) | **b** (an oracle-model disagreement is an integrity fault, not a robot failure) — needs the run-level INVALID step (review R1) | verdict, §3.5, §5.4 | before G6 pre-reg | yes (in the pre-reg) |
+| G-27 | **Started trials that never leave a record** | review R2 (draft H5, §7.3) | a) count as failed solves in the headline k/N (reason `OTHER`, `no_record`) once the run ends; b) exclude and report INCOMPLETE only (code today) | **a** (otherwise repeated crashes, likely the long solves, leave N) | verdict, H5 | before G6 pre-reg | yes (in the pre-reg) |
 
 `INFERENCE` on dependencies: G-7 and G-9 together decide whether the first G6 preparation run (S2) needs any new
 approval beyond machine time; G-2/G-4 decide the S1 plan list; G-5/G-6/G-11/G-18 are the pre-registration's core.
@@ -120,3 +132,41 @@ twice; G-12's compile fits in one evening after PR2 ends.
 - It decides nothing and registers nothing; every recommendation is a `PROPOSAL`.
 - It reads no PR2 run file; no simulation, compile or rendering was run for it.
 - It does not edit the decision log, the master spec, the validation plan or any frozen file.
+
+## 6. One list: id map (sixth session)
+
+Every open G6 question has one id, **G-n**. Other documents' ids map as follows (`FACT`: read from each document's
+"Sources" / "Brief" columns; the 2026-12-12 brief D-4 mapping is `INFERENCE`). "—" = none.
+
+| G | Topic | Outline Q | D48 D | 2026-12-12 brief D | Draft v0 PH | Review R |
+|---|---|---|---|---|---|---|
+| G-1 | recolouring, report wording | Q-13 | D-3 | — | PH-19 | — |
+| G-2 | stages, L_s, "nontrivial" | Q-4 | D-4 | — | PH-1 | R13 |
+| G-3 | solver, solution choice | Q-1, Q-2 | — | D-8 | PH-2 | R30 |
+| G-4 | solver settings per stage | Q-3 | — | — | PH-3 | R12 |
+| G-5 | result shape, rate threshold, headline interval | Q-6 | D-2 | D-1 | PH-14, PH-6 (N) | R25 |
+| G-6 | failure-reason rule | Q-5 | — | — | PH-12 | — |
+| G-7 | seed block, draw rule, first-run seeds | Q-8, Q-16 (seeds) | — | — | PH-4, PH-5, PH-24 (r ≤ 5) | R14, R26 |
+| G-8 | compile-failure fallback, stop rule | Q-7 | — | — | PH-13, PH-24 | R4 |
+| G-9 | frozen-file routes C6 / C7 | Q-11, Q-16 (route) | — | D-10 | PH-10, PH-11 | — |
+| G-10 | parallelism, C13 probe | Q-10, Q-19 | D-1 | D-3 | PH-8 | — |
+| G-11 | caps, cap semantics, wall cap, memory gate | Q-9, Q-17, Q-18 | — | D-2, D-4 (RSS growth; `INFERENCE`: mostly superseded by F1/F2, D48 §1.4) | PH-6 (N from cap), PH-7, PH-9, PH-16 | R16 |
+| G-12 | S1 compile timing | Q-15 | D-8 | D-5 | — (draft §10 item 2) | — |
+| G-13 | S2 partial-solve path | Q-20 | — | — | — | — |
+| G-14 | first solves before G5 | Q-14 | — | — | PH-17 | — |
+| G-15 | gate S5 on a multi-solve pilot; R after S | — | — | D-7 | PH-18 | R11 |
+| G-16 | C9 in-tour checkpoint | Q-21 | D-6 | — | — | — |
+| G-17 | recovery / replan scope | — | D-7 | — | — | — |
+| G-18 | storage | Q-12 | D-9 | — | PH-15 | — |
+| G-19 | edge set | — | — | D-9 | PH-20 | — |
+| G-20 | build offline before G4 sign-off | — | D-5 | — | — | — |
+| G-21 | RL placement | — | — | D-6 | PH-23 | — |
+| G-22 | second G6 verdict | — | — | — | PH-22 | R8 |
+| G-23 | `MAX_STARTS` | — | — | — | PH-25 | — |
+| G-24 | reproducibility re-run subset | — | — | — | PH-26 | R10 |
+| G-25 | S1 pass line (stage-S specs) | — | — | — | — | R15 |
+| G-26 | `PATHS_DISAGREE` severity | — | — | — | — | R5 |
+| G-27 | no-record trials in N | — | — | — | — | R2 |
+
+Not decisions (code or freeze to-dos, listed in `REVIEW_DRAFT_v0.md`): R1, R3, R4 (implementation of G-8's rule), R6,
+R7, R9, R14 (freeze to-do under G-7). PH-21 is reserved for the freeze (hashes, commit), not a decision.
