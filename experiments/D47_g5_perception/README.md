@@ -579,6 +579,43 @@ dev / report split is therefore weak; the result is development evidence on the 
 - Tests: `tests/test_perception_step10.py` (fast scores equal; no fault and m > 0.1 on synthetic clean images with and
   without a 3 px offset; 1-2° bumps faulted with no confident-wrong; exact ±1-pitch shifts faulted).
 
+### Item 2: reorientation fusion (stated and pushed BEFORE any step-10 render)
+
+**Fusion rule (`PROPOSAL`, implemented in `src/rubiknetic/perception/fusion.py`, 7 tests):** inputs are two estimates
+of the same cube in the cube frame, view 1 before and view 2 after a whole-cube reorientation that the robot
+*commanded* (its planned regrip / rotation; the estimator of view 2 uses the commanded view-2 pose). Only images,
+robot joint state and commanded poses are read.
+1. *View check:* if either view reports a view-level contradiction (centre mismatch, camera fault, colour count
+   exceeded, illegal reading, no legal completion) → UNKNOWN `view_conflict`.
+2. *Verification of the reorientation (cameras):* every confidently read non-centre facelet seen in both views must
+   carry the same letter (else UNKNOWN `fusion_conflict`: **a facelet read differently in the two views makes the state
+   UNKNOWN**); at least 9 facelets read confidently in both, and each of the 18 outer moves contradicted by ≥ 2 of them
+   (the post-turn test's support rule: no hidden single-layer turn between the views would pass); otherwise
+   UNVERIFIED and view 2's own result is used alone (`view2_only`), never the union.
+3. *Fusion:* union of confident letters + centres, then the estimator's decision rule (colour counts, cubie-level
+   legality, completion cap 8, unique legal completion). The result and each view's own KNOWN state must all agree and
+   be consistent with every confident letter; otherwise UNKNOWN `fusion_disagreement`.
+
+**Material (frozen in `render_step10.py`; dry run passed, no render made):** the 22 step-9 battery states (same cube
+states, seeds 34700-34721, **paired** with step 9, not fresh), each seen again after one commanded reorientation to the
+next development orientation (O0 → Ry90 → Ry180 → Rx90 → O0), arm A at the same grasp, arm B in the same posture
+(a kinematic stand-in for a regrip); same lighting draws (stream [47, s, 11], asserted equal to the step-9 labels);
+pose_jitter states get a new cube-in-grip error from stream [47, s, 12]; **lagged exposure** (each camera keeps its
+view-1 auto-exposure factor, design Q-AB); 4 renders per state, **88 renders** in one process, ≤ 100, wait while
+`MemAvailable` < 5 GB. No fresh states: the remaining 12 renders would give one paired fresh state (≈ 11 renders with
+metering), which carries no rate information. **Seeds:** no new seed or block; new stream index 12 on the registered
+G5-development seeds 34700-34721 (D49 registry rows "34700-34739 used"); evaluation control N2 uses harness generator
+`default_rng([4710, i])` inside the registered harness range 4700-4748.
+
+**Analysis (frozen in `evaluate_step10.py`):** estimator `STEP10 = STEP9` (step-9 settings, unchanged; alias check as
+step 9), `FusionConfig(max_unknown=8, min_overlap=9, min_support=2)`. Report per view and fused: identified /
+UNKNOWN / confident-wrong with exact 95 % intervals (all; non-bright; per condition); paired view 1 vs fused (both /
+fused only / view-1 only / neither); verification decisions; wrong facelets. Negative controls, confident-wrong must be
+0 in each: N1 view 1 of state i fused with view 2 of state i+1; N2 a hidden single-layer move between the views (view-2
+letters replaced by the moved truth on the read slots); N3 view-2 images read with the view-1 pose (the belief misses
+the reorientation). **Success criterion (`PROPOSAL`):** 0 confident-wrong fused states and 0 in N1-N3; fused
+identified ≥ view-1 identified on the paired states; the rest reported.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
