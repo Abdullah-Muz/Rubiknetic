@@ -30,7 +30,9 @@ awk -v n="E1C_plan_checks_freeze_step.patch" '$0 ~ "^<!-- patch: " n " " {f=1; n
 git apply --check /tmp/E1C.patch     # on the base named in the marker
 ```
 
-Appendix B is the recommended set as one patch against `0f0258a` (section 3).
+Appendix B is the recommended set as one patch against `0f0258a` (section 3). Appendix C is the test change that
+goes with it (R33A's test rewritten, a new R33A test, G6 tests for `check_plans.py`), one patch against `0f0258a`
+with Appendix B applied; B then C was run through the G4 test files in a throwaway clone (section 4.1).
 
 ---
 
@@ -41,7 +43,7 @@ cleanly to `0f0258a`. "No diff" = the option changes no file at the freeze.
 
 | Id | Edit | Options (diff) | Recommendation | Files | Tests that change |
 |---|---|---|---|---|---|
-| E1 | G2 / R-28: scored plan checks of §3.3 (2) and the `AuditedSim` test (§7.7) | A run-time check in `run.py load_trials` (E1A); B strike the claim, waive both (E1B); C check at the freeze step in `check_plans.py` G6, waive `AuditedSim` (E1C) | **C** (with R-30 A) | A: run.py, PREREG; B: PREREG; C: check_plans.py, PREREG | A: `tests/test_scored_g4_runner.py` OPS fixture (`:32`) and every scored-mode test using it, plus new tests; B: none; C: new G6 tests (none exist for `check_plans.py` on this base) |
+| E1 | G2 / R-28: scored plan checks of §3.3 (2) and the `AuditedSim` test (§7.7) | A run-time check in `run.py load_trials` (E1A); B strike the claim, waive both (E1B); C check at the freeze step in `check_plans.py` G6, waive `AuditedSim` (E1C) | **C** (with R-30 A) | A: run.py, PREREG; B: PREREG; C: check_plans.py, PREREG | A: `tests/test_scored_g4_runner.py` OPS fixture (`:32`) and every scored-mode test using it, plus new tests; B: none; C: new G6 tests (none exist for `check_plans.py` on this base; written as `tests/test_g4_check_plans.py`, Appendix C) |
 | E2 | G5 / R-31 (O-5): compute-cap accounting, `D10_COMPUTE_H` | A D10 + scored only, 8.95 (E2A); B every G4 run (E2B); C elapsed 7-day limit (E2C) | **A** | run.py, PREREG | A: none; B: `test_compute_line` (`:1436-1443`, text); C: `test_compute_line` (`COMPUTE_CAP_H == 120.0`) + new elapsed tests |
 | E3 | G6: selfcheck defaults still D10 | A export PR2/s28151 defaults in `freeze_tests.sh`, `freeze_groups.py` (E3A); B pass the env vars by hand (no diff) | **B now; A once the P-200 (3) key is read** | tools (not frozen) | none (no test asserts these defaults) |
 | E4 | G7: allowed-set tag of the scored compile | A `k8-x568-sg10` (E4A); B `k8-x568` + `--allowed-tag` on every gate run (E4B) | **A** | runbook (launcher-fix) | none |
@@ -55,7 +57,7 @@ cleanly to `0f0258a`. "No diff" = the option changes no file at the freeze.
 | R-30 | O-4 independent continuity gate | A freeze step, `check_plans.py` frozen (R30A); B A + start-time check in `run.py` (R30B); C compiler only, disclosed (R30C) | **A** | A: run.py `FROZEN_PATHS`, PREREG; B: + run.py code; C: PREREG | A: frozen-path coverage tests may need the two files (`INFERENCE`); B: + start tests that write synthetic plans; C: none |
 | R-31 | = E2 | | | | |
 | R-32 | F1: list every frozen-path commit `2276c24..FREEZE` | adopt (R32A) / not (R32B) | **adopt** | PREREG | none |
-| R-33 | F2: stopped INCOMPLETE with no failed record | 1 NOT PASSED, final (verdict.py, R33A); 2 stays INCOMPLETE, never with a pass rate (R33B) | **1** | 1: verdict.py, PREREG; 2: PREREG | 1: `test_g4_verdict.py:286-298` (`test_run_stopped_never_changes_a_status...`) + a new test; 2: none |
+| R-33 | F2: stopped INCOMPLETE with no failed record | 1 NOT PASSED, final (verdict.py, R33A); 2 stays INCOMPLETE, never with a pass rate (R33B) | **1** | 1: verdict.py, PREREG; 2: PREREG | 1: `test_g4_verdict.py:286-298` (`test_run_stopped_never_changes_a_status...`) + a new test (both in Appendix C); 2: none |
 | R-34 | F3: verdict of record = first run after the stop | adopt (R34A) / not (no diff) | **adopt** | PREREG | none |
 | R-35 | retry budget for full solves (G6 Q-11) | change after sign-off / G6-own check | no diff at the G4 freeze (both act after sign-off, on G6 files) | – | – |
 | R-36 | seed-guard path for registered G6 blocks | `runner_seeds` / edit `SEEDS_OK` | no diff at the G4 freeze (`SEEDS_OK` is in `seq_tour.py`, a controller path: editing it voids PR2) | – | – |
@@ -280,7 +282,63 @@ branch).
   E2C lines printed as expected (STOP-AND-REPORT at 169 h of 168 h); R30B `plan_gate_problems` (results in R-30).
 - Extraction: every Appendix A block, extracted with the awk line above, is byte-identical to the validated patch
   (SHA-256 compared).
-- Not done: pytest on any patched tree; a review of the diffs by a second reader.
+- Not done at `1508b6c`: pytest on any patched tree; a review of the diffs by a second reader. Both were done later:
+  `docs/G4_FREEZE_EDITS_REVIEW_2026-12-19.md` (second reader; Appendix B applies, one predicted test failure) and
+  section 4.1 (pytest with Appendices B and C).
+
+### 4.1 Appendix B then C: pytest in a throwaway clone (`FACT`, 2026-12-19)
+
+Run by the G4/G7 preparation session on branch `g4-postpilot-prep` while PR2 ran; no worktree file other than this
+document was changed, no frozen file was edited in any worktree, no MuJoCo model was built (a pytest plugin replaced
+every MuJoCo model-building entry point by a raising function, as `tools/freeze_groups.py collect` does: 0 attempts
+in every run). Commands (Git Bash for git, WSL venv for Python; `S` = the session scratchpad):
+
+```bash
+git -c core.autocrlf=false clone -q --shared --no-checkout /c/dev/Rubiknetic $S/fz && cd $S/fz
+git config core.autocrlf false && git checkout -q --detach 0f0258a
+for n in REC_freeze_prep_recommended_set REC_tests_appendix_C; do      # extraction as in the header
+  awk -v n="$n.patch" '$0 ~ "^<!-- patch: " n " " {f=1; next}
+    f && /^````diff$/ {g=1; next}  g && /^````$/ {exit}  g' "$P" > $S/$n.patch; done   # P = this document
+git apply --check $S/REC_freeze_prep_recommended_set.patch && git apply $S/REC_freeze_prep_recommended_set.patch
+# (WSL, clone root; one pytest process per file)
+OMP_NUM_THREADS=1 PYTHONPATH=$PWD/src python -B -m pytest -p blockmj -p no:cacheprovider -o addopts= -q -rf tests/test_g4_verdict.py
+git apply --check $S/REC_tests_appendix_C.patch && git apply $S/REC_tests_appendix_C.patch
+OMP_NUM_THREADS=1 PYTHONPATH=$PWD/src python -B -m pytest -p blockmj -p no:cacheprovider -o addopts= -q -rf tests/<file>.py
+PYTHONPATH=$PWD/src python -B tools/freeze_groups.py list
+```
+
+| Step | Result | Exit |
+|---|---|---|
+| `git apply --check` / `git apply` Appendix B on `0f0258a` | clean; 5 files changed, `seed_search_ack.json` added | 0 |
+| `tests/test_g4_verdict.py`, B only | 1 failed, 55 passed: `test_run_stopped_never_changes_a_status_or_makes_an_incomplete_run_final` (as the second reader found) | 1 |
+| `git apply --check` / `git apply` Appendix C on B | clean; 4 files (1 new) | 0 |
+| `tests/test_g4_verdict.py` | 57 passed | 0 |
+| `tests/test_g4_scored_list.py` | 29 passed | 0 |
+| `tests/test_scored_g4_runner.py` (includes the frozen-path closure scans, which now also scan `tests/test_g4_check_plans.py` and `check_plans.py` / `make_trials.py`) | 125 passed | 0 |
+| `tests/test_g4_criteria.py` | 356 passed, 1 warning | 0 |
+| `tests/test_g4_check_plans.py` (new) | 22 passed | 0 |
+| `tools/freeze_groups.py list` | `tests/test_g4_check_plans.py` in REST (34 files); `unknown_env` {}; `partition_problems` [] | 0 |
+
+The extracted patches are byte-identical to the ones validated (SHA-256 compared: B `82e77234…`, C `6dc1b96c…`). Peak
+RSS of any test process 149 MB. The clone was deleted afterwards. Not run: the other freeze groups (G1, G2, G3, the
+rest of REST, the real-simulation selfcheck), which need MuJoCo runs or the git-ignored inputs.
+
+Findings while writing the tests:
+- `FACT`: `check_plans.py main()` on the six D10 plans reports, besides G2 on all six and G3 on 528146 / 528147, the
+  D40 wrap mismatch (G4) on **528149** (ops 13, 20) as well as 528146 (op 28), and a G5 continuity violation on
+  528149 (carry at op 14, J3, 2π). Section R-30's sentence on R30B's D10 output names only 528146; `INFERENCE`: it
+  is incomplete rather than wrong about R30B's function (not re-run here). No D10 plan fails G6.
+- `FACT`: 30 of the 72 PR2 turn ops record no transit (`chosen` holds only `q_grasp`); G6 does not check them (no
+  recorded clearance exists). A test pins this.
+- `FACT`: under R33A a stopped INCOMPLETE run's report still prints the judged-trial summary (`blocks` n / pass and
+  the Clopper-Pearson upper bound over the judged tours, e.g. 3 of 4 trials judged) and has no line naming the F2
+  reason (the reason is in `stopped_incomplete` in the JSON; the missing trial is under "Problems"). The §5.6 text of
+  Appendix B says "no pass rate is reported for it". `PROPOSAL` (not in Appendix C; U decides): either a two-line
+  `report()` change in `verdict.py` (print the F2 line, suppress the clean-tour summary when `stopped_incomplete` is
+  set) with a test, or reword §5.6 to "the judged-trial counts are reported for information; the result is NOT
+  PASSED whatever they show". Appendix C's tests assert neither.
+- `INFERENCE` (minor): `clearance_problems` accepts a boolean as a number (`isinstance(True, int)`); compiled plans
+  never hold booleans in `clear_m` / `score_m`, so no test was written for it.
 
 
 ---
@@ -2078,4 +2136,376 @@ index d579aac..1992ccb 100644
      res["unresolved_inputs"] = list(pending.values())
      res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                          and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
+````
+
+## Appendix C. Tests for the recommended set, one patch against g4-freeze-prep 0f0258a with Appendix B applied
+
+`PROPOSAL`, validated in a throwaway clone (section 4.1). What it changes:
+- `tests/test_g4_verdict.py`: `test_run_stopped_never_changes_a_status_or_makes_an_incomplete_run_final` (`:286-300`
+  at `0f0258a`), which asserts the behaviour R33A removes, is replaced by
+  `test_run_stopped_makes_a_stopped_incomplete_run_with_no_failed_record_a_final_not_passed` (without the flag:
+  INCOMPLETE, not final; with `compute_cap` and with `abandoned`: NOT PASSED, final, `stopped_incomplete` recorded,
+  the missing trial still in `problems` and the report, no `failed_while_incomplete`, no `run_stopped` input pending,
+  exit code 1). New: `test_stopped_incomplete_is_scored_only_and_waits_for_every_other_pending_input` (a stopped
+  INCOMPLETE with the §7.6 input pending is NOT PASSED but PROVISIONAL; a failing record plus a missing record stays
+  on the NR1 path; a smoke run stays INCOMPLETE with the flag; a complete scored PASS stays PASS). A shared helper
+  `_incomplete_scored` builds the run.
+- `tests/test_g4_check_plans.py` (new, 22 tests): the G6 constants equal `tour_plan.CARRY_MIN_CLEAR` and
+  `transit.MIN_CLEAR` (read from source, not imported) and `compile.py` accepts transits on `score_m`; a synthetic
+  plan passes G1-G6; 14 single-value edits each give exactly the expected G6 finding or none (both thresholds
+  inclusive; missing, non-numeric and `None` values; a turn without a transit is not checked; a low A-receive
+  `clear_m` with `score_m` >= 15 mm is not a finding); findings in op order; `main()` exit 0 / 1 on a synthetic plan
+  folder; the 18 committed plans (JSON only) all meet G6 while each has a transit op with `clear_m` < 15 mm <=
+  `score_m` (the E1 finding); `main()` on the 12 PR2 plans exits 0 and reproduces every row of the committed
+  `pilot_r2/plan_check.json`; on the 6 D10 plans it exits 1 with only G2-G5 findings (section 4.1); loading
+  `check_plans.py` binds this runner even if another `run` / `make_trials` module is cached, and restores
+  `sys.path` and `sys.modules`.
+- `experiments/E9_scored_g4/run.py`: `tests/test_g4_check_plans.py` added to `FROZEN_PATHS` beside
+  `check_plans.py` (R30A makes the gate frozen; its tests are frozen with it, as `tests/test_g4_plan_provenance.py`
+  is with `plan_provenance.py`). The frozen-path closure test then scans it (it passes: section 4.1).
+- `experiments/E9_scored_g4/pilot_r2/check_plans.py`: restores the space Appendix B dropped in `ho = [...]`
+  (cosmetic; after B and C the line is as at `0f0258a`).
+
+<!-- patch: REC_tests_appendix_C.patch base: g4-freeze-prep 0f0258a + Appendix B -->
+````diff
+diff --git a/experiments/E9_scored_g4/pilot_r2/check_plans.py b/experiments/E9_scored_g4/pilot_r2/check_plans.py
+index a31b17a..83959fe 100644
+--- a/experiments/E9_scored_g4/pilot_r2/check_plans.py
++++ b/experiments/E9_scored_g4/pilot_r2/check_plans.py
+@@ -151,7 +151,7 @@ def check_plan(p: dict, draw: int, qA0, a, excl: dict) -> dict:
+     clr = clearance_problems(ops)
+     if clr:
+         fails.append(f"G6 recorded clearances below the compiler's rules: {clr}")
+-    ho =[o for o in ops if o["op"] in ("b_receive", "a_receive")]
++    ho = [o for o in ops if o["op"] in ("b_receive", "a_receive")]
+     ab = [o for o in ops if o["op"] == "b_receive"]
+     ez = [i for i, o in enumerate(ops) if o["op"] == "b_receive" and ":n+z:" in o.get("A_gid", "")]
+     n_turn = sum(o["op"] == "turn" for o in ops)
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 2d82d80..6cb8858 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -133,6 +133,7 @@ FROZEN_PATHS = [
+     "experiments/E9_scored_g4/plan_provenance.py",       # freeze-time recompile of every scored / skipped draw (P-192 NR2 a)
+     "experiments/E9_scored_g4/pilot_r2/check_plans.py",  # independent plan gate at the freeze step (O-4 A, D-9)
+     "experiments/E9_scored_g4/pilot_r2/make_trials.py",  # imported by check_plans.py (parse_seeds, parse_replace)
++    "tests/test_g4_check_plans.py",                      # its G6 tests (E1C), frozen with it (R-30 A)
+     "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
+     "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
+     "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
+diff --git a/tests/test_g4_check_plans.py b/tests/test_g4_check_plans.py
+new file mode 100644
+index 0000000..782b832
+--- /dev/null
++++ b/tests/test_g4_check_plans.py
+@@ -0,0 +1,223 @@
++"""Tests for experiments/E9_scored_g4/pilot_r2/check_plans.py gate G6: recorded clearances against the compiler's
++acceptance rules (G4 freeze-edit proposal E1C, readiness gap G2 option C, run at the freeze step with R-30 A).
++JSON only: no MuJoCo, no compiling, no controller import. The synthetic plans are test values, not registered draws;
++the committed round-2 pilot (PR2) and D10 plan files are read, never written.
++"""
++from __future__ import annotations
++
++import argparse
++import ast
++import importlib
++import importlib.util
++import json
++import sys
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[1]
++if str(REPO) not in sys.path:
++    sys.path.insert(0, str(REPO))
++R = importlib.import_module("experiments.E9_scored_g4.run")
++CHECK_PLANS = REPO / "experiments" / "E9_scored_g4" / "pilot_r2" / "check_plans.py"
++PR2_CHECK = REPO / "experiments" / "E9_scored_g4" / "pilot_r2" / "plan_check.json"
++COMPILED = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled"
++PR2_PLANS = COMPILED / "pilot_r2"
++D10_PLANS = COMPILED / "pilot_d10"
++TOUR_PLAN_SRC = REPO / "experiments" / "D26_handoff_pilot" / "tour_plan.py"     # read as text, never imported
++TRANSIT_SRC = REPO / "experiments" / "D26_handoff_pilot" / "transit.py"         # read as text, never imported
++COMPILE_SRC = REPO / "experiments" / "D28_g4_planner" / "compile.py"            # read as text, never imported
++PR2_SEEDS, D10_SEEDS = "28151-28162", "28145-28150"
++
++
++def _load():
++    """check_plans.py imports `run` and `make_trials` as top-level names from its own folders. Another test file may
++    have left modules of those names in sys.modules (E8's run.py, pilot_d10's make_trials.py), so the load binds this
++    runner and check_plans' own make_trials, then restores sys.path and sys.modules."""
++    saved_path, saved = list(sys.path), {k: sys.modules.get(k) for k in ("run", "make_trials")}
++    sys.modules["run"] = R
++    sys.modules.pop("make_trials", None)
++    try:
++        spec = importlib.util.spec_from_file_location("g4_check_plans", CHECK_PLANS)
++        mod = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(mod)
++    finally:
++        sys.path[:] = saved_path
++        for k, v in saved.items():
++            if v is None:
++                sys.modules.pop(k, None)
++            else:
++                sys.modules[k] = v
++    return mod
++
++
++CP = _load()
++G6 = "G6 recorded clearances below the compiler's rules: "
++
++
++def _const(path: Path, name: str) -> float:
++    """A module-level `NAME = <literal>` read from source (the D26 modules are not imported here)."""
++    for node in ast.parse(path.read_text(encoding="utf-8")).body:
++        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
++            return ast.literal_eval(node.value)
++    raise AssertionError(f"{name} not found in {path}")
++
++
++def _qa0() -> list:
++    qs = CP.start_postures(sorted(D10_PLANS.glob("seq_*.json")))
++    assert len(qs) == 1, qs
++    return list(next(iter(qs)))
++
++
++def _plan(draw: int, q0) -> dict:
++    """A synthetic plan passing G1-G6: A receive (transit q0 -> q_app, grasp), B receive, a turn without a transit
++    (chosen has no score_m, as 30 of the 72 PR2 turn ops), a turn with a transit, a carry from A's grasp posture."""
++    qa = [x + 0.1 for x in q0]
++    qg = [x + 0.15 for x in q0]
++    return {"meta": {"seed": draw, "moves": R.scramble_string(draw), "allowed": "tag"},
++            "carry_stand_gate_mm": 10.0, "steps": [], "fail": None,
++            "ops": [{"op": "a_receive", "nomA": {"kind": "fk", "q": list(q0)}, "A_gid": "a:n+x:0",
++                     "plan": {"qA_start": list(q0),
++                              "chosen": {"q_app": qa, "q_grasp": qg, "waypoints": [list(q0), qa],
++                                         "clear_m": 0.0109, "score_m": 0.0159}}},
++                    {"op": "b_receive", "A_gid": "a:n+x:0", "plan": {"ok": True}},
++                    {"op": "turn", "move": "U", "plan": {"chosen": {"q_grasp": qg}}},
++                    {"op": "turn", "move": "R", "plan": {"chosen": {"q_grasp": qg, "clear_m": 0.0147,
++                                                                    "score_m": 0.0258}}},
++                    {"op": "carry", "plan": {"chosen": {"waypoints": [qg, [x + 0.2 for x in q0]],
++                                                        "clear_m": 0.0147}}}]}
++
++
++def _args(**over):
++    return argparse.Namespace(**{"allowed_tag": "tag", "gate_mm": 10.0, "tol": 0.2, **over})
++
++
++# ---- the copied constants and the compiler's criterion ------------------------------------------------------------------
++def test_g6_constants_are_copies_of_the_compiler_thresholds():
++    assert CP.CARRY_MIN_CLEAR_M == _const(TOUR_PLAN_SRC, "CARRY_MIN_CLEAR") == 0.010
++    assert CP.TRANSIT_MIN_CLEAR_M == _const(TRANSIT_SRC, "MIN_CLEAR") == 0.015
++    src = COMPILE_SRC.read_text(encoding="utf-8")
++    # the compiler accepts a transit on score_m (not clear_m) and a carry on clear_m: G6 checks the same quantities
++    assert 'r["score_m"] >= TT.MIN_CLEAR' in src and 'results[0]["score_m"] >= TT.MIN_CLEAR' in src
++    assert 'r["clear_m"] >= TP.CARRY_MIN_CLEAR' in src
++
++
++# ---- synthetic plans --------------------------------------------------------------------------------------------------
++def test_synthetic_plan_passes_every_gate():
++    q0 = [0.0] * 7
++    p = _plan(900001, q0)
++    assert CP.clearance_problems(p["ops"]) == []
++    row = CP.check_plan(p, 900001, q0, _args(), {})
++    assert row["gates_failed"] == [] and row["carries"] == 1 and row["turns"] == 2 and row["handoffs"] == 2
++
++
++CASES = [  # (name, op index, edit, expected G6 finding or None)
++    ("carry_at_threshold", 4, lambda o: o["plan"]["chosen"].update(clear_m=0.010), None),
++    ("carry_below", 4, lambda o: o["plan"]["chosen"].update(clear_m=0.0099),
++     {"op": 4, "kind": "carry", "clear_m": 0.0099}),
++    ("carry_no_clear_m", 4, lambda o: o["plan"]["chosen"].pop("clear_m"), {"op": 4, "kind": "carry", "clear_m": None}),
++    ("carry_clear_m_text", 4, lambda o: o["plan"]["chosen"].update(clear_m="0.02"),
++     {"op": 4, "kind": "carry", "clear_m": "0.02"}),
++    ("carry_no_chosen", 4, lambda o: o["plan"].update(chosen=None), {"op": 4, "kind": "carry", "clear_m": None}),
++    ("a_receive_at_threshold", 0, lambda o: o["plan"]["chosen"].update(score_m=0.015), None),
++    ("a_receive_below", 0, lambda o: o["plan"]["chosen"].update(score_m=0.0149),
++     {"op": 0, "kind": "a_receive", "score_m": 0.0149}),
++    ("a_receive_no_score_m", 0, lambda o: o["plan"]["chosen"].pop("score_m"),
++     {"op": 0, "kind": "a_receive", "score_m": None}),
++    ("a_receive_clear_m_low_is_not_a_finding", 0, lambda o: o["plan"]["chosen"].update(clear_m=0.001), None),
++    ("turn_below", 3, lambda o: o["plan"]["chosen"].update(score_m=0.0149),
++     {"op": 3, "kind": "turn", "score_m": 0.0149}),
++    ("turn_without_transit_is_not_checked", 2, lambda o: o["plan"]["chosen"].update(clear_m=0.0), None),
++    ("b_receive_not_ok", 1, lambda o: o["plan"].update(ok=False), {"op": 1, "kind": "b_receive", "ok": False}),
++    ("b_receive_ok_missing", 1, lambda o: o["plan"].pop("ok"), {"op": 1, "kind": "b_receive", "ok": None}),
++    ("b_receive_ok_text", 1, lambda o: o["plan"].update(ok="true"), {"op": 1, "kind": "b_receive", "ok": "true"}),
++]
++
++
++@pytest.mark.parametrize("name,i,edit,finding", CASES, ids=[c[0] for c in CASES])
++def test_g6_flags_each_value_below_the_compiler_rule_and_nothing_else(name, i, edit, finding):
++    q0 = [0.0] * 7
++    p = _plan(900001, q0)
++    edit(p["ops"][i])
++    assert CP.clearance_problems(p["ops"]) == ([] if finding is None else [finding])
++    fails = CP.check_plan(p, 900001, q0, _args(), {})["gates_failed"]
++    assert fails == ([] if finding is None else [G6 + str([finding])]), fails
++
++
++def test_g6_reports_every_failing_op_in_order():
++    q0 = [0.0] * 7
++    p = _plan(900001, q0)
++    p["ops"][4]["plan"]["chosen"]["clear_m"] = 0.005
++    p["ops"][0]["plan"]["chosen"]["score_m"] = 0.01
++    p["ops"][1]["plan"]["ok"] = False
++    assert [(b["op"], b["kind"]) for b in CP.clearance_problems(p["ops"])] == [(0, "a_receive"), (1, "b_receive"),
++                                                                              (4, "carry")]
++
++
++def test_main_exit_code_follows_g6_on_synthetic_plan_files(tmp_path, capsys):
++    """End to end through main(): a plan folder with one synthetic plan (draw = seed + DRAW_OFFSET, A's start posture
++    = the D10 plans' qA0, so the posture stays unique); exit 0, then exit 1 with the G6 finding in the report."""
++    seed = 1
++    draw = seed + R.DRAW_OFFSET
++    p = _plan(draw, _qa0())
++    (tmp_path / f"seq_{draw}.json").write_text(json.dumps(p), encoding="utf-8")
++    argv = ["--seeds", str(seed), "--plans", str(tmp_path), "--allowed-tag", "tag", "--out", str(tmp_path / "o.json")]
++    assert CP.main(argv) == 0
++    assert json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))["n_failing"] == 0
++    p["ops"][4]["plan"]["chosen"]["clear_m"] = 0.009
++    (tmp_path / f"seq_{draw}.json").write_text(json.dumps(p), encoding="utf-8")
++    assert CP.main(argv) == 1
++    res = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
++    assert res["n_failing"] == 1
++    assert res["per_seed"][str(seed)]["gates_failed"] == [G6 + str([{"op": 4, "kind": "carry", "clear_m": 0.009}])]
++    assert "G6 recorded clearances" in capsys.readouterr().out
++
++
++# ---- committed plans (JSON only) -------------------------------------------------------------------------------------
++def _committed():
++    files = sorted(PR2_PLANS.glob("seq_*.json")) + sorted(D10_PLANS.glob("seq_*.json"))
++    assert len(files) == 18, files
++    return [(f, json.loads(f.read_text(encoding="utf-8"))) for f in files]
++
++
++def test_committed_plans_meet_g6_but_not_a_literal_clear_m_rule():
++    """The E1 finding: every committed PR2 and D10 plan meets G6, and every one has a transit op (A receive or turn)
++    whose chosen clear_m is below 15 mm while its score_m is at least 15 mm, so a check of clear_m >= 15 mm (the
++    candidate's earlier §3.3 (2) wording) would refuse all 18."""
++    for f, p in _committed():
++        assert CP.clearance_problems(p["ops"]) == [], f.name
++        low = [i for i, o in enumerate(p["ops"]) if o["op"] in ("a_receive", "turn")
++               and isinstance((o.get("plan") or {}).get("chosen"), dict) and "score_m" in o["plan"]["chosen"]
++               and o["plan"]["chosen"]["clear_m"] < CP.TRANSIT_MIN_CLEAR_M <= o["plan"]["chosen"]["score_m"]]
++        assert low, f.name
++
++
++def test_committed_pr2_plans_pass_g1_to_g6_and_reproduce_the_recorded_gate(tmp_path):
++    """The 12 PR2 plans pass every gate with the defaults, and every row equals the committed plan_check.json (written
++    before G6 existed): G6 adds no finding and changes no reported count."""
++    out = tmp_path / "pc.json"
++    assert CP.main(["--seeds", PR2_SEEDS, "--plans", str(PR2_PLANS), "--out", str(out)]) == 0
++    res = json.loads(out.read_text(encoding="utf-8"))
++    ref = json.loads(PR2_CHECK.read_text(encoding="utf-8"))
++    assert res["n_plans"] == 12 and res["n_failing"] == 0
++    for k in ("per_seed", "totals", "qA0", "n_failing", "allowed_tag", "gate_mm", "excluded_ranks", "tol_rad"):
++        assert res[k] == ref[k], k
++
++
++def test_committed_d10_plans_fail_only_their_known_gates_never_g6(tmp_path):
++    """The D10 plans predate G-1 c: every one fails G2 (tag k8-x56, no stand gate); 528146 and 528147 use the rank-8
++    edge (G3); 528146 (op 28) and 528149 (ops 13, 20) have the D40 2 pi wrap mismatch (G4), and 528149's carry at op 14
++    starts 2 pi from A's posture on J3 (G5); none fails G6."""
++    out = tmp_path / "d10.json"
++    assert CP.main(["--seeds", D10_SEEDS, "--plans", str(D10_PLANS), "--out", str(out)]) == 1
++    rows = json.loads(out.read_text(encoding="utf-8"))["per_seed"]
++    gates = {int(s): sorted({g.split(" ", 1)[0] for g in r["gates_failed"]}) for s, r in rows.items()}
++    assert gates == {28145: ["G2"], 28146: ["G2", "G3", "G4"], 28147: ["G2", "G3"], 28148: ["G2"], 28149: ["G2", "G4", "G5"],
++                     28150: ["G2"]}, gates
++
++
++def test_loading_check_plans_leaves_sys_path_and_modules_as_they_were():
++    before_path, before_run = list(sys.path), sys.modules.get("run")
++    mod = _load()
++    assert list(sys.path) == before_path and sys.modules.get("run") is before_run
++    assert mod.R is R and mod.parse_seeds("3,1-2") == [1, 2, 3]
+diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
+index a824d8e..44f3daa 100644
+--- a/tests/test_g4_verdict.py
++++ b/tests/test_g4_verdict.py
+@@ -283,21 +283,72 @@ def test_failed_record_while_incomplete_is_reported_first_and_follows_the_rule(t
+         V.verdict(out, **kw, run_stopped="start_cap")              # the start cap is read, never stated
+ 
+ 
+-def test_run_stopped_never_changes_a_status_or_makes_an_incomplete_run_final(tmp_path, monkeypatch):
+-    """--run-stopped only lets a NOT PASSED reached with missing records be final (P-192 NR1 a): a run with a missing
+-    record and no failing record stays INCOMPLETE and not final, with or without it."""
+-    root, raw, out = _run(tmp_path, n=4, mode="scored")
++def _incomplete_scored(tmp_path, monkeypatch, executor=None, rerun=True):
++    """A frozen, fully decided scored run of four trials whose tour_s4 has no record (dropped after the run)."""
++    root, raw, out = _run(tmp_path, n=4, mode="scored", executor=executor)
+     _drop_record(out, ("G4-1", "tour_s4"))
+     tf = tmp_path / "scored_trials.json"
+     tf.write_text(json.dumps(raw))
+     _decide_all(monkeypatch)
+-    _rerun(out)
++    if rerun:
++        _rerun(out, executor=executor)
+     kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=4)), "registered": None, "trials_file": tf}
+-    for why in (None, "abandoned"):
++    return out, kw
++
++
++def test_run_stopped_makes_a_stopped_incomplete_run_with_no_failed_record_a_final_not_passed(tmp_path, monkeypatch):
++    """F2 (self-review 2026-12-18; R-33 option 1): a scored run with a missing record and no failing record is
++    INCOMPLETE and not final until the stop is stated; with --run-stopped compute_cap|abandoned it is NOT PASSED
++    (stopped_incomplete), final once nothing else is pending, the missing record still listed. It is not the NR1 case
++    (no failed record), so failed_while_incomplete is absent and no run_stopped input is pending."""
++    out, kw = _incomplete_scored(tmp_path, monkeypatch)
++    res = V.verdict(out, **kw)
++    assert res["status"] == "INCOMPLETE" and res["final"] is False, res.get("problems")
++    assert "stopped_incomplete" not in res and "failed_while_incomplete" not in res
++    assert V.RUN_STOPPED_INPUT not in res["unresolved_inputs"]
++    for why in V.RUN_STOP_REASONS:
+         res = V.verdict(out, **kw, run_stopped=why)
+-        assert res["status"] == "INCOMPLETE" and res["final"] is False and "failed_while_incomplete" not in res, \
+-            res.get("problems")
+-        assert V.RUN_STOPPED_INPUT not in res["unresolved_inputs"]
++        assert res["status"] == "NOT PASSED" and res["final"] is True, (res["unresolved"], res["unresolved_inputs"])
++        assert res["stopped_incomplete"]["run_stopped"] == why == res["run_stopped"]
++        assert res["stopped_incomplete"]["n_starts"] == res["n_starts"] == 1
++        assert "failed_while_incomplete" not in res and V.RUN_STOPPED_INPUT not in res["unresolved_inputs"]
++        assert any("G4-1/tour_s4" in p for p in res["problems"] if isinstance(p, str)), res["problems"]
++        assert V.EXIT[res["status"]] == 1
++        text = V.report(res)
++        assert "**NOT PASSED**" in text and "(PROVISIONAL)" not in text and "G4-1/tour_s4" in text
++
++
++def test_stopped_incomplete_is_scored_only_and_waits_for_every_other_pending_input(tmp_path, monkeypatch):
++    """F2 boundaries: (1) a stopped scored INCOMPLETE with another input pending (no §7.6 re-run in the registered
++    folder) is NOT PASSED but PROVISIONAL; (2) a failing record while a record is missing stays the NR1 path
++    (failed_while_incomplete), never stopped_incomplete; (3) a smoke run with a missing record stays INCOMPLETE with
++    the flag; (4) the flag leaves a complete scored PASS a PASS."""
++    out, kw = _incomplete_scored(tmp_path / "a", monkeypatch, rerun=False)
++    res = V.verdict(out, **kw, run_stopped="compute_cap")
++    assert res["status"] == "NOT PASSED" and res["final"] is False and "stopped_incomplete" in res
++    assert [u[:5] for u in res["unresolved_inputs"]] == ["§7.6:"], res["unresolved_inputs"]
++    assert "NOT PASSED (PROVISIONAL)" in V.report(res)
++
++    def slip(rec, trial):
++        if trial["seed"] == 1:
++            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
++    out, kw = _incomplete_scored(tmp_path / "b", monkeypatch, executor=make_exec(slip))
++    res = V.verdict(out, **kw, run_stopped="abandoned")
++    assert res["status"] == "NOT PASSED" and "stopped_incomplete" not in res
++    assert res["failed_while_incomplete"]["run_stopped"] == "abandoned"
++
++    root, raw, out = _run(tmp_path / "c")
++    _drop_record(out, ("SMOKE", "tour_s3"))
++    res = V.verdict(out, **_kw(root, raw), run_stopped="abandoned")
++    assert res["status"] == "INCOMPLETE" and res["final"] is False and "stopped_incomplete" not in res
++
++    root, raw, out = _run(tmp_path / "d", n=2, mode="scored")
++    tf = tmp_path / "d" / "scored_trials.json"
++    tf.write_text(json.dumps(raw))
++    _rerun(out)
++    res = V.verdict(out, **{**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None,
++                            "trials_file": tf}, run_stopped="abandoned")
++    assert res["status"] == "PASS" and res["final"] is True and "stopped_incomplete" not in res
+ 
+ 
+ def test_no_manifest_is_invalid_and_main_keeps_it(tmp_path):
 ````
