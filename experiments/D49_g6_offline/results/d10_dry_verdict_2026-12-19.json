@@ -1,0 +1,240 @@
+{
+ "label": "SYNTHETIC D10 DRY VERDICT (D49, UNSCORED): six committed D10 G4 tours replayed by a FAKE executor as recoloured G6 'solves' of their inverse scrambles; NOT a G6 run, NOT a G6 result, no simulation",
+ "synthetic": {
+  "experiment": "SYNTHETIC_D10",
+  "manifest_commit": "SYNTHETIC-D10-DRY",
+  "mode": "smoke",
+  "draw_rule": {
+   "kind": "inverse_of_g4_draw",
+   "offset": 500000,
+   "length": 6,
+   "step": 1000
+  },
+  "trial_seeds": [
+   28145,
+   28146,
+   28147,
+   28148,
+   28149,
+   28150
+  ],
+  "stubs": [
+   "frozen-path git check stubbed clean (synthetic commit id)",
+   "fake executor replays committed D10 records; no artifacts"
+  ]
+ },
+ "combined_status": "REPORTED",
+ "scorers_agree": true,
+ "disagreements": [],
+ "fields_compared": 31,
+ "comparison_notes": [],
+ "primary": {
+  "integrity_status": null,
+  "integrity_problems": [],
+  "status": "REPORTED",
+  "k": 2,
+  "N": 6,
+  "n_registered": 6,
+  "solve_success": {
+   "point": 0.3333333333333333,
+   "cp95_two_sided": [
+    0.04327186829274169,
+    0.7772219044964879
+   ],
+   "lower_one_sided_95": 0.06284989170835441
+  },
+  "failed_tids": [
+   "g6f_28147",
+   "g6f_28148",
+   "g6f_28149",
+   "g6f_28150"
+  ],
+  "reasons_g4_table": {
+   "OTHER": 4
+  },
+  "reasons_first_failed_op": {
+   "ROBOT_COLLISION": 1,
+   "HANDOFF_FAILURE": 3
+  },
+  "reasons_g6": {
+   "HANDOFF_FAILURE / a7d_drop": 2,
+   "HANDOFF_FAILURE / carry_drop": 1,
+   "ROBOT_COLLISION / 5.3 contacts": 1
+  },
+  "colour_solved": 2,
+  "per_op_all": {
+   "exposed": 116,
+   "failed": 6,
+   "rate": 0.05172413793103448,
+   "upper_one_sided_95": 0.09953204461264444
+  },
+  "final": false,
+  "unresolved": [
+   "G6 reproducibility re-run (draft \u00a77.6) has no code (review R10, decision G-24): no G6 verdict is final",
+   "G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict"
+  ]
+ },
+ "rescore": {
+  "status": "REPORTED",
+  "problems": [],
+  "k_in_scope": 2,
+  "N": 6,
+  "interval_in_scope": {
+   "point": 0.3333333333333333,
+   "two_sided": [
+    0.04327186829274199,
+    0.7772219044964879
+   ],
+   "lower_one_sided": 0.06284989170835464
+  },
+  "colour_solved": 2
+ },
+ "per_trial": {
+  "g6f_28145": {
+   "d10_source": "s28145",
+   "pass": true,
+   "reason_g6": {
+    "rule": null,
+    "reason": null,
+    "sub_label": null,
+    "op": null,
+    "also": []
+   },
+   "reason_g4_table": null,
+   "failure_ids_primary": [],
+   "failure_ids_rescore": [],
+   "colour_solved": true
+  },
+  "g6f_28146": {
+   "d10_source": "s28146",
+   "pass": true,
+   "reason_g6": {
+    "rule": null,
+    "reason": null,
+    "sub_label": null,
+    "op": null,
+    "also": []
+   },
+   "reason_g4_table": null,
+   "failure_ids_primary": [],
+   "failure_ids_rescore": [],
+   "colour_solved": true
+  },
+  "g6f_28147": {
+   "d10_source": "s28147",
+   "pass": false,
+   "reason_g6": {
+    "rule": "M7",
+    "reason": "ROBOT_COLLISION",
+    "sub_label": "5.3 contacts",
+    "op": 4,
+    "also": []
+   },
+   "reason_g4_table": "OTHER",
+   "failure_ids_primary": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.3 contacts",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "failure_ids_rescore": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.3 contacts",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "colour_solved": false
+  },
+  "g6f_28148": {
+   "d10_source": "s28148",
+   "pass": false,
+   "reason_g6": {
+    "rule": "M6a",
+    "reason": "HANDOFF_FAILURE",
+    "sub_label": "a7d_drop",
+    "op": 10,
+    "also": []
+   },
+   "reason_g4_table": "OTHER",
+   "failure_ids_primary": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "failure_ids_rescore": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "colour_solved": false
+  },
+  "g6f_28149": {
+   "d10_source": "s28149",
+   "pass": false,
+   "reason_g6": {
+    "rule": "M5",
+    "reason": "HANDOFF_FAILURE",
+    "sub_label": "carry_drop",
+    "op": 14,
+    "also": [
+     "ROBOT_COLLISION"
+    ]
+   },
+   "reason_g4_table": "OTHER",
+   "failure_ids_primary": [
+    "5.1 ops-recorded",
+    "5.3 contacts",
+    "5.3 retries",
+    "5.3 support",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "failure_ids_rescore": [
+    "5.1 ops-recorded",
+    "5.3 contacts",
+    "5.3 retries",
+    "5.3 support",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "colour_solved": false
+  },
+  "g6f_28150": {
+   "d10_source": "s28150",
+   "pass": false,
+   "reason_g6": {
+    "rule": "M6a",
+    "reason": "HANDOFF_FAILURE",
+    "sub_label": "a7d_drop",
+    "op": 7,
+    "also": []
+   },
+   "reason_g4_table": "OTHER",
+   "failure_ids_primary": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "failure_ids_rescore": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "colour_solved": false
+  }
+ }
+}
