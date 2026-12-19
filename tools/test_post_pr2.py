@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "post_pr2.sh"
 PR2 = "experiments/E9_scored_g4/pilot_r2"
 D36 = "experiments/D36_pilot_report"
-STEPS = "verify merge1 report p200 derive commit d3 merge2 postmerge d45 gif freeze".split()
+STEPS = "verify merge1 report rejudge p200 derive commit d3 merge2 postmerge d45 gif freeze".split()
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
            "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
 
@@ -61,8 +61,63 @@ open(arg("--list-json"), "x").write("{}")
     "tools/run_logged.sh": "# stand-in\n",
     "experiments/D28_g4_planner/seq_tour.py": "# controller stand-in\n",
     "src/rubiknetic/cube_physics/__init__.py": "# controller stand-in\n",
+    # g7-repro-guide (merge 1 for the rejudge step): criteria.py's per-tour output from the fake report's per_trial
+    # (PP_FAKE_CRIT overrides; PP_FAKE_DUMP_RC fails it), and verify_g4.py printing the real tool's line formats
+    "tools/g4_criteria_dump.py": LOGGER + """rc = int(os.environ.get("PP_FAKE_DUMP_RC", "0"))
+if rc:
+    print("Traceback: boom", file=sys.stderr); sys.exit(rc)
+if os.environ.get("PP_FAKE_CRIT"):
+    res = json.load(open(os.environ["PP_FAKE_CRIT"]))
+else:
+    rows = json.load(open(os.environ["PP_FAKE_REPORT"]))["a_verdict_criteria"]["per_trial"]
+    res = {r["id"].split("/")[-1]: {"pass": r["pass_"], "failures": [] if r["pass_"] else ["[5.1 ops-recorded] SAFE_STOP"],
+                                    "first_failing": None if r["pass_"] else "5.1 ops-recorded",
+                                    "reason": None if r["pass_"] else "OTHER"} for r in rows}
+json.dump(res, sys.stdout, indent=1)
+""",
+    "tools/verify_g4.py": LOGGER + """mode = os.environ.get("PP_FAKE_VERIFY", "")
+cmp_path = arg("--compare")
+if mode == "missing":
+    print(f"G4 re-judge: INPUTS MISSING (exit 2): {arg('--results')}/MANIFEST.json"); sys.exit(2)
+theirs = json.load(open(cmp_path))
+mine = {t: {"pass": v["pass"], "reason": v["reason"]} for t, v in theirs.items()}
+for t, p in json.loads(os.environ.get("PP_FAKE_INDEP", "{}")).items():   # independent judgement overrides
+    mine[t] = {"pass": p, "reason": None if p else "OTHER"}
+print("G4 re-judge: records only, independent code (no import from experiments/E9_scored_g4 or the executor); no simulation")
+print(f"mode: smoke (manifest commit 2276c24+smoke); {len(mine)} registered trials, {len(mine)} records, 2 start(s)")
+print("artifacts: 12 of 47 hashed and compared; 35 absent here (not hashed)")
+inv = ["record s28151 without a ledger line"] if mode == "invalid" else []
+print("run-level checks (§5.6, §7.1, §7.3): " + ("OK" if not inv else f"{len(inv)} INVALID cause(s)"))
+for x in inv:
+    print(f"  INVALID: {x}")
+print("per tour (independent re-judge; first failing criterion -> Appendix A reason):")
+for t in sorted(mine):
+    j = mine[t]
+    print(f"  {t} {'c1':8s} clean {'PASS' if j['pass'] else 'FAIL'}"
+          + ("" if j["pass"] else f"; first 5.1 ops-recorded -> {j['reason']}; ids 5.1 ops-recorded")
+          + "; handoff pose max 0.100 mm / 0.200 deg over 14")
+    if not j["pass"]:
+        print("      [5.1 ops-recorded] SAFE_STOP {'op': 7, 'reason': 'A7d: drop suspected'}")
+n = sum(j["pass"] for j in mine.values())
+print(f"re-judged status: {'PASS' if n == len(mine) else 'NOT PASSED'} (smoke run: never a G4 verdict, rev3 §5.6); passes {n}/{len(mine)}")
+dis = [t for t in sorted(set(mine) | set(theirs)) if mine.get(t, {}).get("pass") != (theirs.get(t) or {}).get("pass")]
+print(f"comparison with {cmp_path} (criteria.py, separate process): {len(mine) - len(dis)} of {len(mine)} tours agree "
+      "(pass, reason, first failing criterion, criterion-id set)")
+for t in dis:
+    print(f"  DISAGREE {t}: pass: mine {mine[t]['pass']}, criteria.py {theirs[t]['pass']}")
+print("not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, ...")
+print("frozen-path list: manifest frozen_paths (82) differ from experiments/E9_scored_g4/run.py FROZEN_PATHS (82) read as text (smoke run: reported only)")
+print("git checks (inputs committed; frozen paths since the manifest commit): SKIPPED (--skip-git-check)")
+print("no-write check of x: OK, nothing changed")
+fails = ([f"{len(inv)} INVALID cause(s)"] if inv else []) + ([f"{len(dis)} disagreement(s) with criteria.py's output"] if dis else [])
+print("G4 re-judge: " + (f"FAIL ({'; '.join(fails)})" if fails else "OK (status x)"))
+sys.exit(1 if fails else 0)
+""",
+    "tools/verify_g1.py": "# stand-in (verify_g4.py imports its read-only helpers)\n",
 }
 MERGED = {f"{D36}/round2.py", f"{D36}/test_pr2_report.py", "tools/run_logged.sh"}
+G7_TOOLS = ("tools/verify_g4.py", "tools/g4_criteria_dump.py", "tools/verify_g1.py")   # g7-repro-guide, merge 1
+MERGED |= set(G7_TOOLS)
 
 
 def report(state="COMPLETE", n_pass=10, verdict="PASS", kr="PASS", d8="PASS", errors=(), n_rca=0):
@@ -277,9 +332,11 @@ def test_report_then_p200_pass_stop(env):
     pilot = snapshot(env["repo"] / PR2)
     r = run(env, "--from", "report")
     assert r.returncode == 10, r.stderr
-    assert calls(env) == [f"{D36}/report.py", "tools/post_pilot_check.py"]
+    assert calls(env) == [f"{D36}/report.py", "tools/post_pilot_check.py", "tools/g4_criteria_dump.py",
+                          "tools/verify_g4.py"]
     chk = json.loads((env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").read_text())
     assert chk["mechanical_outcome"] == "PASS" and chk["undecidable_why"] == []
+    assert chk["independent_rejudge"] == "AGREE"
     assert "STOP [p200]: PR2 verdict per P-200 (1)" in r.stdout
     assert "--from derive --name pr2_pilot_final --outcome PASS" in r.stdout
     assert snapshot(env["repo"] / PR2) == pilot                    # nothing written in the pilot folder
@@ -543,3 +600,157 @@ def test_d3_and_d45_stops_cite_p201(env):
     (env["repo"] / "experiments/E9_scored_g4/verdict.py").write_text("# --run-stopped\n")
     out = run(env, "--from", "postmerge", "--outcome", "PASS").stdout
     assert "P-201 (2)" in out and "Not authorised yet" not in out and "run_stage0.sh --approval P-201" in out
+
+
+# ---- rejudge: independent second judge (tools/verify_g4.py, g7-repro-guide) vs criteria.py ------------------------
+REJ = f"{D36}/results/pr2_pilot_final_rejudge.json"
+REJ_FILES = [f"{D36}/results/pr2_pilot_final_criteria_dump.json", REJ, f"{D36}/results/pr2_pilot_final_rejudge.txt"]
+
+
+def _args_of(env, tool):
+    f = env["tmp"] / "calls.txt"
+    return [json.loads(x)[1] for x in f.read_text().splitlines() if json.loads(x)[0] == tool]
+
+
+def test_rejudge_agree_writes_three_new_files_and_continues_to_p200(env):
+    merge1(env)
+    pilot = snapshot(env["repo"] / PR2)
+    before = snapshot(env["repo"])
+    r = run(env, "--from", "report")
+    assert r.returncode == 10 and "STOP [p200]" in r.stdout and "STOP [rejudge]" not in r.stdout, r.stdout + r.stderr
+    new = sorted(set(snapshot(env["repo"])) - set(before))
+    assert set(REJ_FILES) <= set(new)
+    rej = json.loads((env["repo"] / REJ).read_text())
+    assert rej["status"] == "AGREE" and rej["why"] == [] and rej["n_tours"] == 10, rej
+    assert rej["per_tour"]["s28151"] == {"verify_g4": True, "criteria_py": True, "d36_report": True}
+    assert any("52" in x or "82" in x for x in rej["report_only"]) and any("35 absent" in x for x in rej["report_only"])
+    v = _args_of(env, "tools/verify_g4.py")[0]
+    assert "--skip-git-check" in v and v[v.index("--results") + 1] == f"{PR2}/run/results"
+    assert v[v.index("--trials") + 1] == f"{PR2}/trials.json" and "--compare" in v
+    assert not v[v.index("--compare") + 1].startswith(str(env["repo"]))     # the dump is compared from outside the repo
+    assert "independent re-judge (A3b): AGREE" in r.stdout
+    assert snapshot(env["repo"] / PR2) == pilot                             # nothing written in the pilot folder
+
+
+def test_rejudge_disagreement_stops_and_is_never_resolved(env):
+    merge1(env)
+    env["env"]["PP_FAKE_INDEP"] = json.dumps({"s28155": False})
+    r = run(env, "--from", "report")
+    assert r.returncode == 10 and "STOP [rejudge]" in r.stdout and "STOP [p200]" not in r.stdout, r.stdout + r.stderr
+    assert "DISAGREE s28155" in r.stdout and "never resolves" in r.stdout
+    assert "bash tools/post_pr2.sh --from p200 --name pr2_pilot_final" in r.stdout
+    assert not (env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").exists()
+    rej = json.loads((env["repo"] / REJ).read_text())
+    assert rej["status"] == "DISAGREE" and rej["per_tour"]["s28155"]["verify_g4"] is False
+    assert any("s28155" in x for x in rej["why"]), rej["why"]
+    n = len(calls(env))
+    del env["env"]["PP_FAKE_INDEP"]                                         # a second walk keeps the record ...
+    r = run(env, "--from", "rejudge")
+    assert r.returncode == 10 and "exists: kept" in r.stdout and "STOP [rejudge]" in r.stdout   # ... and stops again
+    assert len(calls(env)) == n
+    r = run(env, "--from", "p200")                                          # going on is the user's decision
+    assert r.returncode == 10 and "STOP [p200]" in r.stdout
+    chk = json.loads((env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").read_text())
+    assert chk["independent_rejudge"] == "DISAGREE" and chk["mechanical_outcome"] == "PASS"   # P-200 (1) unchanged
+    assert "independent re-judge (A3b): DISAGREE" in r.stdout
+
+
+def test_rejudge_criteria_dump_disagreeing_with_the_report_stops(env):
+    """verify_g4 agrees with the criteria.py dump, but the dump differs from the D36 report's per-trial pass_ (the
+    P-200 (1) input): a disagreement too."""
+    merge1(env)
+    crit = {f"s{28151 + i}": {"pass": i != 3, "failures": [], "first_failing": None, "reason": None} for i in range(10)}
+    (env["tmp"] / "crit.json").write_text(json.dumps(crit))
+    env["env"]["PP_FAKE_CRIT"] = str(env["tmp"] / "crit.json")
+    r = run(env, "--from", "report")
+    assert r.returncode == 10 and "STOP [rejudge]" in r.stdout, r.stdout + r.stderr
+    rej = json.loads((env["repo"] / REJ).read_text())
+    assert rej["status"] == "DISAGREE" and any("s28154" in x and "D36 report" in x for x in rej["why"]), rej["why"]
+
+
+@pytest.mark.parametrize("kw,needle", [
+    ({"PP_FAKE_VERIFY": "invalid"}, "INVALID"),
+    ({"PP_FAKE_VERIFY": "missing"}, "exit 2"),
+    ({"PP_FAKE_DUMP_RC": "3"}, "g4_criteria_dump.py exit 3"),
+])
+def test_rejudge_invalid_missing_input_or_tool_error_stops(env, kw, needle):
+    merge1(env)
+    env["env"].update(kw)
+    r = run(env, "--from", "report")
+    assert r.returncode == 10 and "STOP [rejudge]" in r.stdout and needle in r.stdout, r.stdout + r.stderr
+    rej = json.loads((env["repo"] / REJ).read_text())
+    assert rej["status"] in ("DISAGREE", "NOT_COMPARED") and any(needle in x for x in rej["why"]), rej
+
+
+def test_rejudge_refuses_clearly_when_verify_g4_is_missing(env):
+    merge1(env)
+    for t in G7_TOOLS:
+        (env["repo"] / t).unlink()
+    r = run(env, "--from", "report")
+    assert r.returncode == 2, r.stdout + r.stderr
+    assert "tools/verify_g4.py absent" in r.stderr and "g7-repro-guide is not merged" in r.stderr
+    assert "--from p200" in r.stderr and "independent re-judge: not run" in r.stderr
+    assert (env["repo"] / D36 / "results/pr2_pilot_final.json").exists()      # the report step ran
+    assert not (env["repo"] / REJ).exists() and not (env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").exists()
+    r = run(env, "--from", "p200")                                          # the user's decision: go on without it
+    assert r.returncode == 10 and "independent re-judge (A3b): NOT RUN" in r.stdout
+    chk = json.loads((env["repo"] / D36 / "results/pr2_pilot_final_p200_check.json").read_text())
+    assert chk["independent_rejudge"] == "NOT RUN"
+
+
+def test_rejudge_refuses_partial_outputs(env):
+    """A dump or text file without the summary (an interrupted earlier step) is never overwritten."""
+    merge1(env)
+    assert run(env, "--from", "report").returncode == 10
+    (env["repo"] / REJ).unlink()
+    r = run(env, "--from", "rejudge")
+    assert r.returncode == 2 and "partial" in r.stderr and "--name" in r.stderr, r.stderr
+
+
+def test_merge1_and_commit_stops_name_the_rejudge(env):
+    out = run(env).stdout
+    assert "git -C /c/dev/Rubiknetic merge --no-ff g7-repro-guide" in out
+    i_pr2, i_g7 = out.index("merge --no-ff g4-pr2-report"), out.index("merge --no-ff g7-repro-guide")
+    assert i_pr2 < i_g7
+    _at_freeze_ready(env)
+    out = run(env, "--from", "commit", "--outcome", "PASS").stdout
+    for f in REJ_FILES:
+        assert f in out
+    out = run(env, "--from", "merge2", "--outcome", "PASS").stdout
+    assert "merge --no-ff g7-repro-guide" not in out and "g7-repro-guide (merged at merge1" in out
+
+
+# A real-tool check: the committed D10 records through the real verify_g4.py and g4_criteria_dump.py (only where
+# g7-repro-guide is merged; records only, no MuJoCo, ~50 MB). The D10 report's per_trial is criteria.py's result.
+ROOT = HERE.parent
+D10_RES = ROOT / "experiments/E9_scored_g4/pilot_d10/run/results"
+REAL = [ROOT / t for t in G7_TOOLS]
+
+
+@pytest.mark.skipif(not all(p.is_file() for p in REAL) or not (D10_RES / "MANIFEST.json").is_file(),
+                    reason="tools/verify_g4.py (g7-repro-guide) or the D10 records absent: run after merge 1")
+def test_rejudge_with_the_real_tools_on_the_d10_records(env):
+    import shutil
+    merge1(env)
+    repo = env["repo"]
+    for t in G7_TOOLS + ("experiments/E9_scored_g4/criteria.py", "experiments/E9_scored_g4/run.py",
+                         "src/rubiknetic/__init__.py"):
+        (repo / t).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / t, repo / t)
+    shutil.copytree(ROOT / "src/rubiknetic/cube_logic", repo / "src/rubiknetic/cube_logic",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.rmtree(repo / PR2 / "run/results")
+    shutil.copytree(D10_RES, repo / PR2 / "run/results")
+    shutil.copyfile(ROOT / "experiments/E9_scored_g4/pilot_d10/trials.json", repo / PR2 / "trials.json")
+    man = json.loads((D10_RES / "MANIFEST.json").read_text())
+    for t in man["trials"]:
+        (repo / t["plan"]).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / t["plan"], repo / t["plan"])
+    env["rep"].write_text((ROOT / "experiments/D36_pilot_report/results/d10_pilot_final.json").read_text())
+    r = run(env, "--from", "report")
+    assert r.returncode == 10 and "STOP [rejudge]" not in r.stdout, r.stdout[-3000:] + r.stderr[-2000:]
+    rej = json.loads((repo / REJ).read_text())
+    assert rej["status"] == "AGREE" and rej["n_tours"] == 6 and rej["verify_g4_exit"] == 0, rej
+    assert [t for t, v in sorted(rej["per_tour"].items()) if v["verify_g4"]] == ["s28145", "s28146"]
+    assert any("frozen_paths (52)" in x and "(82)" in x for x in rej["report_only"]), rej["report_only"]
+    assert any("35 absent" in x or "absent here" in x for x in rej["report_only"]), rej["report_only"]

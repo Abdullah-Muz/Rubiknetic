@@ -61,6 +61,7 @@ cd /c/dev/Rubiknetic && git merge --no-ff g4-launcher-fix && git merge --no-ff g
 git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --check
 git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --index
 git commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
+git merge --no-ff g7-repro-guide     # the independent re-judge tools for A3b (no frozen path; merge plan 9.8)
 # and in WSL:
 $P -B tools/freeze_groups.py list > /tmp/fg.json; echo "list exit $?"     # 0 expected
 $P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_freeze_groups.py \
@@ -82,6 +83,43 @@ $P -B tools/post_pilot_check.py experiments/E9_scored_g4/pilot_r2 --report exper
 
 Refuses an existing name (use `pr2_pilot_final_2`; never delete a report). Check the printout for
 `sections with errors:`; an error in section a, b or h makes A4 undecidable until fixed (fix the tool, new name).
+
+### A3b. Independent re-judge of the PR2 records (A; read-only; ~1 min; needs `g7-repro-guide`, merged in A2)
+
+`tools/post_pr2.sh` step `rejudge` (merge plan 9.8). By hand, the same commands:
+
+```bash
+D=experiments/D36_pilot_report/results; R=experiments/E9_scored_g4/pilot_r2/run/results
+$P -B tools/g4_criteria_dump.py --results $R > /tmp/pr2_crit.json          # criteria.py per tour, its own process
+$P -B tools/verify_g4.py --results $R --trials experiments/E9_scored_g4/pilot_r2/trials.json \
+    --compare /tmp/pr2_crit.json --skip-git-check --full                     # independent; write guard; no MuJoCo
+```
+
+`tools/verify_g4.py` re-implements the G4 criteria from the pre-registration text and shares no judging code with
+`criteria.py` (`FACT`, its docstring; it imports only `verify_g1.py`'s read-only helpers and `rubiknetic.cube_logic`).
+`post_pr2.sh` keeps the output as `$D/pr2_pilot_final_criteria_dump.json`, `_rejudge.txt` and `_rejudge.json` (new
+files only) and compares per tour: verify_g4 vs criteria.py (pass, reason, first failing criterion, criterion-id set)
+and criteria.py vs the D36 report's `per_trial[*].pass_`.
+
+| Check | Expected | Observed |
+|---|---|---|
+| `g4_criteria_dump.py` exit | 0 | |
+| `verify_g4.py` exit | 0 (1: an INVALID cause or a disagreement; 2: an input missing) | |
+| `comparison with ... (criteria.py, separate process)` | `10 of 10 tours agree` | |
+| `run-level checks` | `OK` | |
+| `no-write check of .../pilot_r2/run/results` | `OK, nothing changed` | |
+| criteria.py pass = D36 report `pass_`, every tour | yes | |
+| `_rejudge.json` `status` | `AGREE` | |
+
+- **Any other result is a STOP** (`post_pr2.sh` exit 10, `STOP [rejudge]`): A reports the disagreeing tours and
+  criteria from `_rejudge.txt`; A does not decide which judge is right and the P-200 (1) reading (A4, from criteria.py
+  via the D36 report) is not adjusted. U decides: fix a tool and re-report under a new name, or go on to A4 with the
+  disagreement stated in B0 and in the PR2 DECISION_LOG row. `--from p200` continues.
+- `--skip-git-check` because the PR2 records are uncommitted until A7. Not re-implemented by verify_g4 (printed):
+  the P4 carry-loss per-sample decisions, the I1 witness decision, the reported-only carry values; on those points
+  criteria.py judges alone.
+- `g7-repro-guide` not merged: `post_pr2.sh` refuses (exit 2) and names it. Going on without A3b (`--from p200`) is
+  U's decision; B0 then says "not run".
 
 ### A4. Apply the P-200 (1) pass rule (A reads, U confirms) — exact field checks
 
@@ -159,8 +197,8 @@ refuses the freeze step if that folder already exists). `PROPOSAL`: also change 
 ### A7. Commit records, logs and report (A after U confirms; as D10's `e522e44`)
 
 `PR2_RUNBOOK.md` step 6 (explicit `git add` list; logs force-added; `_interrupted/` only if present; with the report,
-the two files `tools/post_pr2.sh` writes: `experiments/D36_pilot_report/results/pr2_pilot_final_p200_check.json` (A4)
-and `..._mem_threshold.json` (A5)). One commit,
+the files `tools/post_pr2.sh` writes: `experiments/D36_pilot_report/results/pr2_pilot_final_criteria_dump.json`,
+`..._rejudge.txt`, `..._rejudge.json` (A3b), `..._p200_check.json` (A4) and `..._mem_threshold.json` (A5)). One commit,
 "UNSCORED smoke", counts from A4, no verdict wording beyond the report. Then the PR2 DECISION_LOG row (U approves the
 wording; P-193 (e): every pilot reported): outcome by A4, MEM value (A5), selfcheck key (A6), RCA items, the launcher
 hang (2 h 20 min after start 1) as a disclosed operational event.
@@ -179,8 +217,8 @@ branch it still runs (the PILOT values describe the pilot of record whatever the
 
 ### A9. Remaining merges (U approves; after A4 COMPLETE or abandonment)
 
-`POST_PR2_MERGE_PLAN.md` section 9.6, steps 3-7: `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`,
-`g4-postpilot-prep`, `g7-repro-guide`. **Not in A9:** `g6-offline-tools` and `g5-perception-kickoff` are merged only
+`POST_PR2_MERGE_PLAN.md` section 9.6, steps 3-6: `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`,
+`g4-postpilot-prep` (`g7-repro-guide` moved to A2 for A3b, merge plan 9.8). **Not in A9:** `g6-offline-tools` and `g5-perception-kickoff` are merged only
 after the G4 freeze (P-201 (3); merge plan 9.5 R2-2, R2-3: they change the G4 freeze test grouping), each after asking
 its worker. Rehearsed 2026-12-19: no conflict, no controller path changed, guarded pure-Python tests pass. D-3 uses
 option B (P-201 (1); merge plan finding 2: `run_smoke.sh` then checks controller paths only, so it runs after
@@ -211,6 +249,8 @@ Commands: D-3 `docs/G4_POST_PILOT_RUNBOOK.md` step 9 (launchers); D45 `experimen
 - Run state: ______ · smoke verdict: ______ · tours passed: __ / 10 · kill-and-resume: ______ · D8: ______
 - RCA-trigger carries: ______ · peak RSS: ______ MB · MEM value: ______ GB · selfcheck key: ______
 - Stop reasons (per tour): ______ · C2c re-checks / fail-safes / watch entries: ______ · D42 carry rule fires: ______
+- **Independent re-judge agrees (A3b, `tools/verify_g4.py` vs criteria.py and the D36 report): yes / no / not run**
+  (circle one; `_rejudge.json` `status` AGREE = yes) · tours agreeing: __ / 10 · disagreeing tours and criteria: ______
 - **P-200 (1) outcome: PASS / FAIL / INCOMPLETE** (circle one; A4 rows)
 
 ### B1. If PR2 PASSES (P-199 (2): only scoring, report and documentation changes may follow without a new pilot)

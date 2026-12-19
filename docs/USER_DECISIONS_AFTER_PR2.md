@@ -18,7 +18,8 @@ Plain-language extract of `docs/DECISION_REGISTER_2026-12-19.md` (ids R-xx), upd
 
 | id | Question | Rec. |
 |---|---|---|
-| R-01 (set) | Approve merging the report tools (`g4-launcher-fix`, `g4-pr2-report`) so the report can run | approve |
+| R-01 (set) | Approve merging the report tools (`g4-launcher-fix`, `g4-pr2-report`) so the report can run, **and `g7-repro-guide` with them** (it carries the independent re-judge, `tools/verify_g4.py`; no frozen or controller file; merge plan 9.8) | approve |
+| new (A3b) | **Second, independent judge.** `tools/verify_g4.py` re-judges the PR2 records with its own code and is compared tour by tour with the official judge (criteria.py, via the report). If they agree, nothing to decide. If they disagree, the walk stops and you decide (fix a tool and re-report, or go on with the disagreement written into the brief and the decision-log row). Nothing is resolved automatically and the official P-200 (1) reading is never changed by it | agree = no action; disagree = look at the named tours first |
 | — | **PR2 verdict** under P-200 (1): all tours pass + run COMPLETE + kill-resume OK + D8 OK → PASS. The report computes it; you confirm | confirm what the records show |
 | R-08 | Decision-log row recording the PR2 result | worded from the report's fields |
 | R-20 | Record the scored memory threshold (P-200 (2) formula) and the selfcheck record (P-200 (3)) | record the computed values |

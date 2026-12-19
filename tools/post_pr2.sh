@@ -8,8 +8,14 @@
 #
 # Steps, in order (--from STEP starts at STEP; a STOP prints the decision and the exact command that continues):
 #   verify     A1   read-only: process list, logs listing, last start-log lines, STARTS/LEDGER line counts, git status
-#   merge1     STOP merge approval 1: g4-launcher-fix + g4-pr2-report + the P-200 (4) EXTRA_REST commit (U approves)
+#   merge1     STOP merge approval 1: g4-launcher-fix + g4-pr2-report + the P-200 (4) EXTRA_REST commit +
+#              g7-repro-guide (for rejudge; no frozen path) (U approves)
 #   report     A3   D36 report results/<name>.{json,md} (new name only) and tools/post_pilot_check.py (read-only)
+#   rejudge    A3b  independent second judge (needs g7-repro-guide, merged in merge1): tools/g4_criteria_dump.py
+#              (criteria.py, own process) and tools/verify_g4.py (shares no judging code with criteria.py; write
+#              guard) on the PR2 records -> results/<name>_criteria_dump.json, _rejudge.txt, _rejudge.json (new
+#              files only); compared per tour with criteria.py and with the D36 report's per-trial pass_;
+#              STOP on any disagreement, INVALID cause or tool error (never resolved here)
 #   p200       A4   P-200 (1) fields from the report -> results/<name>_p200_check.json (new file), then
 #              STOP PR2 verdict (P-200 (1)): U confirms PASS / FAIL / INCOMPLETE
 #   derive     A5, A6, A8 (needs --outcome): PASS/FAIL -> pr2_mem_threshold.py (P-200 (2)), selfcheck key (P-200 (3)),
@@ -17,7 +23,7 @@
 #   commit     STOP records/logs commit and the PR2 DECISION_LOG row wording (A7; U approves; P-193 (e))
 #   d3         STOP D-3 (option B decided by P-201 (1); the user starts D-3); on FAIL: the scope decision after the
 #              RCA first (P-199 (2), O-8 (8) a)
-#   merge2     STOP merge approval 2: g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep, g7-repro-guide;
+#   merge2     STOP merge approval 2: g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep;
 #              g6/g5 only after the G4 freeze (P-201 (3); merge plan 9.6, R2-2, R2-3)
 #   postmerge  read-only: freeze_groups.py list, controller-path zero-diff against 2276c24 (runbook step 7)
 #   d45        STOP D45 stage 0 (approved by P-201 (2), items 1, 2, 6, 7; the user starts it; machine time)
@@ -33,8 +39,9 @@
 #   * --from names an unknown step; a step after p200 without --outcome; --outcome disagreeing with the mechanical
 #     P-200 (1) reading in <name>_p200_check.json, or that reading being UNDECIDABLE (outside the rule: U decides);
 #     a step after derive with --outcome INCOMPLETE (the walk ends at derive: resume or abandonment);
-#   * a step's precondition fails (report: launcher-fix, pr2-report and EXTRA_REST merged; postmerge: freeze-prep
-#     merged; freeze: pilot_r2/run/verdict_runs/ absent, existence check only).
+#   * a step's precondition fails (report: launcher-fix, pr2-report and EXTRA_REST merged; rejudge: g7-repro-guide
+#     merged (tools/verify_g4.py), no partial rejudge output; postmerge: freeze-prep merged; freeze:
+#     pilot_r2/run/verdict_runs/ absent, existence check only).
 # Exit codes: 0 --list/--help; 10 stopped at a STOP point (user decision needed); 2 refused; 1 a step failed.
 #
 # Usage (WSL, the main tree, after PR2 has ended):
@@ -43,7 +50,7 @@
 # stand-in printing "pid ppid args" lines) and PP_LAUNCH_COMMIT replace the fixed values (tools/test_post_pr2.py).
 {
 REAL_REPO=/mnt/c/dev/Rubiknetic
-STEPS="verify merge1 report p200 derive commit d3 merge2 postmerge d45 gif freeze"
+STEPS="verify merge1 report rejudge p200 derive commit d3 merge2 postmerge d45 gif freeze"
 TEST=${POST_PR2_TEST:-0}
 if [ "$TEST" = 1 ]; then
   REPO=${PP_REPO:?PP_REPO is required in test mode}
@@ -73,7 +80,7 @@ while [ $# -gt 0 ]; do
     --outcome) [ $# -ge 2 ] || usage; OUTCOME=$2; shift 2;;
     --name) [ $# -ge 2 ] || usage; NAME=$2; shift 2;;
     --list) LIST=1; shift;;
-    -h|--help) sed -n '2,40p' "$0"; exit 0;;
+    -h|--help) sed -n '2,48p' "$0"; exit 0;;
     *) usage;;
   esac
 done
@@ -114,6 +121,9 @@ REPORT=$D36/results/$NAME.json
 CHECK=$D36/results/${NAME}_p200_check.json
 MEMOUT=$D36/results/${NAME}_mem_threshold.json
 FILLED=experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_${NAME}_filled
+REJ_DUMP=$D36/results/${NAME}_criteria_dump.json         # rejudge (A3b): criteria.py per tour, in its own process
+REJ_TXT=$D36/results/${NAME}_rejudge.txt                 # rejudge: tools/verify_g4.py output (--full)
+REJ_JSON=$D36/results/${NAME}_rejudge.json               # rejudge: comparison (status AGREE / DISAGREE / NOT_COMPARED)
 VERDICT_RUNS=$PR2/run/verdict_runs                       # written by the kept verdict.py --mode smoke re-judge (F2)
 PATCH200=experiments/E9_scored_g4/patches/p200_4_extra_rest.patch   # P-200 (4) EXTRA_REST edit (on g4-postpilot-prep)
 MAIN_GB=/c/dev/Rubiknetic                                # the main tree as Git Bash sees it (printed commands only)
@@ -186,6 +196,9 @@ committed patch (validated with git apply --check against main + these two merge
   git -C $MAIN_GB show g4-postpilot-prep:$PATCH200 | git -C $MAIN_GB apply --check
   git -C $MAIN_GB show g4-postpilot-prep:$PATCH200 | git -C $MAIN_GB apply --index
   git -C $MAIN_GB commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
+then the independent re-judge tools (tools/verify_g4.py, tools/g4_criteria_dump.py; no frozen path, no controller
+path; needed by the rejudge step; merge plan section 9.8):
+  git -C $MAIN_GB merge --no-ff g7-repro-guide
 and the pure tests of merge plan section 9.6 (freeze_groups.py list exit 0; test_freeze_groups.py; the D36 tests).
 Note: g4-launcher-fix carries D-3 option B (fault_smoke_d3/frozen_check.py). The D-3 option is decided at the d3 STOP;
 option A then reverts that commit on main and runs D-3 before g4-freeze-prep is merged.
@@ -207,6 +220,142 @@ if run_from report; then
   $P -B tools/post_pilot_check.py $PR2 --report "$REPORT"; echo "post_pilot_check exit $? (0 ready, 1 waiting, 2 look)"
 fi
 
+# ---- rejudge (A3b; independent second judge, read-only on the records) ---------------------------------------------
+# tools/verify_g4.py (g7-repro-guide) re-implements the G4 criteria from the pre-registration text and shares no judging
+# code with criteria.py; it installs a write guard over the repository and the results folder and checks that nothing
+# in the results folder changed. criteria.py's per-tour output comes from tools/g4_criteria_dump.py in its own process
+# (verify_g4.py never imports criteria.py). --skip-git-check: the PR2 records are not committed before the commit STOP
+# (the git check would fail on untracked inputs); the frozen-path list (smoke run) and absent git-ignored artifacts are
+# reported by verify_g4.py, not judged. Any disagreement, INVALID cause, missing input or tool error is a STOP.
+if run_from rejudge; then
+  echo "== [rejudge] A3b: independent re-judge of the PR2 records (tools/verify_g4.py) against criteria.py"
+  [ -f "$REPORT" ] || die "$REPORT is missing (report step)"
+  for t in tools/verify_g4.py tools/g4_criteria_dump.py tools/verify_g1.py; do
+    [ -f "$t" ] || die "$t absent: g7-repro-guide is not merged, so the independent re-judge cannot run. It belongs to
+merge1 (POST_PR2_MERGE_PLAN.md section 9.8): merge it (U approves) and run again with --from rejudge --name $NAME.
+Going on without it (--from p200) is the user's decision; the brief then says 'independent re-judge: not run'."
+  done
+  if [ -f "$REJ_JSON" ]; then
+    echo "$REJ_JSON exists: kept (never overwritten; a new re-judge needs a new --name)"
+  else
+    for f in "$REJ_DUMP" "$REJ_TXT"; do
+      [ -e "$f" ] && die "$f exists without $REJ_JSON (partial output of an interrupted rejudge): not overwritten;
+tell the user (a new --name repeats the walk from the report step)"
+    done
+    TMPD=$(mktemp -d) || fail "mktemp -d"
+    $P -B tools/g4_criteria_dump.py --results "$RESULTS" > "$TMPD/dump.json" 2> "$TMPD/dump.err"; RC_D=$?
+    echo "g4_criteria_dump.py exit $RC_D (criteria.py per tour, its own process)"
+    if [ "$RC_D" = 0 ]; then
+      $P -B tools/verify_g4.py --results "$RESULTS" --trials "$PR2/trials.json" --compare "$TMPD/dump.json" \
+        --skip-git-check --full > "$TMPD/verify.txt" 2>&1; RC_V=$?
+      echo "verify_g4.py exit $RC_V (0 agrees, run level OK; 1 an INVALID cause or a disagreement; 2 an input missing)"
+    else
+      RC_V=-1
+      { echo "verify_g4.py not run: g4_criteria_dump.py exit $RC_D"; cat "$TMPD/dump.err"; } > "$TMPD/verify.txt"
+    fi
+    $P -B - "$TMPD/verify.txt" "$RC_V" "$TMPD/dump.json" "$RC_D" "$REPORT" "$TMPD/rejudge.json" <<'PY' || fail "rejudge comparison failed"
+import json, re, sys
+vtxt, rc_v, dpath, rc_d, rpath, dst = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6]
+lines = open(vtxt, encoding="utf-8", errors="replace").read().splitlines()
+why = []                                   # first the causes that prevent a comparison (NOT_COMPARED), then disagreements
+try:
+    rows = [x for x in json.load(open(rpath, encoding="utf-8"))["a_verdict_criteria"]["per_trial"] if isinstance(x, dict)]
+    rep = {str(x["id"]).split("/")[-1]: x.get("pass_") for x in rows}
+except Exception as e:  # noqa: BLE001
+    rep = None
+    why.append(f"D36 report per_trial unreadable: {type(e).__name__}: {e}")
+dump = None
+if rc_d != 0:
+    why.append(f"g4_criteria_dump.py exit {rc_d}: criteria.py's per-tour output was not produced")
+else:
+    try:
+        dump = {t: v.get("pass") for t, v in json.load(open(dpath, encoding="utf-8")).items()}
+    except Exception as e:  # noqa: BLE001
+        why.append(f"g4_criteria_dump.py output unreadable: {type(e).__name__}: {e}")
+tids = sorted(set(rep or {}) | set(dump or {}))
+mine, cmp_line, n_ag, n_cmp, dis, inv, final = {}, None, None, None, [], [], None
+for ln in lines:                           # verify_g4.py main() line formats
+    m = re.match(r"^  (\S+): NO RECORD$", ln)
+    if m and m.group(1) in tids:
+        mine[m.group(1)] = None
+        continue
+    m = re.match(r"^  (\S+) +\S+ +\S+ +(PASS|FAIL)(;|$)", ln)
+    if m and m.group(1) in tids:
+        mine[m.group(1)] = m.group(2) == "PASS"
+        continue
+    m = re.match(r"^comparison with .*: (\d+) of (\d+) tours agree", ln)
+    if m:
+        cmp_line, n_ag, n_cmp = ln, int(m.group(1)), int(m.group(2))
+    elif ln.startswith("  DISAGREE "):
+        dis.append(ln.strip())
+    elif re.match(r"^\s*INVALID: ", ln):
+        inv.append(ln.strip())
+    elif ln.startswith("G4 re-judge: "):
+        final = ln
+report_only = [ln.strip() for ln in lines if ln.startswith(("mode: ", "kill-and-resume evidence: ", "artifacts: ", "  note: ",
+               "re-judged status: ", "frozen-path list: ", "git checks", "no-write check", "not re-implemented: "))]
+if not why:
+    if rc_v == 2:
+        why.append(f"verify_g4.py exit 2: an input is missing ({final})")
+    elif rc_v not in (0, 1):
+        why.append(f"verify_g4.py exit {rc_v} (an error: see the .txt file)")
+    elif cmp_line is None:
+        why.append("verify_g4.py printed no comparison line")
+not_compared = bool(why)
+per = {}
+for t in tids:
+    per[t] = {"verify_g4": mine.get(t, "NO LINE"), "criteria_py": (dump or {}).get(t), "d36_report": (rep or {}).get(t)}
+if not not_compared:
+    if rc_v == 1:
+        why.append(f"verify_g4.py exit 1: {final}")
+    why += [f"verify_g4.py run level: {x}" for x in inv]
+    why += [f"verify_g4.py vs criteria.py: {x}" for x in dis]
+    if n_ag != n_cmp or n_cmp != len(tids):
+        why.append(f"verify_g4.py vs criteria.py: {n_ag} of {n_cmp} tours agree; {len(tids)} tours in the report/dump")
+    for t, v in per.items():
+        if v["verify_g4"] == "NO LINE":
+            why.append(f"{t}: no per-tour line in verify_g4.py's output")
+        elif v["verify_g4"] != v["criteria_py"]:
+            why.append(f"{t}: verify_g4.py pass {v['verify_g4']}, criteria.py pass {v['criteria_py']}")
+        if v["criteria_py"] != v["d36_report"]:
+            why.append(f"{t}: criteria.py dump pass {v['criteria_py']}, D36 report pass_ {v['d36_report']}")
+status = "NOT_COMPARED" if not_compared else ("DISAGREE" if why else "AGREE")
+res = {"status": status, "why": why, "n_tours": len(tids), "per_tour": per, "verify_g4_exit": rc_v,
+       "criteria_dump_exit": rc_d, "comparison_line": cmp_line, "final_line": final, "report_only": report_only,
+       "rule": "AGREE iff verify_g4.py exits 0 (run level OK, every tour agrees with criteria.py on pass, reason, first "
+               "failing criterion and criterion-id set) and criteria.py's pass equals the D36 report's per-trial pass_ "
+               "for every tour; anything else stops the walk (never resolved by the script)",
+       "note": "records only, no simulation; --skip-git-check (PR2 records uncommitted until the commit STOP); the "
+               "frozen-path list and absent git-ignored artifacts are reported only (smoke run)"}
+with open(dst, "x", encoding="utf-8") as fh:
+    json.dump(res, fh, indent=1)
+PY
+    for f in "$REJ_DUMP:dump.json" "$REJ_TXT:verify.txt" "$REJ_JSON:rejudge.json"; do
+      cp "$TMPD/${f##*:}" "${f%%:*}" || fail "cannot write ${f%%:*}"
+    done
+    rm -rf "$TMPD"
+  fi
+  $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
+print('comparison:', d.get('comparison_line')); print('verify_g4.py:', d.get('final_line'))
+for x in d.get('report_only', []): print('  report only:', x)
+print('independent re-judge (A3b):', d['status'])" "$REJ_JSON" || fail "cannot read $REJ_JSON"
+  REJ_STATUS=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['status'])" "$REJ_JSON")
+  if [ "$REJ_STATUS" != AGREE ]; then
+    WHY=$($P -B -c "import json, sys; [print('  -', w) for w in json.load(open(sys.argv[1], encoding='utf-8'))['why']]" "$REJ_JSON")
+    stop rejudge "independent re-judge does not confirm criteria.py's result ($REJ_STATUS)" <<EOF
+tools/verify_g4.py (independent, records only, no judging code shared with criteria.py) and criteria.py
+(tools/g4_criteria_dump.py; the D36 report's per-trial pass_) disagree on the PR2 records, or could not be compared:
+$WHY
+Files: $REJ_TXT (verify_g4.py output, every failure), $REJ_DUMP (criteria.py per tour), $REJ_JSON.
+This script never resolves a disagreement: it does not say which judge is right and does not adjust the P-200 (1)
+reading. The user decides after a look at the disagreeing tours and criteria (template A3b), e.g. a fix in one of the
+tools and a re-report under a new --name, or going on to the P-200 (1) reading with the disagreement stated in the
+brief (B0) and in the PR2 DECISION_LOG row.
+EOF
+  fi
+  echo "independent re-judge agrees with criteria.py and the D36 report on every tour; run-level checks OK"
+fi
+
 # ---- p200 (A4) then STOP -------------------------------------------------------------------------------------------
 if run_from p200; then
   echo "== [p200] A4: P-200 (1) fields of $REPORT"
@@ -214,9 +363,9 @@ if run_from p200; then
   if [ -f "$CHECK" ]; then
     echo "$CHECK exists: kept (never overwritten)"
   else
-    $P -B - "$REPORT" "$CHECK" <<'PY' || fail "P-200 field reading failed"
-import json, sys
-src, dst = sys.argv[1], sys.argv[2]
+    $P -B - "$REPORT" "$CHECK" "$REJ_JSON" <<'PY' || fail "P-200 field reading failed"
+import json, os, sys
+src, dst, rej_path = sys.argv[1], sys.argv[2], sys.argv[3]
 r = json.load(open(src, encoding="utf-8"))
 errs = sorted(k for k, v in r.items() if isinstance(v, dict) and "error" in v)
 def get(f):
@@ -262,8 +411,11 @@ else:
 # rows 7-9 do not decide the outcome (P-200 (1)); an unreadable row 7 means the RCA-trigger finding is unknown
 # (freeze rehearsal 2026-12-19 W3): named here and in the STOP, the outcome is unchanged
 unknown = [k for k in ("7_n_rca_required",) if isinstance(f[k], str) and f[k].startswith("UNREADABLE")]
+# A3b: the independent re-judge's status is recorded beside the reading; it never changes the P-200 (1) reading
+rej = json.load(open(rej_path, encoding="utf-8"))["status"] if os.path.isfile(rej_path) else "NOT RUN"
 res = {"source_report": src, "rule": "P-200 (1): PASS iff rows 1-6 hold (template A4); row 7 is a finding, not a failure",
        "fields": f, "mechanical_outcome": out, "undecidable_why": why, "findings_unknown": unknown,
+       "independent_rejudge": rej, "independent_rejudge_file": rej_path if rej != "NOT RUN" else None,
        "status": "mechanical reading for the user's confirmation; not a decision"}
 with open(dst, "x", encoding="utf-8") as fh:
     json.dump(res, fh, indent=1)
@@ -271,7 +423,8 @@ PY
   fi
   $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
 for k, v in d['fields'].items(): print(f'  {k:24s} {v}')
-print('mechanical P-200 (1) reading:', d['mechanical_outcome'], d['undecidable_why'] or '')" "$CHECK" || fail "cannot print $CHECK"
+print('mechanical P-200 (1) reading:', d['mechanical_outcome'], d['undecidable_why'] or '')
+print('independent re-judge (A3b):', d.get('independent_rejudge', 'NOT RECORDED (check file older than A3b)'))" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
   UNKNOWN=$($P -B -c "import json, sys; print(' '.join(json.load(open(sys.argv[1], encoding='utf-8')).get('findings_unknown', [])))" "$CHECK")
   UNKNOWN_TEXT=
@@ -282,8 +435,11 @@ must see (P-187 N-R3-2 A) is unknown: re-report under a new --name with the robo
   esac
   [ -z "$OUTCOME" ] && OUTCOME=$MECH
   [ "$MECH" = UNDECIDABLE ] && OUTCOME=
+  REJ_STATUS=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8')).get('independent_rejudge', 'NOT RECORDED'))" "$CHECK")
   stop p200 "PR2 verdict per P-200 (1)" <<EOF
 Mechanical reading: $MECH (file $CHECK). The user confirms it (template A4 rows 1-8; B0 header).
+Independent re-judge (A3b, tools/verify_g4.py vs criteria.py): $REJ_STATUS (AGREE expected; DISAGREE or NOT RUN
+goes into the brief B0 row "independent re-judge agrees" and is the user's to weigh; it does not change this reading).
   PASS        rows 1-6 hold          -> continue with --outcome PASS (B1)
   FAIL        COMPLETE, a row 2-6 fails -> continue with --outcome FAIL (B2: RCA; no third round, P-199 (2))
   INCOMPLETE  run state not COMPLETE -> continue with --outcome INCOMPLETE (B3: resume or abandonment, P-188 O-2)
@@ -326,7 +482,10 @@ fi
 # ---- commit (STOP) -------------------------------------------------------------------------------------------------
 run_from commit && stop commit "commit the PR2 records/logs/report and approve the PR2 DECISION_LOG row (A7)" <<EOF
 PR2_RUNBOOK.md step 6: one commit, explicit git add list, logs force-added, "UNSCORED smoke", counts from A4.
-With the report files, add this walk's two outputs (they are the record of the A4 reading and of A5):
+With the report files, add this walk's outputs (the record of the A3b re-judge, the A4 reading and A5):
+  $REJ_DUMP
+  $REJ_TXT
+  $REJ_JSON
   $CHECK
   $MEMOUT
 The filled candidate ($FILLED.md / .json, A8) goes in a separate commit (PR2_RUNBOOK.md step 6).
@@ -362,7 +521,7 @@ Approve (U) and run in the main tree, one at a time, with the pure tests of merg
   git -C $MAIN_GB merge --no-ff g4-d45-inject
   git -C $MAIN_GB merge --no-ff g4-tour-gif
   git -C $MAIN_GB merge --no-ff g4-postpilot-prep
-  git -C $MAIN_GB merge --no-ff g7-repro-guide
+(g7-repro-guide (merged at merge1 for the rejudge step) is not repeated here.)
 Not now: g6-offline-tools and g5-perception-kickoff are merged only after the G4 freeze (P-201 (3)), each after
 asking its worker (they change the G4 freeze test grouping; merge plan 9.5 R2-2, R2-3).
 Only after the run state is COMPLETE or PR2 is abandoned (A4).

@@ -360,12 +360,13 @@ git merge --no-ff g4-pr2-report                # 2. PR2-aware D36 report; then t
 git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --check
 git show g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch | git apply --index
 git commit -m "P-200 (4): EXTRA_REST adds the PR2 report, PR2 progress and fill_rev3 tests"
-# --- D36 report pr2_pilot_final, P-200 (1) reading, PR2 closure; D-3 option decided (option A: revert bdb4ebc, D-3 now) ---
+git merge --no-ff g7-repro-guide               # 2b. (moved here from step 7, section 9.8) verify_g4.py for the rejudge step
+# --- D36 report pr2_pilot_final, independent re-judge (9.8), P-200 (1) reading, PR2 closure; D-3 option B (P-201 (1)) ---
 git merge --no-ff g4-freeze-prep               # 3. 7 G4 frozen files (scoring 3, runner docstring 1, compiler docstring 1, tests 2)
 git merge --no-ff g4-d45-inject                # 4. D45 wrapper and stage-0 launcher (not run until approved)
 git merge --no-ff g4-tour-gif                  # 5. D50 GIF recorder
 git merge --no-ff g4-postpilot-prep            # 6. readiness tools, post_pr2.sh, this plan (may also go before step 3)
-git merge --no-ff g7-repro-guide               # 7. G7 groundwork (no frozen path)
+# (step 7, g7-repro-guide, is now step 2b)
 # later, after the G4 freeze (R2-2, R2-3), each after asking its worker:  g6-offline-tools, g5-perception-kickoff
 ```
 
@@ -383,7 +384,8 @@ $P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/E9_scored
     experiments/E9_scored_g4/test_run_scored.py experiments/E9_scored_g4/test_seed_search.py
 $P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_g4_verdict.py tests/test_g4_scored_list.py tests/test_g4_criteria.py
 $P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE tests/test_d45_inject.py
-$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/G7_ablations/test_existing_evidence.py tools/test_make_release_archive.py
+$P -B -m pytest -p no:cacheprovider -o addopts="" -q -rsfE experiments/G7_ablations/test_existing_evidence.py tools/test_make_release_archive.py \
+    tests/test_verify_g3.py tests/test_verify_g4.py                                # after step 2b (9.8); REST group
 $P -B tools/sim_import_graph.py; echo "sim_import_graph exit $?"                  # 0
 git --no-optional-locks diff --name-only 2276c24 HEAD -- $($P -B -c "import ast
 for n in ast.parse(open('tools/post_pilot_check.py').read()).body:
@@ -407,3 +409,53 @@ git merge-tree --write-tree HEAD origin/g6-offline-tools; git merge-tree --write
 # frozen files: ast over experiments/**/run.py *FROZEN_PATHS, git diff --name-only 2276c24 HEAD, sim_import_graph.audit()
 rm -rf $S/mr                                                    # deleted after the rehearsal
 ```
+
+### 9.8 Independent re-judge in the post-PR2 flow: `g7-repro-guide` moves into merge 1 (2026-12-19, late)
+
+`PROPOSAL` (the user approves the merge set; P-201 (3) and P-202 (1) approve merging the G4/G7 branches in the
+P-201 (3) order). `tools/post_pr2.sh` has a new step **`rejudge` (template A3b)** between the D36 report and the P-200
+(1) reading. It needs `tools/verify_g4.py`, `tools/g4_criteria_dump.py` and `tools/verify_g1.py`, which exist only on
+`g7-repro-guide` (head `58a70de`). So `g7-repro-guide` is merged in **merge 1**, right after the `EXTRA_REST` commit
+(step 2b in 9.6), instead of last in merge 2.
+
+What the step does (`FACT`, `tools/post_pr2.sh`): `g4_criteria_dump.py --results <PR2 results>` (criteria.py per tour,
+its own process; stdout to a temporary file outside the repository), then `verify_g4.py --results <PR2 results>
+--trials pilot_r2/trials.json --compare <dump> --skip-git-check --full` (write guard over the repository and the
+results folder; no-write check of the results folder; no import from `experiments/E9_scored_g4`). It compares per
+tour (a) verify_g4 with criteria.py on pass, reason, first failing criterion and the criterion-id set (verify_g4's own
+comparison) and (b) criteria.py's pass with the D36 report's `a_verdict_criteria.per_trial[*].pass_` (the P-200 (1)
+input). It writes three new files beside the report (`<name>_criteria_dump.json`, `<name>_rejudge.txt`,
+`<name>_rejudge.json`, never overwritten; a partial set is refused) and **STOPs** (exit 10) on any disagreement, an
+INVALID cause found by verify_g4, a missing input or a tool error. It never resolves a disagreement and never changes
+the P-200 (1) reading; its status (AGREE / DISAGREE / NOT_COMPARED / NOT RUN) is recorded in `<name>_p200_check.json`
+as `independent_rejudge` and printed in the p200 STOP. Without `tools/verify_g4.py` it refuses (exit 2) with a message
+naming `g7-repro-guide`, this section, and `--from p200` as the user's alternative ("independent re-judge: not run").
+`--skip-git-check` because the PR2 records are uncommitted until the commit STOP (the git check would fail on them).
+
+Checks for the move (`FACT`, 2026-12-19, throwaway clone of this repository, push disabled, deleted afterwards;
+`main` `085334c` + `g4-launcher-fix` `f8510f7` + `g4-pr2-report` `3399496` + the `EXTRA_REST` patch +
+`g7-repro-guide` `58a70de`, then `g4-freeze-prep` `0f0258a`, `g4-d45-inject`, `g4-tour-gif`, `g4-postpilot-prep`
+`797337d` with this change's two files copied in):
+- every merge clean (two README auto-merges at `g4-freeze-prep`, as before);
+- `g7-repro-guide` changes no path in `run.py` `FROZEN_PATHS` and no controller path (its diff: `docs/`, `tools/`,
+  `experiments/G7_ablations/`, two new `tests/test_verify_g*.py`), so merging it before the report cannot affect a
+  manual PR2 resume (unlike `g4-freeze-prep`);
+- `freeze_groups.py list` exit 0, groups G1 1 / G2 1 / G3 6 / REST 39, no unknown environment read, no partition
+  problem; `tests/test_freeze_groups.py` 9 passed (exit 0);
+- **correction to R2-4:** `g7-repro-guide` now also adds `tests/test_verify_g3.py` and `tests/test_verify_g4.py`,
+  and both **join the G4 freeze REST group** (R2-4 predates them). They are pure Python (records only, no MuJoCo) and
+  passed on the merged tree: 82 passed, no skip (exit 0). `test_verify_g4.py` skips its D10 tests if the D10 records
+  are absent; they are committed, so no skip in the main tree;
+- `tools/test_post_pr2.py` 61 passed (exit 0), including `test_rejudge_with_the_real_tools_on_the_d10_records`: the
+  real `verify_g4.py` and `g4_criteria_dump.py` on a synthetic repository holding the committed D10 records as the
+  "PR2" folder and the committed `d10_pilot_final.json` as the report: status AGREE, 6 tours, 2 pass (s28145,
+  s28146), verify_g4 exit 0, and the two report-only lines (frozen paths 52 vs 82; absent git-ignored artifacts) kept
+  in `report_only`. On this branch alone that test skips (60 passed, 1 skipped).
+
+`INFERENCE`: for the PR2 records the two judges should agree, because criteria.py is byte-identical at `2276c24`,
+`main` and `g4-freeze-prep` apart from comments (`git diff` 2276c24..main empty; main..g4-freeze-prep comment lines
+only) and verify_g4 agreed 6/6 on D10 and on the 14 committed fault-development records (REPRODUCE.md 6.4). Its
+limits (no P4 per-sample carry-loss decision, no I1 witness decision, reported-only carry values) are printed in
+`<name>_rejudge.txt`; a P4 or I1 fire in PR2 would be judged by criteria.py alone on those points.
+If the reason mapping of `docs/G4_REASON_MAPPING_PROPOSAL.md` is applied to criteria.py at the freeze, verify_g4's
+reason rule must change with it (that document's companion diff), or the comparison reports a reason disagreement.
