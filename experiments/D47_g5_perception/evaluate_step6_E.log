@@ -1,0 +1,93 @@
+tuned_step2 step4  rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.746
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 step4  rig3+low  id  9/10 unk  1 cw 0 fw  0 cov 0.832
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 step4  all6      id  9/10 unk  1 cw 0 fw  0 cov 0.856
+       s4_pose_jitter KNOWN completed_by_legality (7 unknown) fw 0 [] {'wristA': 'alignment_at_bound'}
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound', 'wristA': 'alignment_at_bound', 'wristB': 'alignment_at_bound'}
+tuned_step2 occ    rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.763
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 occ    rig3+low  id  9/10 unk  1 cw 0 fw  0 cov 0.846
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 occ    all6      id  9/10 unk  1 cw 0 fw  0 cov 0.870
+       s4_pose_jitter KNOWN completed_by_legality (7 unknown) fw 0 [] {'wristA': 'alignment_at_bound'}
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound', 'wristA': 'alignment_at_bound', 'wristB': 'alignment_at_bound'}
+tuned_step2 alias  rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.746
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 alias  rig3+low  id  9/10 unk  1 cw 0 fw  0 cov 0.832
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 alias  all6      id  9/10 unk  1 cw 0 fw  0 cov 0.856
+       s4_pose_jitter KNOWN completed_by_legality (7 unknown) fw 0 [] {'wristA': 'alignment_at_bound'}
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound', 'wristA': 'alignment_at_bound', 'wristB': 'alignment_at_bound'}
+tuned_step2 sat    rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.730
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 sat    rig3+low  id  7/10 unk  3 cw 0 fw  0 cov 0.815
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 sat    all6      id  8/10 unk  2 cw 0 fw  0 cov 0.843
+       s4_pose_jitter UNKNOWN too_many_unknown (10) fw 0 [] {'wristA': 'alignment_at_bound'}
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound', 'wristA': 'alignment_at_bound', 'wristB': 'alignment_at_bound'}
+tuned_step2 step6  rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.746
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 step6  rig3+low  id  7/10 unk  3 cw 0 fw  0 cov 0.830
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound'}
+tuned_step2 step6  all6      id  8/10 unk  2 cw 0 fw  0 cov 0.857
+       s4_pose_jitter UNKNOWN too_many_unknown (10) fw 0 [] {'wristA': 'alignment_at_bound'}
+       s8_all_plus_cam_jitter UNKNOWN too_many_unknown (14) fw 0 [] {'rig_az240_el-60': 'alignment_at_bound', 'wristA': 'alignment_at_bound', 'wristB': 'alignment_at_bound'}
+step5_A    step4  rig3      id  0/10 unk 10 cw 0 fw  1 cov 0.698
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (35) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 17.2)] {}
+step5_A    step4  rig3+low  id  5/10 unk  5 cw 0 fw  2 cov 0.783
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (26) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A8_pose_jitter UNKNOWN colour_count_exceeded fw 1 [(21, 'U', 'R', 69.5)] {}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 17.2)] {}
+step5_A    occ    rig3      id  0/10 unk 10 cw 0 fw  1 cov 0.713
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (35) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 14.3)] {}
+step5_A    occ    rig3+low  id  6/10 unk  4 cw 0 fw  1 cov 0.793
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (27) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 14.3)] {}
+step5_A    alias  rig3      id  0/10 unk 10 cw 0 fw  1 cov 0.698
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (35) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 17.2)] {}
+step5_A    alias  rig3+low  id  5/10 unk  5 cw 0 fw  2 cov 0.783
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (21) fw 0 [] {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (26) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A8_pose_jitter UNKNOWN colour_count_exceeded fw 1 [(21, 'U', 'R', 69.5)] {}
+       A9_light_shade UNKNOWN colour_count_exceeded fw 1 [(24, 'D', 'L', 17.2)] {}
+step5_A    sat    rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.683
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (24) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (35) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+step5_A    sat    rig3+low  id  6/10 unk  4 cw 0 fw  1 cov 0.768
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (24) fw 0 [] {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (26) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+       A8_pose_jitter UNKNOWN colour_count_exceeded fw 1 [(21, 'U', 'R', 69.5)] {}
+step5_A    step6  rig3      id  0/10 unk 10 cw 0 fw  0 cov 0.698
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (24) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (35) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+step5_A    step6  rig3+low  id  7/10 unk  3 cw 0 fw  0 cov 0.778
+       A5_all_plus_cam_jitter UNKNOWN too_many_unknown (24) fw 0 [] {'rig_az270_el15': 'alignment_at_bound', 'low_az30_el15': 'alignment_at_bound'}
+       A6_all_plus_cam_jitter UNKNOWN too_many_unknown (27) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound', 'rig_az240_el-60': 'alignment_at_bound'}
+step5_B    step4  rig3+low  id  0/6 unk  5 cw 0 fw  0 cov 0.691
+       B5_+z_20.0deg UNKNOWN too_many_unknown (23) fw 0 [] {'rig_az240_el-60': 'poor_alignment'}
+step5_B    step6  rig3+low  id  0/6 unk  5 cw 0 fw  0 cov 0.688
+       B5_+z_20.0deg UNKNOWN too_many_unknown (25) fw 0 [] {'rig_az240_el-60': 'poor_alignment'}
+step5_C    step4  rig3+low  id  0/2 unk  2 cw 0 fw  4 cov 0.732
+       C0_rig_az60_el-30_1.0deg UNKNOWN too_many_unknown (13) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound'}
+       C1_rig_az60_el-30_2.0deg UNKNOWN colour_count_exceeded fw 4 [(34, 'D', 'R', 15.6), (35, 'R', 'F', 32.9), (47, 'U', 'R', 23.4), (52, 'L', 'D', 63.4)] {}
+step5_C    occ    rig3+low  id  0/2 unk  2 cw 0 fw  4 cov 0.685
+       C0_rig_az60_el-30_1.0deg UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound'}
+       C1_rig_az60_el-30_2.0deg UNKNOWN colour_count_exceeded fw 4 [(34, 'D', 'R', 15.5), (35, 'R', 'F', 33.0), (47, 'U', 'R', 30.4), (52, 'L', 'D', 65.3)] {}
+step5_C    alias  rig3+low  id  0/2 unk  2 cw 0 fw  0 cov 0.704
+       C0_rig_az60_el-30_1.0deg UNKNOWN too_many_unknown (13) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound'}
+       C1_rig_az60_el-30_2.0deg UNKNOWN too_many_unknown (13) fw 0 [] {'rig_az60_el-30': 'alignment_alias'}
+step5_C    sat    rig3+low  id  0/2 unk  2 cw 0 fw  4 cov 0.685
+       C0_rig_az60_el-30_1.0deg UNKNOWN too_many_unknown (16) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound'}
+       C1_rig_az60_el-30_2.0deg UNKNOWN colour_count_exceeded fw 4 [(34, 'D', 'R', 15.6), (35, 'R', 'F', 32.9), (47, 'U', 'R', 23.4), (52, 'L', 'D', 68.0)] {}
+step5_C    step6  rig3+low  id  0/2 unk  2 cw 0 fw  0 cov 0.630
+       C0_rig_az60_el-30_1.0deg UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az60_el-30': 'alignment_at_bound'}
+       C1_rig_az60_el-30_2.0deg UNKNOWN too_many_unknown (18) fw 0 [] {'rig_az60_el-30': 'alignment_alias'}

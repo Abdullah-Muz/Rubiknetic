@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import colour as C
+from . import occlusion as OC
 from .camera import Camera
 from .cube_model import CubeDesign, place
 from .facelets import CENTRE_INDICES, SLOTS, UNKNOWN, legal_completions, validate
@@ -66,6 +67,38 @@ class EstimatorConfig:
     align_min_stickers: int = 6     # fewer front-facing in-frame stickers -> no alignment (shift 0), no fault
     drop_faulty_cameras: bool = True  # a faulted camera contributes no samples
     completion: str = "cubie"       # "cubie": exact cubie-level enumeration (2026-12-19); "permutation": D47 step 3
+    # ---- D47 step 6 (2026-12-19) ----
+    # robot occlusion mask (``occlusion``): sample / ring points inside the grown image footprint of a nearer robot
+    # part (from the robot's own FK) are dropped; a sticker with too few uncovered points is not read ("robot"); only
+    # active when ``estimate`` receives robot parts. ``occlusion_in_alignment`` also leaves such stickers out of the
+    # alignment score (off: on the D47 development images it left too few stickers for rig_az270 and the low camera,
+    # whose alignments then went to the search bound).
+    occlusion_margin_px: float = 2.0
+    occlusion_max_frac: float = 0.7    # more of the sticker's sample points covered -> not read (D47 dev: 0.3 lost
+                                       # ~7 correctly read, partly covered stickers per state; 0.7 about 2)
+    occlusion_min_ring: int = 3        # fewer uncovered border-ring points -> not read
+    occlusion_in_alignment: bool = False
+    # alignment alias check: the shift score is also computed over +-(align_px + one projected sticker pitch + 2 px)
+    # (at most align_alias_max_px). The camera is faulted ("alignment_alias") when the best score OUTSIDE +-align_px
+    # is not at least ``align_alias_gap`` x (best inside - median) below the best score inside, i.e. gap =
+    # (best_in - best_out) / (best_in - median) < align_alias_gap: the in-range plateau may be an alias of a grid
+    # shifted by about one sticker pitch (D47 step 5: a 2 deg bump).
+    align_alias_check: bool = False
+    align_alias_gap: float = 0.0
+    align_alias_max_px: int = 32
+    # saturated orange/yellow rule: a sample whose brightest channel (patch median) is >= sat_level is clipped, so
+    # its own colour does not bound the light gain from above, and at a high enough gain orange clips to yellow.
+    # For such a sample each class of a ``sat_pairs`` pair gets its best log-likelihood over every gain its face-plane
+    # group cannot rule out (group robust cost within ``sat_gain_tol`` of the best; if that range reaches the top of
+    # the per-face gain band, every model gain above the band is added, since the band is a fitting guard, not
+    # physics). Orange and yellow then separate only if the plausible gains keep them apart; otherwise the facelet
+    # margin collapses and it is unread ("saturated_pair") unless unsaturated samples or legality completion resolve
+    # it. Evidence against every other colour is unchanged. 1.01 = off.
+    sat_level: float = 1.01
+    sat_gain_tol: float = 2.0
+    sat_profile: str = "band"       # "band" (as described) or "full": plausible gains = every model gain whose group
+                                    # cost is within sat_gain_tol of the group's best over all model gains
+    sat_pairs: tuple = (("L", "D"),)
 
 
 @dataclass
@@ -74,7 +107,8 @@ class Estimate:
     posterior: np.ndarray                     # (54, K)
     margin: np.ndarray                        # (54,) log-likelihood margin (0 if unseen)
     n_samples: np.ndarray                     # (54,) accepted samples per facelet
-    reason: list[str]                         # per facelet: "ok", "unseen", "other", "low_margin"
+    reason: list[str]                         # per facelet: "ok", "unseen", "other", "low_margin", "robot_occluded",
+                                              # "saturated_pair" (step 6)
     label: str                                # KNOWN / UNKNOWN
     state: str | None                         # 54-letter facelet string when KNOWN
     state_reason: str
@@ -97,8 +131,12 @@ class Estimate:
                 "pose_refinement": self.pose_refinement}
 
 
-def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a1, a2, cfg: EstimatorConfig):
-    """Per facelet (54): accepted flag, patch median RGB, view cosine, and a gate code."""
+def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a1, a2, cfg: EstimatorConfig,
+                   robot_parts=None):
+    """Per facelet (54): accepted flag, patch median RGB, view cosine, and a gate code. With ``robot_parts`` the
+    sample and ring points covered by a nearer robot part are dropped; a facelet with more than
+    ``occlusion_max_frac`` of its sample points or fewer than ``occlusion_min_ring`` ring points left gets the code
+    "robot" (not read); otherwise it is read from its uncovered points only."""
     h = (design.pitch - design.gap) / 2
     s = design.sticker_half
     v = cam.pos[None] - cen
@@ -115,6 +153,17 @@ def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a
     uv, z = cam.project(pts)
     uvr, zr = cam.project(ring)
     uvc, _ = cam.project(corners)
+    vis_p = np.ones(pts.shape[:2], bool)
+    vis_r = np.ones(ring.shape[:2], bool)
+    if robot_parts is not None:
+        front = cosv >= cfg.cos_min
+        if front.any():
+            fi = np.nonzero(front)[0]
+            occ = OC.occluded(cam, robot_parts, np.concatenate([pts[fi], ring[fi]], 1),
+                              np.concatenate([z[fi], zr[fi]], 1), cfg.occlusion_margin_px)
+            vis_p[fi] = ~occ[:, :pts.shape[1]]
+            vis_r[fi] = ~occ[:, pts.shape[1]:]
+    rob = ((1 - vis_p.mean(1)) > cfg.occlusion_max_frac) | (vis_r.sum(1) < cfg.occlusion_min_ring)
     x, y = uvc[..., 0], uvc[..., 1]
     area = 0.5 * np.abs((x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y).sum(1))
     H, W = img.shape[:2]
@@ -137,8 +186,11 @@ def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a
         if area[i] < cfg.min_area_px:
             code.append("small")
             continue
-        patch = img[v_.astype(int), u_.astype(int)].astype(float) / 255.0
-        ringv = img[vr.astype(int), ur.astype(int)].astype(float) / 255.0
+        if rob[i]:
+            code.append("robot")
+            continue
+        patch = img[v_[vis_p[i]].astype(int), u_[vis_p[i]].astype(int)].astype(float) / 255.0
+        ringv = img[vr[vis_r[i]].astype(int), ur[vis_r[i]].astype(int)].astype(float) / 255.0
         med = np.median(patch, 0)
         I = med.mean()
         if I < cfg.min_intensity:
@@ -277,14 +329,33 @@ def shift_scores(img: np.ndarray, uv: np.ndarray, r: int) -> np.ndarray | None:
     return sc
 
 
-def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig) -> tuple[list[Camera], list[dict]]:
+def _projected_pitch(uv_centres: np.ndarray, groups: np.ndarray) -> float:
+    """Image sticker pitch (pixels): per face plane the median distance from each projected sticker centre to its
+    nearest neighbour on the same face; the largest over faces (a grazing face has a small pitch, the face seen
+    head-on sets the alias distance)."""
+    best = 0.0
+    for gname in np.unique(groups):
+        c = uv_centres[groups == gname]
+        if len(c) < 2:
+            continue
+        d = np.linalg.norm(c[:, None] - c[None], axis=-1)
+        d[np.arange(len(d)), np.arange(len(d))] = np.inf
+        best = max(best, float(np.median(d.min(1))))
+    return best
+
+
+def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
+                  robot_parts=None) -> tuple[list[Camera], list[dict]]:
     """Per-camera image-shift alignment of the projected sticker grid (RGB only; the assumed pose is not changed).
 
     The shift is the centroid of the plateau of ``shift_scores`` (the score is flat while the sample points stay
     inside the stickers and the ring stays on the border, so the plateau centre, not its first maximum, is taken).
     Returns cameras with the principal point moved by the shift, and per-camera info. A camera whose plateau touches
     the search bound, or whose best score is below ``align_min_score``, is marked with a fault code (its shift is then
-    not trusted: bumped camera, large pose error or slip, or no cube in view)."""
+    not trusted: bumped camera, large pose error or slip, or no cube in view). With ``align_alias_gap`` > 0 a camera
+    whose best score outside the search range (up to about one sticker pitch beyond it) comes close to the in-range
+    best is marked "alignment_alias" (the periodic sticker grid can align one pitch off). With ``robot_parts`` and
+    ``occlusion_in_alignment``, stickers covered by the robot (at zero shift) are left out of the score."""
     cen, nor, a1, a2 = place(design, R, t)
     P = _grid_points(design, cen, a1, a2)
     r = cfg.align_px
@@ -294,11 +365,16 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig) 
         front = (nor * v).sum(1) / np.linalg.norm(v, axis=1) >= cfg.cos_min
         uv, z = cam.project(P[front])
         ok = np.all(z > 0, 1)
+        n_rob = 0
+        if robot_parts is not None and cfg.occlusion_in_alignment and ok.any():
+            occ = OC.occluded(cam, robot_parts, P[front], z, cfg.occlusion_margin_px).any(1)
+            n_rob = int((occ & ok).sum())
+            ok &= ~occ
         sc = shift_scores(img, uv[ok], r) if ok.sum() >= cfg.align_min_stickers else None
         if sc is None:
             out_cams.append(cam)
             infos.append({"camera": cam.name, "shift_px": [0.0, 0.0], "n_stickers": int(ok.sum()), "fault": None,
-                          "note": "too few stickers in view; not aligned"})
+                          "n_robot_excluded": n_rob, "note": "too few stickers in view; not aligned"})
             continue
         best = float(sc.max())
         med = float(np.median(sc))
@@ -309,12 +385,33 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig) 
         du = float((b_idx - r) @ w / w.sum())
         at_bound = bool(a_idx.min() == 0 or b_idx.min() == 0 or a_idx.max() == 2 * r or b_idx.max() == 2 * r)
         fault = "alignment_at_bound" if at_bound else ("poor_alignment" if best < cfg.align_min_score else None)
+        info = {"camera": cam.name, "shift_px": [round(du, 2), round(dv, 2)], "score0": round(float(sc[r, r]), 4),
+                "score_best": round(best, 4), "score_median": round(med, 4), "plateau_px": int(plateau.sum()),
+                "n_stickers": int(ok.sum()), "n_robot_excluded": n_rob, "fault": fault}
+        if cfg.align_alias_check:
+            fr_faces = np.array([SLOTS[i][0] for i in np.nonzero(front)[0]])
+            pitch = _projected_pitch(uv[ok][:, 0], fr_faces[ok])
+            R_ext = int(min(cfg.align_alias_max_px, r + np.ceil(pitch) + 2))
+            ext = shift_scores(img, uv[ok], R_ext)
+            if ext is None:
+                info["alias"] = {"note": "extended search not possible (grid near the image border)"}
+                if fault is None:
+                    fault = info["fault"] = "alignment_alias_unchecked"
+            else:
+                inner = np.zeros_like(ext, bool)
+                inner[R_ext - r:R_ext + r + 1, R_ext - r:R_ext + r + 1] = True
+                b_in, b_out, m_ext = float(ext[inner].max()), float(ext[~inner].max()), float(np.median(ext))
+                gap = (b_in - b_out) / max(b_in - m_ext, 1e-9)
+                ao, bo = np.unravel_index(np.argmax(np.where(inner, -np.inf, ext)), ext.shape)
+                info["alias"] = {"pitch_px": round(pitch, 2), "R_ext": R_ext, "best_in": round(b_in, 4),
+                                 "best_out": round(b_out, 4), "best_out_at": [int(bo - R_ext), int(ao - R_ext)],
+                                 "gap": round(gap, 3)}
+                if gap < cfg.align_alias_gap and fault is None:
+                    fault = info["fault"] = "alignment_alias"
         c2 = Camera(cam.name, cam.pos, cam.right, cam.up, cam.forward, cam.f, cam.cx + du, cam.cy + dv, cam.width,
                     cam.height)
         out_cams.append(c2 if fault is None else cam)
-        infos.append({"camera": cam.name, "shift_px": [round(du, 2), round(dv, 2)], "score0": round(float(sc[r, r]), 4),
-                      "score_best": round(best, 4), "score_median": round(med, 4),
-                      "plateau_px": int(plateau.sum()), "n_stickers": int(ok.sum()), "fault": fault})
+        infos.append(info)
     return out_cams, infos
 
 
@@ -326,7 +423,9 @@ def _image_fault(img: np.ndarray) -> str | None:
 
 
 def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R: np.ndarray, t: np.ndarray,
-             model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig()) -> Estimate:
+             model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig(), robot_parts=None) -> Estimate:
+    """``robot_parts``: optional list of (n, 3) world-frame point sets of the robot's own geometry from forward
+    kinematics of its joint encoders (``occlusion``); never cube state. None = no occlusion mask."""
     pose_info = None
     if cfg.refine_pose:
         R, t, pose_info = refine_pose(images, cams, design, R, t, cfg)
@@ -338,13 +437,13 @@ def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R
     align_info = None
     cams = list(cams)
     if cfg.align_px > 0:
-        cams, align_info = align_cameras(images, cams, design, R, t, cfg)
+        cams, align_info = align_cameras(images, cams, design, R, t, cfg, robot_parts)
         for a in align_info:
             if a["fault"] and a["camera"] not in faults:
                 faults[a["camera"]] = a["fault"]
     use = [i for i, c in enumerate(cams) if not (cfg.drop_faulty_cameras and c.name in faults)]
     est = _estimate_at([images[i] for i in use], [cams[i] for i in use], design, R, t, model, cfg,
-                       n_cams_total=len(cams))
+                       n_cams_total=len(cams), robot_parts=robot_parts)
     est.pose_refinement = pose_info
     est.camera_faults = faults
     if align_info is not None:
@@ -358,17 +457,22 @@ def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R
 
 
 def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, cfg: EstimatorConfig,
-                 n_cams_total: int | None = None) -> Estimate:
+                 n_cams_total: int | None = None, robot_parts=None) -> Estimate:
     K = len(model.names)
     white = model.names.index("U") if "U" in model.names else int(np.argmax(model.albedo.sum(1)))
     cen, nor, a1, a2 = place(design, R, t)
     ll_sum = np.zeros((54, K))
     n_acc = np.zeros(54, int)
     n_other = np.zeros(54, int)
+    n_sat = np.zeros(54, int)
+    n_robot = np.zeros(54, int)
+    pairs = [(model.names.index(a), model.names.index(b)) for a, b in cfg.sat_pairs
+             if a in model.names and b in model.names]
     per_cam = []
     for img, cam in zip(images, cams):
-        acc, rgb, cosv, code = _sample_camera(img, cam, design, cen, nor, a1, a2, cfg)
+        acc, rgb, cosv, code = _sample_camera(img, cam, design, cen, nor, a1, a2, cfg, robot_parts)
         idx = np.nonzero(acc)[0]
+        n_robot += np.array([c == "robot" for c in code], int)
         info = {"camera": cam.name, "accepted": int(acc.sum()), "gates": dict(Counter(code))}
         if len(idx) == 0:
             per_cam.append(info)
@@ -386,12 +490,38 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
                 g, c = C.fit_gain(model, x[m], tint, band)
                 cost[m] = c
                 gains[str(f)] = g
+            face_band = band
             labels = cost.argmin(1)
             tint_new = C.estimate_tint(model, x, white, labels, tint)
             if np.allclose(tint_new, tint, atol=1e-3):
                 break
             tint = tint_new
         ll = C.log_likelihoods(model, cost)
+        sat = x.max(1) >= cfg.sat_level
+        if sat.any() and pairs:
+            sat_gains = {}
+            for f in np.unique(faces[sat]):
+                m = faces == f
+                if cfg.sat_profile == "full":            # every model gain, judged by the group's own cost
+                    gb = np.array(model.gains, float)
+                    tot, _ = C.gain_profile(model, x[m], tint, gb)
+                    plaus = gb[tot <= tot.min() + cfg.sat_gain_tol]
+                else:                                    # "band": the per-face band, extended above if reached
+                    gb = np.array(face_band if face_band else model.gains, float)
+                    tot, _ = C.gain_profile(model, x[m], tint, gb)
+                    plaus = gb[tot <= tot.min() + cfg.sat_gain_tol]
+                    if plaus.max() >= gb.max():        # band-limited or flat at the top: the gain may be higher
+                        plaus = np.concatenate([plaus, [g for g in model.gains if g > gb.max()]])
+                sat_gains[str(f)] = [round(float(plaus.min()), 3), round(float(plaus.max()), 3)]
+                ms = m & sat
+                _, cs = C.gain_profile(model, x[ms], tint, plaus)
+                best_ll = (-0.5 * cs).max(0)             # (n_sat, K): each class at its most favourable gain
+                for ka, kb in pairs:
+                    for k in (ka, kb):
+                        ll[ms, k] = np.maximum(ll[ms, k], best_ll[:, k])
+            info_sat = sat_gains
+        else:
+            info_sat = {}
         w = np.clip(cosv[idx] / 0.5, 0.3, 1.0)
         is_other = ll.argmax(1) == K
         # dim achromatic samples (a shadowed grey robot part reads like a dim white sticker): "other"
@@ -410,7 +540,9 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
                 continue
             ll_sum[i] += w[j] * ll[j, :K]
             n_acc[i] += 1
-        info.update({"tint": [round(float(v), 3) for v in tint], "gains": gains, "other": int(is_other.sum())})
+            n_sat[i] += int(sat[j])
+        info.update({"tint": [round(float(v), 3) for v in tint], "gains": gains, "other": int(is_other.sum()),
+                     "saturated": int(sat.sum()), "saturated_gain_range": info_sat})
         per_cam.append(info)
 
     post = np.exp(ll_sum - ll_sum.max(1, keepdims=True))
@@ -418,14 +550,17 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
     srt = np.sort(ll_sum, 1)
     margin = np.where(n_acc > 0, srt[:, -1] - srt[:, -2], 0.0)
     best = ll_sum.argmax(1)
+    second = np.argsort(ll_sum, 1)[:, -2]
+    pair_sets = [{a, b} for a, b in pairs]
     fac, reason = [], []
     for i in range(54):
         if n_acc[i] == 0:
             fac.append(UNKNOWN)
-            reason.append("other" if n_other[i] else "unseen")
+            reason.append("other" if n_other[i] else ("robot_occluded" if n_robot[i] else "unseen"))
         elif margin[i] < cfg.tau_facelet:
             fac.append(UNKNOWN)
-            reason.append("low_margin")
+            reason.append("saturated_pair" if n_sat[i] and {int(best[i]), int(second[i])} in pair_sets
+                          else "low_margin")
         else:
             fac.append(model.names[best[i]])
             reason.append("ok")

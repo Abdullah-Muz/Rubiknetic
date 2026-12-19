@@ -58,6 +58,13 @@ def fit_gain(model: ColourModel, x: np.ndarray, tint: np.ndarray, gains=None) ->
     return best[1], best[2]
 
 
+def gain_profile(model: ColourModel, x: np.ndarray, tint: np.ndarray, gains) -> tuple[np.ndarray, np.ndarray]:
+    """For every gain in ``gains``: the group's summed robust best-class cost (G,) and the per-sample class costs
+    (G, N, K). Used to find the range of gains a face-plane group cannot rule out (D47 step 6 saturation rule)."""
+    cs = np.stack([costs(model, x, g, tint) for g in gains])
+    return np.minimum(cs.min(2), model.other_cost).sum(1), cs
+
+
 def log_likelihoods(model: ColourModel, c: np.ndarray) -> np.ndarray:
     """(N, K+1) log-likelihoods: K colour classes then "other"."""
     ll = -0.5 * c
