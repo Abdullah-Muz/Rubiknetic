@@ -27,8 +27,10 @@ What it does, given a finished G6 run folder ``OUT`` and its registered trials d
          and -0.0 are distinguished);
        * per array file (trace, signals): file SHA-256 equal AND decoded content equal (names, dtype, shape, raw
          bytes). Both are required: content equality explains a byte difference, it does not excuse it;
-       * a selected trial without an original record (a NO_RECORD / never-started trial) cannot be reproduced:
-         NOT_REPRODUCED (``MISSING_ORIGINAL_RULE``, strict default under G-24).
+       * a selected trial without an original record (a NO_RECORD / never-started trial), or without a re-run record
+         once the re-run has ended, cannot be reproduced: NOT_REPRODUCED, listed in ``no_record_cases`` apart from the
+         genuine mismatches (``MISSING_ORIGINAL_RULE``; review IR-10: ``NO_RECORD_RERUN_RULE`` makes such a case
+         RERUN_REQUIRED in the combined verdict, never INVALID, and says so).
      Status: NOT_REPRODUCED if any mismatch; otherwise INCOMPLETE if the re-run folder lacks a record; otherwise
      REPRODUCED. ``g6_combined.combined_verdict(..., rerun_out=DIR)`` turns NOT_REPRODUCED into RERUN_REQUIRED (a
      primary INVALID stands) and clears the R10 item from ``unresolved`` only on REPRODUCED.
@@ -85,6 +87,17 @@ MISSING_ORIGINAL_RULE = "not_reproduced"   # a selected trial without an origina
 RERUN_MISMATCH_RULES = ("rerun_required", "invalid_run")
 RERUN_MISMATCH_RULE = "rerun_required"
 TOLERANCES: dict = {}               # none: every compared field and array bitwise (see the module docstring)
+# Review IR-10: a selected trial that leaves no record (none in the original run: a NO_RECORD / never-started trial,
+# i.e. a failed solve; or none in a re-run that has ended) cannot be compared. Strict option, stated in the verdict:
+# such a case is "not reproduced (no record)" and makes the combined verdict RERUN_REQUIRED -- never INVALID, not even
+# under RERUN_MISMATCH_RULE = "invalid_run" -- so the run's status never swings between INVALID and REPORTED on
+# whether a selected trial happened to fail without a record. (G-24 (iv) open; the reviewer's alternative, the
+# next trial in the stage's SHA-256 ranking, is an option in the brief and not implemented.)
+NO_RECORD_RERUN_RULES = ("rerun_required",)
+NO_RECORD_RERUN_RULE = "rerun_required"
+# a harness-exception record's traceback carries file paths and line numbers of the host checkout; it is compared on
+# its last line (exception type and message); every other field stays bitwise (review IR-10, G-24 (iv))
+HARNESS_EXCEPTION_COMPARED = "last_line"
 # record fields that differ between two executions by construction and enter no criterion (G4 criteria / g6_verdict
 # read none of them): host load and memory at the start, peak RSS, wall time, memory wait, load-error retries (before
 # the first control step), and the start bookkeeping (start number, HEAD at that start). manifest_commit is compared.
@@ -212,6 +225,9 @@ def leaf_diffs(a, b, path: str = "", out: list | None = None, limit: int = 50) -
 
 def comparable(rec: dict) -> dict:
     r = {k: v for k, v in rec.items() if k not in HOST_FIELDS}
+    if HARNESS_EXCEPTION_COMPARED == "last_line" and isinstance(r.get("harness_exception"), str):
+        lines = [x for x in r["harness_exception"].splitlines() if x.strip()]
+        r["harness_exception"] = {"last_line": lines[-1] if lines else ""}
     if isinstance(r.get("g6"), dict):
         r["g6"] = {k: v for k, v in r["g6"].items() if k not in HOST_FIELDS_G6}
     return r
@@ -273,14 +289,20 @@ def manifest_diffs(mo: dict, mr: dict, sel: dict) -> list[str]:
 
 
 def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str = RERUN_SEED,
-                 k: int = RERUN_K_PER_STAGE, **integrity_kw) -> dict:
+                 k: int = RERUN_K_PER_STAGE, rerun_stopped: str | None = None, **integrity_kw) -> dict:
     """R10 comparison of a re-run folder with the original run folder (read-only). ``integrity_kw``: passed to
-    ``g6_integrity.check_reproduced`` for the re-run folder (code, git, check_code, check_artifacts)."""
+    ``g6_integrity.check_reproduced`` for the re-run folder (code, git, check_code, check_artifacts,
+    attempt_registry). ``rerun_stopped``: the operator states the re-run has ended (as g6_exec.RUN_STOP_REASONS); it
+    has also ended once MAX_STARTS starts are used. A selected trial without a record in the original, or in an ended
+    re-run, is a ``no_record_cases`` entry (IR-10), kept apart from genuine ``mismatches``."""
     out, rerun_out = Path(out), Path(rerun_out)
     reg = _load_doc(trials)
     sel = select_subset(reg, seed, k)
     sub = subset_document(reg, sel)
-    mism, notes, per = list(folder_problems(out, rerun_out)), [], {}
+    if rerun_stopped is not None and rerun_stopped not in X.RUN_STOP_REASONS:
+        raise ValueError(f"rerun_stopped {rerun_stopped!r} not in {X.RUN_STOP_REASONS}")
+    mism, notes, per, no_rec = list(folder_problems(out, rerun_out)), [], {}, []
+    rerun_ended = rerun_stopped is not None or len(R4.read_lines(Path(rerun_out) / R4.STARTS)) >= X.MAX_STARTS
     rr = GI.check_reproduced(rerun_out, registered=sub, plan_root=plan_root, **integrity_kw)
     incomplete = False
     if rr["status"] in ("INVALID", "RERUN_REQUIRED"):
@@ -306,11 +328,16 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
         per[tid] = row
         if not po.exists():
             if MISSING_ORIGINAL_RULE == "not_reproduced":
-                row["diffs"].append("no original record (NO_RECORD / never started): cannot be reproduced")
-                mism.append(f"{tid}: {row['diffs'][-1]}")
+                row["diffs"].append("no original record (NO_RECORD / never started, a failed solve): cannot be "
+                                    "reproduced")
+                no_rec.append(f"{tid}: {row['diffs'][-1]}")
             continue
         if not pr.exists():
-            incomplete = True
+            if rerun_ended:
+                row["diffs"].append("the re-run has ended and left no record: not reproduced")
+                no_rec.append(f"{tid}: {row['diffs'][-1]}")
+            else:
+                incomplete = True
             continue
         ro, rn = json.loads(po.read_bytes()), json.loads(pr.read_bytes())
         co, cn = comparable(ro), comparable(rn)
@@ -325,9 +352,10 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
             row["arrays_compared"] += 1
             row["diffs"] += array_diffs(ao.read_bytes(), an.read_bytes(), f"array {n}")
         mism += [f"{tid}: {x}" for x in row["diffs"]]
-    status = "NOT_REPRODUCED" if mism else "INCOMPLETE" if incomplete else "REPRODUCED"
+    status = "NOT_REPRODUCED" if (mism or no_rec) else "INCOMPLETE" if incomplete else "REPRODUCED"
     return {"label": "UNSCORED D49 R10 reproducibility re-run comparison (G-24 placeholder rule)", "status": status,
-            "selection": sel, "rerun_integrity": rr["status"], "mismatches": mism, "notes": notes, "trials": per,
+            "selection": sel, "rerun_integrity": rr["status"], "mismatches": mism, "no_record_cases": no_rec,
+            "no_record_rule": NO_RECORD_RERUN_RULE, "rerun_ended": rerun_ended, "notes": notes, "trials": per,
             "tolerances": dict(TOLERANCES), "host_fields_excluded": list(HOST_FIELDS) + [
                 f"g6.{x}" for x in HOST_FIELDS_G6], "missing_original_rule": MISSING_ORIGINAL_RULE}
 

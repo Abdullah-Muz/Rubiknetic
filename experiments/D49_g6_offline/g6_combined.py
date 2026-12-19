@@ -42,21 +42,29 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     cmp = RS.compare(primary, rs)
     status = cmp["combined_status"]
     unresolved = list(primary.get("unresolved") or [])
-    rerun = None
+    rerun, rerun_statement = None, None
     if rerun_out is not None:
         import g6_rerun as RR
         rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=rerun_attempt_registry,
                                 **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
-            if RR.RERUN_MISMATCH_RULE == "invalid_run":
+            if rerun["mismatches"] and RR.RERUN_MISMATCH_RULE == "invalid_run":
                 status = "INVALID"
             elif status != "INVALID":
                 status = "RERUN_REQUIRED"
+            if rerun.get("no_record_cases"):         # review IR-10: stated, never INVALID on a no-record case alone
+                rerun_statement = (
+                    f"R10 not reproduced because selected trial(s) left no record: {rerun['no_record_cases']}. Under "
+                    f"NO_RECORD_RERUN_RULE = {RR.NO_RECORD_RERUN_RULE!r} this makes the combined verdict "
+                    "RERUN_REQUIRED and never INVALID, whatever RERUN_MISMATCH_RULE says, so the run's status does "
+                    "not swing between INVALID and REPORTED on whether a selected trial failed without a record; "
+                    "this status depends on that outcome and is stated here, not applied silently (G-24 (iv) open)")
         if rerun["status"] == "REPRODUCED":
             unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
     return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
             "combined_status": status, "comparison": cmp, "primary": primary, "rescore": rs,
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
+            "rerun_statement": rerun_statement,
             "unresolved": unresolved, "final": not unresolved}
 
 

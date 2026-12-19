@@ -270,8 +270,57 @@ def test_missing_original_record_is_not_reproduced(tmp_path):
     rr = tmp_path / "r"
     _rerun(out, d, doc, rr, F.FakeExecutor(src))
     c = _cmp(out, d, doc, rr)
-    assert c["status"] == "NOT_REPRODUCED"
+    assert c["status"] == "NOT_REPRODUCED" and c["mismatches"] == [] and len(c["no_record_cases"]) == 1
     assert c["trials"][tids[1]]["original"] is False and "cannot be reproduced" in c["trials"][tids[1]]["diffs"][0]
+
+
+@pytest.mark.parametrize("rule", ["rerun_required", "invalid_run"])
+def test_no_record_case_is_rerun_required_never_invalid_and_stated(tmp_path, monkeypatch, rule):
+    """Review IR-10: a selected trial without an original record makes the combined verdict RERUN_REQUIRED under
+    either RERUN_MISMATCH_RULE (never INVALID), with a statement saying why; the run's status therefore does not
+    swing between INVALID and REPORTED on that trial's outcome."""
+    monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", rule)
+    two = {t: SIX[t] for t in ("s28145", "s28146")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    out = tmp_path / "o"
+    reg = tmp_path / "att.jsonl"
+    lost = RR.select_subset(doc)["tids"][0]                             # the registered subset (k = 1, one stage)
+    for _ in range(X.MAX_STARTS):                                       # the selected trial never leaves a record
+        try:
+            _run(out, d, doc, F.FakeExecutor(src, outcomes={lost: "interrupt"}), attempt_registry=reg)
+        except X.Interrupted:
+            pass
+    rr = tmp_path / "r"
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), attempt_registry=reg, **KW)
+    assert v["primary"]["aggregate"]["status"] == "REPORTED" and lost in v["primary"]["aggregate"]["failed_tids"]
+    assert v["rerun_status"] == "NOT_REPRODUCED" and v["rerun"]["mismatches"] == [], v["rerun"]["mismatches"]
+    assert v["combined_status"] == "RERUN_REQUIRED"                     # not INVALID, even under "invalid_run"
+    assert "never INVALID" in v["rerun_statement"] and lost in v["rerun_statement"]
+
+
+def test_rerun_that_ended_without_a_record_is_a_no_record_case(six, tmp_path):
+    """IR-10: a selected trial whose re-run left no record is INCOMPLETE while the re-run can resume, and a
+    no-record case (not reproduced) once the re-run is stated ended."""
+    d, doc, src, out = six
+    rr = tmp_path / "rerun"
+    sel = RR.select_subset(doc, k=2)["tids"]
+    with pytest.raises(X.Interrupted):
+        _rerun(out, d, doc, rr, F.FakeExecutor(src, outcomes={sel[1]: "interrupt"}))
+    assert _cmp(out, d, doc, rr)["status"] == "INCOMPLETE"
+    c = RR.compare_runs(out, rr, doc, d, k=2, attempt_registry=_reg(rr), rerun_stopped="abandoned", **KW)
+    assert c["status"] == "NOT_REPRODUCED" and c["mismatches"] == [] and c["no_record_cases"]
+    assert c["rerun_ended"] is True
+
+
+def test_harness_exception_traceback_compared_on_its_last_line():
+    """IR-10: the traceback's host paths do not enter the comparison; its exception line does."""
+    a = {"harness_exception": 'Traceback:\n  File "/a/x.py", line 3\nValueError: boom\n', "x": 1}
+    b = {"harness_exception": 'Traceback:\n  File "/b/x.py", line 3\nValueError: boom\n', "x": 1}
+    c = {"harness_exception": 'Traceback:\n  File "/a/x.py", line 3\nKeyError: boom\n', "x": 1}
+    assert RR.leaf_diffs(RR.comparable(a), RR.comparable(b)) == []
+    assert RR.leaf_diffs(RR.comparable(a), RR.comparable(c))
 
 
 def test_primary_invalid_stands_with_any_rerun(six, tmp_path):
