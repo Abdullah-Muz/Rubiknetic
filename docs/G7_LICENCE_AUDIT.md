@@ -183,6 +183,10 @@ Items that are **not** gaps (`FACT` unless marked):
 - the robogym files have their licence and provenance next to them;
 - the README and `NOTICE` describe the GrabCAD CAD as not in the repository.
 
+**Follow-up (2026-12-19, later):** exact diffs for L1, L2, L4, L5 (paper text), L7 and L8, each `git apply --check`
+clean, the L3 research (the embedded Nimbus 1.05 programs carry URW's PDF-embedding exception; no font substitution
+needed) and the L6 / L9 decision items are in `docs/POST_PR2_DOC_FIXES.md` §2-§9, to apply after PR2.
+
 ## 4. Comparison with `NOTICE` and `RELEASE_READINESS_2026-12-18.md`
 
 `FACT` (current `NOTICE` at `47f2054`):
