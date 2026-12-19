@@ -797,11 +797,16 @@ def test_frozen_paths_clean_and_branch_touches_none():
     fr = inj.frozen_paths()
     st = _git("status", "--porcelain", "--", *fr)
     assert st.returncode == 0 and st.stdout.strip() == "", st.stdout
-    base = _git("merge-base", "HEAD", "aea37cc")
-    if base.returncode == 0:                 # committed changes on this branch (tree to tree: no work-tree scan);
-        d = _git("diff", "--name-only", base.stdout.strip(), "HEAD")   # uncommitted / untracked: the status above
-        assert d.returncode == 0, d.stderr
-        assert [c for c in d.stdout.split() if inj.under_frozen(c, fr)] == []
+    # The D45 commits themselves (every non-merge commit since aea37cc that touches a D45 file) change no frozen path.
+    # A whole-tree diff from aea37cc would also list other merged branches' frozen-path work and the freeze commit
+    # itself, so after merging into main it would fail for reasons unrelated to D45.
+    cs = _git("log", "--no-merges", "--format=%H", "aea37cc..HEAD", "--",
+              "experiments/D45_drop_injection", "tests/test_d45_inject.py")
+    if cs.returncode == 0:
+        for c in cs.stdout.split():
+            d = _git("show", "--name-only", "--format=", c)
+            assert d.returncode == 0, d.stderr
+            assert [f for f in d.stdout.split() if inj.under_frozen(f, fr)] == [], c
 
 
 def test_default_output_folder_is_git_ignored():
