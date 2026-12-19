@@ -616,6 +616,29 @@ letters replaced by the moved truth on the read slots); N3 view-2 images read wi
 the reorientation). **Success criterion (`PROPOSAL`):** 0 confident-wrong fused states and 0 in N1-N3; fused
 identified ≥ view-1 identified on the paired states; the rest reported.
 
+**Result (`DEV`; 88 renders, one process, 91 s, peak RSS 0.89 GB, no memory pause; `results_step10.json`,
+`step10_manifest.json`). Paired with step 9 on the same 22 states; development evidence, not held-out:**
+
+| Set | View 1 (step 9, AE) identified [exact 95 %] | View 2 (lagged exposure) | **Fused** | Confident-wrong (V1 / V2 / fused) |
+|---|---|---|---|---|
+| all (22) | 16 [0.50, 0.89] | 18 [0.60, 0.95] | **22 [0.85, 1.00]** | 0 / 0 / 0 (one-sided upper 0.127) |
+| not bright (17) | 14 [0.57, 0.96] | 15 [0.64, 0.99] | **17 [0.80, 1.00]** | 0 / 0 / 0 |
+| clean / light_shade / bright / pose_jitter | 6/6, 4/6, 2/5, 4/5 | 6/6, 4/6, 3/5, 5/5 | 6/6, 6/6, 5/5, 5/5 | 0 |
+
+- Paired view 1 vs fused: both 16, fused only 6, view-1 only 0, neither 0. Every pair VERIFIED (overlap 30-38
+  facelets, minimum move support 7-13). Fused reasons: all facelets read legal 14, completed by legality 8. Wrong
+  facelets: 0/996 (view 1), 0/1,015 (view 2).
+- Negative controls: N1 mispaired 22/22 UNKNOWN; N2 hidden layer turn 22/22 UNKNOWN (all INCONSISTENT); N3 view-1
+  pose for view 2: 22/22 centre_mismatch → UNKNOWN `view_conflict`. Confident-wrong 0 in each. The pre-stated success
+  criterion is met.
+- `INFERENCE`: the 6 recovered states were UNKNOWN for identifiability (fingers, back faces, white-sticker gates);
+  the second orientation shows the missing stickers. Limits: the reorientation is a kinematic stand-in (same grasp,
+  same arm-B posture, same lighting draws), so views share lighting and the regrip's real occlusion pattern is not
+  tested; n = 22; the estimator was developed on these scenes; a hidden turn is caught here because the overlap is
+  large (30-38) — a carry with less overlap would fall back to `view2_only`.
+- Lagged exposure (view 2 reused view 1's auto-exposure factor at the new orientation) gave 18/22 single-view with 0
+  confident-wrong: no loss against metering in this paired set (decision E3-3 / brief B2).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

@@ -1,0 +1,2730 @@
+{
+ "note": "CAMERA / ESTIMATOR INPUT besides images and calibration.json: commanded view-2 cube pose, the commanded reorientation, robot joint state (FK occlusion mask), lagged exposure factors",
+ "states": [
+  {
+   "set": "R",
+   "index": 0,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 1,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4278,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3388,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 0.9132,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 2,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.3592,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5402,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3015,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 3,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 4,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    16,
+    17,
+    18,
+    19
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 5,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    20,
+    21,
+    22,
+    23
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5727,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 6,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.3388,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5727,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.2845,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 0.7663,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 7,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7663,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 8,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     -0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 9,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     -0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5727,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 10,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     -0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    40,
+    41,
+    42,
+    43
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5727,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3015,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 11,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     -0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    44,
+    45,
+    46,
+    47
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 12,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    48,
+    49,
+    50,
+    51
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 13,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    52,
+    53,
+    54,
+    55
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3592,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 14,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    56,
+    57,
+    58,
+    59
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.3196,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.2532,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 15,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      6.123233995736766e-17,
+      -1.0,
+      0.0
+     ],
+     [
+      1.0,
+      6.123233995736766e-17,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 16,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    64,
+    65,
+    66,
+    67
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5402,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 17,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    68,
+    69,
+    70,
+    71
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 18,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    72,
+    73,
+    74,
+    75
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.2845,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 0.7663,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 19,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    76,
+    77,
+    78,
+    79
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5096,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.3808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 20,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.13863770281487126,
+    "B_joint2": -0.08339548412891008,
+    "B_joint3": -0.14880735849430765,
+    "B_joint4": 0.08465470362726217,
+    "B_joint5": 1.8758221480257178,
+    "B_joint6": 0.7766670934331773,
+    "B_joint7": -0.01792002494386368,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    80,
+    81,
+    82,
+    83
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4036,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  },
+  {
+   "set": "R",
+   "index": 21,
+   "assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.2246467991473532e-16,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      -1.2246467991473532e-16
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "commanded_reorientation_world": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "view1_assumed_cube_pose": {
+    "R": [
+     [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.123233995736766e-17,
+      -1.0
+     ]
+    ],
+    "t": [
+     0.5,
+     0.0,
+     0.3
+    ]
+   },
+   "robot_joint_state": {
+    "joint1": -2.3219995936469733,
+    "joint2": -0.012247031744805436,
+    "joint3": 2.3250030982663814,
+    "joint4": 0.3126366142832329,
+    "joint5": 3.1447798656630073,
+    "joint6": 1.2665193751433776,
+    "joint7": 0.00797082326863915,
+    "left_driver_joint": 0.3382947240348444,
+    "left_finger_joint": 0.3382947240348444,
+    "left_inner_knuckle_joint": 0.3382947240348444,
+    "right_driver_joint": 0.3382947240348444,
+    "right_finger_joint": 0.3382947240348444,
+    "right_inner_knuckle_joint": 0.3382947240348444,
+    "B_joint1": 0.23106283802478542,
+    "B_joint2": -0.13899247354818348,
+    "B_joint3": -0.24801226415717942,
+    "B_joint4": 0.1410911727121036,
+    "B_joint5": 3.12637024670953,
+    "B_joint6": 1.2944451557219623,
+    "B_joint7": -0.029866708239772805,
+    "B_left_driver_joint": 0.0,
+    "B_left_finger_joint": 0.0,
+    "B_left_inner_knuckle_joint": 0.0,
+    "B_right_driver_joint": 0.0,
+    "B_right_finger_joint": 0.0,
+    "B_right_inner_knuckle_joint": 0.0,
+    "stand_z": -0.03
+   },
+   "cameras": [
+    "rig_az60_el-30",
+    "rig_az270_el15",
+    "rig_az240_el-60",
+    "low_az30_el15"
+   ],
+   "image_rows": [
+    84,
+    85,
+    86,
+    87
+   ],
+   "exposure": {
+    "rig_az60_el-30": {
+     "e": 0.5727,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az270_el15": {
+     "e": 0.7227,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "rig_az240_el-60": {
+     "e": 0.4808,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    },
+    "low_az30_el15": {
+     "e": 1.0,
+     "source": "lagged from view 1 (step-9 auto-exposure)"
+    }
+   }
+  }
+ ]
+}
