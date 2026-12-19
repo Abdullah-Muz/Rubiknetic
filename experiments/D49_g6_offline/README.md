@@ -34,9 +34,9 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19 | Seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes; §19.6 SEED-1 (G6 block moved to 52000-52999); §19.7 R2-2 | `g6_integrity.py`, `g6_draws.py`, `test_d49_integrity.py`, `test_d49_draws.py` |
+| 19-24 | §19 seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes, §19.6 SEED-1 (G6 block moved to 52000-52999), §19.7 R2-2; §20 re-scorer, G6 reasons, D10 dry verdict; §21 R10 re-run tool, draft v1, one-pager; §22 review of draft v1 handled; §23 IR-11 record format, real-executor integration design; §24 docs-code consistency test | `g6_integrity.py`, `g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`, `record_order.py`, `g6_adapter_contract.py`, `test_d49_docs_consistency.py` |
 
-Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-28, the single decision list, id map §6),
+Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-33, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
 
 ## 1. What exists
@@ -808,7 +808,7 @@ FAKE executor through the runner's real bookkeeping into a folder with experimen
 `SYNTHETIC-D10-DRY` (draw rule `inverse_of_g4_draw`, a fixture kind; recoloured start; frozen-path git check stubbed
 clean; real D49 code hashes), judged by the whole stack: integrity none, primary **REPORTED, k/N = 2/6**, point
 0.333, two-sided 95 % CP [0.0433, 0.7772], one-sided lower 0.0628; re-scorer REPORTED 2/6 with the same bounds (to
-3e-16); **31 fields compared, 0 disagreements, combined REPORTED**; colour-solved 2 (both scorers); G6 reasons
+3e-16); **31 fields compared, 0 disagreements, combined REPORTED** (39 fields since the tenth-session regeneration of the committed report, `"fields_compared": 39`); colour-solved 2 (both scorers); G6 reasons
 2 × HANDOFF_FAILURE / a7d_drop, 1 × HANDOFF_FAILURE / carry_drop, 1 × ROBOT_COLLISION / 5.3 contacts (G4 table:
 4 × OTHER); per op 6 / 116 failed (one-sided upper 0.0995, as D48). `final: false` (R10, G6_FROZEN; the committed
 report's `unresolved` text predates `g6_rerun.py` and is left as generated). This is a plumbing check on six-move G4 tours, **not a G6 result**.
@@ -967,3 +967,35 @@ run / log file touched (G4 `run.py` and `seq_tour.py` read with `git show main:.
   - untested: a record of the current (D42) executor, and records, memory and time of 50-100-op tours (the executor
     keeps the whole trace in memory until the tour ends).
 - Suite after 23.2: **356 passed, 1 skipped, 1 xfailed**.
+
+## 24. Twelfth session, 2026-12-19 (docs-code consistency; UNSCORED; DRAFT)
+
+No MuJoCo simulation, compile or rendering; no frozen path, main-tree file or `pilot_r2` run / log file touched.
+
+### 24.1 Docs-code consistency audit and test (`FACT`, `test_d49_docs_consistency.py`, 13 tests)
+
+Every `file:line` citation (colon form, `:N` continuations, and the "file.py N-M" form of
+`REAL_EXECUTOR_INTEGRATION.md`), every quoted `NAME = value`, backticked `module.attr` and file name, the G-id list
+and the quoted test counts in draft v1, the brief, the one-pager, STATUS, this README and
+`REAL_EXECUTOR_INTEGRATION.md` were checked against HEAD. The test keeps a registry (`ANCHORS`, 161 distinct citations: D49
+code, D49 documents, D48 and other repository documents, the frozen G4 files read-only) of the token each citation
+must find on its cited line(s); an unregistered citation, a moved line, a constant whose quoted value differs from the
+module-level value (an open decision's named option is allowed), a missing attribute or file, a G-id outside the brief's
+list or a stale count fails. Citations of files not on this branch (`main`'s DECISION_LOG P-188 / P-201 lines, the
+`g4-freeze-prep` candidate, the G5 branch) are listed with the date they were checked by hand; v0 is frozen as a file.
+Two self-tests feed the checkers a synthetic stale citation and drifted constants.
+
+Mismatches found and fixed (documents changed to match the code; no code was wrong):
+
+| # | Where | Was | Now |
+|---|---|---|---|
+| 1 | draft v1 body (§0-§9, change log) | 37 D49 code citations at pre-IR-11 / pre-v1-revision lines (e.g. `integrity` cited at line 407 of `g6_integrity.py`, `G6_FROZEN` / `REAL_EXECUTION_ENABLED` / `RETRY_MAX_TOUR_IN_FORCE` at lines 89 / 90 / 95 of `g6_exec.py`, `NO_RECORD_RULE` at line 373 of `g6_verdict.py`, `compare` at line 1055 of `g6_rescore.py`, `PATHS_DISAGREE_RULE` at line 104 of `g6_integrity.py`, which is `G6_BLOCK_BOUND`) | re-pinned to lines 433, 91 / 92 / 97, 393, 1107, 109; §13 now points at the rule lines, not at the option tuples above them |
+| 2 | draft v1 §2.1, change-log row 11 | "18 pinned files", "6 package files" | 19 / 7: `record_order.py` (IR-11) is in `CODE_FILES` |
+| 3 | draft v1 header and §9.2 | decisions G-1..G-31; no G-32 / G-33 rows | G-1..G-33, rows added with the code behaviour today |
+| 4 | draft v1 §9.2 G-12, G-15, G-24 | "after PR2 ends"; "R once S complete"; no (iv) | after P-201's queue (IR-9); R-after-S timing under G-29; (iv) next-ranked trial (as the brief) |
+| 5 | draft v1 §1.2, STATUS | DECISION_LOG gate lines 290-292 / 292 without the branch | this branch 290-292; `main` 291-293 (P-201 shifted them) |
+| 6 | brief §2 G-29, §7.1, §7.2, §7.5 | draft v1 lines 213, 251, 50, 195-196, 89 (stale) | lines 233, 276, 65-66, 215-216, 105 |
+| 7 | brief G-11 / G-32 | per-solve wall cap in both rows | G-11 points to G-32 for how the cap acts inside a tour |
+| 8 | STATUS | integrity 44, re-scorer 27, re-run 21 tests; dry verdict "31 fields" | 56, 30, 27 (collected at HEAD); 39 fields (`results/d10_dry_verdict_2026-12-19.json`) |
+| 9 | README contents | stopped at §19; "G-1..G-28" | one row for §19-§24 (kept on one line so README line citations do not move); G-1..G-33 |
+| 10 | README §20.3 | "31 fields compared" (eighth-session text) | note: 39 since the tenth-session regeneration |

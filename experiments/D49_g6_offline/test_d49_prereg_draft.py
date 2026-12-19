@@ -53,13 +53,21 @@ def test_v1_banner_wording_and_change_log():
         assert f'"{phrase}"' in norm
 
 
+def _n_brief_ids() -> int:
+    text = (RO.HERE / "G6_DECISION_BRIEF_DRAFT.md").read_text(encoding="utf-8")
+    ids = [int(g) for g in re.findall(r"^\| G-(\d+) \|", text.split("## 2. Full list", 1)[1].split("\n## ", 1)[0], flags=re.M)]
+    assert ids == list(range(1, len(ids) + 1)) and len(ids) >= 33
+    return len(ids)
+
+
 def test_v1_placeholders_are_brief_ids_and_every_v0_placeholder_is_mapped():
     text = DRAFT_V1.read_text(encoding="utf-8")
     assert "⟦PH-" not in text                                  # v0's PH placeholders are all replaced
     used = {int(n) for n in re.findall(r"⟦G-(\d+)", text)}
-    assert used and used <= set(range(1, 32))                   # brief G-1..G-31 (G-29..G-31: tenth session)
+    n = _n_brief_ids()
+    assert used and used <= set(range(1, n + 1))                # brief G-1..G-n (G-32, G-33: eleventh session)
     rows = re.findall(r"^\| G-(\d+) \|[^|]*\| ([^|]*) \|", text, flags=re.M)
-    assert [int(g) for g, _ in rows] == list(range(1, 32))      # §9.2 lists every decision once, in order
+    assert [int(g) for g, _ in rows] == list(range(1, n + 1))   # §9.2 lists every decision once, in order
     mapped = {int(p) for _, cell in rows for p in re.findall(r"PH-(\d+)", cell)}
     assert mapped == set(range(1, 27)) - {21}                   # PH-21 was the freeze slot
     assert "PH-21" in text and "⟦FREEZE" in text
