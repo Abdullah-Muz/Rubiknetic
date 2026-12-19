@@ -18,7 +18,7 @@ brackets below).
 | Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; RERUN_REQUIRED; 44 tests (§19.1-19.3, §19.5) |
 | Independent re-scorer (G-22) and combined verdict | `g6_rescore.py` (stdlib + numpy only), `g6_combined.py` | own facelet model = both oracle models on 300 sequences; draw rules, intervals and threshold copies cross-checked; every fixture run folder agrees; corrupted folders / primary verdicts → RERUN_REQUIRED; found and fixed RS-1 (scramble moves not bound); 27 tests (§20.1) |
 | G6 failure reasons (G-6, `PROPOSAL`) | `g6_reasons.py` | rule table M0-M8 citing record fields and file:line (citation test); D10 derived = expectations committed first (`4cb22ed`) on reason, sub-label, op, secondary; 23 tests (§20.2) |
-| Reproducibility re-run (review R10; G-24 open) | `g6_rerun.py` | **fake executor only**: fixed outcome-blind subset (`sha256_rank_per_stage`, 1 per stage), re-run into a separate folder, every non-host record field and every array bitwise, no tolerance; a deliberately non-deterministic fake -> NOT_REPRODUCED -> combined RERUN_REQUIRED; 20 tests (§21.1) |
+| Reproducibility re-run (review R10; G-24 open) | `g6_rerun.py` | **fake executor only**: fixed outcome-blind subset (`sha256_rank_per_stage`, 1 per stage), re-run into a separate folder, every non-host record field and every array bitwise, no tolerance; a deliberately non-deterministic fake -> NOT_REPRODUCED -> combined RERUN_REQUIRED (or INVALID under `RERUN_MISMATCH_RULE = "invalid_run"`, the G4 precedent); 21 tests (§21.1) |
 | D10 dry verdict (SYNTHETIC) | `d10_dry_verdict.py`, `results/d10_dry_verdict_2026-12-19.json` | full stack on a synthetic six-record folder: 2/6, CP95 [0.043, 0.777], 31 fields compared, 0 disagreements, combined REPORTED ; 1 test (§20.3) |
 | Skipped-draw rule (review R4) | `g6_draws.py` | synthetic summaries / specs: 12 unit tests; runner refusal and verdict INVALID (§19.4) |
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
@@ -26,10 +26,10 @@ brackets below).
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests; inventory found no unregistered use; SEED-1: 34000-34999 withdrawn (G5 34700-34739), proposed block now 52000-52999, checked across every branch (§19.6) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
-| Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
+| Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **307 passed, 1 skipped** on 2026-12-19, ninth session (was 287 in the eighth, 234 at `8584df4`; the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **312 passed, 1 skipped** on 2026-12-19, ninth session (was 287 in the eighth, 234 at `8584df4`; the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)

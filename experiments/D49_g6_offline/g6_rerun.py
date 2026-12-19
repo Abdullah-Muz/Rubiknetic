@@ -79,6 +79,10 @@ RERUN_SEED = "g6-r10-subset-v1"     # a selection key, not a simulation seed (ha
 RERUN_K_PER_STAGE = 1               # G-24 option a: 2 trials for a two-stage block, one per stage
 STAGE_KEY = ("draw_rule", "kind")   # stage = the trial's draw-rule kind (stage S: g4 random walk; stage R: uniform)
 MISSING_ORIGINAL_RULE = "not_reproduced"   # a selected trial without an original record cannot be reproduced
+# what NOT_REPRODUCED does to the combined verdict (G-24 (iii) open): "rerun_required" (this task's rule, the default)
+# or "invalid_run" (the G4 precedent: P-188 X-2 b, DECISION_LOG line 267, "a non-identical result is INVALID")
+RERUN_MISMATCH_RULES = ("rerun_required", "invalid_run")
+RERUN_MISMATCH_RULE = "rerun_required"
 TOLERANCES: dict = {}               # none: every compared field and array bitwise (see the module docstring)
 # record fields that differ between two executions by construction and enter no criterion (G4 criteria / g6_verdict
 # read none of them): host load and memory at the start, peak RSS, wall time, memory wait, load-error retries (before

@@ -1,0 +1,453 @@
+# Phase 6 (G6) Pre-registration DRAFT v1: integrated full-cube solves (recoloured start)
+
+**Status: DRAFT v1 — NOT IN FORCE. UNSCORED. Requires G4 sign-off and user decisions.** Nothing here is registered,
+approved, frozen or validated: no seed block, scramble distribution, threshold, cap, sample size or tool hash is in
+force. Written 2026-12-19 (ninth D49 session) on branch `g6-offline-tools`, worktree
+`C:\dev\Rubiknetic_wt_g6_offline_tools`. It supersedes `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` ("v0", kept
+unchanged) as the working draft. Sources: v0; `G6_DECISION_BRIEF_DRAFT.md` ("the brief", decisions **G-1..G-28**, the
+single decision list); `REVIEW_DRAFT_v0.md` ("the review", findings R-n); the D49 `README.md`; D48
+`experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` ("D48"); the G4 pre-registration draft
+(`experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`).
+
+- **Citation rule.** Every number is cited as `file:line` or is a placeholder. D49 code and README lines refer to the
+  branch commit that adds this file (`test_d49_prereg_draft.py` checks the code anchors of §13 still hold); text
+  carried from v0 unchanged cites v0's line (`v0:NN`), which stays valid because v0 is frozen as a file. Frozen G4
+  files are cited as in v0 (`main` `da155ab`) unless stated.
+- **Placeholders.** ⟦G-n: proposal⟧ = an open decision of the brief (G-n), with the recommended option in the
+  bracket; ⟦FREEZE: …⟧ = filled only at the freeze commit. v0's PH-n placeholders are replaced (map in §9.2).
+- **Labels:** `FACT` (committed record, code, test result or approved decision; source given), `INFERENCE`,
+  `ASSUMPTION`, `PROPOSAL`, `DEV` (unscored offline measurement, never a validated result).
+- Gate table (`FACT`, `docs/DECISION_LOG.md:290-292`): G4 AUTHORISED for design and unscored pilots, not signed off;
+  G5 NOT STARTED; G6 NOT STARTED. The round-2 G4 pilot PR2 was running; **no PR2 result is used**, no
+  `pilot_r2/run/` or `pilot_r2/logs/` file was read. No MuJoCo simulation, compile or rendering was run for this text.
+
+## Change log v0 → v1
+
+| # | Change | Where | Source (`FACT` unless labelled) |
+|---|---|---|---|
+| 1 | Every decision is a G-id placeholder ⟦G-n⟧; PH-1..PH-26 mapped once (§9.2); review-added G-25..G-28 now have placeholders (v0 had none, v0:431) | all, §9.2 | brief §6 id map |
+| 2 | **Run integrity:** the run-level INVALID that v0 promised (v0:297-304) is now computed: `g6_integrity.integrity` (`g6_integrity.py:224`), run twice by `check_reproduced` (`:404`) → RERUN_REQUIRED on disagreement; G4 `integrity.py` reused read-only (review R1, R8) | §5.4, §7.4 | README §19.1 (line 622) |
+| 3 | **Denominator:** BEGUN.txt per attempt; a begun trial without a record is a failed solve in N (`NO_RECORD_RULE`, `g6_verdict.py:373`); never-started trials count once the run has ended (`NEVER_STARTED_AT_END_RULE`, `:375`); `aggregate` is INVALID unless the trial lists cover the registered list exactly once (C-1, `g6_verdict.py:393-409`) | §5.4, §6.2 | review R2; README §19.2 (line 651), §20.1 |
+| 4 | **Record binding:** each record's runner metadata, tour seed / hold / fault / ops / plan path and `g6` block bound to its manifest trial (`binding_problems`, `g6_integrity.py:161`), including every registered scramble field (RS-1, `:176-179`) | §7.1 | review R3; README §19.3 (line 661), §20.1 |
+| 5 | **Skipped draws:** the r + 1 rule checked against hashed evidence (`g6_draws.skipped_draw_problems`, `g6_draws.py:149`); reasons `g6_draws.py:44`; `MAX_R = 5` (`:47`), `SKIP_STOP_FRACTION = 0.05` (`:48`); runner refuses, verdict invalidates | §3.3 | review R4; README §19.4 (line 669) |
+| 6 | **Independent re-scorer:** `g6_rescore.py` (stdlib + numpy only) + `g6_combined.py`; any disagreement → RERUN_REQUIRED. v0's proposal "not required" (v0:456) becomes ⟦G-22: b, the combined verdict⟧ | §7.5 | README §20.1 (line 729) |
+| 7 | **G6 failure reasons:** rule table M0-M8 (`g6_reasons.py:34-67`), G4 table as secondary; D10 replay derived = expectations committed first (`4cb22ed`) | §5.3 | README §20.2 (line 770) |
+| 8 | **Reproducibility re-run (R10):** `g6_rerun.py` built; §7.6 rewritten (fixed outcome-blind subset, record fields and arrays bitwise, no tolerance). Severity changed from v0's "INVALID" (v0:387) to the code default RERUN_REQUIRED, with the G4 precedent INVALID as option (⟦G-24 (iii)⟧) | §7.6 | README §21.1 (line 826) |
+| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | §3.4 | README §19.6 (line 689); brief §3.1 |
+| 10 | Medium fixes now stated as behaviour: `PATHS_DISAGREE` one behaviour (R5), PASS needs `COLOUR_SOLVED` (R6), hold = seed parity (R7), every verdict run kept (R9), `S1_PASS_RULE = "all"` (R15), solver time-out while re-deriving the scramble fails the solve (R28) | §3.5, §5, §7.4, §10 | README:682-687; review §4 |
+| 11 | Draft-time SHA-256 values removed (they were stale at `34f12a9`, v0:118); §2.1 lists the 18 pinned files of `g6_integrity.CODE_FILES` (`g6_integrity.py:87-91`) and the 3 not yet pinned; values ⟦FREEZE⟧ | §2.1 | — |
+| 12 | The synthetic D10 dry verdict added as plumbing evidence (not a G6 result) | §1.2 | README §20.3 (line 804) |
+
+## 0. Disclosure (read first)
+
+1. **Designed after unscored development on the same simulator** (`FACT`, v0:30-32): G4 development and pilots
+   (P-168..P-200), D10 (P-193, a NEGATIVE feasibility result), D48/D49 offline work. Only the registered blocks of §4
+   would be independent of the design.
+2. **No G6 solve has ever been simulated and no G6 plan compiled** (`FACT`, STATUS "Untested against real
+   simulation"). Every time, memory and size figure for a solve is an extrapolation from six-move tours (`INFERENCE`,
+   D48:72).
+3. **The only executor evidence at length is D10** (`FACT`, README:74): per op A→B 4/34, B→A 0/30, carry 2/22, turn
+   0/24, t0 0/6 = 6/116 failed (95 % upper bound 9.95 %); 2/6 tours passed. `INFERENCE` (D48:38-39): at 98 ops a
+   50 / 80 / 95 % solve success needs a per-op failure rate ≤ 0.70 / 0.23 / 0.052 %; D10's 5.2 % gives about 0.5 %.
+   **Reliability, not tooling, is the binding constraint.**
+4. **The scramble is realised by recolouring** (⟦G-1: a⟧): the cube starts physically home; X is applied logically.
+   A G6 solve is physically a long G4-style tour of X's solution from home. The wording of §3.5 is mandatory.
+5. **Plans are long** (`DEV`): stage R 88-108 ops incl. t0, mean 100.2 (README:229, draws 880020-880024); stage S
+   (L_s = 10) 46-55, mean 49.0 (README:454, draws 938000-938009).
+6. **Solver time-outs make some solutions non-reproducible** (`DEV`, README:223): 13/40 random states; the recorded
+   solution is authoritative (§3.3).
+7. G2/G4 `ASSUMPTION`s apply (v0:49-51), plus identical simulated pieces apart from colour (`recolour.py:41-63`
+   wording). Simulation only. A shared machine (v0:53-54).
+8. **Every tool below is tested only with fakes** (`FACT`, STATUS table): the runner, compile driver, launchers and
+   re-run tool have never driven MuJoCo.
+
+## 1. Question, hypotheses and mapping to VALIDATION_PLAN G6
+
+**Question (`PROPOSAL`, v0:58-61):** can the frozen G4 executor, fed with a symbolic solver's solution of a registered
+scramble X, take the cube from a recoloured start to an independently verified colour-solved state through robot
+contacts only, without any hidden reset — once (G6 item 4), then on a pre-registered distribution with a declared
+denominator (G6 item 5)? Gate text: `docs/VALIDATION_PLAN.md:94-102`; pass line `:102`.
+
+### 1.1 Hypotheses (⟦G-5: a⟧)
+
+| ID | Hypothesis | Measurement | Pass line |
+|---|---|---|---|
+| H1 first verified solve | ≥ 1 uninterrupted solve passes every per-solve criterion (§5.1) | per-solve verdict | ≥ 1 PASS per stage named in the claim |
+| H2 solve-level success | reported, not assumed | k/N, two-sided exact 95 % interval (`stats.py:21`), one-sided lower bound (`stats.py:30`) | ⟦G-5: none in v1⟧ |
+| H3 integrity | no hidden reset, state edit or unreported restart | §5.4, §7.7 | 0 violations; a violation makes the run INVALID |
+| H4 independent verification | colour-solved by three paths; scramble ∘ solution = identity in both models; primary and re-scorer agree | §3.5, §7.5 | 0 disagreements |
+| H5 transparent denominator | every registered trial accounted for exactly once; every failure labelled | §5.3, §5.4 | 0 unlabelled failures, 0 dropped trials |
+| H6 cost | within the cap | CPU-h, wall-h, peak RSS | ⟦G-11⟧; an exceeded cap stops the run (§6.3) |
+| H7 per-op exposure | where solves fail | per-op counts with exact upper bounds (`stats.py:36`) | reported only (independence `ASSUMPTION`) |
+| H8 reproducibility | a fixed subset re-runs bitwise | §7.6 | REPRODUCED, else ⟦G-24 (iii): RERUN_REQUIRED (code default) or INVALID (G4 precedent)⟧ |
+
+### 1.2 Mapping to VALIDATION_PLAN G6 (`docs/VALIDATION_PLAN.md:96-100`)
+
+| G6 item | Criterion (`PROPOSAL`) | Evidence today |
+|---|---|---|
+| 1 legal scrambles from an independent oracle | X from a registered draw rule (§3.4), recorded in both cube models | `g6_pipeline.make_scramble`; `test_d49_pipeline.py`, `test_d49_cube.py`; re-derived by the re-scorer's own model (`test_d49_rescore.py`) |
+| 2 robot contacts only | planner → `g6_compile.py` → executor; simulator-truth t0 until G5 (⟦G-14: preparation runs yes⟧) | none (no G6 run) |
+| 3 everything traced | one record per solve, every op, per-turn oracle chain; record bound to its trial (§7.1) | fake-executor replays of D10 only |
+| 4 ≥ 1 verified full solve, nontrivial scramble | H1 per stage; "nontrivial" for L_s = 10 ⟦G-2: c, the user's call⟧ | none |
+| 5 pre-registered distribution (target 100) | stage-R block, N ⟦G-5 / G-11⟧ from the cap | none; 100 stage-R solves ≈ 26.7 / 39 machine-days at c = 1 (D48:36) |
+| pass: verified, transparent, no hidden reset | H3, H4, H5, H8 | **plumbing only** (`FACT`, README:804-814): a SYNTHETIC folder of six replayed D10 tours gives 2/6, both scorers agree on 31 fields, combined REPORTED; not a G6 result |
+
+Out of scope (v0:89-91): sim-to-real; optimal solutions; RL (⟦G-21⟧); replanning (⟦G-17: a⟧); in-tour checkpoints
+(⟦G-16: a⟧).
+
+## 2. System under test (to be frozen; `PROPOSAL`)
+
+- **Executor:** the G4 executor as signed off (`seq_tour.py` and imports), unchanged except §2.2. ⟦FREEZE: G4
+  sign-off commit⟧.
+- **Planner / compiler:** D28 planner, round-2 set (ranks 5, 6, 8 excluded; tag `k8-x568-sg10`, `g6_compile.py:82`),
+  ⟦G-19: a, unchanged⟧; `compile.py` through `compile_batch.py`, driven by `g6_compile.py`; carry gate 10 mm and P1
+  continuity 0.2 rad (`g6_compile.py:82`), `MAX_EXPANSIONS = 400` (v0:102, `compile.py:650`). No frozen compile file
+  is edited.
+- **Solver:** in-house two-phase `cube_solve/solver.py`, policy `rubiknetic.g6.stage_solve.policy_for_stage`
+  (`stage_solve.py:79-107`), every solution verified in both cube models (⟦G-3: in-house, option a⟧, ⟦G-4⟧).
+- **G6 runner:** `g6_exec.py`; refuses real starts (`g6_exec.py:90` `REAL_EXECUTION_ENABLED = False`) and scored
+  starts (`g6_exec.py:89` `G6_FROZEN = False`); both flipped only in the freeze commit.
+- **Verdict:** primary = `g6_integrity.py` + `g6_verdict.py` (G4 `criteria.py` read-only) + `g6_reasons.py`;
+  independent = `g6_rescore.py`; combination and R10 = `g6_combined.py` + `g6_rerun.py` (§7.5, §7.6).
+- **Storage:** `rubiknetic.g6.ledger` (§7.8).
+
+### 2.1 Files pinned at the freeze
+
+`FACT` (`g6_integrity.py:87-91`): `CODE_FILES` pins by SHA-256 in every manifest 12 D49 files (`g6_exec.py`,
+`g6_runner.py`, `g6_pipeline.py`, `g6_verdict.py`, `g6_integrity.py`, `d49_readonly.py`, `seed_audit.py`,
+`g6_draws.py`, `g6_rescore.py`, `g6_combined.py`, `g6_reasons.py`, `g6_rerun.py`) and 6 package files
+(`src/rubiknetic/g6/__init__.py`, `cube.py`, `stats.py`, `ledger.py`, `stage_solve.py`, `recolour.py`). **Not pinned
+yet** (to add at the freeze, `PROPOSAL`): `g6_compile.py`, `s1_compile.sh`, `run_logged.sh`. Frozen G4 inputs
+(already frozen by G4): `compile_batch.py` (pinned in `g6_compile.py:80`), `compile.py`, `planner.py`, `seq_tour.py`,
+`criteria.py`, `run.py`, `pilot_r2/check_plans.py`, `cube_solve/solver.py`. Plus every compiled plan and plan spec
+(manifest artifacts), the trial list, the seed-registry snapshot and, if c > 1, the C13 probe result. ⟦FREEZE: full
+64-hex values and commit⟧.
+
+### 2.2 Frozen-file changes after G4 sign-off (⟦G-9⟧)
+
+| # | G4-frozen file | Change | Options |
+|---|---|---|---|
+| C6 seed guard | `seq_tour.py:90` `SEEDS_OK` (v0:147) | admit G6 seeds | ⟦G-9: (a) no edit, `seed_guard = "runner_seeds"` accepted at sign-off⟧; (b) widen `SEEDS_OK` |
+| C7 retry budget | `seq_tour.py:121` `RETRY_MAX_TOUR = 3` and `criteria.py:116` (v0:148) | ≈ 1 per handoff, ≈ 10 per solve | ⟦G-9: route by the user⟧; until then `g6_exec.py:95` `RETRY_MAX_TOUR_IN_FORCE = 3` is enforced per tour |
+
+## 3. Task distribution
+
+### 3.1 Stages (⟦G-2: c⟧)
+
+| Stage | X | Policy | Ops (`DEV`) | Wall per solve, one process (`INFERENCE`) |
+|---|---|---|---|---|
+| S — short (stepping stone, never a "random cube") | `random_scramble(L_s, draw)`, L_s ⟦G-2: 10⟧ | target = L_s, max 30 (`stage_solve.py:79-107`) | 46-55, mean 49.0 (README:454) | 2.97-3.46 h quiet / 4.36-5.08 h busy (README:457) |
+| R — random state (G6 items 4-5) | `uniform_random_state(draw)` | target 20, max 30, ladder 30 / 60 / 120 s (`stage_solve.py:79-107`); accept a verified 21 ⟦G-4⟧ | 88-108, mean 100.2 (README:229) | 6.4 h quiet / 9.4 h busy at ≈ 98 ops (D48:78) |
+
+### 3.2 Start state and holds
+
+Start = G4 home assembly, recoloured to X (§3.5). Hold = seed parity (even c1, odd straddle;
+`g6_integrity.py:102`), a scored-mode integrity cause (review R7). Roles as G4 (v0:168-169).
+
+### 3.3 Solving, planning, compiling
+
+1. Trial i with seed s_i takes draw d_i = s_i + ⟦G-7: 700000⟧ + 1000·r, r = 0 first; X recorded in both models.
+2. The stage policy solves X; the solution is verified in both models and recorded with every attempt and its
+   time-out flag; **the recorded solution is authoritative** (⟦G-4⟧). Solution choice ⟦G-3: a, first solution meeting
+   the target⟧.
+3. Unplannable solution, compile failure or post-compile gate failure → the draw is listed in `skipped_draws`
+   (outside N) and the trial takes r + 1 (⟦G-8: r + 1⟧). Permitted reasons `g6_draws.py:44`; each listed draw carries
+   hashed evidence (plan-spec status, or a registered compile summary's record / gate result); a harness compile
+   exception is **not** a permitted skip (strict default, brief G-8). The runner refuses and the verdict invalidates a
+   list that breaks the rule (`FACT`, `g6_draws.py:149`, 12 unit tests, README:669).
+4. All registered plans compiled before the freeze with `g6_compile.py --confirm-compile`; gates as v0:183-184.
+   S1 reading ⟦G-25: a, all 10 stage-S specs⟧ = code default `S1_PASS_RULE = "all"` (`g6_compile.py:94`).
+5. **Stop rule:** more than ⟦G-8: 5 %⟧ skipped (`g6_draws.py:48`) or any trial needing r > ⟦G-8: 5⟧ (`g6_draws.py:47`)
+   → the pre-registration does not freeze; reported.
+6. No registered plan is simulated before the registered run.
+
+### 3.4 Seeds and draws (⟦G-7⟧)
+
+- **Registry:** `seed_audit.REGISTRY` is the source of truth; seeds and draws share one integer namespace (v0:197-199).
+- **Block:** trial seeds ⟦G-7: 52000-52999⟧, draws 752000-757999 (r ≤ 5). Sub-blocks ⟦G-7: 52000-52099 development,
+  52100-52199 multi-solve pilot (⟦G-15: a⟧), 52200-52999 registered (stages S and R disjoint, contiguous)⟧. `FACT`
+  (`results/seed_audit_checks_2026-12-19_seed1.json`, README §19.6 line 689): no use found in the worktree, every
+  local branch and remote-tracking ref, or the registry; not a completeness guarantee.
+- **Withdrawn / never used by G6:** 34000-34999 (contains G5 development 34700-34739, SEED-1); 28151-28199 (P-196 PR2);
+  33000-33999 and 533000-538999 (G4 scored); S0 draws 938000-938009 and seeds 38000-38009 (v0:205-207).
+- **First preparation runs** ⟦G-7 §3.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev
+  seeds 28100-28150 with new plans⟧.
+- `seed_audit.py check` re-run at the freeze; output committed; registry exemption for the block (review R14, open).
+
+### 3.5 Scramble realisation and mandatory wording (⟦G-1: a⟧)
+
+**Method (`FACT`, `recolour.py:114`):** physically home at t0; X applied logically; `recolour_record` returns
+`COLOUR_SOLVED`, `NOT_COLOUR_SOLVED`, `START_NOT_HOME`, `NOT_CHECKABLE` or `PATHS_DISAGREE` from three separately
+written paths. A PASS needs `COLOUR_SOLVED` (review R6). `PATHS_DISAGREE` fails the solve **and** makes the run INVALID
+(⟦G-26: b⟧ = code default `PATHS_DISAGREE_RULE = "invalid_run"`, `g6_integrity.py:97`; review R5). On D10 read as
+solves of X = S⁻¹: 2/6 colour-solved (README:426-428).
+
+**Mandatory wording** (`recolour.py:41-63` `REPORT_WORDING`, verbatim):
+
+- Claim term: **"colour-solved (recoloured start)"**.
+- Method sentence: "Each solve starts from the solved home assembly; the registered scramble X is applied logically
+  by relabelling the stickers (recolouring), not by physically scrambling the cube. A solve counts as colour-solved
+  when the oracle's final physical cubie state P satisfies X * P = identity (equivalently P = X^-1), checked by the
+  cubie model, a facelet model and a geometric sticker model."
+- What it shows: "The robots executed, through contact only, every face turn, handoff and regrasp of the registered
+  solution of X, and the cube ended in the permutation P = X^-1, which would show one colour per face had its
+  stickers been painted as X."
+- What it does not show: "It is not a solve of a physically scrambled assembly: the physical pieces start at home and
+  end at X^-1, not at home; the physical cube's own colours end scrambled. No perception of a scrambled cube is
+  involved unless G5's camera checks are reported separately. Physical differences between a home start and a
+  scrambled start (piece-specific friction, magnets, wear) are not modelled because the simulated pieces are
+  identical apart from colour (ASSUMPTION; disclose it)."
+- Forbidden in any claim: "solved a scrambled cube", "physically scrambled", "unscrambled the cube", "returned the
+  cube to its solved state".
+- Per-result fields as v0:242-244. Any change after the freeze is a deviation (§7.9).
+
+## 4. Conditions and blocks
+
+| Block | Seeds | Content | Counts toward H1-H8 |
+|---|---|---|---|
+| D development | ⟦G-7: 52000-52099⟧ | S2 partial solve (⟦G-13: `seq_tour.py` command line⟧), S3a / S3b first solves | no |
+| P multi-solve pilot | ⟦G-7: 52100-52199⟧ | 3-5 solves through `g6_exec.py` (⟦G-15: a⟧) | no |
+| S registered, stage S | ⟦G-7⟧ inside 52200-52999 | N_S ⟦G-5 / G-11⟧ | yes |
+| R registered, stage R | ⟦G-7⟧ inside 52200-52999 | N_R ⟦G-5 / G-11⟧ | yes; G6 item 5 |
+
+No fault block in v1. S before R; R starts ⟦G-15: once S is complete, whatever its k (review R11)⟧. One trial per
+spawned process.
+
+## 5. Criteria (stated before any registered data; implemented as drafts)
+
+### 5.1 Per-solve PASS
+
+As v0:264-271, all of: G4 `integrity` and `thresholds_in_force` with the C7 budget (⟦G-9⟧); every turn passes
+`all_turns`; every handoff and carry passes `handoff_criteria`; executed turns = registered solution; scramble ∘
+solution = identity in both models; final physical state = X⁻¹ and `COLOUR_SOLVED` (§3.5); every op completed, no
+SAFE_STOP, no missed detection, residual end ≤ 4°; `hidden_reset` clean (`g6_verdict.py:174`). Thresholds = G4 values
+at sign-off (§8). A solver time-out while re-deriving X fails the solve (review R28).
+
+### 5.2 Per-op attribution (H7)
+
+Each executed op is exposed; the first failed op is attributed (`g6_verdict.py:68` `phase_ops`). Per op type:
+exposed, failed, one-sided 95 % upper bound. No claim rests on these numbers.
+
+### 5.3 Failure reasons (⟦G-6: primary = G6 rule table, G4 table secondary, `carry_drop` sub-label⟧)
+
+`FACT` (`g6_reasons.py:34-67`, first match): M0 begun / registered without a record → `OTHER` / `no_record` or
+`not_started`; M1 harness → `OTHER`; M2 fault in a G6 record → `OTHER`; M3 void → `OTHER`; M4 numerical →
+`SIM_NUMERICAL_ERROR`; M5 first failed op a carry with an unsupported carry phase → `HANDOFF_FAILURE` / `carry_drop`;
+M6a-f SAFE_STOP labelled by its rule (A7d → `HANDOFF_FAILURE` / `a7d_drop`; A2/I1 → `a2i1_failed`; P4 →
+`carry_drop`; P2 → start guard; jam stop → `EXCESS_FORCE`; R2 → `HANDOFF_FAILURE` / `r2`); M7 G4 table on the first
+failed op; M8 tour level. Each rule cites its record field and source line (citation test, `test_d49_reasons.py`).
+On D10 replays: 2 × `HANDOFF_FAILURE`/`a7d_drop`, 1 × `HANDOFF_FAILURE`/`carry_drop`, 1 × `ROBOT_COLLISION`/`5.3
+contacts`, against 4 × `OTHER` under the G4 table (README:770-802). Labels only from the VALIDATION_PLAN taxonomy; a
+new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
+
+### 5.4 Verdict
+
+- **INVALID** (`FACT`, `g6_integrity.py:224`, causes listed in its docstring): any mapped G4 §5.6 cause; manifest
+  gate / mode, trial list, config, skipped draws or compile summaries differing from the registered list; D49 code
+  differing from the manifest; artifact, plan or plan-spec SHA-256 mismatch; a record not bound to its manifest trial
+  (§7.1); a stored `pass` key (`STORED_PASS_RULE`, `g6_integrity.py:101`); a broken skipped-draw rule; a broken
+  BEGUN log; any H3 finding, including a cube-state discontinuity (⟦G-28: a, run INVALID⟧ = code default
+  `H3_DISCONTINUITY_RULE = "invalid_run"`, `g6_integrity.py:99`); any `PATHS_DISAGREE` (⟦G-26⟧); scored mode: hold
+  parity, workers ≠ 1 (`g6_integrity.py:85`). An INVALID run reports no rate.
+- **RERUN_REQUIRED:** the integrity checks do not reproduce (`check_reproduced`, `g6_integrity.py:404`); the primary
+  verdict and the independent re-scorer disagree on any compared field (§7.5); the R10 re-run is NOT_REPRODUCED
+  (§7.6, ⟦G-24 (iii)⟧).
+- **Denominator (C-1, ⟦G-27: a⟧):** N = every registered trial that began, plus — once the run has ended (last of
+  `MAX_STARTS` = 6 starts used, `g6_integrity.py:84`, or a stated compute-cap / abandonment stop,
+  `g6_exec.py:103`) — every registered trial never begun (`g6_verdict.py:373-376`, reason `OTHER`). `aggregate`
+  is INVALID unless results + no-record + never-started cover the registered list exactly once
+  (`g6_verdict.py:393-409`).
+- **INCOMPLETE:** a registered trial without a record while the run can still resume.
+- **REPORTED:** k/N per stage with both intervals; H1 per stage; H5-H8. No PASS / NOT PASSED on a rate (⟦G-5⟧).
+- **Final** only when nothing is unresolved: today `g6_exec.py:104-106` (R10 item until a REPRODUCED re-run is
+  combined) and `G6_FROZEN = False` keep every verdict non-final.
+
+## 6. Sample size, statistics and compute
+
+### 6.1 Statistics (`FACT`, `rubiknetic.g6.stats`)
+
+Exact Clopper-Pearson two-sided 95 % (`stats.py:21`), one-sided bounds (`stats.py:30`, `:36`), checked against
+bisection and G4 `criteria.cp_upper` (`test_d49_stats.py`); the re-scorer recomputes them independently by bisection
+(agreement to 1e-10, `test_d49_rescore.py`). All-clean one-sided lower bounds (`G6_PREREG_OUTLINE_DRAFT.md:143-145`):
+5/5 → 54.9 %, 14/14 → 80.7 %, 59/59 → 95.0 %. No success threshold (⟦G-5: none⟧); stages never pooled.
+
+### 6.2 Sample size (⟦G-5⟧, ⟦G-11⟧)
+
+N_S, N_R from the approved cap, not from a target. `INFERENCE` (D48:35-36): 30 stage-R solves ≈ 8.0 / 11.8
+machine-days at c = 1 (quiet / busy); 100 ≈ 26.7 / 39. Proposed shape: N_S ⟦G-5: 10-20⟧, N_R ⟦G-5: 30; "100" stays a
+target (`docs/VALIDATION_PLAN.md:100`)⟧.
+
+### 6.3 Caps and memory gate (⟦G-10⟧, ⟦G-11⟧)
+
+| Item | Value | Source |
+|---|---|---|
+| Compile per plan, one core | stage S 18.1-29.0 CPU-min (README:455); stage R 40-53 CPU-min (D48:81) | `INFERENCE` |
+| S1 compile (10 stage-S specs) | 3.23-4.29 CPU-h, 1.26-1.68 h wall on 3 workers (README:455) | `INFERENCE` |
+| S1 cap / S3 cap | ⟦G-11: ≤ 9 CPU-h⟧ / ⟦G-11: ≤ 60 machine-h⟧ | brief G-11 |
+| Block cap `compute_cap_h` | ⟦G-11: from N and c after S3⟧ | — |
+| Cap semantics | the runner stops before a trial whose busy-host estimate would cross the cap (STOP-AND-REPORT, exit 4) | `FACT`, `g6_exec.py:25-27` |
+| Per-solve wall cap | ⟦G-11: flag-only for S2-S3; watchdog decided before the block⟧ | — |
+| Parallelism c | ⟦G-10: c = 1 until the C13 probe reports⟧ | — |
+| Memory gate | ⟦G-11: `min_free_mem_gb` after block P⟧; per-trial threshold = max(config, peak-RSS estimate + in-flight growth + 2.0 GB floor) | `FACT`, `g6_exec.py:243-249`, `g6_runner.py:63` |
+| Peak RSS per tour | stage S 754-1,034 MiB (README:458); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB (D48:79) | `INFERENCE` |
+| Disk per solve | stage S 42-49 MB (README:459); stage R ≈ 90 MB (D48:80) | `INFERENCE` |
+
+## 7. Run integrity
+
+### 7.1 Runner and records (`FACT`, code; fake executor only)
+
+`g6_exec.py` calls the G4 runner's file primitives and resume helpers unchanged; MANIFEST (gate G6, code hashes §2.1,
+seed-guard record, per-trial estimates), STARTS hash chain, BEGUN.txt per attempt (hash-chained), LEDGER (record and
+array SHA-256). Record = executor record + runner metadata + `g6` block. **Binding** (`g6_integrity.py:161`): runner
+metadata, the tour's own seed and hold (required, stricter than G4), fault (must be None), ops = the hashed plan's ops,
+plan path, and the `g6` block (`G6_BLOCK_BOUND`, `g6_integrity.py:92`, plus every registered scramble field, RS-1)
+must equal the manifest trial; otherwise INVALID.
+
+### 7.2 Void starts — as G4 (`void_policy: "fail"`; v0:355-356).
+
+### 7.3 Interruptions and resume
+
+Trial granularity, no in-tour checkpoint (⟦G-16: a⟧); at most `MAX_STARTS` = 6 starts (`g6_integrity.py:84`,
+⟦G-23: 6 as G4⟧); a begun trial without a record is a failed solve (§5.4). Interruptions per 10 solves reported; ≥ 1
+per 10 reopens C9 (⟦G-16⟧). `FACT` (`test_d49_exec.py`): kill-after-link, MemoryError and load-error resumes behave
+as the G4 runner on the fake executor.
+
+### 7.4 Integrity checks in the verdict
+
+Read-only, deterministic, run twice (`check_reproduced`); every verdict run kept in exclusive-create mode
+(`g6_exec.py verdict --keep`, review R9).
+
+### 7.5 Independent re-scorer (⟦G-22: b, registered as the combined verdict⟧)
+
+`FACT` (`g6_rescore.py`, README:729-768): imports only the standard library and numpy (static test); its own facelet
+model (agrees with both oracle models on 300 sequences), re-implemented draw rules, per-solve criteria over 36
+criterion families with its own threshold copies (static-parse test against `criteria.py`), run bookkeeping, the
+denominator from the registered list, exact intervals by bisection. `g6_combined.combined_verdict` compares field by
+field (`g6_rescore.py:1024`); any disagreement → RERUN_REQUIRED; a primary INVALID stands. On its first run it found
+RS-1 (scramble moves not bound), since fixed. **Out of its scope** (`g6_rescore.py:85`): `8 thresholds`, `5.1
+hidden-reset`, `5.3 handoff-pose`; also per-op attribution, the skipped-draw rule and code / artifact / frozen-path
+hashes (README §20.1).
+
+### 7.6 Reproducibility re-run (R10; ⟦G-24⟧)
+
+`FACT` (code `g6_rerun.py`; fake executor only; README §21.1, line 826):
+- **Subset, fixed before the run and outcome-blind:** per stage (draw-rule kind, `g6_rerun.py:80`), the
+  ⟦G-24 (ii): k = 1⟧ (`RERUN_K_PER_STAGE`, `:79`) trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid), key
+  ⟦G-24 (i): `"g6-r10-subset-v1"` (`:78`), rule `sha256_rank_per_stage` (`:77`), instead of v0's hand-listed
+  trials⟧. A pure function of the registered list; no record is read (test). Pinned by the manifest's code hash.
+- **Re-run:** the subset through the same runner into a separate folder at the original manifest commit.
+- **Comparison, no tolerance** (`TOLERANCES = {}`, `:86`): re-run folder integrity; manifests (commit, environment,
+  frozen paths, artifacts, config, code hashes, seed guard, subset trial list); every record field except the host /
+  timing fields (`HOST_FIELDS`, `:90-92`) in canonical JSON (bitwise on doubles); every array by file SHA-256 and
+  decoded content. A selected trial without an original record is not reproduced (`MISSING_ORIGINAL_RULE`, `:81`).
+- **Severity** ⟦G-24 (iii): `RERUN_MISMATCH_RULE` (`:85`) = `"rerun_required"` (code default) or `"invalid_run"`;
+  `INFERENCE`: the G4 precedent is INVALID (P-188 X-2 b, `docs/DECISION_LOG.md:267`: "a non-identical result is
+  INVALID"; no result leaves the verdict PROVISIONAL), and RERUN_REQUIRED is awkward here because re-running the
+  verdict cannot cure non-determinism — recommend `"invalid_run"`⟧.
+- **Evidence for "no tolerance"** (`FACT`, read-only): G4 clean-path prefixes bit-identical under `cmp_prefix.py`
+  (`experiments/D46_c2c_check/README.md:8`: trace 1 + signals 407 arrays, 0 diffs vs two references;
+  `experiments/D28_g4_planner/README.md:83`, `:186`, `:314-331`; procedure `experiments/D42_carry_fixes/README.md:44-62`).
+  `ASSUMPTION`: a 50-100-op solve is as deterministic as those 9-22-op prefixes; never shown.
+- **Cost** (`INFERENCE`, §3.1): one stage-S + one stage-R solve ≈ 3.0-5.1 h + 6.4-9.4 h (README:457, D48:78).
+- Known limit (`INFERENCE`): in scored mode the skip-fraction rule (`g6_draws.py:48`) is evaluated on the subset.
+
+### 7.7 No hidden reset (evidence)
+
+Edit / model audits, magnet step counting, `hidden_reset` (`g6_verdict.py:174`), which cannot detect a reset that
+rewinds and replays bit-identically (`FACT`, README:94); §7.6 and the G4 controller-blindness evidence cover that gap
+only partially (limitation).
+
+### 7.8 Storage (⟦G-18: a⟧)
+
+Records, MANIFEST / STARTS / LEDGER / BEGUN and an `ARRAY_LEDGER.json` per run in git; `*.npz` outside git in a
+write-once archive with SHA-256 (`python -m rubiknetic.g6.ledger`), for blocks above ⟦G-18: 10⟧ solves; ≈ 90 MB per
+stage-R record (D48:80). Archive location, off-machine copy, retention ⟦G-18⟧.
+
+### 7.9 Deviations — as v0:404-413.
+
+## 8. Monitor thresholds in force
+
+The G4 values in force at sign-off, unchanged, except the retry budget (§2.2 C7, ⟦G-9⟧). `g6_exec.py:95` enforces
+`RETRY_MAX_TOUR = 3` until then. ⟦FREEZE: table copied from the signed-off G4 pre-registration⟧.
+
+## 9. Decisions
+
+### 9.1 Decided — none for G6 (`docs/DECISION_LOG.md:292`). G4 decisions P-183..P-200 apply to the executor.
+
+### 9.2 Open decisions (brief ids; v0 PH map; code behaviour today)
+
+| G | Decision | v0 PH | Recommendation (`PROPOSAL`) | Code today (strict default) |
+|---|---|---|---|---|
+| G-1 | recolouring, wording | PH-19 | a, `REPORT_WORDING` verbatim | implemented (`recolour.py:41`) |
+| G-2 | stages, L_s, "nontrivial" | PH-1 | c: S (L_s = 10) then R | — |
+| G-3 | solver, solution choice | PH-2 | in-house; a | — |
+| G-4 | solver settings; accept 21 | PH-3 | as `policy_for_stage`; accept 21 | `stage_solve.py:79` |
+| G-5 | result shape, N, threshold | PH-14, PH-6 | a; none; N from the cap | — |
+| G-6 | failure-reason rule | PH-12 | G6 table primary, `carry_drop` | `g6_reasons.py:34` |
+| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | 52000-52999, +700000 + 1000 r; (iii) | — |
+| G-8 | compile fallback, stop rule | PH-13, PH-24 | r + 1; 5 %; r ≤ 5 | `g6_draws.py:44-48` |
+| G-9 | C6 / C7 routes | PH-10, PH-11 | C6 `runner_seeds`; C7 by user | `g6_exec.py:95` (3 enforced) |
+| G-10 | parallelism, C13 probe | PH-8 | c = 1 until probe | — |
+| G-11 | caps, wall cap, memory gate | PH-6, PH-7, PH-9, PH-16 | 9 CPU-h; 60 machine-h; flag-only | `g6_exec.py:25-27` |
+| G-12 | S1 compile timing | — | after PR2 ends | launcher refuses before `PILOT_DONE` |
+| G-13 | S2 partial-solve path | — | `seq_tour.py` command line | — |
+| G-14 | first solves before G5 | PH-17 | yes, labelled preparation | — |
+| G-15 | gate S5 on block P; R after S | PH-18 | a; R once S complete | — |
+| G-16 | C9 checkpoint | — | a, not now | — |
+| G-17 | replanning | — | a, none | — |
+| G-18 | storage | PH-15 | a, outside git + ledger | `rubiknetic.g6.ledger` |
+| G-19 | edge set | PH-20 | a, round-2 unchanged | `g6_compile.py:82` |
+| G-20 | build offline before sign-off | — | a (done) | — |
+| G-21 | RL placement | PH-23 | out of G6 v1 | — |
+| G-22 | second verdict | PH-22 | **b** (was "not required" in v0) | `g6_combined.py` |
+| G-23 | `MAX_STARTS` | PH-25 | 6 | `g6_integrity.py:84` |
+| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | (i) fixed rule; (ii) 1 per stage; (iii) INVALID | `g6_rerun.py:77-85` ((iii) default RERUN_REQUIRED) |
+| G-25 | S1 pass line | — | a, all 10 | `g6_compile.py:94` |
+| G-26 | `PATHS_DISAGREE` severity | — | b, run INVALID | `g6_integrity.py:97` |
+| G-27 | no-record trials in N | — | a, count as failure | `g6_verdict.py:373-375` |
+| G-28 | cube-state discontinuity severity | — | none yet (code: a) | `g6_integrity.py:99` |
+
+PH-21 was reserved for the freeze (hashes, commit): now ⟦FREEZE⟧.
+
+## 10. To be finished before a freeze
+
+1. G4 signed off; PR2 report; C6 / C7 routes (§2.2).
+2. S1 compile (launcher prepared, never run); S1 reading ⟦G-25⟧.
+3. S2, S3a / S3b first solves; block P.
+4. C13 probe if c > 1.
+5. The real adapter `SeqTourG6Executor` run for the first time; record sizes and peak RSS measured; the first real
+   R10 re-run of a preparation solve (does a full solve re-run bitwise? §7.6 `ASSUMPTION`).
+6. Registered plans compiled and hashed; `seed_audit.py check` re-run; registry snapshot; R14 exemption.
+7. `g6_compile.py`, `s1_compile.sh`, `run_logged.sh` added to the pinned list (§2.1).
+8. All placeholders decided; reviews until "ACCEPTABLE AS IS"; DECISION_LOG row; freeze commit.
+
+## 11. Gaps and contradictions (carried and new)
+
+1. v0 items 1-6 (v0:476-485) still hold.
+2. **New:** v0 §7.6 said a re-run mismatch makes the run INVALID (v0:387); the R10 code defaults to RERUN_REQUIRED
+   (task instruction), while G4's decided rule is INVALID (P-188 X-2 b). Resolved only by ⟦G-24 (iii)⟧.
+3. **New:** v0 cited `stage_solve.py:90-96 / 104-106`, README lines 225-230, 453-457 at an older commit; v1 re-cites
+   the current lines.
+4. **New:** the committed synthetic dry-verdict report (`results/d10_dry_verdict_2026-12-19.json`) predates
+   `g6_rerun.py`; its `unresolved` text still says R10 has no code (left as generated).
+
+## 12. Limitations (to be stated with any G6 result)
+
+As v0:492-500, plus: the R10 check covers a small subset (1 per stage) and assumes bitwise determinism over a full
+solve; the independent re-scorer does not re-score `8 thresholds`, `5.1 hidden-reset`, `5.3 handoff-pose`, per-op
+attribution, the skipped-draw rule or hashes (§7.5).
+
+## 13. Code anchors checked by test
+
+`test_d49_prereg_draft.py` checks that each `file:line` below still holds its token (the D49 code citations of this
+draft): `g6_exec.py:89` G6_FROZEN; `g6_exec.py:90` REAL_EXECUTION_ENABLED; `g6_exec.py:95` RETRY_MAX_TOUR_IN_FORCE;
+`g6_exec.py:103` RUN_STOP_REASONS; `g6_exec.py:104` UNRESOLVED_R10; `g6_integrity.py:84` MAX_STARTS;
+`g6_integrity.py:87` CODE_FILES; `g6_integrity.py:92` G6_BLOCK_BOUND; `g6_integrity.py:97` PATHS_DISAGREE_RULE;
+`g6_integrity.py:99` H3_DISCONTINUITY_RULE; `g6_integrity.py:101` STORED_PASS_RULE; `g6_integrity.py:161`
+binding_problems; `g6_integrity.py:224` def integrity; `g6_integrity.py:404` check_reproduced; `g6_verdict.py:174`
+hidden_reset; `g6_verdict.py:373` NO_RECORD_RULE; `g6_verdict.py:375` NEVER_STARTED_AT_END_RULE; `g6_verdict.py:393`
+C-1; `g6_draws.py:44` SKIP_REASONS; `g6_draws.py:47` MAX_R; `g6_draws.py:48` SKIP_STOP_FRACTION; `g6_draws.py:149`
+skipped_draw_problems; `g6_compile.py:94` S1_PASS_RULE; `g6_runner.py:63` MEM_FLOOR_GB; `g6_rescore.py:85`
+OUT_OF_SCOPE; `g6_rescore.py:1024` def compare; `g6_reasons.py:34` RULES; `g6_rerun.py:77` RERUN_SUBSET_RULE;
+`g6_rerun.py:78` RERUN_SEED; `g6_rerun.py:79` RERUN_K_PER_STAGE; `g6_rerun.py:81` MISSING_ORIGINAL_RULE;
+`g6_rerun.py:85` RERUN_MISMATCH_RULE; `g6_rerun.py:86` TOLERANCES.

@@ -155,7 +155,7 @@ def test_nondeterministic_fake_differs_from_itself(six, tmp_path):
     d, doc, src, out = six
     ex = F.NondeterministicFakeExecutor(src, perturb="record_float")
     vals = set()
-    for i in range(6):
+    for i in range(12):                                                 # P(all equal) = 3 * 3**-12
         rr = tmp_path / f"r{i}"
         _rerun(out, d, doc, rr, ex, k=1)
         tid = RR.select_subset(doc, k=1)["tids"][0]
@@ -169,6 +169,16 @@ def test_host_only_perturbation_still_reproduces(six, tmp_path):
     rr = tmp_path / "rerun"
     _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src, perturb="host_only"))
     assert _cmp(out, d, doc, rr)["status"] == "REPRODUCED"
+
+
+def test_mismatch_rule_option_invalid_run(six, tmp_path, monkeypatch):
+    """G-24 (iii): the G4 precedent (P-188 X-2 b: a non-identical re-run is INVALID) is one constant away."""
+    d, doc, src, out = six
+    assert RR.RERUN_MISMATCH_RULE == "rerun_required" and RR.RERUN_MISMATCH_RULES == ("rerun_required", "invalid_run")
+    rr = tmp_path / "rerun"
+    _rerun(out, d, doc, rr, F.NondeterministicFakeExecutor(src), k=1)
+    monkeypatch.setattr(RR, "RERUN_MISMATCH_RULE", "invalid_run")
+    assert GC.combined_verdict(out, doc, d, rerun_out=rr, **KW)["combined_status"] == "INVALID"
 
 
 # ------------------------------------------------------------------------------------- 4 folders and bookkeeping

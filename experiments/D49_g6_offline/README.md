@@ -850,13 +850,26 @@ pilot_r2 run / logs file read.
 - Difference from draft v0 §7.6 (`FACT`): v0 says a mismatch makes the run INVALID and compares arrays only; the code
   gives RERUN_REQUIRED (task instruction; recorded in draft v1 as decision G-24 (iii)) and compares record fields too.
 - Known limit (`INFERENCE`): in scored mode the skip-fraction stop rule (PH-13) would be evaluated on the subset.
+- Severity is a named constant (`g6_rerun.RERUN_MISMATCH_RULE = "rerun_required"`, option `"invalid_run"`): G4's
+  decided rule for its §7.6 re-run is INVALID (P-188 X-2 b, `docs/DECISION_LOG.md:267`); decision G-24 (iii).
 
 ### 21.2 Tests
 
-`FACT`: **307 passed, 1 skipped** (was 287 / 1); 20 new tests in `test_d49_rerun.py`: subset rule (fixed,
+`FACT`: **312 passed, 1 skipped** (was 287 / 1); 21 new tests in `test_d49_rerun.py` (incl. the `invalid_run` option)
+and 4 for draft v1 (§21.3): subset rule (fixed,
 outcome-blind, per stage), code pin, deterministic re-run REPRODUCED and R10 cleared in the combined verdict,
 harness-error records reproduce, a deliberately non-deterministic fake (`NondeterministicFakeExecutor`, 1-3 ulp
 random step in a record float or a trace element) NOT_REPRODUCED and combined RERUN_REQUIRED, the fake differs from
 itself, host-only control reproduces, refusals, another subset / another environment / a tampered re-run record /
 a missing original record NOT_REPRODUCED, interrupted re-run INCOMPLETE, primary INVALID stands, bitwise array and
 leaf comparison (NaN, -0.0, 1 ulp), CLI exit codes, evidence citations still hold.
+
+### 21.3 Pre-registration draft v1 (`PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md`)
+
+`FACT`: 453 lines; v0 kept unchanged (its LF-normalised SHA-256 is pinned in `test_d49_prereg_draft.py`). Change log
+v0 → v1 at the top (12 rows): G-id placeholders ⟦G-n⟧ instead of PH-n (every PH mapped once in §9.2, G-25..G-28
+added), run integrity, denominator (C-1, G-27), record binding (R3, RS-1), skipped draws (R4), independent re-scorer
+(G-22 b), G6 reasons (G-6), R10 (§7.6 rewritten; G-24 split into (i) subset rule, (ii) k, (iii) severity), seed block
+52000-52999, the medium fixes, pinned-file list instead of stale draft-time hashes, the synthetic dry verdict as
+plumbing evidence. Every number is cited `file:line` (v0 lines for carried text) or is a placeholder; §13 lists 33
+D49 code anchors that a test re-checks; the test also checks the banner, the verbatim wording and the G-id map.

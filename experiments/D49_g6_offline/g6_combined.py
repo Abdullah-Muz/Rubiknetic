@@ -5,7 +5,8 @@ force.
 
 This file is the only place where the two scorers meet; ``g6_rescore.py`` itself imports no primary code. Any
 disagreement makes the combined status RERUN_REQUIRED (G1/G2 precedent); a primary INVALID / RERUN_REQUIRED stands.
-R10: a NOT_REPRODUCED re-run makes the combined status RERUN_REQUIRED (an INVALID stands); only a REPRODUCED re-run
+R10: a NOT_REPRODUCED re-run makes the combined status RERUN_REQUIRED (an INVALID stands; or INVALID under
+``g6_rerun.RERUN_MISMATCH_RULE = "invalid_run"``, the G4 precedent P-188 X-2 b, G-24 (iii) open); only a REPRODUCED re-run
 removes the R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
 
 Usage (WSL, worktree root, PYTHONPATH=src):
@@ -43,8 +44,11 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     if rerun_out is not None:
         import g6_rerun as RR
         rerun = RR.compare_runs(out, rerun_out, reg, root, **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
-        if rerun["status"] == "NOT_REPRODUCED" and status != "INVALID":
-            status = "RERUN_REQUIRED"
+        if rerun["status"] == "NOT_REPRODUCED":
+            if RR.RERUN_MISMATCH_RULE == "invalid_run":
+                status = "INVALID"
+            elif status != "INVALID":
+                status = "RERUN_REQUIRED"
         if rerun["status"] == "REPRODUCED":
             unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
     return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
