@@ -361,17 +361,17 @@ hashes (README §20.1).
 ### 7.6 Reproducibility re-run (R10; ⟦G-24⟧)
 
 `FACT` (code `g6_rerun.py`; fake executor only; README §21.1, line 826):
-- **Subset, fixed before the run and outcome-blind:** per stage (draw-rule kind, `g6_rerun.py:83`), the
-  ⟦G-24 (ii): k = 1⟧ (`RERUN_K_PER_STAGE`, `:82`) trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid), key
-  ⟦G-24 (i): `"g6-r10-subset-v1"` (`:81`), rule `sha256_rank_per_stage` (`:80`), instead of v0's hand-listed
+- **Subset, fixed before the run and outcome-blind:** per stage (draw-rule kind, `g6_rerun.py:86`), the
+  ⟦G-24 (ii): k = 1⟧ (`RERUN_K_PER_STAGE`, `:85`) trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid), key
+  ⟦G-24 (i): `"g6-r10-subset-v1"` (`:84`), rule `sha256_rank_per_stage` (`:83`), instead of v0's hand-listed
   trials⟧. A pure function of the registered list; no record is read (test). Pinned by the manifest's code hash.
 - **Re-run:** the subset through the same runner into a separate folder at the original manifest commit.
-- **Comparison, no tolerance** (`TOLERANCES = {}`, `:89`): re-run folder integrity; manifests (commit, environment,
+- **Comparison, no tolerance** (`TOLERANCES = {}`, `:92`): re-run folder integrity; manifests (commit, environment,
   frozen paths, artifacts, config, code hashes, seed guard, subset trial list); every record field except the host /
-  timing fields (`HOST_FIELDS`, `:104-106`) in canonical JSON (bitwise on doubles); every array by file SHA-256 and
+  timing fields (`HOST_FIELDS`, `:111-113`) in canonical JSON (bitwise on doubles); every array by file SHA-256 and
   decoded content; a key-order difference is a difference (review IR-11; `KEY_ORDER_COMPARED`, strict); a record
   without a usable `g6.execution_order` (old format) is a mismatch with the format reason. A selected trial without an original record
-  (`MISSING_ORIGINAL_RULE`, `:84`), or without a re-run record once the re-run has ended, is a no-record case: combined
+  (`MISSING_ORIGINAL_RULE`, `:87`), or without a re-run record once the re-run has ended, is a no-record case: combined
   verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv): b, the next trial in the
   stage's ranking, recommended⟧, review IR-10). A harness-exception traceback is compared on its last line.
 - **Severity** ⟦G-24 (iii): `RERUN_MISMATCH_RULE` (`:88`) = `"rerun_required"` (code default) or `"invalid_run"`;
@@ -488,6 +488,6 @@ binding_problems; `g6_integrity.py:433` def integrity; `g6_integrity.py:621` che
 hidden_reset; `g6_verdict.py:392` NO_RECORD_RULE; `g6_verdict.py:394` NEVER_STARTED_AT_END_RULE; `g6_verdict.py:431`
 C-1; `g6_draws.py:44` SKIP_REASONS; `g6_draws.py:47` MAX_R; `g6_draws.py:48` SKIP_STOP_FRACTION; `g6_draws.py:149`
 skipped_draw_problems; `g6_compile.py:94` S1_PASS_RULE; `g6_runner.py:63` MEM_FLOOR_GB; `g6_rescore.py:89`
-OUT_OF_SCOPE; `g6_rescore.py:1107` def compare; `g6_reasons.py:34` RULES; `g6_rerun.py:82` RERUN_SUBSET_RULE;
-`g6_rerun.py:83` RERUN_SEED; `g6_rerun.py:84` RERUN_K_PER_STAGE; `g6_rerun.py:86` MISSING_ORIGINAL_RULE;
-`g6_rerun.py:90` RERUN_MISMATCH_RULE; `g6_rerun.py:91` TOLERANCES.
+OUT_OF_SCOPE; `g6_rescore.py:1107` def compare; `g6_reasons.py:34` RULES; `g6_rerun.py:83` RERUN_SUBSET_RULE;
+`g6_rerun.py:84` RERUN_SEED; `g6_rerun.py:85` RERUN_K_PER_STAGE; `g6_rerun.py:87` MISSING_ORIGINAL_RULE;
+`g6_rerun.py:91` RERUN_MISMATCH_RULE; `g6_rerun.py:92` TOLERANCES.

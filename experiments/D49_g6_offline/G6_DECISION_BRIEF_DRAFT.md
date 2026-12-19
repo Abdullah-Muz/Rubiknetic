@@ -14,7 +14,7 @@ open G6 questions from five places:
 - the independent review of draft v1 `REVIEW_DRAFT_v1_INDEPENDENT.md` (findings IR-n), added in the tenth session as
   **G-29..G-31** and as new sub-items of G-4, G-5, G-12, G-22, G-24, G-26, G-28 (§7).
 
-**This brief is the single list of open G6 decisions** (G-1..G-31; G-28 added in the seventh session, G-29..G-31 in the tenth). Every other D49 document refers to a decision by its G-id;
+**This brief is the single list of open G6 decisions** (G-1..G-33; G-28 added in the seventh session, G-29..G-31 in the tenth, G-32 / G-33 in the eleventh from `REAL_EXECUTOR_INTEGRATION.md`). Every other D49 document refers to a decision by its G-id;
 the table in §6 maps every Q-, D48 D-, 2026-12-12 brief D-, PH- and review R-id to one G-id, so each question appears
 once.
 
@@ -77,6 +77,8 @@ change, a threshold or the pre-registration itself).
 | G-29 | **Futility rule for stage R** (review IR-5) | review IR-5; draft v1:213 | a) none: R runs once S is complete, whatever its k (v1 today, review R11); b) pre-registered: R runs only if S gives ≥ m passes, else R is a stated abandonment whose trials count as never-started failures (G-27), so the rule cannot inflate a rate; c) size N_R from the expected k | **b, m = 1**, decided before S runs, with the expected k under the D10 rate printed next to each N (§7.2) | §4, §6.2 | before G6 pre-reg | yes (in the pre-reg) |
 | G-30 | **Repeat attempts over one registered list** (review IR-2) | review IR-2; G4 P-188 D-6 a | a) as G4 D-6 a: every attempt and its verdict reported, a second run folder over the same list INVALID, a re-attempt needs a new revision and a fresh registered sub-block; b) a) for scored lists, repeats of preparation (smoke) lists allowed but listed; c) one "technical" re-attempt after a non-outcome INVALID cause, both reported | **a** (§7.3). **Code (strict default):** `g6_integrity.REPEAT_ATTEMPT_RULE = "invalid_repeat"`, `SCORED_REPEAT_START_RULE = "refuse"`, registered list pinned by `registered_list_sha256` (`REGISTERED_LIST_SHA256` filled at the freeze), attempt registry `ATTEMPT_REGISTRY` (location to fix at the freeze) | runner, verdict | before G6 pre-reg | yes (in the pre-reg) |
 | G-31 | **G6 gate text vs the recoloured, simulator-truth design** (review IR-1) | review IR-1; `docs/VALIDATION_PLAN.md:94-102` | a) amend the G6 gate text for v1 (user-approved, logged before the freeze; text in §7.5); b) state that v1 does not meet G6 item 2 and the Pass line as written, so G6 cannot be signed off on v1 alone (text in §7.5) | **b** as the statement in force now; a only if the user decides a recoloured simulator-truth G6 is the intended G6 scope (§7.5) | what a G6 pass may claim; G6 sign-off | before G6 pre-reg | yes (a: a VALIDATION_PLAN change row) |
+| G-32 | **Per-solve wall cap: how it acts inside a tour** (`REAL_EXECUTOR_INTEGRATION.md` PFD-3) | eleventh session; `seq_tour.scored_tour` has no time limit (seq_tour.py 1251-1269) | a) flag only (code today: `over_per_solve_wall_cap` after the tour); b) runner watchdog kills the worker at the cap (no record: a NO_RECORD failure under G-27, no G4 change); c) a `seq_tour` time-limit parameter ending the tour with a recorded stop (a G4 frozen-file change after sign-off) | **a** for the first preparation runs; decide b / c before the G6 pre-reg with S3 wall times | what an over-long solve counts as | before G6 pre-reg | yes if c (frozen-file change) |
+| G-33 | **Pin the G4 freeze for G6 runs** (`REAL_EXECUTOR_INTEGRATION.md` §2 rule 4, PFD-6) | eleventh session | a) record the G4 freeze commit in G6 code and refuse a start unless the G4 FROZEN_PATHS equal it (`git diff --quiet`), re-running the adapter contract test there; b) rely on the dirty-tree check only (code today) | **a** | that G6 runs the signed-off G4 executor | after G4 sign-off | yes (with the freeze) |
 
 `INFERENCE` on dependencies: G-7 and G-9 together decide whether the first G6 preparation run (S2) needs any new
 approval beyond machine time; G-2/G-4 decide the S1 plan list; G-5/G-6/G-11/G-18 are the pre-registration's core.
@@ -181,6 +183,8 @@ Every open G6 question has one id, **G-n**. Other documents' ids map as follows 
 | G-29 | stage-R futility rule | — | — | — | — | R11 (qualified); IR-5 |
 | G-30 | repeat attempts, list pin, attempt registry | — | — | — | — | IR-2 |
 | G-31 | G6 gate text vs recoloured design | — | — | — | — | R13 (part); IR-1 |
+| G-32 | per-solve wall cap inside a tour | Q-9 / Q-17 (caps, part) | — | — | — | — (PFD-3) |
+| G-33 | pin of the G4 freeze for G6 runs | — | — | — | PH-21 (freeze, part) | — (PFD-6) |
 
 Not decisions (code or freeze to-dos, listed in `REVIEW_DRAFT_v0.md`): R1, R3, R4 (implementation of G-8's rule), R6,
 R7, R9, R14 (freeze to-do under G-7). PH-21 is reserved for the freeze (hashes, commit), not a decision. Seventh
