@@ -311,6 +311,13 @@ The offset was built up across earlier handoffs:
 
 ## 7. Prepared post-pilot work (NOT run)
 
+Cross-references (added 2026-12-19, before `PILOT_DONE`):
+- Ordered steps from `PILOT_DONE` to the scope brief, with the user's STOPs: `AFTER_PILOT_FAIL_PATH.md`.
+- The four replays and the GIF run one at a time through `tools/after_pilot_queue.sh` (checks before every job,
+  including at least 5 GB available; log in `out/queue/`). The manual loop below stays valid.
+- Offline re-run on the full set: `run_offline.sh --out-name D51_pr2_rca_t10 <trial list>` (replaces the
+  `D51_PR2_TRIALS` folder copy described at the end of this section). T1-T4 check: `check_predictions.py`.
+
 ### Rules
 
 - One MuJoCo job at a time.
