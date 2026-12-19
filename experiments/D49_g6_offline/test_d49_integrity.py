@@ -1,0 +1,273 @@
+"""D49 G6 run integrity (review R1, R3; UNSCORED): mutated run folders built with the FAKE executor (replays committed
+D10 records; no simulation). Each test changes one thing in a copy of a clean folder and expects the run-level status
+INVALID with the named cause; the clean folder has no integrity problem. Does not read any pilot_r2 file."""
+from __future__ import annotations
+
+import ast
+import json
+import os
+import shutil
+
+import pytest
+
+import d49_readonly as RO
+import g6_exec as X
+import g6_fake_executor as F
+import g6_integrity as GI
+import g6_runner as RN
+
+R4 = X.R4
+DEV = {t: int(t[1:]) for t in ("s28145", "s28147")}        # s28145 replays a passing tour, s28147 a SAFE_STOP
+ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake", "threads": {}}
+CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64}
+
+
+def clean_git(*args):
+    return ""
+
+
+@pytest.fixture(scope="module")
+def clean_run(tmp_path_factory):
+    d = tmp_path_factory.mktemp("g6int")
+    doc, src = F.d10_fixture_trials(d / "plans", DEV, 500000)
+    doc2, info = X.load_g6_trials(doc, base=d / "plans")
+    out = d / "run"
+    X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=F.FakeExecutor(src), code=CODE,
+              log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+              find_workers=lambda o: [], load_retry_sleep_s=0.0)
+    return d, doc, src, out
+
+
+@pytest.fixture
+def run(clean_run, tmp_path):
+    """A private copy of the clean folder and its plans (so a test may change either)."""
+    d, doc, src, out = clean_run
+    shutil.copytree(d / "plans", tmp_path / "plans")
+    shutil.copytree(out, tmp_path / "run")
+    return tmp_path / "plans", json.loads(json.dumps(doc)), tmp_path / "run"
+
+
+def check(run, **kw):
+    plans, doc, out = run
+    kw.setdefault("registered", doc)
+    kw.setdefault("code", CODE)
+    kw.setdefault("git", clean_git)
+    return GI.integrity(out, plan_root=plans, **kw)
+
+
+def tid(run, i):
+    return run[1]["trials"][i]["tid"]
+
+
+def rewrite_record(out, t, fn, exp="G6fake"):
+    """Change a record and update its ledger line, so that the bookkeeping stays consistent and only the change
+    itself can make the run INVALID."""
+    p = out / exp / f"{t}.json"
+    rec = json.loads(p.read_text())
+    fn(rec)
+    data = json.dumps(rec, sort_keys=True).encode()
+    os.chmod(p, 0o644)
+    p.write_bytes(data)
+    lp = out / R4.LEDGER
+    lines = R4.read_lines(lp)
+    for x in lines:
+        if x["tid"] == t:
+            x["sha256"] = R4._sha(data)
+    os.chmod(lp, 0o644)
+    lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+
+
+def assert_invalid(res, needle):
+    status, probs = res[0], res[1]
+    assert status == "INVALID", probs
+    assert any(needle in p for p in probs), probs
+
+
+# ----------------------------------------------------------------------------------------------- clean baseline
+def test_clean_folder_has_no_integrity_problem(run):
+    status, probs, man, recs = check(run)
+    assert (status, probs) == (None, []) and len(recs) == 2 and man["gate"] == "G6"
+    v = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git)
+    assert v["integrity_status"] is None and v["integrity_problems"] == []
+    assert v["aggregate"]["status"] == "REPORTED" and v["aggregate"]["k_success"] == 1
+
+
+def test_integrity_module_is_independent_of_runner_and_executor():
+    """R8: the verdict-side integrity step imports neither the G6 runner (g6_exec) nor the G4 runner (run.py) nor the
+    executor; it reuses G4 integrity.py (which imports neither) read-only."""
+    tree = ast.parse((RO.HERE / "g6_integrity.py").read_text(encoding="utf-8"))
+    imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    assert not imported & {"g6_exec", "g6_runner", "g6_fake_executor", "seq_tour", "run"}, imported
+    calls = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
+    assert "g4_runner" not in calls and "g4_integrity" in calls
+    assert GI.TRIAL_FIELDS == RN.TRIAL_FIELDS
+    assert set(GI.CONFIG_REQUIRED) == set(RN.CONFIG_REQUIRED) | set(X.G6_CONFIG_REQUIRED)
+    assert GI.MAX_STARTS == R4.MAX_STARTS and GI.CODE_FILES == X.CODE_FILES
+
+
+# ------------------------------------------------------------------------------------- G4 bookkeeping causes
+def test_no_manifest_and_unparsable_manifest(run):
+    (run[2] / R4.MANIFEST).unlink()
+    assert check(run)[:2] == ("INVALID", ["no manifest"])
+
+
+def test_foreign_file_and_temporary_file(run):
+    (run[2] / "G6fake" / "stray.txt").write_text("x")
+    assert_invalid(check(run), "foreign file: G6fake/stray.txt")
+
+
+def test_record_changed_after_ledger(run):
+    p = run[2] / "G6fake" / f"{tid(run, 0)}.json"
+    os.chmod(p, 0o644)
+    p.write_bytes(p.read_bytes().replace(b'"hold"', b'"hold" ', 1))
+    assert_invalid(check(run), "ledger SHA-256 differs")
+
+
+def test_starts_chain_broken(run):
+    sp = run[2] / R4.STARTS
+    os.chmod(sp, 0o644)
+    line = json.loads(sp.read_text().splitlines()[0])
+    line["manifest_sha256"] = "0" * 64                     # an edited manifest would not match its start line
+    sp.write_text(json.dumps(line, sort_keys=True) + "\n")
+    assert_invalid(check(run), "manifest_sha256")
+
+
+def test_more_than_max_starts(run):
+    sp = run[2] / R4.STARTS
+    os.chmod(sp, 0o644)
+    line = sp.read_text().splitlines()[0]
+    sp.write_text("\n".join([line] * (GI.MAX_STARTS + 1)) + "\n")
+    assert_invalid(check(run), f"at most {GI.MAX_STARTS} are allowed")
+
+
+# ----------------------------------------------------------------------------------- manifest / registration
+def test_no_registered_list_is_invalid(run):
+    assert_invalid(check(run, registered=None), "no registered trial list given")
+
+
+def test_trial_list_differs_from_registered(run):
+    reg = json.loads(json.dumps(run[1]))
+    reg["trials"][1]["hold"] = "c1" if reg["trials"][1]["hold"] == "straddle" else "straddle"
+    assert_invalid(check(run, registered=reg), "manifest trial list differs from the registered")
+
+
+def test_config_and_skipped_draws_differ_from_registered(run):
+    reg = json.loads(json.dumps(run[1]))
+    reg["config"]["compute_cap_h"] = 1.0
+    reg["skipped_draws"] = [{"seed": 1, "r": 0, "reason": "compile_failure"}]
+    res = check(run, registered=reg)
+    assert_invalid(res, "manifest config differs")
+    assert_invalid(res, "manifest skipped_draws differs")
+
+
+def test_manifest_gate_and_mode(run):
+    reg = json.loads(json.dumps(run[1]))
+    reg["mode"] = "scored"
+    assert_invalid(check(run, registered=reg), "registered list mode")
+
+
+# ------------------------------------------------------------------------------------------ code and frozen paths
+def test_frozen_path_drift_and_dirt(run):
+    def git(*a):
+        return "experiments/D28_g4_planner/seq_tour.py" if a[0] in ("diff", "status") else ""
+    res = check(run, git=git)
+    assert_invalid(res, "frozen paths differ between the manifest commit and HEAD")
+    assert_invalid(res, "frozen paths have uncommitted changes")
+
+
+def test_git_unreadable_is_invalid(run):
+    def git(*a):
+        raise OSError("no git")
+    assert_invalid(check(run, git=git), "cannot verify the frozen code")
+
+
+def test_manifest_frozen_path_list_differs_from_run_py(run):
+    assert_invalid(check(run, frozen_paths=["x.py"]), "manifest frozen paths differ from run.py FROZEN_PATHS")
+
+
+def test_d49_code_changed_since_the_manifest(run):
+    assert_invalid(check(run, code={**CODE, "experiments/D49_g6_offline/g6_exec.py": "1" * 64}),
+                   "D49 code differs from the manifest")
+
+
+def test_compiled_plan_and_plan_spec_changed(run):
+    t = run[1]["trials"][0]
+    for f in (t["plan"], t["plan_spec"]):
+        p = run[0] / f
+        p.write_bytes(p.read_bytes() + b" ")
+    res = check(run)
+    assert_invalid(res, "plan SHA-256 differs from the manifest")
+    assert_invalid(res, "plan spec SHA-256 differs from the manifest")
+
+
+# ------------------------------------------------------------------------------------------- record-level causes
+def test_stored_pass_is_invalid(run):
+    rewrite_record(run[2], tid(run, 0), lambda r: r.update({"pass": True}))
+    assert_invalid(check(run), "stored pass")
+
+
+def test_hidden_reset_is_invalid(run):
+    def second_start(r):
+        r["phases"] = {**r["phases"], "H0#2": dict(next(iter(r["phases"].values())))}
+    rewrite_record(run[2], tid(run, 0), second_start)
+    assert_invalid(check(run), "H3")
+    assert_invalid(check(run), "5.1 hidden-reset")
+
+
+def test_edit_audit_violation_is_invalid(run):
+    rewrite_record(run[2], tid(run, 0), lambda r: r.update({"audit_violations": [{"kind": "qpos write"}]}))
+    assert_invalid(check(run), "5.1 edit-audit")
+
+
+def test_cube_state_discontinuity_is_invalid(run):
+    C = RO.criteria()
+
+    def jump(r):
+        ents = C.turn_entries(r)
+        first, last = ents[0][3]["move"], ents[-1][3]["move"]
+        last["observed_state"] = json.loads(json.dumps(first["observed_state"]))
+    rewrite_record(run[2], tid(run, 0), jump)
+    res = check(run)
+    assert_invalid(res, "cube-state discontinuity")
+
+
+def test_final_state_discontinuity_is_invalid(run):
+    C = RO.criteria()
+
+    def jump(r):
+        r["final_observed_state"] = json.loads(json.dumps(C.turn_entries(r)[0][3]["move"]["observed_state"]))
+    rewrite_record(run[2], tid(run, 0), jump)
+    assert_invalid(check(run), "final_observed_state != state from the observed moves")
+
+
+def test_paths_disagree_makes_the_run_invalid(run, monkeypatch):
+    real = GI.V.colour_block
+
+    def fake(rec, trial=None):
+        out = real(rec, trial)
+        return {**out, "status": "PATHS_DISAGREE"} if rec.get("trial_id") == run[1]["trials"][0]["tid"] else out
+    monkeypatch.setattr(GI.V, "colour_block", fake)
+    assert GI.PATHS_DISAGREE_RULE == "invalid_run"
+    assert_invalid(check(run), "PATHS_DISAGREE")
+
+
+def test_rerun_required_when_checks_do_not_reproduce(run, monkeypatch):
+    calls = []
+    real = GI.integrity
+
+    def flaky(*a, **kw):
+        calls.append(1)
+        s = real(*a, **kw)
+        return s if len(calls) == 1 else ("INVALID", ["transient"], s[2], s[3])
+    monkeypatch.setattr(GI, "integrity", flaky)
+    res = GI.check_reproduced(run[2], registered=run[1], plan_root=run[0], code=CODE, git=clean_git)
+    assert res["status"] == "RERUN_REQUIRED" and not res["reproduced"]
+
+
+def test_run_verdict_reports_invalid_over_the_solve_results(run):
+    (run[2] / "G6fake" / "stray.txt").write_text("x")
+    v = X.run_verdict(run[2], trials=run[1], plan_root=run[0], code=CODE, git=clean_git)
+    assert v["integrity_status"] == "INVALID" and v["aggregate"]["status"] == "INVALID"
+    assert "solve_success" not in v["aggregate"]          # no k/N is reported for an INVALID run
+

@@ -38,6 +38,11 @@ def dev_fixture(tmp_path_factory):
     return d, doc, src
 
 
+def _verdict(out, d, doc):
+    """run_verdict with the registered list, the fixture's plan root, the fake code hashes and a clean git."""
+    return X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
+
+
 def _load(d, doc, **kw):
     return X.load_g6_trials(doc, base=d, **kw)
 
@@ -101,7 +106,7 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     assert [s["k"] for s in st] == [1, 2]
     assert [r["key"][1] for r in st[1]["reconciled"]] == [tids[1]] and len(st[1]["orphans"]) == 1
     assert not (exp / f"{tids[4]}.json").exists()
-    mid = X.run_verdict(out)
+    mid = _verdict(out, d, doc)
     assert mid["integrity_problems"] == [] and mid["aggregate"]["status"] == "INCOMPLETE"
     assert mid["trials"][tids[4]] == {"status": "NOT_RUN"} and mid["trials"][tids[5]] == {"status": "NOT_RUN"}
     # start 3: completes the remaining two trials
@@ -110,7 +115,7 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     led = R4.read_lines(out / R4.LEDGER)
     assert sorted(x["tid"] for x in led) == sorted(tids) and sum(x["reconciled"] for x in led) == 1
     assert ex.calls.count(tids[4]) == 2 and ex.calls.count(tids[0]) == 1   # each other trial ran exactly once
-    v = X.run_verdict(out)
+    v = _verdict(out, d, doc)
     assert v["integrity_problems"] == [], v["integrity_problems"]
     pf = {t: v["trials"][t]["pass"] for t in tids}
     assert [t for t in tids if pf[t]] == tids[:2]                 # s28145, s28146 replayed: colour-solved
@@ -141,7 +146,7 @@ def test_void_start_fails_the_trial(dev_fixture, tmp_path):
     one = {**doc, "trials": doc["trials"][:1]}
     ex = F.FakeExecutor(src, outcomes={doc["trials"][0]["tid"]: "void"})
     assert _run(tmp_path / "o", d, one, ex) == 1
-    v = X.run_verdict(tmp_path / "o")
+    v = _verdict(tmp_path / "o", d, one)
     rec = json.loads((tmp_path / "o" / "G6fake" / f"{doc['trials'][0]['tid']}.json").read_text())
     assert rec["void_start"] is True and rec["failure_reason"] == "OTHER"
     assert v["aggregate"]["k_success"] == 0
@@ -248,7 +253,7 @@ def test_runner_seeds_guard_path(tmp_path):
     assert X.SEED_GUARD_ENV not in os.environ
     assert _run(tmp_path / "o", d, doc, ex) == 2
     assert X.SEED_GUARD_ENV not in os.environ and X.G6_RUNNER_ENV not in os.environ     # restored
-    v = X.run_verdict(tmp_path / "o")
+    v = _verdict(tmp_path / "o", d, doc)
     assert v["integrity_problems"] == []
     assert [v["trials"][t["tid"]]["pass"] for t in doc["trials"]] == [True, False]
     man = json.loads((tmp_path / "o" / R4.MANIFEST).read_text())
@@ -314,7 +319,7 @@ def test_spawned_pool_path(dev_fixture, tmp_path):
     sub = json.loads(json.dumps({**doc, "trials": doc["trials"][:3]}))
     sub["config"]["workers"] = 2
     assert _run(tmp_path / "p", d, sub, F.FakeExecutor(src), in_process=False) == 3
-    v = X.run_verdict(tmp_path / "p")
+    v = _verdict(tmp_path / "p", d, sub)
     assert v["integrity_problems"] == [] and v["aggregate"]["k_success"] == 2
     recs = [json.loads((tmp_path / "p" / "G6fake" / f"{t['tid']}.json").read_text()) for t in sub["trials"]]
     assert all(isinstance(r["peak_rss_mb"], float) for r in recs)
@@ -335,7 +340,13 @@ def test_cli(dev_fixture, tmp_path, capsys):
     # verdict CLI and the dry run's resume preview on a finished run folder
     _run(tmp_path / "o", d, doc, F.FakeExecutor(src))
     capsys.readouterr()
-    assert X.main(["verdict", "--out", str(tmp_path / "o")]) == 0
-    assert json.loads(capsys.readouterr().out)["aggregate"]["k_success"] == 2
+    # the CLI checks the real D49 code and git: the fixture manifest's fake code hashes and commit make it INVALID
+    assert X.main(["verdict", "--out", str(tmp_path / "o"), "--trials", str(tf), "--base", str(d)]) == 4
+    cli = json.loads(capsys.readouterr().out)
+    assert cli["aggregate"]["status"] == "INVALID" and "solve_success" not in cli["aggregate"]
+    assert any("D49 code differs from the manifest" in p for p in cli["integrity_problems"])
+    assert X.main(["verdict", "--out", str(tmp_path / "o")]) == 4          # no registered list: INVALID
+    assert any("no registered trial list" in p for p in json.loads(capsys.readouterr().out)["integrity_problems"])
+    assert _verdict(tmp_path / "o", d, doc)["aggregate"]["k_success"] == 2
     assert X.main(["smoke", *base, "--dry-run"]) == X.EXIT_OK
     assert json.loads(capsys.readouterr().out)["resume_preview"]["to_run"] == []

@@ -1,0 +1,331 @@
+"""D49 G6 run integrity: the run-level INVALID / INCOMPLETE step of the G6 verdict (UNSCORED; DRAFT PROPOSAL; NOT IN
+FORCE). Review R1 (run-level INVALID promised but never computed), R3 (record not bound to its manifest trial) and R8
+(the verdict's bookkeeping checks called the G4 RUNNER's helpers).
+
+Read-only and deterministic: files are opened for reading only; nothing is written into the run folder. It imports
+neither the executor (seq_tour), the G6 runner (g6_exec, g6_runner) nor the G4 runner (run.py): it reuses G4
+``integrity.py`` READ-ONLY (``d49_readonly.g4_integrity()``; integrity.py itself imports neither executor nor runner and
+reads run.py's FROZEN_PATHS by parsing its source) and copies the few G6 names it needs (TRIAL_FIELDS, CONFIG_REQUIRED,
+MAX_STARTS, CODE_FILES; tests check each copy against its source).
+
+INVALID (any one; ``FACT``: what ``integrity()`` checks)
+  G4 bookkeeping, via G4 integrity.py helpers (same semantics as G4 §5.6 / §7.1-§7.4):
+    no manifest or an unparsable one; a STARTS / LEDGER line that does not parse; a record that does not parse; a
+    record without a ledger line or whose SHA-256 differs from it; a ledger key with more than one line, no record or
+    not in the manifest; an array file missing, unlisted, or differing from its record or ledger line; any file the
+    procedure does not produce (temporary files anywhere, unlogged _interrupted/ files, foreign files or folders);
+    STARTS.txt numbering, more than MAX_STARTS starts, a record present at a start that is now missing or changed,
+    a ledger line naming a start that does not exist, a reconciled line not in its start's plan; a broken STARTS
+    hash chain (required on every line: the G6 runner always writes it);
+  manifest and registration:
+    manifest gate not G6 or mode not the registered mode; no registered trial list given; the manifest's trial list,
+    config or skipped_draws differing from the registered list; trial entries with other fields than TRIAL_FIELDS;
+    duplicate trial keys; a config without the required values; (scored) failure_reason_map not all "OTHER" or
+    workers != 1 (as G4 P-187 #8 a, #15 a);
+  code, frozen paths, artifacts:
+    the manifest's frozen-path list differing from run.py's FROZEN_PATHS; a frozen path differing between the
+    manifest commit and HEAD, or uncommitted; git not readable (fails closed); the D49 code (CODE_FILES) differing from
+    the SHA-256s in the manifest; an artifact, compiled plan or plan spec differing from its manifest SHA-256;
+  per record (R3 binding, as G4 record_problems / binding_problems, stricter where noted):
+    runner metadata (experiment, trial_id, spec, scored / smoke, manifest_commit, draw_seed, replacement_r,
+    plan_sha256, start_k, start_head, the G4 §7.1 fields) differing from the manifest entry or its start; the tour's
+    own seed and hold missing (stricter than G4, which checks them only when present) or differing from the manifest;
+    the tour's fault, ops (= the hashed plan's ops) or plan path differing from the registered trial; the record's g6
+    block (trial_seed, r, draw_rule, draw_seed, scramble, solution, plan, plan_sha256, plan_spec, plan_spec_sha256)
+    differing from the manifest trial; a stored ``pass`` key (G4 STORED_PASS_RULE "invalid_if_present", P-187 #7 a);
+    (harness-exception records carry no tour fields; they are exempt from the tour-field binding only, and they
+    fail as solves);
+  H3 (draft §1.1: "a violation makes the run INVALID") on every record that is neither void nor a harness exception:
+    a positive ``g6_verdict.hidden_reset`` finding (second H0, times going back, magnet step counters); a positive
+    G4 ``5.1 edit-audit`` or ``5.1 model-audit`` finding; a cube-state discontinuity: a turn's observed_state, or the
+    final_observed_state, differing from the home state plus every observed move so far (H3_DISCONTINUITY_RULE);
+  recolouring: a ``PATHS_DISAGREE`` colour status (PATHS_DISAGREE_RULE, decision G-26).
+  NOT_CHECKABLE findings (a field missing) are not run-level causes here: they fail the solve (g6_verdict).
+INCOMPLETE  a manifest trial without a record (how k/N treats it: g6_verdict.aggregate, decision G-27).
+None        integrity holds; g6_verdict decides each solve.
+
+``check_reproduced`` runs the checks twice; a disagreement gives RERUN_REQUIRED, never a verdict (as G4 §7.4).
+
+G4 causes that do not apply to G6 (``FACT``: reason): TF5 latency / fault-block kind (G6 v1 has no fault trials; a
+record carrying a fault is caught by the binding check, fault must be None); G4's ``sequence`` trial field (G6 binds
+``solution`` and the scramble instead); the G4 selfcheck_runs folder (no G6 reproducibility re-run tool exists yet,
+review R10 / decision G-24: reported as unresolved, so no G6 verdict is final); G4 scored_list.py rules R1-R10 (G6
+equivalents: skipped-draw chain, review R4, and hold parity, review R7, are separate checks).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import d49_readonly as RO  # noqa: E402
+import g6_verdict as V  # noqa: E402
+
+from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
+
+I = RO.g4_integrity()                                # G4 integrity.py, read-only (imports neither executor nor runner)
+C = V.C                                              # G4 criteria.py, read-only
+REPO = RO.REPO
+
+# ---- copies (tests check each against its source) --------------------------------------------------------------
+TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "scored", "draw_rule", "draw_seed", "r", "scramble", "solution",
+                "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")              # g6_runner.TRIAL_FIELDS
+CONFIG_REQUIRED = ("min_free_mem_gb", "min_free_disk_gb", "void_policy", "failure_reason_map", "seed_ranges",
+                   "compute_cap_h", "per_solve_wall_cap_h", "seed_guard", "retry_max_tour")   # runner + g6_exec
+MAX_STARTS = 6                                       # G4 run.py MAX_STARTS (decision G-23: 6 as G4)
+SCORED_WORKERS = 1
+RUNNER_FAILURE_REASON = "OTHER"
+CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
+    "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
+    "seed_audit.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
+        "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
+G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
+                  "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
+
+# ---- user decisions: the STRICTEST option is the default (never counts a failure as a success) ---------------------
+PATHS_DISAGREE_RULES = ("invalid_run", "fail_solve")
+PATHS_DISAGREE_RULE = "invalid_run"   # G-26 open: "invalid_run" = the solve fails (g6_verdict) AND the run is INVALID
+H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve")
+H3_DISCONTINUITY_RULE = "invalid_run"  # G-28 open: a record cannot tell a hidden state edit from an unobserved
+#                                        physical slip, so a cube-state discontinuity voids the run by default
+STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6 adopts it)
+
+
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def code_hashes(root: Path = REPO) -> dict:
+    return {rel: _sha((root / rel).read_bytes()) for rel in CODE_FILES}
+
+
+def _canon(x):
+    return json.loads(json.dumps(x, sort_keys=True))
+
+
+# ------------------------------------------------------------------------------------------------- per record
+def h3_problems(k: tuple, rec: dict) -> list[str]:
+    """Positive H3 evidence (no NOT_CHECKABLE): hidden reset, edit / model audit, cube-state discontinuity."""
+    if rec.get("void") or any(rec.get(x) for x in ("harness_exception", "harness_error", "aborted")):
+        return []
+    found = [f for f in V.hidden_reset(rec) if "NOT_CHECKABLE" not in f]
+    found += [f for f in C.integrity(rec) if (f.startswith("[5.1 edit-audit]") or f.startswith("[5.1 model-audit]"))
+              and "not recorded" not in f]
+    if H3_DISCONTINUITY_RULE == "invalid_run":
+        found += state_discontinuities(rec)
+    return [f"record {k}: H3 violation: {f}" for f in found]
+
+
+def state_discontinuities(rec: dict) -> list[str]:
+    """The oracle's physical state must change only through observed moves: after each turn, observed_state = home +
+    every observed move so far; at the end, final_observed_state = home + every observed move. Checked only while every
+    observed move up to that point is readable (otherwise NOT_CHECKABLE, a solve failure in criteria / g6_verdict)."""
+    out, moves = [], []
+    for _i, mv, tag, tl in C.turn_entries(rec):
+        pm = tl.get("move") if isinstance(tl.get("move"), dict) else {}
+        om = C._norm_move(pm.get("observed_move"))
+        if om is None:
+            return out
+        try:
+            moves += parse(om)
+        except (ValueError, IndexError):
+            return out
+        got, _why = C.observed_cube(pm, "observed_state")
+        if got is not None and got != SOLVED.apply_all(moves):
+            out.append(f"cube-state discontinuity at {tag} {mv}: observed_state != home + observed moves so far")
+    fin, _why = C.observed_cube(rec, "final_observed_state")
+    if fin is not None and fin != SOLVED.apply_all(moves):
+        out.append("cube-state discontinuity at the end: final_observed_state != state from the observed moves")
+    return out
+
+
+def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[str]:
+    """R3: G4 binding (fault, ops = hashed plan ops, plan path) plus the tour's seed / hold (required) and the g6
+    block (``G6_BLOCK_BOUND``, scramble cubie) equal to the manifest trial."""
+    probs = []
+    if not rec.get("harness_exception"):
+        probs += I.binding_problems(k, rec, t, plan_ops, plan_why)
+        bad = [f for f in ("seed", "hold") if f not in rec or rec[f] != t.get(f)]
+        if bad:
+            probs.append(f"record {k}: tour {bad} missing or != the manifest trial's (R3)")
+    g = rec.get("g6")
+    if not isinstance(g, dict):
+        return probs + [f"record {k}: g6 block missing (R3)"]
+    want = {f: t.get("seed" if f == "trial_seed" else f) for f in G6_BLOCK_BOUND}
+    bad = [f for f, v in want.items() if _canon(g.get(f)) != _canon(v)]
+    if _canon((g.get("scramble") or {}).get("cubie")) != _canon((t.get("scramble") or {}).get("cubie")):
+        bad.append("scramble")
+    if bad:
+        probs.append(f"record {k}: g6 block {bad} != the manifest trial's (R3)")
+    return probs
+
+
+def colour_problems(k: tuple, rec: dict) -> list[str]:
+    if PATHS_DISAGREE_RULE != "invalid_run" or rec.get("void"):
+        return []
+    col = V.colour_block(rec)
+    if col is not None and col.get("status") == "PATHS_DISAGREE":
+        return [f"record {k}: recolouring PATHS_DISAGREE (oracle-model inconsistency; G-26 strict default: the run "
+                f"is INVALID): {col.get('colour_solved_paths')}"]
+    return []
+
+
+def array_problems(out: Path, k: tuple, rec: dict, line: dict | None) -> list[str]:
+    """As G4 integrity(): array files listed, present, equal to the record and the ledger line."""
+    probs = []
+    files = rec.get("array_files")
+    if not isinstance(files, dict) or set(files) - set(I.ARRAY_NAMES):
+        probs.append(f"record {k}: array_files missing or with unknown names")
+        files = {}
+    for n in I.ARRAY_NAMES:
+        ap = I.arr_path(out, k, n)
+        if n not in files:
+            if ap.exists():
+                probs.append(f"record {k}: array file {ap.name} not listed in the record")
+            continue
+        f = files[n]
+        if not isinstance(f, dict) or f.get("file") != ap.name or not ap.exists():
+            probs.append(f"record {k}: array {n} missing")
+            continue
+        h = _sha(ap.read_bytes())
+        if h != f.get("sha256"):
+            probs.append(f"record {k}: array {n} SHA-256 differs from the record")
+        if line is not None and (line.get("arrays") or {}).get(n) != h:
+            probs.append(f"record {k}: array {n} SHA-256 differs from the ledger")
+    if line is not None and set(line.get("arrays") or {}) != set(files):
+        probs.append(f"record {k}: ledger arrays {sorted(line.get('arrays') or {})} != record {sorted(files)}")
+    return probs
+
+
+# --------------------------------------------------------------------------------------------------- the run
+def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO, check_artifacts: bool = True,
+              check_code: bool = True, code: dict | None = None, git=None, frozen_paths: list | None = None,
+              repo: Path = REPO):
+    """(status, problems, manifest, records): status "INVALID", "INCOMPLETE" or None. ``registered``: the registered
+    trials document (dict; required: without it the run is INVALID). ``code``: the current D49 code hashes (tests);
+    None = computed from CODE_FILES. ``git``: read-only git callable (tests); None = G4 integrity's ``_git``."""
+    out = Path(out)
+    man_p = out / I.MANIFEST
+    if not man_p.exists():
+        return "INVALID", ["no manifest"], {}, {}
+    try:
+        manifest = json.loads(man_p.read_text(encoding="utf-8"))
+        I._require(isinstance(manifest, dict) and isinstance(manifest.get("trials"), list)
+                   and all(isinstance(t, dict) for t in manifest["trials"]))
+    except ValueError:
+        return "INVALID", ["manifest does not parse or has no trial list"], {}, {}
+    probs: list[str] = []
+    starts = I._lines(out / I.STARTS, "STARTS.txt", probs)
+    ledger = I._lines(out / I.LEDGER, "LEDGER.txt", probs)
+    # ---- manifest and registration
+    mode = registered.get("mode") if isinstance(registered, dict) else manifest.get("mode")
+    if manifest.get("gate") != "G6" or manifest.get("mode") != mode:
+        probs.append(f"manifest gate/mode {manifest.get('gate')}/{manifest.get('mode')} != G6/{mode}")
+    if not isinstance(registered, dict):
+        probs.append("no registered trial list given (the run cannot be checked against its registration)")
+        reg_trials = []
+    else:
+        if registered.get("mode") != manifest.get("mode"):
+            probs.append(f"registered list mode {registered.get('mode')} != manifest mode {manifest.get('mode')}")
+        for field in ("config", "skipped_draws"):
+            if _canon(manifest.get(field)) != _canon(registered.get(field)):
+                probs.append(f"manifest {field} differs from the registered list")
+        reg_trials = registered.get("trials") if isinstance(registered.get("trials"), list) else []
+    pick = [{f: t.get(f) for f in TRIAL_FIELDS} for t in manifest["trials"]]
+    if _canon(pick) != _canon([{f: t.get(f) for f in TRIAL_FIELDS} for t in reg_trials if isinstance(t, dict)]):
+        probs.append("manifest trial list differs from the registered list")
+    if any(set(t) != set(TRIAL_FIELDS) for t in manifest["trials"]):
+        probs.append("manifest trial entries have fields other than TRIAL_FIELDS")
+    keys = [(t.get("exp"), t.get("tid")) for t in manifest["trials"]]
+    if len(set(keys)) != len(keys):
+        probs.append("manifest trial keys are not unique")
+    cfg = manifest.get("config") if isinstance(manifest.get("config"), dict) else {}
+    miss = [k for k in CONFIG_REQUIRED if cfg.get(k) is None]
+    if miss:
+        probs.append(f"manifest config lacks {miss}")
+    fm = cfg.get("failure_reason_map")
+    if mode == "scored" and isinstance(fm, dict) and any(v != RUNNER_FAILURE_REASON for v in fm.values()):
+        probs.append(f"manifest config failure_reason_map {fm} is not all {RUNNER_FAILURE_REASON!r}")
+    if mode == "scored" and cfg.get("workers", 1) != SCORED_WORKERS:
+        probs.append(f"manifest config workers {cfg.get('workers')!r} != {SCORED_WORKERS} (scored)")
+    # ---- code, frozen paths, artifacts
+    fp = frozen_paths if frozen_paths is not None else I.runner_frozen_paths()
+    if manifest.get("frozen_paths") != fp:
+        probs.append("manifest frozen paths differ from run.py FROZEN_PATHS")
+    if check_code:
+        probs += I.code_problems(manifest, git if git is not None else I._git)
+        cur = code if code is not None else code_hashes(repo)
+        mc = manifest.get("g6_code_sha256") if isinstance(manifest.get("g6_code_sha256"), dict) else {}
+        diff = sorted(f for f in set(mc) | set(cur) if mc.get(f) != cur.get(f))
+        if diff:
+            probs.append(f"D49 code differs from the manifest: {diff}")
+    probs += I.starts_chain(out, "scored")[0]
+    if check_artifacts:
+        probs += I.artifact_problems(manifest, plan_root, repo)
+        for t in manifest["trials"]:
+            try:
+                if _sha((Path(plan_root) / t["plan_spec"]).read_bytes()) != t.get("plan_spec_sha256"):
+                    probs.append(f"plan spec SHA-256 differs from the manifest: {t.get('exp')}/{t.get('tid')}")
+            except (OSError, TypeError, KeyError) as e:
+                probs.append(f"plan spec unreadable: {t.get('plan_spec')} ({type(e).__name__})")
+    # ---- files, starts, ledger
+    probs += extra_file_filter(I.file_problems(out, manifest, starts))
+    probs += I.starts_problems(out, starts, ledger)
+    probs += I.ledger_problems(out, manifest, ledger)
+    led = {(x.get("exp"), x.get("tid")): x for x in ledger}
+    recs, missing, plans = {}, [], {}
+    for t in manifest["trials"]:
+        k = (t.get("exp"), t.get("tid"))
+        p = I.rec_path(out, k)
+        if not p.exists():
+            missing.append(k)
+            for n in I.ARRAY_NAMES:
+                if I.arr_path(out, k, n).exists():
+                    probs.append(f"array file without its record: {k} {n}")
+            continue
+        data = p.read_bytes()
+        try:
+            rec = json.loads(data)
+            I._require(isinstance(rec, dict))
+        except ValueError:
+            probs.append(f"record {k} does not parse")
+            continue
+        line = led.get(k)
+        if line is None:
+            probs.append(f"record {k} has no ledger line")
+        elif line.get("sha256") != _sha(data):
+            probs.append(f"record {k}: ledger SHA-256 differs")
+        probs += array_problems(out, k, rec, line)
+        probs += I.record_problems(k, rec, t, manifest, starts, mode)
+        if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
+            probs.append(f"record {k}: carries a stored pass ({rec['pass']!r}); the runner stores none")
+        probs += h3_problems(k, rec)
+        probs += colour_problems(k, rec)
+        recs[k] = rec
+    if probs:
+        return "INVALID", probs, manifest, recs
+    if missing:
+        return "INCOMPLETE", [f"{len(missing)} trials without a record: {[f'{a}/{b}' for a, b in missing][:10]}"], \
+            manifest, recs
+    return None, [], manifest, recs
+
+
+def extra_file_filter(probs: list[str]) -> list[str]:
+    """G4 file_problems lists every top-level file other than MANIFEST / STARTS / LEDGER; G6 adds none here."""
+    return list(probs)
+
+
+def check_reproduced(out: Path, **kw) -> dict:
+    """Runs ``integrity`` twice; disagreement -> RERUN_REQUIRED (as G4 §7.4). Report-only notes: each start's
+    frozen-path git status (G4 starts_tree_notes)."""
+    s1, p1, m1, r1 = integrity(out, **kw)
+    s2, p2, _m2, _r2 = integrity(out, **kw)
+    notes = I.starts_tree_notes(I._lines(Path(out) / I.STARTS, "STARTS.txt", []))
+    if (s1, p1) != (s2, p2):
+        return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
+                "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes}
+    return {"status": s1, "problems": p1, "reproduced": True, "manifest": m1, "records": r1,
+            "starts_tree_notes": notes}

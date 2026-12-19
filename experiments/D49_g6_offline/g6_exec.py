@@ -52,8 +52,9 @@ C7 RETRY BUDGET: ``seq_tour.RETRY_MAX_TOUR = 3`` (and criteria.py's copy) is fro
 Usage (WSL, worktree root, PYTHONPATH=src):
   python experiments/D49_g6_offline/g6_exec.py smoke --trials FILE --out DIR --dry-run
   python experiments/D49_g6_offline/g6_exec.py smoke --trials FILE --out DIR     # refused: REAL_EXECUTION_ENABLED
-  python experiments/D49_g6_offline/g6_exec.py verdict --out DIR                 # C5 over a run folder (read-only)
+  python experiments/D49_g6_offline/g6_exec.py verdict --out DIR --trials FILE   # C5 over a run folder (read-only)
 Exit codes: 0 complete / ok, 2 refused, 3 interrupted (resume with the same command), 4 stopped at the compute cap.
+Verdict exit codes: 0 REPORTED, 1 INCOMPLETE, 4 INVALID / RERUN_REQUIRED (g6_integrity).
 """
 from __future__ import annotations
 
@@ -72,6 +73,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
+import g6_integrity as GI  # noqa: E402
 import g6_runner as RN  # noqa: E402
 
 R4 = RN.R4                                           # G4 runner, read-only
@@ -90,9 +92,7 @@ MAX_STARTS = R4.MAX_STARTS
 LOAD_ATTEMPTS = R4.LOAD_ATTEMPTS
 RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
-CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
-    "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "d49_readonly.py", "seed_audit.py")) + tuple(
-    f"src/rubiknetic/g6/{n}" for n in ("__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py"))
+CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
@@ -191,7 +191,7 @@ def manifest_trial(t: dict) -> dict:
 
 
 def code_hashes(root: Path = REPO) -> dict:
-    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in CODE_FILES}
+    return GI.code_hashes(root)
 
 
 def seed_guard_record(cfg: dict) -> dict:
@@ -524,36 +524,36 @@ def base_of(info: dict) -> Path:
 
 
 # --------------------------------------------------------------------------------------------- verdict (read-only)
-def run_verdict(out: Path) -> dict:
-    """C5 over a run folder: integrity of the bookkeeping (ledger, hashes, STARTS chain, foreign files), then
-    g6_verdict.evaluate_solve per present record (with its manifest trial) and the solve-level aggregate."""
+def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | None = None, git=None,
+                check_code: bool = True, check_artifacts: bool = True) -> dict:
+    """C5 over a run folder: the run-integrity step (``g6_integrity.check_reproduced``: INVALID / RERUN_REQUIRED /
+    INCOMPLETE / None, review R1, R3, R8), then g6_verdict.evaluate_solve per present record (with its manifest trial)
+    and the solve-level aggregate. ``trials``: the registered trials document (path or dict); without it the run is
+    INVALID. ``plan_root``: root of the trial list's relative paths. An INVALID run reports no rate."""
     import g6_verdict as V
     out = Path(out)
-    man = out / R4.MANIFEST
-    manifest = json.loads(man.read_text())
-    starts = R4.read_lines(out / R4.STARTS)
-    sp = out / R4.STARTS
-    integ = R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
-    integ += R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0]
-    integ += [f"foreign file: {f}" for f in R4.foreign_files(out, starts, manifest)]
-    ledgered = {(x["exp"], x["tid"]) for x in R4.read_lines(out / R4.LEDGER)}
+    reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
+    res = GI.check_reproduced(out, registered=reg, plan_root=plan_root, code=code, git=git, check_code=check_code,
+                              check_artifacts=check_artifacts)
+    manifest, recs = res["manifest"] or {}, res["records"]
     results, per = [], {}
-    for t in manifest["trials"]:
-        k = R4.key_of(t)
-        p = R4.record_path(out, k)
-        if not p.exists():
-            per[t["tid"]] = {"status": "NOT_RUN"}
+    for t in manifest.get("trials") or []:
+        k = (t.get("exp"), t.get("tid"))
+        if k not in recs:
+            per[t.get("tid")] = {"status": "NOT_RUN"}
             continue
-        if k not in ledgered:
-            integ.append(f"record {k} has no ledger line")
-        r = V.evaluate_solve(json.loads(p.read_text()), t)
+        r = V.evaluate_solve(recs[k], t)
         results.append(r)
         per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
                          "n_failures": len(r["failures"])}
-    agg = V.aggregate(results, n_registered=len(manifest["trials"]), skipped=manifest.get("skipped_draws"))
-    return {"label": "UNSCORED D49 verdict over a G6 runner folder", "integrity_problems": integ,
-            "starts": len(starts), "trials": per, "aggregate": agg}
+    agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
+                      integrity_status=res["status"])
+    return {"label": "UNSCORED D49 verdict over a G6 runner folder", "integrity_status": res["status"],
+            "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
+            "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
+            "starts": len(R4.read_lines(out / R4.STARTS)) if (out / R4.STARTS).exists() else 0,
+            "trials": per, "aggregate": agg}
 
 
 # ------------------------------------------------------------------------------------------------------- CLI
@@ -648,11 +648,14 @@ def main(argv=None) -> int:
         s.add_argument("--stop-point", choices=R4.STOP_POINTS, default="after_ledger")
     v = sub.add_parser("verdict")
     v.add_argument("--out", type=Path, required=True)
+    v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
+    v.add_argument("--base", type=Path, default=REPO, help="root of the trial file's relative paths (tests)")
     a = ap.parse_args(argv)
     if a.cmd == "verdict":
-        r = run_verdict(a.out)
+        r = run_verdict(a.out, a.trials, a.base)
         print(json.dumps(r, indent=1, default=str))
-        return 0 if not r["integrity_problems"] else 1
+        st = r["aggregate"]["status"]
+        return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0
     try:
         if R4.optimize_problems():
             raise Refusal("refusing: " + "; ".join(R4.optimize_problems()))

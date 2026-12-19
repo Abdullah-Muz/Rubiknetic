@@ -1,7 +1,8 @@
 """Read-only loaders for frozen modules used by D49 (UNSCORED; DRAFT PROPOSAL).
 
-The D28 planner (``experiments/D28_g4_planner/planner.py``), the G4 criteria (``experiments/E9_scored_g4/criteria.py``)
-and the G4 runner (``experiments/E9_scored_g4/run.py``) are under G4 FROZEN_PATHS. They are loaded from source under
+The D28 planner (``experiments/D28_g4_planner/planner.py``), the G4 criteria (``experiments/E9_scored_g4/criteria.py``),
+the G4 runner (``experiments/E9_scored_g4/run.py``) and the G4 run-integrity step (``experiments/E9_scored_g4/
+integrity.py``) are under G4 FROZEN_PATHS. They are loaded from source under
 private module names, with bytecode writing switched off during the load, so that nothing (not even a ``__pycache__``
 entry) is written next to a frozen file. Nothing is patched or monkey-patched in them.
 """
@@ -16,6 +17,7 @@ REPO = HERE.parents[1]
 PLANNER_PATH = REPO / "experiments" / "D28_g4_planner" / "planner.py"
 CRITERIA_PATH = REPO / "experiments" / "E9_scored_g4" / "criteria.py"
 RUNNER_PATH = REPO / "experiments" / "E9_scored_g4" / "run.py"
+INTEGRITY_PATH = REPO / "experiments" / "E9_scored_g4" / "integrity.py"
 COVERAGE_PATH = REPO / "experiments" / "D28_g4_planner" / "results" / "coverage_coax_L6.json"
 _CACHE: dict[str, object] = {}
 
@@ -49,3 +51,9 @@ def criteria():
 def g4_runner():
     """G4 run.py (standard library only at module level; nothing is executed)."""
     return load_frozen(RUNNER_PATH, "d49_ro_g4_run")
+
+
+def g4_integrity():
+    """G4 integrity.py (standard library only; imports neither the executor nor the runner; reads run.py's
+    FROZEN_PATHS by parsing its source)."""
+    return load_frozen(INTEGRITY_PATH, "d49_ro_g4_integrity")

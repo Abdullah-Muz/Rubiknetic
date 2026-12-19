@@ -361,16 +361,24 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
             "exposures": exposure_counts(po["ops"])}
 
 
+RUN_INVALID_STATUSES = ("INVALID", "RERUN_REQUIRED")
+
+
 def aggregate(results: list[dict], n_registered: int | None = None, skipped: list[dict] | None = None,
-              conf: float = 0.95) -> dict:
+              conf: float = 0.95, integrity_status: str | None = None) -> dict:
     """Solve-level k/N (every started solve; void starts count as failures) with exact intervals, per-kind
-    exposures with one-sided exact upper bounds, reasons. ``skipped``: trials that never started (e.g. compile
-    failure -> PLANNER_FAILURE), reported, not in N (as G4 D6; PROPOSAL)."""
+    exposures with one-sided exact upper bounds, reasons. ``skipped``: draws skipped before the run (e.g. compile
+    failure), reported, not in N (as G4 D6; PROPOSAL). ``integrity_status`` (g6_integrity): INVALID or RERUN_REQUIRED
+    makes the run's status that, and no rate or interval is reported (review R1)."""
     n = len(results)
     k = sum(bool(r["pass"]) for r in results)
     out = {"label": "UNSCORED offline verdict (D49 DRAFT); no G6 pass threshold is registered",
            "n_started": n, "k_success": k, "n_registered": n_registered, "skipped": skipped or [],
            "status": "INCOMPLETE" if n_registered is not None and n < n_registered else "REPORTED"}
+    if integrity_status in RUN_INVALID_STATUSES:
+        out.update(status=integrity_status, failed_tids=[r.get("tid") for r in results if not r["pass"]],
+                   note="run-level integrity failure: no solve-level rate, interval or per-op rate is reported")
+        return out
     if n:
         lo, hi = stats.clopper_pearson(k, n, conf)
         out["solve_success"] = {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi],
