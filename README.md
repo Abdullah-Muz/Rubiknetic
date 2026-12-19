@@ -31,6 +31,16 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 4. How do grasp choice, reorientation, and handoff cost affect the best physically executable cube-solving sequence?
 5. Can camera-derived state and closed-loop monitoring support repeatable complete solves across unseen valid scrambles?
 
+### Where each question stands (2026-12-19, simulation only)
+
+| # | Answer so far | Evidence |
+| --- | --- | --- |
+| 1 | **Yes, in simulation, for cube model M7.** Layers turn across all three axes through contact forces alone, with no scripted pose updates. Limits: simulation only; clearance and turning torque assumed, not calibrated. | G1: 204/204 pre-registered scored trials incl. cross-axis sequences, every turn checked against an independent cube-state oracle ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)); G2: 360 contact-driven turns by two xArm7 arms; G4 development tours turned all six faces. |
+| 2 | **Partly.** One fingertip design (30 × 30 mm flat stabiliser pad, 25 × 14 mm flat turner pad) is shown sufficient for holding the cube and turning one layer. Handoffs are not yet reliable, and the root-cause analysis points partly at the pads: two flat pads do not resist the cube twisting about the pad axis, so small offsets carry across handoffs. No comparison of different geometries has been made. | G2: 128/128 scored trials ([G2 report](experiments/E8_scored_g2/G2_REPORT.md)); G4 second pre-freeze pilot: 4 of the first 6 tours passed (unscored). |
+| 3 | **Inconclusive (closed as a neutral comparison).** No scored RL-vs-classical result exists: after a classical fix to arm A's grasp, the classical controller had 0 failures in 58 episodes, leaving no failure region for a residual policy to improve. RL stays available for skills where the best classical controller still fails at least 10 % of the time. | [G3 root-cause review](experiments/G3_env/G3_RCA_AND_PRACTICE_REVIEW.md); two unscored SAC pilots (22/33 vs 24/33 classical). |
+| 4 | **Open.** A planner exists, and early unscored hints suggest the hold type and the move type matter (in the current pilot, "c1" holds 3/3 and "straddle" holds 1/3; half turns rotate the cube core more). Six tours are far too few to conclude anything. A solution choice that minimises handoffs is planned (decision P-205), not built. | [D28 planner](experiments/D28_g4_planner/README.md): 1,000/1,000 random six-move sequences planned; G4 pilot records (unscored). |
+| 5 | **Open.** No complete solve has been attempted. A camera-based cube-state estimator is in development (unscored): it has given no confident wrong reading so far, but under a realistic camera-noise model it mostly answers "unknown". | Development branches only; Phases 5 and 6 not started as gates. |
+
 ## System (built so far, and planned)
 
 | Layer | Approach |
