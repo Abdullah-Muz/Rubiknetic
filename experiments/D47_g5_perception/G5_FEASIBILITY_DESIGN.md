@@ -9,6 +9,9 @@ Labels: `FACT` (from a committed record, code, approved decision, or a source ve
 `INFERENCE` (this document's reading), `ASSUMPTION` (taken as true for planning, to be checked), `PROPOSAL` (for the
 user to decide), `DEV` (an unscored development measurement from D47; not validated).
 
+*Updated 2026-12-19 (D47 steps 4-5): §1 rows, §4.1 item 10, §4.3 and §4.4 "implemented" notes, §10 rows 16-19, §11
+risks 6-7. Each change is marked with the date. Pre-registration outline: `G5_PREREG_OUTLINE_DRAFT.md`.*
+
 **Relation to existing material.** `experiments/PHASE_5_G5_PLAN_DRAFT.md` (2026-12-10) is the full gate-mapping draft
 (architecture, isolation tests, fault set CF1-CF7, recovery tiers, 16 open questions). This document does not replace
 it. It makes it concrete with the first measurements (D47: render cost, a camera comparison, a working numpy
@@ -31,6 +34,12 @@ two disagree, the user decides; differences are flagged "(differs from plan draf
 | Hazard | 2 confident wrong facelets (yellow → white, margin 37) from the close wrist camera under 1.5 mm pose error; caught only by the state-level abstention | `results.json` — **DEV** |
 | Pose refinement (RGB-only) | recovers injected translation to ~0.3 mm, but the 6-DoF version has a systematic ~1° bias on clean states; left off | `results_variants.json` — **DEV** |
 | Views × world faces | see §2.2 | `view_faces.json` — **DEV** |
+| *(2026-12-19)* Step-4 estimator (alignment ±7 px, cubie completion, cap 8) on the same 10 states (tuned on them) | option B 6 → 9/10 reported, all six 7 → 9/10; 0 wrong facelets; 0 confident-wrong | `results_step4.json` — **DEV** |
+| *(2026-12-19)* Same, frozen, on 10 fresh renders (new nuisance stream) | option B 3/10 (step 3) → **5/10** (step 4); wrong facelets 25 → 2; 0 confident-wrong. The tuning-set 9/10 did not carry over | `results_step5.json` — **DEV** |
+| *(2026-12-19)* Fresh confident wrong facelets | grey robot link read as white (low camera, margin 70); over-exposed orange read as yellow (margin 19); both states UNKNOWN by colour count | `results_step5.json`, README Step 5 — **DEV** |
+| *(2026-12-19)* Post-turn hypothesis test | 0 confident-wrong over 3,420 cases per set (existing images) and 3,420 (fresh, option B); every wrong-belief case UNKNOWN | `results_step4.json`, `results_step5.json` — **DEV** |
+| *(2026-12-19)* Misaligned layer check | 10°, 20°, 45° flagged; 5° not; 0/20 false flags; colour-only test would accept a 10° layer as a lattice state | `results_step5.json` — **DEV** |
+| *(2026-12-19)* Bumped camera | 1° flagged and dropped; **2° not flagged** (≈ 20 px aliases onto the 18 px sticker grid), 4 wrong facelets, state still UNKNOWN | `results_step5.json` — **DEV** |
 
 ## 2. Camera setup options
 
@@ -114,9 +123,17 @@ the current `mjData` by the camera service (plan draft §4), never by moving the
 8. **State:** colour counts ≤ 9; if all 54 read → legality by `cube_logic`; if 1-6 unknown → enumerate the count-
    consistent completions, keep those `cube_logic` judges legal; exactly one → KNOWN ("completed"), several →
    UNKNOWN (ambiguous), none → UNKNOWN (inconsistent). Never a best guess.
-9. **Proposed for G5 (not implemented):** temporal fusion per §3; per-camera alignment residual (bumped-camera
-   detection, CF7); an edge-based cube-pose / layer-angle estimator replacing the biased brightness score (§1); a
-   robot occlusion mask from FK and the robot's own geometry (robot self-model, not cube truth).
+9. **Proposed for G5 (not implemented):** temporal fusion per §3; an edge-based cube-pose estimator replacing the
+   biased brightness score (§1); a robot occlusion mask from FK and the robot's own geometry (robot self-model, not
+   cube truth).
+10. **Added 2026-12-19 (D47 step 4; implemented, DEV):** (a) per-camera image-shift alignment (`align_cameras`:
+    integer shifts in ±7 px of the projected sticker grid, plateau centroid, principal point moved by the shift; a
+    plateau at the search bound → `alignment_at_bound`, a low best score → `poor_alignment`, a constant image →
+    `blank_image`; a faulted camera is dropped). This is the per-camera residual for CF7 proposed above. It replaces
+    the 6-DoF refinement (which stays off): on clean states it finds shifts ≤ 0.4 px (no bias of the 6-DoF kind).
+    (b) exact cubie-level legality completion (`facelets.legal_completions`; equal to the brute force on 60 random
+    masks, ≈ 17x faster), completion cap raised 6 → 8. (c) a layer-angle check for misaligned layers
+    (`hypothesis.layer_alignment`). Results: §1 rows added 2026-12-19.
 
 ### 4.2 Legality check through the independent oracle
 
@@ -142,6 +159,14 @@ colour_count_exceeded / too_many_unknown / camera_fault); per-facelet colour-or-
 camera pose offset and per-camera residuals; image hashes; latency. UNKNOWN is a safe outcome, never converted to a
 guess by any downstream code; the abstention rate is reported.
 
+*Implemented 2026-12-19 (D47 step 4; `src/rubiknetic/perception/contract.py`, `FACT` for the code, behaviour DEV):*
+`CubeObservation` carries exactly these fields (camera pose offset = per-camera alignment shift). Reading `.state`
+of an UNKNOWN observation raises `UnknownStateError`; construction raises `ContractViolation` if a KNOWN state is
+illegal (cube_logic via `facelets.validate`), contradicts a confident facelet, or carries an UNKNOWN reason, or if an
+UNKNOWN observation carries a state. `abstention_summary` counts labels and reasons. Limits: the contract makes
+abstention explicit and typed; it cannot make a legal misread correct, and its legality re-check uses the same
+validator as the completion (the verdict-side check should still use D27's separate `legality.py`, §4.2).
+
 ### 4.4 Post-turn hypothesis test (proposed)
 
 For commanded move X: hypotheses {X, none, X2, X′, wrong layer (adjacent parallel layer or other axis), misaligned}.
@@ -149,6 +174,20 @@ Each lattice hypothesis predicts all 54 facelets from the belief; score = summed
 facelets read at O2. Accept X if its score beats every alternative by ≥ τ_h; a confident alternative is a detected
 fault; otherwise REOBSERVE (bounded) then SAFE_STOP. "Misaligned" is detected geometrically (stickers of the turned
 layer off the lattice grid: brightness-alignment score at the lattice pose lower than at ±k° layer rotation).
+
+*Implemented 2026-12-19 (D47 step 4; `src/rubiknetic/perception/hypothesis.py`):* hypothesis set = {none} + all 18
+outer-face moves (covers X, X2, X′ and every wrong outer layer, including the parallel opposite face). Predictions
+go through the oracle (`to_geometric` → `GeometricCube.apply` → `from_geometric`); a separately derived facelet
+permutation cross-checks them in the tests. Score = sum over read facelets of the per-facelet log-likelihood deficit
+of the predicted colour, capped at 30 per facelet. Accept the winner only if (i) no confident facelet contradicts it,
+(ii) it beats every other distinct prediction by τ_h = 12 and (iii) ≥ 2 confident facelets favour it against each
+alternative; else UNDECIDED (UNKNOWN). A middle-slice or two-layer turn moves the core relative to the assumed pose
+and appears as POSE_MISMATCH (centre check), not as a lattice hypothesis. Misaligned: `layer_alignment` scores each
+layer's stickers over ±45° (1.5° steps) and flags a plateau-centre offset ≥ 6° with score gain ≥ 0.03; given that
+flag the test returns MISALIGNED (UNKNOWN). τ_h, the cap, min_support and the misalignment thresholds were set from
+scale arguments and synthetic images, not tuned on renders. Limits: needs a KNOWN pre-turn belief (else NO_BELIEF);
+outcomes outside the set (two wrong moves) can only give INCONSISTENT/UNDECIDED, never a correct identification;
+results in §1 (rows dated 2026-12-19).
 
 ## 5. What the final planner may and may not read (`PROPOSAL`; extends plan draft §4/§8)
 
@@ -246,6 +285,10 @@ action, reported per check type; G6 compounds them over long solves (plan draft 
 | 13 | Rule change for runtime inputs | keep P-181 R1 / add camera images | add "camera images and FK" as runtime inputs for G5 only |
 | 14 | Where the facelet converter/validator lives | `src/rubiknetic/perception` (new, this branch) / under `cube_logic` | keep it in `perception` (cube_logic is G2-frozen); add a second, independently written converter (or D27's) for the verdict-side check |
 | 15 | Seeds | which dev material may be reused; fresh blocks for pilot and scored | D27 seeds 29800-29809 as dev scrambles (already done in D47, disclosed); fresh registered blocks for S7 and S8 |
+| 16 *(added 2026-12-19)* | Alignment search range | ±7 px / ±9 px / larger with an alias check | ±7 px; a larger offset is a camera fault, not a correction. Needs an alias check first: step 5 showed a 2° bump (≈ one sticker pitch) passes undetected |
+| 17 *(added 2026-12-19)* | Completion cap | 6 / 8 / more | 8 (no gain beyond 8 in D47; more unknowns mean fewer legality constraints to catch misreads) |
+| 18 *(added 2026-12-19)* | Misaligned-layer rule | flag ≥ 6° (D47) / lower / combine with a magnet-settle wait | keep ≥ 6° as a starting point; measure in S4 whether the magnets re-centre offsets < 6° before deciding |
+| 19 *(added 2026-12-19)* | Facelet-level hazards found in step 5 | FK robot occlusion mask; saturated-channel rule for orange/yellow | build both before S2 (they target the only two confident misreads on fresh images) |
 
 ## 11. Risks seen so far (`INFERENCE`)
 
@@ -257,6 +300,13 @@ action, reported per check type; G6 compounds them over long solves (plan draft 
    is needed for CF3 (misaligned) and CF4 (slip).
 4. Software rendering makes camera cost CPU cost; resolution increases are expensive.
 5. Kinematic probe states lack contact-settled poses; S3 (re-simulated tour states) is the real test.
+6. *(added 2026-12-19)* Confident wrong facelets occur on fresh images (robot occluder read as white; over-exposed
+   orange as yellow), so facelet margins are not a safety guard on their own; state-level checks (colour counts,
+   legality, the hypothesis test's contradiction rule) caught both. Tuning on 10 states overstated the gain (9/10 →
+   5/10 on fresh renders).
+7. *(added 2026-12-19)* The periodic sticker grid makes per-camera alignment alias at about one pitch (≈ 18 px at
+   0.6 m); a camera bumped by ≈ 2° is not detected by the alignment residual. Risk 3 is partly addressed (layer angle
+   now checked by `layer_alignment`); a cube-pose / slip estimator is still missing.
 
 ## 12. Limitations of this document
 

@@ -16,7 +16,11 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `results.json`, `results_variants.json`, `evaluate.log` | Development results (default estimator; pose-refinement variants) |
 | `view_faces.py`, `view_faces.json` | Which camera's sample gate accepts which world-facing face (estimator inputs only) |
 | `crosscheck_legality.py`, `.log` | The new facelet validator vs D27's separately written `legality.py`: 300 reachable scrambles + 5 illegal variants each (1,800 cases), **0 disagreements** (logic-only scramble draws, no simulation) |
-| `png/` | 9 example renders |
+| `evaluate_step4.py`, `.log`, `results_step4.json` | Step 4 (2026-12-19): step-3 vs step-4 estimator and the post-turn hypothesis battery on the existing images |
+| `render_step5.py`, `step5_manifest.json` | Step 5: 66 fresh renders (settings frozen first), per-image SHA-256 |
+| `evaluate_step5.py`, `.log`, `results_step5.json` | Step 5: frozen check on fresh nuisance, misaligned layers, bumped camera |
+| `G5_PREREG_OUTLINE_DRAFT.md` | Pre-registration OUTLINE (DRAFT, not in force) |
+| `png/` | 9 example renders + 3 step-5 samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
 Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelets`, `camera`, `cube_model`, `colour`,
@@ -115,6 +119,78 @@ Changes made after looking at the probe images (development history, so that nob
 4. per-face gain limited to 2.5x of the camera gain;
 5. pose refinement implemented, evaluated, left off (above).
 
+## Step 4 (2026-12-19): estimator additions, offline on the existing 60 images (`evaluate_step4.py`; UNSCORED)
+
+New code (package `perception`, tests `tests/test_perception_g5.py`, 21 tests): `contract.py` (design §4.3 UNKNOWN
+contract), `hypothesis.py` (design §4.4 post-turn test + `layer_alignment` misaligned-layer check), in `estimator.py`
+per-camera image-shift alignment (`align_px`, camera fault codes, faulted cameras dropped) and in `facelets.py` exact
+cubie-level completion (`legal_completions`). Settings `STEP4 = EstimatorConfig(align_px=7, max_unknown=8)` were
+**chosen on these same 10 states** (sweep: ±9 px added one wrong facelet; caps 10/12 gave nothing beyond 8).
+
+| Camera set | step 3: reported / wrong facelets | step 4: reported / wrong facelets | confident-wrong states |
+|---|---|---|---|
+| rig3 | 0/10 / 0 | 0/10 / 0 (rig3 stays ambiguous: ≥ 2 legal completions) | 0 / 0 |
+| rig3+low (option B) | 6/10 / 0 | **9/10** / 0 | 0 / 0 |
+| rig3+wrist | 0/10 / 2 | 3/10 / 0 | 0 / 0 |
+| all six | 7/10 / 2 | **9/10** / 0 | 0 / 0 |
+
+Hypothesis battery (each image set as the post-turn observation; label-derived pre-turn beliefs for every actual
+outcome in {none, 18 moves} × every commanded move = 3,420 cases per set, plus ≈ 265 wrong-belief cases with two moves
+undone): **0 confident-wrong in every set**; every wrong-belief case UNKNOWN (INCONSISTENT); rig3, rig3+low and all six
+(step 4) 3,420/3,420 correct decisions. Step-3 estimator, all six: 3,078 correct + 342 UNKNOWN; the 342 are state 4,
+whose two confident wrong wristA facelets make every hypothesis INCONSISTENT (the test turns a confident misread into
+an abstention). Note: the hypothesis test does not need a single-instant identifiable state (rig3 3,420/3,420).
+
+## Step 5 (2026-12-19): fresh renders with settings frozen beforehand (`render_step5.py`, `evaluate_step5.py`)
+
+Order (`FACT`, git): code, settings and both scripts committed and pushed in `5043f50` **before** the renders.
+66 new renders (4 fixed cameras; budget 120; one process, single-threaded, 10 GB free at start; median 0.94 s per
+image; peak RSS 850 MB). `out/step5_images.npz` (5.3 MB) is not committed; `step5_manifest.json` holds every image's
+SHA-256 and the array hash; three sample PNGs in `png/step5_*`.
+
+**A. Fresh nuisance set** (same 10 dev scrambles, new orientation/arm/condition combinations, new nuisance stream
+`[47, s, 5]`):
+
+| Set | step 3: reported / wrong facelets / confident-wrong | step 4 (frozen): reported / wrong facelets / confident-wrong |
+|---|---|---|
+| rig3 | 0/10 / 17 / 0 | 0/10 / 1 / 0 |
+| rig3+low | 3/10 / 25 / 0 | **5/10 / 2 / 0** |
+
+- Step 4 is better than step 3 on fresh images but **well below the 9/10 seen on the tuning images** (an overfitting
+  signal at n = 10). Unreported: 2 camera-jitter states with two cameras flagged `alignment_at_bound` (dropped), 1
+  camera-jitter state ambiguous (6 unknown), 2 states with one **confident wrong facelet** each, caught by the colour
+  count (`colour_count_exceeded`).
+- RCA from the images (no change made): state 8 (pose jitter), low camera: a grey robot link in front of the sticker
+  with dark gripper parts around it passes the ring gate and reads as white (margin 70) → needs the FK robot occlusion
+  mask (design §4.1 item 9). State 9 (light/shade), rig (240, −60): an over-exposed orange sticker renders
+  (255, 250, 18) and reads as yellow (margin 19), the D27 clipping hazard → proposal: treat samples with a saturated
+  channel as unreliable between orange and yellow.
+- Hypothesis battery (step 4, rig3+low): 2,736 correct, 684 UNKNOWN (states 8 and 9, INCONSISTENT because of their
+  misread facelet), **0 confident-wrong**; 261/261 wrong-belief cases UNKNOWN. Step 3: 2,052 correct, 1,368 UNKNOWN, 0
+  confident-wrong.
+
+**B. Misaligned layer** (state-0 configuration, one layer rotated; `layer_alignment` thresholds 6° / 0.03 frozen):
+
+| Layer | Angle | Flagged / angle estimate | Test with alignment input | Colour-only test (no alignment input) |
+|---|---|---|---|---|
+| facing B (+x) | 5° | **no** / 4.8° | FAULT_DETECTED "none" (a lattice state while 5° off) | same |
+| facing B | 10° | yes / 9.7° | POSE_MISMATCH (UNKNOWN; centre check fires first) | POSE_MISMATCH |
+| facing B | 20° | yes / 19.3° | MISALIGNED (UNKNOWN) | INCONSISTENT |
+| facing B | 45° | yes / 13.0° (45° is the ambiguous midpoint) | MISALIGNED | INCONSISTENT |
+| top (+z) | 10° | yes / 9.8° | MISALIGNED | **FAULT_DETECTED "none"** (confident lattice state) |
+| top | 20° | yes / 19.7° | MISALIGNED | INCONSISTENT |
+
+Negatives: 0 false flags on 20 lattice states (10 fresh + 10 step-2), largest angle estimate 1.8°. `INFERENCE`: the
+colour test alone accepts a 10° misaligned layer as a lattice state, so the layer check is needed for CF3; a 5° offset
+is not flagged (whether the magnets re-centre 5° is not measured here).
+
+**C. Bumped camera** (rig (60, −30) rotated; calibration unchanged): 1°: flagged `alignment_at_bound`, dropped,
+UNKNOWN, 0 wrong facelets (step 3: 6 wrong facelets, UNKNOWN). **2°: NOT flagged** — the ≈ 20 px shift aliases onto the
+18 px sticker grid, the plateau lands at (2.7, −3.3) px, 4 wrong facelets, state UNKNOWN (`colour_count_exceeded`). The
+camera-fault detector therefore fails for shifts near one sticker pitch; safety held only at the state level.
+Proposal (not implemented): an alias check from a non-periodic cue (cube silhouette / outer border) or cross-camera
+consistency of shifts.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
@@ -130,5 +206,8 @@ Reproduce (WSL, worktree root; one MuJoCo process, ~70 s, ~1 GB):
 ```
 LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/render_probe.py
 OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate.py
-OMP_NUM_THREADS=1 PYTHONPATH=src python -B -m pytest -q tests/test_perception.py
+OMP_NUM_THREADS=1 PYTHONPATH=src python -B -m pytest -q tests/test_perception.py tests/test_perception_g5.py
+OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate_step4.py      # ~10 min
+LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/render_step5.py
+OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate_step5.py      # ~5 min
 ```
