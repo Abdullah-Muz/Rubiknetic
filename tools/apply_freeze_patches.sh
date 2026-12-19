@@ -17,10 +17,14 @@
 # verdict.py --run-stopped); a patch file missing, not in the series, or with another SHA-256 than recorded; a file the
 # series touches differs from HEAD (work tree or index); any patch failing `git apply --cached --check` after the ones
 # before it (checked in a temporary index built from HEAD, so the work tree and the real index are untouched).
+# Awaiting review: a patch named in AWAITING_REVIEW_REAL (below) is checked with the others and --check reports it, but
+# applying for real is refused (exit 2, nothing changed) while any name is listed. P-204 (3) adopts reason-mapping part
+# D (patch 09) only after review: record the review and remove the name in a reviewed commit, or drop the patch from
+# the series, SERIES_REAL and patches/APPLY_ORDER.md.
 # Exit 1: a patch failed while applying for real after the check passed (not expected); the applied ones are named
 # with the command that reverts them. Exit 0: --check passed, or every patch applied (staged, not committed).
-# Tests: AFP_TEST=1 with AFP_REPO (synthetic repository; the real one is refused), AFP_SERIES (lines "NAME SHA256")
-# and AFP_PATCH_DIR replace the fixed values (tools/test_apply_freeze_patches.py).
+# Tests: AFP_TEST=1 with AFP_REPO (synthetic repository; the real one is refused), AFP_SERIES (lines "NAME SHA256"),
+# AFP_PATCH_DIR and AFP_AWAITING (names, default none) replace the fixed values (tools/test_apply_freeze_patches.py).
 set -u -o pipefail
 
 SERIES_REAL='
@@ -32,7 +36,9 @@ SERIES_REAL='
 06_reason_mapping_C_verify_g4.patch 881dfe520960efd3872a4f8456ce5b855f1c27500cbc2e3fd81ba2e4b3a7810a
 07_SR5_carry_crosscheck.patch 90ca362197885d57b81c0c113f991c3b33afe69fc021b4a5a5fb8f246a90a5f5
 08_F2b_snapshot_live_pr2_test.patch dc408184943e0421dc90c1b98e1f5d3dd9223b485812ac76a226495bd30e2847
+09_reason_mapping_D.patch 7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d
 '
+AWAITING_REVIEW_REAL='09_reason_mapping_D.patch'   # P-204 (3): review before applying
 REAL_REPO_WSL=/mnt/c/dev/Rubiknetic
 REAL_REPO_GB=/c/dev/Rubiknetic
 
@@ -56,10 +62,12 @@ if [ "${AFP_TEST:-0}" = 1 ]; then
   done
   SERIES=$(cat "${AFP_SERIES:?AFP_SERIES is required in test mode}") || die "cannot read $AFP_SERIES"
   PDIR=${AFP_PATCH_DIR:?AFP_PATCH_DIR is required in test mode}
+  AWAITING=${AFP_AWAITING:-}
 else
   REPO=$(cd "$(dirname "$0")/.." && pwd) || die "cannot find the repository root"
   SERIES=$SERIES_REAL
   PDIR=$REPO/experiments/E9_scored_g4/patches
+  AWAITING=$AWAITING_REVIEW_REAL
 fi
 cd "$REPO" || die "cannot cd to $REPO"
 { [ -d .git ] || [ -f .git ]; } && git rev-parse --verify -q HEAD > /dev/null || die "$REPO is not the root of a git work tree with a HEAD"
@@ -89,6 +97,9 @@ while read -r n h; do
   [ -f "$PDIR/$n" ] || die "$PDIR/$n is missing"
   [ "$(sha "$PDIR/$n")" = "$h" ] || die "$n: SHA-256 $(sha "$PDIR/$n") is not the recorded $h (the patch changed after review)"
 done <<< "$SERIES"
+for a in $AWAITING; do
+  echo "$NAMES" | grep -qx "$a" || die "$a is listed as awaiting review but is not in the series"
+done
 
 E3A=$(echo "$NAMES" | grep E3A | head -n 1)
 [ -n "$E3A" ] || die "no E3A patch in the series"
@@ -129,12 +140,15 @@ $ERR"
 done <<< "$SERIES"
 rm -f "$TMPIDX"; TMPIDX=
 N=$i
+for a in $AWAITING; do echo "NOTE: $a is AWAITING REVIEW (P-204 (3)): applying the series is refused until the review is recorded"; done
 if [ "$CHECK_ONLY" = 1 ]; then
   echo "$N patch(es) apply in order on HEAD $HEAD_SHA (key $KEY); --check: nothing was changed"
   exit 0
 fi
 
 # ---- apply for real (index and work tree) --------------------------------------------------------------------------
+[ -z "$AWAITING" ] || die "awaiting review: $(echo $AWAITING). Record the review and remove the name from AWAITING_REVIEW_REAL in a reviewed
+commit, or drop the patch from the series (SERIES_REAL, patches/APPLY_ORDER.md); nothing was changed"
 DONE=
 while read -r n h; do
   [ -n "$n" ] || continue

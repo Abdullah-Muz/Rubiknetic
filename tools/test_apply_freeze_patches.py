@@ -254,3 +254,33 @@ def test_real_E3A_patch_carries_the_key_the_script_compares():
     assert len(e3a) == 1
     text = (PATCHES / e3a[0]).read_text(encoding="utf-8")
     assert re.search(r'^\+export G4_SELFCHECK_KEY="\$\{G4_SELFCHECK_KEY:-PR2/s28151\}"', text, re.M)
+
+
+# ---- awaiting review (P-204 (3): reason-mapping part D is applied only after review) -------------------------------
+def test_awaiting_review_is_checked_and_reported_but_applying_is_refused(env):
+    env["env"]["AFP_AWAITING"] = "04_new_file.patch"
+    before = tree(env["repo"])
+    r = run(env, "--check", *KEY)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "4 patch(es) apply in order" in r.stdout and "04_new_file.patch is AWAITING REVIEW" in r.stdout, r.stdout
+    r = run(env, *KEY)
+    assert r.returncode == 2 and "awaiting review: 04_new_file.patch" in r.stderr and "nothing was changed" in r.stderr
+    assert tree(env["repo"]) == before and status(env["repo"]) == ""
+    env["env"]["AFP_AWAITING"] = ""                                      # review recorded: the series applies
+    assert run(env, *KEY).returncode == 0 and (env["repo"] / "c.txt").read_text() == "new\n"
+
+
+def test_awaiting_review_name_must_be_in_the_series(env):
+    env["env"]["AFP_AWAITING"] = "09_not_listed.patch"
+    r = run(env, "--check", *KEY)
+    assert r.returncode == 2 and "09_not_listed.patch" in r.stderr and "not in the series" in r.stderr, r.stderr
+
+
+def test_real_part_d_patch_is_listed_as_awaiting_review():
+    txt = SCRIPT.read_text(encoding="utf-8")
+    m = re.search(r"^AWAITING_REVIEW_REAL='([^']*)'", txt, re.M)
+    assert m and m.group(1).split() == ["09_reason_mapping_D.patch"], m
+    assert "09_reason_mapping_D.patch" in [n for n, _ in _real_series()]
+    doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
+    row = next(ln for ln in doc.splitlines() if ln.startswith("| 09 |"))
+    assert "AWAITING REVIEW" in row and "P-204 (3)" in row, row
