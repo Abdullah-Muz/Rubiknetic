@@ -1,0 +1,2381 @@
+{
+ "status": "UNSCORED DEVELOPMENT RESULT (probe images seen during development; 10 correlated states)",
+ "configs": {
+  "step3": {
+   "cos_min": 0.2,
+   "grid": 5,
+   "grid_extent": 0.55,
+   "min_area_px": 12.0,
+   "max_chroma_mad": 0.04,
+   "max_logi_mad": 0.35,
+   "ring_ratio": 0.55,
+   "ring_abs": 0.28,
+   "min_intensity": 0.04,
+   "tau_facelet": 4.0,
+   "max_unknown": 6,
+   "refine_pose": false,
+   "refine_max_mm": 4.0,
+   "refine_max_deg": 4.0,
+   "refine_prior": 0.003,
+   "tint_iters": 2,
+   "white_min_rel": 0.6,
+   "white_min_rel_cam": 0.3,
+   "gain_band": 2.5,
+   "align_px": 0,
+   "align_plateau": 0.15,
+   "align_min_score": 0.08,
+   "align_min_stickers": 6,
+   "drop_faulty_cameras": true,
+   "completion": "permutation"
+  },
+  "step4": {
+   "cos_min": 0.2,
+   "grid": 5,
+   "grid_extent": 0.55,
+   "min_area_px": 12.0,
+   "max_chroma_mad": 0.04,
+   "max_logi_mad": 0.35,
+   "ring_ratio": 0.55,
+   "ring_abs": 0.28,
+   "min_intensity": 0.04,
+   "tau_facelet": 4.0,
+   "max_unknown": 8,
+   "refine_pose": false,
+   "refine_max_mm": 4.0,
+   "refine_max_deg": 4.0,
+   "refine_prior": 0.003,
+   "tint_iters": 2,
+   "white_min_rel": 0.6,
+   "white_min_rel_cam": 0.3,
+   "gain_band": 2.5,
+   "align_px": 7,
+   "align_plateau": 0.15,
+   "align_min_score": 0.08,
+   "align_min_stickers": 6,
+   "drop_faulty_cameras": true,
+   "completion": "cubie"
+  }
+ },
+ "hypothesis_config": {
+  "cap": 30.0,
+  "tau_h": 12.0,
+  "min_support": 2,
+  "tau_facelet": 4.0
+ },
+ "part_a": {
+  "step3": {
+   "rig3": {
+    "facelet_coverage": 0.663,
+    "facelets_wrong": 0,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 2,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 3,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (27)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (16)",
+      "correct": null,
+      "facelets_known": 36,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 6,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (28)",
+      "correct": null,
+      "facelets_known": 21,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null
+      }
+     }
+    ]
+   },
+   "rig3+low": {
+    "facelet_coverage": 0.7648,
+    "facelets_wrong": 0,
+    "states_reported": 6,
+    "states_correct": 6,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 1,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 2,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 3,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (22)",
+      "correct": null,
+      "facelets_known": 30,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 6,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 7,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (19)",
+      "correct": null,
+      "facelets_known": 31,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (20)",
+      "correct": null,
+      "facelets_known": 30,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null
+      }
+     }
+    ]
+   },
+   "rig3+wrist": {
+    "facelet_coverage": 0.713,
+    "facelets_wrong": 2,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 2,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (8)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 3,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (23)",
+      "correct": null,
+      "facelets_known": 28,
+      "facelets_wrong": 2,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 6,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (8)",
+      "correct": null,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (21)",
+      "correct": null,
+      "facelets_known": 29,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (22)",
+      "correct": null,
+      "facelets_known": 28,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "wristA": null,
+       "wristB": null
+      }
+     }
+    ]
+   },
+   "wrist_only": {
+    "facelet_coverage": 0.2907,
+    "facelets_wrong": 2,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (36)",
+      "correct": null,
+      "facelets_known": 12,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 2,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 3,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (34)",
+      "correct": null,
+      "facelets_known": 15,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (41)",
+      "correct": null,
+      "facelets_known": 7,
+      "facelets_wrong": 2,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (31)",
+      "correct": null,
+      "facelets_known": 19,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 6,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (38)",
+      "correct": null,
+      "facelets_known": 11,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (36)",
+      "correct": null,
+      "facelets_known": 14,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (41)",
+      "correct": null,
+      "facelets_known": 7,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": null,
+       "wristB": null
+      }
+     }
+    ]
+   },
+   "all6": {
+    "facelet_coverage": 0.8148,
+    "facelets_wrong": 2,
+    "states_reported": 7,
+    "states_correct": 7,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 1,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 2,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 3,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (18)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 2,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 5,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 6,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 7,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (16)",
+      "correct": null,
+      "facelets_known": 34,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": null,
+       "rig_az270_el15": null,
+       "rig_az240_el-60": null,
+       "low_az30_el15": null,
+       "wristA": null,
+       "wristB": null
+      }
+     }
+    ]
+   }
+  },
+  "step4": {
+   "rig3": {
+    "facelet_coverage": 0.7463,
+    "facelets_wrong": 0,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.37
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 2,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        -0.04,
+        -0.35
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 3,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.39
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.0,
+        -2.0
+       ],
+       "rig_az270_el15": [
+        -0.85,
+        -1.98
+       ],
+       "rig_az240_el-60": [
+        -1.0,
+        0.98
+       ]
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (14)",
+      "correct": null,
+      "facelets_known": 38,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        1.0
+       ],
+       "rig_az270_el15": [
+        0.41,
+        1.26
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        -0.67
+       ]
+      }
+     },
+     {
+      "index": 6,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.19
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (18)",
+      "correct": null,
+      "facelets_known": 33,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        -0.41,
+        1.0
+       ],
+       "rig_az270_el15": [
+        -0.73,
+        -2.0
+       ],
+       "rig_az240_el-60": [
+        4.72,
+        -7.0
+       ]
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 39,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.31,
+        -1.33
+       ],
+       "rig_az270_el15": [
+        0.87,
+        1.43
+       ],
+       "rig_az240_el-60": [
+        2.0,
+        4.0
+       ]
+      }
+     }
+    ]
+   },
+   "rig3+low": {
+    "facelet_coverage": 0.8315,
+    "facelets_wrong": 0,
+    "states_reported": 9,
+    "states_correct": 9,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.37
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 2,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        -0.04,
+        -0.35
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 3,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.39
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 4,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.0,
+        -2.0
+       ],
+       "rig_az270_el15": [
+        -0.85,
+        -1.98
+       ],
+       "rig_az240_el-60": [
+        -1.0,
+        0.98
+       ],
+       "low_az30_el15": [
+        -1.09,
+        -1.0
+       ]
+      }
+     },
+     {
+      "index": 5,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        1.0
+       ],
+       "rig_az270_el15": [
+        0.41,
+        1.26
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        -0.67
+       ],
+       "low_az30_el15": [
+        1.0,
+        0.05
+       ]
+      }
+     },
+     {
+      "index": 6,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 7,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.19
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (14)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        -0.41,
+        1.0
+       ],
+       "rig_az270_el15": [
+        -0.73,
+        -2.0
+       ],
+       "low_az30_el15": [
+        -3.96,
+        0.0
+       ],
+       "rig_az240_el-60": [
+        4.72,
+        -7.0
+       ]
+      }
+     },
+     {
+      "index": 9,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.31,
+        -1.33
+       ],
+       "rig_az270_el15": [
+        0.87,
+        1.43
+       ],
+       "rig_az240_el-60": [
+        2.0,
+        4.0
+       ],
+       "low_az30_el15": [
+        -3.88,
+        -1.0
+       ]
+      }
+     }
+    ]
+   },
+   "rig3+wrist": {
+    "facelet_coverage": 0.7704,
+    "facelets_wrong": 0,
+    "states_reported": 3,
+    "states_correct": 3,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.18,
+        0.16
+       ],
+       "wristB": [
+        0.23,
+        0.12
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.37
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.37,
+        0.37
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 2,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        -0.04,
+        -0.35
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.09,
+        0.12
+       ],
+       "wristB": [
+        0.02,
+        0.08
+       ]
+      }
+     },
+     {
+      "index": 3,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.39
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.25,
+        0.29
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (12)",
+      "correct": null,
+      "facelets_known": 40,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "wristA": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.0,
+        -2.0
+       ],
+       "rig_az270_el15": [
+        -0.85,
+        -1.98
+       ],
+       "rig_az240_el-60": [
+        -1.0,
+        0.98
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.46,
+        -6.47
+       ]
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (11)",
+      "correct": null,
+      "facelets_known": 41,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        1.0
+       ],
+       "rig_az270_el15": [
+        0.41,
+        1.26
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        -0.67
+       ],
+       "wristA": [
+        2.93,
+        3.4
+       ],
+       "wristB": [
+        -2.62,
+        1.56
+       ]
+      }
+     },
+     {
+      "index": 6,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (8 unknown)",
+      "correct": true,
+      "facelets_known": 44,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.07,
+        0.16
+       ],
+       "wristB": [
+        0.16,
+        0.13
+       ]
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (9)",
+      "correct": null,
+      "facelets_known": 43,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.19
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.18,
+        0.39
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (18)",
+      "correct": null,
+      "facelets_known": 33,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound",
+       "wristA": "alignment_at_bound",
+       "wristB": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        -0.41,
+        1.0
+       ],
+       "rig_az270_el15": [
+        -0.73,
+        -2.0
+       ],
+       "rig_az240_el-60": [
+        4.72,
+        -7.0
+       ],
+       "wristA": [
+        3.63,
+        6.6
+       ],
+       "wristB": [
+        -7.0,
+        0.63
+       ]
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (10)",
+      "correct": null,
+      "facelets_known": 42,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.31,
+        -1.33
+       ],
+       "rig_az270_el15": [
+        0.87,
+        1.43
+       ],
+       "rig_az240_el-60": [
+        2.0,
+        4.0
+       ],
+       "wristA": [
+        -4.06,
+        1.1
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   },
+   "wrist_only": {
+    "facelet_coverage": 0.2667,
+    "facelets_wrong": 0,
+    "states_reported": 0,
+    "states_correct": 0,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        0.18,
+        0.16
+       ],
+       "wristB": [
+        0.23,
+        0.12
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (36)",
+      "correct": null,
+      "facelets_known": 12,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        0.37,
+        0.37
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 2,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        -0.09,
+        0.12
+       ],
+       "wristB": [
+        0.02,
+        0.08
+       ]
+      }
+     },
+     {
+      "index": 3,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (34)",
+      "correct": null,
+      "facelets_known": 15,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        0.25,
+        0.29
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 4,
+      "label": "UNKNOWN",
+      "reason": "camera_fault (no accepted samples from 1 of 2 cameras)",
+      "correct": null,
+      "facelets_known": 0,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "wristA": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "wristB": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.46,
+        -6.47
+       ]
+      }
+     },
+     {
+      "index": 5,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        2.93,
+        3.4
+       ],
+       "wristB": [
+        -2.62,
+        1.56
+       ]
+      }
+     },
+     {
+      "index": 6,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (26)",
+      "correct": null,
+      "facelets_known": 24,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        -0.07,
+        0.16
+       ],
+       "wristB": [
+        0.16,
+        0.13
+       ]
+      }
+     },
+     {
+      "index": 7,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (38)",
+      "correct": null,
+      "facelets_known": 11,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        0.18,
+        0.39
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "camera_fault (no accepted samples from 0 of 2 cameras)",
+      "correct": null,
+      "facelets_known": 0,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "wristA": "alignment_at_bound",
+       "wristB": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "wristA": [
+        3.63,
+        6.6
+       ],
+       "wristB": [
+        -7.0,
+        0.63
+       ]
+      }
+     },
+     {
+      "index": 9,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (38)",
+      "correct": null,
+      "facelets_known": 10,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "wristA": [
+        -4.06,
+        1.1
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   },
+   "all6": {
+    "facelet_coverage": 0.8556,
+    "facelets_wrong": 0,
+    "states_reported": 9,
+    "states_correct": 9,
+    "states_confident_wrong": 0,
+    "per_state": [
+     {
+      "index": 0,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.18,
+        0.16
+       ],
+       "wristB": [
+        0.23,
+        0.12
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.37
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.37,
+        0.37
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 2,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        -0.04,
+        -0.35
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.09,
+        0.12
+       ],
+       "wristB": [
+        0.02,
+        0.08
+       ]
+      }
+     },
+     {
+      "index": 3,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.39
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.25,
+        0.29
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 4,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (7 unknown)",
+      "correct": true,
+      "facelets_known": 45,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "wristA": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.0,
+        -2.0
+       ],
+       "rig_az270_el15": [
+        -0.85,
+        -1.98
+       ],
+       "rig_az240_el-60": [
+        -1.0,
+        0.98
+       ],
+       "low_az30_el15": [
+        -1.09,
+        -1.0
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.46,
+        -6.47
+       ]
+      }
+     },
+     {
+      "index": 5,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        1.0
+       ],
+       "rig_az270_el15": [
+        0.41,
+        1.26
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        -0.67
+       ],
+       "low_az30_el15": [
+        1.0,
+        0.05
+       ],
+       "wristA": [
+        2.93,
+        3.4
+       ],
+       "wristB": [
+        -2.62,
+        1.56
+       ]
+      }
+     },
+     {
+      "index": 6,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (4 unknown)",
+      "correct": true,
+      "facelets_known": 48,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.34
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        -0.07,
+        0.16
+       ],
+       "wristB": [
+        0.16,
+        0.13
+       ]
+      }
+     },
+     {
+      "index": 7,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (5 unknown)",
+      "correct": true,
+      "facelets_known": 47,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        0.0,
+        0.0
+       ],
+       "rig_az270_el15": [
+        0.0,
+        -0.19
+       ],
+       "rig_az240_el-60": [
+        0.0,
+        0.0
+       ],
+       "low_az30_el15": [
+        0.0,
+        0.0
+       ],
+       "wristA": [
+        0.18,
+        0.39
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "index": 8,
+      "label": "UNKNOWN",
+      "reason": "too_many_unknown (14)",
+      "correct": null,
+      "facelets_known": 37,
+      "facelets_wrong": 0,
+      "camera_faults": {
+       "rig_az240_el-60": "alignment_at_bound",
+       "wristA": "alignment_at_bound",
+       "wristB": "alignment_at_bound"
+      },
+      "shifts_px": {
+       "rig_az60_el-30": [
+        -0.41,
+        1.0
+       ],
+       "rig_az270_el15": [
+        -0.73,
+        -2.0
+       ],
+       "low_az30_el15": [
+        -3.96,
+        0.0
+       ],
+       "rig_az240_el-60": [
+        4.72,
+        -7.0
+       ],
+       "wristA": [
+        3.63,
+        6.6
+       ],
+       "wristB": [
+        -7.0,
+        0.63
+       ]
+      }
+     },
+     {
+      "index": 9,
+      "label": "KNOWN",
+      "reason": "completed_by_legality (6 unknown)",
+      "correct": true,
+      "facelets_known": 46,
+      "facelets_wrong": 0,
+      "camera_faults": {},
+      "shifts_px": {
+       "rig_az60_el-30": [
+        1.31,
+        -1.33
+       ],
+       "rig_az270_el15": [
+        0.87,
+        1.43
+       ],
+       "rig_az240_el-60": [
+        2.0,
+        4.0
+       ],
+       "low_az30_el15": [
+        -3.88,
+        -1.0
+       ],
+       "wristA": [
+        -4.06,
+        1.1
+       ],
+       "wristB": [
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "part_b": {
+  "step3": {
+   "rig3": {
+    "tally": {
+     "known_correct": 3420,
+     "wrong_belief_cases": 265,
+     "wrong_belief_unknown": 265
+    },
+    "decisions": {
+     "FAULT_DETECTED": 3240,
+     "ACCEPT": 180,
+     "wb_INCONSISTENT": 265
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 67.44192909558988,
+    "undecided_margin_max": null
+   },
+   "rig3+low": {
+    "tally": {
+     "known_correct": 3420,
+     "wrong_belief_cases": 258,
+     "wrong_belief_unknown": 258
+    },
+    "decisions": {
+     "FAULT_DETECTED": 3240,
+     "ACCEPT": 180,
+     "wb_INCONSISTENT": 258
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 150.0,
+    "undecided_margin_max": null
+   },
+   "all6": {
+    "tally": {
+     "known_correct": 3078,
+     "wrong_belief_cases": 263,
+     "wrong_belief_unknown": 263,
+     "unknown": 342
+    },
+    "decisions": {
+     "FAULT_DETECTED": 2916,
+     "ACCEPT": 162,
+     "wb_INCONSISTENT": 263,
+     "INCONSISTENT": 342
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 188.2860793443381,
+    "undecided_margin_max": null
+   }
+  },
+  "step4": {
+   "rig3": {
+    "tally": {
+     "known_correct": 3420,
+     "wrong_belief_cases": 269,
+     "wrong_belief_unknown": 269
+    },
+    "decisions": {
+     "FAULT_DETECTED": 3240,
+     "ACCEPT": 180,
+     "wb_INCONSISTENT": 269
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 180.0,
+    "undecided_margin_max": null
+   },
+   "rig3+low": {
+    "tally": {
+     "known_correct": 3420,
+     "wrong_belief_cases": 263,
+     "wrong_belief_unknown": 263
+    },
+    "decisions": {
+     "FAULT_DETECTED": 3240,
+     "ACCEPT": 180,
+     "wb_INCONSISTENT": 263
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 180.0,
+    "undecided_margin_max": null
+   },
+   "all6": {
+    "tally": {
+     "known_correct": 3420,
+     "wrong_belief_cases": 265,
+     "wrong_belief_unknown": 265
+    },
+    "decisions": {
+     "FAULT_DETECTED": 3240,
+     "ACCEPT": 180,
+     "wb_INCONSISTENT": 265
+    },
+    "examples_confident_wrong": [],
+    "accept_margin_min": 180.0,
+    "undecided_margin_max": null
+   }
+  }
+ },
+ "wall_s": 350.3
+}

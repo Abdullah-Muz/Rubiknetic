@@ -31,7 +31,7 @@ import numpy as np
 from . import colour as C
 from .camera import Camera
 from .cube_model import CubeDesign, place
-from .facelets import CENTRE_INDICES, SLOTS, UNKNOWN, validate
+from .facelets import CENTRE_INDICES, SLOTS, UNKNOWN, legal_completions, validate
 
 KNOWN_LABEL, UNKNOWN_LABEL = "KNOWN", "UNKNOWN"
 
@@ -57,6 +57,15 @@ class EstimatorConfig:
     white_min_rel: float = 0.6      # a "white" sample dimmer than this x its face plane's bright level is "other"
     white_min_rel_cam: float = 0.3  # ... or dimmer than this x the whole camera's bright level
     gain_band: float = 2.5          # per-face gain limited to [g_cam / band, g_cam * band] (g_cam: whole camera)
+    # per-camera image-shift alignment (2026-12-19, D47 step 4): search integer shifts in [-align_px, align_px]^2 of
+    # the projected sticker grid against the image (score: ``pose_score`` terms), take the centroid of the score
+    # plateau, and read colours with the camera's principal point moved by that shift. 0 = off.
+    align_px: int = 0
+    align_plateau: float = 0.15     # plateau = shifts scoring >= best - align_plateau * (best - median)
+    align_min_score: float = 0.08   # best alignment score below this -> camera fault "poor_alignment"
+    align_min_stickers: int = 6     # fewer front-facing in-frame stickers -> no alignment (shift 0), no fault
+    drop_faulty_cameras: bool = True  # a faulted camera contributes no samples
+    completion: str = "cubie"       # "cubie": exact cubie-level enumeration (2026-12-19); "permutation": D47 step 3
 
 
 @dataclass
@@ -73,9 +82,14 @@ class Estimate:
     problems: list[str] = field(default_factory=list)
     per_camera: list[dict] = field(default_factory=list)
     pose_refinement: dict | None = None        # RGB-only pose correction from the assumed pose (slip signal in G5)
+    loglik: np.ndarray | None = None           # (54, K) fused per-facelet log-likelihoods (hypothesis test input)
+    reason_code: str = ""                      # machine-readable state reason (see contract.REASONS)
+    camera_faults: dict = field(default_factory=dict)   # camera name -> fault code (camera dropped if configured)
+    class_names: tuple = ()                    # column order of loglik / posterior (colour model names)
 
     def summary(self) -> dict:
         return {"label": self.label, "state": self.state, "state_reason": self.state_reason,
+                "reason_code": self.reason_code, "camera_faults": self.camera_faults,
                 "n_unknown_facelets": int(sum(f == UNKNOWN for f in self.facelets)),
                 "n_completions": self.n_completions, "problems": self.problems[:5],
                 "facelets": "".join(self.facelets), "margin": [round(float(m), 2) for m in self.margin],
@@ -229,17 +243,122 @@ def refine_pose(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig):
                     "score_before": round(s0, 4), "score_after": round(best, 4), "at_bound": at_bound}
 
 
+_INS = [(0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.75, 0.75), (-0.75, 0.75), (0.75, -0.75), (-0.75, -0.75)]
+_RING = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 0.5), (-1, -0.5), (0.5, -1), (-0.5, 1)]
+
+
+def _grid_points(design: CubeDesign, cen, a1, a2) -> np.ndarray:
+    """(n, 17, 3): 9 points inside each sticker, then 8 on its black border ring (as ``pose_score``)."""
+    s = design.sticker_half
+    rr = (s + (design.pitch - design.gap) / 2) / 2
+    return np.concatenate([np.stack([cen + s * (x * a1 + y * a2) for x, y in _INS], 1),
+                           np.stack([cen + rr * (x * a1 + y * a2) for x, y in _RING], 1)], 1)
+
+
+def shift_scores(img: np.ndarray, uv: np.ndarray, r: int) -> np.ndarray | None:
+    """Alignment score for every integer image shift (du, dv) in [-r, r]^2 of projected grid points ``uv`` (n, 17, 2):
+    mean over stickers of (mean brightest channel inside) - (mean brightest channel on the ring). Only stickers whose
+    points stay inside the image at every shift are used (a fixed set, so scores are comparable). None if no sticker
+    qualifies."""
+    H, W = img.shape[:2]
+    keep = ((uv[..., 0].min(1) >= r) & (uv[..., 1].min(1) >= r) & (uv[..., 0].max(1) < W - r - 1)
+            & (uv[..., 1].max(1) < H - r - 1))
+    if not keep.any():
+        return None
+    u = uv[keep, :, 0].astype(int)
+    v = uv[keep, :, 1].astype(int)
+    M = img.max(-1).astype(float) / 255.0
+    n_in = len(_INS)
+    sc = np.empty((2 * r + 1, 2 * r + 1))
+    for a, dv in enumerate(range(-r, r + 1)):
+        for b, du in enumerate(range(-r, r + 1)):
+            val = M[v + dv, u + du]
+            sc[a, b] = float((val[:, :n_in].mean(1) - val[:, n_in:].mean(1)).mean())
+    return sc
+
+
+def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig) -> tuple[list[Camera], list[dict]]:
+    """Per-camera image-shift alignment of the projected sticker grid (RGB only; the assumed pose is not changed).
+
+    The shift is the centroid of the plateau of ``shift_scores`` (the score is flat while the sample points stay
+    inside the stickers and the ring stays on the border, so the plateau centre, not its first maximum, is taken).
+    Returns cameras with the principal point moved by the shift, and per-camera info. A camera whose plateau touches
+    the search bound, or whose best score is below ``align_min_score``, is marked with a fault code (its shift is then
+    not trusted: bumped camera, large pose error or slip, or no cube in view)."""
+    cen, nor, a1, a2 = place(design, R, t)
+    P = _grid_points(design, cen, a1, a2)
+    r = cfg.align_px
+    out_cams, infos = [], []
+    for img, cam in zip(images, cams):
+        v = cam.pos[None] - cen
+        front = (nor * v).sum(1) / np.linalg.norm(v, axis=1) >= cfg.cos_min
+        uv, z = cam.project(P[front])
+        ok = np.all(z > 0, 1)
+        sc = shift_scores(img, uv[ok], r) if ok.sum() >= cfg.align_min_stickers else None
+        if sc is None:
+            out_cams.append(cam)
+            infos.append({"camera": cam.name, "shift_px": [0.0, 0.0], "n_stickers": int(ok.sum()), "fault": None,
+                          "note": "too few stickers in view; not aligned"})
+            continue
+        best = float(sc.max())
+        med = float(np.median(sc))
+        plateau = sc >= best - cfg.align_plateau * (best - med)
+        a_idx, b_idx = np.nonzero(plateau)
+        w = sc[plateau] - (best - cfg.align_plateau * (best - med)) + 1e-9
+        dv = float((a_idx - r) @ w / w.sum())
+        du = float((b_idx - r) @ w / w.sum())
+        at_bound = bool(a_idx.min() == 0 or b_idx.min() == 0 or a_idx.max() == 2 * r or b_idx.max() == 2 * r)
+        fault = "alignment_at_bound" if at_bound else ("poor_alignment" if best < cfg.align_min_score else None)
+        c2 = Camera(cam.name, cam.pos, cam.right, cam.up, cam.forward, cam.f, cam.cx + du, cam.cy + dv, cam.width,
+                    cam.height)
+        out_cams.append(c2 if fault is None else cam)
+        infos.append({"camera": cam.name, "shift_px": [round(du, 2), round(dv, 2)], "score0": round(float(sc[r, r]), 4),
+                      "score_best": round(best, 4), "score_median": round(med, 4),
+                      "plateau_px": int(plateau.sum()), "n_stickers": int(ok.sum()), "fault": fault})
+    return out_cams, infos
+
+
+def _image_fault(img: np.ndarray) -> str | None:
+    """RGB-only camera health: a (nearly) constant image is a dead / blacked-out camera."""
+    if float(img.astype(float).std()) < 2.0:
+        return "blank_image"
+    return None
+
+
 def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R: np.ndarray, t: np.ndarray,
              model: C.ColourModel, cfg: EstimatorConfig = EstimatorConfig()) -> Estimate:
     pose_info = None
     if cfg.refine_pose:
         R, t, pose_info = refine_pose(images, cams, design, R, t, cfg)
-    est = _estimate_at(images, cams, design, R, t, model, cfg)
+    faults: dict[str, str] = {}
+    for img, cam in zip(images, cams):
+        f = _image_fault(img)
+        if f:
+            faults[cam.name] = f
+    align_info = None
+    cams = list(cams)
+    if cfg.align_px > 0:
+        cams, align_info = align_cameras(images, cams, design, R, t, cfg)
+        for a in align_info:
+            if a["fault"] and a["camera"] not in faults:
+                faults[a["camera"]] = a["fault"]
+    use = [i for i, c in enumerate(cams) if not (cfg.drop_faulty_cameras and c.name in faults)]
+    est = _estimate_at([images[i] for i in use], [cams[i] for i in use], design, R, t, model, cfg,
+                       n_cams_total=len(cams))
     est.pose_refinement = pose_info
+    est.camera_faults = faults
+    if align_info is not None:
+        by = {a["camera"]: a for a in align_info}
+        for pc in est.per_camera:
+            pc["alignment"] = by.get(pc["camera"])
+        for name in faults:
+            if name not in {pc["camera"] for pc in est.per_camera}:
+                est.per_camera.append({"camera": name, "dropped": faults[name], "alignment": by.get(name)})
     return est
 
 
-def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, cfg: EstimatorConfig) -> Estimate:
+def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, cfg: EstimatorConfig,
+                 n_cams_total: int | None = None) -> Estimate:
     K = len(model.names)
     white = model.names.index("U") if "U" in model.names else int(np.argmax(model.albedo.sum(1)))
     cen, nor, a1, a2 = place(design, R, t)
@@ -311,9 +430,14 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
             fac.append(model.names[best[i]])
             reason.append("ok")
 
-    def result(label, state, why, ncomp=0, problems=()):
-        return Estimate(fac, post, margin, n_acc, reason, label, state, why, ncomp, list(problems), per_cam)
+    def result(label, state, why, ncomp=0, problems=(), code=""):
+        return Estimate(fac, post, margin, n_acc, reason, label, state, why, ncomp, list(problems), per_cam,
+                        loglik=ll_sum, reason_code=code or why.split(" ")[0], class_names=tuple(model.names))
 
+    # 0. no camera delivered any accepted sample (all faulted / dropped / blind): camera fault
+    if n_acc.sum() == 0:
+        return result(UNKNOWN_LABEL, None, f"camera_fault (no accepted samples from {len(cams)} of "
+                                           f"{n_cams_total or len(cams)} cameras)", code="camera_fault")
     # 5. centres: a confident centre of another colour means the assumed cube pose is wrong
     bad = [SLOTS[i][0] + "->" + fac[i] for i in CENTRE_INDICES if fac[i] not in (UNKNOWN, SLOTS[i][0])]
     if bad:
@@ -331,16 +455,19 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
         return result(UNKNOWN_LABEL, None, "illegal_reading", problems=val.problems)
     if len(unk) > cfg.max_unknown:
         return result(UNKNOWN_LABEL, None, f"too_many_unknown ({len(unk)})")
-    missing = [k for k in model.names for _ in range(9 - counts.get(k, 0))]
-    legal = []
-    for perm in set(itertools.permutations(missing)):
-        cand = list(full)
-        for i, f in zip(unk, perm):
-            cand[i] = f
-        if validate(cand).legal:
-            legal.append("".join(cand))
-            if len(legal) > 1:
-                break
+    if cfg.completion == "cubie":
+        legal = legal_completions(full, limit=2)
+    else:                                   # D47 step-3 brute force over colour permutations (kept for comparison)
+        missing = [k for k in model.names for _ in range(9 - counts.get(k, 0))]
+        legal = []
+        for perm in set(itertools.permutations(missing)):
+            cand = list(full)
+            for i, f in zip(unk, perm):
+                cand[i] = f
+            if validate(cand).legal:
+                legal.append("".join(cand))
+                if len(legal) > 1:
+                    break
     if len(legal) == 1:
         return result(KNOWN_LABEL, legal[0], f"completed_by_legality ({len(unk)} unknown)", 1)
     if not legal:

@@ -1,0 +1,16 @@
+A step3 rig3        cover 0.663 fw 0 rep 0 ok 0 cw 0
+A step3 rig3+low    cover 0.765 fw 0 rep 6 ok 6 cw 0
+A step3 rig3+wrist  cover 0.713 fw 2 rep 0 ok 0 cw 0
+A step3 wrist_only  cover 0.291 fw 2 rep 0 ok 0 cw 0
+A step3 all6        cover 0.815 fw 2 rep 7 ok 7 cw 0
+A step4 rig3        cover 0.746 fw 0 rep 0 ok 0 cw 0
+A step4 rig3+low    cover 0.832 fw 0 rep 9 ok 9 cw 0
+A step4 rig3+wrist  cover 0.770 fw 0 rep 3 ok 3 cw 0
+A step4 wrist_only  cover 0.267 fw 0 rep 0 ok 0 cw 0
+A step4 all6        cover 0.856 fw 0 rep 9 ok 9 cw 0
+B step3 rig3        {'known_correct': 3420, 'wrong_belief_cases': 265, 'wrong_belief_unknown': 265} accept_margin_min 67.44192909558988 undecided_margin_max None
+B step3 rig3+low    {'known_correct': 3420, 'wrong_belief_cases': 258, 'wrong_belief_unknown': 258} accept_margin_min 150.0 undecided_margin_max None
+B step3 all6        {'known_correct': 3078, 'wrong_belief_cases': 263, 'wrong_belief_unknown': 263, 'unknown': 342} accept_margin_min 188.2860793443381 undecided_margin_max None
+B step4 rig3        {'known_correct': 3420, 'wrong_belief_cases': 269, 'wrong_belief_unknown': 269} accept_margin_min 180.0 undecided_margin_max None
+B step4 rig3+low    {'known_correct': 3420, 'wrong_belief_cases': 263, 'wrong_belief_unknown': 263} accept_margin_min 180.0 undecided_margin_max None
+B step4 all6        {'known_correct': 3420, 'wrong_belief_cases': 265, 'wrong_belief_unknown': 265} accept_margin_min 180.0 undecided_margin_max None

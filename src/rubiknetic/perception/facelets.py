@@ -19,6 +19,7 @@ geometry (positions in {-1,0,1}^3, integer rotations); legality is then judged o
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -125,6 +126,94 @@ def to_geometric(facelets) -> tuple[GeometricCube | None, list[str]]:
     if problems:
         return None, problems
     return GeometricCube(pos, rot), []
+
+
+def _cubie_candidates():
+    """For every non-centre slot position: the list of (home position, letters per sticker slot) placements of every
+    cubie of the same kind in every proper orientation (a rotation mapping the home's sticker normals onto the slot's
+    normals). Built from cube_logic's public geometry only."""
+    normals_at: dict[tuple[int, int, int], list[tuple[int, np.ndarray]]] = {}
+    for i, (face, p) in enumerate(SLOTS):
+        if np.count_nonzero(p) > 1:
+            normals_at.setdefault(p, []).append((i, np.array(FACE_NORMAL[face])))
+    homes = [h for h in HOME_POSITIONS if np.count_nonzero(h) > 1]
+    rots = []
+    for perm in ((0, 1, 2), (1, 2, 0), (2, 0, 1), (0, 2, 1), (2, 1, 0), (1, 0, 2)):
+        for sg in itertools.product((1, -1), repeat=3):
+            r = np.zeros((3, 3), int)
+            for row, (col, s) in enumerate(zip(perm, sg)):
+                r[row, col] = s
+            if round(np.linalg.det(r)) == 1:
+                rots.append(r)
+    out = {}
+    for p, st in normals_at.items():
+        cands = []
+        for h in homes:
+            if np.count_nonzero(h) != np.count_nonzero(p):
+                continue
+            for r in rots:
+                if not np.array_equal(r @ np.array(h), np.array(p)):
+                    continue
+                letters = []
+                for idx, n in st:
+                    letters.append(_NORMAL_FACE[tuple(int(v) for v in r.T @ n)])
+                cands.append((h, tuple(idx for idx, _ in st), tuple(letters)))
+        out[p] = cands
+    return out
+
+
+_CANDIDATES = None
+
+
+def legal_completions(facelets, limit: int = 2) -> list[str]:
+    """Legal 54-letter states agreeing with every known facelet ("?" = unknown), at most ``limit`` of them.
+
+    Candidates are enumerated at cubie level (each slot position takes a not-yet-used cubie of its kind in a proper
+    orientation consistent with its known stickers; backtracking), and every candidate is judged by ``validate``
+    (cube_logic's checks). Centres must be known or are set to their own face. Exact: no candidate is skipped."""
+    global _CANDIDATES
+    if _CANDIDATES is None:
+        _CANDIDATES = _cubie_candidates()
+    f = list(facelets)
+    for i in CENTRE_INDICES:
+        if f[i] == UNKNOWN:
+            f[i] = SLOTS[i][0]
+        elif f[i] != SLOTS[i][0]:
+            return []
+    options = []
+    for p, cands in _CANDIDATES.items():
+        ok = [c for c in cands if all(f[i] in (UNKNOWN, L) for i, L in zip(c[1], c[2]))]
+        if not ok:
+            return []
+        options.append(ok)
+    options.sort(key=len)                     # most constrained positions first
+    found: list[str] = []
+    used: set = set()
+    cur = list(f)
+
+    def rec(k: int) -> bool:
+        if k == len(options):
+            if validate(cur).legal:
+                found.append("".join(cur))
+                return len(found) >= limit
+            return False
+        for h, idxs, letters in options[k]:
+            if h in used:
+                continue
+            used.add(h)
+            saved = [cur[i] for i in idxs]
+            for i, L in zip(idxs, letters):
+                cur[i] = L
+            stop = rec(k + 1)
+            for i, s in zip(idxs, saved):
+                cur[i] = s
+            used.discard(h)
+            if stop:
+                return True
+        return False
+
+    rec(0)
+    return found
 
 
 @dataclass
