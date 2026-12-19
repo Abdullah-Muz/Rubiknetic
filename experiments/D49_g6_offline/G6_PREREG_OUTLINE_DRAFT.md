@@ -262,6 +262,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
 |---|---|---|---|
 | 1000-3999 | used | G1 M1-M2 scored / pilot (E1, E2; 1400-1419 P-33) | cube_physics/scored.py; P-17, P-33 |
 | 4300-4499 | used | D7 touch-up records (s4302, s4401) | D7_touchup/results; D7_touchup/run_touchup.py:136 |
+| 4700-4748 | used | G5 D47 harness generators default_rng(4700) / (4747) / (4748) (harness only; added SEED-1) | g5-perception-kickoff: D47 crosscheck_legality.py:57, evaluate_step4.py:144, evaluate_step5.py:89 |
 | 5100-5299 | used | D8 stage-1 alignment runs (5100-5232) | D8_alignment/d8_1b_stage1.py:19,80; D8_alignment/results/stage1* |
 | 6000-6999 | used | G1 M4 (scored 6000-6655; bases 6550, 6640) | E4_scored_m4/run.py; P-23, P-32, P-37 |
 | 7000-9999 | used | G1 rehearsals / M4-M5 dev (7000-7999, 8000-8655, 9000-9655, 9800-9803) | P-24..P-30 |
@@ -280,6 +281,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
 | 30000-30999 | used | G2 scored | E8_scored_g2/run.py; P-116, P-141 |
 | 31000-31999 | reserved | G2-B1c scored battery 31000-31709 (draft; G3 closed neutral P-166) | PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md:45,212 |
 | 33000-33999 | approved-unused | G4 scored block (clean 33000-33019, faults 33500-33509) | criteria.py SCORED_SEED_RANGE; P-183 D3, P-187 #12 |
+| 34700-34739 | used | G5 development (D47 step 9 battery; state i = random_scramble(25, 34700 + i); 22 states 34700-34721 rendered; added SEED-1, 2026-12-19) | g5-perception-kickoff a0fad51 (block), a06d3cd (renders); D47 step9_manifest.json |
 | 38000-38009 | used | S0 offline planning only: synthetic trial seeds of the D49 S0 dry run (never simulated; never a G6 trial seed) | D49 s0_dryrun/summary.json |
 | 40000-49999 | reserved | G3 evaluation banks V/H/N/neg/OOD and reserve | G3 prereg §3.3; P-159..P-166 |
 | 50000-50999 | used | G3 development pilots (ep_5xxxx) | G3 prereg; P-150..P-166 |
@@ -295,6 +297,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
 | 10000-10999 | used | M5 random_scramble(20, trial seed) | E5_scored_m5/run.py |
 | 17000-17999 | used | M6 random_scramble(20, trial seed) | E6_scored_m6/analyze.py |
 | 29800-29809 | used | D27 random_scramble(25, 29800 + k) | D27_colour_reader/selftest.py |
+| 34700-34739 | used | G5 development: random_scramble(25, seed) of the D47 step-9 block (added SEED-1) | g5-perception-kickoff a0fad51; render_step9.py:197 |
 | 178000-178999 | used | D28 planner / compile_batch / coverage default --seed0 178000 | planner.py; compile_batch.py |
 | 528100-528150 | used | G4 dev draws (seed + 500000); D10 528145-528150 | P-183; pilot_r2 README |
 | 528151-528162 | used | PR2 plans (528161-528162 compiled, unused) | P-196; results/compiled/pilot_r2 |
@@ -322,15 +325,21 @@ by a guard, pre-registration, draft or test without an approval to use it.
   r ≤ 5): with offset 700000 the free blocks start 34000-39999, 51000-77999 (gaps at 78000), 79000-85999...; the
   same list holds for offset 400000. 32000-32999 is not free (a text mention), 31000-31999 is the G2-B1c reservation,
   40000-50999 G3.
-- **Proposed G6 block: trial seeds 34000-34999, draw = seed + 700000 + 1000 r (r ≤ 5) → draws 734000-739999** (the
-  outline's earlier candidate). `seed_audit.py check` (`FACT`, `results/seed_audit_checks_2026-12-19.json`, every
+- **SEED-1 (`FACT`, 2026-12-19):** the earlier candidate 34000-34999 is **not free**: G5 development used
+  34700-34739 (`g5-perception-kickoff` a0fad51, registered there after the audit below; 22 states rendered in
+  a06d3cd). It is now in the registry (§8.1, §8.2) and `seed_audit.py` reads every branch and remote-tracking ref in
+  `free` as well as `check`, and refuses a clean `check` unless `REQUIRED_BRANCHES` (incl. the G5 branch) were read.
+- **Proposed G6 block: trial seeds 52000-52999, draw = seed + 700000 + 1000 r (r ≤ 5) → draws 752000-757999** (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51).
+  `seed_audit.py free` and `check` with branches (`FACT`, `results/seed_audit_checks_2026-12-19_seed1.json`): no use
+  in the worktree, the 32 branches and remote-tracking refs (6266 distinct blobs) or the registry; hits read by
+  hand are listed there. The record below is that of the withdrawn 34000-34999 candidate (kept as history): `seed_audit.py check` (`FACT`, `results/seed_audit_checks_2026-12-19.json`, every
   hit read by hand): **no use** in the worktree (9,996 files), in any of the 32 local branches (6,199 distinct blobs
   < 3 MB) or in the file names of the 31 other checkouts under `C:\dev` (293,701 files). The only hits are G3 SAC
   pilot `timesteps` values (34000, 34160, ...; the seeds in those rows are 2002xx-2003xx) and the D49 proposal text
   itself (also quoted in `g4-postpilot-prep:docs/DECISION_REGISTER_2026-12-19.md:150`). The draws stay clear of
   D24's +700000 stream (729700-729779).
-- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 34000-34099 G6
-  development (S2/S3 preparation runs), 34100-34199 unscored multi-solve pilot (decision brief G-15), 34200-34999
+- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 52000-52099 G6
+  development (S2/S3 preparation runs), 52100-52199 unscored multi-solve pilot (decision brief G-15), 52200-52999
   registered block (N set later). Two separate 1000-blocks with the same offset would collide (seed s, r = 1 has the
   draw of seed s + 1000, r = 0); a second block needs another offset or a gap of ≥ 6000.
 - **Caveat for the first runs (C6 seed guard):** these seeds are outside `seq_tour.SEEDS_OK`, so they can run only
@@ -339,7 +348,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
   `SEEDS_OK`, but P-196 approved 28151-28199 for the PR2 pilot only, so using them for G6 **needs a new explicit
   user approval** (DECISION_LOG row); (ii) re-use spent dev seeds (28100-28150) with new G6 plans as development
   runs (no fresh seed consumed; their outcomes are development data anyway, P-193 (b)); (iii) wait for G4 sign-off
-  and use 34000-34099 through `runner_seeds`.
+  and use 52000-52099 through `runner_seeds`.
 - **S0 dry-run block (registered as offline planning only):** synthetic trial seeds 38000-38009, draws 938000-938009
   (`random_scramble(10, draw)`); nothing simulated; never to be used as G6 trial seeds or draws (README §15.3).
 - Before registration the block needs the recorded freeze-time re-run of `seed_audit.py check` (the P-196 practice)
@@ -374,7 +383,7 @@ Ids: the decision brief's **G-n** is the single list (map: `G6_DECISION_BRIEF_DR
 | Q-5 | G-6 | Failure-reason rule (finding 3) | primary = first-failed-op reason with the SAFE_STOP refinement; carry drop = `HANDOFF_FAILURE`/`carry_drop` (or approve a new `CUBE_DROPPED` label); G4-table reason kept as secondary |
 | Q-6 | G-5 | Pass shape (G6 draft Q11) | H1 existence + H3/H4 zero tolerance + H2 reported k/N with exact intervals; no success-rate threshold in v1 |
 | Q-7 | G-8 | Compile-failure fallback | next draw r + 1 (listed in `skipped_draws`, outside N), not the next solver alternative |
-| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 34000-34999, draw = s + 700000 + 1000 r (r ≤ 5), sub-blocks 34000-34099 dev / 34100-34199 pilot / 34200-34999 registered; `seed_audit.py check` found no use (2026-12-19, §8.3); re-run the check at the freeze; adopt `seed_audit.REGISTRY` (§8) as the tracked registry (roadmap brief #35 a) |
+| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r ≤ 5), sub-blocks 52000-52099 dev / 52100-52199 pilot / 52200-52999 registered; `seed_audit.py check` found no use across every branch (2026-12-19, SEED-1, §8.3); re-run the check at the freeze; adopt `seed_audit.REGISTRY` (§8) as the tracked registry (roadmap brief #35 a) |
 | Q-9 | G-11 | Compute caps | S1 ≤ 9 CPU-h; S3 ≤ 60 machine-h; scored cap after S3 |
 | Q-10 | G-10 | Parallelism | c = 1 until the D48 D-1 probe; then c from its curve and the memory gate |
 | Q-11 | G-9 | Retry budget (C7) | per-solve budget ≈ 10 (1 per handoff), changed in `seq_tour.py` and `criteria.py` together after G4 sign-off, or a G6-own thresholds check — the user picks which |
@@ -382,7 +391,7 @@ Ids: the decision brief's **G-n** is the single list (map: `G6_DECISION_BRIEF_DR
 | Q-13 | G-1 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
 | Q-14 | G-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
 | Q-15 | G-12 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
-| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 34000-34099 via `"runner_seeds"` (§8.3) |
+| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 52000-52099 via `"runner_seeds"` (§8.3) |
 | Q-17 | G-11 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
 | Q-18 | G-11 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
 | Q-19 | G-10 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |

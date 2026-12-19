@@ -34,7 +34,7 @@ current count is in `STATUS.md`).
 | 15 | Seed audit, recolouring adapter, S0 dry run, decision brief | `seed_audit.py`, `recolour.py`, `s0_dryrun.py`, `s0_dryrun/`, `G6_DECISION_BRIEF_DRAFT.md` |
 | 16 | S1 compile launcher (prepared, not run) | `s1_compile.sh` |
 | 17, 18 | G6 pre-registration draft v0 (not in force); §18 sixth session: launcher git-check fix, review of draft v0, open-decision map | `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md`, `REVIEW_DRAFT_v0.md` |
-| 19 | Seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes | `g6_integrity.py`, `g6_draws.py`, `test_d49_integrity.py`, `test_d49_draws.py` |
+| 19 | Seventh session: review High findings fixed (run-level INVALID, no-record trials in N, record binding, skipped-draw rule), Medium fixes; §19.6 SEED-1 (G6 block moved to 52000-52999); §19.7 R2-2 | `g6_integrity.py`, `g6_draws.py`, `test_d49_integrity.py`, `test_d49_draws.py` |
 
 Other documents: `G6_PREREG_OUTLINE_DRAFT.md` (outline, Q-1..Q-21), `G6_DECISION_BRIEF_DRAFT.md` (G-1..G-28, the single decision list, id map §6),
 `STORAGE_POLICY_PROPOSAL.md` (C11), `C9_CHECKPOINT_DESIGN.md`, `results/` (solver lengths, seed audit reports).
@@ -390,7 +390,7 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
   evidence** after the registry gained D7 4300-4499, D8 5100-5299, the G1-era blanket 10000-21003 (G3 pre-reg),
   G2-B1c 31000-31999 (reserved), the G2-4 +500000 streams 529000-530999, G3 blocks split by status, D24 streams as
   used, and D49's fake test seeds 428145-428150. Report: `results/seed_audit_inventory_2026-12-19.md`.
-- **Proposed G6 block (`PROPOSAL`):** trial seeds **34000-34999**, draw = s + 700000 + 1000 r → **734000-739999**;
+- **Proposed G6 block (`PROPOSAL`; withdrawn 2026-12-19, it contains the G5 development seeds 34700-34739: §19.6, now 52000-52999):** trial seeds **34000-34999**, draw = s + 700000 + 1000 r → **734000-739999**;
   sub-blocks 34000-34099 dev, 34100-34199 pilot, 34200-34999 registered. `check` (`results/seed_audit_checks_2026-12-19.json`):
   **no use** in the worktree, 32 branches (6,199 blobs) and 31 other checkouts (293,701 file names); hits read by hand
   are G3 SAC `timesteps` values and the proposal text itself. The first run (before hex substrings were excluded)
@@ -685,6 +685,35 @@ lists it in `unresolved` (`final: false`). R15: `g6_compile.S1_PASS_RULE = "all"
 summary carries `s1_reading`. R28: a solver time-out while re-deriving the scramble fails the solve instead of
 crashing the verdict.
 
-### 19.6 Tests
+### 19.6 SEED-1: G6 block moved off the G5 development seeds (2026-12-19)
 
-`FACT`: 230 passed, 1 skipped (was 167 passed, 1 skipped at `64cea81`); 63 new tests, all written failing-first.
+- **Collision (`FACT`):** G5 development used seeds **34700-34739** (`g5-perception-kickoff` a0fad51 "battery render
+  plan, G5-development seed block 34700-34739"; 22 states 34700-34721 rendered in a06d3cd; state i =
+  `random_scramble(25, 34700 + i)`, `render_step9.py:69,197`). The commit came after this tool's audit of 2026-12-19
+  and lies inside the proposed G6 block 34000-34999; the registry did not list it.
+- **Registry:** 34700-34739 added as **used** in both columns (seed: G5 development; draw: `random_scramble(25, seed)`),
+  plus the G5 harness generators `default_rng(4700/4747/4748)` (4700-4748, seed column). Outline §8.1-8.2 updated.
+- **Tool (`seed_audit.py`):** `check` and `free` now read every local branch **and remote-tracking ref** (one ref per
+  distinct commit); `free` applies the inventory extraction to every branch (`branch_inventory`), where before it saw
+  only this checkout; `check` is clean only if branches were read and every `REQUIRED_BRANCHES` ref was found
+  (`("g5-perception-kickoff",)`; fail closed); the CLI uses Windows git by default (WSL git cannot read a worktree
+  whose `.git` file holds a Windows path) and `--no-branches` makes `check` never clean. 4 new tests (failing first).
+- **New proposal (`PROPOSAL`, brief G-7 open):** trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r ≤ 5) →
+  draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered.
+  `FACT`: `free` over 51000-77999 with branches: every 1000-block free (27 blocks); `check`
+  (`results/seed_audit_checks_2026-12-19_seed1.json`): registry 0, inventory overlap 0, other checkouts' names 0, `g5-perception-kickoff` read, 32 refs / 6,266 blobs; the 4 tree hits (and the same blobs on other refs) read by hand are not seeds: "52100 steel" in a research note and three solver `nodes` counts in D29 results. Outline §8.3, brief G-7 / §3.1-3.2, draft v0 §3.4,
+  §4, §9.2 and STATUS changed consistently; the 34000-34999 record is kept as history. The synthetic seeds 34000+ in
+  `test_d49_draws.py` / `test_d49_integrity.py` are test data in temporary folders only.
+
+### 19.7 R2-2: freeze tool after a merge with main
+
+`FACT`: in a throwaway clone in the scratchpad (Windows git; `main` merged with this branch), before the fix:
+`freeze_groups.unknown_env(scan_env())` listed 6 reads (PATH, S1_FAKE_ARGLOG, PYTHONPATH, OMP_NUM_THREADS,
+S1_FAKE_DRY_FAIL, S1_FAKE_RC), `tools/freeze_groups.py list` exited 1, `tests/test_freeze_groups.py` 1 failed /
+8 passed. After `fb83c73` (the fake `g6_compile` reads `fake_compile.json` beside it and records the environment it
+was handed via `dict(os.environ)`; `os.get_exec_path()` for PATH): no unknown read, `list` exits 0, 9 passed. Every S1
+launcher refusal test is unchanged and passes.
+
+### 19.8 Tests
+
+`FACT`: 234 passed, 1 skipped (was 167 passed, 1 skipped at `64cea81`); 67 new tests, all written failing-first.

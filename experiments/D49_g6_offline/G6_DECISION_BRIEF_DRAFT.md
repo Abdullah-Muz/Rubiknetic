@@ -32,7 +32,7 @@ change, a threshold or the pre-registration itself).
 
 | # | Decision | Recommendation (`PROPOSAL`) | Why now |
 |---|---|---|---|
-| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | §2 G-7 | every G6 run, even S2, needs seeds; the audit found the outline's candidate collides with nothing but its own text (§3) |
+| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | §2 G-7 | every G6 run, even S2, needs seeds; the first candidate 34000-34999 collided with G5 development 34700-34739 (SEED-1); proposed now 52000-52999 (§3) |
 | G-1 | Recolouring as the scramble realisation, and its exact report wording | a, with `REPORT_WORDING` | it decides what a G6 claim may say; every record and report carries it |
 | G-2 | Stages: short scramble (L_s = 10) first, then random state | c | S0 shows stage S at about half the ops of stage R (§4) |
 | G-9 | Frozen-file changes after G4 sign-off: seed guard (C6) and retry budget (C7) | decide the route at sign-off | without them no G6 run can use non-dev seeds or a solve-sized retry budget |
@@ -50,7 +50,7 @@ change, a threshold or the pre-registration itself).
 | G-4 | **Solver settings per stage** (the draft's "target 20" solves a 10-move scramble in ~20 moves) | Q-3, README finding 1 | stage S: target = L_s; stage R: target 20 with a time ladder; accept a verified 21 or skip the draw; minimise on/off | stage S target = L_s ≤ 10 (100/100 met in the probe); stage R target 20, ladder 30/60/120 s, accept 21 (3/40); recorded solution authoritative (13/40 random states not bit-reproducible); minimise off | plan specs; reproducibility statement | before G6 pre-reg | yes (in the pre-reg) |
 | G-5 | **What counts as a G6 result** (pass shape and evidence route) | D48 D-2, Q-6, brief D-1, roadmap C11 | a) ≥ 1 verified solve + k/N with exact 95 % interval, zero-tolerance integrity / model agreement, no rate threshold; b) 0 failures in N; c) a lower-bound threshold (e.g. ≥ 50 %) | **a**. At plausible post-fix rates no feasible N certifies a high rate; per-op numbers are reported but carry no claim (independence is an assumption) | pre-reg §1, §5; verdict status | before G6 pre-reg | yes |
 | G-6 | **Failure-reason rule** (G4's table maps every SAFE_STOP to `OTHER`) | Q-5, README finding 3 | keep the G4 table; primary = first-failed-op reason with SAFE_STOP refinement; carry drop as `HANDOFF_FAILURE`/`carry_drop` or a new `CUBE_DROPPED` label | primary = first-failed-op reason; G4-table reason as secondary; `carry_drop` sub-label (a new label is a VALIDATION_PLAN change) | verdict, taxonomy (H5) | before G6 pre-reg | yes (a new label also needs a VALIDATION_PLAN edit) |
-| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (§3) | blocks: see §3; draw rule `draw = seed + offset + 1000 r`, r ≤ 5; first-run seeds: (i) unused dev seeds 28163-28199 (inside `SEEDS_OK`, but P-196 approved them for PR2 only); (ii) a fresh G6 sub-block through the `runner_seeds` path; (iii) re-use spent dev seeds (28100-28150) with new G6 plans; (iv) widen `SEEDS_OK` after sign-off | §3 block (trial seeds 34000-34999, draw + 700000) after the recorded audit; first runs: see §3.2 | every G6 run from S2 on | block: before G6 pre-reg; dev seeds: before S2 (after PR2) | yes (both) |
+| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (§3) | blocks: see §3; draw rule `draw = seed + offset + 1000 r`, r ≤ 5; first-run seeds: (i) unused dev seeds 28163-28199 (inside `SEEDS_OK`, but P-196 approved them for PR2 only); (ii) a fresh G6 sub-block through the `runner_seeds` path; (iii) re-use spent dev seeds (28100-28150) with new G6 plans; (iv) widen `SEEDS_OK` after sign-off | §3 block (trial seeds 52000-52999, draw + 700000) after the recorded audit; first runs: see §3.2 | every G6 run from S2 on | block: before G6 pre-reg; dev seeds: before S2 (after PR2) | yes (both) |
 | G-8 | **Compile-failure fallback** | Q-7 | next draw r + 1 (listed, outside N); next solver alternative | **r + 1**, so plan selection never depends on compile outcome beyond a listed rule. **Code (`g6_draws.py`, review R4):** the r + 1 rule is checked against hashed compile summaries / plan specs; `MAX_R = 5`, `SKIP_STOP_FRACTION = 0.05` (the draft's proposals, still open); strict default: a compile harness exception is not a permitted skip reason | S1, trial lists | before G6 pre-reg | yes (in the pre-reg) |
 | G-9 | **Frozen-file changes after G4 sign-off**: seed guard (C6) and retry budget (C7) | Q-11, Q-16, brief D-10, README §8 | C6: `runner_seeds` path (G4 scored-seed path reused for G6 seeds, no edit) or widen `SEEDS_OK` / add a G6 marker in `seq_tour.py`. C7: change `RETRY_MAX_TOUR` in `seq_tour.py` **and** `criteria.py` together, or keep them and give the G6 verdict its own thresholds check | C6: accept `runner_seeds` at G4 sign-off (no frozen edit). C7: per-solve budget ≈ 10 (1 per handoff), route chosen by the user; set from S2/S3 retry counts | any non-dev-seed G6 run; any solve with > 3 retries | after G4 sign-off | yes |
 | G-10 | **Parallelism and the throughput probe** | D48 D-1, Q-10, Q-19, brief D-3 | a) one machine-day probe at c = 1, 2, 4 (8) after PR2; b) plan at c = 1 and never probe; c) run at c = 4 untested | **a**, on the post-PR2 commit, spent dev seed 28145 + D10 plan (identical tours; `c13_probe.sh`), c = 1 until it reports | block calendar (27 vs 7-19 machine-days per 100 solves) | after G4 sign-off (earliest: after PR2 and its report) | yes (machine day) |
@@ -85,12 +85,16 @@ approval beyond machine time; G-2/G-4 decide the S1 plan list; G-5/G-6/G-11/G-18
   status used / approved-unused / reserved; no record, plan or trial list uses a number outside it. Seeds and draws
   share one number space, so a G6 draw must avoid used seeds too.
 - `FACT`: free 1000-blocks (draw offset 700000, r ≤ 5) in 30000-99999 start at 34000-39999, 51000-77999 and
-  79000-85999. The checked candidate **34000-34999 (draws 734000-739999)** has no use in the worktree, any of the 32
+  79000-85999. The first checked candidate **34000-34999 (draws 734000-739999)** (withdrawn, SEED-1 below) had no use in the worktree, any of the 32
   local branches or the file names of the 31 other checkouts; every hit was read by hand (G3 SAC `timesteps` values
   and the proposal text itself).
-- **Recommendation (`PROPOSAL`):** register trial seeds **34000-34999**, draw = seed + 700000 + 1000 r (r ≤ 5), split
-  inside the one block: **34000-34099 development** (S2/S3 preparation once allowed), **34100-34199 multi-solve pilot**
-  (G-15), **34200-34999 registered** (N chosen in the pre-reg). Re-run `seed_audit.py check` at the freeze and record
+- **SEED-1 (`FACT`, 2026-12-19):** 34000-34999 is withdrawn: G5 development used 34700-34739
+  (`g5-perception-kickoff` a0fad51), now in the registry; `seed_audit.py` now reads every branch and remote-tracking
+  ref in `free` and `check` and requires the G5 branch (`REQUIRED_BRANCHES`).
+- **Recommendation (`PROPOSAL`):** register trial seeds **52000-52999**, draw = seed + 700000 + 1000 r (r ≤ 5; draws
+  752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve
+  pilot** (G-15), **52200-52999 registered** (N chosen in the pre-reg). Checked with branches:
+  `results/seed_audit_checks_2026-12-19_seed1.json`. Re-run `seed_audit.py check` at the freeze and record
   it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).
 - Needs: a DECISION_LOG row (block + draw rule) and, for running, the C6 route (G-9).
 
@@ -103,7 +107,7 @@ The G4 seed guard (`seq_tour.SEEDS_OK`, frozen) accepts only the dev ranges and 
 |---|---|---|
 | (i) unused dev seeds **28163-28199** | nothing technical: inside `SEEDS_OK`, `seed_guard = "dev"`, the S2 `--stop-after` command line works | **a new explicit user approval**: P-196 approved 28151-28199 for the PR2 pilot only; also confirm PR2 will not need them as replacements |
 | (ii) re-use spent dev seeds 28100-28150 with new G6 plans | no fresh seed consumed; the executor's RNG streams repeat those of earlier dev tours (list entropy per seed), which is acceptable for unscored development runs only | user OK (a re-use, recorded) |
-| (iii) wait for G4 sign-off, then **34000-34099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-off (G-9) + G-7 row |
+| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-off (G-9) + G-7 row |
 | (iv) widen `SEEDS_OK` / add a G6 marker | an edit to a G4-frozen file | after sign-off, a frozen-file change row |
 
 `PROPOSAL`: **(iii)** if the user is content to start S2 after sign-off; otherwise **(ii)** for the S2 partial solve

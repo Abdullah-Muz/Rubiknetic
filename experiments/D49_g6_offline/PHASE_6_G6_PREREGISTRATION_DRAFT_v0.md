@@ -197,16 +197,16 @@ scored rule (P-187 #12 a). Roles as G4: only arm A holds for a turn, only arm B 
 - **Registry:** `seed_audit.REGISTRY` (`seed_audit.py`; outline §8.1-8.2) is the source of truth; seeds and draws
   share one integer namespace (`default_rng(int)`), so every number is checked against both columns (outline lines
   249-253). The registry snapshot at the freeze is a hashed artifact.
-- **Proposed block** (outline lines 325-335): trial seeds **34000-34999**, draw = s + 700000 + 1000 r (r ≤ 5) →
-  draws 734000-739999. Sub-blocks: 34000-34099 G6 development, 34100-34199 multi-solve pilot (brief G-15),
-  34200-34999 registered block (N = ⟦PH-6⟧; stage S and stage R take disjoint, contiguous sub-ranges
-  ⟦PH-6: split⟧). `FACT` (`results/seed_audit_checks_2026-12-19.json`): no use found in the worktree, 32 local
-  branches or 31 other checkouts' file names; not a completeness guarantee.
-- **Never to be used by G6 (used or reserved elsewhere):** 28151-28199 (P-196 PR2 range), 33000-33999 and
+- **Proposed block** (outline §8.3): trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r ≤ 5) →
+  draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks: 52000-52099 G6 development, 52100-52199 multi-solve pilot (brief G-15),
+  52200-52999 registered block (N = ⟦PH-6⟧; stage S and stage R take disjoint, contiguous sub-ranges
+  ⟦PH-6: split⟧). `FACT` (`results/seed_audit_checks_2026-12-19_seed1.json`): no use found in the worktree, the
+  32 branches and remote-tracking refs, or the registry; not a completeness guarantee.
+- **Never to be used by G6 (used or reserved elsewhere):** 34700-34739 (G5 development, SEED-1), 28151-28199 (P-196 PR2 range), 33000-33999 and
   533000-538999 (G4 scored), every row of the registry, the S0 offline-planning draws 938000-938009 and their seeds
   38000-38009 (README §15.3).
 - **First preparation runs (S2/S3) before the block can run** (brief §3.2): ⟦PH-5: (iii) wait for G4 sign-off and use
-  34000-34099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)
+  52000-52099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)
   28163-28199 only with a new explicit approval⟧.
 - `seed_audit.py check` is re-run on the block at the freeze and its output committed (P-196 practice).
 
@@ -249,10 +249,10 @@ Any change of this wording after the freeze is a deviation (§7.9).
 
 | Block | Seeds | Content | Purpose | Counts toward H1-H6 |
 |---|---|---|---|---|
-| D (development) | 34000-34099 (⟦PH-5⟧ for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief G-13), S3a/S3b first solves | feasibility; unscored | no |
-| P (multi-solve pilot) | 34100-34199 | 3-5 stage-S and/or stage-R solves through `g6_exec.py` in pilot mode (brief G-15 a) | runner, budget and record check at length; unscored | no |
-| S (registered, stage S) | ⟦PH-6⟧ inside 34200-34999 | N_S stage-S solves | H1 (stage S), H2-H7 | yes |
-| R (registered, stage R) | ⟦PH-6⟧ inside 34200-34999 | N_R stage-R solves | H1 (stage R), H2-H7; G6 item 5 | yes |
+| D (development) | 52000-52099 (⟦PH-5⟧ for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief G-13), S3a/S3b first solves | feasibility; unscored | no |
+| P (multi-solve pilot) | 52100-52199 | 3-5 stage-S and/or stage-R solves through `g6_exec.py` in pilot mode (brief G-15 a) | runner, budget and record check at length; unscored | no |
+| S (registered, stage S) | ⟦PH-6⟧ inside 52200-52999 | N_S stage-S solves | H1 (stage S), H2-H7 | yes |
+| R (registered, stage R) | ⟦PH-6⟧ inside 52200-52999 | N_R stage-R solves | H1 (stage R), H2-H7; G6 item 5 | yes |
 
 No fault-injection block in v1 (`PROPOSAL`): G4 covers injected faults; G6's failures are natural. Stage order: S
 before R; R starts only if ⟦PH-18: block S complete, or user decision⟧. One trial per spawned process, as G4.
@@ -435,7 +435,7 @@ The brief's G-n ids are the single decision list (map: brief §6; review-added G
 | PH-1 | stages and L_s; is 10 moves "nontrivial" | G-2 | S (L_s = 10) then R |
 | PH-2 | solver and solution choice | G-3 | in-house two-phase; first solution meeting the target |
 | PH-3 | solver settings; accept a verified 21 in stage R | G-4 | as `policy_for_stage`; accept 21 |
-| PH-4 | seed block and draw offset | G-7 | 34000-34999, +700000 + 1000 r |
+| PH-4 | seed block and draw offset | G-7 | 52000-52999, +700000 + 1000 r |
 | PH-5 | seeds for runs before the block can run | G-7 §3.2 | (iii), else (ii) |
 | PH-6 | N_S, N_R and their sub-ranges | G-5, G-11 | from the cap after S3 |
 | PH-7 | compute caps (S1, S3, block) | G-11 | 9 CPU-h; 60 machine-h; from N |

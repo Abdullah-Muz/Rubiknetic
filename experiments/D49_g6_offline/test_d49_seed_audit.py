@@ -153,7 +153,8 @@ def test_free_blocks_avoid_registry_and_mentions(tmp_path):
     inv = SA.inventory(r)
     fb = SA.free_blocks(inv, (30000, 70000), 1000, 700000, 1000, 5, count=50)
     seeds = [tuple(x["seeds"]) for x in fb]
-    assert seeds and (34000, 34999) in seeds
+    assert seeds and (35000, 35999) in seeds
+    assert (34000, 34999) not in seeds                     # SEED-1: G5 development 34700-34739 (registry row)
     for lo, hi in seeds:
         assert not SA.registry_rows(lo, hi)
         assert not (40000 <= lo <= 50999) and not (31000 <= lo <= 31999) and not (33000 <= lo <= 33999)
@@ -251,3 +252,69 @@ def test_block_tokens_skip_hex_substrings_but_keep_record_names():
     got = {(ln, v, w) for ln, v, w, _ in SA._block_tokens(text, b)}
     assert got == {(2, 34005, "seed"), (2, 734006, "draw"), (2, 34007, "seed"), (3, 34010, "seed"),
                    (3, 735011, "draw")}
+
+
+# ------------------------------------------------------------------------------------------- SEED-1 (2026-12-19)
+def test_registry_has_the_g5_development_block():
+    """SEED-1: G5 development used 34700-34739 (g5-perception-kickoff a0fad51; random_scramble(25, seed))."""
+    rows = SA.registry_rows(34700, 34739)
+    assert any(e.space == "seed" and e.status == "used" and "G5" in e.use for e in rows)
+    assert any(e.space == "draw" and e.status == "used" and "G5" in e.use for e in rows)
+    assert "g5-perception-kickoff" in SA.REQUIRED_BRANCHES
+
+
+def _two_branch_repo(tmp_path, remote_only_text=None):
+    r = tmp_path / "g"
+    r.mkdir()
+
+    def git(*a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=r, check=True,
+                       capture_output=True)
+
+    git("init", "-q", "-b", "main")
+    (r / "a.md").write_text("nothing here\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "a")
+    git("checkout", "-q", "-b", "g5-perception-kickoff")
+    (r / "plan.py").write_text("SEED_BLOCK = tuple(range(52700, 52740))   # seed block\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "g5")
+    git("checkout", "-q", "main")
+    if remote_only_text:
+        git("checkout", "-q", "-b", "tmp")
+        (r / "r.md").write_text(remote_only_text, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "r")
+        git("update-ref", "refs/remotes/origin/elsewhere", "tmp")
+        git("checkout", "-q", "main")
+        git("branch", "-q", "-D", "tmp")
+    return r
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+def test_check_needs_the_required_branches_and_reads_remote_refs(tmp_path, monkeypatch):
+    r = _two_branch_repo(tmp_path, remote_only_text="draw seed 753005 used\n")
+    res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), "git")
+    assert "origin/elsewhere" in res["branches"] and res["missing_required"] == []
+    assert {h["value"] for h in res["hits"]} >= {52700, 753005}
+    monkeypatch.setattr(SA, "REQUIRED_BRANCHES", ("g5-perception-kickoff", "no-such-branch"))
+    c = SA.check_block(r, SA.Block(60000, 60999, 700000, 1000, 5), git="git", require_branches=True)
+    assert c["branches"]["missing_required"] == ["no-such-branch"] and not c["clean"]
+
+
+def test_check_without_branch_scan_is_never_clean_when_required(tmp_path):
+    r = tmp_path / "t"
+    r.mkdir()
+    c = SA.check_block(r, SA.Block(60000, 60999, 700000, 1000, 5), require_branches=True)
+    assert c["branches_scanned"] is False and not c["clean"]
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+def test_free_blocks_see_seed_blocks_on_other_branches(tmp_path):
+    """SEED-1 root cause: `free` read only this checkout; a block used on another branch looked free."""
+    r = _two_branch_repo(tmp_path)
+    inv = {"hits": []}
+    assert {"seeds": [52000, 52999], "draws": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)
+    inv = {"hits": SA.branch_inventory(r, "git")}
+    assert any(h.lo == 52700 and h.hi == 52739 and "g5-perception-kickoff" in h.text for h in inv["hits"])
+    assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []

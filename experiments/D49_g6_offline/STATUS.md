@@ -19,13 +19,13 @@ brackets below).
 | Skipped-draw rule (review R4) | `g6_draws.py` | synthetic summaries / specs: 12 unit tests; runner refusal and verdict INVALID (§19.4) |
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
 | Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
-| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 13 tests; inventory found no unregistered use; 34000-34999 block check clean (§15.1) |
+| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests; inventory found no unregistered use; SEED-1: 34000-34999 withdrawn (G5 34700-34739), proposed block now 52000-52999, checked across every branch (§19.6) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
 | Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **230 passed, 1 skipped** on 2026-12-19, seventh session (was 167; the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **234 passed, 1 skipped** on 2026-12-19, seventh session (was 167; the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)

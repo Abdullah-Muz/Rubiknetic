@@ -55,6 +55,11 @@ SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "node_modules", ".
 FORBIDDEN_REL = ("experiments/E9_scored_g4/pilot_r2/run",)
 SELF_PREFIX = "experiments/D49_g6_offline/"
 VMIN, VMAX = 1000, 999_999                 # seeds and draws of interest (4-6 digits)
+# SEED-1 (2026-12-19): branches that every `check` must have read (fail closed if absent). The G5 lane's branch is
+# here because its development block 34700-34739 (a0fad51) was registered there after this tool's first audit and
+# was missed. Remote-tracking refs are read too, so a branch pushed from another machine is seen.
+REQUIRED_BRANCHES = ("g5-perception-kickoff",)
+WINDOWS_GIT = "/mnt/c/Program Files/Git/cmd/git.exe"      # reads worktrees whose .git file holds a Windows path
 
 SEED_KEYS = {"seed", "seeds", "trial_seed", "trial_seeds", "seed0", "scored_seeds", "base_seed", "seed_base",
              "seed_ranges", "tour_seed", "sim_seed", "physics_seed", "stream_seed", "seed_range", "seed_lo",
@@ -140,6 +145,8 @@ REGISTRY: tuple[Entry, ...] = (
     Entry(29000, 29999, "seed", "used", "G2 smoke/pilot 29100-29699; D24 29454+, 29700-29779; D27 29800-29809; G4 handoff dev 29810-29899; G3 unit tests 29900-29999", "E8_scored_g2/run.py; D24 stress_map.py; P-116..P-180"),
     Entry(30000, 30999, "seed", "used", "G2 scored", "E8_scored_g2/run.py; P-116, P-141"),
     Entry(31000, 31999, "seed", "reserved", "G2-B1c scored battery 31000-31709 (draft; G3 closed neutral P-166)", "PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md:45,212"),
+    Entry(4700, 4748, "seed", "used", "G5 D47 harness generators default_rng(4700) / (4747) / (4748) (crosscheck_legality, evaluate_step4/5; harness only)", "g5-perception-kickoff: D47 crosscheck_legality.py:57, evaluate_step4.py:144, evaluate_step5.py:89"),
+    Entry(34700, 34739, "seed", "used", "G5 development (D47 step 9 battery; state i = random_scramble(25, 34700 + i); 22 states 34700-34721 rendered)", "g5-perception-kickoff a0fad51 (block), a06d3cd (renders); D47 step9_manifest.json, render_step9.py:69"),
     Entry(33000, 33999, "seed", "approved-unused", "G4 scored block (clean 33000-33019, faults 33500-33509)", "criteria.py SCORED_SEED_RANGE; P-183 D3, P-187 #12"),
     Entry(38000, 38009, "seed", "used", "S0 offline planning only: synthetic trial seeds of the D49 S0 dry run (never simulated; never a G6 trial seed)", "D49 s0_dryrun/summary.json"),
     Entry(40000, 49999, "seed", "reserved", "G3 evaluation banks V/H/N/neg/OOD and reserve", "G3 prereg §3.3; P-159..P-166"),
@@ -152,6 +159,7 @@ REGISTRY: tuple[Entry, ...] = (
     Entry(10000, 10999, "draw", "used", "M5 random_scramble(20, trial seed)", "E5_scored_m5/run.py"),
     Entry(17000, 17999, "draw", "used", "M6 random_scramble(20, trial seed)", "E6_scored_m6/analyze.py"),
     Entry(29800, 29809, "draw", "used", "D27 random_scramble(25, 29800 + k)", "D27_colour_reader/selftest.py"),
+    Entry(34700, 34739, "draw", "used", "G5 development: random_scramble(25, seed) of the D47 step-9 block", "g5-perception-kickoff a0fad51; render_step9.py:197"),
     Entry(178000, 178999, "draw", "used", "D28 planner / compile_batch / coverage default --seed0 178000", "planner.py; compile_batch.py"),
     Entry(528100, 528150, "draw", "used", "G4 dev draws (seed + 500000); D10 528145-528150", "P-183; pilot_r2 README"),
     Entry(528151, 528162, "draw", "used", "PR2 plans (528161-528162 compiled, unused)", "P-196; results/compiled/pilot_r2"),
@@ -547,8 +555,9 @@ def _block_tokens(text: str, block: Block):
 
 
 def check_block(root: Path, block: Block, max_bytes: int = MAX_BYTES, names_roots=(), git: str | None = None,
-                inv: dict | None = None) -> dict:
-    """Exhaustive token scan for one block (P-196 method) + registry + inventory overlap."""
+                inv: dict | None = None, require_branches: bool = False) -> dict:
+    """Exhaustive token scan for one block (P-196 method) + registry + inventory overlap. With require_branches (the
+    CLI default; SEED-1), a result is clean only if every branch was scanned and every REQUIRED_BRANCHES ref found."""
     reg = []
     for e in REGISTRY:
         # both spaces against both: every number is a default_rng(int) seed in one shared integer namespace
@@ -607,18 +616,103 @@ def check_block(root: Path, block: Block, max_bytes: int = MAX_BYTES, names_root
         branches["name_hits"] = [h for h in branches["name_hits"] if not own(h["where"])]
     return {"block": asdict(block), "draw_ranges": block.draw_ranges(), "registry": reg, "files_scanned": n_files,
             "tree_hits": tree_hits, "name_hits_other_roots": names, "branches": branches,
-            "inventory_overlap": inv_overlap, "self_hits": self_hits,
+            "inventory_overlap": inv_overlap, "self_hits": self_hits, "branches_scanned": branches is not None,
             "clean": not reg and not tree_hits and not names and not (branches or {}).get("hits")
-            and not (branches or {}).get("name_hits") and not inv_overlap}
+            and not (branches or {}).get("name_hits") and not inv_overlap
+            and not (require_branches and (branches is None or branches["missing_required"]))}
+
+
+def _git_runner(root: Path, git: str):
+    def run(*args, inp=None):
+        return subprocess.run([git, *args], cwd=str(root), input=inp, capture_output=True, check=True).stdout
+    return run
+
+
+def list_branches(root: Path, git: str) -> tuple[list[str], list[str]]:
+    """Local branches and remote-tracking refs (SEED-1), one ref per distinct commit (local first), and the
+    REQUIRED_BRANCHES found under neither refs/heads/<b> nor refs/remotes/*/<b>."""
+    run = _git_runner(root, git)
+    rows = run("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/remotes").decode().split("\n")
+    seen, out, names = set(), [], set()
+    for row in rows:
+        if not row.strip():
+            continue
+        sha, ref = row.split(" ", 1)
+        if ref.endswith("/HEAD"):
+            continue
+        short = ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref[len("refs/remotes/"):]
+        names.add(short.split("/", 1)[1] if ref.startswith("refs/remotes/") and "/" in short else short)
+        if sha not in seen:
+            seen.add(sha)
+            out.append(short)
+    return out, [b for b in REQUIRED_BRANCHES if b not in names]
+
+
+def _branch_blobs(root: Path, git: str, max_bytes: int, branches: list[str], on_name=None) -> dict[str, list[str]]:
+    run = _git_runner(root, git)
+    blobs: dict[str, list[str]] = {}
+    for b in branches:
+        for line in run("ls-tree", "-r", "-l", "-z", b).split(b"\0"):
+            if not line:
+                continue
+            meta, path = line.split(b"\t", 1)
+            mode, typ, sha, size = meta.split()
+            path = path.decode("utf-8", "replace")
+            if typ != b"blob" or _forbidden(path):
+                continue
+            if on_name:
+                on_name(b, path)
+            if size == b"-" or int(size) > max_bytes or Path(path).suffix.lower() in (".npz", ".gz", ".png", ".gif"):
+                continue
+            blobs.setdefault(sha.decode(), []).append(f"{b}:{path}")
+    return blobs
+
+
+def _cat_blobs(root: Path, git: str, shas: list[str]):
+    run = _git_runner(root, git)
+    CH = 2000
+    for k in range(0, len(shas), CH):
+        chunk = shas[k:k + CH]
+        out = run("cat-file", "--batch", inp=("\n".join(chunk) + "\n").encode())
+        pos = 0
+        for sha in chunk:
+            nl = out.index(b"\n", pos)
+            size = int(out[pos:nl].split()[2])
+            data = out[nl + 1:nl + 1 + size]
+            pos = nl + 1 + size + 1
+            if b"\x00" not in data[:4096]:
+                yield sha, data.decode("utf-8", "replace")
+
+
+def branch_inventory(root: Path, git: str, max_bytes: int = MAX_BYTES) -> list[Hit]:
+    """SEED-1: the inventory extraction (file names, JSON seed / draw keys, keyword-line ranges and tokens) applied to
+    every branch and remote-tracking ref (deduplicated blobs), so `free` sees blocks used on any branch. Each Hit's
+    text starts with "[branch]"."""
+    branches, _ = list_branches(root, git)
+    hits: list[Hit] = []
+
+    def on_name(b, path):
+        for h in name_hits(path):
+            h.text = f"[{b}] {h.text}"
+            hits.append(h)
+    blobs = _branch_blobs(root, git, max_bytes, branches, on_name)
+    for sha, text in _cat_blobs(root, git, sorted(blobs)):
+        b, _, path = blobs[sha][0].partition(":")
+        ext = Path(path).suffix.lower()
+        if not (ext in JSON_EXT or ext in TEXT_EXT or path.rsplit("/", 1)[-1].startswith(("LEDGER", "STARTS"))):
+            continue
+        for h in (json_hits(path, text) if ext in JSON_EXT else text_hits(path, text)):
+            h.text = f"[{b}] {h.text}"
+            hits.append(h)
+    return hits
 
 
 def branch_scan(root: Path, block: Block, git: str, max_bytes: int = MAX_BYTES) -> dict:
-    """Every local branch: file names (ls-tree) and, for blobs < max_bytes, whole-number tokens (cat-file --batch);
-    identical blobs are read once. Paths under the hard exclusions are never read."""
-    def run(*args, inp=None):
-        return subprocess.run([git, *args], cwd=str(root), input=inp, capture_output=True, check=True).stdout
-
-    branches = run("for-each-ref", "--format=%(refname:short)", "refs/heads").decode().split()
+    """Every local branch and remote-tracking ref (SEED-1): file names (ls-tree) and, for blobs < max_bytes,
+    whole-number tokens (cat-file --batch); identical blobs are read once. Paths under the hard exclusions are never
+    read. ``missing_required``: REQUIRED_BRANCHES not found (a check is then not clean)."""
+    run = _git_runner(root, git)
+    branches, missing = list_branches(root, git)
     blobs: dict[str, list[str]] = {}
     name_hits_ = []
     for b in branches:
@@ -657,7 +751,8 @@ def branch_scan(root: Path, block: Block, git: str, max_bytes: int = MAX_BYTES) 
                 where = blobs[sha]
                 hits.append({"where": f"{where[0]}:{ln}", "also": len(where) - 1, "value": v, "which": which,
                              "text": s})
-    return {"branches": branches, "unique_blobs": len(shas), "hits": hits, "name_hits": name_hits_}
+    return {"branches": branches, "unique_blobs": len(shas), "hits": hits, "name_hits": name_hits_,
+            "missing_required": missing}
 
 
 # ------------------------------------------------------------------------------------------------------------ free
@@ -743,11 +838,14 @@ def main(argv=None) -> int:
     c = sub.add_parser("check")
     f = sub.add_parser("free")
     for p in (c, f):
+        p.add_argument("--git", default=WINDOWS_GIT if Path(WINDOWS_GIT).exists() else "git",
+                       help="git used to read every branch (SEED-1; default: Windows git if present)")
+        p.add_argument("--no-branches", action="store_true",
+                       help="do not read branches (check: never clean; free: this checkout only)")
         p.add_argument("--offset", type=int, required=True)
         p.add_argument("--step", type=int, default=1000)
         p.add_argument("--rmax", type=int, default=5)
     c.add_argument("--seeds", required=True)
-    c.add_argument("--git")
     c.add_argument("--names-root", action="append", default=[])
     c.add_argument("--json")
     f.add_argument("--window", required=True)
@@ -771,17 +869,21 @@ def main(argv=None) -> int:
         print(md if not a.md else f"wrote {a.md}")
         return 0
     if a.cmd == "free":
+        if not a.no_branches:
+            inv["hits"] = inv["hits"] + branch_inventory(root, a.git, a.max_bytes)
         for b in free_blocks(inv, _parse_range(a.window), a.size, a.offset, a.step, a.rmax, a.count):
             print(f"seeds {b['seeds'][0]}-{b['seeds'][1]}  draws {b['draws'][0]}-{b['draws'][1]}")
         return 0
     lo, hi = _parse_range(a.seeds)
-    res = check_block(root, Block(lo, hi, a.offset, a.step, a.rmax), a.max_bytes, a.names_root, a.git, inv)
+    res = check_block(root, Block(lo, hi, a.offset, a.step, a.rmax), a.max_bytes, a.names_root,
+                      None if a.no_branches else a.git, inv, require_branches=True)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, default=_jsonable), encoding="utf-8")
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in res.items() if k != "branches"}, indent=1))
     if res["branches"]:
         print(f"branches {len(res['branches']['branches'])}, unique blobs {res['branches']['unique_blobs']}, "
-              f"content hits {len(res['branches']['hits'])}, name hits {len(res['branches']['name_hits'])}")
+              f"content hits {len(res['branches']['hits'])}, name hits {len(res['branches']['name_hits'])}, "
+              f"missing required {res['branches']['missing_required']}")
     return 0 if res["clean"] else 1
 
 

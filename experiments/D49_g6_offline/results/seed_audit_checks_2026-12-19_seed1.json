@@ -1,0 +1,332 @@
+{
+ "label": "UNSCORED; DRAFT; SEED-1 re-check of the proposed G6 block after the G5 collision (2026-12-19)",
+ "date": "2026-12-19",
+ "method": "seed_audit.py check --seeds 52000-52999 --offset 700000 --rmax 5 (Windows git): every file of the worktree (g6-offline-tools), text < 3 MB by whole-number tokens (hex substrings excluded), file names, registry (incl. the SEED-1 G5 rows); every local branch and remote-tracking ref (one per distinct commit; deduplicated blobs < 3 MB); REQUIRED_BRANCHES g5-perception-kickoff found; file names of the 31 other checkouts under C:\\dev. Preceded by seed_audit.py free --window 51000-77999 with branches: all 27 blocks free. Excluded everywhere: logs/, experiments/E9_scored_g4/pilot_r2/run/.",
+ "hand_read": {
+  "verdict": "no seed or draw use of 52000-52999 / 752000-757999",
+  "tree_and_branch_hits": [
+   "docs/research/NOSLIP_AND_CUBE_FRICTION_FINDINGS.md:59 '52100 steel' (AISI 52100 bearing steel; same blob on 32 refs)",
+   "experiments/D29_g6_solver_feasibility/results/measure_601000.json:398/704/1272 solver 'nodes' counts 52367, 52826, 52960 (same blob on 28 refs)"
+  ],
+  "self_hits": "36 mentions inside experiments/D49_g6_offline (the proposal text and synthetic test data)"
+ },
+ "result": {
+  "block": {
+   "seed_lo": 52000,
+   "seed_hi": 52999,
+   "offset": 700000,
+   "step": 1000,
+   "rmax": 5
+  },
+  "draw_ranges": [
+   [
+    752000,
+    752999
+   ],
+   [
+    753000,
+    753999
+   ],
+   [
+    754000,
+    754999
+   ],
+   [
+    755000,
+    755999
+   ],
+   [
+    756000,
+    756999
+   ],
+   [
+    757000,
+    757999
+   ]
+  ],
+  "registry": [],
+  "files_scanned": 10023,
+  "tree_hits": [
+   {
+    "where": "docs/research/NOSLIP_AND_CUBE_FRICTION_FINDINGS.md:59",
+    "value": 52100,
+    "which": "seed",
+    "text": "- UNVERIFIED (search snippet, not opened): a pin-on-disc comparison of 3D-printed filaments reporting ABS ~0.4 (counterface not confirmed, probably steel); Leed"
+   },
+   {
+    "where": "experiments/D29_g6_solver_feasibility/results/measure_601000.json:398",
+    "value": 52367,
+    "which": "seed",
+    "text": "\"nodes\": 52367,"
+   },
+   {
+    "where": "experiments/D29_g6_solver_feasibility/results/measure_601000.json:704",
+    "value": 52826,
+    "which": "seed",
+    "text": "\"nodes\": 52826,"
+   },
+   {
+    "where": "experiments/D29_g6_solver_feasibility/results/measure_601000.json:1272",
+    "value": 52960,
+    "which": "seed",
+    "text": "\"nodes\": 52960,"
+   }
+  ],
+  "name_hits_other_roots": [],
+  "branches": {
+   "branches": [
+    "g3-d25-magnet",
+    "g3-pilot2",
+    "g3-prefetch-k",
+    "g4-a7d-c2c",
+    "g4-carry-fixes",
+    "g4-d45-inject",
+    "g4-freeze-prep",
+    "g4-launcher-fix",
+    "g4-lowmem-wait",
+    "g4-p187-criteria",
+    "g4-p187-list",
+    "g4-p188-criteria",
+    "g4-p188-gate",
+    "g4-p188-runner",
+    "g4-plan-provenance",
+    "g4-postpilot-prep",
+    "g4-pr2-report",
+    "g4-review1-runner",
+    "g4-review1-verdict",
+    "g4-tour-gif",
+    "g4-verdict-notes",
+    "g5-perception-kickoff",
+    "g6-groundwork",
+    "g6-offline-tools",
+    "g7-release-prep",
+    "g7-repro-guide",
+    "main",
+    "p185-seqtour",
+    "paper-draft3",
+    "paper-numcheck",
+    "privacy-username-redaction",
+    "origin/paper-numcheck"
+   ],
+   "unique_blobs": 6266,
+   "hits": [
+    {
+     "where": "g3-d25-magnet:docs/research/NOSLIP_AND_CUBE_FRICTION_FINDINGS.md:59",
+     "also": 31,
+     "value": 52100,
+     "which": "seed",
+     "text": "- UNVERIFIED (search snippet, not opened): a pin-on-disc comparison of 3D-printed filaments reporting ABS ~0.4 (counterface not confirmed, probably steel); Leed"
+    },
+    {
+     "where": "g4-a7d-c2c:experiments/D29_g6_solver_feasibility/results/measure_601000.json:398",
+     "also": 27,
+     "value": 52367,
+     "which": "seed",
+     "text": "\"nodes\": 52367,"
+    },
+    {
+     "where": "g4-a7d-c2c:experiments/D29_g6_solver_feasibility/results/measure_601000.json:704",
+     "also": 27,
+     "value": 52826,
+     "which": "seed",
+     "text": "\"nodes\": 52826,"
+    },
+    {
+     "where": "g4-a7d-c2c:experiments/D29_g6_solver_feasibility/results/measure_601000.json:1272",
+     "also": 27,
+     "value": 52960,
+     "which": "seed",
+     "text": "\"nodes\": 52960,"
+    }
+   ],
+   "name_hits": [],
+   "missing_required": [],
+   "self_hits": [
+    {
+     "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94",
+     "also": 0,
+     "value": 52000,
+     "which": "seed",
+     "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+    },
+    {
+     "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94",
+     "also": 0,
+     "value": 52999,
+     "which": "seed",
+     "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+    }
+   ]
+  },
+  "inventory_overlap": [],
+  "self_hits": [
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94",
+    "value": 52000,
+    "which": "seed",
+    "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94",
+    "value": 52999,
+    "which": "seed",
+    "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:279",
+    "value": 52700,
+    "which": "seed",
+    "text": "(r / \"plan.py\").write_text(\"SEED_BLOCK = tuple(range(52700, 52740))   # seed block\\n\", encoding=\"utf-8\")"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:279",
+    "value": 52740,
+    "which": "seed",
+    "text": "(r / \"plan.py\").write_text(\"SEED_BLOCK = tuple(range(52700, 52740))   # seed block\\n\", encoding=\"utf-8\")"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:296",
+    "value": 753005,
+    "which": "draw",
+    "text": "r = _two_branch_repo(tmp_path, remote_only_text=\"draw seed 753005 used\\n\")"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297",
+    "value": 52000,
+    "which": "seed",
+    "text": "res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \"git\")"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297",
+    "value": 52999,
+    "which": "seed",
+    "text": "res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \"git\")"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:299",
+    "value": 52700,
+    "which": "seed",
+    "text": "assert {h[\"value\"] for h in res[\"hits\"]} >= {52700, 753005}"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:299",
+    "value": 753005,
+    "which": "draw",
+    "text": "assert {h[\"value\"] for h in res[\"hits\"]} >= {52700, 753005}"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 52000,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 52999,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 752000,
+    "which": "draw",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 757999,
+    "which": "draw",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 52000,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "value": 52999,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:319",
+    "value": 52700,
+    "which": "seed",
+    "text": "assert any(h.lo == 52700 and h.hi == 52739 and \"g5-perception-kickoff\" in h.text for h in inv[\"hits\"])"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:319",
+    "value": 52739,
+    "which": "seed",
+    "text": "assert any(h.lo == 52700 and h.hi == 52739 and \"g5-perception-kickoff\" in h.text for h in inv[\"hits\"])"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:320",
+    "value": 52000,
+    "which": "seed",
+    "text": "assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:320",
+    "value": 52999,
+    "which": "seed",
+    "text": "assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:87"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:87"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:94"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:324"
+   },
+   {
+    "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:325"
+   },
+   {
+    "where": "experiments/D49_g6_offline/seed_audit.py:35"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:279"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:296"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   },
+   {
+    "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+   }
+  ],
+  "branches_scanned": true,
+  "clean": false
+ }
+}

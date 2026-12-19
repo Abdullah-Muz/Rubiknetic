@@ -214,7 +214,7 @@ left to the user under the G-id named (brief §2, §6); where the fix embodies t
 | R2 | High | **fixed** in `f5f94b9`; rule = decision G-27 | runner writes hash-chained `BEGUN.txt`; NO_RECORD / NOT_STARTED reported separately; strict defaults `NO_RECORD_RULE = "count_as_failure"`, `NEVER_STARTED_AT_END_RULE = "count_as_failure"` (`g6_verdict.py`); 7 tests |
 | R3 | High | **fixed** in `66895f5` | `g6_integrity.binding_problems`: tour seed / hold required and equal, fault None, executed ops = hashed plan ops, plan path, g6 block fields, metadata plan SHA-256; 11 tests |
 | R4 | High | **fixed** in `646497e`; values = decision G-8 | `g6_draws.py`: skipped draws checked against hashed compile summaries / plan specs (permitted reasons only, chain r' < r complete, no clean compile listed, no draw compiled twice, every trial draw compiled cleanly once, r ≤ `MAX_R`, stop fraction); runner refuses, verdict INVALID; strict default: compile harness exception not a permitted reason; 15 tests |
-| R5 | Med | **fixed** in `d0553b2` (code) / `the item-3 documents commit` (draft text); decision G-26 open | one behaviour: `PATHS_DISAGREE_RULE = "invalid_run"` — the solve fails and the run is INVALID; draft §3.5 / §5.4 say so |
+| R5 | Med | **fixed** in `d0553b2` (code) / `342f88e` (draft text); decision G-26 open | one behaviour: `PATHS_DISAGREE_RULE = "invalid_run"` — the solve fails and the run is INVALID; draft §3.5 / §5.4 say so |
 | R6 | Med | **fixed** in `f2ef501` | `evaluate_solve`: a PASS needs recolouring status `COLOUR_SOLVED`; test |
 | R7 | Med | **fixed** in `f2ef501` | hold = seed parity: `validate_trials` problem (scored) / warning (smoke); `g6_integrity` INVALID cause (scored); tests |
 | R8 | Med | **fixed** in `d0553b2`; G-22 stays open | the verdict's integrity step imports neither runner nor executor and reuses G4 `integrity.py` read-only (static-import test); draft §7.5 corrected |
@@ -231,7 +231,7 @@ left to the user under the G-id named (brief §2, §6); where the fix embodies t
 | R26 | Low | open (wording) | seeds checked against `config.seed_ranges` only; freeze-time `seed_audit.py check` |
 | R27 | Low | partly (`f5f94b9`) | `attempts` per trial reported; comparison with `_interrupted/` evidence not built |
 | R28 | Low | **fixed** in `f2ef501` | `g6_tour` catches the solver time-out (RuntimeError) as a solve failure; test |
-| R29 | Low | open (wording) | limitation "k/N conditional on plannable and compilable draws" (draft §12 now says it, `the item-3 documents commit`) |
+| R29 | Low | open (wording) | limitation "k/N conditional on plannable and compilable draws" (draft §12 now says it, `342f88e`) |
 | R30 | Low | decision G-3 | solution choice wording |
 | R31 | Low | open | outline wording (outline not edited) |
 | R32 | Low | expected | hashes change until the freeze |
