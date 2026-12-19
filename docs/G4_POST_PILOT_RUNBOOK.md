@@ -93,8 +93,28 @@ follows a failed round 2; which record the freeze selfcheck uses.
   `pilot_d10/run_pilot.sh:5-7`).
 - **Long runs** (> ~10 min, any MuJoCo tour, compile or freeze test) are started by the **user, in the foreground of
   their own WSL terminal**, not in a Claude Code background shell (reaped before: sheet §5 "memory reaper") and not with
-  `setsid`/`nohup` (P-186 (5)). Log with `2>&1 | tee -a FILE` and check `${PIPESTATUS[0]}`. `INFERENCE`: a plain
-  `> FILE 2>&1` lost `run_pilot.sh`'s `start1 exit N` line (step 1, finding F1), a pipe does not share a file offset.
+  `setsid`/`nohup` (P-186 (5)). **Log through `run_logged`** (`tools/run_logged.sh`, branch `g4-launcher-fix`,
+  tests `tools/test_run_logged.py`, no MuJoCo), never with a bare `CMD 2>&1 | tee -a FILE` + `${PIPESTATUS[0]}`:
+
+  ```bash
+  cd /mnt/c/dev/Rubiknetic && . tools/run_logged.sh     # once per shell; defines run_logged and RK_INTERRUPTED
+  RC=0; run_logged LOGFILE $PY -u SCRIPT.py ARGS || RC=$?
+  echo "SCRIPT exit $RC" | tee -a LOGFILE
+  [ "$RK_INTERRUPTED" = 1 ] && echo "interrupted by Ctrl-C: stop here, read LOGFILE"
+  ```
+
+  `FACT` (2026-12-19, PR2 start 1): the bare pipe waits for EOF, not for the command. `run.py`'s deliberate stop is
+  `os._exit(3)`, which skips the pool shutdown; an idle spawn worker and the `resource_tracker` kept the pipe's write
+  end open and the launcher hung for 2 h 20 min. Any runner death that skips the pool shutdown (SIGKILL, an
+  out-of-memory kill of the parent, a `compile_batch.py` `Pool` worker left by a crash) hangs it the same way.
+  `run_logged` still tees (`tee -i -a`) and returns the command's own exit status; once the command has exited it
+  stops processes still carrying its `RUBIKNETIC_LAUNCH_TAG` (SIGTERM after 2 s, SIGKILL 5 s later) and lists them
+  on `launcher:` lines in LOGFILE. `run_logged.sh` is a bash file (it uses `PIPESTATUS`, `trap -p`): source it from
+  bash, not `sh`. Alternative without the wrapper: `CMD >> LOGFILE 2>&1; echo "exit $?" >> LOGFILE` with a separate
+  `tail -f LOGFILE`. If a piped command hangs after the runner ended anyway: `ps -eo pid,ppid,args | grep -E
+  'multiprocessing.spawn|resource_tracker'` and stop those processes (they belong to the ended run).
+  `INFERENCE`: a plain `> FILE 2>&1` lost `run_pilot.sh`'s `start1 exit N` line (step 1, finding F1), a pipe does not
+  share a file offset; `run_logged` appends (`tee -a`), so it keeps that fix.
 - **Memory.** Before any MuJoCo job: `free -g`, column `available`. The pilot used a provisional 2.0 GB
   (`trials.json` config); after step 4 the threshold is the recorded MEM value. Other WSL jobs share this memory
   (sheet §5 "shared WSL memory"). One MuJoCo job at a time unless a step says otherwise.
@@ -216,7 +236,7 @@ Read from `d10_pilot_final.json` (keys: D36 "Decision labels"; brief §2.8, §2.
 
 | Key | Rule | If not met |
 |---|---|---|
-| `status.run_state.state` | `COMPLETE` closes the pilot (P-188 O-2) | `INCOMPLETE`: **U chooses** a manual resume (starts left: 6 − STARTS lines; draft L421) or abandonment (back to the P-186 (1) design). Resume = U runs the `run.py smoke` command of `run_pilot.sh:9,16` **by hand**, foreground, with `tee`; only while no frozen path differs from `e3fa63b` (checker row "frozen-path diff") |
+| `status.run_state.state` | `COMPLETE` closes the pilot (P-188 O-2) | `INCOMPLETE`: **U chooses** a manual resume (starts left: 6 − STARTS lines; draft L421) or abandonment (back to the P-186 (1) design). Resume = U runs the `run.py smoke` command of `run_pilot.sh:9,16` **by hand**, foreground, logged through `run_logged` (Conventions; not a bare `| tee`); only while no frozen path differs from `e3fa63b` (checker row "frozen-path diff") |
 | `a_verdict_criteria.d8_judged_summary.gate` | `PASS` | `NOT_CHECKABLE`: mechanical fix and pilot rerun; `FAIL`: back to U (P-186 (4)) |
 | `a_verdict_criteria.verdict.status` | `PASS` (UNSCORED smoke verdict at `e3fa63b`) | a failing tour goes back to U; a controller or threshold change needs a new revision and possibly a new pilot (sheet §5 "pilot outcome") |
 | `d_stand_contact.highlight` | disclosure only: rank 8 already excluded (P-188 G-1 c) | – |
@@ -374,12 +394,21 @@ gate merged).
 
 1. **Compile the 5 plans** (draw seed = seed + 500000, r = 0; `run.py` `DRAW_OFFSET`):
 
+> **Changed 2026-12-19 (launcher fix):** use the committed launcher `experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh`
+> (refusals, compiler commit, `check_plans.py` gate; it runs `compile_batch.py` through `run_logged`, tag
+> `k8-x568-sg10`): `bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh` from `/mnt/c/dev/Rubiknetic`, in
+> the foreground. The manual form below (kept for reference) is changed from `| tee -a` to `run_logged`
+> (Conventions); the script is preferred because its flags and tag are the tested ones.
+
 ```bash
-cd /mnt/c/dev/Rubiknetic/experiments/D28_g4_planner && free -g
-OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
-    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568 --workers 3 \
+cd /mnt/c/dev/Rubiknetic/experiments/D28_g4_planner && free -g && . /mnt/c/dev/Rubiknetic/tools/run_logged.sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RC=0; run_logged results/compile_smoke_d3.log ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
+    --seeds 528135,528137,528139,528141,528143 \
+    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 3 \
     --keep results/compiled/smoke_d3 --out results/compile_smoke_d3_k8x568.json \
-    --note "G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate" 2>&1 | tee -a results/compile_smoke_d3.log
+    --note "G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate" || RC=$?
+echo "compile exit $RC" | tee -a results/compile_smoke_d3.log
 ```
 
    `--exclude-ranks 5,6,8`, the tag and the gate default come from the **uncommitted** D39 draft (step 0):
@@ -397,11 +426,21 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py --seeds 528
    otherwise, P-188 D-4 a).
 3. **Run** (U, foreground, one command; one tour at a time, `workers` 1):
 
+> **Changed 2026-12-19 (launcher fix):** the committed folder is `experiments/E9_scored_g4/fault_smoke_d3/` (not
+> `smoke_d3/`). Preferred: its launcher, which refuses before `pilot_r2/logs/PILOT_DONE`, with a dirty tree or a
+> frozen-path diff from the round-2 launch commit, and runs the start through `run_logged`:
+> `bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh` (first start) and, only after a start ended with exit
+> 3, `bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --resume`. Logs: `fault_smoke_d3/logs/start<k>.log`.
+> The manual form below is changed from `| tee -a` + `PIPESTATUS` to `run_logged` (Conventions).
+
 ```bash
 cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && free -g
-~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py smoke --trials experiments/E9_scored_g4/smoke_d3/trials.json \
-    --smoke-dir experiments/E9_scored_g4/smoke_d3/run 2>&1 | tee -a experiments/E9_scored_g4/smoke_d3/run_log.txt
-echo "run.py exit ${PIPESTATUS[0]}"     # 0 complete, 2 refused, 3 interrupted (run.py docstring)
+. tools/run_logged.sh && mkdir -p experiments/E9_scored_g4/fault_smoke_d3/logs
+LOG=experiments/E9_scored_g4/fault_smoke_d3/logs/start1.log          # start<k>.log, k = number of earlier starts + 1
+RC=0; run_logged "$LOG" ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py smoke \
+    --trials experiments/E9_scored_g4/fault_smoke_d3/trials.json \
+    --smoke-dir experiments/E9_scored_g4/fault_smoke_d3/run || RC=$?
+echo "start1 exit $RC" | tee -a "$LOG"     # 0 complete, 2 refused, 3 interrupted (run.py docstring)
 ```
 
    Exit 3: resume with the same command (≤ 6 starts, `run.py` `MAX_STARTS`). The R3-59 audit-hook worker "riding on
@@ -427,10 +466,18 @@ sheet step 7; addendum §4 F; P-187 #11 a-#13 a, N-R3-8 a; P-188 G-1 c, G-4 a (c
 ~/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/scored_list.py --skeleton > /tmp/g4_scored_skeleton.json
 # draws: clean 533000-533019, faults 533500-533509 (seed + 500000), replacements +1000 r (draft §3.3)
 SEEDS=$(python3 -c "print(','.join(map(str, [*range(533000, 533020), *range(533500, 533510)])))")
-cd experiments/D28_g4_planner && free -g && OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
+cd experiments/D28_g4_planner && free -g && . /mnt/c/dev/Rubiknetic/tools/run_logged.sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RC=0; run_logged results/compile_scored_g4.log ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
     --seeds "$SEEDS" --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568 --workers 3 \
-    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568.json 2>&1 | tee -a results/compile_scored_g4.log
+    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568.json || RC=$?
+echo "compile exit $RC" | tee -a results/compile_scored_g4.log
 ```
+
+(Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a`, Conventions; a `Pool` worker orphaned by a crash would
+otherwise hang the pipe. The allowed-set tag of the D-3 and round-2 compiles is `k8-x568-sg10`
+(`fault_smoke_d3/compile_plans.sh`); `PROPOSAL`: use the same tag here so `check_plans.py`'s default accepts the
+scored plans. **UNVERIFIED** which tag the scored list must carry: decide at step 10.)
 
 - **Then (A):** fill the skeleton (sequence, plan, `fault_op` by D7, `min_free_mem_gb` from step 4; any skipped draw
   with its reason and r + 1 replacement) into `experiments/E9_scored_g4/scored_trials.json`. No filling script exists
@@ -494,9 +541,17 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 
 ```bash
 cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && free -g
-~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py scored 2>&1 | tee -a experiments/E9_scored_g4/scored_run_log.txt
-echo "run.py exit ${PIPESTATUS[0]}"     # 3 = interrupted: same command resumes (≤ 6 starts)
+. tools/run_logged.sh
+LOG=experiments/E9_scored_g4/scored_run_log.txt
+RC=0; run_logged "$LOG" ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py scored || RC=$?
+echo "run.py exit $RC" | tee -a "$LOG"     # 3 = interrupted: same command resumes (≤ 6 starts)
+[ "$RK_INTERRUPTED" = 1 ] && echo "Ctrl-C: read $LOG before any resume"
 ```
+
+(Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a` + `PIPESTATUS`, Conventions. A scored start that ends
+by `os._exit` or an out-of-memory kill would otherwise leave the terminal hung on `tee`. `PROPOSAL`: a
+`run_scored.sh` launcher modelled on `fault_smoke_d3/run_smoke.sh` (refusals, `start<k>.log`, explicit `--resume`)
+before the freeze; not written.)
 
 - **Success:** `complete:` line; then `verdict.py experiments/E9_scored_g4/results --mode scored` plus the §7.6
   re-runs via `selfcheck.py rerun ... --as-runner-worker` (P-187 N-R3-3 a) for 33000 and 33001.
