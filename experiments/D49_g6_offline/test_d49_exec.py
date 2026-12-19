@@ -108,7 +108,14 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     assert not (exp / f"{tids[4]}.json").exists()
     mid = _verdict(out, d, doc)
     assert mid["integrity_problems"] == [] and mid["aggregate"]["status"] == "INCOMPLETE"
-    assert mid["trials"][tids[4]] == {"status": "NOT_RUN"} and mid["trials"][tids[5]] == {"status": "NOT_RUN"}
+    # review R2: the interrupted trial was begun (BEGUN.txt) and left no record: a failed solve in k/N (G-27 strict
+    # default), reported separately; the never-begun trial is not counted while the run can still resume
+    assert mid["trials"][tids[4]] == {"status": "NO_RECORD", "attempts": 1}
+    assert mid["trials"][tids[5]] == {"status": "NOT_STARTED"}
+    a = mid["aggregate"]
+    assert (a["k_success"], a["n_started"], a["n_with_record"]) == (2, 5, 4) and not a["run_ended"]
+    assert a["no_record"] == [tids[4]] and a["never_started"] == [tids[5]] and tids[4] in a["failed_tids"]
+    assert a["sub_labels"] == {"no_record": [tids[4]], "not_started": []}
     # start 3: completes the remaining two trials
     assert _run(out, d, doc, ex) == 2
     assert [s["k"] for s in R4.read_lines(out / R4.STARTS)] == [1, 2, 3]
@@ -123,6 +130,7 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
                                                        "reason": "ROBOT_COLLISION"}
     assert v["trials"][tids[3]]["reason_g4_table"] == "OTHER"     # harness exception (P-187 #8 a)
     assert v["trials"][tids[4]]["first_failed_op"]["index"] == 14  # s28149 replayed after the interruption
+    assert v["trials"][tids[4]]["attempts"] == 2 and v["trials"][tids[0]]["attempts"] == 1
     agg = v["aggregate"]
     assert (agg["k_success"], agg["n_started"], agg["status"]) == (2, 6, "REPORTED")
     # records: G4-style metadata + g6 block as C5 expects
@@ -350,3 +358,46 @@ def test_cli(dev_fixture, tmp_path, capsys):
     assert _verdict(tmp_path / "o", d, doc)["aggregate"]["k_success"] == 2
     assert X.main(["smoke", *base, "--dry-run"]) == X.EXIT_OK
     assert json.loads(capsys.readouterr().out)["resume_preview"]["to_run"] == []
+
+
+# ------------------------------------------------------------------------- R2: trials that never leave a record
+def test_no_record_trial_stays_in_n_after_the_start_cap(dev_fixture, tmp_path):
+    """A trial that dies in every start (e.g. out of memory) is a failed solve in k/N once MAX_STARTS are used, not a
+    trial that silently leaves the denominator (decision G-27, strict default NO_RECORD_RULE)."""
+    d, doc, src = dev_fixture
+    two = {**doc, "trials": doc["trials"][:2]}
+    out = tmp_path / "cap6"
+    bad = two["trials"][1]["tid"]
+    for _ in range(X.MAX_STARTS):
+        try:
+            _run(out, d, two, F.FakeExecutor(src, outcomes={bad: "interrupt"}))
+        except X.Interrupted:
+            pass
+    v = _verdict(out, d, two)
+    a = v["aggregate"]
+    assert v["integrity_problems"] == [] and a["run_ended"] and a["run_end_reason"] == "start_cap"
+    assert (a["k_success"], a["n_started"], a["status"]) == (1, 2, "REPORTED")
+    assert a["solve_success"]["point"] == 0.5 and a["reasons_g4_table"] == {"OTHER": 1}
+    assert a["sub_labels"]["no_record"] == [bad] and v["trials"][bad] == {"status": "NO_RECORD", "attempts": 6}
+
+
+def test_never_started_trials_count_once_the_run_is_stopped(dev_fixture, tmp_path):
+    """After a compute-cap stop the never-begun trials are listed; once the operator states the stop they count as
+    failures (NEVER_STARTED_AT_END_RULE strict default); before that the run is INCOMPLETE."""
+    d, doc, src = dev_fixture
+
+    def heavy(j, executor):
+        key, rec, arrays = X.run_job(j, executor)
+        rec["wall_s"] = 50 * 3600.0
+        return key, rec, arrays
+    out = tmp_path / "cap"
+    with pytest.raises(X.CapReached):
+        _run(out, d, doc, F.FakeExecutor(src), job=heavy)
+    v = _verdict(out, d, doc)["aggregate"]
+    assert (v["status"], v["n_started"], v["k_success"], len(v["never_started"])) == ("INCOMPLETE", 2, 2, 4)
+    s = X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", run_stopped="compute_cap")
+    a = s["aggregate"]
+    assert (a["status"], a["n_started"], a["k_success"], a["run_end_reason"]) == ("REPORTED", 6, 2, "compute_cap")
+    assert a["sub_labels"]["not_started"] == v["never_started"] and len(a["failed_tids"]) == 4
+    with pytest.raises(ValueError):
+        X.run_verdict(out, trials=doc, plan_root=d, code=CODE, git=lambda *a: "", run_stopped="bored")

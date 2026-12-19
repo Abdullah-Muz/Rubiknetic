@@ -301,3 +301,32 @@ def test_g6_block_bound_even_for_a_harness_exception_record(run):
     assert res[:2] == (None, []), res[1]
     rewrite_record(run[2], tid(run, 1), lambda r: r["g6"].update(draw_seed=1))
     assert_invalid(check(run), "g6 block ['draw_seed']")
+
+
+# ------------------------------------------------------------------------------------- R2: BEGUN.txt integrity
+def test_begun_log_written_and_checked(run):
+    lines = R4.read_lines(run[2] / GI.BEGUN)
+    assert [(x["start"], x["tid"]) for x in lines] == [(1, tid(run, 0)), (1, tid(run, 1))]
+
+
+def test_record_without_a_begun_line_is_invalid(run):
+    (run[2] / GI.BEGUN).unlink()
+    assert_invalid(check(run), "has no BEGUN.txt line")
+
+
+def test_begun_log_edited_is_invalid(run):
+    bp = run[2] / GI.BEGUN
+    os.chmod(bp, 0o644)
+    raw = bp.read_text().splitlines()
+    first = json.loads(raw[0])
+    first["time"] = "2000-01-01T00:00:00Z"
+    bp.write_text(json.dumps(first, sort_keys=True) + "\n" + raw[1] + "\n")
+    assert_invalid(check(run), "hash chain broken")
+
+
+def test_begun_line_for_a_foreign_trial_is_invalid(run):
+    bp = run[2] / GI.BEGUN
+    os.chmod(bp, 0o644)
+    R4._append_line(bp, {"start": 1, "exp": "G6fake", "tid": "other", "time": "t",
+                         "prev_begun_sha256": R4._sha(bp.read_bytes())})
+    assert_invalid(check(run), "is not a manifest trial")

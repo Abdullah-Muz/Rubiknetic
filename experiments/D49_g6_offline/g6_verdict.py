@@ -362,19 +362,41 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
 
 
 RUN_INVALID_STATUSES = ("INVALID", "RERUN_REQUIRED")
+# Decision G-27 (open; review R2). STRICTEST default: never lets a trial that produced no record leave the denominator.
+NO_RECORD_RULES = ("count_as_failure", "exclude")
+NO_RECORD_RULE = "count_as_failure"          # a begun trial without a record is a failed solve in k/N (OTHER, no_record)
+NEVER_STARTED_AT_END_RULES = ("count_as_failure", "report_separately")
+NEVER_STARTED_AT_END_RULE = "count_as_failure"   # once the run has ended, a registered trial never begun is a failure
+NO_RECORD_REASON = "OTHER"                   # VALIDATION_PLAN taxonomy, no new label; sub-label "no_record"
 
 
 def aggregate(results: list[dict], n_registered: int | None = None, skipped: list[dict] | None = None,
-              conf: float = 0.95, integrity_status: str | None = None) -> dict:
+              conf: float = 0.95, integrity_status: str | None = None, no_record: list | None = None,
+              never_started: list | None = None, run_ended: bool = False, run_end_reason: str | None = None) -> dict:
     """Solve-level k/N (every started solve; void starts count as failures) with exact intervals, per-kind
     exposures with one-sided exact upper bounds, reasons. ``skipped``: draws skipped before the run (e.g. compile
     failure), reported, not in N (as G4 D6; PROPOSAL). ``integrity_status`` (g6_integrity): INVALID or RERUN_REQUIRED
-    makes the run's status that, and no rate or interval is reported (review R1)."""
-    n = len(results)
+    makes the run's status that, and no rate or interval is reported (review R1).
+    ``no_record``: trials begun (BEGUN.txt) without a record; ``never_started``: trials never begun; ``run_ended``:
+    no further start can add a record (start cap used, or a stop stated). Decision G-27 (strict defaults
+    NO_RECORD_RULE, NEVER_STARTED_AT_END_RULE): each such trial is a failed solve in N (reason OTHER, sub-label
+    no_record / not_started), reported separately; while the run can still resume the status is INCOMPLETE."""
+    if NO_RECORD_RULE not in NO_RECORD_RULES or NEVER_STARTED_AT_END_RULE not in NEVER_STARTED_AT_END_RULES:
+        raise ValueError("G-27 rule constant not in its option list")
+    no_record, never_started = list(no_record or []), list(never_started or [])
+    counted = (no_record if NO_RECORD_RULE == "count_as_failure" else []) + (
+        never_started if run_ended and NEVER_STARTED_AT_END_RULE == "count_as_failure" else [])
+    n = len(results) + len(counted)
     k = sum(bool(r["pass"]) for r in results)
+    missing = len(no_record) + len(never_started)
+    if n_registered is not None:
+        missing = max(missing, n_registered - len(results))
     out = {"label": "UNSCORED offline verdict (D49 DRAFT); no G6 pass threshold is registered",
-           "n_started": n, "k_success": k, "n_registered": n_registered, "skipped": skipped or [],
-           "status": "INCOMPLETE" if n_registered is not None and n < n_registered else "REPORTED"}
+           "n_started": n, "k_success": k, "n_registered": n_registered, "n_with_record": len(results),
+           "no_record": no_record, "never_started": never_started, "counted_without_record": counted,
+           "run_ended": run_ended, "run_end_reason": run_end_reason,
+           "rules": {"no_record": NO_RECORD_RULE, "never_started_at_end": NEVER_STARTED_AT_END_RULE},
+           "skipped": skipped or [], "status": "INCOMPLETE" if missing and not run_ended else "REPORTED"}
     if integrity_status in RUN_INVALID_STATUSES:
         out.update(status=integrity_status, failed_tids=[r.get("tid") for r in results if not r["pass"]],
                    note="run-level integrity failure: no solve-level rate, interval or per-op rate is reported")
@@ -397,9 +419,13 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     per["all_ops"] = {"exposed": E, "failed": F, "rate": F / E if E else None,
                       f"upper_one_sided_{int(conf * 100)}": stats.upper_bound(F, E, conf) if E else None}
     out["per_op"] = per
-    out["reasons_g4_table"] = dict(Counter(r["reason_g4_table"] for r in results if not r["pass"]))
-    out["reasons_first_failed_op"] = dict(Counter(r["reason_first_failed_op"] for r in results if not r["pass"]))
-    out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]]
+    nr = [NO_RECORD_REASON] * len(counted)
+    out["reasons_g4_table"] = dict(Counter([r["reason_g4_table"] for r in results if not r["pass"]] + nr))
+    out["reasons_first_failed_op"] = dict(Counter([r["reason_first_failed_op"] for r in results if not r["pass"]]
+                                                  + nr))
+    out["sub_labels"] = {"no_record": [t for t in counted if t in no_record],
+                         "not_started": [t for t in counted if t not in no_record]}
+    out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]] + counted
     cols = [r.get("colour") for r in results]
     out["recolouring"] = {"claim_term": RCL.REPORT_WORDING["claim_term"],
                           "colour_solved": sum(bool(c and c.get("colour_solved")) for c in cols),

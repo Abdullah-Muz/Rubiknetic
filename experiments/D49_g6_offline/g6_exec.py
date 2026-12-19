@@ -31,7 +31,10 @@ loaded READ-ONLY through ``d49_readonly``; its file primitives and resume helper
     (failure_reason OTHER); the record = executor record + G4-style runner metadata + a ``g6`` block (scramble in
     both models, draw rule, solution, recolouring, provenance, seed guard, retry budget, estimate) as C5 expects;
   * files: arrays, then the record, then one LEDGER.txt line (record SHA-256 + array SHA-256s; C11) -- G4
-    write_trial_files: temporary file, fsync, os.link, never overwritten.
+    write_trial_files: temporary file, fsync, os.link, never overwritten;
+  * BEGUN.txt (G6, review R2): the parent appends one hash-chained line {start, exp, tid, time, prev_begun_sha256}
+    (fsync) before it hands a trial to a worker, so a trial that dies without a record stays visible to the verdict
+    (counted in k/N, decision G-27; g6_verdict.aggregate).
 
 C6 SEED GUARD (``config.seed_guard``; semantics need G4 sign-off before any real use):
   "dev"           every trial seed lies in seq_tour.SEEDS_OK (29875-29899, 28100-28199); scored_seeds=None; nothing
@@ -94,6 +97,7 @@ RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
+RUN_STOP_REASONS = ("compute_cap", "abandoned")       # stated by the operator (verdict --run-stopped), as G4 P-192
 _NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
 _NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
 
@@ -372,7 +376,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             raise Refusal(f"refusing resume: {len(starts)} starts used (the first and {MAX_STARTS - 1} resumes)")
         probs = resume_problems(manifest, body, head, check_git)
         probs += [f"file that would make the run INVALID: {f}" for f in R4.foreign_files(out, starts, manifest)
-                  if not R4.is_inflight_tmp(f, manifest)]
+                  if not R4.is_inflight_tmp(f, manifest) and f != GI.BEGUN]
         probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
         sp = out / R4.STARTS
         probs += R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0]
@@ -441,6 +445,12 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if stop_after is not None and written >= stop_after:
             raise Interrupted(f"stopped after {written} records (--stop-after)")
 
+    def _begin(j):
+        """BEGUN.txt line before the tour is handed over (review R2): the verdict's started set. Hash-chained."""
+        bp = out / GI.BEGUN
+        R4._append_line(bp, {"start": start_k, "exp": j["exp"], "tid": j["tid"], "time": R4._now(),
+                             "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b"")})
+
     def _cap_ok(j, in_flight):
         proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
         if proj > cap_h:
@@ -466,6 +476,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                 if not _cap_ok(j, []):
                     raise CapReached(f"compute cap {cap_h} h reached before {j['tid']}")
                 j = _mem_ready(j, [])
+                _begin(j)
                 try:
                     key, rec, arrays = job(j, executor)
                 except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
@@ -494,6 +505,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                                 f"{th} GB with {len(pending)} tour(s) in flight; checked again when one ends")
                             break
                         j = {**queue.pop(0), "mem_wait": None, "mem_threshold_gb": th}
+                    _begin(j)
                     pending[ex.submit(job, j, executor)] = j["estimate"]
                 done, _ = futures_wait(set(pending), return_when=FIRST_COMPLETED)
                 for fut in done:
@@ -525,34 +537,49 @@ def base_of(info: dict) -> Path:
 
 # --------------------------------------------------------------------------------------------- verdict (read-only)
 def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | None = None, git=None,
-                check_code: bool = True, check_artifacts: bool = True) -> dict:
+                check_code: bool = True, check_artifacts: bool = True, run_stopped: str | None = None) -> dict:
     """C5 over a run folder: the run-integrity step (``g6_integrity.check_reproduced``: INVALID / RERUN_REQUIRED /
     INCOMPLETE / None, review R1, R3, R8), then g6_verdict.evaluate_solve per present record (with its manifest trial)
     and the solve-level aggregate. ``trials``: the registered trials document (path or dict); without it the run is
-    INVALID. ``plan_root``: root of the trial list's relative paths. An INVALID run reports no rate."""
+    INVALID. ``plan_root``: root of the trial list's relative paths. An INVALID run reports no rate.
+    Review R2 / decision G-27: a trial with a BEGUN line and no record is NO_RECORD (a failed solve in k/N under
+    g6_verdict.NO_RECORD_RULE); a trial never begun is NOT_STARTED (counted once the run has ended under
+    g6_verdict.NEVER_STARTED_AT_END_RULE). The run has ended when MAX_STARTS starts are used or ``run_stopped``
+    (RUN_STOP_REASONS: the operator states a compute-cap stop or an abandonment) is given."""
     import g6_verdict as V
     out = Path(out)
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     res = GI.check_reproduced(out, registered=reg, plan_root=plan_root, code=code, git=git, check_code=check_code,
                               check_artifacts=check_artifacts)
+    if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
+        raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
     manifest, recs = res["manifest"] or {}, res["records"]
-    results, per = [], {}
+    n_starts = len(GI.I._lines(out / R4.STARTS, "STARTS.txt", []))
+    att = GI.attempts(GI.begun_lines(out))
+    results, per, no_record, never = [], {}, [], []
     for t in manifest.get("trials") or []:
         k = (t.get("exp"), t.get("tid"))
         if k not in recs:
-            per[t.get("tid")] = {"status": "NOT_RUN"}
+            if att.get(k):
+                no_record.append(t.get("tid"))
+                per[t.get("tid")] = {"status": "NO_RECORD", "attempts": att[k]}
+            else:
+                never.append(t.get("tid"))
+                per[t.get("tid")] = {"status": "NOT_STARTED"}
             continue
         r = V.evaluate_solve(recs[k], t)
         results.append(r)
         per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
-                         "n_failures": len(r["failures"])}
+                         "n_failures": len(r["failures"]), "attempts": att.get(k, 0)}
+    run_ended = n_starts >= MAX_STARTS or run_stopped is not None
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
-                      integrity_status=res["status"])
+                      integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
+                      run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None)
     return {"label": "UNSCORED D49 verdict over a G6 runner folder", "integrity_status": res["status"],
             "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
             "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
-            "starts": len(R4.read_lines(out / R4.STARTS)) if (out / R4.STARTS).exists() else 0,
+            "starts": n_starts,
             "trials": per, "aggregate": agg}
 
 
@@ -650,9 +677,10 @@ def main(argv=None) -> int:
     v.add_argument("--out", type=Path, required=True)
     v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
     v.add_argument("--base", type=Path, default=REPO, help="root of the trial file's relative paths (tests)")
+    v.add_argument("--run-stopped", choices=RUN_STOP_REASONS, help="the run has stopped (compute cap / abandoned)")
     a = ap.parse_args(argv)
     if a.cmd == "verdict":
-        r = run_verdict(a.out, a.trials, a.base)
+        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped)
         print(json.dumps(r, indent=1, default=str))
         st = r["aggregate"]["status"]
         return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

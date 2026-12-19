@@ -41,6 +41,9 @@ INVALID (any one; ``FACT``: what ``integrity()`` checks)
     final_observed_state, differing from the home state plus every observed move so far (H3_DISCONTINUITY_RULE);
   recolouring: a ``PATHS_DISAGREE`` colour status (PATHS_DISAGREE_RULE, decision G-26).
   NOT_CHECKABLE findings (a field missing) are not run-level causes here: they fail the solve (g6_verdict).
+  G6 BEGUN.txt (review R2): its hash chain broken; a line naming a non-manifest trial or a start that does not exist;
+    a record without a BEGUN line, or whose start_k is not its trial's last BEGUN start; a trial begun at a start
+    where its record was already present.
 INCOMPLETE  a manifest trial without a record (how k/N treats it: g6_verdict.aggregate, decision G-27).
 None        integrity holds; g6_verdict decides each solve.
 
@@ -92,6 +95,7 @@ H3_DISCONTINUITY_RULES = ("invalid_run", "fail_solve")
 H3_DISCONTINUITY_RULE = "invalid_run"  # G-28 open: a record cannot tell a hidden state edit from an unobserved
 #                                        physical slip, so a cube-state discontinuity voids the run by default
 STORED_PASS_RULE = "invalid_if_present"   # as G4 P-187 #7 a (decided for G4; G6 adopts it)
+BEGUN = "BEGUN.txt"                  # G6 runner: one line per trial attempt handed to a worker (review R2)
 
 
 def _sha(b: bytes) -> str:
@@ -276,6 +280,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     probs += extra_file_filter(I.file_problems(out, manifest, starts))
     probs += I.starts_problems(out, starts, ledger)
     probs += I.ledger_problems(out, manifest, ledger)
+    begun = begun_lines(out, probs)
     led = {(x.get("exp"), x.get("tid")): x for x in ledger}
     recs, missing, plans = {}, [], {}
     for t in manifest["trials"]:
@@ -310,6 +315,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
         probs += h3_problems(k, rec)
         probs += colour_problems(k, rec)
         recs[k] = rec
+    probs += begun_problems(out, manifest, starts, begun, recs)
     if probs:
         return "INVALID", probs, manifest, recs
     if missing:
@@ -319,8 +325,62 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
 
 
 def extra_file_filter(probs: list[str]) -> list[str]:
-    """G4 file_problems lists every top-level file other than MANIFEST / STARTS / LEDGER; G6 adds none here."""
-    return list(probs)
+    """G4 file_problems lists every top-level file other than MANIFEST / STARTS / LEDGER; G6 adds BEGUN.txt."""
+    return [p for p in probs if p != f"foreign file: {BEGUN}"]
+
+
+def begun_lines(out: Path, probs: list[str] | None = None) -> list[dict]:
+    return I._lines(Path(out) / BEGUN, BEGUN, probs if probs is not None else [])
+
+
+def begun_problems(out: Path, manifest: dict, starts: list[dict], begun: list[dict], recs: dict) -> list[str]:
+    """BEGUN.txt (review R2): hash chain (each line's prev_begun_sha256 = SHA-256 of every byte before it); each line
+    names a manifest trial and an existing start; every record was begun, in the start that wrote it, and not begun
+    again after it (record start_k = the trial's last begun start); a trial present at a start is not begun in it."""
+    probs = []
+    bp = Path(out) / BEGUN
+    prefix, n = b"", 0
+    for raw in (bp.read_bytes() if bp.exists() else b"").splitlines(keepends=True):
+        if not raw.strip():
+            prefix += raw
+            continue
+        n += 1
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict) or obj.get("prev_begun_sha256") != _sha(prefix):
+            probs.append(f"{BEGUN} line {n}: hash chain broken (a line was changed, removed or inserted)")
+        prefix += raw
+    keys = {(t.get("exp"), t.get("tid")) for t in manifest["trials"]}
+    by_key: dict = {}
+    for x in begun:
+        k = (x.get("exp"), x.get("tid"))
+        if k not in keys:
+            probs.append(f"{BEGUN}: {k} is not a manifest trial")
+        if not isinstance(x.get("start"), int) or not 1 <= x["start"] <= len(starts):
+            probs.append(f"{BEGUN}: {k} names start {x.get('start')!r}, not one of 1..{len(starts)}")
+        by_key.setdefault(k, []).append(x.get("start"))
+    for s in starts:
+        for k in s.get("present", []):
+            if s.get("k") in by_key.get(tuple(k), []):
+                probs.append(f"{BEGUN}: {tuple(k)} begun at start {s.get('k')} although its record was present")
+    for k, rec in recs.items():
+        bs = [b for b in by_key.get(k, []) if isinstance(b, int)]
+        if not bs:
+            probs.append(f"record {k} has no {BEGUN} line (the trial was not begun by the logged procedure)")
+        elif rec.get("start_k") not in bs or max(bs) != rec.get("start_k"):
+            probs.append(f"record {k}: start_k {rec.get('start_k')} is not its last {BEGUN} start {sorted(bs)}")
+    return probs
+
+
+def attempts(begun: list[dict]) -> dict:
+    """{(exp, tid): number of BEGUN lines} (re-runs after interruptions; review R27 reports them)."""
+    out: dict = {}
+    for x in begun:
+        k = (x.get("exp"), x.get("tid"))
+        out[k] = out.get(k, 0) + 1
+    return out
 
 
 def check_reproduced(out: Path, **kw) -> dict:
