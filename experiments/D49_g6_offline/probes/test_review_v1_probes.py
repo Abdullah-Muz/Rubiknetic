@@ -119,8 +119,7 @@ def test_ir4_unobserved_slip_fails_the_solve_not_the_run(clean, tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------------------- IR-6
-@pytest.mark.xfail(strict=True, reason="IR-6: the verdict re-runs the wall-clock-limited solver for uniform_state "
-                                       "draws; a verdict-host time-out fails a solve the robots completed (R28)")
+# FIXED (review IR-6): g6_verdict recomputes the scramble state with PIPE.scramble_cubie (no solver); ordinary test now
 def test_ir6_verdict_does_not_depend_on_a_wall_clock_solver(adapted, monkeypatch):
     assert V.evaluate_solve(adapted)["pass"] is True
 

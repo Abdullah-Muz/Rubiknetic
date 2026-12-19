@@ -254,9 +254,9 @@ def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
         draw = rule.draw_seed(g["trial_seed"], g.get("r", 0))
         if draw != sc.get("draw") or draw != g.get("draw_seed"):
             out.append(_f("5.4 scramble", f"draw {sc.get('draw')} / {g.get('draw_seed')} != rule value {draw}"))
-        elif PIPE.make_scramble(rule, draw)["cubie"] != sc["cubie"]:
+        elif PIPE.scramble_cubie(rule, draw) != sc["cubie"]:          # no solver at verdict time (review IR-6)
             out.append(_f("5.4 scramble", f"scramble != state recomputed from draw {draw} ({rule.kind})"))
-    except (KeyError, TypeError, ValueError, RuntimeError) as e:          # RuntimeError: solver time-out (R28)
+    except (KeyError, TypeError, ValueError) as e:
         out.append(_f("5.4 scramble", f"draw rule not recomputable: {e}"))
     if trial is not None:
         if (trial.get("scramble") or {}).get("cubie") != sc.get("cubie") or trial.get("draw_seed") != g.get(

@@ -129,6 +129,19 @@ def make_scramble(rule: DrawRule, draw: int) -> dict:
     return {"kind": rule.kind, "length": rule.length, "draw": draw, "moves_derived_by_solver": derived, **rec}
 
 
+def scramble_cubie(rule: DrawRule, draw: int) -> dict:
+    """The cubie record of a draw's scramble STATE, without the solver (review IR-6). The state is fixed by the draw
+    rule alone (``random_scramble`` / ``uniform_random_state``); ``make_scramble`` additionally derives a move sequence
+    for a uniform state with the wall-clock-limited solver, which the verdict must not re-run (its result would depend
+    on the verdict host's load). The verdict compares this state with the recorded one and checks the RECORDED move
+    sequence against it, so no solver runs at verdict time."""
+    if rule.kind == "random_moves":
+        return state_record(random_scramble(rule.length, draw))["cubie"]
+    if rule.kind == "inverse_of_g4_draw":
+        return state_record(invert(random_scramble(rule.length, draw)))["cubie"]
+    return state_record(None, state=uniform_random_state(draw))["cubie"]
+
+
 def scramble_state(sc: dict):
     return cubie_from_record(sc["cubie"])
 

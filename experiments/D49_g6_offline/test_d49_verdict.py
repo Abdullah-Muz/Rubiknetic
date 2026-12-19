@@ -190,13 +190,34 @@ def test_pass_needs_colour_solved_by_all_three_paths(adapted, monkeypatch):
     assert r["pass"] is False and any("COLOUR_SOLVED" in f and "R6" in f for f in r["failures"]), r["failures"]
 
 
-def test_draw_rule_timeout_fails_the_solve_instead_of_crashing(adapted, monkeypatch):
-    """R28: a solver time-out while re-deriving the scramble is a solve failure, not a verdict crash."""
-    def boom(rule, draw):
-        raise RuntimeError("could not derive a move sequence")
+def test_verdict_runs_no_solver_ir6(adapted, monkeypatch):
+    """Review IR-6 (replaces the R28 rule "a solver time-out at verdict time fails the solve"): the verdict recomputes
+    the scramble STATE from the draw rule without the wall-clock-limited solver, so a busy verdict host cannot turn a
+    completed solve into a FAIL. Any solver or make_scramble call at verdict time raises here."""
+    import rubiknetic.cube_solve.solver as S
+
+    def boom(*a, **k):
+        raise RuntimeError("solver / make_scramble called at verdict time")
     monkeypatch.setattr(V.PIPE, "make_scramble", boom)
+    monkeypatch.setattr(S, "solve", boom)
     r = V.evaluate_solve(adapted["s28145"])
-    assert r["pass"] is False and any("draw rule not recomputable" in f for f in r["failures"])
+    assert r["pass"] is True, r["failures"]
+
+
+def test_scramble_cubie_equals_make_scramble_without_solver(monkeypatch):
+    """IR-6: PIPE.scramble_cubie gives make_scramble's cubie for every kind, and for a uniform state calls no solver."""
+    P = V.PIPE
+    want = {(k, d): P.make_scramble(P.DrawRule(k, 0, L), d)["cubie"]
+            for k, L in (("random_moves", 10), ("inverse_of_g4_draw", 6), ("uniform_state", None))
+            for d in (880101, 880102)}
+    import rubiknetic.cube_solve.solver as S
+
+    def boom(*a, **k):
+        raise RuntimeError("solver called")
+    monkeypatch.setattr(S, "solve", boom)
+    for (k, d), cub in want.items():
+        assert P.scramble_cubie(P.DrawRule(k, 0, None if k == "uniform_state" else (10 if k == "random_moves" else 6)),
+                                d) == cub, (k, d)
 
 
 # ------------------------------------------------------------------------------- coordinator finding C-1 (eighth session)
