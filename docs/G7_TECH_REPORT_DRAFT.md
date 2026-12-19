@@ -180,6 +180,18 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 - **Closure:** "CLOSED: NEUTRAL COMPARISON ... not a checklist PASS" (`docs/G7_PLAN_DRAFT.md:32-33`, quoting P-166);
   P-168 R-1 counts G3 as evaluated (neutral), the VALIDATION_PLAN G3 checklist stays unticked and RL moves into G4 with
   a qualification screen (`docs/DECISION_LOG.md:247`).
+- **Records-only re-check** (`tools/verify_g3.py`, 2026-12-19; `FACT` from its run on the committed records,
+  `docs/REPRODUCE.md:147-171`, `:488-508`): exit 0; all 53 documented numbers reproduced, none failed. The tool
+  shares no code with the original G3 analysis and recounts from the per-episode records in `experiments/G3_env/`:
+  B0 24/33 with the same 7 void starts in every arm (`b0_rate/results/`); pilot 1 12/33 at 30k and 7/33 at 50k, 0 fixed,
+  12 and 17 broken, McNemar p 4.9e-4 and 1.5e-5 (`train/pilot1/eval_sac30k/`, `eval_sac50k/`); pilot 2 checkpoints
+  18, 13, 11, 13 of 33 (`train/pilot2/eval_ck*/`); pilot 2 final 22/33, 0 fixed, 2 broken (50007, 50018), 9 both
+  fail, p = 0.5 (`train/pilot2/eval_final/`); the P-155 rule gives **Stop**, as P-158 recorded. For the 165 pilot-2
+  episodes the fail reasons were re-derived from G2's per-move flags and trial totals and matched. The 15 committed
+  `summary.json` files equal the recount. Limits: B0 and pilot-1 pass/fail is G2's recorded classification (those
+  records hold no per-move flags), checked for consistency only; G2's integrity, magnet and start checks are not in the
+  G3 records; the policies were not re-evaluated (no simulation); B1c and the stress gates (P-162-P-166) are not
+  covered.
 - Limits: one training seed per pilot, 33 paired starts, unscored pilot seeds, no B1 or B3 arm
   (`docs/writeup/G3_DRAFT.md:394-395`). §G3.8 of the G3 draft still holds a placeholder for the P-159 fresh-seed check
   (`docs/writeup/G3_DRAFT.md:371`); its result is in P-163 (`docs/DECISION_LOG.md:242`) and should replace the
@@ -245,7 +257,8 @@ The no-magnet, gap and timestep results of section 4.1; the cube's settings were
 
 ### 6.3 G3: RL did not beat the classical controller
 Section 4.3. Two single-seed pilots made B0 worse (7/33) or did not match it (22/33), fixing no B0 failure
-(`docs/writeup/G3_DRAFT.md:376-377`); a negative result for this residual on this task, not for RL on the cube in
+(`docs/writeup/G3_DRAFT.md:376-377`; both counts and the 0 fixed re-counted from the records by `tools/verify_g3.py`,
+section 4.3); a negative result for this residual on this task, not for RL on the cube in
 general (`INFERENCE`, `:379-380`).
 
 ### 6.4 G4 pilots
@@ -276,7 +289,7 @@ general (`INFERENCE`, `:379-380`).
 | G3 SAC training | 0.829 transitions/s (pilot 2), about 12.9 h for 50k steps | `docs/writeup/G3_DRAFT.md:236`, `:400` |
 | G4 six-move tour | RTF 0.082-0.085 quiet, 0.055-0.058 busy | `docs/G7_PLAN_DRAFT.md:102` |
 | Full solve (G6), estimate | about 1,930 simulated s, 6.4 h quiet / 9.4 h busy, 1.0-1.5 GB | `docs/G7_PLAN_DRAFT.md:103` (estimate, not a measurement on a solve) |
-| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB | `docs/REPRODUCE.md:93`, `:111` |
+| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB; verify_g3 (G3 closure numbers) 7.0-12.3 s, 19 MB | `docs/REPRODUCE.md:97`, `:115`, `:147` |
 
 - `INFERENCE` (G1 report): the magnet force law costs about 40 % while turning (`docs/writeup/G1_G2_DRAFT.md:266`).
 - Scaling disagreement of about 3× between records (D48 D-1) is unresolved (`docs/G7_PLAN_DRAFT.md:88`, `:153`).
@@ -287,13 +300,14 @@ general (`INFERENCE`, `:379-380`).
 ## 8. Reproduction
 
 - Environment: MuJoCo 4.0.1, Python 3.12.3, NumPy 2.5.4, SciPy 1.18.1, WSL Ubuntu 24.04 (`docs/writeup/G1_G2_DRAFT.md:460-464`);
-  reader's guide and lock: `docs/REPRODUCE.md` §0-§1 (`docs/REPRODUCE.md:20-246`).
+  reader's guide and lock: `docs/REPRODUCE.md` §0-§1 (`docs/REPRODUCE.md:22-313`).
 - Verdict re-checks from committed records without simulation: `tools/verify_g1.py`, `tools/verify_g2.py --no-artifacts`
-  (`docs/REPRODUCE.md:71-127`).
+  (`docs/REPRODUCE.md:75-131`); G3 closure numbers: `tools/verify_g3.py` (`docs/REPRODUCE.md:132-176`, §4.3 at
+  `:451-508`); the slim archive keeps every verify_g3 input (`docs/REPRODUCE.md:216-230`).
 - Generated inputs not in git (robot MJCF from BSD-3 sources, magnet tables) and how the runners treat committed
   results: `docs/writeup/G1_G2_DRAFT.md:466-494`.
 - Scored commands, G1 frozen at `2708ba4` and G2 at `5aab69d`: `docs/writeup/G1_G2_DRAFT.md:496-500`.
-- Gaps that block a clean-machine reproduction: `docs/REPRODUCE.md:515` onward; clean-environment test is open
+- Gaps that block a clean-machine reproduction: `docs/REPRODUCE.md:642` onward; clean-environment test is open
   (decision G7-5, `docs/G7_PLAN_DRAFT.md:151`).
 - **PLACEHOLDER:** `tools/verify_g4.py` etc., one per scored gate (decision G7-4, `docs/G7_PLAN_DRAFT.md:150`).
 
@@ -394,7 +408,7 @@ Before publication, still to do:
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | G6 pre-registration, scored solves, report |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
-| 8 (verifiers), 9 | decisions G7-4, G7-5, the release decisions D1-D9 (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
+| 8 (verifiers), 9 | `tools/verify_g4.py` onward (G3's closure numbers already have `tools/verify_g3.py`); decisions G7-4, G7-5, the release decisions D1-D9 (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
 | 10.2 (G4-G6 rows) | G4-G6 results and a re-run of the novelty-search queries |
 
 Not done here: no fact-check of this draft; no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`,
