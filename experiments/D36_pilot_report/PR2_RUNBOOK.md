@@ -95,7 +95,10 @@ EOF
 - Section a holds `verdict.verdict()` in smoke mode, read-only (`run_and_keep` is not called, so no `verdict_runs/`
   appears in the pilot folder). Smoke mode is "never a G4 verdict"; the pilot records "are re-judged at the freeze
   commit" (P-187 N-R3-6 a). The kept `verdict.py --mode smoke` run (which writes `pilot_r2/run/verdict_runs/`) belongs
-  to the freeze step (candidate §10 item 7b "Open"), not here.
+  to the freeze step (candidate §10 item 7b "Open"), not here, and there it runs only **after** `tools/freeze_tests.sh`
+  (freeze rehearsal 2026-12-19, finding F2: `test_pr2_report.py::test_live_pr2_partial_read_only`, a freeze REST
+  test, asserts that `verdict_runs/` does not exist; `docs/G4_POST_PILOT_RUNBOOK.md` step 13 item 3;
+  `tools/post_pr2.sh` refuses its freeze step if the folder exists).
 - Read from the report, in this order, and copy into the results note: run state; smoke verdict status; tours passed
   (section a per trial `pass_`); section h `counting.all` and `counting.core` (P-199 (1)); stop reasons; D8 gate
   (`a_verdict_criteria.d8_judged_summary.gate`); RCA-required carries (`e_carry_slip.summary.n_rca_required`); rank-8
@@ -109,9 +112,12 @@ EOF
 ```bash
 cd /mnt/c/dev/Rubiknetic
 $P -B experiments/E9_scored_g4/fill_rev3_pilot.py experiments/D36_pilot_report/results/pr2_pilot_final.json \
-    --out experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_filled.md \
-    --list-json experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_filled.json
+    --out experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_pilot_final_filled.md \
+    --list-json experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr2_pilot_final_filled.json
 ```
+
+(Names `PREREG_REV3_CANDIDATE_<report name>_filled.*`, as `tools/post_pr2.sh` derive writes them; changed 2026-12-19
+from `..._pr2_filled.*`, freeze rehearsal W8.)
 
 - It refuses unless the run state is `COMPLETE` (`--draft` makes a stamped partial fill), and refuses outputs inside
   `pilot_d10/` or `pilot_r2/` and existing files.
@@ -139,9 +145,14 @@ git add experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json experiments/
         experiments/E9_scored_g4/pilot_r2/logs/start1.log experiments/E9_scored_g4/pilot_r2/logs/start2.log \
         experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE experiments/E9_scored_g4/pilot_r2/logs/HEAD_at_launch.txt \
         experiments/D36_pilot_report/results/pr2_pilot_final.json experiments/D36_pilot_report/results/pr2_pilot_final.md \
-        experiments/D36_pilot_report/results/pr2_pilot_final_d31_ledger.json
-git status --short    # check: nothing else staged; the .npz files are about 10-25 MB each (D10: 28 files, ~100 MB)
+        experiments/D36_pilot_report/results/pr2_pilot_final_d31_ledger.json \
+        experiments/D36_pilot_report/results/pr2_pilot_final_p200_check.json \
+        experiments/D36_pilot_report/results/pr2_pilot_final_mem_threshold.json
+git diff --cached --name-only   # check: nothing else staged (index vs HEAD: fast, unlike a whole-tree status on
+                                # /mnt/c); the .npz files are about 10-25 MB each (D10: 28 files, ~100 MB)
 # _interrupted/ exists only if start 2 moved an orphan (expected after the deliberate stop); drop it from the list if absent
+# the _p200_check.json (P-200 (1) reading, template A4) and _mem_threshold.json (P-200 (2), A5) files are written by
+# tools/post_pr2.sh (branch g4-postpilot-prep); drop them from the list if those steps were done by hand
 ```
 
 The filled candidate (step 5) and any results note go in a separate commit. The DECISION_LOG row that records the
