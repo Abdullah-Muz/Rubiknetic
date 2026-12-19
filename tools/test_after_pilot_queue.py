@@ -1,0 +1,317 @@
+"""Tests of tools/after_pilot_queue.sh in test mode (AFTER_PILOT_QUEUE_TEST=1): fake jobs (a shell script, no MuJoCo),
+fake ps, fake free, fake /proc, a synthetic pilot folder and replay checkout in tmp_path. Nothing outside tmp_path is
+written; no real job runs. Run (WSL, repo root):
+
+  python -B -m pytest -p no:cacheprovider -o addopts="" -q tools/test_after_pilot_queue.py
+"""
+from __future__ import annotations
+
+import sys
+
+sys.dont_write_bytecode = True
+
+import fcntl  # noqa: E402
+import os  # noqa: E402
+import signal  # noqa: E402
+import subprocess  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+QUEUE = Path(__file__).resolve().parent / "after_pilot_queue.sh"
+JOBS = ["replay_Q2", "replay_Q1", "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
+FREE_OK = ("               total        used        free      shared  buff/cache   available\n"
+           "Mem:              14           4           4           0           5           9\n"
+           "Swap:              4           0           4\n")
+
+
+@pytest.fixture
+def q(tmp_path):
+    t = tmp_path
+    (t / "pilot_r2" / "logs").mkdir(parents=True)
+    (t / "pilot_r2" / "logs" / "PILOT_DONE").write_text("")
+    (t / "pilot_r2" / "run").mkdir()
+    code = t / "code"
+    (code / "experiments" / "D41_rca_replay").mkdir(parents=True)
+    (code / "experiments" / "D41_rca_replay" / "replay.py").write_text("# stand-in\n")
+    (code / ".git").mkdir()
+    (code / ".git" / "HEAD").write_text(COMMIT + "\n")
+    gif = t / "gif"
+    (gif / "experiments" / "D50_tour_gif").mkdir(parents=True)
+    (gif / "experiments" / "D50_tour_gif" / "make_tour_gif.py").write_text("# stand-in\n")
+    (t / "proc" / "123").mkdir(parents=True)
+    (t / "proc" / "123" / "maps").write_text("7f00 r-xp /usr/lib/x86_64-linux-gnu/libc.so.6\n")
+    (t / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n200 1 -bash\n")
+    (t / "free.txt").write_text(FREE_OK)
+    runner = t / "fakejob"
+    runner.write_text(
+        '#!/bin/bash\necho "$1" >> "$FAKE_CALLS"\necho "fake output of $1"\n'
+        '[ "$1" = "$FAKE_PS_AFTER" ] && echo "999 1 python -B experiments/E9_scored_g4/run.py smoke" >> "$FAKE_PS"\n'
+        '[ "$1" = "$FAKE_WRITE" ] && touch "$FAKE_PR2/run/stray_file"\n'
+        'if [ "$1" = "$FAKE_SLEEP" ]; then echo $$ > "$FAKE_PIDFILE"; sleep 30; fi\n'
+        '[ "$1" = "$FAKE_FAIL" ] && exit 4\nexit 0\n')
+    runner.chmod(0o755)
+    env = dict(os.environ, AFTER_PILOT_QUEUE_TEST="1", AQ_LOGDIR=str(t / "out" / "queue"),
+               AQ_PILOT_DONE=str(t / "pilot_r2" / "logs" / "PILOT_DONE"), AQ_PR2DIR=str(t / "pilot_r2"),
+               AQ_CODE=str(code), AQ_GIF=str(gif), AQ_GIF_OUT=str(t / "gifout"), AQ_REPLAY_OUT=str(t / "out"),
+               AQ_JOB_RUNNER=str(runner), AQ_PS=f"cat {t / 'ps.txt'}", AQ_FREE=f"cat {t / 'free.txt'}",
+               AQ_PROC=str(t / "proc"), AQ_STAMP_SLEEP="0", AQ_POLL_S="1",
+               FAKE_CALLS=str(t / "calls.txt"), FAKE_PS=str(t / "ps.txt"), FAKE_PR2=str(t / "pilot_r2"),
+               FAKE_PIDFILE=str(t / "fake.pid"), FAKE_FAIL="", FAKE_WRITE="", FAKE_SLEEP="", FAKE_PS_AFTER="")
+    return {"t": t, "env": env, "log": t / "out" / "queue", "code": code, "gif": gif}
+
+
+def run(q, *args, **extra):
+    return subprocess.run(["bash", str(QUEUE), *args], env=dict(q["env"], **extra), capture_output=True, text=True,
+                          timeout=120)
+
+
+def calls(q):
+    p = q["t"] / "calls.txt"
+    return p.read_text().split() if p.exists() else []
+
+
+def qlog(q):
+    return (q["log"] / "queue.log").read_text()
+
+
+def assert_refused(r, text, q, expect_calls=()):
+    assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
+    assert text in r.stderr, r.stderr
+    assert calls(q) == list(expect_calls)
+
+
+# ---- full run, log contents, resume ---------------------------------------------------------------------------------
+def test_full_run_in_order_with_log(q):
+    r = run(q)
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == JOBS
+    L = qlog(q)
+    for j in JOBS:
+        assert (q["log"] / f"{j}.ok").read_text().startswith(f"job={j} exit=0 start=")
+        assert f"START {j} cmd: {q['t'] / 'fakejob'} {j}" in L
+        end = [ln for ln in L.splitlines() if f"END {j} exit=0" in ln]
+        assert len(end) == 1 and "start=" in end[0] and "end=" in end[0] and "wall_s=" in end[0]
+        assert end[0].split("peak_rss_kb=")[1].split()[0].isdigit()
+        assert (q["log"] / f"{j}.log").read_text() == f"fake output of {j}\n"
+        assert "Maximum resident set size" in (q["log"] / f"{j}.time").read_text()
+    assert "QUEUE done" in L
+    assert not any(p.name == "stray_file" for p in q["t"].joinpath("pilot_r2").rglob("*"))
+
+
+def test_rerun_after_success_skips_everything(q):
+    assert run(q).returncode == 0
+    (q["t"] / "calls.txt").unlink()
+    r = run(q)
+    assert r.returncode == 0 and calls(q) == [] and qlog(q).count("SKIP") == 6
+
+
+def test_stops_on_first_failure_and_resumes(q):
+    r = run(q, FAKE_FAIL="replay_Q2c")
+    assert r.returncode == 1
+    assert calls(q) == ["replay_Q2", "replay_Q1", "replay_Q2c"]
+    assert "exit=4" in (q["log"] / "replay_Q2c.failed").read_text()
+    assert not (q["log"] / "replay_Q2c.ok").exists() and not (q["log"] / "replay_Q1c.ok").exists()
+    assert "QUEUE stopped at the first failure: replay_Q2c" in qlog(q)
+    # a recorded failure is not retried silently
+    (q["t"] / "calls.txt").unlink()
+    assert_refused(run(q), "replay_Q2c failed before", q)
+    # --retry-failed: done jobs skipped, the failed one and the rest run; the old log kept
+    r = run(q, "--retry-failed")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+    assert list(q["log"].glob("replay_Q2c.log.prev-*")) and list(q["log"].glob("replay_Q2c.failed.prev-*"))
+    assert all((q["log"] / f"{j}.ok").exists() for j in JOBS)
+
+
+def test_write_under_pilot_r2_is_a_failure(q):
+    r = run(q, FAKE_WRITE="replay_Q1")
+    assert r.returncode == 1
+    assert calls(q) == ["replay_Q2", "replay_Q1"]
+    assert "stray_file" in (q["log"] / "replay_Q1.failed").read_text()
+
+
+# ---- refusals before the first job -----------------------------------------------------------------------------------
+def test_refused_without_pilot_done(q):
+    (q["t"] / "pilot_r2" / "logs" / "PILOT_DONE").unlink()
+    assert_refused(run(q), "PILOT_DONE absent", q)
+    assert "REFUSED" in qlog(q)
+
+
+@pytest.mark.parametrize("line", ["77 1 /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/run.py smoke",
+                                  "78 1 bash experiments/E9_scored_g4/pilot_r2/run_pilot.sh",
+                                  "79 1 python -B experiments/D28_g4_planner/seq_tour.py 28146"])
+def test_refused_while_pr2_process_alive(q, line):
+    (q["t"] / "ps.txt").write_text(f"PID PPID COMMAND\n1 0 /sbin/init\n{line}\n")
+    assert_refused(run(q), "PR2 run.py / run_pilot.sh / seq_tour process is alive", q)
+
+
+@pytest.mark.parametrize("line", ["80 1 python -B -u /x/experiments/D51_pr2_rca/replay_pr2.py --preset Q2",
+                                  "81 1 python -B experiments/D41_rca_replay/replay.py --preset R1",
+                                  "82 1 python -B experiments/D50_tour_gif/make_tour_gif.py record",
+                                  "83 1 python -c import mujoco"])
+def test_refused_while_other_mujoco_job_named(q, line):
+    (q["t"] / "ps.txt").write_text(f"PID PPID COMMAND\n1 0 /sbin/init\n{line}\n")
+    assert_refused(run(q), "another MuJoCo job of this project is running", q)
+
+
+def test_refused_while_libmujoco_mapped(q):
+    (q["t"] / "proc" / "4242").mkdir()
+    (q["t"] / "proc" / "4242" / "maps").write_text("7f00 r-xp /home/fwdev/.venvs/x/mujoco/libmujoco.so.3.2.7\n")
+    assert_refused(run(q), "libmujoco loaded: 4242", q)
+
+
+def test_similar_names_not_matched(q):
+    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n90 1 python rerun.py\n91 1 vim run.pyx\n")
+    assert run(q).returncode == 0
+
+
+@pytest.mark.parametrize("avail,text", [("4", "only 4 GB available"), ("x", "cannot read 'available'")])
+def test_refused_low_or_unreadable_memory(q, avail, text):
+    (q["t"] / "free.txt").write_text(FREE_OK.replace("           9\n", f"           {avail}\n"))
+    assert_refused(run(q), text, q)
+
+
+def test_five_gb_is_enough(q):
+    (q["t"] / "free.txt").write_text(FREE_OK.replace("           9\n", "           5\n"))
+    assert run(q).returncode == 0
+
+
+def test_refused_replay_checkout_missing(q):
+    (q["code"] / "experiments" / "D41_rca_replay" / "replay.py").unlink()
+    assert_refused(run(q), "replay checkout", q)
+
+
+def test_refused_replay_checkout_wrong_commit(q):
+    (q["code"] / ".git" / "HEAD").write_text("e3fa63b0000000000000000000000000000000000\n")
+    assert_refused(run(q), f"expected detached {COMMIT}", q)
+
+
+def test_refused_replay_checkout_not_detached(q):
+    (q["code"] / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    assert_refused(run(q), "HEAD is 'ref: refs/heads/main'", q)
+
+
+def test_worktree_gitdir_file_accepted(q):
+    gd = q["t"] / "maingit" / "worktrees" / "code"
+    gd.mkdir(parents=True)
+    (gd / "HEAD").write_text(COMMIT + "\n")
+    (q["code"] / ".git" / "HEAD").unlink()
+    (q["code"] / ".git").rmdir()
+    (q["code"] / ".git").write_text(f"gitdir: {gd}\n")
+    assert run(q).returncode == 0
+
+
+def test_windows_gitdir_is_mapped_to_mnt(q):
+    (q["code"] / ".git" / "HEAD").unlink()
+    (q["code"] / ".git").rmdir()
+    (q["code"] / ".git").write_text("gitdir: Z:/nonexistent/.git/worktrees/code\r\n")
+    assert_refused(run(q), "unreadable /mnt/z/nonexistent/.git/worktrees/code/HEAD", q)
+
+
+def test_output_under_pilot_r2_refused(q):
+    for var in ("AQ_LOGDIR", "AQ_REPLAY_OUT", "AQ_GIF_OUT"):
+        r = run(q, **{var: str(q["t"] / "pilot_r2" / "run" / "x")})
+        assert r.returncode == 2 and "is under" in r.stderr and calls(q) == []
+    assert not (q["t"] / "pilot_r2" / "run" / "x").exists()
+
+
+def test_refused_when_another_queue_holds_lock(q):
+    q["log"].mkdir(parents=True)
+    with open(q["log"] / ".lock", "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert_refused(run(q), "holds", q)
+
+
+def test_test_mode_guards(q):
+    r = run(q, AQ_PROC="")
+    assert r.returncode == 2 and "AQ_PROC is required" in r.stderr
+    r = run(q, AQ_LOGDIR="/mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/out/queue")
+    assert r.returncode == 2 and "test mode with AQ_LOGDIR" in r.stderr
+    assert calls(q) == []
+
+
+# ---- refusals between jobs (checks run before every job) -------------------------------------------------------------
+def test_process_appearing_mid_queue_stops_before_next_job_then_resume(q):
+    r = run(q, FAKE_PS_AFTER="replay_Q1")
+    assert r.returncode == 2 and "process is alive" in r.stderr
+    assert calls(q) == ["replay_Q2", "replay_Q1"]
+    assert (q["log"] / "replay_Q1.ok").exists() and not (q["log"] / "replay_Q2c.failed").exists()
+    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
+    (q["t"] / "calls.txt").unlink()
+    r = run(q)
+    assert r.returncode == 0 and calls(q) == JOBS[2:]
+
+
+def test_gif_inputs_checked_at_their_turn(q):
+    (q["gif"] / "experiments" / "D50_tour_gif" / "make_tour_gif.py").unlink()
+    r = run(q)
+    assert r.returncode == 2 and "make_tour_gif.py missing" in r.stderr
+    assert calls(q) == JOBS[:4]
+
+
+def test_gif_frames_needs_recorded_gif_record(q):
+    r = run(q, FAKE_FAIL="gif_record")
+    assert r.returncode == 1 and calls(q) == JOBS[:5] and not (q["log"] / "gif_frames.log").exists()
+
+
+# ---- waiting, interruption, list, dry run ---------------------------------------------------------------------------
+def test_wait_min_waits_for_pilot_done(q):
+    done = q["t"] / "pilot_r2" / "logs" / "PILOT_DONE"
+    done.unlink()
+    threading.Timer(2.5, lambda: done.write_text("")).start()
+    r = run(q, "--wait-min", "1")
+    assert r.returncode == 0, r.stderr
+    assert "WAIT replay_Q2: PILOT_DONE absent" in qlog(q) and calls(q) == JOBS
+
+
+def test_bad_wait_min_refused(q):
+    assert run(q, "--wait-min", "x").returncode == 2
+
+
+def test_sigterm_stops_job_tree_and_records_no_success(q):
+    p = subprocess.Popen(["bash", str(QUEUE)], env=dict(q["env"], FAKE_SLEEP="replay_Q1"),
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    pidfile = q["t"] / "fake.pid"
+    for _ in range(200):
+        if pidfile.exists() and pidfile.read_text().strip():
+            break
+        time.sleep(0.05)
+    fake_pid = int(pidfile.read_text())
+    p.send_signal(signal.SIGTERM)
+    p.wait(timeout=20)
+    assert p.returncode == 3
+    assert (q["log"] / "replay_Q2.ok").exists() and not (q["log"] / "replay_Q1.ok").exists()
+    assert not (q["log"] / "replay_Q1.failed").exists()
+    assert "INTERRUPTED replay_Q1" in qlog(q)
+    time.sleep(0.3)
+    with pytest.raises(ProcessLookupError):
+        os.kill(fake_pid, 0)
+    (q["t"] / "calls.txt").unlink()
+    r = run(q)
+    assert r.returncode == 0 and calls(q) == JOBS[1:]
+
+
+def test_list_and_dry_run_run_nothing(q):
+    r = run(q, "--list")
+    assert r.returncode == 0 and calls(q) == [] and all(j in r.stdout for j in JOBS) and "pending" in r.stdout
+    r = run(q, "--dry-run")
+    assert r.returncode == 0 and calls(q) == [] and "machine ready" in r.stdout
+    (q["t"] / "pilot_r2" / "logs" / "PILOT_DONE").unlink()
+    r = run(q, "--dry-run")
+    assert "NOT READY: PILOT_DONE absent" in r.stdout and calls(q) == []
+
+
+def test_real_mode_list_prints_real_commands():
+    """--list in real mode only prints (no check, no job); it shows the fixed paths and the order."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
+    r = subprocess.run(["bash", str(QUEUE), "--list"], env=env, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0
+    lines = r.stdout.splitlines()
+    assert [ln.split()[0] for ln in lines] == JOBS
+    assert "--code /mnt/c/dev/Rubiknetic_wt_pr2_code --preset Q2 " in lines[0]
+    assert "make_tour_gif.py record --out" in lines[4] and "MUJOCO_GL=egl" in lines[5]
+    assert "pilot_r2" not in r.stdout
