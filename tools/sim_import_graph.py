@@ -98,6 +98,12 @@ COMPILER_PATHS = (
     "experiments/D26_handoff_pilot/tour_plan.py", "experiments/D26_handoff_pilot/transit.py",
     "experiments/D26_handoff_pilot/turn_plan.py", "experiments/E9_scored_g4/plan_provenance.py",
 )
+# Compiler-role paths that become frozen only when freeze-edit proposal Appendix C is applied (R-30 A: the independent
+# plan gate on compiled plans and the module it imports; rehearsal finding F1). Until then they are not in FROZEN_PATHS,
+# so they are kept apart from COMPILER_PATHS (whose entries must all be frozen); classified as compiler once frozen.
+PENDING_COMPILER_PATHS = (
+    "experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
+)
 SCORING_PATHS = (
     "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
     "experiments/E9_scored_g4/verdict.py", "experiments/E9_scored_g4/selfcheck.py",
@@ -349,7 +355,7 @@ def classify_frozen(frozen, controller_closure, worker_closure) -> dict[str, str
             out[p] = CLASS_CONTROLLER
         elif any(under(f, [p]) for f in worker_closure):
             out[p] = CLASS_RUNNER
-        elif p in COMPILER_PATHS:
+        elif p in COMPILER_PATHS or p in PENDING_COMPILER_PATHS:
             out[p] = CLASS_COMPILER
         elif p in SCORING_PATHS:
             out[p] = CLASS_SCORING

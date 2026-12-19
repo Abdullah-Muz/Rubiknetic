@@ -73,6 +73,34 @@ def test_audit_on_the_repository():
     assert r["proposed_controller_list"] == [p for p in S.frozen_paths(REPO) if cls[p] == S.CLASS_CONTROLLER]
 
 
+# Freeze-edit proposal Appendix C (docs/G4_FREEZE_EDITS_PROPOSAL.md on g4-postpilot-prep, R-30 A) adds these to the
+# G4 FROZEN_PATHS; rehearsal finding F1 (docs/G4_FREEZE_REHEARSAL_2026-12-19.md): they were unclassified.
+APPENDIX_C_FROZEN = ("experiments/E9_scored_g4/pilot_r2/check_plans.py",
+                     "experiments/E9_scored_g4/pilot_r2/make_trials.py",
+                     "tests/test_g4_check_plans.py")
+
+
+def test_audit_with_appendix_c_frozen_paths(monkeypatch):
+    """The audit on the repository with Appendix C's three frozen paths added to a fake FROZEN list: every path is
+    classified, the two plan-gate files as compiler paths (the gate runs on compiled plans, as plan_provenance.py),
+    and the controller list is unchanged (neither file is reachable from the worker)."""
+    real = S.frozen_paths(REPO)
+    fake = real + [p for p in APPENDIX_C_FROZEN if p not in real]
+    monkeypatch.setattr(S, "frozen_paths", lambda repo: list(fake))
+    r = S.audit(REPO)
+    cls = r["frozen_classes"]
+    assert set(cls) == set(fake)
+    assert "unclassified" not in cls.values(), [p for p, c in cls.items() if c == "unclassified"]
+    assert cls["experiments/E9_scored_g4/pilot_r2/check_plans.py"] == S.CLASS_COMPILER
+    assert cls["experiments/E9_scored_g4/pilot_r2/make_trials.py"] == S.CLASS_COMPILER
+    assert cls["tests/test_g4_check_plans.py"] == S.CLASS_TESTS_DOCS
+    assert set(r["proposed_controller_list"]) == set(S.controller_paths(REPO))
+    assert set(S.PENDING_COMPILER_PATHS) <= set(APPENDIX_C_FROZEN)       # the pending list is Appendix C's, no more
+    for p in S.PENDING_COMPILER_PATHS:                                  # pending paths exist and are not reachable
+        assert (REPO / p).is_file(), p
+        assert p not in r["worker_closure"], p
+
+
 def test_worker_side_scoping():
     src = ("from pathlib import Path\nHERE = Path(__file__).resolve().parent\nA = HERE / 'a.py'\nB = HERE / 'b.py'\n"
            "C = B\ndef used():\n    return C\ndef unused():\n    return A\ndef run_job():\n    return used()\n")
