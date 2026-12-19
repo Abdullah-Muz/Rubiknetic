@@ -1,0 +1,55 @@
+S_dev tuned_step2  sat_off           id  9/10 unk  1 cw 0 fw  0 cov 0.846 satpair 0
+S_dev tuned_step2  current           id  7/10 unk  3 cw 0 fw  0 cov 0.830 satpair 18
+S_dev tuned_step2  tol0.5            id  8/10 unk  2 cw 0 fw  0 cov 0.841 satpair 12
+S_dev tuned_step2  pair_domain       id  9/10 unk  1 cw 0 fw  0 cov 0.830 satpair 18
+S_dev tuned_step2  pair_domain_hue   id  9/10 unk  1 cw 0 fw  0 cov 0.830 satpair 18
+S_dev tuned_step2  pair_domain_tol2  id  9/10 unk  1 cw 0 fw  0 cov 0.828 satpair 19
+S_dev step5_A      sat_off           id  6/10 unk  4 cw 0 fw  1 cov 0.793 satpair 0
+       A9_light_shade UNKNOWN colour_count_exceeded [(24, 'D', 'L', 14.3)]
+S_dev step5_A      current           id  7/10 unk  3 cw 0 fw  0 cov 0.778 satpair 9
+S_dev step5_A      tol0.5            id  7/10 unk  3 cw 0 fw  0 cov 0.778 satpair 9
+S_dev step5_A      pair_domain       id  7/10 unk  3 cw 0 fw  0 cov 0.778 satpair 9
+S_dev step5_A      pair_domain_hue   id  7/10 unk  3 cw 0 fw  0 cov 0.778 satpair 9
+S_dev step5_A      pair_domain_tol2  id  7/10 unk  3 cw 0 fw  0 cov 0.774 satpair 11
+S_dev step5_C      sat_off           id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 0
+S_dev step5_C      current           id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 10
+S_dev step5_C      tol0.5            id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 10
+S_dev step5_C      pair_domain       id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 10
+S_dev step5_C      pair_domain_hue   id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 10
+S_dev step5_C      pair_domain_tol2  id  0/2 unk  2 cw 0 fw  0 cov 0.630 satpair 10
+S choice {
+ "rule": "0 cw and 0 wrong facelets on dev; max identified (tuned + step5 A); tie -> TIE_ORDER",
+ "rows": {
+  "sat_off": {
+   "confident_wrong": 0,
+   "facelets_wrong": 1,
+   "identified_tuned_plus_step5A": 15
+  },
+  "current": {
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "identified_tuned_plus_step5A": 14
+  },
+  "tol0.5": {
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "identified_tuned_plus_step5A": 15
+  },
+  "pair_domain": {
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "identified_tuned_plus_step5A": 16
+  },
+  "pair_domain_hue": {
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "identified_tuned_plus_step5A": 16
+  },
+  "pair_domain_tol2": {
+   "confident_wrong": 0,
+   "facelets_wrong": 0,
+   "identified_tuned_plus_step5A": 16
+  }
+ },
+ "chosen": "pair_domain_hue"
+}

@@ -165,12 +165,14 @@ def _cubie_candidates():
 _CANDIDATES = None
 
 
-def legal_completions(facelets, limit: int = 2) -> list[str]:
+def legal_completions(facelets, limit: int = 2, domains: dict | None = None) -> list[str]:
     """Legal 54-letter states agreeing with every known facelet ("?" = unknown), at most ``limit`` of them.
 
     Candidates are enumerated at cubie level (each slot position takes a not-yet-used cubie of its kind in a proper
     orientation consistent with its known stickers; backtracking), and every candidate is judged by ``validate``
-    (cube_logic's checks). Centres must be known or are set to their own face. Exact: no candidate is skipped."""
+    (cube_logic's checks). Centres must be known or are set to their own face. Exact: no candidate is skipped.
+    ``domains`` (D47 step 7): optional {facelet index: allowed letters} restricting some unknown facelets to a subset
+    of colours (e.g. a clipped sample that can only be orange or yellow); other unknowns may take any colour."""
     global _CANDIDATES
     if _CANDIDATES is None:
         _CANDIDATES = _cubie_candidates()
@@ -182,7 +184,9 @@ def legal_completions(facelets, limit: int = 2) -> list[str]:
             return []
     options = []
     for p, cands in _CANDIDATES.items():
-        ok = [c for c in cands if all(f[i] in (UNKNOWN, L) for i, L in zip(c[1], c[2]))]
+        ok = [c for c in cands if all(f[i] == L or (f[i] == UNKNOWN and (not domains or i not in domains
+                                                                      or L in domains[i]))
+                                      for i, L in zip(c[1], c[2]))]
         if not ok:
             return []
         options.append(ok)

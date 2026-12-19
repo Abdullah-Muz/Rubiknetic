@@ -248,3 +248,104 @@ def layer_alignment(images, cams, design: CubeDesign, R, t, faces=("U", "R", "F"
 def _rot_about(n: np.ndarray, a: float) -> np.ndarray:
     K = np.array([[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]])
     return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
+
+
+# ---- relative layer offset (D47 step 7, 2026-12-19): finer misalignment test for small offsets (~5 deg) ------------
+LAYER_AXES = {"U": "D", "R": "L", "F": "B"}
+
+
+def _layer_profile(images, cams, design: CubeDesign, R, t, sel: np.ndarray, n: np.ndarray, angles: np.ndarray,
+                   cos_min: float) -> tuple[np.ndarray, int]:
+    """Mean sticker-minus-ring brightness score of the stickers ``sel`` rotated by each angle about the cube-frame
+    axis ``n`` (through the cube centre), over all cameras; and the smallest number of in-view stickers over angles."""
+    from .estimator import _grid_points
+    cen0, nor0, a10, a20 = design.facelet_frames()
+    sc = np.zeros(len(angles))
+    cnt = np.zeros(len(angles), int)
+    for ai, a in enumerate(angles):
+        Rl = _rot_about(n, np.radians(a))
+        c, nn, e1, e2 = (x[sel] @ Rl.T for x in (cen0, nor0, a10, a20))
+        c, nn, e1, e2 = c @ R.T + t, nn @ R.T, e1 @ R.T, e2 @ R.T
+        P = _grid_points(design, c, e1, e2)
+        for img, cam in zip(images, cams):
+            v = cam.pos[None] - c
+            front = (nn * v).sum(1) / np.linalg.norm(v, axis=1) >= cos_min
+            if not front.any():
+                continue
+            uv, z = cam.project(P[front])
+            H, W = img.shape[:2]
+            ok = np.all((z > 0) & (uv[..., 0] >= 0) & (uv[..., 0] < W - 1) & (uv[..., 1] >= 0) & (uv[..., 1] < H - 1),
+                        1)
+            if not ok.any():
+                continue
+            uu = uv[ok].astype(int)
+            M = img[uu[..., 1], uu[..., 0]].max(-1) / 255.0
+            sc[ai] += float((M[:, :9].mean(1) - M[:, 9:].mean(1)).sum())
+            cnt[ai] += int(ok.sum())
+    return sc / np.maximum(cnt, 1), int(cnt.min())
+
+
+def _plateau_angle(s: np.ndarray, angles: np.ndarray, plateau: float) -> float:
+    best, med = float(s.max()), float(np.median(s))
+    pl = s >= best - plateau * (best - med)
+    w = s[pl] - (best - plateau * (best - med)) + 1e-9
+    return float(angles[pl] @ w / w.sum())
+
+
+def layer_offsets(images, cams, design: CubeDesign, R, t, max_deg: float = 12.0, step_deg: float = 0.5,
+                  cos_min: float = 0.2, min_stickers: int = 4, plateau: float = 0.15, min_rel_deg: float = 3.0,
+                  min_rel_gain: float = 0.01, robot_mask=None) -> dict:
+    """Relative layer-angle test for small misalignments (G5 design §4.4, CF3; D47 step 7).
+
+    For each of the three cube axes, the three layers (outer +n, middle, outer -n) are aligned separately: each
+    layer's stickers are rotated about the axis by angles in [-max_deg, max_deg] (``step_deg`` steps) and scored with
+    the sticker-minus-border brightness terms of ``estimator.shift_scores``; the angle estimate is the plateau
+    centroid. A whole-cube rotation error (grip pose error) turns all three layers of an axis together, so each OUTER
+    layer is judged by its offsets RELATIVE to the two other layers on its axis:
+
+        rel_mid = angle(layer) - angle(middle layer),   rel_opp = angle(layer) - angle(opposite outer layer)
+
+    A layer is flagged only when EVERY measurable reference agrees: |rel| >= min_rel_deg with the same sign for each,
+    and its own score at its estimate exceeds its score at each reference angle by >= min_rel_gain (the image
+    actually prefers the offset). A one-layer misalignment moves one outer layer against both others; a wrong
+    reference (a poorly measured middle layer, D47 dev: two outer layers both -2.7 deg against the middle with two
+    cameras dropped) moves both outer layers together and is not flagged; a misaligned layer does not make its
+    opposite layer look offset against the middle. (Development history: a median of both references leaked half of a
+    5 deg offset into the opposite layer in synthetic tests; the middle alone gave the dev case above.) ``rel_deg`` in
+    the output is rel_mid when the middle is measurable, else rel_opp. Layers or references with fewer than
+    ``min_stickers`` in-view stickers are reported as unmeasured (never flagged; the caller should treat an unmeasured
+    turned layer as "cannot confirm alignment"). Cameras should carry their image-shift alignment
+    (``estimator.align_cameras``). ``robot_mask``: optional (54,) bool, stickers to leave out (e.g. robot-occluded).
+
+    Returns {"layers": {face: {"angle_deg", "ref_deg", "rel_deg", "gain", "n"}}, "misaligned": [faces],
+    "unmeasured": [faces]}."""
+    R = np.asarray(R, float)
+    t = np.asarray(t, float)
+    angles = np.arange(-max_deg, max_deg + 1e-9, step_deg)
+    keep = np.ones(54, bool) if robot_mask is None else ~np.asarray(robot_mask, bool)
+    out, flagged, unmeasured = {}, [], []
+    for f_pos, f_neg in LAYER_AXES.items():
+        n = np.array(FACE_NORMAL[f_pos], float)
+        d = np.array([int(np.dot(p, n)) for _, p in SLOTS])
+        prof = {}
+        for key, sel in (("+", (d == 1) & keep), ("0", (d == 0) & keep), ("-", (d == -1) & keep)):
+            s, nmin = _layer_profile(images, cams, design, R, t, sel, n, angles, cos_min)
+            prof[key] = (s, nmin, _plateau_angle(s, angles, plateau) if nmin >= min_stickers else None)
+        for key, face in (("+", f_pos), ("-", f_neg)):
+            s, nmin, ang = prof[key]
+            refs = [(k, prof[k][2]) for k in ("0", "-" if key == "+" else "+") if prof[k][2] is not None]
+            if ang is None or not refs:
+                out[face] = {"angle_deg": None if ang is None else round(ang, 2), "n": nmin,
+                             "note": "layer or reference not measurable"}
+                unmeasured.append(face)
+                continue
+            rels = [ang - float(r) for _, r in refs]
+            gains = [float(np.interp(ang, angles, s) - np.interp(float(r), angles, s)) for _, r in refs]
+            out[face] = {"angle_deg": round(ang, 2), "ref_deg": round(float(refs[0][1]), 2), "rel_deg": round(rels[0], 2),
+                         "rel_opp_deg": round(rels[-1], 2) if len(refs) == 2 or refs[0][0] != "0" else None,
+                         "gain": round(min(gains), 4), "n": nmin,
+                         "refs": ["middle" if k == "0" else "opposite" for k, _ in refs]}
+            if (all(abs(r) >= min_rel_deg for r in rels) and len({np.sign(r) for r in rels}) == 1
+                    and min(gains) >= min_rel_gain):
+                flagged.append(face)
+    return {"layers": out, "misaligned": flagged, "unmeasured": unmeasured}

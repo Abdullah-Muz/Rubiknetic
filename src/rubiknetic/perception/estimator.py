@@ -99,6 +99,16 @@ class EstimatorConfig:
     sat_profile: str = "band"       # "band" (as described) or "full": plausible gains = every model gain whose group
                                     # cost is within sat_gain_tol of the group's best over all model gains
     sat_pairs: tuple = (("L", "D"),)
+    # ---- D47 step 7 (2026-12-19): resolution of "saturated_pair" facelets by legality ----
+    # "none": a saturated_pair facelet is an ordinary unknown (any colour in the completion; counts toward
+    # max_unknown). "pair_domain": in the legality completion it may take only the two colours of its pair (the
+    # evidence against every other colour is unchanged by the saturation rule), and it counts toward its own cap
+    # ``sat_pair_max_unknown`` instead of ``max_unknown``; the state is KNOWN only if exactly one legal completion
+    # exists. "pair_domain_hue": as "pair_domain", and additionally every such facelet's completed colour must be the
+    # one its samples favour (the hue reading); otherwise the state is UNKNOWN (ambiguous): the hue reading is used
+    # only when legality rules the alternative out.
+    sat_resolve: str = "none"
+    sat_pair_max_unknown: int = 6
 
 
 @dataclass
@@ -579,6 +589,11 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
         return result(UNKNOWN_LABEL, None, "centre_mismatch (pose inconsistent)", problems=bad)
     full = [SLOTS[i][0] if i in CENTRE_INDICES else fac[i] for i in range(54)]
     unk = [i for i in range(54) if full[i] == UNKNOWN]
+    pair_dom: dict[int, set] = {}
+    if cfg.sat_resolve in ("pair_domain", "pair_domain_hue"):
+        pair_dom = {i: {model.names[int(best[i])], model.names[int(second[i])]} for i in unk
+                    if reason[i] == "saturated_pair"}
+    n_free = len(unk) - len(pair_dom)
     counts = Counter(f for f in full if f != UNKNOWN)
     over = {k: v for k, v in counts.items() if v > 9}
     if over:
@@ -588,8 +603,23 @@ def _estimate_at(images, cams, design: CubeDesign, R, t, model: C.ColourModel, c
         if val.legal:
             return result(KNOWN_LABEL, "".join(full), "all_facelets_read_legal")
         return result(UNKNOWN_LABEL, None, "illegal_reading", problems=val.problems)
-    if len(unk) > cfg.max_unknown:
-        return result(UNKNOWN_LABEL, None, f"too_many_unknown ({len(unk)})")
+    if n_free > cfg.max_unknown or len(pair_dom) > cfg.sat_pair_max_unknown:
+        return result(UNKNOWN_LABEL, None, f"too_many_unknown ({len(unk)})" if not pair_dom else
+                      f"too_many_unknown ({n_free} free + {len(pair_dom)} pair-restricted)")
+    if pair_dom:                            # D47 step 7: pair-restricted completion (cubie level only)
+        legal = legal_completions(full, limit=2, domains=pair_dom)
+        if len(legal) == 1 and cfg.sat_resolve == "pair_domain_hue":
+            against = [i for i in pair_dom if legal[0][i] != model.names[int(best[i])]]
+            if against:
+                return result(UNKNOWN_LABEL, None, f"ambiguous (legality forces {len(against)} saturated-pair "
+                                                   f"facelet(s) against the hue reading)", 1,
+                              problems=[f"{i}:{fac[i]}->{legal[0][i]}" for i in against], code="ambiguous")
+        tag = f"{len(unk)} unknown, {len(pair_dom)} pair-restricted"
+        if len(legal) == 1:
+            return result(KNOWN_LABEL, legal[0], f"completed_by_legality ({tag})", 1)
+        if not legal:
+            return result(UNKNOWN_LABEL, None, f"no_legal_completion ({tag})")
+        return result(UNKNOWN_LABEL, None, f"ambiguous (>=2 legal completions, {tag})", len(legal))
     if cfg.completion == "cubie":
         legal = legal_completions(full, limit=2)
     else:                                   # D47 step-3 brute force over colour permutations (kept for comparison)
