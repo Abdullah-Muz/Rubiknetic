@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, tenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-19, eleventh session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292); G4 authorised for design and unscored pilots, **not signed off** (line 290); PR2 running, no PR2 result
@@ -16,6 +16,7 @@ brackets below).
 | S1 launcher | `s1_compile.sh` | **fake compile command only**: 34 tests, every refusal (§16) |
 | Verdict (C5) | `g6_verdict.py`, `src/rubiknetic/g6/recolour.py` | D10 records as fixtures: pass/fail = G4 `evaluate_record` (2/6), per-op ledger 6/116 reproduced, D10 2/6 colour-solved (§3, §15.2); a PASS needs `COLOUR_SOLVED`; begun trials without a record count in k/N (§19.2) |
 | Record format (review IR-11) | `src/rubiknetic/g6/record_order.py`, `g6_exec.run_job` | `g6.execution_order` lists; key-sorted records and folders score the same in both scorers; old-format / inconsistent order -> solve `[5.1 record-format]` + run INVALID; R10 flags it; 9 tests in `test_d49_record_order.py`, 2 in `test_d49_integrity.py`, probe IR-11 (§23.1) |
+| Real-executor adapter contract | `g6_adapter_contract.py`, `REAL_EXECUTOR_INTEGRATION.md` | over the six committed D10 records (read-only): 45 of 46 executor fields derivable (`carry_logs` missing: D10 predates D42), `mem_wait` the only absent runner field, g6 block runner-supplied, `execution_order` / `retry_budget` derivable; `run_job` writes every listed field and changes no executor value; every field the scorers read is listed; frozen `scored_tour` signature by static parse; 7 tests (§23.2) |
 | Run integrity (review R1, R3, R8) | `g6_integrity.py` (reuses G4 `integrity.py` read-only) | mutated fake-run folders: every mapped G4 §5.6 cause, H3, `PATHS_DISAGREE`, record binding, BEGUN log → INVALID; RERUN_REQUIRED; 44 tests (§19.1-19.3, §19.5) |
 | Independent re-scorer (G-22) and combined verdict | `g6_rescore.py` (stdlib + numpy only), `g6_combined.py` | own facelet model = both oracle models on 300 sequences; draw rules, intervals and threshold copies cross-checked; every fixture run folder agrees; corrupted folders / primary verdicts → RERUN_REQUIRED; found and fixed RS-1 (scramble moves not bound); 27 tests (§20.1) |
 | G6 failure reasons (G-6, `PROPOSAL`) | `g6_reasons.py` | rule table M0-M8 citing record fields and file:line (citation test); D10 derived = expectations committed first (`4cb22ed`) on reason, sub-label, op, secondary; 23 tests (§20.2) |
@@ -27,10 +28,10 @@ brackets below).
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests; inventory found no unregistered use; SEED-1: 34000-34999 withdrawn (G5 34700-34739), proposed block now 52000-52999, checked across every branch (§19.6) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
-| Documents | outline, decision brief G-1..G-28 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
+| Documents | outline, decision brief G-1..G-33 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **349 passed, 1 skipped, 1 xfailed** on 2026-12-19, eleventh session (337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the xfail is review probe IR-4 (decision G-28); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **356 passed, 1 skipped, 1 xfailed** on 2026-12-19, eleventh session (349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; the xfail is review probe IR-4 (decision G-28); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
@@ -40,6 +41,10 @@ test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
   peak RSS, the fork pool with the real `compile.py`) — `g6_compile.py`'s `run_compile` real path, `s1_compile.sh`.
 - `g6_exec.py`'s real adapter `SeqTourG6Executor`, artifact hashing, `environment()`, real record contents and sizes
   at solve length, a real out-of-memory kill, the per-solve wall cap inside a tour.
+- The adapter contract against a record of the CURRENT executor: the only committed records readable here are D10
+  (`e3fa63b`, before D42), so `carry_logs` and the D42 `online_rules` keys that a scored G6 record must carry (P-197)
+  were never mapped; no record of a 50-100-op tour exists (size, memory: the executor holds the whole trace until the
+  end). `REAL_EXECUTOR_INTEGRATION.md` §5.
 - Every G6 time, memory and disk figure (extrapolated from six-move D10 tours, D48 model).
 - The C13 probe (never run); C9 (design only).
 
@@ -53,11 +58,16 @@ test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## What runs only after G4 sign-off
 
-1. C6 seed-guard and C7 retry-budget routes applied (brief G-9); then `REAL_EXECUTION_ENABLED` may be enabled for
-   G6 preparation runs.
+1. C6 seed-guard and C7 retry-budget routes applied (brief G-9); the G4 freeze commit pinned for G6 starts and the
+   adapter contract test re-run there (G-33); one current-executor record (approved dev-seed S2) through
+   `contract_report`; then `REAL_EXECUTION_ENABLED` may be enabled for G6 preparation runs.
+   Post-freeze decisions from the integration design (`REAL_EXECUTOR_INTEGRATION.md` §4; none needs a G4 change for a
+   G6 *check*, each is operational): PFD-1 seed admission and PFD-2 retry budget (G-9), PFD-3 per-solve wall cap
+   inside a tour (G-32, new), PFD-4 partial solve through the runner (G-13), PFD-5 in-tour checkpoint (G-16), PFD-6
+   freeze pin (G-33, G6-side only).
 2. S2 partial solve (seq_tour command line, dev seed), S3a stage-S and S3b stage-R first solves, the multi-solve pilot
    (brief G-13..G-15).
-3. Decisions G-1..G-28 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
+3. Decisions G-1..G-33 of the decision brief (PH-1..PH-26 of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` §9.2 map
    onto them, brief §6; the code implements the strictest option of G-8, G-25..G-28 as named constants until
    decided; G-22 option b, the independent re-scorer, is now built), the open review item R14
    (registry exemption; review §4; R10's re-run tool is built, its subset rule is G-24), reviews, DECISION_LOG row,
@@ -73,7 +83,7 @@ G-29 (futility), G-30 (repeat attempts), G-31 (gate text), G-24 (iv); G-26 / G-2
 
 ## Open decisions
 
-One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-31; §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
+One list: `G6_DECISION_BRIEF_DRAFT.md` G-1..G-33 (G-32, G-33 added in the eleventh session); §6 there maps every Q-, D48 D-, brief D-, PH- and review R-id
 to it (README §18.4). Code behaviour under the open ones (strict defaults): `PATHS_DISAGREE_RULE`,
 `H3_DISCONTINUITY_RULE` = run INVALID (G-26, G-28); `NO_RECORD_RULE`, `NEVER_STARTED_AT_END_RULE` = failure in N
 (G-27); `S1_PASS_RULE = "all"` (G-25); harness compile exception not a permitted skip (G-8); `aggregate` INVALID when
@@ -81,7 +91,9 @@ the trial lists do not cover the registered list exactly once (C-1); G6 primary 
 table secondary (G-6); combined verdict RERUN_REQUIRED on any primary / re-scorer disagreement (G-22); R10 subset = 1 trial per stage by
 SHA-256 rank under a fixed key, any re-run mismatch -> RERUN_REQUIRED, a missing original record = not reproduced (G-24). Tenth session: `REPEAT_ATTEMPT_RULE = "invalid_repeat"`,
 `SCORED_REPEAT_START_RULE = "refuse"`, `REGISTERED_LIST_SHA256 = ()` (G-30); `NO_RECORD_RERUN_RULE = "rerun_required"`
-(never INVALID; G-24 (iv)); k/N never pooled across stages.
+(never INVALID; G-24 (iv)); k/N never pooled across stages. Eleventh session: `RECORD_FORMAT_RULE = "invalid_run"`,
+`OLD_FORMAT_RULE = "reject"`, `KEY_ORDER_COMPARED = True` (IR-11, not a user decision); per-solve wall cap = flag only
+(G-32 option a).
 
 ## Not done / not claimed
 

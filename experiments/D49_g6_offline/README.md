@@ -941,3 +941,29 @@ run / log file touched (G4 `run.py` and `seq_tour.py` read with `git show main:.
 - Probe IR-11 is now an ordinary test (key-sorted copy passes; a permuted order list fails on 5.2 state / 5.4; a record
   without the block is rejected). A key-sorted copy of a whole fake run folder gives the same combined verdict.
 - Suite: **349 passed, 1 skipped, 1 xfailed** (the xfail is probe IR-4, a user decision, G-28).
+
+### 23.2 Real-executor integration design (`3f79c81`; `REAL_EXECUTOR_INTEGRATION.md`)
+
+- `FACT` (G4 `run.py` and `seq_tour.py` read with `git show main:`): G4 calls `seq_tour.scored_tour(seed, hold,
+  plan_path, fault, fault_op, scored_seeds)` in a spawned worker. It returns `(record, arrays)` and writes no file.
+  The seed guard is `SEEDS_OK` plus `scored_seeds` under the `E9_SCORED_G4_RESULTS` marker. `RETRY_MAX_TOUR = 3`.
+  `stop_after` cannot be reached through `scored_tour`. There is no time limit inside a tour.
+- Adapter boundary (`PROPOSAL`, code already exists, never run for real): `g6_exec.SeqTourG6Executor` calls only the
+  P-185 public interface. `g6_exec.run_job` maps the record: JSON round trip, the G4-named metadata (same 12 names,
+  `runner` differs), host fields, the `g6` block from the plan spec and config, and the derived `execution_order` /
+  `retry_budget` / `over_per_solve_wall_cap`. The G4 file primitives are loaded read-only. No frozen file is edited.
+- Contract test (`test_d49_adapter_contract.py`, 7 tests) over the six D10 records, read-only (`FACT`):
+  - executor fields: 45 of 46 derivable; **`carry_logs` missing** (D10 ran at `e3fa63b`, before D42);
+  - runner fields: **`mem_wait` absent** (the G6 runner always writes it);
+  - `g6` block (14 plan-spec fields, 3 config fields): supplied by the G6 runner; `execution_order`, `retry_budget`
+    and `over_per_solve_wall_cap` are derivable from the executor record;
+  - `harness_error` and `aborted` are read by the criteria but written by nothing in the scored path;
+  - every field both scorers read is in the table, and `run_job` changes no executor value.
+- **Gaps** (`INFERENCE` for completeness):
+  - no G6 *check* needs a field the frozen executor does not emit or the G6 runner cannot add;
+  - G4-side changes G6 may need are operational post-freeze decisions: PFD-1 seed admission and PFD-2 retry budget
+    (G-9), PFD-3 per-solve wall cap inside a tour (**G-32**, new), PFD-4 partial solve through the runner (G-13),
+    PFD-5 in-tour checkpoint (G-16), PFD-6 pin of the G4 freeze for G6 starts (**G-33**, new, G6-side only);
+  - untested: a record of the current (D42) executor, and records, memory and time of 50-100-op tours (the executor
+    keeps the whole trace in memory until the tour ends).
+- Suite after 23.2: **356 passed, 1 skipped, 1 xfailed**.
