@@ -13,6 +13,9 @@ compute, and the decisions still needed. Every number is a `PROPOSAL` unless lab
 Labels: `FACT` (committed record, code or approved decision), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`, `DEV` (unscored
 D47 development measurement; never a validated result).
 
+*Updated 2026-12-19 (D47 step 6; changes marked "step 6"): §0 rows, §3 runtime inputs, §5 S1/S2, §6 CF7, §8 Q-P, Q-S
+and new Q-T to Q-V.*
+
 ---
 
 ## 0. Evidence this outline rests on (all `DEV`, D47, kinematic posed states, unscored)
@@ -25,11 +28,16 @@ D47 development measurement; never a validated result).
 | Post-turn hypothesis test (19 outcomes), label-derived beliefs | 0 confident-wrong in 3,420 cases per set (existing images; fresh option B: 2,736 correct + 684 UNKNOWN); 100 % of wrong-belief cases UNKNOWN | `results_step4.json`, `results_step5.json` |
 | Misaligned-layer check | 10°/20°/45° flagged, 5° not; 0/20 false flags | `results_step5.json` |
 | Bumped camera | 1° flagged; 2° missed (aliasing at one sticker pitch), state still UNKNOWN | `results_step5.json` |
+| *(step 6)* Step-6 estimator (FK robot occlusion mask, alignment alias check, saturated orange/yellow rule), frozen and pushed before 36 fresh renders | fresh states: 3/8 identified (step 4: 5/8), 0 confident-wrong, wrong facelets 2 → 0; fresh bumped cameras (1.5-3°): flagged 4/4 (step 4: 2/4), wrong facelets 11 → 0 | `results_step6.json`, README Step 6 |
+| *(step 6)* Same on the existing images (development for step 6) | tuned 9 → 7/10; step-5 fresh-nuisance 5 → 7/10 with 0 wrong facelets (was 2); step-5 2° bump flagged | `results_step6.json` |
 | Render cost | ≈ 0.94-1.1 core-s per 640 x 480 image (software EGL) | `out/timing.json`, `step5_manifest.json` |
 
 `INFERENCE`: the zero-confident-wrong results so far come from the state-level checks (legality, colour counts,
 contradiction rule), not from facelet confidence, and the tuning-set gain (9/10) shrank to 5/10 on fresh renders. n =
 10 states per set; the pass lines below are proposals for a much larger registered battery, not extrapolations.
+*(step 6)* With the step-6 additions no confident wrong facelet remains on any four-camera image so far (step 4 had 19: step-5 2 + 4, step-6 2 + 11), so facelet
+confidence is no longer the weak link on these images; the price is abstention (fresh single-instant identification
+3/8).
 
 ## 1. Question and hypotheses (`PROPOSAL`)
 
@@ -75,7 +83,7 @@ setup with a physics settle check.
 | RGB `uint8` arrays from the camera service | `qpos`/`xpos`/`xmat` of the core or cubies; `cube_logic.observe` readings |
 | the versioned calibration file (fixed cameras) | segmentation renders, geom ids, depth |
 | cube design constants and design colours (priors) | the harness's hidden scramble, recolour map, nuisance draws |
-| robot joint encoders, gripper apertures, wrist F/T; FK of them | G2 per-move audit checks, lattice residuals, magnet counters |
+| robot joint encoders, gripper apertures, wrist F/T; FK of them, including *(step 6)* the robot's own geometry posed by FK for the occlusion mask | G2 per-move audit checks, lattice residuals, magnet counters; *(step 6)* any cube body / joint / geom of the FK model |
 | its own previous `CubeObservation`s and commanded moves | oracle fields `t0_observed_state`, `move.observed_state`, `final_observed_state` |
 | the planned grasp and whole-cube rotation (commanded) | label files (`out/*labels*.json`) |
 
@@ -116,8 +124,8 @@ so the extrapolation "bumped camera" axis measures abstention, not reading.
 | Stage | Question | Proposed pass line | On fail |
 |---|---|---|---|
 | S0 render (`FACT` met in D47) | cost, determinism | ≤ 2 core-s/image; bit-identical repeat on one machine | — |
-| S1 calibration | RGB-only L1 calibration vs L0 | ≤ 1 mm, ≤ 0.1° per camera; reprojection RMS ≤ 0.5 px | use L0; limitation stated |
-| S2 static reading (dev) | step-4 estimator, ≥ 100 posed states × dev visuals | 0 confident-wrong; 0 wrong facelets in reported states; ≥ 50 % reported at single instants | RCA from images first |
+| S1 calibration | RGB-only L1 calibration vs L0; *(step 6)* FK robot silhouettes register on the images | ≤ 1 mm, ≤ 0.1° per camera; reprojection RMS ≤ 0.5 px; *(step 6)* robot silhouette boundary error ≤ 2 px (mask margin) at the 99th percentile near the cube, audited with segmentation labels | use L0; limitation stated; *(step 6)* raise the margin |
+| S2 static reading (dev) | *(step 6)* step-6 estimator (mask, alias check, saturation rule), ≥ 100 posed states × dev visuals, including near-cube arm-B planner postures, an over-exposure condition and ≥ 20 one-camera bumps of 1-3° | *(step 6, revised)* 0 confident-wrong states; 0 wrong facelets in reported states; ≤ 0.5 % confident wrong facelets among read facelets (each in an UNKNOWN state); 100 % of 1-3° bumps flagged with 0 wrong facelets from the bumped camera; 0 reads of robot pixels (audit); ≥ 50 % identified at single instants under interpolation visuals without camera jitter (DEV today: 3/8 fresh, so this line is at risk); abstention reported by reason | RCA from images first; if the 50 % line fails, decide exposure control (Q-T) or rely on fusion (S3) before changing thresholds |
 | S3 tour states | readability at G4 stage poses; fusion over verified stages | ≥ 95 % KNOWN by tour end (fused); 0 confident-wrong | camera/ablation decision to the user |
 | S4 post-turn test | separation of 19 outcomes + misaligned | 0 confident wrong hypotheses; ≥ 90 % of faulted turns detected; misaligned ≥ 10° always UNKNOWN | stop, RCA |
 | S5 pose / slip | camera pose − robot-state pose detects CF4 | clean 99th percentile < injected-slip 1st percentile (else no threshold) | report overlap |
@@ -139,7 +147,7 @@ which channel detected first.
 | CF4 | slip in A's grip | A's grip force lowered | per-camera alignment shift pattern / POSE_MISMATCH (centre check); pose estimator still missing | ≥ S5 separability; 0 false accepts beyond limit |
 | CF5 | wrong layer | B's grasp at the adjacent layer | FAULT_DETECTED wrong-layer move, or POSE_MISMATCH (two-layer turn moves the core) | detected or UNKNOWN |
 | CF6 | pose ambiguity | undeclared 90° setup rotation; occluding postures | POSE_MISMATCH / too_many_unknown | never confident in the wrong frame |
-| CF7 | camera faults | camera black; extreme light; bumped extrinsics | `blank_image`, `alignment_at_bound`, `poor_alignment` → camera dropped (DEV: a 2° bump is missed by aliasing; alias check pending) | 0 confident-wrong |
+| CF7 | camera faults | camera black; extreme light; bumped extrinsics | `blank_image`, `alignment_at_bound`, `poor_alignment`, *(step 6)* `alignment_alias` → camera dropped (DEV: all 6 bumped images of 1-3° flagged; bumps beyond ±32 px rely on the at-bound / poor codes) | 0 confident-wrong |
 | CF8 | drop | A releases before B closes | G4 A7d first; camera: camera_fault / centre mismatch | camera agrees with robot signals |
 
 Clean operations: every camera-triggered corrective action is a false corrective action, reported per check type.
@@ -175,10 +183,13 @@ Clean operations: every camera-triggered corrective action is a false corrective
 | Q-M (#13) | Runtime-input rule | amend P-181 R1 to "robot signals and camera images" for G5 only |
 | Q-N (#14) | Validator location | keep in `perception`; verdict-side check by D27's separately written `legality.py` (1,800/1,800 agreement, DEV) |
 | Q-O (#8) | Compute cap | ≈ 2 compute days for S1-S5; closed loop sized after S7 |
-| Q-P (new) | Alignment search range | ±7 px (≈ 7 mm at 0.6 m); a larger shift is a camera fault, not a correction (step 4: ±9 px added a wrong facelet); **add an alias check before S2** (step 5: a 2° bump aliased undetected) |
+| Q-P (new) | Alignment search range | ±7 px (≈ 7 mm at 0.6 m); a larger shift is a camera fault, not a correction (step 4: ±9 px added a wrong facelet); **add an alias check before S2** (step 5: a 2° bump aliased undetected). *(step 6: built; gap threshold 0, search out to ±32 px)* |
 | Q-Q (new) | Completion cap | 8 unknown facelets (tuning set 6 → 9/10; fresh 3 → 5/10; above 8 no further gain, fewer legality constraints) |
 | Q-R (new) | Misaligned-layer threshold | flag at ≥ 6° plateau-centre offset with score gain ≥ 0.03; measure magnet re-centring of < 6° offsets in S4 before freezing |
-| Q-S (new) | Facelet hazards before S2 | build the FK robot occlusion mask and a saturated-channel rule (orange/yellow), the causes of the two fresh misreads |
+| Q-S (new) | Facelet hazards before S2 | build the FK robot occlusion mask and a saturated-channel rule (orange/yellow), the causes of the two fresh misreads. *(step 6: both built and frozen; fresh wrong facelets 13 → 0, identification 5/8 → 3/8)* |
+| Q-T (step 6) | Over-exposure | keep the saturation rule (abstain) / tighter tolerance / model camera exposure control | keep the rule for S2; decide whether the G5 camera model includes exposure control (a design-level choice, Q-B) |
+| Q-U (step 6) | Robot FK and geometry as runtime input | allow FK of the robot's own joints and visible geometry; never cube bodies | allow (extends Q-M) |
+| Q-V (step 6) | Occluder geometry | rendered geometry in simulation / physical incl. hidden pads | the geometry the camera can see; state it in the registration |
 
 ## 9. What this outline does not do
 

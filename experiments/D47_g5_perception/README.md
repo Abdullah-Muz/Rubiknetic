@@ -20,11 +20,15 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `render_step5.py`, `step5_manifest.json` | Step 5: 66 fresh renders (settings frozen first), per-image SHA-256 |
 | `evaluate_step5.py`, `.log`, `results_step5.json` | Step 5: frozen check on fresh nuisance, misaligned layers, bumped camera |
 | `G5_PREREG_OUTLINE_DRAFT.md` | Pre-registration OUTLINE (DRAFT, not in force) |
-| `png/` | 9 example renders + 3 step-5 samples |
+| `robot_fk.py` | Step 6: robot self-model occluders (rendered robot geoms as world meshes) from the robot joint state by `mj_kinematics`; reads no cube state |
+| `evaluate_step6.py`, `evaluate_step6_E.log`, `evaluate_step6_F.log`, `results_step6.json` | Step 6: the three additions alone and combined vs step 4, on all existing images (E) and on the fresh step-6 renders (F) |
+| `render_step6.py`, `step6_manifest.json` | Step 6: 36 fresh renders (settings frozen and pushed first in `671d6ca`), per-image SHA-256 |
+| `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
 Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelets`, `camera`, `cube_model`, `colour`,
-`estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s).
+`estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s); with
+`tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests.
 
 ## Probe design (`render_probe.py`)
 
@@ -191,6 +195,61 @@ camera-fault detector therefore fails for shifts near one sticker pitch; safety 
 Proposal (not implemented): an alias check from a non-periodic cue (cube silhouette / outer border) or cross-camera
 consistency of shifts.
 
+## Step 6 (2026-12-19): occlusion mask, alignment alias check, saturated orange/yellow rule (`evaluate_step6.py`)
+
+What was added (`FACT` for the code; package `perception`, tests `tests/test_perception_step6.py`, 12 tests; design §4.1
+item 11 has the details):
+1. **Robot occlusion mask from forward kinematics** (`perception/occlusion.py` + `robot_fk.py`). The robot's joint state
+   (arm and gripper encoders, stand command) → `mj_kinematics` of the robot joints only → the 60 rendered robot geoms
+   as world triangle meshes → per camera, sample and border-ring points covered by a nearer robot triangle (grown 2 px,
+   per-point perspective depth, 0.5 mm tolerance) are dropped; a sticker with > 70 % of its sample points or < 3 ring
+   points covered is unread (`robot_occluded`). No cube body, joint or geom is read.
+2. **Alignment alias check** (`align_alias_check`): the ±7 px alignment is repeated out to about one sticker pitch
+   beyond the range; if any out-of-range shift fits at least as well as the best in-range shift, the camera is faulted
+   (`alignment_alias`) and dropped.
+3. **Saturated orange/yellow rule** (`sat_level` 0.97): for clipped samples, orange and yellow are each scored at their
+   most favourable plausible light gain; if the face's gain cannot exclude orange clipping to yellow, the facelet is
+   unread (`saturated_pair`) unless unsaturated samples or legality completion resolve it.
+
+Order (`FACT`, git): settings chosen on the existing images (Part E: step-2 tuned set and all step-5 images, which are
+development images for step 6), frozen as `evaluate_step6.STEP6`, committed and pushed in `671d6ca` together with
+`render_step6.py`; then 36 renders (one process, single-threaded, 10.4 GB available at start, median 1.21 s/image, peak
+RSS 855 MB; budget 40); then Part F.
+
+Development changes made while looking at the existing images (so the E numbers are tuned): per-geom convex hulls →
+exact meshes; "any point covered" → per-point dropping with a 70 % rule; pad boxes the renderer does not draw removed
+from the occluder set; nearest-vertex depth → per-point interpolated depth; mask kept out of the alignment score;
+saturation tolerance and gain range chosen by a sweep (every setting in the sweep removed the orange misread; tighter
+ones cost fewer tuned-set states).
+
+**Results, four fixed cameras (rig3+low; UNSCORED; identified / UNKNOWN / confident-wrong states; wrong facelets):**
+
+| Image set | n | step 4 (frozen) | step 6 (frozen) | Notes |
+|---|---|---|---|---|
+| tuned (step-2 states; dev) | 10 | 9 / 1 / 0; 0 | 7 / 3 / 0; 0 | regression from the saturation rule alone (sat only: 7/10) |
+| step-5 fresh-nuisance (dev for step 6) | 10 | 5 / 5 / 0; 2 | 7 / 3 / 0; **0** | both step-5 misreads gone: robot link (mask), over-exposed orange (sat rule) |
+| step-5 bumped camera 1°, 2° (dev) | 2 | 0 / 2 / 0; 4 | 0 / 2 / 0; **0** | 2° now `alignment_alias` (was silently re-aligned) |
+| step-5 misaligned layers (dev) | 6 | 1 KNOWN (5° layer) / 5 | 1 KNOWN (5° layer) / 5 | unchanged: the 5° layer is still read as a lattice state |
+| **step-6 fresh states** | 8 | 5 / 3 / 0; 2 | **3 / 5 / 0; 0** | 2 wrong facelets in a "bright" state (orange read as yellow, margin 19) removed; 2 states lost to `saturated_pair` unknowns |
+| **step-6 fresh bumped camera** (2°, 2°, 1.5°, 3°) | 4 | 1 / 3 / 0; **11** | 0 / 4 / 0; **0** | step 4 flagged 2/4 bumped cameras (the other two aliased; 11 wrong facelets, saved only by the centre check); step 6 flagged 4/4 (2 alias, 1 at bound, 1 poor) |
+
+rig3 alone: 0 states identified in every set, before and after (wrong facelets fresh 2 → 0). Coverage (rig3+low) on the
+fresh states 0.812 → 0.794. Per-addition rows (each alone) are in `evaluate_step6_*.log` / `results_step6.json`: on the
+fresh states the mask alone kept 5/8 and raised coverage (0.812 → 0.824) but had no robot misread to remove (none
+occurred); the alias check alone removed all 11 bumped-camera wrong facelets; the saturation rule alone removed the 2
+orange/yellow misreads and cost 2 states.
+
+`INFERENCE`: the three additions remove every confident wrong facelet seen so far (step 5: 2 + 4; step 6: 2 + 11) at
+the cost of abstention: fresh option-B single-instant identification is 3/8 with step 6 vs 5/8 with step 4. Zero
+confident-wrong STATES held for both versions on every set; the gain is at the facelet level, where step 4 relied on
+the state-level checks (colour count, centre check) to catch its misreads. n = 8 fresh states: no rate is estimated.
+
+Limits: "B_mid" put arm B away from the cube (not a new near-cube occlusion; see `png/step6_F0_B_mid_low_az30.png`),
+so the mask's fresh test only covers arm A's grasp and arm B's grasp pose; the occluder model is the rendered geometry
+(pads hidden by the renderer are excluded, unlike a real robot); the saturation rule makes every clipped yellow on an
+over-exposed face ambiguous, so bright faces lose yellow/orange reads; the alias check reaches at most ±32 px (≈ 3°
+bumps at 0.6 m are flagged by other codes); the hypothesis battery was not re-run with step 6.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
@@ -210,4 +269,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=src python -B -m pytest -q tests/test_perception.py
 OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate_step4.py      # ~10 min
 LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/render_step5.py
 OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate_step5.py      # ~5 min
+OMP_NUM_THREADS=1 PYTHONPATH=src python -B -m pytest -q tests/test_perception_step6.py             # ~1 min
+LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/render_step6.py
+MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/evaluate_step6.py EF  # ~60 min
 ```

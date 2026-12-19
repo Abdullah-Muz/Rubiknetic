@@ -1,0 +1,40 @@
+fresh_F    step4  rig3      id  0/8 unk  8 cw 0 fw  2 cov 0.708
+       F3_B_mid_bright UNKNOWN too_many_unknown (19) fw 2 [(18, 'D', 'L', 19.2), (25, 'D', 'L', 19.3)] {}
+fresh_F    step4  rig3+low  id  5/8 unk  3 cw 0 fw  2 cov 0.812
+       F3_B_mid_bright UNKNOWN too_many_unknown (13) fw 2 [(18, 'D', 'L', 19.2), (25, 'D', 'L', 19.3)] {}
+fresh_F    occ    rig3      id  0/8 unk  8 cw 0 fw  2 cov 0.727
+       F3_B_mid_bright UNKNOWN too_many_unknown (17) fw 2 [(18, 'D', 'L', 17.0), (25, 'D', 'L', 17.1)] {}
+fresh_F    occ    rig3+low  id  5/8 unk  3 cw 0 fw  2 cov 0.824
+       F3_B_mid_bright UNKNOWN too_many_unknown (12) fw 2 [(18, 'D', 'L', 17.0), (25, 'D', 'L', 17.1)] {}
+fresh_F    alias  rig3      id  0/8 unk  8 cw 0 fw  2 cov 0.708
+       F3_B_mid_bright UNKNOWN too_many_unknown (19) fw 2 [(18, 'D', 'L', 19.2), (25, 'D', 'L', 19.3)] {}
+fresh_F    alias  rig3+low  id  5/8 unk  3 cw 0 fw  2 cov 0.812
+       F3_B_mid_bright UNKNOWN too_many_unknown (13) fw 2 [(18, 'D', 'L', 19.2), (25, 'D', 'L', 19.3)] {}
+fresh_F    sat    rig3      id  0/8 unk  8 cw 0 fw  0 cov 0.678
+fresh_F    sat    rig3+low  id  3/8 unk  5 cw 0 fw  0 cov 0.782
+fresh_F    step6  rig3      id  0/8 unk  8 cw 0 fw  0 cov 0.697
+fresh_F    step6  rig3+low  id  3/8 unk  5 cw 0 fw  0 cov 0.794
+fresh_G    step4  rig3+low  id  1/4 unk  3 cw 0 fw 11 cov 0.773
+       G0_rig_az270_el15_2.0deg_onF0 KNOWN completed_by_legality (8 unknown) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN centre_mismatch (pose inconsistent) fw 6 [(21, 'U', 'D', 62.4), (22, 'U', 'F', 24.2), (23, 'D', 'F', 39.4), (39, 'U', 'B', 166.1), (40, 'F', 'L', 128.4), (41, 'R', 'F', 38.6)] {}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN centre_mismatch (pose inconsistent) fw 5 [(0, 'D', 'L', 7.6), (1, 'U', 'D', 29.7), (3, 'U', 'B', 28.5), (4, 'F', 'U', 58.1), (49, 'U', 'B', 149.2)] {}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (15) fw 0 [] {'rig_az60_el-30': 'poor_alignment'}
+fresh_G    occ    rig3+low  id  1/4 unk  3 cw 0 fw  5 cov 0.759
+       G0_rig_az270_el15_2.0deg_onF0 KNOWN completed_by_legality (8 unknown) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN centre_mismatch (pose inconsistent) fw 5 [(0, 'D', 'L', 7.6), (1, 'U', 'D', 29.7), (3, 'U', 'B', 28.5), (4, 'F', 'U', 58.1), (49, 'U', 'B', 149.2)] {}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (17) fw 0 [] {'rig_az60_el-30': 'poor_alignment'}
+fresh_G    alias  rig3+low  id  1/4 unk  3 cw 0 fw  0 cov 0.741
+       G0_rig_az270_el15_2.0deg_onF0 KNOWN completed_by_legality (8 unknown) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN too_many_unknown (11) fw 0 [] {'low_az30_el15': 'alignment_alias'}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN too_many_unknown (12) fw 0 [] {'rig_az240_el-60': 'alignment_alias'}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (15) fw 0 [] {'rig_az60_el-30': 'poor_alignment'}
+fresh_G    sat    rig3+low  id  0/4 unk  4 cw 0 fw 11 cov 0.745
+       G0_rig_az270_el15_2.0deg_onF0 UNKNOWN too_many_unknown (11) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN centre_mismatch (pose inconsistent) fw 6 [(21, 'U', 'D', 62.4), (22, 'U', 'F', 24.2), (23, 'D', 'F', 39.4), (39, 'U', 'B', 166.1), (40, 'F', 'L', 128.4), (41, 'R', 'F', 38.6)] {}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN centre_mismatch (pose inconsistent) fw 5 [(0, 'D', 'L', 7.6), (1, 'U', 'D', 29.7), (3, 'U', 'B', 28.5), (4, 'F', 'U', 58.1), (49, 'U', 'B', 147.2)] {}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (15) fw 0 [] {'rig_az60_el-30': 'poor_alignment'}
+fresh_G    step6  rig3+low  id  0/4 unk  4 cw 0 fw  0 cov 0.713
+       G0_rig_az270_el15_2.0deg_onF0 UNKNOWN too_many_unknown (11) fw 0 [] {'rig_az270_el15': 'alignment_at_bound'}
+       G1_low_az30_el15_2.0deg_onF2 UNKNOWN too_many_unknown (13) fw 0 [] {'low_az30_el15': 'alignment_alias'}
+       G2_rig_az240_el-60_1.5deg_onF4 UNKNOWN too_many_unknown (11) fw 0 [] {'rig_az240_el-60': 'alignment_alias'}
+       G3_rig_az60_el-30_3.0deg_onF7 UNKNOWN too_many_unknown (17) fw 0 [] {'rig_az60_el-30': 'poor_alignment'}
