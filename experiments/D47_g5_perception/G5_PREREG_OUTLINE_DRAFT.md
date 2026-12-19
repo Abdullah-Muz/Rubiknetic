@@ -18,6 +18,8 @@ and new Q-T to Q-V.*
 *Updated 2026-12-19 (D47 step 7; changes marked "step 7"): §0 rows, §5 S2/S3/S4 notes, §8 Q-T updated, Q-W..Q-Z added.*
 *Updated 2026-12-19 (D47 step 8; changes marked "step 8"): §0 rows, §3 runtime inputs (exposure metadata), §5 note,
 §8 Q-T and Q-X updated, Q-AA and Q-AB added. All decisions are consolidated in `G5_DECISION_BRIEF_DRAFT.md`.*
+*Updated 2026-12-19 (D47 step 9; changes marked "step 9"): §0 rows, §5 S1 and S2 pass lines revised from the first
+measured rate, §8 Q-AC to Q-AF added.*
 
 ---
 
@@ -36,6 +38,7 @@ and new Q-T to Q-V.*
 | *(step 7)* Saturated-pair resolution by legality (`pair_domain_hue`, chosen on dev only, frozen and pushed before 28 renders); relative layer-offset test (3°, frozen) | new fresh states 2/5 identified (step-6 rule 2/5), step-6 fresh 5/8 (3/8), 0 wrong facelets, 0 confident-wrong; both new 5° misaligned layers flagged, 0/13 false flags; hypothesis battery 0 confident-wrong, 0 UNKNOWN on every set with the step-6 estimator | `results_step7.json`, README Step 7 |
 | *(step 8)* Per-camera auto-exposure emulation (metering frame → exposure factor; exposure-aware thresholds), frozen and pushed before 30 fresh renders | same 4 fresh states, AE off vs on: bright **0/3 → 2/3** identified, light_shade 1/1 → 1/1; 0 wrong facelets, 0 confident-wrong; no clipped sticker pixel in any exposed frame | `results_step8.json`, README Step 8 |
 | *(step 8)* Clean-turn end offsets from records (G2 scored + D10) | bound on the layer-offset statistic ≤ 0.83° over 419 clean turns (+ 0.88° image error < 3°) | `results_layer_offset.json` |
+| *(step 9)* Development battery, full current pipeline (STEP8 with auto-exposure), frozen and pushed before 155 renders; 22 fresh states from the G5-development seed block 34700-34739 | identified **16/22 = 0.73 (exact 95 % CI 0.50-0.89)**, not bright 14/17 (0.57-0.96), bright 2/5; 0 confident-wrong (one-sided upper 0.127); 0 wrong facelets / 996 read; UNKNOWN causes: 4 completion cap, 3 ambiguity (incl. the step-8 bright state), none from clipping, alignment or legality conflicts | `results_step9.json` (B, F) |
 | Render cost | ≈ 0.94-1.1 core-s per 640 x 480 image (software EGL) | `out/timing.json`, `step5_manifest.json` |
 
 `INFERENCE`: the zero-confident-wrong results so far come from the state-level checks (legality, colour counts,
@@ -136,6 +139,8 @@ so the extrapolation "bumped camera" axis measures abstention, not reading.
 | S4 post-turn test | separation of 19 outcomes + misaligned | 0 confident wrong hypotheses; ≥ 90 % of faulted turns detected; misaligned ≥ 10° always UNKNOWN | stop, RCA |
 | *(step 7 note)* S2-S4 | estimator STEP7 (adds legality resolution of saturated pairs); O2 decision uses `layer_alignment` + `layer_offsets`; S3 schedule and gating per `S3_DYNAMIC_READING_DESIGN.md` | S2 must include ≥ 20 bright-condition states (step 7: bright fresh 0/3 identified); S4 must measure clean-turn end offsets against the 3° layer-offset threshold before it gates | — |
 | *(step 8 note)* S2-S4 | if exposure control is adopted (Q-T): STEP8 = STEP7 + exposure metadata + extended gain grid; S2 compares fixed vs auto exposure on identical states | S2 reports the bright subset separately (step 8: 2/3 with AE, n = 3); the layer-offset test may gate at the post-turn point from the records (Q-X); phase-end points still need measured layer angles | — |
+| *(step 9 revision)* S1 calibration | which calibration error the estimator tolerates (step 9: 704 perturbed estimates, 0 confident-wrong; 5 px shifts reach the ±7 px alignment bound; a 1 % focal error flips the fragile alias check) | accuracy target unchanged (≤ 1 mm, ≤ 0.1°, RMS ≤ 0.5 px); **acceptance tolerance per camera:** rotation ⊥ optical axis ≤ 0.25°, roll ≤ 0.5°, translation ≤ 1 mm, principal point ≤ 2 px, focal ≤ 0.5 %, predicted mean sticker shift ≤ 3 px and residual ≤ 0.5 px; the alias check gets a margin before S2 (Q-AE) | a camera outside the tolerance is recalibrated, never compensated by widening the alignment range |
+| *(step 9 revision)* S2 static reading (dev) | single-instant identification rate of the full pipeline (STEP8 + auto-exposure), measured once on 22 development states: 16/22 (0.50-0.89) | **pass line revised:** exact 95 % lower bound ≥ 0.50 on ≥ 100 non-bright development states without camera jitter (k ≥ 61 of 100; at the measured 0.73 the pass probability is 0.997, at 0.60 it is 0.46, at 0.50 it is 0.02); the bright condition (≥ 30 states) is reported separately without a pass line (2/5 today); 0 confident-wrong states and 0 wrong facelets in reported states (unchanged); confident wrong facelets ≤ 0.5 % of read facelets (today 0/996, exact upper 0.37 %); camera faults on unperturbed cameras reported (today 1/88, a false `alignment_alias`); UNKNOWN reported by cause (cap / ambiguity / occlusion / gate) | if the lower bound is < 0.50: decide between fusion (S3; the step-9 proxy recovers every UNKNOWN state) and the white-sticker gate revision before changing thresholds |
 | S5 pose / slip | camera pose − robot-state pose detects CF4 | clean 99th percentile < injected-slip 1st percentile (else no threshold) | report overlap |
 | S6 isolation | static, poison, positive control | as H5 | stop |
 | S7 closed loop (dev) | camera-gated tours with CF1-CF8 | 0 missed injected faults; false corrective actions reported | RCA; full pre-registration |
@@ -206,9 +211,14 @@ Clean operations: every camera-triggered corrective action is a false corrective
 | Q-T (step 8 update) | Over-exposure | auto-exposure emulation implemented and evaluated | adopt per-camera auto-exposure as the G5 camera model (bright fresh 0/3 → 2/3, 0 wrong facelets; n = 4 states) |
 | Q-AA (step 8) | Exposure metadata as runtime input | pass each frame's exposure factor / infer from the image | pass it (camera-side data; design §10 row 29) |
 | Q-AB (step 8) | Metering cost | metering frame per observation / lagging exposure from the previous point | evaluate lagging in S2/S3 first (design §10 row 30) |
+| Q-AC (step 9) | S2 single-instant pass line | exact 95 % lower bound ≥ 0.50 on ≥ 100 non-bright development states (k ≥ 61/100); bright reported separately; fused identification judged in S3 (design §10 row 31) |
+| Q-AD (step 9) | Next work on UNKNOWN states | S3 fusion first; white-sticker gate revision only with new development renders; no cap change (design row 32) |
+| Q-AE (step 9) | Calibration tolerance and alias-check margin | the S1 acceptance tolerance above; revise the alias check (margin or two-face confirmation) offline on existing images before S2 (design rows 33-34) |
+| Q-AF (step 9) | Seed block 34700-34739 | record as used, G5 development (decision-log entry with the G5 seed blocks; design row 35) |
 
 ## 9. What this outline does not do
 
-- It registers nothing: no seed block, no threshold, no held-out range is in force.
+- It registers nothing: no seed block, no threshold, no held-out range is in force. *(step 9: block 34700-34739 was
+  used for development renders and is proposed for the registry as used, Q-AF; it is not a scored block.)*
 - It does not claim real-camera transfer, photorealism, or a full solve (plan draft §1.2).
 - All evidence is from kinematic posed states with two arm-B postures; S3 (re-simulated tour states) is the real test.

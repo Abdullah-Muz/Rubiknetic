@@ -1,6 +1,6 @@
 # G5 decision brief (DRAFT; UNSCORED; NOT IN FORCE)
 
-Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8). **Nothing here is decided.** This brief merges the
+Written 2026-12-19 on branch `g5-perception-kickoff` (D47 step 8; step-9 additions in §E2, 2026-12-19). **Nothing here is decided.** This brief merges the
 decision lists of `G5_FEASIBILITY_DESIGN.md` §10 (rows 1-28), `G5_PREREG_OUTLINE_DRAFT.md` §8 (Q-A to Q-Z) and
 `S3_DYNAMIC_READING_DESIGN.md` §7 (S3-a to S3-f) into one deduplicated list in plain language. Each item gives the
 options, the recommendation (`PROPOSAL`), what it blocks, when it must be decided, and whether it needs a
@@ -86,9 +86,38 @@ Labels: `FACT` (committed record, code, approved decision), `DEV` (unscored D47 
    settling by the magnets is not covered. The upper bound 0.71 % is far above the f ≤ 5e-4 G6 target (D4), so
    gating would rest on the physical margin, not on a demonstrated false-alarm rate.
 
+## E2. What D47 step 9 adds (`DEV`, unscored; updated 2026-12-19)
+
+1. **First identification rate (B2, C2, S2 pass line).** Development battery of 22 fresh states (G5-development seed
+   block 34700-34739; settings, sampling rule and stopping rule frozen and pushed before 155 renders), full current
+   pipeline: **16/22 identified (exact 95 % CI 0.50-0.89)**, 14/17 without the bright condition (0.57-0.96), bright
+   2/5; 0 confident-wrong states, 0 wrong facelets among 996 read. Auto-exposure off on the same states: 14/22, bright
+   0/5. Development evidence, not held-out.
+2. **Why the rest is UNKNOWN (C2, C5, D1).** 4 states exceed the completion cap (9-11 unread facelets) and 3 have
+   ≥ 2 legal completions; none is caused by clipping, alignment or a legality conflict. The unread facelets are
+   stickers no camera sees at that instant (FK occlusion mask 23, back faces 14) and white stickers rejected by the
+   safety gates (22, 17 of them white). Fusion with one other whole-cube orientation recovers all 7 in a proxy;
+   raising the cap to 10 recovers 1. Recommendation: fusion (S3) before any estimator change.
+3. **Calibration tolerance (S1) and the alias check (C1).** The battery images read with a perturbed calibration
+   (704 estimates: principal point ±2 px, translation ±1 mm, rotation ±0.5°, focal ±1 %, combined, and up to 3°):
+   0 confident-wrong states. Shift-like errors up to about 3 px are absorbed; 0.5° pan/tilt (5 px) starts hitting the
+   ±7 px alignment bound; all axes at their bounds halve identification (5-6/22); ≥ 1° flags every camera. A 1 % focal
+   error costs 7 states through false `alignment_alias` faults: the alias check has almost no margin on rig az270 and
+   the low camera (one false fault even with the exact calibration).
+
+New decision items (`PROPOSAL`):
+
+| # | Decision | Options | Recommendation | Blocks | When | Log |
+|---|---|---|---|---|---|---|
+| E2-1 | S2 single-instant pass line | keep "≥ 50 %" as a point estimate / exact lower bound / report only | exact 95 % lower bound ≥ 0.50 on ≥ 100 non-bright development states without camera jitter (k ≥ 61 of 100; power 0.997 at the measured 0.73, 0.46 at 0.60); bright condition ≥ 30 states reported separately, no pass line yet; fused identification is judged in S3 (≥ 95 %) | S2 | PR | note |
+| E2-2 | Next estimator work | fusion (S3) first / white-sticker gate revision / higher cap | fusion first (no estimator change); the white-sticker gates only with new development renders and the step-5 grey-link hazard re-checked; no cap change | S3 scope | PR | note |
+| E2-4 | Calibration acceptance tolerance (S1) | none / per-axis limits / image-shift budget | per camera: rotation ⊥ optical axis ≤ 0.25°, roll ≤ 0.5°, translation ≤ 1 mm, principal point ≤ 2 px, focal ≤ 0.5 %; predicted mean sticker shift ≤ 3 px, residual ≤ 0.5 px; alignment shift as a runtime recalibration monitor (evidence only) | S1 | PR | note |
+| E2-5 | Alias-check margin (amends C1) | as frozen (g < 0) / margin δ / two-face confirmation | revise before S2, evaluated offline on the step-5/6 bumped-camera images and the battery (no new render) | S2 | PR | note |
+| E2-3 | Seed block 34700-34739 | record as G5 development (used) | record it in the seed registry as used, G5 development (D47 step 9); never a scored block | A7, seed audit | PR | **log** (seed block) |
+
 ## F. Items that need a DECISION_LOG entry (summary)
 
-A1 (G5 preparation authorised), **A2 (amend P-181 R1 for runtime cameras and FK)**, A3 (pass reading), A4 (tier 1),
+A1 (G5 preparation authorised), E2-3 (seed block 34700-34739 recorded as G5 development), **A2 (amend P-181 R1 for runtime cameras and FK)**, A3 (pass reading), A4 (tier 1),
 A6 (compute cap), A7 (seed blocks), A8 (scrambled-start setup), B7 (only if OpenCV is added), C5 (abstention caps,
 later), D2 (gating/control rule), D3 (when the layer-offset test becomes gating), D4 (false-alarm target).
 Everything else can be recorded in the pre-registration text.

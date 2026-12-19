@@ -35,7 +35,7 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelets`, `camera`, `cube_model`, `colour`,
 `estimator`); tests `tests/test_perception.py` (54 tests, pure numpy + `cube_logic`, about 10 s); with
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
-`tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19).
+`tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests.
 
 ## Probe design (`render_probe.py`)
 
@@ -493,6 +493,22 @@ have g < 0.05. Focal +0.25 % / +0.5 % / +1 % give 3 / 1 / 13 alias faults (not m
   RMS ≤ 0.5 px) lies inside this tolerance. Before S2: give the alias check a margin (e.g. fault only when g < −δ, or
   require the out-of-range peak at about one pitch on ≥ 2 face planes), evaluated offline on the 6 bumped-camera
   images of steps 5-6 and the battery (no new render); not implemented here.
+
+**4. Documents updated (2026-12-19, marked "step 9"):** `G5_FEASIBILITY_DESIGN.md` (§1 rows, §8 S1/S2 notes, §10
+rows 31-35, §11 risk 11), `G5_PREREG_OUTLINE_DRAFT.md` (§0 row, §5 S1 and S2 revisions, §8 Q-AC to Q-AF),
+`G5_DECISION_BRIEF_DRAFT.md` (§E2 with decisions E2-1 to E2-5; E2-3 seed block needs a decision-log entry).
+
+Reproduce (WSL, worktree root): `LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src python -B
+experiments/D47_g5_perception/render_step9.py` (155 renders, ~3 min); `OMP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src
+python -B experiments/D47_g5_perception/evaluate_step9.py BF` (~20 min), `... evaluate_step9.py C 0/2` and `C 1/2`
+(~65 min each, in parallel), `... evaluate_step9.py merge_c 2`; `python -B .../failure_counterfactual.py`;
+`python -B .../calibration_alias_gaps.py` (~10 min); tests `PYTHONPATH=src:tests pytest -q tests/test_perception*.py`
+(124).
+
+Limits of step 9: development states only (not held out), 22 states, 4 orientations, 3 arm-B postures, no camera
+jitter, no noise; the fusion proxy assumes colour-independent readability and correct reads; Part C perturbs the
+calibration, not the rendered camera (equivalent for a rigid pinhole camera, but the occlusion mask moves with the
+calibration, as it would at runtime); the estimator timings in this run are contended.
 
 ## Limitations
 
