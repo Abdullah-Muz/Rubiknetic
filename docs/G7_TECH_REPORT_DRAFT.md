@@ -205,6 +205,21 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 > verdict, merges, D-3 fault smoke, freeze (pre-registration revision 3), scored run, G4 report, sign-off. To be filled
 > only from the G4 report and its records.
 
+- **Records-only re-judge of the D10 development records** (`tools/verify_g4.py`, 2026-12-19; `FACT` from its run,
+  `docs/REPRODUCE.md:202-228`, `:597-620`; **D10 development records only; scored G4 not yet run; a smoke run is never
+  a G4 verdict**): exit 0. The tool re-implements the G4 criteria from the pre-registration text (revision-3
+  candidate) and shares no code with `criteria.py`, `verdict.py` or `integrity.py`. On the six D10 records
+  (`experiments/E9_scored_g4/pilot_d10/run/results/`): run-level checks OK, including the kill-and-resume evidence
+  (one orphan logged and reconciled at start 2); 2 of 6 tours pass (s28145, s28146), as P-193 recorded
+  (`docs/DECISION_LOG.md:272`); s28147, s28148 and s28150 stop on A7d "drop suspected" and s28149 on "A2/I1 failed"
+  after the carry-3 loss; each fails first on `5.1 ops-recorded` (reason `OTHER`, Appendix A), with the stand contact
+  of s28147 (`5.3 contacts`), the A7d drops (`5.3 A7d-drop`) and s28149's unsupported carry phases (`5.3 support`)
+  among its failing criteria. D8 pose change: 60 handoffs within 1 mm / 2°, maximum 0.330 mm / 0.534°, as P-193.
+  Agreement with criteria.py's output on the same records (run in a separate process): 6 of 6 tours on pass/fail,
+  reason, first failing criterion and the set of failing criterion ids. Limits: P4 carry-loss samples, the I1 witness,
+  carry displacement (report only) and the §7.6 re-run are not re-implemented; fault-tour checks have no runner fault
+  record to run on yet (`docs/REPRODUCE.md:622-629`).
+
 ### 4.5 G5: camera-derived estimation and recovery
 > **PLACEHOLDER (pending).** No G5 pre-registration in force; gate text `docs/VALIDATION_PLAN.md:84-93`. To be filled
 > from the G5 report.
@@ -264,6 +279,8 @@ general (`INFERENCE`, `:379-380`).
 ### 6.4 G4 pilots
 > **PLACEHOLDER.** D10: 2 of 6 smoke tours passed, recorded as a negative feasibility result with root causes and a fix
 > path (`docs/DECISION_LOG.md:272`, P-193). PR2 outcome and any RCA: pending (P-200, `docs/DECISION_LOG.md:279`).
+> The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
+> disagreement with criteria.py (section 4.4).
 
 ### 6.5 Unvalidated assumptions and open items
 - Pad friction μ 0.8, pad compliance, F/T sensor size/mass/noise are `ASSUMPTION`s (`docs/writeup/G1_G2_DRAFT.md:154-155`,
@@ -289,7 +306,7 @@ general (`INFERENCE`, `:379-380`).
 | G3 SAC training | 0.829 transitions/s (pilot 2), about 12.9 h for 50k steps | `docs/writeup/G3_DRAFT.md:236`, `:400` |
 | G4 six-move tour | RTF 0.082-0.085 quiet, 0.055-0.058 busy | `docs/G7_PLAN_DRAFT.md:102` |
 | Full solve (G6), estimate | about 1,930 simulated s, 6.4 h quiet / 9.4 h busy, 1.0-1.5 GB | `docs/G7_PLAN_DRAFT.md:103` (estimate, not a measurement on a solve) |
-| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB; verify_g3 (G3 closure numbers) 7.0-12.3 s, 19 MB | `docs/REPRODUCE.md:97`, `:115`, `:147` |
+| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB; verify_g3 (G3 closure numbers) 7.0-12.3 s, 19 MB; verify_g4 (D10 records, about 100 MB read) 2.6 s, 50 MB | `docs/REPRODUCE.md:97`, `:115`, `:147`, `:202-204` |
 
 - `INFERENCE` (G1 report): the magnet force law costs about 40 % while turning (`docs/writeup/G1_G2_DRAFT.md:266`).
 - Scaling disagreement of about 3× between records (D48 D-1) is unresolved (`docs/G7_PLAN_DRAFT.md:88`, `:153`).
@@ -309,7 +326,10 @@ general (`INFERENCE`, `:379-380`).
 - Scored commands, G1 frozen at `2708ba4` and G2 at `5aab69d`: `docs/writeup/G1_G2_DRAFT.md:496-500`.
 - Gaps that block a clean-machine reproduction: `docs/REPRODUCE.md:642` onward; clean-environment test is open
   (decision G7-5, `docs/G7_PLAN_DRAFT.md:151`).
-- **PLACEHOLDER:** `tools/verify_g4.py` etc., one per scored gate (decision G7-4, `docs/G7_PLAN_DRAFT.md:150`).
+- G4 tour records: `tools/verify_g4.py` (`docs/REPRODUCE.md:183-228`, §4.4 at `:562-629`); written and run on the D10
+  development records only; the scored G4 run does not exist yet.
+- **PLACEHOLDER:** one verifier per later scored gate (G5, G6; decision G7-4, `docs/G7_PLAN_DRAFT.md:150`), and the
+  verify_g4 run on the scored G4 folder once it exists.
 
 ## 9. Licences and naming
 > **PLACEHOLDER.** From `docs/THIRD_PARTY_LICENSES.md` and `docs/RELEASE_READINESS_2026-12-18.md` §1 (inventory and
@@ -408,7 +428,7 @@ Before publication, still to do:
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | G6 pre-registration, scored solves, report |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
-| 8 (verifiers), 9 | `tools/verify_g4.py` onward (G3's closure numbers already have `tools/verify_g3.py`); decisions G7-4, G7-5, the release decisions D1-D9 (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
+| 8 (verifiers), 9 | the verify_g4 run on the scored G4 folder (the tool exists and was run on the D10 records); verifiers for G5 and G6; decisions G7-4, G7-5, the release decisions D1-D9 (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
 | 10.2 (G4-G6 rows) | G4-G6 results and a re-run of the novelty-search queries |
 
 Not done here: no fact-check of this draft; no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`,
