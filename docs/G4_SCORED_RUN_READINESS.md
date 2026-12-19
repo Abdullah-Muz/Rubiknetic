@@ -14,6 +14,11 @@ are decisions or freeze-time edits; each is restated with its exact file:line in
 at the end. The step text below is kept as written; where it says "not written" for G1/G3/G4, the end section
 supersedes it.
 
+**Update 2026-12-19 (evening):** a scored-run rehearsal on synthetic records reached a final PASS end to end
+(`docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md`); the status of every gap G1-G8 is in "Gap status, 2026-12-19 evening"
+and a machine-time and disk estimate from measured D10 data in "Machine time and disk for the scored run" (both at
+the end; they supersede the summary table's time column where they differ).
+
 It continues `docs/G4_POST_PR2_DECISION_BRIEF_TEMPLATE.md` (Part A, "start2 exit" to a user decision) from the point
 where PR2 has **passed** (P-200 (1)) and the merges of `experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md` §7 are done.
 On a PR2 FAIL none of this runs (P-199 (2): RCA, then U's scope decision).
@@ -110,6 +115,21 @@ every seed and draw:
 freeze (not yet done)". The 2026-12-08 search was a text search by hand. **Gap G1:** no script repeats it.
 `PROPOSAL`: a small read-only script (git grep over all branches for 33xxx/533xxx in records, plans, trial lists,
 manifests, as `pilot_r2/README.md` "Seed audit") so the record is reproducible; or U accepts a hand search again.
+
+**Seed-search command (G1 closed as tooling, 2026-12-19 evening; the record itself is U's act).** Run it twice if U
+wants both readings: before the compile (no artifact of the block exists yet, so no `--own`), and at the freeze, when
+the block's own registration artifacts exist and must be named, or the search fails on the registration itself
+(`FACT`, scored-run rehearsal `docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md` section 3, and freeze rehearsal section
+5.1):
+
+```bash
+$P -B experiments/E9_scored_g4/seed_search.py --seeds 33000-33999 --rmax <U> \
+    --ack experiments/E9_scored_g4/seed_search_ack.json \                 # E9A file (Appendix B), if adopted
+    --own experiments/E9_scored_g4/scored_trials.json \
+    --own 'experiments/D28_g4_planner/results/compiled/scored_g4/*' \     # the scored plans (step 3 --keep folder)
+    --own '<compile summary JSON(s) of step 3, if kept inside the repository>' \
+    --out <freeze log dir>/seed_search.json                                # exit 0 PASS, 1 FAIL
+```
 
 `skeleton()` prints the expected list with the fields to fill (`sequence`, `plan`, `fault_op`; R10
 `compiler_commit`, `allowed_tag`, `note`); it writes nothing:
@@ -275,3 +295,90 @@ versions to be frozen); `tools/` at this branch (= `main` `da155ab`); runbook an
 | G6 | `tools/freeze_groups.py:54` and `:136` (default `G4_SELFCHECK_KEY` = `D10/s28145`), `:53`/`:135` (default results = the D10 pilot); `tools/freeze_tests.sh:11-12` (comment) | non-frozen default change to the P-200 (3) record (`PR2/s<lowest seed with a ledger line>`), or pass the env vars at the freeze run | A after the P-200 (3) value is read (brief A6); not blocking if the env vars are passed |
 | G7 | Allowed-set tag: runbook `docs/G4_POST_PILOT_RUNBOOK.md:495` (`--allowed-tag k8-x568` in the scored compile) vs `:431`/`:501` and `pilot_r2/check_plans.py:141` (`k8-x568-sg10`); `scored_list.py:137` (`COMPILE_ARGS_FREE`: chosen at the compile step, recorded in every plan's meta) | decision | U before step 3 (`PROPOSAL`: `k8-x568-sg10`, so `check_plans.py`'s default and the filler's same-tag check agree) |
 | G8 | `scored_list.py:511-512` (comment "re-derivation from the round-2 pilot of record is open (P-199)") and the docstring `:62-65` (same text); on `main` the value itself is `None` (`scored_list.py` SKELETON_CONFIG on `da155ab`) | freeze-time text edit (P-200 (2) decided the rule); value change only with the DECISION_LOG row if PR2 gives > 2.0 | A in the freeze commit (or with the P-200 (2) value row) |
+
+---
+
+## Gap status, 2026-12-19 evening (one row per gap; supersedes the two tables above where they differ)
+
+Work of this session: every gap was either closed as a plain engineering item in non-frozen files (test first) or
+kept as a decision item whose options and exact diffs are in `docs/G4_FREEZE_EDITS_PROPOSAL.md` (Appendix A option
+diffs, Appendix B recommended set, Appendix C tests). **Re-validation today (`FACT`)**: in a throwaway clone (push
+disabled, deleted) holding the merge-plan 9.6 tree (main `3a52572` + `g4-launcher-fix` `f8510f7` + `g4-pr2-report`
+`3399496` + the P-200 (4) patch + `g4-freeze-prep` `0f0258a` + `g4-d45-inject` `d086e72` + `g4-tour-gif` `a8fc89c` +
+`g4-postpilot-prep` `1fec356` + `g7-repro-guide` `4d05233`), every option diff named below `git apply --check`s clean on
+the merged tree (E1A, E1B, E1C, E2A, E2B, E2C, E3A, E4A, E4B, E5A, E7A, Appendix B; Appendix C on B), and B, C, E3A,
+E4A, E7A applied in sequence were the freeze state of the scored-run rehearsal
+(`docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md`), which reached a final PASS on synthetic records. No frozen file was
+edited in a real worktree.
+
+| Gap | Status | What closes it / what is left | Evidence |
+|---|---|---|---|
+| G1 seed search | **closed (tooling)**; the record is U's act | `seed_search.py` (`3bf489b`); the freeze-time command with `--own` is now written in step 2 (rehearsal M4). Left: U approves the run on 33000-33999, `--rmax`, any `--ack` (E9A / E9B) and the record | rehearsal: fake block PASS with `--own` (2 min 43 s, 83 MB); freeze rehearsal 5.1: FAIL without `--own` on a used block |
+| G2 scored plan checks / `AuditedSim` | **decision item** (U, O-9) | options E1A (run.py run-time check), E1B (strike the claim), E1C (freeze-step gate G6 in `check_plans.py`, waive `AuditedSim`); recommendation **C** with R-30 A (in Appendix B). All three apply on the merged tree | E1C's G6: 12/12 committed PR2 plans PASS (rerun today on the committed plans, JSON only); synthetic plans fail G6 by construction (rehearsal SR-8) |
+| G3 filler | **closed (tooling)** | `fill_scored_trials.py` (`095256a`); rehearsal: skip -> exit 3 with the draw to compile -> replacement -> exit 0, `scored_list.py` check exit 0. Left: U approves the list; the hand copy to the registered path at the freeze commit (rehearsal M2, now written in step 5 below) | rehearsal section 2 |
+| G4 launcher | **closed (tooling)**; one bug fixed today | `run_scored.sh` through a SIGKILL, an interruption and completion; refusals fired. Fixed (test first): a start killed by a signal is named (exit 128+N) instead of only the exit-3 text (rehearsal SR-3; this branch). `tools/run_logged.sh` dependency is met by merge 1 (launcher-fix). Left: U approves the launcher, `G4_FREEZE_COMMIT`, `scored_logs/` (E7A / E78A); the commit-after-each-start interaction (rehearsal SR-4, `PROPOSAL`) | rehearsal section 2; `test_run_scored.py` 25 passed in the merged clone |
+| G5 compute cap | **decision item** (U, O-5) | E2A (`D10_COMPUTE_H = 8.95`, D10 + scored only; recommended, in Appendix B), E2B (every G4 run), E2C (elapsed limit) | E2A's line seen in the rehearsal: "compute used 8.9 h of the 120 h cap" at start 1 (cosmetic rounding, SR-10) |
+| G6 selfcheck defaults | **decision / after PR2** (A applies E3A once the key is read) | E3A (non-frozen `tools/`): applies on the merged tree; the key must be read from PR2's `LEDGER.txt` (`post_pr2.sh derive` prints it). Until then pass the env vars (E3 option B) | applied in the rehearsal clone; `freeze_groups.py list` exit 0 |
+| G7 compile tag | **decision item** (U) | E4A (`k8-x568-sg10`, recommended) / E4B (`k8-x568` + `--allowed-tag` on every gate run); both apply on the merged tree (runbook on `g4-launcher-fix`) | rehearsal used `k8-x568-sg10`: filler's one-tag R10 check and `check_plans.py`'s default agree |
+| G8 stale comment | **freeze-time edit** (A, in the freeze commit) | E5A (in Appendix B); a value change only if PR2's rule value is above 2.0 (with its DECISION_LOG row) | applied in the rehearsal clone |
+| new: SR-5 carry trigger | **decision item** (frozen `criteria.py`) | exact diff + test in the rehearsal record section 5.1 (report only) | validated in a clean clone worktree; D10 records unchanged |
+| new: SR-6, SR-7 | **decision items** (U) | SR-6: does `--run-stopped` need the §7.6 re-runs for a final NOT PASSED; SR-7: a committed `tools/verify_g4.py` | rehearsal section 5 |
+
+Step 5 addition (rehearsal M2, `FACT` from the tool): the filler never writes the registered path; at the freeze
+commit `cp <approved list> experiments/E9_scored_g4/scored_trials.json`, and commit it in the same commit as the
+compiled plans folder (`run_scored.sh` refuses an uncommitted plan; run.py hashes plans by repository path).
+
+---
+
+## Machine time and disk for the scored run (estimate, 2026-12-19; no new simulation)
+
+Sources (`FACT` unless marked): the six committed D10 records (`pilot_d10/run/results/D10/*.json`: `wall_s`,
+`ops_completed`, `peak_rss_mb`, file sizes; read today); the D28 wall model (375 s per handoff or carry, 470 s per
+turn; `pilot_r2/check_plans.py` docstring), applied to the 12 committed PR2 plans and the 6 D10 plans (run today, JSON
+only); `d10_pilot_final.md` section c (8.95 h total, as cited in the proposal E2); the scored-run rehearsal (launcher
+and verdict mechanics only; synthetic timings are not tour times). PR2's own per-tour wall (D36 section c of the PR2
+report) does not exist yet and must replace these numbers before the launch (`PROPOSAL`, as step 10). The partial PR2
+report committed on `g4-pr2-report` (2026-12-18 21:04Z) holds 0 records.
+
+**Per tour (`FACT`, D10).** Full tours: s28145 22 ops 2.53 h, s28146 30 ops 2.59 h (model 2.45 h and 3.28 h: measured
+/ model = 1.03 and 0.79). Safe-stopped tours: 0.48-1.57 h at ops 7-22 (measured / model to the stop op 0.56-0.63). Peak
+RSS 683-1138 MB. Record + arrays 23.6 MB (22 ops) and 25.7 MB (30 ops) for full tours, 6.9-22.3 MB for stopped ones.
+
+**Scored run (`INFERENCE`).** The PR2 plans (22-32 ops, model 2.45-3.49 h, mean 3.00 h over the core ten) stand in for
+the scored plans (same compiler, tag and gate).
+
+| Part | Count | Per tour | Total |
+|---|---|---|---|
+| G4-1 clean, full tours | 20 | 3.00 h model x 0.79-1.03 = 2.4-3.1 h | 47-62 h |
+| G4-2 TF1 (retry, then full tour) | 2 | as clean | 4.7-6.2 h |
+| G4-3 / G4-6 TF2, TF5 (stop at the first B receive after the first turn) | 4 | model to the fault op 0.23-0.76 h (mean 0.49) x 0.6-1.0 | 1.2-2.0 h |
+| G4-4 / G4-5 TF3, TF4 (stop at the second turn) | 4 | model 0.57-1.09 h (mean 0.92) x 0.6-1.0 | 2.2-3.7 h |
+| **scored run, no interruption** | 30 | | **55-74 h (2.3-3.1 days)** |
+| §7.6 re-runs (step 12) | 2 | as clean | 4.8-6.2 h |
+| per interruption | | one tour lost (<= 3.5 h) + resume overhead (< 1 min, rehearsal) | |
+| low-memory wait | | at most 6 h per tour (P-186 (3)) | |
+
+This is below the earlier 78-84 h (runbook sheet; D28 model without the measured/model factor); the upper end
+(74 h) is the model alone. With the cap rule of E2A the compute line starts at 8.95 h and stays below 120 h even with
+two interruptions (8.95 + 74 + 7 = 90 h). Before the run: compile ~3.3 h (31 draws incl. one replacement, 3 workers),
+plan provenance ~3.3 h, freeze tests ~3 h+ (step 7), seed search ~3-4 min (2 min 43 s in a 2-branch clone, 3 min 42 s
+in this 32-branch worktree), verdict and re-score minutes (9 s on the 30 synthetic records; real records are ~25 MB, so
+`INFERENCE` 1-4 min; the D36 report took 45-203 s on ten PR2-shaped records built from the D10 data, freeze rehearsal section 3). Whole chain from the freeze decision: about
+3 + 3 + 3 + 55-74 + 5-6 = **69-89 h**, plus D-3 (5-8 h) and interruptions.
+
+**Disk (`INFERENCE` from the D10 sizes).** 22 full tours x ~26 MB (PR2 plans average 27 ops) ≈ 0.57 GB; 8 stopped
+fault tours x ~7-10 MB ≈ 0.07 GB; 2 re-runs ≈ 0.05 GB; logs, manifest, verdict files < 10 MB; 31 compiled plans
+≈ 4 MB (the 12 PR2 plans are 1.5 MB). Results ≈ **0.7 GB**, and about the same again in `.git` once committed (`.npz`
+are already compressed) ≈ **1.4 GB** total, inside the P-189 gate of 5.0 GB free (P-189's own figure: ~1.1 GB for 30
+tours + 2 re-runs). `FACT` today: C: has 632 GB free (`df -h /c`).
+
+**Two runs in parallel (`INFERENCE`; not allowed by the recorded decisions).** P-196 (one MuJoCo job at a time) and
+P-187 #15 a (`SCORED_WORKERS = 1`; run.py refuses another worker count in scored mode) exclude it today; it would be a
+decision plus a frozen runner change. Memory rule used for the question: each concurrent tour is budgeted at 1.5 P
+(P = largest measured tour peak RSS, D10 1.14 GB -> 1.7 GB, the P-200 (2) factor) and MemAvailable must stay at or
+above `min_free_mem_gb` (2.0 GB) after all budgets. `FACT` today: WSL has 14 GB total and 8.0 GB available with PR2's
+one tour running (`free -g`, 18:43Z). With PR2 ended about 8.0 + 1.1 = 9.1 GB would be available; two scored tours
+budgeted at 2 x 1.7 GB leave ≈ 5.7 GB >= 2.0 GB. So memory would
+allow two concurrent tours (and 16 CPU threads are available); the wall time of the scored run would fall to about
+28-37 h plus a contention penalty that has never been measured (`ASSUMPTION`: 10-20 % per tour). The same rule says a
+G6 or D45 job beside the scored run fits in memory, but P-196 forbids it as well.
