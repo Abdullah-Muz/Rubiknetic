@@ -648,6 +648,41 @@ poison test with positive control, record audit), deviations, limitations; 23 pl
 decision brief ids, plus proposed new ids E3-1 (alias check), E3-2 (fusion), E3-3 (lagged exposure), E3-4 (paired
 fused cell in S2).
 
+## Step 11 (2026-12-19): real tour poses, G5 x G6 interface (UNSCORED)
+
+### Item 1: real-pose evaluation harness (rule stated and pushed BEFORE any render of a recording)
+
+`real_pose_eval.py` reads a D50 tour recording (branch `g4-tour-gif`, `make_tour_gif.py record`: `model.mjb` = the
+exact stepped model, `qpos.npy` = full qpos every 0.07 s simulated, `labels.json` = executor phase per pose). Rendering
+only: saved pose -> `mj_forward` -> render; no physics step, no model change. Rule (`PROPOSAL`, full text in the
+script's docstring R1-R6):
+- **R1 instants (real regrips):** per handoff k, view 1 = last pose before `H1_k` (`R1_k`) (giver holds alone,
+  receiver at pre-grasp), view 2 = last pose of `H6_k` (`R6_k`) (receiver holds alone, giver released and retreated,
+  after the 1 s settle; the block must span >= 0.84 s). Recording order; nothing else selected.
+- **R2 runtime pose:** the robot's belief from robot joint state and phase only (FK of the holding gripper + in-grip
+  estimate, seq_tour's `cube_from_A`/`cube_from_B` convention); custody starts at `H0` from the design setup pose (the
+  model's compiled qpos0 core pose, lattice-snapped), passes to B at the end of `H3_k` and to A at the end of `R3_k`.
+  The cube's simulated qpos is never an estimator input.
+- **R3/R4 pipeline:** four fixed cameras (option B rig), per camera and view a metering frame + `choose_exposure` +
+  exposed frame (<= 16 renders per handoff); estimator = step-9 settings + step-10 edge alias check (ALIAS10),
+  extended gains, exposure metadata, FK occlusion mask; `fusion.fuse` view 1 -> view 2.
+- **R5 ground truth:** own facelet-from-pose mapping (cubie bodies relative to the core, lattice-rounded; undefined
+  if any cubie is > 15° off the lattice); identified / UNKNOWN / confident-wrong per view and fused (fused vs view-2
+  truth).
+- **R6 budget:** <= 60 renders, one process, MemAvailable >= 5 GB before every render; images git-ignored, SHA-256 in
+  the results file.
+- **Separation (tested, `tests/test_perception_real_pose.py`, 12 tests):** `split_qpos` cuts each pose into robot
+  joint state and cube columns; cube columns go only to `TruthModel`, the full pose only to the renderer; static AST
+  check of the runtime functions (with a positive control) and a poison test (garbage cube columns leave robot states,
+  gripper FK and beliefs bit-identical; a robot-joint change moves the belief). The ground truth is checked against
+  `cube_logic` (8 scrambles x 3 whole-cube orientations, 3° cubie noise) and, on the D47 scene model, against the D47
+  cubie and sticker label routes.
+- Dry run (no render) on the short test recording (`/tmp/rubiknetic_tour_gif_test`, `--stop-after 1`, 469 poses,
+  seed 28146): one handoff selected (H, k = 1: view 1 pose 312 `P1_1`, view 2 pose 468 `H6_1`, settle 0.91 s);
+  belief pose error 0.07° / 2.5 mm (view 1), 0.23° / 2.5 mm (view 2); truth = solved state at both views (the G4
+  tour starts from the home assembly; no turn before the first handoff), lattice deviation <= 0.8°
+  (`results_real_pose_tour28146_h1test_dry.json`).
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures

@@ -1,0 +1,139 @@
+{
+ "status": "UNSCORED DEVELOPMENT PLUMBING (D47 step 11 item 1); real tour poses, one recording; not held-out evidence; no physics step",
+ "run_dir": "/tmp/rubiknetic_tour_gif_test",
+ "name": "tour28146_h1test",
+ "dry_run": true,
+ "rule": "real_pose_eval.py docstring R1-R6",
+ "recording": {
+  "n_poses": 469,
+  "nq": 120,
+  "model_sha256": "0dfa2d7fbeb20e1deaaac45c65de0f50862d29623993e0dc9ff9f9b805d3ae7e",
+  "qpos_sha256": "8934a1c4e96d9632f67c1601944e9f0f184fea39d443880f85d674fe5fe7e528"
+ },
+ "setup_prior": {
+  "R": [
+   [
+    0.0,
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "t": [
+   0.500391,
+   -0.000344,
+   0.299436
+  ]
+ },
+ "handoffs": [
+  {
+   "family": "H",
+   "handoff": "1",
+   "giver": "A",
+   "receiver": "B",
+   "used": true,
+   "i1": 312,
+   "i2": 468,
+   "t1": 21.84049999999445,
+   "t2": 32.7604999999744,
+   "phase1": "P1_1",
+   "phase2": "H6_1",
+   "settle_s": 0.91,
+   "view1": {
+    "index": 312,
+    "t": 21.84049999999445,
+    "phase": "P1_1",
+    "holder": "A",
+    "belief": {
+     "R": [
+      [
+       0.000764,
+       -1.0,
+       -0.000579
+      ],
+      [
+       -0.999999,
+       -0.000764,
+       0.000696
+      ],
+      [
+       -0.000696,
+       0.000578,
+       -1.0
+      ]
+     ],
+     "t": [
+      0.500092,
+      0.000332,
+      0.29965
+     ]
+    },
+    "truth_facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+    "truth_problem": null,
+    "max_lattice_dev_deg": 0.796,
+    "belief_pose_error": {
+     "rot_deg": 0.068,
+     "dt_mm": [
+      -0.839,
+      -0.405,
+      -2.337
+     ]
+    }
+   },
+   "view2": {
+    "index": 468,
+    "t": 32.7604999999744,
+    "phase": "H6_1",
+    "holder": "B",
+    "belief": {
+     "R": [
+      [
+       0.000872,
+       -0.999999,
+       -0.001304
+      ],
+      [
+       -1.0,
+       -0.000872,
+       0.00039
+      ],
+      [
+       -0.000391,
+       0.001303,
+       -0.999999
+      ]
+     ],
+     "t": [
+      0.500268,
+      0.000158,
+      0.300723
+     ]
+    },
+    "truth_facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+    "truth_problem": null,
+    "max_lattice_dev_deg": 0.785,
+    "belief_pose_error": {
+     "rot_deg": 0.227,
+     "dt_mm": [
+      -0.859,
+      -0.471,
+      -2.321
+     ]
+    }
+   },
+   "truth_same_both_views": true
+  }
+ ],
+ "summary": {},
+ "n_handoffs_used": 1,
+ "wall_s": 0.8
+}
