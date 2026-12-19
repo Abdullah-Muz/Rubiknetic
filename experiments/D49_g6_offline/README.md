@@ -214,3 +214,65 @@ round-2 set, not conservative; at 100 ops, S = 80 % needs p <= 0.22 % per op. Th
 
 `$P -B -m pytest -p no:cacheprovider -o addopts="" experiments/D49_g6_offline` -> **84 passed, 1 skipped** (opt-in slow test), about 105 s (WSL,
 `OMP_NUM_THREADS=1`, `PYTHONPATH=<worktree>/src`).
+
+## 11. C4 runner execution path `g6_exec.py` (third D49 session, 2026-12-19; UNSCORED; DRAFT; **untested against real simulation**)
+
+No MuJoCo simulation, compile or rendering was run; no frozen path, main-tree file or `pilot_r2/run|logs` file was
+touched. New: `g6_exec.py` (runner), `g6_fake_executor.py` (TEST FAKE + D10-based fixture trials),
+`test_d49_exec.py`. Changed: `g6_runner.py` (docstring and the `run` refusal now point to `g6_exec.py`).
+
+### 11.1 What it does (`FACT`: code + tests with the fake executor)
+
+- **Modelled on the G4 runner** (`E9_scored_g4/run.py`, loaded read-only; its file primitives and resume helpers are
+  called unchanged: `write_trial_files`, `plan_resume` / `apply_resume`, `foreign_files`, `ledger_problems`,
+  `ledger_hash_problems`, `starts_chain_problems`, `wait_for_memory`, `stop_workers` / `leftover_workers`,
+  `exception_record`, void policy "fail"). Own: G6 config and trial checks (on top of `g6_runner.validate_trials`),
+  MANIFEST (gate G6, D49 code SHA-256s, seed-guard record, per-trial estimates), `run_job` with a pre-tour preflight
+  (plan SHA-256, retry budget), the record's `g6` block, compute cap, per-trial memory threshold, `run_verdict`.
+- **Record** = executor record + G4-style runner metadata + `g6` block (`d49-g6-record-block-v1`: draw rule, trial
+  seed, scramble in both models, solution, recolouring, solver summary, plan spec / plan SHA-256s, seed guard,
+  retry budget (config vs record), estimate, per-solve wall-cap flag). C5 (`g6_verdict.evaluate_solve`) reads it
+  unchanged.
+- **Kill-and-resume at trial granularity** (tested): a kill after a record is linked but before its ledger line, a
+  MemoryError mid-tour, and a load error are each followed by a resume that reconciles / moves / re-runs exactly as
+  the G4 runner; refused resumes (changed config, changed D49 code, tampered record, foreign file, dirty frozen paths,
+  low memory, `MAX_STARTS` = 6) use no start.
+- **Compute cap** (`config.compute_cap_h`): used = summed `wall_s` of the run's records (lower bound) + in-flight and
+  next-trial busy-host estimates; above the cap no further trial starts (`STOP-AND-REPORT`, exit 4), and a later start
+  is refused before a STARTS line is written. `PROPOSAL`: G4 only logs the line and leaves the stop to the operator.
+- **Memory gate:** per trial, threshold = max(`min_free_mem_gb`, peak-RSS estimate (D48 high slope) + remaining growth
+  of in-flight trials + 2.0 GB floor), through G4's wait / MEMWAIT / interrupt rule; the dry run's static gate
+  (`workers` × max peak + floor ≤ `min_free_mem_gb`) still applies.
+- **`--dry-run`** prints per-trial ops, simulated s, wall h, peak RSS, memory threshold, totals, seed-guard mode and a
+  resume preview of an existing folder. A real start is refused (`REAL_EXECUTION_ENABLED = False`); `scored` is
+  refused (`G6_FROZEN = False`). `verdict --out DIR` runs C5 over a run folder after integrity checks.
+
+### 11.2 C6 seed guard and C7 retry budget (`PROPOSAL`; G4 sign-off needed before real use)
+
+- `seed_guard = "dev"`: trial seeds must lie in `seq_tour.SEEDS_OK`; `scored_seeds=None`. Usable without any
+  reinterpretation, but only unused dev seeds (28163-28199, P-196) qualify.
+- `seed_guard = "runner_seeds"`: the manifest's trial seeds are passed to `seq_tour.scored_tour(scored_seeds=...)`,
+  and the runner sets `E9_SCORED_G4_RESULTS=<G6 results folder>` in its own process tree (seq_tour admits scored seeds
+  only with that marker). No frozen edit, but it reuses the P-185 G4 scored-seed path for non-G4 seeds. The G4
+  runner's leftover-worker scan matches its own folder only.
+- **Entry point (`FACT`, code):** `scored_tour` calls `run(seed, hold, plan_path)` with the default `stop_after`, so a
+  G6 trial always runs the whole plan; `run`'s `stop_after` cannot be reached through `scored_tour`. The G6 outline's
+  S2 (partial solve, first ~12 ops) therefore needs the `seq_tour.py` command line with a dev seed, or a frozen change.
+- **C7:** `config.retry_max_tour` must equal the frozen `RETRY_MAX_TOUR = 3`; the worker checks the executor's value
+  before each tour (a mismatch is a load error, never a record). Copies of `SEEDS_OK`, `RUNNER_ENV` and
+  `RETRY_MAX_TOUR` are checked against `seq_tour.py` / `criteria.py` by a static parse.
+
+### 11.3 Untested (needs simulation or a decision)
+
+The real adapter `SeqTourG6Executor` (never run), real record contents and sizes at solve length, the per-solve wall
+cap inside a tour (only flagged after the tour; a watchdog that terminates the worker is a `PROPOSAL`), artifact
+hashing (`artifacts()` spawns the executor to list its files; tests pass `arts` explicitly), `environment()` (imports
+MuJoCo; tests pass a dict), behaviour under a real out-of-memory kill of a worker.
+
+### 11.4 Tests
+
+`test_d49_exec.py`: 12 tests (static copies vs frozen source; fixture validation with re-planning; end-to-end with
+kill + two resumes and the C5 verdict: 2/6 pass = the D10 outcome, harness record `OTHER`, s28149 replayed after the
+interruption; C11 array ledger agrees with every record; void start; load error, changed plan, wrong retry budget;
+resume refusals and `MAX_STARTS`; trial-list refusals; `runner_seeds` guard path with seeds outside `SEEDS_OK`;
+compute cap; memory threshold and wait; spawned two-worker pool; CLI).

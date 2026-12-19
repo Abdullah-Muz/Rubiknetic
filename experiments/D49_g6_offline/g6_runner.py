@@ -1,9 +1,10 @@
 """D49 C4: G6 runner mode -- trial-list schema, dry-run validation and per-solve budget estimates (UNSCORED; DRAFT
-PROPOSAL; SKELETON). There is NO execution path: nothing here starts a tour, a worker or a simulation.
+PROPOSAL). Nothing here starts a tour, a worker or a simulation; the execution path (start / resume bookkeeping,
+worker hand-off, records, ledger) is ``g6_exec.py``, which calls ``validate_trials`` and the budget model below.
 
 UNTESTED AGAINST REAL SIMULATION: the schema and checks below have only been exercised on synthetic trial lists and
-plan specs built offline by g6_pipeline.py. How a G6 trial would be handed to seq_tour (seed guard C6, retry budget
-C7, compile S1, executor record fields) is undecided; see README "frozen-file changes needed later".
+plan specs built offline by g6_pipeline.py and on D10-based fixtures (g6_fake_executor.py). The hand-off semantics
+(seed guard C6, retry budget C7) are PROPOSALs documented in g6_exec.py; see README §8 and §11.
 
 The G4 runner (``experiments/E9_scored_g4/run.py``, G4-frozen) is imported READ-ONLY for its taxonomy, holds, config
 keys and the free-memory reader / check; it is not modified and none of its run logic is called.
@@ -242,7 +243,8 @@ def main(argv=None) -> int:
     sub.add_parser("run")
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        print("refused: the G6 runner has no execution path (D49 skeleton; needs C6/C7 and S1 first)", file=sys.stderr)
+        print("refused: the execution path is g6_exec.py (real starts refused there until C6/C7 sign-off, S1 and "
+              "user approval)", file=sys.stderr)
         return 2
     r = validate_trials(json.loads(Path(a.trials).read_text(encoding="utf-8")), replan=a.replan)
     print(json.dumps(r, indent=1))

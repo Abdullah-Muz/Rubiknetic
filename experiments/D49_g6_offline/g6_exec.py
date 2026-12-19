@@ -1,0 +1,678 @@
+"""D49 C4: G6 runner -- execution path with start / resume bookkeeping (UNSCORED; DRAFT PROPOSAL; NOT IN FORCE).
+
+UNTESTED AGAINST REAL SIMULATION. Every test drives this module with a FAKE executor (``g6_fake_executor.py``) that
+replays committed D10 records. The real adapter (``SeqTourG6Executor``) is written but has never been run; the
+command line refuses a real start (``REAL_EXECUTION_ENABLED = False``) until C6 / C7 are signed off with G4, S1 (full
+solve compile) has run and the user approves a G6 preparation run. A scored G6 start is refused (``G6_FROZEN``).
+
+What a start does (modelled on ``experiments/E9_scored_g4/run.py`` = "the G4 runner", which is G4-frozen and is
+loaded READ-ONLY through ``d49_readonly``; its file primitives and resume helpers are CALLED, nothing in it is changed):
+  * trials: ``g6_runner.validate_trials`` (C4 dry-run checks: hashes, draw rule, scramble, plan spec re-verified,
+    compiled plan "scramble o plan = identity" in both cube models, seeds, budget, memory gate) plus the G6 config
+    (seed guard C6, retry budget C7, caps) and "every trial compiled"; any problem refuses the start (exit 2);
+  * first start (empty folder): MANIFEST.json (gate G6, trial list with plan-spec and plan SHA-256, config,
+    environment, the G4 FROZEN_PATHS the executor depends on, artifacts, SHA-256 of the D49 runner code, per-trial
+    budget estimates), linked atomically (one first start only);
+  * every start: refused (no start used) on dirty G4 frozen paths, low free memory, an exceeded compute cap, or (resume)
+    a manifest mismatch (trial list, config, environment, artifacts, frozen paths changed between commits, D49 code
+    changed), files the G4 verdict would count as INVALID, ledger problems or a broken STARTS hash chain; at most
+    MAX_STARTS starts. A start appends one STARTS line (hash chain: manifest_sha256, prev_starts_sha256), stops
+    leftover workers of an earlier start, moves in-flight temporary files and orphan arrays to _interrupted/ and
+    reconciles a record without a ledger line (G4 plan_resume / apply_resume);
+  * kill-and-resume at TRIAL granularity: a record's presence means the trial is done; an interrupted tour has no
+    record and is re-run from t0 at the next start (no in-tour checkpoint: D48 D-6 a, C9_CHECKPOINT_DESIGN.md);
+  * per trial (parent): compute cap (used = summed wall_s of the run's records, a lower bound; the next trial's busy-host
+    estimate is added; above ``compute_cap_h`` the run STOPS before starting the trial: STOP-AND-REPORT, exit 4 --
+    G4 only logs; PROPOSAL), then the memory gate (threshold = max(config min_free_mem_gb, the trial's D48 peak-RSS
+    estimate + the in-flight trials' remaining growth + 2.0 GB floor); the G4 wait / MEMWAIT / interrupt rule);
+  * per trial (worker, one tour per spawned process): plan SHA-256 and retry budget re-checked before the tour;
+    ``executor.run_tour``; load errors (before the first control step) retried LOAD_ATTEMPTS times, then an
+    interruption; MemoryError / OSError after it: interruption; any other exception: a failing record
+    (failure_reason OTHER); the record = executor record + G4-style runner metadata + a ``g6`` block (scramble in
+    both models, draw rule, solution, recolouring, provenance, seed guard, retry budget, estimate) as C5 expects;
+  * files: arrays, then the record, then one LEDGER.txt line (record SHA-256 + array SHA-256s; C11) -- G4
+    write_trial_files: temporary file, fsync, os.link, never overwritten.
+
+C6 SEED GUARD (``config.seed_guard``; semantics need G4 sign-off before any real use):
+  "dev"           every trial seed lies in seq_tour.SEEDS_OK (29875-29899, 28100-28199); scored_seeds=None; nothing
+                  of the scored path is used. Only unused dev seeds (28163-28199, P-196) qualify.
+  "runner_seeds"  the manifest's trial seeds are passed as ``scored_seeds`` to ``seq_tour.scored_tour``, which admits
+                  them only when its worker marker ``E9_SCORED_G4_RESULTS`` is set; this runner sets that variable (to
+                  the G6 results folder) in its own process tree. No frozen edit, but it reuses the G4 scored-seed
+                  path and marker for non-G4 seeds -- a reinterpretation of P-185 that G4 sign-off must accept (or
+                  replace by a SEEDS_OK / marker change in seq_tour.py after sign-off). The G4 runner's leftover-worker
+                  scan matches its own folder only, so it never stops a G6 worker and vice versa.
+  Entry point: ``seq_tour.scored_tour(seed, hold, plan_path, fault=None, fault_op=None, scored_seeds)``, which calls
+  the public ``run(seed, hold, plan_path)`` with the default ``stop_after`` (whole plan). ``run``'s ``stop_after`` is
+  not reachable through ``scored_tour``: a partial solve (G6 outline S2) needs the command line (dev seed) instead.
+C7 RETRY BUDGET: ``seq_tour.RETRY_MAX_TOUR = 3`` (and criteria.py's copy) is frozen; ``config.retry_max_tour`` must
+  equal it (3) and the worker checks the executor's value before every tour (a mismatch is a load error, never a
+  record). A G6 budget (about 10, G6 brief D-10) needs a frozen-file change after G4 sign-off (outline Q-11).
+
+Usage (WSL, worktree root, PYTHONPATH=src):
+  python experiments/D49_g6_offline/g6_exec.py smoke --trials FILE --out DIR --dry-run
+  python experiments/D49_g6_offline/g6_exec.py smoke --trials FILE --out DIR     # refused: REAL_EXECUTION_ENABLED
+  python experiments/D49_g6_offline/g6_exec.py verdict --out DIR                 # C5 over a run folder (read-only)
+Exit codes: 0 complete / ok, 2 refused, 3 interrupted (resume with the same command), 4 stopped at the compute cap.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import multiprocessing
+import os
+import re
+import sys
+import time
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor
+from concurrent.futures import wait as futures_wait
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import d49_readonly as RO  # noqa: E402
+import g6_runner as RN  # noqa: E402
+
+R4 = RN.R4                                           # G4 runner, read-only
+REPO = RO.REPO
+Refusal, Interrupted = R4.Refusal, R4.Interrupted
+
+G6_FROZEN = False                                    # no G6 pre-registration exists: scored starts are refused
+REAL_EXECUTION_ENABLED = False                       # the CLI refuses a real start (C6 / C7 / S1 / user approval)
+G6_RUNNER_ENV = "D49_G6_RESULTS"                     # marks this runner's process tree (informational)
+SEED_GUARD_ENV = R4.RUNNER_ENV                       # seq_tour's worker marker for scored seeds (C6 "runner_seeds")
+SEED_GUARDS = ("dev", "runner_seeds")
+SEEDS_OK_COPY = ((29875, 29899), (28100, 28199))     # seq_tour.SEEDS_OK (a test checks the copy by static parse)
+RETRY_MAX_TOUR_IN_FORCE = 3                          # seq_tour.RETRY_MAX_TOUR / criteria.py copy (C7; static-parse test)
+G6_CONFIG_REQUIRED = ("compute_cap_h", "per_solve_wall_cap_h", "seed_guard", "retry_max_tour")
+MAX_STARTS = R4.MAX_STARTS
+LOAD_ATTEMPTS = R4.LOAD_ATTEMPTS
+RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v1"
+RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
+CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
+    "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "d49_readonly.py")) + tuple(
+    f"src/rubiknetic/g6/{n}" for n in ("__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py"))
+EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
+_NAME_EXP = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+\-]*")
+_NAME_TID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+\-]*")
+
+
+class CapReached(Exception):
+    """The compute cap would be exceeded by the next trial: the run stops before it (exit 4)."""
+
+
+# ---------------------------------------------------------------------------------------------------- trial list
+def _num_pos(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+
+
+def g6_config_problems(cfg: dict, trials: list) -> list[str]:
+    probs = R4.config_problems(cfg)
+    probs += [f"config: {k} is required and not set" for k in G6_CONFIG_REQUIRED if cfg.get(k) is None]
+    for k in ("compute_cap_h", "per_solve_wall_cap_h"):
+        if cfg.get(k) is not None and not _num_pos(cfg[k]):
+            probs.append(f"config: {k} must be a number > 0, got {cfg[k]!r}")
+    sg = cfg.get("seed_guard")
+    if sg is not None and sg not in SEED_GUARDS:
+        probs.append(f"config: seed_guard {sg!r} not in {SEED_GUARDS} (C6)")
+    if sg == "dev":
+        out = [t.get("seed") for t in trials if isinstance(t, dict) and not any(
+            isinstance(t.get("seed"), int) and lo <= t["seed"] <= hi for lo, hi in SEEDS_OK_COPY)]
+        if out:
+            probs.append(f"seed_guard 'dev': seeds {out} are outside seq_tour.SEEDS_OK {SEEDS_OK_COPY} (C6: use an "
+                         "unused dev seed, or 'runner_seeds' once G4 sign-off accepts it)")
+    rm = cfg.get("retry_max_tour")
+    if rm is not None and rm != RETRY_MAX_TOUR_IN_FORCE:
+        probs.append(f"config: retry_max_tour {rm!r} != {RETRY_MAX_TOUR_IN_FORCE}, the frozen seq_tour.RETRY_MAX_TOUR "
+                     "(C7: a G6 budget needs a frozen-file change after G4 sign-off)")
+    return probs
+
+
+def record_block(spec: dict, t: dict) -> dict:
+    """The ``g6`` block of a record (what g6_verdict.g6_tour reads), taken from the hashed plan spec."""
+    g = spec["g6"]
+    so = g.get("solver") or {}
+    return {"schema": RECORD_BLOCK_SCHEMA,
+            "label": "UNSCORED DRAFT (D49 runner); recoloured start: success = colour-solved",
+            "trial_seed": g["trial_seed"], "r": g.get("r", 0), "draw_rule": g["draw_rule"], "draw_seed": g["draw_seed"],
+            "scramble": g["scramble"], "solution": g["solution"], "recolouring": g["recolouring"],
+            "solver": {k: so.get(k) for k in ("status", "length", "reproducible", "timed_out", "settings")},
+            "plan_spec": t["plan_spec"], "plan_spec_sha256": t["plan_spec_sha256"], "plan": t["plan"],
+            "plan_sha256": t["plan_sha256"]}
+
+
+def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -> tuple[dict, dict]:
+    """Reads and checks a G6 trials file (path or parsed dict). Returns (document, info) with info = {estimates,
+    blocks, warnings} keyed by tid. Raises Refusal on any problem."""
+    doc = json.loads(Path(src).read_text(encoding="utf-8")) if isinstance(src, (str, Path)) else json.loads(
+        json.dumps(src))
+    v = RN.validate_trials(doc, base=base, planner=planner, replan=replan)
+    probs = list(v["problems"])
+    cfg = doc.get("config") or {}
+    trials = doc.get("trials") if isinstance(doc.get("trials"), list) else []
+    probs += g6_config_problems(cfg, trials)
+    if not isinstance(doc.get("skipped_draws"), list):
+        probs.append("trials file: skipped_draws must be a list (empty if none)")
+    if doc.get("mode") == "scored" and not G6_FROZEN:
+        probs.append("scored mode: no G6 pre-registration is frozen (G6_FROZEN = False)")
+    est, blocks = {}, {}
+    for t, p in zip(trials, v["trials"]):
+        if not isinstance(t, dict) or not all(f in t for f in RN.TRIAL_FIELDS):
+            continue
+        tid = t["tid"]
+        if not (isinstance(t["exp"], str) and _NAME_EXP.fullmatch(t["exp"]) and isinstance(tid, str)
+                and _NAME_TID.fullmatch(tid)):
+            probs.append(f"{tid}: exp / tid must start alphanumeric and use only [A-Za-z0-9_.+-] ([A-Za-z0-9_+-])")
+            continue
+        if t["plan"] is None:
+            probs.append(f"{tid}: not compiled (plan null): the runner refuses an uncompiled trial")
+            continue
+        est[tid] = p.get("estimate")
+        sp = base / t["plan_spec"]
+        if sp.is_file():
+            spec = json.loads(sp.read_text(encoding="utf-8"))
+            g = spec.get("g6") or {}
+            if g.get("trial_seed") != t["seed"] or g.get("r", 0) != t["r"]:
+                probs.append(f"{tid}: plan spec trial_seed / r != trial seed / r")
+                continue
+            blocks[tid] = record_block(spec, t)
+        if est[tid] is None:
+            probs.append(f"{tid}: no budget estimate (plan spec without steps)")
+    if probs:
+        raise Refusal("G6 trials file problems:\n  " + "\n  ".join(probs))
+    doc["plan_hashes"] = dict(sorted({t["plan"]: t["plan_sha256"] for t in trials}.items()))
+    return doc, {"estimates": est, "blocks": blocks, "warnings": v["warnings"], "totals": v.get("totals"),
+                 "base": str(Path(base).resolve())}
+
+
+def manifest_trial(t: dict) -> dict:
+    return {k: t[k] for k in RN.TRIAL_FIELDS}
+
+
+def code_hashes(root: Path = REPO) -> dict:
+    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in CODE_FILES}
+
+
+def seed_guard_record(cfg: dict) -> dict:
+    sg = cfg["seed_guard"]
+    return {"mode": sg, "entry": "seq_tour.scored_tour -> seq_tour.run(seed, hold, plan_path) (stop_after default)",
+            "scored_seeds": "manifest trial seeds" if sg == "runner_seeds" else None,
+            "marker": SEED_GUARD_ENV if sg == "runner_seeds" else None,
+            "status": "PROPOSAL (C6): needs G4 sign-off before real use"}
+
+
+def manifest_body(doc: dict, info: dict, commit: str, env: dict, arts: dict | None, code: dict) -> dict:
+    return {"gate": "G6", "status": "UNSCORED DRAFT (D49): not a registered G6 run", "runner": RUNNER_NAME,
+            "mode": doc["mode"], "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
+            "frozen_paths": list(R4.FROZEN_PATHS), "artifacts": arts or {}, "config": doc["config"],
+            "skipped_draws": doc["skipped_draws"], "trials": [manifest_trial(t) for t in doc["trials"]],
+            "g6_code_sha256": code, "seed_guard": seed_guard_record(doc["config"]),
+            "estimates": {k: info["estimates"][k] for k in sorted(info["estimates"])}}
+
+
+def resume_problems(manifest: dict, body: dict, head: str, check_git: bool = True) -> list[str]:
+    probs = []
+    if manifest.get("gate") != "G6":
+        probs.append(f"manifest gate {manifest.get('gate')!r} is not G6 (not a G6 run folder)")
+    probs += R4.resume_problems(manifest, body, head, check_git)
+    if R4._norm(manifest.get("g6_code_sha256")) != R4._norm(body["g6_code_sha256"]):
+        a, b = manifest.get("g6_code_sha256") or {}, body["g6_code_sha256"]
+        probs.append(f"D49 runner code differs from the manifest: {sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))}")
+    return probs
+
+
+# ------------------------------------------------------------------------------------------------ budget gates
+def trial_peak_mib(est: dict) -> float:
+    return float(est["peak_rss_mib"]["d48_high"])
+
+
+def memory_threshold_gb(cfg: dict, est: dict, in_flight: list[dict]) -> float:
+    """PROPOSAL: free memory needed to start a trial = its peak RSS estimate + the remaining growth of the trials in
+    flight (peak - RN.RSS_BASE_MIB each; their current RSS is already outside MemAvailable) + the 2.0 GB floor
+    (D48 §1.3), and never below the config's min_free_mem_gb."""
+    need = (trial_peak_mib(est) + sum(max(0.0, trial_peak_mib(e) - RN.RSS_BASE_MIB) for e in in_flight)) / 1024 \
+        + RN.MEM_FLOOR_GB
+    return round(max(float(cfg["min_free_mem_gb"]), need), 3)
+
+
+def compute_line(used_s: float, n: int, cap_h: float, nxt: dict | None = None) -> str:
+    used = used_s / 3600.0
+    msg = (f"compute used {used:.2f} h of the {cap_h:g} h cap ({n} records' wall_s; lost tours not counted: a lower "
+           "bound)")
+    if nxt is not None:
+        msg += f"; next {nxt['tid']} estimated {nxt['wall_h']:.2f} h (busy host)"
+    return msg
+
+
+# ------------------------------------------------------------------------------------------- worker-side job
+def executor_view(j: dict) -> dict:
+    """What the executor receives: only what seq_tour needs (plus tid / exp for the fake's lookup)."""
+    return {k: j[k] for k in ("exp", "tid", "seed", "hold", "plan", "plan_path", "plan_sha256")}
+
+
+def preflight_problems(j: dict, executor) -> list[str]:
+    """Before every attempt (no simulation started): the plan file is the hashed one (no change since the manifest)
+    and the executor's retry budget is the configured one (C7)."""
+    probs = []
+    try:
+        if hashlib.sha256(Path(j["plan_path"]).read_bytes()).hexdigest() != j["plan_sha256"]:
+            probs.append("compiled plan SHA-256 differs from the manifest")
+    except OSError as e:
+        probs.append(f"compiled plan unreadable: {e}")
+    rm = executor.retry_max_tour()
+    if rm != j["retry_max_tour"]:
+        probs.append(f"executor RETRY_MAX_TOUR {rm} != config retry_max_tour {j['retry_max_tour']} (C7)")
+    return probs
+
+
+def metadata(j: dict) -> dict:
+    return {"experiment": j["exp"], "trial_id": j["tid"], "spec": manifest_trial(j), "scored": j["scored"],
+            "smoke": not j["scored"], "manifest_commit": j["commit"], "start_head": j["head"], "start_k": j["start_k"],
+            "draw_seed": j["draw_seed"], "replacement_r": j["r"], "plan_sha256": j["plan_sha256"],
+            "runner": RUNNER_NAME}
+
+
+def run_job(j: dict, executor) -> tuple[tuple, dict, dict]:
+    """One G6 tour in this (fresh) worker: (key, record, {array name: npz bytes}). As G4 run_job, plus the preflight
+    (plan hash, C7) and the g6 block."""
+    load0 = list(os.getloadavg()) if hasattr(os, "getloadavg") else None
+    free0 = R4.mem_available_gb()
+    retries: list[str] = []
+    arrays: dict = {}
+    t0 = time.perf_counter()
+    view = executor_view(j)
+    for attempt in range(1, LOAD_ATTEMPTS + 1):
+        executor.reset_phase()
+        try:
+            t0 = time.perf_counter()
+            pre = preflight_problems(j, executor)
+            if pre:
+                raise RuntimeError("preflight: " + "; ".join(pre))
+            rec, arr = executor.run_tour(view, j.get("guard_seeds"))
+            if not isinstance(rec, dict) or not isinstance(arr, dict) or set(arr) - set(R4.ARRAY_NAMES):
+                raise TypeError(f"executor returned {type(rec).__name__}/{sorted(arr) if isinstance(arr, dict) else arr}")
+            rec = json.loads(json.dumps(rec, default=R4._jd))
+            arrays = {k: R4.npz_bytes(v) for k, v in sorted(arr.items()) if v is not None}
+            rec.setdefault("failure_reason", None)
+            break
+        except MemoryError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            if not executor.simulation_started():
+                retries.append(f"{type(e).__name__}: {e}")
+                if attempt < LOAD_ATTEMPTS:
+                    time.sleep(j.get("load_retry_sleep_s", 2.0))
+                    continue
+                raise OSError(f"model load failed {LOAD_ATTEMPTS} times: {retries}") from e
+            if isinstance(e, OSError):
+                raise
+            rec, arrays = R4.exception_record(j, e), {}
+            break
+        finally:
+            executor.teardown()
+    meta = metadata(j)
+    clash = sorted((set(meta) | {"g6"}) & set(rec))
+    if clash:
+        rec = R4.exception_record(j, ValueError(f"tour record carries runner fields {clash}"))
+        arrays = {}
+    rec.update(meta)
+    wall = time.perf_counter() - t0
+    rec.update({"loadavg_start": load0, "free_mem_gb_start": free0, "peak_rss_mb": R4.peak_rss_mb(),
+                "load_retries": retries, "wall_s": wall, "mem_wait": j.get("mem_wait")})
+    rec["g6"] = {**j["g6_block"], "seed_guard": j["seed_guard"],
+                 "retry_budget": {"config": j["retry_max_tour"],
+                                  "record": (rec.get("online_rules") or {}).get("retry_max_tour")},
+                 "estimate": j["estimate"], "per_solve_wall_cap_h": j["per_solve_wall_cap_h"],
+                 "over_per_solve_wall_cap": wall > j["per_solve_wall_cap_h"] * 3600.0}
+    return R4.key_of(j), rec, arrays
+
+
+# --------------------------------------------------------------------------------------------- parent: execute
+def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str, *, executor,
+            n_workers: int | None = None, arts: dict | None = None, code: dict | None = None, check_git: bool = True,
+            log=print, stop_after: int | None = None, stop_point: str | None = None, kill=None,
+            in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
+            mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
+            tree_status=None, job=None, load_retry_sleep_s: float = 2.0) -> int:
+    """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
+    `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
+    Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
+    out = Path(out)
+    job = job or run_job
+    cfg = doc["config"]
+    workers = max(1, n_workers or cfg.get("workers", 1))
+    code = code if code is not None else code_hashes()
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available())
+    if doc["mode"] == "scored":
+        probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
+    status_fn = tree_status if tree_status is not None else (R4.frozen_status if check_git else None)
+    porcelain = None
+    if status_fn is not None:
+        try:
+            porcelain = [str(x) for x in status_fn()]
+        except Exception as e:  # noqa: BLE001
+            raise Refusal(f"refusing start: the git status of the frozen paths cannot be read: {e}") from e
+        if porcelain:
+            probs.append("uncommitted changes in G4 frozen paths (the executor): " + "; ".join(porcelain))
+    if probs:
+        raise Refusal("refusing start: " + "; ".join(probs))
+    body = manifest_body(doc, info, commit, env, arts, code)
+    man = out / R4.MANIFEST
+    stopped: list[dict] = []
+    first = not man.exists()
+    if first:
+        if out.exists() and any(out.iterdir()):
+            raise Refusal(f"refusing first start: {out} is not empty and has no manifest")
+        manifest, start_k, plan = body, 1, {"orphans": [], "reconciled": [], "problems": []}
+    else:
+        manifest = json.loads(man.read_text())
+        starts = R4.read_lines(out / R4.STARTS)
+        if len(starts) >= MAX_STARTS:
+            raise Refusal(f"refusing resume: {len(starts)} starts used (the first and {MAX_STARTS - 1} resumes)")
+        probs = resume_problems(manifest, body, head, check_git)
+        probs += [f"file that would make the run INVALID: {f}" for f in R4.foreign_files(out, starts, manifest)
+                  if not R4.is_inflight_tmp(f, manifest)]
+        probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
+        sp = out / R4.STARTS
+        probs += R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0]
+        if probs:
+            raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
+        commit = manifest["commit"]
+        start_k = len(starts) + 1
+    est = info["estimates"]
+    cap_h = float(cfg["compute_cap_h"])
+    comp = list(R4.records_wall_s(out, manifest)) if not first else [0.0, 0]
+    todo_keys = [t for t in doc["trials"] if not R4.record_path(out, R4.key_of(t)).exists()]
+    if todo_keys:                                     # refused before a start is used (no STARTS line)
+        nt = todo_keys[0]
+        if comp[0] / 3600.0 + est[nt["tid"]]["wall_h"]["busy"] > cap_h:
+            raise Refusal("refusing start: " + compute_line(comp[0], comp[1], cap_h, {
+                "tid": nt["tid"], "wall_h": est[nt["tid"]]["wall_h"]["busy"]}) + " -> above the cap (STOP-AND-REPORT)")
+    if first:
+        R4.write_manifest(out, body)
+        manifest = json.loads(man.read_text())
+    else:
+        stopped = R4.stop_workers(find_workers(out))
+        plan = R4.plan_resume(out, manifest, start_k)
+        if plan["problems"]:
+            raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
+    present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if R4.record_path(out, R4.key_of(t)).exists())
+    sp = out / R4.STARTS
+    R4._append_line(sp, {"k": start_k, "time": R4._now(), "head": head, "present": present, "runner": RUNNER_NAME,
+                         "orphans": plan["orphans"], "reconciled": plan["reconciled"], "stopped_workers": stopped,
+                         "free_mem_gb": mem_available(),
+                         "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                         "frozen_porcelain": porcelain, "threads": R4.thread_env(),
+                         "manifest_sha256": R4._sha(man.read_bytes()),
+                         "prev_starts_sha256": R4._sha(sp.read_bytes() if sp.exists() else b"")})
+    if start_k > 1:
+        R4.apply_resume(out, plan, start_k)
+    guard_seeds = sorted(t["seed"] for t in doc["trials"]) if cfg["seed_guard"] == "runner_seeds" else None
+    jobs = [{**t, "commit": commit, "head": head, "start_k": start_k, "guard_seeds": guard_seeds,
+             "failure_reason_map": cfg["failure_reason_map"], "g6_block": info["blocks"][t["tid"]],
+             "estimate": est[t["tid"]], "seed_guard": cfg["seed_guard"], "retry_max_tour": cfg["retry_max_tour"],
+             "per_solve_wall_cap_h": cfg["per_solve_wall_cap_h"], "plan_path": str((base_of(info) / t["plan"])),
+             "load_retry_sleep_s": load_retry_sleep_s} for t in doc["trials"]]
+    todo = [j for j in jobs if not R4.record_path(out, R4.key_of(j)).exists()]
+    log(f"start {start_k}: commit {commit}; {len(todo)} of {len(jobs)} trials to run; orphans moved "
+        f"{len(plan['orphans'])}; ledger lines reconciled {len(plan['reconciled'])}; workers stopped {len(stopped)}; "
+        f"seed guard {cfg['seed_guard']}")
+    log("COMPUTE " + compute_line(comp[0], comp[1], cap_h))
+    written = 0
+    void_policy = R4.VOID_POLICIES[cfg["void_policy"]]
+
+    def _write(key, rec, arrays):
+        nonlocal written
+        if R4.is_void(rec):
+            rec = void_policy(rec, cfg)
+        spt = stop_point if (stop_after is not None and written + 1 == stop_after) else None
+        R4.write_trial_files(out, key, rec, arrays, start_k, spt, kill)
+        written += 1
+        log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
+            f"exception={bool(rec.get('harness_exception'))}")
+        w = rec.get("wall_s")
+        if isinstance(w, (int, float)) and not isinstance(w, bool):
+            comp[0], comp[1] = comp[0] + float(w), comp[1] + 1
+        log("COMPUTE " + compute_line(comp[0], comp[1], cap_h))
+        if (rec.get("g6") or {}).get("over_per_solve_wall_cap"):
+            log(f"PER-SOLVE CAP {key[0]}/{key[1]}: wall {w:.0f} s > per_solve_wall_cap_h {cfg['per_solve_wall_cap_h']} h "
+                "(flagged in the record; not enforced inside the tour: PROPOSAL watchdog)")
+        if stop_after is not None and written >= stop_after:
+            raise Interrupted(f"stopped after {written} records (--stop-after)")
+
+    def _cap_ok(j, in_flight):
+        proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
+        if proj > cap_h:
+            msg = compute_line(comp[0], comp[1], cap_h, {"tid": j["tid"], "wall_h": j["estimate"]["wall_h"]["busy"]})
+            log(f"STOP-AND-REPORT {msg}; in flight {len(in_flight)}: projected {proj:.2f} h > cap. No further trial "
+                "is started; report to the user before any further start")
+            return False
+        return True
+
+    def _mem_ready(j, in_flight):
+        cj = {**cfg, "min_free_mem_gb": memory_threshold_gb(cfg, j["estimate"], in_flight)}
+        mw = R4.wait_for_memory(cj, f"{j['exp']}/{j['tid']}", mem_available=mem_available, log=log, poll_s=mem_poll_s,
+                                max_s=mem_wait_max_s, sleep=sleep, clock=clock)
+        return {**j, "mem_wait": mw, "mem_threshold_gb": cj["min_free_mem_gb"]}
+
+    old = {v: os.environ.get(v) for v in (SEED_GUARD_ENV, G6_RUNNER_ENV)}
+    old_threads = R4.thread_env()
+    os.environ[SEED_GUARD_ENV] = str(out.resolve())   # C6 marker (inherited by spawned workers); also leftover scan
+    os.environ[G6_RUNNER_ENV] = str(out.resolve())
+    try:
+        if in_process:
+            for j in todo:
+                if not _cap_ok(j, []):
+                    raise CapReached(f"compute cap {cap_h} h reached before {j['tid']}")
+                j = _mem_ready(j, [])
+                try:
+                    key, rec, arrays = job(j, executor)
+                except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
+                    raise Interrupted(f"{type(e).__name__}: {e}") from e
+                _write(key, rec, arrays)
+            return written
+        R4.pin_threads()
+        ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
+                                 max_tasks_per_child=1)
+        try:
+            queue, pending = list(todo), {}
+            while queue or pending:
+                while queue and len(pending) < workers:
+                    infl = list(pending.values())
+                    if not _cap_ok(queue[0], infl):
+                        if not pending:
+                            raise CapReached(f"compute cap {cap_h} h reached before {queue[0]['tid']}")
+                        queue.clear()                  # let the running tours end; start nothing new
+                        break
+                    if not pending:
+                        j = _mem_ready(queue.pop(0), [])
+                    else:
+                        th = memory_threshold_gb(cfg, queue[0]["estimate"], infl)
+                        if R4.memory_problems({**cfg, "min_free_mem_gb": th}, mem_available()):
+                            log(f"MEMWAIT {queue[0]['exp']}/{queue[0]['tid']} deferred: {R4._now()} free memory below "
+                                f"{th} GB with {len(pending)} tour(s) in flight; checked again when one ends")
+                            break
+                        j = {**queue.pop(0), "mem_wait": None, "mem_threshold_gb": th}
+                    pending[ex.submit(job, j, executor)] = j["estimate"]
+                done, _ = futures_wait(set(pending), return_when=FIRST_COMPLETED)
+                for fut in done:
+                    pending.pop(fut)
+                    try:
+                        key, rec, arrays = fut.result()
+                    except BaseException as e:  # noqa: BLE001
+                        if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                            raise
+                        raise Interrupted(f"{type(e).__name__}: {e}") from e
+                    _write(key, rec, arrays)
+        finally:
+            ex.shutdown(wait=True, cancel_futures=True)
+        remaining = [j for j in todo if not R4.record_path(out, R4.key_of(j)).exists()]
+        if remaining:
+            raise CapReached(f"compute cap {cap_h} h reached; {len(remaining)} trial(s) not started")
+        return written
+    finally:
+        for v, x in {**old, **old_threads}.items():
+            if x is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = x
+
+
+def base_of(info: dict) -> Path:
+    return Path(info.get("base") or REPO)
+
+
+# --------------------------------------------------------------------------------------------- verdict (read-only)
+def run_verdict(out: Path) -> dict:
+    """C5 over a run folder: integrity of the bookkeeping (ledger, hashes, STARTS chain, foreign files), then
+    g6_verdict.evaluate_solve per present record (with its manifest trial) and the solve-level aggregate."""
+    import g6_verdict as V
+    out = Path(out)
+    man = out / R4.MANIFEST
+    manifest = json.loads(man.read_text())
+    starts = R4.read_lines(out / R4.STARTS)
+    sp = out / R4.STARTS
+    integ = R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
+    integ += R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0]
+    integ += [f"foreign file: {f}" for f in R4.foreign_files(out, starts, manifest)]
+    ledgered = {(x["exp"], x["tid"]) for x in R4.read_lines(out / R4.LEDGER)}
+    results, per = [], {}
+    for t in manifest["trials"]:
+        k = R4.key_of(t)
+        p = R4.record_path(out, k)
+        if not p.exists():
+            per[t["tid"]] = {"status": "NOT_RUN"}
+            continue
+        if k not in ledgered:
+            integ.append(f"record {k} has no ledger line")
+        r = V.evaluate_solve(json.loads(p.read_text()), t)
+        results.append(r)
+        per[t["tid"]] = {"pass": r["pass"], "first_failed_op": r["first_failed_op"],
+                         "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
+                         "n_failures": len(r["failures"])}
+    agg = V.aggregate(results, n_registered=len(manifest["trials"]), skipped=manifest.get("skipped_draws"))
+    return {"label": "UNSCORED D49 verdict over a G6 runner folder", "integrity_problems": integ,
+            "starts": len(starts), "trials": per, "aggregate": agg}
+
+
+# ------------------------------------------------------------------------------------------------------- CLI
+def dry_run_report(doc: dict, info: dict, out: Path | None) -> dict:
+    cfg = doc["config"]
+    rows = []
+    for t in doc["trials"]:
+        e = info["estimates"][t["tid"]]
+        rows.append({"tid": t["tid"], "seed": t["seed"], "hold": t["hold"], "ops": e["ops"], "sim_s": e["sim_s"],
+                     "wall_h": e["wall_h"], "peak_rss_mib": e["peak_rss_mib"],
+                     "mem_threshold_gb_alone": memory_threshold_gb(cfg, e, [])})
+    rep = {"label": "DRY RUN (nothing executed)", "mode": doc["mode"], "n_trials": len(rows), "trials": rows,
+           "totals": info["totals"], "warnings": info["warnings"], "seed_guard": seed_guard_record(cfg),
+           "retry_max_tour": cfg["retry_max_tour"], "compute_cap_h": cfg["compute_cap_h"],
+           "real_execution_enabled": REAL_EXECUTION_ENABLED}
+    if out is not None and (Path(out) / R4.MANIFEST).exists():
+        o = Path(out)
+        manifest = json.loads((o / R4.MANIFEST).read_text())
+        present = [t["tid"] for t in manifest["trials"] if R4.record_path(o, R4.key_of(t)).exists()]
+        rep["resume_preview"] = {"starts_used": len(R4.read_lines(o / R4.STARTS)), "present": present,
+                                 "to_run": [t["tid"] for t in doc["trials"] if t["tid"] not in present],
+                                 "compute_used_h": round(R4.records_wall_s(o, manifest)[0] / 3600.0, 3)}
+    return rep
+
+
+class SeqTourG6Executor:  # pragma: no cover  (needs MuJoCo; never run by D49)
+    """Adapter to the frozen ``experiments/D28_g4_planner/seq_tour.py`` (imported only in the worker). UNTESTED."""
+
+    @staticmethod
+    def _mod():
+        p = str(REPO / "experiments" / "D28_g4_planner")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import seq_tour
+        missing = [f for f in ("reset_phase", "simulation_started", "scored_tour", "RUNNER_ENV", "RETRY_MAX_TOUR")
+                   if not hasattr(seq_tour, f)]
+        if missing:
+            raise RuntimeError(f"seq_tour lacks {missing}")
+        if seq_tour.RUNNER_ENV != SEED_GUARD_ENV:
+            raise RuntimeError(f"seq_tour.RUNNER_ENV {seq_tour.RUNNER_ENV!r} != {SEED_GUARD_ENV!r}")
+        return seq_tour
+
+    @staticmethod
+    def reset_phase() -> None:
+        try:
+            SeqTourG6Executor._mod().reset_phase()
+        except Exception:  # noqa: BLE001
+            pass
+
+    @staticmethod
+    def simulation_started() -> bool:
+        try:
+            return bool(SeqTourG6Executor._mod().simulation_started())
+        except Exception:  # noqa: BLE001
+            return False
+
+    @staticmethod
+    def retry_max_tour() -> int:
+        return int(SeqTourG6Executor._mod().RETRY_MAX_TOUR)
+
+    @staticmethod
+    def run_tour(view: dict, guard_seeds) -> tuple[dict, dict]:
+        st = SeqTourG6Executor._mod()
+        return st.scored_tour(seed=view["seed"], hold=view["hold"], plan_path=view["plan_path"], fault=None,
+                              fault_op=None, scored_seeds=guard_seeds)
+
+    @staticmethod
+    def teardown() -> None:
+        try:
+            SeqTourG6Executor._mod().TR.MagnetSystem.uninstall()
+        except Exception:  # noqa: BLE001
+            pass
+
+    @staticmethod
+    def artifact_paths() -> list[str]:
+        st = SeqTourG6Executor._mod()
+        return [str(st.TA.H.M4.table_path(st.TA.H.R.magnet_params_for({})))]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="D49 G6 runner (UNSCORED DRAFT; real starts refused)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("smoke", "scored"):
+        s = sub.add_parser(name)
+        s.add_argument("--trials", type=Path, required=True)
+        s.add_argument("--out", type=Path, required=True)
+        s.add_argument("--dry-run", action="store_true")
+        s.add_argument("--replan", action="store_true")
+        s.add_argument("--base", type=Path, default=REPO, help="root of the trial file's relative paths (tests)")
+        s.add_argument("--workers", type=int)
+        s.add_argument("--stop-after", type=int)
+        s.add_argument("--stop-point", choices=R4.STOP_POINTS, default="after_ledger")
+    v = sub.add_parser("verdict")
+    v.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    if a.cmd == "verdict":
+        r = run_verdict(a.out)
+        print(json.dumps(r, indent=1, default=str))
+        return 0 if not r["integrity_problems"] else 1
+    try:
+        if R4.optimize_problems():
+            raise Refusal("refusing: " + "; ".join(R4.optimize_problems()))
+        if a.cmd == "scored" and not G6_FROZEN:
+            raise Refusal("refusing scored G6 start: no G6 pre-registration is frozen (G6_FROZEN = False)")
+        doc, info = load_g6_trials(a.trials, base=a.base, replan=a.replan)
+        if doc["mode"] != a.cmd:
+            raise Refusal(f"the trials file is a {doc['mode']} list, not {a.cmd}")
+        if a.dry_run:
+            print(json.dumps(dry_run_report(doc, info, a.out), indent=1, default=str))
+            return EXIT_OK
+        if not REAL_EXECUTION_ENABLED:
+            raise Refusal("refusing a real start: REAL_EXECUTION_ENABLED = False (C6 seed guard and C7 retry budget "
+                          "need G4 sign-off, S1 full-solve compile has not run, and a G6 preparation run needs the "
+                          "user's approval; README §11)")
+        raise Refusal("real execution path not wired in D49")  # pragma: no cover
+    except Refusal as e:
+        print(f"REFUSED: {e}", file=sys.stderr, flush=True)
+        return EXIT_REFUSED
+
+
+if __name__ == "__main__":
+    sys.exit(main())
