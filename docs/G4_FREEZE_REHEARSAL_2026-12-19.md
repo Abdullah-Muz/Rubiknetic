@@ -16,7 +16,8 @@ selfcheck key -> `fill_rev3_pilot.py` -> Appendix B + C (+ E3A) -> freeze groups
 `fill_scored_trials.py` -> `run_scored.sh` works end to end on all three synthetic variants, every refusal fired where
 expected, and the mechanical P-200 (1) reading was PASS / FAIL / INCOMPLETE as built. **Two findings break a
 freeze-time check** (F1, F2 below); one small orchestrator gap was fixed on this branch (F3); the rest are wording,
-order or environment items.
+order or environment items. **Status update (same day): F1, F2 (a), W1, W5-W9 and M1 fixed on their branches; F2 (b)
+and the outcome side of W3 are decision items; see section 6A.**
 
 ## 1. Setup (`FACT`)
 
@@ -252,6 +253,79 @@ docstring, not checked against the runbook here).
   `<name>_mem_threshold.json` (commit them with the report, or say they are scratch). No re-judge step (F2).
 - **W9 (`FACT`)**: `freeze_tests.sh --dry-run` exits 0 with a `[MISSING]` precondition (by its docstring a missing
   one makes tests skip or fail in the full run); the dry run is therefore not a precondition gate on its own.
+
+## 6A. Status of every finding (updated 2026-12-19, later the same day)
+
+All changes are in non-frozen files (`tools/`, `docs/`, `experiments/D36_pilot_report/PR2_RUNBOOK.md`,
+`experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md` and `patches/`); every code change was made test first (the new
+test failed before the change). No simulation; the main tree, the OneDrive copy and `pilot_r2/run`/`logs` of the main
+tree were not touched; validations ran in a throwaway clone under the session scratchpad (push disabled; deleted).
+`docs/DECISION_LOG.md` and `RUBIKNETIC_MASTER_SPEC.md` were not edited.
+
+| Finding | Status | Where (branch, commit) | Evidence (`FACT`) |
+|---|---|---|---|
+| F1 | **fixed** | `g4-launcher-fix` `1f262af` | `tools/sim_import_graph.py` `PENDING_COMPILER_PATHS` (check_plans.py, make_trials.py, class compiler; kept apart from `COMPILER_PATHS`, whose entries must already be frozen). New `test_audit_with_appendix_c_frozen_paths` (fake FROZEN list = real + Appendix C's three paths): 1 failed before (2 unclassified), `tools/test_sim_import_graph.py` 8 passed after (exit 0); tool exit 0, unclassified 0. `tools/` is in no `FROZEN_PATHS`. |
+| F2 (a) order | **fixed** | `g4-postpilot-prep` `bb2850f`; `g4-launcher-fix` `f8510f7`; `g4-pr2-report` `3399496` | `post_pr2.sh` freeze STOP: dry run, freeze tests, **then** the kept re-judge; the freeze step refuses (exit 2) if `pilot_r2/run/verdict_runs/` exists (existence check only). Runbook step 7 keeps the zero-diff only, the re-judge is step 13 item 3 after the freeze tests; template A6/B1 and `PR2_RUNBOOK.md` section 4 say the same. Tests: `tools/test_post_pr2.py` 51 passed (exit 0). |
+| F2 (b) test | **decision item for the user** (not applied) | diff below; base `g4-pr2-report` `3399496` | Validated in the clone (section 6B). |
+| F3 | fixed earlier | `g4-postpilot-prep` `2c0e829` | as section 6 |
+| W1 slow `git status` | **fixed** (wording + checks) | `bb2850f`, `3399496` | `verify` times the tracked-files-only status, says "tracked changes: none" or warns with the list, prints the one-off `git update-index -q --refresh` hint; every `git status` in the script carries `--untracked-files=no` (test). Merge plan 7/9.6 use `--untracked-files=no`; `PR2_RUNBOOK.md` step 6 checks the staged set with `git diff --cached --name-only`; template A1 notes the time. The ~350 s itself is the index refresh and is not removed (`INFERENCE`: only an index write fixes it). |
+| W2 `post_pilot_check.py` real `ps` | no change | — | Harmless in the real walk (PR2 has ended); test-mode only. |
+| W3 row 7 unreadable | **fixed as wording; outcome change = decision item** | `bb2850f` | The inline P-200 (1) reading is `post_pr2.sh` code (not frozen), but PASS with an unreadable row 7 is **not** a plain bug: P-200 (1) makes row 7 a finding, and the test `({"errors": ("e_carry_slip",)}, "PASS")` encodes that. Now the check file has `findings_unknown: ["7_n_rca_required"]` and the STOP prints `FINDING UNKNOWN: row 7 ... re-report under a new --name with the robot MJCF present before confirming`. `PROPOSAL` (user): treat an unreadable row 7 as UNDECIDABLE (one line: add `or unknown` to the `why` condition). |
+| W4 synthetic artefact | no change | — | Not reachable with 10 distinct gated plans (`INFERENCE`). |
+| W5 stale section 7 references | **fixed** | `bb2850f` | merge1/merge2 STOPs, header and template cite section 9.6 (test: no "section 7 steps" in the script). |
+| W6 A9 vs 9.6 | **fixed** | `bb2850f` | Template A9 and the merge2 STOP: g6/g5 only after the G4 freeze (P-201 (3)); B1 rows 2, 15, 17 marked as decided by P-201 (1)-(3); d3/d45 STOPs follow P-201 (1)/(2). |
+| W7 derived key | **fixed** | `bb2850f` | freeze STOP prints `G4_SELFCHECK_KEY=PR2/s28151` derived from `LEDGER.txt` (test), shared function with derive A6. |
+| W8 names / commit list | **fixed** | `bb2850f`, `3399496` | Template A8 and `PR2_RUNBOOK.md` step 5 use `PREREG_REV3_CANDIDATE_pr2_pilot_final_filled.*` (the script's names); step 6, template A7 and the commit STOP name `<name>_p200_check.json` and `<name>_mem_threshold.json`. |
+| W9 dry run exit | **fixed** | `g4-launcher-fix` `f8510f7` | `freeze_tests.sh --dry-run` exits 1 on a `[MISSING]` precondition. New `tools/test_freeze_tests_dry_run.py` (fake repo): 1 failed before, 2 passed after; with `tests/test_freeze_groups.py` 11 passed (exit 0). All freeze-proposal patches still apply: E4A, E4B, E7A on the new `g4-launcher-fix` head (E4A then E7A too); B, C, then E3A on the seven merges + P-200 (4); `bash -n` OK. |
+| M1 manual EXTRA_REST edit | **fixed** | `bb2850f` | `experiments/E9_scored_g4/patches/p200_4_extra_rest.patch`; `git apply --check` OK on main `3a52572` + `g4-launcher-fix` `f8510f7` + `g4-pr2-report` `3399496` (the printed form: `git show ...` piped into `git apply --check`) and after all seven merges; applied there: `freeze_groups.py list` exit 0 (REST 36, ending with the four files), `tests/test_freeze_groups.py` 9 passed; the merge-2 branches merge after it without conflict. merge1 STOP, template A2 and merge plan 9.6 print the commands. |
+| R-e robot MJCF | environment | — | unchanged |
+
+Numbering note: the task list of 2026-12-19 used other W numbers (its W2 = W3 here, W3 = W6, W4/W5 = W8, W6 = W7,
+W7 = W5, W8 = W9).
+
+### 6B. F2 (b): snapshot-based test (decision item; `PROPOSAL`, not applied)
+
+Exact diff against `g4-pr2-report` `3399496` (the test file is not in any `FROZEN_PATHS`; it is in `EXTRA_REST` after
+the P-200 (4) patch, so it runs in the freeze REST group):
+
+```diff
+--- a/experiments/D36_pilot_report/test_pr2_report.py
++++ b/experiments/D36_pilot_report/test_pr2_report.py
+@@ -461,15 +461,18 @@ def test_fill_helper_refuses_output_in_pilot_r2(tmp_path):
+ 
+ def test_live_pr2_partial_read_only():
+     """The PR2 pilot folder of this working tree, if it exists (the main tree while or after the pilot runs): the
+-    report runs on whatever is there and creates nothing in it."""
++    report runs on whatever is there and changes nothing in it (every file under pilot_r2/ compared before and after,
++    size, mtime and SHA-256). Files already there when the test starts are allowed, e.g. the kept verdict.py re-judge's
++    verdict_runs/ at the freeze (freeze rehearsal 2026-12-19, finding F2)."""
+     res = RP.PILOT_R2 / "run" / "results"
+     if not (res / "MANIFEST.json").exists():
+         pytest.skip("no PR2 manifest in this working tree")
++    before = snapshot(RP.PILOT_R2)
+     rep = RP.build_report(res, name="_t_live_pr2", ledger=False, carry_slip=False)
+     assert rep["pilot"]["label"] == "PR2" and rep["status"]["n_trials"] == 10
+     assert rep["status"]["run_state"]["state"] in ("INCOMPLETE", "COMPLETE")
+     assert "error" not in rep["h_round2"]
+-    assert not (RP.PILOT_R2 / "run" / "verdict_runs").exists() and not list(RP.PILOT_R2.rglob("__pycache__"))
++    assert snapshot(RP.PILOT_R2) == before and not list(RP.PILOT_R2.rglob("__pycache__"))
+```
+
+Validation (`FACT`, throwaway clone at `g4-pr2-report` `3399496`; a 10-trial SYNTHETIC PR2 folder built in the clone's
+`pilot_r2/` by the test module's own `build()` (run.py `execute()` with the stand-in executor, no MuJoCo)):
+
+| Case | Original test | Patched test |
+|---|---|---|
+| no `verdict_runs/` | 1 passed | 1 passed |
+| `verdict_runs/VERDICT_*.json` present before the test (kept re-judge first) | **1 failed** | 1 passed |
+| a file written into `pilot_r2/run/` during the report (probe wraps `build_report`) | passes (not detected) | **fails (detected)** |
+| whole `test_pr2_report.py` | — | 26 passed (exit 0) |
+
+Trade-offs (`INFERENCE`): (b) removes the order dependence and is stricter (it catches any write by the report, not
+only `verdict_runs/`), but it hashes every file under `pilot_r2/` twice (the PR2 `.npz` arrays, ~100-250 MB, on
+`/mnt/c`: seconds to a few minutes) and changes a test that P-200 (4) adds to the freeze run, so it is the user's
+call. With (b) adopted, the `post_pr2.sh` refusal of F2 (a) is no longer needed but does no harm (it can stay as an
+order guard or be dropped with its test).
 
 ## 7. Reproduction
 

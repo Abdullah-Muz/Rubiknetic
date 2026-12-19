@@ -1,7 +1,7 @@
 P-200 (4) EXTRA_REST edit (POST_PR2_MERGE_PLAN.md section 4), as a ready patch. PROPOSAL until applied by the user's
 merge approval 1 (post_pr2.sh merge1 STOP prints the commands). Applies to main after g4-launcher-fix and g4-pr2-report
-are merged (git apply --check OK 2026-12-19 in a throwaway clone: main 3a52572 + g4-launcher-fix 1f262af +
-g4-pr2-report ac8dc79; also after all seven merges of merge plan 9.6; the merge-2 branches merge after it without
+are merged (git apply --check OK 2026-12-19 in a throwaway clone: main 3a52572 + g4-launcher-fix f8510f7 +
+g4-pr2-report 3399496; also after all seven merges of merge plan 9.6; the merge-2 branches merge after it without
 conflict). There: tools/freeze_groups.py list exit 0 (G1 1 / G2 1 / G3 6 / REST 36, REST ending with the four
 EXTRA_REST files), tests/test_freeze_groups.py 9 passed. Neither file is in any FROZEN_PATHS. git apply ignores this
 header.
