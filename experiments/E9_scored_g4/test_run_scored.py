@@ -56,6 +56,9 @@ if __name__ == "__main__":
     if mode == "exit3":
         print("INTERRUPTED stand-in", flush=True)
         os._exit(3)                                  # as run.py after an interruption with a live spawn worker
+    if mode == "kill9":
+        import signal
+        os.kill(os.getpid(), signal.SIGKILL)         # as an out-of-memory kill of run.py (live spawn worker left)
     ex.shutdown(wait=True)
     print("complete: 1 records written this start in 1 s", flush=True)
     sys.exit(0)
@@ -214,6 +217,22 @@ def test_interruption_is_never_restarted_resume_only_on_request(tmp_path):
     assert r.returncode == 0, r.stderr
     assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
     assert "resume 1" in (repo / LOGS / "HEAD_at_launch.txt").read_text() and len(_starts(tmp_path)) == 2
+
+
+def test_killed_start_is_named_as_a_signal_and_resumable_on_request(tmp_path):
+    """Scored-run rehearsal 2026-12-19 (SR-3): a start killed by a signal (run.py SIGKILLed, e.g. an out-of-memory
+    kill) ends with exit 128 + N; the launcher names the signal instead of only the exit-3 text, never restarts, and
+    the user's --resume is accepted."""
+    repo, fc = _repo(tmp_path)
+    r = _launch(repo, _env(tmp_path, repo, fc, FAKE_MODE="kill9"))
+    assert r.returncode == 137 and len(_starts(tmp_path)) == 1
+    log = (repo / LOGS / "start1.log").read_text().splitlines()
+    assert log[-1] == "start1 exit 137" and any(x.startswith("launcher: ") for x in log)  # the orphan worker reaped
+    assert "killed by signal 9 (SIGKILL" in r.stdout and "the user decides" in r.stdout
+    assert not (repo / LOGS / "RUN_DONE").exists()
+    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+    assert r.returncode == 0, r.stderr
+    assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
 
 
 def test_resume_refusals(tmp_path):

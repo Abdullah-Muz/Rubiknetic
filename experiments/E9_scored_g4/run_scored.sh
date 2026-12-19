@@ -170,6 +170,8 @@ if [ "$RC" = 0 ]; then
   echo "DONE (scored G4 run complete)" > "$L/RUN_DONE"
   echo "complete. Next (runbook step 14): verdict.py experiments/E9_scored_g4/results --mode scored, the §7.6 re-runs (selfcheck.py rerun), commit the records and logs."
 else
-  echo "start$k ended with exit $RC: read $L/start$k.log. This launcher never restarts on its own: exit 3 -> the user decides (resume: G4_FREEZE_COMMIT=$FC bash $0 --resume; or stop: verdict.py --run-stopped)."
+  # exit 128 + N: run.py was killed by signal N (e.g. 137 = SIGKILL, an out-of-memory kill), not refused or interrupted
+  [ "$RC" -gt 128 ] 2> /dev/null && echo "start$k: run.py was killed by signal $((RC - 128)) ($(kill -l $((RC - 128)) 2> /dev/null | sed 's/^/SIG/')); check memory (dmesg, free -g) before any resume"
+  echo "start$k ended with exit $RC: read $L/start$k.log. This launcher never restarts on its own: exit 3 or a signal -> the user decides (resume: G4_FREEZE_COMMIT=$FC bash $0 --resume; or stop: verdict.py --run-stopped)."
 fi
 exit $RC; }
