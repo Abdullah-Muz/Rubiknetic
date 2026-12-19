@@ -510,6 +510,34 @@ jitter, no noise; the fusion proxy assumes colour-independent readability and co
 calibration, not the rendered camera (equivalent for a rigid pinhole camera, but the occlusion mask moves with the
 calibration, as it would at runtime); the estimator timings in this run are contended.
 
+## Step 10 (2026-12-19): alias-check margin, reorientation fusion, pre-registration draft v0 (UNSCORED)
+
+### Item 1: alias-check margin (offline, existing images only; no render)
+
+**Acceptance rule, stated before the new check's statistic and threshold were chosen (`PROPOSAL`, this commit):**
+
+- **A1 (no false faults at exact calibration):** with the exact calibration, the redesigned check gives **0** camera
+  faults (any code: alias, at bound, poor) on every fixed-camera image on disk that has no camera error: step-9
+  battery (88 AE-on frames + the 67 distinct metering frames), the step-2, step-5 A, step-6 F, step-7 F and step-8
+  images without camera jitter. Misaligned-layer images (step-5 B, step-7 M) are reported separately (not in A1).
+- **A2 (measurable margin on every camera):** the check's statistic, at exact calibration, stays on the safe side of
+  its threshold on every camera (rig az60, az270, az240, low) with a per-camera margin that is reported; required > 0,
+  target ≥ 0.1 in the statistic's own normalised units.
+- **A3 (true bumps still caught):** every camera image whose calibration is wrong by **≥ 0.5° of rotation** or a
+  predicted mean sticker shift **≥ 5 px** is *caught*: faulted (any code), or *compensated* (not faulted and the
+  applied alignment shift within 2 px of the shift the error requires, so the camera reads with a correct alignment).
+  **0 missed** (not faulted and alignment off by > 2 px). Sets: the 6 rendered bumps of steps 5-6 (1-3°, all beyond
+  the ±7 px range, so they must be faulted); a synthetic pan/tilt ladder 0.25-3° (4 directions, every battery image;
+  calibration perturbed, image unchanged, as step 9 Part C); the bump configurations inside the 704-run step-9 Part C
+  set (pan/tilt ±0.5°, 1-3° random-axis rotations, 5 px principal point, combined draws, corners). Required shift =
+  the plateau shift at exact calibration minus the predicted mean displacement of the projected sticker centres.
+- **A4 (reported, no pass line):** faults on the in-tolerance and at-bound perturbations of the 704-run set (focal
+  ±1 %, principal point ±2 px, roll ±0.5°, translation ±1 mm, combined draws) for the old and new check; the battery
+  re-run with the new check (identified / UNKNOWN / confident-wrong, paired with step 9).
+- Disclosure: every image used is development material; the exploration that led to the new statistic looked at the
+  22 nominal battery states and a 6-state synthetic ladder. The rule is fixed on a development split (synthetic
+  ladder on battery states 0-10 plus the step-2..8 exact images) and then reported on everything.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
