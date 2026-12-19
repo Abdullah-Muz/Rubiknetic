@@ -121,6 +121,17 @@ and criteria.py vs the D36 report's `per_trial[*].pass_`.
 - `g7-repro-guide` not merged: `post_pr2.sh` refuses (exit 2) and names it. Going on without A3b (`--from p200`) is
   U's decision; B0 then says "not run".
 
+**Expected report-only lines (not problems; they do not set verify_g4's exit code in a smoke run).** `post_pr2.sh`
+copies them into `_rejudge.json` `report_only`. Fill the Observed column; do not report them as findings.
+
+| Line in verify_g4's output | Where it comes from (`FACT` unless labelled) | Expected for PR2 | Observed |
+|---|---|---|---|
+| `frozen-path list: manifest frozen_paths (52) differ from experiments/E9_scored_g4/run.py FROZEN_PATHS (82) read as text (smoke run: reported only)` | D10 only: its manifest was written at `e3fa63b` (52 entries); `run.py` has 82 since the P-193..P-199 work (verify_g4 on D10, REPRODUCE.md 0.3; the real-tool test of `tools/test_post_pr2.py`) | **no such line**: PR2's manifest comes from `run.py` at `2276c24`, whose `FROZEN_PATHS` block is identical to `main`'s and `g4-freeze-prep`'s (82 entries; checked 2026-12-19). A line here means `run.py`'s list changed after the launch: still report-only in a smoke run, but name it in B0 | |
+| `artifacts: 12 of 47 hashed and compared; 35 absent here (not hashed)` and `note: 35 of 47 manifest artifacts absent here (git-ignored inputs; not hashed)` | D10 in a worktree or clone: the 35 absent artifacts are git-ignored (generated robot MJCF and gripper calibration 2, meshes 32, magnet near-field table 1); the 12 present are tracked (6 compiled plans, 6 `d8_1b_checks*.json`) (`run.py` `artifacts()`; `git ls-files` over the D10 manifest keys, 2026-12-19). Absent files are listed, never hashed and never a failure without `--require-artifacts` | in the **main tree** `INFERENCE`: all present (PR2 ran there), so `N of N hashed and compared; 0 absent` (N = PR2's manifest count, ~51 with 10 plans: not read before PR2 ends). Absent ones (a re-run in a clone): the same report-only note. A present artifact whose SHA-256 differs is **not** report-only: verify_g4 prints `INVALID: artifact SHA-256 differs from the manifest` and A3b stops | |
+| `note: start 2 ran at HEAD <x>, not the manifest commit <y>` | a resume after `main` moved (D10 had it: `44f2bd0` vs `e3fa63b`); a smoke run's note | possible (start 2 began after start 1's deliberate stop); report-only | |
+| `git checks (...): SKIPPED (--skip-git-check)` | `post_pr2.sh` passes `--skip-git-check` (records uncommitted until A7) | always | |
+| `not re-implemented: P4 carry-loss ..., I1 witness ..., carry displacement / RCA trigger ...` | verify_g4's stated limits | always | |
+
 ### A4. Apply the P-200 (1) pass rule (A reads, U confirms) — exact field checks
 
 ```bash
@@ -318,3 +329,6 @@ seeds are development data for any later work (P-193 (b), `INFERENCE` for PR2).
 3. `tools/test_run_logged.py` and `tools/test_post_pilot_check.py` are outside every freeze group: run them by hand.
 4. The PR2 launcher is the pre-fix version: if start 2 ended by an interruption, the terminal may hang on `tee` until
    the leftover spawn worker is stopped (A1).
+5. verify_g4's "frozen_paths (52) differ ... (82)" and "35 absent here (not hashed)" lines (A3b): report-only
+   observations from the D10 records in a worktree (an older manifest; git-ignored inputs absent), not problems. For
+   PR2 in the main tree neither is expected (A3b table); an artifact SHA-256 that differs is a real INVALID.
