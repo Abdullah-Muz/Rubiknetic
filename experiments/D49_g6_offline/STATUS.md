@@ -20,7 +20,7 @@ brackets below).
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 13 tests; inventory found no unregistered use; 34000-34999 block check clean (§15.1) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
-| Documents | outline, decision brief G-1..G-21, pre-registration draft v0, C9 design, storage policy | wording test for the draft v0 (§17) |
+| Documents | outline, decision brief G-1..G-21, pre-registration draft v0, its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3 |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
 no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **167 passed, 1 skipped** (the skip is the opt-in slow

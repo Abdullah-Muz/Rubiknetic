@@ -22,8 +22,8 @@ D49 README, D48 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` ("D4
 - **Labels:** `FACT` (committed record, code, test result or approved decision; source file:line given), `INFERENCE`,
   `ASSUMPTION`, `PROPOSAL`, `DEV` (unscored D48/D49 offline measurement, never a validated result). **Placeholders**
   ⟦PH-n: …⟧ need a user decision (list in §9.2); ⟦FREEZE: …⟧ can only be filled at the freeze commit.
-- Line numbers refer to files at branch commit `34f12a9` (this branch) unless stated; frozen G4 files are as at
-  `main` `da155ab` (the branch base).
+- Line numbers of D49 code refer to branch commit `34f12a9` (unchanged at `a4a1ae8`); D49 README line numbers to
+  `a4a1ae8` (shifted by its contents table); frozen G4 files to `main` `da155ab` (the branch base) unless stated.
 
 ## 0. Disclosure (read first)
 
@@ -83,7 +83,7 @@ rate, because no feasible N certifies a high success rate at present per-op rate
 | 2. Observes, plans and executes through robot contacts only | solution → D28 planner (round-2 set) → `g6_compile.py` → executor; G4 integrity and controller-blindness checks at the frozen code. **Observation:** simulator-truth t0 state until G5 passes (⟦PH-17⟧); recolouring needs no t0 estimate because the start is home by construction | G4 executor development only; no G6 run |
 | 3. All rotations, releases, handoffs and verifications traced | one record per solve, every op traced (G4 record + `g6` block, `g6_exec.py` README §11.1); per-turn oracle state chain | record format tested on D10 replays only (`test_d49_exec.py`) |
 | 4. ≥ 1 uninterrupted, independently verified full solve on a nontrivial legal scramble | H1 per stage; "nontrivial" for a 10-move stage S is the user's call (⟦PH-1⟧) | none |
-| 5. Pre-registered distribution of randomized unseen scrambles (target 100 if compute allows) | stage-R block of N = ⟦PH-6⟧ draws, N declared from the cap (§6) | none; at D48's model 100 stage-R solves ≈ 27 machine-days at c = 1 busy (§6.2) |
+| 5. Pre-registered distribution of randomized unseen scrambles (target 100 if compute allows) | stage-R block of N = ⟦PH-6⟧ draws, N declared from the cap (§6) | none; at D48's model 100 stage-R solves ≈ 27 (quiet) / 39 (busy) machine-days at c = 1 (§6.2) |
 | Pass: verified solved states; transparent denominator / taxonomy; no hidden reset | H3, H4, H5 | verdict `g6_verdict.py` (C5) on D10 fixtures reproduces the D10 outcome 2/6 (`test_d49_verdict.py`) |
 
 **Out of scope (as G6 draft §1):** sim-to-real; optimal solutions; turner/stabiliser role swap beyond G4 (P-168 D-6);
@@ -114,8 +114,9 @@ RL (brief G-21: classical baseline first, P-148 (a)); replanning after a failure
 ### 2.1 Tools and hashes to be pinned at the freeze (`PROPOSAL`)
 
 The freeze commit pins the SHA-256 of every file below in the G6 manifest (as `g6_exec.CODE_FILES`, `g6_exec.py:93-95`,
-does today for the D49 files) and in this document. The values shown are **draft-time values at `34f12a9`
-(first 16 hex digits), for orientation only; they will change** and are not a registration.
+does today for 12 of the 15 D49 files below; not yet for `g6_compile.py`, `s1_compile.sh`, `run_logged.sh`) and in
+this document. The values shown are **draft-time values at `34f12a9` (first 16 hex digits), for orientation only;
+they will change** and are not a registration.
 
 | Role | File | Draft-time SHA-256 (16 hex) |
 |---|---|---|
@@ -198,8 +199,9 @@ scored rule (P-187 #12 a). Roles as G4: only arm A holds for a turn, only arm B 
   34200-34999 registered block (N = ⟦PH-6⟧; stage S and stage R take disjoint, contiguous sub-ranges
   ⟦PH-6: split⟧). `FACT` (`results/seed_audit_checks_2026-12-19.json`): no use found in the worktree, 32 local
   branches or 31 other checkouts' file names; not a completeness guarantee.
-- **Never used:** 28151-28199 (P-196 PR2 range), 33000-33999 and 533000-538999 (G4 scored), every row of the registry,
-  the S0 offline-planning draws 938000-938009 and their seeds 38000-38009 (README §15.3).
+- **Never to be used by G6 (used or reserved elsewhere):** 28151-28199 (P-196 PR2 range), 33000-33999 and
+  533000-538999 (G4 scored), every row of the registry, the S0 offline-planning draws 938000-938009 and their seeds
+  38000-38009 (README §15.3).
 - **First preparation runs (S2/S3) before the block can run** (brief §3.2): ⟦PH-5: (iii) wait for G4 sign-off and use
   34000-34099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)
   28163-28199 only with a new explicit approval⟧.
@@ -271,9 +273,9 @@ Clopper-Pearson upper bound. No claim rests on these numbers (independence `ASSU
 
 ### 5.3 Failure-reason rule (⟦PH-12⟧; brief G-6; outline lines 187-206)
 
-`FACT` (`criteria.py:233-256`): under the G4 table the reason is that of the first failing criterion id in section
-order; an online SAFE_STOP in an otherwise clean tour first fails `5.1 ops-recorded` → `OTHER`; a carry drop maps
-through `5.3 support` → `HANDOFF_FAILURE`.
+`FACT` (`criteria.py:233-256` table, `:1795-1815` rule): under the G4 table the reason is that of the first failing
+criterion id in section order; an online SAFE_STOP in an otherwise clean tour first fails `5.1 ops-recorded` →
+`OTHER`; a carry drop maps through `5.3 support` → `HANDOFF_FAILURE`.
 
 **Proposed G6 rule:** two reasons per failed solve.
 - **Primary — first-failed-op reason**, with (a) a SAFE_STOP labelled by the rule that triggered it (A7d / A2-I1
@@ -291,7 +293,8 @@ through `5.3 support` → `HANDOFF_FAILURE`.
   inconsistent STARTS chain, frozen path differing from the manifest commit or dirty, trial list differing from the
   registered list, artifact SHA-256 mismatch incl. every compiled plan and plan spec), any H3 violation, any
   `PATHS_DISAGREE`, or a failed reproducibility re-run (§7.6).
-- **INCOMPLETE:** a manifest trial without a record after the last allowed start (`g6_verdict.py:373`).
+- **INCOMPLETE:** a manifest trial without a record (`g6_verdict.py:373` compares record and trial counts only; it
+  does not distinguish "after the last allowed start", see `REVIEW_DRAFT_v0.md` R2).
 - **REPORTED** (H2 has no threshold in v1): k/N per stage with intervals; H1 met or not per stage; H5, H6, H7.
 - There is no PASS/NOT PASSED on a rate in v1 (⟦PH-14⟧). The G6 gate's checklist pass is the user's sign-off decision
   on the reported result against VALIDATION_PLAN line 102.
@@ -325,7 +328,7 @@ D48 §1.5): 30 stage-R solves ≈ 8.0 / 11.8 machine-days at c = 1 (quiet / busy
 | Per-solve wall cap `per_solve_wall_cap_h` | ⟦PH-16: value; flag-only proposed for S2-S3; watchdog decided before the block⟧ | outline Q-18 |
 | Parallelism c | ⟦PH-8: c = 1 until the C13 probe reports (README §12)⟧ | brief G-10 |
 | Memory gate `min_free_mem_gb` | ⟦PH-9⟧; per-trial threshold = max(`min_free_mem_gb`, D48 peak-RSS estimate + in-flight growth + 2.0 GB floor) | `FACT`, code `g6_exec.py:26-27`, `g6_runner.py:61` (`MEM_FLOOR_GB = 2.0`, P-193 floor) |
-| Peak RSS per tour | stage S 0.75-1.03 GiB (`INFERENCE`, README line 457); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB | D48 line 79 |
+| Peak RSS per tour | stage S 754-1,034 MiB = 0.74-1.01 GiB (`INFERENCE`, README line 457); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB | D48 line 79 |
 
 ## 7. Run integrity (`PROPOSAL`; as G4 draft §7 unless stated)
 
@@ -368,7 +371,7 @@ second G6 verdict is required, as G4's `criteria.py` was for `analyze_faults.py`
 
 `PROPOSAL` (as G4 §7.6): after the block, re-run ⟦PH-26: 2 pre-listed trials, one per stage⟧ at the frozen commit in
 a separate folder and require the trace and signal arrays to be bitwise equal; a mismatch makes the run INVALID. For
-a stage-R solve this costs ≈ 2 × 6.4-9.4 h (`INFERENCE`).
+one stage-S and one stage-R trial this costs ≈ 3.0-5.1 h + 6.4-9.4 h (`INFERENCE`, §3.1).
 
 ### 7.7 No hidden reset (evidence)
 
@@ -443,7 +446,8 @@ apply to the executor as signed off.
 ## 10. To be finished before a freeze
 
 1. G4 signed off; PR2 report written; C6/C7 route applied (§2.2).
-2. S1 compile run (README §16; launcher prepared, never run) and its RCA if < 4/5 plans compile (outline line 355).
+2. S1 compile run (README §16; launcher prepared, never run). Outline line 355's RCA rule ("≥ 4/5 stage-R plans
+   compile") is stated for stage-R plans; the prepared S1 compiles 10 stage-S specs, for which no pass line is set yet.
 3. S2 partial solve and S3a/S3b first solves (outline §9), each reported; the multi-solve pilot (block P).
 4. C13 throughput probe if c > 1 is wanted (README §12).
 5. `g6_exec.py`'s real adapter (`SeqTourG6Executor`) run for the first time; record sizes and peak RSS at length
@@ -463,6 +467,8 @@ apply to the executor as signed off.
 5. **`hidden_reset` cannot see a bit-identical rewind** (README line 93) — limitation (§12).
 6. **The S1 launcher's R2 checks only that the named row exists and mentions G6**, not that it approves exactly S1
    (README §16.3).
+7. **Review of this draft (sixth session):** `REVIEW_DRAFT_v0.md` lists the places where this text promises a check
+   the code does not make (run-level INVALID, denominator, record binding, skipped draws, ...) and the edits applied.
 
 ## 12. Limitations (to be stated with any G6 result)
 

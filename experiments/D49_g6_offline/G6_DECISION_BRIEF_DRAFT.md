@@ -109,7 +109,7 @@ D48 budget model (D10 per-op sim times, RTF 0.0837 quiet / 0.057 busy).
 | Compile (S1) | 18-29 CPU-min per plan; 3.2-4.3 CPU-h for 10; 1.3-1.7 h wall on 3 workers; ~2 GB RAM |
 | Wall per solve, one process | 3.0-3.5 h quiet / 4.4-5.1 h busy |
 | 10 solves at c = 1 | 32 h quiet / 47 h busy (fits a 60 machine-h S3 cap once, no second round) |
-| Peak memory per tour | 0.75-1.03 GiB; memory gate (4.0 GB free) passes |
+| Peak memory per tour | 754-1,034 MiB (0.74-1.01 GiB); memory gate (4.0 GB free) passes |
 | Disk per solve | 42-49 MB |
 
 `INFERENCE` for the decisions: G-2 c is cheap enough to try first; G-11's S1 cap of 9 CPU-h covers 10 short plans

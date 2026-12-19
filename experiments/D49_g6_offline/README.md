@@ -587,3 +587,16 @@ Appended at the end so that the README line numbers cited by `PHASE_6_G6_PREREGI
 
 `INFERENCE`: `g6_compile.py`'s own job markers omit `g6_exec.py` and `c13_probe.sh` (the launchers check them);
 not changed (a second layer only).
+
+### 18.3 Sceptical review of the pre-registration draft v0 (`REVIEW_DRAFT_v0.md`)
+
+Every number and file:line of `PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md` was checked against the outline, the decision
+brief, STATUS, this README, D48, the G4 draft, VALIDATION_PLAN, DECISION_LOG (read through git) and the code; the
+§2.1 hashes and the statistics were recomputed (`FACT`: all hashes and nearly all citations correct). **32 findings:
+4 High, 12 Medium, 16 Low.** The High ones are promises the code does not keep (the G4 §3.3 class): (R1) no run-level
+INVALID is computed — the G6 verdict checks only ledger, ledger hashes, STARTS chain and foreign files, while the draft
+promises every G4 §5.6 cause and "H3 violation → INVALID"; (R2) a started trial that never leaves a record drops out
+of k/N; (R3) the verdict never binds a record's executor seed, hold and plan to its manifest trial; (R4) the "skipped
+draw → r + 1" rule is free input that nothing checks (post-hoc plan selection possible). 11 edits of fact or reference
+were applied (draft lines 25-26, §1.2 item 5 "27 machine-days busy" → 27 quiet / 39 busy, §2.1, §3.4, §5.3, §5.4,
+§6.3 and brief §4 "0.75-1.03 GiB" → 754-1,034 MiB, §7.6, §10 item 2, §11 item 7); no decision was changed.
