@@ -36,8 +36,17 @@ solve has been attempted (G6 pending).
 ## 2. System
 
 ### 2.1 Cube mechanism M7 (G1) (`FACT`, `docs/writeup/G1_G2_DRAFT.md:121-142`)
-- 26 convex rigid cubies at 19 mm pitch on ball joints, piece gap 0.05 mm; layers rotate only through contact forces;
-  no runtime constraint switch, no weld, no state write, checked by an edit audit on every trial (`:124-128`).
+- 26 convex rigid cubies at 19 mm pitch, piece gap 0.05 mm, each retained at fixed radius about the cube centre: the
+  8 corner and 12 edge cubies each on a ball joint at the centre, the 6 centre cubies each on a hinge about its face
+  normal, none actuated (`FACT`, code: `src/rubiknetic/cube_physics/m1_model.py:186-194`, hinge at `:188-189` for a
+  one-face cubie, ball at `:193` otherwise; M7 builds with `radial_preload = 0`, so the radial slide of `:195-201` is
+  absent: `experiments/E5_scored_m5/run.py:97`, `experiments/D17_real_holder_m7/hold.py:93`). The cubies hang from a
+  core body (`m1_model.py:262`) that is fixed to the world in the G1 rig (`:14-15`) and carries a free joint
+  `core_free` in the arm scenes (`experiments/D18_two_arm_m7/two_arm.py:290-294`). The source text says "each on a ball
+  joint at the cube centre" (`docs/writeup/G1_G2_DRAFT.md:124`); that is wrong for the six centres (correction
+  proposed in `docs/POST_PR2_DOC_FIXES.md` §1; `docs/paper/main.tex:121-122` is already right).
+- Layers rotate only through contact forces; no runtime constraint switch, no weld, no state write, checked by an edit
+  audit on every trial (`docs/writeup/G1_G2_DRAFT.md:125-128`).
 - Rounded edges R 2.5 mm, replacing a 45° 1.4 mm chamfer that caused a ~6° catch and one jam (`:129`).
 - 48 point-dipole-equivalent 4×2 mm N35 magnets from precomputed near-field tables, applied as a passive force
   callback, validated regime near-pair tilt ≤ 5°, no collision geometry (`:130-134`), within the P-16 rule for passive
@@ -363,7 +372,7 @@ general (`INFERENCE`, `:379-380`).
 
 | Gate | Claim this report may make | Closest prior work | Status |
 |---|---|---|---|
-| G1 | A contact-driven cube model whose regime of validity was set by a pre-registered battery, including the configurations where it fails; detents come from a modelled passive magnet force law | S1, S2, S13, S14, S5, S11 | **Survives, narrowed.** Do not claim a contact-driven simulated cube is new. The distinguishing points are the validation evidence and the magnet detents (S13 uses contact cams; S1 and S11 have no detents). **Correction needed:** the novelty search's sharpest proposed distinction, that no hinge defines a layer axis (§1.3), does not hold for the code. `src/rubiknetic/cube_physics/m1_model.py:189` puts each centre cubie on a hinge about its face normal, as OpenAI does (S1). `docs/paper/main.tex:121-122` already says so. §2.1 above, copied from `docs/writeup/G1_G2_DRAFT.md:124` ("each on a ball joint"), should be corrected the same way. |
+| G1 | A contact-driven cube model whose regime of validity was set by a pre-registered battery, including the configurations where it fails; detents come from a modelled passive magnet force law | S1, S2, S13, S14, S5, S11 | **Survives, narrowed.** Do not claim a contact-driven simulated cube is new. The distinguishing points are the validation evidence and the magnet detents (S13 uses contact cams; S1 and S11 have no detents). **Correction needed:** the novelty search's sharpest proposed distinction, that no hinge defines a layer axis (§1.3), does not hold for the code. `src/rubiknetic/cube_physics/m1_model.py:189` puts each centre cubie on a hinge about its face normal, as OpenAI does (S1). `docs/paper/main.tex:121-122` already says so. §2.1 above, first copied from `docs/writeup/G1_G2_DRAFT.md:124` ("each on a ball joint"), is corrected with the code citation (2026-12-19); the writeup's correction and a list of the other places that say so are in `docs/POST_PR2_DOC_FIXES.md` §1 (to apply after PR2). |
 | G2 | In simulation, two parallel-jaw arms turn a layer of a fully contact-driven cube, with controllers that never read cube state, and with a pre-registered reliability bound | G4-01 to G4-03 (hardware, same grasp split); S14 (simulation, contact, but the cost reads face angles); S7 (simulation, one arm) | **Survives, narrowed** to simulation and to the reliability evidence. Use the wording proposed in novelty search §1.2 claim 2. Do not write "first two-arm cube turn" or "first contact-driven robot turn in simulation". |
 | G3 | A narrow, task-specific negative result: residual SAC did not beat the classical controller | S47, S48 (S48 reports improvement in MuJoCo tasks) | **Survives as a narrow negative.** Cite the methods. |
 | G4 | (pending the scored run) Multi-move tours with handoffs between two parallel grippers on a contact-driven cube | G4-01 to G4-03 (hardware); G4-10, G4-12 (kinematic planners); S15 (bimanual humanoid cube in Isaac Lab, student page, mechanics not described) | **Open.** The G4 note (§1 item 7) found no simulation of contact-driven turns plus parallel-gripper handoffs (2026-11-28). The later novelty search adds S15 and S7, neither with a contact-driven cube and parallel jaws. Re-search before any G4 claim. |
