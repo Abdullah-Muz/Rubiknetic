@@ -145,13 +145,13 @@ Sources, short names: **sheet** = `docs/G4_FREEZE_STATUS_2026-12-11.md` (§2 cri
 | 4 | DECISION_LOG row: MEM value and pilot results | U approves, A writes | 30 min | P-186 (2); P-188 MEM a |
 | 5 | Commit pilot records, logs and report | A | 15 min | `CLAUDE.md` (preserve results); G2 precedent |
 | 6 | Finish and merge the code branches into `main`; tests | A (U approves the merge set) | 0.5-1 day + tests | addendum §4 D; P-186..P-191 |
-| 7 | Re-judge the pilot records at the merged code; zero-diff check | A | 15-30 min | P-187 N-R3-6 a; P-188 R3-79 a |
+| 7 | Zero-diff check at the merged code (the re-judge moved to step 13, after the freeze tests: F2, 2026-12-19) | A | 15-30 min | P-187 N-R3-6 a; P-188 R3-79 a |
 | 8 | Fill the PILOT markers of revision 3 (new file, not applied) | A | 15 min | P-187 N-R3-5 a; P-188 O-2 |
 | 9 | D-3 fault smoke tours (5 tours) | U runs, A prepares | ~0.4 h compile + 5-8 h | P-188 D-3 a |
 | 10 | Compile the scored list (`scored_trials.json`) | U runs, A prepares | ~2.3 h compile + checks | sheet step 7; addendum §4 F; P-187 #11-#13 |
 | 11 | Apply revision 3 to the draft (one commit) | U approves, A applies | 0.5-1 day | P-187 N-R3-5 a; addendum §4 G |
 | 12 | Review rounds until "ACCEPTABLE AS IS" | U + reviewer | days (G2: 7 rounds) | sheet step 10; FRP 10.8 |
-| 13 | Freeze commit; freeze tests incl. real-sim selfcheck; zero-diff recorded | U approves + runs tests, A commits | ~3 h+ tests | sheet steps 12-13; P-187 #16 a, N-R3-4 a; P-188 D-5 a, T-split; P-190 |
+| 13 | Freeze commit; freeze tests incl. real-sim selfcheck; then the kept re-judge of the pilot records; zero-diff recorded | U approves + runs tests, A commits | ~3 h+ tests | sheet steps 12-13; P-187 #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split; P-190 |
 | 14 | Scored launch | U | ~78-84 h serial | sheet step 14; P-186 (5); P-187 #15 a, #18 a |
 
 **Status 2026-12-12 (evening; see the update section above):** steps 1-5 **done for D10** (`e522e44`, `0d94393`);
@@ -330,6 +330,14 @@ $PY -B -m pytest -p no:cacheprovider -o addopts="" -q -rsf tools/test_post_pilot
 > **Changed 2026-12-12 (P-193 (d)):** the base is the new pre-freeze pilot's commit, not `e3fa63b`, and the records
 > re-judged are the new pilot's (`pilot_d10/` paths below are D10's, kept as written). D10's smoke verdict stands
 > (P-193 (a)).
+
+> **Changed 2026-12-19 (freeze rehearsal finding F2; `PROPOSAL` for the order, no decision changed):** the kept
+> `verdict.py --mode smoke` re-judge of the PR2 records is **not run in this step**. It writes
+> `pilot_r2/run/verdict_runs/`, and the freeze REST test `experiments/D36_pilot_report/test_pr2_report.py::
+> test_live_pr2_partial_read_only` asserts that folder does not exist, so a re-judge here makes the step-13 freeze run
+> fail. It runs in step 13, item 3, **after** the freeze tests, at the freeze commit (which is also where
+> `PR2_RUNBOOK.md` section 4 places it). This step keeps the two zero-diff commands only; the `verdict.py` line below is
+> left as the record of the D10-era plan. `tools/post_pr2.sh` refuses its freeze step if `verdict_runs/` already exists.
 
 **Who:** A. **Duration:** 15-30 min (**UNVERIFIED**: no timing of `verdict.py` on 6 full records exists).
 **Authorised by:** P-187 N-R3-6 a (runner, criteria and verdict code may change; the pilot records are re-judged;
@@ -547,9 +555,23 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 # default G4_SELFCHECK_RESULTS = pilot_d10/run/results, key D10/s28145 (PF tools/freeze_groups.py:60)
 ```
 
-3. Zero-diff: the two `git diff --name-only` commands of step 7 with `HEAD` = the freeze commit; both empty. If empty,
+   (2026-12-19: the dry run now exits 1 on a `[MISSING]` precondition as well as on a collection problem, so the `&&`
+   above stops before the ~3 h run; freeze rehearsal W9. For PR2 the selfcheck record is P-200 (3)'s: pass
+   `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r2/run/results G4_SELFCHECK_KEY=<key from post_pr2.sh>` until
+   the freeze-edit proposal's E3A makes them the defaults.)
+   **Order (F2, 2026-12-19):** nothing may write into `experiments/E9_scored_g4/pilot_r2/` before these tests have
+   finished: `verdict_runs/` must not exist when they start (check: `ls experiments/E9_scored_g4/pilot_r2/run`).
+
+3. Kept re-judge of the PR2 records, only **after** item 2 has finished (P-187 N-R3-6 a; moved here from step 7,
+   finding F2): `$P -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/pilot_r2/run/results --mode smoke
+   --trials experiments/E9_scored_g4/pilot_r2/trials.json` at the freeze commit; it writes
+   `pilot_r2/run/verdict_runs/VERDICT_<UTC>.{md,json}` (exclusive create), committed with the freeze-test log. Exit 0
+   PASS; a verdict that differs from the D36 report's smoke verdict goes to U (step 7 "On failure").
+
+4. Zero-diff: the two `git diff --name-only` commands of step 7 with `HEAD` = the freeze commit; both empty. If empty,
    the `460cec1` regression and `indep_check` stand for the frozen code (P-187 #14 a); else both rerun (+~2 h).
-4. A commits the freeze-test log and the diff outputs (G2 precedent `E8_scored_g2/freeze_check_2026-11-28.log`).
+5. A commits the freeze-test log, the re-judge's `verdict_runs/` files and the diff outputs (G2 precedent
+   `E8_scored_g2/freeze_check_2026-11-28.log`).
 
 - **Success:** `FREEZE TESTS RESULT: PASS` (four processes G1, G2, G3, REST incl. the D36 tests; 0 failed, 0 skipped).
 - **On failure:** any skip or failure fails the freeze; fix, new freeze commit, rerun. **UNVERIFIED:** whether U wants
