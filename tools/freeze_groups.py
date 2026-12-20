@@ -5,8 +5,9 @@ frozen G1/G2 files, FREEZE_READINESS_PROPOSAL.md addendum 2026-12-10; the G3 RL 
   G1    tests/test_scored_m7.py (the frozen G1 runner's tests; test_counts included, unlike CI)
   G2    tests/test_scored_g2.py (listed in the G2 runner's FROZEN_PATHS, experiments/E8_scored_g2/run.py)
   G3    every tests/test_g3_*.py (needs the `rl` dependency group)
-  REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190);
-        the other experiments/**/test_*.py files are listed, not run (P-190)
+  REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190)
+        and the PR2 report, PR2 progress and fill_rev3 tests (P-200 (4)); the other experiments/**/test_*.py files are
+        listed, not run (P-190)
 Every environment gate is enabled in every process (GATE_ENV; P-188 D-5 a: no test is skipped by design). Any skipped,
 failed or errored test, or a non-zero pytest exit, fails the freeze.
 
@@ -38,7 +39,10 @@ G1_FILES = ("tests/test_scored_m7.py",)
 G2_FILES = ("tests/test_scored_g2.py",)
 G3_GLOB = "test_g3_*.py"
 GROUPS = ("G1", "G2", "G3", "REST")
-EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",)   # P-190: outside testpaths, run in REST
+EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",   # P-190: outside testpaths, run in REST
+              "experiments/D36_pilot_report/test_pr2_report.py",   # P-200 (4): PR2-aware D36 report
+              "experiments/D36_pilot_report/test_pr2_progress.py",
+              "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
 
 # Every environment variable a test reads to decide whether to run (skipif / pytest.skip), set to enable it.
 GATE_ENV = {
