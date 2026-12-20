@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-19, seventeenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-20, eighteenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
@@ -9,6 +9,8 @@ brackets below).
 **G6 gate statement (decision G-31, P-202):** this design (recoloured start, simulator-truth input) does **NOT** meet
 the VALIDATION_PLAN G6 gate as written; G6 cannot be signed off on it alone; the gate text is amended only if the user
 later asks.
+
+**Eighteenth session, 2026-12-20 (`FACT`; DEVELOPMENT, not in force):** P-205 (3) robot-cost-aware solution choice prototyped offline (`src/rubiknetic/g6/candidates.py`, `cost_choice.py`, 11 tests in `test_d49_cost_choice.py`, `COST_AWARE_SOLVE_STUDY.md`): among the first solution, further `solve_many` solutions (<= first + 2 moves) and commuting-order variants, all verified in both cube models, the one with the fewest planned ops (planner-only, not compiled). Study on D49 development draws (110 scrambles): mean ops 99.4 -> 89.7 for uniform states, 2-3 fewer for L_s = 8-12; implied solve success (1 - p)^ops at p = 2.0 % 13.5 % -> 16.4 % (uniform). Not used by the runner or verdict; not in `CODE_FILES`. README §29.
 
 **Seventeenth session (`FACT`, fake executor only):** every finding of the independent review
 `REVIEW_P202_P204_INDEPENDENT.md` fixed (table in that file): F1 the R10 re-attempt can no longer hide a mismatch
@@ -72,6 +74,7 @@ cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked 
 | Runner (C4) | `g6_runner.py` (dry run), `g6_exec.py` (execution path) | **fake executor only** replaying D10 records: kill and two resumes, refusals, compute cap, memory gate, 2-worker pool (§11) |
 | Storage ledger (C11) | `src/rubiknetic/g6/ledger.py`, `STORAGE_POLICY_PROPOSAL.md` | ledger from committed D10 arrays matches all 12 record hashes (§1, §3) |
 | Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests in `test_d49_seed_audit.py`; inventory found no unregistered use; SEED-1: 34000-34999 withdrawn (G5 34700-34739), proposed block now 52000-52999, checked across every branch (§19.6) |
+| Robot-cost-aware solution choice (P-205 (3), DEVELOPMENT, eighteenth session) | `src/rubiknetic/g6/candidates.py`, `cost_choice.py`, `COST_AWARE_SOLVE_STUDY.md` | symbolic only: pool deterministic and verified in both cube models when no time bound is hit, tie-breaks, cost model reproduces three committed S0 specs, never worse than the first solution, CLI refuses draws outside 880000-880999; study `results/cost_aware_solve_study_2026-12-20.json` (planner-only, not compiled) (README §29) |
 | C13 throughput probe | `c13_probe.sh`, `c13_analyze.py`, `run_logged.sh` | synthetic logs and fake tours only; clean-tree check refuses when git cannot read the tree (git.exe fallback), tested in a fake checkout (§12, §18.1) |
 | S0 offline dry run | `s0_dryrun.py`, `s0_dryrun/` | 10 stage-S specs (draws 938000-938009, offline planning only): 46-55 ops, mean 49 (§15.3) |
 | Documents | outline, decision brief G-1..G-33 (the single open-decision list; id map brief §6), pre-registration draft v0 (unchanged) and **v1** (ninth session: change log, G-id placeholders, every number cited; README §21.3), the one-pager `G6_FOR_THE_USER.md` (README §21.4), its review `REVIEW_DRAFT_v0.md` (4 High, 12 Medium, 16 Low findings; status per finding in its §4: all 4 High fixed), C9 design, storage policy | wording test for the draft v0 (§17); review §18.3, fixes §19 |
@@ -80,7 +83,7 @@ cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked 
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **478 passed, 1 skipped, 0 xfailed** on 2026-12-19, seventeenth session (fixes for the independent review `REVIEW_P202_P204_INDEPENDENT.md`: its 7 strict-xfail probes F1-F5 now pass as ordinary tests, with 10 more, 17 tests in `probes/test_review_p202_p204_probes.py`) (445 + 7 xfailed in the sixteenth; 431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **489 passed, 1 skipped, 0 xfailed** on 2026-12-20, eighteenth session (P-205 (3) cost-aware choice: 11 tests in `test_d49_cost_choice.py`) (478 in the seventeenth session: fixes for the independent review `REVIEW_P202_P204_INDEPENDENT.md`: its 7 strict-xfail probes F1-F5 now pass as ordinary tests, with 10 more, 17 tests in `probes/test_review_p202_p204_probes.py`) (445 + 7 xfailed in the sixteenth; 431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)

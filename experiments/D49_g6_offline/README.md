@@ -1191,3 +1191,20 @@ probes are ordinary passing tests now, with 10 more (`probes/test_review_p202_p2
   (SHA-256 `7423d6aa…` pinned); `STOP_CASE_G4_REASON[mode][case]`; `g4_reason_mapping_copy_check.sh` takes `PARTS=ABD`.
 - Suite: **478 passed, 1 skipped, 0 xfailed** (was 445 / 1 / 7). Citations into `g6_integrity.py`, `g6_rerun.py`,
   `g6_exec.py` and draft v1 re-pinned (code and text above them grew).
+
+## 29. Eighteenth session, 2026-12-20 (robot-cost-aware solution choice, P-205 (3); DEVELOPMENT; UNSCORED; DRAFT)
+
+The user's decision P-205 (3) (a layer choosing, among near-shortest solutions, the one with the fewest handoffs /
+regrasps; development only until pre-registered) is prototyped offline; full write-up `COST_AWARE_SOLVE_STUDY.md`.
+New files: `src/rubiknetic/g6/candidates.py` (candidate pool: the solver's public `solve_many` continued past the first
+solution, plus commuting-order variants of every solution; each candidate checked in both cube models; `solver.py`
+untouched), `cost_choice.py` (planner-only robot cost over the G4 round-2 allowed set, deterministic choice, study
+CLI restricted to the D49 draw range 880000-880999), `test_d49_cost_choice.py` (11 tests), results
+`results/cost_aware_solve_study_2026-12-20.json`. Not in `CODE_FILES`; nothing in the runner or verdict uses it. No
+compile was run: the cost is the static planner's.
+
+`FACT` (study, 110 draws, 4,498 s, 115.6 MB peak RSS): mean ops incl. t0 first -> cost-chosen 39.0 -> 37.3 (L_s = 8),
+50.4 -> 48.5 (L_s = 10), 59.0 -> 56.0 (L_s = 12), 99.4 -> 89.7 (uniform states, +0.7 moves); implied solve success
+(1 - p)^ops at p = 2.0 % 13.5 % -> 16.4 % and at p = 3.38 % 3.4 % -> 4.7 % for uniform states. Every candidate passed
+both cube models. `INFERENCE`: short-scramble savings come almost entirely from commuting reorders; the effect is real
+but small next to per-op reliability.
