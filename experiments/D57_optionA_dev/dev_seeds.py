@@ -12,13 +12,24 @@ Excluded on purpose (FACT, read in the named files):
   29881-29886  reserved for the A1 mechanism sweep that OPTION_DESIGNS.md §1.2 A1 (b) names; used only for A1 here.
 Blocks (PROPOSAL):
   D1  29875-29880  the one-day development test of a candidate (paired ON / OFF), 3 c1 + 3 straddle by parity
-  A1S 29881-29886  A1 parameter sweep only (OPTION_DESIGNS A1 (b))
-  D2  29887-29898  confirmation block, opened only after a candidate passed on D1 (never used to tune)
+  A1S 29881-29886  the A1 and A4 parameter sweeps only (OPTION_DESIGNS A1 (b) named them for A1; A4 added in
+                   revision 1, review M1)
+  D2  29887-29898  confirmation block, opened only after a candidate passed on D1. Reused development seeds, NOT held
+                   out (review M5): 29878-29899 were used to develop the OFF controller (D26 README:105, :137;
+                   seq_tour.py:567, :812; P-173, P-180; draws used by P-183). Held out from the candidate only.
 Hold by seed parity, as P-187 #12 a / P-196: even c1, odd straddle. Plan draw = seed + 500000 (P-183).
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 BLOCKS = {"D1": (29875, 29880), "A1S": (29881, 29886), "D2": (29887, 29898)}
+SWEEP_CANDIDATES = ("A1", "A4")                     # the only candidates allowed on A1S (besides the OFF baseline)
+HELD_OUT = {"D1": "development block (tuning allowed only through the pre-stated rules)",
+            "A1S": "sweep block (parameters are chosen on it)",
+            "D2": "candidate only: reused development seeds, not held out from the OFF controller"}
+# E9 output roots refused for any development output (review m2): this worktree's and the main tree's
+MAIN_TREE_E9 = (Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4"), Path("C:/dev/Rubiknetic/experiments/E9_scored_g4"))
 FORBIDDEN_RANGES = ((28100, 28199), (29899, 29899), (33000, 33999), (34000, 34999), (52000, 52999))
 DRAW_OFFSET = 500000
 
@@ -50,3 +61,23 @@ def check_seed(seed: int, block: str | None = None) -> None:
             raise ValueError(f"seed {seed} is not in block {block} {BLOCKS[block]}")
     elif seed not in all_dev_seeds():
         raise ValueError(f"seed {seed} is not a D57 development seed {BLOCKS}")
+
+
+def block_of(seed: int) -> str | None:
+    return next((b for b, (lo, hi) in BLOCKS.items() if lo <= seed <= hi), None)
+
+
+def held_out_status(seeds: list) -> dict:
+    """The held-out status of an evaluation's seeds (recorded in every dev_eval record)."""
+    blocks = sorted({block_of(s) for s in seeds} - {None})
+    return {"blocks": blocks, "held_out": {b: HELD_OUT[b] for b in blocks}}
+
+
+def e9_roots(repo: Path) -> list:
+    return [(Path(repo) / "experiments" / "E9_scored_g4").resolve(), *MAIN_TREE_E9]
+
+
+def under_e9(path, repo: Path) -> bool:
+    """True if path is an E9 root (this worktree's or the main tree's) or lies under one."""
+    p = Path(path).resolve()
+    return any(p == r or r in p.parents for r in e9_roots(repo))

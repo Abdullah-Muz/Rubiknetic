@@ -4,9 +4,10 @@
   python -B seq_tour_dev.py --candidate off -- <seq_tour arguments>      (no hooks: seq_tour.main exactly)
 
 Everything after `--` goes to seq_tour.main unchanged (its own parser, outputs and seed guard). This wrapper only
-  - refuses: a seed that is not a D57 development seed (dev_seeds.py), an A1S-block seed for a candidate other than A1,
-    --fault (development tests never inject faults), an --out under experiments/E9_scored_g4/ (pilots and scored runs),
-    and the E9 runner environment (seq_tour.RUNNER_ENV set: never inside a scored worker);
+  - refuses: a seed that is not a D57 development seed (dev_seeds.py), an A1S-block seed for a candidate other than
+    A1 or A4 (the two sweeps; A4 added in revision 1, review M1), --fault (development tests never inject faults), an
+    --out at or under experiments/E9_scored_g4/ of this worktree or of the main tree (review m2), and the E9 runner
+    environment (seq_tour.RUNNER_ENV set: never inside a scored worker);
   - for a candidate other than "off", sets seq_tour.OPTA = opta_hooks.Hooks(cfg, env) before calling seq_tour.main.
 A3p and A5 change plans only (dev_compile.py): their tours run with --candidate off on their recompiled plans.
 """
@@ -51,12 +52,11 @@ def check_tour_args(rest: list[str], candidate: str) -> dict:
     except ValueError as e:
         raise SystemExit(f"REFUSED: {e}")
     lo, hi = DS.BLOCKS["A1S"]
-    if lo <= a.seed <= hi and candidate != "A1":
-        raise SystemExit(f"REFUSED: seeds {lo}-{hi} are reserved for the A1 sweep")
+    if lo <= a.seed <= hi and candidate not in ("off",) + DS.SWEEP_CANDIDATES:
+        raise SystemExit(f"REFUSED: seeds {lo}-{hi} are reserved for the A1 and A4 sweeps")
     out = Path(a.out).resolve()
-    e9 = (REPO / "experiments" / "E9_scored_g4").resolve()
-    if out == e9 or e9 in out.parents:
-        raise SystemExit(f"REFUSED: --out {out} is under {e9}")
+    if DS.under_e9(out, REPO):
+        raise SystemExit(f"REFUSED: --out {out} is at or under an experiments/E9_scored_g4 folder")
     return {"seed": a.seed, "out": str(out)}
 
 

@@ -7,14 +7,21 @@ apart from inserted statements that cannot run.
      with no `else`, occupying whole lines.
   2. Guards cannot change the OFF path: no yield / await (would turn a function into a generator or coroutine), no
      global / nonlocal; every name a guard stores is already a local of its enclosing function outside the guards
-     (a new store would make that name local everywhere in the function: Python scoping), so with the guard skipped
-     the function's name resolution is unchanged.
+     (a new store would make that name local everywhere in the function: Python scoping), so no name moves between
+     local and global scope. Not claimed (corrected in revision 1, review section 1 / m1): an unchanged name table. A
+     guard's reference to an enclosing local can make it a cell variable and add free variables to nested functions
+     (a_receive's k; r1, b_receive, do_turn); values and floating-point arithmetic are the same, and line numbers
+     after the first insertion shift (a traceback text would differ).
   3. Removing the whole-line spans of the guards and of the `OPTA = None` line gives bytes whose git blob id is the
      PR2 controller's seq_tour.py blob (6d77ad2e..., D51 py_blobs_2276c24.tsv).
   4. Every other file of D51's 2276c24 blob table (448 .py files: controller, compiler, planner, cube physics and
      logic, tests) has its PR2 blob id in this worktree (no file of the table modified or missing).
+  5. Optional (--manifest, revision 1, review m12; D41 artifact_check's rule): every git-ignored artifact the
+     manifest lists (anything that is not a .py file and not a compiled plan: robot model, gripper calibration,
+     meshes, magnet tables, D8 checks) has the manifest's sha256 in this worktree. A missing or different file fails.
+     The launcher passes the PR2 manifest (read only).
 Output: JSON with every guard (line, enclosing function, hook called) and the verdict; exit 0 only on PASS.
-Usage: python -B flag_off_identity.py [--root REPO] [--out FILE]
+Usage: python -B flag_off_identity.py [--root REPO] [--manifest MANIFEST.json] [--out FILE]
 """
 from __future__ import annotations
 
@@ -163,9 +170,33 @@ def check_table(root: Path) -> dict:
     return {"files": len(rows), "checked": len(rows) - 1, "differ": bad, "pass": not bad}
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def is_artifact(rel: str) -> bool:
+    """A manifest entry this check hashes: not Python source, not a compiled plan (plans differ per pilot)."""
+    return not rel.endswith(".py") and "/results/compiled/" not in rel
+
+
+def check_artifacts(root: Path, manifest: Path) -> dict:
+    man = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    arts = {a: h for a, h in man["artifacts"].items() if is_artifact(a)}
+    bad = []
+    for rel, h in sorted(arts.items()):
+        p = root / rel
+        if not p.is_file():
+            bad.append({"file": rel, "why": "missing"})
+        elif sha256(p) != h:
+            bad.append({"file": rel, "why": "sha256 differs"})
+    return {"manifest": str(manifest), "manifest_commit": man.get("commit"), "checked": len(arts), "differ": bad,
+            "pass": bool(arts) and not bad}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=str(REPO))
+    ap.add_argument("--manifest", default=None, help="a pilot MANIFEST.json (read only): artifact sha256 check")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     root = Path(a.root)
@@ -176,6 +207,9 @@ def main(argv=None) -> int:
     res = {"seq_tour": check_source(seq_bytes.decode("utf-8")), "table": check_table(root),
            "seq_tour_blob_now": git_blob_id(seq_bytes)}
     res["pass"] = res["seq_tour"]["pass"] and res["table"]["pass"]
+    if a.manifest:
+        res["artifacts"] = check_artifacts(root, Path(a.manifest))
+        res["pass"] = res["pass"] and res["artifacts"]["pass"]
     txt = json.dumps(res, indent=1)
     if a.out:
         Path(a.out).write_text(txt + "\n", encoding="utf-8")

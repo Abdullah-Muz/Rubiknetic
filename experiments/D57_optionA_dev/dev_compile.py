@@ -5,8 +5,9 @@
   compile (MuJoCo through D28 compile.py; about 5 min per plan; one job at a time, launched by run_candidate.sh):
     python -B dev_compile.py compile --candidate off|A3p|A5 [--variant V] [--set pilot|all] --seeds 29875,... --keep DIR
 
-Flag OFF = `--candidate off`: compile_batch._init(8, (5, 6, 8)) and compile_batch._one_inner, i.e. exactly the code
-and the allowed set PR2's plans were compiled with (results/compile_pilot_r2_k8x568.json meta: k 8, exclude_ranks
+Flag OFF = `--candidate off`: compile_batch._init(8, (5, 6, 8)) and compile_batch._one (its _one_inner inside the
+batch's own exception record, revision 1, review m9: one exception no longer kills the whole job), i.e. exactly the
+code and the allowed set PR2's plans were compiled with (results/compile_pilot_r2_k8x568.json meta: k 8, exclude_ranks
 [5, 6, 8], allowed_tag k8-x568-sg10), in one process instead of a Pool. Nothing in D28 is edited.
 A5 (planner exclusion, as P-183 D1 did for edge 5): the same, with named turn edges removed from the allowed set after
 _init. Variants (edges FACT: experiments/D51_pr2_rca_t10/tables/turns.csv, `edge` column of the failing turns):
@@ -121,8 +122,8 @@ def compile_plans(a) -> int:
     for s in seeds:
         DS.check_seed(s)
     keep = Path(a.keep)
-    if (REPO / "experiments" / "E9_scored_g4").resolve() in keep.resolve().parents:
-        raise SystemExit(f"REFUSED: --keep {keep} is under experiments/E9_scored_g4")
+    if DS.under_e9(keep, REPO):                      # review m2: equal to or under this worktree's or the main tree's E9
+        raise SystemExit(f"REFUSED: --keep {keep} is at or under an experiments/E9_scored_g4 folder")
     sys.path.insert(0, str(D28))
     import compile_batch as CB                       # noqa: E402  (imports D28 compile.py: MuJoCo)
     CB._init(PR2_K, PR2_EXCLUDE)
@@ -142,7 +143,7 @@ def compile_plans(a) -> int:
         if a.candidate == "A3p":
             recs.append(_compile_a3p(CB, A3, j, draw, keep, tag, a))
         else:
-            recs.append(CB._one_inner((j, a.length, draw, str(keep), tag, NOTE)))
+            recs.append(CB._one((j, a.length, draw, str(keep), tag, NOTE)))     # exceptions recorded (m9)
         r = recs[-1]
         print(draw, "FAIL" if r["fail"] else "ok", r["fail"] or "", r.get("cost"), flush=True)
     n_fail = sum(1 for r in recs if r["fail"])
@@ -155,6 +156,15 @@ def compile_plans(a) -> int:
 
 
 def _compile_a3p(CB, A3, j, draw, keep, tag, a) -> dict:
+    """One A3p plan; an exception is recorded as compile_batch._one records it (review m9)."""
+    try:
+        return _compile_a3p_inner(CB, A3, j, draw, keep, tag, a)
+    except Exception as ex:                          # record, do not kill the job
+        import traceback
+        return {"j": j, "fail": {"kind": "harness", "why": repr(ex), "tb": traceback.format_exc()[-800:]}, "s": 0.0}
+
+
+def _compile_a3p_inner(CB, A3, j, draw, keep, tag, a) -> dict:
     from rubiknetic.cube_logic.scramble import random_scramble
     t = time.perf_counter()
     mv = random_scramble(a.length, draw)

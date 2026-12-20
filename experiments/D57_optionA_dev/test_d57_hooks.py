@@ -244,3 +244,38 @@ def test_a4_sequence_and_skips():
 def test_describe_records_candidate_and_parameters():
     d = OH.Hooks(A4, ENV).describe()
     assert d["candidate"] == "A4" and d["cfg"]["f_hold_n"] == 5.0 and "times_s" in d
+
+
+# ---- revision 1 ------------------------------------------------------------------------------------------------------
+def test_giver_ramp_at_close_rate_and_realized_force_logged():
+    """m7: the giver's target moves at CLOSE_RATE (never faster than a close; T_GRIP is the minimum); the static-model
+    pad force at the giver's own encoder is logged after the settle."""
+    assert OH.grip_ramp_s(0.85, 0.343, 1.0) == pytest.approx(0.507)
+    assert OH.grip_ramp_s(0.40, 0.39, 1.0) == OH.T_GRIP
+    arm, ph = FakeArm(), []
+    h = FakeH(arm)
+    hk = OH.Hooks(A1, ENV)
+    hk.b_before_h2(7, 1, arm=arm, h=h, run_phase=phase_runner(ph))
+    lg = hk.log["k7a1"]["a1"]
+    tgt = OH.giver_soft_target(0.34, 5.0, CALIB)
+    assert lg["ramp_s"] == pytest.approx(abs(0.85 - tgt) / ENV["close_rate"])
+    assert lg["realized_f_hold_n"] == pytest.approx(5.0, abs=1e-3) and lg["target_within_drive_max"] is True
+    s0 = h.steps
+    hk.b_after_h2(7, 1, arm=arm, h=h, run_phase=phase_runner(ph))
+    assert lg["restore_ramp_s"] == pytest.approx(lg["ramp_s"])
+    assert h.steps - s0 == arm.secs(lg["restore_ramp_s"]) + arm.secs(OH.T_SETTLE)
+
+
+def test_receive_geometry_logged():
+    """m13: parallel when the receiver's pad normal lies along the giver's (gripper FK only)."""
+    assert OH.receive_geometry([0, 1, 0], [0, -1, 0]) == "parallel"
+    assert OH.receive_geometry([0, 1, 0], [0, 0, 1]) == "orthogonal"
+    arm, ph = FakeArm(), []
+    h = FakeH(arm)
+    hk = OH.Hooks(A1, ENV)
+    hk.b_before_h2(3, 1, arm=arm, h=h, run_phase=phase_runner(ph))     # fake: both bodies identity -> parallel
+    assert hk.log["k3a1"]["a1"]["geometry"] == "parallel"
+    arm.d.xmat[arm.bodyB] = np.column_stack([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]]).reshape(9)
+    arm.d.ctrl[arm.gB] = 0.85
+    hk.a_after_r1(4, arm=arm, h=h, run_phase=phase_runner(ph))
+    assert hk.log["k4"]["a1"]["geometry"] == "orthogonal"

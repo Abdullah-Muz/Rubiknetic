@@ -52,7 +52,8 @@ PAD_MU = 0.8                       # FACT: two_arm.PAD_MU (P-97)
 REQUIRED = {"A2": ("mode",),
             "A1": ("sides", "qcage", "excess_mm", "f_hold_n", "mass_kg", "sf"),
             "A4": ("scope", "qcage", "excess_mm", "f_hold_n", "mass_kg", "sf")}
-T_MOVE, T_SETTLE, T_GRIP = 1.0, 0.3, 0.2         # s: approach / settle / giver target ramp (fixed, never conditioned)
+T_MOVE, T_SETTLE, T_GRIP = 1.0, 0.3, 0.2         # s: approach / settle / MINIMUM giver target ramp (never conditioned)
+PARALLEL_DOT = 0.7                               # |n_receiver . n_giver| above this: a parallel receive (m13, logged)
 T_PUSH, T_HOLD = 0.5, 0.3                        # s: push out and back (cosine), hold at the push
 
 
@@ -104,6 +105,18 @@ def a4_in_scope(scope: str, aA_world: np.ndarray) -> bool:
     """x_only: only turns whose A approach axis lies along world x (B's +x straddle grasp is then the b_receive
     geometry that PR2 compiled and ran); all: every turn."""
     return scope == "all" or abs(float(np.asarray(aA_world, float)[0])) > 0.99
+
+
+def grip_ramp_s(c0: float, target: float, close_rate: float) -> float:
+    """Revision 1 (review m7): the giver's target moves at the gripper's CLOSE_RATE, as a close does, never faster;
+    T_GRIP is the minimum. The old fixed 0.2 s dropped the grip from about 50 N to f_hold in about 19 ms."""
+    return max(T_GRIP, abs(float(target) - float(c0)) / float(close_rate))
+
+
+def receive_geometry(n_receiver, n_giver) -> str:
+    """'parallel' when the receiver's pad normal lies along the giver's (the push then acts against the giver's
+    opposite pad and stiff arm, review m13), else 'orthogonal'. Gripper FK only."""
+    return "parallel" if abs(float(np.dot(n_receiver, n_giver))) > PARALLEL_DOT else "orthogonal"
 
 
 def cosine_steps(n: int):
@@ -165,7 +178,8 @@ class Hooks:
         return {"candidate": self.cand, "cfg": self.cfg, "module": "experiments/D57_optionA_dev/opta_hooks.py",
                 "a2_match": {"roll_max_deg": AM.ROLL_MAX_DEG, "roll_tol_deg": AM.ROLL_TOL_DEG, "iters": AM.ITERS,
                              "a_target_max_deg": AM.A_TARGET_MAX_DEG},
-                "times_s": {"move": T_MOVE, "settle": T_SETTLE, "grip": T_GRIP, "push": T_PUSH, "hold": T_HOLD}}
+                "times_s": {"move": T_MOVE, "settle": T_SETTLE, "grip_min": T_GRIP, "push": T_PUSH, "hold": T_HOLD},
+                "grip_ramp": "giver target at CLOSE_RATE, at least grip_min (revision 1, review m7)"}
 
     def _entry(self, key) -> dict:
         return self.log.setdefault(str(key), {})
@@ -227,21 +241,30 @@ class Hooks:
         h.step(arm.secs(T_SETTLE))
 
     def _soften(self, key, arm, h, giver):
-        """Giver's grip target lowered to f_hold_n from its own encoder (position target, P-168 D-4)."""
+        """Giver's grip target lowered to f_hold_n from its own encoder (position target, P-168 D-4), at CLOSE_RATE
+        (m7). After the settle the static-model pad force at the giver's own encoder is logged (a model reading, not a
+        measurement: about 1 N per mrad)."""
         d = arm.d
         act, qadr = (arm.gA, h.qgA) if giver == "A" else (arm.gB, h.qgB)
         theta = float(d.qpos[qadr])
         tgt = giver_soft_target(theta, self.cfg["f_hold_n"], self.env["calib"])
-        self._giver[key] = (act, float(d.ctrl[act]))
-        self._ramp_ctrl(arm, h, act, tgt, T_GRIP)
+        c0 = float(d.ctrl[act])
+        self._giver[key] = (act, c0)
+        T = grip_ramp_s(c0, tgt, self.env["close_rate"])
+        self._ramp_ctrl(arm, h, act, tgt, T)
         h.step(arm.secs(T_SETTLE))
-        return {"giver": giver, "theta_rad": theta, "soft_target_rad": tgt, "saved_ctrl_rad": self._giver[key][1]}
+        theta1 = float(d.qpos[qadr])
+        return {"giver": giver, "theta_rad": theta, "soft_target_rad": tgt, "saved_ctrl_rad": c0, "ramp_s": T,
+                "theta_after_rad": theta1,
+                "realized_f_hold_n": round(squeeze_force(tgt, theta1, self.env["calib"]), 4),
+                "target_within_drive_max": bool(tgt <= self.env["drive_max"])}
 
     def _restore(self, key, arm, h):
         act, c0 = self._giver.pop(key)
-        self._ramp_ctrl(arm, h, act, c0, T_GRIP)
+        T = grip_ramp_s(float(arm.d.ctrl[act]), c0, self.env["close_rate"])
+        self._ramp_ctrl(arm, h, act, c0, T)
         h.step(arm.secs(T_SETTLE))
-        return {"restored_ctrl_rad": c0}
+        return {"restored_ctrl_rad": c0, "restore_ramp_s": T}
 
     def _push_B(self, arm, h, n_world):
         """B's impedance target out along its pad normal by shift and back (cosine), robot commands only."""
@@ -274,8 +297,9 @@ class Hooks:
         if self.cand != "A1" or "B" not in self.cfg["sides"]:
             return
         key = f"k{k}a{attempt}"
-        lg = {}
         nB = arm.d.xmat[arm.bodyB].reshape(3, 3)[:, 1].copy()
+        nA = arm.d.xmat[arm.baseA].reshape(3, 3)[:, 1].copy()
+        lg = {"geometry": receive_geometry(nB, nA)}                     # m13: receiver B, giver A
         arm.integ = False
         run_phase(f"CG1_{k}", lambda: (self._close_to(arm, h, arm.gB, self.cfg["qcage"]), {})[1])
         run_phase(f"CG2_{k}", lambda: lg.update(self._soften(key, arm, h, "A")) or {})
@@ -293,7 +317,8 @@ class Hooks:
         if self.cand != "A1" or "A" not in self.cfg["sides"]:
             return
         key = f"k{k}"
-        lg = {}
+        lg = {"geometry": receive_geometry(arm.d.xmat[arm.baseA].reshape(3, 3)[:, 1],      # m13: receiver A, giver B
+                                           arm.d.xmat[arm.bodyB].reshape(3, 3)[:, 1])}
         run_phase(f"CG1_{k}", lambda: (self._close_to(arm, h, arm.gA, self.cfg["qcage"]), {})[1])
         run_phase(f"CG2_{k}", lambda: lg.update(self._soften(key, arm, h, "B")) or {})
         run_phase(f"CG3_{k}", lambda: (self._push_A(arm, h), {})[1])

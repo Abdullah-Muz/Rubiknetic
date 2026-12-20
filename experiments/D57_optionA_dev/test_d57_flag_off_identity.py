@@ -109,3 +109,32 @@ def test_no_scored_or_test_file_names_the_dev_modules():
             if "opta_hooks" in t or "seq_tour_dev" in t or "D57_optionA_dev" in t:
                 hits.append(str(p))
     assert not hits
+
+
+# ---- revision 1 (m12): artifact check against a pilot manifest -------------------------------------------------------
+def test_manifest_artifact_check(tmp_path):
+    import hashlib
+    import json
+    root = tmp_path / "wt"
+    arts = {"third_party_cad/robot/generated/m.xml": b"model", "experiments/D8_alignment/results/tables/t.npz": b"tbl"}
+    for rel, data in arts.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    man = {"commit": "abc", "artifacts": {rel: hashlib.sha256(d).hexdigest() for rel, d in arts.items()}}
+    man["artifacts"]["experiments/D28_g4_planner/seq_tour.py"] = "0" * 64           # .py: not an artifact here
+    man["artifacts"]["experiments/D28_g4_planner/results/compiled/pilot_r2/seq_1.json"] = "0" * 64   # plan
+    mf = tmp_path / "MANIFEST.json"
+    mf.write_text(json.dumps(man), encoding="utf-8")
+    r = FI.check_artifacts(root, mf)
+    assert r["pass"] and r["checked"] == 2
+    (root / "experiments/D8_alignment/results/tables/t.npz").write_bytes(b"drifted")
+    r = FI.check_artifacts(root, mf)
+    assert not r["pass"] and r["differ"] == [{"file": "experiments/D8_alignment/results/tables/t.npz",
+                                              "why": "sha256 differs"}]
+    (root / "third_party_cad/robot/generated/m.xml").unlink()
+    assert {"file": "third_party_cad/robot/generated/m.xml", "why": "missing"} in FI.check_artifacts(root, mf)["differ"]
+
+
+def test_docstring_no_longer_claims_unchanged_name_resolution():
+    """m1: the static proof's wording."""
+    assert "name resolution is unchanged" not in FI.__doc__ and "cell variable" in FI.__doc__
