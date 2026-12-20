@@ -59,6 +59,7 @@ What changed and why:
 | `OPTION_DESIGNS.md`, `option_numbers.py` | Costs of scope options A (fix + pilot), B (c1 only) and E (revised metric): files and frozen status, decision rows to amend, fix candidates with pre-stated tests, machine time (PROPOSAL, no option chosen). `option_numbers.py` is offline (tables + D22 `reach.json`), writes `results/option_numbers.json`. |
 | `x_checks.py`, `X1_X3_PRESTATED.md`, `X1_X3_RESULTS.md` | Checks X1-X3 from the review (revision 1): predictions committed before the run; tables only. Outputs `results/x1_x3.json`, `tables/x3_large_turns.csv`, `tables/x_class_stats.csv`. |
 | `REVIEW_RCA_INDEPENDENT.md` | The independent review (`0f71be6`) that revision 1 answers. |
+| `x_t18_variants.py` | Review checks X6 (perturbation) and X4 (squared core) on s28151 t18, and C5 (squared core on s28154 t4, cause 5), prepared after the merge (2026-12-20), NOT RUN. X4 and C5 are diagnostic-only state edits, disclosed, never in a scored path. Pre-stated outcomes in its docstring and `OPTION_TESTS_READY.md` §8. |
 
 ## 1. s28151 turn t18 (D2, op 27): what happened
 

@@ -75,7 +75,8 @@ def test_perturbation_is_1e9_m_along_one_axis():
         d = q - p
         assert np.isclose(d[k], 1e-9, rtol=1e-6) and np.count_nonzero(d) == 1
     assert np.array_equal(p, [0.1, 0.2, 0.3])                  # input untouched
-    assert X.VARIANTS == {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"]}
+    assert X.VARIANTS == {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"], "c5": ["c5_sq"]}
+    assert X.TARGET == {"x6": ("s28151", "t18"), "x4": ("s28151", "t18"), "c5": ("s28154", "t4")}
 
 
 def test_turn_rotation_A_is_move_metric():
@@ -103,6 +104,19 @@ def test_x6_verdict_prestated(rots, verdict):
     (1.5, [0.0, 1.5, 0.0], "neither as stated")])
 def test_x4_verdict_prestated(rot, w, verdict):
     assert X.x4_verdict(rot, w)["verdict"] == verdict
+
+
+@pytest.mark.parametrize("rot,verdict", [(0.5, "cause 1"), (0.51, "mixed"), (0.99, "mixed"), (1.0, "cause 5"),
+                                         (1.48, "cause 5")])
+def test_c5_verdict_prestated(rot, verdict):
+    assert X.c5_verdict(rot, [0.1, rot, 0.1])["verdict"].startswith(verdict)
+
+
+def test_set_target():
+    X.set_target("c5")
+    assert (X.TID, X.FORK_PHASE, X.STOP_PHASE_END) == ("s28154", "TA_t4", "TURN_t4")
+    X.set_target("x4")
+    assert (X.TID, X.FORK_PHASE, X.STOP_PHASE_END) == ("s28151", "TA_t18", "TURN_t18")
 
 
 def test_out_allowed_only_under_out():
@@ -168,6 +182,7 @@ def rec(tmp_path, monkeypatch):
     r = tmp_path / "results"
     (r / "PR2").mkdir(parents=True)
     (r / "PR2" / "s28151.json").write_text(json.dumps({"turn_logs": {"t18": {"move": {"core_rot_deg": 2.195}}}}))
+    (r / "PR2" / "s28154.json").write_text(json.dumps({"turn_logs": {"t4": {"move": {"core_rot_deg": 1.4812}}}}))
     monkeypatch.setattr(X, "PR2_RESULTS", r)
     return r
 
@@ -225,3 +240,25 @@ def test_analyse_x4_outcomes(tmp_path, rec):
     _control(f, bi_ok=False)
     _write_role(f, "x4_sq", 0.4, [0.0, 0.1, 0.4], edit=good)
     assert _analyse(f, "x4")["outcome"].startswith("VOID (V1p or V1c")
+
+
+def _write_t4(folder, role, core_rot, w, r0=(0.0, 0.0, 0.0), edit=None):
+    _write_role(folder, role, core_rot, w, r0_deg=r0, edit=edit)
+    z = folder / role / "rows.npz"
+    Z = dict(np.load(z))
+    Z["phase_names"] = np.array(["TA_t4", "TURN_t4"])
+    np.savez_compressed(z, **Z)
+
+
+def test_analyse_c5_outcomes(tmp_path, rec):
+    good = {"residual_after_edit_deg": [0.0, 0.0, 1e-4], "max_cubie_robot_penetration_after_mm": 0.1}
+    for name, rot, w, r0, outcome in (("a", 1.3, [0.2, 1.25, 0.2], (0, 0, 0.1), "cause 5"),
+                                      ("b", 0.3, [0.1, 0.25, 0.1], (0, 0, 0.1), "cause 1"),
+                                      ("c", 0.7, [0.1, 0.69, 0.1], (0, 0, 0.1), "mixed"),
+                                      ("d", 1.3, [0.2, 1.25, 0.2], (0, 0.3, 0.0), "UNDECIDABLE (E3")):
+        f = tmp_path / name
+        _write_t4(f, "control", 1.4812, [0.1, -1.47, 0.1], r0=(0.17, -0.44, -0.12))
+        _write_t4(f, "c5_sq", rot, w, r0=r0, edit=good)
+        res = _analyse(f, "c5")
+        assert res["outcome"].startswith(outcome), (name, res["outcome"])
+        assert res["V1c"] and res["record_core_rot_deg"] == 1.4812

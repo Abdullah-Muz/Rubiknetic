@@ -8,9 +8,9 @@ DO NOT RUN while the PR2 pilot (or any other MuJoCo job) runs on this machine (o
     grip). This is a DIAGNOSTIC-ONLY COUNTERFACTUAL, outside every evaluation. It must be disclosed wherever its
     result is quoted (CLAUDE.md "Physics and scientific constraints": no free state edits during evaluation), and
     it must never enter any scored path: this file refuses to be imported (unless its own unit tests set
-    D51_X_DIAGNOSTIC_IMPORT_OK=1), writes only under experiments/D51_pr2_rca/out/X4/ or out/X6/ of this worktree, and
-    every output it writes carries "DIAGNOSTIC_STATE_EDIT". X6's 1e-9 m perturbation is a state edit of the same
-    kind (numerical-sensitivity probe) and is disclosed the same way.
+    D51_X_DIAGNOSTIC_IMPORT_OK=1), writes only under experiments/D51_pr2_rca/out/ (X4/, X6/, C5/) of this worktree,
+    and every output it writes carries "DIAGNOSTIC_STATE_EDIT". C5 (below) is the same edit on s28154 t4. X6's 1e-9 m
+    perturbation is a state edit of the same kind (numerical-sensitivity probe) and is disclosed the same way.
 
 How (INFERENCE from D41 replay.py at 2276c24, read 2026-12-20): exactly replay_pr2.py's replay (D41 replay.py loaded
 from the detached checkout of the PR2 run commit 2276c24, its module paths pointed at the PR2 pilot, the same hooks,
@@ -74,6 +74,20 @@ Pre-stated outcomes (copied from the review's table, section 3; written before a
     Brief section 1.3 reading (INFERENCE, stated before any run): "<= 0.5 deg means cause 1, about 1.2-1.4 deg about
     A's pad axis means cause 5".
 
+  C5 (added 2026-12-20; the cheapest MuJoCo test of cause 5, the move type; OPTION_DESIGNS.md revision 1): the same
+  squaring edit (variant c5_sq) on PR2 s28154 turn t4 (op 5, R2 half turn at -y, c1 hold), forked before TA_t4
+  (124.459 s), stopped after TURN_t4 (132.77 s; FACT, record phase_end_core_pose). FACT (tables/turn_pose.csv,
+  record): core_rot_deg 1.4812, pre-turn residual in A's axes (+0.17, -0.44, -0.12) deg (|r0| = 0.48 deg), so cause 1
+  can account for at most about 0.5 deg of it (its offset is small) while cause 5 predicts about 1.1-1.5 deg for a
+  +-y half turn whatever the offset. Wall (INFERENCE): about 27-40 min for the prefix plus a few minutes.
+    validity: V1p, V1c (record 1.4812 deg), Vm, E1, E2 as X4; E3 stricter: |r0| at the end of TA_t4 <= 0.2 deg
+              (less than half the original 0.48 deg), otherwise UNDECIDABLE.
+    verdict on the squared run's t4 core_rot_deg (rot):
+      rot <= 0.5 deg   -> "cause 1: the offset drove s28154 t4's rotation"
+      rot >= 1.0 deg   -> "cause 5: move-type rotation persists from a squared start"
+      otherwise        -> "mixed (0.5-1.0 deg)"
+    The pad-normal share |w_y| / |w| is reported, not judged.
+
 Not prepared here: X5 (as X4 with z0 mirrored) and X7 (s28153 k7 squared before H1_7). X7 has a placeholder entry in
 tools/after_pilot_option_tests.conf that refuses.
 
@@ -108,11 +122,20 @@ MAIN = Path("/mnt/c/dev/Rubiknetic")
 PR2_RESULTS = MAIN / "experiments/E9_scored_g4/pilot_r2/run/results"
 PR2_COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
 MODEL_REL = "third_party_cad/robot/generated/xarm7_g2_1305+.xml"
+TARGET = {"x6": ("s28151", "t18"), "x4": ("s28151", "t18"), "c5": ("s28154", "t4")}
 TID, TURN = "s28151", "t18"
 FORK_PHASE, STOP_PHASE_END = f"TA_{TURN}", f"TURN_{TURN}"
 EPS_M = 1e-9
-VARIANTS = {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"]}
-FOLDER = {"x6": "X6", "x4": "X4"}
+VARIANTS = {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"], "c5": ["c5_sq"]}
+FOLDER = {"x6": "X6", "x4": "X4", "c5": "C5"}
+C5_CAUSE1_MAX_DEG, C5_CAUSE5_MIN_DEG, E3_C5_MAX_DEG = 0.5, 1.0, 0.2
+
+
+def set_target(variant: str) -> None:
+    """X6/X4: s28151 t18; C5: s28154 t4 (module globals used by run and analyse)."""
+    global TID, TURN, FORK_PHASE, STOP_PHASE_END
+    TID, TURN = TARGET[variant]
+    FORK_PHASE, STOP_PHASE_END = f"TA_{TURN}", f"TURN_{TURN}"
 # pre-stated thresholds (docstring; copied from the review's table where it gives them)
 X6_STABLE_DEG, X6_UNSTABLE_DEG = 0.1, 0.3
 X4_H1_MAX_DEG, X4_HMC_DEG, PADNORMAL_SHARE = 0.5, (1.2, 1.4), 0.7
@@ -248,6 +271,18 @@ def x4_verdict(rot_deg: float, w_deg) -> dict:
     return {"core_rot_deg": float(rot_deg), "pad_normal_share": share, "verdict": v}
 
 
+def c5_verdict(rot_deg: float, w_deg) -> dict:
+    w = np.abs(np.asarray(w_deg, float))
+    share = float(w[1] / max(np.linalg.norm(w), 1e-12))
+    if rot_deg <= C5_CAUSE1_MAX_DEG:
+        v = "cause 1: the offset drove s28154 t4's rotation (squared start <= 0.5 deg)"
+    elif rot_deg >= C5_CAUSE5_MIN_DEG:
+        v = "cause 5: move-type rotation persists from a squared start (>= 1.0 deg)"
+    else:
+        v = "mixed (0.5-1.0 deg)"
+    return {"core_rot_deg": float(rot_deg), "pad_normal_share": share, "verdict": v}
+
+
 def out_allowed(out: Path) -> bool:
     """Outputs only under this folder's out/ (never under pilot_r2/)."""
     o = out.resolve()
@@ -299,7 +334,7 @@ def apply_edit(v: str, arm, R) -> dict:
     if v.startswith("x6_"):
         d.qpos[qa:qa + 3] = perturbed_pos(d.qpos[qa:qa + 3], v)
         log["edit"] = f"core position + {EPS_M} m along world {v[-1]}"
-    elif v == "x4_sq":
+    elif v in ("x4_sq", "c5_sq"):
         q_new, av_new, info = squared_core(d.qpos[qa + 3:qa + 7], d.qvel[va + 3:va + 6], RA)
         d.qpos[qa + 3:qa + 7] = q_new
         d.qvel[va + 3:va + 6] = av_new
@@ -348,6 +383,7 @@ def preflight(code: Path, records: Path, manifest: Path, out: Path) -> list[str]
 
 
 def run(a) -> int:
+    set_target(a.variant)
     code = Path(a.code).resolve()
     out = Path(a.out) / FOLDER[a.variant]
     why = preflight(code, Path(a.records), Path(a.manifest), out)
@@ -516,6 +552,7 @@ def role_metrics(folder: Path) -> dict:
 
 
 def analyse(a) -> int:
+    set_target(a.variant)
     folder = Path(a.folder) if a.folder else HERE / "out" / FOLDER[a.variant]
     if not (folder / "control" / "summary.json").exists():
         print(f"NOT RUN: {folder / 'control' / 'summary.json'} not found")
@@ -555,21 +592,23 @@ def analyse(a) -> int:
                      "drift_spread_deg": float(np.ptp([runs[v]["drift_deg"] for v in VARIANTS["x6"]]))}
         res["outcome"] = res["x6"]["verdict"]
     else:
-        r = runs["x4_sq"]
+        r = runs[VARIANTS[a.variant][0]]
+        e3max = E3_MAX_DEG if a.variant == "x4" else E3_C5_MAX_DEG
         e = r["edit"] or {}
         e1 = float(np.linalg.norm(e.get("residual_after_edit_deg", [np.inf]))) <= E1_MAX_DEG
         e2 = float(e.get("max_cubie_robot_penetration_after_mm", np.inf)) <= E2_MAX_MM
         e3v = r.get("r0_TA_end_norm_deg", np.inf)
-        res["x4_edit_checks"] = {"E1": e1, "E2": e2, "E3": bool(e3v <= E3_MAX_DEG),
-                                 "E3_flag_0p3_0p5": bool(E3_FLAG_DEG < e3v <= E3_MAX_DEG),
-                                 "r0_TA_end_norm_deg": e3v}
+        res["edit_checks"] = {"E1": e1, "E2": e2, "E3": bool(e3v <= e3max), "E3_max_deg": e3max,
+                              "E3_flag_0p3_0p5": bool(a.variant == "x4" and E3_FLAG_DEG < e3v <= E3_MAX_DEG),
+                              "r0_TA_end_norm_deg": e3v}
         if not (e1 and e2):
             res["outcome"] = "VOID (edit check E1 or E2 failed)"
-        elif e3v > E3_MAX_DEG:
+        elif e3v > e3max:
             res["outcome"] = "UNDECIDABLE (E3: the grip re-tilted the cube during TA)"
         else:
-            res["x4"] = x4_verdict(r["core_rot_deg"], r["turn_rotvec_A_deg"])
-            res["outcome"] = res["x4"]["verdict"]
+            fn = x4_verdict if a.variant == "x4" else c5_verdict
+            res[a.variant] = fn(r["core_rot_deg"], r["turn_rotvec_A_deg"])
+            res["outcome"] = res[a.variant]["verdict"]
     (folder / f"{a.variant}_checks.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
     print(json.dumps(res, indent=1, default=float)[:6000])
     return 0

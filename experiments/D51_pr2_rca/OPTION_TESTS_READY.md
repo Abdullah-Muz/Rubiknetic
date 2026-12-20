@@ -22,6 +22,14 @@ Labels: `FACT` (read in code, a record or a committed table, or computed from th
 | 3 | A1 cage receive | A (A1) | - | - | **not prepared** (§3: why) |
 | 4 | E: replay Q3 = s28153 t2 | E | 15-25 min | `replay_pr2_t2.py` | ready, NOT RUN |
 | 5 | A3 compile of the orthogonal plans | A (A3) | about 5 min per plan | `a3_compile.py` | ready, NOT RUN; useful only with A1 |
+| 6 | X6: three 1e-9 m perturbations of s28151 at TA_t18 (review) | numerical sensitivity of t18's 2.19° | about 1.9-2.8 h | `x_t18_variants.py` (copied from the review) | ready, NOT RUN (§8) |
+| 7 | X4: s28151 t18 with the core squared in A's grip (review; **diagnostic-only state edit**) | causes 1 vs 5 at t18 | about 1.9-2.8 h | `x_t18_variants.py` (copied from the review) | ready, NOT RUN (§8) |
+| 8 | C5: s28154 t4 (−y half turn) squared (**diagnostic-only state edit**); cheapest MuJoCo test of cause 5 | cause 5 (move type) | about 30-45 min | `x_t18_variants.py`, `OPTION_DESIGNS.md` Revision 1 | ready, NOT RUN (§8) |
+| 9 | X7: s28153 k7 squared before H1_7 (review) | cause 2's link to cause 1 | - | review table | **not prepared** (placeholder entry refuses) |
+
+Revision 1 (2026-12-20, after the independent review and X1-X3; `OPTION_DESIGNS.md` "Revision 1"): rows 6-9 added;
+test 2's predicted apertures are now `ASSUMPTION` (its pass/fail C1-C4 is unchanged); the A3/A4 in-tour pass line is
+< 1.3° (was < 1.0°); the A1 in-tour test (c) no longer separates causes 1 and 5.
 
 ---
 
@@ -124,7 +132,8 @@ edges plus greedy ranks 1-4 and 7).
 | `a2_s28153_off_regress` (optional) | s28153 with `--a2-match off`. Its trace must equal the PR2 record's bit for bit. This checks that the patch leaves the off path unchanged | 43-70 min |
 | `a2_check` | `option_tests/a2_check.py` (no MuJoCo) | < 1 min |
 
-**Pass/fail** (pre-stated in `OPTION_DESIGNS.md` §1.2 A2; coded in `a2_check.py`). PASS needs all four:
+**Pass/fail** (pre-stated in `OPTION_DESIGNS.md` §1.2 A2; coded in `a2_check.py`; unchanged by Revision 1). PASS
+needs all four:
 - **C1:** |mis_BA_z| at the end of H1 ≤ 0.4° at every B receive of the on runs.
 - **C2:** s28153 k7 passes A2 on the first attempt at ≤ 55.95 mm.
 - **C3:** s28148 k3 ≤ 55.90 mm.
@@ -133,6 +142,12 @@ edges plus greedy ranks 1-4 and 7).
 
 FAIL is any miss. Reported but not judged: s28153 t2 core rotation stays above 1.5°, the "A2 is not a cure-all" check.
 If the regression job ran, a non-identical trace voids the result.
+
+Revision 1 (2026-12-20): the values A2 is *predicted* to reach (k7 about 55.83 mm, minimum straddle margin +0.35 mm,
+mean −0.26 mm; `OPTION_DESIGNS.md` S4) came from an additive width-misalignment model that the review (F5) found weak
+across straddle rows, and k7's tail was the inherited cube-in-A offset (−1.60°), which A2 does not correct. Those
+predicted values are `ASSUMPTION`. The pass lines C1-C4 stay as written; a FAIL at C2 (k7) would be consistent with the
+revised picture, and X7 would test the cube-in-A part.
 
 **Notes on the jobs:**
 - I chose `ab` (the full A2 design) for the on runs. `b` (B roll only) would cost one more run per tour.
@@ -224,7 +239,7 @@ bash $Q --config $C --only-config --enable a2_s28153_ab,a2_s28148_off,a2_s28148_
 bash $Q --config $C --only-config --enable replay_Q3,q3_analyse
 ```
 
-## 6. Findings that affect the already-prepared replays (FACT, checked 2026-12-19; nothing changed in those files)
+## 6. Findings that affect the already-prepared replays (FACT, checked 2026-12-19; fixed 2026-12-20, see below)
 
 1. **WSL git cannot read the main repository's objects.**
    - `git archive 2276c24` from WSL (git 2.43) fails with "unable to read tree 83928750…". Windows git 2.55 reads it.
@@ -238,6 +253,14 @@ bash $Q --config $C --only-config --enable replay_Q3,q3_analyse
    - `INFERENCE`: the replay checkout `/mnt/c/dev/Rubiknetic_wt_pr2_code` needs the same symlink, or every replay
      will fail at model load. `after_pilot_queue.sh`'s input check does not test for it.
    - My launcher links `/mnt/c/dev/Rubiknetic/third_party_cad` and checks that the model file is reachable.
+
+**Fixed 2026-12-20** (commit "D51 after-pilot runbook and queue fixed ..."): `AFTER_PILOT_FAIL_PATH.md` step 5 now
+makes the checkout with Windows git (`git -c core.autocrlf=false -C C:\dev\Rubiknetic worktree add --detach
+C:\dev\Rubiknetic_wt_pr2_code 2276c24...`) and links the robot model from WSL; `after_pilot_queue.sh` refuses a
+replay (or the X6/X4/C5 entries) if the checkout is missing or incomplete, was made by WSL git (a `/mnt/...` gitdir),
+is not at detached `2276c24`, or has no readable `third_party_cad/robot/generated/xarm7_g2_1305+.xml`, and refuses the
+GIF jobs without the model in the GIF worktree; `replay_pr2.py` refuses without the model. Tests with fakes in
+`tools/test_after_pilot_queue.py`.
 
 ## 7. What ran (all offline; no MuJoCo)
 
@@ -275,3 +298,40 @@ checkout's `MANIFEST.txt` and rebuilds the checkout when the patch or the D52 fi
 **Not run:** any MuJoCo simulation, replay, compile or rendering. In particular none of `a2_s28153_ab`,
 `a2_s28148_off`, `a2_s28148_ab`, `a2_s28153_off_regress`, `replay_Q3`, or `a3_compile.py`. `a2_check` and
 `q3_analyse` have no inputs yet.
+
+## 8. Review checks X6, X4 and the cause-5 test C5 (PREPARED 2026-12-20, NOT RUN; X4 and C5 are diagnostic state edits)
+
+Added after merging the independent review (`0f71be6`) and its revision. One new script, `x_t18_variants.py`, with
+unit tests `test_x_t18_variants.py` (28 tests, no MuJoCo). Its docstring holds the pre-stated outcomes; they are copied
+from the review's table (section 3) for X6 and X4, and stated here for C5.
+
+How (`INFERENCE` from D41 `replay.py`): replay_pr2.py's replay from the Windows-git checkout of `2276c24`; before the
+first step of the turn's TA phase the process forks once per variant (the controller state, RNGs included, is
+inherited), each child applies its edit and runs to the end of the turn, the parent waits, then continues unedited as
+the control and is compared bit for bit with the record over the whole window.
+
+| Check | Trial, turn | Edit | Pre-stated outcome |
+|---|---|---|---|
+| X6 | s28151 t18 | core position +1e-9 m along world x, y, z (3 runs) | spread of t18 core rotation < 0.1° "stable"; > 0.3° "Hns: unstable" (the 2.19° is not a stable mechanistic quantity); otherwise "between" |
+| X4 | s28151 t18 | core squared in A's grip (rigid rotation about the cube centre; angular velocity kept in world axes) | ≤ 0.5° "H1 (cause 1)"; 1.2-1.4° with \|w_y\|/\|w\| ≥ 0.7 "Hmc (cause 5), about A's pad normal"; otherwise "neither as stated" |
+| C5 | s28154 t4 (−y half turn, \|r0\| 0.48°, 1.481°) | as X4 | ≥ 1.0° "cause 5"; ≤ 0.5° "cause 1"; otherwise "mixed" |
+
+Validity, all pre-stated: V1p (prefix bit-identical, no module differs), V1c (control bit-identical over the window
+and equal to the record's core rotation), Vm (move()'s own core_rot_deg captured; the audit-based value agrees to
+0.05°); for X4 and C5 also E1 (residual after the edit ≤ 0.01°), E2 (no cubie-robot penetration > 0.5 mm right after
+the edit; otherwise VOID), E3 (residual at the end of TA ≤ 0.5° for X4, ≤ 0.2° for C5; otherwise UNDECIDABLE).
+
+**Disclosure rule.** X4 and C5 set the cube's state by hand, and X6 perturbs it by 1e-9 m. They are counterfactual
+diagnostics outside every evaluation (CLAUDE.md: no free state edits during evaluation). The script refuses to be
+imported (except by its tests), writes only under `out/X6/`, `out/X4/`, `out/C5/`, appends the disclosure to the
+AuditedSim violation list of the edited run (so every record of that run shows it) and marks every output
+`DIAGNOSTIC_STATE_EDIT`. A test checks that no file under `src/`, `experiments/E9_scored_g4/` or `tests/` names it.
+
+Queue entries (all disabled) in `tools/after_pilot_option_tests.conf`: `x6_t18_perturb`, `x6_analyse`,
+`x4_t18_squared`, `x4_analyse`, `c5_s28154_squared`, `c5_analyse`, and `x7_q2_squared` (a placeholder that refuses:
+X7 is not prepared). `after_pilot_queue.sh --review-order` runs Q1, Q2, then the enabled X6, X4, C5, X7 entries, then
+Q2c, Q1c and the GIF jobs. X5 is not prepared.
+
+Machine time (`INFERENCE`, 12-18 s wall per simulated second): X6 and X4 each about 1.8-2.7 h for the prefix to
+530.8 s plus a few minutes per variant; C5 about 27-40 min for the prefix to 124.5 s. Memory: while a child runs, the
+waiting parent stays resident (copy-on-write), about twice one replay's RSS.

@@ -28,7 +28,8 @@
 #      or a copy of, the main tree's third_party_cad; never committed).
 # Order: the fixed order above by default. --review-order (added 2026-12-20; the independent review's suggested order,
 # REVIEW_RCA_INDEPENDENT.md / brief section 1.3): replay_Q1 replay_Q2, then the enabled config entries x6_t18_perturb
-# x6_analyse x4_t18_squared x4_analyse x7_q2_squared (in this order, those enabled), then replay_Q2c replay_Q1c
+# x6_analyse x4_t18_squared x4_analyse c5_s28154_squared c5_analyse x7_q2_squared (in this order, those enabled),
+# then replay_Q2c replay_Q1c (c5_* = test C5 of cause 5, OPTION_DESIGNS.md revision 1)
 # gif_record gif_frames, then any other enabled config entries in file order. Needs nothing else; with
 # --only-config it keeps the same relative order of the config entries.
 # Once at start (exit 2): another queue holds the lock (flock on out/queue/.lock); an output folder (queue log, replay
@@ -90,7 +91,7 @@ fi
 POLL_S=${AQ_POLL_S:-60}
 WAIT_MIN=0; RETRY=0; MODE=run
 CONFIG=; ENABLE=; ONLY_CONFIG=0; REVIEW_ORDER=0
-REVIEW_MID="x6_t18_perturb x6_analyse x4_t18_squared x4_analyse x7_q2_squared"   # --review-order: after Q1, Q2
+REVIEW_MID="x6_t18_perturb x6_analyse x4_t18_squared x4_analyse c5_s28154_squared c5_analyse x7_q2_squared"   # --review-order: after Q1, Q2
 MODEL_REL=third_party_cad/robot/generated/xarm7_g2_1305+.xml                       # the robot model (git-ignored)
 usage() { echo "usage: $0 [--wait-min N] [--retry-failed] [--review-order] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -104,7 +105,7 @@ while [ $# -gt 0 ]; do
     --enable) [ $# -ge 2 ] || usage; ENABLE=$2; shift 2;;
     --only-config) ONLY_CONFIG=1; shift;;
     --review-order) REVIEW_ORDER=1; shift;;
-    -h|--help) sed -n '2,55p' "$SELF"; exit 0;;
+    -h|--help) sed -n '2,56p' "$SELF"; exit 0;;
     *) usage;;
   esac
 done
@@ -241,7 +242,7 @@ checkout_check() {  # (a) + (b) for the detached replay checkout of 2276c24
   esac
   model_check "$CODE"
 }
-CHECKOUT_CFG_JOBS="x6_t18_perturb x4_t18_squared"   # config entries that replay from the checkout: same checkout check
+CHECKOUT_CFG_JOBS="x6_t18_perturb x4_t18_squared c5_s28154_squared"   # config entries that replay from the checkout: same checkout check
 inputs() {  # prints why the job's inputs are not ready (empty: ready)
   if [ -n "${CFG_CMD[$1]:-}" ]; then                     # --config entry: its own command checks its inputs, except
     case " $CHECKOUT_CFG_JOBS " in *" $1 "*) checkout_check;; esac   # the D51 X replays also get the checkout check

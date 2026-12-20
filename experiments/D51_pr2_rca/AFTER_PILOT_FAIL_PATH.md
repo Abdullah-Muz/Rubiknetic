@@ -237,6 +237,8 @@ revised brief (§1.3) suggest Q1 → Q2 → X6 → X4 → X7 → Q2c/Q1c → X5:
 new variants), then Q2, then the counterfactual variants, the contrasts last. `--review-order` runs that order; the
 default order above is unchanged. X6 and X4 are prepared (`x_t18_variants.py`, NOT RUN) as disabled entries of
 `tools/after_pilot_option_tests.conf`; X7 has a placeholder entry that refuses (not prepared); X5 is not prepared.
+C5 (the cheapest MuJoCo test of cause 5, the X4 edit on s28154 t4; about 30-45 min; `OPTION_DESIGNS.md` Revision 1)
+has the entries `c5_s28154_squared`, `c5_analyse` and runs after X4 when enabled.
 
 ```bash
 C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf

@@ -407,7 +407,7 @@ def test_real_option_tests_conf_all_disabled_and_parsed():
     names = [ln.split()[1] for ln in lines]
     assert names == ["a2_s28153_ab", "a2_s28148_off", "a2_s28148_ab", "a2_s28153_off_regress", "a2_check",
                      "replay_Q3", "q3_analyse", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
-                     "x7_q2_squared"]
+                     "x7_q2_squared", "c5_s28154_squared", "c5_analyse"]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
     r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--list"], env=env, capture_output=True,
                        text=True, timeout=30)
@@ -522,6 +522,8 @@ def test_x_replay_entries_get_the_checkout_checks(q):
     c = extra(q, {"x6_t18_perturb": 1, "x6_analyse": 1})
     (q["code"] / MODEL).unlink()
     assert_refused(run(q, "--config", c, "--only-config"), "robot model not reachable", q)
+    for name in ("x4_t18_squared", "c5_s28154_squared"):
+        assert_refused(run(q, "--config", extra(q, {name: 1}), "--only-config"), "robot model not reachable", q)
     c2 = extra(q, {"x6_analyse": 1})
     r = run(q, "--config", c2, "--only-config")              # the analysis entry needs no checkout
     assert r.returncode == 0 and calls(q) == ["x6_analyse"]
@@ -530,11 +532,13 @@ def test_x_replay_entries_get_the_checkout_checks(q):
 def test_real_conf_review_order_list():
     env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
     r = subprocess.run(["bash", str(QUEUE), "--review-order", "--config", str(REAL_CONF), "--enable",
-                        "x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse", "--list"], env=env,
+                        "x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,c5_s28154_squared,c5_analyse",
+                        "--list"], env=env,
                        capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     names = [ln.split()[0] for ln in r.stdout.splitlines() if not ln.startswith("config entries")]
     assert names == ["replay_Q1", "replay_Q2", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
-                     "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+                     "c5_s28154_squared", "c5_analyse", "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+    assert "x_t18_variants.py run --variant c5" in r.stdout
     assert "x_t18_variants.py run --variant x6 --code /mnt/c/dev/Rubiknetic_wt_pr2_code" in r.stdout
     assert "pilot_r2" not in r.stdout

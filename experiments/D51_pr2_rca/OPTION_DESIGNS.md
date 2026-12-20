@@ -31,6 +31,48 @@ Every statistic here was chosen after the PR2 interim read, so all of them are e
 
 ---
 
+## Revision 1 (2026-12-20): numbers and premises after the independent review and X1-X3
+
+Written after merging `g4-rca-review` (review `0f71be6`, X1-X3 `1cd3694`, README revision 1 `c770783`, brief revision
+`4c98491`). Still before tours 7-10 were read; still no MuJoCo run. The revised cause ranking (README §1-6 revision 1,
+brief §2): **1** inherited offsets (cause 1), mainly t2; **2** move type, NEW cause 5 (±y half turns rotate the core
+about A's pad normal regardless of the offset), mainly t18; **3** the A2 band (cause 2), linked to cause 1 (k7's tail
+was the inherited cube-in-A offset, −1.60°, not B's roll mismatch, +1.80°, ordinary); **4** limits/metric (cause 3);
+**5** torque (cause 4), weak.
+
+Each item of the brief's §2.1 list, with its status here (the original text below is kept and marked "[Rev. 1]"):
+
+| Item (brief §2.1) | Status | Reason (`FACT` from X1-X3 / the review unless marked) |
+|---|---|---|
+| §0 fact 3, S5: "the core re-seats mostly about A's pad normal" in 6 of 7 turns ≥ 1.5° | **revised** | The axis split stays (`FACT`, S5: in 6 of 7 the in-turn rotation is mainly about A's pad normal). The word "re-seat" is withdrawn: X3 found 0 of 7 turns > 1.5° re-seat-like (\|rA1\|/\|rA0\| about 1, cos(axis, −r0) 0.46-0.92), and in the ±y half turns the pad-normal part moved away from square (cause 5). Read "in-turn rotation", not "re-seat". |
+| A1 "which failures it addresses": t18 "yes"; upper bound 3 turns ≥ 1.5°, 1 over 2.0° | **revised** (bound now `ASSUMPTION`) | The bound assumed squaring before the turn removes the face-axis rotation one for one (cause 1 only). Under cause 5 t18 keeps about 1.2-1.4° about A's pad normal (below 2.0°, so t18 might still pass, but not for the stated reason). t18 is now "partly"; X4 decides. |
+| A1 in-tour test (c): t18 core rotation < 1.2° with the cage | **revised** | The pass line stays as an engineering target for the fix. Any reading of (c) as evidence for cause 1 is withdrawn: < 1.2° sits at the edge of cause 5's 1.2-1.4°, so (c) separates nothing between causes 1 and 5. X4 (or C5) must run first. |
+| A3 upper bound (S5): 1 turn ≥ 1.5° (t18, 1.81°), none over 2.0° | **withdrawn as an upper bound** | It counted t18's −1.24° pad-normal rotation (away from square) as a removable re-seat. Under cause 5 orthogonal receives plus a cage would not remove it. Kept only as "the bound if cause 1 were the only driver" (`ASSUMPTION`). |
+| A3 / A4 in-tour test: pre-turn \|resA_y\| < 0.5° gives t2 core rotation < 1.0° | **revised** (pass line < 1.3°) | X1 supports cause 1 in t2's class (+x prime turns: core rotation tracks \|y0\|, corr 0.96, n = 11), but the overshoot beyond \|y0\| reached 0.81° in the six tours, so < 1.0° was optimistic. New pass line, stated now before any run: t2 core rotation < 1.3° (0.5° + 0.81°, rounded up); fail ≥ 1.5° unchanged; 1.3-1.5° "between". |
+| A2 "what it should do" (S4): k7 at about 55.83 mm; minimum straddle margin +0.35 mm; mean −0.26 mm | **revised: predicted values are `ASSUMPTION`; pass lines unchanged** | The predictions come from an additive width-misalignment model (S4 fit, straddle corr 0.86, slope 0.234 mm/°). Review F5 found that model weak across straddle rows (slope −0.41, r = −0.38) and k7's tail was the inherited cube-in-A offset, not B's roll mismatch. A2 corrects only the roll mismatch, so it may not bring k7 under 55.95 mm. The pre-stated pass/fail C1-C4 (§1.2 A2, `a2_check.py`) is unchanged; only the predicted values are relabelled. |
+| §0 fact 2: "B's roll mismatch is the systematic part of the straddle A2 width" | **revised** | The mismatch values stay (`FACT`, +1.52 ± 0.38° at straddle receives). "The systematic part of the width" is downgraded to `INFERENCE`, contested by review F5; about 0.36 mm of the +0.56 mm straddle shift is a hold offset that the roll mismatch does not explain (README revision 1, cause 2). |
+| §2.2 "Cause 1 acts at c1 too": the two c1 turns ≥ 1.5° (D10 s28145 t12, PR2 s28156 t10) | **revised** | X3 classes both as having the cause-5 signature (ratio about 1, cosine 0.67), not a re-seat. Restated: "high core rotation occurs at c1 too (2 of the 7 turns ≥ 1.5°), with the move-type signature". Option B's core-rotation tail is therefore mainly cause 5, not cause 1. |
+| §2.2 A2 row: c1 margin "0.64 mm, about 10 sd" | **revised** (number fix) | 0.64 mm is from the c1 maximum (55.54 mm); about 10 sd is from the c1 mean (margin 1.01 mm). Two development c1 closures over the band (56.73, 56.69 mm, `tour_dev2` 29878 / 29899, before the pad-axis fix) were not mentioned (review F10). |
+| §3.1 option E premise ("when it re-seats, both metrics read the re-seat as failure"); §4 "Effect on G6": A gives "the largest reliability gain" | **revised** | Both rest on cause 1 (and cause 3) explaining the turn excesses, which is not established. E's premise is now conditional on Q1 P1b showing a re-seat relative to the held layer; A's G6 gain depends on how much of the excess causes 1 and 5 each explain (X4 / C5), and is not ranked. |
+| A5 (exclude the t18 edge's +y half turn) | **unchanged; weight rises** (`INFERENCE`) | Not in the brief's list. Under cause 5 a planner exclusion or cost on ±y half turns is a direct remedy, not a partial one; still post hoc and still leaves t2 (2.155°). |
+| §1.3 test order | **revised** | Now the review's order: Q1 → Q2 → X6 → X4 (and C5) → X7 → Q2c/Q1c → X5 (`tools/after_pilot_queue.sh --review-order`). |
+| S6 (c1 normal-tail sketch), §1.1 file table, §1.4 decision rows, B and E file lists, machine times | **unchanged** | Not affected by the review's findings. |
+
+**New: cheapest test of the move-type cause (cause 5)** (`PROPOSAL`, prepared 2026-12-20, NOT RUN):
+- Free, records only: T5a and T5c on tours 7-10 (README §7, `c770783`). Already pre-stated.
+- Cheapest MuJoCo test, **C5**: the X4 squaring edit on PR2 s28154 turn t4 (op 5, R2 half turn at −y, c1). That turn
+  rotated the core 1.481° from a small offset (\|r0\| = 0.48°; `FACT`, `tables/turn_pose.csv`), so cause 1 can account
+  for at most about 0.5° of it. Prefix 132.8 s simulated, about 27-40 min (`INFERENCE`), against about 1.8-2.7 h for
+  X4 on t18. Script `x_t18_variants.py --variant c5`; queue entries `c5_s28154_squared`, `c5_analyse` (disabled).
+  - **Pre-stated:** squared-start core rotation ≥ 1.0° → cause 5 supported; ≤ 0.5° → cause 1; 0.5-1.0° → mixed.
+  - Valid only if: the prefix is bit-identical; the control reproduces 1.4812°; right after the edit the residual is
+    ≤ 0.01° and no cubie-robot penetration exceeds 0.5 mm; at the end of TA_t4 the residual is ≤ 0.2°.
+  - It is a **diagnostic-only state edit** (disclosed, never in a scored path), like X4.
+- The full X4 on t18 remains the direct test of t18's own split (≤ 0.5° → cause 1; 1.2-1.4° mostly about A's pad
+  normal → cause 5).
+
+---
+
 ## 0. Summary
 
 **New facts that shape the designs** (`FACT`, `option_numbers.py`):
@@ -41,11 +83,11 @@ Every statistic here was chosen after the PR2 interim read, so all of them are e
    - This holds for both hold types, and whether B's pads are parallel or orthogonal to A's.
    - This matches G3's finding: a plain parallel-jaw close locks a misaligned cube by pad friction, and only a "cage"
      close squares it (`experiments/G3_env/diagnostics/squaring/SQUARING_REPORT.md` §1).
-2. **B's roll mismatch is the systematic part of the straddle A2 width.**
+2. **B's roll mismatch is the systematic part of the straddle A2 width.** [Rev. 1: downgraded to `INFERENCE`, contested by review F5.]
    - At straddle receives, B's gripper-versus-A mismatch about B's approach axis is +1.52 ± 0.38°, while the
      cube-in-A part averages −0.02 ± 0.59° (S4).
    - The mismatch is a gripper-to-gripper quantity: both arms' encoders give it without any cube reading.
-3. **The core re-seats mostly about A's pad normal.**
+3. **The core re-seats mostly about A's pad normal.** [Rev. 1: "re-seat" withdrawn; read "in-turn rotation"; see Revision 1.]
    - In 6 of the 7 turns with core rotation ≥ 1.5°, the in-turn re-seat is mainly about A's pad normal, the axis that A's
      pads cannot correct (S5).
    - Only s28151 t18 re-seated mainly about the face axis, which lies in A's pad plane.
@@ -130,6 +172,7 @@ pads hold it in mid-air. Whether a softened giver lets it rotate, without droppi
   receive k18.
 - **s28153 t2:** no. Its −1.35° offset is about A's pad normal, and A1 alone cannot square that axis (see A3).
 - Upper bound: removing every pad-plane re-seat leaves 3 turns ≥ 1.5° and 1 over 2.0°, versus 7 and 2 observed (S5).
+  [Rev. 1: an `ASSUMPTION` (cause 1 only); t18 "partly" under cause 5; X4 decides.]
 
 **Cheapest falsifiable tests:**
 - (a) Offline, done: S3/S5 above. They show the need (closes do not square) and the reach (pad-plane offsets only).
@@ -150,7 +193,8 @@ pads hold it in mid-air. Whether a softened giver lets it rotate, without droppi
   - Machine time: 24 × (4-8 min) ≈ 2-3 h (`INFERENCE`: 12-18 s of wall time per simulated second, from D51 §7 and D10's
     2.53 h for 500.6 s simulated).
 - (c) In-tour test: PR2 s28151 with `--stop-after 18` ("stop before handoff 19"), which ends after t18 (sim about 540 s).
-  - **Pass, predicted:** pre-turn |resA_z| at TA_t18 < 0.5°, and t18 core rotation < 1.2°.
+  - **Pass, predicted:** pre-turn |resA_z| at TA_t18 < 0.5°, and t18 core rotation < 1.2°. [Rev. 1: kept as an
+    engineering target; it does not separate causes 1 and 5.]
   - Machine time: 1.8-2.7 h.
   - The baseline is the PR2 record itself. `FACT`, D51 §4: the controller paths at `bbd8be4` equal those at `2276c24`.
   - This needs PR2's seeds declared development data after the pilot, as P-193 (b) did for D10.
@@ -183,7 +227,9 @@ At an A receive:
 - It extends P-176 (receiver feedback, robot state only) from position to orientation. **The cube's simulated pose is
   never read.**
 
-**What it should do** (`INFERENCE`, S4; observational fit, straddle corr 0.86, slope 0.234 mm/°):
+**What it should do** (`INFERENCE`, S4; observational fit, straddle corr 0.86, slope 0.234 mm/°). [Rev. 1: the predicted
+values below are `ASSUMPTION` (additive model found weak, review F5; k7's tail was the cube-in-A offset); the pass
+lines further down are unchanged.]
 - With the mismatch removed, straddle A2 widths fall by 0.26 mm on average, from a mean of 55.72 mm to 55.46 mm.
 - The widest becomes s28153 k7 at about 55.83 mm (observed 56.255). The minimum straddle margin goes from −0.075 mm to
   about +0.35 mm.
@@ -233,6 +279,7 @@ correction comes from two rotation matrices, like `align_start`.
   transit planning and the compile gates.
 
 **Upper bound** (S5): removing every pad-normal re-seat leaves 1 turn ≥ 1.5° (t18, 1.81°) and none over 2.0°.
+[Rev. 1: withdrawn as an upper bound; valid only if cause 1 were the only driver.]
 
 **Cheapest falsifiable test, offline after the pilot (no MuJoCo):** run `planner.py`'s coverage on the 1000 offline
 draws with the new cost, as `results/coverage_coax_L6.json` was produced.
@@ -243,7 +290,8 @@ draws with the new cost, as `results/coverage_coax_L6.json` was produced.
   document's "3 h compile" for the scored set.
 - Then an in-tour check: s28153 with `--stop-after 2`, recompiled with orthogonal k1/k2 receives and A1 on (sim about
   70 s, 15-25 min).
-  - **Pass, predicted:** pre-turn |resA_y| at TA_t2 < 0.5°, and t2 core rotation < 1.0°.
+  - **Pass, predicted:** pre-turn |resA_y| at TA_t2 < 0.5°, and t2 core rotation < 1.0°. [Rev. 1: pass line now
+    < 1.3°; 1.3-1.5° "between".]
   - **Fail:** core rotation ≥ 1.5°.
 
 **Effort** (`ASSUMPTION`): 1-2 days plus the recompile.
@@ -280,6 +328,8 @@ rotation 1.0-2.0° with no flag.
 - So **A5 cannot pass a pilot on its own**, and it is post hoc to PR2.
 
 ### 1.3 Order in which the tests could run if A is chosen (PROPOSAL; costs only, no choice implied)
+
+[Rev. 1: order now Q1 → Q2 → X6 → X4 (and C5) → X7 → Q2c/Q1c → X5, `after_pilot_queue.sh --review-order`.]
 
 1. The prepared replays (D51 §7, about 5 h). Q1 P1b and Q2 P2b decide which mechanism is real:
    - If Q1 shows A's grip slipped, A1/A3 target the wrong thing.
@@ -353,7 +403,7 @@ results is post hoc (P-199 (1): every tour that runs counts).
 | rollback 1.0° | 0.064° (6 %) | 0 | 0 |
 | FT τz (online stop 1.0 N·m) | 0.512 N·m (51 %) | 0 | 0 |
 | R2 aperture (58.5 mm) | headroom ≥ 1.69 mm | n/a | headroom ≥ 1.63 mm |
-| A2 band upper edge 56.18 mm (B receives) | c1 max 55.540 mm, margin 0.64 mm, about 10 sd | 0 of 40 within 0.15 mm | 4 of 36 within 0.15 mm, 2 over |
+| A2 band upper edge 56.18 mm (B receives) | c1 max 55.540 mm, margin 0.64 mm from the max (1.01 mm, about 10 sd, from the mean; Rev. 1) | 0 of 40 within 0.15 mm | 4 of 36 within 0.15 mm, 2 over |
 
 **Removes** (`FACT`): the straddle A2 problem and the higher straddle drift (D51 §3, p = 0.008).
 
@@ -362,7 +412,8 @@ S6):
 - c1 core rotation, mean 0.756°, sd 0.522°: P(turn > 2.0°) ≈ 0.9 %.
 - Per six-turn tour ≈ 5 %. P(10 of 10) ≈ 0.60. P(30 of 30) ≈ 0.21.
 - For comparison, straddle: P(10 of 10) ≈ 0.10.
-- Cause 1 acts at c1 too: two of the seven turns ≥ 1.5° are c1 (D10 s28145 t12, PR2 s28156 t10) (S5).
+- Cause 1 acts at c1 too: two of the seven turns ≥ 1.5° are c1 (D10 s28145 t12, PR2 s28156 t10) (S5). [Rev. 1:
+  both have the cause-5 signature (X3); read "high core rotation occurs at c1 too".]
 
 **What G4 could then claim** (`INFERENCE`): "pre-registered multi-move bimanual tours pass every G4 check with
 one-layer (c1) receiving grips". Straddle receives would be a documented limitation, with D51's evidence (+0.56 mm
@@ -385,7 +436,7 @@ How the current metrics are computed (`FACT`, `two_arm.move` l. 811-849, G2-froz
   the **core's** frame (`ro.poses`).
 - `core_rot_deg` is the core's rotation in A's gripper frame.
 - In tours the core can be offset from A's held layer by an inherited inter-layer offset (D51 §1). When it re-seats,
-  both metrics read the re-seat as failure.
+  both metrics read the re-seat as failure. [Rev. 1: conditional; that the excesses are re-seats is not established.]
 
 The proposed metrics:
 - **E1, grip rotation:** the rotation in A's gripper frame of the **A-held layer** (mean orientation of its cubies)
@@ -470,7 +521,7 @@ Risks:
 | Decision-log changes | P-193 (e), P-199 (2), P-193 (d), new pilot row, P-176 ext., P-183 D6 (A3) | P-183 D2/D9, P-187 #12 a, P-196 holds, P-193 (e), P-199 (2) | new prereg section, P-183 D1 clarified, field row, P-193 (e), P-199 (2) | union |
 | Claim if it passes | G4 as registered, both holds; fixes designed from PR2 (disclosed) | G4 for c1 receives only | G4 under a disclosed revised turn metric | as the base option |
 | Risk of failing again | unknown until the tests in §1.2 run; each has stated pass/fail predictions | core-rotation tail: P(10 of 10) ≈ 0.60, P(30 of 30) ≈ 0.21 from c1 core rotation alone | the A2 stop and any real grip slip remain; worthless if Q1 shows slip | B + A2 does not touch the core-rotation tail; E + A2 removes the A2 margin problem (S4: +0.35 mm) |
-| Effect on G6 | the largest reliability gain (turn excesses drive most of G6's gap, brief) | G6 needs c1-only solves (G6 draft change) | no physical gain; G6 must adopt the same metric | as the base option |
+| Effect on G6 | depends on how much of the turn excesses causes 1 and 5 explain (Rev. 1; was "the largest reliability gain") | G6 needs c1-only solves (G6 draft change) | no physical gain; G6 must adopt the same metric | as the base option |
 | Effect on G5 | G5/G6 merges wait for the freeze (P-201 (3)) in every option; the slip is development time + pilot + freeze path | same, shortest | same | same |
 
 ---
