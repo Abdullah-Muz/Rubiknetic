@@ -58,6 +58,9 @@ NON_GATE_ENV = {
     "G4_SELFCHECK_KEY": "input: the record key (default D10/s28145)",
     "G3_RUN_DIR": "input: optional scratch folder of test_g3_residual",
     "X": "synthetic name inside a generated script (test_scored_g4_runner static-closure test)",
+    "D51_X_DIAGNOSTIC_IMPORT_OK": "set (not a gate) by D51 test_x_t18_variants so its diagnostic module imports",
+    "KIT_CALLS": "synthetic: call log of the stub scripts inside pilot_r3 test_kit",
+    "KIT_CHECK_RC": "synthetic: exit code of the stub plan check inside pilot_r3 test_kit",
 }
 ENV_READ = re.compile(r"""os\.(?:environ(?:\.get)?\s*[\(\[]\s*|getenv\s*\(\s*)["']([A-Za-z_][A-Za-z0-9_]*)["']""")
 

@@ -60,8 +60,9 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 def test_seeds_and_faults_are_p188_d3():
     assert M.FAULT_BY_SEED == {28135: "TF1", 28137: "TF2", 28139: "TF3", 28141: "TF4", 28143: "TF5"}
     assert M.HOLD == "c1"
-    # the scored parity rule (R4: even c1, odd straddle) would give these odd seeds straddle: D-3 uses c1 on purpose
-    assert {SL.HOLD_BY_SEED_PARITY["odd" if s % 2 else "even"] for s in M.FAULT_BY_SEED} == {"straddle"}
+    # P-NEW-B (round-3 variant B): the scored parity rule R4 maps every seed to c1, so D-3's c1 now matches the scored
+    # fault blocks (under P-187 #12 a it gave these odd seeds straddle, and D-3 used c1 on purpose)
+    assert {SL.HOLD_BY_SEED_PARITY["odd" if s % 2 else "even"] for s in M.FAULT_BY_SEED} == {M.HOLD} == {"c1"}
 
 
 def test_guards_pass_on_the_repository_sources():

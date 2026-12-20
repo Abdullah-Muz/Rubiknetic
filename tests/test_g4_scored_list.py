@@ -50,7 +50,7 @@ def _plan(root: Path, name: str, kinds=KINDS, draw_seed=None) -> str:
 
 def _trial(root, exp, seed, fault=None, r=0):
     ds = seed + 500000 + 1000 * r
-    return {"exp": exp, "tid": f"tour_{seed}", "seed": seed, "hold": "c1" if seed % 2 == 0 else "straddle",
+    return {"exp": exp, "tid": f"tour_{seed}", "seed": seed, "hold": "c1",
             "sequence": "U", "plan": _plan(root, f"seq_{seed}_{r}", draw_seed=ds), "fault": fault,
             "fault_op": FIRST[fault] if fault else None, "scored": True, "draw_seed": ds, "r": r}
 
@@ -91,8 +91,9 @@ def test_valid_list_passes_with_every_rule_decided(lst):
 def test_registered_rules_are_the_p187_decisions():
     """P-187: #11 a, #12 a, #13 a, N-R3-8 a. Every rule R1-R9 is decidable: nothing is undecided."""
     assert SL.N_FAULT_PER_TF == C.N_FAULT_PER_TF == 2                                          # #11 a
-    assert SL.HOLD_BY_SEED_PARITY == {"even": "c1", "odd": "straddle"}                         # #12 a
-    assert set(SL.HOLD_BY_SEED_PARITY.values()) == set(SL.HOLDS) == set(R.HOLDS)               # hold spelling
+    assert SL.HOLD_BY_SEED_PARITY == {"even": "c1", "odd": "c1"}                               # P-NEW-B (was #12 a)
+    assert set(SL.HOLD_BY_SEED_PARITY.values()) == set(SL.SCORED_HOLDS) == set(C.SCORED_HOLDS) == {"c1"}
+    assert set(SL.SCORED_HOLDS) <= set(SL.HOLDS) == set(R.HOLDS)                               # hold spelling
     assert SL.SEED_SUB_BLOCKS == {"G4-1": [33000, 33019], "G4-2": [33500, 33501], "G4-3": [33502, 33503],
                                   "G4-4": [33504, 33505], "G4-5": [33506, 33507], "G4-6": [33508, 33509]}
     assert SL.RERUN_SEEDS == [33000, 33001]
@@ -125,7 +126,7 @@ def test_undecided_parameters_are_named():
 
 def test_decided_values_and_copies():
     assert SL.SCORED_SEED_RANGE == C.SCORED_SEED_RANGE == (33000, 33999)          # P-183 D3
-    assert SL.N_CLEAN == C.N_CLEAN == 2 * C.N_CLEAN_PER_HOLD == 20                 # P-183 D2
+    assert SL.N_CLEAN == C.N_CLEAN == len(C.SCORED_HOLDS) * C.N_CLEAN_PER_HOLD == 20   # P-183 D2, P-NEW-B
     assert SL.EXCLUSION_STOP_FRACTION == C.EXCLUSION_STOP_FRACTION == 0.05         # P-183 D6
     assert SL.N_FAULT_MIN == C.N_FAULT_MIN and SL.N_FAULT_PER_TF == C.N_FAULT_PER_TF
     assert SL.FAULT_OP_KIND == C.FAULT_OP_KIND == R.FAULT_OP_KIND and SL.HOLDS == C.HOLDS == R.HOLDS
@@ -167,16 +168,18 @@ def test_r2_block_sizes_and_conditions(lst):
     assert _has(_probs(root, doc, n_fault_per_tf=1), "rule R2: n_fault_per_tf 1")   # below the §4 floor
 
 
-def test_r3_hold_balance_and_r4_parity(lst):
+def test_r3_scored_holds_and_r4_parity(lst):
+    """P-NEW-B: every scored trial is c1; a straddle trial breaks R3 (not a scored hold) and R4 (parity maps to c1)."""
     root, doc = lst
     d = copy.deepcopy(doc)
-    d["trials"][1]["hold"] = "c1"                                     # 11 c1 / 9 straddle; seed 33001 is odd
+    d["trials"][1]["hold"] = "straddle"                               # 19 c1 + 1 straddle
     probs = _probs(root, d)
-    assert _has(probs, "R3: G4-1 holds {'c1': 11, 'straddle': 9}") and _has(probs, "R4 G4-1/tour_33001")
+    assert _has(probs, "R3: G4-1 holds {'c1': 19} of 20") and _has(probs, "R4 G4-1/tour_33001")
     assert _has(_probs(root, d, hold_by_seed_parity=None), "R3: G4-1")
     assert not _has(_probs(root, d, hold_by_seed_parity=None), "R4")
-    probs = _probs(root, doc, hold_by_seed_parity={"even": "straddle", "odd": "c1"})
-    assert sum(p.startswith("R4 ") for p in probs) == 30 and not _has(probs, "R3")
+    assert _has(_probs(root, doc, hold_by_seed_parity={"even": "c1", "odd": "straddle"}),
+                "rule R4: hold_by_seed_parity")                       # the old P-187 #12 a rule is refused
+    assert _probs(root, doc) == []
 
 
 def test_r5_seed_sub_blocks(lst):
@@ -284,9 +287,9 @@ def test_runner_accepts_a_list_meeting_the_registered_rules(lst):
     root, doc = lst
     assert R.scored_list_problems(doc, root) == []
     d = copy.deepcopy(doc)
-    d["trials"][20]["seed"], d["trials"][21]["seed"] = 33501, 33500   # TF1 straddle before TF1 c1: holds swap
+    d["trials"][21]["hold"] = "straddle"                              # P-NEW-B: a straddle fault trial
     probs = R.scored_list_problems(d, root)
-    assert _has(probs, "R4 G4-2/tour_33500") and _has(probs, "R4 G4-2/tour_33501")
+    assert _has(probs, "R4 G4-2/tour_33501") and _has(probs, "R3: G4-2")
 
 
 def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
@@ -308,8 +311,8 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
 
 
 # ---- the expected list skeleton (input of the compile step) -----------------------------------------------------------
-EXPECTED_TABLE = ([(33000 + i, "G4-1", None, "c1" if i % 2 == 0 else "straddle") for i in range(20)]
-                  + [(33500 + 2 * k + j, f"G4-{k + 2}", f"TF{k + 1}", ("c1", "straddle")[j])
+EXPECTED_TABLE = ([(33000 + i, "G4-1", None, "c1") for i in range(20)]                   # P-NEW-B: all c1
+                  + [(33500 + 2 * k + j, f"G4-{k + 2}", f"TF{k + 1}", "c1")
                      for k in range(5) for j in range(2)])
 
 
