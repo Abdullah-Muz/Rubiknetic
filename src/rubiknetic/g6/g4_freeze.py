@@ -10,8 +10,18 @@ with ``ast``; nothing is imported or executed) and the git object id of every fr
   P3 the frozen-path list at the commit and at HEAD both equal the pinned list (``run.py`` is itself a frozen path);
   P4 the object id of every frozen path at the commit equals the pinned one (a rewritten pin is caught);
   P5 ``git diff --name-only <commit> HEAD -- <paths>`` is empty (no committed change since the freeze);
-  P6 ``git status --porcelain --untracked-files=all -- <paths>`` is empty (no uncommitted change, no stray file);
-  P7 (when the decision log text is given) the decision row exists, mentions G4 and quotes the commit (>= 7 hex).
+  P6 ``git status --porcelain --untracked-files=all --ignored -- <paths>`` is empty (no uncommitted change, no stray
+     file, no git-ignored file such as a sourceless ``.pyc``; review D53-L3). Entries inside a ``__pycache__`` folder
+     are not counted: Python loads a cached ``__pycache__/*.pyc`` only for its existing source, never on its own;
+  P7 (when the decision log text is given) the decision row exists and is a G4 SIGN-OFF row (review D53-M4): it
+     contains ``SIGNOFF_PHRASE`` ("G4 signed off"), no "not signed off", and quotes the full 40-hex commit as
+     ``freeze commit <commit>`` (backticks allowed). A row that merely mentions G4 and a commit prefix (a pilot or
+     interim row) is refused.
+
+``import_dir_problems`` (review D53-L3, related): the G6 adapter puts the whole ``experiments/D28_g4_planner`` folder
+on ``sys.path`` although only some of its files are frozen; it refuses an importable file there (``.py``, ``.pyc``,
+``.pyo``, ``.so``, ``.pyd``; outside ``__pycache__``) that is untracked, ignored, uncommitted-changed or changed since
+the freeze commit.
 
 Any git error is a problem (fails closed). ``manifest_entry`` is what a G6 run records (in its manifest's
 ``environment`` under ``g4_freeze``, D53 ``real_start``); ``resume_problems`` compares it at every resume.
@@ -32,6 +42,9 @@ RUN_REL = "experiments/E9_scored_g4/run.py"
 DECISION_LOG_REL = "docs/DECISION_LOG.md"
 ENTRY_FIELDS = ("schema", "commit", "decision", "frozen_paths_sha256")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
+SIGNOFF_PHRASE = "G4 signed off"
+_SIGNOFF_COMMIT = re.compile(r"freeze commit `?([0-9a-f]{7,40})`?")
+IMPORTABLE_SUFFIXES = (".py", ".pyc", ".pyo", ".so", ".pyd")
 _PID = re.compile(r"P-\d+")
 
 
@@ -143,8 +156,8 @@ def pin_problems(git, pin: dict, decision_log_text: str | None = None) -> list[s
         diff = [x for x in git("diff", "--name-only", c, "HEAD", "--", *paths).splitlines() if x.strip()]
         if diff:
             probs.append(f"G4 frozen paths changed since the freeze commit {c[:12]}: {diff[:10]}")
-        dirty = [x for x in git("status", "--porcelain", "--untracked-files=all", "--", *paths).splitlines()
-                 if x.strip()]
+        dirty = [x for x in git("status", "--porcelain", "--untracked-files=all", "--ignored", "--",
+                                *paths).splitlines() if x.strip() and not _in_pycache(x)]
         if dirty:
             probs.append(f"G4 frozen paths have uncommitted changes or stray files: {dirty[:10]}")
     except (GitError, ValueError, SyntaxError, OSError) as e:
@@ -155,11 +168,44 @@ def pin_problems(git, pin: dict, decision_log_text: str | None = None) -> list[s
         if row is None:
             probs.append(f"decision {p['decision']} is not a row of {DECISION_LOG_REL}")
         else:
-            if "G4" not in row:
-                probs.append(f"decision row {p['decision']} does not mention G4")
-            if not any(len(h) >= 7 and c.startswith(h) for h in re.findall(r"[0-9a-f]{7,40}", row)):
-                probs.append(f"decision row {p['decision']} does not quote the freeze commit {c[:12]}")
+            probs += signoff_row_problems(row, p["decision"], c)
     return probs
+
+
+def signoff_row_problems(row: str, pid: str, commit: str) -> list[str]:
+    """P7 (review D53-M4): ``row`` is the G4 sign-off of ``commit``."""
+    probs = []
+    if SIGNOFF_PHRASE not in row or "not signed off" in row.lower():
+        probs.append(f"decision row {pid} is not a G4 sign-off row (it must contain '{SIGNOFF_PHRASE}' and "
+                     f"'freeze commit <40-hex>'; a row that only mentions G4 is not a sign-off)")
+    if commit not in [m for m in _SIGNOFF_COMMIT.findall(row)]:
+        probs.append(f"decision row {pid} does not quote the freeze commit {commit[:12]} in full as "
+                     f"'freeze commit {commit}'")
+    return probs
+
+
+def _in_pycache(status_line: str) -> bool:
+    return "__pycache__" in status_line[3:].strip().strip('"').split("/")
+
+
+def import_dir_problems(git, commit: str, rel_dir: str, frozen_paths: list[str]) -> list[str]:
+    """Importable files in the folder the adapter puts on ``sys.path`` (``rel_dir``) that are not frozen and are
+    untracked, ignored, changed in the checkout or changed since ``commit`` (review D53-L3). Fails closed."""
+    def importable(path: str) -> bool:
+        parts = path.split("/")
+        return path.endswith(IMPORTABLE_SUFFIXES) and "__pycache__" not in parts and path not in frozen_paths
+    try:
+        st = [x[3:].strip().strip('"') for x in git("status", "--porcelain", "--untracked-files=all", "--ignored",
+                                                     "--", rel_dir).splitlines() if x.strip()]
+        diff = [x.strip() for x in git("diff", "--name-only", commit, "HEAD", "--", rel_dir).splitlines()
+                if x.strip()]
+    except (GitError, OSError) as e:
+        return [f"cannot verify the import folder {rel_dir} ({type(e).__name__}: {e}); refusing"]
+    bad = sorted({x for x in st + diff if importable(x)})
+    if bad:
+        return [f"importable files in the adapter's import folder {rel_dir} are not the frozen ones (untracked, "
+                f"ignored or changed since the freeze commit {commit[:12]}): {bad[:10]}"]
+    return []
 
 
 def manifest_entry(pin: dict) -> dict:

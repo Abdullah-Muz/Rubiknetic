@@ -81,13 +81,17 @@ def check_pins(pins_path: Path, any_block: bool = False) -> tuple[list[str], lis
             probs.append(f"{tag}: g6.status {g.get('status')!r} != 'PLANNED_NOT_COMPILED'")
         if (spec.get("meta") or {}).get("moves") != g.get("solution") or not g.get("solution"):
             probs.append(f"{tag}: meta.moves != g6.solution")
-        if not (isinstance(rr, int) and 0 <= rr <= C.RMAX):
-            probs.append(f"{tag}: r {rr!r} outside 0..{C.RMAX}")
+        if not (_int(rr) and 0 <= rr <= C.RMAX):
+            probs.append(f"{tag}: r {rr!r} outside 0..{C.RMAX} (an int, not a bool; D53-L6)")
+        if not (_int(seed) and _int(draw)):
+            probs.append(f"{tag}: trial_seed / draw_seed are not ints ({seed!r}, {draw!r})")
         try:
             want = seed + rule["offset"] + rule.get("step", C.DRAW_STEP) * rr
-        except (TypeError, KeyError):
+            if not all(_int(x) for x in (seed, rr, rule["offset"], rule.get("step", C.DRAW_STEP))):
+                want = None
+        except (TypeError, KeyError, AttributeError):
             want = None
-        if draw != want:
+        if draw != want or not _int(draw):
             probs.append(f"{tag}: draw_seed {draw} != seed + offset + step * r ({want})")
         if not any_block:
             if not C.in_dev_block(seed):
@@ -101,6 +105,10 @@ def check_pins(pins_path: Path, any_block: bool = False) -> tuple[list[str], lis
     if len(set(seeds)) != len(seeds):
         probs.append(f"duplicate trial seeds {sorted(seeds)}")
     return probs, paths
+
+
+def _int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
 
 
 def main(argv=None) -> int:

@@ -17,7 +17,13 @@ scored_seeds)``. Nothing is monkey-patched, subclassed or set in the module. Dif
     runner's copies, ``RETRY_MAX_TOUR`` an int, and ``scored_tour`` accepts the six keywords above (``inspect``);
   * after the tour the result must be ``(dict, dict)`` with array names in ``ARRAY_NAMES`` and the record bound to
     the call (its ``seed``, ``hold``, ``plan`` equal the arguments; ``fault`` None); otherwise ValueError / TypeError,
-    which ``run_job`` turns into a failing harness record (after the first control step) or a load error (before).
+    which ``run_job`` turns into a failing harness record (after the first control step) or a load error (before);
+  * review D53-M2: the record must carry the D42 fields the pinned executor always writes (``carry_logs`` a dict and
+    ``online_rules`` with every ``D42_ONLINE_RULE_KEYS`` key). G6 records are smoke, and the frozen
+    ``criteria.d42_online_failures`` judges a smoke record without them "as before D42" (P-197 protects scored records
+    only), so a G6 record without them (a wrong executor or a lost field) would count as a pass. Here it is a
+    ValueError, i.e. a failing harness record. ``pre_d42_fixture=True`` (TESTS ONLY: the D10 replay fixture, written
+    before D42) turns this off; ``real_start`` refuses an executor with it set.
 
 Picklable (plain attributes), so the runner can hand it to spawned workers.
 """
@@ -35,6 +41,7 @@ RUNNER_ENV_COPY = "E9_SCORED_G4_RESULTS"             # seq_tour.RUNNER_ENV (stat
 SEEDS_OK_COPY = ((29875, 29899), (28100, 28199))     # seq_tour.SEEDS_OK (static-parse test)
 FROZEN_DIR_REL = "experiments/D28_g4_planner"
 MODULE = "seq_tour"
+D42_ONLINE_RULE_KEYS = ("carry_loss", "start_guard_rad", "a_empty_mm")   # criteria.D42_ONLINE_RULES keys (D53 test)
 
 
 class InterfaceError(RuntimeError):
@@ -65,13 +72,32 @@ def interface_problems(mod, runner_env: str = RUNNER_ENV_COPY, seeds_ok=SEEDS_OK
     return probs
 
 
-class SeqTourG6Executor:
-    """The real adapter (UNTESTED against MuJoCo). ``seq_tour_dir``: the folder holding ``seq_tour.py``."""
+def d42_field_problems(rec: dict) -> list[str]:
+    """The D42 fields of a current-executor record (review D53-M2): presence and type only; their values are judged
+    by the frozen criteria (``d42_online_failures``)."""
+    probs = []
+    if not isinstance(rec.get("carry_logs"), dict):
+        probs.append("carry_logs missing or not a dict")
+    orl = rec.get("online_rules")
+    if not isinstance(orl, dict):
+        probs.append("online_rules missing or not a dict")
+    else:
+        miss = [k for k in D42_ONLINE_RULE_KEYS if k not in orl]
+        if miss:
+            probs.append(f"online_rules lacks the D42 key(s) {miss}")
+    return probs
 
-    def __init__(self, seq_tour_dir, runner_env: str = RUNNER_ENV_COPY, seeds_ok=SEEDS_OK_COPY):
+
+class SeqTourG6Executor:
+    """The real adapter (UNTESTED against MuJoCo). ``seq_tour_dir``: the folder holding ``seq_tour.py``.
+    ``pre_d42_fixture``: TESTS ONLY (records without the D42 fields are accepted; see the module docstring)."""
+
+    def __init__(self, seq_tour_dir, runner_env: str = RUNNER_ENV_COPY, seeds_ok=SEEDS_OK_COPY,
+                 pre_d42_fixture: bool = False):
         self.seq_tour_dir = str(Path(seq_tour_dir).resolve())
         self.runner_env = runner_env
         self.seeds_ok = tuple(tuple(r) for r in seeds_ok)
+        self.pre_d42_fixture = bool(pre_d42_fixture)
 
     def _mod(self):
         mod = sys.modules.get(MODULE)
@@ -118,6 +144,11 @@ class SeqTourG6Executor:
             bad.append("fault")
         if bad:
             raise ValueError(f"the tour record is not bound to the call: {bad} differ")
+        if not self.pre_d42_fixture:
+            d42 = d42_field_problems(rec)
+            if d42:
+                raise ValueError(f"the tour record lacks the D42 fields ({'; '.join(d42)}): a G6 record is never "
+                                 "judged as a pre-D42 record (review D53-M2)")
         return rec, arrays
 
     def teardown(self) -> None:

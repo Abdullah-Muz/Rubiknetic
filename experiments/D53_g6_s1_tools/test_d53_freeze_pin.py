@@ -90,12 +90,50 @@ def test_commit_not_ancestor_or_missing_is_refused(repo):
     assert any("does not exist" in p for p in G4F.pin_problems(repo["git"], bad))
 
 
-def test_decision_row_must_exist_mention_g4_and_quote_the_commit(repo):
-    p = repo["pin"]
-    assert any("is not a row" in x for x in G4F.pin_problems(repo["git"], p, "| P-1 | G4 |\n"))
-    assert any("does not mention G4" in x for x in G4F.pin_problems(repo["git"], p, f"| P-900 | G6 {p['commit']} |"))
-    assert any("does not quote the freeze commit" in x for x in G4F.pin_problems(repo["git"], p, "| P-900 | G4 abc |"))
-    assert G4F.pin_problems(repo["git"], p, f"| P-900 | G4 freeze {p['commit'][:7]} |") == []
+def test_decision_row_must_be_a_g4_sign_off_quoting_the_full_commit(repo):
+    p, c = repo["pin"], repo["pin"]["commit"]
+
+    def probs(row):
+        return G4F.pin_problems(repo["git"], p, row)
+    assert any("is not a row" in x for x in probs("| P-1 | G4 |\n"))
+    assert any("not a G4 sign-off row" in x for x in probs(f"| P-900 | G6 freeze commit {c} |"))
+    assert any("not a G4 sign-off row" in x for x in probs(f"| P-900 | G4 NOT signed off; freeze commit {c} |"))
+    assert any("not a G4 sign-off row" in x for x in probs(f"| P-900 | G4 pilot at {c}; freeze commit {c} |"))
+    assert any("does not quote the freeze commit" in x for x in probs("| P-900 | G4 signed off; freeze commit abc |"))
+    assert any("in full" in x for x in probs(f"| P-900 | G4 signed off; freeze commit {c[:10]} |"))
+    assert any("in full" in x for x in probs(f"| P-900 | G4 signed off at {c} |"))          # no 'freeze commit'
+    assert probs(f"| P-900 | G4 signed off; freeze commit {c} |") == []
+    assert probs(U.signoff_row("P-900", c)) == []                                         # backticks allowed
+
+
+def test_ignored_pycache_is_information_only(repo):
+    """L3: only a __pycache__ entry is exempt (Python loads it only for its existing source)."""
+    root = repo["root"]
+    U.write(root, ".gitignore", "__pycache__/\n*.pyc\n")
+    U.git(root, "add", ".gitignore")
+    U.git(root, "commit", "-qm", "ignore bytecode")
+    (root / "pkg" / "__pycache__").mkdir()
+    (root / "pkg" / "__pycache__" / "m.cpython-312.pyc").write_bytes(b"\x00" * 16)
+    assert _probs(repo) == []
+    (root / "pkg" / "n.pyc").write_bytes(b"\x00" * 16)                         # sourceless, in a frozen folder
+    assert any("stray files" in x and "pkg/n.pyc" in x for x in _probs(repo))
+
+
+def test_import_folder_check(repo):
+    """L3 (related): importable files in the adapter's import folder that are not frozen and are new, ignored or
+    changed since the freeze are refused; data files and __pycache__ are not."""
+    root, c = repo["root"], repo["freeze"]
+    frozen = repo["pin"]["frozen_paths"]
+    assert G4F.import_dir_problems(repo["git"], c, "pkg", frozen) == []
+    U.write(root, "pkg/results/out.json", "{}\n")
+    U.write(root, "pkg/__pycache__/m.cpython-312.pyc", "x")
+    assert G4F.import_dir_problems(repo["git"], c, "pkg", frozen) == []
+    U.write(root, "pkg/shadow.py", "S = 1\n")
+    assert any("pkg/shadow.py" in x for x in G4F.import_dir_problems(repo["git"], c, "pkg", frozen))
+    U.git(root, "add", "pkg/shadow.py")
+    U.git(root, "commit", "-qm", "tracked but not frozen, after the freeze")
+    assert any("pkg/shadow.py" in x for x in G4F.import_dir_problems(repo["git"], c, "pkg", frozen))
+    assert G4F.import_dir_problems(repo["git"], c, "pkg", frozen + ["pkg/shadow.py"]) == []
 
 
 def test_git_failure_fails_closed(repo, tmp_path):
@@ -127,7 +165,7 @@ def test_cli_record_then_check(repo, tmp_path, capsys):
 def test_cli_record_refuses_a_row_without_the_commit(tmp_path):
     r = U.freeze_repo(tmp_path / "r2")
     log = r["root"] / "docs" / "DECISION_LOG.md"
-    log.write_text(log.read_text().replace(r["freeze"][:10], "deadbeef00"))
+    log.write_text(log.read_text().replace(r["freeze"], "deadbeef" * 5))
     U.git(r["root"], "commit", "-qam", "row without the commit")
     assert CLI.main(["--repo", str(r["root"]), "record", "--commit", r["freeze"], "--decision", "P-900",
                      "--out", str(tmp_path / "p.json")]) == 2

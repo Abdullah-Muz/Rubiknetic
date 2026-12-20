@@ -107,6 +107,7 @@ def test_dry_run_passes_and_writes_nothing(env):
     r = _launch(_args(p), e)
     assert r.returncode == 0, r.stderr
     assert "S1P2 DRY RUN passed R1-R8" in r.stdout and p["sha"] in r.stdout
+    assert "TEST MODE: R7 block / rule check skipped" in r.stdout                    # D53-L7: said, never silent
     calls = _calls(p)
     assert len(calls) == 1 and "--dry-run" in calls[0] and "--confirm-compile" not in calls[0]
     specs = calls[0][calls[0].index("--specs") + 1].split(",")
@@ -117,8 +118,10 @@ def test_dry_run_passes_and_writes_nothing(env):
 
 def test_confirm_with_fake_compile(env):
     e, p = env
-    r = _launch(_args(p, "--confirm-compile"), e)
+    _refused(_launch(_args(p, "--confirm-compile"), e), p, "needs S1P2_TEST_CONFIRM=1")      # D53-L7
+    r = _launch(_args(p, "--confirm-compile"), {**e, "S1P2_TEST_CONFIRM": "1"})
     assert r.returncode == 0, r.stderr
+    assert "TEST MODE: R7 block / rule check skipped" in r.stdout
     calls = _calls(p)
     assert len(calls) == 2 and "--confirm-compile" in calls[1]
     out = (p["tmp"] / "out").resolve()
@@ -126,6 +129,7 @@ def test_confirm_with_fake_compile(env):
     log = (out / "s1p2_compile.log").read_text()
     assert f"pins={p['pins']} sha256={p['sha']}" in log and "approval=P-960" in log
     assert "G4 freeze pin OK" in log and log.count("S1P2_COMPILE spec ") == 3 and "COMPILED_OK 3 / 3" in log
+    assert "TEST MODE: R7 block / rule check skipped" in log
 
 
 @pytest.mark.parametrize("args,needle", [
@@ -187,6 +191,16 @@ def test_refuses_a_changed_spec_and_a_failing_dry_run(env):
 def test_test_overrides_without_the_fake_command_are_refused(env):
     e, p = env
     _refused(_launch(_args(p), e, drop=("S1P2_COMPILE_CMD",)), p, "test-only override")
+    _refused(_launch(_args(p), {"S1P2_TEST_CONFIRM": "1", "S1P2_PY": e["S1P2_PY"]}), p, "test-only override")
+
+
+def test_uncommitted_approval_row_is_not_read(env):
+    """D53-M1 for R2: the row is read from the committed HEAD only (an uncommitted row is not an approval; the clean-
+    checkout check R5 would refuse later anyway)."""
+    e, p = env
+    with open(p["root"] / "docs" / "DECISION_LOG.md", "a", encoding="utf-8") as fh:
+        fh.write(f"| P-963 | **G6: S1 Part-2 compile approved; pins {p['sha']}** |\n")
+    _refused(_launch(_args(p, approval="P-963"), e), p, "is not a row of the committed")
 
 
 # ----------------------------------------------------------------------------------------------------- the pins file

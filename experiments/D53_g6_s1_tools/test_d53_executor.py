@@ -16,6 +16,7 @@ import d53_common as C
 import d53_testutil as U
 import g6_exec as X
 import g6_fake_executor as F
+import g6_integrity as GI
 import real_start as RS
 from rubiknetic.g6 import g4_freeze as G4F
 from rubiknetic.g6 import seq_tour_adapter as STA
@@ -45,16 +46,16 @@ def _clean_seq_tour():
 def fake_cfg(tmp_path, monkeypatch):
     p = tmp_path / "fake_seq_tour.json"
 
-    def set_(outcome=None):
+    def set_(outcome=None, d42=False):
         p.write_text(json.dumps({"outcome": outcome or {}, "calls": str(tmp_path / "calls.jsonl"),
-                                 "state_dir": str(tmp_path)}))
+                                 "state_dir": str(tmp_path), "d42": d42}))
         monkeypatch.setenv("D53_FAKE_SEQ_TOUR", str(p))
         return tmp_path / "calls.jsonl"
     return set_
 
 
-def ex():
-    return STA.SeqTourG6Executor(U.FAKE_SEQ_TOUR_DIR)
+def ex(pre_d42_fixture=False):
+    return STA.SeqTourG6Executor(U.FAKE_SEQ_TOUR_DIR, pre_d42_fixture=pre_d42_fixture)
 
 
 def _run(out, d, doc, executor, **kw):
@@ -119,11 +120,18 @@ def test_picklable_and_artifact_paths():
 
 
 # ----------------------------------------------------------------------------------------- through g6_exec.execute
+def test_d42_keys_match_the_frozen_criteria():
+    import d49_readonly as RO
+    assert STA.D42_ONLINE_RULE_KEYS == tuple(RO.criteria().D42_ONLINE_RULES)
+
+
 def test_dev_seed_run_equals_the_fake_executor_run(tmp_path, fake_cfg):
+    """With the TESTS-ONLY pre_d42_fixture switch (the D10 replay records predate D42), the adapter run equals D49's
+    FakeExecutor run record for record."""
     calls = fake_cfg()
     d = tmp_path / "fx"
     doc, src = F.d10_fixture_trials(d, DEV, 500000)
-    assert _run(tmp_path / "real", d, doc, ex()) == 6
+    assert _run(tmp_path / "real", d, doc, ex(pre_d42_fixture=True)) == 6
     assert _run(tmp_path / "fake", d, doc, F.FakeExecutor(src), attempt_registry=tmp_path / "reg2.jsonl") == 6
     a, b = _records(tmp_path / "real"), _records(tmp_path / "fake")
     assert set(a) == set(b) and len(a) == 6
@@ -133,6 +141,22 @@ def test_dev_seed_run_equals_the_fake_executor_run(tmp_path, fake_cfg):
     assert len(c) == 6 and all(x["scored_seeds"] is None and x["fault"] is None and x["fault_op"] is None for x in c)
     v = X.run_verdict(tmp_path / "real", trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
     assert v["aggregate"]["k_success"] == 2 and v["integrity_status"] is None
+
+
+def test_records_without_d42_fields_fail_and_with_them_pass_the_adapter(tmp_path, fake_cfg):
+    """D53-M2: the default adapter turns every D10 replay record (no D42 fields) into a failing harness record; with
+    the fake's SYNTHETIC D42 fields the records pass the adapter (their values are judged by the criteria)."""
+    fake_cfg()
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    assert _run(tmp_path / "bare", d, doc, ex()) == 6
+    bare = _records(tmp_path / "bare")
+    assert all("lacks the D42 fields" in r.get("harness_exception", "") for r in bare.values())
+    fake_cfg(d42=True)
+    assert _run(tmp_path / "d42", d, doc, ex(), attempt_registry=tmp_path / "reg2.jsonl") == 6
+    good = _records(tmp_path / "d42")
+    assert all(not r.get("harness_exception") and isinstance(r.get("carry_logs"), dict) for r in good.values())
+    assert STA.d42_field_problems({"carry_logs": {}, "online_rules": {"carry_loss": 1}})
 
 
 def test_runner_seeds_path_passes_the_manifest_seeds_and_the_marker(tmp_path, fake_cfg):
@@ -170,19 +194,20 @@ def test_load_error_interrupts_without_a_record(tmp_path, fake_cfg):
 def started(tmp_path, fake_cfg):
     if shutil.which("git") is None:
         pytest.skip("git not on PATH")
-    fake_cfg()
-    r = U.freeze_repo(tmp_path / "repo", "| P-950 | **G6 preparation run approved (test row)** |\n")
-    pin = tmp_path / "pin.json"
-    pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
+    fake_cfg(d42=True)
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    sha = GI.registered_list_sha256(doc)
+    r = U.freeze_repo(tmp_path / "repo", U.approval_row("P-950", sha) + "\n")
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
     texts = [("log", (r["root"] / "docs" / "DECISION_LOG.md").read_text())]
     prep = dict(repo=r["root"], enabled=True, pin_path=pin, git=r["git"], texts=texts, executor=ex(),
                 env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: dict(plan_hashes),
                 disk_free_gb=lambda: 100.0, location=False)
     ekw = dict(in_process=True, check_git=False, code=CODE, mem_available=lambda: 10.0, find_workers=lambda o: [],
                load_retry_sleep_s=0.0)
-    return {"r": r, "pin": pin, "d": d, "doc": doc, "prep": prep, "ekw": ekw}
+    return {"r": r, "pin": pin, "d": d, "doc": doc, "prep": prep, "ekw": ekw, "sha": sha, "log": texts[0][1]}
 
 
 def _args(out, approval="P-950", **kw):
@@ -199,19 +224,20 @@ def test_real_start_runs_and_records_pin_and_approval(tmp_path, started):
     man = json.loads((out / R4.MANIFEST).read_text())
     assert man["environment"]["g4_freeze"]["commit"] == s["r"]["freeze"]
     assert man["environment"]["g6_approval"]["id"] == "P-950"
+    assert man["environment"]["g6_approval"]["registered_list_sha256"] == s["sha"]
     assert man["commit"] == U.git(s["r"]["root"], "rev-parse", "HEAD") + "+smoke"
     assert len(list(out.rglob("*.json"))) == 7                                    # manifest + 6 records
     # resume with another approval or another pin is refused before anything is written
     with pytest.raises(X.Refusal, match="differs from the first start"):
-        RS.main_real_start(_args(out, "P-900"), doc, info, log=lambda m: None, execute_kw=s["ekw"],
-                           **{**s["prep"], "texts": [("log", f"| P-900 | G6 G4 freeze {s['r']['freeze'][:10]} |\n")]})
+        RS.main_real_start(_args(out, "P-955"), doc, info, log=lambda m: None, execute_kw=s["ekw"],
+                           **{**s["prep"], "texts": [("log", s["log"] + U.approval_row("P-955", s["sha"]) + "\n")]})
     other = json.loads(s["pin"].read_text())
     U.write(s["r"]["root"], "other.txt", "x\n")
     U.git(s["r"]["root"], "commit", "-qam", "later")
     newer = G4F.make_pin(s["r"]["git"], "HEAD", "P-901")
     p2 = tmp_path / "pin2.json"
     p2.write_text(json.dumps(newer))
-    log2 = s["prep"]["texts"][0][1] + f"| P-901 | G4 freeze {newer['commit'][:10]} |\n"
+    log2 = s["log"] + U.signoff_row("P-901", newer["commit"]) + "\n"
     with pytest.raises(X.Refusal, match="G4 freeze pin differs"):
         RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"],
                            **{**s["prep"], "pin_path": p2, "texts": [("log", log2)]})
@@ -222,7 +248,7 @@ def test_real_start_interrupt_and_resume(tmp_path, started, fake_cfg):
     """An out-of-memory error in the tour (once) interrupts the start (exit 3, no record); the same command resumes.
     (--stop-after is not used here: like G4's, it ends the process at the stop point by design.)"""
     s = started
-    fake_cfg({str(DEV["s28147"]): "memory_error_once"})
+    fake_cfg({str(DEV["s28147"]): "memory_error_once"}, d42=True)
     doc, info = X.load_g6_trials(s["doc"], base=s["d"])
     out = tmp_path / "run"
     assert RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"],
@@ -234,8 +260,12 @@ def test_real_start_interrupt_and_resume(tmp_path, started, fake_cfg):
 
 @pytest.mark.parametrize("change,needle", [
     ({"enabled": False}, "REAL_EXECUTION_ENABLED"),
-    ({"texts": [("log", "| P-950 | G4 only |\n")]}, "does not mention G6"),
+    ({"texts": [("log", "| P-950 | G4 only, approved SHA |\n")]}, "does not mention G6"),
     ({"texts": [("log", "")]}, "is not a row"),
+    ({"texts": [("log", "| P-950 | G6 machine time approved |\n")]}, "does not quote"),
+    ({"texts": [("log", "| P-950 | G6 machine time NOT approved; list SHA |\n")]}, "is not an approval"),
+    ({"texts": [("log", "| P-950 | G6 machine time for list SHA |\n")]}, "does not say 'approved'"),
+    ({"executor": "FIXTURE"}, "pre_d42_fixture"),
     ({"pin_path": "MISSING"}, "no G4 freeze pin"),
 ])
 def test_real_start_gates(tmp_path, started, change, needle):
@@ -243,6 +273,11 @@ def test_real_start_gates(tmp_path, started, change, needle):
     prep = {**s["prep"], **change}
     if prep["pin_path"] == "MISSING":
         prep["pin_path"] = tmp_path / "none.json"
+    if prep["executor"] == "FIXTURE":
+        prep["executor"] = ex(pre_d42_fixture=True)
+    if "texts" in change:
+        signoff = U.signoff_row("P-900", s["r"]["freeze"]) + "\n"            # P7 still holds; only P-950 changes
+        prep["texts"] = [(k, signoff + t.replace("SHA", s["sha"])) for k, t in change["texts"]]
     doc, info = X.load_g6_trials(s["doc"], base=s["d"])
     with pytest.raises(X.Refusal, match=needle):
         RS.main_real_start(_args(tmp_path / "run"), doc, info, log=lambda m: None, execute_kw=s["ekw"], **prep)

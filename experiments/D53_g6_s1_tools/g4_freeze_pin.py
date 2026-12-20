@@ -7,6 +7,8 @@ command line. Nothing here has run against a real G4 freeze: G4 is not signed of
           file). The pin file is then committed with the user's approval; ``real_start`` and ``s1p2_compile.sh`` read it.
   check   exit 0 if the G4 frozen paths at HEAD are the pinned freeze (P1-P7 of g4_freeze), else exit 2 with the
           problems (fails closed when git cannot read the tree).
+The decision row (P7) is read from the COMMITTED HEAD:docs/DECISION_LOG.md only (D53-M1) and must be a G4 sign-off
+row: it contains "G4 signed off" and "freeze commit <full 40-hex commit>" (D53-M4; g4_freeze.SIGNOFF_PHRASE).
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python -B experiments/D53_g6_s1_tools/g4_freeze_pin.py record --commit <sha> --decision P-NNN
@@ -17,8 +19,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,23 +27,10 @@ import d53_common as C
 from rubiknetic.g6 import g4_freeze as G4F
 
 PIN_FILE = C.HERE / "G4_FREEZE_PIN.json"
-WINDOWS_GIT = "git.exe"
+WINDOWS_GIT = C.WINDOWS_GIT
 
 
-def auto_git(repo: Path):
-    """git for ``repo``: WSL / native git if it can read the tree, else git.exe with the Windows path (WSL interop)."""
-    g = G4F.git_runner(repo)
-    rc, _ = g("rev-parse", "--verify", "HEAD", ok=None)
-    if rc == 0:
-        return g, "git"
-    if shutil.which(WINDOWS_GIT) and shutil.which("wslpath"):
-        w = subprocess.run(["wslpath", "-w", str(repo)], capture_output=True, text=True).stdout.strip()
-        if w:
-            g2 = G4F.git_runner(w, WINDOWS_GIT)
-            rc, _ = g2("rev-parse", "--verify", "HEAD", ok=None)
-            if rc == 0:
-                return g2, WINDOWS_GIT
-    raise G4F.GitError(f"neither git nor git.exe can read {repo}")
+auto_git = C.auto_git        # shared with real_start (review D53 §3 item 4)
 
 
 def main(argv=None) -> int:
@@ -65,7 +52,7 @@ def main(argv=None) -> int:
     except G4F.GitError as e:
         print(f"REFUSED: {e}; refusing rather than assuming the frozen paths are unchanged", file=sys.stderr)
         return 2
-    texts = C.decision_log_texts(repo, "git" if which == "git" else WINDOWS_GIT)
+    texts = C.decision_log_texts(repo, git)          # committed HEAD only (D53-M1)
     log_text = "\n".join(t for _, t in texts)
     if a.cmd == "record":
         if a.out.exists():

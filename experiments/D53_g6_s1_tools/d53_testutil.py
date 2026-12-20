@@ -45,7 +45,8 @@ def write(root: Path, rel: str, text: str) -> Path:
 
 def freeze_repo(root: Path, extra_log_rows: str = "") -> dict:
     """A throwaway repository: commit 1 = the 'G4 freeze' (fake run.py + frozen files + a non-frozen file); commit 2 =
-    the decision log with a G4 sign-off row P-900 quoting commit 1 (+ extra rows). Returns {root, freeze, git}."""
+    the decision log with a G4 sign-off row P-900 in the format P7 requires (``signoff_row``) (+ extra rows).
+    Returns {root, freeze, git}."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     git(root, "init", "-q", "-b", "main")
@@ -57,10 +58,20 @@ def freeze_repo(root: Path, extra_log_rows: str = "") -> dict:
     git(root, "commit", "-q", "-m", "freeze")
     freeze = git(root, "rev-parse", "HEAD")
     write(root, "docs/DECISION_LOG.md", "# log\n\n| ID | Decision |\n|---|---|\n"
-          f"| P-900 | **G4 signed off; freeze commit {freeze[:10]}** (test row) |\n{extra_log_rows}")
+          f"{signoff_row('P-900', freeze)}\n{extra_log_rows}")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "sign-off row")
     return {"root": root, "freeze": freeze, "git": G4F.git_runner(root)}
+
+
+def signoff_row(pid: str, commit: str) -> str:
+    """A G4 sign-off row as g4_freeze P7 requires it (review D53-M4)."""
+    return f"| {pid} | **G4 signed off; freeze commit `{commit}`** (test row) |"
+
+
+def approval_row(pid: str, list_sha256: str, what: str = "G6 S1 Part 2 machine time approved") -> str:
+    """A G6 real-start approval row as real_start S2 requires it (review D53-H1): G6, 'approved', the list hash."""
+    return f"| {pid} | **{what} (test row); registered list {list_sha256}** |"
 
 
 def module_constants(path: Path) -> dict:
@@ -86,22 +97,30 @@ def synthetic_d42_record(tid: str = "s28145") -> dict:
     """SYNTHETIC: a committed D10 record (complete plan) with the D42 fields a current-executor record carries:
     carry_logs per executed carry op (start guard ok, its C1 / C2 phases, rule not fired), the carry rule in each C2
     phase, a start guard in each A receive's handoff log, and the registered D42 online_rules values."""
+    rec = copy.deepcopy(json.loads((D10_RECORDS / f"{tid}.json").read_text(encoding="utf-8")))
+    return add_d42_fields(rec, strict=True)
+
+
+def add_d42_fields(rec: dict, strict: bool = True) -> dict:
+    """SYNTHETIC: add the D42 fields of synthetic_d42_record to ``rec`` in place (and return it). ``strict``: the
+    executed carries must match their C1 / C2 phases (else AssertionError); otherwise the carries that match get
+    entries and the rest stay without (the fake seq_tour's ``d42`` switch on replayed D10 records)."""
     import d49_readonly as RO
     crit = RO.criteria()
-    rec = copy.deepcopy(json.loads((D10_RECORDS / f"{tid}.json").read_text(encoding="utf-8")))
     guard = {"shift_rad": [0.0, 2 * math.pi * 0], "shifted": False, "start_dev_rad": 0.01, "joint": "A7", "ok": True}
     kinds = crit.op_kinds(rec)
     c1 = [k for k in rec["phases"] if k.split("#")[0] == crit.CARRY_PHASES[0]]
     c2 = [k for k in rec["phases"] if k.split("#")[0] == crit.CARRY_PHASES[1]]
     carry_ops = [i for i, k in enumerate(kinds) if k == "carry"]
-    assert len(carry_ops) == len(c1) == len(c2)
+    if strict:
+        assert len(carry_ops) == len(c1) == len(c2)
     rec["carry_logs"] = {}
     for i, a, b in zip(carry_ops, c1, c2):
         rec["carry_logs"][str(i)] = {"start_guard": dict(guard), "phases": [a, b], "fired": None}
         rec["phases"][b]["carry_rule"] = {"fired": None, "dF_max_N": 1.0, "track_max_mm": 1.0}
     hn = crit.handoff_numbers(rec)
     for i, k in enumerate(kinds):
-        if k == "a_receive":
+        if k == "a_receive" and (strict or str(hn[i]) in (rec.get("handoff_logs") or {})):
             rec["handoff_logs"][str(hn[i])]["start_guard"] = dict(guard)
     rec["online_rules"].update({k: copy.deepcopy(v) for k, v in crit.D42_ONLINE_RULES.items()})
     return rec

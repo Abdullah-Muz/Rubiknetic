@@ -11,8 +11,9 @@
 #
 # REFUSES (exit 2, nothing written) unless ALL hold, in this order:
 #   R1 exactly one of --confirm-compile / --dry-run, --pins FILE (an existing file) and OUTDIR are given;
-#   R2 --approval P-NNN is a row of docs/DECISION_LOG.md (checkout, or main through git) that mentions G6 AND quotes
-#      the full SHA-256 of the pins file (the approval is about exactly these specs);
+#   R2 --approval P-NNN is a row of the COMMITTED HEAD:docs/DECISION_LOG.md (read through git; never the working copy
+#      or another branch, review D53-M1) that mentions G6 AND quotes the full SHA-256 of the pins file (the approval
+#      is about exactly these specs);
 #   R3 the G4 freeze pin checks (g4_freeze_pin.py check: G4 signed off, G-33 a; HEAD's G4 frozen paths = the freeze,
 #      which also covers the frozen compile.py / planner.py / compile_batch.py the compile uses);
 #   R4 no G4 / MuJoCo / G6 job runs (the /proc scan of s1_compile.sh R4, checked again after the preflight);
@@ -27,8 +28,11 @@
 #   bash experiments/D53_g6_s1_tools/s1p2_compile.sh --approval P-NNN --pins PINS.json --dry-run OUTDIR
 #   bash experiments/D53_g6_s1_tools/s1p2_compile.sh --approval P-NNN --pins PINS.json --confirm-compile OUTDIR
 # Environment: S1P2_PY (default /home/fwdev/.venvs/rubiknetic/bin/python). Tests only, honoured ONLY together with
-#   S1P2_COMPILE_CMD (a fake compile command; no MuJoCo): S1P2_REPO (checkout root), S1P2_PROC (/proc stand-in); the
-#   preflight then skips the block / rule values (--test-any-block). Any of these without S1P2_COMPILE_CMD: refusal.
+#   S1P2_COMPILE_CMD (a fake compile command; no MuJoCo): S1P2_REPO (checkout root), S1P2_PROC (/proc stand-in),
+#   S1P2_TEST_CONFIRM=1 (allows --confirm-compile in test mode); the preflight then skips the block / rule values
+#   (--test-any-block). Any of these without S1P2_COMPILE_CMD: refusal. Review D53-L7: in test mode every dry-run /
+#   confirm report and the log say "TEST MODE: R7 block / rule check skipped", and --confirm-compile is refused unless
+#   S1P2_TEST_CONFIRM=1 is set as well.
 # Exit: 0 dry run passed / compiled with every plan ok; 1 the compile ran with a failed plan or gate; 2 refused here;
 # 3 g6_compile.py refused (its exit 2 or 3); 130 interrupted.
 set -u
@@ -57,7 +61,7 @@ done
 
 FAKE=${S1P2_COMPILE_CMD:-}
 if [ -z "$FAKE" ]; then
-  for v in S1P2_REPO S1P2_PROC; do
+  for v in S1P2_REPO S1P2_PROC S1P2_TEST_CONFIRM; do
     [ -z "${!v:-}" ] || refuse "$v is a test-only override (honoured only with S1P2_COMPILE_CMD); unset it"
   done
 fi
@@ -74,6 +78,12 @@ PYENV=(env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH
 [ -n "$PINS" ] || refuse "no --pins FILE given (s1p2_preflight.py make writes it)"
 [ -f "$PINS" ] || refuse "pins file $PINS not found"
 PINS=$(cd "$(dirname "$PINS")" && pwd)/$(basename "$PINS")
+TESTMODE=""
+if [ -n "$FAKE" ]; then
+  TESTMODE="TEST MODE: R7 block / rule check skipped (S1P2_COMPILE_CMD set; fake compile command)"
+  echo "$TESTMODE"
+  [ "$CONFIRM" = 0 ] || [ "${S1P2_TEST_CONFIRM:-}" = 1 ] || refuse "--confirm-compile in test mode (S1P2_COMPILE_CMD set) needs S1P2_TEST_CONFIRM=1 as well: the R7 block / rule check is skipped in test mode"
+fi
 PINS_SHA=$(sha256sum "$PINS" | cut -d' ' -f1)
 
 # ---- git access (R2 main:docs/DECISION_LOG.md, R5) ------------------------------------------------------------------------
@@ -95,15 +105,10 @@ fi
 [[ "$APPROVAL" =~ ^P-[0-9]+$ ]] || refuse "--approval '$APPROVAL' is not a decision-log id of the form P-NNN"
 ROW=""
 ROW_SRC=""
-if [ -f "$ROOT/docs/DECISION_LOG.md" ]; then
-  ROW=$(tr -d '\r' < "$ROOT/docs/DECISION_LOG.md" | grep -m1 -E "^\| $APPROVAL \|")
-  [ -n "$ROW" ] && ROW_SRC="docs/DECISION_LOG.md (checkout)"
-fi
-if [ -z "$ROW" ] && [ ${#GIT[@]} -gt 0 ]; then
-  ROW=$("${GIT[@]}" show main:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -m1 -E "^\| $APPROVAL \|")
-  [ -n "$ROW" ] && ROW_SRC="main:docs/DECISION_LOG.md (committed)"
-fi
-[ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of docs/DECISION_LOG.md (checkout or main)"
+[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the committed docs/DECISION_LOG.md of $ROOT ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' ')); refusing"
+ROW=$("${GIT[@]}" show HEAD:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -m1 -E "^\| $APPROVAL \|")
+[ -n "$ROW" ] && ROW_SRC="HEAD:docs/DECISION_LOG.md (committed)"
+[ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of the committed docs/DECISION_LOG.md at HEAD"
 [[ "$ROW" == *G6* ]] || refuse "decision-log row $APPROVAL does not mention G6"
 [[ "$ROW" == *"$PINS_SHA"* ]] || refuse "decision-log row $APPROVAL does not quote the pins file SHA-256 $PINS_SHA (the approval must name the exact specs)"
 
@@ -163,7 +168,7 @@ BUSY=$(busy_jobs)
 $BUSY"
 
 if [ "$DRY" = 1 ]; then
-  echo "S1P2 DRY RUN passed R1-R8 (approval $APPROVAL from $ROW_SRC; pins $PINS_SHA; head $HEAD_SHA); nothing compiled, nothing written"
+  echo "S1P2 DRY RUN passed R1-R8 (approval $APPROVAL from $ROW_SRC; pins $PINS_SHA; head $HEAD_SHA); nothing compiled, nothing written${TESTMODE:+; $TESTMODE}"
   echo "$DRYOUT" | grep '^\[dry-run\] would compile' || true
   exit 0
 fi
@@ -176,6 +181,7 @@ LOG="$OUT/s1p2_compile.log"
 {
   echo "S1P2_COMPILE launch_utc=$(date -u +%FT%TZ) host=$(hostname) nproc=$(nproc) fake=$([ -n "$FAKE" ] && echo 1 || echo 0)"
   echo "S1P2_COMPILE head=$HEAD_SHA root=$ROOT workers=$WORKERS"
+  [ -z "$TESTMODE" ] || echo "S1P2_COMPILE $TESTMODE"
   echo "S1P2_COMPILE approval=$APPROVAL source=$ROW_SRC row=${ROW:0:240}"
   echo "S1P2_COMPILE pins=$PINS sha256=$PINS_SHA"
   echo "S1P2_COMPILE g4_pin: $(echo "$PIN_OUT" | tail -1)"

@@ -45,21 +45,50 @@ def decision_row(text: str | None, pid: str) -> str | None:
     return m.group(0) if m else None
 
 
-def decision_log_texts(repo: Path = REPO, git: str = "git") -> list[tuple[str, str]]:
-    """[(source, text)]: the checkout's docs/DECISION_LOG.md, then the committed main:docs/DECISION_LOG.md (read-only
-    through git; absent sources are skipped), as s1_compile.sh R2 reads them."""
-    out = []
-    p = Path(repo) / DECISION_LOG_REL
-    if p.is_file():
-        out.append((f"{DECISION_LOG_REL} (checkout)", p.read_text(encoding="utf-8", errors="replace")))
+DECISION_LOG_HEAD_SOURCE = f"HEAD:{DECISION_LOG_REL} (committed)"
+WINDOWS_GIT = "git.exe"
+# D53-H1: words that make a decision-log row something other than an approval (case-insensitive substrings).
+APPROVAL_WORD = "approved"
+APPROVAL_NEGATIONS = ("not approved", "unapproved", "disapproved", "withdrawn", "revoked", "rejected", "refused",
+                      "deferred", "denied", "superseded", "cancelled", "canceled")
+
+
+def auto_git(repo: Path):
+    """(git runner, "git" | "git.exe") for ``repo``: WSL / native git if it can read the tree, else git.exe with the
+    Windows path through WSL interop (WSL git cannot read a Windows-created worktree; review D53 §3 item 4: shared by
+    ``g4_freeze_pin.py`` and ``real_start``). Raises ``g4_freeze.GitError`` when neither can."""
+    import shutil
+
+    from rubiknetic.g6 import g4_freeze as G4F
+    g = G4F.git_runner(repo)
+    rc, _ = g("rev-parse", "--verify", "HEAD", ok=None)
+    if rc == 0:
+        return g, "git"
+    if shutil.which(WINDOWS_GIT) and shutil.which("wslpath"):
+        w = subprocess.run(["wslpath", "-w", str(repo)], capture_output=True, text=True).stdout.strip()
+        if w:
+            g2 = G4F.git_runner(w, WINDOWS_GIT)
+            rc, _ = g2("rev-parse", "--verify", "HEAD", ok=None)
+            if rc == 0:
+                return g2, WINDOWS_GIT
+    raise G4F.GitError(f"neither git nor git.exe can read {repo}")
+
+
+def decision_log_texts(repo: Path = REPO, git=None) -> list[tuple[str, str]]:
+    """[(source, text)]: the COMMITTED ``HEAD:docs/DECISION_LOG.md`` of ``repo``, read through git (D53-M1: a row that
+    exists only in the working copy, or only on another branch, is never an approval; the checkout file is not read).
+    ``git``: a ``g4_freeze.git_runner``-style callable, an executable name, or None (``auto_git``). Empty when git
+    cannot read it (the caller then refuses: no row)."""
+    from rubiknetic.g6 import g4_freeze as G4F
     try:
-        r = subprocess.run([git, "--no-optional-locks", "-C", str(repo), "show", f"main:{DECISION_LOG_REL}"],
-                           capture_output=True, text=True)
-        if r.returncode == 0:
-            out.append((f"main:{DECISION_LOG_REL} (committed)", r.stdout))
-    except OSError:
-        pass
-    return out
+        if git is None:
+            git, _ = auto_git(Path(repo))
+        elif isinstance(git, str):
+            git = G4F.git_runner(repo, git)
+        rc, out = git("show", f"HEAD:{DECISION_LOG_REL}", ok=None)
+    except (OSError, G4F.GitError):
+        return []
+    return [(DECISION_LOG_HEAD_SOURCE, out)] if rc == 0 and out else []
 
 
 def find_row(texts: list[tuple[str, str]], pid: str) -> tuple[str | None, str | None]:
@@ -70,16 +99,26 @@ def find_row(texts: list[tuple[str, str]], pid: str) -> tuple[str | None, str | 
     return None, None
 
 
-def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), must_quote=()) -> tuple[list, str, str]:
-    """A user approval row: ``pid`` is P-NNN, is a row of the checkout's or main's decision log, mentions every
-    ``must_mention`` token and quotes every ``must_quote`` string. Returns (problems, row, source)."""
+def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), must_quote=(),
+                      require_approved: bool = True) -> tuple[list, str, str]:
+    """A user approval row: ``pid`` is P-NNN and a row of the given (committed) decision-log texts, mentions every
+    ``must_mention`` token, quotes every ``must_quote`` string, and (``require_approved``) says "approved" without a
+    negation (``APPROVAL_NEGATIONS``: "not approved", "withdrawn", "deferred", ...). Returns (problems, row, source).
+    D53-H1: callers pass the trial list's ``registered_list_sha256`` in ``must_quote``, so a row approves one list."""
     if not pid:
         return ["no --approval P-NNN given (a G6 machine-time approval row of docs/DECISION_LOG.md is required)"], "", ""
     if not _PID.fullmatch(str(pid)):
         return [f"--approval {pid!r} is not a decision-log id of the form P-NNN"], "", ""
     row, src = find_row(texts, pid)
     if row is None:
-        return [f"approval {pid} is not a row of docs/DECISION_LOG.md (checkout or main)"], "", ""
+        return [f"approval {pid} is not a row of the committed {DECISION_LOG_REL} at HEAD"], "", ""
     probs = [f"decision-log row {pid} does not mention {m}" for m in must_mention if m not in row]
-    probs += [f"decision-log row {pid} does not quote {q}" for q in must_quote if q not in row]
+    probs += [f"decision-log row {pid} does not quote {q}" for q in must_quote if not q or q not in row]
+    if require_approved:
+        low = row.lower()
+        if APPROVAL_WORD not in low:
+            probs.append(f"decision-log row {pid} does not say '{APPROVAL_WORD}'")
+        neg = [w for w in APPROVAL_NEGATIONS if w in low]
+        if neg:
+            probs.append(f"decision-log row {pid} is not an approval (it says {neg})")
     return probs, row, src

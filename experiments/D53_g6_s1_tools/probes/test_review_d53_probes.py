@@ -1,10 +1,12 @@
-"""Probes for REVIEW_D53_INDEPENDENT.md (independent review of the D53 G6 S1 tools, branch g6-s1-tools at 9d5f782).
-UNSCORED; fake ``seq_tour`` / fake compile command only; no simulation, compile or rendering; no pilot_r2 file read;
-nothing outside pytest's tmp_path is written (the repository's decision log is only read).
+"""Tests from the probes of REVIEW_D53_INDEPENDENT.md (independent review of the D53 G6 S1 tools, branch
+g6-s1-tools at 9d5f782). UNSCORED; fake ``seq_tour`` / fake compile command only; no simulation, compile or rendering;
+no pilot_r2 file read; nothing outside pytest's tmp_path is written (the repository's decision log is only read,
+through git, at HEAD).
 
-Each probe asserts the behaviour the gates should have (README / real_start docstring / S1_PILOT_PLAN.md) and is
-marked ``xfail(strict=True)`` with its finding id while the code does not behave that way. A probe that starts to pass
-(XPASS) fails the suite, so a fix must remove the marker.
+The review's 13 probes were ``xfail(strict=True)`` while the code did not refuse. Since the fixes (2026-12-20) each is
+an ordinary test that asserts the refusal, named by its finding id; where the probe's input would now be refused for
+an earlier reason (for example a row without the list hash), the input was completed so that the test isolates the
+finding, and a positive control shows what does open the gate.
 Run (WSL, worktree root): PYTHONPATH=src pytest -q -p no:cacheprovider -o addopts="" experiments/D53_g6_s1_tools/probes
 """
 from __future__ import annotations
@@ -65,21 +67,26 @@ def ex():
 
 @pytest.fixture
 def started(tmp_path, fake_cfg):
-    """As test_d53_executor.started: a throwaway 'G4 freeze' repository, its pin, the D49 D10 fixture list."""
+    """As test_d53_executor.started: a throwaway 'G4 freeze' repository with the sign-off row P-900 and the approval
+    row P-950 quoting the list hash, its pin, the D49 D10 fixture list, the fake seq_tour with SYNTHETIC D42 fields."""
     if shutil.which("git") is None:
         pytest.skip("git not on PATH")
-    r = U.freeze_repo(tmp_path / "repo", "| P-950 | **G6 preparation run approved (test row)** |\n")
-    pin = tmp_path / "pin.json"
-    pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
+    cfg = tmp_path / "fake_seq_tour.json"
+    cfg.write_text(json.dumps({**json.loads(cfg.read_text()), "d42": True}))
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    sha = GI.registered_list_sha256(doc)
+    r = U.freeze_repo(tmp_path / "repo", U.approval_row("P-950", sha) + "\n")
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
     log = (r["root"] / "docs" / "DECISION_LOG.md").read_text()
     prep = dict(repo=r["root"], enabled=True, pin_path=pin, git=r["git"], texts=[("log", log)], executor=ex(),
                 env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: dict(plan_hashes),
                 disk_free_gb=lambda: 100.0, location=False)
     ekw = dict(in_process=True, check_git=False, code=CODE, mem_available=lambda: 10.0, find_workers=lambda o: [],
                load_retry_sleep_s=0.0, attempt_registry=tmp_path / "reg.jsonl")
-    return {"r": r, "pin": pin, "d": d, "doc": doc, "prep": prep, "ekw": ekw, "log": log, "tmp": tmp_path}
+    return {"r": r, "pin": pin, "d": d, "doc": doc, "prep": prep, "ekw": ekw, "log": log, "tmp": tmp_path,
+            "sha": sha, "signoff": U.signoff_row("P-900", r["freeze"]) + "\n"}
 
 
 def _args(out, approval="P-950"):
@@ -93,54 +100,67 @@ def _start(s, out, doc=None, approval="P-950", ekw=None, **prep_over):
 
 
 # ------------------------------------------------------------------------------------------- S2 approval gate
-@pytest.mark.xfail(strict=True, reason="D53-H1: S2 accepts any decision-log row whose text contains 'G6'")
 def test_H1_rows_that_are_not_a_g6_run_approval_do_not_open_the_gate(started):
     s = started
-    # (a) rows already committed in this repository's decision log (P-194: memory fixes for the G4 pilot; P-204:
-    #     G6 judging clarifications) are not a machine-time approval of a G6 run, yet S2 accepts them
+    doc = X.load_g6_trials(s["doc"], base=s["d"])[0]
+    # (a) rows committed in this repository's decision log at HEAD (P-194: memory fixes for the G4 pilot; P-204: G6
+    #     judging clarifications; P-204 is on main, not yet at this branch's HEAD) are not a machine-time approval of a
+    #     G6 run
     texts = C.decision_log_texts(C.REPO)
-    for pid in ("P-194", "P-204"):
-        row, _ = C.find_row(texts, pid)
-        if row is not None:
-            assert C.approval_problems(texts, pid)[0], f"{pid} opens the G6 real-start approval gate"
-    # (b) a row that REFUSES the run opens the gate too
-    deny = s["log"] + "| P-951 | **G6 real start NOT approved; deferred until G4 sign-off** |\n"
-    with pytest.raises(X.Refusal):
-        RS.prepare(s["tmp"] / "run", X.load_g6_trials(s["doc"], base=s["d"])[0], "P-951",
-                   **{**s["prep"], "texts": [("log", deny)]})
+    if not texts:
+        pytest.skip("git cannot read this checkout's HEAD:docs/DECISION_LOG.md")
+    present = [pid for pid in ("P-194", "P-204") if C.find_row(texts, pid)[0] is not None]
+    assert present, "neither P-194 nor P-204 is a row at HEAD"
+    for pid in present:
+        with pytest.raises(X.Refusal, match=f"{pid} does not quote"):
+            RS.prepare(s["tmp"] / "run", doc, pid, **{**s["prep"], "texts": texts + [("log", s["signoff"])]})
+    # (b) a row that REFUSES the run does not open the gate, even when it quotes the list hash
+    for row in (f"| P-951 | **G6 real start NOT approved; deferred until G4 sign-off; list {s['sha']}** |\n",
+                "| P-951 | **G6 real start NOT approved; deferred until G4 sign-off** |\n"):
+        with pytest.raises(X.Refusal, match="P-951"):
+            RS.prepare(s["tmp"] / "run", doc, "P-951", **{**s["prep"], "texts": [("log", s["signoff"] + row)]})
+    # positive control: the fixture's approval row quoting the list hash opens it
+    assert RS.prepare(s["tmp"] / "run", doc, "P-950", **s["prep"])["env"]["g6_approval"]["id"] == "P-950"
 
 
-@pytest.mark.xfail(strict=True, reason="D53-H1: the approval is not bound to the trial list it approves")
 def test_H1_one_approval_row_does_not_open_runs_of_another_trial_list(started):
     s = started
     sha_a = GI.registered_list_sha256(s["doc"])
-    log = s["log"] + f"| P-953 | **G6 S1 Part 2 run approved: registered list {sha_a}** |\n"
+    log = s["log"] + U.approval_row("P-953", sha_a) + "\n"
     assert _start(s, s["tmp"] / "run_a", approval="P-953", texts=[("log", log)]) == X.EXIT_OK
     d2 = s["tmp"] / "fx_b"
     doc_b, _ = F.d10_fixture_trials(d2, DEV, 500000, compute_cap_h=99.0)       # another list (other config)
     assert GI.registered_list_sha256(doc_b) != sha_a
     doc_b2, info_b = X.load_g6_trials(doc_b, base=d2)
-    with pytest.raises(X.Refusal):
+    with pytest.raises(X.Refusal, match="does not quote " + GI.registered_list_sha256(doc_b)):
         RS.main_real_start(_args(s["tmp"] / "run_b", "P-953"), doc_b2, info_b, log=lambda m: None,
                            execute_kw={**s["ekw"], "attempt_registry": s["tmp"] / "reg_b.jsonl"},
                            **{**s["prep"], "texts": [("log", log)]})
+    assert not (s["tmp"] / "run_b").exists()
 
 
 @needs_git
-@pytest.mark.xfail(strict=True, reason="D53-M1: an uncommitted working-copy decision-log row is an approval")
 def test_M1_uncommitted_approval_row_is_refused(started):
     s = started
     root = s["r"]["root"]
     with open(root / "docs" / "DECISION_LOG.md", "a", encoding="utf-8") as fh:   # NOT committed
-        fh.write("| P-952 | **G6 S1 Part 2 machine time approved** |\n")
+        fh.write(U.approval_row("P-952", s["sha"]) + "\n")
     assert U.git(root, "status", "--porcelain")                                 # the row exists only in the checkout
     doc, _info = X.load_g6_trials(s["doc"], base=s["d"])
-    with pytest.raises(X.Refusal):
-        RS.prepare(s["tmp"] / "run", doc, "P-952", **{**s["prep"], "texts": None})   # the real reader
+    with pytest.raises(X.Refusal, match="P-952 is not a row of the committed"):
+        RS.prepare(s["tmp"] / "run", doc, "P-952", **{**s["prep"], "texts": None})   # the real reader (HEAD)
+    U.git(root, "commit", "-qam", "approval row committed")                     # positive control
+    assert RS.prepare(s["tmp"] / "run", doc, "P-952", **{**s["prep"], "texts": None})["env"]["g6_approval"][
+        "source"] == C.DECISION_LOG_HEAD_SOURCE
 
 
 # --------------------------------------------------------------------------------------- resume / re-run gates
-@pytest.mark.xfail(strict=True, reason="D53-M3: the R10 re-run does not check the original run's pin / approval")
+def _rerun_args(s, out, approval):
+    tf = s["tmp"] / "trials.json"
+    tf.write_text(json.dumps(s["doc"]))
+    return argparse.Namespace(out=out, rerun_out=s["tmp"] / "r10", trials=tf, base=s["d"], approval=approval)
+
+
 def test_M3_rerun_under_another_pin_than_the_original_run_is_refused(started):
     s = started
     out = s["tmp"] / "run"
@@ -151,42 +171,63 @@ def test_M3_rerun_under_another_pin_than_the_original_run_is_refused(started):
     newer = G4F.make_pin(s["r"]["git"], "HEAD", "P-901")
     p2 = s["tmp"] / "pin2.json"
     p2.write_text(json.dumps(newer))
-    log2 = s["log"] + f"| P-901 | G4 freeze {newer['commit'][:10]} |\n| P-954 | G6 R10 re-run approved |\n"
-    tf = s["tmp"] / "trials.json"
-    tf.write_text(json.dumps(s["doc"]))
-    a = argparse.Namespace(out=out, rerun_out=s["tmp"] / "r10", trials=tf, base=s["d"], approval="P-954")
-    with pytest.raises(X.Refusal):
-        RS.rerun_real_start(a, log=lambda m: None, execute_kw={**s["ekw"], "attempt_registry": s["tmp"] / "r.jsonl"},
+    log2 = s["log"] + U.signoff_row("P-901", newer["commit"]) + "\n" + U.approval_row("P-954", s["sha"], "G6 R10 "
+                                                                                       "re-run approved") + "\n"
+    ekw = {**s["ekw"], "attempt_registry": s["tmp"] / "r.jsonl"}
+    with pytest.raises(X.Refusal, match="original run was made under another G4 freeze pin"):
+        RS.rerun_real_start(_rerun_args(s, out, "P-954"), log=lambda m: None, execute_kw=ekw,
                             **{**s["prep"], "pin_path": p2, "texts": [("log", log2)]})
+    # the approval must quote the ORIGINAL list's hash (the subset document's own hash is not enough)
+    import g6_rerun as GR
+    sub_sha = GI.registered_list_sha256(GR.subset_document(s["doc"], GR.select_subset(s["doc"])))
+    assert sub_sha != s["sha"]
+    log3 = s["log"] + U.approval_row("P-956", sub_sha, "G6 R10 re-run approved") + "\n"
+    with pytest.raises(X.Refusal, match="P-956 does not quote " + s["sha"]):
+        RS.rerun_real_start(_rerun_args(s, out, "P-956"), log=lambda m: None, execute_kw=ekw,
+                            **{**s["prep"], "texts": [("log", log3)]})
+    # no original run: refused
+    with pytest.raises(X.Refusal, match="original run: no manifest"):
+        RS.rerun_real_start(_rerun_args(s, s["tmp"] / "never_run", "P-950"), log=lambda m: None, execute_kw=ekw,
+                            **s["prep"])
+    assert not (s["tmp"] / "r10").exists()
+    # positive control: the original pin and an approval quoting the original list
+    assert RS.rerun_real_start(_rerun_args(s, out, "P-954"), log=lambda m: None, execute_kw=ekw,
+                               **{**s["prep"], "texts": [("log", log2)]}) == X.EXIT_OK
 
 
-@pytest.mark.xfail(strict=True, reason="D53-L1: a resume compares the approval id only, not the recorded row hash")
 def test_L1_resume_after_the_approval_row_was_rewritten_is_refused(started):
     s = started
     out = s["tmp"] / "run"
     assert _start(s, out) == X.EXIT_OK
-    withdrawn = s["log"].replace("**G6 preparation run approved (test row)**", "G6 preparation run approval WITHDRAWN")
-    assert withdrawn != s["log"]
-    with pytest.raises(X.Refusal):
+    row = U.approval_row("P-950", s["sha"])
+    amended = s["log"].replace(row, row[:-2] + " (amended: one trial only) |")
+    withdrawn = s["log"].replace(row, row[:-2] + " WITHDRAWN |")
+    assert amended != s["log"] and withdrawn != s["log"]
+    with pytest.raises(X.Refusal, match="changed since the first start"):
+        _start(s, out, texts=[("log", amended)])
+    with pytest.raises(X.Refusal, match="is not an approval"):
         _start(s, out, texts=[("log", withdrawn)])
 
 
-@pytest.mark.xfail(strict=True, reason="D53-L2: a malformed manifest environment raises instead of refusing")
 def test_L2_malformed_manifest_environment_is_a_refusal(started):
     s = started
     out = s["tmp"] / "run"
     out.mkdir()
     pin = G4F.load_pin(s["pin"])
-    (out / R4.MANIFEST).write_text(json.dumps({"environment": {"g4_freeze": G4F.manifest_entry(pin),
-                                                               "g6_approval": "P-950"}}))
     doc, _info = X.load_g6_trials(s["doc"], base=s["d"])
-    with pytest.raises(X.Refusal):
+    for body, needle in (({"environment": {"g4_freeze": G4F.manifest_entry(pin), "g6_approval": "P-950"}},
+                          "g6_approval is not a record"),
+                         ([1, 2], "not a JSON object"), ({"environment": "x"}, "environment is not a JSON object")):
+        (out / R4.MANIFEST).write_text(json.dumps(body))
+        with pytest.raises(X.Refusal, match=needle):
+            RS.prepare(out, doc, "P-950", **s["prep"])
+    (out / R4.MANIFEST).write_text("{not json")
+    with pytest.raises(X.Refusal, match="does not parse"):
         RS.prepare(out, doc, "P-950", **s["prep"])
 
 
 # ------------------------------------------------------------------------------------------------- G4 freeze pin
 @needs_git
-@pytest.mark.xfail(strict=True, reason="D53-M4: P7 accepts any row that mentions G4 and quotes the commit")
 def test_M4_pin_decision_row_must_be_a_sign_off(tmp_path):
     r = U.freeze_repo(tmp_path / "repo")
     root = r["root"]
@@ -195,11 +236,11 @@ def test_M4_pin_decision_row_must_be_a_sign_off(tmp_path):
     U.git(root, "commit", "-qam", "interim row")
     pin = G4F.make_pin(r["git"], r["freeze"], "P-903")
     log = (root / "docs" / "DECISION_LOG.md").read_text()
-    assert G4F.pin_problems(r["git"], pin, log), "a non-sign-off row validates the G4 freeze pin"
+    assert any("not a G4 sign-off row" in x for x in G4F.pin_problems(r["git"], pin, log)), \
+        "a non-sign-off row validates the G4 freeze pin"
 
 
 @needs_git
-@pytest.mark.xfail(strict=True, reason="D53-L3: git-ignored files under frozen paths are invisible to P6")
 def test_L3_ignored_stray_file_under_a_frozen_path_is_seen(tmp_path):
     r = U.freeze_repo(tmp_path / "repo")
     root = r["root"]
@@ -209,11 +250,11 @@ def test_L3_ignored_stray_file_under_a_frozen_path_is_seen(tmp_path):
     pin = G4F.make_pin(r["git"], r["freeze"], "P-900")
     assert G4F.pin_problems(r["git"], pin) == []
     (root / "pkg" / "injected.pyc").write_bytes(b"\x00" * 16)                     # sourceless module, importable
-    assert G4F.pin_problems(r["git"], pin), "a stray (ignored) module under a frozen folder passes P6"
+    assert any("pkg/injected.pyc" in x for x in G4F.pin_problems(r["git"], pin)), \
+        "a stray (ignored) module under a frozen folder passes P6"
 
 
 # ---------------------------------------------------------------------------------------------- adapter / mapping
-@pytest.mark.xfail(strict=True, reason="D53-M2: G6 records without the D42 fields pass (smoke = judged pre-D42)")
 def test_M2_records_without_the_d42_fields_do_not_pass(tmp_path, fake_cfg):
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
@@ -223,6 +264,7 @@ def test_M2_records_without_the_d42_fields_do_not_pass(tmp_path, fake_cfg):
               load_retry_sleep_s=0.0, attempt_registry=tmp_path / "reg.jsonl")
     recs = [json.loads(p.read_text()) for p in sorted((tmp_path / "run").rglob("*.json")) if p.name != R4.MANIFEST]
     assert recs and not any("carry_logs" in r for r in recs)                     # the executor part has no D42 fields
+    assert all("lacks the D42 fields" in r.get("harness_exception", "") for r in recs)
     v = X.run_verdict(tmp_path / "run", trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
     assert v["aggregate"]["k_success"] == 0, "records lacking carry_logs / D42 online_rules counted as G6 passes"
 
@@ -246,24 +288,24 @@ def fx(tmp_path):
     return {"base": base, "specs": specs, "doc": doc}
 
 
-@pytest.mark.xfail(strict=True, reason="D53-L4: plans without g6_compile's spec_sha256 provenance are accepted")
 def test_L4_plan_without_spec_provenance_is_refused(fx):
     summ = json.loads((fx["base"] / "compile_summary.json").read_text())
     assert not (summ.get("meta") or {}).get("specs")                             # nothing ties the plan to its spec
-    with pytest.raises(TL.BuildError):
+    with pytest.raises(TL.BuildError) as e:
         TL.build(fx["specs"], fx["base"] / "compile_summary.json", fx["base"] / "plans", fx["base"],
                  seed_check="none")
+    msgs = e.value.args[0]
+    assert any("no g6.spec_sha256 provenance" in m for m in msgs) and any("no meta.specs" in m for m in msgs), msgs
 
 
-@pytest.mark.xfail(strict=True, reason="D53-L5: a 'reserved' (pre-G-7) registry row satisfies the builder")
 def test_L5_reserved_registry_row_is_not_enough(monkeypatch):
     rows = tuple(e for e in SA.REGISTRY if not (e.space == "seed" and e.lo <= 52000 <= e.hi))
     rows += (SA.Entry(52000, 52099, "seed", "reserved", "G6 development sub-block (patch 0004 as written)", "D53 T-5"),)
     monkeypatch.setattr(SA, "REGISTRY", rows)
-    assert TL.registry_problems([52000]), "a list is built for seeds whose G-7 decision row does not exist"
+    assert any("D53-L5" in p for p in TL.registry_problems([52000])), \
+        "a list is built for seeds whose G-7 decision row does not exist"
 
 
-@pytest.mark.xfail(strict=True, reason="D53-L6: a boolean r passes the pins-file check as r = 1")
 def test_L6_boolean_r_in_a_pinned_spec_is_refused(tmp_path):
     spec = {"meta": {"moves": "R U"}, "g6": {"trial_seed": 52000, "r": True, "draw_seed": 753000,
                                               "status": "PLANNED_NOT_COMPILED", "solution": "R U",
@@ -278,7 +320,6 @@ def test_L6_boolean_r_in_a_pinned_spec_is_refused(tmp_path):
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux") or shutil.which("git") is None, reason="needs bash, git")
-@pytest.mark.xfail(strict=True, reason="D53-L7: the test-only compile override silently drops the R7 block check")
 def test_L7_compile_override_does_not_silently_skip_the_block_check(tmp_path):
     import test_d53_s1p2_compile as T3
     specs = tmp_path / "p2" / "specs"
@@ -302,6 +343,9 @@ def test_L7_compile_override_does_not_silently_skip_the_block_check(tmp_path):
     e = {"S1P2_COMPILE_CMD": f"{sys.executable} {fake}", "S1P2_REPO": str(r["root"]), "S1P2_PROC": str(proc),
          "S1P2_PY": sys.executable}
     res = T3._launch(["--approval", "P-960", "--pins", str(pins), "--dry-run", str(tmp_path / "out")], e)
-    said = "block" in res.stdout.lower() and "skip" in res.stdout.lower()
+    said = "TEST MODE: R7 block / rule check skipped" in res.stdout
     assert res.returncode == 2 or said, ("out-of-block specs pass the dry run and its report does not say the "
                                          f"block check was skipped: {res.returncode} {res.stdout!r}")
+    conf = T3._launch(["--approval", "P-960", "--pins", str(pins), "--confirm-compile", str(tmp_path / "out")], e)
+    assert conf.returncode == 2 and "needs S1P2_TEST_CONFIRM=1" in conf.stderr      # no silent test-mode compile
+    assert not (tmp_path / "out").exists()

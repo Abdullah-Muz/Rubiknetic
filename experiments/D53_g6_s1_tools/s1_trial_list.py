@@ -7,11 +7,15 @@ Inputs: the plan specs (``g6_pipeline.py spec``), the compile summary and the pl
 (``--keep DIR`` -> ``DIR/seq_<draw>.json``), and the root ``--base`` that every path in the list is relative to (the
 runner is then called with the same ``--base``). For every spec, in the given order, it requires (else refuses, exit 2):
   * the compiled plan ``seq_<draw>.json`` exists, did not fail, has meta.moves = the spec's solution, and its ``g6``
-    provenance names the same draw / solution and (when present, as ``g6_compile`` writes it) the spec's SHA-256;
+    provenance names the same draw / solution and the spec's SHA-256 (``g6.spec_sha256``, as ``g6_compile`` writes
+    it; missing = refusal, review D53-L4);
   * the compile summary has exactly one record for the draw, without failure, and the draw passed the G6 gate (not in
-    ``g6_gates_failed``); if the summary lists its specs, the spec's SHA-256 is among them;
-  * (``seed_check="dev_block"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND a
-    ``seed_audit.REGISTRY`` row for that sub-block exists (patch 0004, T-5) - no list for unregistered seeds.
+    ``g6_gates_failed``); the summary lists its specs (``meta.specs``; missing = refusal, D53-L4) and the spec's
+    SHA-256 is among them. ``build(fixture=True)`` (tests only; no command-line switch) relaxes the two provenance
+    checks to warnings for the D49 fixture plans, and the registration records ``fixture``;
+  * (``seed_check="dev_block"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND
+    its ``seed_audit.REGISTRY`` row is decided: status ``approved-unused`` / ``used`` with a ``P-NNN`` in its source
+    (review D53-L5; the ``reserved`` row of patch 0004 is not enough: G-7 must be decided first).
 It writes the trial entries (``g6_runner.TRIAL_FIELDS``: hold by seed parity, R7; ``scored`` False), ``skipped_draws``
 [] (a failed draw is refused, not replaced: the r + 1 rule G-8 is not applied by this builder), the compile summary as
 ``compile_summaries`` [{path, sha256}] and the Part-2 config of ``S1_PILOT_PLAN.md`` §4 (``compute_cap_h`` 25,
@@ -28,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -43,6 +48,7 @@ S1P2_CONFIG = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "
                "compute_cap_h": 25.0, "per_solve_wall_cap_h": 8.0, "seed_guard": "runner_seeds",
                "retry_max_tour": GX.RETRY_MAX_TOUR_IN_FORCE}
 REGISTRY_MARK = "G6 development sub-block"
+REGISTRY_STATUSES_OK = ("approved-unused", "used")     # D53-L5: 'reserved' (patch 0004 as written, pre-G-7) is not enough
 SEED_CHECKS = ("dev_block", "none")
 
 
@@ -58,18 +64,29 @@ def _rel(p: Path, base: Path) -> str:
 
 
 def registry_problems(seeds: list[int]) -> list[str]:
+    """Every seed is in the development sub-block and its seed_audit.REGISTRY row is DECIDED: status
+    ``approved-unused`` / ``used`` and a decision id ``P-NNN`` in its source (review D53-L5: the ``reserved`` row
+    patch 0004 adds before the G-7 decision does not let a list be built)."""
     probs = []
     for s in seeds:
         if not C.in_dev_block(s):
             probs.append(f"seed {s} outside the development sub-block {C.DEV_SUB_BLOCK} (G-7 (iii))")
-        elif not any(e.space == "seed" and e.lo <= s <= e.hi and REGISTRY_MARK in e.use for e in SA.REGISTRY):
+            continue
+        rows = [e for e in SA.REGISTRY if e.space == "seed" and e.lo <= s <= e.hi and REGISTRY_MARK in e.use]
+        if not rows:
             probs.append(f"seed {s}: no seed_audit.REGISTRY row for the {REGISTRY_MARK} (apply patch 0004, T-5)")
+        elif not any(e.status in REGISTRY_STATUSES_OK and re.search(r"\bP-\d+", e.source) for e in rows):
+            probs.append(f"seed {s}: the {REGISTRY_MARK} row is {rows[0].status!r} without a decision id; the G-7 "
+                         f"decision row must flip it to 'approved-unused' and name its P-NNN in the source (D53-L5)")
     return probs
 
 
 def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp: str = "S1P2",
-          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block") -> tuple[dict, dict]:
-    """(trials document, report). Raises BuildError(problems)."""
+          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block",
+          fixture: bool = False) -> tuple[dict, dict]:
+    """(trials document, report). Raises BuildError(problems). ``fixture`` (TESTS ONLY, no command-line switch): the
+    D49 fixture plans / summary lack g6_compile's provenance (plan ``g6.spec_sha256``, summary ``meta.specs``);
+    without it their absence is a refusal (review D53-L4)."""
     if seed_check not in SEED_CHECKS:
         raise ValueError(seed_check)
     base = Path(base).resolve()
@@ -108,8 +125,10 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
         if "spec_sha256" in pg:
             if pg["spec_sha256"] != spec_sha:
                 probs.append(f"{tag}: compiled plan was compiled from another spec (spec_sha256 differs)")
+        elif fixture:
+            warns.append(f"{tag}: compiled plan has no spec_sha256 provenance (not a g6_compile plan file; fixture)")
         else:
-            warns.append(f"{tag}: compiled plan has no spec_sha256 provenance (not a g6_compile plan file)")
+            probs.append(f"{tag}: compiled plan has no g6.spec_sha256 provenance (not written by g6_compile; D53-L4)")
         js = [j for j, d in enumerate(s_seeds) if d == draw]
         if len(js) != 1:
             probs.append(f"{tag}: {len(js)} records for the draw in the compile summary (exactly 1 needed)")
@@ -121,6 +140,8 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
                 probs.append(f"{tag}: the draw failed the G6 gate (compile summary g6_gates_failed)")
         if s_specs and spec_sha not in s_specs:
             probs.append(f"{tag}: the spec's SHA-256 is not among the compile summary's specs")
+        elif not s_specs and not fixture:
+            probs.append(f"{tag}: the compile summary has no meta.specs (not written by g6_compile; D53-L4)")
         try:
             t = {"exp": exp, "tid": f"{tid_prefix}_{seed}", "seed": seed,
                  "hold": RN.HOLD_BY_SEED_PARITY[seed % 2], "scored": False, "draw_rule": g["draw_rule"],
@@ -157,6 +178,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
         raise BuildError([f"the runner's own check refuses the list (it raised {type(e).__name__}: {e})"]) from e
     rep = {"label": LABEL, "registered_list_sha256": GI.registered_list_sha256(doc), "n_trials": len(trials),
            "trials": hashes, "compile_summary": doc["compile_summaries"][0], "seed_check": seed_check,
+           "fixture": bool(fixture),
            "warnings": warns + list(info["warnings"]), "totals": info.get("totals"),
            "runner_check": "g6_exec.load_g6_trials passed (UNSCORED; no execution)"}
     return doc, rep

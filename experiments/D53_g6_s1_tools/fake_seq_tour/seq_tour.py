@@ -11,7 +11,9 @@ static parse): the seed must be in ``SEEDS_OK``, or in ``scored_seeds`` when the
 
 Behaviour switches (tests only), read from the JSON file named by the environment variable ``D53_FAKE_SEQ_TOUR``
 (absent = plain replay): {"outcome": {seed: "replay" | "harness_error" | "load_error" | "unbound" | "bad_arrays" | "memory_error_once" |
-"not_tuple"}, "calls": path of a JSONL call log, "state_dir": folder for once-markers}.
+"not_tuple"}, "calls": path of a JSONL call log, "state_dir": folder for once-markers, "d42": true = add SYNTHETIC D42
+fields (``d53_testutil.add_d42_fields``, non-strict) to the replayed record, as the pinned D42 executor writes them; absent
+= the D10 record as written (no D42 fields: the adapter refuses it unless ``pre_d42_fixture``, review D53-M2)}.
 """
 from __future__ import annotations
 
@@ -85,6 +87,9 @@ def scored_tour(seed, hold, plan_path, fault=None, fault_op=None, scored_seeds=N
                if json.loads(p.read_text(encoding="utf-8"))["plan_meta"]["seed"] == draw)
     rec = {k: v for k, v in src.items() if k not in RUNNER_FIELDS}
     rec.update({"seed": seed, "hold": hold, "plan": str(plan_path)})
+    if cfg.get("d42"):
+        import d53_testutil as U                      # the D53 test folder (on sys.path under pytest)
+        rec = U.add_d42_fields(rec, strict=False)
     if outcome == "unbound":
         rec["seed"] = seed + 1
     arrays = {"trace": {"tr": np.zeros((4, 3))}, "signals": {"t": np.arange(4.0)}}

@@ -39,6 +39,7 @@ def fx(tmp_path):
 
 def _build(fx, **kw):
     kw.setdefault("seed_check", "none")
+    kw.setdefault("fixture", True)                     # the D49 fixture plans lack g6_compile provenance (D53-L4)
     return TL.build(fx["specs"], fx["base"] / "compile_summary.json", fx["base"] / "plans", fx["base"], **kw)
 
 
@@ -58,17 +59,18 @@ def test_builds_the_fixture_list_and_the_runner_accepts_it(fx):
     X.load_g6_trials(json.loads(json.dumps(doc)), base=fx["base"])             # the runner's full check again
     assert rep["registered_list_sha256"] == GI.registered_list_sha256(json.loads(json.dumps(doc)))
     assert any("no spec_sha256 provenance" in w for w in rep["warnings"])      # fixture plans: not g6_compile files
+    assert rep["fixture"] is True
 
 
 def test_cli_writes_list_and_registration_once(fx, tmp_path, monkeypatch):
     orig = TL.build
-    monkeypatch.setattr(TL, "build", lambda *a, **k: orig(*a, **{**k, "seed_check": "none"}))
+    monkeypatch.setattr(TL, "build", lambda *a, **k: orig(*a, **{**k, "seed_check": "none", "fixture": True}))
     out = fx["base"] / "trials.json"
     args = ["--base", str(fx["base"]), "--specs", ",".join(map(str, fx["specs"])), "--summary",
             str(fx["base"] / "compile_summary.json"), "--plans", str(fx["base"] / "plans"), "--out", str(out)]
     assert TL.main(args) == 0
     reg = json.loads((fx["base"] / "trials_registration.json").read_text())
-    assert reg["trials_file_sha256"] == C.sha256_file(out)
+    assert reg["trials_file_sha256"] == C.sha256_file(out) and reg["fixture"] is True
     assert reg["registered_list_sha256"] == GI.registered_list_sha256(json.loads(out.read_text()))
     assert TL.main(args) == 2                                                    # never overwritten
 
@@ -129,12 +131,16 @@ def test_the_runner_check_is_part_of_the_build(fx):
 
 
 def test_dev_block_seed_check(monkeypatch):
-    assert TL.registry_problems([52000, 52002]) == [] or all("apply patch 0004" in p
+    """L5: the row must be decided (approved-unused / used with a P-NNN); 'reserved' as patch 0004 writes it is not."""
+    assert TL.registry_problems([52000, 52002]) == [] or all("apply patch 0004" in p or "reserved" in p
                                                               for p in TL.registry_problems([52000, 52002]))
     assert "outside the development sub-block" in TL.registry_problems([38000])[0]
-    rows = tuple(SA.REGISTRY) + (SA.Entry(52000, 52099, "seed", "reserved", "G6 development sub-block (test)", "t"),)
-    monkeypatch.setattr(SA, "REGISTRY", rows)
-    assert TL.registry_problems([52000, 52099]) == []
+    base = tuple(e for e in SA.REGISTRY if not (e.space == "seed" and e.lo <= 52000 <= e.hi))
+    for status, src, ok in (("reserved", "D53 T-5", False), ("approved-unused", "G-7 (no id)", False),
+                            ("approved-unused", "G6_DECISIONS_SHEET.md G-7; P-999", True), ("used", "P-998", True)):
+        monkeypatch.setattr(SA, "REGISTRY", base + (SA.Entry(52000, 52099, "seed", status,
+                                                             "G6 development sub-block (test)", src),))
+        assert (TL.registry_problems([52000, 52099]) == []) is ok, (status, src)
     assert TL.registry_problems([52100])
 
 
