@@ -28,7 +28,7 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]   # docs/media -> repository root (moved from docs/paper/figs 2026-12-20)
 sys.path.insert(0, str(REPO / "experiments" / "D18_two_arm_m7"))
 import two_arm as TA  # noqa: E402
 

@@ -68,7 +68,7 @@ Still renders of the MuJoCo model, posed kinematically (no simulation step), mad
 [`render_fingertips.py`](render_fingertips.py). The scene is the frozen G2 scene builder
 (`experiments/D18_two_arm_m7/two_arm.py` `build`, L = 1.0 m, H = 0.30 m, pad μ 0.8); the arm angles are the grasp
 pose stored in the committed scored record `experiments/E8_scored_g2/results/G2-2/U_s30100.json`, both grippers at
-the calibrated 57 mm width, as [`../paper/figs/render_scene.py`](../paper/figs/render_scene.py). **The fingertips
+the calibrated 57 mm width, as [`render_scene.py`](render_scene.py) (moved here from `docs/paper/figs/` on 2026-12-20). **The fingertips
 are tinted for visibility** (blue: arm A, orange: arm B); in the close-ups the cube, the other arm and the stand
 are hidden. Illustrations only, not evidence.
 

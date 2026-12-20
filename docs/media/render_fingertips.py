@@ -1,9 +1,9 @@
-"""Run (WSL): MUJOCO_GL=egl PYTHONPATH=src python -B docs/media/render_fingertips.py [out_dir]
+"""Run (WSL): MUJOCO_GL=egl PYTHONPATH=src:docs/media python -B docs/media/render_fingertips.py [out_dir]
 Outputs used in docs/media: A_az120.png -> fingertips_armA_stabiliser.png, B_az120.png -> fingertips_armB_turner.png,
 tips_both_with_cube.png -> fingertips_grasp_cube.png.
 
 Close-up renders of the real fingertips on both G2 grippers, from the frozen G2 scene builder (posed kinematically
-from the committed G2 record, as docs/paper/figs/render_scene.py; no mj_step). Fingertips tinted for visibility."""
+from the committed G2 record, as docs/media/render_scene.py; no mj_step). Fingertips tinted for visibility."""
 import json, os, sys
 from pathlib import Path
 os.environ.setdefault("MUJOCO_GL", "egl")
