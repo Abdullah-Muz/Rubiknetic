@@ -13,10 +13,11 @@
 > - Sections for G1-G3 are filled from existing write-ups and records.
 > - Section 4.4 (G4) is filled as a DRAFT with the D10 and PR2 pre-freeze pilots, the PR2 root-cause analysis
 >   (development, unscored) and the G4 methods. G4 is **not scored and not passed**.
-> - The PR2 final result (10 of 10), the T1-T7 prediction results and the replays are placeholders.
+> - The PR2 final result (7 of 10 tours passed; the P-200 (1) verdict is FAIL) and the T1-T7 prediction results were
+>   filled on 2026-12-20 (4.4.3-4.4.5). The replays and the user's scope decision are still placeholders.
 > - Sections for G5 and G6 are placeholders.
-> - Section 4.4 also cites `main` (`41e2d56`) and branches `g4-pr2-rca` (`01ca1aa`) and `g4-launcher-fix`, marked
->   as such.
+> - Section 4.4 also cites `main` (`41e2d56`), branches `g4-pr2-rca` (`01ca1aa` and `baeb035`) and
+>   `g4-launcher-fix`, and the uncommitted D36 report of PR2, each marked as such (source list at the top of 4.4).
 >
 > Labels as `CLAUDE.md`: `FACT` (read from a committed file, cited), `INFERENCE` (a reading of facts, cited to where it
 > was made), `ASSUMPTION` (a modelling assumption stated in a pre-registration), `PROPOSAL` (not done or not decided).
@@ -34,12 +35,13 @@
   2026-11-28 (`docs/DECISION_LOG.md:223`, P-144).
 - **G3, residual RL on the G2 controller:** closed as a **neutral comparison**, not a checklist PASS; no RL policy
   was trained and evaluated on a qualifying region (`docs/DECISION_LOG.md:245`, P-166; `docs/G7_PLAN_DRAFT.md:32-33`).
-- **G4, multi-move autonomy:** not scored and not passed. Both pre-freeze pilots are negative so far:
+- **G4, multi-move autonomy:** not scored and not passed. Both pre-freeze pilots are negative:
   - D10: 2 of 6 smoke tours passed (`docs/DECISION_LOG.md:272`, P-193);
-  - PR2: 4 of the first 6 tours passed, so it cannot pass its fixed rule (`main:docs/DECISION_LOG.md:283`, P-204).
-    The user looked at these results early (P-203). The final result is pending.
+  - PR2: 7 of 10 tours passed, so it fails its fixed 10-of-10 rule (P-200 (1)); the user looked at the first six
+    results early (P-203). Sources in 4.4.3.
 
-  A root-cause analysis is in progress (development, unscored). See section 4.4.
+  A root-cause analysis on all ten tours exists (development, unscored, exploratory). The user's scope decision is
+  open. See section 4.4.
 - **G5-G6:** pending (sections 4.5-4.6).
 
 **What was not shown (`FACT` unless marked):** no real robot or cube was used and nothing claims sim-to-real transfer
@@ -87,7 +89,7 @@ solve has been attempted (G6 pending).
 
 ### 2.3 Planner, regrasp and tour controller (G4)
 > **PLACEHOLDER (G4 pending).** To be written from the G4 pre-registration revision 3 and the G4 report once G4 is
-> scored and signed off. Pending: PR2 result (P-200 pass rule, `docs/DECISION_LOG.md:279`), scope decision, freeze,
+> scored and signed off. Pending: scope decision after the PR2 FAIL (P-200 (1), `docs/DECISION_LOG.md:279`; 4.4.3), freeze,
 > scored run.
 >
 > The development-stage methods are summarised in section 4.4.1: planner, compiler, executor and audits, runner and
@@ -221,7 +223,7 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 ### 4.4 G4: multi-move bimanual autonomy (UNSCORED development and pre-freeze pilots only; G4 not scored, not passed)
 
 > **DRAFT section, not for circulation (written 2026-12-20 on `g7-repro-guide`).** No G4 result is scored. No G4
-> pre-registration is in force. Both pre-freeze pilots so far failed or cannot pass. Nothing here says G4 passed or
+> pre-registration is in force. Both pre-freeze pilots failed (D10 2 of 6, PR2 7 of 10). Nothing here says G4 passed or
 > will pass. Sources and the commits they were read at:
 > - this branch (`58a70de`): line numbers given as `file:line`;
 > - `main` at `41e2d56`: written `main:file:line`; decision-log rows P-201 to P-206 exist only there;
@@ -229,8 +231,19 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 >   (revision 1) and `REVIEW_RCA_INDEPENDENT.md` (review commit `0f71be6`);
 > - branch `g4-launcher-fix`: `tools/run_logged.sh`.
 >
-> **Not read:** `experiments/E9_scored_g4/pilot_r2/`. The pilot was still running. PR2 numbers below come from the
-> decision log, the `main` README and the RCA, which read only the first six records.
+> Added 2026-12-20, after `PILOT_DONE` (2026-12-20T06:18:48Z), for 4.4.3-4.4.5:
+> - `d36:file:line`: the D36 report of PR2, `experiments/D36_pilot_report/out_pr2_final/pr2_pilot_final.md` in the
+>   worktree of branch `g4-pr2-report` (HEAD `3399496`), generated 2026-12-20T06:20:19Z (`:8`). **Not committed on
+>   any branch** when read (untracked file). SHA-256 `b3ee138decd88b49…` (`.md`) and `25fffdc672720ca3…`
+>   (`.json`, the hash the filled brief also records, `rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:3`).
+> - `rca10:file:line`: branch `g4-pr2-rca` at `baeb035` (2026-12-20 16:26Z): the offline RCA re-run on all ten
+>   tours `experiments/D51_pr2_rca_t10/` and the mechanically filled brief `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md`;
+>   the prediction texts in `experiments/D51_pr2_rca/README.md` at the same commit.
+> - File modification times of the ten PR2 records, read with `stat` on 2026-12-20 for the X9 disclosure only
+>   (metadata, no record opened; not in any commit).
+>
+> **Not read:** the contents of `experiments/E9_scored_g4/pilot_r2/`. PR2 numbers come from the decision log, the
+> `main` README, the D36 report and the RCA.
 
 #### 4.4.1 Methods (`FACT` from the cited files unless labelled; nothing in this subsection is a result)
 
@@ -437,22 +450,85 @@ verdict for PR2 is FAIL whatever tours 7-10 show" (`rca:README.md:385`).
 Note on sources (`FACT`): the P-203 row records the decision to look, not the counts. The 4/2 split appears in the
 `main` README and the RCA, and "cannot pass" in P-204.
 
-> **PLACEHOLDER: PR2 final result (all 10 records).** Pilot still running when this was written. To be filled only
-> from the D36 report on `pilot_r2/run/results` after `logs/PILOT_DONE`. Fields to fill:
-> - run state;
-> - pass count over every tour that ran, plus core-only figures if a top-up seed ran;
-> - per-tour failures with their first failing criterion;
-> - the kill-and-resume check;
-> - D8 maxima;
-> - peak RSS and the resulting `min_free_mem_gb` (P-200 (2));
-> - the P-200 (1) verdict;
-> - the X9 timing disclosure for tour 7 (`rca:README.md:524-531`).
->
-> Also to be confirmed there: whether 28161/28162 ran (P-203 and `main:README.md:185` speak of ten tours).
+**Final result, all 10 records** (`FACT` from the D36 report, `d36:`, unless labelled; UNSCORED; a smoke verdict is
+never a G4 verdict, `d36:17`, `:20`):
+- **Run state COMPLETE**: 10 of 10 records, all ledgered, `PILOT_DONE` present (`d36:3`, `:9`); `PILOT_DONE` written
+  2026-12-20T06:18:48Z (`d36:79`).
+- **Seeds:** exactly 28151-28160; the top-up seeds 28161/28162 did not run, so the core figures equal the all-tour
+  figures (`d36:11`, `:233`).
+- **Tours passed: 7 of 10** (verdict code; `d36:26-35`, `:234`). Smoke verdict NOT PASSED, integrity holds, 2 starts
+  (`d36:17`). Exact 95 % interval for the tour failure rate 0.067-0.652 (`d36:234`).
+- **By hold** (`d36:232`, `:239-248`): c1 **5 of 5**, straddle **2 of 5**. All three failures are straddle tours.
+- **The three failing tours, with the failures in the order the report lists them** (`d36:37-55`):
+  - **s28151** (straddle): t18 D2 drift **1.391°** > 1.0° and core rotation **2.195°** > 2.0°; logged as a missed
+    detection. All 32 ops ran and the final state was the expected one (`d36:216`).
+  - **s28153** (straddle): first listed `5.1 ops-recorded`, the SAFE_STOP "A2/I1 failed" at handoff k7 (op 11,
+    state KNOWN), which no fault rule allows in a clean tour; also t2 R' core rotation **2.155°** > 2.0°, the
+    retry not followed by a passing attempt, and 11 of 30 ops (6 of 18 handoffs) completed.
+  - **s28157** (straddle): t8 L2 core rotation **2.263°** > 2.0°; logged as a missed detection. All 26 ops ran and
+    the final state was the expected one (`d36:222`).
+- **Oracle:** 56 of 56 turns matched the cube-logic oracle; 1 SAFE_STOP; 0 harness exceptions, 0 void records
+  (`d36:212`).
+- **Per operation** (`INFERENCE`: report definitions, ops within a tour correlated, `d36:284`): tour-ending failures
+  1 of 255 operations (exact 95 % interval 0-0.022), turns 0/56, carries 0/50, B receives 1/75 (`d36:234`). With
+  limit excesses on completed turns counted as failures (the G6 note's definition), **4 of 265 = 1.51 %**
+  (0.41-3.82 %): c1 0/141, straddle 4/124 (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:137-139`). D10 had
+  6/116 = 5.2 % on that definition (`main:docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md:26`).
+- **Margins** (`FACT`, `rca10:experiments/D51_pr2_rca_t10/results/summary.json:4-13`): over the 56 turns, core
+  rotation mean 0.88°, maximum 2.263°; 3 turns over the 2.0° limit and 9 over 75 % of it.
+- **Kill-and-resume: PASS**, all ten checks (`d36:253-263`). Start 1 stopped by `--stop-after 1` (exit 3) after
+  writing exactly one record, s28151; start 2 reconciled it without re-running it, the ledger SHA equals the record,
+  and start 2 wrote the other nine and exited 0 (`d36:62-78`).
+- **D8 per-handoff pose (judged): PASS** on 148 judged handoffs, 0 FAIL, 0 not checkable; maximum **0.343 mm /
+  0.596°** against 1 mm / 2° (`d36:57`).
+- **Resources:** peak RSS 727 MB at most; the recorded rule gives **`min_free_mem_gb` = 2.0 GB** (P-186 (2), P-188
+  MEM a); total wall time 22.70 h (`d36:96-97`). No tour waited for memory (`d36:101`).
+- **Drop rule C2c:** 74 releases decided, 3 re-checks (all E_z, all ok at 0.30 s), 0 drops, 0 fail-safe stops; carry
+  rules: 50 carries, 0 start-guard shifts or stops, 0 carry-rule fires, 0 "A empty" stops (`d36:234`, `:285`).
+- **Stand contact:** 0 robot-stand contacts in 50 executed carries; the excluded rank-8 carry was not executed
+  (`d36:105`, `:163-164`).
+- **Not measured in this report** (`FACT`, `d36:168-175`): section e (carry slip, the pre-registered RCA trigger)
+  raised a `ValueError` for every one of the 10 records (the record path lies outside the report's worktree), so its
+  "RCA required for 0 of 0 carries" is **not** a measured zero. The filled brief reads it as "row 7 n_rca_required 0
+  (a finding)" (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:114`, `:141`); `INFERENCE`: that reading needs the
+  section re-run before it is used.
 
-#### 4.4.4 Root-cause analysis of the two PR2 failures (D51; development, UNSCORED, exploratory; revision 1)
+**P-200 (1) verdict: FAIL.** `FACT`: the rule needs every tour to pass (`docs/DECISION_LOG.md:279`); 3 of 10 failed.
+The filled brief's mechanical reading of the rule's rows gives FAIL (rows 2, 3 and 4 do not hold; run state, the
+kill-and-resume check and D8 do) (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:112-114`, `:141`). The user confirmed
+the FAIL on 2026-12-20; the source for that is the commit message of `baeb035` ("user confirmed FAIL 7/10"). **No
+decision-log row records the verdict yet** (none after P-206 on `main` at `ddeab60`) (`PLACEHOLDER`: the row number).
+
+**Tours 1-6 against the early look:** the six first tours have the same results as reported at 6 of 10
+(`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:135`).
+
+**Independent re-judge** (`PLACEHOLDER` for the source): the project coordinator reported on 2026-12-20 that an
+independent records-only re-judge agreed with the D36 verdict on all 10 tours. The writer found no saved output or
+commit of that re-judge in any branch or worktree, so no number from it is used here. To be cited to its output file
+and commit once committed (expected: `tools/verify_g4.py`, which the D10 records were re-judged with, 4.4.2).
+
+**X9 record-timing disclosure** (pre-stated at `rca10:experiments/D51_pr2_rca/README.md:524-531`; `FACT` from file
+modification times, see the source list; `ASSUMPTION`: a record's mtime is the time it was written, as the runner
+writes each record once):
+
+| Record | mtime (UTC) | Before or after the predictions |
+|---|---|---|
+| s28157 (tour 7) | 2026-12-19 22:07:32 | 9 min **after** T1-T4 (`515dda3`, 21:58:33Z); 1 h 35 min **before** T5-T7 (`c770783`, 23:42:06Z) |
+| s28158 | 2026-12-20 01:35:49 | after T5-T7; before the T5-T7 readings (`658833e`, 03:13:11Z) |
+| s28159 | 2026-12-20 04:00:03 | after the readings |
+| s28160 | 2026-12-20 06:18:46 | after the readings |
+
+`INFERENCE`: T1-T4 were committed before any of tours 7-10 had a record. T5-T7 were committed when tour 7's record
+existed, and their readings when tours 7 and 8 existed; for those the protection is procedural only (the records
+were not read; review F7, `rca:REVIEW_RCA_INDEPENDENT.md:176-187`).
+
+#### 4.4.4 Root-cause analysis of the PR2 failures (D51; development, UNSCORED, exploratory; revision 1 on six tours, re-run on ten)
 
 **Scope of the analysis:**
+- Revision 1 (below, up to the predictions) was written from the first six tours. On 2026-12-20 the same analysis
+  was re-run offline on all ten records, records only, with no simulation (`FACT`,
+  `rca10:experiments/D51_pr2_rca_t10/RUN_INFO.txt:1-4`); its outputs are the prediction outcomes and the ten-tour
+  numbers further down.
 - Records only. No simulation, replay or compile ran, and nothing under `pilot_r2/` was written. The six records'
   SHA-256 hashes are unchanged (`rca:README.md:1-11`).
 - Every statistical test was chosen after the results were seen (`:19`).
@@ -503,42 +579,76 @@ The rating was withdrawn.
 
 The replays Q1, Q2, Q2c, Q1c and the variants X4-X7 are prepared and **NOT RUN** (`rca:README.md:421-549`).
 
-**Advance predictions** (`FACT` that they were stated in advance; **results pending**):
+**Advance predictions and their outcomes.** `FACT` that they were stated before tours 7-10 were read (texts:
+`rca10:experiments/D51_pr2_rca/README.md:489-494`, `:501-522`). They were **not** stated before any PR2 result was
+seen: T1-T4 (`515dda3`, 2026-12-19 21:58:33Z) came after the early look at six tours (P-203, about 21:35Z), and the
+T5-T7 ranges (`c770783`, 23:42:06Z) "were chosen with the six-tour results in view, so these predictions are out of
+sample only with respect to tours 7-10" (`rca10:experiments/D51_pr2_rca/README.md:505-506`). The T5-T7 readings
+were pre-stated at `658833e` (03:13:11Z). Scoring was mechanical, on the new tours s28157-s28160 only, by
+`check_predictions_t5_t7.py` (SHA-256 `4027d157…`; `rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:168`) for T5-T7, and
+as "a mechanical check of predictions stated before tours 7-10 were read" for T1-T4 (`predictions_T1_T4.json:2`).
+Outcomes (`FACT`, `rca10:experiments/D51_pr2_rca_t10/results/predictions_T1_T4.json`,
+`predictions_T5_T7.json`, lines given; UNSCORED):
 
-| Prediction | Committed | Claim | Falsified if |
+| Id | Claim (cause it tests) | Outcome | Values on the new tours |
 |---|---|---|---|
-| T1 | `515dda3`, before tours 7-10 were read | Straddle-minus-c1 mean B closure ≥ 0.3 mm | it is smaller |
-| T2 | same | Within straddle closures, corr(A2 width, misalignment about B's approach axis) ≥ 0.5, slope 0.1-0.35 mm/° | outside these ranges |
-| T3 | same | corr(z0, dz) < -0.3 and, at +x, corr(y0, dy) < -0.5 | outside these ranges |
-| T4 | same | Any new core-rotation or drift failure has a pre-turn offset ≥ 1.0° along its rotation axis | a failure without one |
+| T1 | Straddle-minus-c1 mean B closure ≥ 0.3 mm | **HELD** | 0.572 mm, n 15 / 18 (`T1_T4:16-21`) |
+| T2 | Within straddle closures, corr(A2 width, misalignment about B's approach axis) ≥ 0.5, slope 0.1-0.35 mm/° | **HELD** | corr 0.858, slope 0.183 mm/°, n 15 (`T1_T4:23-32`) |
+| T3 | corr(z0, dz) < -0.3 and, at +x, corr(y0, dy) < -0.5 | **HELD** | -0.679 (n 24), -0.866 (n 14) (`T1_T4:34-41`) |
+| T4 | Any new core-rotation or drift failure has a pre-turn offset ≥ 1.0° along its rotation axis | **HELD** | one new failure, s28157 t8: core 2.263°, drift 0.435°, offset along axis **1.037°** (`T1_T4:43-59`) |
+| T5a | New ±y half turns rotate the core ≥ 0.3° more than new quarter turns (cause 5) | **UNDECIDABLE** | 2 ±y half turns, 9 quarter turns; needs ≥ 3 per group (`T5_T7:23-29`) |
+| T5b | Within new +x prime turns, corr(core rotation, \|y0\|) ≥ 0.5 (cause 1) | **HELD** | corr 0.865, n 6 (`T5_T7:31-36`) |
+| T5c | Within new ±y half turns, corr(core rotation, \|r0\|) < 0.3 (cause 5 against cause 1) | **UNDECIDABLE** | 2 such turns; needs ≥ 5 (`T5_T7:38-53`) |
+| T6 | Slope of z1 on z0 0.5-0.95 and sd ratio < 1 (offsets partly persist) | **HELD** | slope 0.789, sd ratio 0.821, n 24 (`T5_T7:55-65`) |
+| T7 | No new turn > 1.5° is a pure re-seat; every new ±y half turn > 1.5° has ≥ 1.0° of rotation across "back to square" | **HELD** | 4 turns > 1.5°, none a pure re-seat; the one ±y half turn (s28157 t14, 1.74°) has 1.06° across (`T5_T7:67-134`) |
 
-Source: `rca:README.md:489-494`. They are unchanged since `515dda3` (`:26-27`).
+What the outcomes do and do not show (`INFERENCE`):
+- The review's power note still applies (F6, `rca:REVIEW_RCA_INDEPENDENT.md:156-174`): T3 passes under almost any
+  model, T1 re-tests an established shift and T2's slope range includes c1's. Their HELD outcomes add little.
+- T4, the one prediction with real power, held by a margin of 0.037° (1.037° against 1.0°), on a single new failure.
+- The two predictions meant to separate cause 5 from cause 1 (T5a, T5c) could not be scored: tours 7-10 held only
+  two ±y half turns. **The cause 1 against cause 5 question is not settled by tours 7-10.**
+- The new failure, s28157 t8, is a +x half turn (side +x, q 2), a class that neither T5b (+x prime) nor T5a/T5c
+  (±y half) covers. It is not a pure re-seat: |r1|/|r0| = 1.17 with cos(axis, -r0) = 0.97 and 0.57° across "back to
+  square" (`T5_T7:67-82`); read with the X3 definitions, the core turned back towards square and past it.
+- No cause is established; the cause ranking above (revision 1) was not revised on the ten-tour data in any committed
+  file (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:193-204` is the six-tour text).
+- Hold effect over the 80 turns of PR2 and D10 pooled (56 + 24; exploratory, post hoc; `FACT` from
+  `rca10:experiments/D51_pr2_rca_t10/results/summary.json:92-129`, pooling per `analyse.py:124`): straddle minus c1
+  mean core rotation +0.19°, permutation p 0.11; drift +0.11°, p 0.009. B closures, PR2 and D10 pooled: straddle
+  minus c1 +0.563 mm, p < 1e-4 (`summary.json:170-186`, `analyse.py:140`).
 
-- The review found that only T4 has real power (F6, `rca:REVIEW_RCA_INDEPENDENT.md:156-174`):
-  - T3 passes with probability 1.000 under the independence null;
-  - T1 re-tests an established shift;
-  - T2's slope range includes c1's.
-- T1-T4 will still be scored as written (`rca:README.md:496-499`).
-- T5-T7 were added after the review, at `c770783`, still before tours 7-10 were read. They test cause 5 against
-  cause 1 (`:501-522`).
-- **Results of T1-T7: PLACEHOLDER**, pending `PILOT_DONE` and the offline re-run on all tours.
-- The protection is procedural: the records were not read. The tour-7 record may already have existed (review F7,
-  `rca:REVIEW_RCA_INDEPENDENT.md:176-187`).
+**Replays: PLACEHOLDER (NOT RUN).** Q1, Q1c, Q2 and Q2c were not run when the brief was filled
+(`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:178-181`); the variants X4-X7 have not run either. To be filled from the
+replay outputs if they run.
 
-**Scope options, no option chosen** (`PROPOSAL`, `rca:README.md:381-419`):
+**Scope options, no option chosen** (`PROPOSAL`). The RCA README lists (a)-(d) (`rca:README.md:381-419`):
 - (a) fix and run a new pilot under an amended P-193 (e);
 - (b) narrow G4 to c1 holds;
 - (c) a statistical pass bar fixed before more data; interim results seen must be disclosed;
 - (d) stop G4 and keep the negative result.
 
-The choice is the user's (P-199 (2), P-202 (1)).
+The filled brief adds (E), a revised metric or limit in a new pre-registration, with numbers recomputed from the
+final counts (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:72-78`, `:238-247`); its recommendation section is
+empty (`:395-397`).
+
+> **PLACEHOLDER: the user's scope decision** (P-199 (2), P-202 (1)). Open on 2026-12-20. To be filled from its
+> decision-log row.
 
 #### 4.4.5 Negative results and corrections (kept as recorded)
 
 - **D10 failed, 2 of 6** (P-193). It is preserved and not re-run or re-judged to a different outcome. Its causes
   were a false-alarm drop rule and a compiler wrap defect that threw the cube.
-- **PR2 cannot pass** (P-204). At 6 of 10, 2 tours had failed, both on the 2.0° core-rotation limit. s28151 also
-  failed on drift, and s28153 also on the A2 band. The look was early, by the user's choice (P-203).
+- **PR2 failed, 7 of 10** (P-200 (1) verdict FAIL; 4.4.3, `d36:26-35`). At 6 of 10 it already could not pass
+  (P-204); the look was early, by the user's choice (P-203). All three failures were straddle tours and all three
+  exceeded the 2.0° core-rotation limit in a turn that reached the correct state (2.195°, 2.155°, 2.263°). s28151
+  also failed on drift (1.391°), and s28153 also stopped safely on the A2 band at k7. c1 tours passed 5 of 5. Tours
+  1-6 did not change after the early look. The run is preserved as recorded.
+- **Predictions without power to separate the causes.** T1-T7 have no falsified outcome, but T1-T3 have little power
+  (review F6), T4 held by 0.037° on one failure, and the two predictions that test cause 5 against cause 1 (T5a,
+  T5c) were undecidable on tours 7-10 (4.4.4). They are kept as recorded, not counted as support.
+- **The D36 report's carry-slip section did not run** (`d36:168-175`): a path error on every record. Its "0 of 0
+  carries" is not a measurement, and the filled brief's "n_rca_required 0 (a finding)" rests on it (4.4.3).
 - **The first RCA overstated its main cause.**
   - Its correlation evidence for re-seating was a statistical artefact.
   - Cause 1 alone cannot explain either core-rotation failure.
@@ -552,19 +662,23 @@ The choice is the user's (P-199 (2), P-202 (1)).
   - the launcher hung for **2 h 20 min**.
   - The fix (`run_logged`) is on that branch, which is not merged into `main`. P-201 (1) plans to merge the branch
     after PR2 (`main:docs/DECISION_LOG.md:280`).
-  - Whether the stall changed any record is not stated in that source (`PLACEHOLDER`, from the PR2 report).
+  - Effect on the records (`FACT`, `d36:62-79`, `:253-263`): start 1 wrote exactly one record (s28151) and exited 3;
+    start 2 reconciled it with an equal SHA and did not re-run it; all ten kill-and-resume checks pass and the
+    ledger has no problems. `INFERENCE`: the stall delayed start 2 but left no trace in the records; the report does
+    not measure the stall itself.
 
 #### 4.4.6 What is pending, in order (`FACT` from P-199, P-201, P-202, `main:docs/DECISION_LOG.md:278-281`; items 3-4 from `rca:README.md:421-428`)
 
-1. PR2 `PILOT_DONE` and its D36 report.
-2. The P-200 verdict.
-3. The RCA re-run on all tours and the scoring of T1-T7.
-4. The replays.
-5. The user's scope decision.
+1. ~~PR2 `PILOT_DONE` and its D36 report.~~ Done 2026-12-20 (4.4.3); the report is not yet committed.
+2. ~~The P-200 verdict.~~ FAIL, confirmed by the user 2026-12-20 (4.4.3); its decision-log row is not yet written.
+3. ~~The RCA re-run on all tours and the scoring of T1-T7.~~ Done at `baeb035` on `g4-pr2-rca` (4.4.4).
+4. The replays (not run).
+5. The user's scope decision (open).
 6. Only if G4 continues: merges, D-3 fault smoke tours, D45 stage 0, freeze (revision 3 applied), scored run, G4
    report and sign-off.
 
-**Not done here:** no G4 claim, and no reading of `pilot_r2/`.
+**Not done here:** no G4 claim, no scope option chosen, and no record under `pilot_r2/` opened (only file times
+read, for X9).
 
 ### 4.5 G5: camera-derived estimation and recovery
 > **PLACEHOLDER (pending).** No G5 pre-registration in force; gate text `docs/VALIDATION_PLAN.md:84-93`. To be filled
@@ -626,14 +740,15 @@ general (`INFERENCE`, `:379-380`).
 Section 4.4.5 lists the G4 negative results and corrections; they are not repeated here (`FACT`, sources cited
 there):
 - D10 2 of 6 (P-193);
-- PR2 cannot pass at 6 of 10, seen early by the user's choice (P-203, P-204);
+- PR2 failed, 7 of 10 (P-200 (1) FAIL), after an early look at 6 of 10 by the user's choice (P-203, P-204);
+- T1-T7 held or were undecidable, without power to separate the leading causes;
 - the first PR2 RCA's withdrawn correlation evidence;
-- the 2 h 20 min launcher stall.
+- the 2 h 20 min launcher stall;
+- the D36 carry-slip section that did not run.
 
 The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
-disagreement with criteria.py (section 4.4.2).
-
-**PLACEHOLDER:** the PR2 final result and the T1-T7 outcomes, whichever way they fall.
+disagreement with criteria.py (section 4.4.2). A re-judge of the PR2 records is reported to agree on 10 of 10 tours,
+but its output is not yet committed (`PLACEHOLDER`, 4.4.3).
 
 ### 6.5 Unvalidated assumptions and open items
 - Pad friction μ 0.8, pad compliance, F/T sensor size/mass/noise are `ASSUMPTION`s (`docs/writeup/G1_G2_DRAFT.md:154-155`,
@@ -777,7 +892,8 @@ Before publication, still to do:
 
 | Section | Waits for |
 |---|---|
-| 4.4.3 (PR2 final), 4.4.4 (T1-T7, replays), 6.4 | PR2 `PILOT_DONE` and its D36 report; the D51 re-run on all tours and the replays |
+| 4.4.3 (PR2 final; filled 2026-12-20) | the D36 report committed (cite its commit instead of the worktree file); the decision-log row of the FAIL verdict; the committed output of the PR2 re-judge |
+| 4.4.4 (replays, scope decision), 6.4 | the replays, if run; the user's scope decision (P-199 (2)) |
 | 2.3, 3 (G4 additions), 4.4 (scored), 7 (G4) | the user's scope decision after PR2 (P-199 (2)); if G4 continues: G4 freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | G6 pre-registration, scored solves, report |
