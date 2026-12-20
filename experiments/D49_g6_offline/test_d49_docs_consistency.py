@@ -319,7 +319,7 @@ def _d49_modules() -> dict[str, dict]:
 
 MODS = _d49_modules()
 FROZEN_MODS = {Path(k).stem: _module_defs(p) for k, p in FROZEN.items()}
-NOT_CODE_NAMES = {"OMP_NUM_THREADS", "RUBIKNETIC_SLOW", "PYTHONPATH"}   # environment variables in commands
+NOT_CODE_NAMES = {"OMP_NUM_THREADS", "RUBIKNETIC_SLOW", "PYTHONPATH", "RUBIKNETIC_READ_PILOT_R2"}   # environment variables
 _UNSET = object()
 
 
@@ -485,6 +485,9 @@ def test_per_file_test_counts_in_status(request):
         assert counts.get(f) == int(n), (f, n, counts.get(f))
 
 
+PILOT_R2_SKIPPED = 3   # test_d49_seed_audit (1) and test_d49_compile (2): they read experiments/E9_scored_g4/pilot_r2
+
+
 def test_suite_count_quoted_consistently(request):
     status = re.sub(r"\s+", " ", (HERE / "STATUS.md").read_text(encoding="utf-8"))
     m = re.search(r"\*\*(\d+) passed, (\d+) skipped, (\d+) xfailed\*\*", status)
@@ -492,7 +495,13 @@ def test_suite_count_quoted_consistently(request):
     passed, skipped, xfailed = map(int, m.groups())
     one = re.sub(r"\s+", " ", (HERE / "G6_FOR_THE_USER.md").read_text(encoding="utf-8"))
     assert f"{passed} tests pass" in one
-    assert f"{skipped} opt-in slow test skipped" in one and f"{xfailed} review probe" in one
+    # since 2026-12-20 the skips are the opt-in slow test plus PILOT_R2_SKIPPED tests that read pilot_r2 files
+    # (skipped unless RUBIKNETIC_READ_PILOT_R2=1; STATUS quotes the default run)
+    m2 = re.search(r"\*\*\d+ passed, \d+ skipped, \d+ xfailed\*\*[^.]*?(\d+) (?:of them )?(?:tests? )?that reads? "
+                   r"`?pilot_r2`? files", status)
+    assert m2 and int(m2.group(1)) == PILOT_R2_SKIPPED
+    assert f"{skipped - PILOT_R2_SKIPPED} opt-in slow test skipped" in one and f"{xfailed} review probe" in one
+    assert f"{PILOT_R2_SKIPPED} tests that read pilot_r2 files skipped" in one
     counts = _collected(request)
     if counts is not None:
         assert sum(counts.values()) == passed + skipped + xfailed

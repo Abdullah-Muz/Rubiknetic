@@ -17,6 +17,12 @@ items are accepted, §7.2). Its 13 strict-xfail probes are now ordinary passing 
 the current `g6-offline-tools` head (§2). Not re-reviewed yet (`PROPOSAL`: a short independent re-check of §7 before
 0001 / 0003 are applied).
 
+**Integration (2026-12-20, later; §8).** `g6-s1-tools` is merged into `g6-offline-tools` (on top of `bfd7a36`, which
+fixed findings F-1..F-4 of §6). On that branch patches **0002, 0001 and 0003 are applied** (by hand where `bfd7a36`
+had changed the same code); `REAL_EXECUTION_ENABLED` stays False. Patch **0004 is not applied** (it waits for G-7); it
+was regenerated on the merged head with the F-1 block tag (`G6-dev-52000`), status still reserved. The sentences
+above and §2-§6 describe this branch before the merge; §8 is the state on `g6-offline-tools`.
+
 ## 1. What each tool does and how it closes its gap
 
 | T | Gap (`S1_PILOT_PLAN.md` §2) | Closed by (`FACT`) | Status |
@@ -235,3 +241,30 @@ and is now also `real_start`'s default git and the decision-log reader.
 - **README F-3** (`real_start.py` / `d53_common.py` not in `CODE_FILES`): unchanged, as self-reported (§6).
 - Tracked, non-frozen modules in `experiments/D28_g4_planner` that are *unchanged since the freeze* are accepted by
   `import_dir_problems` (they were part of the tree at the freeze).
+
+## 8. Integration on `g6-offline-tools` (2026-12-20)
+
+`FACT`. `g6-s1-tools` (`4beb9ef`) was merged into `g6-offline-tools` at `bfd7a36` (`git merge --no-ff`, no conflict).
+Patches, in the order of §2 (`patches/APPLY_CHECK.txt`, integration addendum):
+
+| Patch | Result on `bfd7a36` + merge | Hand re-base |
+|---|---|---|
+| 0002 | applied as is | `seq_tour_adapter.py` / `g4_freeze.py` removed from `g6_integrity.PIN_WHEN_PRESENT` (added there by `bfd7a36` F-3), so `CODE_FILES` and that list stay disjoint; `real_start.py` / `d53_common.py` stay pinned through that list (F-3 of §6, now closed) |
+| 0001 | context moved (`--attempt-registry`, `bfd7a36` F-4) | same two edits by hand |
+| 0003 | context moved (same) | same edits by hand |
+| 0004 | **not applied** (G-7) | regenerated on the merged head with `block="G6-dev-52000"` on all seven rows (`bfd7a36` F-1); `PROPOSED_ROWS` in `t5_registry_check.py` carries the same tag (`BLOCK_TAG`); status still `reserved` |
+
+Code changes made with the merge: `real_start.cli_execute_kw` passes the CLI's `--attempt-registry` (F-4) to
+`g6_exec.execute` for a real start and a real R10 re-run (an `execute_kw` from a test still wins). Tests:
+`test_patched_cli_reaches_real_start_and_refuses_without_a_pin` now runs unconditionally (it asserts that 0001 is
+applied); new `test_patched_rerun_cli_reaches_real_start_and_refuses_without_a_pin` (0003),
+`test_cli_attempt_registry_reaches_execute` and `test_proposed_rows_carry_one_g6_block_tag` (the tag works with
+`seed_audit.own_block_tags` / `g6_pipeline.draw_collisions` on a monkeypatched registry); the 0004-dependent
+`test_patched_registry_holds_the_rows` stays skipped, with the G-7 reason. `REAL_EXECUTION_ENABLED` stays False.
+
+Suites in the worktree (WSL, `OMP_NUM_THREADS=1`, one process at a time, no MuJoCo):
+
+- D53: **100 tests, 99 passed, 1 skipped** (the 0004 test), 76 s, max RSS 125 MB.
+- D49 (whole directory): **495 passed, 4 skipped, 0 xfailed** (D49 `STATUS.md`): the skips are the opt-in slow test
+  and three tests that read `experiments/E9_scored_g4/pilot_r2/` files, now skipped by a marker with that reason
+  unless `RUBIKNETIC_READ_PILOT_R2=1` (D49 README §31). No `pilot_r2` file was read by this integration.

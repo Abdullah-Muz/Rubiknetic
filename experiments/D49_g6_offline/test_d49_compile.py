@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sys
 import time
 import types
@@ -23,6 +24,8 @@ R2_DIR = G.COMPILED_DIR / "pilot_r2"
 D10_DIR = G.COMPILED_DIR / "pilot_d10"
 R2_SUMMARY = G.D28 / "results" / "compile_pilot_r2_k8x568.json"
 OFF = 880000
+PILOT_R2_SKIP = ("loads experiments/E9_scored_g4/pilot_r2/check_plans.py (g6_compile.gate_compiled), which is not read while the G4 "
+                 "round-2 pilot runs (P-203); set RUBIKNETIC_READ_PILOT_R2=1 once its report is final")
 
 
 def _key(steps) -> str:
@@ -243,6 +246,7 @@ def test_g6_spec_task_and_plan_file(tmp_path, g6_specs):
         G.task_from_spec(bad, 0, None)
 
 
+@pytest.mark.skipif(os.environ.get("RUBIKNETIC_READ_PILOT_R2") != "1", reason=PILOT_R2_SKIP)
 def test_gate_compiled_on_committed_plans(r2):
     qA0 = G.reference_qA0()
     for seed, (f, d) in r2.items():
@@ -333,6 +337,7 @@ class _SeqPool:
         return map(fn, reversed(list(tasks)))
 
 
+@pytest.mark.skipif(os.environ.get("RUBIKNETIC_READ_PILOT_R2") != "1", reason=PILOT_R2_SKIP)
 def test_run_compile_loop_and_summary(tmp_path, r2, r2_results):
     """compile_batch.main's loop over supplied tasks, with a fake compiler returning PR2's recorded output: summary
     layout, records sorted by j, G6 gates pass on the recorded ops, nothing overwritten."""

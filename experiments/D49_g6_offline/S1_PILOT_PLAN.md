@@ -28,12 +28,14 @@
 
 | # | Gap | Evidence | Needed |
 |---|---|---|---|
-| T-1 | The runner has no real path | `REAL_EXECUTION_ENABLED = False`; a real start raises "real execution path not wired in D49" | wire `SeqTourG6Executor` into `execute` (`REAL_EXECUTOR_INTEGRATION.md` §2) after sign-off; tests |
+| T-1 | The runner has no real path | `REAL_EXECUTION_ENABLED = False`; a real start raised "real execution path not wired in D49" (until the D53 merge, below) | wire `SeqTourG6Executor` into `execute` (`REAL_EXECUTOR_INTEGRATION.md` §2) after sign-off; tests |
 | T-2 | No pin of the G4 freeze | dirty-tree check only (G-33 b) | G-33 a: record the freeze commit, refuse otherwise; re-run `test_d49_adapter_contract.py` there |
 | T-3 | The S1 launcher pins the 10 S0 spec hashes | `s1_compile.sh` R7 | Part 2's 3 new specs: an approved launcher variant with their hashes, or `g6_compile.py --confirm-compile` (it checks other G4 jobs itself) |
 | T-4 | No command builds a G6 trial list for dev seeds from compiled plans | `s0_dryrun.py` builds lists only for "S0 offline" registry rows | a small builder (trial fields, plan / spec / summary hashes, config with `compute_cap_h`, `per_solve_wall_cap_h`, `seed_guard = "runner_seeds"`) with tests |
 | T-5 | 52000-52099 not registered | `seed_audit.REGISTRY` has no G6 block | G-7 row; `seed_audit.py check` re-run and committed |
 | T-6 | Adapter never checked on a current-executor record | D10 records predate D42 (`carry_logs` missing) | one current-executor record through `contract_report` (`REAL_EXECUTOR_INTEGRATION.md` §5) |
+
+2026-12-20 (branch `g6-s1-tools` merged into `g6-offline-tools`): each gap T-1..T-6 has a D53 tool (`experiments/D53_g6_s1_tools/README.md` §1). Patches 0002, 0001 and 0003 are applied: the two D53 package modules are in `CODE_FILES`, and `g6_exec.py smoke` / `scored` and `g6_rerun.py run` take `--approval` and, past the unchanged `REAL_EXECUTION_ENABLED` refusal, go through the D53 gates (approval row, G4 freeze pin, real adapter). `REAL_EXECUTION_ENABLED` stays False, so every real start is still refused. Patch 0004 (T-5 registry rows, status reserved, block tag G6-dev-52000) is not applied: it waits for G-7. These gaps are closed in code only: nothing has run for real.
 
 ## 3. Commands and their fake-mode dry run (recorded 2026-12-19)
 

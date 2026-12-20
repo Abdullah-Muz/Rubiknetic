@@ -1,5 +1,6 @@
 """D49: fixes for the D53 worker's findings F-1..F-4 (branch g6-s1-tools, D53 README §6). Nothing is imported from
-the D53 branch; the G6 block rows below are test fixtures (monkeypatched registry), not a registration."""
+the D53 branch (merged since 2026-12-20; only the lazy real-start imports of patches 0001 / 0003, checked below); the
+G6 block rows below are test fixtures (monkeypatched registry), not a registration."""
 from __future__ import annotations
 
 import json
@@ -131,10 +132,23 @@ def test_f3_pin_list_is_disjoint_and_nothing_imports_the_d53_lane():
     assert {"experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py"} <= \
         set(GI.PIN_WHEN_PRESENT)
     assert not set(GI.PIN_WHEN_PRESENT) & set(GI.CODE_FILES)
+    assert {"src/rubiknetic/g6/seq_tour_adapter.py", "src/rubiknetic/g6/g4_freeze.py"} <= set(GI.CODE_FILES)  # 0002
     assert GI.code_hashes().keys() == set(GI.pinned_code_files())
+    # Since the g6-s1-tools merge (D53 patches 0001 / 0003), g6_exec.main and g6_rerun.main import real_start lazily,
+    # only on the real-start path after the REAL_EXECUTION_ENABLED refusal; nothing imports the D53 lane at module
+    # level, and no other D49 / package file imports it at all.
+    lazy = {"g6_exec.py": 1, "g6_rerun.py": 1}
     for f in sorted(Path(X.__file__).parent.glob("*.py")) + sorted((GI.REPO / "src" / "rubiknetic" / "g6").glob("*.py")):
         text = f.read_text(encoding="utf-8")
-        assert not re.search(r"^\s*(import|from)\s+(real_start|d53_common|seq_tour_adapter|g4_freeze)\b", text, re.M), f
+        assert not re.search(r"^(import|from)\s+(real_start|d53_common|seq_tour_adapter|g4_freeze)\b", text, re.M), f
+        hits = re.findall(r"^\s+(?:import|from)\s+(real_start|d53_common|seq_tour_adapter|g4_freeze)\b.*$", text, re.M)
+        if f.parent == Path(X.__file__).parent and f.name in lazy:
+            assert hits == ["real_start"] * lazy[f.name], (f, hits)
+            main = text.split("\ndef main(", 1)[1]
+            assert "import real_start as D53RS" in main
+            assert main.index("REAL_EXECUTION_ENABLED") < main.index("import real_start as D53RS")
+        else:
+            assert not hits, (f, hits)
 
 
 # ------------------------------------------------------------------------------------- F-4 --base and the registry

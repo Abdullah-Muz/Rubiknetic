@@ -1243,3 +1243,36 @@ block rows used by the tests are monkeypatched fixtures, not a registration (G-7
   2026-12-19 transcript predates this).
 - Tests: 9 in `test_d49_d53_findings.py`; the docs test now knows the four D53 file names (they live on
   `g6-s1-tools`). Suite: **498 passed, 1 skipped, 0 xfailed**.
+
+## 31. Eighteenth session, part 3, 2026-12-20 (D53 merged; patches 0002 / 0001 / 0003 applied; UNSCORED; DRAFT)
+
+`FACT` unless marked. Branch `g6-s1-tools` (D53, `experiments/D53_g6_s1_tools/`, head `4beb9ef`: the G6 S1 tool gaps
+T-1..T-6, independently reviewed in `REVIEW_D53_INDEPENDENT.md`, every finding fixed) is merged into this branch
+(`git merge --no-ff`, no conflict: the merge only adds D53 files and the two package modules
+`src/rubiknetic/g6/seq_tour_adapter.py` and `src/rubiknetic/g6/g4_freeze.py`). Its patches, regenerated on `f555815`,
+were applied on this head, by hand where part 2 (§30) had changed the same code:
+
+- **0002** (applied as is): `g6_integrity.CODE_FILES` gains the two package modules (12 D49 + 9 package files; draft
+  v1 §2.1 and change-log row 11 updated by the patch). Hand re-base: the two modules left
+  `g6_integrity.PIN_WHEN_PRESENT` (`CODE_FILES` and that list stay disjoint, as `test_d49_d53_findings.py` checks),
+  which keeps the two D53 parent-side files, always present on this branch now.
+- **0001** (re-based by hand; context had moved): `g6_exec.py smoke` / `scored` take `--approval`; past the unchanged
+  `REAL_EXECUTION_ENABLED` refusal, `main` imports the D53 `real_start` lazily and calls its gates (approval row,
+  G4 freeze pin, real adapter), then `execute`. The D53 side now passes the CLI's `--attempt-registry` (§30 F-4) to
+  `execute` (`real_start.cli_execute_kw`), so a real start uses the repository's registry whatever `--base` is.
+- **0003** (re-based by hand): `g6_rerun.py run` takes `--approval` and, when no refusal applies, calls the D53
+  re-run gates; a D53 refusal is printed with the others (exit 2). Same registry handling.
+- **0004** NOT applied (it waits for G-7). Regenerated on this head with the §30 F-1 block tag (`block="G6-dev-52000"`
+  on all seven rows; status still reserved), kept as a patch file; the D53 test that needs it stays skipped with
+  that reason.
+
+`REAL_EXECUTION_ENABLED` stays False, so every real start and real re-run is still refused; nothing here has run
+MuJoCo. The F-3 test now allows exactly the two lazy `real_start` imports inside `main` of `g6_exec.py` and
+`g6_rerun.py` (after the `REAL_EXECUTION_ENABLED` refusal) and still forbids any module-level import of the D53 lane.
+
+Three D49 tests read files under `experiments/E9_scored_g4/pilot_r2/` (the committed PR2 `trials.json`; the frozen
+check_plans.py through `g6_compile.gate_compiled`) and are now skipped unless `RUBIKNETIC_READ_PILOT_R2=1` (not read
+while the G4 round-2 pilot runs): `test_registry_matches_committed_constants` in `test_d49_seed_audit.py`,
+`test_gate_compiled_on_committed_plans` and `test_run_compile_loop_and_summary` in `test_d49_compile.py`. The docs
+test counts them apart from the opt-in slow test. Suite: **495 passed, 4 skipped, 0 xfailed**; the D53 suite is
+recorded in `experiments/D53_g6_s1_tools/README.md` §8.

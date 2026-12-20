@@ -104,8 +104,8 @@ RUNNER_FAILURE_REASON = "OTHER"
 CODE_FILES = tuple(f"experiments/D49_g6_offline/{n}" for n in (
     "g6_exec.py", "g6_runner.py", "g6_pipeline.py", "g6_verdict.py", "g6_integrity.py", "d49_readonly.py",
     "seed_audit.py", "g6_draws.py", "g6_rescore.py", "g6_combined.py", "g6_reasons.py",
-    "g6_rerun.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in (
-        "__init__.py", "cube.py", "stats.py", "ledger.py", "stage_solve.py", "recolour.py", "record_order.py"))
+    "g6_rerun.py")) + tuple(f"src/rubiknetic/g6/{n}" for n in ("__init__.py", "cube.py", "stats.py",
+        "ledger.py", "stage_solve.py", "recolour.py", "record_order.py", "seq_tour_adapter.py", "g4_freeze.py"))
 G6_BLOCK_BOUND = ("trial_seed", "r", "draw_rule", "draw_seed", "solution", "plan", "plan_sha256", "plan_spec",
                   "plan_spec_sha256")                # g6 block field == manifest trial field (trial_seed <- seed)
 
@@ -882,15 +882,15 @@ def check_reproduced(out: Path, **kw) -> dict:
 
 
 # ---- D53 F-3: parent-side code of other G6 lanes, pinned whenever it is present -----------------------------------
-# The D53 lane (branch g6-s1-tools) adds parent-side orchestration (real_start.py, d53_common.py) and package modules
-# (seq_tour_adapter.py, g4_freeze.py) that a G6 run would execute in the runner's parent once merged. They are not on
-# this branch, so they cannot be in CODE_FILES (code_hashes would fail on a missing file), and nothing here imports
-# them. Instead every path below that EXISTS under the root is pinned with CODE_FILES: it is hashed into the
-# manifest at the first start, a resume refuses if the set or a hash changed, and the verdict's code check reports
-# a difference (a file that appears or disappears after the start changes the set, so the run is INVALID). The list
-# is checked at the G6 freeze (it then moves into CODE_FILES or is emptied).
-PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
-                    "src/rubiknetic/g6/seq_tour_adapter.py", "src/rubiknetic/g6/g4_freeze.py")
+# The D53 lane (branch g6-s1-tools, merged here 2026-12-20) adds parent-side orchestration (real_start.py,
+# d53_common.py) and package modules (seq_tour_adapter.py, g4_freeze.py). Since the merge, D53 patch 0002 puts the
+# two package modules in CODE_FILES (so they left this list; CODE_FILES and this list stay disjoint). The two
+# experiment files stay here, outside CODE_FILES (draft v1 §2.1 counts 12 D49 files): every path below that EXISTS
+# under the root is pinned with CODE_FILES: it is hashed into the manifest at the first start, a resume refuses if
+# the set or a hash changed, and the verdict's code check reports a difference (a file that appears or disappears
+# after the start changes the set, so the run is INVALID). The list is checked at the G6 freeze (it then moves into
+# CODE_FILES or is emptied).
+PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py")
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:

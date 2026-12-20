@@ -324,12 +324,15 @@ def test_rerun_real_start_reruns_the_selected_trial(tmp_path, started):
     assert {k: v for k, v in rec.items() if k not in drop} == {k: v for k, v in first.items() if k not in drop}
 
 
-# ------------------------------------------------------------------------------- the CLI once patch 0001 is applied
+# ------------------------------------------------------------------------ the CLIs (patches 0001 / 0003 applied)
+# Since the g6-s1-tools merge into g6-offline-tools (2026-12-20) patches 0001 and 0003 are applied on that branch, so
+# these tests run unconditionally (a checkout where the wiring is missing fails them instead of skipping).
 PATCHED = "D53RS" in (C.D49 / "g6_exec.py").read_text(encoding="utf-8")
+PATCHED_RERUN = "D53RS" in (C.D49 / "g6_rerun.py").read_text(encoding="utf-8")
 
 
-@pytest.mark.skipif(not PATCHED, reason="patch 0001 not applied in this checkout")
 def test_patched_cli_reaches_real_start_and_refuses_without_a_pin(tmp_path, monkeypatch, capsys):
+    assert PATCHED, "patch 0001 (g6_exec wiring) is not applied in this checkout"
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
     tf = d / "trials.json"
@@ -337,7 +340,35 @@ def test_patched_cli_reaches_real_start_and_refuses_without_a_pin(tmp_path, monk
     monkeypatch.setattr(X, "REAL_EXECUTION_ENABLED", True)
     monkeypatch.setattr(RS, "PIN_FILE", tmp_path / "no_pin.json")
     rc = X.main(["smoke", "--trials", str(tf), "--out", str(tmp_path / "run"), "--base", str(d), "--approval",
-                 "P-950"])
+                 "P-950", "--attempt-registry", str(tmp_path / "reg.jsonl")])
     err = capsys.readouterr().err
     assert rc == X.EXIT_REFUSED and "refusing a real G6 start" in err and "G4 freeze pin" in err
-    assert not (tmp_path / "run").exists()
+    assert not (tmp_path / "run").exists() and not (tmp_path / "reg.jsonl").exists()
+
+
+def test_patched_rerun_cli_reaches_real_start_and_refuses_without_a_pin(tmp_path, monkeypatch, capsys):
+    import g6_rerun as GR
+    assert PATCHED_RERUN, "patch 0003 (g6_rerun wiring) is not applied in this checkout"
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    tf = d / "trials.json"
+    tf.write_text(json.dumps(doc))
+    args = ["run", "--out", str(tmp_path / "run"), "--rerun-out", str(tmp_path / "r10"), "--trials", str(tf),
+            "--base", str(d), "--approval", "P-950", "--attempt-registry", str(tmp_path / "reg.jsonl")]
+    assert GR.main(args) == X.EXIT_REFUSED                                        # REAL_EXECUTION_ENABLED = False
+    assert "REAL_EXECUTION_ENABLED = False" in capsys.readouterr().err
+    monkeypatch.setattr(X, "REAL_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(RS, "PIN_FILE", tmp_path / "no_pin.json")
+    assert GR.main(args) == X.EXIT_REFUSED
+    err = capsys.readouterr().err
+    assert "refusing a real G6 start" in err and "G4 freeze pin" in err
+    assert not (tmp_path / "r10").exists() and not (tmp_path / "reg.jsonl").exists()
+
+
+def test_cli_attempt_registry_reaches_execute(tmp_path):
+    """D49 F-4 through real_start: the CLI's --attempt-registry is passed to execute; an explicit execute_kw wins."""
+    a = argparse.Namespace(attempt_registry=tmp_path / "reg.jsonl")
+    assert RS.cli_execute_kw(a, {"in_process": True}) == {"attempt_registry": tmp_path / "reg.jsonl",
+                                                          "in_process": True}
+    assert RS.cli_execute_kw(a, {"attempt_registry": tmp_path / "x"})["attempt_registry"] == tmp_path / "x"
+    assert RS.cli_execute_kw(argparse.Namespace(out=tmp_path), None) == {}

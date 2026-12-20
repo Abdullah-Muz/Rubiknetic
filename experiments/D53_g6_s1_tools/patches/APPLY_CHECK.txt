@@ -16,3 +16,10 @@ files changed by all four applied together (git diff --stat in the clone):
  experiments/D49_g6_offline/seed_audit.py                    |  2 ++
  experiments/D49_g6_offline/test_d49_seed_audit.py           |  6 ++++--
  6 files changed, 27 insertions(+), 10 deletions(-)
+
+2026-12-20, integration on g6-offline-tools (after merging g6-s1-tools 4beb9ef onto bfd7a36; in the worktree, git apply --check before applying):
+OK      0002_code_files_pin_d53_modules.patch     applied as is; then by hand: seq_tour_adapter.py / g4_freeze.py removed from g6_integrity.PIN_WHEN_PRESENT (bfd7a36 F-3; CODE_FILES and that list stay disjoint)
+FAILED  0001_g6_exec_wire_real_start.patch        context moved by bfd7a36 (--attempt-registry); the same two edits applied by hand
+FAILED  0003_g6_rerun_wire_real_start.patch       context moved by bfd7a36 (--attempt-registry); the same edits applied by hand
+OK      0004_seed_registry_g6_dev_block.patch     NOT applied (waits for G-7); regenerated on the merged head with block="G6-dev-52000" on its seven rows (bfd7a36 F-1), status still reserved; git apply --check OK on the integration commit
+0001 / 0002 / 0003 in this folder are kept as the f555815 versions (history); their edits are now in the D49 files of g6-offline-tools.

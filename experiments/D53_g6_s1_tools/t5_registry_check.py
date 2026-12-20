@@ -36,13 +36,16 @@ import seed_audit as SA  # noqa: E402
 OWN_PREFIX = "experiments/D53_g6_s1_tools/"
 EXTRA_FORBIDDEN = ("experiments/E9_scored_g4/pilot_r2",)
 SRC = "G6_DECISIONS_SHEET.md G-7; D53 T-5"
+# D49 F-1 (g6-offline-tools bfd7a36): the seven rows that register one G6 block share a block tag starting with
+# seed_audit.G6_BLOCK_PREFIX, so the block's own draws are not collisions with its own rows.
+BLOCK_TAG = "G6-dev-52000"
 PROPOSED_ROWS = (
     SA.Entry(52000, 52099, "seed", "reserved", "G6 development sub-block (G-7 option (iii): first G6 preparation runs "
              "via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row",
-             "G6_DECISIONS_SHEET.md G-7; S1_PILOT_PLAN.md §1; D53 T-5"),
+             "G6_DECISIONS_SHEET.md G-7; S1_PILOT_PLAN.md §1; D53 T-5", block=BLOCK_TAG),
     *(SA.Entry(752000 + 1000 * r, 752099 + 1000 * r, "draw", "reserved", f"r = {r} images of the G6 development "
                "sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen "
-               "until the G-7 row)", SRC) for r in range(6)),
+               "until the G-7 row)", SRC, block=BLOCK_TAG) for r in range(6)),
 )
 BLOCK = SA.Block(C.DEV_SUB_BLOCK[0], C.DEV_SUB_BLOCK[1], C.DRAW_OFFSET, C.DRAW_STEP, C.RMAX)
 

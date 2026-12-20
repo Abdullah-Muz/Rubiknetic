@@ -72,6 +72,22 @@ def test_run_check_on_a_synthetic_tree_excludes_pilot_r2(tmp_path, monkeypatch):
     assert SA.FORBIDDEN_REL == ("experiments/E9_scored_g4/pilot_r2/run",)    # restored
 
 
-@pytest.mark.skipif(not any("D53 T-5" in e.source for e in SA.REGISTRY), reason="patch 0004 not applied")
+@pytest.mark.skipif(not any("D53 T-5" in e.source for e in SA.REGISTRY),
+                    reason="patch 0004 not applied: it waits for the user's G-7 decision (seed block / first-run seeds); "
+                           "kept as a patch file, status 'reserved'")
 def test_patched_registry_holds_the_rows():
     assert tuple(e for e in SA.REGISTRY if "D53 T-5" in e.source) == T5.PROPOSED_ROWS
+
+
+def test_proposed_rows_carry_one_g6_block_tag(monkeypatch):
+    """D49 F-1 (bfd7a36): with the rows registered (here monkeypatched, not applied), the block's own draws are not
+    collisions for its own trial seeds; every other seed still collides."""
+    import g6_pipeline as P
+    assert T5.BLOCK_TAG.startswith(SA.G6_BLOCK_PREFIX)
+    assert {e.block for e in T5.PROPOSED_ROWS} == {T5.BLOCK_TAG}
+    assert all(e.block == T5.BLOCK_TAG for e in _rows_in_patch())
+    assert SA.own_block_tags(52000) == set()                         # not registered on this branch (G-7 open)
+    monkeypatch.setattr(SA, "REGISTRY", T5.registry_without_rows() + T5.PROPOSED_ROWS)
+    assert SA.own_block_tags(52000) == {T5.BLOCK_TAG} and SA.own_block_tags(52099) == {T5.BLOCK_TAG}
+    assert P.draw_collisions([752000, 757099], trial_seed=52000) == []
+    assert P.draw_collisions([752000], trial_seed=38000) and P.draw_collisions([752000])

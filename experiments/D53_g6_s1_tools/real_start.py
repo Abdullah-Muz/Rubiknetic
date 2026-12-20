@@ -200,6 +200,15 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
     return {"commit": commit, "head": head, "env": env, "arts": arts, "executor": executor}
 
 
+def cli_execute_kw(a, execute_kw: dict | None) -> dict:
+    """Keywords for ``g6_exec.execute``: the CLI's ``--attempt-registry`` (D49 F-4: the repository's registry whatever
+    ``--base`` is; absent from a hand-made namespace = execute's own default) unless ``execute_kw`` names one."""
+    kw = {}
+    if getattr(a, "attempt_registry", None) is not None:
+        kw["attempt_registry"] = Path(a.attempt_registry)
+    return {**kw, **(execute_kw or {})}
+
+
 def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | None = None, **prep_kw) -> int:
     """Called by the patched ``g6_exec.main`` after ``load_g6_trials`` (``a``: its parsed arguments, with
     ``approval``). Raises Refusal (g6_exec.main prints it, exit 2)."""
@@ -211,7 +220,7 @@ def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | No
         n = GX.execute(Path(a.out), doc, info, ctx["commit"], ctx["env"], ctx["head"], executor=ctx["executor"],
                        arts=ctx["arts"], n_workers=getattr(a, "workers", None), stop_after=getattr(a, "stop_after", None),
                        stop_point=getattr(a, "stop_point", None) if getattr(a, "stop_after", None) else None, log=log,
-                       **(execute_kw or {}))
+                       **cli_execute_kw(a, execute_kw))
     except Interrupted as e:
         log(f"INTERRUPTED after {time.perf_counter() - t0:.0f} s: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED
@@ -235,7 +244,7 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
     R4.pin_threads()
     try:
         r = GR.run_rerun(a.out, reg, a.rerun_out, executor=ctx["executor"], base=a.base, env=ctx["env"],
-                         head=ctx["head"], arts=ctx["arts"], log=log, **(execute_kw or {}))
+                         head=ctx["head"], arts=ctx["arts"], log=log, **cli_execute_kw(a, execute_kw))
     except Interrupted as e:
         log(f"INTERRUPTED: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED
