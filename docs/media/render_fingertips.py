@@ -59,3 +59,5 @@ hB = allcube + hide_root(rootA) + stand
 for az in (60, 120):
     shot2(f"A_az{az}.png", cA, 0.16, az, -25, hA)
     shot2(f"B_az{az}.png", cB, 0.16, az + 180, -25, hB)
+# Both grippers on the cube (fingertips_grasp_cube.png); same pose, cube shown.
+shot("tips_both_with_cube.png", C, 0.34, 140, -18, False)

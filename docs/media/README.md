@@ -76,7 +76,7 @@ are hidden. Illustrations only, not evidence.
 |---|---|
 | `fingertips_armA_stabiliser.png` | Arm A's UFACTORY G2 gripper with the P-97 stabiliser fingertips: one flat 30 × 30 × 4 mm plate on the inner face of each finger, replacing the stock pad |
 | `fingertips_armB_turner.png` | Arm B's G2 gripper with the C1 turner fingertips: one flat 25 × 14 × 4 mm plate at each finger end, reaching 14 mm into the U layer |
-| `fingertips_grasp_cube.png` | Both grippers in the grasp pose on the cube: arm A (left) on the lower two layers, arm B (right) on the U layer |
+| `fingertips_grasp_cube.png` | Both grippers in the grasp pose on the cube: arm A (left, blue tips) on the lower two layers, arm B (right, orange tips) on the U layer. Re-rendered 2026-12-20 by the script's last `shot` call so the image is reproducible; the first committed version came from an earlier camera angle (arm B on the left) |
 
 The gripper, fingers and linkage are UFACTORY's model; only the plates are the project's design (passive boxes,
 friction 0.8 in the model). Nothing has been built physically.
