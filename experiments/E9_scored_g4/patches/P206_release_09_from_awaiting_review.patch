@@ -1,0 +1,58 @@
+P-206 release of patch 09 (part D) from AWAITING_REVIEW_REAL (PROPOSAL tooling for a recorded approval).
+P-206 (2026-12-20): the P-204 (3) conditions are met for 09_reason_mapping_D.patch; "09 is moved out of
+AWAITING_REVIEW_REAL only when the freeze branches are merged". tools/apply_freeze_patches.sh: AWAITING_REVIEW_REAL
+empty, citing P-206; patches/APPLY_ORDER.md row 09: AWAITING REVIEW -> approved by P-206; the real-series test follows.
+Base: merge 2 + R3_apply_freeze_patches.patch + R3B_apply_freeze_patches_01R.patch. Apply in the merge-2 commit, after R3B:
+  git apply --check experiments/E9_scored_g4/patches/P206_release_09_from_awaiting_review.patch && git apply --index <same>
+None of the files is in any FROZEN_PATHS. git apply ignores this header. Validation: APPLY_ORDER_VARIANT_B.md.
+
+diff --git a/experiments/E9_scored_g4/patches/APPLY_ORDER.md b/experiments/E9_scored_g4/patches/APPLY_ORDER.md
+index 928ec3e4..f64c5ef5 100644
+--- a/experiments/E9_scored_g4/patches/APPLY_ORDER.md
++++ b/experiments/E9_scored_g4/patches/APPLY_ORDER.md
+@@ -46,7 +46,7 @@ with the other freeze edits (revision 3 fill, `FROZEN = True`, scored list), whi
+ | 06 | `06_reason_mapping_C_verify_g4.patch` | `reason_mapping_C_verify_g4` (RM-3, required with 04); byte-identical; P-202 (2) | tools/verify_g4.py, tests/test_verify_g4.py (not frozen) | `tests/test_g4_criteria.py`, `tests/test_verify_g4.py tests/test_verify_g3.py`, D36 `test_report.py`; then `tools/g4_criteria_dump.py` + `tools/verify_g4.py --compare` on D10 (6 of 6 agree expected) | `881dfe520960efd3872a4f8456ce5b855f1c27500cbc2e3fd81ba2e4b3a7810a` |
+ | 07 | `07_SR5_carry_crosscheck.patch` | `G4_SCORED_RUN_REHEARSAL_2026-12-19.md` 5.1 (SR-5); **regenerated** (note 1); P-202 (2) | criteria.py, tests/test_g4_criteria.py | `tests/test_g4_criteria.py` | `90ca362197885d57b81c0c113f991c3b33afe69fc021b4a5a5fb8f246a90a5f5` |
+ | 08 | `08_F2b_snapshot_live_pr2_test.patch` | `G4_FREEZE_REHEARSAL_2026-12-19.md` 6B (F2 (b)); **regenerated** (note 1); P-202 (2) | experiments/D36_pilot_report/test_pr2_report.py (not frozen; REST via EXTRA_REST) | D36 `test_report.py test_pr2_report.py test_pr2_progress.py` | `dc408184943e0421dc90c1b98e1f5d3dd9223b485812ac76a226495bd30e2847` |
+-| 09 | `09_reason_mapping_D.patch` | `G4_REASON_MAPPING_PROPOSAL.md` part D (RM-5), section 9 and Appendix A `reason_mapping_D`; byte-identical; P-204 (3); **AWAITING REVIEW (P-204 (3))** | PREREG, criteria.py, tests/test_g4_criteria.py, tools/verify_g4.py, tests/test_verify_g4.py | `tests/test_g4_criteria.py`, `tests/test_verify_g4.py tests/test_verify_g3.py`; then `tools/g4_criteria_dump.py` + `tools/verify_g4.py --compare` on D10 (6 of 6 agree expected) | `7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d` |
++| 09 | `09_reason_mapping_D.patch` | `G4_REASON_MAPPING_PROPOSAL.md` part D (RM-5), section 9 and Appendix A `reason_mapping_D`; byte-identical; P-204 (3); reviewed and approved for the freeze series by P-206 (condition of P-204 (3) met; review `REVIEW_09_PART_D.md`, `g4-partd-review` `d5a0e87`); released from `AWAITING_REVIEW_REAL` at merge 2 | PREREG, criteria.py, tests/test_g4_criteria.py, tools/verify_g4.py, tests/test_verify_g4.py | `tests/test_g4_criteria.py`, `tests/test_verify_g4.py tests/test_verify_g3.py`; then `tools/g4_criteria_dump.py` + `tools/verify_g4.py --compare` on D10 (6 of 6 agree expected) | `7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d` |
+ 
+ `FACT` (2026-12-19, throwaway WSL-git clone, push disabled, deleted afterwards): on `main` `085334c` + the merge-plan
+ 9.6 merges (`g4-launcher-fix` `f8510f7`, `g4-pr2-report` `3399496`, the P-200 (4) patch, `g7-repro-guide` `58a70de`,
+diff --git a/tools/apply_freeze_patches.sh b/tools/apply_freeze_patches.sh
+index 8475a52f..7481744f 100755
+--- a/tools/apply_freeze_patches.sh
++++ b/tools/apply_freeze_patches.sh
+@@ -42,7 +42,7 @@ SERIES_REAL='
+ 08_F2b_snapshot_live_pr2_test.patch dc408184943e0421dc90c1b98e1f5d3dd9223b485812ac76a226495bd30e2847
+ 09_reason_mapping_D.patch 7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d
+ '
+-AWAITING_REVIEW_REAL='09_reason_mapping_D.patch'   # P-204 (3): review before applying
++AWAITING_REVIEW_REAL=''   # P-206 (2026-12-20): 09 (part D) approved for the freeze series after review (REVIEW_09_PART_D.md, g4-partd-review d5a0e87); released when the freeze branches are merged
+ SUPERSEDED_REAL='01_appendix_B_recommended_set.patch 03_E3A_selfcheck_defaults_pr2.patch'   # round 3: replaced by 01R (APPLY_ORDER_VARIANT_B.md) and 03R (APPLY_ORDER_R3.md); kept, never applied
+ REAL_REPO_WSL=/mnt/c/dev/Rubiknetic
+ REAL_REPO_GB=/c/dev/Rubiknetic
+diff --git a/tools/test_apply_freeze_patches.py b/tools/test_apply_freeze_patches.py
+index 5107c6fc..2a47be81 100644
+--- a/tools/test_apply_freeze_patches.py
++++ b/tools/test_apply_freeze_patches.py
+@@ -280,14 +280,15 @@ def test_awaiting_review_name_must_be_in_the_series(env):
+     assert r.returncode == 2 and "09_not_listed.patch" in r.stderr and "not in the series" in r.stderr, r.stderr
+ 
+ 
+-def test_real_part_d_patch_is_listed_as_awaiting_review():
++def test_real_part_d_patch_is_released_by_P206():
++    """P-206 (2026-12-20): the P-204 (3) conditions are met; 09 leaves AWAITING_REVIEW_REAL when the freeze branches merge."""
+     txt = SCRIPT.read_text(encoding="utf-8")
+-    m = re.search(r"^AWAITING_REVIEW_REAL='([^']*)'", txt, re.M)
+-    assert m and m.group(1).split() == ["09_reason_mapping_D.patch"], m
++    m = re.search(r"^AWAITING_REVIEW_REAL='([^']*)'.*P-206", txt, re.M)
++    assert m and m.group(1).split() == [], m
+     assert "09_reason_mapping_D.patch" in [n for n, _ in _real_series()]
+     doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
+     row = next(ln for ln in doc.splitlines() if ln.startswith("| 09 |"))
+-    assert "AWAITING REVIEW" in row and "P-204 (3)" in row, row
++    assert "P-206" in row and "P-204 (3)" in row and "AWAITING REVIEW" not in row, row
+ 
+ 
+ # ---- round 3 (R3_apply_freeze_patches.patch): PR3 keys, 03R without a key, superseded patches ------------------------
