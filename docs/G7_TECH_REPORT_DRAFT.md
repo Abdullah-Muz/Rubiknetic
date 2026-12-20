@@ -502,10 +502,14 @@ decision-log row records the verdict yet** (none after P-206 on `main` at `ddeab
 **Tours 1-6 against the early look:** the six first tours have the same results as reported at 6 of 10
 (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:135`).
 
-**Independent re-judge** (`PLACEHOLDER` for the source): the project coordinator reported on 2026-12-20 that an
-independent records-only re-judge agreed with the D36 verdict on all 10 tours. The writer found no saved output or
-commit of that re-judge in any branch or worktree, so no number from it is used here. To be cited to its output file
-and commit once committed (expected: `tools/verify_g4.py`, which the D10 records were re-judged with, 4.4.2).
+**Independent re-judge** (`FACT`, record committed on this branch at `6a0f764`,
+`experiments/D50_verify_g4/pr2_rejudge/`): `tools/verify_g4.py` re-judged the 10 PR2 records from the records only
+(no simulation) and agreed with criteria.py's output, made in a separate process, on 10 of 10 tours (pass, reason,
+first failing criterion, criterion-id set) (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`); its own
+status is 7 of 10 passes, NOT PASSED as a smoke run (`:32`), run-level checks OK (`:9`), exit 0. The first re-judge
+ran on 2026-12-20 06:22 UTC and printed to the terminal only; its script and criteria dump are kept verbatim, and a
+re-run at 17:01 UTC kept the stdout, with a dump byte-identical to the first (`.../pr2_rejudge/README.md`). Git checks
+were skipped (`--skip-git-check`).
 
 **X9 record-timing disclosure** (pre-stated at `rca10:experiments/D51_pr2_rca/README.md:524-531`; `FACT` from file
 modification times, see the source list; `ASSUMPTION`: a record's mtime is the time it was written, as the runner
@@ -747,8 +751,8 @@ there):
 - the D36 carry-slip section that did not run.
 
 The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
-disagreement with criteria.py (section 4.4.2). A re-judge of the PR2 records is reported to agree on 10 of 10 tours,
-but its output is not yet committed (`PLACEHOLDER`, 4.4.3).
+disagreement with criteria.py (section 4.4.2). The PR2 records were re-judged the same way, agreeing on 10 of 10
+tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
 
 ### 6.5 Unvalidated assumptions and open items
 - Pad friction μ 0.8, pad compliance, F/T sensor size/mass/noise are `ASSUMPTION`s (`docs/writeup/G1_G2_DRAFT.md:154-155`,
@@ -892,7 +896,7 @@ Before publication, still to do:
 
 | Section | Waits for |
 |---|---|
-| 4.4.3 (PR2 final; filled 2026-12-20) | the D36 report committed (cite its commit instead of the worktree file); the decision-log row of the FAIL verdict; the committed output of the PR2 re-judge |
+| 4.4.3 (PR2 final; filled 2026-12-20) | the D36 report committed (cite its commit instead of the worktree file); the decision-log row of the FAIL verdict (the PR2 re-judge output is committed: `6a0f764`) |
 | 4.4.4 (replays, scope decision), 6.4 | the replays, if run; the user's scope decision (P-199 (2)) |
 | 2.3, 3 (G4 additions), 4.4 (scored), 7 (G4) | the user's scope decision after PR2 (P-199 (2)); if G4 continues: G4 freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
