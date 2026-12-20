@@ -17,7 +17,9 @@
 >   filled on 2026-12-20 (4.4.3-4.4.5). The replays and the user's scope decision are still placeholders.
 > - Sections for G5 and G6 are placeholders.
 > - Section 4.4 also cites `main` (`41e2d56`), branches `g4-pr2-rca` (`01ca1aa` and `baeb035`) and
->   `g4-launcher-fix`, and the uncommitted D36 report of PR2, each marked as such (source list at the top of 4.4).
+>   `g4-launcher-fix`, and the D36 report of PR2 (read uncommitted; since committed on `main` in `c1a0584`,
+>   byte-identical), each marked as such (source list at the top of 4.4). The carry-slip re-measure is cited from
+>   development branch `g4-carry-path-fix` (`72c9527`).
 >
 > Labels as `CLAUDE.md`: `FACT` (read from a committed file, cited), `INFERENCE` (a reading of facts, cited to where it
 > was made), `ASSUMPTION` (a modelling assumption stated in a pre-registration), `PROPOSAL` (not done or not decided).
@@ -235,7 +237,11 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 > - `d36:file:line`: the D36 report of PR2, `experiments/D36_pilot_report/out_pr2_final/pr2_pilot_final.md` in the
 >   worktree of branch `g4-pr2-report` (HEAD `3399496`), generated 2026-12-20T06:20:19Z (`:8`). **Not committed on
 >   any branch** when read (untracked file). SHA-256 `b3ee138decd88b49…` (`.md`) and `25fffdc672720ca3…`
->   (`.json`, the hash the filled brief also records, `rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:3`).
+>   (`.json`, the hash the filled brief also records, `rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:3`). Since then
+>   committed on `main` in `c1a0584` as `experiments/D36_pilot_report/results/pr2_pilot_final.md`; the committed
+>   `.md` has the same SHA-256 (`b3ee138d…34ef`, checked 2026-12-20), so every `d36:` line number holds for it.
+> - carry-slip re-measure: development branch `g4-carry-path-fix` at `72c9527`,
+>   `experiments/D36_pilot_report/out_pr2_carry_remeasure/` (not on `main`).
 > - `rca10:file:line`: branch `g4-pr2-rca` at `baeb035` (2026-12-20 16:26Z): the offline RCA re-run on all ten
 >   tours `experiments/D51_pr2_rca_t10/` and the mechanically filled brief `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md`;
 >   the prediction texts in `experiments/D51_pr2_rca/README.md` at the same commit.
@@ -492,12 +498,21 @@ never a G4 verdict, `d36:17`, `:20`):
   "RCA required for 0 of 0 carries" is **not** a measured zero. The filled brief reads it as "row 7 n_rca_required 0
   (a finding)" (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:114`, `:141`); `INFERENCE`: that reading needs the
   section re-run before it is used.
+- **Carry slip, re-measured** (`FACT`, development branch `g4-carry-path-fix` at `72c9527`,
+  `experiments/D36_pilot_report/out_pr2_carry_remeasure/README.md:36-52`; not on `main`): the D36 report was re-run
+  on the committed PR2 records with the unedited (frozen) `carry_slip.py` loaded from the checkout that holds the
+  records; no code changed, no simulation. 50 carries, 0 errors; D31 carry displacement max **1.830 mm** (s28157
+  carry 3); static drift after a carry max **0.053 mm**; **0 of 50** carries over the 0.10 mm RCA trigger
+  (`n_rca_required` 0). Both maxima are slightly above the D32 references (1.826 mm, 0.043 mm), which have no
+  pre-registered limit other than the trigger (`:50-52`). Sections a-d and f-h equal the committed report except
+  timestamps, runtimes, peak RSS and output paths (`:54-59`). `INFERENCE`: the filled brief's "n_rca_required 0" now
+  holds as a measurement, on development-branch evidence.
 
 **P-200 (1) verdict: FAIL.** `FACT`: the rule needs every tour to pass (`docs/DECISION_LOG.md:279`); 3 of 10 failed.
 The filled brief's mechanical reading of the rule's rows gives FAIL (rows 2, 3 and 4 do not hold; run state, the
 kill-and-resume check and D8 do) (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:112-114`, `:141`). The user confirmed
-the FAIL on 2026-12-20; the source for that is the commit message of `baeb035` ("user confirmed FAIL 7/10"). **No
-decision-log row records the verdict yet** (none after P-206 on `main` at `ddeab60`) (`PLACEHOLDER`: the row number).
+the FAIL on 2026-12-20, recorded as **P-207** (`main:docs/DECISION_LOG.md:286`, commit `c51348c`: "PR2 ... result
+recorded: FAIL, 7 of 10 ... User confirmed the verdict 2026-12-20").
 
 **Tours 1-6 against the early look:** the six first tours have the same results as reported at 6 of 10
 (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:135`).
@@ -652,7 +667,9 @@ empty (`:395-397`).
   (review F6), T4 held by 0.037° on one failure, and the two predictions that test cause 5 against cause 1 (T5a,
   T5c) were undecidable on tours 7-10 (4.4.4). They are kept as recorded, not counted as support.
 - **The D36 report's carry-slip section did not run** (`d36:168-175`): a path error on every record. Its "0 of 0
-  carries" is not a measurement, and the filled brief's "n_rca_required 0 (a finding)" rests on it (4.4.3).
+  carries" is not a measurement, and the filled brief's "n_rca_required 0 (a finding)" rested on it (4.4.3). A
+  re-measurement on the same records (development branch `g4-carry-path-fix` `72c9527`, not on `main`) found 0 of
+  50 carries over the trigger, static drift after a carry at most 0.053 mm (4.4.3).
 - **The first RCA overstated its main cause.**
   - Its correlation evidence for re-seating was a statistical artefact.
   - Cause 1 alone cannot explain either core-rotation failure.
@@ -748,7 +765,8 @@ there):
 - T1-T7 held or were undecidable, without power to separate the leading causes;
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
-- the D36 carry-slip section that did not run.
+- the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0
+  of 50 carries over the 0.10 mm trigger, 4.4.3).
 
 The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
 disagreement with criteria.py (section 4.4.2). The PR2 records were re-judged the same way, agreeing on 10 of 10
