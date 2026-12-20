@@ -128,6 +128,38 @@ class EstimatorConfig:
     # only when legality rules the alternative out.
     sat_resolve: str = "none"
     sat_pair_max_unknown: int = 6
+    # ---- D47 step 13 (2026-12-19, DEVELOPMENT): sensor-aware reading (all OFF by default) ----
+    # Colour-filter-aware patch extraction (``cfa``: "" = off, "RGGB" = Bayer phase with R at even row / even column,
+    # camera metadata like the intrinsics). A colour camera's demosaicked image keeps each photosite's measured value
+    # at its own site (true for bilinear and most demosaicking) and interpolates the other two channels from its
+    # neighbours, which mixes a thin sticker with its black border. With ``cfa`` set, each channel of a sticker sample
+    # point is read at the nearest photosite of that colour in the point's 3 x 3 neighbourhood that lies deep enough
+    # inside the projected sticker outline (none: the deepest one); each channel of a border-ring point at the nearest
+    # photosite of that colour on the point's own cubie face far enough outside every sticker of the face (none: the
+    # demosaicked value, as before). "Enough": ``cfa_rule`` and ``cfa_margin_px`` (``cfa_read``). Only measured values
+    # are read; gates and thresholds are unchanged by this switch. On a 3-channel camera every pixel is a
+    # photosite of every colour, so the switch only moves points inward / outward by at most one pixel.
+    cfa: str = ""
+    cfa_margin_px: float = 0.75     # photosite centre at least this far inside the sticker / outside every sticker
+    cfa_rule: str = "margin"        # "margin" or "own" (see ``cfa_read``)
+    cfa_ring_both: bool = False     # ring photosite rule applied to the cubie face edge as well (``cfa_read``)
+    cfa_clean_px: float = 0.0       # > 0: if at least cfa_min_clean visible sample points were read only from photosites
+    cfa_min_clean: int = 3          # at least this deep inside the sticker, the patch uses those points only
+    # the edge alias test counts stickers passing the read gates under two alignments; looser (noise-scaled /
+    # ring-subset) gates let more mis-aligned edge stickers pass, so with this switch the test uses the gates
+    # without noise_nsig and cfa_ring_clean_px (colour-filter-aware extraction kept)
+    align_alias_strict_gates: bool = False
+    cfa_ring_clean_px: float = 0.0  # > 0: if at least occlusion_min_ring visible ring points were read only from
+                                    # pixels this far outside every sticker, the ring test uses those points only
+    # Noise-aware patch-uniformity thresholds (``noise_nsig`` 0 = off): the EMVA 1288 per-pixel temporal variance of a
+    # white-balanced DN value y in channel c, wb_c K y + wb_c^2 K^2 sigma_d^2 + 1/12 (K = noise_k_dn_per_e, sigma_d =
+    # noise_read_e, wb_c = noise_wb), is propagated to the chromaticity and log-intensity of the patch median; the
+    # gate thresholds become sqrt(max_*_mad^2 + (noise_nsig * predicted MAD)^2). Data-sheet constants of the design
+    # camera (one config for every image; the estimator is not told any noise level).
+    noise_nsig: float = 0.0
+    noise_k_dn_per_e: float = 0.0
+    noise_read_e: float = 0.0
+    noise_wb: tuple = (1.0, 1.0, 1.0)
 
 
 @dataclass
@@ -158,6 +190,126 @@ class Estimate:
                 "facelets": "".join(self.facelets), "margin": [round(float(m), 2) for m in self.margin],
                 "n_samples": [int(n) for n in self.n_samples], "reason": self.reason, "per_camera": self.per_camera,
                 "pose_refinement": self.pose_refinement}
+
+
+_CFA_PHASE = {"RGGB": ((0, 0), (1, 1))}            # (row, col) parity of R and of B; G elsewhere
+_NB = np.array([(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1)])   # 3 x 3 neighbourhood (row, col) offsets
+
+
+def _native_masks(cfa: str, rows: np.ndarray, cols: np.ndarray) -> list[np.ndarray]:
+    """Per channel (R, G, B): True where pixel (row, col) is a photosite of that colour."""
+    (rr, rc), (br, bc) = _CFA_PHASE[cfa]
+    r = (rows % 2 == rr) & (cols % 2 == rc)
+    b = (rows % 2 == br) & (cols % 2 == bc)
+    return [r, ~(r | b), b]
+
+
+def _outline(quads: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Outward unit normals (n, 4, 2) and offsets (n, 4) of convex image quads (n, 4, 2): the signed distance of a
+    point p to quad i is max_k (n_ik . p - o_ik) (> 0 outside, < 0 inside; exact inside, a lower bound outside)."""
+    e = np.roll(quads, -1, 1) - quads
+    x, y = quads[..., 0], quads[..., 1]
+    sgn = np.sign((x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y).sum(1))[:, None, None]
+    sgn = np.where(sgn == 0, 1.0, sgn)
+    nrm = sgn * np.stack([e[..., 1], -e[..., 0]], -1)
+    nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-12)
+    return nrm, (nrm * quads).sum(-1)
+
+
+def _sdist(p: np.ndarray, nrm: np.ndarray, off: np.ndarray) -> np.ndarray:
+    """Signed distance of points p (..., 2) to quads broadcast as nrm (..., 4, 2), off (..., 4)."""
+    return ((p[..., None, :] * nrm).sum(-1) - off).max(-1)
+
+
+def cfa_read(img: np.ndarray, uv: np.ndarray, uvr: np.ndarray, quads: np.ndarray, cubie_quads: np.ndarray,
+             cfa: str, margin: float = 0.75, rule: str = "own", return_depth: bool = False,
+             ring_both: bool = False):
+    """Colour-filter-aware values (D47 step 13; ``EstimatorConfig.cfa``) of the sticker sample points ``uv`` (54, P, 2)
+    and border-ring points ``uvr`` (54, Q, 2), given the projected sticker outlines ``quads`` (54, 4, 2) and cubie face
+    outlines ``cubie_quads`` (54, 4, 2). Per point and channel, the photosites of that colour in the point's 3 x 3
+    pixel neighbourhood are candidates (pixel centres at integer + 0.5). With d = the candidate's depth inside the own
+    sticker outline (sticker point) or its distance outside every sticker of the face (ring point; the candidate must
+    also lie on the own cubie face), a candidate qualifies if
+      rule "margin": d >= ``margin``;
+      rule "own":    d >= min(d of the point's own pixel, ``margin``), i.e. it is never nearer to a sticker edge than
+                     the pixel the step-12 reading used, unless both are at least ``margin`` px from it;
+    with ``ring_both`` a ring candidate must in addition satisfy the same rule for its depth inside the own cubie face
+    outline (never nearer to the cubie edge, where bevels and the gap can be lit, than the step-12 pixel);
+    the nearest qualifying candidate to the point is read. None qualifies: sticker point -> the deepest candidate;
+    ring point -> the demosaicked value at the point (the step-12 reading).
+    Returns (patch (54, P, 3), ring (54, Q, 3)) as float in [0, 1]; with ``return_depth`` also (54, P): the smallest
+    depth (px) inside the sticker outline of the three photosites read for each sticker point, and (54, Q): the
+    smallest distance (px) outside every sticker of the face of the pixels read for each ring point. Points must be at least
+    one pixel inside the image (the estimator's "outside" check)."""
+    H, W = img.shape[:2]
+    nq, oq = _outline(quads)
+    nh, oh = _outline(cubie_quads)
+    own = 4                                                            # index of offset (0, 0) in _NB
+    assert tuple(_NB[own]) == (0, 0)
+
+    def cands(p):
+        r0 = np.clip(np.floor(p[..., 1]).astype(int), 1, H - 2)
+        c0 = np.clip(np.floor(p[..., 0]).astype(int), 1, W - 2)
+        rows, cols = r0[..., None] + _NB[:, 0], c0[..., None] + _NB[:, 1]
+        pc = np.stack([cols + 0.5, rows + 0.5], -1)
+        return rows, cols, pc, np.linalg.norm(pc - p[..., None, :], axis=-1)
+
+    def floor_(d):
+        return margin if rule == "margin" else np.minimum(d[..., own:own + 1], margin)
+
+    def pick(rows, cols, score, c, d=None):
+        k = score.argmax(-1)[..., None]
+        v = img[np.take_along_axis(rows, k, -1)[..., 0], np.take_along_axis(cols, k, -1)[..., 0], c].astype(float)
+        return v if d is None else (v, np.take_along_axis(d, k, -1)[..., 0])
+
+    # sticker points
+    rows, cols, pc, dist = cands(uv)                                   # (54, P, 9)
+    depth = -_sdist(pc, nq[:, None, None], oq[:, None, None])          # > 0 inside the own sticker
+    patch = np.empty(uv.shape[:2] + (3,))
+    dmin = np.full(uv.shape[:2], np.inf)
+    for c, m in enumerate(_native_masks(cfa, rows, cols)):
+        ok = m & (depth >= floor_(depth) - 1e-9)
+        near, dn = pick(rows, cols, np.where(ok, -dist, -np.inf), c, depth)
+        deep, dd = pick(rows, cols, np.where(m, depth - 1e-3 * dist, -np.inf), c, depth)
+        has = ok.any(-1)
+        patch[..., c] = np.where(has, near, deep)
+        dmin = np.minimum(dmin, np.where(has, dn, dd))
+    # ring points
+    rows, cols, pc, dist = cands(uvr)                                  # (54, Q, 9)
+    same = (np.arange(54) // 9)[:, None] * 9 + np.arange(9)[None]      # (54, 9) stickers of the same face
+    d_st = _sdist(pc[:, :, :, None], nq[same][:, None, None], oq[same][:, None, None]).min(-1)    # (54, Q, 9)
+    d_h = -_sdist(pc, nh[:, None, None], oh[:, None, None])           # > 0 inside the own cubie face
+    good = (d_h >= 0) & (d_st > 0) & (d_st >= floor_(d_st) - 1e-9)
+    if ring_both:                                                      # also never nearer to the cubie face edge
+        good &= d_h >= floor_(d_h) - 1e-9
+    r_own = np.clip(np.floor(uvr[..., 1]).astype(int), 0, H - 1)
+    c_own = np.clip(np.floor(uvr[..., 0]).astype(int), 0, W - 1)
+    ring = np.empty(uvr.shape[:2] + (3,))
+    rmin = np.full(uvr.shape[:2], np.inf)
+    for c, m in enumerate(_native_masks(cfa, rows, cols)):
+        ok = m & good
+        v, dv = pick(rows, cols, np.where(ok, -dist, -np.inf), c, d_st)
+        has = ok.any(-1)
+        ring[..., c] = np.where(has, v, img[r_own, c_own, c])
+        rmin = np.minimum(rmin, np.where(has, dv, d_st[..., own]))
+    if return_depth:
+        return patch / 255.0, ring / 255.0, dmin, rmin
+    return patch / 255.0, ring / 255.0
+
+
+def noise_mad(med: np.ndarray, cfg: EstimatorConfig) -> tuple[float, float]:
+    """Predicted MAD (chromaticity L1 deviation, log intensity) of a patch with median RGB ``med`` (in [0, 1]) from
+    the EMVA 1288 per-pixel temporal noise (D47 step 13; ``EstimatorConfig.noise_*``)."""
+    y = np.maximum(np.asarray(med, float) * 255.0, 0.0)
+    wb = np.asarray(cfg.noise_wb, float)
+    k = cfg.noise_k_dn_per_e
+    var = wb * k * y + (wb * k * cfg.noise_read_e) ** 2 + 1.0 / 12.0  # DN^2 per channel
+    S = max(float(y.sum()), 1e-6)
+    J = (np.eye(3) * S - y[:, None]) / S ** 2                          # d chroma_i / d y_j  (rows i)
+    sd_ch = np.sqrt((J ** 2 * var[None]).sum(1))
+    I = max(float(y.mean()), 1e-6)
+    sd_li = float(np.sqrt(var.sum()) / 3.0 / I)
+    return float(0.8 * sd_ch.sum()), 0.6745 * sd_li
 
 
 def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a1, a2, cfg: EstimatorConfig,
@@ -199,6 +351,12 @@ def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a
     out_rgb = np.zeros((54, 3))
     acc = np.zeros(54, bool)
     code = []
+    cfa_p = cfa_r = None
+    if cfg.cfa:
+        cub = np.stack([cen + h * (x * a1 + y * a2) for x, y in [(1, 1), (-1, 1), (-1, -1), (1, -1)]], 1)
+        uvh, _ = cam.project(cub)
+        cfa_p, cfa_r, cfa_d, cfa_rd = cfa_read(img, uv, uvr, uvc, uvh, cfg.cfa, cfg.cfa_margin_px, cfg.cfa_rule, True,
+                                         cfg.cfa_ring_both)
     for i in range(54):
         if cosv[i] < cfg.cos_min:
             code.append("backfacing")
@@ -218,19 +376,37 @@ def _sample_camera(img: np.ndarray, cam: Camera, design: CubeDesign, cen, nor, a
         if rob[i]:
             code.append("robot")
             continue
-        patch = img[v_[vis_p[i]].astype(int), u_[vis_p[i]].astype(int)].astype(float) / 255.0
-        ringv = img[vr[vis_r[i]].astype(int), ur[vis_r[i]].astype(int)].astype(float) / 255.0
+        if cfa_p is not None:
+            sel = vis_p[i]
+            if cfg.cfa_clean_px > 0:                   # prefer points read only from photosites deep in the sticker
+                clean = sel & (cfa_d[i] >= cfg.cfa_clean_px)
+                if clean.sum() >= cfg.cfa_min_clean:
+                    sel = clean
+            rsel = vis_r[i]
+            if cfg.cfa_ring_clean_px > 0:              # prefer ring points read far enough from every sticker
+                rclean = rsel & (cfa_rd[i] >= cfg.cfa_ring_clean_px)
+                if rclean.sum() >= cfg.occlusion_min_ring:
+                    rsel = rclean
+            patch, ringv = cfa_p[i][sel], cfa_r[i][rsel]
+        else:
+            patch = img[v_[vis_p[i]].astype(int), u_[vis_p[i]].astype(int)].astype(float) / 255.0
+            ringv = img[vr[vis_r[i]].astype(int), ur[vis_r[i]].astype(int)].astype(float) / 255.0
         med = np.median(patch, 0)
         I = med.mean()
         if I < cfg.min_intensity:
             code.append("dark")
             continue
+        thr_c, thr_l = cfg.max_chroma_mad, cfg.max_logi_mad
+        if cfg.noise_nsig > 0:
+            pc, pl = noise_mad(med, cfg)
+            thr_c = float(np.hypot(thr_c, cfg.noise_nsig * pc))
+            thr_l = float(np.hypot(thr_l, cfg.noise_nsig * pl))
         ch = C.chroma(patch)
-        if np.median(np.abs(ch - np.median(ch, 0)).sum(1)) > cfg.max_chroma_mad:
+        if np.median(np.abs(ch - np.median(ch, 0)).sum(1)) > thr_c:
             code.append("nonuniform")
             continue
         li = np.log(np.maximum(patch.mean(1), C.EPS))
-        if np.median(np.abs(li - np.median(li))) > cfg.max_logi_mad:
+        if np.median(np.abs(li - np.median(li))) > thr_l:
             code.append("nonuniform")
             continue
         if np.median(ringv.mean(1)) > max(cfg.ring_ratio * I, cfg.ring_abs):
@@ -505,6 +681,7 @@ def edge_alias_test(img, cam: Camera, design: CubeDesign, cen, nor, a1, a2, idx:
     in-range plateau shift, ``cfg``: the frame's (exposure-scaled) config. Returns the statistic m, the per-candidate
     numbers and ``fault`` ("alignment_alias", "alignment_alias_unchecked" or None)."""
     r = cfg.align_px
+    gate_cfg = replace(cfg, noise_nsig=0.0, cfa_ring_clean_px=0.0) if cfg.align_alias_strict_gates else cfg
     faces = np.array([SLOTS[i][0] for i in idx])
     pitch = _projected_pitch(uv[:, 0], faces)
     pf = {}
@@ -529,14 +706,14 @@ def edge_alias_test(img, cam: Camera, design: CubeDesign, cen, nor, a1, a2, idx:
     order = [q for q in np.argsort(flat)[::-1][:cfg.align_alias_ncand] if np.isfinite(flat[q])]
     d_in = np.asarray(d_in, float)
     cam_in = _shifted(cam, d_in)
-    acc_in = _sample_camera(img, cam_in, design, cen, nor, a1, a2, cfg)[0][idx]
+    acc_in = _sample_camera(img, cam_in, design, cen, nor, a1, a2, gate_cfg)[0][idx]
     uv_c, _ = cam_in.project(cen[idx])
     cands, m = [], np.inf
     for q in order:
         a, b = np.unravel_index(q, ext.shape)
         d = np.array([b - R_ext, a - R_ext], float)
         L, T = _edge_sets(uv_c, faces, d - d_in, pf)
-        acc = _sample_camera(img, _shifted(cam, d), design, cen, nor, a1, a2, cfg)[0][idx]
+        acc = _sample_camera(img, _shifted(cam, d), design, cen, nor, a1, a2, gate_cfg)[0][idx]
         A, B = int(acc_in[T].sum()), int(acc[L].sum())
         Z = (A - B) / max(A + B, 1)
         g = (b_in - float(ext[a, b])) / span

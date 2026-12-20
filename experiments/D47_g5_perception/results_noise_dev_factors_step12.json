@@ -1,0 +1,2543 @@
+{
+ "status": "DEVELOPMENT (D47 step 13, protocol D0-D6 in noise_dev.py); tuning set only",
+ "mode": "factors",
+ "pipeline": "step12",
+ "cfg": {
+  "cos_min": 0.2,
+  "grid": 5,
+  "grid_extent": 0.55,
+  "min_area_px": 12.0,
+  "max_chroma_mad": 0.04,
+  "max_logi_mad": 0.35,
+  "ring_ratio": 0.55,
+  "ring_abs": 0.28,
+  "min_intensity": 0.04,
+  "tau_facelet": 4.0,
+  "max_unknown": 8,
+  "refine_pose": false,
+  "refine_max_mm": 4.0,
+  "refine_max_deg": 4.0,
+  "refine_prior": 0.003,
+  "tint_iters": 2,
+  "white_min_rel": 0.6,
+  "white_min_rel_cam": 0.3,
+  "gain_band": 2.5,
+  "align_px": 7,
+  "align_plateau": 0.15,
+  "align_min_score": 0.08,
+  "align_min_stickers": 6,
+  "drop_faulty_cameras": true,
+  "completion": "cubie",
+  "occlusion_margin_px": 2.0,
+  "occlusion_max_frac": 0.7,
+  "occlusion_min_ring": 3,
+  "occlusion_in_alignment": false,
+  "align_alias_check": true,
+  "align_alias_gap": 0.0,
+  "align_alias_max_px": 40,
+  "align_alias_mode": "edge",
+  "align_alias_lambda": 0.5,
+  "align_alias_margin": 0.0,
+  "align_alias_ncand": 8,
+  "align_alias_min_rel": 0.25,
+  "align_alias_pitches": 2.0,
+  "sat_level": 0.97,
+  "sat_gain_tol": 1.0,
+  "sat_profile": "full",
+  "sat_pairs": [
+   [
+    "L",
+    "D"
+   ]
+  ],
+  "sat_resolve": "pair_domain_hue",
+  "sat_pair_max_unknown": 6
+ },
+ "rows": [
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 5,
+    "nonuniform": 21
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 45,
+    "ring": 7,
+    "nonuniform": 22
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 45,
+    "ring": 14,
+    "nonuniform": 15
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 53,
+    "nonuniform": 19,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "nonuniform": 21,
+    "ok": 44,
+    "ring": 9
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 23,
+   "wrong": 0,
+   "read": 31,
+   "gate_codes": {
+    "ok": 53,
+    "nonuniform": 19,
+    "ring": 2
+   },
+   "camera_faults": {
+    "low_az30_el15": "poor_alignment"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 42,
+    "ring": 8,
+    "nonuniform": 24
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 20,
+   "wrong": 0,
+   "read": 34,
+   "gate_codes": {
+    "ok": 46,
+    "ring": 9,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 8,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 26,
+   "wrong": 0,
+   "read": 28,
+   "gate_codes": {
+    "ok": 46,
+    "ring": 10,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 43,
+    "ring": 14,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 45,
+    "ring": 6,
+    "nonuniform": 23
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 23,
+   "wrong": 0,
+   "read": 31,
+   "gate_codes": {
+    "ok": 44,
+    "ring": 14,
+    "nonuniform": 16
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 24,
+   "wrong": 0,
+   "read": 30,
+   "gate_codes": {
+    "ring": 6,
+    "ok": 50,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "low_az30_el15": "poor_alignment"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ring": 12,
+    "ok": 45,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 25,
+   "wrong": 0,
+   "read": 29,
+   "gate_codes": {
+    "ok": 47,
+    "nonuniform": 23,
+    "ring": 4
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 9,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 25,
+   "wrong": 0,
+   "read": 29,
+   "gate_codes": {
+    "ok": 47,
+    "ring": 5,
+    "nonuniform": 22
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 27,
+   "wrong": 0,
+   "read": 27,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 8,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 7,
+    "nonuniform": 19
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 46,
+    "ring": 6,
+    "nonuniform": 22
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-fixed_pattern",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 20,
+   "wrong": 0,
+   "read": 34,
+   "gate_codes": {
+    "ok": 51,
+    "nonuniform": 18,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 20,
+   "wrong": 0,
+   "read": 34,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 5,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 20,
+   "wrong": 0,
+   "read": 34,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 7,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 43,
+    "ring": 12,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "nonuniform": 22,
+    "ok": 50,
+    "ring": 2
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 44,
+    "ring": 9,
+    "nonuniform": 21
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 25,
+   "wrong": 0,
+   "read": 29,
+   "gate_codes": {
+    "ok": 50,
+    "nonuniform": 22,
+    "ring": 2
+   },
+   "camera_faults": {
+    "low_az30_el15": "poor_alignment"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 45,
+    "ring": 8,
+    "nonuniform": 21
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 44,
+    "ring": 10,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 8,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 26,
+   "wrong": 0,
+   "read": 28,
+   "gate_codes": {
+    "ok": 46,
+    "ring": 10,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 23,
+   "wrong": 0,
+   "read": 31,
+   "gate_codes": {
+    "ok": 41,
+    "ring": 13,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 47,
+    "ring": 7,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 23,
+   "wrong": 0,
+   "read": 31,
+   "gate_codes": {
+    "ok": 44,
+    "ring": 12,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 24,
+   "wrong": 0,
+   "read": 30,
+   "gate_codes": {
+    "ring": 6,
+    "ok": 50,
+    "nonuniform": 18
+   },
+   "camera_faults": {
+    "low_az30_el15": "poor_alignment"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ring": 13,
+    "ok": 45,
+    "nonuniform": 16
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 25,
+   "wrong": 0,
+   "read": 29,
+   "gate_codes": {
+    "ok": 49,
+    "nonuniform": 22,
+    "ring": 3
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "nonuniform": 18,
+    "ok": 47,
+    "ring": 9
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 6,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 44,
+    "ring": 8,
+    "nonuniform": 22
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 50,
+    "ring": 5,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 5,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "nominal-qe_wb",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ok": 54,
+    "ring": 5,
+    "nonuniform": 15
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 21,
+   "wrong": 0,
+   "read": 33,
+   "gate_codes": {
+    "ok": 46,
+    "ring": 5,
+    "nonuniform": 23
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 23,
+   "wrong": 0,
+   "read": 31,
+   "gate_codes": {
+    "ok": 53,
+    "ring": 5,
+    "nonuniform": 16
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 47,
+    "ring": 10,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 51,
+    "nonuniform": 21,
+    "ring": 2
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 7,
+    "nonuniform": 19
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 29,
+   "wrong": 0,
+   "read": 25,
+   "gate_codes": {
+    "ok": 58,
+    "nonuniform": 15,
+    "ring": 1
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias",
+    "low_az30_el15": "poor_alignment"
+   }
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 50,
+    "ring": 7,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 22,
+   "wrong": 0,
+   "read": 32,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 6,
+    "nonuniform": 20
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ok": 51,
+    "ring": 6,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 8,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "nonuniform": 17,
+    "ok": 45,
+    "ring": 12
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "ok": 50,
+    "ring": 8,
+    "nonuniform": 16
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 16,
+   "wrong": 0,
+   "read": 38,
+   "gate_codes": {
+    "ok": 50,
+    "ring": 6,
+    "nonuniform": 18
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 17,
+   "wrong": 0,
+   "read": 37,
+   "gate_codes": {
+    "ring": 4,
+    "ok": 52,
+    "nonuniform": 18
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 14,
+   "wrong": 0,
+   "read": 40,
+   "gate_codes": {
+    "ring": 8,
+    "ok": 49,
+    "nonuniform": 17
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 16,
+   "wrong": 0,
+   "read": 38,
+   "gate_codes": {
+    "ok": 54,
+    "nonuniform": 18,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 47,
+    "ring": 7,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 25,
+   "wrong": 0,
+   "read": 29,
+   "gate_codes": {
+    "ok": 49,
+    "ring": 6,
+    "nonuniform": 19
+   },
+   "camera_faults": {
+    "rig_az270_el15": "alignment_alias"
+   }
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 20,
+   "wrong": 0,
+   "read": 34,
+   "gate_codes": {
+    "ok": 48,
+    "ring": 6,
+    "nonuniform": 20
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 19,
+   "wrong": 0,
+   "read": 35,
+   "gate_codes": {
+    "ok": 50,
+    "ring": 2,
+    "nonuniform": 22
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 18,
+   "wrong": 0,
+   "read": 36,
+   "gate_codes": {
+    "nonuniform": 20,
+    "ok": 49,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+bayer",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 14,
+   "wrong": 0,
+   "read": 40,
+   "gate_codes": {
+    "ok": 56,
+    "ring": 2,
+    "nonuniform": 16
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 12,
+   "wrong": 0,
+   "read": 42,
+   "gate_codes": {
+    "ok": 65,
+    "nonuniform": 6,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 12,
+   "wrong": 0,
+   "read": 42,
+   "gate_codes": {
+    "ok": 64,
+    "ring": 6,
+    "nonuniform": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 16,
+   "wrong": 0,
+   "read": 38,
+   "gate_codes": {
+    "ok": 56,
+    "ring": 13,
+    "nonuniform": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 65,
+    "ring": 4,
+    "nonuniform": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 62,
+    "ring": 7,
+    "nonuniform": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 66,
+    "nonuniform": 6,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 12,
+   "wrong": 0,
+   "read": 42,
+   "gate_codes": {
+    "ok": 59,
+    "ring": 7,
+    "nonuniform": 8
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 62,
+    "ring": 4,
+    "nonuniform": 8
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 64,
+    "ring": 4,
+    "nonuniform": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 64,
+    "ring": 6,
+    "nonuniform": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 13,
+   "wrong": 0,
+   "read": 41,
+   "gate_codes": {
+    "ok": 61,
+    "ring": 9,
+    "nonuniform": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 3,
+    "nonuniform": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 4,
+    "nonuniform": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ring": 3,
+    "ok": 68,
+    "nonuniform": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 13,
+   "wrong": 0,
+   "read": 41,
+   "gate_codes": {
+    "ring": 7,
+    "ok": 60,
+    "nonuniform": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 14,
+   "wrong": 0,
+   "read": 40,
+   "gate_codes": {
+    "ok": 63,
+    "nonuniform": 9,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 63,
+    "ring": 5,
+    "nonuniform": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 63,
+    "ring": 4,
+    "nonuniform": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 14,
+   "wrong": 0,
+   "read": 40,
+   "gate_codes": {
+    "ok": 61,
+    "ring": 6,
+    "nonuniform": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 14,
+   "wrong": 0,
+   "read": 40,
+   "gate_codes": {
+    "ok": 61,
+    "ring": 3,
+    "nonuniform": 10
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 61,
+    "ring": 5,
+    "nonuniform": 8
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+blur",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 63,
+    "ring": 5,
+    "nonuniform": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 13,
+   "wrong": 0,
+   "read": 41,
+   "gate_codes": {
+    "ok": 65,
+    "ring": 9
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 62,
+    "ring": 12
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 4,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 72,
+    "nonuniform": 1,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 6,
+   "wrong": 0,
+   "read": 48,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 71,
+    "nonuniform": 1,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 6,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 70,
+    "nonuniform": 3,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 12,
+   "wrong": 0,
+   "read": 42,
+   "gate_codes": {
+    "ok": 66,
+    "ring": 7,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 2,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 6,
+   "wrong": 0,
+   "read": 48,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+offset",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 13,
+   "wrong": 0,
+   "read": 41,
+   "gate_codes": {
+    "ok": 65,
+    "ring": 9
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 64,
+    "ring": 10
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 4,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 72,
+    "nonuniform": 1,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 6,
+   "wrong": 0,
+   "read": 48,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 72,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 5,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 70,
+    "nonuniform": 3,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 70,
+    "nonuniform": 1,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 2,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 6,
+   "wrong": 0,
+   "read": 48,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+fixed_pattern",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B00_34700_clean_O0_nominal_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B01_34701_light_shade_O0_nominal_B_away",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B02_34702_bright_O0_nominal_B_mid",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 13,
+   "wrong": 0,
+   "read": 41,
+   "gate_codes": {
+    "ok": 65,
+    "ring": 9
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B03_34703_pose_jitter_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B04_34704_clean_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B05_34705_light_shade_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B06_34706_bright_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 64,
+    "ring": 10
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B07_34707_pose_jitter_O1_Ry90_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 4,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B08_34708_clean_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B09_34709_light_shade_O2_Ry180_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B10_34710_bright_O2_Ry180_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 4
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B11_34711_pose_jitter_O2_Ry180_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 72,
+    "nonuniform": 1,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B12_34712_clean_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 7,
+   "wrong": 0,
+   "read": 47,
+   "gate_codes": {
+    "ok": 70,
+    "ring": 3,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B13_34713_light_shade_O3_Rx90_B_away",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 72,
+    "ring": 2
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B14_34714_bright_O3_Rx90_B_mid",
+   "outcome": "unknown",
+   "reason": "ambiguous",
+   "n_unknown": 9,
+   "wrong": 0,
+   "read": 45,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 5,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B15_34715_pose_jitter_O3_Rx90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 71,
+    "nonuniform": 2,
+    "ring": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B16_34716_clean_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B17_34717_light_shade_O0_nominal_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 3
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B18_34718_bright_O0_nominal_B_grasp_open",
+   "outcome": "unknown",
+   "reason": "too_many_unknown",
+   "n_unknown": 11,
+   "wrong": 0,
+   "read": 43,
+   "gate_codes": {
+    "ok": 67,
+    "ring": 7
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B19_34719_pose_jitter_O0_nominal_B_away",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 10,
+   "wrong": 0,
+   "read": 44,
+   "gate_codes": {
+    "ok": 71,
+    "ring": 2,
+    "nonuniform": 1
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B20_34720_clean_O1_Ry90_B_mid",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 6,
+   "wrong": 0,
+   "read": 48,
+   "gate_codes": {
+    "ok": 69,
+    "ring": 5
+   },
+   "camera_faults": {}
+  },
+  {
+   "variant": "temporal+qe_wb",
+   "tag": "B21_34721_light_shade_O1_Ry90_B_grasp_open",
+   "outcome": "identified",
+   "reason": "completed_by_legality",
+   "n_unknown": 8,
+   "wrong": 0,
+   "read": 46,
+   "gate_codes": {
+    "ok": 68,
+    "ring": 6
+   },
+   "camera_faults": {}
+  }
+ ],
+ "summary": {
+  "nominal": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1031,
+    "ring": 161,
+    "nonuniform": 436
+   },
+   "reused_from": "results_noise_rca.json:nominal"
+  },
+  "temporal_only": {
+   "outcomes": {
+    "identified": 15,
+    "unknown": 7
+   },
+   "gate_codes": {
+    "ok": 1520,
+    "ring": 98,
+    "nonuniform": 10
+   },
+   "reused_from": "results_noise_rca.json:temporal_only"
+  },
+  "nominal-bayer": {
+   "outcomes": {
+    "identified": 7,
+    "unknown": 15
+   },
+   "gate_codes": {
+    "ok": 1393,
+    "nonuniform": 119,
+    "ring": 116
+   },
+   "reused_from": "results_noise_rca.json:no_bayer"
+  },
+  "nominal-blur": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1087,
+    "ring": 141,
+    "nonuniform": 400
+   },
+   "reused_from": "results_noise_rca.json:no_blur"
+  },
+  "nominal-offset": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1038,
+    "ring": 148,
+    "nonuniform": 442
+   },
+   "reused_from": "results_noise_rca.json:no_offset"
+  },
+  "nominal-fixed_pattern": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1033,
+    "ring": 170,
+    "nonuniform": 425
+   },
+   "camera_faults": {
+    "poor_alignment": 2,
+    "alignment_alias": 6
+   },
+   "wrong_facelets": 0,
+   "read_facelets": 712,
+   "mean_unknown_facelets": 21.64
+  },
+  "nominal-qe_wb": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1037,
+    "ring": 165,
+    "nonuniform": 426
+   },
+   "camera_faults": {
+    "alignment_alias": 4,
+    "poor_alignment": 2
+   },
+   "wrong_facelets": 0,
+   "read_facelets": 730,
+   "mean_unknown_facelets": 20.82
+  },
+  "nominal-temporal": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1049,
+    "ring": 169,
+    "nonuniform": 410
+   },
+   "reused_from": "results_noise_rca.json:optics_only"
+  },
+  "temporal+bayer": {
+   "outcomes": {
+    "unknown": 22
+   },
+   "gate_codes": {
+    "ok": 1100,
+    "ring": 125,
+    "nonuniform": 403
+   },
+   "camera_faults": {
+    "alignment_alias": 5,
+    "poor_alignment": 1
+   },
+   "wrong_facelets": 0,
+   "read_facelets": 766,
+   "mean_unknown_facelets": 19.18
+  },
+  "temporal+blur": {
+   "outcomes": {
+    "unknown": 15,
+    "identified": 7
+   },
+   "gate_codes": {
+    "ok": 1386,
+    "nonuniform": 130,
+    "ring": 112
+   },
+   "camera_faults": {},
+   "wrong_facelets": 0,
+   "read_facelets": 941,
+   "mean_unknown_facelets": 11.23
+  },
+  "temporal+offset": {
+   "outcomes": {
+    "identified": 13,
+    "unknown": 9
+   },
+   "gate_codes": {
+    "ok": 1514,
+    "ring": 105,
+    "nonuniform": 9
+   },
+   "camera_faults": {},
+   "wrong_facelets": 0,
+   "read_facelets": 992,
+   "mean_unknown_facelets": 8.91
+  },
+  "temporal+fixed_pattern": {
+   "outcomes": {
+    "identified": 15,
+    "unknown": 7
+   },
+   "gate_codes": {
+    "ok": 1520,
+    "ring": 100,
+    "nonuniform": 8
+   },
+   "camera_faults": {},
+   "wrong_facelets": 0,
+   "read_facelets": 995,
+   "mean_unknown_facelets": 8.77
+  },
+  "temporal+qe_wb": {
+   "outcomes": {
+    "identified": 15,
+    "unknown": 7
+   },
+   "gate_codes": {
+    "ok": 1523,
+    "ring": 98,
+    "nonuniform": 7
+   },
+   "camera_faults": {},
+   "wrong_facelets": 0,
+   "read_facelets": 996,
+   "mean_unknown_facelets": 8.73
+  }
+ },
+ "wall_s": 1847.8,
+ "rss_mb_max": 988.37890625
+}

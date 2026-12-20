@@ -1,0 +1,15 @@
+
+nominal                  (reused RCA nominal) {'unknown': 22} gates {'ok': 1031, 'ring': 161, 'nonuniform': 436}
+temporal_only            (reused RCA temporal_only) {'identified': 15, 'unknown': 7} gates {'ok': 1520, 'ring': 98, 'nonuniform': 10}
+nominal-bayer            (reused RCA no_bayer) {'identified': 7, 'unknown': 15} gates {'ok': 1393, 'nonuniform': 119, 'ring': 116}
+nominal-blur             (reused RCA no_blur) {'unknown': 22} gates {'ok': 1087, 'ring': 141, 'nonuniform': 400}
+nominal-offset           (reused RCA no_offset) {'unknown': 22} gates {'ok': 1038, 'ring': 148, 'nonuniform': 442}
+nominal-fixed_pattern    {'unknown': 22} gates {'ok': 1033, 'ring': 170, 'nonuniform': 425} faults {'poor_alignment': 2, 'alignment_alias': 6} wrong 0/712 rss 985 MB
+nominal-qe_wb            {'unknown': 22} gates {'ok': 1037, 'ring': 165, 'nonuniform': 426} faults {'alignment_alias': 4, 'poor_alignment': 2} wrong 0/730 rss 986 MB
+nominal-temporal         (reused RCA optics_only) {'unknown': 22} gates {'ok': 1049, 'ring': 169, 'nonuniform': 410}
+temporal+bayer           {'unknown': 22} gates {'ok': 1100, 'ring': 125, 'nonuniform': 403} faults {'alignment_alias': 5, 'poor_alignment': 1} wrong 0/766 rss 986 MB
+temporal+blur            {'unknown': 15, 'identified': 7} gates {'ok': 1386, 'nonuniform': 130, 'ring': 112} faults {} wrong 0/941 rss 986 MB
+temporal+offset          {'identified': 13, 'unknown': 9} gates {'ok': 1514, 'ring': 105, 'nonuniform': 9} faults {} wrong 0/992 rss 988 MB
+temporal+fixed_pattern   {'identified': 15, 'unknown': 7} gates {'ok': 1520, 'ring': 100, 'nonuniform': 8} faults {} wrong 0/995 rss 988 MB
+temporal+qe_wb           {'identified': 15, 'unknown': 7} gates {'ok': 1523, 'ring': 98, 'nonuniform': 7} faults {} wrong 0/996 rss 988 MB
+wrote results_noise_dev_factors_step12.json 1847.8 s

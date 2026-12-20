@@ -61,7 +61,8 @@ D6 Final check: ``evaluate_noise.py`` rule N0-N6 re-run UNCHANGED (same material
 
 Run (WSL, worktree root): OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D47_g5_perception/noise_dev.py
   factors [step12|step13]   # D2 factor variants on the tuning set
-  levels  [step12|step13]   # tuning set at none / low / nominal / pessimistic / stress, seed 0
+  levels  [step12|step13|candidate]   # tuning set at none / low / nominal / pessimistic / stress, seed 0
+  level   <pipeline> <lv[,lv]>        # the same for the listed levels only
 """
 from __future__ import annotations
 
@@ -95,11 +96,48 @@ RCA_SAME = {"nominal": "nominal", "temporal_only": "temporal_only", "nominal-bay
 GEOM = ("backfacing", "behind", "outside", "robot")
 
 
+# Protocol D5: every estimator configuration tried on the tuning set (overrides of the step-12 config), in order.
+EMVA_NOMINAL = dict(noise_k_dn_per_e=255.0 / NOM.full_scale_e, noise_read_e=NOM.read_noise_e,
+                    noise_wb=tuple(round(1.0 / q, 4) for q in NOM.qe_rel))
+CANDIDATES = {
+    # Tuning-set results (22 battery states, seed 0): identified none / nominal / pessimistic; nominal sticker gate codes
+    # ok / nonuniform / ring; nominal camera faults (88 camera images). Step 12: 16 / 0 / 0; 1,031 / 436 / 161.
+    # c1: first cfa_read (sticker: deepest photosite; ring: farthest from every sticker inside the cubie face, inside-
+    #     sticker photosites allowed): 9 / 2 / -; 1,313 / 105 / 210; alias 1, poor 2. Replaced (cannot be re-run with
+    #     the current code: the ring rule changed).
+    "c1_cfa": dict(cfa="RGGB"),
+    # c2: nearest photosite >= 0.75 px inside / outside: 15 / 2 / -; 1,308 / 126 / 194; alias 1, poor 2.
+    "c2_cfa_near": dict(cfa="RGGB", cfa_margin_px=0.75, cfa_rule="margin"),
+    # c3: rule "own", margin 1.5: 15 / 1 / 0; 1,308 / 133 / 187; alias 2, poor 2.
+    "c3_cfa_own": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own"),
+    # c4: c3 + noise-scaled uniformity (nsig 2, nominal EMVA constants): 15 / 4 / 0; 1,344 / 91 / 193; alias 2, poor 2.
+    "c4_cfa_own_noise": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", noise_nsig=2.0, **EMVA_NOMINAL),
+    # c5: c3 + clean sticker subset (>= 1 px, >= 3 points): 15 / 5 / 0; 1,350 / 88 / 190; alias 2, poor 2.
+    "c5_cfa_own_clean": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_clean_px=1.0, cfa_min_clean=3),
+    # c6: c5 + ring rule on the cubie edge too: 15 / 9 / -; 1,330 / 89 / 209; poor 2 (none: ring 100, no fault).
+    "c6_ring_both_clean": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_ring_both=True, cfa_clean_px=1.0,
+                               cfa_min_clean=3),
+    # c7: c6 + noise-scaled uniformity + clean ring subset: 16 / 8 / 0; 1,367 / 73 / 188; alias 4, poor 2 (none: one
+    #     alias fault); pessimistic 1,135 / 176 / 317, poor 17, alias 12.
+    "c7_c6_noise_ringclean": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_ring_both=True,
+                                  cfa_clean_px=1.0, cfa_min_clean=3, cfa_ring_clean_px=1.0, noise_nsig=2.0,
+                                  **EMVA_NOMINAL),
+    # c8: c7 with the edge alias test on the un-loosened gates: 16 / 9 / -; 1,367 / 72 / 189; poor 2, no alias fault
+    #     (none: no fault); 0 wrong facelets in 1,915 read. Tuning stopped here (protocol D5: tuning-set T3 / T5 met);
+    #     c8 = STEP13 (evaluate_noise.py).
+    "c8_c7_strict_alias": dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_ring_both=True,
+                               cfa_clean_px=1.0, cfa_min_clean=3, cfa_ring_clean_px=1.0, noise_nsig=2.0,
+                               align_alias_strict_gates=True, **EMVA_NOMINAL),
+}
+
+
 def pipeline_cfg(name: str):
     if name == "step12":
         return EN.CFG12
     if name == "step13":
         return EN.CFG13
+    if name in CANDIDATES:
+        return replace(EN.CFG12, **CANDIDATES[name])
     raise SystemExit(f"unknown pipeline {name}")
 
 
@@ -116,9 +154,14 @@ def run_variant(cases, design, model, m2, cfg_est, name: str, sensor, level_key:
         codes = E9.gate_codes({**c, "imgs": imgs, "e": es, "model": m2}, cfg_est)
         gc = Counter(x for n in EN.FIX4 for x in codes[n][0] if x not in GEOM)
         w, r = EN.wrong_read(e, c["truth"])
+        al = {pc["camera"][:13]: {k: (pc.get("alignment") or {}).get(k) for k in ("fault", "score_best", "n_stickers")}
+              | {"alias_m": ((pc.get("alignment") or {}).get("alias") or {}).get("m"),
+                 "alias_cands": ((pc.get("alignment") or {}).get("alias") or {}).get("candidates")}
+              for pc in e.per_camera if pc.get("alignment")}
         rows.append({"variant": name, "tag": c["tag"], "outcome": EN.outcome(e.label, e.state, c["truth"]),
                      "reason": e.reason_code, "n_unknown": int(sum(f == EN.UNKNOWN for f in e.facelets)),
-                     "wrong": w, "read": r, "gate_codes": dict(gc), "camera_faults": e.camera_faults})
+                     "wrong": w, "read": r, "gate_codes": dict(gc), "camera_faults": e.camera_faults,
+                     "alignment": al})
     oc = Counter(r["outcome"] for r in rows)
     gc = sum((Counter(r["gate_codes"]) for r in rows), Counter())
     faults = Counter(f for r in rows for f in r["camera_faults"].values())
@@ -152,8 +195,8 @@ def main() -> None:
             rows, summ = run_variant(cases, design, model, m2, cfg_est, name, sensor)
             res["rows"] += rows
             res["summary"][name] = summ
-    elif mode == "levels":
-        for lv in ("none", "low", "nominal", "pessimistic", "stress"):
+    elif mode in ("levels", "level"):
+        for lv in (("none", "low", "nominal", "pessimistic", "stress") if mode == "levels" else sys.argv[3].split(",")):
             sensor = None if lv == "none" else SN.LEVELS[lv]
             rows, summ = run_variant(cases, design, model, m2, cfg_est, lv, sensor, level_key=lv)
             res["rows"] += rows
@@ -162,7 +205,8 @@ def main() -> None:
         raise SystemExit("mode: factors | levels")
     res["wall_s"] = round(time.perf_counter() - t0, 1)
     res["rss_mb_max"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-    out = HERE / f"results_noise_dev_{mode}_{pipe}.json"
+    out = HERE / (f"results_noise_dev_{mode}_{pipe}.json" if mode != "level" else
+                  f"results_noise_dev_level_{sys.argv[3].replace(',', '_')}_{pipe}.json")
     out.write_text(json.dumps(res, indent=1, default=str))
     print("wrote", out.name, res["wall_s"], "s", flush=True)
 

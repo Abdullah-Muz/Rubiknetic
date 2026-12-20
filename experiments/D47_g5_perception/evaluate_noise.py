@@ -82,8 +82,15 @@ CFG12 = replace(E9.STEP9, **AM.ALIAS10)
 # ---- D47 step 13 (DEVELOPMENT; protocol D0-D6 in noise_dev.py): the rule N0-N6 above is re-run UNCHANGED with only
 # the estimator config replaced, selected by D47_PIPELINE=step13; the step-13 result files carry the suffix "13" so the
 # step-12 files are not overwritten. STEP13 holds the step-13 estimator settings (filled in after tuning on the
-# tuning set of protocol D1; empty = the step-12 config).
-STEP13: dict = {}
+# tuning set of protocol D1; empty = the step-12 config). Set 2026-12-19 to tuning candidate c8 (noise_dev.CANDIDATES),
+# before the final check D6 was run: colour-filter-aware reading (RGGB), rule "own" with 1.5 px, ring rule on the
+# cubie edge too, clean sticker / ring subsets (1 px, >= 3 points), noise-scaled uniformity thresholds (2 x the EMVA
+# prediction with the nominal data-sheet constants, 0 dB), edge alias test on the un-loosened gates.
+STEP13: dict = dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_ring_both=True, cfa_clean_px=1.0,
+                    cfa_min_clean=3, cfa_ring_clean_px=1.0, noise_nsig=2.0, align_alias_strict_gates=True,
+                    noise_k_dn_per_e=255.0 / SN.LEVELS["nominal"].full_scale_e,
+                    noise_read_e=SN.LEVELS["nominal"].read_noise_e,
+                    noise_wb=tuple(round(1.0 / q, 4) for q in SN.LEVELS["nominal"].qe_rel))
 CFG13 = replace(CFG12, **STEP13)
 PIPELINE = __import__("os").environ.get("D47_PIPELINE", "step12")
 if PIPELINE not in ("step12", "step13"):
@@ -99,6 +106,11 @@ RUNS = [("none", 0)] + [(lv, k) for lv in LEVELS for k in SEEDS]
 SMOKE = bool(int(__import__("os").environ.get("D47_NOISE_SMOKE", "0")))   # plumbing only: noiseless run, 1 case/set
 if SMOKE:
     RUNS = RUNS[:1]
+# step 13 (memory): D47_NOISE_SHARD="none,low" runs only those levels in this process (each run = one level and seed
+# is self-contained, including N1 / N2, so the union of the shards is the same evaluation); merge reads every shard.
+SHARD = __import__("os").environ.get("D47_NOISE_SHARD", "")
+if SHARD:
+    RUNS = [r for r in RUNS if r[0] in SHARD.split(",")]
 SET_ID = {"tuned_step2": 1, "step5_A": 2, "step5_B": 3, "step5_C": 4, "fresh_F": 5, "fresh_G_bump": 6, "step7_F": 7,
           "step7_M": 8, "step8": 9, "step9": 10, "step10": 11, "real_pose": 12}
 FIXED_SETS = ("tuned_step2", "step5_A", "fresh_F", "step7_F", "step5_C", "fresh_G_bump", "step5_B", "step7_M")
@@ -444,8 +456,18 @@ def merge(res_all):
 def main() -> None:
     part = sys.argv[1]
     if part == "merge":
-        res_all = {p: json.loads((HERE / f"results_noise{SUFFIX}_{p}.json").read_text()) for p in ("A", "R", "X")
-                   if (HERE / f"results_noise{SUFFIX}_{p}.json").exists()}
+        res_all = {}
+        for p in ("A", "R", "X"):
+            files = sorted(HERE.glob(f"results_noise{SUFFIX}_{p}.json")) + sorted(HERE.glob(f"results_noise{SUFFIX}_{p}_*.json"))
+            for f in files:                                           # shards (step 13): concatenate rows
+                d = json.loads(f.read_text())
+                if p not in res_all:
+                    res_all[p] = {"rows": [], "layer_rows": [], "wall_s": 0.0, "rss_mb_max": 0.0, "files": []}
+                res_all[p]["rows"] += d.get("rows", [])
+                res_all[p]["layer_rows"] += d.get("layer_rows", [])
+                res_all[p]["wall_s"] += d.get("wall_s", 0.0)
+                res_all[p]["rss_mb_max"] = max(res_all[p]["rss_mb_max"], d.get("rss_mb_max", 0.0))
+                res_all[p]["files"].append(f.name)
         out = merge(res_all)
         out["pipeline"] = PIPELINE
         (HERE / f"results_noise{SUFFIX}.json").write_text(json.dumps(out, indent=1, default=str))
@@ -465,7 +487,8 @@ def main() -> None:
     if SMOKE:
         print(json.dumps(res, default=str)[:3000])
         return
-    (HERE / f"results_noise{SUFFIX}_{part}.json").write_text(json.dumps(res, indent=1, default=str))
+    shard = ("_" + SHARD.replace(",", "-")) if SHARD else ""
+    (HERE / f"results_noise{SUFFIX}_{part}{shard}.json").write_text(json.dumps(res, indent=1, default=str))
     print("done", part, res["wall_s"], "s", flush=True)
 
 
