@@ -1,0 +1,308 @@
+"""D53 T-1: the real adapter ``rubiknetic.g6.seq_tour_adapter.SeqTourG6Executor`` and the real start path
+``real_start`` driven by a FAKE ``seq_tour`` module (replays committed D10 records; no MuJoCo, no simulation). The
+frozen ``experiments/D28_g4_planner/seq_tour.py`` is only parsed as text, never imported. No pilot_r2 file is read."""
+from __future__ import annotations
+
+import argparse
+import json
+import pickle
+import shutil
+import sys
+import types
+
+import pytest
+
+import d53_common as C
+import d53_testutil as U
+import g6_exec as X
+import g6_fake_executor as F
+import real_start as RS
+from rubiknetic.g6 import g4_freeze as G4F
+from rubiknetic.g6 import seq_tour_adapter as STA
+
+R4 = X.R4
+DEV = {t: int(t[1:]) for t in F.D10_TIDS}
+OUT_OF_GUARD = {t: int(t[1:]) + 400000 for t in F.D10_TIDS}
+ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake", "threads": {}}
+CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64}
+HOST = {"wall_s", "loadavg_start", "free_mem_gb_start", "peak_rss_mb", "array_files", "mem_wait", "start_head",
+        "runner", "manifest_commit"}
+SEQ_TOUR_FROZEN = C.REPO / STA.FROZEN_DIR_REL / "seq_tour.py"
+
+
+@pytest.fixture(autouse=True)
+def _clean_seq_tour():
+    """Each test imports the fake afresh; the frozen seq_tour is never imported."""
+    sys.modules.pop("seq_tour", None)
+    yield
+    m = sys.modules.pop("seq_tour", None)
+    assert m is None or "fake_seq_tour" in str(getattr(m, "__file__", ""))
+    while str(U.FAKE_SEQ_TOUR_DIR) in sys.path:
+        sys.path.remove(str(U.FAKE_SEQ_TOUR_DIR))
+
+
+@pytest.fixture
+def fake_cfg(tmp_path, monkeypatch):
+    p = tmp_path / "fake_seq_tour.json"
+
+    def set_(outcome=None):
+        p.write_text(json.dumps({"outcome": outcome or {}, "calls": str(tmp_path / "calls.jsonl"),
+                                 "state_dir": str(tmp_path)}))
+        monkeypatch.setenv("D53_FAKE_SEQ_TOUR", str(p))
+        return tmp_path / "calls.jsonl"
+    return set_
+
+
+def ex():
+    return STA.SeqTourG6Executor(U.FAKE_SEQ_TOUR_DIR)
+
+
+def _run(out, d, doc, executor, **kw):
+    doc2, info = X.load_g6_trials(doc, base=d)
+    kw.setdefault("in_process", True)
+    kw.setdefault("check_git", False)
+    kw.setdefault("mem_available", lambda: 10.0)
+    kw.setdefault("find_workers", lambda o: [])
+    kw.setdefault("load_retry_sleep_s", 0.0)
+    return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=executor, code=CODE,
+                     log=lambda s: None, **kw)
+
+
+def _records(out):
+    return {p.name: json.loads(p.read_text()) for p in sorted(out.rglob("*.json")) if p.name != R4.MANIFEST}
+
+
+# ------------------------------------------------------------------------------------------------ static copies
+def test_copies_match_the_frozen_sources():
+    st = U.module_constants(SEQ_TOUR_FROZEN)
+    assert st["RUNNER_ENV"] == STA.RUNNER_ENV_COPY == X.SEED_GUARD_ENV
+    assert tuple(map(tuple, st["SEEDS_OK"])) == STA.SEEDS_OK_COPY == X.SEEDS_OK_COPY
+    assert STA.ARRAY_NAMES == tuple(R4.ARRAY_NAMES)
+    params = U.function_params(SEQ_TOUR_FROZEN, "scored_tour")
+    assert all(k in params for k in STA.SCORED_TOUR_KEYWORDS), params
+    fake = U.module_constants(U.FAKE_SEQ_TOUR_DIR / "seq_tour.py")
+    assert fake["RUNNER_ENV"] == st["RUNNER_ENV"] and fake["SEEDS_OK"] == st["SEEDS_OK"]
+    assert fake["RETRY_MAX_TOUR"] == st["RETRY_MAX_TOUR"] == X.RETRY_MAX_TOUR_IN_FORCE
+
+
+def test_interface_check_of_the_fake_and_of_broken_modules():
+    e = ex()
+    assert STA.interface_problems(e._mod()) == []
+    assert STA.interface_problems(types.SimpleNamespace()) and "lacks" in STA.interface_problems(types.SimpleNamespace())[0]
+    good = sys.modules["seq_tour"]
+    bad = types.SimpleNamespace(**{n: getattr(good, n) for n in STA.INTERFACE})
+    bad.RUNNER_ENV = "OTHER"
+    assert any("RUNNER_ENV" in p for p in STA.interface_problems(bad))
+    bad = types.SimpleNamespace(**{n: getattr(good, n) for n in STA.INTERFACE})
+    bad.scored_tour = lambda seed, hold, plan_path: None
+    assert any("no parameter" in p for p in STA.interface_problems(bad))
+    bad = types.SimpleNamespace(**{n: getattr(good, n) for n in STA.INTERFACE})
+    bad.SEEDS_OK = ((1, 2),)
+    assert any("SEEDS_OK" in p for p in STA.interface_problems(bad))
+
+
+def test_a_seq_tour_from_another_folder_is_a_load_error(tmp_path):
+    other = types.ModuleType("seq_tour")
+    other.__file__ = str(tmp_path / "seq_tour.py")
+    sys.modules["seq_tour"] = other
+    with pytest.raises(STA.InterfaceError, match="loaded from"):
+        ex()._mod()
+    sys.modules.pop("seq_tour")
+    assert ex().simulation_started() is False
+
+
+def test_picklable_and_artifact_paths():
+    e = pickle.loads(pickle.dumps(ex()))
+    assert e.seq_tour_dir == str(U.FAKE_SEQ_TOUR_DIR.resolve())
+    assert e.artifact_paths()[0].endswith("FAKE_MAGNET_TABLE.txt") and e.retry_max_tour() == 3
+    assert RS.real_executor().seq_tour_dir.endswith("D28_g4_planner")          # constructed, never loaded
+
+
+# ----------------------------------------------------------------------------------------- through g6_exec.execute
+def test_dev_seed_run_equals_the_fake_executor_run(tmp_path, fake_cfg):
+    calls = fake_cfg()
+    d = tmp_path / "fx"
+    doc, src = F.d10_fixture_trials(d, DEV, 500000)
+    assert _run(tmp_path / "real", d, doc, ex()) == 6
+    assert _run(tmp_path / "fake", d, doc, F.FakeExecutor(src), attempt_registry=tmp_path / "reg2.jsonl") == 6
+    a, b = _records(tmp_path / "real"), _records(tmp_path / "fake")
+    assert set(a) == set(b) and len(a) == 6
+    for k in a:
+        assert {f: v for f, v in a[k].items() if f not in HOST} == {f: v for f, v in b[k].items() if f not in HOST}, k
+    c = [json.loads(x) for x in calls.read_text().splitlines()]
+    assert len(c) == 6 and all(x["scored_seeds"] is None and x["fault"] is None and x["fault_op"] is None for x in c)
+    v = X.run_verdict(tmp_path / "real", trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
+    assert v["aggregate"]["k_success"] == 2 and v["integrity_status"] is None
+
+
+def test_runner_seeds_path_passes_the_manifest_seeds_and_the_marker(tmp_path, fake_cfg):
+    calls = fake_cfg()
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, OUT_OF_GUARD, 100000, seed_guard="runner_seeds")
+    assert _run(tmp_path / "out", d, doc, ex()) == 6
+    c = [json.loads(x) for x in calls.read_text().splitlines()]
+    assert all(x["scored_seeds"] == sorted(OUT_OF_GUARD.values()) and x["marker"] for x in c)
+    assert X.os.environ.get(X.SEED_GUARD_ENV) is None                            # restored after execute
+
+
+@pytest.mark.parametrize("outcome,needle", [("harness_error", "controller exception"), ("unbound", "not bound"),
+                                            ("bad_arrays", "outside"), ("not_tuple", "not (record, arrays)")])
+def test_failures_after_the_first_step_become_harness_records(tmp_path, fake_cfg, outcome, needle):
+    fake_cfg({str(DEV["s28145"]): outcome})
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    assert _run(tmp_path / "out", d, doc, ex()) == 6
+    rec = next(r for r in _records(tmp_path / "out").values() if r.get("trial_id") == f"g6f_{DEV['s28145']}")
+    assert rec.get("harness_exception") and needle in json.dumps(rec["harness_exception"]), rec.get("harness_exception")
+
+
+def test_load_error_interrupts_without_a_record(tmp_path, fake_cfg):
+    fake_cfg({str(DEV["s28145"]): "load_error"})
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    with pytest.raises(X.Interrupted, match="model load failed"):
+        _run(tmp_path / "out", d, doc, ex())
+    assert not [r for r in _records(tmp_path / "out").values() if r.get("trial_id") == f"g6f_{DEV['s28145']}"]
+
+
+# ---------------------------------------------------------------------------------------------- real_start (T-1/T-2)
+@pytest.fixture
+def started(tmp_path, fake_cfg):
+    if shutil.which("git") is None:
+        pytest.skip("git not on PATH")
+    fake_cfg()
+    r = U.freeze_repo(tmp_path / "repo", "| P-950 | **G6 preparation run approved (test row)** |\n")
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    texts = [("log", (r["root"] / "docs" / "DECISION_LOG.md").read_text())]
+    prep = dict(repo=r["root"], enabled=True, pin_path=pin, git=r["git"], texts=texts, executor=ex(),
+                env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: dict(plan_hashes),
+                disk_free_gb=lambda: 100.0, location=False)
+    ekw = dict(in_process=True, check_git=False, code=CODE, mem_available=lambda: 10.0, find_workers=lambda o: [],
+               load_retry_sleep_s=0.0)
+    return {"r": r, "pin": pin, "d": d, "doc": doc, "prep": prep, "ekw": ekw}
+
+
+def _args(out, approval="P-950", **kw):
+    return argparse.Namespace(out=out, approval=approval, workers=None, stop_after=kw.get("stop_after"),
+                              stop_point=kw.get("stop_point"))
+
+
+def test_real_start_runs_and_records_pin_and_approval(tmp_path, started):
+    s = started
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    out = tmp_path / "run"
+    rc = RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"], **s["prep"])
+    assert rc == X.EXIT_OK
+    man = json.loads((out / R4.MANIFEST).read_text())
+    assert man["environment"]["g4_freeze"]["commit"] == s["r"]["freeze"]
+    assert man["environment"]["g6_approval"]["id"] == "P-950"
+    assert man["commit"] == U.git(s["r"]["root"], "rev-parse", "HEAD") + "+smoke"
+    assert len(list(out.rglob("*.json"))) == 7                                    # manifest + 6 records
+    # resume with another approval or another pin is refused before anything is written
+    with pytest.raises(X.Refusal, match="differs from the first start"):
+        RS.main_real_start(_args(out, "P-900"), doc, info, log=lambda m: None, execute_kw=s["ekw"],
+                           **{**s["prep"], "texts": [("log", f"| P-900 | G6 G4 freeze {s['r']['freeze'][:10]} |\n")]})
+    other = json.loads(s["pin"].read_text())
+    U.write(s["r"]["root"], "other.txt", "x\n")
+    U.git(s["r"]["root"], "commit", "-qam", "later")
+    newer = G4F.make_pin(s["r"]["git"], "HEAD", "P-901")
+    p2 = tmp_path / "pin2.json"
+    p2.write_text(json.dumps(newer))
+    log2 = s["prep"]["texts"][0][1] + f"| P-901 | G4 freeze {newer['commit'][:10]} |\n"
+    with pytest.raises(X.Refusal, match="G4 freeze pin differs"):
+        RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"],
+                           **{**s["prep"], "pin_path": p2, "texts": [("log", log2)]})
+    assert other["commit"] != newer["commit"]
+
+
+def test_real_start_interrupt_and_resume(tmp_path, started, fake_cfg):
+    """An out-of-memory error in the tour (once) interrupts the start (exit 3, no record); the same command resumes.
+    (--stop-after is not used here: like G4's, it ends the process at the stop point by design.)"""
+    s = started
+    fake_cfg({str(DEV["s28147"]): "memory_error_once"})
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    out = tmp_path / "run"
+    assert RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"],
+                              **s["prep"]) == X.EXIT_INTERRUPTED
+    assert len(_records(out)) == 2
+    assert RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"], **s["prep"]) == 0
+    assert len(R4.read_lines(out / R4.STARTS)) == 2
+
+
+@pytest.mark.parametrize("change,needle", [
+    ({"enabled": False}, "REAL_EXECUTION_ENABLED"),
+    ({"texts": [("log", "| P-950 | G4 only |\n")]}, "does not mention G6"),
+    ({"texts": [("log", "")]}, "is not a row"),
+    ({"pin_path": "MISSING"}, "no G4 freeze pin"),
+])
+def test_real_start_gates(tmp_path, started, change, needle):
+    s = started
+    prep = {**s["prep"], **change}
+    if prep["pin_path"] == "MISSING":
+        prep["pin_path"] = tmp_path / "none.json"
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    with pytest.raises(X.Refusal, match=needle):
+        RS.main_real_start(_args(tmp_path / "run"), doc, info, log=lambda m: None, execute_kw=s["ekw"], **prep)
+    assert not (tmp_path / "run").exists()
+
+
+def test_real_start_refuses_when_frozen_paths_moved(tmp_path, started):
+    s = started
+    U.write(s["r"]["root"], "a/x.py", "X = 9\n")
+    U.git(s["r"]["root"], "commit", "-qam", "frozen change after the freeze")
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    with pytest.raises(X.Refusal, match="changed since the freeze"):
+        RS.main_real_start(_args(tmp_path / "run"), doc, info, log=lambda m: None, execute_kw=s["ekw"], **s["prep"])
+    with pytest.raises(X.Refusal, match="no --approval"):
+        RS.prepare(tmp_path / "run", doc, None, **s["prep"])
+
+
+def test_real_start_artifact_failure_is_a_refusal(tmp_path, started):
+    s = started
+
+    def boom(executor, plan_hashes):
+        raise RuntimeError("no model file")
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    with pytest.raises(X.Refusal, match="artifact SHA-256s cannot be computed"):
+        RS.prepare(tmp_path / "run", doc, "P-950", **{**s["prep"], "arts_fn": boom})
+
+
+def test_rerun_real_start_reruns_the_selected_trial(tmp_path, started):
+    s = started
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    out = tmp_path / "run"
+    assert RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"], **s["prep"]) == 0
+    tf = tmp_path / "trials.json"
+    tf.write_text(json.dumps(s["doc"]))
+    a = argparse.Namespace(out=out, rerun_out=tmp_path / "r10", trials=tf, base=s["d"], approval="P-950")
+    ekw = {k: v for k, v in s["ekw"].items()}
+    ekw["attempt_registry"] = tmp_path / "reg_r10.jsonl"
+    assert RS.rerun_real_start(a, log=lambda m: None, execute_kw=ekw, **s["prep"]) == 0
+    again = _records(tmp_path / "r10")
+    assert len(again) == 1                                                       # one trial per stage (G-24 (ii))
+    (name, rec), = again.items()
+    first = _records(out)[name]
+    drop = HOST | {"start_k"}
+    assert {k: v for k, v in rec.items() if k not in drop} == {k: v for k, v in first.items() if k not in drop}
+
+
+# ------------------------------------------------------------------------------- the CLI once patch 0001 is applied
+PATCHED = "D53RS" in (C.D49 / "g6_exec.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(not PATCHED, reason="patch 0001 not applied in this checkout")
+def test_patched_cli_reaches_real_start_and_refuses_without_a_pin(tmp_path, monkeypatch, capsys):
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, DEV, 500000)
+    tf = d / "trials.json"
+    tf.write_text(json.dumps(doc))
+    monkeypatch.setattr(X, "REAL_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(RS, "PIN_FILE", tmp_path / "no_pin.json")
+    rc = X.main(["smoke", "--trials", str(tf), "--out", str(tmp_path / "run"), "--base", str(d), "--approval",
+                 "P-950"])
+    err = capsys.readouterr().err
+    assert rc == X.EXIT_REFUSED and "refusing a real G6 start" in err and "G4 freeze pin" in err
+    assert not (tmp_path / "run").exists()

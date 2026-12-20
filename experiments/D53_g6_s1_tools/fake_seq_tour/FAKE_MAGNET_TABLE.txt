@@ -1,0 +1,1 @@
+FAKE magnet table (D53 test support for fake_seq_tour; not a physics file)

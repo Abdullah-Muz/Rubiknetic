@@ -1,0 +1,37 @@
+diff --git a/experiments/D49_g6_offline/seed_audit.py b/experiments/D49_g6_offline/seed_audit.py
+index bdf0daa..cacb8cb 100644
+--- a/experiments/D49_g6_offline/seed_audit.py
++++ b/experiments/D49_g6_offline/seed_audit.py
+@@ -149,6 +149,7 @@ REGISTRY: tuple[Entry, ...] = (
+     Entry(34700, 34739, "seed", "used", "G5 development (D47 step 9 battery; state i = random_scramble(25, 34700 + i); 22 states 34700-34721 rendered)", "g5-perception-kickoff a0fad51 (block), a06d3cd (renders); D47 step9_manifest.json, render_step9.py:69"),
+     Entry(33000, 33999, "seed", "approved-unused", "G4 scored block (clean 33000-33019, faults 33500-33509)", "criteria.py SCORED_SEED_RANGE; P-183 D3, P-187 #12"),
+     Entry(38000, 38009, "seed", "used", "S0 offline planning only: synthetic trial seeds of the D49 S0 dry run (never simulated; never a G6 trial seed)", "D49 s0_dryrun/summary.json"),
++    Entry(52000, 52099, "seed", "reserved", "G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row", "G6_DECISIONS_SHEET.md G-7; S1_PILOT_PLAN.md §1; D53 T-5"),
+     Entry(40000, 49999, "seed", "reserved", "G3 evaluation banks V/H/N/neg/OOD and reserve", "G3 prereg §3.3; P-159..P-166"),
+     Entry(50000, 50999, "seed", "used", "G3 development pilots (ep_5xxxx)", "G3 prereg; P-150..P-166"),
+     Entry(100000, 189999, "seed", "reserved", "G3 scored training starts (pre-screened once, P-151)", "PHASE_3_G3_PREREGISTRATION.md §3.3; P-151"),
+@@ -179,6 +180,7 @@ REGISTRY: tuple[Entry, ...] = (
+     Entry(829700, 829779, "draw", "used", "D24 physics stream default_rng(s + 800000)", "D24_b0_stress_map/stress_map.py:57,87"),
+     Entry(880000, 880999, "draw", "used", "D49 unit tests and probes (symbolic only)", "D49 README"),
+     Entry(938000, 938009, "draw", "used", "S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw)", "D49 s0_dryrun/specs"),
++    *(Entry(752000 + 1000 * r, 752099 + 1000 * r, "draw", "reserved", f"r = {r} images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)", "G6_DECISIONS_SHEET.md G-7; D53 T-5") for r in range(6)),
+     Entry(900000, 900399, "draw", "used", "G6 draft smoke probes; facelet-test draws", "G6 draft §10; ROADMAP brief #35"),
+ )
+ 
+diff --git a/experiments/D49_g6_offline/test_d49_seed_audit.py b/experiments/D49_g6_offline/test_d49_seed_audit.py
+index e2faf10..7559b16 100644
+--- a/experiments/D49_g6_offline/test_d49_seed_audit.py
++++ b/experiments/D49_g6_offline/test_d49_seed_audit.py
+@@ -310,8 +310,10 @@ def test_check_without_branch_scan_is_never_clean_when_required(tmp_path):
+ 
+ 
+ @pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+-def test_free_blocks_see_seed_blocks_on_other_branches(tmp_path):
+-    """SEED-1 root cause: `free` read only this checkout; a block used on another branch looked free."""
++def test_free_blocks_see_seed_blocks_on_other_branches(tmp_path, monkeypatch):
++    """SEED-1 root cause: `free` read only this checkout; a block used on another branch looked free. (The G6
++    development rows of D53 T-5 are taken out of the registry here: the test is about branch hits only.)"""
++    monkeypatch.setattr(SA, "REGISTRY", tuple(e for e in SA.REGISTRY if "D53 T-5" not in e.source))
+     r = _two_branch_repo(tmp_path)
+     inv = {"hits": []}
+     assert {"seeds": [52000, 52999], "draws": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)

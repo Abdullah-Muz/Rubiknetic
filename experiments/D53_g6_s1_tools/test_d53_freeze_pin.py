@@ -1,0 +1,139 @@
+"""D53 T-2 (G-33 a): the G4 freeze pin, in throwaway WSL-git repositories (no MuJoCo; no checkout is touched)."""
+from __future__ import annotations
+
+import json
+import shutil
+
+import pytest
+
+import d53_common as C
+import d53_testutil as U
+import g4_freeze_pin as CLI
+from rubiknetic.g6 import g4_freeze as G4F
+
+pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+
+
+@pytest.fixture
+def repo(tmp_path):
+    r = U.freeze_repo(tmp_path / "r")
+    r["pin"] = G4F.make_pin(r["git"], r["freeze"], "P-900")
+    r["log"] = (r["root"] / "docs" / "DECISION_LOG.md").read_text()
+    return r
+
+
+def _probs(r, log=True):
+    return G4F.pin_problems(r["git"], r["pin"], r["log"] if log else None)
+
+
+def test_frozen_paths_parse_matches_the_frozen_runner():
+    import d49_readonly as RO
+    src = (C.REPO / G4F.RUN_REL).read_text(encoding="utf-8")
+    assert G4F.frozen_paths_from_source(src) == list(RO.g4_runner().FROZEN_PATHS)
+    with pytest.raises(ValueError):
+        G4F.frozen_paths_from_source("X = 1\n")
+
+
+def test_pin_records_commit_paths_and_objects(repo):
+    p = repo["pin"]
+    assert p["commit"] == repo["freeze"] and p["decision"] == "P-900"
+    assert p["frozen_paths"] == ["experiments/E9_scored_g4/run.py", "a/x.py", "pkg"]
+    assert set(p["objects"]) == set(p["frozen_paths"]) and p["frozen_paths_sha256"] == G4F.paths_sha256(p["frozen_paths"])
+    assert _probs(repo) == []
+
+
+def test_non_frozen_change_is_accepted(repo):
+    U.write(repo["root"], "other.txt", "changed\n")
+    U.git(repo["root"], "commit", "-qam", "non-frozen change")
+    assert _probs(repo) == []
+
+
+def test_committed_frozen_change_is_refused(repo):
+    U.write(repo["root"], "a/x.py", "X = 2\n")
+    U.git(repo["root"], "commit", "-qam", "frozen change")
+    assert any("changed since the freeze commit" in p and "a/x.py" in p for p in _probs(repo))
+
+
+def test_uncommitted_change_and_stray_file_are_refused(repo):
+    U.write(repo["root"], "pkg/m.py", "M = 2\n")
+    assert any("uncommitted changes" in p for p in _probs(repo))
+    U.git(repo["root"], "checkout", "--", "pkg/m.py")
+    U.write(repo["root"], "pkg/stray.py", "S = 1\n")
+    assert any("stray files" in p and "pkg/stray.py" in p for p in _probs(repo))
+
+
+def test_frozen_path_list_change_at_head_is_refused(repo):
+    U.write(repo["root"], G4F.RUN_REL, U.RUN_SRC.replace('    "pkg",\n', '    "pkg",\n    "other.txt",\n'))
+    U.git(repo["root"], "commit", "-qam", "list grows")
+    probs = _probs(repo)
+    assert any("at HEAD differ from the pinned list" in p for p in probs)
+
+
+def test_rewritten_pin_is_refused(repo):
+    bad = json.loads(json.dumps(repo["pin"]))
+    bad["objects"]["a/x.py"] = "0" * 40
+    assert any("object ids differ" in p for p in G4F.pin_problems(repo["git"], bad, repo["log"]))
+    bad = json.loads(json.dumps(repo["pin"]))
+    bad["frozen_paths"] = bad["frozen_paths"][:2]
+    assert any("frozen_paths_sha256 does not match" in p for p in G4F.pin_problems(repo["git"], bad, repo["log"]))
+    for k, v in (("commit", "abc"), ("decision", "900"), ("schema", "x")):
+        assert G4F.pin_problems(repo["git"], {**repo["pin"], k: v}, repo["log"])
+
+
+def test_commit_not_ancestor_or_missing_is_refused(repo):
+    root = repo["root"]
+    U.git(root, "checkout", "-q", "--orphan", "other")
+    U.git(root, "commit", "-q", "-m", "unrelated history")
+    assert any("not an ancestor of HEAD" in p for p in _probs(repo, log=False))
+    U.git(root, "checkout", "-q", "main")
+    bad = {**repo["pin"], "commit": "1" * 40}
+    assert any("does not exist" in p for p in G4F.pin_problems(repo["git"], bad))
+
+
+def test_decision_row_must_exist_mention_g4_and_quote_the_commit(repo):
+    p = repo["pin"]
+    assert any("is not a row" in x for x in G4F.pin_problems(repo["git"], p, "| P-1 | G4 |\n"))
+    assert any("does not mention G4" in x for x in G4F.pin_problems(repo["git"], p, f"| P-900 | G6 {p['commit']} |"))
+    assert any("does not quote the freeze commit" in x for x in G4F.pin_problems(repo["git"], p, "| P-900 | G4 abc |"))
+    assert G4F.pin_problems(repo["git"], p, f"| P-900 | G4 freeze {p['commit'][:7]} |") == []
+
+
+def test_git_failure_fails_closed(repo, tmp_path):
+    (tmp_path / "empty").mkdir()
+    probs = G4F.pin_problems(G4F.git_runner(tmp_path / "empty"), repo["pin"])
+    assert probs and ("cannot verify" in probs[0] or "does not exist" in probs[0])
+
+
+def test_manifest_entry_and_resume(repo):
+    e = G4F.manifest_entry(repo["pin"])
+    assert set(e) == set(G4F.ENTRY_FIELDS) and G4F.resume_problems(e, repo["pin"]) == []
+    assert G4F.resume_problems({**e, "commit": "x"}, repo["pin"]) and G4F.resume_problems(None, repo["pin"])
+
+
+def test_cli_record_then_check(repo, tmp_path, capsys):
+    root, pin = repo["root"], tmp_path / "pin.json"
+    assert CLI.main(["--repo", str(root), "record", "--commit", repo["freeze"][:10], "--decision", "P-900",
+                     "--out", str(pin)]) == 0
+    assert json.loads(pin.read_text())["commit"] == repo["freeze"]
+    assert CLI.main(["--repo", str(root), "record", "--commit", repo["freeze"], "--decision", "P-900",
+                     "--out", str(pin)]) == 2                                  # never overwritten
+    assert CLI.main(["--repo", str(root), "check", "--pin", str(pin)]) == 0
+    U.write(root, "a/x.py", "X = 3\n")
+    assert CLI.main(["--repo", str(root), "check", "--pin", str(pin)]) == 2
+    assert "uncommitted" in capsys.readouterr().err
+    assert CLI.main(["--repo", str(root), "check", "--pin", str(tmp_path / "none.json")]) == 2
+
+
+def test_cli_record_refuses_a_row_without_the_commit(tmp_path):
+    r = U.freeze_repo(tmp_path / "r2")
+    log = r["root"] / "docs" / "DECISION_LOG.md"
+    log.write_text(log.read_text().replace(r["freeze"][:10], "deadbeef00"))
+    U.git(r["root"], "commit", "-qam", "row without the commit")
+    assert CLI.main(["--repo", str(r["root"]), "record", "--commit", r["freeze"], "--decision", "P-900",
+                     "--out", str(tmp_path / "p.json")]) == 2
+    assert not (tmp_path / "p.json").exists()
+
+
+def test_no_pin_file_exists_in_the_tools_folder():
+    """G4 is not signed off: the real pin is never written by this lane."""
+    assert not CLI.PIN_FILE.exists()
