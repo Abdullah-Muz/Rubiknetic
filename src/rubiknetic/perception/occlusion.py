@@ -131,12 +131,15 @@ def _clip_near(Pc: np.ndarray, near: float) -> np.ndarray:
 DEPTH_TOL = 0.0005   # m: a robot surface must be at least this much nearer than the query point to hide it
 
 
-def _tri_occluded(cam: Camera, V: np.ndarray, F: np.ndarray, uv: np.ndarray, depth: np.ndarray,
+def _tri_occluded_ref(cam: Camera, V: np.ndarray, F: np.ndarray, uv: np.ndarray, depth: np.ndarray,
                   margin: float) -> np.ndarray:
     """Points (N, 2) with depths (N,) hidden by a triangle of the mesh (V, F): the point lies inside the triangle
     grown by ``margin`` pixels and the triangle's depth there (perspective-correct interpolation at the nearest point
     of the triangle) is smaller than the point's depth by DEPTH_TOL. Triangles crossing the near plane are clipped
-    there first and use the near-plane depth (conservative)."""
+    there first and use the near-plane depth (conservative).
+
+    Reference implementation (D47 step 6, verbatim at af2ddc5; dense (N, t, 4, 2) arrays). Not called by the
+    estimator since step 15a; kept for the bit-identity checks (``STEP15A_PROTOCOL.md``)."""
     res = np.zeros(len(uv), bool)
     if len(uv) == 0 or len(F) == 0:
         return res
@@ -186,6 +189,127 @@ def _tri_occluded(cam: Camera, V: np.ndarray, F: np.ndarray, uv: np.ndarray, dep
         l0 = 1.0 - l1 - l2
         zp = 1.0 / (l0 / Zc[None, :, 0] + l1 / Zc[None, :, 1] + l2 / Zc[None, :, 2])
         res |= np.any(inside & (zp < depth[:, None] - DEPTH_TOL), 1)
+    return res
+
+
+PAIR_SLACK_PX = 1.0   # px: bounding-box pre-selection slack beyond the margin (step 15a)
+THIN_PX = 0.01        # px: polygons with area / longest edge below this are evaluated on every point (no pre-selection)
+PAIR_CHUNK = 200_000  # candidate (point, triangle) pairs per evaluation block (bounds the (M, 4, 2) work arrays)
+
+
+def _mesh_polys(cam: Camera, V: np.ndarray, F: np.ndarray, depth: np.ndarray):
+    """Image polygons (t, 4, 2) and vertex depths (t, 4) of the mesh triangles that may hide a point nearer than
+    ``depth.max()`` (projection, near-plane clipping; the prelude of ``_tri_occluded_ref``, unchanged)."""
+    tuv, tz = cam.project(V)
+    zt = tz[F]                                              # (T, 3)
+    zn = zt.min(1)
+    keep = (zt.max(1) > NEAR) & (zn < float(depth.max()))
+    cross = keep & (zn < NEAR)
+    ok = keep & ~cross
+    polys = [np.concatenate([tuv[F[ok]], tuv[F[ok]][:, -1:]], 1)]   # (t, 4, 2), last vertex repeated
+    zv = [np.concatenate([zt[ok], zt[ok][:, -1:]], 1)]
+    if cross.any():
+        rel = V - cam.pos
+        Pc = np.stack([rel @ cam.right, rel @ cam.up, rel @ cam.forward], -1)
+        cl = [_clip_near(Pc[f], NEAR) for f in F[cross]]
+        cl = np.array([c for c in cl if len(c)])
+        if len(cl):
+            u = cam.cx + cam.f * cl[..., 0] / cl[..., 2]
+            v = cam.cy - cam.f * cl[..., 1] / cl[..., 2]
+            polys.append(np.stack([u, v], -1))
+            zv.append(np.full((len(cl), 4), NEAR))
+    return np.concatenate(polys), np.concatenate(zv)
+
+
+def _tri_occluded(cam: Camera, V: np.ndarray, F: np.ndarray, uv: np.ndarray, depth: np.ndarray,
+                  margin: float) -> np.ndarray:
+    """Points (N, 2) with depths (N,) hidden by a triangle of the mesh (V, F): the point lies inside the triangle
+    grown by ``margin`` pixels and the triangle's depth there (perspective-correct interpolation at the nearest point
+    of the triangle) is smaller than the point's depth by DEPTH_TOL. Triangles crossing the near plane are clipped
+    there first and use the near-plane depth (conservative).
+
+    D47 step 15a: same result as ``_tri_occluded_ref`` (bit-identical, ``STEP15A_PROTOCOL.md``), evaluated only on
+    the (point, triangle) pairs inside the triangle's bounding box grown by ``margin + PAIR_SLACK_PX`` (thin polygons:
+    every pair), with the reference's per-triangle quantities and per-pair expressions unchanged; the perspective
+    depth is computed only for the pairs found inside."""
+    res = np.zeros(len(uv), bool)
+    if len(uv) == 0 or len(F) == 0:
+        return res
+    T, Z = _mesh_polys(cam, V, F, depth)
+    lo, hi = uv.min(0) - margin, uv.max(0) + margin
+    sel = (T[..., 0].max(1) >= lo[0]) & (T[..., 0].min(1) <= hi[0]) & (T[..., 1].max(1) >= lo[1]) & (
+        T[..., 1].min(1) <= hi[1]) & (Z.min(1) < float(depth.max()) - DEPTH_TOL)
+    T, Z = T[sel], Z[sel]
+    if len(T) == 0:
+        return res
+    # per-polygon quantities, computed exactly as the reference does on its (t, 4, 2) chunk
+    a = T
+    e = np.roll(T, -1, 1) - T                               # (t, k, 2)
+    n2 = (e ** 2).sum(-1)                                   # (t, k)
+    c = T.mean(1)
+    sc = e[..., 0] * (c[:, None, 1] - a[..., 1]) - e[..., 1] * (c[:, None, 0] - a[..., 0])
+    sgn = np.where(sc >= 0, 1.0, -1.0)
+    area = np.abs(np.sum(a[..., 0] * np.roll(a[..., 1], -1, 1) - np.roll(a[..., 0], -1, 1) * a[..., 1], 1)) / 2
+    x0, y0 = T[:, 0, 0], T[:, 0, 1]
+    e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    den = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    den = np.where(np.abs(den) < 1e-9, 1e-9, den)
+    # candidate pairs: inside the bounding box grown by margin + slack, or a thin polygon (pre-selection skipped)
+    g = max(float(margin), 0.0) + PAIR_SLACK_PX
+    blo, bhi = T.min(1) - g, T.max(1) + g                   # (t, 2)
+    longest = np.sqrt(n2.max(1))
+    thin = (area > 1e-6) & (area < THIN_PX * longest)
+    # points sorted by u: each polygon's u-range is one index range (searchsorted), then the v-range is tested
+    order = np.argsort(uv[:, 0], kind="stable")
+    us, vs = uv[order, 0], uv[order, 1]
+    i0 = np.searchsorted(us, blo[:, 0], "left")             # first point with u >= blo_u (NaN points sort last)
+    i1 = np.searchsorted(us, bhi[:, 0], "right")            # first point with u > bhi_u
+    i0 = np.where(thin, 0, i0)
+    i1 = np.where(thin, len(uv), np.maximum(i1, i0))
+    cnt = i1 - i0
+    csum = np.cumsum(cnt)
+    t0 = 0
+    while t0 < len(T):                                      # polygon blocks of about PAIR_CHUNK u-range pairs
+        t1 = max(t0 + 1, int(np.searchsorted(csum, (csum[t0 - 1] if t0 else 0) + PAIR_CHUNK, "right")))
+        cb = cnt[t0:t1]
+        tot = int(cb.sum())
+        if tot:
+            ti = np.repeat(np.arange(t0, t1), cb)
+            si = i0[ti] + (np.arange(tot) - np.repeat(np.cumsum(cb) - cb, cb))
+            ok = ((vs[si] >= blo[ti, 1]) & (vs[si] <= bhi[ti, 1])) | thin[ti]
+            ok &= ((us[si] >= blo[ti, 0]) & (us[si] <= bhi[ti, 0])) | thin[ti]   # u again (NaN-safe)
+            ni, ti = order[si[ok]], ti[ok]
+        else:
+            ni = ti = np.zeros(0, int)
+        t0 = t1
+        for m0 in range(0, len(ni), PAIR_CHUNK):
+            pn, pt = ni[m0:m0 + PAIR_CHUNK], ti[m0:m0 + PAIR_CHUNK]
+            # _in_polys (reference) on the listed pairs only
+            ea = e[pt]                                      # (M, k, 2)
+            rel = uv[pn][:, None, :] - a[pt]                # (M, k, 2)
+            cr = (ea[..., 0] * rel[..., 1] - ea[..., 1] * rel[..., 0]) * sgn[pt]
+            n2p = n2[pt]
+            inside = np.all((cr >= 0) | (n2p == 0), -1) & (area[pt] > 1e-6)
+            if margin > 0:
+                tpar = np.clip(np.einsum("mkd,mkd->mk", rel, ea) / np.maximum(n2p, 1e-12), 0.0, 1.0)
+                d2 = ((rel - tpar[..., None] * ea) ** 2).sum(-1).min(-1)
+                inside |= d2 <= margin ** 2
+            if not inside.any():
+                continue
+            pn, pt = pn[inside], pt[inside]
+            # perspective-correct depth (reference expressions) for the pairs found inside
+            px, py = uv[pn, 0] - x0[pt], uv[pn, 1] - y0[pt]
+            l1 = np.clip((px * e2[pt, 1] - py * e2[pt, 0]) / den[pt], 0.0, 1.0)
+            l2 = np.clip((e1[pt, 0] * py - e1[pt, 1] * px) / den[pt], 0.0, 1.0)
+            ssum = l1 + l2
+            over = ssum > 1
+            ssum = np.maximum(ssum, 1e-12)
+            l1 = np.where(over, l1 / ssum, l1)
+            l2 = np.where(over, l2 / ssum, l2)
+            l0 = 1.0 - l1 - l2
+            Zp = Z[pt]
+            zp = 1.0 / (l0 / Zp[:, 0] + l1 / Zp[:, 1] + l2 / Zp[:, 2])
+            res[pn[zp < depth[pn] - DEPTH_TOL]] = True
     return res
 
 
