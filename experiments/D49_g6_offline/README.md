@@ -280,7 +280,7 @@ touched. New: `g6_exec.py` (runner), `g6_fake_executor.py` (TEST FAKE + D10-base
 ### 11.2 C6 seed guard and C7 retry budget (`PROPOSAL`; G4 sign-off needed before real use)
 
 - `seed_guard = "dev"`: trial seeds must lie in `seq_tour.SEEDS_OK`; `scored_seeds=None`. Usable without any
-  reinterpretation, but only unused dev seeds (28163-28199, P-196) qualify.
+  reinterpretation; G6 uses none of 28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve; G4 round-3 proposal rev 2 on P-208), refused under every mode by `G4_RESERVED_SEEDS` (2026-12-20).
 - `seed_guard = "runner_seeds"`: the manifest's trial seeds are passed to `seq_tour.scored_tour(scored_seeds=...)`,
   and the runner sets `E9_SCORED_G4_RESULTS=<G6 results folder>` in its own process tree (seq_tour admits scored seeds
   only with that marker). No frozen edit, but it reuses the P-185 G4 scored-seed path for non-G4 seeds. The G4
@@ -395,9 +395,9 @@ touched (the audit tool refuses to enter `logs/` and `pilot_r2/run/`; PR2 counts
   **no use** in the worktree, 32 branches (6,199 blobs) and 31 other checkouts (293,701 file names); hits read by hand
   are G3 SAC `timesteps` values and the proposal text itself. The first run (before hex substrings were excluded)
   had 105 + 99 hits, almost all SHA-256 fragments; `BLOCK_TOKEN` now skips them (tested).
-- **Caveat (C6):** the block lies outside `SEEDS_OK`; the first preparation runs need either a new user approval to
-  use 28163-28199 (P-196 approved them for PR2 only), spent dev seeds 28100-28150 re-used with new plans, or G4
-  sign-off + `runner_seeds`. `g6_pipeline.KNOWN_USED_DRAW_RANGES` is now derived from the registry (it contains the
+- **Caveat (C6):** the block lies outside `SEEDS_OK`; the first preparation runs need either spent dev seeds
+  28100-28150 re-used with new plans, or G4 sign-off + `runner_seeds` (the former option 28163-28199 is withdrawn, 2026-12-20: G6 uses none of 28151-28199, reserved for G4 PR2/PR3 and the G4 reserve; §32).
+  `g6_pipeline.KNOWN_USED_DRAW_RANGES` is now derived from the registry (it contains the
   old 16-row list; tested).
 - **Outline:** §8 now renders the registry (8.1 seeds, 8.2 draws / streams) and 8.3 the free blocks, the proposal,
   the sub-blocks and the caveat; Q-8 and Q-16 updated.
@@ -1276,3 +1276,24 @@ while the G4 round-2 pilot runs): `test_registry_matches_committed_constants` in
 `test_gate_compiled_on_committed_plans` and `test_run_compile_loop_and_summary` in `test_d49_compile.py`. The docs
 test counts them apart from the opt-in slow test. Suite: **495 passed, 4 skipped, 0 xfailed**; the D53 suite is
 recorded in `experiments/D53_g6_s1_tools/README.md` §8.
+
+## 32. Twentieth session, part 2, 2026-12-20 (G4 block 28151-28199 refused under every seed guard; UNSCORED; DRAFT)
+
+`FACT` (source): the G4 round-3 proposal rev 2 (`g4-pr2-rca` `d028661`, §(c), P-NEW-S), on P-208 (`main`,
+2026-12-20), keeps the whole block 28151-28199 for G4: PR2 28151-28162, round 3 28163-28172, an unassigned G4
+reserve 28173-28199. G6 uses none of 28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve).
+
+- Code: `g6_exec.G4_RESERVED_SEEDS = (28151, 28199)`. `g6_config_problems` (called by `load_g6_trials` and again
+  by `execute`) refuses any trial seed in it under `"dev"`, `"runner_seeds"` or any other `seed_guard` value. Before
+  this, `"dev"` accepted 28163-28199 because `seq_tour.SEEDS_OK` contains 28100-28199. The D53 real adapter
+  (`seq_tour_adapter.SeqTourG6Executor.run_tour`) raises before `scored_tour` for such a seed (a load error, never a
+  record). The new code sits after every cited line of `g6_exec.py`, so no citation moved.
+- Registry (`seed_audit.REGISTRY`): 28163-28172 approved-unused (round 3) and 28173-28199 reserved (G4 reserve),
+  draws 528163-528172 / 528173-528199 likewise. The dated `results/seed_audit_inventory_2026-12-19.md` is unchanged;
+  `results/seed_audit_inventory_2026-12-19_SUPERSEDING_NOTE_2026-12-20.md` records what changed.
+- Documents: option (i) (28163-28199 for the first preparation runs) is withdrawn in the brief §2 G-7 / §3.2, the
+  sheet, the outline §8 / Q-16, draft v1 §3.4 and §11.2 / §15.1 here. Draft v0 is frozen (hash test) and keeps its text.
+- Tests: `test_g4_reserved_seeds_refused_under_every_guard_mode` and `test_g4_reserved_seeds_refused_end_to_end`
+  (`test_d49_exec.py`), `test_g4_block_rows_follow_round3_proposal_rev2` (`test_d49_seed_audit.py`), and in D53
+  `test_adapter_refuses_g4_reserved_seeds_before_seq_tour`. The option-B patches and D53 patch 0004 still pass
+  `git apply --check`.

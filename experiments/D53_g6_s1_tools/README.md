@@ -268,3 +268,8 @@ Suites in the worktree (WSL, `OMP_NUM_THREADS=1`, one process at a time, no MuJo
 - D49 (whole directory): **495 passed, 4 skipped, 0 xfailed** (D49 `STATUS.md`): the skips are the opt-in slow test
   and three tests that read `experiments/E9_scored_g4/pilot_r2/` files, now skipped by a marker with that reason
   unless `RUBIKNETIC_READ_PILOT_R2=1` (D49 README §31). No `pilot_r2` file was read by this integration.
+
+2026-12-20, later (D49 README §32): the adapter's `run_tour` raises before `scored_tour` for a seed in
+`G4_RESERVED_SEEDS` (28151-28199: G4 PR2, round 3, G4 reserve; G6 uses none of them, G4 round-3 proposal rev 2 on
+P-208); test `test_adapter_refuses_g4_reserved_seeds_before_seq_tour`. D53: **101 tests, 100 passed, 1 skipped**;
+D49: **513 passed, 4 skipped, 0 xfailed**.

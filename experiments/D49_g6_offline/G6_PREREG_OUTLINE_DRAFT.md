@@ -276,7 +276,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
 | 28100-28150 | used | G4 development: D26 steps 1-3, 3c, faults, fault pilot, D10 pilot | P-174..P-193; pilot_r2 README seed audit |
 | 28151-28160 | used | G4 round-2 pilot PR2 (committed trials.json; running) | P-196, P-199, P-200; pilot_r2/trials.json |
 | 28161-28162 | approved-unused | PR2 E_z top-up seeds: compiled, not added (21 E_z >= 15) | P-196; pilot_r2 README |
-| 28163-28199 | approved-unused | inside SEEDS_OK; P-196 fresh range approved for the PR2 pilot only | P-196; seq_tour.py SEEDS_OK |
+| 28163-28199 | approved-unused (28163-28172) / reserved (28173-28199) | G4 round 3 28163-28172 (P-208 (2)) and the unassigned G4 reserve 28173-28199; inside SEEDS_OK; G6 uses none of 28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve; refused by g6_exec.G4_RESERVED_SEEDS; 2026-12-20) | P-196, P-208; G4 round-3 proposal rev 2 (g4-pr2-rca d028661) §(c) |
 | 29000-29999 | used | G2 smoke/pilot 29100-29699; D24 29454+, 29700-29779; D27 29800-29809; G4 handoff dev 29810-29899; G3 unit tests 29900-29999 | E8_scored_g2/run.py; D24 stress_map.py; P-116..P-180 |
 | 30000-30999 | used | G2 scored | E8_scored_g2/run.py; P-116, P-141 |
 | 31000-31999 | reserved | G2-B1c scored battery 31000-31709 (draft; G3 closed neutral P-166) | PHASE_3_B1_REVALIDATION_PLAN_DRAFT.md:45,212 |
@@ -301,7 +301,7 @@ by a guard, pre-registration, draft or test without an approval to use it.
 | 178000-178999 | used | D28 planner / compile_batch / coverage default --seed0 178000 | planner.py; compile_batch.py |
 | 528100-528150 | used | G4 dev draws (seed + 500000); D10 528145-528150 | P-183; pilot_r2 README |
 | 528151-528162 | used | PR2 plans (528161-528162 compiled, unused) | P-196; results/compiled/pilot_r2 |
-| 528163-528199 | approved-unused | images of the P-196 seeds 28163-28199 | P-196 |
+| 528163-528199 | approved-unused (528163-528172) / reserved (528173-528199) | G4 round-3 plan draws and the images of the G4 reserve (G6 uses none) | P-196, P-208; G4 round-3 proposal rev 2 §(c) |
 | 529000-530999 | used | G2-4 random-sequence streams default_rng(seed + 500000) of G2 seeds 29000-30999 | E8_scored_g2/trials.py:62; PHASE_3_G3_PREREGISTRATION.md:525 |
 | 529100-529150 | reserved | r = 1 images of G4 dev seeds (fault-smoke replacement 529139) | E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py:186 |
 | 529151-529199 | approved-unused | r = 1 images of the P-196 seeds | P-196 |
@@ -344,9 +344,9 @@ by a guard, pre-registration, draft or test without an approval to use it.
   draw of seed s + 1000, r = 0); a second block needs another offset or a gap of ≥ 6000.
 - **Caveat for the first runs (C6 seed guard):** these seeds are outside `seq_tour.SEEDS_OK`, so they can run only
   through `seed_guard = "runner_seeds"` (G4 scored-seed path reused; acceptance at G4 sign-off) or after a
-  `SEEDS_OK` change. Options for S2/S3 before that (decision brief §3.2): (i) unused dev seeds **28163-28199** — inside
-  `SEEDS_OK`, but P-196 approved 28151-28199 for the PR2 pilot only, so using them for G6 **needs a new explicit
-  user approval** (DECISION_LOG row); (ii) re-use spent dev seeds (28100-28150) with new G6 plans as development
+  `SEEDS_OK` change. Options for S2/S3 before that (decision brief §3.2): (i) withdrawn 2026-12-20 — G6 uses none of
+  28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve; G4 round-3 proposal rev 2 on P-208; `g6_exec` refuses
+  them under every `seed_guard` mode); (ii) re-use spent dev seeds (28100-28150) with new G6 plans as development
   runs (no fresh seed consumed; their outcomes are development data anyway, P-193 (b)); (iii) wait for G4 sign-off
   and use 52000-52099 through `runner_seeds`.
 - **S0 dry-run block (registered as offline planning only):** synthetic trial seeds 38000-38009, draws 938000-938009
@@ -391,7 +391,7 @@ Ids: the decision brief's **G-n** is the single list (map: `G6_DECISION_BRIEF_DR
 | Q-13 | G-1 | Recolouring wording (D48 D-3 a) | "colour-solved (recoloured start)" in every G6 claim |
 | Q-14 | G-14 | First solves before G5 (G6 draft Q9) | yes, as "G6 preparation", simulator-truth input, labelled |
 | Q-15 | G-12 | S1 timing (D48 D-8) | after PR2 ends and no tour runs; `g6_compile.py --dry-run` first, then `--confirm-compile` |
-| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; the unused 28163-28199 were approved by P-196 for PR2 only, so using them **needs a new explicit user approval**; alternatives: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 52000-52099 via `"runner_seeds"` (§8.3) |
+| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `"runner_seeds"` (G4 scored-seed path and marker reused for G6 seeds, no frozen edit) at G4 sign-off, or change `SEEDS_OK` / add a G6 marker after sign-off. First preparation runs (S2/S3): `"dev"` works only with seeds in `SEEDS_OK`; G6 uses none of 28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve; G4 round-3 proposal rev 2 on P-208; refused under every guard mode, `G4_RESERVED_SEEDS`); options: re-use spent dev seeds 28100-28150 with new G6 plans (development data), or wait for sign-off and use 52000-52099 via `"runner_seeds"` (§8.3) |
 | Q-17 | G-11 | Compute-cap semantics | the G6 runner **stops itself** before a trial whose busy-host estimate would cross `compute_cap_h` (STOP-AND-REPORT, exit 4; implemented), unlike G4's operator-triggered line; a refused start uses no start |
 | Q-18 | G-11 | Per-solve wall cap (`per_solve_wall_cap_h`) | flag only (record + log line; implemented) for S2-S3; decide before a registered block whether a watchdog terminates the worker (an interruption, or a `CPU_TIMEOUT` record — the latter needs a record from a killed tour) |
 | Q-19 | G-10 | C13 probe (D48 D-1) | run after PR2 and its report, on one user-approved machine-day, on the post-PR2 commit, spent dev seed 28145 with the D10 plan (identical tours); arrays outside git |

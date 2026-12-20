@@ -212,7 +212,7 @@ Start = G4 home assembly, recoloured to X (§3.5). Hold = seed parity (even c1, 
   52100-52199 multi-solve pilot (⟦G-15: a⟧), 52200-52999 registered (stages S and R disjoint, contiguous)⟧. `FACT`
   (`results/seed_audit_checks_2026-12-19_seed1.json`, README §19.6 line 689): no use found in the worktree, every
   local branch and remote-tracking ref, or the registry; not a completeness guarantee.
-- **Withdrawn / never used by G6:** 34000-34999 (contains G5 development 34700-34739, SEED-1); 28151-28199 (P-196 PR2);
+- **Withdrawn / never used by G6:** 34000-34999 (contains G5 development 34700-34739, SEED-1); 28151-28199 (reserved for G4 PR2/PR3 and the G4 reserve: G4 round-3 proposal rev 2 on P-208; refused under every guard mode by `g6_exec.G4_RESERVED_SEEDS`);
   33000-33999 and 533000-538999 (G4 scored); S0 draws 938000-938009 and seeds 38000-38009 (v0:205-207) as G6
   trials: S1 compiles the S0 specs for feasibility only (`s1_compile.sh`), and those plans are never simulated for G6
   nor registered (review IR-9).
