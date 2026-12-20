@@ -85,16 +85,19 @@ step 7 "G6 runner --dry-run (uncompiled list)" "$PY" -B "$HERE/g6_exec.py" smoke
 step 9 "R10 subset selection (outcome-blind)" "$PY" -B "$HERE/g6_rerun.py" select --trials "$S0/trials_uncompiled.json"
 step 10 "FAKE-executor end-to-end (D10 replay: runner, verdict, re-scorer, combined)" "$PY" -B "$HERE/d10_dry_verdict.py" --work "$OUT/d10"
 RUN="$OUT/d10/run"; TR="$OUT/d10/trials.json"; PL="$OUT/d10/plans"
+# D53 F-4: the CLIs use the repository's attempt registry unless told otherwise; the synthetic run of step 10
+# declared its attempt in the registry under its plan root, so the fake steps name that registry explicitly
+REG="$PL/experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"
 if [ -d "$RUN" ] && [ -f "$TR" ]; then
   # expected INVALID here: the synthetic manifest commit is not a git commit (the in-process dry verdict of step 10
   # stubs that frozen-path check); the step shows the command-line form of the verdict commands is wired
-  step 11a "verdict CLI on the synthetic folder" "$PY" -B "$HERE/g6_exec.py" verdict --out "$RUN" --trials "$TR" --base "$PL"
-  step 11b "combined verdict CLI on the synthetic folder" "$PY" -B "$HERE/g6_combined.py" --out "$RUN" --trials "$TR" --base "$PL"
-  step 12 "G6 runner --dry-run on the synthetic list (compiled FIXTURE plans)" "$PY" -B "$HERE/g6_exec.py" smoke --trials "$TR" --base "$PL" --out "$OUT/run_dry_d10" --dry-run
+  step 11a "verdict CLI on the synthetic folder" "$PY" -B "$HERE/g6_exec.py" verdict --out "$RUN" --trials "$TR" --base "$PL" --attempt-registry "$REG"
+  step 11b "combined verdict CLI on the synthetic folder" "$PY" -B "$HERE/g6_combined.py" --out "$RUN" --trials "$TR" --base "$PL" --attempt-registry "$REG"
+  step 12 "G6 runner --dry-run on the synthetic list (compiled FIXTURE plans)" "$PY" -B "$HERE/g6_exec.py" smoke --trials "$TR" --base "$PL" --out "$OUT/run_dry_d10" --dry-run --attempt-registry "$REG"
   step 13 "R10 subset selection on the synthetic list" "$PY" -B "$HERE/g6_rerun.py" select --trials "$TR"
-  step 8 "G6 runner real start on the synthetic list (refused today)" "$PY" -B "$HERE/g6_exec.py" smoke --trials "$TR" --base "$PL" --out "$OUT/run_real"
-  step 14 "R10 re-run start (refused today)" "$PY" -B "$HERE/g6_rerun.py" run --out "$RUN" --rerun-out "$OUT/r10" --trials "$TR" --base "$PL"
-  step 15 "R10 compare before any re-run" "$PY" -B "$HERE/g6_rerun.py" compare --out "$RUN" --rerun-out "$OUT/r10" --trials "$TR" --base "$PL"
+  step 8 "G6 runner real start on the synthetic list (refused today)" "$PY" -B "$HERE/g6_exec.py" smoke --trials "$TR" --base "$PL" --out "$OUT/run_real" --attempt-registry "$REG"
+  step 14 "R10 re-run start (refused today)" "$PY" -B "$HERE/g6_rerun.py" run --out "$RUN" --rerun-out "$OUT/r10" --trials "$TR" --base "$PL" --attempt-registry "$REG"
+  step 15 "R10 compare before any re-run" "$PY" -B "$HERE/g6_rerun.py" compare --out "$RUN" --rerun-out "$OUT/r10" --trials "$TR" --base "$PL" --attempt-registry "$REG"
 else
   echo "### STEP 11: skipped (no synthetic folder / trials file under $OUT/d10)" >> "$T"
 fi

@@ -1208,3 +1208,38 @@ compile was run: the cost is the static planner's.
 (1 - p)^ops at p = 2.0 % 13.5 % -> 16.4 % and at p = 3.38 % 3.4 % -> 4.7 % for uniform states. Every candidate passed
 both cube models. `INFERENCE`: short-scramble savings come almost entirely from commuting reorders; the effect is real
 but small next to per-op reliability.
+
+## 30. Eighteenth session, part 2, 2026-12-20 (fixes for the D53 worker's findings F-1..F-4; UNSCORED; DRAFT)
+
+The D53 worker (branch `g6-s1-tools`, `experiments/D53_g6_s1_tools/README.md` §6) found four problems in D49 files.
+Each is fixed here, with tests in `test_d49_d53_findings.py`; nothing is imported from the D53 branch, and the G6
+block rows used by the tests are monkeypatched fixtures, not a registration (G-7 stays open).
+
+- **F-1 (a registered G6 block collided with itself).** `seed_audit.Entry` gained an optional `block` tag
+  (`G6_BLOCK_PREFIX = "G6-"`); the rows that register one G6 block (its seed row and its draw-image rows) share it.
+  `seed_audit.own_block_tags(trial_seed)` returns the tags of the G6 seed rows containing a trial seed;
+  `g6_pipeline.draw_collisions(draws, trial_seed)` no longer reports those rows (every other row, including a
+  foreign row overlapping the block and a row of another G6 block, still collides); `g6_runner.validate_trials` and
+  `build_plan_spec` pass the trial seed. `seed_audit.check_block(..., own_block=TAG)` (CLI `check --own-block TAG`)
+  lists the block's own rows under `own_registry` instead of counting them. When patch 0004 (D53) is applied, its
+  seven rows need the tag (one extra argument per row).
+- **F-2 (malformed spec crashed the dry run).** `g6_runner.validate_trials` checks each trial in
+  `g6_runner._check_trial`; any exception (unreadable JSON, unparsable scramble moves, a non-integer or unhashable
+  seed, a recolouring error) becomes that trial's problem "malformed trial, plan spec or plan (...)", one entry per
+  trial is kept, and `g6_exec.load_g6_trials` no longer re-reads a spec that already has a problem (one-line change,
+  no cited line moved), so the runner refuses with a Refusal instead of a traceback.
+- **F-3 (D53 parent-side modules not pinned).** `g6_integrity.PIN_WHEN_PRESENT` lists
+  `experiments/D53_g6_s1_tools/real_start.py`, `experiments/D53_g6_s1_tools/d53_common.py`,
+  `src/rubiknetic/g6/seq_tour_adapter.py` and `src/rubiknetic/g6/g4_freeze.py`; `g6_integrity.pinned_code_files`
+  = `CODE_FILES` + those present under the root, and `code_hashes` hashes that set. A present file is therefore in the
+  manifest's code hashes, a resume refuses if one changes, appears or disappears, and the verdict reports it.
+  `CODE_FILES` itself (and draft v1 §2.1's counts) is unchanged; at the G6 freeze the list moves into `CODE_FILES` or
+  is emptied (`PROPOSAL`).
+- **F-4 (`--base` and the attempt registry).** `g6_exec.py` (smoke / scored / verdict), `g6_rerun.py` (run /
+  compare) and `g6_combined.py` take `--attempt-registry`, default the repository's `G6_RUN_ATTEMPTS.jsonl`
+  (`g6_integrity.registry_path` of the repository root), whatever `--base` is; the library functions keep their
+  in-process default (the registry under the plan root they are given) for the tests. `S1_PILOT_PLAN.md` §3 steps
+  2.4-2.8 now carry `--base OUT_P2`; `s1_pilot_dryrun.sh` names its synthetic folder's registry explicitly (the
+  2026-12-19 transcript predates this).
+- Tests: 9 in `test_d49_d53_findings.py`; the docs test now knows the four D53 file names (they live on
+  `g6-s1-tools`). Suite: **498 passed, 1 skipped, 0 xfailed**.

@@ -104,8 +104,12 @@ def main(argv=None) -> int:
     ap.add_argument("--base", type=Path, default=None, help="root of the trial file's relative paths")
     ap.add_argument("--run-stopped", choices=RS.RUN_STOP_REASONS)
     ap.add_argument("--rerun-out", type=Path, default=None, help="R10 re-run folder (g6_rerun.py)")
+    import g6_exec as X
+    import g6_integrity as GI
+    ap.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
     a = ap.parse_args(argv)
-    v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out)
+    v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out,
+                         attempt_registry=a.attempt_registry, rerun_attempt_registry=a.attempt_registry)  # D53 F-4
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "rerun_reattempt_statement", "unresolved", "final")

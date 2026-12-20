@@ -40,6 +40,7 @@
 Every command below was run in the mode that is safe today by `s1_pilot_dryrun.sh` (one process at a time, about
 50 s wall in WSL, no MuJoCo, no compile, no simulation); transcript: `s1_pilot_dryrun/transcript_2026-12-19.txt`
 (paths shortened to `<worktree>` / `$OUT`). `OUT_S1`, `OUT_P2` are new, empty folders outside git.
+2026-12-20 (D53 F-4): the Part-2 commands carry `--base OUT_P2` (the trial list's spec and plan paths are relative to it). With or without `--base`, the command-line tools now use the repository's attempt registry (`G6_RUN_ATTEMPTS.jsonl` under `experiments/D49_g6_offline/results/` of the worktree), never one under `--base`; `--attempt-registry` names another one (the fake-mode steps 8, 11a, 11b, 12, 14 and 15 of `s1_pilot_dryrun.sh` point it at their synthetic folder). The 2026-12-19 transcript predates this change.
 
 | Step | Real command (WSL, worktree root, `PYTHONPATH=src`, `OMP_NUM_THREADS=1`) | Fake-mode run (transcript step: exit, result) |
 |---|---|---|
@@ -48,11 +49,11 @@ Every command below was run in the mode that is safe today by `s1_pilot_dryrun.s
 | 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/specs/spec_752000.json` (and 52001, 52002); then `g6_pipeline.py verify` each | 5: exit 0, `verify` of one S0 spec OK. The three dev draws were **not** planned: their scrambles stay unseen until the G-7 row exists |
 | 2.2 compile | `g6_compile.py --dry-run ...` then `g6_compile.py --specs <3 specs> --keep OUT_P2/plans --out OUT_P2/compile_summary.json --workers 3 --confirm-compile` (or the T-3 launcher) | 4 (same driver, `--dry-run`) |
 | 2.3 trial list | T-4 builder (no command today) | 10: the synthetic D10 list (compiled FIXTURE plans) stands in |
-| 2.4 runner dry run | `python -B experiments/D49_g6_offline/g6_exec.py smoke --trials OUT_P2/trials.json --out OUT_P2/run --dry-run` | 6: exit 0 (skeleton, uncompiled list, budget 31.7 / 46.5 h for 10); 7: exit 2, the runner refuses an uncompiled list (correct); 12: exit 0 on the compiled fixture list (dry-run report, `real_execution_enabled: false`) |
-| 2.5 run | `python -B experiments/D49_g6_offline/g6_exec.py smoke --trials OUT_P2/trials.json --out OUT_P2/run --workers 1` | 8: exit 2, refused (`REAL_EXECUTION_ENABLED = False`) |
-| 2.6 verdict | `python -B experiments/D49_g6_offline/g6_exec.py verdict --out OUT_P2/run --trials OUT_P2/trials.json --keep` | 10: exit 0, FAKE executor end to end in process (runner bookkeeping, verdict, re-scorer, combined REPORTED, 2/6); 11a: exit 4, the CLI form on that folder is INVALID as expected (its synthetic manifest commit is not a git commit) |
-| 2.7 R10 | `python -B experiments/D49_g6_offline/g6_rerun.py select --trials OUT_P2/trials.json`; `... run --out OUT_P2/run --rerun-out OUT_P2/r10 --trials OUT_P2/trials.json`; `... compare` (same arguments) | 9, 13: exit 0, one trial per stage by SHA-256 rank; 14: exit 2, re-run refused (`REAL_EXECUTION_ENABLED = False`); 15: exit 4, compare without a re-run folder = NOT_REPRODUCED |
-| 2.8 combined | `python -B experiments/D49_g6_offline/g6_combined.py --out OUT_P2/run --trials OUT_P2/trials.json --rerun-out OUT_P2/r10` | 11b: exit 4, INVALID as in 11a (synthetic commit) |
+| 2.4 runner dry run | `python -B experiments/D49_g6_offline/g6_exec.py smoke --trials OUT_P2/trials.json --base OUT_P2 --out OUT_P2/run --dry-run` | 6: exit 0 (skeleton, uncompiled list, budget 31.7 / 46.5 h for 10); 7: exit 2, the runner refuses an uncompiled list (correct); 12: exit 0 on the compiled fixture list (dry-run report, `real_execution_enabled: false`) |
+| 2.5 run | `python -B experiments/D49_g6_offline/g6_exec.py smoke --trials OUT_P2/trials.json --base OUT_P2 --out OUT_P2/run --workers 1` | 8: exit 2, refused (`REAL_EXECUTION_ENABLED = False`) |
+| 2.6 verdict | `python -B experiments/D49_g6_offline/g6_exec.py verdict --out OUT_P2/run --trials OUT_P2/trials.json --base OUT_P2 --keep` | 10: exit 0, FAKE executor end to end in process (runner bookkeeping, verdict, re-scorer, combined REPORTED, 2/6); 11a: exit 4, the CLI form on that folder is INVALID as expected (its synthetic manifest commit is not a git commit) |
+| 2.7 R10 | `python -B experiments/D49_g6_offline/g6_rerun.py select --trials OUT_P2/trials.json`; `... run --out OUT_P2/run --rerun-out OUT_P2/r10 --trials OUT_P2/trials.json --base OUT_P2`; `... compare` (same arguments) | 9, 13: exit 0, one trial per stage by SHA-256 rank; 14: exit 2, re-run refused (`REAL_EXECUTION_ENABLED = False`); 15: exit 4, compare without a re-run folder = NOT_REPRODUCED |
+| 2.8 combined | `python -B experiments/D49_g6_offline/g6_combined.py --out OUT_P2/run --trials OUT_P2/trials.json --base OUT_P2 --rerun-out OUT_P2/r10` | 11b: exit 4, INVALID as in 11a (synthetic commit) |
 
 ## 4. Machine time, memory, disk (`INFERENCE` unless marked; all extrapolated from six-move D10 tours)
 

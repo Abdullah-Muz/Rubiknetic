@@ -182,7 +182,7 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
             continue
         est[tid] = p.get("estimate")
         sp = base / t["plan_spec"]
-        if sp.is_file():
+        if sp.is_file() and not p.get("problems"):           # D53 F-2: a reported malformed spec is not re-read
             spec = json.loads(sp.read_text(encoding="utf-8"))
             g = spec.get("g6") or {}
             if g.get("trial_seed") != t["seed"] or g.get("r", 0) != t["r"]:
@@ -915,6 +915,13 @@ def futility_abandonment(doc_r: dict, stage_s_verdict: dict | None, pinned_sha25
             "g6_gate_statement": RCL.REPORT_WORDING["gate_status"]}                # G-31, review D3
 
 
+# D53 F-4: the attempt registry of a CLI run is the REPOSITORY's (never under --base, which only roots the trial file's
+# relative paths); a test or fake run points it elsewhere with --attempt-registry. (The library functions keep their
+# documented default for in-process tests: the registry under the plan root they are given.)
+REGISTRY_HELP = ("attempt registry (IR-2) of this run; default: the repository's "
+                 f"{GI.ATTEMPT_REGISTRY}, whatever --base is")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="D49 G6 runner (UNSCORED DRAFT; real starts refused)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -928,15 +935,18 @@ def main(argv=None) -> int:
         s.add_argument("--workers", type=int)
         s.add_argument("--stop-after", type=int)
         s.add_argument("--stop-point", choices=R4.STOP_POINTS, default="after_ledger")
+        s.add_argument("--attempt-registry", type=Path, default=GI.registry_path(REPO), help=REGISTRY_HELP)
     v = sub.add_parser("verdict")
     v.add_argument("--out", type=Path, required=True)
     v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
     v.add_argument("--base", type=Path, default=REPO, help="root of the trial file's relative paths (tests)")
     v.add_argument("--run-stopped", choices=RUN_STOP_REASONS, help="the run has stopped (compute cap / abandoned)")
     v.add_argument("--keep", action="store_true", help="keep this run under verdict_runs/ (exclusive create; R9)")
+    v.add_argument("--attempt-registry", type=Path, default=GI.registry_path(REPO), help=REGISTRY_HELP)
     a = ap.parse_args(argv)
     if a.cmd == "verdict":
-        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, keep=a.keep)
+        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, keep=a.keep,
+                        attempt_registry=a.attempt_registry)
         print(json.dumps(r, indent=1, default=str))
         st = r["aggregate"]["status"]
         return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

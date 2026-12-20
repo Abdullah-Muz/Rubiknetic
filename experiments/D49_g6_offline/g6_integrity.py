@@ -170,7 +170,7 @@ def _sha(b: bytes) -> str:
 
 
 def code_hashes(root: Path = REPO) -> dict:
-    return {rel: _sha((root / rel).read_bytes()) for rel in CODE_FILES}
+    return {rel: _sha((root / rel).read_bytes()) for rel in pinned_code_files(root)}   # D53 F-3
 
 
 def _canon(x):
@@ -879,3 +879,20 @@ def check_reproduced(out: Path, **kw) -> dict:
                 "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes, "run_attempts": att}
     return {"status": s1, "problems": p1, "reproduced": True, "manifest": m1, "records": r1,
             "starts_tree_notes": notes, "run_attempts": att}
+
+
+# ---- D53 F-3: parent-side code of other G6 lanes, pinned whenever it is present -----------------------------------
+# The D53 lane (branch g6-s1-tools) adds parent-side orchestration (real_start.py, d53_common.py) and package modules
+# (seq_tour_adapter.py, g4_freeze.py) that a G6 run would execute in the runner's parent once merged. They are not on
+# this branch, so they cannot be in CODE_FILES (code_hashes would fail on a missing file), and nothing here imports
+# them. Instead every path below that EXISTS under the root is pinned with CODE_FILES: it is hashed into the
+# manifest at the first start, a resume refuses if the set or a hash changed, and the verdict's code check reports
+# a difference (a file that appears or disappears after the start changes the set, so the run is INVALID). The list
+# is checked at the G6 freeze (it then moves into CODE_FILES or is emptied).
+PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
+                    "src/rubiknetic/g6/seq_tour_adapter.py", "src/rubiknetic/g6/g4_freeze.py")
+
+
+def pinned_code_files(root: Path = REPO) -> tuple:
+    """CODE_FILES plus every PIN_WHEN_PRESENT path present under ``root`` (D53 F-3), in that order, no duplicates."""
+    return CODE_FILES + tuple(f for f in PIN_WHEN_PRESENT if f not in CODE_FILES and (Path(root) / f).is_file())

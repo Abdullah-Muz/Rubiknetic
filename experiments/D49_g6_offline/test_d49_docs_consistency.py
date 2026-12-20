@@ -401,7 +401,8 @@ RUNTIME_NAMES = {"ARRAY_LEDGER.json", "BEGUN.txt", "fake_compile.json", "summary
                  "probe.log", "compile_dryrun_cli.txt", "trials_uncompiled.json", "STARTS.jsonl", "MANIFEST.json",
                  "LEDGER.jsonl", "G6_RUN_ATTEMPTS.jsonl", "verdict.json", "trials_s1.json"}
 OTHER_BRANCH_FILES = {"inject.py", "run_stage0.sh", "render_step9.py", "PREREG_REV3_CANDIDATE.md",
-                      "G4_REASON_MAPPING_PROPOSAL.md"}   # g4-postpilot-prep de3e15f (P-202 (2)), read only
+                      "G4_REASON_MAPPING_PROPOSAL.md",   # g4-postpilot-prep de3e15f (P-202 (2)), read only
+                      "real_start.py", "d53_common.py", "seq_tour_adapter.py", "g4_freeze.py"}   # g6-s1-tools (D53)
 
 
 def test_backticked_file_names_exist():

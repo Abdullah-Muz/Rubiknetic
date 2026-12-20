@@ -58,12 +58,17 @@ def _known_used() -> tuple:
 KNOWN_USED_DRAW_RANGES = _known_used()
 
 
-def draw_collisions(draws) -> list[str]:
+def draw_collisions(draws, trial_seed: int | None = None) -> list[str]:
+    """Registry rows (``seed_audit.REGISTRY``, read live) that contain a draw. D53 F-1: with ``trial_seed``, the rows of
+    the registered G6 block whose seed row contains that seed (``seed_audit.own_block_tags``) are the list's own
+    registration and are not reported; every other row is."""
+    import seed_audit as SA
+    own = SA.own_block_tags(trial_seed)
     out = []
     for d in draws:
-        for lo, hi, why in KNOWN_USED_DRAW_RANGES:
-            if lo <= d <= hi:
-                out.append(f"draw {d} in used range {lo}-{hi} ({why})")
+        for e in SA.REGISTRY:
+            if e.lo <= d <= e.hi and not SA.is_own_row(e, own):
+                out.append(f"draw {d} in used range {e.lo}-{e.hi} ({e.space} {e.status}: {e.use} ({e.source}))")
     return out
 
 
@@ -275,7 +280,7 @@ def build_plan_spec(trial_seed: int, rule: DrawRule, r: int = 0, settings: Solve
     g6 = {"schema": SPEC_SCHEMA, "status": "PLANNED_NOT_COMPILED" if p else "PLANNER_FAILURE",
           "label": "UNSCORED DRAFT (D49); static kinematics only; not compiled; not executed",
           "trial_seed": trial_seed, "r": r, "draw_rule": asdict(rule), "draw_seed": draw,
-          "draw_collisions": draw_collisions([draw]), "scramble": sc, "solver": so,
+          "draw_collisions": draw_collisions([draw], trial_seed), "scramble": sc, "solver": so,
           "solution": so["solution"], "alternatives": alts,
           "recolouring": Recolouring(scramble_state(sc), sc.get("moves")).to_record(),
           "allowed": {"tag": planner.tag, "k": planner.k, "exclude_ranks": list(planner.exclude_ranks)},

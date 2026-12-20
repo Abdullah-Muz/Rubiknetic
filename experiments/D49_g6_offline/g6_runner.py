@@ -146,88 +146,18 @@ def validate_trials(doc: dict, base: Path = RO.REPO, planner=None, replan: bool 
     total_wall = {k: 0.0 for k in RTF}
     max_rss = 0.0
     for t in trials:
-        tp: list[str] = []
         tid = t.get("tid") if isinstance(t, dict) else None
-        missing = [f for f in TRIAL_FIELDS if not isinstance(t, dict) or f not in t]
-        if missing:
-            problems.append(f"{tid}: fields missing {missing}")
-            per.append({"tid": tid, "problems": [f"fields missing {missing}"]})
-            continue
-        for f in seen:
-            if t[f] in seen[f]:
-                tp.append(f"duplicate {f} {t[f]}")
-            seen[f].add(t[f])
-        if t["hold"] not in R4.HOLDS:
-            tp.append(f"hold {t['hold']} not in {R4.HOLDS}")
-        elif isinstance(t["seed"], int) and t["hold"] != HOLD_BY_SEED_PARITY[t["seed"] % 2]:
-            msg = f"hold {t['hold']} != {HOLD_BY_SEED_PARITY[t['seed'] % 2]} (seed parity, R7)"
-            (tp if scored else warnings).append(msg if scored else f"{tid}: {msg}")
-        if t["scored"] is not scored:
-            tp.append(f"scored flag {t['scored']} != mode {doc['mode']}")
-        if not any(lo <= t["seed"] <= hi for lo, hi in ranges):
-            tp.append(f"seed {t['seed']} outside config seed_ranges {ranges}")
         try:
-            rule = PIPE.DrawRule(**t["draw_rule"])
-            draw = rule.draw_seed(t["seed"], t["r"])
-        except (TypeError, ValueError) as e:
-            per.append({"tid": tid, "problems": tp + [f"draw rule invalid: {e}"]})
-            problems += [f"{tid}: {x}" for x in per[-1]["problems"]]
-            continue
-        if draw != t["draw_seed"]:
-            tp.append(f"draw_seed {t['draw_seed']} != rule value {draw}")
-        for c in PIPE.draw_collisions([t["draw_seed"]]):
-            (tp if scored else warnings).append(f"{tid}: {c}" if not scored else c)
-        sc = PIPE.make_scramble(rule, draw)
-        if sc["cubie"] != (t["scramble"] or {}).get("cubie"):
-            tp.append("scramble != state recomputed from the draw rule")
-        x = cubie_from_record(sc["cubie"])
-        # plan spec
-        est = None
-        sp = base / t["plan_spec"]
-        if not sp.is_file():
-            tp.append(f"plan spec {t['plan_spec']} missing")
-        else:
-            if _sha_file(sp) != t["plan_spec_sha256"]:
-                tp.append("plan spec sha256 mismatch")
-            spec = json.loads(sp.read_text(encoding="utf-8"))
-            tp += [f"plan spec: {p}" for p in PIPE.verify_plan_spec(spec, planner=planner, replan=replan)]
-            g = spec.get("g6") or {}
-            if g.get("solution") != t["solution"] or g.get("draw_seed") != t["draw_seed"]:
-                tp.append("plan spec solution / draw != trial")
-            if "steps" in spec:
-                est = estimate_solve(plan_op_counts(spec["steps"]))
-        # compiled plan
-        if t["plan"] is None:
-            tp_note = "not compiled (a real run would refuse this trial)"
-        else:
-            tp_note = "compiled"
-            pp = base / t["plan"]
-            if not pp.is_file():
-                tp.append(f"compiled plan {t['plan']} missing")
-            else:
-                if _sha_file(pp) != t["plan_sha256"]:
-                    tp.append("compiled plan sha256 mismatch")
-                cp = json.loads(pp.read_text(encoding="utf-8"))
-                if cp.get("fail") is not None:
-                    tp.append(f"compiled plan failed: {cp.get('fail')}")
-                tm = PIPE.compiled_turn_moves(cp)
-                if (cp.get("meta") or {}).get("moves") != t["solution"] or tm != [str(m) for m in
-                                                                                   parse(t["solution"])]:
-                    tp.append("compiled plan moves / turn ops != solution")
-                mv = parse(" ".join(tm)) if tm else []
-                if x.apply_all(mv) != SOLVED:
-                    tp.append("scramble o compiled plan turn ops != identity (cubie model)")
-                if sc.get("moves") is not None and not geometric_after(sc["moves"]).apply_all(mv).is_solved():
-                    tp.append("scramble o compiled plan turn ops != identity (geometric model)")
+            r = _check_trial(t, tid, doc, scored, ranges, seen, warnings, base, planner, replan, cfg)
+        except Exception as e:  # noqa: BLE001 -- D53 F-2: a malformed trial / spec / plan is a problem, never a crash
+            r = {"tid": tid, "problems": [f"malformed trial, plan spec or plan ({type(e).__name__}: {e})"]}
+        per.append(r)
+        problems += [f"{tid}: {x}" for x in r["problems"]]
+        est = r.get("estimate")
         if est is not None:
             for k in RTF:
                 total_wall[k] += est["wall_h"][k]
             max_rss = max(max_rss, est["peak_rss_mib"]["d48_high"])
-            cap = cfg.get("per_solve_wall_cap_h")
-            if cap is not None and est["wall_h"]["busy"] > cap:
-                tp.append(f"estimated wall {est['wall_h']['busy']} h (busy host) > per_solve_wall_cap_h {cap}")
-        per.append({"tid": tid, "problems": tp, "plan": tp_note, "estimate": est})
-        problems += [f"{tid}: {x}" for x in tp]
     cap = cfg.get("compute_cap_h")
     if cap is not None and total_wall["busy"] > cap:
         problems.append(f"estimated total wall {total_wall['busy']:.1f} h (busy host, every attempt to completion) > "
@@ -237,6 +167,95 @@ def validate_trials(doc: dict, base: Path = RO.REPO, planner=None, replan: bool 
     return {"ok": not problems, "problems": problems, "warnings": warnings, "trials": per,
             "totals": {"wall_h": {k: round(v, 1) for k, v in total_wall.items()}, "max_peak_rss_mib": max_rss,
                        "label": "INFERENCE: D48 budget model; untested at solve length"}}
+
+
+def _hashable(x):
+    return json.dumps(x, sort_keys=True, default=str) if isinstance(x, (dict, list)) else x
+
+
+def _check_trial(t, tid, doc: dict, scored: bool, ranges, seen: dict, warnings: list, base: Path, planner,
+                 replan: bool, cfg: dict) -> dict:
+    """The dry-run checks of one trial: {"tid", "problems", "plan", "estimate"} (validate_trials catches any exception
+    raised here and reports it as a problem of that trial, D53 F-2)."""
+    tp: list[str] = []
+    missing = [f for f in TRIAL_FIELDS if not isinstance(t, dict) or f not in t]
+    if missing:
+        return {"tid": tid, "problems": [f"fields missing {missing}"]}
+    for f in seen:
+        v = _hashable(t[f])
+        if v in seen[f]:
+            tp.append(f"duplicate {f} {t[f]}")
+        seen[f].add(v)
+    seed_ok = isinstance(t["seed"], int) and not isinstance(t["seed"], bool)
+    if not seed_ok:
+        tp.append(f"seed {t['seed']!r} is not an integer")
+    if t["hold"] not in R4.HOLDS:
+        tp.append(f"hold {t['hold']} not in {R4.HOLDS}")
+    elif seed_ok and t["hold"] != HOLD_BY_SEED_PARITY[t["seed"] % 2]:
+        msg = f"hold {t['hold']} != {HOLD_BY_SEED_PARITY[t['seed'] % 2]} (seed parity, R7)"
+        (tp if scored else warnings).append(msg if scored else f"{tid}: {msg}")
+    if t["scored"] is not scored:
+        tp.append(f"scored flag {t['scored']} != mode {doc['mode']}")
+    if seed_ok and not any(lo <= t["seed"] <= hi for lo, hi in ranges):
+        tp.append(f"seed {t['seed']} outside config seed_ranges {ranges}")
+    if not seed_ok:
+        return {"tid": tid, "problems": tp}
+    try:
+        rule = PIPE.DrawRule(**t["draw_rule"])
+        draw = rule.draw_seed(t["seed"], t["r"])
+    except (TypeError, ValueError) as e:
+        return {"tid": tid, "problems": tp + [f"draw rule invalid: {e}"]}
+    if draw != t["draw_seed"]:
+        tp.append(f"draw_seed {t['draw_seed']} != rule value {draw}")
+    for c in PIPE.draw_collisions([t["draw_seed"]], trial_seed=t["seed"]):   # D53 F-1: own G6 block rows exempt
+        (tp if scored else warnings).append(f"{tid}: {c}" if not scored else c)
+    sc = PIPE.make_scramble(rule, draw)
+    if sc["cubie"] != (t["scramble"] or {}).get("cubie"):
+        tp.append("scramble != state recomputed from the draw rule")
+    x = cubie_from_record(sc["cubie"])
+    # plan spec
+    est = None
+    sp = base / t["plan_spec"]
+    if not sp.is_file():
+        tp.append(f"plan spec {t['plan_spec']} missing")
+    else:
+        if _sha_file(sp) != t["plan_spec_sha256"]:
+            tp.append("plan spec sha256 mismatch")
+        spec = json.loads(sp.read_text(encoding="utf-8"))
+        tp += [f"plan spec: {p}" for p in PIPE.verify_plan_spec(spec, planner=planner, replan=replan)]
+        g = spec.get("g6") or {}
+        if g.get("solution") != t["solution"] or g.get("draw_seed") != t["draw_seed"]:
+            tp.append("plan spec solution / draw != trial")
+        if "steps" in spec:
+            est = estimate_solve(plan_op_counts(spec["steps"]))
+    # compiled plan
+    if t["plan"] is None:
+        tp_note = "not compiled (a real run would refuse this trial)"
+    else:
+        tp_note = "compiled"
+        pp = base / t["plan"]
+        if not pp.is_file():
+            tp.append(f"compiled plan {t['plan']} missing")
+        else:
+            if _sha_file(pp) != t["plan_sha256"]:
+                tp.append("compiled plan sha256 mismatch")
+            cp = json.loads(pp.read_text(encoding="utf-8"))
+            if cp.get("fail") is not None:
+                tp.append(f"compiled plan failed: {cp.get('fail')}")
+            tm = PIPE.compiled_turn_moves(cp)
+            if (cp.get("meta") or {}).get("moves") != t["solution"] or tm != [str(m) for m in
+                                                                               parse(t["solution"])]:
+                tp.append("compiled plan moves / turn ops != solution")
+            mv = parse(" ".join(tm)) if tm else []
+            if x.apply_all(mv) != SOLVED:
+                tp.append("scramble o compiled plan turn ops != identity (cubie model)")
+            if sc.get("moves") is not None and not geometric_after(sc["moves"]).apply_all(mv).is_solved():
+                tp.append("scramble o compiled plan turn ops != identity (geometric model)")
+    if est is not None:
+        cap = cfg.get("per_solve_wall_cap_h")
+        if cap is not None and est["wall_h"]["busy"] > cap:
+            tp.append(f"estimated wall {est['wall_h']['busy']} h (busy host) > per_solve_wall_cap_h {cap}")
+    return {"tid": tid, "problems": tp, "plan": tp_note, "estimate": est}
 
 
 def main(argv=None) -> int:

@@ -122,6 +122,11 @@ class Entry:
     status: str
     use: str
     source: str
+    block: str = ""     # D53 F-1: rows that register one G6 block (its seed row and its draw-image rows) share a tag
+    #                     starting with G6_BLOCK_PREFIX; a list over that block is checked against every OTHER row
+
+
+G6_BLOCK_PREFIX = "G6-"
 
 
 REGISTRY: tuple[Entry, ...] = (
@@ -185,6 +190,20 @@ REGISTRY: tuple[Entry, ...] = (
 
 def registry_rows(lo: int, hi: int, space: str | None = None) -> list[Entry]:
     return [e for e in REGISTRY if e.lo <= hi and lo <= e.hi and (space is None or space in ("text", "any") or e.space == space)]
+
+
+def own_block_tags(trial_seed: int | None) -> set[str]:
+    """D53 F-1: the tags of the registered G6 blocks whose SEED row contains ``trial_seed``. A G6 list's draws fall,
+    by construction, in the draw-image rows of its own registered block; those rows (same tag) are the list's own
+    registration, not a collision. Rows without a G6 tag, and rows of any other block, still collide."""
+    if not isinstance(trial_seed, int) or isinstance(trial_seed, bool):
+        return set()
+    return {e.block for e in REGISTRY if e.block.startswith(G6_BLOCK_PREFIX) and e.space == "seed"
+            and e.lo <= trial_seed <= e.hi}
+
+
+def is_own_row(e: Entry, own_tags: set[str]) -> bool:
+    return bool(e.block) and e.block in own_tags
 
 
 # ------------------------------------------------------------------------------------------------------------ walk
@@ -555,16 +574,21 @@ def _block_tokens(text: str, block: Block):
 
 
 def check_block(root: Path, block: Block, max_bytes: int = MAX_BYTES, names_roots=(), git: str | None = None,
-                inv: dict | None = None, require_branches: bool = False) -> dict:
+                inv: dict | None = None, require_branches: bool = False, own_block: str | None = None) -> dict:
     """Exhaustive token scan for one block (P-196 method) + registry + inventory overlap. With require_branches (the
-    CLI default; SEED-1), a result is clean only if every branch was scanned and every REQUIRED_BRANCHES ref found."""
-    reg = []
+    CLI default; SEED-1), a result is clean only if every branch was scanned and every REQUIRED_BRANCHES ref found.
+    ``own_block`` (D53 F-1): the G6 tag of the block being checked once it is registered; registry rows with that tag
+    are listed under ``own_registry`` and do not count against the block (every other row still does)."""
+    if own_block is not None and not own_block.startswith(G6_BLOCK_PREFIX):
+        raise ValueError(f"own_block must be a G6 block tag starting with {G6_BLOCK_PREFIX!r}")
+    reg, own_reg = [], []
     for e in REGISTRY:
         # both spaces against both: every number is a default_rng(int) seed in one shared integer namespace
+        dest = own_reg if own_block is not None and e.block == own_block else reg
         if e.lo <= block.seed_hi and block.seed_lo <= e.hi:
-            reg.append({**asdict(e), "hit_by": "block seeds"})
+            dest.append({**asdict(e), "hit_by": "block seeds"})
         if any(e.lo <= hi and lo <= e.hi for lo, hi in block.draw_ranges()):
-            reg.append({**asdict(e), "hit_by": "block draws"})
+            dest.append({**asdict(e), "hit_by": "block draws"})
     tree_hits = []
     n_files = 0
     for rel, p in walk(root):
@@ -614,7 +638,8 @@ def check_block(root: Path, block: Block, max_bytes: int = MAX_BYTES, names_root
         branches["self_hits"] = [h for h in branches["hits"] + branches["name_hits"] if own(h["where"])]
         branches["hits"] = [h for h in branches["hits"] if not own(h["where"])]
         branches["name_hits"] = [h for h in branches["name_hits"] if not own(h["where"])]
-    return {"block": asdict(block), "draw_ranges": block.draw_ranges(), "registry": reg, "files_scanned": n_files,
+    return {"block": asdict(block), "draw_ranges": block.draw_ranges(), "registry": reg, "own_registry": own_reg,
+            "own_block": own_block, "files_scanned": n_files,
             "tree_hits": tree_hits, "name_hits_other_roots": names, "branches": branches,
             "inventory_overlap": inv_overlap, "self_hits": self_hits, "branches_scanned": branches is not None,
             "clean": not reg and not tree_hits and not names and not (branches or {}).get("hits")
@@ -848,6 +873,8 @@ def main(argv=None) -> int:
     c.add_argument("--seeds", required=True)
     c.add_argument("--names-root", action="append", default=[])
     c.add_argument("--json")
+    c.add_argument("--own-block", help="G6 block tag of the checked block once registered (D53 F-1): its own "
+                                       "registry rows are listed, not counted")
     f.add_argument("--window", required=True)
     f.add_argument("--size", type=int, default=1000)
     f.add_argument("--count", type=int, default=10)
@@ -876,7 +903,7 @@ def main(argv=None) -> int:
         return 0
     lo, hi = _parse_range(a.seeds)
     res = check_block(root, Block(lo, hi, a.offset, a.step, a.rmax), a.max_bytes, a.names_root,
-                      None if a.no_branches else a.git, inv, require_branches=True)
+                      None if a.no_branches else a.git, inv, require_branches=True, own_block=a.own_block)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, default=_jsonable), encoding="utf-8")
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in res.items() if k != "branches"}, indent=1))

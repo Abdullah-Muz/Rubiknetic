@@ -824,6 +824,7 @@ def main(argv=None) -> int:
         p.add_argument("--rerun-out", type=Path, required=True)
         p.add_argument("--trials", type=Path, required=True)
         p.add_argument("--base", type=Path, default=X.REPO)
+        p.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
     a = ap.parse_args(argv)
     if a.cmd == "select":
         print(json.dumps(select_subset(_load_doc(a.trials)), indent=1, default=list))
@@ -835,9 +836,9 @@ def main(argv=None) -> int:
         print("REFUSED: " + "; ".join(probs) if probs else "REFUSED: real execution path not wired in D49",
               file=sys.stderr)
         return X.EXIT_REFUSED
-    r = compare_runs(a.out, a.rerun_out, a.trials, a.base)
+    registry = a.attempt_registry                     # D53 F-4: the repository's registry, not one under --base
+    r = compare_runs(a.out, a.rerun_out, a.trials, a.base, attempt_registry=registry)
     recorded = None
-    registry = GI.registry_path(a.base)
     if r["reattempt"] is None and attempt_line_of(GI.read_registry(registry), a.rerun_out) is not None:
         # review F1: every comparison of a declared R10 re-run made by this command is recorded in the registry
         recorded = record_comparison(registry, a.rerun_out, r, a.out, r["selection"]).get("seq")
