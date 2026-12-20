@@ -64,6 +64,40 @@ def test_pass_probability_writes_json(tmp_path):
     assert json.loads(out.read_text())["rules"][0]["rule"] == "at least 10 of 10 pass"
 
 
+def test_c1_lower_bounds_are_labelled_by_sidedness():
+    """Revision 2 (review m3): 0.478 is the two-sided 5/5 bound, 0.549 the one-sided one (same side as the LB column)."""
+    assert PP.RATES["c1_5of5_lower95_two_sided"] == pytest.approx(0.025 ** 0.2, abs=5e-4)
+    assert PP.RATES["c1_5of5_lower95_one_sided"] == pytest.approx(0.05 ** 0.2, abs=5e-4)
+    assert PP.RATES["c1_5of5_lower95_one_sided"] == pytest.approx(PP.cp_lower(5, 5), abs=5e-4)
+    t = PP.table()
+    assert "two-sided" in t["sidedness"]["c1_5of5_lower95_two_sided"]
+    assert "one-sided" in t["sidedness"]["lower95_one_sided_at_weakest_pass"]
+    assert "fault trials" in t["assumption"]
+
+
+def test_each_cell_is_rounded_once_from_the_exact_value():
+    """Revision 2 (review m3): revision 1 rounded to 4 decimals and printed 3, moving three cells by 0.001."""
+    t = PP.table()
+    for (n, k), r in zip(PP.RULES, t["rules"]):
+        for name, p in PP.RATES.items():
+            assert r["p_pass_3dp"][name] == round(PP.p_pass(n, k, p), 3)
+    cell = {(r["n"], r["max_fail"]): r["p_pass_3dp"] for r in t["rules"]}
+    assert cell[(20, 0)]["round_0.80"] == 0.012
+    assert cell[(20, 2)]["round_0.95"] == 0.925
+    assert cell[(20, 2)]["s6_c1_core_rotation"] == 0.982
+
+
+def test_c1_predictive_matches_the_closed_forms():
+    """Review M1: tour level Beta(6, 1) -> 6 / (6 + m); op level Beta(142, 1) per op -> 142 / (142 + 28.3 m)."""
+    pr = PP.predictive()
+    for key, m in (("R3_10of10", 10), ("20of20", 20), ("R3_10of10_and_scored_30of30", 40), ("scored_30of30", 30)):
+        assert pr[key]["tour_level"] == pytest.approx(6 / (6 + m), abs=1e-6)
+        assert pr[key]["op_level"] == pytest.approx(142 / (142 + 28.3 * m), abs=1e-6)
+    assert 0.37 < pr["R3_10of10"]["tour_level"] < 0.38 and 0.33 < pr["R3_10of10"]["op_level"] < 0.34
+    assert 0.11 < pr["R3_10of10_and_scored_30of30"]["op_level"] < pr["R3_10of10_and_scored_30of30"]["tour_level"] < 0.14
+    assert pr["label"] == "INFERENCE" and "post hoc" in pr["prior"]
+
+
 # ---- b_paths_check: classification and plan checks on synthetic inputs -----------------------------------------------
 def test_patch_paths_and_classification():
     text = "+++ b/experiments/E9_scored_g4/scored_list.py\n+++ b/tests/x.py\n--- a/y\n+++ b/src/rubiknetic/cube_logic/a.py\n"
@@ -124,12 +158,36 @@ def test_repository_checks_hold():
     assert res["plans"]["ok"] and res["all_ok"]
 
 
-def test_patch_touches_no_controller_or_compiler_file():
-    paths = BC.patch_paths(BC.PATCH.read_text(encoding="utf-8"))
+PATCH_V2 = HERE / "patches" / "B01_c1_only_scoring_v2.patch"
+
+
+@pytest.mark.parametrize("patch", [BC.PATCH, PATCH_V2], ids=["v1", "v2"])
+def test_patch_touches_no_controller_or_compiler_file(patch):
+    paths = BC.patch_paths(patch.read_text(encoding="utf-8"))
     assert paths and not any(re.search(r"seq_tour|handoff|signals|two_arm|compile|planner|graph\.py", p) for p in paths)
     assert "experiments/E9_scored_g4/pilot_r3/make_trials.py" in paths
     assert not any(p.startswith("experiments/E9_scored_g4/pilot_r2/") for p in paths)
 
 
-def test_patch_is_lf_only():
-    assert b"\r\n" not in BC.PATCH.read_bytes()
+@pytest.mark.parametrize("patch", [BC.PATCH, PATCH_V2], ids=["v1", "v2"])
+def test_patch_is_lf_only(patch):
+    assert b"\r\n" not in patch.read_bytes()
+
+
+def test_v2_touches_v1_files_plus_the_verdict_test_only():
+    """v2 adds tests/test_g4_verdict.py (scored fixtures made c1-only; G4-frozen test) and the D-3 builder's test (its
+    assertion about the old parity rule); neither is a controller path."""
+    v1 = BC.patch_paths(BC.PATCH.read_text(encoding="utf-8"))
+    v2 = BC.patch_paths(PATCH_V2.read_text(encoding="utf-8"))
+    assert v2 == sorted(v1 + ["tests/test_g4_verdict.py",
+                              "experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py"])
+    res = BC.check_paths(PATCH_V2.read_text(encoding="utf-8"))
+    assert res["ok"] and res["n_controller"] == 0
+
+
+def test_v2_uses_scored_holds_in_the_report_and_guards_the_r3_block():
+    """Review m1 (criteria SCORED_HOLDS used by the per_hold report) and m2 (seed guard = P-208 (2) block only)."""
+    text = PATCH_V2.read_text(encoding="utf-8")
+    assert "+def hold_counts(" in text and '"per_hold": hold_counts(' in text
+    assert "-                    \"per_hold\": {h: sum(r[\"info\"].get(\"hold\") == h for r in clean) for h in HOLDS}," in text
+    assert "+R3_SEEDS = tuple(range(28163, 28173))" in text
