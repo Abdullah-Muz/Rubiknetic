@@ -86,6 +86,15 @@ Step 13 additions (2026-12-19; still change log only):
     would need one pre-stated development re-check on the 3-channel levels before freeze; the step-12 and step-13
     tables must not be combined as if that configuration had been run.
 
+Step 14 addition (2026-12-20; still change log only):
+
+15. **§3 estimator / §6 (update of note 14).** The pre-stated re-check of note 14 was run (`DEV`; protocol pushed
+    first; hypothesis formed after step 13). The estimator reading is chosen from the camera's declared pixel format
+    (`EstimatorConfig.cfa_by_pixel_format`, default off). Rule N0-N6 was re-run unchanged with 2,418 estimates. There
+    were 0 confident-wrong. 3-channel levels give the same outcome as step 12 in all rows, and Bayer levels are
+    identical to step 13. The pixel format becomes a camera-metadata input to freeze with the intrinsics if adopted.
+    No section text, PH-1 or recommendation changes. E4-1 and E4-2 remain the user's decisions.
+
 ## 0. Disclosure (read first)
 
 1. **Everything below was designed after unscored development on the same simulator, renderer and camera rig**

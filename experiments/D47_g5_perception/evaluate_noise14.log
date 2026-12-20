@@ -1,0 +1,422 @@
+2026-12-20T05:18:03Z start R shard=none,low available=9 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('none', 0) ['identified', 'unknown', 'identified']
+R real ('low', 0) ['identified', 'unknown', 'identified']
+R real ('low', 1) ['identified', 'unknown', 'identified']
+R real ('low', 2) ['identified', 'unknown', 'identified']
+done R 184.2 s
+2026-12-20T05:21:18Z end R shard=none,low 194.42 s wall, peak RSS 1089196 kB
+2026-12-20T05:21:34Z start A shard=none,low available=9 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 56 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 111 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 170 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 291 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 345 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 402 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 460 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 608 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 660 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 715 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 774 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 935 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 988 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 1063 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 1118 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 1225 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 1277 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1340 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1412 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 1563 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 1616 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 1684 s
+done A 1692.4 s
+2026-12-20T05:50:53Z end A shard=none,low 1758.94 s wall, peak RSS 1231352 kB
+2026-12-20T05:50:53Z start X shard=none,low available=11 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 4 identified of 4
+X tuned_step2 s1_clean 4 identified of 4
+X tuned_step2 s2_clean 4 identified of 4
+X tuned_step2 s3_clean 4 identified of 4
+X tuned_step2 s4_pose_jitter 4 identified of 4
+X tuned_step2 s5_pose_jitter 4 identified of 4
+X tuned_step2 s6_light_shade 4 identified of 4
+X tuned_step2 s7_light_shade 4 identified of 4
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 4
+X tuned_step2 s9_all_plus_cam_jitter 4 identified of 4
+X step5_A A0_pose_jitter 4 identified of 4
+X step5_A A1_pose_jitter 4 identified of 4
+X step5_A A2_pose_jitter 4 identified of 4
+X step5_A A3_light_shade 4 identified of 4
+X step5_A A4_light_shade 4 identified of 4
+X step5_A A5_all_plus_cam_jitter 0 identified of 4
+X step5_A A6_all_plus_cam_jitter 0 identified of 4
+X step5_A A7_all_plus_cam_jitter 0 identified of 4
+X step5_A A8_pose_jitter 4 identified of 4
+X step5_A A9_light_shade 4 identified of 4
+X fresh_F F0_B_mid_pose_jitter 4 identified of 4
+X fresh_F F1_B_away_bright 0 identified of 4
+X fresh_F F2_B_grasp_open_light_shade 4 identified of 4
+X fresh_F F3_B_mid_bright 0 identified of 4
+X fresh_F F4_B_grasp_open_pose_jitter 4 identified of 4
+X fresh_F F5_B_away_light_shade 4 identified of 4
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 4
+X fresh_F F7_B_grasp_open_pose_jitter 4 identified of 4
+X step7_F F0_B_grasp_open_bright 0 identified of 4
+X step7_F F1_B_mid_bright 0 identified of 4
+X step7_F F2_B_away_bright 0 identified of 4
+X step7_F F3_B_grasp_open_light_shade 4 identified of 4
+X step7_F F4_B_mid_pose_jitter 4 identified of 4
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 4
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 4
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 4 identified of 4
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 4
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 4
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 4
+X step5_B B0_+x_5.0deg 0 identified of 4
+X step5_B B1_+x_10.0deg 0 identified of 4
+X step5_B B2_+x_20.0deg 0 identified of 4
+X step5_B B3_+x_45.0deg 0 identified of 4
+X step5_B B4_+z_10.0deg 0 identified of 4
+X step5_B B5_+z_20.0deg 0 identified of 4
+X step7_M M0_+x_5.0deg 0 identified of 4
+X step7_M M1_+z_-5.0deg 0 identified of 4
+done X 1399.8 s
+2026-12-20T06:14:54Z end X shard=none,low 1440.73 s wall, peak RSS 1156712 kB
+2026-12-20T06:14:54Z start A shard=nominal available=12 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 93 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 198 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 286 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 355 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 467 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 509 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 619 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 684 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 765 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 870 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 948 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 1015 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 1089 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 1160 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 1247 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 1356 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 1433 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1512 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1623 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 1731 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 1788 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 1849 s
+done A 1855.0 s
+2026-12-20T06:47:00Z end A shard=nominal 1926.00 s wall, peak RSS 1229048 kB
+2026-12-20T06:47:00Z start X shard=nominal available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 3 identified of 3
+X tuned_step2 s1_clean 3 identified of 3
+X tuned_step2 s2_clean 3 identified of 3
+X tuned_step2 s3_clean 3 identified of 3
+X tuned_step2 s4_pose_jitter 1 identified of 3
+X tuned_step2 s5_pose_jitter 3 identified of 3
+X tuned_step2 s6_light_shade 3 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 3 identified of 3
+X step5_A A2_pose_jitter 3 identified of 3
+X step5_A A3_light_shade 3 identified of 3
+X step5_A A4_light_shade 3 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 2 identified of 3
+X fresh_F F5_B_away_light_shade 3 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 3 identified of 3
+X step7_F F0_B_grasp_open_bright 1 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 1196.7 s
+2026-12-20T07:07:50Z end X shard=nominal 1250.00 s wall, peak RSS 1148656 kB
+2026-12-20T07:07:50Z start R shard=nominal available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('nominal', 0) ['identified', 'unknown', 'identified']
+R real ('nominal', 1) ['identified', 'unknown', 'identified']
+R real ('nominal', 2) ['identified', 'unknown', 'identified']
+done R 190.1 s
+2026-12-20T07:11:11Z end R shard=nominal 201.19 s wall, peak RSS 1099296 kB
+2026-12-20T07:11:11Z start A shard=pessimistic available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 44 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 88 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 165 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 208 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 250 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 292 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 403 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 446 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 491 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 600 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 673 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 715 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 759 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 801 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 895 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 936 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 979 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1020 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1070 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 1115 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 1158 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 1201 s
+done A 1206.8 s
+2026-12-20T07:32:15Z end A shard=pessimistic 1264.20 s wall, peak RSS 1237752 kB
+2026-12-20T07:32:15Z start X shard=pessimistic available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 0 identified of 3
+X tuned_step2 s1_clean 0 identified of 3
+X tuned_step2 s2_clean 0 identified of 3
+X tuned_step2 s3_clean 0 identified of 3
+X tuned_step2 s4_pose_jitter 0 identified of 3
+X tuned_step2 s5_pose_jitter 0 identified of 3
+X tuned_step2 s6_light_shade 0 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 0 identified of 3
+X step5_A A2_pose_jitter 0 identified of 3
+X step5_A A3_light_shade 0 identified of 3
+X step5_A A4_light_shade 0 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 0 identified of 3
+X fresh_F F5_B_away_light_shade 0 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 0 identified of 3
+X step7_F F0_B_grasp_open_bright 0 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 807.4 s
+2026-12-20T07:46:23Z end X shard=pessimistic 847.46 s wall, peak RSS 1136736 kB
+2026-12-20T07:46:23Z start R shard=pessimistic available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('pessimistic', 0) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 1) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 2) ['unknown', 'unknown', 'unknown']
+done R 179.2 s
+2026-12-20T07:49:33Z end R shard=pessimistic 189.87 s wall, peak RSS 1049404 kB
+2026-12-20T07:49:33Z start A shard=stress available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 42 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 80 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 118 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 157 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 196 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 234 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 270 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 308 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 346 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 379 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 420 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 457 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 495 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 534 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 571 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 611 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 646 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 684 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 726 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 764 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 804 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 845 s
+done A 850.6 s
+2026-12-20T08:04:27Z end A shard=stress 894.22 s wall, peak RSS 1221616 kB
+2026-12-20T08:04:27Z start X shard=stress available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 0 identified of 3
+X tuned_step2 s1_clean 0 identified of 3
+X tuned_step2 s2_clean 0 identified of 3
+X tuned_step2 s3_clean 0 identified of 3
+X tuned_step2 s4_pose_jitter 0 identified of 3
+X tuned_step2 s5_pose_jitter 0 identified of 3
+X tuned_step2 s6_light_shade 0 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 0 identified of 3
+X step5_A A2_pose_jitter 0 identified of 3
+X step5_A A3_light_shade 0 identified of 3
+X step5_A A4_light_shade 0 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 0 identified of 3
+X fresh_F F5_B_away_light_shade 0 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 0 identified of 3
+X step7_F F0_B_grasp_open_bright 0 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 603.9 s
+2026-12-20T08:15:03Z end X shard=stress 636.17 s wall, peak RSS 1155344 kB
+2026-12-20T08:15:03Z start R shard=stress available=13 GB
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('stress', 0) ['unknown', 'unknown', 'unknown']
+R real ('stress', 1) ['unknown', 'unknown', 'unknown']
+R real ('stress', 2) ['unknown', 'unknown', 'unknown']
+done R 78.1 s
+2026-12-20T08:16:28Z end R shard=stress 84.45 s wall, peak RSS 1096204 kB
+AE_single_view (step9+step8)/none             n   26 id   19 [0.5221, 0.8843] unk    7 cw 0 (up 0.1088) fw 0/1180
+AE_single_view (step9+step8)/low              n   78 id   57 [0.6184, 0.825] unk   21 cw 0 (up 0.0377) fw 0/3544
+AE_single_view (step9+step8)/nominal          n   78 id   25 [0.2193, 0.4358] unk   53 cw 0 (up 0.0377) fw 0/3286
+AE_single_view (step9+step8)/pessimistic      n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 0/2048
+AE_single_view (step9+step8)/stress           n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 1/779
+fused (step10)/none                           n   22 id   22 [0.8456, 1.0] unk    0 cw 0 (up 0.1273) fw None/None
+fused (step10)/low                            n   66 id   66 [0.9456, 1.0] unk    0 cw 0 (up 0.0444) fw None/None
+fused (step10)/nominal                        n   66 id   63 [0.8729, 0.9905] unk    3 cw 0 (up 0.0444) fw None/None
+fused (step10)/pessimistic                    n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fused (step10)/stress                         n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fixed_exposure (tuned, 5A, 6F, 7F)/none       n   33 id   23 [0.5129, 0.8441] unk   10 cw 0 (up 0.0868) fw 0/1429
+fixed_exposure (tuned, 5A, 6F, 7F)/low        n   99 id   69 [0.5965, 0.7853] unk   30 cw 0 (up 0.0298) fw 0/4285
+fixed_exposure (tuned, 5A, 6F, 7F)/nominal    n   99 id   40 [0.3066, 0.5074] unk   59 cw 0 (up 0.0298) fw 0/3919
+fixed_exposure (tuned, 5A, 6F, 7F)/pessimistic n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 0/2612
+fixed_exposure (tuned, 5A, 6F, 7F)/stress     n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 2/1316
+bumped_camera (5C, 6G)/none                   n    6 id    1 [0.0042, 0.6412] unk    5 cw 0 (up 0.393) fw 0/222
+bumped_camera (5C, 6G)/low                    n   18 id    3 [0.0358, 0.4142] unk   15 cw 0 (up 0.1533) fw 0/660
+bumped_camera (5C, 6G)/nominal                n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/621
+bumped_camera (5C, 6G)/pessimistic            n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/322
+bumped_camera (5C, 6G)/stress                 n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/173
+controls N1-N3/none                           n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+controls N1-N3/low                            n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/nominal                        n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/pessimistic                    n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/stress                         n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+real_pose (views + fused)/none                n    3 id    2 [0.0943, 0.9916] unk    1 cw 0 (up 0.6316) fw 0/91
+real_pose (views + fused)/low                 n    9 id    6 [0.2993, 0.9251] unk    3 cw 0 (up 0.2831) fw 0/269
+real_pose (views + fused)/nominal             n    9 id    6 [0.2993, 0.9251] unk    3 cw 0 (up 0.2831) fw 0/262
+real_pose (views + fused)/pessimistic         n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/215
+real_pose (views + fused)/stress              n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/146
+layer {"none": {"positives": 8, "true_layer_flagged": 8, "positives_known_and_not_flagged": [], "negatives": 13, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 1, "B1_+x_10.0deg": 1, "B2_+x_20.0deg": 1, "B3_+x_45.0deg": 1, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 1, "M0_+x_5.0deg": 1, "M1_+z_-5.0deg": 1}}, "low": {"positives": 24, "true_layer_flagged": 24, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 3, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 3}}, "nominal": {"positives": 24, "true_layer_flagged": 19, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 1}}, "pessimistic": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 0}}, "stress": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 2}}}
+confident-wrong by level {'none': 0, 'low': 0, 'nominal': 0, 'pessimistic': 0, 'stress': 0} S-N holds True
+merge 4.61 s, peak RSS 186568 kB

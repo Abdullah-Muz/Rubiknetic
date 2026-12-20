@@ -167,10 +167,24 @@ pessimistic stays 0. Targets: T1, T6, T7 met; T3 met for fused and fixed exposur
 T2, T4 not met; T5 missed by one fault in one seed. `PROPOSAL` (not run): choose the reading from the camera's pixel
 format (Bayer -> step-13 reading, 3-channel -> step-12 reading), which ties E4-2 to E4-1.
 
+Step 14 (`DEV`, unscored; added 2026-12-20; README step 14): that proposal was run under a protocol pushed first
+(`ba73030`, P0-P4 in `evaluate_noise.py`). The hypothesis was formed after seeing the step-13 results. The estimator
+reading is chosen from the camera's **declared** pixel format only (`BayerRG8` -> step-13 reading, `RGB8` -> step-12
+reading; unknown format refused). No free parameter and no tuning. Rule N0-N6 was re-run unchanged (2,418 estimates).
+`FACT`:
+- 0 confident-wrong at every level.
+- none / low: the same outcome as step 12 in all 744 rows (AE single view 19/26 and 57/78, step 8 3/4, view 2 18/22,
+  fused 66/66 at low, fixed exposure 69/99).
+- Bayer levels: identical to step 13 row for row (nominal fused 63/66, AE 25/78, fixed 40/99).
+
+Targets T1, T2', T3', T5', T6, T7 were met. T5' was set after step 13. The original T4 (pessimistic) stays missed,
+and so does the original T5 (all faults, 2 / 2 / 3; the extra faults are `poor_alignment`). The format declaration is
+trusted camera metadata (`ASSUMPTION`).
+
 | # | Decision | Options | Recommendation (`PROPOSAL`) | Blocks | When | Log |
 |---|---|---|---|---|---|---|
 | E4-1 (amends B1 / PH-1) | Camera noise model | (a) ideal pinhole RGB, noise as held-out axis only (v0) / (b) EMVA sensor model in development and in S2, levels as `sensor_noise.LEVELS` / (c) choose a 3-channel or binned camera model (= low level) as the design camera | **(b)**: the v0 plan (a) would put the first noise exposure in a held-out block, where the step-12 result predicts ≈ 0 identifications; noise belongs in development. Model the camera as a colour Bayer camera (nominal) unless the user decides on (c) as a hardware choice (stated as an assumption about the real rig). Keep pessimistic as a reported cell and stress as a diagnostic | S2 freeze, H2 | PR (wording); hardware choice (c) is the user's | note; (c) would be a log entry (camera hardware) |
-| E4-2 (new; development candidate exists, step 13) | Estimator revision for colour-camera images (before S2) | none / step-13 reading for every camera (as run) / step-13 reading only for Bayer cameras, step-12 reading for 3-channel ones (camera pixel format as metadata) / further work for pessimistic (the `poor_alignment` floor under blur and gain) | **still the user's decision.** If E4-1 = (b) (Bayer design camera): adopt the step-13 config as the S2 candidate (nominal fused 63/66, 0 confident-wrong) after a pre-stated re-check of the pixel-format switch on the none / low levels; if E4-1 = (c): keep the step-12 reading, the step-13 revision brings nothing for 3-channel images (it costs 3-9 single-view states). Pessimistic needs a separate step (poor_alignment floor was frozen here) | S2 | before S2 | note |
+| E4-2 (new; development candidate exists, step 13) | Estimator revision for colour-camera images (before S2) | none / step-13 reading for every camera (as run) / step-13 reading only for Bayer cameras, step-12 reading for 3-channel ones (camera pixel format as metadata) / further work for pessimistic (the `poor_alignment` floor under blur and gain) | **still the user's decision.** If E4-1 = (b) (Bayer design camera): adopt the step-13 config as the S2 candidate (nominal fused 63/66, 0 confident-wrong); the pixel-format switch has had its pre-stated re-check (step 14: 3-channel levels = step 12, Bayer = step 13, 0 confident-wrong), so the step-14 config is the development candidate that serves either camera choice; if E4-1 = (c): keep the step-12 reading, the step-13 revision brings nothing for 3-channel images (it costs 3-9 single-view states). Pessimistic needs a separate step (poor_alignment floor was frozen here) | S2 | before S2 | note |
 | E4-3 (new) | Safety claim under noise | report only / pass line | keep "0 confident-wrong under the adopted noise level" as part of H1 in S2 (step 12 and step 13: 0 in 2,418 estimates each, development) | H1 | PR | note |
 
 ## F. Items that need a DECISION_LOG entry (summary)

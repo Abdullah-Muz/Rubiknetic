@@ -35,6 +35,7 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `S2_BUDGET.md` | Step 12 item 2: S2 machine-time and render budget at one process |
 | `noise_dev.py`, `noise_dev_factors_step12.log`, `results_noise_dev_factors_step12.json`, `results_noise_dev_level_*.json` | Step 13 items 1-3: development protocol D0-D6 (pushed before any gate change), factor breakdown, tuning record of candidates c1-c8 (tuning set only) |
 | `evaluate_noise13.log`, `results_noise13.json`, `results_noise13_{A,R,X}*.json`, `tests/test_perception_step13.py` | Step 13 item 4: final check (rule N0-N6 unchanged, `D47_PIPELINE=step13`) and the tests of the new estimator options |
+| `evaluate_noise14.log`, `results_noise14.json`, `results_noise14_{A,R,X}_*.json`, `tests/test_perception_step14.py` | Step 14: protocol P0-P4 (in `evaluate_noise.py`, pushed first), reading selected from the declared pixel format, re-check (rule N0-N6 unchanged, `D47_PIPELINE=step14`) |
 | `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples + 2 step-11 real-pose samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
@@ -43,7 +44,7 @@ Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelet
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
 `tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests. With `tests/test_perception_step10.py` (14): 138. Step 11:
 `tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): 158
-tests. Step 12: `tests/test_perception_noise.py` (9): 167 tests. Step 13: `tests/test_perception_step13.py` (13): **180 tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
+tests. Step 12: `tests/test_perception_noise.py` (9): 167 tests. Step 13: `tests/test_perception_step13.py` (13): 180 tests. Step 14: `tests/test_perception_step14.py` (7): **187 tests, all pass** (2026-12-20).
 
 ## Probe design (`render_probe.py`)
 
@@ -992,6 +993,98 @@ intrinsics; this would be checked by a new pre-stated run, not by combining the 
 ### Item 5: documents
 
 Brief §E4 (step-13 evidence; E4-1 and E4-2 remain the user's decisions) and pre-registration v0.1 notes 12-14 updated.
+
+## Step 14 (2026-12-20): reading selected from the camera's declared pixel format (DEVELOPMENT; UNSCORED)
+
+Tests the step-13 `PROPOSAL`. **The hypothesis was formed after seeing the step-13 final check** (post-hoc
+`INFERENCE`: on 3-channel images the colour-filter-aware reading discards information). E4-1 and E4-2 stay the user's
+decisions; nothing here adopts a design camera or freezes a setting for S2.
+
+### Item 1: protocol (committed and pushed first, `ba73030`, 2026-12-20 05:10 UTC, before any code change or run)
+
+`evaluate_noise.py` comment block P0-P4 (`PROPOSAL`). The change, with no free parameter and no tuning: new `EstimatorConfig` field
+`cfa_by_pixel_format` (default False). When it is True, the config is resolved per image source from the camera's
+**declared** pixel format only (`estimator.config_for_pixel_format(cfg, pixel_format)`; camera metadata like the
+intrinsics, never image content): `BayerRG8` -> `cfa="RGGB"` (step-13 reading); `RGB8` -> `cfa=""` (step-12
+full-pixel reading; the cfa sub-options are inert without it); any other or missing format -> error. `estimate`
+refuses an unresolved config. Everything else of the step-13 config applies to every format (noise-scaled uniformity
+thresholds, alias test on strict gates). `STEP14 = STEP13 + cfa_by_pixel_format=True`. Harness declaration (from the
+run's sensor configuration): none and low -> `RGB8`; nominal, pessimistic, stress (`bayer=True`) -> `BayerRG8`.
+Frozen gates: as step-13 protocol D3. Re-check: rule N0-N6 unchanged, `D47_PIPELINE=step14`, suffix `14`. Stated
+in advance (`INFERENCE`): the Bayer levels get exactly `CFG13` and must reproduce step 13 row for row. none and low
+differ from step 12 by the noise thresholds and the strict alias gates, so neither earlier table fixes their result.
+
+### Item 2: implementation (`15ee7ac`, before any run)
+
+`estimator.py`: field, `PIXEL_FORMAT_CFA`, `config_for_pixel_format`, guard in `estimate`. `evaluate_noise.py`:
+`pixel_format(level)`, per-run `Noise.ecfg`, resolved config passed to every estimate (real pose: per-run
+`Pipeline.cfg`). `tests/test_perception_step14.py` (7 tests): default off / format ignored; Bayer vs RGB8 configs
+differ only in `cfa`; unknown or missing format refused; resolver signature (config, format) only; `estimate` refuses
+an unresolved config; RGB8- and Bayer-resolved estimates equal the explicit configs; harness `CFG14` resolves to
+`CFG13` for Bayer and to `CFG13` with `cfa=""` for RGB8. Perception suite **187 tests, exit 0** (5.4 min, peak RSS
+0.73 GB).
+
+### Item 3: re-check, rule N0-N6 unchanged (`results_noise14.json`, shards `results_noise14_{A,R,X}_<levels>.json`, `evaluate_noise14.log`)
+
+Same material, levels, seeds, keys, tallies and intervals as steps 12 and 13 (2,418 estimates). `DEV`. Pooled
+n = states x seeds (noise realisations of the same states). Step 12 / step 13 -> **step 14**:
+
+| Cell (states) | none | low | nominal | pessimistic | stress |
+|---|---|---|---|---|---|
+| AE single view, step 9 + step 8 (26) | 19 / 16 -> **19/26** | 57 / 48 -> **57/78** (19, 19, 19) | 0 / 25 -> **25/78** | 0 / 0 -> 0/78 | 0 / 0 -> 0/78 |
+| of which step 8 (4) | 3 / 0 -> **3/4** | 9 / 3 -> **9/12** | 0 / 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| step-10 view 2 (22) | 18 / 15 -> **18/22** | 54 / 51 -> **54/66** | 0 / 28 -> **28/66** | 0 -> 0 | 0 -> 0 |
+| **fused, step 10 (22)** | 22 / 22 -> **22/22** | 66 / 65 -> **66/66** | 35 / 63 -> **63/66** (21, 21, 21) | 0 -> 0/66 | 0 -> 0 |
+| fixed exposure (33) | 23 / 23 -> **23/33** | 69 / 65 -> **69/99** | 0 / 40 -> **40/99** | 0 -> 0 | 0 -> 0 |
+| bumped camera 5C, 6G (6) | 1 / 0 -> 1/6 | 3 / 0 -> 3/18 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| negative controls N1-N3 | 0 KNOWN | 0 KNOWN (198) | 0 KNOWN (198) | 0 | 0 |
+| real-pose handoff view 1 / view 2 / fused | id / UNK / id | 3/3 / 0/3 / 3/3 | 3/3 / 0/3 / 3/3 | 0 | 0 |
+| **confident-wrong states** | **0** | **0** | **0** | **0** | **0** |
+| wrong / read facelets | 0 / 3,937 | 0 / 11,802 | 0 / 10,859 | 0 / 6,901 | 4 / 3,119 (UNKNOWN states) |
+| alias faults, unperturbed step-9 cameras, per seed | 0 | 0, 0, 0 | 0, 1, 1 (all faults 2, 2, 3) | as step 13 | as step 13 |
+| layer test flagged / false flags | 8/8 / 0 | 24/24 / 0 | 19/24 / 0 | 18/24 / 0 | 18/24 / 0 |
+
+`FACT`:
+- **none / low:** every one of the 744 rows (every set, seed and control) has the same outcome as step 12 (lost 0,
+  gained 0). 726 rows are identical to step 12 field for field. The other 18 differ only in the unread-facelet
+  counts: the noise-scaled thresholds read a few more facelets (low: 11,802 vs 11,785 read, 0 wrong). Step-10
+  view-2 alias faults at none: step 13 had 1, step 14 has 0.
+- **Bayer levels:** every nominal / pessimistic / stress row is identical to step 13, as predicted (nominal 558/558).
+
+Targets (protocol P4; judged on this run; not changed after it was seen):
+
+| Target | Result |
+|---|---|
+| T1 (hard) 0 confident-wrong everywhere | **met** (0 in 2,418 estimates) |
+| T2' none / low per seed not worse than step 12 (AE single view, view 2, fixed exposure, fused) | **met**: equal in every cell and seed (AE 19 per seed, step 8 3 per seed, view 2 18, fixed 23, fused 22) |
+| T3' nominal not below step 13 | **met** (equal: fused 63/66, AE 25/78, fixed exposure 40/99) |
+| T4 pessimistic (reported only) | 0/78 as step 13; the original T4 (>= 15/78) **stays missed** (frozen `poor_alignment` floor) |
+| T5' alias faults, unperturbed step-9 cameras: 0 at none / low, <= 2 per seed nominal | **met** (0; 0, 0, 0; 0, 1, 1). This target was set after step 13, where nominal already met it. The original T5 (all camera faults <= 2 per seed nominal) **stays missed by 1** (2, 2, 3; the extra faults are `poor_alignment`) |
+| T6 bumped cameras / layer test | **met** (bumped 0 confident-wrong; layer test identical to steps 12 and 13, no KNOWN-and-unflagged case, 0 false flags) |
+| T7 tests | **met** (7 new tests; 187 pass) |
+
+By the protocol's success rule (T1, T2', T3', T5', T6, T7 met) the step-14 config is **supported** as the
+development candidate for E4-2, subject to the user's E4-1 / E4-2 decisions. `INFERENCE`: the none / low losses of
+step 13 came from the colour-filter-aware reading alone. On 3-channel images the noise-scaled thresholds and the
+strict alias test change no outcome. Limits:
+- Development material only, so this is not held-out evidence.
+- The hypothesis came after step-13 results, and the result is partly determined by construction (Bayer levels =
+  step 13).
+- What it shows: the format switch restores step 12 on 3-channel images without costing the Bayer gain. Pessimistic
+  is still 0, and A1 (0 false camera faults at nominal) still does not hold (`poor_alignment` 5 in 264).
+- The format declaration is trusted metadata. A wrongly declared format would select the wrong reading. The estimator
+  refuses a missing format but cannot detect a wrong one (`ASSUMPTION`: the camera driver reports its pixel format
+  correctly).
+
+Compute: 12 level shards, one process at a time, 9-13 GB available at every start (no wait needed). Peak RSS per
+process 1.05-1.24 GB (all below 1.5 GB). Total 178 min (05:18-08:16 UTC; A 30 / 32 / 21 / 15 min, X 24 / 21 / 14 /
+11 min, R 3 / 3 / 3 / 1 min for none-low / nominal / pessimistic / stress). Merge 5 s. Every shard's start, end,
+wall time and peak RSS are in `evaluate_noise14.log`. Merged groups and layer summary checked: Bayer-level groups and
+the layer test are identical to `results_noise13.json`, and none / low identified counts equal `results_noise.json`.
+
+### Item 4: documents
+
+Brief §E4 step-14 note and pre-registration v0.1 note 15 (change log only). E4-1 and E4-2 remain the user's decisions.
 
 ## Limitations
 
