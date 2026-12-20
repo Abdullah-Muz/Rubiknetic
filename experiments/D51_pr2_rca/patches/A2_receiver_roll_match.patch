@@ -1,0 +1,167 @@
+diff --git a/experiments/D28_g4_planner/seq_tour.py b/experiments/D28_g4_planner/seq_tour.py
+index 6d77ad2..8a074c6 100644
+--- a/experiments/D28_g4_planner/seq_tour.py
++++ b/experiments/D28_g4_planner/seq_tour.py
+@@ -66,8 +66,18 @@ command a full J3 turn in 0.167 s; approved P2 and P4; UNSCORED until registered
+ - None of these draws a random number or steps the simulation: a tour whose paths are continuous and whose carry rule
+   stays silent runs the same commands as before.
+ 
++D51 option A2 (PROPOSAL; development patch experiments/D51_pr2_rca/patches/A2_receiver_roll_match.patch; UNSCORED; off
++by default, so the scored path and every existing command line run exactly as before):
++- `--a2-match b`: at every B receive, at the end of P1 (after the pad roll, before H1), B computes its gripper-vs-A
++  mismatch from both arms' encoder FK (d.xmat of the two gripper bodies; D51 mis_BA) and rolls J7 by its component
++  about B's J7 axis (d.xaxis), closed loop on its own encoders, a2_match.ITERS iterations; a correction above
++  a2_match.ROLL_MAX_DEG is not acted on (recorded). Pure math in experiments/D52_receive_squaring/a2_match.py.
++- `--a2-match ab`: also at every A receive (R1) A's orientation target is B's measured gripper orientation composed
++  with the nominal B->A relation (a2_match.a_target_orientation) instead of the compiled R_grasp.
++- Robot state only: no cube pose is read. The log goes to handoff_logs[k]["a2"]; rec["a2_match"] records the mode.
++
+ Usage (WSL): python seq_tour.py --seed S [--hold c1|straddle] --plan results/compiled/X.json --out DIR [--stop-after K]
+-             [--fault TF1..TF5 --fault-op I]
++             [--fault TF1..TF5 --fault-op I] [--a2-match off|b|ab]
+ """
+ from __future__ import annotations
+ 
+@@ -84,6 +94,9 @@ import numpy as np
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "D26_handoff_pilot"))
+ import handoff as HO  # noqa: E402
+ 
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "D52_receive_squaring"))
++import a2_match as AM  # noqa: E402  (D51 option A2: pure numpy, robot kinematics only)
++
+ H, LY, TA, TR, FR, RA, SQR, bm, SG = HO.H, HO.LY, HO.TA, HO.TR, HO.FR, HO.RA, HO.SQR, HO.bm, HO.SG
+ HERE = Path(__file__).resolve().parent
+ SIM_QB_PRE = np.array([0.2074, -0.2843, -0.2552, 0.0065, 3.1021, 1.2863, -0.0598])   # turn_plan.py (B's +x pre-grasp)
+@@ -133,6 +146,9 @@ CARRY_FT_REF_N = 20                                  # P4: B's F/T reference = m
+ CARRY_STOP = "carry loss suspected"                  # P4 SAFE_STOP reason (state UNKNOWN)
+ A_EMPTY_MM = 45.0                                    # P4: A's aperture below this = A closed on nothing (A2/I1 stop)
+ KNOWN_STOPS = ("A2/I1 failed", START_STOP)           # SAFE_STOP reasons whose state is KNOWN (an arm holds, no motion)
++A2_MATCH = "off"                                     # D51 option A2 (development): "off" | "b" | "ab"; off = unchanged
++A2_MODES = ("off", "b", "ab")
++A2_ROLL_T, A2_SETTLE_S = 0.5, 0.3                    # s: one J7 correction (cosine profile), then settle
+ 
+ 
+ # ---- P2 / P4 pure helpers (robot signals and plan joints only; unit-tested without MuJoCo) ----------------------------
+@@ -294,6 +310,11 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
+            "signals_thresholds": SG.ACTIVE, "plan_meta": plan["meta"], "rezero": REZERO,
+            "recentre": RECENTRE, "fuse": FUSE, "plan": str(plan_path), "plan_meta": plan["meta"],
+            "moves": plan["meta"]["moves"], "ops": [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in ops]}
++    assert A2_MATCH in A2_MODES, A2_MATCH
++    if A2_MATCH != "off":                            # development option only (D51 A2); absent from the default record
++        rec["a2_match"] = {"mode": A2_MATCH, "roll_max_deg": AM.ROLL_MAX_DEG, "roll_tol_deg": AM.ROLL_TOL_DEG,
++                           "iters": AM.ITERS, "a_target_max_deg": AM.A_TARGET_MAX_DEG, "roll_T_s": A2_ROLL_T,
++                           "settle_s": A2_SETTLE_S}
+     if FAULT is not None:                            # P-181: the fault's operation kind, after at least one turn
+         assert FAULT in FAULTS and FAULT_OP is not None and 0 <= FAULT_OP < len(ops), (FAULT, FAULT_OP)
+         assert ops[FAULT_OP]["op"] == FAULTS[FAULT], (FAULT, FAULT_OP, ops[FAULT_OP]["op"])
+@@ -518,7 +539,10 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
+                 arm.p_d = p0 + (0.5 - 0.5 * np.cos(np.pi * i / n)) * (pre - p0)
+                 h.step(1)
+             h.step(arm.secs(0.3))
+-            return {"pads": set_B_pads(pad_axis)}
++            r = {"pads": set_B_pads(pad_axis)}
++            if A2_MATCH in ("b", "ab"):              # D51 A2: B's roll matched to A's gripper (encoders only)
++                out["a2"] = a2_roll_match()
++            return r
+ 
+         def h1():
+             p0 = arm.p_d.copy()
+@@ -674,6 +698,30 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
+             n1 = d.xmat[arm.bodyB].reshape(3, 3)[:, 1]
+         return {"rolled_deg": rolled, "pad_normal": n1.round(4).tolist(), "ok": bool(abs(n1 @ ax) > 0.99)}
+ 
++    j7B = arm.m.joint("B_" + bm.ARM_JOINTS[6]).id    # B's J7 joint (its world axis d.xaxis[j7B] is robot FK)
++
++    def a2_roll_match():
++        """D51 option A2 (development): B rolls J7 so that its gripper matches A's gripper about the J7 axis, from both
++        arms' encoder FK only (the gripper bodies' orientations and B's J7 axis); a2_match.ITERS closed-loop
++        iterations on B's own encoders. A correction above a2_match.ROLL_MAX_DEG is not acted on (recorded)."""
++        log = {"iters": []}
++        for _ in range(AM.ITERS):
++            c = AM.roll_correction(d.xmat[arm.baseA].reshape(3, 3).copy(), d.xmat[arm.bodyB].reshape(3, 3).copy(),
++                                   d.xaxis[j7B].copy())
++            log["iters"].append({"mis_BA_deg": [round(x, 4) for x in c["mis_BA_deg"]],
++                                 "dq7_deg": round(c["dq7_deg"], 4), "act": c["act"]})
++            if not c["act"]:
++                log["skipped"] = "correction above ROLL_MAX_DEG"
++                break
++            if abs(c["dq7_deg"]) < AM.ROLL_TOL_DEG:
++                break
++            roll_B(c["dq7_deg"], A2_ROLL_T)          # roll_B adds degrees to B's commanded J7 angle
++            h.step(arm.secs(A2_SETTLE_S))
++        c = AM.roll_correction(d.xmat[arm.baseA].reshape(3, 3).copy(), d.xmat[arm.bodyB].reshape(3, 3).copy(),
++                               d.xaxis[j7B].copy())
++        log["final_mis_BA_deg"] = [round(x, 4) for x in c["mis_BA_deg"]]
++        return log
++
+     def roll_B(deg, T):
+         dl = np.radians(deg)
+         s0 = arm.roll_cmd()
+@@ -728,6 +776,12 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
+         def r1():
+             off = cube_from_B() - C
+             p1, R1 = np.array(c["p_grasp"]) + off, np.array(c["R_grasp"])
++            a2 = None
++            if A2_MATCH == "ab":                     # D51 A2: A's target orientation from B's measured gripper (FK)
++                t_ = AM.a_target_orientation(d.xmat[arm.bodyB].reshape(3, 3).copy(), R1)
++                R1 = t_["R"]
++                a2 = {"change_deg": round(t_["change_deg"], 4), "act": t_["act"],
++                      "change_rotvec_deg_grasp_axes": [round(x, 4) for x in t_["change_rotvec_deg_grasp_axes"]]}
+             pa, Ra = h.a_fk(np.array(c["q_app"]))
+             q = h.a_ik_local(np.array(c["q_app"]), Ra.T @ (p1 - APPROACH * R1[:, 2] - pa), Ra.T @ R1)
+             h.move_A(q, 1.0)
+@@ -745,6 +799,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
+                 q = h.a_ik_local(np.array(d.ctrl[arm.aA], float), e_loc, Rm_.T @ R1)
+                 h.move_A(q, 0.3)
+                 h.step(arm.secs(0.5))
++            if a2 is not None:
++                out["a2"] = a2
+             return {"target_offset_mm": (off * 1e3).round(3).tolist(), "cl_err_local_mm": errs}
+ 
+         def r2():
+@@ -1282,8 +1338,11 @@ def main() -> None:
+     ap.add_argument("--no-fuse", action="store_true")
+     ap.add_argument("--fault", default=None, choices=list(FAULTS), help="G4 step 4 injected fault (P-181)")
+     ap.add_argument("--fault-op", type=int, default=None, help="index into the plan's ops for --fault")
++    ap.add_argument("--a2-match", default="off", choices=list(A2_MODES),
++                    help="D51 option A2 (development): off (default) | b (B receive roll) | ab (+ A receive target)")
+     a = ap.parse_args()
+-    global REZERO, RECENTRE, FUSE, FAULT, FAULT_OP
++    global REZERO, RECENTRE, FUSE, FAULT, FAULT_OP, A2_MATCH
++    A2_MATCH = a.a2_match
+     REZERO = not a.no_rezero
+     RECENTRE = not a.no_recentre
+     FUSE = not a.no_fuse
+diff --git a/tests/test_d28_seq_tour_static.py b/tests/test_d28_seq_tour_static.py
+index 5128b5e..9503aa5 100644
+--- a/tests/test_d28_seq_tour_static.py
++++ b/tests/test_d28_seq_tour_static.py
+@@ -41,7 +41,8 @@ CONTROLLER = ["nominal_A", "cube_from_A", "cube_from_B", "fuse", "b_receive", "p
+               "r2", "r4", "r5", "recentre", "z", "b_fk", "b_follow", "b_line", "tt_move", "turn", "turn_y", "tp", "ta",
+               "tt", "tr_", "carry", "park", "on_sample", "step_hooked", "a7d_arm", "a7d_finish",
+               "watch_arm", "watch_fired", "watch_finish", "a_separated",
+-              "a_empty", "move_A_watched"]                 # D42 (P2 / P4: tests/test_d42_carry_fixes.py)
++              "a_empty", "move_A_watched",                 # D42 (P2 / P4: tests/test_d42_carry_fixes.py)
++              "a2_roll_match"]                            # D51 option A2 (development patch; off by default)
+ 
+ 
+ def _tree():
+@@ -448,3 +449,18 @@ def test_p185_audit_fields_from_fake_inputs(tmp_path_factory):
+     assert [len(st[k]) for k in ("cp", "co", "ep", "eo")] == [8, 8, 12, 12]
+     assert p["endi_state"] is None and p["cubie_none"] is None
+     assert p["rebuilt_equal"] is True and p["json_roundtrip"] is True
++
++
++def test_d51_a2_option_off_by_default_and_robot_state_only():
++    """D51 option A2 (development patch): the module default and the command-line default are "off"; the scored entry
++    (scored_tour) never sets it; every A2 branch tests A2_MATCH only; the A2 helper module names no cube-state source."""
++    tree = _tree()
++    top = {t.id: n.value for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
++    assert isinstance(top["A2_MATCH"], ast.Constant) and top["A2_MATCH"].value == "off"
++    F = _funcs(tree)
++    assert "A2_MATCH" not in _names(F["scored_tour"][0])
++    for n in ast.walk(F["run"][0]):
++        if isinstance(n, ast.If) and "A2_MATCH" in _names(n.test):
++            assert _names(n.test) <= {"A2_MATCH", "off", "b", "ab"}, ast.dump(n.test)
++    helper = REPO / "experiments" / "D52_receive_squaring" / "a2_match.py"
++    assert not _names(ast.parse(helper.read_text(encoding="utf-8"))) & FORBIDDEN

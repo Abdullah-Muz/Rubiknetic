@@ -1,0 +1,550 @@
+{
+ "n_turns": 56,
+ "class_n": {
+  "+x half": 5,
+  "+x prime": 11,
+  "+x quarter": 1,
+  "+y half": 13,
+  "+y quarter": 14,
+  "-y half": 6,
+  "-y prime": 1,
+  "-y quarter": 5
+ },
+ "X1": {
+  "r2_class": 0.3053,
+  "r2_class_plus_r0": 0.4247,
+  "r2_r0_only": 0.114,
+  "r2_absz0_only": 0.0068,
+  "coef_r0_deg_per_deg": 0.4881,
+  "corr_core_r0_half_all_sides": 0.1053,
+  "n_half": 24,
+  "per_quarter_type": {
+   "quarter": {
+    "n": 20,
+    "mean_core": 0.4869,
+    "corr_core_r0": 0.4522
+   },
+   "half": {
+    "n": 24,
+    "mean_core": 1.0688,
+    "corr_core_r0": 0.1053
+   },
+   "prime": {
+    "n": 12,
+    "mean_core": 1.0182,
+    "corr_core_r0": 0.9367
+   }
+  },
+  "per_class": {
+   "+x half": {
+    "n": 5,
+    "mean_core": 0.9464,
+    "max_core": 1.2987,
+    "corr_core_r0": 0.7203,
+    "corr_core_absx0": 0.3852,
+    "corr_core_absy0": 0.4596,
+    "corr_core_absz0": 0.7921,
+    "slope_core_on_r0": 1.0961,
+    "persist_slope_x": -0.8603,
+    "persist_sdratio_x": 1.8141,
+    "persist_slope_y": -0.2104,
+    "persist_sdratio_y": 0.8676,
+    "persist_slope_z": 0.7869,
+    "persist_sdratio_z": 0.8288,
+    "median_r1_over_r0": 1.037
+   },
+   "+x prime": {
+    "n": 11,
+    "mean_core": 1.027,
+    "max_core": 2.1552,
+    "corr_core_r0": 0.9402,
+    "corr_core_absx0": 0.2216,
+    "corr_core_absy0": 0.9606,
+    "corr_core_absz0": 0.605,
+    "slope_core_on_r0": 1.2545,
+    "persist_slope_x": 0.3887,
+    "persist_sdratio_x": 0.9435,
+    "persist_slope_y": -0.1094,
+    "persist_sdratio_y": 0.4153,
+    "persist_slope_z": 0.8444,
+    "persist_sdratio_z": 0.8552,
+    "median_r1_over_r0": 0.7753
+   },
+   "+x quarter": {
+    "n": 1,
+    "mean_core": 0.1846,
+    "max_core": 0.1846
+   },
+   "+y half": {
+    "n": 13,
+    "mean_core": 1.0452,
+    "max_core": 2.1949,
+    "corr_core_r0": 0.0197,
+    "corr_core_absx0": 0.2389,
+    "corr_core_absy0": -0.1173,
+    "corr_core_absz0": -0.0789,
+    "slope_core_on_r0": 0.0208,
+    "persist_slope_x": -0.1366,
+    "persist_sdratio_x": 0.5581,
+    "persist_slope_y": 0.3402,
+    "persist_sdratio_y": 1.0542,
+    "persist_slope_z": 0.5451,
+    "persist_sdratio_z": 0.6073,
+    "median_r1_over_r0": 1.0451
+   },
+   "+y quarter": {
+    "n": 14,
+    "mean_core": 0.3947,
+    "max_core": 1.0397,
+    "corr_core_r0": 0.4913,
+    "corr_core_absx0": 0.1131,
+    "corr_core_absy0": 0.5513,
+    "corr_core_absz0": 0.1404,
+    "slope_core_on_r0": 0.4388,
+    "persist_slope_x": 0.5472,
+    "persist_sdratio_x": 0.9504,
+    "persist_slope_y": 0.5509,
+    "persist_sdratio_y": 0.6275,
+    "persist_slope_z": 0.7752,
+    "persist_sdratio_z": 0.7833,
+    "median_r1_over_r0": 0.8333
+   },
+   "-y half": {
+    "n": 6,
+    "mean_core": 1.2221,
+    "max_core": 1.8167,
+    "corr_core_r0": -0.0208,
+    "corr_core_absx0": -0.291,
+    "corr_core_absy0": 0.8528,
+    "corr_core_absz0": -0.366,
+    "slope_core_on_r0": -0.0343,
+    "persist_slope_x": -0.7459,
+    "persist_sdratio_x": 0.8466,
+    "persist_slope_y": 0.1764,
+    "persist_sdratio_y": 0.7395,
+    "persist_slope_z": 0.7456,
+    "persist_sdratio_z": 0.7579,
+    "median_r1_over_r0": 0.9723
+   },
+   "-y prime": {
+    "n": 1,
+    "mean_core": 0.9206,
+    "max_core": 0.9206
+   },
+   "-y quarter": {
+    "n": 5,
+    "mean_core": 0.8053,
+    "max_core": 1.0853,
+    "corr_core_r0": 0.7434,
+    "corr_core_absx0": 0.9067,
+    "corr_core_absy0": -0.0532,
+    "corr_core_absz0": 0.2061,
+    "slope_core_on_r0": 0.7855,
+    "persist_slope_x": 0.6737,
+    "persist_sdratio_x": 0.7608,
+    "persist_slope_y": 0.6895,
+    "persist_sdratio_y": 1.566,
+    "persist_slope_z": 0.8499,
+    "persist_sdratio_z": 0.8633,
+    "median_r1_over_r0": 0.962
+   }
+  },
+  "rows_H1": [
+   true,
+   false,
+   false
+  ],
+  "rows_Hmc": [
+   false,
+   true,
+   true
+  ],
+  "outcome": "mixed",
+  "classes_corr_ge_0.3": [
+   "+x half",
+   "+x prime",
+   "+y quarter",
+   "-y quarter"
+  ],
+  "classes_corr_lt_0.3": [
+   "+y half",
+   "-y half"
+  ]
+ },
+ "X2": {
+  "pooled_z": {
+   "slope": 0.7483,
+   "sd_ratio": 0.8111,
+   "corr_z0_z1": 0.9227,
+   "shape": "partial re-seat (H1-compatible)"
+  },
+  "pooled_x": {
+   "slope": 0.2436,
+   "sd_ratio": 1.1858,
+   "corr": 0.2054
+  },
+  "pooled_y": {
+   "slope": 0.2325,
+   "sd_ratio": 1.0113,
+   "corr": 0.2299
+  },
+  "per_class_reseat_component": {
+   "+x half": {
+    "component": "y",
+    "slope": -0.2104,
+    "sd_ratio": 0.8676,
+    "shape": "partial re-seat (H1-compatible)",
+    "all_components": {
+     "x": [
+      -0.8603,
+      1.8141
+     ],
+     "y": [
+      -0.2104,
+      0.8676
+     ],
+     "z": [
+      0.7869,
+      0.8288
+     ]
+    }
+   },
+   "+x prime": {
+    "component": "y",
+    "slope": -0.1094,
+    "sd_ratio": 0.4153,
+    "shape": "partial re-seat (H1-compatible)",
+    "all_components": {
+     "x": [
+      0.3887,
+      0.9435
+     ],
+     "y": [
+      -0.1094,
+      0.4153
+     ],
+     "z": [
+      0.8444,
+      0.8552
+     ]
+    }
+   },
+   "+y half": {
+    "component": "z",
+    "slope": 0.5451,
+    "sd_ratio": 0.6073,
+    "shape": "partial re-seat (H1-compatible)",
+    "all_components": {
+     "x": [
+      -0.1366,
+      0.5581
+     ],
+     "y": [
+      0.3402,
+      1.0542
+     ],
+     "z": [
+      0.5451,
+      0.6073
+     ]
+    }
+   },
+   "+y quarter": {
+    "component": "z",
+    "slope": 0.7752,
+    "sd_ratio": 0.7833,
+    "shape": "partial re-seat (H1-compatible)",
+    "all_components": {
+     "x": [
+      0.5472,
+      0.9504
+     ],
+     "y": [
+      0.5509,
+      0.6275
+     ],
+     "z": [
+      0.7752,
+      0.7833
+     ]
+    }
+   },
+   "-y half": {
+    "component": "z",
+    "slope": 0.7456,
+    "sd_ratio": 0.7579,
+    "shape": "partial re-seat (H1-compatible)",
+    "all_components": {
+     "x": [
+      -0.7459,
+      0.8466
+     ],
+     "y": [
+      0.1764,
+      0.7395
+     ],
+     "z": [
+      0.7456,
+      0.7579
+     ]
+    }
+   },
+   "-y quarter": {
+    "component": "z",
+    "slope": 0.8499,
+    "sd_ratio": 0.8633,
+    "shape": "other",
+    "all_components": {
+     "x": [
+      0.6737,
+      0.7608
+     ],
+     "y": [
+      0.6895,
+      1.566
+     ],
+     "z": [
+      0.8499,
+      0.8633
+     ]
+    }
+   }
+  },
+  "H1_every_class": false
+ },
+ "X3": {
+  "n": 7,
+  "categories": {
+   "H1": 0,
+   "Hmc": 3,
+   "neither": 4
+  },
+  "outcome": "mixed",
+  "turns": [
+   {
+    "set": "PR2",
+    "trial": "s28151",
+    "tag": "t10",
+    "face": "R'",
+    "class": "+x prime",
+    "hold": "straddle",
+    "core_rot_deg": 1.56,
+    "r0_norm": 1.499,
+    "r1_norm": 1.076,
+    "ratio": 0.717,
+    "cos_axis_back": 0.754,
+    "cos_smallangle_back": 0.754,
+    "along_back_deg": 1.176,
+    "perp_deg": 1.025,
+    "r0": [
+     0.52,
+     -1.23,
+     0.68
+    ],
+    "r1": [
+     0.86,
+     0.29,
+     0.57
+    ],
+    "axis": [
+     0.21,
+     0.98,
+     -0.07
+    ],
+    "category": "neither"
+   },
+   {
+    "set": "PR2",
+    "trial": "s28151",
+    "tag": "t18",
+    "face": "D2",
+    "class": "+y half",
+    "hold": "straddle",
+    "core_rot_deg": 2.195,
+    "r0_norm": 1.577,
+    "r1_norm": 1.555,
+    "ratio": 0.986,
+    "cos_axis_back": 0.706,
+    "cos_smallangle_back": 0.706,
+    "along_back_deg": 1.55,
+    "perp_deg": 1.554,
+    "r0": [
+     -0.07,
+     -0.29,
+     1.55
+    ],
+    "r1": [
+     -0.06,
+     -1.53,
+     -0.26
+    ],
+    "axis": [
+     0.01,
+     -0.57,
+     -0.83
+    ],
+    "category": "neither"
+   },
+   {
+    "set": "PR2",
+    "trial": "s28153",
+    "tag": "t2",
+    "face": "R'",
+    "class": "+x prime",
+    "hold": "straddle",
+    "core_rot_deg": 2.155,
+    "r0_norm": 1.41,
+    "r1_norm": 1.167,
+    "ratio": 0.827,
+    "cos_axis_back": 0.867,
+    "cos_smallangle_back": 0.867,
+    "along_back_deg": 1.87,
+    "perp_deg": 1.072,
+    "r0": [
+     0.31,
+     -1.35,
+     0.26
+    ],
+    "r1": [
+     0.93,
+     0.71,
+     0.06
+    ],
+    "axis": [
+     0.28,
+     0.96,
+     -0.09
+    ],
+    "category": "neither"
+   },
+   {
+    "set": "PR2",
+    "trial": "s28155",
+    "tag": "t8",
+    "face": "U2",
+    "class": "+y half",
+    "hold": "straddle",
+    "core_rot_deg": 1.674,
+    "r0_norm": 0.998,
+    "r1_norm": 1.42,
+    "ratio": 1.422,
+    "cos_axis_back": 0.534,
+    "cos_smallangle_back": 0.534,
+    "along_back_deg": 0.895,
+    "perp_deg": 1.415,
+    "r0": [
+     0.99,
+     -0.06,
+     -0.12
+    ],
+    "r1": [
+     -0.04,
+     -1.33,
+     -0.49
+    ],
+    "axis": [
+     -0.61,
+     -0.76,
+     -0.23
+    ],
+    "category": "neither"
+   },
+   {
+    "set": "PR2",
+    "trial": "s28156",
+    "tag": "t10",
+    "face": "R'",
+    "class": "+x prime",
+    "hold": "c1",
+    "core_rot_deg": 1.52,
+    "r0_norm": 1.387,
+    "r1_norm": 1.182,
+    "ratio": 0.852,
+    "cos_axis_back": 0.673,
+    "cos_smallangle_back": 0.673,
+    "along_back_deg": 1.022,
+    "perp_deg": 1.125,
+    "r0": [
+     0.33,
+     -1.17,
+     -0.66
+    ],
+    "r1": [
+     1.02,
+     0.18,
+     -0.58
+    ],
+    "axis": [
+     0.46,
+     0.89,
+     0.06
+    ],
+    "category": "Hmc"
+   },
+   {
+    "set": "D10",
+    "trial": "s28145",
+    "tag": "t12",
+    "face": "U2",
+    "class": "-y half",
+    "hold": "c1",
+    "core_rot_deg": 1.817,
+    "r0_norm": 1.371,
+    "r1_norm": 1.357,
+    "ratio": 0.99,
+    "cos_axis_back": 0.67,
+    "cos_smallangle_back": 0.67,
+    "along_back_deg": 1.218,
+    "perp_deg": 1.348,
+    "r0": [
+     0.14,
+     -0.84,
+     -1.07
+    ],
+    "r1": [
+     -0.73,
+     0.74,
+     -0.87
+    ],
+    "axis": [
+     -0.47,
+     0.87,
+     0.11
+    ],
+    "category": "Hmc"
+   },
+   {
+    "set": "D10",
+    "trial": "s28146",
+    "tag": "t16",
+    "face": "F2",
+    "class": "+y half",
+    "hold": "straddle",
+    "core_rot_deg": 1.519,
+    "r0_norm": 1.359,
+    "r1_norm": 1.42,
+    "ratio": 1.045,
+    "cos_axis_back": 0.518,
+    "cos_smallangle_back": 0.518,
+    "along_back_deg": 0.786,
+    "perp_deg": 1.3,
+    "r0": [
+     -0.14,
+     0.46,
+     -1.27
+    ],
+    "r1": [
+     0.28,
+     -0.97,
+     -1.0
+    ],
+    "axis": [
+     0.27,
+     -0.95,
+     0.18
+    ],
+    "category": "Hmc"
+   }
+  ]
+ }
+}
