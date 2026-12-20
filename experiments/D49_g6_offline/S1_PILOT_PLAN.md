@@ -106,3 +106,93 @@ result is expected, reported with its reasons, and does not stop this pilot; whe
 pilot also states that the design does not meet the G6 gate as written (G-31, decided P-202). **Do not continue** to any larger stage if item 2 fails (RCA of
 determinism or scoring), or if the observed per-op failure rate is clearly worse than D10's (e.g. above 3 × 5.17 %):
 then the limit is executor reliability, which is a G4 question, not more G6 machine time.
+
+## 7. Update 2026-12-20: the final PR2 numbers (added; §1-§6 above are unchanged and predate them)
+
+Nothing here is decided. The pilot still waits for the gate at the top (G4 signed off in some form), and the user's
+G4 scope decision (options A fix, B c1-only, E revised check, D stop) is pending. Under option D the pilot does not
+run at all (draft v1 requires G4 sign-off). Labels as above.
+
+### 7.1 Inputs
+
+- `FACT` (`RELIABILITY_UPDATE_PR2_FINAL.md`, summary and §4): PR2 ended FAIL 7/10; 4 operation failures in 265
+  operations (1 tour-ending, 3 turn limit excesses); any failure 1.51 % [0.41, 3.82]; c1 tours 0/141, straddle tours
+  4/124 (a post hoc split). Pooled with D10: 2.62 %.
+- `INFERENCE` (that report, §4.1; independent op failures `ASSUMPTION`): projected solve success at the planner op
+  counts of the cost-aware study (`COST_AWARE_SOLVE_STUDY.md`; 30 scrambles per length, development draws). "First"
+  is the D49 stage solve, which is what the runner would execute today; "cost-chosen" is the P-205 (3) layer, still
+  DEVELOPMENT and not in force. The 47.9 % / 56.8 % figures are the cost-chosen ones.
+- `INFERENCE` (budget): wall, RSS, disk and compile per solve from the D48 / D10 budget model of `g6_runner.py`
+  (per-op-kind simulated seconds, RTF 0.0837 quiet / 0.057 busy, 24.2-32.2 CPU-s per op compiled) applied to the
+  study's mean handoff, carry and turn counts. Check: the same model gives 955 simulated s and 3.17 / 4.65 h for the
+  S0 list's mean of 49.0 ops, as in the S0 dry run.
+
+### 7.2 Scramble length for the first pilot: L_s = 8 or L_s = 10 (trade-off; no decision)
+
+| Per solve | L_s = 8 | L_s = 10 |
+|---|---|---|
+| Ops incl. t0, first → cost-chosen (`FACT`, planner) | 39.0 → 37.3 (31-46) | 50.4 → 48.5 (41-57) |
+| Success at PR2 1.51 %, first / cost-chosen [cost-chosen at the CP ends] | 55.3 % / **56.8 %** [23.6, 85.7] | 46.5 % / **47.9 %** [15.3, 81.8] |
+| Pooled PR2 + D10 2.62 %, cost-chosen | 37.3 % | 27.6 % |
+| Option B view: c1 at its one-sided 95 % upper bound 2.10 % (0/141; no point estimate exists) | 45.4 % | 35.8 % |
+| Option E view: tour-ending failures only, 0.38 % | 86.9 % | 83.2 % |
+| Option A view | unknown: the fixed executor's rate exists only after its own pilot | same |
+| P(all 3 pass) / P(≥ 1 of 3) at the cost-chosen PR2 point | 18.3 % / 91.9 % | 11.0 % / 85.9 % |
+| Wall, one process, quiet / busy (first; cost-chosen) | 2.51 / 3.69 h (2.42 / 3.55 h) | 3.25 / 4.78 h (3.14 / 4.61 h) |
+| Compile per plan (first) | 0.26-0.35 CPU-h | 0.34-0.45 CPU-h |
+| Peak RSS (first) / disk | 718-892 MiB / ≈ 36 MB | 778-1,003 MiB / ≈ 46 MB |
+| Specs prepared | none at L_s = 8 | the 10 S0 specs (Part 1) are L_s = 10; Part 2's dev specs are not drawn yet |
+
+For **L_s = 8** (`INFERENCE`): about 9 points more chance per solve; about 23 % less machine time per solve; a first
+PASS (the first real end-to-end PASS record through runner, verdict and re-scorer) is more likely in a small N.
+
+For **L_s = 10** (`INFERENCE`): it is the stage-S length that G-2's recommendation (c) names and that Part 1 compiles,
+so Part 1 and Part 2 would measure the same length and nothing has to be extrapolated from 8 to 10; the R10
+bit-for-bit check runs on a longer op sequence (48-50 ops against 37-39), closer to stage R's 90-100; the S0 budget
+numbers already exist for it. Choosing L_s = 8 for the pilot only is a pilot deviation from the G-2 recommendation;
+choosing it for stage S would change G-2's L_s (and "nontrivial" stays the user's call either way).
+
+Common to both (`INFERENCE`): the 9-point gap is small next to the interval of either figure (15-82 % against
+24-86 %), and a pilot of 3 cannot tell the two apart; with 3 solves the exact 95 % interval of k/3 is at least
+0.71 wide in every case (0/3: 0-0.71; 1/3: 0.01-0.91; 2/3: 0.09-0.99; 3/3: 0.29-1.00). The length choice is
+therefore about what the pilot should measure (the planned stage-S length, or the best chance of a first PASS), not
+about the rate it will estimate.
+
+### 7.3 How many solves (no decision)
+
+Machine time counts the solves plus the one R10 re-run (G-24, one per stage), at c = 1, first-solution op counts;
+compile counts the Part 2 plans only (Part 1 is the separate 3.2-4.3 CPU-h compile of the 10 S0 specs).
+
+| N | Expected passes, L_s = 8 / 10 (cost-chosen, PR2 point) | P(0 passes), 8 / 10 (same) | P(0 passes) at the pessimistic CP end, 8 / 10 | Wall quiet / busy, L_s = 8 | Wall quiet / busy, L_s = 10 | Part 2 compile, 8 / 10 |
+|---|---|---|---|---|---|---|
+| 3 | 1.70 / 1.44 | 8.1 % / 14.1 % | 44.6 % / 60.8 % | 10.0 / 14.8 h | 13.0 / 19.1 h | 0.8-1.0 / 1.0-1.4 CPU-h |
+| 5 | 2.84 / 2.40 | 1.5 % / 3.8 % | 26.0 % / 43.6 % | 15.1 / 22.1 h | 19.5 / 28.7 h | 1.3-1.7 / 1.7-2.3 CPU-h |
+| 10 | 5.68 / 4.79 | < 0.1 % / 0.1 % | 6.8 % / 19.0 % | 27.6 / 40.6 h | 35.8 / 52.6 h | 2.6-3.5 / 3.4-4.5 CPU-h |
+
+- Every row fits the proposed caps (G-11: S2-S3 ≤ 60 machine-h; compile ≤ 9 CPU-h) except that N = 10 at L_s = 10
+  busy (52.6 h) leaves little margin (`INFERENCE`).
+- §1 proposes N = 3. The old §6 arithmetic (D10's 5.17 % per op: 7.4 % per solve, P(≥ 1 pass in 3) ≈ 21 %) is
+  superseded by the PR2 figures above: P(≥ 1 pass in 3) ≈ 86 % (L_s = 10) or 92 % (L_s = 8) at the point
+  (`INFERENCE`). The pilot's purposes in §1 (first records, R10 determinism, measured cost) do not need more than 3;
+  N = 5 raises the expected passes from 1.4-1.7 to 2.4-2.8 and cuts P(0 passes) to 1.5-3.8 %; N = 10 is a small
+  stage S, not a pilot.
+- §6's "do not continue" line (an observed per-op rate above 3 × D10's 5.17 %) was written at D10's rate. At PR2's
+  1.51 % the same multiple would be 4.5 %. Which reference applies is not changed here (`PROPOSAL` for the user: state
+  it against PR2, or against the option-A pilot's rate if option A is chosen).
+
+### 7.4 What the G-29 futility rule does at these rates
+
+G-29 (DECIDED, P-202: b, m = 1; scored lists only, P-204 (4)(a)) lets a scored stage R start only after a stage-S run
+with ≥ 1 PASS. The S1 pilot is a preparation (smoke) run, so the rule does not bind it. For the later scored stage S
+(N_S proposed 10-20 under G-5 / G-11), the chance that stage S gives 0 PASS and stage R is abandoned (`INFERENCE`):
+
+| Per-op rate (cost-chosen) | L_s = 8; stage-S size 10 / 14 / 20 | L_s = 10; stage-S size 10 / 14 / 20 |
+|---|---|---|
+| PR2 point 1.51 % | < 0.1 % / < 0.1 % / < 0.1 % | 0.1 % / < 0.1 % / < 0.1 % |
+| Pooled 2.62 % | 0.9 % / 0.1 % / < 0.1 % | 4.0 % / 1.1 % / 0.2 % |
+| PR2 CP upper end 3.82 % | 6.8 % / 2.3 % / 0.5 % | 19.0 % / 9.8 % / 3.6 % |
+
+`INFERENCE`: at the PR2 rate the m = 1 rule almost never stops stage R; it stops it with a fair chance only if the
+true rate is near the pessimistic end of the PR2 interval or worse. It guards against a broken executor, not against
+a low stage-R success rate (uniform states project to 25.7 %, cost-chosen, at the PR2 point). This is a description of
+a decided rule, not a proposal to change it.

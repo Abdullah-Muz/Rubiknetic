@@ -1,4 +1,4 @@
-# D49 G6 offline tooling — STATUS (2026-12-20, nineteenth session; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-20, twentieth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
@@ -19,6 +19,16 @@ interim numbers (the interim note is kept). Per-op failures, all ten PR2 tours: 
 (post hoc). Counts agree with the filled G4 scope brief §1.1a and the D36 report. Projected solve success at PR2 rate,
 first / cost-chosen solution: L_s = 10 46.5 / 47.9 %, uniform 22.2 / 25.7 %; 80 % needs a rate of 0.46 % (L_s = 10)
 or 0.25 % (uniform), 3.3-6.1× below PR2. Evidence plans under G4 options A, B, E, D in its §5 (no recommendation).
+
+**Twentieth session, 2026-12-20 (offline only; nothing applied, nothing decided):** (1) `OPTION_B_PATCHES/` (README
+and five patches, `PROPOSAL`): the diffs that would replace the seed-parity hold rule by one declared hold, c1, in the
+runner, the integrity check, the D53 trial-list builder, draft v1 §3.2 / §5.4 and the c1 study's audit, with their
+tests; validated in a throwaway clone (each patch applies alone and in order; suites with all five applied: D49 510
+passed, 4 skipped; D53 99 passed, 1 skipped), not applied here; they wait for a user decision on G4 option B.
+(2) `S1_PILOT_PLAN.md` §7 (new; §1-§6 kept): the final PR2 numbers, the L_s = 8 vs 10 trade-off for the first pilot,
+N = 3 / 5 / 10 with machine time, and what G-29 (m = 1) does at these rates (`INFERENCE`; no decision). (3)
+`G6_OPEN_DECISIONS.md`: one register of every open G6 decision (G-items, P-202 / P-204 / P-205 follow-ups, new items
+from the PR2 numbers), sorted by when it is needed, each with a `PROPOSAL`.
 
 **Nineteenth session, part 2 (`FACT`; G4 option B follow-up, planner only, no compile):** `C1_ONLY_PLANNING_STUDY.md`
 (script `c1_only_planning.py`, output `results/c1_only_planning_2026-12-20.json`, 8 tests in
