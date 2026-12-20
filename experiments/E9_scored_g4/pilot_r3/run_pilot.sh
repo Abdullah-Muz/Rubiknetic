@@ -13,7 +13,10 @@
 #    (P-188 O-2: the user chooses a manual resume or abandonment);
 #  - HEAD at launch is written to logs/HEAD_at_launch.txt (zero-diff base, P-193 (d) as amended for round 3).
 # New for round 3:
-#  - the trial list must be the PR3 list: label PR3, hold c1 on every trial, seeds inside 28163-28172 (P-208 (2));
+#  - the trial list must be the PR3 list: label PR3, hold c1 on every trial, the seeds exactly the whole block
+#    28163-28172, once each (P-208 (2): 10 tours; B01 v2's whole-block rule, round-3 review m2);
+#  - B01 is checked by its effect (SCORED_HOLDS == ("c1",)), not by a patch hash, so v1 and v2 both satisfy it; v2 is
+#    the reviewed revision (docs/G4_ROUND3_CONFIRMATION_SHEET.md);
 #  - the variant-B scoring change (patch B01) must be in the launch commit (scored_list.SCORED_HOLDS == ("c1",)),
 #    because a frozen-path change after launch would void the pilot (P-199 (2)) and the runner refuses a dirty
 #    frozen path; tools/verify_g4.py and the D36 round-2 report (merged before launch, README step 2) must exist;
@@ -74,15 +77,17 @@ for f in $PLANS; do
 done
 DIRTY=$($G status --porcelain -- "$T" $PLANS $D/run_pilot.sh $D/make_trials.py tools/run_logged.sh)
 [ -z "$DIRTY" ] || die "trials.json, a plan or a launcher file differs from the commit: $DIRTY"
-# the PR3 list (P-208 (2)): label PR3, hold c1 on every trial, seeds 28163-28172, no fault, unscored
+# the PR3 list (P-208 (2)): label PR3, hold c1 on every trial, exactly the seeds 28163-28172, no fault, unscored
 $P -B - "$T" <<'PY' || die "$T is not the PR3 list (P-208 (2))"
 import json, sys
 doc = json.load(open(sys.argv[1], encoding="utf-8"))
 ts = doc["trials"]
 bad = [t.get("tid") for t in ts if t.get("exp") != "PR3" or t.get("hold") != "c1" or t.get("fault") is not None
        or t.get("scored") is not False or not (isinstance(t.get("seed"), int) and 28163 <= t["seed"] <= 28172)]
-if doc.get("mode") != "smoke" or not ts or bad or len({t["seed"] for t in ts}) != len(ts):
-    print(f"not a PR3 list: mode {doc.get('mode')!r}, {len(ts)} trials, offending {bad}", file=sys.stderr)
+whole = sorted(t.get("seed") for t in ts if isinstance(t.get("seed"), int)) == list(range(28163, 28173))
+if doc.get("mode") != "smoke" or not ts or bad or len({t["seed"] for t in ts}) != len(ts) or not whole:
+    print(f"not a PR3 list: mode {doc.get('mode')!r}, {len(ts)} trials, offending {bad}, whole block 28163-28172 {whole}",
+          file=sys.stderr)
     sys.exit(1)
 print(f"PR3 list: {len(ts)} trials, seeds {ts[0]['seed']}-{ts[-1]['seed']}, holds {sorted({t['hold'] for t in ts})}")
 PY

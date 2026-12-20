@@ -59,11 +59,54 @@ def test_seed_problems_accepts_exactly_the_pr3_block():
 def test_outputs_in_old_pilots_and_existing_outputs_are_refused(tmp_path):
     for d in ("pilot_r2", "pilot_d10"):
         with pytest.raises(SystemExit, match="inside pilot_d10/ or pilot_r2/"):
-            M3.main(["--seeds", "28163", "--plans", str(PR2_PLANS),
+            M3.main(["--seeds", "28163", "--partial", "--plans", str(PR2_PLANS),
                      "--out", str(REPO / f"experiments/E9_scored_g4/{d}/t.json")])
     (tmp_path / "t.json").write_text("{}")
     with pytest.raises(SystemExit, match="exists"):
-        M3.main(["--seeds", "28163", "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
+        M3.main(["--seeds", "28163", "--partial", "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
+
+
+@pytest.mark.parametrize("seeds,n", [("28163", 1), ("28163-28171", 9), ("28164-28172", 9), ("28163,28165-28172", 9)])
+def test_a_list_that_is_not_the_whole_block_needs_partial(tmp_path, seeds, n):
+    """B01 v2's whole-block rule (round-3 review m2), kept by the kit's builder: the pilot list is 28163-28172."""
+    with pytest.raises(SystemExit, match=f"{n} of the 10 PR3 seeds; the pilot list is the whole block"):
+        M3.main(["--seeds", seeds, "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
+    assert not (tmp_path / "t.json").exists()
+    assert M3.WHOLE_BLOCK == list(range(28163, 28173))
+
+
+# ---- B01 v2 compatibility (static reads of the patch file; nothing applied) -----------------------------------------
+B01_V2 = REPO / "experiments/D56_g4_round3/patches/B01_c1_only_scoring_v2.patch"
+KIT_SUPERSEDES = {"experiments/E9_scored_g4/pilot_r3/make_trials.py", "tests/test_g4_pilot_r3_trials.py"}
+
+
+def _patch_files(text):
+    files, new = [], set()
+    cur = None
+    for line in text.splitlines():
+        if line.startswith("diff --git a/"):
+            cur = line.split(" b/", 1)[1]
+            files.append(cur)
+        elif line.startswith("new file mode") and cur:
+            new.add(cur)
+    return files, new
+
+
+@pytest.mark.skipif(not B01_V2.exists(), reason="B01 v2 not in this checkout (merge g4-pr2-rca)")
+def test_b01_v2_satisfies_the_launcher_check_and_needs_exactly_the_two_excludes():
+    text = B01_V2.read_text(encoding="utf-8")
+    files, new = _patch_files(text)
+    # the only files v2 creates are the two the kit supersedes; the kit's builder exists, so `git apply` without the
+    # excludes refuses ("already exists in working directory")
+    assert new == KIT_SUPERSEDES and (HERE / "make_trials.py").exists()
+    # v2 sets scored_list.SCORED_HOLDS = ("c1",), the value run_pilot.sh and post_pr3.sh test (no hash is checked)
+    sl = text.split("diff --git a/experiments/E9_scored_g4/scored_list.py", 1)[1].split("\ndiff --git ", 1)[0]
+    assert any(l.startswith('+SCORED_HOLDS = ("c1",)') for l in sl.splitlines())
+    assert 'ast.literal_eval(n.value) == ("c1",)' in (HERE / "run_pilot.sh").read_text()
+    # the README's apply command names v2 and both excludes
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    cmd = next(l for l in readme.splitlines() if "git apply" in l and "B01_c1_only_scoring_v2.patch" in l)
+    assert all(f"--exclude={p}" in cmd for p in KIT_SUPERSEDES)
 
 
 # ---- synthetic repository for the shell scripts ---------------------------------------------------------------------
@@ -184,6 +227,7 @@ def test_kill_resume_off_runs_one_start(repo):
 @pytest.mark.parametrize("doc,msg", [
     (trials(hold="straddle"), "not the PR3 list"), (trials(exp="PR2"), "not the PR3 list"),
     (trials(seeds=range(28162, 28172)), "not the PR3 list"), (trials(seeds=[]), "not the PR3 list"),
+    (trials(seeds=range(28163, 28172)), "not the PR3 list"), (trials(seeds=[28163]), "not the PR3 list"),
 ])
 def test_launch_refuses_a_list_that_is_not_the_pr3_list(repo, doc, msg):
     p = repo["repo"] / "experiments/E9_scored_g4/pilot_r3/trials.json"

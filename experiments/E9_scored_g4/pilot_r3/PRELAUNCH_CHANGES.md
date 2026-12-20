@@ -8,6 +8,10 @@ WITH CHANGES), and the user's confirmation. The rows below are written as **new 
 (`8838b3e`), but changes it where this kit departs from the draft (marked **kit**). The lane that is revising
 the proposal for review items M1-M3 owns the final text.
 
+**Superseded for the rows (2026-12-20, branch `g4-round3-confirm`):** the final row set, reconciled with proposal
+revision 2 (`d028661`) and B01 v2, is `docs/G4_ROUND3_CONFIRMATION_SHEET.md`. This list is kept as the kit's record;
+C1 is answered by B01 v2 (applied with the two excludes, README "Before launch" step 3).
+
 ## A. Decision-log rows (all before compile; the launcher's preconditions assume them)
 
 | # | New row | Amends | Must say (`PROPOSAL`) |

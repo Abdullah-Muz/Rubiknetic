@@ -2,14 +2,18 @@
 the round-3 rows are recorded; UNSCORED, smoke mode of run.py).
 
 Kit version of `pilot_r3/make_trials.py` (branch g4-round3-kit). It supersedes the file of the same name that patch
-`experiments/D56_g4_round3/patches/B01_c1_only_scoring.patch` would create: apply B01 with
+B01 (v1 `experiments/D56_g4_round3/patches/B01_c1_only_scoring.patch` and v2 `B01_c1_only_scoring_v2.patch`) would
+create: apply B01 with
 `--exclude=experiments/E9_scored_g4/pilot_r3/make_trials.py --exclude=tests/test_g4_pilot_r3_trials.py` (README
-"Before launch" step 3). Same construction as B01's builder and as round 2's (pilot_r2/make_trials.py, imported, not
+"Before launch" step 3; without the excludes `git apply` refuses, because this file exists). Same construction as
+B01's builder and as round 2's (pilot_r2/make_trials.py, imported, not
 copied, and never written): one clean tour per seed, r 0, draw seed = seed + 500000, plan = <plans>/seq_<draw>.json,
 config as round 2 (min_free_mem_gb 2.0, min_free_disk_gb 5.0, void_policy "fail", workers 1). Differences:
 - every trial's hold is "c1" (B's one-layer receive depth, handoff.HOLDS["c1"] = 14 mm); there is no hold option;
 - seeds must lie in PR3_SEEDS = 28163-28172 (P-208 (2)); any other seed is refused, including the PR2 seeds
   28151-28162 and every seed round 2 refuses (checked first, so the refusal names the reason);
+- the list must be the whole block 28163-28172 (parse_seeds sorts and de-duplicates), unless --partial is given (an
+  uncommitted draft only), as B01 v2's builder (round-3 review m2; the pilot's list is the whole block, P-208 (2));
 - the experiment label defaults to "PR3" (round 2 used "PR2"; "R3" is already a D41 replay preset, s28149);
 - the output is never written inside pilot_d10/ or pilot_r2/, and an existing output is not overwritten without --force.
 
@@ -34,6 +38,7 @@ R = MT.R
 HOLD = "c1"
 EXP = "PR3"
 PR3_SEEDS = (28163, 28172)                                    # P-208 (2): 10 tours on fresh seeds 28163-28172
+WHOLE_BLOCK = list(range(PR3_SEEDS[0], PR3_SEEDS[1] + 1))     # the pilot's list (B01 v2 m2 whole-block rule)
 PR2_SEEDS = frozenset(range(28151, 28163))                    # P-196 compile range; 28151-28160 run (P-207)
 USED_SEEDS = MT.USED_SEEDS | PR2_SEEDS
 PILOT_R2 = (HERE.parent / "pilot_r2").resolve()
@@ -70,11 +75,16 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--force", action="store_true", help="overwrite an existing --out (an uncommitted draft only)")
     ap.add_argument("--replace", default=None, help="as pilot_r2/make_trials.py --replace (SEED=R:REASON)")
+    ap.add_argument("--partial", action="store_true",
+                    help="allow a subset of 28163-28172 (an uncommitted draft only; the pilot list is the whole block)")
     a = ap.parse_args(argv)
     seeds = MT.parse_seeds(a.seeds)
     probs = seed_problems(seeds)
     if probs:
         raise SystemExit("refusing: " + "; ".join(probs))
+    if seeds != WHOLE_BLOCK and not a.partial:
+        raise SystemExit(f"refusing: {len(seeds)} of the {len(WHOLE_BLOCK)} PR3 seeds; the pilot list is the whole block "
+                         f"{PR3_SEEDS[0]}-{PR3_SEEDS[1]} (P-208 (2); use --partial for an uncommitted draft)")
     plans = a.plans if a.plans.is_absolute() else (Path.cwd() / a.plans)
     out = (a.out if a.out.is_absolute() else Path.cwd() / a.out).resolve()
     if out.is_relative_to(MT.PILOT_D10) or out.is_relative_to(PILOT_R2):

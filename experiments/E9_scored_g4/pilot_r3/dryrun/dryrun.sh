@@ -48,7 +48,9 @@ for b in g4-launcher-fix g4-pr2-report; do G merge -q --no-ff --no-edit origin/$
 G show origin/g4-postpilot-prep:experiments/E9_scored_g4/patches/p200_4_extra_rest.patch > "$S/p200.patch"
 G apply --index "$S/p200.patch" && G commit -q -m "REHEARSAL: P-200 (4) EXTRA_REST" || exit 1
 for b in g7-repro-guide g7-verify-fixes "$KIT"; do G merge -q --no-ff --no-edit origin/$b || exit 1; echo "merged $b $(G rev-parse --short origin/$b)" | tee -a "$LOG"; done
-B01=$M/experiments/D56_g4_round3/patches/B01_c1_only_scoring.patch
+B01=$M/experiments/D56_g4_round3/patches/B01_c1_only_scoring_v2.patch      # v2 (review m1/m2) when KIT_REF has it
+[ -f "$B01" ] || B01=$M/experiments/D56_g4_round3/patches/B01_c1_only_scoring.patch
+echo "B01 $(basename "$B01") sha256 $(sha256sum "$B01" | cut -c1-64)" | tee -a "$LOG"
 expect 0 b01_apply G apply --index --exclude=experiments/E9_scored_g4/pilot_r3/make_trials.py \
   --exclude=tests/test_g4_pilot_r3_trials.py "$B01"
 G commit -q -m "REHEARSAL: B01 (variant B scoring) without the two files the kit supersedes" || exit 1

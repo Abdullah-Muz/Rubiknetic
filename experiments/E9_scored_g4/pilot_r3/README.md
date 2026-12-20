@@ -17,7 +17,7 @@ because `R3` is already a D41 replay preset name (s28149).
 |---|---|
 | `compile_plans.sh` | Compiles the 10 plans (draws 528163-528172) with round 2's settings, then runs the plan gate. Refuses: another MuJoCo job running, < 4 GB available, existing outputs, uncommitted compiler paths. |
 | `prepare.sh` | Runs the plan gate (`../pilot_r2/check_plans.py`, re-run if `plan_check.json` exists; the result must agree), then `make_trials.py`, then `run.py smoke --dry-run`. Prints the `git add` list for the launch commit. JSON only; takes seconds. |
-| `make_trials.py` | Writes the PR3 trial list: hold c1 on every trial, label PR3. Refuses any seed outside 28163-28172, any used seed, and any output under `pilot_r2/` or `pilot_d10/`. Supersedes B01's file of the same name. |
+| `make_trials.py` | Writes the PR3 trial list: hold c1 on every trial, label PR3. Refuses any seed outside 28163-28172, any used seed, a list that is not the whole block (unless `--partial`, for an uncommitted draft; B01 v2's rule), and any output under `pilot_r2/` or `pilot_d10/`. Supersedes B01's file of the same name. |
 | `run_pilot.sh` | The launcher. Copied from round 2's, plus three things: the `g4-launcher-fix` stall fix (`tools/run_logged.sh`: launch tag, orphan reaping, interrupt status), the low-memory wait, and the PR3 checks (listed under Launch). |
 | `../../../tools/post_pr3.sh`, `post_pr3_lib.py` | The after-pilot walk. It never assumes a pass. The mechanical reading is PASS, FAIL, INCOMPLETE or UNDECIDABLE, and each outcome only reaches the steps that apply to it (see "After the pilot"). |
 | `../patches/03R_selfcheck_defaults_ledger.patch`, `R3_apply_freeze_patches.patch`, `APPLY_ORDER_R3.md` | Freeze-series changes for round 3. 03R replaces 03, which hard-codes `PR2/s28151`. The apply script accepts `PR3/s<N>`. Patch 01 must be regenerated. |
@@ -27,8 +27,9 @@ because `R3` is already a D41 replay preset name (s28149).
 
 ## Before launch (in this order; about 1 h of work plus the 40 min compile)
 
-1. **Rows recorded** (user): `PRELAUNCH_CHANGES.md` A1-A6, including the A3 top-up choice. The kit implements
-   "no top-up". Re-audit the seeds 28163-28172 (C5).
+1. **Rows recorded** (user): the final row set is `docs/G4_ROUND3_CONFIRMATION_SHEET.md` (branch
+   `g4-round3-confirm`), which reconciles `PRELAUNCH_CHANGES.md` A1-A6 with proposal revision 2; it includes the
+   top-up question. The kit implements "no top-up". Re-audit the seeds 28163-28172 (C5).
 2. **Before-launch merges into `main`**, each with its tests. The launch commit is the zero-diff base and the
    runner refuses a frozen path that changed after it, so these merges cannot wait until after the launch:
    - `g4-launcher-fix` (provides `tools/run_logged.sh`; adopts P-201 (1));
@@ -38,10 +39,13 @@ because `R3` is already a D41 replay preset name (s28149).
    - this branch (`g4-round3-kit`).
 
    `FACT` (dry run, 2026-12-20): these merge without conflict onto main `8a6273c` in this order.
-3. **B01**, revised for review m1 (`PRELAUNCH_CHANGES.md` C1). If it is not revised, apply it without the two files
-   this kit supersedes:
-   `git apply --index --exclude=experiments/E9_scored_g4/pilot_r3/make_trials.py --exclude=tests/test_g4_pilot_r3_trials.py experiments/D56_g4_round3/patches/B01_c1_only_scoring.patch`.
-   Then run its tests (`tests/test_g4_scored_list.py tests/test_g4_criteria.py tests/test_scored_g4_runner.py`) and commit.
+3. **B01 v2** (the revision for review m1/m2, `g4-pr2-rca` `d028661`; SHA-256 `db30462e…241a`). Apply it without the
+   two files this kit supersedes (without the excludes `git apply` refuses, because `pilot_r3/make_trials.py` exists):
+   `git apply --index --exclude=experiments/E9_scored_g4/pilot_r3/make_trials.py --exclude=tests/test_g4_pilot_r3_trials.py experiments/D56_g4_round3/patches/B01_c1_only_scoring_v2.patch`.
+   Then run its tests (`tests/test_g4_scored_list.py tests/test_g4_criteria.py tests/test_g4_verdict.py tests/test_scored_g4_runner.py experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py`) and commit.
+   v1 (`B01_c1_only_scoring.patch`) is kept for the record only: it leaves 14 tests of `tests/test_g4_verdict.py` and
+   one D-3 test failing (`docs/G4_ROUND3_PROPOSAL_DRAFT.md` §B(b)). The launcher checks B01 by its effect
+   (`SCORED_HOLDS == ("c1",)`), not by hash, so it cannot tell v1 from v2: commit v2.
 4. **Compile** (written, NOT run):
    `MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 --exec bash /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/compile_plans.sh`.
    It runs `compile_batch.py --seeds 528163,...,528172 --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 3`.
@@ -70,7 +74,7 @@ because `R3` is already a D41 replay preset name (s28149).
 (from a terminal that stays open). The launcher refuses to start in any of these cases:
 - PR2 has not ended;
 - the list or plans are not committed, or are dirty;
-- the list is not exactly the PR3 list (10 tours, 28163-28172, c1, PR3, smoke, unscored);
+- the list is not exactly the PR3 list (10 tours, exactly the seeds 28163-28172, c1, PR3, smoke, unscored);
 - B01 is not applied (`SCORED_HOLDS == ("c1",)`);
 - `run_logged.sh`, `verify_g4.py`, `g4_criteria_dump.py` or D36 `round2.py` is missing;
 - another MuJoCo job is running (replays, `after_pilot_queue`, compile, D45, GIF, D-3);
