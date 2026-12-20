@@ -17,7 +17,7 @@
 - `check_predictions_t5_t7.py` revision 1 SHA-256: written into every T5-T7 output as `checker_sha256` (review L4);
   `fill_brief.py` copies it into the brief and says whether it equals the file in the worktree at fill time.
 
-Commit: `⟨filled in by the follow-up commit⟩`.
+Commit: `658833e` (`658833e4adfa510dcb8551cdcd25e576c0e6668f`), committed **2026-12-20T03:13:11Z** (UTC); checker revision 1 in that commit has SHA-256 `4027d1573d6f9017e33a620fe88149f2b5441d4908072d5d5aee8c0c84e23501`. This line was added by the follow-up commit, which changes nothing else; still no tour 7-10 data opened.
 
 ## Readings
 
