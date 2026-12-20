@@ -1,0 +1,741 @@
+{
+ "status": "ARITHMETIC ONLY (PROPOSAL support); no render, no MuJoCo; inputs copied from committed D47 results (see constants in the script)",
+ "alpha_one_sided": 0.05,
+ "n_for_bound": [
+  {
+   "bound": 0.05,
+   "n_k0": 59,
+   "rule_of_three": 60,
+   "n_k1": 93
+  },
+  {
+   "bound": 0.03,
+   "n_k0": 99,
+   "rule_of_three": 100,
+   "n_k1": 157
+  },
+  {
+   "bound": 0.02,
+   "n_k0": 149,
+   "rule_of_three": 150,
+   "n_k1": 236
+  },
+  {
+   "bound": 0.01,
+   "n_k0": 299,
+   "rule_of_three": 300,
+   "n_k1": 473
+  },
+  {
+   "bound": 0.005,
+   "n_k0": 598,
+   "rule_of_three": 600,
+   "n_k1": 947
+  },
+  {
+   "bound": 0.001,
+   "n_k0": 2995,
+   "rule_of_three": 3000,
+   "n_k1": 4742
+  },
+  {
+   "bound": 0.0005,
+   "n_k0": 5990,
+   "rule_of_three": 6000,
+   "n_k1": 9486
+  }
+ ],
+ "bound_at_n": [
+  {
+   "n": 22,
+   "ub_k0": 0.12731
+  },
+  {
+   "n": 66,
+   "ub_k0": 0.04438
+  },
+  {
+   "n": 95,
+   "ub_k0": 0.03104
+  },
+  {
+   "n": 100,
+   "ub_k0": 0.02951
+  },
+  {
+   "n": 130,
+   "ub_k0": 0.02278
+  },
+  {
+   "n": 300,
+   "ub_k0": 0.00994
+  },
+  {
+   "n": 400,
+   "ub_k0": 0.00746
+  },
+  {
+   "n": 1200,
+   "ub_k0": 0.00249
+  }
+ ],
+ "p_pass_k0": [
+  {
+   "n": 100,
+   "true_rate": 0.0001,
+   "p_pass": 0.99
+  },
+  {
+   "n": 100,
+   "true_rate": 0.0005,
+   "p_pass": 0.9512
+  },
+  {
+   "n": 100,
+   "true_rate": 0.001,
+   "p_pass": 0.9048
+  },
+  {
+   "n": 100,
+   "true_rate": 0.003,
+   "p_pass": 0.7405
+  },
+  {
+   "n": 100,
+   "true_rate": 0.01,
+   "p_pass": 0.366
+  },
+  {
+   "n": 100,
+   "true_rate": 0.03,
+   "p_pass": 0.0476
+  },
+  {
+   "n": 300,
+   "true_rate": 0.0001,
+   "p_pass": 0.9704
+  },
+  {
+   "n": 300,
+   "true_rate": 0.0005,
+   "p_pass": 0.8607
+  },
+  {
+   "n": 300,
+   "true_rate": 0.001,
+   "p_pass": 0.7407
+  },
+  {
+   "n": 300,
+   "true_rate": 0.003,
+   "p_pass": 0.406
+  },
+  {
+   "n": 300,
+   "true_rate": 0.01,
+   "p_pass": 0.049
+  },
+  {
+   "n": 300,
+   "true_rate": 0.03,
+   "p_pass": 0.0001
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.0001,
+   "p_pass": 0.8869
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.0005,
+   "p_pass": 0.5487
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.001,
+   "p_pass": 0.301
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.003,
+   "p_pass": 0.0272
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.01,
+   "p_pass": 0.0
+  },
+  {
+   "n": 1200,
+   "true_rate": 0.03,
+   "p_pass": 0.0
+  }
+ ],
+ "pooled_power_one_bad_condition": [
+  {
+   "n_pooled": 300,
+   "share": 0.25,
+   "rate_in_condition": 0.01,
+   "p_pass": 0.4719
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.25,
+   "rate_in_condition": 0.03,
+   "p_pass": 0.1045
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.25,
+   "rate_in_condition": 0.05,
+   "p_pass": 0.023
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.25,
+   "rate_in_condition": 0.1,
+   "p_pass": 0.0005
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.23076923076923078,
+   "rate_in_condition": 0.01,
+   "p_pass": 0.5
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.23076923076923078,
+   "rate_in_condition": 0.03,
+   "p_pass": 0.1244
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.23076923076923078,
+   "rate_in_condition": 0.05,
+   "p_pass": 0.0308
+  },
+  {
+   "n_pooled": 300,
+   "share": 0.23076923076923078,
+   "rate_in_condition": 0.1,
+   "p_pass": 0.0009
+  }
+ ],
+ "p_id": {
+  "sv_noiseless_non_bright": {
+   "k": 14,
+   "n": 17,
+   "rate": 0.8235
+  },
+  "sv_noiseless_bright": {
+   "k": 2,
+   "n": 5,
+   "rate": 0.4
+  },
+  "sv_noiseless_all": {
+   "k": 16,
+   "n": 22,
+   "rate": 0.7273
+  },
+  "sv_bayer_nominal_AE": {
+   "k": 25,
+   "n": 78,
+   "rate": 0.3205
+  },
+  "fused_noiseless": {
+   "k": 22,
+   "n": 22,
+   "rate": 1.0
+  },
+  "fused_bayer_nominal": {
+   "k": 63,
+   "n": 66,
+   "rate": 0.9545
+  }
+ },
+ "s2_as_drafted_expected_reported": {
+  "noiseless": 94.4,
+  "bayer_nominal_non_bright_only": 32.1
+ },
+ "cost": [
+  {
+   "camera": "noiseless",
+   "option": "O1 per-condition x4, 300 reported each, single view",
+   "parts": [
+    {
+     "option": "O1 per-condition clean 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_noiseless_non_bright",
+     "rate": 0.824,
+     "states_expected": 365,
+     "states_90pct": 376,
+     "renders_90pct": 2609,
+     "s_per_state": [
+      19.5,
+      21.4
+     ],
+     "hours_90pct": [
+      2.04,
+      2.23
+     ]
+    },
+    {
+     "option": "O1 per-condition light_shade 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_noiseless_non_bright",
+     "rate": 0.824,
+     "states_expected": 365,
+     "states_90pct": 376,
+     "renders_90pct": 2609,
+     "s_per_state": [
+      19.5,
+      21.4
+     ],
+     "hours_90pct": [
+      2.04,
+      2.23
+     ]
+    },
+    {
+     "option": "O1 per-condition pose_jitter 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_noiseless_non_bright",
+     "rate": 0.824,
+     "states_expected": 365,
+     "states_90pct": 376,
+     "renders_90pct": 2609,
+     "s_per_state": [
+      19.5,
+      21.4
+     ],
+     "hours_90pct": [
+      2.04,
+      2.23
+     ]
+    },
+    {
+     "option": "O1 per-condition bright 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_noiseless_bright",
+     "rate": 0.4,
+     "states_expected": 750,
+     "states_90pct": 793,
+     "renders_90pct": 5948,
+     "s_per_state": [
+      20.1,
+      22.1
+     ],
+     "hours_90pct": [
+      4.42,
+      4.86
+     ]
+    }
+   ],
+   "states_90pct": 1921,
+   "hours_90pct": [
+    10.54,
+    11.55
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O1f per-condition x4, 300 reported each, fused unit (bright assumed at the fused rate: ASSUMPTION)",
+   "parts": [
+    {
+     "option": "O1f per-condition clean 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_noiseless",
+     "rate": 1.0,
+     "states_expected": 300,
+     "states_90pct": 300,
+     "renders_90pct": 4182,
+     "s_per_state": [
+      52.1,
+      55.9
+     ],
+     "hours_90pct": [
+      4.34,
+      4.66
+     ]
+    },
+    {
+     "option": "O1f per-condition light_shade 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_noiseless",
+     "rate": 1.0,
+     "states_expected": 300,
+     "states_90pct": 300,
+     "renders_90pct": 4182,
+     "s_per_state": [
+      52.1,
+      55.9
+     ],
+     "hours_90pct": [
+      4.34,
+      4.66
+     ]
+    },
+    {
+     "option": "O1f per-condition pose_jitter 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_noiseless",
+     "rate": 1.0,
+     "states_expected": 300,
+     "states_90pct": 300,
+     "renders_90pct": 4182,
+     "s_per_state": [
+      52.1,
+      55.9
+     ],
+     "hours_90pct": [
+      4.34,
+      4.66
+     ]
+    },
+    {
+     "option": "O1f per-condition bright 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_noiseless",
+     "rate": 1.0,
+     "states_expected": 300,
+     "states_90pct": 300,
+     "renders_90pct": 4182,
+     "s_per_state": [
+      52.1,
+      55.9
+     ],
+     "hours_90pct": [
+      4.34,
+      4.66
+     ]
+    }
+   ],
+   "states_90pct": 1200,
+   "hours_90pct": [
+    17.36,
+    18.64
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O2 pooled S2, 300 reported, single view only",
+   "n_reported": 300,
+   "p_id": "sv_noiseless_all",
+   "rate": 0.727,
+   "states_expected": 413,
+   "states_90pct": 429,
+   "renders_90pct": 2977,
+   "s_per_state": [
+    19.5,
+    21.4
+   ],
+   "hours_90pct": [
+    2.33,
+    2.55
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O3 pooled S2, 300 states with the fused unit (PROPOSAL)",
+   "n_reported": 300,
+   "p_id": "fused_noiseless",
+   "rate": 1.0,
+   "states_expected": 300,
+   "states_90pct": 300,
+   "renders_90pct": 4182,
+   "s_per_state": [
+    52.1,
+    55.9
+   ],
+   "hours_90pct": [
+    4.34,
+    4.66
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O3' same without the N3 control estimate",
+   "n_reported": 300,
+   "p_id": "fused_noiseless",
+   "rate": 1.0,
+   "states_expected": 300,
+   "states_90pct": 300,
+   "renders_90pct": 4182,
+   "s_per_state": [
+    39.1,
+    42.9
+   ],
+   "hours_90pct": [
+    3.26,
+    3.57
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O3 planned at the exact 95 % lower bound of the fused rate",
+   "n_reported": 300,
+   "p_id": "fused_noiseless_lb95",
+   "rate": 0.846,
+   "states_expected": 355,
+   "states_90pct": 365,
+   "renders_90pct": 5088,
+   "s_per_state": [
+    52.1,
+    55.9
+   ],
+   "hours_90pct": [
+    5.28,
+    5.66
+   ]
+  },
+  {
+   "camera": "noiseless",
+   "option": "O2 planned at the exact 95 % lower bound of the single-view rate",
+   "n_reported": 300,
+   "p_id": "sv_noiseless_all_lb95",
+   "rate": 0.498,
+   "states_expected": 603,
+   "states_90pct": 635,
+   "renders_90pct": 4407,
+   "s_per_state": [
+    19.5,
+    21.4
+   ],
+   "hours_90pct": [
+    3.44,
+    3.77
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O1 per-condition x4, single view (non-bright part only; bright at nominal 0/12, not sizeable)",
+   "parts": [
+    {
+     "option": "O1 per-condition clean 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_bayer_nominal_AE",
+     "rate": 0.321,
+     "states_expected": 936,
+     "states_90pct": 994,
+     "renders_90pct": 6898,
+     "s_per_state": [
+      21.3,
+      23.1
+     ],
+     "hours_90pct": [
+      5.87,
+      6.39
+     ]
+    },
+    {
+     "option": "O1 per-condition light_shade 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_bayer_nominal_AE",
+     "rate": 0.321,
+     "states_expected": 936,
+     "states_90pct": 994,
+     "renders_90pct": 6898,
+     "s_per_state": [
+      21.3,
+      23.1
+     ],
+     "hours_90pct": [
+      5.87,
+      6.39
+     ]
+    },
+    {
+     "option": "O1 per-condition pose_jitter 300 sv",
+     "n_reported": 300,
+     "p_id": "sv_bayer_nominal_AE",
+     "rate": 0.321,
+     "states_expected": 936,
+     "states_90pct": 994,
+     "renders_90pct": 6898,
+     "s_per_state": [
+      21.3,
+      23.1
+     ],
+     "hours_90pct": [
+      5.87,
+      6.39
+     ]
+    }
+   ],
+   "states_90pct": 2982,
+   "hours_90pct": [
+    17.61,
+    19.17
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O1f per-condition x4, 300 reported each, fused unit (bright assumed at the fused rate: ASSUMPTION)",
+   "parts": [
+    {
+     "option": "O1f per-condition clean 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_bayer_nominal",
+     "rate": 0.955,
+     "states_expected": 315,
+     "states_90pct": 319,
+     "renders_90pct": 4447,
+     "s_per_state": [
+      55.6,
+      59.4
+     ],
+     "hours_90pct": [
+      4.93,
+      5.26
+     ]
+    },
+    {
+     "option": "O1f per-condition light_shade 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_bayer_nominal",
+     "rate": 0.955,
+     "states_expected": 315,
+     "states_90pct": 319,
+     "renders_90pct": 4447,
+     "s_per_state": [
+      55.6,
+      59.4
+     ],
+     "hours_90pct": [
+      4.93,
+      5.26
+     ]
+    },
+    {
+     "option": "O1f per-condition pose_jitter 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_bayer_nominal",
+     "rate": 0.955,
+     "states_expected": 315,
+     "states_90pct": 319,
+     "renders_90pct": 4447,
+     "s_per_state": [
+      55.6,
+      59.4
+     ],
+     "hours_90pct": [
+      4.93,
+      5.26
+     ]
+    },
+    {
+     "option": "O1f per-condition bright 300 fused",
+     "n_reported": 300,
+     "p_id": "fused_bayer_nominal",
+     "rate": 0.955,
+     "states_expected": 315,
+     "states_90pct": 319,
+     "renders_90pct": 4447,
+     "s_per_state": [
+      55.6,
+      59.4
+     ],
+     "hours_90pct": [
+      4.93,
+      5.26
+     ]
+    }
+   ],
+   "states_90pct": 1276,
+   "hours_90pct": [
+    19.72,
+    21.04
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O2 pooled S2, 300 reported, single view only",
+   "n_reported": 300,
+   "p_id": "sv_bayer_nominal_AE",
+   "rate": 0.321,
+   "states_expected": 936,
+   "states_90pct": 994,
+   "renders_90pct": 6898,
+   "s_per_state": [
+    21.3,
+    23.1
+   ],
+   "hours_90pct": [
+    5.87,
+    6.39
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O3 pooled S2, 300 states with the fused unit (PROPOSAL)",
+   "n_reported": 300,
+   "p_id": "fused_bayer_nominal",
+   "rate": 0.955,
+   "states_expected": 315,
+   "states_90pct": 319,
+   "renders_90pct": 4447,
+   "s_per_state": [
+    55.6,
+    59.4
+   ],
+   "hours_90pct": [
+    4.93,
+    5.26
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O3' same without the N3 control estimate",
+   "n_reported": 300,
+   "p_id": "fused_bayer_nominal",
+   "rate": 0.955,
+   "states_expected": 315,
+   "states_90pct": 319,
+   "renders_90pct": 4447,
+   "s_per_state": [
+    42.6,
+    46.4
+   ],
+   "hours_90pct": [
+    3.77,
+    4.11
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O3 planned at the exact 95 % lower bound of the fused rate",
+   "n_reported": 300,
+   "p_id": "fused_bayer_nominal_lb95",
+   "rate": 0.873,
+   "states_expected": 344,
+   "states_90pct": 353,
+   "renders_90pct": 4921,
+   "s_per_state": [
+    55.6,
+    59.4
+   ],
+   "hours_90pct": [
+    5.45,
+    5.82
+   ]
+  },
+  {
+   "camera": "bayer_nominal",
+   "option": "O2 planned at the exact 95 % lower bound of the single-view rate",
+   "n_reported": 300,
+   "p_id": "sv_bayer_nominal_AE_lb95",
+   "rate": 0.219,
+   "states_expected": 1369,
+   "states_90pct": 1458,
+   "renders_90pct": 10119,
+   "s_per_state": [
+    21.3,
+    23.1
+   ],
+   "hours_90pct": [
+    8.61,
+    9.37
+   ]
+  }
+ ]
+}
