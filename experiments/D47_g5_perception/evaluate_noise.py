@@ -92,6 +92,66 @@ STEP13: dict = dict(cfa="RGGB", cfa_margin_px=1.5, cfa_rule="own", cfa_ring_both
                     noise_read_e=SN.LEVELS["nominal"].read_noise_e,
                     noise_wb=tuple(round(1.0 / q, 4) for q in SN.LEVELS["nominal"].qe_rel))
 CFG13 = replace(CFG12, **STEP13)
+# ---- D47 step 14 (DEVELOPMENT; UNSCORED; 2026-12-20). PROTOCOL, written, committed and pushed BEFORE any step-14
+# code change, tuning or estimate (``PROPOSAL``). Decisions E4-1 and E4-2 remain the user's; nothing here adopts a
+# design camera or freezes a setting for S2.
+# P0 Disclosure. The hypothesis was formed AFTER seeing the step-13 final check (README step 13, item 4, post-hoc
+#    INFERENCE): on 3-channel images (levels none and low) the colour-filter-aware reading uses one measured channel
+#    per photosite and a shifted, smaller patch, i.e. it discards information, which would explain the none / low
+#    losses (T2 missed; step-8 set 3/4 -> 0/4 at none). Nothing of step 14 has been run before this protocol.
+#    Step 14 has NO free parameter and NO tuning: the configuration below is fully determined now.
+# P1 The exact change (estimator side; new ``EstimatorConfig`` field ``cfa_by_pixel_format``, default False, so every
+#    earlier config, frozen setting and test is unchanged). With the field True, the estimator config is resolved per
+#    image source from the camera's DECLARED pixel format only (camera metadata, like the intrinsics; never from image
+#    content, which is an H x W x 3 uint8 array in both cases), by a pure function of (config, format string):
+#      "BayerRG8" (colour camera, RGGB mosaic demosaicked by the camera)  -> cfa = "RGGB": the step-13 reading;
+#      "RGB8"     (3-channel camera, every pixel measured in all channels) -> cfa = "": the step-12 full-pixel reading
+#                 (the cfa_* sub-options, i.e. own rule, margin, ring rule, clean sticker / ring subsets, are inert
+#                 without cfa);
+#      any other or missing format -> error (no guess). The resolved config has the field False; the estimator
+#    refuses an unresolved config (field True).
+#    Everything else of the step-13 config applies to EVERY format, unchanged: noise-scaled uniformity thresholds
+#    (noise_nsig 2, nominal data-sheet constants at 0 dB) and the edge alias test on the un-loosened gates. Step-14
+#    config: STEP14 = STEP13 + cfa_by_pixel_format=True. Harness declaration (camera side): level "none" (renderer
+#    output) -> "RGB8"; a sensor level with ``bayer`` False (low) -> "RGB8"; with ``bayer`` True (nominal,
+#    pessimistic, stress) -> "BayerRG8". The declaration is read from the sensor configuration of the run, not from
+#    the images.
+# P2 Frozen (unchanged from protocol D3 of step 13): tau_facelet, max_unknown, colour model and gain grid, completion,
+#    centre / blank checks, FK mask, ring thresholds, min_intensity, camera-fault rules (at_bound, poor_alignment
+#    floor, drop), fusion and verification, layer test, auto-exposure, the sensor model, every signed-off gate's
+#    FROZEN_PATHS. The step-13 config values are not changed.
+# P3 Re-check: rule N0-N6 above re-run UNCHANGED (same material, levels, seeds, keys, tallies, intervals) with only
+#    the estimator config replaced (D47_PIPELINE=step14; result files carry the suffix "14"; step-12 and step-13
+#    files untouched). Every part (A, R, X) in level shards none,low / nominal / pessimistic / stress, so each process
+#    stays below 1.5 GB peak RSS; ONE process at a time; ``free -g`` available >= 6 GB checked before each start
+#    (below: wait, re-check every 5 min, up to 60 min, then stop and report what was run).
+#    Expected by construction (INFERENCE, stated now): for Bayer levels the resolved config equals CFG13 exactly, so
+#    nominal / pessimistic / stress must reproduce step 13 row for row (deterministic code and keys); any difference
+#    is a plumbing / determinism failure and is reported as such. For none / low the resolved config differs from
+#    step 12 by the noise-scaled thresholds and the strict-gate alias test, so their result is NOT determined by
+#    either earlier table; this run is the test of the hypothesis.
+# P4 Targets (judged on P3; not changed after P3 is seen):
+#    T1  (hard) 0 confident-wrong states in every cell at every level (incl. fused, N1-N3, bumped cameras, real
+#        pose). A violation means the step-14 config is NOT proposed (negative result with RCA).
+#    T2' none and low, PER SEED, not worse than step 12 (results_noise.json) in each of: AE single view (step 9 +
+#        step 8; step 12: 19 per seed), step-10 view 2 (18), fixed exposure (23), fused (22). Stricter than T2 (no
+#        1-state allowance). Step-8 subset (step 12: 3 per seed) and real pose reported.
+#    T3' nominal not below step 13 (results_noise13.json) in any cell: fused >= 63/66, AE single view >= 25/78,
+#        fixed exposure >= 40/99 (expected equal by construction).
+#    T4  pessimistic: reported only; expected 0/78 as step 13 (poor_alignment floor frozen; step 14 does not touch
+#        Bayer levels). The original T4 (>= 15/78) is therefore expected to stay missed.
+#    T5' alignment_alias faults on the unperturbed step-9 battery cameras (88 images per seed): 0 at none and low,
+#        <= 2 per seed at nominal. Note: T5' was set after step 13 (where nominal alias faults were 0 / 1 / 1 per
+#        seed, 2 in total) and counts alias faults only; the original T5 (ALL camera faults, alias + poor_alignment,
+#        <= 2 per seed at nominal; step 13: 2 / 2 / 3) is reported as well and is expected to stay missed by 1.
+#        Step-10 view-2 alias faults at none / low are reported (step 13: 1 at none).
+#    T6  bumped cameras still faulted or UNKNOWN, 0 confident-wrong; layer test: no KNOWN-and-unflagged case, 0 false
+#        flags (layer test does not use the patch gates: identical by construction).
+#    T7  all perception tests pass; the new field / resolver get new tests.
+#    SUCCESS (hypothesis supported, step-14 config proposed to the user as the development candidate): T1, T2', T3',
+#    T5', T6, T7 all met. FAILURE: T1 missed (config rejected), or T2' missed (hypothesis not supported: the none /
+#    low losses are not explained by the reading alone; reported with the paired per-state differences, no further
+#    change in this step). Missed targets are reported as missed; no re-run with other settings in step 14.
 PIPELINE = __import__("os").environ.get("D47_PIPELINE", "step12")
 if PIPELINE not in ("step12", "step13"):
     raise SystemExit(f"D47_PIPELINE must be step12 or step13, not {PIPELINE}")
