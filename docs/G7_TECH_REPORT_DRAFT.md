@@ -3,10 +3,20 @@
 > **DRAFT. Not for circulation, not for publication, not a G7 pass.** Skeleton of the project technical report that
 > `docs/G7_PLAN_DRAFT.md:122-139` (§6) proposes and decision G7-8 (`docs/G7_PLAN_DRAFT.md:154`, still open) would
 > adopt. Written 2026-12-19 on branch `g7-repro-guide` while the G4 round-2 pilot (PR2) was running. Sections for G1-G3
-> are filled **only** from existing write-ups and records; sections for G4-G6 are placeholders that say what is
-> pending. **No new claim, no new number, no simulation:** every number below is copied from a committed file and
-> cited as `file:line` (line numbers at this branch's head when written; a cited write-up in turn cites its own
-> primary record). The LaTeX paper (branch `paper-draft3`, local-only) is a separate document and is not used here.
+> are filled **only** from existing write-ups and records. Section 4.4 (G4, unscored pilots and RCA) was added on
+> 2026-12-20 on the same terms. The G5 and G6 sections are placeholders that say what is pending. **No new claim, no
+> new number, no simulation:** every number below is copied from a committed file and cited as `file:line` (line
+> numbers at this branch's head when written; a cited write-up in turn cites its own primary record). The LaTeX
+> paper (branch `paper-draft3`, local-only) is a separate document and is not used here.
+>
+> **Status (2026-12-20):**
+> - Sections for G1-G3 are filled from existing write-ups and records.
+> - Section 4.4 (G4) is filled as a DRAFT with the D10 and PR2 pre-freeze pilots, the PR2 root-cause analysis
+>   (development, unscored) and the G4 methods. G4 is **not scored and not passed**.
+> - The PR2 final result (10 of 10), the T1-T7 prediction results and the replays are placeholders.
+> - Sections for G5 and G6 are placeholders.
+> - Section 4.4 also cites `main` (`41e2d56`) and branches `g4-pr2-rca` (`01ca1aa`) and `g4-launcher-fix`, marked
+>   as such.
 >
 > Labels as `CLAUDE.md`: `FACT` (read from a committed file, cited), `INFERENCE` (a reading of facts, cited to where it
 > was made), `ASSUMPTION` (a modelling assumption stated in a pre-registration), `PROPOSAL` (not done or not decided).
@@ -24,7 +34,13 @@
   2026-11-28 (`docs/DECISION_LOG.md:223`, P-144).
 - **G3, residual RL on the G2 controller:** closed as a **neutral comparison**, not a checklist PASS; no RL policy
   was trained and evaluated on a qualifying region (`docs/DECISION_LOG.md:245`, P-166; `docs/G7_PLAN_DRAFT.md:32-33`).
-- **G4-G6:** pending (sections 4.4-4.6).
+- **G4, multi-move autonomy:** not scored and not passed. Both pre-freeze pilots are negative so far:
+  - D10: 2 of 6 smoke tours passed (`docs/DECISION_LOG.md:272`, P-193);
+  - PR2: 4 of the first 6 tours passed, so it cannot pass its fixed rule (`main:docs/DECISION_LOG.md:283`, P-204).
+    The user looked at these results early (P-203). The final result is pending.
+
+  A root-cause analysis is in progress (development, unscored). See section 4.4.
+- **G5-G6:** pending (sections 4.5-4.6).
 
 **What was not shown (`FACT` unless marked):** no real robot or cube was used and nothing claims sim-to-real transfer
 (`docs/writeup/G1_G2_DRAFT.md:3-6`); the G2 turns are U-family turns from one grasp (`docs/writeup/G1_G2_DRAFT.md:33-34`);
@@ -71,7 +87,11 @@ solve has been attempted (G6 pending).
 
 ### 2.3 Planner, regrasp and tour controller (G4)
 > **PLACEHOLDER (G4 pending).** To be written from the G4 pre-registration revision 3 and the G4 report once G4 is
-> scored and signed off. Pending: PR2 result (P-200 pass rule, `docs/DECISION_LOG.md:279`), freeze, scored run.
+> scored and signed off. Pending: PR2 result (P-200 pass rule, `docs/DECISION_LOG.md:279`), scope decision, freeze,
+> scored run.
+>
+> The development-stage methods are summarised in section 4.4.1: planner, compiler, executor and audits, runner and
+> second scorer.
 
 ### 2.4 Perception (G5)
 > **PLACEHOLDER (G5 pending).** G5 design work is on branch `g5-perception-kickoff` (`docs/G7_PLAN_DRAFT.md:82`); no
@@ -99,7 +119,8 @@ solve has been attempted (G6 pending).
 - **Sign-off records:** gate id, date, approver, evidence paths, tolerances, verdict, risks, with a decision-log row
   (`docs/G7_PLAN_DRAFT.md:30-31`); G1 `docs/DECISION_LOG.md:174` (P-95), G2 `docs/DECISION_LOG.md:223` (P-144).
 - **G4 additions** (run-state rule, kill-and-resume, counting rule): **PLACEHOLDER**, from the G4 pre-registration
-  revision 3 once in force (P-199, P-200: `docs/DECISION_LOG.md:278-279`, "draft not in force").
+  revision 3 once in force (P-199, P-200: `docs/DECISION_LOG.md:278-279`, "draft not in force"). The candidate text's
+  rules, which are not in force, are summarised in section 4.4.1.
 
 ---
 
@@ -197,28 +218,353 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
   (`docs/writeup/G3_DRAFT.md:371`); its result is in P-163 (`docs/DECISION_LOG.md:242`) and should replace the
   placeholder when the G3 draft is next revised (`PROPOSAL`).
 
-### 4.4 G4: multi-move bimanual autonomy
-> **PLACEHOLDER (pending).** Not scored. Known so far (`FACT`): the D10 pre-freeze pilot was recorded as a negative
-> feasibility result, 2 of 6 smoke tours passed, with four safe stops (`docs/DECISION_LOG.md:272`, P-193); the round-2
-> pilot of record PR2 (seeds from the fresh range 28151-28199, P-196, `docs/DECISION_LOG.md:275`) is judged by the P-200 (1)
-> pass rule fixed before any PR2 result was read (`docs/DECISION_LOG.md:279`). Pending, in order: PR2 report and
-> verdict, merges, D-3 fault smoke, freeze (pre-registration revision 3), scored run, G4 report, sign-off. To be filled
-> only from the G4 report and its records.
+### 4.4 G4: multi-move bimanual autonomy (UNSCORED development and pre-freeze pilots only; G4 not scored, not passed)
 
-- **Records-only re-judge of the D10 development records** (`tools/verify_g4.py`, 2026-12-19; `FACT` from its run,
-  `docs/REPRODUCE.md:202-228`, `:597-620`; **D10 development records only; scored G4 not yet run; a smoke run is never
-  a G4 verdict**): exit 0. The tool re-implements the G4 criteria from the pre-registration text (revision-3
-  candidate) and shares no code with `criteria.py`, `verdict.py` or `integrity.py`. On the six D10 records
-  (`experiments/E9_scored_g4/pilot_d10/run/results/`): run-level checks OK, including the kill-and-resume evidence
-  (one orphan logged and reconciled at start 2); 2 of 6 tours pass (s28145, s28146), as P-193 recorded
-  (`docs/DECISION_LOG.md:272`); s28147, s28148 and s28150 stop on A7d "drop suspected" and s28149 on "A2/I1 failed"
-  after the carry-3 loss; each fails first on `5.1 ops-recorded` (reason `OTHER`, Appendix A), with the stand contact
-  of s28147 (`5.3 contacts`), the A7d drops (`5.3 A7d-drop`) and s28149's unsupported carry phases (`5.3 support`)
-  among its failing criteria. D8 pose change: 60 handoffs within 1 mm / 2°, maximum 0.330 mm / 0.534°, as P-193.
-  Agreement with criteria.py's output on the same records (run in a separate process): 6 of 6 tours on pass/fail,
-  reason, first failing criterion and the set of failing criterion ids. Limits: P4 carry-loss samples, the I1 witness,
-  carry displacement (report only) and the §7.6 re-run are not re-implemented; fault-tour checks have no runner fault
-  record to run on yet (`docs/REPRODUCE.md:622-629`).
+> **DRAFT section, not for circulation (written 2026-12-20 on `g7-repro-guide`).** No G4 result is scored. No G4
+> pre-registration is in force. Both pre-freeze pilots so far failed or cannot pass. Nothing here says G4 passed or
+> will pass. Sources and the commits they were read at:
+> - this branch (`58a70de`): line numbers given as `file:line`;
+> - `main` at `41e2d56`: written `main:file:line`; decision-log rows P-201 to P-206 exist only there;
+> - branch `g4-pr2-rca` at `01ca1aa`: written `rca:file:line`; the files are `experiments/D51_pr2_rca/README.md`
+>   (revision 1) and `REVIEW_RCA_INDEPENDENT.md` (review commit `0f71be6`);
+> - branch `g4-launcher-fix`: `tools/run_logged.sh`.
+>
+> **Not read:** `experiments/E9_scored_g4/pilot_r2/`. The pilot was still running. PR2 numbers below come from the
+> decision log, the `main` README and the RCA, which read only the first six records.
+
+#### 4.4.1 Methods (`FACT` from the cited files unless labelled; nothing in this subsection is a result)
+
+**Planner** (`experiments/D28_g4_planner/README.md:3-6`). It works over D22's checked grasp graph:
+- a move is a zero-cost step from any state where its face can be turned;
+- handoffs, then reorients, are the costs, compared in that order;
+- the check is static only: end poses, approaches and sweeps are collision-checked, reorient paths are not, and
+  there are no dynamics.
+
+Results (`:16-30`):
+- 1,000 random sequences at each of lengths 6, 8 and 10 were all plannable;
+- a six-move plan needs 11.65 handoffs on average, about 2 per move;
+- reason: only arm A holds for a turn and only arm B turns, so presenting another face needs A -> B -> A (`:28-30`).
+
+The allowed edge set grew in steps:
+- step 3a: the 12 edges already run plus 8 new edges, 1000/1000 coverage at k = 8 (`:43-68`);
+- edges 5 and 6 were excluded later (`experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md:555-557`):
+  - edge 5 for core rotation of 1.973° and 1.975° against 2.0° (`experiments/D28_g4_planner/README.md:138-140`);
+  - edge 6 for arm-stand contact in 4 of 6 runs (`:277-284`);
+- a carry stand gate of 10 mm also removes rank 8 (`PREREG_REV3_CANDIDATE.md:558-567`).
+
+On the scored draws 533000-533999 the resulting set plans 1000/1000 draws, with 17.26 handoffs and 5.22 reorients
+per draw on average (`:568-575`).
+
+**Compiler** (`experiments/D28_g4_planner/README.md:70-106`). `compile.py` turns a plan into executable ops: turn,
+B receive, A receive and carry. Its thresholds are 15 mm for transits and 10 mm for carries.
+- A greedy compiler compiled 36 of 100 plans.
+- A depth-first search over A's IK branches with unwound ±2π joint variants compiled 100/100 (`:90-102`).
+- A later continuity rule (P1, P-195, `docs/DECISION_LOG.md:274`) makes a compile fail if any op starts more than
+  0.2 rad, on any joint, from where the previous op ended. This was added after the D10 wrap defect (4.4.2).
+
+**Executor and its audits:**
+- `seq_tour.py` executes the compiled ops (`experiments/D28_g4_planner/README.md:76`).
+- Online stops use robot signals only:
+  - `jam_stop` (F/T τz or J7 stall), R2 and A7d;
+  - the A2/I1 receive check, with one retry per handoff and three per tour (`:148-153`);
+  - since P-195, the P2 start guard and the P4 carry-loss rule (`docs/DECISION_LOG.md:274`).
+- The cube-logic oracle and the G2 per-move checks are **audit only**. An audit failure the controller did not act
+  on is logged in `missed_detections` (`rca:README.md:166-176`).
+- A control-flow independence check corrupts every audit reader. The control hash stayed identical on all 193,262
+  physics steps, and all 7 online decisions were equal (`experiments/D28_g4_planner/README.md:188-195`, `:318-321`).
+- Development evidence:
+  - 5/5 development faults were handled as designed (`:197-212`);
+  - in a 10-tour fault pilot, 8 tours passed and 2 failed: a carry touched the stand, and a drop was missed. Both
+    led to P-184 changes, and the reruns pass (`:267-321`).
+  - All of this is development evidence, not a scored result (`:210-212`).
+
+**Scored runner and integrity checks** (`experiments/E9_scored_g4/`; as specified in
+`PREREG_REV3_CANDIDATE.md:1055-1292`):
+- *Runner:* `run.py` runs one tour per spawned process, one tour at a time (`:1111-1121`).
+  - It refuses to start below `min_free_mem_gb`.
+  - It allows at most 5 resumes (6 starts); a run still INCOMPLETE after that is NOT PASSED (`:1119`).
+  - It keeps an append-only `STARTS.txt` with a SHA-256 chain, and a ledger of record and array hashes.
+  - On resume it reconciles orphans; in-flight files move to `_interrupted/`.
+- *Verdict:* `verdict.py` runs `integrity.py` twice. If the two runs disagree there is no verdict (`:1217-1235`).
+- *Criteria:* `criteria.py` is the only verdict path. It imports nothing from the executor, holds its own copies of
+  the limits and recomputes every criterion from raw record values (`:1236-1260`).
+- *Re-run:* trials 33000 and 33001 are re-run after the scored run; any bitwise difference makes the run INVALID
+  (`:1261-1262`, `:1217-1235`).
+
+**Criteria and design in the candidate text** (`PROPOSAL` until applied; `:777-999`):
+- A tour passes only if every check applies, with zero tolerance (`:779`). The checks cover:
+  - integrity (`:781-814`): edit audit, model audit, magnets counted per step;
+  - every turn (`:816-828`): the oracle, turn error ≤ 2°, drift ≤ 1°, core slip ≤ 1 mm, core rotation in A's grip
+    ≤ 2.0°;
+  - every handoff (`:839-906`): support continuity, no judged contact, no SAFE_STOP in a clean tour, and pose
+    change ≤ 1 mm / 2°;
+  - tour level (`:908-920`) and fault tours S1-S6 (`:922-957`).
+- PASS needs every scored trial to pass (`:982`). A smoke run is never a G4 verdict (`:987-988`).
+- Scored design (`:726-735`, `:643-648`):
+  - 20 clean tours on seeds 33000-33019, 10 c1 and 10 straddle by seed parity;
+  - 10 fault tours (TF1-TF5, two each) on 33500-33509;
+  - 0/20 gives a one-sided 95 % upper bound of 13.9 % on the per-tour failure rate (`:1028-1037`).
+- `INFERENCE` (the candidate's own figures): with independent tours, P(PASS) over 30 tours = (1 - p)^30, which is
+  0.40 at p = 3 % (`:1039-1041`).
+- After a scored NOT PASSED: it is the G4 result, kept as a negative result; any re-attempt needs a new revision and
+  fresh seeds (`:1042-1048`).
+
+**Pre-registration status.** `PREREG_REV3_CANDIDATE.md` is the **candidate** text of revision 3, written by static
+reading only (`:3-9`).
+- It was last updated 2026-12-18, for P-192 and P-194 to P-198 (`:33-46`).
+- It does not yet fold in P-199 or P-200 (0 mentions).
+- It is applied over the draft only after the pilot of record closes with run state COMPLETE (`:47-50`).
+- The decision-log rows say "draft not in force" (`docs/DECISION_LOG.md:278-279`).
+- `FACT`: **no G4 pre-registration is in force**, and no scored G4 run exists.
+
+**Second scorer** (`tools/verify_g4.py`, added `24a4f3b`; docstring `:1-70`). A records-only re-judge.
+- It shares no judging code with `criteria.py`, `verdict.py` or `integrity.py` (`:4-11`).
+- It re-implements §5.1-§5.5 and §8 from the candidate text, plus the run-level checks (`:13-49`).
+- Its result on the D10 records is in 4.4.2.
+- Since then, an independent review of the reason-mapping patch has found three pre-existing disagreements (F1-F3)
+  between `verify_g4.py` and `criteria.py`. They are being fixed on branch `g7-verify-fixes`
+  (`main:docs/DECISION_LOG.md:285`, P-206).
+- `INFERENCE`: until those fixes land and are re-run, the 6-of-6 agreement below holds for the D10 records only. It
+  is not a general equivalence of the two scorers.
+
+#### 4.4.2 Round-1 pre-freeze pilot D10 (UNSCORED smoke; negative feasibility result; `FACT`, P-193, `docs/DECISION_LOG.md:272`)
+
+Six smoke tours on seeds 28145-28150, run code `e3fa63b`, records `e522e44`. Run state COMPLETE.
+- **Smoke verdict: NOT PASSED, 2 of 6 tours passed** (s28145, s28146).
+- Four safe stops:
+  - three A7d "drop suspected" stops at A->B handoffs (s28147 k13, s28148 k7, s28150 k5);
+  - one cube loss in a carry (s28149 carry 3, then "A2/I1 failed").
+- What held:
+  - D8 pose: 60 judged handoffs passed, max 0.330 mm / 0.534°;
+  - 24/24 turns matched the oracle;
+  - the kill-and-resume worked (an orphan was reconciled, nothing was re-run).
+- Disclosed:
+  - a rank-8 carry touched the stand in 1 of 3 executions;
+  - the carry RCA trigger fired once (s28149, 11.0 mm, the cube on the floor).
+
+**RCA (D40, read-only; P-193):**
+1. *The three A7d stops were false positives.* B held the cube, at about 19 N per pad. In the A-from-above
+   receive, A's opening pads still pressed about 3 N at the separation point and dragged the cube up into B.
+   - The D41 replays were bit-identical to the records.
+   - In them, A's tangential pad force explains 104-105 % of the dip (`docs/DECISION_LOG.md:277`, P-198).
+2. *The carry loss was a compiler defect.* A 2π joint-3 wrap mismatch was executed with no start-continuity check
+   and no speed limit: 360° in 0.167 s. About 13 % of compiled plans contained the mismatch.
+
+P-193 states that no physics, magnet, grasp or threshold change occurred.
+
+**Fixes approved for round 2** (`docs/DECISION_LOG.md:273-277`):
+- P1 compiler continuity, P2 start guard and carry speed caps, P4 carry-loss and A-empty rules (P-195);
+- memory fixes F1/F2, accepted only under a bit-identical regression (P-194);
+- D42 fields required in scored records (P-197);
+- the A7d decision C2c, which re-checks a reversed or rising window and has a 0.6 s fail-safe (P-198). Offline:
+  0/193 clean false positives and 5/6 recorded drops detected. Disclosed gap: partial-load drops are still missed.
+
+**Decided with the D10 result (P-193):**
+- the D10 result is kept and not re-judged;
+- its seeds become development data;
+- at most **2** fix-and-re-pilot rounds are allowed before the freeze (P-193 (e)).
+
+The `main` README summarises the same result and causes in plain language (`main:README.md:162-183`).
+
+**Records-only re-judge of the D10 development records** (`tools/verify_g4.py`, 2026-12-19). `FACT` from its run
+(`docs/REPRODUCE.md:202-228`, `:597-620`). **D10 development records only; scored G4 not yet run; a smoke run is never
+a G4 verdict.**
+- Exit 0. On the six D10 records (`experiments/E9_scored_g4/pilot_d10/run/results/`) the run-level checks are OK,
+  including the kill-and-resume evidence (one orphan logged and reconciled at start 2).
+- 2 of 6 tours pass (s28145, s28146), as P-193 recorded (`docs/DECISION_LOG.md:272`).
+- s28147, s28148 and s28150 stop on A7d "drop suspected", and s28149 on "A2/I1 failed" after the carry-3 loss.
+- Each failing tour fails first on `5.1 ops-recorded` (reason `OTHER`, Appendix A). Its other failing criteria
+  include:
+  - the stand contact of s28147 (`5.3 contacts`);
+  - the A7d drops (`5.3 A7d-drop`);
+  - s28149's unsupported carry phases (`5.3 support`).
+- D8 pose change: 60 handoffs within 1 mm / 2°, maximum 0.330 mm / 0.534°, as P-193.
+- Agreement with criteria.py's output on the same records, run in a separate process: 6 of 6 tours agree on
+  pass/fail, reason, first failing criterion and the set of failing criterion ids.
+- Not re-implemented (`docs/REPRODUCE.md:622-629`):
+  - P4 carry-loss samples, the I1 witness, carry displacement (report only) and the §7.6 re-run;
+  - fault-tour checks, which have no runner fault record to run on yet.
+
+#### 4.4.3 Round-2 pre-freeze pilot PR2 (UNSCORED; pilot of record; last allowed round)
+
+**Design** (P-196, `docs/DECISION_LOG.md:275`):
+- fresh seeds 28151-28160, with a static E_z top-up of 28161/28162 only if the ten plans hold fewer than 15 E_z
+  releases;
+- holds by seed parity;
+- plans compiled with the merged compiler and checked by `pilot_r2/check_plans.py`;
+- the deliberate kill-and-resume is repeated.
+
+PR2 ran at commit `2276c24` (`rca:README.md:355`, `:437`).
+
+**Rule fixed before any PR2 result was read** (`FACT`):
+- **P-199 (1)** (`docs/DECISION_LOG.md:278`, 2026-12-18): every tour that runs counts, including any top-up seed.
+- **P-199 (2):** if round 2 fails, no third round follows automatically. A root-cause analysis is done, and the next
+  step returns to the user as a scope decision.
+- **P-200 (1)** (`docs/DECISION_LOG.md:279`, 2026-12-18): PR2 passes only if
+  - every tour that runs passes the G4 criteria with zero tolerance;
+  - the run state is COMPLETE;
+  - the kill-and-resume check and D8 do not fail.
+- P-200 was recorded when the first record existed but had not been opened.
+- P-202 (1) (`main:docs/DECISION_LOG.md:281`): accept the P-200 verdict as the rule gives it.
+
+**Early look at 6 of 10** (`FACT`, P-203, `main:docs/DECISION_LOG.md:282`). At about 21:35 UTC on 2026-12-19, with 6
+of 10 records written and tour 7 running, **the user chose to see the interim results**. This was after being told
+of the risk of reacting mid-run.
+
+Commitments recorded before reading:
+- the pilot is not stopped, changed, extended or re-seeded;
+- the P-200 verdict is taken only on all 10 records;
+- every later report of PR2 must state that interim results were seen at 6 of 10. This section does so.
+
+**Interim counts (`FACT`, six records s28151-s28156; not from P-203, see the note below):**
+- 4 of 6 tours passed (`main:README.md:184-188`);
+- by hold, c1 passed 3/3 and straddle 1/3; the Fisher one-sided p is 0.20 and the 95 % CI for the tour pass rate is
+  0.22-0.96 (`rca:README.md:315-318`).
+
+The two failures (`rca:README.md:64-82`, `:211-225`, `:299-311`):
+- **s28151 (straddle).** Turn t18, a +y half turn, ran to the correct final state. It exceeded two limits:
+  - core rotation in A's grip **2.195°** against 2.0°;
+  - non-target drift **1.391°** against 1.0°.
+  - No robot signal came near a stop limit (F/T 60 % of FT_STOP), so no online rule could catch it (`:166-176`).
+- **s28153 (straddle).**
+  - Turn t2 (R') had core rotation **2.155°**, which already fails the tour.
+  - At handoff k7, B's A2 closure was 56.255 mm, then 56.222 mm on the retry, against the band [54.68, 56.18] mm.
+    The result was SAFE_STOP "A2/I1 failed", state KNOWN.
+
+**Consequence:** "PR2 cannot pass under P-200", as recorded in P-204 (`main:docs/DECISION_LOG.md:283`). "The P-200
+verdict for PR2 is FAIL whatever tours 7-10 show" (`rca:README.md:385`).
+
+Note on sources (`FACT`): the P-203 row records the decision to look, not the counts. The 4/2 split appears in the
+`main` README and the RCA, and "cannot pass" in P-204.
+
+> **PLACEHOLDER: PR2 final result (all 10 records).** Pilot still running when this was written. To be filled only
+> from the D36 report on `pilot_r2/run/results` after `logs/PILOT_DONE`. Fields to fill:
+> - run state;
+> - pass count over every tour that ran, plus core-only figures if a top-up seed ran;
+> - per-tour failures with their first failing criterion;
+> - the kill-and-resume check;
+> - D8 maxima;
+> - peak RSS and the resulting `min_free_mem_gb` (P-200 (2));
+> - the P-200 (1) verdict;
+> - the X9 timing disclosure for tour 7 (`rca:README.md:524-531`).
+>
+> Also to be confirmed there: whether 28161/28162 ran (P-203 and `main:README.md:185` speak of ten tours).
+
+#### 4.4.4 Root-cause analysis of the two PR2 failures (D51; development, UNSCORED, exploratory; revision 1)
+
+**Scope of the analysis:**
+- Records only. No simulation, replay or compile ran, and nothing under `pilot_r2/` was written. The six records'
+  SHA-256 hashes are unchanged (`rca:README.md:1-11`).
+- Every statistical test was chosen after the results were seen (`:19`).
+- An independent review (an AI assistant, not a human expert; `REVIEW_RCA_INDEPENDENT.md`) reproduced the tables
+  byte for byte, apart from line endings. Its findings led to revision 1 (`rca:README.md:21-46`;
+  `rca:REVIEW_RCA_INDEPENDENT.md:17-31`).
+
+**Correction of the first analysis: a statistical artefact, not evidence** (`FACT`, review F1,
+`rca:REVIEW_RCA_INDEPENDENT.md:56-75`; `rca:README.md:30-34`). The first version rated cause 1 "moderate-strong" on
+three correlations: corr(z0, dz) = -0.63, corr(y0, dy) = -0.88 and corr(|dz|, drift) = 0.75.
+- corr(x0, x1 - x0) is negative under almost any model, a regression-to-the-mean effect. If z1 were independent of
+  z0 it would be **-0.78**, and the observed -0.63 is *less* negative than that.
+- In fact corr(z0, z1) = +0.92 with slope 0.75: offsets mostly **persist** through a turn.
+- corr(|dz|, drift) is close to a definition, because drift is measured in the core's frame.
+
+The rating was withdrawn.
+
+**Further corrections from the review:**
+- *F2* (`:77-96`): a pure re-seat cannot exceed 2° in either failure, because the starting offsets were 1.58° and
+  1.41°.
+  - t18 ended as far from square as it started (1.58° → 1.55°).
+  - The G4 scope brief's wording, that the core "snaps back towards square", is contradicted for t18.
+  - The first README's "re-seated the core about the face axis, by roughly the inherited offset" holds only for the
+    face-axis component (`:94-95`).
+- *F3* (`:97-119`): move class explains R² 0.31 of core rotation; |z0| explains 0.007.
+- *F4* (`:121-128`): PR2's higher mean core rotation (2.7× G2's) is partly a move-mix effect. It is not evidence
+  that offsets grew.
+
+**Revised cause ranking** (`rca:README.md:364-379`). `INFERENCE` unless marked; no cause is established.
+
+| Rank | Cause | Status in revision 1 |
+|---|---|---|
+| 1 | (id 1) Inherited cube-orientation offsets about the pad normals, carried through handoffs and partly re-seated in turns | A contributor in both core-rotation failures and the main explanation for t2. **Not enough by itself to exceed 2° in either.** Moderate for +x prime turns (within-class corr 0.96, n = 11), weak for ±y half turns (corr 0.02, n = 13) |
+| 2 | (id 5, new) Move type: ±y half turns rotate the core more (1.10° mean against 0.49° for quarter turns), independently of the offset's size | **Plausible.** For t18 about as consistent with the records as cause 1: t18 ≈ a 1.81° face-axis re-seat combined with a 1.24° pad-normal rotation, √(1.81² + 1.24²) = 2.19° (`rca:README.md:146-153`) |
+| 3 | (id 2) A2 band never calibrated for straddle grips (+0.56 mm shift, `FACT`), plus the inherited 1.6° cube-in-A offset at k7 (cause-1 class) | Linked to cause 1. The B-versus-A roll mismatch at k7 was ordinary (z = +0.74); the tail was the inherited offset (z = -2.55) (`rca:REVIEW_RCA_INDEPENDENT.md:130-155`). Did not change s28153's result, because t2 had already failed it |
+| 4 | (id 3) Limits calibrated outside the tour regime; drift ≈ 0.63·\|dz\| + 0.2° mostly re-measures core motion | Plausible. Changing a limit or a definition now would be post hoc (`rca:README.md:198-209`) |
+| 5 | (id 4) Turn torque on t18's edge | Weak: over 56 turns, corr(FT τz, core rotation) = -0.08 |
+
+- Not ranked: numerical sensitivity, which can be neither supported nor excluded (check X6).
+- "This week's fixes caused it" is not supported: D10, before the fixes, shows the same patterns
+  (`rca:README.md:344-362`; `rca:REVIEW_RCA_INDEPENDENT.md:43-46`).
+
+**Still hypotheses** (`INFERENCE` or `PROPOSAL`; nothing below has been run):
+- whether the A-held layers rotated relative to each other (replay Q1, P1b);
+- whether part of the "offset" is play between the core and the cubies (`rca:README.md:157-159`);
+- the straddle mechanism, which predicts "rigid" in replay Q2 ("twist" would refute it; `:293-296`);
+- cause 1 against cause 5 on t18 (X4: the core squared in A's grip; `:546`).
+
+The replays Q1, Q2, Q2c, Q1c and the variants X4-X7 are prepared and **NOT RUN** (`rca:README.md:421-549`).
+
+**Advance predictions** (`FACT` that they were stated in advance; **results pending**):
+
+| Prediction | Committed | Claim | Falsified if |
+|---|---|---|---|
+| T1 | `515dda3`, before tours 7-10 were read | Straddle-minus-c1 mean B closure ≥ 0.3 mm | it is smaller |
+| T2 | same | Within straddle closures, corr(A2 width, misalignment about B's approach axis) ≥ 0.5, slope 0.1-0.35 mm/° | outside these ranges |
+| T3 | same | corr(z0, dz) < -0.3 and, at +x, corr(y0, dy) < -0.5 | outside these ranges |
+| T4 | same | Any new core-rotation or drift failure has a pre-turn offset ≥ 1.0° along its rotation axis | a failure without one |
+
+Source: `rca:README.md:489-494`. They are unchanged since `515dda3` (`:26-27`).
+
+- The review found that only T4 has real power (F6, `rca:REVIEW_RCA_INDEPENDENT.md:156-174`):
+  - T3 passes with probability 1.000 under the independence null;
+  - T1 re-tests an established shift;
+  - T2's slope range includes c1's.
+- T1-T4 will still be scored as written (`rca:README.md:496-499`).
+- T5-T7 were added after the review, at `c770783`, still before tours 7-10 were read. They test cause 5 against
+  cause 1 (`:501-522`).
+- **Results of T1-T7: PLACEHOLDER**, pending `PILOT_DONE` and the offline re-run on all tours.
+- The protection is procedural: the records were not read. The tour-7 record may already have existed (review F7,
+  `rca:REVIEW_RCA_INDEPENDENT.md:176-187`).
+
+**Scope options, no option chosen** (`PROPOSAL`, `rca:README.md:381-419`):
+- (a) fix and run a new pilot under an amended P-193 (e);
+- (b) narrow G4 to c1 holds;
+- (c) a statistical pass bar fixed before more data; interim results seen must be disclosed;
+- (d) stop G4 and keep the negative result.
+
+The choice is the user's (P-199 (2), P-202 (1)).
+
+#### 4.4.5 Negative results and corrections (kept as recorded)
+
+- **D10 failed, 2 of 6** (P-193). It is preserved and not re-run or re-judged to a different outcome. Its causes
+  were a false-alarm drop rule and a compiler wrap defect that threw the cube.
+- **PR2 cannot pass** (P-204). At 6 of 10, 2 tours had failed, both on the 2.0° core-rotation limit. s28151 also
+  failed on drift, and s28153 also on the A2 band. The look was early, by the user's choice (P-203).
+- **The first RCA overstated its main cause.**
+  - Its correlation evidence for re-seating was a statistical artefact.
+  - Cause 1 alone cannot explain either core-rotation failure.
+  - The scope brief's "snaps back towards square" was wrong for t18.
+
+  Revision 1 keeps the original text in git
+  (`git show 9ebb7fb:experiments/D51_pr2_rca/README.md`, `rca:README.md:25-26`) and narrows the claim.
+- **The PR2 launcher stalled** (`FACT`, `tools/run_logged.sh:6-9` on `g4-launcher-fix`, added `a9b09ef`). At PR2
+  start 1, after `run.py`'s deliberate `os._exit(3)` stop:
+  - an idle spawn worker and the resource_tracker survived as orphans holding the `tee` pipe;
+  - the launcher hung for **2 h 20 min**.
+  - The fix (`run_logged`) is on that branch, which is not merged into `main`. P-201 (1) plans to merge the branch
+    after PR2 (`main:docs/DECISION_LOG.md:280`).
+  - Whether the stall changed any record is not stated in that source (`PLACEHOLDER`, from the PR2 report).
+
+#### 4.4.6 What is pending, in order (`FACT` from P-199, P-201, P-202, `main:docs/DECISION_LOG.md:278-281`; items 3-4 from `rca:README.md:421-428`)
+
+1. PR2 `PILOT_DONE` and its D36 report.
+2. The P-200 verdict.
+3. The RCA re-run on all tours and the scoring of T1-T7.
+4. The replays.
+5. The user's scope decision.
+6. Only if G4 continues: merges, D-3 fault smoke tours, D45 stage 0, freeze (revision 3 applied), scored run, G4
+   report and sign-off.
+
+**Not done here:** no G4 claim, and no reading of `pilot_r2/`.
 
 ### 4.5 G5: camera-derived estimation and recovery
 > **PLACEHOLDER (pending).** No G5 pre-registration in force; gate text `docs/VALIDATION_PLAN.md:84-93`. To be filled
@@ -277,10 +623,17 @@ section 4.3); a negative result for this residual on this task, not for RL on th
 general (`INFERENCE`, `:379-380`).
 
 ### 6.4 G4 pilots
-> **PLACEHOLDER.** D10: 2 of 6 smoke tours passed, recorded as a negative feasibility result with root causes and a fix
-> path (`docs/DECISION_LOG.md:272`, P-193). PR2 outcome and any RCA: pending (P-200, `docs/DECISION_LOG.md:279`).
-> The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
-> disagreement with criteria.py (section 4.4).
+Section 4.4.5 lists the G4 negative results and corrections; they are not repeated here (`FACT`, sources cited
+there):
+- D10 2 of 6 (P-193);
+- PR2 cannot pass at 6 of 10, seen early by the user's choice (P-203, P-204);
+- the first PR2 RCA's withdrawn correlation evidence;
+- the 2 h 20 min launcher stall.
+
+The D10 pass count and per-tour failures were re-judged from the records by `tools/verify_g4.py`, with no
+disagreement with criteria.py (section 4.4.2).
+
+**PLACEHOLDER:** the PR2 final result and the T1-T7 outcomes, whichever way they fall.
 
 ### 6.5 Unvalidated assumptions and open items
 - Pad friction μ 0.8, pad compliance, F/T sensor size/mass/noise are `ASSUMPTION`s (`docs/writeup/G1_G2_DRAFT.md:154-155`,
@@ -424,7 +777,8 @@ Before publication, still to do:
 
 | Section | Waits for |
 |---|---|
-| 2.3, 3 (G4 additions), 4.4, 6.4, 7 (G4) | PR2 verdict (P-200), G4 freeze, scored run, G4 report and sign-off |
+| 4.4.3 (PR2 final), 4.4.4 (T1-T7, replays), 6.4 | PR2 `PILOT_DONE` and its D36 report; the D51 re-run on all tours and the replays |
+| 2.3, 3 (G4 additions), 4.4 (scored), 7 (G4) | the user's scope decision after PR2 (P-199 (2)); if G4 continues: G4 freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | G6 pre-registration, scored solves, report |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
