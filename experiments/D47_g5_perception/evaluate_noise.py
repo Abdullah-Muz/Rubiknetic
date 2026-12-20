@@ -152,11 +152,14 @@ CFG13 = replace(CFG12, **STEP13)
 #    T5', T6, T7 all met. FAILURE: T1 missed (config rejected), or T2' missed (hypothesis not supported: the none /
 #    low losses are not explained by the reading alone; reported with the paired per-state differences, no further
 #    change in this step). Missed targets are reported as missed; no re-run with other settings in step 14.
+# Step 14 config (protocol P1): the step-13 config as a template resolved per run from the declared pixel format.
+STEP14: dict = dict(STEP13, cfa_by_pixel_format=True)
+CFG14 = replace(CFG12, **STEP14)
 PIPELINE = __import__("os").environ.get("D47_PIPELINE", "step12")
-if PIPELINE not in ("step12", "step13"):
-    raise SystemExit(f"D47_PIPELINE must be step12 or step13, not {PIPELINE}")
-CFG = CFG13 if PIPELINE == "step13" else CFG12
-SUFFIX = "13" if PIPELINE == "step13" else ""
+if PIPELINE not in ("step12", "step13", "step14"):
+    raise SystemExit(f"D47_PIPELINE must be step12, step13 or step14, not {PIPELINE}")
+CFG = {"step12": CFG12, "step13": CFG13, "step14": CFG14}[PIPELINE]
+SUFFIX = {"step12": "", "step13": "13", "step14": "14"}[PIPELINE]
 AE = E9.AE9
 FCFG = FusionConfig(max_unknown=CFG.max_unknown)
 KEY = 4713
@@ -181,6 +184,12 @@ REAL_RESULTS = HERE / "results_real_pose_tour28146_h1test.json"
 
 
 # ------------------------------------------------------------------------------------------------ noise plumbing
+def pixel_format(level: str) -> str:
+    """Declared pixel format of the camera of a run (protocol P1): the renderer output ("none") and a 3-channel
+    sensor level -> "RGB8"; a colour-filter-mosaic level (``SensorConfig.bayer``) -> "BayerRG8"."""
+    return "BayerRG8" if level != "none" and SN.LEVELS[level].bayer else "RGB8"
+
+
 class Noise:
     """Sensor config + key bookkeeping for one run (level, seed)."""
 
@@ -189,6 +198,11 @@ class Noise:
         self.cfg = None if level == "none" else SN.LEVELS[level]
         self.li = 0 if level == "none" else SN.LEVEL_INDEX[level]
         self._pat: dict = {}
+        # step 14 (protocol P1): the camera's declared pixel format (camera side metadata from the sensor
+        # configuration of this run, never from the images) and the estimator config resolved from it (steps 12 / 13:
+        # the config is not format-dependent and is returned unchanged)
+        self.pixel_format = pixel_format(level)
+        self.ecfg = EST.config_for_pixel_format(CFG, self.pixel_format)
 
     def pattern(self, cam_i: int, shape) -> dict | None:
         if self.cfg is None:
@@ -226,9 +240,11 @@ def ae_view(noise: Noise, met, exp, e_r: float, cams, design, R, t, model, set_i
     return imgs, es, diag
 
 
-def est(imgs, es, c, model, R=None, t=None):
+def est(imgs, es, c, model, R=None, t=None, cfg=None):
+    """``cfg``: the run's resolved estimator config (``Noise.ecfg``; equal to CFG for steps 12 and 13)."""
     return EST.estimate([imgs[n] for n in FIX4], [c["cams"][n] for n in FIX4], c["design"],
-                        c["R"] if R is None else R, c["t"] if t is None else t, model, CFG, robot_parts=c["parts"],
+                        c["R"] if R is None else R, c["t"] if t is None else t, model, CFG if cfg is None else cfg,
+                        robot_parts=c["parts"],
                         exposures=[es.get(n, 1.0) for n in FIX4])
 
 
@@ -286,11 +302,11 @@ def part_a(res):
             e_r = {n: c["exposure"][n]["e"] for n in FIX4}
             imgs, es, diag = ae_view(nz, c["met"], c["exp"], e_r, c["cams"], design, c["R"], c["t"], model,
                                      SET_ID["step9"], i)
-            a = est(imgs, es, c, m2)
+            a = est(imgs, es, c, m2, cfg=nz.ecfg)
             flips_v1[run] += sum(v["case"].startswith("flip") for v in diag.values())
             n2 = {n: nz.frame(v2imgs[n], SET_ID["step10"], i, ci, 1) for ci, n in enumerate(FIX4)}
-            b = est(n2, e2r, c2, m2, R2, t2)
-            b3 = est(n2, e2r, c2, m2, R1v, t1v)
+            b = est(n2, e2r, c2, m2, R2, t2, cfg=nz.ecfg)
+            b3 = est(n2, e2r, c2, m2, R1v, t1v, cfg=nz.ecfg)
             e1[(run, i)], e2[(run, i)], e3[(run, i)] = a, b, b3
             f = fuse(a, b, FCFG)
             rows.append(row("step9", c, run, a, c["truth"], diag))
@@ -343,7 +359,7 @@ def part_r(res):
         for run in RUNS:
             imgs, es, diag = ae_view(NOISES[run], c["met"], c["exp"], {n: c["exposure"][n]["e"] for n in FIX4},
                                      c["cams"], design, c["R"], c["t"], model, SET_ID["step8"], i)
-            rows.append(row("step8", c, run, est(imgs, es, c, m2), c["truth"], diag))
+            rows.append(row("step8", c, run, est(imgs, es, c, m2, cfg=NOISES[run].ecfg), c["truth"], diag))
         print("R step8", c["tag"], flush=True)
     # ---- real pose: runtime inputs rebuilt exactly as real_pose_eval.run (robot joint state + phase only) ----
     rr = json.loads(REAL_RESULTS.read_text())
@@ -358,14 +374,16 @@ def part_r(res):
     beliefs = RPE.track_beliefs([gfk.poses(js) for js in robot_states], list(lab["phase"]), *RPE.setup_prior(m))
     pipe = RPE.load_pipeline(m)
     assert pipe.cfg == CFG12
-    if PIPELINE == "step13":
+    if PIPELINE in ("step13", "step14"):
         pipe = replace(pipe, cfg=CFG)
     assert pipe.cfg == CFG
+    pipe0 = pipe
     rgb = np.load(HERE / "out" / "real_pose_tour28146_h1test_images.npz")["rgb"]
     kinds = rr["manifest"]["kinds"]
     ho = [h for h in rr["handoffs"] if "view1" in h][0]
     real = {"handoff": ho["handoff"], "rows": []}
     for run in RUNS:
+        pipe = replace(pipe0, cfg=NOISES[run].ecfg)                  # step 14: resolved per declared pixel format
         ests = []
         for vi, v in enumerate(("view1", "view2")):
             rec = ho[v]
@@ -404,7 +422,7 @@ def part_x(res):
                 imgs = {n: nz.frame(c["imgs"][n], SET_ID[g], i, ci, 0) for ci, n in enumerate(FIX4)}
                 would = {n[:13]: X.choose_exposure(imgs[n], c["cams"][n], design, c["R"], c["t"], model, 1.0, AE)[0]
                          for n in FIX4}
-                e = est(imgs, {}, c, m2)
+                e = est(imgs, {}, c, m2, cfg=nz.ecfg)
                 extra = {"ae_would_reduce": sum(v < 1.0 for v in would.values())}
                 lab = c.get("label_B")
                 if g in LAYER_POS or g in LAYER_NEG:
@@ -540,7 +558,8 @@ def main() -> None:
         return
     t0 = time.perf_counter()
     res = {"part": part, "rule": "evaluate_noise.py docstring N0-N6", "runs": RUNS, "pipeline": PIPELINE,
-           "cfg": CFG.__dict__}
+           "cfg": CFG.__dict__, "pixel_formats": {f"{lv}/{k}": NOISES[(lv, k)].pixel_format for lv, k in RUNS},
+           "resolved_cfa": {f"{lv}/{k}": NOISES[(lv, k)].ecfg.cfa for lv, k in RUNS}}
     {"A": part_a, "R": part_r, "X": part_x}[part](res)
     res["wall_s"] = round(time.perf_counter() - t0, 1)
     res["rss_mb_max"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024

@@ -160,6 +160,28 @@ class EstimatorConfig:
     noise_k_dn_per_e: float = 0.0
     noise_read_e: float = 0.0
     noise_wb: tuple = (1.0, 1.0, 1.0)
+    # ---- D47 step 14 (2026-12-20, DEVELOPMENT): reading selected from the camera's declared pixel format (OFF) ----
+    # True: the config is a template that must be resolved per image source with ``config_for_pixel_format`` from the
+    # camera's DECLARED pixel format (camera metadata, like the intrinsics; never from image content): a Bayer format
+    # gets the colour-filter-aware reading (``cfa`` = its phase), a 3-channel format the full-pixel reading
+    # (``cfa`` = ""); every other field applies to every format. ``estimate`` refuses an unresolved config.
+    cfa_by_pixel_format: bool = False
+
+
+# Declared pixel formats (GenICam PFNC names) -> colour-filter phase of the reading; "" = full-pixel reading.
+PIXEL_FORMAT_CFA = {"BayerRG8": "RGGB", "RGB8": ""}
+
+
+def config_for_pixel_format(cfg: EstimatorConfig, pixel_format: str) -> EstimatorConfig:
+    """D47 step 14: resolve ``cfg`` for images declared with ``pixel_format`` (camera metadata). A config without
+    ``cfa_by_pixel_format`` is returned unchanged (the format is ignored). Otherwise the returned config has ``cfa``
+    set from the format (``PIXEL_FORMAT_CFA``) and ``cfa_by_pixel_format`` False; an unknown or missing format raises
+    ValueError (no guess). Depends on the declared format string only, never on image data."""
+    if not cfg.cfa_by_pixel_format:
+        return cfg
+    if not isinstance(pixel_format, str) or pixel_format not in PIXEL_FORMAT_CFA:
+        raise ValueError(f"undeclared or unsupported pixel format {pixel_format!r}; known: {sorted(PIXEL_FORMAT_CFA)}")
+    return replace(cfg, cfa=PIXEL_FORMAT_CFA[pixel_format], cfa_by_pixel_format=False)
 
 
 @dataclass
@@ -749,6 +771,8 @@ def estimate(images: list[np.ndarray], cams: list[Camera], design: CubeDesign, R
     """``robot_parts``: optional list of (n, 3) world-frame point sets of the robot's own geometry from forward
     kinematics of its joint encoders (``occlusion``); never cube state. None = no occlusion mask. ``exposures``:
     optional per-camera exposure factors of the frames (camera metadata, D47 step 8; None = all 1)."""
+    if cfg.cfa_by_pixel_format:
+        raise ValueError("config has cfa_by_pixel_format=True: resolve it with config_for_pixel_format first")
     pose_info = None
     if cfg.refine_pose:
         R, t, pose_info = refine_pose(images, cams, design, R, t, cfg)
