@@ -1,0 +1,7496 @@
+{
+ "meta": {
+  "label": "UNSCORED; offline planner only (no compile, no MuJoCo); G4 option B question",
+  "cost_study": "cost_aware_solve_study_2026-12-20.json",
+  "cost_study_sha256": "2614ad6f746cd2915d27891536037268f139557c3530f6fcfbaf1512463de15d",
+  "draw_range": [
+   880000,
+   880999
+  ],
+  "allowed_tag_current": "k8-x568-sg10",
+  "allowed_tag_c1": "k8-x568-sg10-c1only",
+  "runtime_s": 631.5
+ },
+ "hold_sources": {
+  "handoff_HOLDS_m": {
+   "c1": 0.014,
+   "straddle": 0.025
+  },
+  "transit_DEPTHS_m": {
+   "c1": 0.014,
+   "straddle": 0.025
+  },
+  "compile_TT_DEPTHS_uses": 10,
+  "compile_header_both_depths": [
+   true,
+   true
+  ],
+  "g6_HOLD_BY_SEED_PARITY": [
+   "c1",
+   "straddle"
+  ]
+ },
+ "planner_audit": {
+  "plan_parameters": [
+   "B",
+   "G",
+   "start",
+   "moves",
+   "allowed",
+   "known",
+   "new_cost"
+  ],
+  "planner_init_parameters": [
+   "k",
+   "exclude_ranks",
+   "tag"
+  ],
+  "hold_word_in_signatures": false,
+  "state": "(holding arm, grasp in the cube frame, cube orientation)",
+  "allowed_edges": 17,
+  "allowed_by_kind": {
+   "handoff": 6,
+   "reorient": 3,
+   "turn": 8
+  },
+  "edge_element_types": [
+   "int",
+   "str"
+  ],
+  "arm_tips": {
+   "A": "p97",
+   "B": "c1"
+  },
+  "turn_holders_in_graph": [
+   "A"
+  ],
+  "allowed_turn_hold_grasps_p97": true,
+  "allowed_turn_turner_grasps_c1_pads": true
+ },
+ "hold_dependent_edges": [],
+ "c1_allowed_equals_current": true,
+ "stages": {
+  "L8": {
+   "summary": {
+    "scrambles": 30,
+    "draws": [
+     880100,
+     880129
+    ],
+    "first_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 39.03333333333333,
+     "mean_handoffs": 22.8,
+     "mean_a_to_b": 11.4,
+     "mean_b_to_a": 11.4,
+     "mean_reorients": 7.233333333333333,
+     "mean_turns": 8.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 39.03333333333333,
+     "mean_handoffs": 22.8,
+     "mean_a_to_b": 11.4,
+     "mean_b_to_a": 11.4,
+     "mean_reorients": 7.233333333333333,
+     "mean_turns": 8.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_same_plan_all": true,
+    "first_matches_study_all": true,
+    "chosen_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 37.266666666666666,
+     "mean_handoffs": 21.6,
+     "mean_a_to_b": 10.8,
+     "mean_b_to_a": 10.8,
+     "mean_reorients": 6.666666666666667,
+     "mean_turns": 8.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 37.266666666666666,
+     "mean_handoffs": 21.6,
+     "mean_a_to_b": 10.8,
+     "mean_b_to_a": 10.8,
+     "mean_reorients": 6.666666666666667,
+     "mean_turns": 8.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_same_plan_all": true,
+    "chosen_matches_study_all": true,
+    "pool": {
+     "candidates": 179,
+     "plannable_current": 179,
+     "counts_match_study": 179
+    }
+   },
+   "rows": [
+    {
+     "draw_seed": 880100,
+     "first": {
+      "moves": "B R F U B2 L2 D2 B'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B R F U B2 L2 D2 B'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880101,
+     "first": {
+      "moves": "D' F D' L' B2 R2 B U'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' F D' L' B2 R2 B U'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880102,
+     "first": {
+      "moves": "R' B' L' B' L' F' U D",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R' B' L' B' L' F' U D",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880103,
+     "first": {
+      "moves": "F2 D2 R' L' B2 U2 R2 L2",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F2 R2 L2 U2 L' R' F2 D2",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880104,
+     "first": {
+      "moves": "F B' U F U B' U R",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F B' U F U B' U R",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880105,
+     "first": {
+      "moves": "U F2 B' U D' B' U' D",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U F2 B' D' U B' D U'",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 33,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 33,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880106,
+     "first": {
+      "moves": "D B2 U L D B U2 L'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 4,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 4,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 4,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 4,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D B2 U L D B U2 L'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 4,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 4,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 4,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 4,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880107,
+     "first": {
+      "moves": "L' D' R D' R L' F2 B2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' D' R D' L' R F2 B2",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880108,
+     "first": {
+      "moves": "U' B' L2 U2 R D L2 U2",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' B' L2 U2 R D L2 U2",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880109,
+     "first": {
+      "moves": "L' U D F' U2 F U2 L",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' U D F' U2 F U2 L",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880110,
+     "first": {
+      "moves": "D' B R' L' F' B U' R",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' B L' R' F' B U' R",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880111,
+     "first": {
+      "moves": "U2 L U' F U' F B2 R2",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 38,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 38,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 L U' F U' B2 F R2",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880112,
+     "first": {
+      "moves": "L' B' R' U' B R2 B2 D",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' B' R' U' B R2 B2 D",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 11,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880113,
+     "first": {
+      "moves": "F2 U2 D' R' B' L' B' U",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F2 U2 D' R' B' L' B' U",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880114,
+     "first": {
+      "moves": "F L F B2 U' B' U D",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F L B2 F U' B' D U",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 35,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 35,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880115,
+     "first": {
+      "moves": "L B2 R' L' F' U F2 D",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 43,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 43,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L B2 L' R' F' U F2 D",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880116,
+     "first": {
+      "moves": "F' D2 L' D2 R2 U' F B2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' D2 L' D2 R2 U' F B2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880117,
+     "first": {
+      "moves": "L2 F' B U2 D L F R",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 F' B D U2 L F R",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880118,
+     "first": {
+      "moves": "R2 B' D2 R2 L' B U' F",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 36,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 B' D2 L' R2 B U' F",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 34,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880119,
+     "first": {
+      "moves": "L' B L' U L' B2 D2 R2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' B L' U L' B2 D2 R2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880120,
+     "first": {
+      "moves": "D F' R2 D' R L F' L'",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D F' R2 D' L R F' L'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880121,
+     "first": {
+      "moves": "U2 R2 L F D2 R2 U' F",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 L R2 F D2 R2 U' F",
+      "current": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 35,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 10,
+       "b_to_a": 10,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 20,
+       "ops_incl_t0": 35,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880122,
+     "first": {
+      "moves": "R2 F B2 U R B U' D2",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 32,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 32,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 F B2 U R B D2 U'",
+      "current": {
+       "a_to_b": 8,
+       "b_to_a": 8,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 16,
+       "ops_incl_t0": 31,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 8,
+       "b_to_a": 8,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 16,
+       "ops_incl_t0": 31,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880123,
+     "first": {
+      "moves": "U2 B D F U' B R' B",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 B D F U' B R' B",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880124,
+     "first": {
+      "moves": "L U B L U' F' B' R",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 28,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 8,
+       "handoffs": 28,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L U B L U' B' F' R",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880125,
+     "first": {
+      "moves": "L F' D F' U2 D R L'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L F' D F' D U2 L' R",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 5,
+       "turns": 8,
+       "handoffs": 26,
+       "ops_incl_t0": 40,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 5,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880126,
+     "first": {
+      "moves": "R2 L2 B U D2 B' L' U",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 R2 B D2 U B' L' U",
+      "current": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 33,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 9,
+       "b_to_a": 9,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 18,
+       "ops_incl_t0": 33,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880127,
+     "first": {
+      "moves": "U' L' U2 L F2 U' D R",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' L' U2 L F2 D U' R",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880128,
+     "first": {
+      "moves": "B2 L' U2 R' U R' L2 B",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 L' U2 R' U L2 R' B",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 6,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 37,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880129,
+     "first": {
+      "moves": "B R2 B D2 F' B2 U2 F2",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F D2 F U2 B L2 B' F'",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 8,
+       "turns": 8,
+       "handoffs": 22,
+       "ops_incl_t0": 39,
+       "turns_held_by_A_p97": 8,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    }
+   ]
+  },
+  "L10": {
+   "summary": {
+    "scrambles": 30,
+    "draws": [
+     880200,
+     880229
+    ],
+    "first_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 50.43333333333333,
+     "mean_handoffs": 30.133333333333333,
+     "mean_a_to_b": 15.066666666666666,
+     "mean_b_to_a": 15.066666666666666,
+     "mean_reorients": 9.3,
+     "mean_turns": 10.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 50.43333333333333,
+     "mean_handoffs": 30.133333333333333,
+     "mean_a_to_b": 15.066666666666666,
+     "mean_b_to_a": 15.066666666666666,
+     "mean_reorients": 9.3,
+     "mean_turns": 10.0,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_same_plan_all": true,
+    "first_matches_study_all": true,
+    "chosen_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 48.53333333333333,
+     "mean_handoffs": 28.533333333333335,
+     "mean_a_to_b": 14.266666666666667,
+     "mean_b_to_a": 14.266666666666667,
+     "mean_reorients": 8.966666666666667,
+     "mean_turns": 10.033333333333333,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 48.53333333333333,
+     "mean_handoffs": 28.533333333333335,
+     "mean_a_to_b": 14.266666666666667,
+     "mean_b_to_a": 14.266666666666667,
+     "mean_reorients": 8.966666666666667,
+     "mean_turns": 10.033333333333333,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_same_plan_all": true,
+    "chosen_matches_study_all": true,
+    "pool": {
+     "candidates": 193,
+     "plannable_current": 193,
+     "counts_match_study": 193
+    }
+   },
+   "rows": [
+    {
+     "draw_seed": 880200,
+     "first": {
+      "moves": "F B2 R L D' L' F B2 L F",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 F R L D' L' F B2 L F",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880201,
+     "first": {
+      "moves": "R2 B' U B' R2 D2 R L U L'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 B' U B' R2 D2 R L U L'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880202,
+     "first": {
+      "moves": "B2 U F B D R U D B2 R",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 U F B D R U D B2 R",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880203,
+     "first": {
+      "moves": "L D2 F' R' U2 R B2 L F' R2",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L D2 F' R' U2 R B2 L F' R2",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880204,
+     "first": {
+      "moves": "F B U L' B' R L F2 D F'",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F B U L' B' L R F2 D F'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880205,
+     "first": {
+      "moves": "B' L' F B2 L' B' R L U' R'",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B' L' B2 F L' B' L R U' R'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880206,
+     "first": {
+      "moves": "U B' D B2 R' D L' U' R' F",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U B' D B2 R' D L' U' R' F",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880207,
+     "first": {
+      "moves": "U' L D' F B2 U' D' F2 L2 F",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' L D' B2 F U' D' F2 L2 F",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 10,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 6,
+       "turns": 10,
+       "handoffs": 24,
+       "ops_incl_t0": 41,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 6,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880208,
+     "first": {
+      "moves": "D' L2 F D2 R L2 U2 F2 U2 B'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' L2 F D2 R L2 U2 F2 U2 B'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880209,
+     "first": {
+      "moves": "D B D' B2 L' B R U D2 B2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D B D' B2 L' B R U D2 B2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880210,
+     "first": {
+      "moves": "D' B' R B2 U2 B2 L F2 R2 L'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' B' L U2 F2 R2 L2 D2 R B2 L",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 11,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 11,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880211,
+     "first": {
+      "moves": "L' U F U' L2 F' B U F' R'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' U F U' L2 F' B U F' R'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880212,
+     "first": {
+      "moves": "D F' B2 L' B' U' F2 B R' D'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D B2 F' L' B' U' F2 B R' D'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880213,
+     "first": {
+      "moves": "U L' B U' F U2 R2 B R2 F'",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 22,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 22,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U L' B U' F U2 R2 B R2 F'",
+      "current": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 22,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 11,
+       "b_to_a": 11,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 22,
+       "ops_incl_t0": 42,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880214,
+     "first": {
+      "moves": "F D R' U2 R' L D2 F B R",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F D R' U2 L R' D2 B F R",
+      "current": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 24,
+       "ops_incl_t0": 43,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 12,
+       "b_to_a": 12,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 24,
+       "ops_incl_t0": 43,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880215,
+     "first": {
+      "moves": "U' R L' F' D' F' D' L' D L'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 14,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 14,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' L' R F' D' F' D' L' D L'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880216,
+     "first": {
+      "moves": "R2 U2 R2 L U' F' B' L F' B2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 U2 R2 L U' B' F' L B2 F'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880217,
+     "first": {
+      "moves": "B U2 D B2 U F L' F2 B D'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B D U2 B2 U F L' F2 B D'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880218,
+     "first": {
+      "moves": "R2 L2 U' D2 B U2 F' B2 U F'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 R2 D2 U' B U2 F' B2 U F'",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 44,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880219,
+     "first": {
+      "moves": "B2 R B' U' D2 L2 F' R2 F U2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 14,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 14,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 R B' D2 U' L2 F' R2 F U2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880220,
+     "first": {
+      "moves": "D' R L' B' R2 L2 B' R2 U' D2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' R L' B' L2 R2 B' R2 D2 U'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880221,
+     "first": {
+      "moves": "L2 F2 U' F2 U' B' L2 F U2 L",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 F2 U' F2 U' B' L2 F U2 L",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880222,
+     "first": {
+      "moves": "L2 B L2 B' U F' B D L' D",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 B L2 B' U F' B D L' D",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880223,
+     "first": {
+      "moves": "F' U' F D' B2 D2 R F' L2 F2",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' U' F D' B2 D2 R F' L2 F2",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880224,
+     "first": {
+      "moves": "R' B' R' F' B2 R' U R L D",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R' B' R' F' B2 R' U L R D",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880225,
+     "first": {
+      "moves": "L' D2 R' U D' R' B R U F'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 51,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' D2 R' D' U R' B R U F'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 10,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880226,
+     "first": {
+      "moves": "L' U2 L' B R' L' F2 L' B L'",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' U2 L' B L' R' F2 L' B L'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 30,
+       "ops_incl_t0": 50,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880227,
+     "first": {
+      "moves": "R' L2 U' R' L U' D B L2 B",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 7,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 46,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 R' U' R' L U' D B L2 B",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 45,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 26,
+       "ops_incl_t0": 45,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880228,
+     "first": {
+      "moves": "B R' F2 U F2 B R' F' L' F2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B R' F2 U F2 B R' F' L' F2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880229,
+     "first": {
+      "moves": "L2 B R' L' F B D2 R2 U' F'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 9,
+       "turns": 10,
+       "handoffs": 34,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 B L' R' F B D2 R2 U' F'",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 10,
+       "handoffs": 28,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 10,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    }
+   ]
+  },
+  "L12": {
+   "summary": {
+    "scrambles": 30,
+    "draws": [
+     880300,
+     880329
+    ],
+    "first_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 59.0,
+     "mean_handoffs": 35.2,
+     "mean_a_to_b": 17.6,
+     "mean_b_to_a": 17.6,
+     "mean_reorients": 10.766666666666667,
+     "mean_turns": 12.033333333333333,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 59.0,
+     "mean_handoffs": 35.2,
+     "mean_a_to_b": 17.6,
+     "mean_b_to_a": 17.6,
+     "mean_reorients": 10.766666666666667,
+     "mean_turns": 12.033333333333333,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_same_plan_all": true,
+    "first_matches_study_all": true,
+    "chosen_current": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 56.03333333333333,
+     "mean_handoffs": 33.13333333333333,
+     "mean_a_to_b": 16.566666666666666,
+     "mean_b_to_a": 16.566666666666666,
+     "mean_reorients": 9.833333333333334,
+     "mean_turns": 12.066666666666666,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_c1_only": {
+     "plannable": 30,
+     "of": 30,
+     "mean_ops": 56.03333333333333,
+     "mean_handoffs": 33.13333333333333,
+     "mean_a_to_b": 16.566666666666666,
+     "mean_b_to_a": 16.566666666666666,
+     "mean_reorients": 9.833333333333334,
+     "mean_turns": 12.066666666666666,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_same_plan_all": true,
+    "chosen_matches_study_all": true,
+    "pool": {
+     "candidates": 377,
+     "plannable_current": 377,
+     "counts_match_study": 377
+    }
+   },
+   "rows": [
+    {
+     "draw_seed": 880300,
+     "first": {
+      "moves": "L2 D' L D2 R L2 F' R F' U D' R",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 63,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 63,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 D' L D2 R L2 F' R F' D' U R",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 60,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 60,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880301,
+     "first": {
+      "moves": "F' U2 R B' U' B D B2 U' L B D2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' U2 R B' U' B D B2 U' L B D2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880302,
+     "first": {
+      "moves": "U B2 L B' U L2 D' B D2 B U' R",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U B2 L B' U L2 D' B D2 B U' R",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880303,
+     "first": {
+      "moves": "U' F U' R D' L2 U R' D' F L B",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' F U' R D' L2 U R' D' F L B",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 48,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880304,
+     "first": {
+      "moves": "U D' F' B R D F' R L' F B2 U2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U D' B F' R D F' L' R F B2 U2",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880305,
+     "first": {
+      "moves": "F' D R L' U2 F2 R' L F R' L F'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' D R L' U2 F2 R' L F L R' F'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880306,
+     "first": {
+      "moves": "R2 B' U D2 R2 D L B' U D F2 U",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 B' D2 U R2 D L B' D U F2 U",
+      "current": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 13,
+       "b_to_a": 13,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 26,
+       "ops_incl_t0": 47,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880307,
+     "first": {
+      "moves": "F D F' R2 U' R2 L D B2 R D' L",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F D F' R2 U' L R2 D B2 R D' L",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880308,
+     "first": {
+      "moves": "R' F2 U' D2 F' B U B D' F U' R'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R' F2 U' D2 B F' U B D' F U' R'",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880309,
+     "first": {
+      "moves": "L' B2 U2 D R F D R2 L2 F' U D2",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 60,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 60,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' B2 D U2 R F D L2 R2 F' D2 U",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 53,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880310,
+     "first": {
+      "moves": "D2 R D2 F B R2 U L2 F' B' D' B'",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D2 R D2 B F R2 U L2 F' B' D' B'",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880311,
+     "first": {
+      "moves": "U F' B2 L2 D' B2 R D F' B U B'",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U F' B2 L2 D' B2 R D B F' U B'",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880312,
+     "first": {
+      "moves": "F' R' F' B D B2 L2 F2 L2 D R2 L2 U' B2",
+      "current": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 12,
+       "turns": 14,
+       "handoffs": 40,
+       "ops_incl_t0": 67,
+       "turns_held_by_A_p97": 14,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 12,
+       "turns": 14,
+       "handoffs": 40,
+       "ops_incl_t0": 67,
+       "turns_held_by_A_p97": 14,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F B2 R' F2 B2 R F B' U2 F2 L2 B2 U2 L2 F2",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 12,
+       "turns": 15,
+       "handoffs": 38,
+       "ops_incl_t0": 66,
+       "turns_held_by_A_p97": 15,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 12,
+       "turns": 15,
+       "handoffs": 38,
+       "ops_incl_t0": 66,
+       "turns_held_by_A_p97": 15,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880313,
+     "first": {
+      "moves": "D' L2 B R' U2 L' F2 B L F L' B'",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' L2 B R' U2 L' F2 B L F L' B'",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880314,
+     "first": {
+      "moves": "D' F2 B' D2 R2 L U' B2 U' D' F' U",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 61,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 61,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D' B' F2 D2 R2 L U' B2 D' U' F' U",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880315,
+     "first": {
+      "moves": "R' F2 U D F' L' D2 L' F' D2 R' B",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R' F2 D U F' L' D2 L' F' D2 R' B",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880316,
+     "first": {
+      "moves": "U2 R2 L F L2 F2 B2 U' F2 U2 L' U2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 L R2 F L2 B2 F2 U' F2 U2 L' U2",
+      "current": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 14,
+       "b_to_a": 14,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 28,
+       "ops_incl_t0": 49,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880317,
+     "first": {
+      "moves": "U' L' U2 D' L' B2 D B' U2 D2 L B",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 12,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' L' D' U2 L' B2 D B' D2 U2 L B",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 55,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880318,
+     "first": {
+      "moves": "B2 D' L F2 R B2 U' D' F' D' L' B2",
+      "current": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 14,
+       "turns": 12,
+       "handoffs": 40,
+       "ops_incl_t0": 67,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 14,
+       "turns": 12,
+       "handoffs": 40,
+       "ops_incl_t0": 67,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 D' L F2 R B2 D' U' F' D' L' B2",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 64,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 64,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880319,
+     "first": {
+      "moves": "R F B R' L2 U L F B R2 L' U",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R B F R' L2 U L B F R2 L' U",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 7,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 7,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 7,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880320,
+     "first": {
+      "moves": "D B U F' L F2 R' L' B' U D' R2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D B U F' L F2 R' L' B' D' U R2",
+      "current": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 15,
+       "b_to_a": 15,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 30,
+       "ops_incl_t0": 52,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880321,
+     "first": {
+      "moves": "L2 F' D F2 D R L2 F B2 L F2 B'",
+      "current": {
+       "a_to_b": 21,
+       "b_to_a": 21,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 42,
+       "ops_incl_t0": 65,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 21,
+       "b_to_a": 21,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 42,
+       "ops_incl_t0": 65,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L2 F' D F2 D L2 R F B2 L B' F2",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 8,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 8,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880322,
+     "first": {
+      "moves": "F U2 D' R' L2 F' U' L2 U' L F' D",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 64,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 13,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 64,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F D' U2 L2 R' F' U' L2 U' L F' D",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 62,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880323,
+     "first": {
+      "moves": "R B U' D2 B2 D' L' B' D2 B U L",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R B D2 U' B2 D' L' B' D2 B U L",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880324,
+     "first": {
+      "moves": "D F' B D2 L2 B2 L' F U' R2 U2 D",
+      "current": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 61,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 19,
+       "b_to_a": 19,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 38,
+       "ops_incl_t0": 61,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D B F' D2 L2 B2 L' F U' R2 D U2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880325,
+     "first": {
+      "moves": "R2 B' L B' R' L B2 D B' D2 R D",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 58,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 B' L B' L R' B2 D B' D2 R D",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880326,
+     "first": {
+      "moves": "U R2 L2 U F B2 D2 F2 U' B L' F2",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 56,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U L2 R2 U F B2 D2 F2 U' B L' F2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 9,
+       "turns": 12,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 9,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880327,
+     "first": {
+      "moves": "B2 L U' D' F' R D2 L2 U' R U D",
+      "current": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 18,
+       "b_to_a": 18,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 36,
+       "ops_incl_t0": 59,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 L U' D' F' R D2 L2 U' R D U",
+      "current": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 17,
+       "b_to_a": 17,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 34,
+       "ops_incl_t0": 57,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880328,
+     "first": {
+      "moves": "D L2 U' B L U' B2 U D L2 U' F",
+      "current": {
+       "a_to_b": 21,
+       "b_to_a": 21,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 42,
+       "ops_incl_t0": 66,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 21,
+       "b_to_a": 21,
+       "reorients": 11,
+       "turns": 12,
+       "handoffs": 42,
+       "ops_incl_t0": 66,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 11,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D L2 U' B L U' B2 D U L2 U' F",
+      "current": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 40,
+       "ops_incl_t0": 63,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 20,
+       "b_to_a": 20,
+       "reorients": 10,
+       "turns": 12,
+       "handoffs": 40,
+       "ops_incl_t0": 63,
+       "turns_held_by_A_p97": 12,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880329,
+     "first": {
+      "moves": "U' D2 R' L2 D B2 D R2 U2 B2 D2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 11,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 11,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' D2 R' L2 D B2 D R2 U2 B2 D2",
+      "current": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 11,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 16,
+       "b_to_a": 16,
+       "reorients": 10,
+       "turns": 11,
+       "handoffs": 32,
+       "ops_incl_t0": 54,
+       "turns_held_by_A_p97": 11,
+       "reorients_by_arm": {
+        "A": 10,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    }
+   ]
+  },
+  "uniform": {
+   "summary": {
+    "scrambles": 20,
+    "draws": [
+     880400,
+     880419
+    ],
+    "first_current": {
+     "plannable": 20,
+     "of": 20,
+     "mean_ops": 99.35,
+     "mean_handoffs": 59.5,
+     "mean_a_to_b": 29.75,
+     "mean_b_to_a": 29.75,
+     "mean_reorients": 18.75,
+     "mean_turns": 20.1,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_c1_only": {
+     "plannable": 20,
+     "of": 20,
+     "mean_ops": 99.35,
+     "mean_handoffs": 59.5,
+     "mean_a_to_b": 29.75,
+     "mean_b_to_a": 29.75,
+     "mean_reorients": 18.75,
+     "mean_turns": 20.1,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "first_same_plan_all": true,
+    "first_matches_study_all": true,
+    "chosen_current": {
+     "plannable": 20,
+     "of": 20,
+     "mean_ops": 89.65,
+     "mean_handoffs": 52.0,
+     "mean_a_to_b": 26.0,
+     "mean_b_to_a": 26.0,
+     "mean_reorients": 15.85,
+     "mean_turns": 20.8,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_c1_only": {
+     "plannable": 20,
+     "of": 20,
+     "mean_ops": 89.65,
+     "mean_handoffs": 52.0,
+     "mean_a_to_b": 26.0,
+     "mean_b_to_a": 26.0,
+     "mean_reorients": 15.85,
+     "mean_turns": 20.8,
+     "turns_all_held_by_A_p97": true,
+     "reorients_by_B": 0
+    },
+    "chosen_same_plan_all": true,
+    "chosen_matches_study_all": true,
+    "pool": {
+     "candidates": 2184,
+     "plannable_current": 2184,
+     "counts_match_study": 2184
+    }
+   },
+   "rows": [
+    {
+     "draw_seed": 880400,
+     "first": {
+      "moves": "D L2 F B R' L2 D B D' B L U' L2 F2 R2 B2 U' D' B2 U",
+      "current": {
+       "a_to_b": 35,
+       "b_to_a": 35,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 70,
+       "ops_incl_t0": 109,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 35,
+       "b_to_a": 35,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 70,
+       "ops_incl_t0": 109,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R' D B' F' R' B' L D2 L B F L' F2 U2 F2 U L2 D F2 U' D' R2",
+      "current": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 56,
+       "ops_incl_t0": 97,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 56,
+       "ops_incl_t0": 97,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880401,
+     "first": {
+      "moves": "U' L2 D2 R' B' R F' L' B D' R2 D F R2 U' R2 U2 F2 U2 B2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U' L2 D2 R' B' R F' L' B D' R2 D F R2 U' R2 U2 F2 U2 B2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880402,
+     "first": {
+      "moves": "U2 D2 F' R B' U' L B2 U R' L2 B2 L' U' D2 L2 D' R2 F2 D2 L2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 D2 F' R B' U' L B2 U L2 R' B2 L' U' D2 L2 D' R2 F2 D2 L2",
+      "current": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 52,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 52,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880403,
+     "first": {
+      "moves": "D2 R' D F B2 D' F' L D' F2 U' B2 R2 F2 R2 D2 B2 D L2 D",
+      "current": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 100,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 100,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R B' D U2 L' B2 D2 R' B' U2 B' D U F2 U' B2 U' B2 D' F2 L2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 94,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 94,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880404,
+     "first": {
+      "moves": "F2 B' U2 F D F D2 R F L D2 B2 D R2 F2 D' B2 U' L2 U'",
+      "current": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 98,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 98,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' R F' U' L' R2 B' R2 F L' D2 F2 U' R2 D' R2 F2 U F2 R2 L2",
+      "current": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 14,
+       "turns": 21,
+       "handoffs": 50,
+       "ops_incl_t0": 86,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 14,
+       "turns": 21,
+       "handoffs": 50,
+       "ops_incl_t0": 86,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880405,
+     "first": {
+      "moves": "U2 F' L' F2 R' D2 B' U R2 L' D' F2 B' L2 F2 D' F2 D' F2 B2",
+      "current": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 21,
+       "turns": 20,
+       "handoffs": 56,
+       "ops_incl_t0": 98,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 21,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 21,
+       "turns": 20,
+       "handoffs": 56,
+       "ops_incl_t0": 98,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 21,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 F' L' F2 R' D2 B' U L' R2 D' B' F2 L2 F2 D' F2 D' B2 F2",
+      "current": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 50,
+       "ops_incl_t0": 88,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 50,
+       "ops_incl_t0": 88,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880406,
+     "first": {
+      "moves": "L' D F' U' D F U R2 F R2 D L2 U2 R2 F2 U R2 D R2 D'",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' D F' U' D F U R2 F R2 D L2 U2 R2 F2 U R2 D R2 D'",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 16,
+       "turns": 20,
+       "handoffs": 54,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880407,
+     "first": {
+      "moves": "L' U' F B' D' B R' B' L F' D' F' U' R2 B2 U2 L2 U' R2 U' D'",
+      "current": {
+       "a_to_b": 33,
+       "b_to_a": 33,
+       "reorients": 22,
+       "turns": 21,
+       "handoffs": 66,
+       "ops_incl_t0": 110,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 22,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 33,
+       "b_to_a": 33,
+       "reorients": 22,
+       "turns": 21,
+       "handoffs": 66,
+       "ops_incl_t0": 110,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 22,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' R2 L' U L2 R B' U' F' U L' D2 F2 L2 U' D2 L2 U' F2 U F2 B2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 54,
+       "ops_incl_t0": 95,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 54,
+       "ops_incl_t0": 95,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880408,
+     "first": {
+      "moves": "F' L2 U B' U2 B2 U R U2 F' B R B2 D2 L2 F2 U B2 L2 F2",
+      "current": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 20,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 103,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 20,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 103,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "F' U2 R' F B2 L' B F L' F' U L D R2 B2 D2 B2 L2 D U L2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 17,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 93,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 17,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 93,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880409,
+     "first": {
+      "moves": "U' D B' R U L' B' D' R' D2 R' F2 D B2 U F2 U' L2 B2 D2",
+      "current": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' R' F B U2 R D2 U2 R D B2 F' L2 B2 U L2 B2 D U L2 B2 R2",
+      "current": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 13,
+       "turns": 22,
+       "handoffs": 52,
+       "ops_incl_t0": 88,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 13,
+       "turns": 22,
+       "handoffs": 52,
+       "ops_incl_t0": 88,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880410,
+     "first": {
+      "moves": "D2 R2 B' L' U2 D F U F2 R' B2 L2 U' L2 U' L2 B2 R2 U F2",
+      "current": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 56,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 28,
+       "b_to_a": 28,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 56,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B' L' R D' F2 L2 D R D' B' F2 R2 U' L2 D' B2 F2 U'",
+      "current": {
+       "a_to_b": 23,
+       "b_to_a": 23,
+       "reorients": 13,
+       "turns": 18,
+       "handoffs": 46,
+       "ops_incl_t0": 78,
+       "turns_held_by_A_p97": 18,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 23,
+       "b_to_a": 23,
+       "reorients": 13,
+       "turns": 18,
+       "handoffs": 46,
+       "ops_incl_t0": 78,
+       "turns_held_by_A_p97": 18,
+       "reorients_by_arm": {
+        "A": 13,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880411,
+     "first": {
+      "moves": "U D2 R2 D2 F' R' L D' R' U' R' U' L' U2 D' L2 U B2 L2 D",
+      "current": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 52,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 19,
+       "turns": 20,
+       "handoffs": 52,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 19,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U R2 F D' U2 F2 L U D' R' D L2 B2 D R2 B2 U2 F2 U' B2 U' L2",
+      "current": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 17,
+       "turns": 22,
+       "handoffs": 50,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 17,
+       "turns": 22,
+       "handoffs": 50,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880412,
+     "first": {
+      "moves": "R' U2 R' U R2 L' D L2 F R2 B2 R2 L2 U' B2 D2 L2 F2 L2",
+      "current": {
+       "a_to_b": 32,
+       "b_to_a": 32,
+       "reorients": 20,
+       "turns": 19,
+       "handoffs": 64,
+       "ops_incl_t0": 104,
+       "turns_held_by_A_p97": 19,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 32,
+       "b_to_a": 32,
+       "reorients": 20,
+       "turns": 19,
+       "handoffs": 64,
+       "ops_incl_t0": 104,
+       "turns_held_by_A_p97": 19,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 L2 B2 D' F L B2 F2 L D F2 R L2 U2 D2 R2 F2 U F2",
+      "current": {
+       "a_to_b": 22,
+       "b_to_a": 22,
+       "reorients": 12,
+       "turns": 19,
+       "handoffs": 44,
+       "ops_incl_t0": 76,
+       "turns_held_by_A_p97": 19,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 22,
+       "b_to_a": 22,
+       "reorients": 12,
+       "turns": 19,
+       "handoffs": 44,
+       "ops_incl_t0": 76,
+       "turns_held_by_A_p97": 19,
+       "reorients_by_arm": {
+        "A": 12,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880413,
+     "first": {
+      "moves": "F' U D R' L' F U2 D2 L2 F' R L2 U' R2 B2 R2 U B2 D' R2",
+      "current": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 21,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 104,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 21,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 21,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 104,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 21,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "L' R2 B2 L D' R L B L' D' F U2 B2 U2 R2 D R2 F2 D L2 R2",
+      "current": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 15,
+       "turns": 21,
+       "handoffs": 50,
+       "ops_incl_t0": 87,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 15,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 15,
+       "turns": 21,
+       "handoffs": 50,
+       "ops_incl_t0": 87,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 15,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880414,
+     "first": {
+      "moves": "R U2 L2 B L' B U' L2 F2 U' R U F2 U2 R2 U B2 D L2 U2",
+      "current": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 20,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 99,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 20,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 99,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 20,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 L2 R2 U2 F R' F' L' D F2 R' L2 B2 R2 U B2 D2 U' R2 B2 U2",
+      "current": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 18,
+       "turns": 21,
+       "handoffs": 52,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 18,
+       "turns": 21,
+       "handoffs": 52,
+       "ops_incl_t0": 92,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880415,
+     "first": {
+      "moves": "L2 F2 L' B' D' B U' B' D2 R F L U2 B2 D L2 U' R2 U L2",
+      "current": {
+       "a_to_b": 33,
+       "b_to_a": 33,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 66,
+       "ops_incl_t0": 105,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 33,
+       "b_to_a": 33,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 66,
+       "ops_incl_t0": 105,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 D F' R L' D F R U R' F' B' D L2 D F2 R2 B2 L2 U' F2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 14,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 14,
+       "turns": 21,
+       "handoffs": 54,
+       "ops_incl_t0": 90,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880416,
+     "first": {
+      "moves": "D2 B L' U2 D' R2 D B' R B D F D R2 D L2 D B2 U2 B2",
+      "current": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "D2 B L' U2 D' R2 D B' R B D F D R2 D L2 D B2 U2 B2",
+      "current": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 17,
+       "turns": 20,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 17,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880417,
+     "first": {
+      "moves": "R U' B R' B L2 B U R U' L' F2 R U' D' L2 F2 D2 L2 U'",
+      "current": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 25,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 108,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 25,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 31,
+       "b_to_a": 31,
+       "reorients": 25,
+       "turns": 20,
+       "handoffs": 62,
+       "ops_incl_t0": 108,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 25,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "R2 D R2 D F R' B D B U L2 R' U' F2 R2 L2 D F2 U' L2 R2 D2",
+      "current": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 16,
+       "turns": 22,
+       "handoffs": 52,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 26,
+       "b_to_a": 26,
+       "reorients": 16,
+       "turns": 22,
+       "handoffs": 52,
+       "ops_incl_t0": 91,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880418,
+     "first": {
+      "moves": "U' L' B2 U2 R B U' L B2 L U B U' L2 D' F2 R2 F2 D L2 U",
+      "current": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 29,
+       "b_to_a": 29,
+       "reorients": 16,
+       "turns": 21,
+       "handoffs": 58,
+       "ops_incl_t0": 96,
+       "turns_held_by_A_p97": 21,
+       "reorients_by_arm": {
+        "A": 16,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "B2 U' R D' F' U' R B' D F2 L U B2 D R2 B2 U' F2 L2 B2 U' R2",
+      "current": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 54,
+       "ops_incl_t0": 95,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 27,
+       "b_to_a": 27,
+       "reorients": 18,
+       "turns": 22,
+       "handoffs": 54,
+       "ops_incl_t0": 95,
+       "turns_held_by_A_p97": 22,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    },
+    {
+     "draw_seed": 880419,
+     "first": {
+      "moves": "U2 R F2 D' L2 F R2 F2 U2 R' U' D F2 R2 B2 R2 U' F2 U L2",
+      "current": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 99,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 30,
+       "b_to_a": 30,
+       "reorients": 18,
+       "turns": 20,
+       "handoffs": 60,
+       "ops_incl_t0": 99,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 18,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     },
+     "chosen": {
+      "moves": "U2 R F2 D' L2 F L2 B2 D2 L2 R' B2 L2 U' D R2 U' F2 U L2",
+      "current": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 14,
+       "turns": 20,
+       "handoffs": 50,
+       "ops_incl_t0": 85,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "c1_only": {
+       "a_to_b": 25,
+       "b_to_a": 25,
+       "reorients": 14,
+       "turns": 20,
+       "handoffs": 50,
+       "ops_incl_t0": 85,
+       "turns_held_by_A_p97": 20,
+       "reorients_by_arm": {
+        "A": 14,
+        "B": 0
+       }
+      },
+      "same_plan": true,
+      "matches_study": true
+     }
+    }
+   ]
+  }
+ }
+}

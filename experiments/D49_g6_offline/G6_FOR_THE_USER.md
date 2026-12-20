@@ -36,7 +36,7 @@ with run-integrity checks; a second scorer that shares no code with the first bu
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
-failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 502 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 510 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
 skipped; 0 review probes xfailed: the 7 strict probes of the independent review of the P-202 / P-204 changes,
 `REVIEW_P202_P204_INDEPENDENT.md`, now pass after the fixes of 2026-12-19; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
@@ -54,6 +54,8 @@ interim note on six tours, `RELIABILITY_UPDATE_PR2_INTERIM.md`, is kept).
 - At that rate a random-state solve succeeds about 22-26 % of the time (first / cost-chosen solution) and a 10-move
   scramble about 47-48 %.
 - 80 % random-state success needs about 6× fewer failures; 80 % on 10-move scrambles about 3.3×.
+- If G4 were narrowed to c1 holds (option B), every solve stays plannable with the same ops and handoffs; only G6's
+  hold rule would change (`C1_ONLY_PLANNING_STUDY.md`).
 
 **Machine time** (`INFERENCE`): compile of the 10 prepared short-scramble plans 3.2-4.3 CPU-h, about 1.3-1.7 h on 3
 workers (`README.md:455`); one short (10-move) solve 3.0-3.5 h on a quiet host, 4.4-5.1 h busy (`README.md:457`); one
