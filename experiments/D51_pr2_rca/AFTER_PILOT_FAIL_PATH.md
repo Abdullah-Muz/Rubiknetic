@@ -26,7 +26,8 @@ offline scripts, the prediction check and the queue refuse to). Who: **U** = the
 | 2 | P-200 (1) fields from the report | A | seconds |
 | **STOP U1** | **The user confirms the P-200 verdict (FAIL expected) and the reading of rows 1-6** | **U** | |
 | 3 | Offline RCA re-run on the full PR2 set into `experiments/D51_pr2_rca_t10/` | A | about 3 min, < 0.3 GB |
-| 4 | Mechanical check of predictions T1-T4 on tours 7-10 | A | seconds |
+| 4 | Mechanical check of predictions T1-T4 and T5-T7 on tours 7-10 | A | seconds |
+| 4b | Fill the scope brief's result slots into a new file (`fill_brief.py`) | A | seconds |
 | **5 (U2)** | **Create the detached replay checkout of `2276c24` with Windows git and link the robot model into it (a git write in the main repository's metadata; corrected 2026-12-20)** | **U** | seconds |
 | **6 (U3)** | **Launch `tools/after_pilot_queue.sh` from a WSL terminal: replays Q2, Q1, Q2c, Q1c, GIF record, GIF frames** (or, the user's choice, `--review-order` with X6/X4 enabled: Q1, Q2, X6, X4, Q2c, Q1c, GIF) | **U** launches, then unattended | about 7.7-8.4 h (with X6/X4 about 11.5-14 h) |
 | 7 | `analyse_replay.py Q2 Q2c Q1 Q1c` (no MuJoCo) | A | minutes |
@@ -159,6 +160,45 @@ $P -B experiments/D51_pr2_rca/check_predictions.py --dir experiments/D51_pr2_rca
 Output: `experiments/D51_pr2_rca_t10/results/predictions_T1_T4.json` with HELD / FALSIFIED / UNDECIDABLE /
 NOT_TESTED per prediction. A FALSIFIED prediction is kept and reported as such (negative results are preserved).
 
+T5-T7 (added 2026-12-20): `check_predictions_t5_t7.py` (commit `99e5617`, 2026-12-20T02:17Z, before `PILOT_DONE`;
+README §7 rules with the X1-X3 definitions; on the committed six-tour tables it reproduces the README's six-tour
+values) scores them the same way:
+
+```bash
+$P -B experiments/D51_pr2_rca/check_predictions_t5_t7.py --dir experiments/D51_pr2_rca_t10 \
+    --new s28157,s28158,s28159,s28160
+```
+
+Output: `experiments/D51_pr2_rca_t10/results/predictions_T5_T7.json`.
+
+## Step 4b. Fill the scope brief mechanically (A; no MuJoCo; seconds)
+
+Added 2026-12-20 so that the scope decision can follow the pilot within minutes, before the replays. `FACT`
+(`fill_brief.py`, tested on synthetic reports only, `test_fill_brief.py`): it reads the D36 report of step 1 and the two
+prediction files of step 4, and writes a NEW file `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md` (the draft is never edited;
+an existing output is refused). It fills every `⟦FILL⟧` slot (PILOT_DONE time, tours s28157-s28160 in the §1.1 table,
+the P-200 (1) line with a mechanical reading of rows 1-6, T1-T7, option D's count; the replay rows as "not run when this
+brief was filled") and inserts §1.1a (per-tour table for all 10 tours, counts by hold, per-operation failure estimates
+with exact Clopper-Pearson intervals) and §3.0 (the brief's failure-count numbers and `option_numbers.py`'s S6
+recomputed from PR2 final counts). It refuses (exit 2, nothing written) if the report's run state is not COMPLETE,
+its seeds are not exactly 28151-28160, a section a/b/g/h has an error, the smoke verdict / D8 / kill-and-resume is
+outside the P-200 (1) rule, the mechanical reading is PASS (then the PASS path applies), or any `⟦FILL` would remain.
+
+```bash
+cd /mnt/c/dev/Rubiknetic_wt_pr2_rca || exit 1
+$P -B experiments/D51_pr2_rca/fill_brief.py \
+    /mnt/c/dev/Rubiknetic_wt_g4_pr2_report/experiments/D36_pilot_report/out_pr2_final/pr2_pilot_final.json \
+    --predictions experiments/D51_pr2_rca_t10/results/predictions_T1_T4.json \
+    --predictions-t5t7 experiments/D51_pr2_rca_t10/results/predictions_T5_T7.json
+```
+
+- Use the report's actual `--name` if step 1 needed a rerun (for example `pr2_pilot_final_2.json`).
+- The printout lists every slot filled and the diff size. Read §1.1a and §3.0 before handing the brief to the user;
+  the text outside the slots is the draft's (written at 6 of 10) and is not rewritten. Still by hand: the X9
+  disclosure (README §7) and §5 (the recommendation, `PROPOSAL`).
+- After step 7, the replay rows can be filled into a second new file:
+  `... --replay-dir experiments/D51_pr2_rca/out --out docs/G4_SCOPE_DECISION_BRIEF_FILLED_REPLAYS.md`.
+
 ## Step 5 (U2). Detached checkout of the PR2 commit for the replays (user)
 
 `FACT` (README section 7): the replays run the code PR2 ran (`2276c24`), because merges after PR2 may change controller
@@ -287,6 +327,8 @@ decisions (merge approval 2 in `post_pr2.sh`; D50 "publish only if the re-run pa
 
 ## Step 9. Fill the scope brief (A)
 
+Since 2026-12-20 step 4b fills the slots below mechanically into `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md` (all but
+the replays, which step 4b's `--replay-dir` adds after step 7); this step then adds what is not mechanical (X9, §5).
 `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md` on this branch, slot by slot:
 
 | Brief slot | Source |
