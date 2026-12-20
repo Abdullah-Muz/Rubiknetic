@@ -159,6 +159,19 @@ def test_records_without_d42_fields_fail_and_with_them_pass_the_adapter(tmp_path
     assert STA.d42_field_problems({"carry_logs": {}, "online_rules": {"carry_loss": 1}})
 
 
+def test_adapter_refuses_g4_reserved_seeds_before_seq_tour(fake_cfg):
+    """G6 uses none of 28151-28199 (G4 round-3 proposal rev 2 on P-208): the adapter raises before scored_tour is
+    called (the fake seq_tour's SEEDS_OK would admit them), whatever guard_seeds holds."""
+    calls = fake_cfg()
+    assert STA.G4_RESERVED_SEEDS == X.G4_RESERVED_SEEDS == (28151, 28199)
+    for s in (28151, 28163, 28172, 28173, 28199):
+        view = {"tid": f"t{s}", "seed": s, "hold": "c1", "plan_path": "unused.json"}
+        for guard in (None, [s]):
+            with pytest.raises(ValueError, match="G4_RESERVED_SEEDS"):
+                ex().run_tour(view, guard)
+    assert not calls.exists() and "seq_tour" not in sys.modules                  # never reached the fake
+
+
 def test_runner_seeds_path_passes_the_manifest_seeds_and_the_marker(tmp_path, fake_cfg):
     calls = fake_cfg()
     d = tmp_path / "fx"

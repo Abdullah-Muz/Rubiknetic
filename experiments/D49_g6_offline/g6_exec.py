@@ -39,7 +39,7 @@ loaded READ-ONLY through ``d49_readonly``; its file primitives and resume helper
 
 C6 SEED GUARD (``config.seed_guard``; semantics need G4 sign-off before any real use):
   "dev"           every trial seed lies in seq_tour.SEEDS_OK (29875-29899, 28100-28199); scored_seeds=None; nothing
-                  of the scored path is used. Only unused dev seeds (28163-28199, P-196) qualify.
+                  of the scored path is used. G4_RESERVED_SEEDS 28151-28199 are refused in EVERY mode (below).
   "runner_seeds"  the manifest's trial seeds are passed as ``scored_seeds`` to ``seq_tour.scored_tour``, which admits
                   them only when its worker marker ``E9_SCORED_G4_RESULTS`` is set; this runner sets that variable (to
                   the G6 results folder) in its own process tree. No frozen edit, but it reuses the G4 scored-seed
@@ -120,7 +120,7 @@ def _num_pos(v) -> bool:
 
 
 def g6_config_problems(cfg: dict, trials: list) -> list[str]:
-    probs = R4.config_problems(cfg)
+    probs = R4.config_problems(cfg) + g4_reserved_seed_problems(trials)      # every seed_guard mode (and none)
     probs += [f"config: {k} is required and not set" for k in G6_CONFIG_REQUIRED if cfg.get(k) is None]
     for k in ("compute_cap_h", "per_solve_wall_cap_h"):
         if cfg.get(k) is not None and not _num_pos(cfg[k]):
@@ -780,6 +780,24 @@ class SeqTourG6Executor:  # pragma: no cover  (needs MuJoCo; never run by D49)
     def artifact_paths() -> list[str]:
         st = SeqTourG6Executor._mod()
         return [str(st.TA.H.M4.table_path(st.TA.H.R.magnet_params_for({})))]
+
+
+# ------------------------------------------------------------------- C6: seeds G6 never uses, whatever the guard mode
+# G4 round-3 proposal rev 2 (g4-pr2-rca d028661, docs/G4_ROUND3_PROPOSAL_DRAFT.md §(c), P-NEW-S) on P-208 (main,
+# 2026-12-20): the whole block 28151-28199 stays G4's -- PR2 28151-28162, round 3 28163-28172, G4 reserve
+# 28173-28199. G6 uses none of it. seq_tour.SEEDS_OK still admits it (frozen), so the "dev" guard alone would not
+# refuse it: g6_config_problems refuses it at load and again at execute, under "dev", "runner_seeds" or any other value.
+G4_RESERVED_SEEDS = (28151, 28199)
+
+
+def g4_reserved_seed_problems(trials: list) -> list[str]:
+    lo, hi = G4_RESERVED_SEEDS
+    bad = [t.get("seed") for t in trials if isinstance(t, dict) and isinstance(t.get("seed"), int)
+           and not isinstance(t.get("seed"), bool) and lo <= t["seed"] <= hi]
+    if not bad:
+        return []
+    return [f"seeds {bad} lie in G4_RESERVED_SEEDS {lo}-{hi} (G4 PR2 / round 3 / G4 reserve; G6 uses none of them: "
+            "G4 round-3 proposal rev 2 on P-208); refused under every seed_guard mode (C6)"]
 
 
 # ------------------------------------------------------------------------------- decision G-29: futility rule (stage R)

@@ -282,6 +282,52 @@ def test_runner_seeds_guard_path(tmp_path):
         F.FakeExecutor(src).run_tour(view, None)
 
 
+G4_BLOCK_PROBES = (28151, 28162, 28163, 28172, 28173, 28199)   # PR2, round 3 (28163-28172), G4 reserve (28173-28199)
+
+
+def test_g4_reserved_seeds_refused_under_every_guard_mode():
+    """G4 round-3 proposal rev 2 on P-208: G6 uses none of 28151-28199. seq_tour.SEEDS_OK admits them, so "dev" alone
+    would accept 28163-28172; the reserved check runs under every mode, at load and at execute."""
+    assert X.G4_RESERVED_SEEDS == (28151, 28199)
+    assert any(lo <= 28151 and 28199 <= hi for lo, hi in X.SEEDS_OK_COPY)       # why "dev" alone does not refuse
+    for mode in X.SEED_GUARDS + (None, "anything"):
+        for s in G4_BLOCK_PROBES:
+            cfg = F.base_config([s], seed_guard=mode)
+            probs = X.g6_config_problems(cfg, [{"seed": s}])
+            assert any("G4_RESERVED_SEEDS" in p and str(s) in p for p in probs), (mode, s, probs)
+        for s in (28150, 28200):                                 # just outside: no reserved-seed problem
+            probs = X.g6_config_problems(F.base_config([s], seed_guard=mode), [{"seed": s}])
+            assert not any("G4_RESERVED_SEEDS" in p for p in probs), (mode, s, probs)
+    assert X.g4_reserved_seed_problems([{"seed": True}, {"seed": "28163"}, "x", {"seed": 28100}]) == []
+
+
+def test_g4_reserved_seeds_refused_end_to_end(tmp_path):
+    """A one-trial fixture on each of 28163, 28172, 28173, 28199 (draw = the D10 draw 528145) is refused by
+    load_g6_trials and by execute under both guard modes; the same fixture on 28145 (dev seed) loads."""
+    for mode in X.SEED_GUARDS:
+        for s in (28163, 28172, 28173, 28199):
+            d = tmp_path / f"{mode}_{s}"
+            doc, src = F.d10_fixture_trials(d, {"s28145": s}, 528145 - s, seed_guard=mode)
+            with pytest.raises(X.Refusal, match="G4_RESERVED_SEEDS"):
+                X.load_g6_trials(doc, base=d)
+            assert X.g4_reserved_seed_problems(doc["trials"])
+        ok_d = tmp_path / f"{mode}_ok"
+        doc_ok, _ = F.d10_fixture_trials(ok_d, {"s28145": 28145}, 500000, seed_guard=mode)
+        X.load_g6_trials(doc_ok, base=ok_d)
+    # execute re-checks: a loaded document whose seed is changed afterwards is refused before any trial or file
+    for mode in X.SEED_GUARDS:
+        d = tmp_path / f"exec_{mode}"
+        doc, src = F.d10_fixture_trials(d, {"s28145": 28145}, 500000, seed_guard=mode)
+        doc2, info = X.load_g6_trials(doc, base=d)
+        doc2["trials"][0]["seed"] = 28172
+        out = tmp_path / f"o_exec_{mode}"
+        with pytest.raises(X.Refusal, match="G4_RESERVED_SEEDS"):
+            X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=F.FakeExecutor(src), code=CODE,
+                      log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+                      find_workers=lambda o: [], load_retry_sleep_s=0.0)
+        assert not (out / R4.MANIFEST).exists() and not (out / R4.LEDGER).exists()
+
+
 # ------------------------------------------------------------------------------------------- compute and memory
 def test_compute_cap_stops_before_the_next_trial(dev_fixture, tmp_path):
     d, doc, src = dev_fixture

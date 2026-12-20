@@ -23,7 +23,10 @@ scored_seeds)``. Nothing is monkey-patched, subclassed or set in the module. Dif
     ``criteria.d42_online_failures`` judges a smoke record without them "as before D42" (P-197 protects scored records
     only), so a G6 record without them (a wrong executor or a lost field) would count as a pass. Here it is a
     ValueError, i.e. a failing harness record. ``pre_d42_fixture=True`` (TESTS ONLY: the D10 replay fixture, written
-    before D42) turns this off; ``real_start`` refuses an executor with it set.
+    before D42) turns this off; ``real_start`` refuses an executor with it set;
+  * a trial seed in ``G4_RESERVED_SEEDS`` (28151-28199: G4 PR2, round 3, G4 reserve; G6 uses none of them, G4
+    round-3 proposal rev 2 on P-208) is a ValueError before ``scored_tour`` is called (a load error, never a
+    record), although ``seq_tour.SEEDS_OK`` admits it; ``g6_exec.g6_config_problems`` already refuses such a list.
 
 Picklable (plain attributes), so the runner can hand it to spawned workers.
 """
@@ -39,6 +42,7 @@ SCORED_TOUR_KEYWORDS = ("seed", "hold", "plan_path", "fault", "fault_op", "score
 ARRAY_NAMES = ("trace", "signals")                    # G4 run.py ARRAY_NAMES (a D53 test checks the copy)
 RUNNER_ENV_COPY = "E9_SCORED_G4_RESULTS"             # seq_tour.RUNNER_ENV (static-parse test)
 SEEDS_OK_COPY = ((29875, 29899), (28100, 28199))     # seq_tour.SEEDS_OK (static-parse test)
+G4_RESERVED_SEEDS = (28151, 28199)                   # = g6_exec.G4_RESERVED_SEEDS (D53 test); refused in run_tour
 FROZEN_DIR_REL = "experiments/D28_g4_planner"
 MODULE = "seq_tour"
 D42_ONLINE_RULE_KEYS = ("carry_loss", "start_guard_rad", "a_empty_mm")   # criteria.D42_ONLINE_RULES keys (D53 test)
@@ -129,6 +133,9 @@ class SeqTourG6Executor:
         return int(self._mod().RETRY_MAX_TOUR)
 
     def run_tour(self, view: dict, guard_seeds) -> tuple[dict, dict]:
+        lo, hi = G4_RESERVED_SEEDS
+        if isinstance(view.get("seed"), int) and lo <= view["seed"] <= hi:
+            raise ValueError(f"seed {view['seed']} lies in G4_RESERVED_SEEDS {lo}-{hi}: G6 uses none of them")
         st = self._mod()
         res = st.scored_tour(seed=view["seed"], hold=view["hold"], plan_path=view["plan_path"], fault=None,
                              fault_op=None, scored_seeds=guard_seeds)

@@ -230,9 +230,27 @@ def test_registry_matches_committed_constants():
     assert "SCORED_SEED_RANGE = (33000, 33999)" in crit and "DRAW_OFFSET = 500000" in crit
     g4 = [e for e in SA.REGISTRY if e.lo == 33000 and e.space == "seed"]
     assert g4 and g4[0].status == "approved-unused" and g4[0].hi == 33999
-    for s in range(28163, 28200):                                            # P-196: approved for PR2 only
+    for s in range(28163, 28200):                    # round 3 28163-28172 (P-208), G4 reserve 28173-28199; not used
         assert not any(e.status == "used" for e in SA.registry_rows(s, s, "seed"))
-        assert any(e.status == "approved-unused" for e in SA.registry_rows(s, s, "seed"))
+        assert any(e.status == ("approved-unused" if s <= 28172 else "reserved") for e in SA.registry_rows(s, s, "seed"))
+
+
+def test_g4_block_rows_follow_round3_proposal_rev2():
+    """G4 round-3 proposal rev 2 on P-208: 28151-28199 stays G4's (PR2 28151-28162, round 3 28163-28172, G4 reserve
+    28173-28199); G6 uses none of it, and g6_exec refuses it under every guard mode (G4_RESERVED_SEEDS)."""
+    import g6_exec as X
+    lo, hi = X.G4_RESERVED_SEEDS
+    assert (lo, hi) == (28151, 28199)
+    for s in range(lo, hi + 1):
+        rows = SA.registry_rows(s, s, "seed")
+        assert rows and all("G6" not in e.use or "G6 uses none" in e.use for e in rows), s
+        assert SA.registry_rows(s + 500000, s + 500000, "draw"), s
+    want = {(28163, 28172): "approved-unused", (28173, 28199): "reserved"}
+    for (a, b), st in want.items():
+        assert [e.status for e in SA.REGISTRY if (e.lo, e.hi, e.space) == (a, b, "seed")] == [st]
+        assert [e.status for e in SA.REGISTRY if (e.lo, e.hi, e.space) == (a + 500000, b + 500000, "draw")] == [st]
+    assert not any(e.space == "seed" and e.lo <= hi and lo <= e.hi and "for the PR2 pilot only" in e.use
+                   for e in SA.REGISTRY)
 
 
 def test_pipeline_used_list_is_the_registry_and_contains_the_old_list():
