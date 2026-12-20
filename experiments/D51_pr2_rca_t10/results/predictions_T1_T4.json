@@ -1,0 +1,61 @@
+{
+ "label": "UNSCORED; mechanical check of predictions stated before tours 7-10 were read (README section 7)",
+ "tables_dir": "experiments/D51_pr2_rca_t10",
+ "new_trials": [
+  "s28157",
+  "s28158",
+  "s28159",
+  "s28160"
+ ],
+ "new_trials_with_rows": [
+  "s28157",
+  "s28158",
+  "s28159",
+  "s28160"
+ ],
+ "T1": {
+  "n_straddle": 15,
+  "n_c1": 18,
+  "threshold_mm": 0.3,
+  "straddle_minus_c1_mm": 0.5722866666666704,
+  "outcome": "HELD"
+ },
+ "T2": {
+  "n": 15,
+  "min_corr": 0.5,
+  "slope_range_mm_per_deg": [
+   0.1,
+   0.35
+  ],
+  "corr": 0.8575160202387705,
+  "slope_mm_per_deg": 0.1834733266688423,
+  "outcome": "HELD"
+ },
+ "T3": {
+  "n_all": 24,
+  "n_plus_x": 14,
+  "max_corr_z0_dz": -0.3,
+  "max_corr_y0_dy_plus_x": -0.5,
+  "corr_z0_dz": -0.6789274678115519,
+  "corr_y0_dy_plus_x": -0.8657932318644787,
+  "outcome": "HELD"
+ },
+ "T4": {
+  "min_offset_deg": 1.0,
+  "limits": {
+   "core_rot_deg": 2.0,
+   "drift_deg": 1.0
+  },
+  "new_failures": [
+   {
+    "trial": "s28157",
+    "tag": "t8",
+    "core_rot_deg": 2.2627,
+    "drift_deg": 0.4352,
+    "offset_along_axis_deg": 1.0374114744618288,
+    "ok": true
+   }
+  ],
+  "outcome": "HELD"
+ }
+}
