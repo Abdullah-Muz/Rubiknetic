@@ -57,6 +57,10 @@ DESIGN = {
 ALLOWED_LEVELS = (1, 2, 3, 4, 6)
 DEV_SEED_RANGES = ((29875, 29899), (28100, 28199))   # seq_tour.SEEDS_OK
 FORBIDDEN_SEEDS = set(range(28151, 28163)) | set(range(28145, 28151))   # PR2 (P-199) and D10 pilot seeds
+# G4 round-3 proposal rev 2 (g4-pr2-rca d028661, docs/G4_ROUND3_PROPOSAL_DRAFT.md §(c)) on P-208: the whole block
+# 28151-28199 stays G4's (PR2 28151-28162, round 3 28163-28172, G4 reserve 28173-28199); G6 uses none of it
+G4_RESERVED_SEEDS = set(range(28151, 28200))
+FORBIDDEN_SEEDS |= G4_RESERVED_SEEDS
 FORBIDDEN_PLAN_PARTS = ("pilot_r2", "pilot_d10")
 # ASSUMPTION (PROTOCOL.md §6): planning values for the estimate only
 PLAN_RTF1 = 0.068                   # D42/D46 regressions of this workload to handoff 5: 190.72 s / 2773-2813 s wall
@@ -174,7 +178,8 @@ def check_design(d: dict) -> list[str]:
     if not any(lo <= s <= hi for lo, hi in DEV_SEED_RANGES):
         probs.append(f"seed {s} is not a development seed {DEV_SEED_RANGES}")
     if s in FORBIDDEN_SEEDS:
-        probs.append(f"seed {s} is a PR2 / D10 pilot seed (forbidden)")
+        probs.append(f"seed {s} is a D10 pilot seed or in the G4 block 28151-28199 (PR2 / round 3 / G4 reserve; "
+                     "forbidden)")
     if any(x in d["plan"] for x in FORBIDDEN_PLAN_PARTS):
         probs.append(f"plan {d['plan']} is a pilot plan (forbidden)")
     if not d["levels"] or any(c not in ALLOWED_LEVELS for c in d["levels"]) or len(set(d["levels"])) != len(d["levels"]):

@@ -106,6 +106,18 @@ def test_design_rules():
     assert B.check_design({**B.DESIGN, "levels": [1, 2, 3, 4, 6]}) == []
 
 
+def test_g4_block_28151_28199_is_forbidden():
+    """G4 round-3 proposal rev 2 on P-208: G6 uses none of 28151-28199 (PR2, round 3 28163-28172, G4 reserve
+    28173-28199). seq_tour.SEEDS_OK (DEV_SEED_RANGES) admits them, so only FORBIDDEN_SEEDS refuses them."""
+    assert B.G4_RESERVED_SEEDS == set(range(28151, 28200)) <= B.FORBIDDEN_SEEDS
+    for s in (28151, 28162, 28163, 28172, 28173, 28199):
+        assert any(lo <= s <= hi for lo, hi in B.DEV_SEED_RANGES)
+        probs = B.check_design({**B.DESIGN, "seed": s})
+        assert any("forbidden" in p for p in probs), (s, probs)
+    for s in (28100, 28144, 29899):                              # spent dev seeds outside the block stay allowed
+        assert B.check_design({**B.DESIGN, "seed": s}) == [], s
+
+
 def test_order_estimate_timeout():
     assert B.entry_order([4, 1, 2, 3], 2) == [(1, 1), (1, 2), (1, 3), (1, 4), (2, 4), (2, 3), (2, 2), (2, 1)]
     est = B.estimate(B.entry_order([1, 2, 3, 4], 2), B.DESIGN)

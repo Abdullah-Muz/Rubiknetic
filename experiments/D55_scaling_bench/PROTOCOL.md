@@ -23,7 +23,7 @@ Labels: `FACT` = committed record or code (source given); `INFERENCE` = arithmet
 | Item | Value | Why |
 |---|---|---|
 | Executor | `experiments/D28_g4_planner/seq_tour.py`, **unchanged**, command line, one process per worker | the G4/G6 tour code; its SHA-256 is recorded |
-| Seed | **29899** (hold `c1`) | `FACT`: development reserve 29875-29899, already used (P-173); in `seq_tour.SEEDS_OK`. Not a PR2 seed (28151-28162), not a D10 pilot seed (28145-28150), not in any held-out bank. No fresh seed is used |
+| Seed | **29899** (hold `c1`) | `FACT`: development reserve 29875-29899, already used (P-173); in `seq_tour.SEEDS_OK`. Not a PR2 seed (28151-28162), not a D10 pilot seed (28145-28150), not in any held-out bank. No fresh seed is used. `bench.py` refuses the D10 pilot seeds and the whole G4 block 28151-28199 (PR2, round 3 28163-28172, G4 reserve 28173-28199; G6 uses none of it: G4 round-3 proposal rev 2, `g4-pr2-rca` `d028661`, on P-208; added 2026-12-20) |
 | Plan | `experiments/D28_g4_planner/results/compiled/d22_tour.json` (on `main`) | `FACT`: the P-185 / P-194 bitwise regression workload (29899 c1); its SHA-256 is recorded. No `pilot_r2` or `pilot_d10` plan is read |
 | Window | `--stop-after 2` (stop before handoff 3) | `FACT`: no simulated-time stop exists in the CLI; `--stop-after K` counts handoffs (`seq_tour.py:1163`). `INFERENCE` from the D46 regression record's stages: the tour then ends after turn L at about **96.6 simulated s** (ops: t0, turn U, B receive, A receive, turn L) |
 | Outputs | each worker writes `tour_29899_<tag>.json` (and `.npz` arrays, deleted after reading unless `--keep-arrays`) | the record gives `sim_time_s` and `wall_s` (P-185 fields) |

@@ -10,7 +10,7 @@ rule: [`PROTOCOL.md`](PROTOCOL.md).
 | `bench.py` | launcher: gates, workers as separate `seq_tour.py` processes, `/proc` sampling, `os.wait4` peak RSS / CPU, `runs/<entry>/result.json` + `samples.jsonl`, `summary.json`, resume per entry |
 | `run_bench.sh` | WSL wrapper (venv python, thread pins, `PYTHONPATH`), runs `analyse.py` after a successful run |
 | `analyse.py` | speedup curve, efficiency, interval over repetitions, recommended c under a memory cap, G6 calendar |
-| `tests/` | 33 tests: fake workers (`fake_worker.sh`, bash, no MuJoCo) for refusals, sampling, abort, timeout, resume; synthetic data for the analysis |
+| `tests/` | 34 tests: fake workers (`fake_worker.sh`, bash, no MuJoCo) for refusals, sampling, abort, timeout, resume; synthetic data for the analysis |
 
 ## Launch (user's WSL terminal, after the G4 PR2 pilot has ended)
 
@@ -46,7 +46,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=$PWD/src /home/fwdev/.venvs/rubiknetic/bin/python -
   -o addopts="" -q experiments/D55_scaling_bench/tests
 ```
 
-33 passed (2026-12-19, WSL Ubuntu-24.04, Python 3.12.3, pytest 9.2.0, about 30 s; one Python process, workers are
+34 passed (2026-12-20, after the G4-block test; 33 on 2026-12-19; WSL Ubuntu-24.04, Python 3.12.3, pytest 9.2.0; one Python process, workers are
 bash scripts).
 
 ## What has never run for real (as of 2026-12-19)
