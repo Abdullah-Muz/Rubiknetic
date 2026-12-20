@@ -24,6 +24,7 @@ QUEUE = Path(__file__).resolve().parent / "after_pilot_queue.sh"
 JOBS = ["replay_Q2", "replay_Q1", "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
 COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
 MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+.xml"
+TABLE = "experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz"
 FREE_OK = ("               total        used        free      shared  buff/cache   available\n"
            "Mem:              14           4           4           0           5           9\n"
            "Swap:              4           0           4\n")
@@ -47,6 +48,8 @@ def q(tmp_path):
     for root in (code, gif):                       # the git-ignored robot model, reachable in each checkout (fake)
         (root / MODEL).parent.mkdir(parents=True)
         (root / MODEL).write_text("<mujoco/>\n")
+        (root / TABLE).parent.mkdir(parents=True)  # and the git-ignored magnet table (fake)
+        (root / TABLE).write_bytes(b"npz")
     (t / "proc" / "123").mkdir(parents=True)
     (t / "proc" / "123" / "maps").write_text("7f00 r-xp /usr/lib/x86_64-linux-gnu/libc.so.6\n")
     (t / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n200 1 -bash\n")
@@ -587,3 +590,26 @@ def test_default_order_puts_q4_c5b_after_builtins_in_file_order(q):
 def test_q4_wrong_checkout_commit_refused(q):
     (q["code"] / ".git" / "HEAD").write_text("0" * 40 + "\n")
     assert_refused(run(q, "--config", extra(q, {"replay_Q4": 1}), "--only-config"), "expected detached", q)
+
+
+def test_refused_when_magnet_table_missing_in_replay_checkout(q):
+    """(c), found 2026-12-20: the D8 magnet table is a PR2 manifest artifact and git-ignored; a fresh checkout lacks it,
+    so every replay (built-in or a checkout config entry) is refused until it is copied in (runbook step 5)."""
+    (q["code"] / TABLE).unlink()
+    assert_refused(run(q), "magnet table not reachable", q)
+    for name in ("replay_Q4", "x4_t18_squared", "c5b_s28157_squared"):
+        assert_refused(run(q, "--config", extra(q, {name: 1}), "--only-config"), "magnet table not reachable", q)
+    r = run(q, "--dry-run")
+    assert "INPUTS NOT READY" in r.stdout and "D8_alignment/results/tables" in r.stdout and calls(q) == []
+
+
+def test_gif_refused_when_magnet_table_missing_at_its_turn(q):
+    (q["gif"] / TABLE).unlink()
+    r = run(q)
+    assert r.returncode == 2 and "magnet table not reachable" in r.stderr and calls(q) == JOBS[:4]
+
+
+def test_help_prints_the_whole_header():
+    r = subprocess.run(["bash", str(QUEUE), "--help"], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0
+    assert r.stdout.rstrip().endswith("# /mnt/c/dev is accepted.") and "set -e" not in r.stdout

@@ -140,10 +140,14 @@ def test_preflight_refuses_missing_model_and_bad_out(tmp_path):
     man = tmp_path / "MANIFEST.json"
     man.write_text("{}")
     why = X.preflight(code, rec, man, HERE / "out" / "X6")
-    assert len(why) == 1 and X.MODEL_REL in why[0]
+    assert len(why) == 2 and X.MODEL_REL in why[0] and X.TABLE_REL in why[1]
     model = code / X.MODEL_REL
     model.parent.mkdir(parents=True)
     model.write_text("<mujoco/>")
+    why = X.preflight(code, rec, man, HERE / "out" / "X6")
+    assert len(why) == 1 and X.TABLE_REL in why[0]             # the git-ignored magnet table (added 2026-12-20)
+    (code / X.TABLE_REL).parent.mkdir(parents=True)
+    (code / X.TABLE_REL).write_bytes(b"npz")
     assert X.preflight(code, rec, man, HERE / "out" / "X6") == []
     assert "not under" in X.preflight(code, rec, man, tmp_path / "o")[0]
 
@@ -325,6 +329,8 @@ def test_c5b_preflight_and_out_folder(tmp_path):
         (code / ".git").write_text("gitdir: C:/dev/Rubiknetic/.git/worktrees/x\n")
         (code / X.MODEL_REL).parent.mkdir(parents=True)
         (code / X.MODEL_REL).write_text("<mujoco/>")
+        (code / X.TABLE_REL).parent.mkdir(parents=True)
+        (code / X.TABLE_REL).write_bytes(b"npz")
         rec = tmp_path / "rec"
         rec.mkdir()
         man = tmp_path / "MANIFEST.json"
@@ -335,3 +341,8 @@ def test_c5b_preflight_and_out_folder(tmp_path):
         assert X.preflight(code, rec, man, HERE / "out" / X.FOLDER["c5b"]) == []
     finally:
         X.set_target("x4")
+
+
+def test_table_rel_is_the_manifest_artifact_path():
+    import replay_pr2 as RP
+    assert X.TABLE_REL == RP.TABLE_REL == "experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz"

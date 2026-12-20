@@ -126,7 +126,7 @@ def run(a) -> int:
     R.BLOBS = HERE / "py_blobs_2276c24.tsv"
     R.PILOT_COMMIT = RP.PR2_COMMIT[:7]
     R.PRESETS = {**RP.PRESETS, **PRESET}
-    for p in (R.TRIALS, R.REC_DIR, R.MANIFEST, R.BLOBS, code / "third_party_cad"):
+    for p in (R.TRIALS, R.REC_DIR, R.MANIFEST, R.BLOBS, code / "third_party_cad", code / RP.TABLE_REL):
         if not p.exists():
             print(f"REFUSED: {p} not found")
             return 2

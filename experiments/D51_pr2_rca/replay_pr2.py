@@ -33,6 +33,8 @@ Usage (WSL, one at a time, after `free -g` shows >= 3 GB available):
    git, and third_party_cad/ is git-ignored, so the robot model is linked in from WSL; AFTER_PILOT_FAIL_PATH.md step 5)
   PowerShell:  git -c core.autocrlf=false -C C:\\dev\\Rubiknetic worktree add --detach C:\\dev\\Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
   WSL:         ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/third_party_cad
+               cp -a /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables \
+                 /mnt/c/dev/Rubiknetic_wt_pr2_code/experiments/D8_alignment/results/   (the git-ignored magnet table)
   cd /mnt/c/dev/Rubiknetic_wt_pr2_code
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/mnt/c/dev/Rubiknetic_wt_pr2_code/src \
     /usr/bin/time -v /home/fwdev/.venvs/rubiknetic/bin/python -B -u \
@@ -51,6 +53,9 @@ HERE = Path(__file__).resolve().parent
 MAIN = Path("/mnt/c/dev/Rubiknetic")
 PR2_RESULTS = MAIN / "experiments/E9_scored_g4/pilot_r2/run/results"
 PR2_COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
+# a PR2 manifest artifact that is git-ignored (.gitignore line 76 at 2276c24), so a fresh checkout lacks it; copied in
+# by AFTER_PILOT_FAIL_PATH.md step 5 (added 2026-12-20)
+TABLE_REL = "experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz"
 
 PRESETS = {
     "Q2": {"tid": "s28153", "window_phase": "H1_7", "stop_phase_end": "H2_7#2"},
@@ -88,7 +93,8 @@ def main() -> int:
     R.PILOT_COMMIT = PR2_COMMIT[:7]
     R.PRESETS = dict(PRESETS)
     for p in (R.TRIALS, R.REC_DIR, R.MANIFEST, R.BLOBS,
-              code / "third_party_cad" / "robot" / "generated" / "xarm7_g2_1305+.xml"):   # git-ignored robot model
+              code / "third_party_cad" / "robot" / "generated" / "xarm7_g2_1305+.xml",    # git-ignored robot model
+              code / TABLE_REL):                                                        # git-ignored magnet table
         if not p.exists():
             print(f"REFUSED: {p} not found")
             return 2

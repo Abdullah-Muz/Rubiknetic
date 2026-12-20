@@ -14,8 +14,10 @@
 #                 and experiments/D52_receive_squaring/ copied from this worktree (a2_match.py, test_a2_match.py)
 #     kind plain  no change (the code PR2 ran), for the Q3 replay
 #   Both get third_party_cad -> /mnt/c/dev/Rubiknetic/third_party_cad (git-ignored robot model and meshes; a checkout
-#   without it cannot load the robot). MANIFEST.txt records the patch and D52 sha256; a checkout whose manifest no
-#   longer matches is rebuilt.
+#   without it cannot load the robot) and, added 2026-12-20, a COPY of the main tree's
+#   experiments/D8_alignment/results/tables (git-ignored magnet near-field tables; tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz
+#   is a PR2 manifest artifact that E4's magnet_availability requires). MANIFEST.txt records the patch, D52 and
+#   table sha256; a checkout whose manifest no longer matches is rebuilt.
 # Jobs (outputs under experiments/D51_pr2_rca/out/optiontests/<job>/ of this worktree; never under pilot_r2/):
 #   a2_s28153_ab          PR2 s28153 straddle, compiled PR2 plan, --stop-after 7, --a2-match ab    (A2 test, option A)
 #   a2_s28148_off         D10 s28148 straddle, compiled D10 plan, --stop-after 3, --a2-match off   (A2 paired baseline)
@@ -41,6 +43,7 @@ GITEXE=${OT_GITEXE:-"/mnt/c/Program Files/Git/mingw64/bin/git.exe"}
 OT_HOME=${OT_HOME:-$HOME/rubiknetic_optiontests}
 PY=/home/fwdev/.venvs/rubiknetic/bin/python
 PATCH=$D51/patches/A2_receiver_roll_match.patch
+TABLE_REL=experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz
 D52=$RCA/experiments/D52_receive_squaring
 OUT=$D51/out/optiontests
 PLAN_PR2=experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528153.json
@@ -68,6 +71,7 @@ JOBS="a2_s28153_ab a2_s28148_off a2_s28148_ab a2_s28153_off_regress a2_check rep
 
 manifest() {  # what the checkout of a kind must contain besides the tree of COMMIT
   echo "commit $COMMIT"; echo "tree $TREE"; echo "kind $1"
+  sha256sum "$MAIN/$TABLE_REL" | sed "s#  .*#  $TABLE_REL#"
   if [ "$1" = a2 ]; then
     sha256sum "$PATCH" | sed "s#  .*#  patches/A2_receiver_roll_match.patch#"
     for f in a2_match.py test_a2_match.py; do sha256sum "$D52/$f" | sed "s#  .*#  D52/$f#"; done
@@ -98,8 +102,11 @@ prepare() {  # build or verify $OT_HOME/code_<kind>
       cp "$D52/a2_match.py" "$D52/test_a2_match.py" experiments/D52_receive_squaring/
     fi
     ln -s "$MAIN/third_party_cad" third_party_cad
+    mkdir -p experiments/D8_alignment/results
+    cp -a "$MAIN/experiments/D8_alignment/results/tables" experiments/D8_alignment/results/
   ) || die "checkout $C could not be built"
   [ -f "$C/third_party_cad/robot/generated/xarm7_g2_1305+.xml" ] || die "robot model not reachable through $C/third_party_cad"
+  [ -f "$C/$TABLE_REL" ] || die "magnet table $TABLE_REL not in $C"
   manifest "$kind" > "$C/MANIFEST.txt"
   echo "checkout $C ready"
 }

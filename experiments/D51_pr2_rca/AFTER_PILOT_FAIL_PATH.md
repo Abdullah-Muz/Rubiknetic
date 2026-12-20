@@ -28,11 +28,11 @@ offline scripts, the prediction check and the queue refuse to). Who: **U** = the
 | 3 | Offline RCA re-run on the full PR2 set into `experiments/D51_pr2_rca_t10/` | A | about 3 min, < 0.3 GB |
 | 4 | Mechanical check of predictions T1-T4 and T5-T7 on tours 7-10 | A | seconds |
 | 4b | Fill the scope brief's result slots into a new file (`fill_brief.py`) | A | seconds |
-| **5 (U2)** | **Create the detached replay checkout of `2276c24` with Windows git and link the robot model into it (a git write in the main repository's metadata; corrected 2026-12-20)** | **U** | seconds |
-| **6 (U3)** | **Launch `tools/after_pilot_queue.sh` from a WSL terminal: replays Q2, Q1, Q2c, Q1c, GIF record, GIF frames** (or, the user's choice, `--review-order` with X6/X4 enabled: Q1, Q2, X6, X4, Q2c, Q1c, GIF) | **U** launches, then unattended | about 7.7-8.4 h (with X6/X4 about 11.5-14 h) |
-| 7 | `analyse_replay.py Q2 Q2c Q1 Q1c` (no MuJoCo) | A | minutes |
+| **5 (U2)** | **Create the detached replay checkout of `2276c24` with Windows git, link the robot model into it and copy the magnet tables into it (a git write in the main repository's metadata; corrected 2026-12-20, twice)** | **U** | seconds |
+| **6 (U3)** | **Launch `tools/after_pilot_queue.sh` from a WSL terminal: replays Q2, Q1, Q2c, Q1c, GIF record, GIF frames** (or, the user's choice, `--review-order` with X6/X4, and Q4/C5b, enabled: Q1, Q2, X6, X4, Q4, C5b, Q2c, Q1c, GIF) | **U** launches, then unattended | about 7.7-8.4 h (with X6/X4 about 11.5-14 h; with Q4/C5b as well about 13.3-16.7 h) |
+| 7 | `analyse_replay.py` on the replays that ran (no MuJoCo) | A | minutes |
 | 8 | GIF encode (Pillow only); publishing stays a user decision | A; publishing **U** | about 1 min |
-| 9 | Fill the `⟦FILL⟧` slots of `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md` | A | |
+| 9 | Brief: replay rows and the hand-written parts (step 4b already filled the slots) | A | |
 | **STOP U4** | **The user's scope decision (brief options A-E); then the DECISION_LOG row on the user's approval** | **U** | |
 
 Total machine time (`INFERENCE`, from the estimates in README section 7, `make_tour_gif.py`'s docstring and the
@@ -211,7 +211,7 @@ $P -B experiments/D51_pr2_rca/fill_brief.py \
 paths. Creating the worktree writes into the main repository's `.git/worktrees/`, so the user runs it.
 
 **Corrected 2026-12-20.** The first version of this step ran `git worktree add` from WSL. Two facts found on
-2026-12-19 (`OPTION_TESTS_READY.md` §6) break that:
+2026-12-19 (`OPTION_TESTS_READY.md` §6) break that, and a third was found on 2026-12-20 while checking this runbook:
 - (a) `FACT`: WSL git (2.43) cannot read the main repository's objects (`git archive 2276c24` from WSL: "unable to
   read tree"; Windows git 2.55 reads it). The worktree must be made with **Windows git**.
 - (b) `FACT`: `third_party_cad/` is git-ignored (`.gitignore` line 75 at `2276c24`: `third_party_cad/`), so a fresh
@@ -219,16 +219,32 @@ paths. Creating the worktree writes into the main repository's `.git/worktrees/`
   available by a link to the main tree's copy, made from WSL (Git Bash's `ln -s` copies by default; Windows git
   cannot make a WSL link). The GIF worktree already has such a link (`FACT`, checked 2026-12-20:
   `/mnt/c/dev/Rubiknetic_wt_g4_tour_gif/third_party_cad -> /mnt/c/dev/Rubiknetic/third_party_cad`).
+- (c) `FACT` (2026-12-20): the magnet near-field table
+  `experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz` is one of the 51 artifacts in PR2's
+  `MANIFEST.json` and is git-ignored (`.gitignore` line 76 at `2276c24`: `experiments/D8_alignment/results/tables/`).
+  It is the only manifest artifact outside `third_party_cad/` that `2276c24` does not track. Without it the replay
+  stops before simulating anything: D41 `replay.py` `artifact_check` hashes every manifest artifact
+  (`Path.read_bytes`, so a missing file raises), and E4's `magnet_availability` accepts validated table files only.
+  The GIF worktree has it through a link (`results/tables -> /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables`).
+  For the replay checkout this step **copies** the folder (6 files, about 0.2 MB): `magnets.py` writes into that
+  folder when a table is missing or its grid differs, and a copy keeps any such write out of the main tree. The
+  replay's manifest check and E4's check compare the SHA-256 either way.
+- `FACT`: the main repository's own path is recorded by git as `C:/Dev/Rubiknetic` (capital D, `git worktree list`);
+  the queue maps the gitdir to `/mnt/c/Dev/...`, which WSL resolves (checked on the GIF worktree's gitdir).
 
 In the user's **PowerShell** (or Git Bash: the same `git` line with `/c/dev/...` paths):
 
 ```powershell
 git -c core.autocrlf=false -C C:\dev\Rubiknetic worktree add --detach C:\dev\Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
-wsl -d Ubuntu-24.04 -- ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/third_party_cad
+wsl -d Ubuntu-24.04 --exec ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/third_party_cad
+wsl -d Ubuntu-24.04 --exec cp -a /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables /mnt/c/dev/Rubiknetic_wt_pr2_code/experiments/D8_alignment/results/
 git -C C:\dev\Rubiknetic_wt_pr2_code rev-parse HEAD        # 2276c247782d8b2cc96298f9b75b7ba79af4352c
-git -C C:\dev\Rubiknetic_wt_pr2_code status --short        # expected: only "?? third_party_cad" (the link)
-wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --dry-run
+git -C C:\dev\Rubiknetic_wt_pr2_code status --short        # expected: only "?? third_party_cad" (the link; the copied tables folder is ignored)
+wsl -d Ubuntu-24.04 --exec bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --dry-run
 ```
+
+- `--exec` runs the command without a shell, so nothing in it is expanded by WSL's login shell (`wsl -- cmd` hands
+  the line to a shell; harmless here, since the lines have no variables, but `--exec` removes the question).
 
 - `-c core.autocrlf=false` applies to this command only. The repository's `.gitattributes` (`* text=auto eol=lf`)
   already keeps LF; the option is a second guard, because the replay compares every loaded module's git blob with
@@ -240,22 +256,26 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_q
   `cp -a /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/` (about 203 MB; a directory, so the
   ignore rule hides it). The replay's manifest check compares every model artifact's SHA-256 with PR2's manifest
   either way.
-- `--dry-run` must show no `INPUTS NOT READY` for the replays (it runs nothing).
+- `--dry-run` must show no `INPUTS NOT READY` for the replays (it runs nothing; it creates `out/queue/` and its lock
+  file in this worktree). It prints "NOT READY" if any other MuJoCo job runs or fewer than 5 GB are available.
 
-The queue checks, before every replay (and before the X6/X4 entries), without calling git: the checkout holds the D41
-replay and `src/rubiknetic`; its `.git` file's gitdir is a drive-letter path (Windows git) whose `HEAD` is detached
-`2276c247782d8b2cc96298f9b75b7ba79af4352c` (a `/mnt/...` gitdir means WSL git made it: refused, with this step's
-instruction); and `third_party_cad/robot/generated/xarm7_g2_1305+.xml` is readable through the checkout. Before the
-GIF jobs it checks the same model path in the GIF worktree. Tests with fakes: `tools/test_after_pilot_queue.py`
-(57 tests, 2026-12-20).
+The queue checks, before every replay (and before the X6/X4/C5/Q4/C5b replay entries), without calling git: the
+checkout holds the D41 replay and `src/rubiknetic`; its `.git` file's gitdir is a drive-letter path (Windows git) whose
+`HEAD` is detached `2276c247782d8b2cc96298f9b75b7ba79af4352c` (a `/mnt/...` gitdir means WSL git made it: refused, with
+this step's instruction); `third_party_cad/robot/generated/xarm7_g2_1305+.xml` is readable through the checkout; and
+(added 2026-12-20) the magnet table of (c) is readable in it. Before the GIF jobs it checks the same two paths in the
+GIF worktree. `replay_pr2.py`, `replay_pr2_t2.py` and `x_t18_variants.py` refuse without the table too, and
+`option_tests/option_test.sh` now copies the tables into its throwaway checkouts (an existing `code_a2` is rebuilt,
+because its MANIFEST.txt now records the table's SHA-256). Tests with fakes: `tools/test_after_pilot_queue.py`
+(64 tests, 2026-12-20).
 
 ## Step 6 (U3). The job queue (the user launches it; then unattended)
 
-`tools/after_pilot_queue.sh` (commit `deac4a7`) runs, one at a time and in this order: `replay_Q2`, `replay_Q1`,
+`tools/after_pilot_queue.sh` (branch `g4-pr2-rca`; first version `deac4a7`) runs, one at a time and in this order: `replay_Q2`, `replay_Q1`,
 `replay_Q2c`, `replay_Q1c`, `gif_record`, `gif_frames`. Before **every** job it refuses (exit 2) unless:
 `PILOT_DONE` exists; no `run.py` / `run_pilot.sh` / `seq_tour` process is alive; no other MuJoCo job of the project
 runs (arguments naming `replay.py`, `replay_pr2.py`, `make_tour_gif.py` or `mujoco`, or `libmujoco` mapped in
-`/proc/<pid>/maps`); `free -g` shows at least 5 GB available; the job's inputs exist. It stops on the first failure
+`/proc/<pid>/maps`); `free -g` shows at least 5 GB available; the job's inputs exist (step 5's checks). It stops on the first failure
 (exit 1), including any file under `pilot_r2/` newer than the job's start. It is resumable: jobs with a recorded
 success are skipped.
 
@@ -276,7 +296,8 @@ bash $Q --list                                   # done / failed / pending per j
   `replay.py`'s return rule. Such a replay is **void**, not evidence. The queue stops there. The user decides whether
   to look first (`<job>.log`), rerun with `--retry-failed`, or run the remaining jobs by hand (README section 7).
 - Ctrl-C or `kill <queue pid>` stops the running job's process tree (exit 3); that job reruns next time.
-- Keep the machine awake (no Windows sleep) for the about 8 h.
+- Keep the machine awake (no Windows sleep) for the about 8 h. `ASSUMPTION` (not tested here): the `nohup` job keeps
+  running after its terminal closes; keeping one WSL terminal open removes the question.
 
 **The review's suggested order (`PROPOSAL`, added 2026-12-20; the user chooses).** The independent review and the
 revised brief (§1.3) suggest Q1 → Q2 → X6 → X4 → X7 → Q2c/Q1c → X5: Q1 first (validity and the starting state of the
@@ -284,7 +305,11 @@ new variants), then Q2, then the counterfactual variants, the contrasts last. `-
 default order above is unchanged. X6 and X4 are prepared (`x_t18_variants.py`, NOT RUN) as disabled entries of
 `tools/after_pilot_option_tests.conf`; X7 has a placeholder entry that refuses (not prepared); X5 is not prepared.
 C5 (the cheapest MuJoCo test of cause 5, the X4 edit on s28154 t4; about 30-45 min; `OPTION_DESIGNS.md` Revision 1)
-has the entries `c5_s28154_squared`, `c5_analyse` and runs after X4 when enabled.
+has the entries `c5_s28154_squared`, `c5_analyse` and runs after X4 when enabled. Added 2026-12-20 after PR2 ended
+(`docs/G4_SCOPE_BRIEF_ADDENDUM_T10.md` §8; `OPTION_TESTS_READY.md` §9): **Q4** (replay of s28157 t8, the third
+core-rotation excess; about 53-79 min; entries `replay_Q4`, `q4_analyse`) and **C5b** (the X4 edit on s28157 t8, a
+diagnostic-only state edit; about 55-80 min; entries `c5b_s28157_squared`, `c5b_analyse`), run after C5 and before X7
+when enabled.
 
 ```bash
 C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf
@@ -297,27 +322,42 @@ nohup bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t
   `replay_Q1c`, `gif_record`, `gif_frames`. Added machine time (`INFERENCE`): X6 and X4 each replay s28151 to TA_t18
   once (about 1.8-2.7 h) and fork their variants there (a few minutes each), so about +3.7-5.5 h; the queue then
   totals about 11.5-14 h.
+- With Q4 and C5b as well (checked with `--list`, 2026-12-20): `replay_Q1`, `replay_Q2`, `x6_t18_perturb`,
+  `x6_analyse`, `x4_t18_squared`, `x4_analyse`, `replay_Q4`, `q4_analyse`, `c5b_s28157_squared`, `c5b_analyse`,
+  `replay_Q2c`, `replay_Q1c`, `gif_record`, `gif_frames`; about +1.8-2.7 h, so about 13.3-16.7 h in all:
+
+```bash
+bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse --dry-run
+nohup bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse \
+     --wait-min 30 > /dev/null 2>&1 &
+```
+
 - **X4 is a diagnostic-only state edit** (the cube squared in A's grip by hand) and X6 a 1e-9 m perturbation of the
   same kind. Both must be disclosed wherever quoted, and neither may enter any scored path (CLAUDE.md, physics
-  constraints). The script refuses to be imported, writes only under `out/X4/` and `out/X6/`, and marks every output
-  `DIAGNOSTIC_STATE_EDIT`. Pre-stated outcomes: the script's docstring and `OPTION_TESTS_READY.md` §8.
+  constraints). The script refuses to be imported, writes only under `out/X4/`, `out/X6/`, `out/C5/` and `out/C5b/`,
+  and marks every output `DIAGNOSTIC_STATE_EDIT`. Pre-stated outcomes: the script's docstring and
+  `OPTION_TESTS_READY.md` §8 (C5b: §9). C5 and C5b are the same kind of edit.
 
 ## Step 7. Replay checks (A; no MuJoCo)
 
 After the four replays have `.ok` (it may run while `gif_record` runs; it imports numpy only):
 
 ```bash
+P=/home/fwdev/.venvs/rubiknetic/bin/python
 cd /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca || exit 1
-$P -B analyse_replay.py Q2 Q2c Q1 Q1c          # writes out/<tag>/d51_checks.json and out/P2a.json
+OMP_NUM_THREADS=1 $P -B analyse_replay.py Q2 Q2c Q1 Q1c          # writes out/<tag>/d51_checks.json and out/P2a.json
 ```
 
 The pre-stated checks V1, V2, P2b, P2c, P1a, P1b, P1c are in README section 7 and in the docstring of
-`analyse_replay.py`. V1 failing voids that replay.
+`analyse_replay.py`. V1 failing voids that replay. Name only replays that ran: a tag without `out/<tag>/summary.json`
+stops the script with FileNotFoundError. Q4 (if `replay_Q4` ran): the queue's `q4_analyse` already runs
+`analyse_replay.py Q4` (V1, V2, P4a, P4b; `out/Q4/d51_checks.json`).
 
-If X6/X4 ran (queue entries `x6_analyse` / `x4_analyse`, or by hand:
-`$P -B x_t18_variants.py analyse --variant x6`, then `--variant x4`): `out/X6/x6_checks.json`,
-`out/X4/x4_checks.json`, each with its validity (V1p prefix, V1c control, X4's edit checks E1-E3) and the pre-stated
-outcome. Quote X4 and X6 only with the `DIAGNOSTIC_STATE_EDIT` disclosure.
+If X6/X4/C5/C5b ran (queue entries `x6_analyse`, `x4_analyse`, `c5_analyse`, `c5b_analyse`, or by hand:
+`$P -B x_t18_variants.py analyse --variant x6`, then `--variant x4`, `--variant c5`, `--variant c5b`):
+`out/X6/x6_checks.json`, `out/X4/x4_checks.json`, `out/C5/c5_checks.json`, `out/C5b/c5b_checks.json`, each with its
+validity (V1p prefix, V1c control, the edit checks E1-E3) and the pre-stated outcome. Quote X4, X6, C5 and C5b only
+with the `DIAGNOSTIC_STATE_EDIT` disclosure.
 
 ## Step 8. GIF encode (A); publishing (U)
 
@@ -333,19 +373,18 @@ decisions (merge approval 2 in `post_pr2.sh`; D50 "publish only if the re-run pa
 
 ## Step 9. Fill the scope brief (A)
 
-Since 2026-12-20 step 4b fills the slots below mechanically into `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md` (all but
-the replays, which step 4b's `--replay-dir` adds after step 7); this step then adds what is not mechanical (X9, §5).
-`docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md` on this branch, slot by slot:
+Status 2026-12-20: step 4b has filled every `⟦FILL⟧` slot of the draft into `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md`
+(filled 2026-12-20T16:26:07Z, commit `baeb035`; the replay rows read "not run"), and
+`docs/G4_SCOPE_BRIEF_ADDENDUM_T10.md` (`0c7ade5`) lists what tours 7-10 changed, which page-1 statements are outdated,
+the moved option numbers and the X9 record times (its §2.4). Neither the draft nor the filled brief is edited. What is
+left for this step:
 
-| Brief slot | Source |
+| Item | Source |
 |---|---|
-| line 57 "tours 7-10 (about `⟦FILL: date⟧`)" | `PILOT_DONE` time / end of `start2.log` (step 0) |
-| table rows s28157-s28160 (and s28161/s28162 only if present) | D36 report per-trial table, `out_pr2_final/pr2_pilot_final.md` |
-| section 1.1 "k of 10", run state, kill-and-resume, D8 | step 2 rows 4, 1, 5, 6 |
-| section 1.2 T1-T4 | step 4, `predictions_T1_T4.json` (values and outcome) |
-| section 1.3 Q1, Q1c, Q2, Q2c | step 7, `out/<tag>/d51_checks.json` (void replays stated as void) |
-| line 221 "k of 10" | step 2 row 4 |
-| section 5, the recommendation (left empty in the draft) | written only after the slots above; labelled `PROPOSAL` |
+| §1.3 rows Q1, Q1c, Q2, Q2c | after step 7: `fill_brief.py ... --replay-dir experiments/D51_pr2_rca/out --out docs/G4_SCOPE_DECISION_BRIEF_FILLED_REPLAYS.md` (step 4b; it reads only these four tags; void replays stated as void) |
+| Q4, X6, X4, C5, C5b (if run) | by hand from `out/Q4/d51_checks.json` and `out/<X6,X4,C5,C5b>/*_checks.json`; the state-edit variants with the `DIAGNOSTIC_STATE_EDIT` disclosure |
+| X9 disclosure | the addendum's §2.4 (file times against the T1-T4 / T5-T7 commits) |
+| §5, the recommendation | written only after the items above; labelled `PROPOSAL`; by the coordinator, for the user |
 
 Also state in the brief: the report came from the `g4-pr2-report` worktree (its git checks are of that worktree);
 the interim read at 6 of 10 (P-203); the t10 summary's stale `tours` block (step 3); every exploratory test as

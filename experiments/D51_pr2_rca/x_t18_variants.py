@@ -144,6 +144,7 @@ MAIN = Path("/mnt/c/dev/Rubiknetic")
 PR2_RESULTS = MAIN / "experiments/E9_scored_g4/pilot_r2/run/results"
 PR2_COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
 MODEL_REL = "third_party_cad/robot/generated/xarm7_g2_1305+.xml"
+TABLE_REL = "experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz"   # git-ignored manifest artifact
 TARGET = {"x6": ("s28151", "t18"), "x4": ("s28151", "t18"), "c5": ("s28154", "t4"), "c5b": ("s28157", "t8")}
 TID, TURN = "s28151", "t18"
 FORK_PHASE, STOP_PHASE_END = f"TA_{TURN}", f"TURN_{TURN}"
@@ -412,7 +413,7 @@ def preflight(code: Path, records: Path, manifest: Path, out: Path) -> list[str]
     why = []
     if not out_allowed(out):
         why.append(f"--out {out} is not under {HERE / 'out'} (or is under pilot_r2)")
-    for p in (code / "experiments" / "D41_rca_replay" / "replay.py", code / ".git", code / MODEL_REL,
+    for p in (code / "experiments" / "D41_rca_replay" / "replay.py", code / ".git", code / MODEL_REL, code / TABLE_REL,
               records / f"{TID}.json", manifest, HERE / "py_blobs_2276c24.tsv"):
         if not p.exists():
             why.append(f"{p} not found")

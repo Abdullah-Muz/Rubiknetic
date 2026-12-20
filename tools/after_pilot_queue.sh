@@ -25,7 +25,11 @@
 #      git (AFTER_PILOT_FAIL_PATH.md step 5); a checkout whose .git names a /mnt/... gitdir was made by WSL git and is
 #      refused; (b) third_party_cad/ is git-ignored, so a fresh checkout has no robot model: replays and GIF jobs
 #      are refused unless <checkout>/third_party_cad/robot/generated/xarm7_g2_1305+.xml is readable (a link to,
-#      or a copy of, the main tree's third_party_cad; never committed).
+#      or a copy of, the main tree's third_party_cad; never committed). Added 2026-12-20 (FACT, found while checking
+#      the runbook): (c) the magnet near-field table experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_
+#      q16x48.npz is a PR2 manifest artifact and git-ignored (.gitignore line 76 at 2276c24): replays (D41
+#      artifact_check hashes every manifest artifact; E4's magnet_availability accepts validated files only) and GIF
+#      jobs are refused unless it is readable in the checkout (a copy of the main tree's tables folder; step 5).
 # Order: the fixed order above by default. --review-order (added 2026-12-20; the independent review's suggested order,
 # REVIEW_RCA_INDEPENDENT.md / brief section 1.3): replay_Q1 replay_Q2, then the enabled config entries x6_t18_perturb
 # x6_analyse x4_t18_squared x4_analyse c5_s28154_squared c5_analyse replay_Q4 q4_analyse c5b_s28157_squared
@@ -95,6 +99,7 @@ WAIT_MIN=0; RETRY=0; MODE=run
 CONFIG=; ENABLE=; ONLY_CONFIG=0; REVIEW_ORDER=0
 REVIEW_MID="x6_t18_perturb x6_analyse x4_t18_squared x4_analyse c5_s28154_squared c5_analyse replay_Q4 q4_analyse c5b_s28157_squared c5b_analyse x7_q2_squared"   # --review-order: after Q1, Q2
 MODEL_REL=third_party_cad/robot/generated/xarm7_g2_1305+.xml                       # the robot model (git-ignored)
+TABLE_REL=experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz   # magnet table (git-ignored)
 usage() { echo "usage: $0 [--wait-min N] [--retry-failed] [--review-order] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -107,7 +112,7 @@ while [ $# -gt 0 ]; do
     --enable) [ $# -ge 2 ] || usage; ENABLE=$2; shift 2;;
     --only-config) ONLY_CONFIG=1; shift;;
     --review-order) REVIEW_ORDER=1; shift;;
-    -h|--help) sed -n '2,58p' "$SELF"; exit 0;;
+    -h|--help) sed -n '2,62p' "$SELF"; exit 0;;
     *) usage;;
   esac
 done
@@ -230,8 +235,9 @@ code_head() {  # HEAD of the replay checkout, read from its gitdir (WSL git cann
   [ -r "$g/HEAD" ] || { echo "unreadable $g/HEAD"; return 0; }
   head -c 200 "$g/HEAD" | tr -d '\r\n'
 }
-model_check() {  # (b): the git-ignored robot model must be reachable in a checkout ($1)
+model_check() {  # (b), (c): the git-ignored robot model and magnet table must be reachable in a checkout ($1)
   [ -r "$1/$MODEL_REL" ] || echo "robot model not reachable: $1/$MODEL_REL (third_party_cad is git-ignored; link or copy the main tree's: AFTER_PILOT_FAIL_PATH.md step 5)"
+  [ -r "$1/$TABLE_REL" ] || echo "magnet table not reachable: $1/$TABLE_REL (git-ignored; copy the main tree's experiments/D8_alignment/results/tables: AFTER_PILOT_FAIL_PATH.md step 5)"
 }
 checkout_check() {  # (a) + (b) for the detached replay checkout of 2276c24
   [ -f "$CODE/experiments/D41_rca_replay/replay.py" ] && [ -d "$CODE/src/rubiknetic" ] || \
