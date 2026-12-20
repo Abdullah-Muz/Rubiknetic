@@ -107,7 +107,7 @@ def test_part_d_patch_is_the_g4_lane_patch_and_moves_no_cited_line(mapped, mappe
 
 def test_partial_application_is_refused(tmp_path):
     """Part A without part B is neither mapping: detection raises instead of picking a set of expectations."""
-    if GRM.in_use() == GRM.MAPPED:
+    if GRM.in_use() != GRM.PRE:
         pytest.skip("criteria.py in use already implements the mapping (no PRE base to apply part A alone to)")
     with pytest.raises(GRM.MappingUnknown):
         GRM.mapping_of(GRM.patched_criteria(RO.CRITERIA_PATH, tmp_path, parts=("A",)))
