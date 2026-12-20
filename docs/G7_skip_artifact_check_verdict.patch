@@ -1,0 +1,45 @@
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index 026a25c..e3112f8 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -473,6 +473,13 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+         res["final_note"] = "smoke run: not a G4 verdict (unscored)"
+     elif not res["runner_frozen"]:
+         res["final_note"] = "run.py FROZEN is False: the pre-registration is not in force"
++    res["check_artifacts"] = bool(check_artifacts)
++    if not check_artifacts:                      # G7 public-clone mode (PROPOSAL): reported, never final
++        res["final"] = False
++        res["artifact_check_note"] = (
++            "artifact SHA-256 check SKIPPED (--skip-artifact-check): the manifest's artifacts (git-ignored robot "
++            "model and near-field tables in a public clone) were not compared; integrity holds only for the other "
++            "checks, and this verdict is never final")
+     return res
+ 
+ 
+@@ -487,6 +494,8 @@ def report(res: dict) -> str:
+              f"- run.py FROZEN: {res.get('runner_frozen')}; final: {res.get('final')}"
+              + (f" ({res['final_note']})" if res.get("final_note") else ""),
+              f"- integrity: {res['integrity']['status'] or 'holds (criteria decide)'}; starts: {res.get('n_starts')}"]
++    if res.get("check_artifacts") is False:
++        lines += [f"- **{res['artifact_check_note']}**"]
+     fwi = res.get("failed_while_incomplete")
+     if fwi:                                          # review 1 NR1: shown first, whatever the rule says
+         lines += ["", f"**FAILED SCORED RECORD(S) WHILE TRIALS LACK A RECORD (review 1 NR1):** {len(fwi['failed'])} "
+@@ -571,13 +580,16 @@ def main(argv: list[str] | None = None) -> int:
+     ap.add_argument("--selfcheck", type=Path, nargs="*", default=[],
+                     help="cross-check only: selfcheck.py rerun result files, matched against the registered folder "
+                          "RESULTS_DIR/../selfcheck_runs, which the verdict reads in full (§7.6, R3-60)")
++    ap.add_argument("--skip-artifact-check", action="store_true",
++                    help="do not compare the manifest's artifact SHA-256s (public clone without the git-ignored "
++                         "robot model and tables); the verdict says so and is never final (G7 PROPOSAL)")
+     a = ap.parse_args(argv)
+     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
+     if trials is None:
+         ap.error("--mode smoke needs --trials (the smoke trial list)")
+     res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
+                                      excluded=a.excluded, compile_failures=a.compile_failures,
+-                                     selfchecks=a.selfcheck)
++                                     selfchecks=a.selfcheck, check_artifacts=not a.skip_artifact_check)
+     print(text)
+     print(f"\nkept: {md}\n      {js}")
+     return EXIT.get(res["status"], 4)
