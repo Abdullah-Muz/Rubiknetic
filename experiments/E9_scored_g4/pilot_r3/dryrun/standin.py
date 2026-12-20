@@ -91,6 +91,53 @@ def record_for_plan(seed: int, hold: str, plan_path: str) -> dict:
     return T._with_pose(rec)
 
 
+def _hp():
+    spec = importlib.util.spec_from_file_location("g4_handoff_pose_for_standin",
+                                                  REPO / "experiments" / "E9_scored_g4" / "handoff_pose.py")
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+def build_trace(rec: dict):
+    """A synthetic seq_tour trace (handoff_pose.py column layout: time, phase index, core in A's frame cols 7-9, core
+    in B's frame cols 10-12; 5 ms rows) with the phase order of tests/test_g4_handoff_pose.ab_ba_trace for every
+    handoff the record completed, so the D36 report's trace-based D8 reading (handoff_pose.analyse_file) has its
+    close / both-grip dwell / settle phases. The core does not move in the receiver's frame (0 mm)."""
+    import numpy as np
+    HP = _hp()
+    z3, pA, pB = np.zeros(3), np.array([0.4, -0.1, 173.0]), np.array([0.4, -0.1, 226.0])
+    ops = rec["ops"][: rec.get("ops_completed", len(rec["ops"]))]
+    holder = "A" if next((o for o in rec["ops"] if o in ("b_receive", "a_receive")), "b_receive") == "b_receive" else "B"
+    seq, k = [("H0", 3, pA if holder == "A" else z3, pB if holder == "B" else z3)], 0
+    for i, op in enumerate(ops):
+        if op == "b_receive":
+            k += 1
+            seq += [(f"H1_{k}", 3, pA, z3), (f"H2_{k}", 3, pA, pB), (f"H3_{k}", 3, pA, pB), (f"H4_{k}", 3, pA, pB),
+                    (f"H5_{k}", 3, z3, pB), (f"H6_{k}", 3, z3, pB)]
+            holder = "B"
+        elif op == "a_receive":
+            k += 1
+            seq += [(f"T1_{k}", 3, z3, pB), (f"R1_{k}", 3, z3, pB), (f"R2_{k}", 3, pA, pB), (f"R3_{k}", 3, pA, pB),
+                    (f"R4_{k}", 3, pA, pB), (f"R5_{k}", 3, pA, z3), (f"R6_{k}", 3, pA, z3)]
+            holder = "A"
+        else:
+            seq += [(f"OP{i}_{op.split(':')[0]}", 3, pA if holder == "A" else z3, pB if holder == "B" else z3)]
+    seq += [("HOLD_end", 3, pA if holder == "A" else z3, pB if holder == "B" else z3)]
+    names, rows, t = [], [], 0.0
+    for ph, n, a, b in seq:
+        if ph not in names:
+            names.append(ph)
+        for _ in range(n):
+            r = np.zeros(HP.TRACE_NCOLS)
+            r[HP.COL_T], r[HP.COL_PHASE] = t, names.index(ph)
+            r[7:10], r[10:13] = a, b
+            rows.append(r)
+            t += 0.005
+    return {"tr": np.array(rows), "phases": np.array(names)}
+
+
 def make_failing(rec: dict, how: str) -> dict:
     rec = copy.deepcopy(rec)
     if how == "core_rot":
@@ -136,7 +183,7 @@ class StandInExec:
         if how:
             rec = make_failing(rec, how)
         sig = {"t": np.arange(4, dtype=float), "synthetic": np.ones(4)}
-        return rec, {"trace": {"t": np.arange(4, dtype=float), "synthetic": np.ones(4)}, "signals": sig}
+        return rec, {"trace": build_trace(rec), "signals": sig}
 
     @staticmethod
     def teardown() -> None:
