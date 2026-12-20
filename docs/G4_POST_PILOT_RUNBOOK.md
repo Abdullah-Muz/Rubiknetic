@@ -207,6 +207,20 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
   delete a report). A section error leaves the rest written: read its error text, fix the tool on a commit, re-run
   under a new name. Section e needs the git-ignored robot MJCF (present in the main tree only, D36 table row e).
 
+### 2b. Independent re-judge of the pilot records (added 2026-12-19 for PR2; `PROPOSAL`)
+
+**Who:** A. **Duration:** ~1 min, records only, no MuJoCo. **Needs:** `g7-repro-guide` merged (it brings
+`tools/verify_g4.py`, which shares no judging code with `criteria.py`; merge plan
+`experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md` 9.8 puts it in merge 1). For PR2, `tools/post_pr2.sh` step `rejudge`
+runs it after the report: `tools/g4_criteria_dump.py` (criteria.py per tour, own process), then `tools/verify_g4.py
+--results <run>/results --trials <pilot>/trials.json --compare <dump> --skip-git-check --full`; commands and the
+expected lines: `docs/G4_POST_PR2_DECISION_BRIEF_TEMPLATE.md` A3b.
+
+- **Success:** verify_g4 exit 0, "N of N tours agree", run-level checks OK, no-write check OK, and criteria.py's pass
+  equals the report's `per_trial[*].pass_` for every tour (`<name>_rejudge.json` status AGREE).
+- **Otherwise:** STOP. A lists the disagreeing tours and criteria; nothing is resolved automatically and the step-3
+  reading is not adjusted; U decides (fix a tool and re-report under a new name, or go on with the disagreement stated).
+
 ## 3. Close the pilot (P-188 O-2) and read the results
 
 **Who:** U decides; A prepares a one-page summary from the report. **Duration:** ~30 min.
