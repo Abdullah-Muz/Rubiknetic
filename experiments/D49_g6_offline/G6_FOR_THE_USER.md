@@ -36,7 +36,7 @@ with run-integrity checks; a second scorer that shares no code with the first bu
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
-failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 495 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 502 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
 skipped; 0 review probes xfailed: the 7 strict probes of the independent review of the P-202 / P-204 changes,
 `REVIEW_P202_P204_INDEPENDENT.md`, now pass after the fixes of 2026-12-19; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
@@ -47,13 +47,13 @@ memory figure below is extrapolated from six-move D10 tours. D10 itself passed 2
 failing (`README.md:74`); at that rate a ~100-op solve succeeds about 0.5 % of the time, so 30 random-state solves
 would give no success with 85 % probability (brief §7.2). **Reliability, not tooling, is the limit.**
 
-Update from the six interim PR2 tours, which you chose to see early (P-203); see `RELIABILITY_UPDATE_PR2_INTERIM.md`
-(`INFERENCE`).
-- 3 of 150 operations failed (2.0 %, CP 95 % 0.41-5.73 %). One of the three ended a tour. The other two were turn
-  limit excesses on turns that completed.
-- At that rate a ~100-op solve succeeds about 13.7 % of the time, and a 10-move scramble about 37 %.
-- Pooled with D10, the figures are 3.4 % and 18 %.
-- 80 % full-solve success still needs about 9× fewer failures.
+Update from all ten PR2 tours (PR2 ended 7 of 10: FAIL); see `RELIABILITY_UPDATE_PR2_FINAL.md` (`INFERENCE`; the
+interim note on six tours, `RELIABILITY_UPDATE_PR2_INTERIM.md`, is kept).
+- 4 of 265 operations failed (1.51 %, CP 95 % 0.41-3.82 %). One ended a tour; the other three were turn core-rotation
+  limit excesses on turns that completed. All four were on straddle tours; c1 tours had 0 of 141 (post hoc split).
+- At that rate a random-state solve succeeds about 22-26 % of the time (first / cost-chosen solution) and a 10-move
+  scramble about 47-48 %.
+- 80 % random-state success needs about 6× fewer failures; 80 % on 10-move scrambles about 3.3×.
 
 **Machine time** (`INFERENCE`): compile of the 10 prepared short-scramble plans 3.2-4.3 CPU-h, about 1.3-1.7 h on 3
 workers (`README.md:455`); one short (10-move) solve 3.0-3.5 h on a quiet host, 4.4-5.1 h busy (`README.md:457`); one

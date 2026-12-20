@@ -1,0 +1,7055 @@
+{
+ "meta": {
+  "unscored": true,
+  "final": "PR2 = all 10 tours (s28151-s28160), run state COMPLETE; FAIL 7/10 confirmed by the user",
+  "simulation": "none",
+  "conf": 0.95,
+  "s_target": 0.8,
+  "mix": {
+   "t0": 1.0,
+   "a_to_b": 29.45,
+   "b_to_a": 29.45,
+   "carry": 18.5,
+   "turn": 20.0
+  },
+  "lengths": {
+   "6-move scramble": 30.22,
+   "10-move scramble (stage S, L_s = 10)": 49.7,
+   "full solve (about 20 moves)": 98.4
+  },
+  "cost_study": "cost_aware_solve_study_2026-12-20.json",
+  "hold_split": "post hoc (holds alternate by seed parity; not a pre-registered comparison)",
+  "inputs_sha256": {
+   "s28145.json": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c",
+   "s28146.json": "2f63e7a642147d80c5a89312e3c42bf78cf4581f6f488a9699c25b9ea3b9bfa7",
+   "s28147.json": "5e5ad72db722ff1515c559b77c9aece9df60cd4a5408861f5df4a88f5f0722b2",
+   "s28148.json": "44b66fbe755664b8dde79a66420bc0eaa9603612b3502ea3fd2c26c8d25d2df8",
+   "s28149.json": "f38781650cdc48db00060f5d9ec0998e5affeef83efec815f6b42988b170d443",
+   "s28150.json": "1019e4babe3cd2f041a6247f45598f2e3875d2950bf295bff9410971e05b5f38",
+   "s28151.json": "b082b6907efb577e41369891e4393e55af193eccdf59cb7ebe7e96275d076f31",
+   "s28152.json": "3773cc13160f787acb3be3ea0d6533ffbd90624796ab2e96da81000d7247bd29",
+   "s28153.json": "2ab4640877f4e59192ff5aa152fdb3367f18dc0297f7aa049021e4b3c1429e79",
+   "s28154.json": "1d7ac362f3752679221170f8a4757e8145fa17f6f0c0aaf71575f09fcdf82b71",
+   "s28155.json": "590b6623bf2be59a6b8cd55f04054fa36ce3b0b524e5e36b4a28bd2720ae4612",
+   "s28156.json": "577f7ee34d79b2d03e34922e513e36796ae24e7fe399ca4be157594328deeb66",
+   "s28157.json": "ca8a24a66e0d5755fce8dc8c9f30469752912e3a372e40784ffffe8924445cf5",
+   "s28158.json": "3cf8a8975fa5386dfabe85e9f3ca97199bfeb6a4d6afc73efdcbd5932eca9a3c",
+   "s28159.json": "6c45e1e67bfebacbc2afdf5197be42b978a02ffd2b336fde0227c33f7df44dae",
+   "s28160.json": "a2cc4b07bc2a8cf8b9b429c9429095e1d2d61ccaa07f3bac29c86f3dad78f86c"
+  },
+  "inputs_unchanged_after_read": true,
+  "cost_study_sha256": "2614ad6f746cd2915d27891536037268f139557c3530f6fcfbaf1512463de15d"
+ },
+ "tours": {
+  "D10": {
+   "s28145": {
+    "hold": "c1",
+    "moves": "L R2 F2 L2 U2 D",
+    "planned_ops": 23,
+    "ops_completed": 22,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28146": {
+    "hold": "straddle",
+    "moves": "F' B R B2 R2 F2",
+    "planned_ops": 31,
+    "ops_completed": 30,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 28,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 29,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28147": {
+    "hold": "c1",
+    "moves": "R2 L B2 F R B'",
+    "planned_ops": 26,
+    "ops_completed": 22,
+    "safe_stop": {
+     "k": 13,
+     "op": 22,
+     "reason": "A7d: drop suspected",
+     "t": 471.88499999229737,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "carry",
+      "kind": "carry",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.3 contacts] phase C2_carry#2: robot_stand = 1"
+      ],
+      "reason": "ROBOT_COLLISION"
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 13: A7d drop decision",
+       "[5.4 safe-stop] op 22: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28148": {
+    "hold": "straddle",
+    "moves": "L B L2 F2 U' F",
+    "planned_ops": 28,
+    "ops_completed": 10,
+    "safe_stop": {
+     "k": 7,
+     "op": 10,
+     "reason": "A7d: drop suspected",
+     "t": 225.28099999812875,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 7: A7d drop decision",
+       "[5.4 safe-stop] op 10: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28149": {
+    "hold": "c1",
+    "moves": "U2 R' F B2 R B",
+    "planned_ops": 23,
+    "ops_completed": 15,
+    "safe_stop": {
+     "k": 9,
+     "op": 15,
+     "reason": "A2/I1 failed",
+     "t": 304.2379999962617,
+     "state": "KNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.3 support] phase C2_carry#3: unsupported_steps = 13445",
+       "[5.3 contacts] phase C2_carry#3: arm_arm = 1"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 support] phase Z_9: unsupported_steps = 4800",
+       "[5.3 support] phase P1_9: unsupported_steps = 2600",
+       "[5.3 support] phase H1_9: unsupported_steps = 4000",
+       "[5.3 support] phase H2_9: unsupported_steps = 3817",
+       "[5.3 support] phase BACK_9: unsupported_steps = 5817",
+       "[5.3 support] phase H1_9#2: unsupported_steps = 4000",
+       "[5.3 support] phase H2_9#2: unsupported_steps = 3817",
+       "[5.3 support] phase BACK_9#2: unsupported_steps = 5817",
+       "[5.3 support] phase SAFE_STOP: unsupported_steps = 2000",
+       "[5.3 retries] handoff 9: retry not followed by a passing attempt",
+       "[5.4 safe-stop] op 15: A2/I1 failed (state KNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28150": {
+    "hold": "straddle",
+    "moves": "B L2 D' F2 U' L'",
+    "planned_ops": 25,
+    "ops_completed": 7,
+    "safe_stop": {
+     "k": 5,
+     "op": 7,
+     "reason": "A7d: drop suspected",
+     "t": 148.13249999995307,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 5: A7d drop decision",
+       "[5.4 safe-stop] op 7: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   }
+  },
+  "PR2": {
+   "s28151": {
+    "hold": "straddle",
+    "moves": "D2 F' R' F' D2 B2",
+    "planned_ops": 33,
+    "ops_completed": 32,
+    "safe_stop": null,
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.2 drift] t18 D2: 1.391 deg > 1.0",
+       "[5.2 core-rot] t18 D2: 2.195 deg > 2.0"
+      ],
+      "reason": "WRONG_LAYER_TURN"
+     },
+     {
+      "index": 28,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 29,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 30,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 31,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28152": {
+    "hold": "c1",
+    "moves": "U B2 U R' B R",
+    "planned_ops": 27,
+    "ops_completed": 26,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28153": {
+    "hold": "straddle",
+    "moves": "R' U2 R' F' L2 R'",
+    "planned_ops": 31,
+    "ops_completed": 11,
+    "safe_stop": {
+     "k": 7,
+     "op": 11,
+     "reason": "A2/I1 failed",
+     "t": 214.23199999839002,
+     "state": "KNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.2 core-rot] t2 R': 2.155 deg > 2.0"
+      ],
+      "reason": "CONTACT_SLIP"
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 retries] handoff 7: retry not followed by a passing attempt",
+       "[5.4 safe-stop] op 11: A2/I1 failed (state KNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28154": {
+    "hold": "c1",
+    "moves": "R2 L2 U D F D2",
+    "planned_ops": 28,
+    "ops_completed": 27,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28155": {
+    "hold": "straddle",
+    "moves": "U' B2 D U2 R2 D'",
+    "planned_ops": 23,
+    "ops_completed": 22,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:D'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28156": {
+    "hold": "c1",
+    "moves": "U' R' F2 U R' U2",
+    "planned_ops": 26,
+    "ops_completed": 25,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28157": {
+    "hold": "straddle",
+    "moves": "F' L' B' L2 U L2",
+    "planned_ops": 27,
+    "ops_completed": 26,
+    "safe_stop": null,
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:L'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "turn:B'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.2 core-rot] t8 L2: 2.263 deg > 2.0"
+      ],
+      "reason": "CONTACT_SLIP"
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28158": {
+    "hold": "c1",
+    "moves": "R' L D2 L' U R'",
+    "planned_ops": 31,
+    "ops_completed": 30,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "turn:L'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 28,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 29,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28159": {
+    "hold": "straddle",
+    "moves": "L D2 U F U' F2",
+    "planned_ops": 28,
+    "ops_completed": 27,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "turn:U'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28160": {
+    "hold": "c1",
+    "moves": "L' D2 R2 F D F",
+    "planned_ops": 29,
+    "ops_completed": 28,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   }
+  }
+ },
+ "tallies": {
+  "D10": {
+   "t0": {
+    "n": 6,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 34,
+    "k_any": 4,
+    "k_end": 4,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 30,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 22,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 24,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 116,
+    "k_any": 6,
+    "k_end": 4,
+    "k_limit": 2
+   }
+  },
+  "PR2": {
+   "t0": {
+    "n": 10,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 75,
+    "k_any": 1,
+    "k_end": 1,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 74,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 50,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 56,
+    "k_any": 3,
+    "k_end": 0,
+    "k_limit": 3
+   },
+   "all": {
+    "n": 265,
+    "k_any": 4,
+    "k_end": 1,
+    "k_limit": 3
+   }
+  },
+  "pooled": {
+   "t0": {
+    "n": 16,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 109,
+    "k_any": 5,
+    "k_end": 5,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 104,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 72,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 80,
+    "k_any": 3,
+    "k_end": 0,
+    "k_limit": 3
+   },
+   "all": {
+    "n": 381,
+    "k_any": 10,
+    "k_end": 5,
+    "k_limit": 5
+   }
+  },
+  "D10_c1": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 19,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 17,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 10,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 15,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 64,
+    "k_any": 4,
+    "k_end": 2,
+    "k_limit": 2
+   }
+  },
+  "D10_straddle": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 15,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 13,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 12,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 9,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 52,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   }
+  },
+  "PR2_c1": {
+   "t0": {
+    "n": 5,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 40,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 40,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 26,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 30,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 141,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   }
+  },
+  "PR2_straddle": {
+   "t0": {
+    "n": 5,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 35,
+    "k_any": 1,
+    "k_end": 1,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 34,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 24,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 26,
+    "k_any": 3,
+    "k_end": 0,
+    "k_limit": 3
+   },
+   "all": {
+    "n": 124,
+    "k_any": 4,
+    "k_end": 1,
+    "k_limit": 3
+   }
+  },
+  "pooled_c1": {
+   "t0": {
+    "n": 8,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 59,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 57,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 36,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 45,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 205,
+    "k_any": 4,
+    "k_end": 2,
+    "k_limit": 2
+   }
+  },
+  "pooled_straddle": {
+   "t0": {
+    "n": 8,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 50,
+    "k_any": 3,
+    "k_end": 3,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 47,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 36,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 35,
+    "k_any": 3,
+    "k_end": 0,
+    "k_limit": 3
+   },
+   "all": {
+    "n": 176,
+    "k_any": 6,
+    "k_end": 3,
+    "k_limit": 3
+   }
+  }
+ },
+ "estimates": {
+  "D10": {
+   "any": {
+    "k": 6,
+    "n": 116,
+    "p": 0.05172413793103448,
+    "cp95": [
+     0.01921581370621808,
+     0.1091847719666255
+    ],
+    "cp95_upper_one_sided": 0.09953204461264444,
+    "jeffreys95": [
+     0.021874841470001224,
+     0.10349083098710876
+    ]
+   },
+   "end_only": {
+    "k": 4,
+    "n": 116,
+    "p": 0.034482758620689655,
+    "cp95": [
+     0.009473865093176157,
+     0.08593831005795627
+    ],
+    "cp95_upper_one_sided": 0.07716943865883791,
+    "jeffreys95": [
+     0.01174923404860058,
+     0.07989233671547194
+    ]
+   }
+  },
+  "PR2": {
+   "any": {
+    "k": 4,
+    "n": 265,
+    "p": 0.01509433962264151,
+    "cp95": [
+     0.004127614707450152,
+     0.03819439820123845
+    ],
+    "cp95_upper_one_sided": 0.03420678008490097,
+    "jeffreys95": [
+     0.005115887898510244,
+     0.03548679384178749
+    ]
+   },
+   "end_only": {
+    "k": 1,
+    "n": 265,
+    "p": 0.0037735849056603774,
+    "cp95": [
+     9.553433435874143e-05,
+     0.020844606093431552
+    ],
+    "cp95_upper_one_sided": 0.017775418086689046,
+    "jeffreys95": [
+     0.00040746266782498936,
+     0.01750025110755053
+    ]
+   }
+  },
+  "pooled": {
+   "any": {
+    "k": 10,
+    "n": 381,
+    "p": 0.026246719160104987,
+    "cp95": [
+     0.0126565124883253,
+     0.04773783891218969
+    ],
+    "cp95_upper_one_sided": 0.044113537871733485,
+    "jeffreys95": [
+     0.013572665712210342,
+     0.0460574820511171
+    ]
+   },
+   "end_only": {
+    "k": 5,
+    "n": 381,
+    "p": 0.013123359580052493,
+    "cp95": [
+     0.004274481429617933,
+     0.03035830543892358
+    ],
+    "cp95_upper_one_sided": 0.027394016495645938,
+    "jeffreys95": [
+     0.005024680626714087,
+     0.02852332447062687
+    ]
+   }
+  },
+  "D10_c1": {
+   "any": {
+    "k": 4,
+    "n": 64,
+    "p": 0.0625,
+    "cp95": [
+     0.01729002738105528,
+     0.15236347342269677
+    ],
+    "cp95_upper_one_sided": 0.13733988081254386,
+    "jeffreys95": [
+     0.021461816044510102,
+     0.1417670427327127
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 64,
+    "p": 0.03125,
+    "cp95": [
+     0.0038071813818723707,
+     0.10837052222451712
+    ],
+    "cp95_upper_one_sided": 0.09512171935033918,
+    "jeffreys95": [
+     0.006549701379759647,
+     0.09648125451702486
+    ]
+   }
+  },
+  "D10_straddle": {
+   "any": {
+    "k": 2,
+    "n": 52,
+    "p": 0.038461538461538464,
+    "cp95": [
+     0.004692289009270861,
+     0.13212840727680256
+    ],
+    "cp95_upper_one_sided": 0.11616746318033641,
+    "jeffreys95": [
+     0.008077338859074681,
+     0.11770136325762359
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 52,
+    "p": 0.038461538461538464,
+    "cp95": [
+     0.004692289009270861,
+     0.13212840727680256
+    ],
+    "cp95_upper_one_sided": 0.11616746318033641,
+    "jeffreys95": [
+     0.008077338859074681,
+     0.11770136325762359
+    ]
+   }
+  },
+  "PR2_c1": {
+   "any": {
+    "k": 0,
+    "n": 141,
+    "p": 0.0,
+    "cp95": [
+     0.0,
+     0.025822998663865577
+    ],
+    "cp95_upper_one_sided": 0.02102221495123676,
+    "jeffreys95": [
+     0.0,
+     0.017626398532482247
+    ]
+   },
+   "end_only": {
+    "k": 0,
+    "n": 141,
+    "p": 0.0,
+    "cp95": [
+     0.0,
+     0.025822998663865577
+    ],
+    "cp95_upper_one_sided": 0.02102221495123676,
+    "jeffreys95": [
+     0.0,
+     0.017626398532482247
+    ]
+   }
+  },
+  "PR2_straddle": {
+   "any": {
+    "k": 4,
+    "n": 124,
+    "p": 0.03225806451612903,
+    "cp95": [
+     0.008857847606447098,
+     0.0805344665609147
+    ],
+    "cp95_upper_one_sided": 0.07229508753871741,
+    "jeffreys95": [
+     0.010984501091442705,
+     0.07486363459226825
+    ]
+   },
+   "end_only": {
+    "k": 1,
+    "n": 124,
+    "p": 0.008064516129032258,
+    "cp95": [
+     0.000204155028366465,
+     0.04411300388520081
+    ],
+    "cp95_upper_one_sided": 0.03768426092087317,
+    "jeffreys95": [
+     0.0008715232279750085,
+     0.0370672431247495
+    ]
+   }
+  },
+  "pooled_c1": {
+   "any": {
+    "k": 4,
+    "n": 205,
+    "p": 0.01951219512195122,
+    "cp95": [
+     0.00534138604684011,
+     0.04920280162023589
+    ],
+    "cp95_upper_one_sided": 0.04409236863362855,
+    "jeffreys95": [
+     0.006621168078364346,
+     0.045720770355668565
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 205,
+    "p": 0.00975609756097561,
+    "cp95": [
+     0.0011837001497136406,
+     0.03479612609672312
+    ],
+    "cp95_upper_one_sided": 0.030390988550337877,
+    "jeffreys95": [
+     0.002032732882534592,
+     0.030925881428518345
+    ]
+   }
+  },
+  "pooled_straddle": {
+   "any": {
+    "k": 6,
+    "n": 176,
+    "p": 0.03409090909090909,
+    "cp95": [
+     0.012611639731919234,
+     0.07272172723499275
+    ],
+    "cp95_upper_one_sided": 0.06617339232775324,
+    "jeffreys95": [
+     0.014352381091275783,
+     0.06890862398075064
+    ]
+   },
+   "end_only": {
+    "k": 3,
+    "n": 176,
+    "p": 0.017045454545454544,
+    "cp95": [
+     0.0035290718416635027,
+     0.04900368587703606
+    ],
+    "cp95_upper_one_sided": 0.043463076604352315,
+    "jeffreys95": [
+     0.004823522380548969,
+     0.04478435857131459
+    ]
+   }
+  }
+ },
+ "per_kind_PR2": {
+  "t0": {
+   "k": 0,
+   "n": 10,
+   "p": 0.0,
+   "cp95": [
+    0.0,
+    0.3084971078187607
+   ],
+   "cp95_upper_one_sided": 0.2588655508930522,
+   "jeffreys95": [
+    0.0,
+    0.21719626750921053
+   ]
+  },
+  "a_to_b": {
+   "k": 1,
+   "n": 75,
+   "p": 0.013333333333333334,
+   "cp95": [
+    0.0003375138025211487,
+    0.0720634972431675
+   ],
+   "cp95_upper_one_sided": 0.06169454289942645,
+   "jeffreys95": [
+    0.0014424194536852425,
+    0.06061774983176555
+   ]
+  },
+  "b_to_a": {
+   "k": 0,
+   "n": 74,
+   "p": 0.0,
+   "cp95": [
+    0.0,
+    0.04862761623798953
+   ],
+   "cp95_upper_one_sided": 0.03967438387031345,
+   "jeffreys95": [
+    0.0,
+    0.033264522459004485
+   ]
+  },
+  "carry": {
+   "k": 0,
+   "n": 50,
+   "p": 0.0,
+   "cp95": [
+    0.0,
+    0.07112173646419764
+   ],
+   "cp95_upper_one_sided": 0.05815507911697225,
+   "jeffreys95": [
+    0.0,
+    0.048758459444071374
+   ]
+  },
+  "turn": {
+   "k": 3,
+   "n": 56,
+   "p": 0.05357142857142857,
+   "cp95": [
+    0.011186970834174506,
+    0.14867445094719112
+   ],
+   "cp95_upper_one_sided": 0.1326783213021311,
+   "jeffreys95": [
+    0.015316946529294006,
+    0.1361005385617062
+   ]
+  }
+ },
+ "sensitivity": {
+  "first_failure_PR2": {
+   "k": 3,
+   "n": 243,
+   "p": 0.012345679012345678,
+   "cp95": [
+    0.002553248080597164,
+    0.035653374905906816
+   ],
+   "cp95_upper_one_sided": 0.031597154772831995,
+   "jeffreys95": [
+    0.0034890083773963217,
+    0.03257674017138195
+   ]
+  },
+  "first_failure_PR2_c1": {
+   "k": 0,
+   "n": 141,
+   "p": 0.0,
+   "cp95": [
+    0.0,
+    0.025822998663865577
+   ],
+   "cp95_upper_one_sided": 0.02102221495123676,
+   "jeffreys95": [
+    0.0,
+    0.017626398532482247
+   ]
+  },
+  "first_failure_PR2_straddle": {
+   "k": 3,
+   "n": 102,
+   "p": 0.029411764705882353,
+   "cp95": [
+    0.006106973862428592,
+    0.08355334185835596
+   ],
+   "cp95_upper_one_sided": 0.07426104615623168,
+   "jeffreys95": [
+    0.008351835604187867,
+    0.07640167365855981
+   ]
+  },
+  "first_failure_pooled": {
+   "k": 7,
+   "n": 340,
+   "p": 0.020588235294117647,
+   "cp95": [
+    0.00831664822062539,
+    0.041957783054822284
+   ],
+   "cp95_upper_one_sided": 0.038321780882636075,
+   "jeffreys95": [
+    0.00925506724514335,
+    0.039994640538150716
+   ]
+  }
+ },
+ "tour_level": {
+  "D10": {
+   "pass": 2,
+   "n": 6,
+   "cp95": [
+    0.04327186829274169,
+    0.7772219044964879
+   ],
+   "mean_planned_ops": 26.0
+  },
+  "PR2": {
+   "pass": 7,
+   "n": 10,
+   "cp95": [
+    0.34754714994000274,
+    0.9332604888222655
+   ],
+   "mean_planned_ops": 28.3
+  }
+ },
+ "pilot_arithmetic": {
+  "PR2:any": {
+   "P_tour_pass": 0.6502316804237659,
+   "P_10_of_10": 0.0135108058311077
+  },
+  "PR2:end": {
+   "P_tour_pass": 0.8985306540985809,
+   "P_10_of_10": 0.3430275330711151
+  },
+  "PR2_c1:any": {
+   "P_tour_pass": 1.0,
+   "P_10_of_10": 1.0
+  },
+  "PR2_straddle:any": {
+   "P_tour_pass": 0.39536258995301216,
+   "P_10_of_10": 9.331591751704178e-05
+  },
+  "PR2_straddle:end": {
+   "P_tour_pass": 0.7952084085343001,
+   "P_10_of_10": 0.10111361475192121
+  },
+  "pooled:any": {
+   "P_tour_pass": 0.47109102515040074,
+   "P_10_of_10": 0.0005383296554651554
+  },
+  "D10:any": {
+   "P_tour_pass": 0.22245998051996033,
+   "P_10_of_10": 2.968376252886314e-07
+  },
+  "ops_per_tour": 28.3,
+  "p_for_P_10_of_10": {
+   "0.50": 0.0024462862765056714,
+   "0.80": 0.0007881823351766348
+  },
+  "zero_failure_ops_c1_so_far": 141
+ },
+ "heterogeneity": {
+  "PR2_straddle_vs_c1_one_sided_fisher": 0.04670519148591272,
+  "D10_vs_PR2_any_one_sided_fisher": 0.04841045031670168,
+  "PR2_tours_c1_vs_straddle_pass": [
+   5,
+   5,
+   2,
+   5
+  ]
+ },
+ "clean_run_rule_80pct": [
+  {
+   "failures_allowed": 0,
+   "solves": 14
+  },
+  {
+   "failures_allowed": 1,
+   "solves": 22
+  },
+  {
+   "failures_allowed": 2,
+   "solves": 30
+  }
+ ],
+ "projections_generic": {
+  "PR2:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.6315181275811893,
+    "S_cp95": [
+     0.30824658373831026,
+     0.8825016158486031
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.13320517220710515,
+    "improvement_needed_x": 2.0517604722694287,
+    "improvement_needed_x_cp95": [
+     0.5610630814746509,
+     5.1917313675565495
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.46958398827053055,
+    "S_cp95": [
+     0.1443573558566962,
+     0.8141855471156917
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.03231748406212065,
+    "improvement_needed_x": 3.3694634566280586,
+    "improvement_needed_x_cp95": [
+     0.9213948584363394,
+     8.526019170386988
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.22388857218626557,
+    "S_cp95": [
+     0.021666588498719278,
+     0.6656456338402673
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.003309664531881751,
+    "improvement_needed_x": 6.663727223557256,
+    "improvement_needed_x_cp95": [
+     1.8222260252533968,
+     16.861754634114853
+    ]
+   }
+  },
+  "PR2:end": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.8920318469132077,
+    "S_cp95": [
+     0.5290978254859006,
+     0.9971169784125721
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.8586833068264033,
+    "improvement_needed_x": 0.5129401180673572,
+    "improvement_needed_x_cp95": [
+     0.01298589907754669,
+     2.833389198317568
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.8286959774865459,
+    "S_cp95": [
+     0.35101489625390564,
+     0.9952629720420945
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.6957177698720931,
+    "improvement_needed_x": 0.8423658641570146,
+    "improvement_needed_x_cp95": [
+     0.021325838461473096,
+     4.653077925600101
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.6893382997050423,
+    "S_cp95": [
+     0.12583442644436582,
+     0.9906430239399421
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.45170704179601473,
+    "improvement_needed_x": 1.665931805889314,
+    "improvement_needed_x_cp95": [
+     0.04217572683311328,
+     9.202308452154684
+    ]
+   }
+  },
+  "PR2_c1:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 1.0,
+    "S_cp95": [
+     0.45356183532474764,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     3.51009777562655
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 1.0,
+    "S_cp95": [
+     0.272459690140447,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     5.7643893349223285
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 1.0,
+    "S_cp95": [
+     0.07620204813869781,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     11.400129021356294
+    ]
+   }
+  },
+  "PR2_straddle:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.37123928705065923,
+    "S_cp95": [
+     0.07907540498422715,
+     0.7642374381369187
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.013681768867438882,
+    "improvement_needed_x": 4.384810686704827,
+    "improvement_needed_x_cp95": [
+     1.2040395302245124,
+     10.946980078355512
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.19599733940605732,
+    "S_cp95": [
+     0.015406786768915751,
+     0.6426234219174194
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.0024654182256760304,
+    "improvement_needed_x": 7.200869483922867,
+    "improvement_needed_x_cp95": [
+     1.9773103401976275,
+     17.977463662537414
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.03969545562272833,
+    "S_cp95": [
+     0.00025815984385516196,
+     0.416655533618025
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.00019886385115475136,
+    "improvement_needed_x": 14.24102995356994,
+    "improvement_needed_x_cp95": [
+     3.910491065714699,
+     35.55370626825166
+    ]
+   }
+  },
+  "PR2_straddle:end": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.7829411908919254,
+    "S_cp95": [
+     0.25579146362772676,
+     0.9938488017443134
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.5997284908961766,
+    "improvement_needed_x": 1.0962026716762068,
+    "improvement_needed_x_cp95": [
+     0.02775061565389989,
+     5.996242296612883
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.6686922440350948,
+    "S_cp95": [
+     0.10621985622253406,
+     0.989903771798978
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.42692370773374566,
+    "improvement_needed_x": 1.8002173709807168,
+    "improvement_needed_x_cp95": [
+     0.04557290512635804,
+     9.847211489154516
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.4507846775353955,
+    "S_cp95": [
+     0.011803338576415568,
+     0.9801095717192598
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.2451205098437822,
+    "improvement_needed_x": 3.560257488392485,
+    "improvement_needed_x_cp95": [
+     0.09012871409830123,
+     19.47465289980385
+    ]
+   }
+  },
+  "pooled:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.4476378319504815,
+    "S_cp95": [
+     0.22804589810240572,
+     0.6805044917336475
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.0006253467484186315,
+    "improvement_needed_x": 3.5676937345892297,
+    "improvement_needed_x_cp95": [
+     1.7203887476718784,
+     6.48896297289325
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.2666318443470933,
+    "S_cp95": [
+     0.0879426246729214,
+     0.530973462822956
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.1408853859307122e-05,
+    "improvement_needed_x": 5.858975170645903,
+    "improvement_needed_x_cp95": [
+     2.8252747310521804,
+     10.656372370987583
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.07300878140160194,
+    "S_cp95": [
+     0.00812161351190049,
+     0.28554684543748243
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 2.616339145333768e-08,
+    "improvement_needed_x": 11.587189726001789,
+    "improvement_needed_x_cp95": [
+     5.587494977073152,
+     21.074915809882892
+    ]
+   }
+  },
+  "D10:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.20089378950829737,
+    "S_cp95": [
+     0.03037961412190971,
+     0.5563521954152574
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.0002358057712542605,
+    "improvement_needed_x": 7.03081713557843,
+    "improvement_needed_x_cp95": [
+     2.611988864075378,
+     14.841391203285363
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.07139279549898575,
+    "S_cp95": [
+     0.0031948121963178175,
+     0.38124197174485536
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.5736427807389042e-05,
+    "improvement_needed_x": 11.546221758703908,
+    "improvement_needed_x_cp95": [
+     4.289487562301429,
+     24.372984069470068
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.005374945680932364,
+    "S_cp95": [
+     1.1457847428444134e-05,
+     0.14819309186574575
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 3.2381282311089166e-07,
+    "improvement_needed_x": 22.834754925551803,
+    "improvement_needed_x_cp95": [
+     8.483242335746617,
+     48.20201184956294
+    ]
+   }
+  }
+ },
+ "projections_stages": {
+  "L8": {
+   "first": {
+    "n_scrambles": 30,
+    "mean_ops": 39.03333333333333,
+    "min_ops": 32,
+    "max_ops": 46,
+    "mean_handoffs": 22.8,
+    "mean_a_to_b": 11.4,
+    "p_needed_for_80pct": 0.005704588040140235,
+    "zero_failure_ops_to_show_p_needed": 524,
+    "rates": {
+     "PR2:any": {
+      "S": 0.552931174619311,
+      "S_cp95": [
+       0.22035430234520945,
+       0.8509833256570848
+      ],
+      "S_at_one_sided_upper_p": 0.2585822721738283,
+      "improvement_needed_x": 2.6459999418766875,
+      "improvement_needed_x_cp95": [
+       0.7235605232851633,
+       6.695382371607595
+      ],
+      "p_value_if_S_80pct": 0.06658037164673791,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.00024968650485436713,
+        "cp95_low_p": 0.10444669620004121,
+        "cp95_high_p": 6.363579606814105e-10
+       },
+       "22/21": {
+        "point": 4.098671990285009e-05,
+        "cp95_low_p": 0.1393874819410108,
+        "cp95_high_p": 2.788791420221239e-13
+       },
+       "30/28": {
+        "point": 5.901755998156688e-06,
+        "cp95_low_p": 0.15477947205410625,
+        "cp95_high_p": 1.0918144372274661e-16
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8628598564136787,
+      "S_cp95": [
+       0.44042135397904797,
+       0.996277788494779
+      ],
+      "S_at_one_sided_upper_p": 0.49734476757582224,
+      "improvement_needed_x": 0.6614999854691719,
+      "improvement_needed_x_cp95": [
+       0.016746929609380335,
+       3.65400725639763
+      ],
+      "p_value_if_S_80pct": 0.78042120971014,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.12681297804733602,
+        "cp95_low_p": 0.9491312500362571,
+        "cp95_high_p": 1.0331351750104741e-05
+       },
+       "22/21": {
+        "point": 0.1752148452730442,
+        "cp95_low_p": 0.9969542272693331,
+        "cp95_high_p": 4.234334180471468e-07
+       },
+       "30/28": {
+        "point": 0.2006289422873393,
+        "cp95_low_p": 0.9998058092221794,
+        "cp95_high_p": 1.534857200307015e-08
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.3613925376490702,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.43733051411517443,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       4.526707008843144
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 6.481992567585441e-07
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 7.520549590081757e-09
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 7.75013361795694e-11
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.2795594579421127,
+      "S_cp95": [
+       0.039074787393198494,
+       0.7068779266843702
+      ],
+      "S_at_one_sided_upper_p": 0.054962588784635766,
+      "improvement_needed_x": 5.6547579403009856,
+      "improvement_needed_x_cp95": [
+       1.5527585066825171,
+       14.117490341850337
+      ],
+      "p_value_if_S_80pct": 0.005775616885187684,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.7808964001807836e-08,
+        "cp95_low_p": 0.007777175248729607,
+        "cp95_high_p": 1.9344287211184187e-20
+       },
+       "22/21": {
+        "point": 3.833294577123127e-11,
+        "cp95_low_p": 0.004907684895696249,
+        "cp95_high_p": 5.698274341250195e-29
+       },
+       "30/28": {
+        "point": 7.35493363418287e-14,
+        "cp95_low_p": 0.0026668298547868775,
+        "cp95_high_p": 1.5072724868306996e-37
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.7292530999426974,
+      "S_cp95": [
+       0.1736220153674232,
+       0.9920622148271472
+      ],
+      "S_at_one_sided_upper_p": 0.22491669724007596,
+      "improvement_needed_x": 1.4136894850752464,
+      "improvement_needed_x_cp95": [
+       0.03578786529893687,
+       7.732899128701393
+      ],
+      "p_value_if_S_80pct": 0.5080578974862047,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.012030840657948056,
+        "cp95_low_p": 0.8944266330543751,
+        "cp95_high_p": 2.2618672040207e-11
+       },
+       "22/21": {
+        "point": 0.008822463423682696,
+        "cp95_low_p": 0.9869016110487547,
+        "cp95_high_p": 1.974376203765583e-15
+       },
+       "30/28": {
+        "point": 0.0055497062728015354,
+        "cp95_low_p": 0.9982702816092621,
+        "cp95_high_p": 1.541956078098641e-19
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.35534804807906173,
+      "S_cp95": [
+       0.14995847754230657,
+       0.6087360812155213
+      ],
+      "S_at_one_sided_upper_p": 0.17361827311286285,
+      "improvement_needed_x": 4.6009841509010645,
+      "improvement_needed_x_cp95": [
+       2.2186549491861585,
+       8.368323632886934
+      ],
+      "p_value_if_S_80pct": 8.504437445455704e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 5.118645808152094e-07,
+        "cp95_low_p": 0.0009594152522591785,
+        "cp95_high_p": 2.9079994241579917e-12
+       },
+       "22/21": {
+        "point": 5.323877473349123e-09,
+        "cp95_low_p": 0.00027389111747364085,
+        "cp95_high_p": 9.348090714099257e-17
+       },
+       "30/28": {
+        "point": 4.91978362107908e-11,
+        "cp95_low_p": 6.821558077466707e-05,
+        "cp95_high_p": 2.690548298836403e-21
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.12758035998292339,
+      "S_cp95": [
+       0.01171868236311568,
+       0.4697842403242584
+      ],
+      "S_at_one_sided_upper_p": 0.017638731816312245,
+      "improvement_needed_x": 9.06711186979296,
+      "improvement_needed_x_cp95": [
+       3.3684840291720173,
+       19.13981714338507
+      ],
+      "p_value_if_S_80pct": 5.982514191660293e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.026728911662613e-13,
+        "cp95_low_p": 2.550223303905022e-05,
+        "cp95_high_p": 9.210918913183823e-28
+       },
+       "22/21": {
+        "point": 3.2172563916760343e-18,
+        "cp95_low_p": 1.562752883211862e-06,
+        "cp95_high_p": 6.081234064261014e-40
+       },
+       "30/28": {
+        "point": 3.0638420936105075e-23,
+        "cp95_low_p": 8.453710441771674e-08,
+        "cp95_high_p": 3.607542811054154e-52
+       }
+      }
+     }
+    }
+   },
+   "chosen": {
+    "n_scrambles": 30,
+    "mean_ops": 37.266666666666666,
+    "min_ops": 31,
+    "max_ops": 46,
+    "mean_handoffs": 21.6,
+    "mean_a_to_b": 10.8,
+    "p_needed_for_80pct": 0.005975202558034021,
+    "zero_failure_ops_to_show_p_needed": 500,
+    "rates": {
+     "PR2:any": {
+      "S": 0.5680632776849538,
+      "S_cp95": [
+       0.23621767941576274,
+       0.8572332091465115
+      ],
+      "S_at_one_sided_upper_p": 0.27514410686049773,
+      "improvement_needed_x": 2.526163669940571,
+      "improvement_needed_x_cp95": [
+       0.6907907585325831,
+       6.392151199942799
+      ],
+      "p_value_if_S_80pct": 0.07596875828225369,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.0003643795662247084,
+        "cp95_low_p": 0.11571397726761892,
+        "cp95_high_p": 1.6841221276116433e-09
+       },
+       "22/21": {
+        "point": 7.004698343788804e-05,
+        "cp95_low_p": 0.1573738855112147,
+        "cp95_high_p": 1.1776477415098637e-12
+       },
+       "30/28": {
+        "point": 1.1795688916646962e-05,
+        "cp95_low_p": 0.17771788938082467,
+        "cp95_high_p": 7.352497204795872e-16
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8686498888307219,
+      "S_cp95": [
+       0.45722936496053634,
+       0.9964459654088151
+      ],
+      "S_at_one_sided_upper_p": 0.5134464747642425,
+      "improvement_needed_x": 0.6315409174851427,
+      "improvement_needed_x_cp95": [
+       0.01598846791064677,
+       3.488518739068472
+      ],
+      "p_value_if_S_80pct": 0.7957025503687584,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.13926011764206103,
+        "cp95_low_p": 0.9513767694933034,
+        "cp95_high_p": 1.745330204603475e-05
+       },
+       "22/21": {
+        "point": 0.1953159130108656,
+        "cp95_low_p": 0.9972170254343556,
+        "cp95_high_p": 9.040125529676951e-07
+       },
+       "30/28": {
+        "point": 0.2265624079308302,
+        "cp95_low_p": 0.9998303841717883,
+        "cp95_high_p": 4.1368663340410637e-08
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.3786226616325234,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.45416783689091766,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       4.32169427112475
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.2442064779081637e-06
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.949762680970272e-08
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 2.711550690836845e-10
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.29639002899159134,
+      "S_cp95": [
+       0.04542456545497436,
+       0.7181099232960595
+      ],
+      "S_at_one_sided_upper_p": 0.06287732248217583,
+      "improvement_needed_x": 5.39865623011493,
+      "improvement_needed_x_cp95": [
+       1.4824346991445816,
+       13.478114888780004
+      ],
+      "p_value_if_S_80pct": 0.006777309986614299,
+      "rule_chances": {
+       "14/14": {
+        "point": 4.037292818295682e-08,
+        "cp95_low_p": 0.009697794873446281,
+        "cp95_high_p": 1.5924688272180416e-19
+       },
+       "22/21": {
+        "point": 1.2797555574013751e-10,
+        "cp95_low_p": 0.00660839859704877,
+        "cp95_high_p": 1.3374504820391881e-27
+       },
+       "30/28": {
+        "point": 3.6136227990257043e-13,
+        "cp95_low_p": 0.0038704665735273987,
+        "cp95_high_p": 1.0085021602809032e-35
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.7397884681738083,
+      "S_cp95": [
+       0.18819971926218876,
+       0.9924201522480064
+      ],
+      "S_at_one_sided_upper_p": 0.2408787557456047,
+      "improvement_needed_x": 1.3496640575287324,
+      "improvement_needed_x_cp95": [
+       0.0341670472897971,
+       7.382679240871628
+      ],
+      "p_value_if_S_80pct": 0.5243854698771833,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.014706380606041167,
+        "cp95_low_p": 0.8989551890352852,
+        "cp95_high_p": 6.993033320149317e-11
+       },
+       "22/21": {
+        "point": 0.011528950028336192,
+        "cp95_low_p": 0.9879995504780562,
+        "cp95_high_p": 1.0554138956188419e-14
+       },
+       "30/28": {
+        "point": 0.007737591691183347,
+        "cp95_low_p": 0.9984829765779552,
+        "cp95_high_p": 1.4244931178367795e-18
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.37258026020756996,
+      "S_cp95": [
+       0.1636652163637744,
+       0.6226468533750412
+      ],
+      "S_at_one_sided_upper_p": 0.1881958520592322,
+      "improvement_needed_x": 4.392607431327108,
+      "improvement_needed_x_cp95": [
+       2.118172959895369,
+       7.98932562512099
+      ],
+      "p_value_if_S_80pct": 0.00012354885043253105,
+      "rule_chances": {
+       "14/14": {
+        "point": 9.932939344788956e-07,
+        "cp95_low_p": 0.001316391797387012,
+        "cp95_high_p": 9.894399588115779e-12
+       },
+       "22/21": {
+        "point": 1.4033457956257206e-08,
+        "cp95_low_p": 0.0004262432958094286,
+        "cp95_high_p": 5.777408093000688e-16
+       },
+       "30/28": {
+        "point": 1.760073048533683e-10,
+        "cp95_low_p": 0.0001202249863217871,
+        "cp95_high_p": 3.0191748937640153e-20
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.1402979044469815,
+      "S_cp95": [
+       0.014415691775060625,
+       0.4862663677002652
+      ],
+      "S_at_one_sided_upper_p": 0.021286164859603707,
+      "improvement_needed_x": 8.656466024149802,
+      "improvement_needed_x_cp95": [
+       3.215926743835865,
+       18.272982531750323
+      ],
+      "p_value_if_S_80pct": 7.7028510606314e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.1447656240721837e-12,
+        "cp95_low_p": 4.132751200640616e-05,
+        "cp95_high_p": 1.673774056060663e-26
+       },
+       "22/21": {
+        "point": 2.3337546454605326e-17,
+        "cp95_low_p": 3.131943985556858e-06,
+        "cp95_high_p": 4.698403925313015e-38
+       },
+       "30/28": {
+        "point": 4.260938308678494e-22,
+        "cp95_low_p": 2.0928864675080972e-07,
+        "cp95_high_p": 1.1849732830028852e-49
+       }
+      }
+     }
+    }
+   }
+  },
+  "L10": {
+   "first": {
+    "n_scrambles": 30,
+    "mean_ops": 50.43333333333333,
+    "min_ops": 42,
+    "max_ops": 59,
+    "mean_handoffs": 30.133333333333333,
+    "mean_a_to_b": 15.066666666666666,
+    "p_needed_for_80pct": 0.004418065035395824,
+    "zero_failure_ops_to_show_p_needed": 677,
+    "rates": {
+     "PR2:any": {
+      "S": 0.4652975443782712,
+      "S_cp95": [
+       0.1421339052331225,
+       0.8118386149379143
+      ],
+      "S_at_one_sided_upper_p": 0.17465384253018182,
+      "improvement_needed_x": 3.4165046240178705,
+      "improvement_needed_x_cp95": [
+       0.9342584761386045,
+       8.645051146879853
+      ],
+      "p_value_if_S_80pct": 0.030954617186462086,
+      "rule_chances": {
+       "14/14": {
+        "point": 2.2296189532830448e-05,
+        "cp95_low_p": 0.05402264755876972,
+        "cp95_high_p": 1.3733070281187171e-12
+       },
+       "22/21": {
+        "point": 1.2874432467396204e-06,
+        "cp95_low_p": 0.0621714292893612,
+        "cp95_high_p": 3.060216040948767e-17
+       },
+       "30/28": {
+        "point": 6.564460326311234e-08,
+        "cp95_low_p": 0.06024499319851885,
+        "cp95_high_p": 6.106958085903456e-22
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8265027076062821,
+      "S_cp95": [
+       0.34695270763140873,
+       0.9951933222343552
+      ],
+      "S_at_one_sided_upper_p": 0.4058475122528893,
+      "improvement_needed_x": 0.8541261560044676,
+      "improvement_needed_x_cp95": [
+       0.0216235690496535,
+       4.718039668142649
+      ],
+      "p_value_if_S_80pct": 0.6906806944814485,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.06940966192761672,
+        "cp95_low_p": 0.9347690945383482,
+        "cp95_high_p": 3.6625531455784647e-07
+       },
+       "22/21": {
+        "point": 0.0849121867716656,
+        "cp95_low_p": 0.9949935395025744,
+        "cp95_high_p": 3.2614179123026e-09
+       },
+       "30/28": {
+        "point": 0.08709949036577232,
+        "cp95_low_p": 0.9995908840160661,
+        "cp95_high_p": 2.581345826490064e-11
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.26885746969484015,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.34381561049200876,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       5.844866125098142
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.0311206831343315e-08
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.7123323387868486e-11
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 2.535831724959551e-14
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.19311620411149946,
+      "S_cp95": [
+       0.015393383027786443,
+       0.638877288953878
+      ],
+      "S_at_one_sided_upper_p": 0.023846693141970528,
+      "improvement_needed_x": 7.301401011005932,
+      "improvement_needed_x_cp95": [
+       2.004915621540529,
+       18.22844750262927
+      ],
+      "p_value_if_S_80pct": 0.0023460560081367543,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0033721188891066e-10,
+        "cp95_low_p": 0.0018873145986142655,
+        "cp95_high_p": 4.194469710259673e-26
+       },
+       "22/21": {
+        "point": 1.803540297295424e-14,
+        "cp95_low_p": 0.0007037764865694139,
+        "cp95_high_p": 1.8621280471477004e-37
+       },
+       "30/28": {
+        "point": 2.8986879899466186e-18,
+        "cp95_low_p": 0.00022817087144817011,
+        "cp95_high_p": 7.427405490420488e-49
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.6651067956154856,
+      "S_cp95": [
+       0.1045777156235421,
+       0.9897559186629789
+      ],
+      "S_at_one_sided_upper_p": 0.14593465970690464,
+      "improvement_needed_x": 1.825350252751483,
+      "improvement_needed_x_cp95": [
+       0.04620914964602243,
+       9.98468866614333
+      ],
+      "p_value_if_S_80pct": 0.4225040428653959,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.003314968398281038,
+        "cp95_low_p": 0.8657520024061742,
+        "cp95_high_p": 1.8713202329983102e-14
+       },
+       "22/21": {
+        "point": 0.001533146775624669,
+        "cp95_low_p": 0.9788394543746839,
+        "cp95_high_p": 5.069582468261891e-20
+       },
+       "30/28": {
+        "point": 0.0006144102930547426,
+        "cp95_low_p": 0.996450853633105,
+        "cp95_high_p": 1.2312290093853442e-25
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.26307465770028954,
+      "S_cp95": [
+       0.08660827756761727,
+       0.5267689457828418
+      ],
+      "S_at_one_sided_upper_p": 0.10457481474330015,
+      "improvement_needed_x": 5.9407724761465595,
+      "improvement_needed_x_cp95": [
+       2.8647184654200943,
+       10.805146264197706
+      ],
+      "p_value_if_S_80pct": 1.0138504617396293e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 7.605122184181435e-09,
+        "cp95_low_p": 0.0001266724882849246,
+        "cp95_high_p": 1.33607741403376e-15
+       },
+       "22/21": {
+        "point": 1.0926878391460807e-11,
+        "cp95_low_p": 1.5593927137703143e-05,
+        "cp95_high_p": 9.855870380631634e-22
+       },
+       "30/28": {
+        "point": 1.4003468159693978e-14,
+        "cp95_low_p": 1.68760079999658e-06,
+        "cp95_high_p": 6.520881666231025e-28
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.0703525492786919,
+      "S_cp95": [
+       0.0032926748492718466,
+       0.37707163753727524
+      ],
+      "S_at_one_sided_upper_p": 0.005555992263522467,
+      "improvement_needed_x": 11.70741886247503,
+      "improvement_needed_x_cp95": [
+       4.349373210278353,
+       24.71325593713072
+      ],
+      "p_value_if_S_80pct": 1.4564344608447577e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 7.276419795760643e-17,
+        "cp95_low_p": 1.1747193918920408e-06,
+        "cp95_high_p": 1.7606938577198717e-35
+       },
+       "22/21": {
+        "point": 1.2738225294731902e-23,
+        "cp95_low_p": 1.7928749164192788e-08,
+        "cp95_high_p": 1.6202473284653798e-51
+       },
+       "30/28": {
+        "point": 2.000910784355323e-30,
+        "cp95_low_p": 2.428548149413372e-10,
+        "cp95_high_p": 1.3399580460749614e-67
+       }
+      }
+     }
+    }
+   },
+   "chosen": {
+    "n_scrambles": 30,
+    "mean_ops": 48.53333333333333,
+    "min_ops": 41,
+    "max_ops": 57,
+    "mean_handoffs": 28.533333333333335,
+    "mean_a_to_b": 14.266666666666667,
+    "p_needed_for_80pct": 0.0045904037844744505,
+    "zero_failure_ops_to_show_p_needed": 652,
+    "rates": {
+     "PR2:any": {
+      "S": 0.47880878637949476,
+      "S_cp95": [
+       0.1527578127501659,
+       0.818227704428992
+      ],
+      "S_at_one_sided_upper_p": 0.18631299060980894,
+      "improvement_needed_x": 3.288237883057959,
+      "improvement_needed_x_cp95": [
+       0.8991833619104419,
+       8.320487694441738
+      ],
+      "p_value_if_S_80pct": 0.0348495267646014,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.328660930404792e-05,
+        "cp95_low_p": 0.06028906145286642,
+        "cp95_high_p": 3.767454697142085e-12
+       },
+       "22/21": {
+        "point": 2.2939875417780624e-06,
+        "cp95_low_p": 0.07131060215841477,
+        "cp95_high_p": 1.3741908351499167e-16
+       },
+       "30/28": {
+        "point": 1.3947406683553545e-07,
+        "cp95_low_p": 0.07089380171679922,
+        "cp95_high_p": 4.48744837692663e-21
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8324475402821963,
+      "S_cp95": [
+       0.36092798441411905,
+       0.9953739797262926
+      ],
+      "S_at_one_sided_upper_p": 0.4197549826376443,
+      "improvement_needed_x": 0.8220594707644897,
+      "improvement_needed_x_cp95": [
+       0.020811749650837968,
+       4.540909051167058
+      ],
+      "p_value_if_S_80pct": 0.7045505702033652,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.07673548483688558,
+        "cp95_low_p": 0.9371475412072771,
+        "cp95_high_p": 6.366310071184696e-07
+       },
+       "22/21": {
+        "point": 0.0960502322116093,
+        "cp95_low_p": 0.9953516660256245,
+        "cp95_high_p": 7.325079977366011e-09
+       },
+       "30/28": {
+        "point": 0.10062835634385593,
+        "cp95_low_p": 0.9996339684669898,
+        "cp95_high_p": 7.486266845444422e-11
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.282324126328563,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.35778442754258605,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       5.625430763019907
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 2.043957682485886e-08
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 4.696301558838795e-11
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 9.617575592154554e-14
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.20525653987187245,
+      "S_cp95": [
+       0.01788110440513627,
+       0.649709478614732
+      ],
+      "S_at_one_sided_upper_p": 0.02729165503706093,
+      "improvement_needed_x": 7.027282572664186,
+      "improvement_needed_x_cp95": [
+       1.9296445415991268,
+       17.544092054232
+      ],
+      "p_value_if_S_80pct": 0.0026899123699966054,
+      "rule_chances": {
+       "14/14": {
+        "point": 2.3559064906716274e-10,
+        "cp95_low_p": 0.0023881897954428507,
+        "cp95_high_p": 3.4160226811383853e-25
+       },
+       "22/21": {
+        "point": 6.396691360745483e-14,
+        "cp95_low_p": 0.0009752297370094528,
+        "cp95_high_p": 4.3174481314745604e-36
+       },
+       "30/28": {
+        "point": 1.5523587152713036e-17,
+        "cp95_low_p": 0.0003457758787922321,
+        "cp95_high_p": 4.90234853116163e-47
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.6753670451069806,
+      "S_cp95": [
+       0.1136419631506413,
+       0.9901399065331945
+      ],
+      "S_at_one_sided_upper_p": 0.15669317285187082,
+      "improvement_needed_x": 1.7568206431660465,
+      "improvement_needed_x_cp95": [
+       0.04447430726180408,
+       9.609830846340515
+      ],
+      "p_value_if_S_80pct": 0.43476885947157795,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.0041073159588273,
+        "cp95_low_p": 0.8704661854454826,
+        "cp95_high_p": 5.991591348069032e-14
+       },
+       "22/21": {
+        "point": 0.0020577542453616665,
+        "cp95_low_p": 0.9802964321639549,
+        "cp95_high_p": 2.8765292397174786e-19
+       },
+       "30/28": {
+        "point": 0.0008920316725321251,
+        "cp95_low_p": 0.9968106330922816,
+        "cp95_high_p": 1.2377459655449787e-24
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.27647210292922914,
+      "S_cp95": [
+       0.09475117563313386,
+       0.5395698614057426
+      ],
+      "S_at_one_sided_upper_p": 0.1136389237662453,
+      "improvement_needed_x": 5.717736476445926,
+      "improvement_needed_x_cp95": [
+       2.7571675788373655,
+       10.399485786772706
+      ],
+      "p_value_if_S_80pct": 1.4033760562970343e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.5244683868565077e-08,
+        "cp95_low_p": 0.00017728319413626588,
+        "cp95_high_p": 4.700937758431475e-15
+       },
+       "22/21": {
+        "point": 3.0481341113528846e-11,
+        "cp95_low_p": 2.5184098342783093e-05,
+        "cp95_high_p": 6.449539847714203e-21
+       },
+       "30/28": {
+        "point": 5.433446289709813e-14,
+        "cp95_low_p": 3.141750858112028e-06,
+        "cp95_high_p": 7.934668063150265e-27
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.07753765907705058,
+      "S_cp95": [
+       0.004023037947050838,
+       0.3910557252997757
+      ],
+      "S_at_one_sided_upper_p": 0.006675255496751135,
+      "improvement_needed_x": 11.267884125133953,
+      "improvement_needed_x_cp95": [
+       4.186083536095305,
+       23.785439602482796
+      ],
+      "p_value_if_S_80pct": 1.802953348983838e-05,
+      "rule_chances": {
+       "14/14": {
+        "point": 2.8390797526764466e-16,
+        "cp95_low_p": 1.9558749324738225e-06,
+        "cp95_high_p": 2.9090943485989975e-34
+       },
+       "22/21": {
+        "point": 9.745269548993108e-23,
+        "cp95_low_p": 3.7714428720463534e-08,
+        "cp95_high_p": 1.0873977111970773e-49
+       },
+       "30/28": {
+        "point": 3.000951936019601e-29,
+        "cp95_low_p": 6.449725041270055e-10,
+        "cp95_high_p": 3.6527877485611806e-65
+       }
+      }
+     }
+    }
+   }
+  },
+  "L12": {
+   "first": {
+    "n_scrambles": 30,
+    "mean_ops": 59.0,
+    "min_ops": 48,
+    "max_ops": 67,
+    "mean_handoffs": 35.2,
+    "mean_a_to_b": 17.6,
+    "p_needed_for_80pct": 0.00377728984126785,
+    "zero_failure_ops_to_show_p_needed": 792,
+    "rates": {
+     "PR2:any": {
+      "S": 0.40856056028187104,
+      "S_cp95": [
+       0.10198782322980408,
+       0.783591229067708
+      ],
+      "S_at_one_sided_upper_p": 0.12979945663980738,
+      "improvement_needed_x": 3.996076620261442,
+      "improvement_needed_x_cp95": [
+       1.0927450317301346,
+       10.111587886096258
+      ],
+      "p_value_if_S_80pct": 0.018816329353954497,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.6106896900028423e-06,
+        "cp95_low_p": 0.03290439625442164,
+        "cp95_high_p": 1.3172752003803762e-14
+       },
+       "22/21": {
+        "point": 9.207572573960597e-08,
+        "cp95_low_p": 0.03309404644660845,
+        "cp95_high_p": 3.0023123468067425e-20
+       },
+       "30/28": {
+        "point": 2.0804487885123723e-09,
+        "cp95_low_p": 0.028229808276613675,
+        "cp95_high_p": 6.134905223389679e-26
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8001753371574304,
+      "S_cp95": [
+       0.2898101018768482,
+       0.9943791496750337
+      ],
+      "S_at_one_sided_upper_p": 0.34816949330116526,
+      "improvement_needed_x": 0.9990191550653605,
+      "improvement_needed_x_cp95": [
+       0.025291766947562397,
+       5.518402603289517
+      ],
+      "p_value_if_S_80pct": 0.6331774567745123,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.04411560720129293,
+        "cp95_low_p": 0.9241194927930211,
+        "cp95_high_p": 2.9484194923805542e-08
+       },
+       "22/21": {
+        "point": 0.04814864900803183,
+        "cp95_low_p": 0.9932274315342926,
+        "cp95_high_p": 8.056806493952298e-11
+       },
+       "30/28": {
+        "point": 0.044385958895768206,
+        "cp95_low_p": 0.9993564551704138,
+        "cp95_high_p": 1.9616973224831573e-13
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.2150391460431049,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.2867461729402451,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       6.836382631203664
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 4.521113127245583e-10
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.6807893156005277e-13
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 5.583134926955019e-17
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.14599783686291637,
+      "S_cp95": [
+       0.007559193232071751,
+       0.5920434506803183
+      ],
+      "S_at_one_sided_upper_p": 0.012619151670563659,
+      "improvement_needed_x": 8.540002454590985,
+      "improvement_needed_x_cp95": [
+       2.3450272493449837,
+       21.320700805391002
+      ],
+      "p_value_if_S_80pct": 0.0013319176461702442,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.9991707877355145e-12,
+        "cp95_low_p": 0.0006500550507438234,
+        "cp95_high_p": 1.989098363405006e-30
+       },
+       "22/21": {
+        "point": 5.3520265659796914e-17,
+        "cp95_low_p": 0.00015856413148989605,
+        "cp95_high_p": 6.127199457306781e-44
+       },
+       "30/28": {
+        "point": 1.2829988859580155e-21,
+        "cp95_low_p": 3.3802671641928617e-05,
+        "cp95_high_p": 1.696051884507899e-57
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.6205798891289779,
+      "S_cp95": [
+       0.07121622749886937,
+       0.9880262889032135
+      ],
+      "S_at_one_sided_upper_p": 0.10518694174869786,
+      "improvement_needed_x": 2.135000613647746,
+      "improvement_needed_x_cp95": [
+       0.0540480177443678,
+       11.678480005228895
+      ],
+      "p_value_if_S_80pct": 0.3745418046104224,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.001256515252343802,
+        "cp95_low_p": 0.8448099168421402,
+        "cp95_high_p": 8.631882103431955e-17
+       },
+       "22/21": {
+        "point": 0.0003994281256847576,
+        "cp95_low_p": 0.9717427075345842,
+        "cp95_high_p": 1.6443965988630434e-23
+       },
+       "30/28": {
+        "point": 0.00011063082018033977,
+        "cp95_low_p": 0.9945262784551572,
+        "cp95_high_p": 2.810773548733563e-30
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.20963654499194287,
+      "S_cp95": [
+       0.05711363867827038,
+       0.47240004411681363
+      ],
+      "S_at_one_sided_upper_p": 0.07121391529182475,
+      "improvement_needed_x": 6.948558427619961,
+      "improvement_needed_x_cp95": [
+       3.350686079222645,
+       12.638119106096038
+      ],
+      "p_value_if_S_80pct": 2.6209695429546542e-06,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.166196825254768e-10,
+        "cp95_low_p": 2.756379510888862e-05,
+        "cp95_high_p": 3.9296838850541254e-18
+       },
+       "22/21": {
+        "point": 9.914278373465607e-14,
+        "cp95_low_p": 1.7480789357560927e-06,
+        "cp95_high_p": 1.6203639412487483e-25
+       },
+       "30/28": {
+        "point": 2.774343791356868e-17,
+        "cp95_low_p": 9.784806903470841e-08,
+        "cp95_high_p": 5.9970450852416365e-33
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.044778005303179845,
+      "S_cp95": [
+       0.0012425561619153096,
+       0.31946131645384923
+      ],
+      "S_at_one_sided_upper_p": 0.002292551472527295,
+      "improvement_needed_x": 13.693452211671751,
+      "improvement_needed_x_cp95": [
+       5.08719598276003,
+       28.9055848385671
+      ],
+      "p_value_if_S_80pct": 6.040763728898391e-06,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.3028859720773388e-19,
+        "cp95_low_p": 1.1530705439425808e-07,
+        "cp95_high_p": 2.0913387452062898e-41
+       },
+       "22/21": {
+        "point": 9.904008548962979e-28,
+        "cp95_low_p": 5.987266321259301e-10,
+        "cp95_high_p": 2.1015699210337883e-60
+       },
+       "30/28": {
+        "point": 6.75950127399475e-36,
+        "cp95_low_p": 2.7666663582557806e-12,
+        "cp95_high_p": 1.8979962269775336e-79
+       }
+      }
+     }
+    }
+   },
+   "chosen": {
+    "n_scrambles": 30,
+    "mean_ops": 56.03333333333333,
+    "min_ops": 47,
+    "max_ops": 66,
+    "mean_handoffs": 33.13333333333333,
+    "mean_a_to_b": 16.566666666666666,
+    "p_needed_for_80pct": 0.00397745057149318,
+    "zero_failure_ops_to_show_p_needed": 752,
+    "rates": {
+     "PR2:any": {
+      "S": 0.42752098521818926,
+      "S_cp95": [
+       0.11464902127563083,
+       0.7932801578684416
+      ],
+      "S_at_one_sided_upper_p": 0.14409201365823543,
+      "improvement_needed_x": 3.7949785550634574,
+      "improvement_needed_x_cp95": [
+       1.0377538660148828,
+       9.60273358894309
+      ],
+      "p_value_if_S_80pct": 0.022217541574402477,
+      "rule_chances": {
+       "14/14": {
+        "point": 6.8140312667888376e-06,
+        "cp95_low_p": 0.039081595122376085,
+        "cp95_high_p": 6.779301093763849e-14
+       },
+       "22/21": {
+        "point": 2.3162522388610464e-07,
+        "cp95_low_p": 0.04126582078361886,
+        "cp95_high_p": 3.4583135835913753e-19
+       },
+       "30/28": {
+        "point": 6.9687715010282395e-09,
+        "cp95_low_p": 0.03686736444047619,
+        "cp95_high_p": 1.5811314926720758e-24
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.8092131604923449,
+      "S_cp95": [
+       0.3086401409852532,
+       0.9946610383833667
+      ],
+      "S_at_one_sided_upper_p": 0.3673193736901421,
+      "improvement_needed_x": 0.9487446387658643,
+      "improvement_needed_x_cp95": [
+       0.02401898719834418,
+       5.240695193757305
+      ],
+      "p_value_if_S_80pct": 0.6521994658685639,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.05162750306724888,
+        "cp95_low_p": 0.9277938574307658,
+        "cp95_high_p": 7.117602360114313e-08
+       },
+       "22/21": {
+        "point": 0.058729722937792724,
+        "cp95_low_p": 0.9938668041147579,
+        "cp95_high_p": 2.946808535866772e-10
+       },
+       "30/28": {
+        "point": 0.05629396531502397,
+        "cp95_low_p": 0.9994453559668379,
+        "cp95_high_p": 1.0862438337301106e-12
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.23255609989089118,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.30554388070749156,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       6.492349357888144
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.3532819713844815e-09
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 8.52104560623999e-13
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 4.791058138716876e-16
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.16108685366665737,
+      "S_cp95": [
+       0.00975537100472874,
+       0.6079298011682525
+      ],
+      "S_at_one_sided_upper_p": 0.015843639976228,
+      "improvement_needed_x": 8.110236428159808,
+      "improvement_needed_x_cp95": [
+       2.227016388319758,
+       20.2477604971672
+      ],
+      "p_value_if_S_80pct": 0.0016067151548564418,
+      "rule_chances": {
+       "14/14": {
+        "point": 7.922119441674342e-12,
+        "cp95_low_p": 0.0009417769715210775,
+        "cp95_high_p": 7.069896706510561e-29
+       },
+       "22/21": {
+        "point": 4.1512212906422464e-16,
+        "cp95_low_p": 0.000266862308802465,
+        "cp95_high_p": 1.2956246747240994e-41
+       },
+       "30/28": {
+        "point": 1.9469545907106286e-20,
+        "cp95_low_p": 6.597788804103701e-05,
+        "cp95_high_p": 2.133513753579668e-54
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.635712104001408,
+      "S_cp95": [
+       0.08157557871800235,
+       0.9886249838109796
+      ],
+      "S_at_one_sided_upper_p": 0.11805492117176018,
+      "improvement_needed_x": 2.027559107039952,
+      "improvement_needed_x_cp95": [
+       0.051328111989540806,
+       11.090773623024635
+      ],
+      "p_value_if_S_80pct": 0.3899335092371967,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.0017605433656909446,
+        "cp95_low_p": 0.8520049935039798,
+        "cp95_high_p": 5.778861533701685e-16
+       },
+       "22/21": {
+        "point": 0.0006389818146705488,
+        "cp95_low_p": 0.9742957733385667,
+        "cp95_high_p": 2.818249225171643e-22
+       },
+       "30/28": {
+        "point": 0.000201711850104712,
+        "cp95_low_p": 0.9952501475855658,
+        "cp95_high_p": 1.2328797205325356e-28
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.2270113205322649,
+      "S_cp95": [
+       0.06618425342106297,
+       0.49067605880807025
+      ],
+      "S_at_one_sided_upper_p": 0.08157306906631547,
+      "improvement_needed_x": 6.598880033410867,
+      "improvement_needed_x_cp95": [
+       3.182066567724537,
+       12.002119964565233
+      ],
+      "p_value_if_S_80pct": 4.108069020070104e-06,
+      "rule_chances": {
+       "14/14": {
+        "point": 9.653064542699704e-10,
+        "cp95_low_p": 4.6895174481337965e-05,
+        "cp95_high_p": 3.094321532377427e-17
+       },
+       "22/21": {
+        "point": 5.168359466618967e-13,
+        "cp95_low_p": 3.7559713419594603e-06,
+        "cp95_high_p": 3.547553098943748e-24
+       },
+       "30/28": {
+        "point": 2.471488266675424e-16,
+        "cp95_low_p": 2.65178546630157e-07,
+        "cp95_high_p": 3.6497670394604676e-31
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.0525589776166752,
+      "S_cp95": [
+       0.0017682170537661613,
+       0.33852153461852086
+      ],
+      "S_at_one_sided_upper_p": 0.0031556381418381767,
+      "improvement_needed_x": 13.004344617566588,
+      "improvement_needed_x_cp95": [
+       4.831188561823974,
+       27.450943765125487
+      ],
+      "p_value_if_S_80pct": 8.08127474083431e-06,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.227599552999403e-18,
+        "cp95_low_p": 2.595423388319656e-07,
+        "cp95_high_p": 2.920774632149351e-39
+       },
+       "22/21": {
+        "point": 2.8421937250723354e-26,
+        "cp95_low_p": 1.9689631027269733e-09,
+        "cp95_high_p": 3.466858468583401e-57
+       },
+       "30/28": {
+        "point": 5.907020816695146e-34,
+        "cp95_low_p": 1.3281690372278636e-11,
+        "cp95_high_p": 3.698291963734874e-75
+       }
+      }
+     }
+    }
+   }
+  },
+  "uniform": {
+   "first": {
+    "n_scrambles": 20,
+    "mean_ops": 99.35,
+    "min_ops": 91,
+    "max_ops": 110,
+    "mean_handoffs": 59.5,
+    "mean_a_to_b": 29.75,
+    "p_needed_for_80pct": 0.0022443581315711447,
+    "zero_failure_ops_to_show_p_needed": 1334,
+    "rates": {
+     "PR2:any": {
+      "S": 0.2215217139862154,
+      "S_cp95": [
+       0.02140075731419902,
+       0.6632238297402061
+      ],
+      "S_at_one_sided_upper_p": 0.03212313770320629,
+      "improvement_needed_x": 6.725459457789315,
+      "improvement_needed_x_cp95": [
+       1.839106980916922,
+       17.01796057588223
+      ],
+      "p_value_if_S_80pct": 0.0032034271310193985,
+      "rule_chances": {
+       "14/14": {
+        "point": 6.852171787419638e-10,
+        "cp95_low_p": 0.003185970200068233,
+        "cp95_high_p": 4.226763900497201e-24
+       },
+       "22/21": {
+        "point": 3.1116653138968805e-13,
+        "cp95_low_p": 0.0014516430354929383,
+        "cp95_high_p": 1.8727121576831417e-34
+       },
+       "30/28": {
+        "point": 1.262287701055744e-16,
+        "cp95_low_p": 0.000573269738447619,
+        "cp95_high_p": 7.453666703277448e-45
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.6870301400528123,
+      "S_cp95": [
+       0.12424529181554538,
+       0.9905532659812304
+      ],
+      "S_at_one_sided_upper_p": 0.1692179988668741,
+      "improvement_needed_x": 1.6813648644473287,
+      "improvement_needed_x_cp95": [
+       0.04256643938187503,
+       9.287557899166233
+      ],
+      "p_value_if_S_80pct": 0.448670875865118,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.005219886501467406,
+        "cp95_low_p": 0.8755675940665367,
+        "cp95_high_p": 2.0889072934161786e-13
+       },
+       "22/21": {
+        "point": 0.0028557701354878125,
+        "cp95_low_p": 0.9818148217051332,
+        "cp95_high_p": 1.8512947559206925e-18
+       },
+       "30/28": {
+        "point": 0.0013495793629730132,
+        "cp95_low_p": 0.9971717312558922,
+        "cp95_high_p": 1.470080314617834e-23
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.07517062344315506,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.12204142011363561,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       11.505738901744882
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.8393913101515315e-16
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 5.094447220852963e-23
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.2658870957421538e-29
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.0391593979395781,
+      "S_cp95": [
+       0.0002661871880677056,
+       0.4136912650753531
+      ],
+      "S_at_one_sided_upper_p": 0.0006320793195187379,
+      "improvement_needed_x": 14.372957712211035,
+      "improvement_needed_x_cp95": [
+       3.9467175411288897,
+       35.88307294992052
+      ],
+      "p_value_if_S_80pct": 0.00019204247436521715,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.9939032674162907e-20,
+        "cp95_low_p": 4.3000045442874015e-06,
+        "cp95_high_p": 8.966440663698768e-51
+       },
+       "22/21": {
+        "point": 5.962576282902937e-29,
+        "cp95_low_p": 1.1870320692324844e-07,
+        "cp95_high_p": 1.8674218505648467e-74
+       },
+       "30/28": {
+        "point": 1.6011084124225532e-37,
+        "cp95_low_p": 2.902610068175731e-09,
+        "cp95_high_p": 3.495474605906269e-98
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.44781718289903394,
+      "S_cp95": [
+       0.011686734981249215,
+       0.9799201618176386
+      ],
+      "S_at_one_sided_upper_p": 0.022543566765257313,
+      "improvement_needed_x": 3.5932394280527586,
+      "improvement_needed_x_cp95": [
+       0.09096365927283981,
+       19.655064521418364
+      ],
+      "p_value_if_S_80pct": 0.24316739486293892,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.3043992795860704e-05,
+        "cp95_low_p": 0.7527828336021024,
+        "cp95_high_p": 8.865530737501296e-28
+       },
+       "22/21": {
+        "point": 5.933937008225144e-07,
+        "cp95_low_p": 0.9285501749687719,
+        "cp95_high_p": 5.742589655287183e-40
+       },
+       "30/28": {
+        "point": 2.386343449606878e-08,
+        "cp95_low_p": 0.9780560781013558,
+        "cp95_high_p": 3.3422747908988896e-52
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.07201768094492608,
+      "S_cp95": [
+       0.008057942425112518,
+       0.2828706159971798
+      ],
+      "S_at_one_sided_upper_p": 0.011686095753612265,
+      "improvement_needed_x": 11.694532521746511,
+      "improvement_needed_x_cp95": [
+       5.639257082141882,
+       21.27015213867459
+      ],
+      "p_value_if_S_80pct": 2.4025820444251167e-08,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0095965421556443e-16,
+        "cp95_low_p": 2.1000503477741003e-08,
+        "cp95_high_p": 4.865620580128882e-30
+       },
+       "22/21": {
+        "point": 2.0783250703754708e-23,
+        "cp95_low_p": 4.887451379322038e-11,
+        "cp95_high_p": 2.343023672695799e-43
+       },
+       "30/28": {
+        "point": 3.838738937765841e-30,
+        "cp95_low_p": 1.0137977633369495e-13,
+        "cp95_high_p": 1.0138685457378176e-56
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.0053475928423883596,
+      "S_cp95": [
+       1.2576884715558071e-05,
+       0.1463916563453163
+      ],
+      "S_at_one_sided_upper_p": 3.5456998484318895e-05,
+      "improvement_needed_x": 23.04629426268321,
+      "improvement_needed_x_cp95": [
+       8.561830411961127,
+       48.64855141910511
+      ],
+      "p_value_if_S_80pct": 3.069832992252941e-07,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.5639276808962067e-32,
+        "cp95_low_p": 2.0760057153253563e-12,
+        "cp95_high_p": 2.477553950913307e-69
+       },
+       "22/21": {
+        "point": 4.2808019741600396e-47,
+        "cp95_low_p": 5.661043536269027e-17,
+        "cp95_high_p": 2.7130147042729103e-102
+       },
+       "30/28": {
+        "point": 1.0529949630884252e-61,
+        "cp95_low_p": 1.382289818991276e-21,
+        "cp95_high_p": 2.6700841592559726e-135
+       }
+      }
+     }
+    }
+   },
+   "chosen": {
+    "n_scrambles": 20,
+    "mean_ops": 89.65,
+    "min_ops": 76,
+    "max_ops": 97,
+    "mean_handoffs": 52.0,
+    "mean_a_to_b": 26.0,
+    "p_needed_for_80pct": 0.0024869321517357323,
+    "zero_failure_ops_to_show_p_needed": 1204,
+    "rates": {
+     "PR2:any": {
+      "S": 0.25661565104637907,
+      "S_cp95": [
+       0.03117065998065082,
+       0.6903448913171969
+      ],
+      "S_at_one_sided_upper_p": 0.0449538126595865,
+      "improvement_needed_x": 6.069461771245568,
+      "improvement_needed_x_cp95": [
+       1.6597214783561023,
+       15.358037883977254
+      ],
+      "p_value_if_S_80pct": 0.004595591018658363,
+      "rule_chances": {
+       "14/14": {
+        "point": 5.369872423265092e-09,
+        "cp95_low_p": 0.005583745490302569,
+        "cp95_high_p": 8.174175701536905e-22
+       },
+       "22/21": {
+        "point": 6.5364748568183786e-12,
+        "cp95_low_p": 0.003130468363285199,
+        "cp95_high_p": 4.988506917582004e-31
+       },
+       "30/28": {
+        "point": 7.098690355839349e-15,
+        "cp95_low_p": 0.001515266651211249,
+        "cp95_high_p": 2.73423200846299e-40
+       }
+      }
+     },
+     "PR2:end": {
+      "S": 0.7126681960921073,
+      "S_cp95": [
+       0.15228896595167557,
+       0.9914716407337874
+      ],
+      "S_at_one_sided_upper_p": 0.20124765606400005,
+      "improvement_needed_x": 1.517365442811392,
+      "improvement_needed_x_cp95": [
+       0.03841453185285497,
+       8.381654513125033
+      ],
+      "p_value_if_S_80pct": 0.48307520103672297,
+      "rule_chances": {
+       "14/14": {
+        "point": 0.008718129071471886,
+        "cp95_low_p": 0.8870010849992811,
+        "cp95_high_p": 3.6087610717434815e-12
+       },
+       "22/21": {
+        "point": 0.005725788772277872,
+        "cp95_low_p": 0.9849977193099391,
+        "cp95_high_p": 1.2889606673288015e-16
+       },
+       "30/28": {
+        "point": 0.0032351458217716182,
+        "cp95_low_p": 0.9978801487258862,
+        "cp95_high_p": 4.1217403598943736e-21
+       }
+      }
+     },
+     "PR2_c1:any": {
+      "S": 1.0,
+      "S_cp95": [
+       0.09677835266066559,
+       1.0
+      ],
+      "S_at_one_sided_upper_p": 0.1498494828395827,
+      "improvement_needed_x": 0.0,
+      "improvement_needed_x_cp95": [
+       0.0,
+       10.383475337613309
+      ],
+      "p_value_if_S_80pct": 1.0,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 6.322591967062998e-15
+       },
+       "22/21": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.0038522306008017e-20
+       },
+       "30/28": {
+        "point": 1.0,
+        "cp95_low_p": 1.0,
+        "cp95_high_p": 1.4291474759237422e-26
+       }
+      }
+     },
+     "PR2_straddle:any": {
+      "S": 0.053744212678996484,
+      "S_cp95": [
+       0.0006041967097581334,
+       0.45089909134399264
+      ],
+      "S_at_one_sided_upper_p": 0.001311612129851819,
+      "improvement_needed_x": 12.971027172419964,
+      "improvement_needed_x_cp95": [
+       3.5617568417637937,
+       32.38305737641712
+      ],
+      "p_value_if_S_80pct": 0.00028291079684128473,
+      "rule_chances": {
+       "14/14": {
+        "point": 1.6774279361355641e-18,
+        "cp95_low_p": 1.4358565100906467e-05,
+        "cp95_high_p": 8.639666587960402e-46
+       },
+       "22/21": {
+        "point": 4.534368341664103e-26,
+        "cp95_low_p": 6.817990934433336e-07,
+        "cp95_high_p": 5.583642587332909e-67
+       },
+       "30/28": {
+        "point": 1.100259482325863e-33,
+        "cp95_low_p": 2.8613826465028246e-08,
+        "cp95_high_p": 3.243219728794089e-88
+       }
+      }
+     },
+     "PR2_straddle:end": {
+      "S": 0.4843349659469112,
+      "S_cp95": [
+       0.01807098442034074,
+       0.9818627164917398
+      ],
+      "S_at_one_sided_upper_p": 0.03266720565338361,
+      "improvement_needed_x": 3.242756793104991,
+      "improvement_needed_x_cp95": [
+       0.08209111303015516,
+       17.73792013361222
+      ],
+      "p_value_if_S_80pct": 0.26564571030724027,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.908782715747815e-05,
+        "cp95_low_p": 0.7739461942355387,
+        "cp95_high_p": 3.960457532160485e-25
+       },
+       "22/21": {
+        "point": 2.890740232490797e-06,
+        "cp95_low_p": 0.9402060079110169,
+        "cp95_high_p": 5.388699448572524e-36
+       },
+       "30/28": {
+        "point": 1.8853503887111848e-07,
+        "cp95_low_p": 0.9831879100964238,
+        "cp95_high_p": 6.587056137281596e-47
+       }
+      }
+     },
+     "pooled:any": {
+      "S": 0.09310884287960393,
+      "S_cp95": [
+       0.012928383710977643,
+       0.31995964056855364
+      ],
+      "S_at_one_sided_upper_p": 0.01807009395441711,
+      "improvement_needed_x": 10.55385412979052,
+      "improvement_needed_x_cp95": [
+       5.089206989218343,
+       19.195472976161206
+      ],
+      "p_value_if_S_80pct": 6.180716149994936e-08,
+      "rule_chances": {
+       "14/14": {
+        "point": 3.680213483454946e-15,
+        "cp95_low_p": 1.1785087285248685e-07,
+        "cp95_high_p": 3.644343182656091e-27
+       },
+       "22/21": {
+        "point": 4.475168465801257e-21,
+        "cp95_low_p": 6.182251207910725e-10,
+        "cp95_high_p": 4.780339329686833e-39
+       },
+       "30/28": {
+        "point": 4.880005135376391e-27,
+        "cp95_low_p": 2.8860681677208e-12,
+        "cp95_high_p": 5.634007320312267e-51
+       }
+      }
+     },
+     "D10:any": {
+      "S": 0.008937754380306062,
+      "S_cp95": [
+       3.968127788066166e-05,
+       0.1765817474475176
+      ],
+      "S_at_one_sided_upper_p": 9.978855111510117e-05,
+      "improvement_needed_x": 20.798371155776838,
+      "improvement_needed_x_cp95": [
+       7.726714093428955,
+       43.903397963800884
+      ],
+      "p_value_if_S_80pct": 5.554427914278293e-07,
+      "rule_chances": {
+       "14/14": {
+        "point": 2.075858841439231e-29,
+        "cp95_low_p": 2.8657700776659282e-11,
+        "cp95_high_p": 2.39993286934724e-62
+       },
+       "22/21": {
+        "point": 2.0629957435362375e-42,
+        "cp95_low_p": 2.8061964020143184e-15,
+        "cp95_high_p": 8.179087819185406e-92
+       },
+       "30/28": {
+        "point": 1.8422852137731683e-55,
+        "cp95_low_p": 2.4582960715344466e-19,
+        "cp95_high_p": 2.5052678536849887e-121
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "futility_generic": {
+  "PR2:any": {
+   "S_stage_S": 0.46958398827053055,
+   "S_stage_R": 0.22388857218626557,
+   "stage_S": {
+    "3": {
+     "expected_passes": 1.4087519648115916,
+     "P_at_least_one": 0.8507721516690219
+    },
+    "10": {
+     "expected_passes": 4.695839882705306,
+     "P_at_least_one": 0.9982373493035347
+    },
+    "20": {
+     "expected_passes": 9.391679765410611,
+     "P_at_least_one": 0.9999968930625223
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 6.716657165587967,
+     "P_at_least_one": 0.9995014343573627
+    }
+   }
+  },
+  "PR2:end": {
+   "S_stage_S": 0.8286959774865459,
+   "S_stage_R": 0.6893382997050423,
+   "stage_S": {
+    "3": {
+     "expected_passes": 2.486087932459638,
+     "P_at_least_one": 0.9949730717885212
+    },
+    "10": {
+     "expected_passes": 8.286959774865458,
+     "P_at_least_one": 0.9999999782391623
+    },
+    "20": {
+     "expected_passes": 16.573919549730917,
+     "P_at_least_one": 0.9999999999999996
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 20.68014899115127,
+     "P_at_least_one": 0.9999999999999994
+    }
+   }
+  },
+  "PR2_c1:any": {
+   "S_stage_S": 1.0,
+   "S_stage_R": 1.0,
+   "stage_S": {
+    "3": {
+     "expected_passes": 3.0,
+     "P_at_least_one": 1.0
+    },
+    "10": {
+     "expected_passes": 10.0,
+     "P_at_least_one": 1.0
+    },
+    "20": {
+     "expected_passes": 20.0,
+     "P_at_least_one": 1.0
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 30.0,
+     "P_at_least_one": 1.0
+    }
+   }
+  },
+  "PR2_straddle:any": {
+   "S_stage_S": 0.19599733940605732,
+   "S_stage_R": 0.03969545562272833,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.5879920182181719,
+     "P_at_least_one": 0.48027637643144394
+    },
+    "10": {
+     "expected_passes": 1.9599733940605732,
+     "P_at_least_one": 0.8871309527437709
+    },
+    "20": {
+     "expected_passes": 3.9199467881211465,
+     "P_at_least_one": 0.9872605781714711
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 1.19086366868185,
+     "P_at_least_one": 0.7033328076790596
+    }
+   }
+  },
+  "PR2_straddle:end": {
+   "S_stage_S": 0.6686922440350948,
+   "S_stage_R": 0.4507846775353955,
+   "stage_S": {
+    "3": {
+     "expected_passes": 2.006076732105284,
+     "P_at_least_one": 0.9636340607663005
+    },
+    "10": {
+     "expected_passes": 6.686922440350948,
+     "P_at_least_one": 0.9999840663222698
+    },
+    "20": {
+     "expected_passes": 13.373844880701895,
+     "P_at_least_one": 0.9999999997461179
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 13.523540326061864,
+     "P_at_least_one": 0.999999984430332
+    }
+   }
+  },
+  "pooled:any": {
+   "S_stage_S": 0.2666318443470933,
+   "S_stage_R": 0.07300878140160194,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.7998955330412799,
+     "P_at_least_one": 0.605573446952969
+    },
+    "10": {
+     "expected_passes": 2.6663184434709333,
+     "P_at_least_one": 0.954999174480387
+    },
+    "20": {
+     "expected_passes": 5.3326368869418665,
+     "P_at_least_one": 0.9979749257025533
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 2.1902634420480585,
+     "P_at_least_one": 0.8971347697398009
+    }
+   }
+  },
+  "D10:any": {
+   "S_stage_S": 0.07139279549898575,
+   "S_stage_R": 0.005374945680932364,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.21417838649695725,
+     "P_at_least_one": 0.1992514769198208
+    },
+    "10": {
+     "expected_passes": 0.7139279549898575,
+     "P_at_least_one": 0.5232173010827889
+    },
+    "20": {
+     "expected_passes": 1.427855909979715,
+     "P_at_least_one": 0.77267825801322
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 0.16124837042797094,
+     "P_at_least_one": 0.14928940119417466
+    }
+   }
+  }
+ },
+ "brief_crosscheck": {
+  "ours": {
+   "all": [
+    4,
+    265
+   ],
+   "all_end": [
+    1,
+    265
+   ],
+   "c1": [
+    0,
+    141
+   ],
+   "c1_end": [
+    0,
+    141
+   ],
+   "straddle": [
+    4,
+    124
+   ],
+   "straddle_end": [
+    1,
+    124
+   ],
+   "t0": [
+    0,
+    10
+   ],
+   "a_to_b": [
+    1,
+    75
+   ],
+   "b_to_a": [
+    0,
+    74
+   ],
+   "carry": [
+    0,
+    50
+   ],
+   "turn": [
+    3,
+    56
+   ],
+   "tours_passed": 7
+  },
+  "brief_1_1a": {
+   "all": [
+    4,
+    265
+   ],
+   "all_end": [
+    1,
+    265
+   ],
+   "c1": [
+    0,
+    141
+   ],
+   "c1_end": [
+    0,
+    141
+   ],
+   "straddle": [
+    4,
+    124
+   ],
+   "straddle_end": [
+    1,
+    124
+   ],
+   "a_to_b": [
+    1,
+    75
+   ],
+   "b_to_a": [
+    0,
+    74
+   ],
+   "turn": [
+    3,
+    56
+   ],
+   "carry": [
+    0,
+    50
+   ],
+   "t0": [
+    0,
+    10
+   ],
+   "tours_passed": 7
+  },
+  "agree": true
+ },
+ "d36_crosscheck": {
+  "report_pass_by_tid": {
+   "s28151": false,
+   "s28152": true,
+   "s28153": false,
+   "s28154": true,
+   "s28155": true,
+   "s28156": true,
+   "s28157": false,
+   "s28158": true,
+   "s28159": true,
+   "s28160": true
+  },
+  "ours_pass_by_tid": {
+   "s28151": false,
+   "s28152": true,
+   "s28153": false,
+   "s28154": true,
+   "s28155": true,
+   "s28156": true,
+   "s28157": false,
+   "s28158": true,
+   "s28159": true,
+   "s28160": true
+  },
+  "tour_results_agree": true,
+  "tour_ending_excl_t0_ours": [
+   1,
+   255
+  ],
+  "tour_ending_excl_t0_report": [
+   1,
+   255
+  ],
+  "tour_ending_agrees": true,
+  "report_sha256": "25fffdc672720ca333486d65d8f896f2de2965bb5c2e5a8e640d59985f59f686"
+ }
+}

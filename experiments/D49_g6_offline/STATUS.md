@@ -1,14 +1,24 @@
-# D49 G6 offline tooling — STATUS (2026-12-20, eighteenth session, part 3; UNSCORED; DRAFT)
+# D49 G6 offline tooling — STATUS (2026-12-20, nineteenth session; UNSCORED; DRAFT)
 
 Branch `g6-offline-tools`, worktree `C:\dev\Rubiknetic_wt_g6_offline_tools`. G6 gate: **NOT STARTED** (DECISION_LOG
 line 292 on this branch, 293 on `main`); G4 authorised for design and unscored pilots, **not signed off** (line 290;
-`main` 291); PR2 running; its six finished interim records (seen early, P-203) are used only in
-`RELIABILITY_UPDATE_PR2_INTERIM.md`, nowhere in the tooling or tests. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
+`main` 291); PR2 ended 2026-12-20 (run state COMPLETE, 7 of 10 tours passed: FAIL under its 10/10 rule, confirmed
+by the user); its records are used only in `RELIABILITY_UPDATE_PR2_INTERIM.md` (six tours, seen early, P-203) and
+`RELIABILITY_UPDATE_PR2_FINAL.md` (all ten), nowhere in the tooling or tests. **No MuJoCo simulation, compile or rendering has ever run through any file here.** Details: `README.md` (§ in
 brackets below).
 
 **G6 gate statement (decision G-31, P-202):** this design (recoloured start, simulator-truth input) does **NOT** meet
 the VALIDATION_PLAN G6 gate as written; G6 cannot be signed off on it alone; the gate text is amended only if the user
 later asks.
+
+**Nineteenth session, 2026-12-20 (`INFERENCE`; PR2 final, offline arithmetic, no simulation):**
+`RELIABILITY_UPDATE_PR2_FINAL.md` (script `reliability_update_final.py`, output
+`results/reliability_update_pr2_final_2026-12-20.json`, 7 tests in `test_d49_reliability_update_final.py`) replaces the
+interim numbers (the interim note is kept). Per-op failures, all ten PR2 tours: any failure 4/265 = 1.51 % (CP 95 %
+0.41-3.82 %), tour-ending 1/265 (the D36 report's 1/255 leaves out the 10 t0 ops); c1 tours 0/141, straddle 4/124
+(post hoc). Counts agree with the filled G4 scope brief §1.1a and the D36 report. Projected solve success at PR2 rate,
+first / cost-chosen solution: L_s = 10 46.5 / 47.9 %, uniform 22.2 / 25.7 %; 80 % needs a rate of 0.46 % (L_s = 10)
+or 0.25 % (uniform), 3.3-6.1× below PR2. Evidence plans under G4 options A, B, E, D in its §5 (no recommendation).
 
 **Eighteenth session, 2026-12-20 (`FACT`; DEVELOPMENT, not in force):** P-205 (3) robot-cost-aware solution choice prototyped offline (`src/rubiknetic/g6/candidates.py`, `cost_choice.py`, 11 tests in `test_d49_cost_choice.py`, `COST_AWARE_SOLVE_STUDY.md`): among the first solution, further `solve_many` solutions (<= first + 2 moves) and commuting-order variants, all verified in both cube models, the one with the fewest planned ops (planner-only, not compiled). Study on D49 development draws (110 scrambles): mean ops 99.4 -> 89.7 for uniform states, 2-3 fewer for L_s = 8-12; implied solve success (1 - p)^ops at p = 2.0 % 13.5 % -> 16.4 % (uniform). Not used by the runner or verdict; not in `CODE_FILES`. README §29.
 
@@ -87,7 +97,7 @@ cubie / facelet path disagreement keeps the run INVALID (code unchanged, marked 
 | Docs-code consistency (twelfth session) | `test_d49_docs_consistency.py` | 13 tests in `test_d49_docs_consistency.py`: every `file:line` citation in draft v1, the brief, the one-pager, STATUS, README, `REAL_EXECUTOR_INTEGRATION.md` (and the decision sheet / S1 plan) registered with a token that must stand on the cited line; quoted `NAME = value` against the code; backticked `module.attr` and file names; one G-id list; per-file and suite test counts (whole-directory runs); pinned-file count; dry-verdict field count; two self-tests (README §24) |
 
 **Tests:** `PYTHONPATH=<worktree>/src OMP_NUM_THREADS=1 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p
-no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **495 passed, 4 skipped, 0 xfailed** on 2026-12-20, eighteenth session part 3 (the skips: the opt-in slow test and 3 tests that read pilot_r2 files, skipped unless `RUBIKNETIC_READ_PILOT_R2=1`: 1 in `test_d49_seed_audit.py`, 2 in `test_d49_compile.py`; 498 passed, 1 skipped after part 2: P-205 (3) cost-aware choice: 11 tests in `test_d49_cost_choice.py`; D53 findings: 9 tests in `test_d49_d53_findings.py`) (489 after part 1; 478 in the seventeenth session: fixes for the independent review `REVIEW_P202_P204_INDEPENDENT.md`: its 7 strict-xfail probes F1-F5 now pass as ordinary tests, with 10 more, 17 tests in `probes/test_review_p202_p204_probes.py`) (445 + 7 xfailed in the sixteenth; 431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
+no:cacheprovider -o addopts="" experiments/D49_g6_offline` → **502 passed, 4 skipped, 0 xfailed** on 2026-12-20, nineteenth session (the skips: the opt-in slow test and 3 tests that read pilot_r2 files, skipped unless `RUBIKNETIC_READ_PILOT_R2=1`: 1 in `test_d49_seed_audit.py`, 2 in `test_d49_compile.py`; PR2 final reliability: 7 tests in `test_d49_reliability_update_final.py`; 495 passed, 4 skipped after the eighteenth session part 3; 498 passed, 1 skipped after part 2: P-205 (3) cost-aware choice: 11 tests in `test_d49_cost_choice.py`; D53 findings: 9 tests in `test_d49_d53_findings.py`) (489 after part 1; 478 in the seventeenth session: fixes for the independent review `REVIEW_P202_P204_INDEPENDENT.md`: its 7 strict-xfail probes F1-F5 now pass as ordinary tests, with 10 more, 17 tests in `probes/test_review_p202_p204_probes.py`) (445 + 7 xfailed in the sixteenth; 431 in the fifteenth; 424 in the fourteenth; 395 in the thirteenth; 369 + 1 xfailed in the twelfth; 356 in the eleventh; 349 after IR-11; 337 + 2 xfailed in the tenth, 312 + 6 xfailed in the ninth, 287 in the eighth, 234 at `8584df4`; review probe IR-4 now passes as an ordinary test under G-28 c (P-202); IR-11 fixed (README §23.1); the skip is the opt-in slow
 test, `RUBIKNETIC_SLOW=1`), about 3-4 min in WSL.
 
 ## Untested against real simulation (needs MuJoCo; nothing here has run it)
