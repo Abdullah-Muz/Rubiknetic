@@ -171,6 +171,12 @@ $P -B experiments/D51_pr2_rca/check_predictions_t5_t7.py --dir experiments/D51_p
 
 Output: `experiments/D51_pr2_rca_t10/results/predictions_T5_T7.json`.
 
+Revision 1 of the checker (2026-12-20, before tours 7-10 were opened; no rule or threshold changed) implements the
+readings of `PRESTATED_READINGS.md` (review `REVIEW_T5T7_FILLER.md`): new turns in `turns.csv` without a
+`turn_pose.csv` row are listed (`unscored_new_turns`) and T7 is then reported "on scorable turns"; T5c is marked
+"reading-dependent" if a side with n ≥ 5 falls on the other side of 0.3; `--new` refuses s28151-s28156; a non-finite
+value gives UNDECIDABLE; the output carries the checker's `checker_sha256`, which `fill_brief.py` copies into the brief.
+
 ## Step 4b. Fill the scope brief mechanically (A; no MuJoCo; seconds)
 
 Added 2026-12-20 so that the scope decision can follow the pilot within minutes, before the replays. `FACT`

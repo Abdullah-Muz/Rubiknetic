@@ -7,7 +7,8 @@ Inputs (all read only):
   REPORT                     the D36 report JSON for PR2 (report.py on g4-pr2-report, AFTER_PILOT_FAIL_PATH step 1)
   --predictions              check_predictions.py output (predictions_T1_T4.json, step 4)
   --predictions-t5t7         check_predictions_t5_t7.py output (predictions_T5_T7.json, step 4)
-  --tables-dir               the t10 offline tables (default: the predictions' tables_dir); used for the S6 tail
+  --tables-dir               the t10 offline tables (default: the predictions' tables_dir; if given, it must be that
+                             folder, review L6); used for the S6 tail
                              sketch of option_numbers.py (turns.csv, handoff_decisions.csv)
   --replay-dir               optional: folder with <tag>/d51_checks.json (analyse_replay.py, step 7); without it the
                              four replay rows are filled as "not run when this brief was filled"
@@ -30,7 +31,9 @@ Refuses (exit 2, nothing written): report run state not COMPLETE; report seeds (
 tour seeds) not exactly 28151-28160; pilot label not PR2; a section error in a, b, g or h; a smoke verdict, D8 gate or
 kill-and-resume state outside the P-200 (1) rule (the user decides those); a mechanical P-200 (1) reading of PASS (this
 is the FAIL-path brief); prediction files whose new trials are not s28157-s28160 or that lack an outcome; the two
-prediction files naming different table folders; a draft slot not found exactly once (the draft changed); any
+prediction files naming different table folders; a T5-T7 file without checker_sha256 or new_trials_with_rows
+(review L3/L4; the brief states the checker's hash, the new tours with no scorable turn and any unscored new turn);
+--tables-dir not the predictions' folder (L6); a draft slot not found exactly once (the draft changed); any
 `⟦FILL` left after filling; an output that exists, equals the draft, or lies under pilot_r2/; any input under pilot_r2/.
 
 Definitions (INFERENCE; as the G6 reliability note, RELIABILITY_UPDATE_PR2_INTERIM.md on g6-offline-tools):
@@ -39,7 +42,8 @@ Definitions (INFERENCE; as the G6 reliability note, RELIABILITY_UPDATE_PR2_INTER
   k_end = tour-ending failures (the op a SAFE_STOP ended the tour at; report per_op "failed");
   k_any = k_end + turns with a §5.2 failure that are not the stopped op (report section g criteria_5.2_failures) +
     handoff retries (§5.3 retries naming a handoff other than the stopped one). Any other criteria failure id that this
-    tool cannot attribute to an operation is listed, and k_any is then marked as a lower bound;
+    tool cannot attribute to an operation is listed, and k_any is then marked as a lower bound; so is a SAFE_STOP that
+    the report counts in no per-operation failure (review L2);
   solve projections S = (1 - p)^n, n = 49.7 ops (10-move scramble) and 98.4 ops (full solve), G6 note §4;
   tour ops m = mean planned ops per tour + 1 (t0), from the report's tours.
 
@@ -75,7 +79,7 @@ INTERIM = {"s28151": False, "s28152": True, "s28153": False, "s28154": True, "s2
 T14, T57 = ("T1", "T2", "T3", "T4"), ("T5a", "T5b", "T5c", "T6", "T7")
 OUTCOMES = {"HELD", "FALSIFIED", "UNDECIDABLE", "NOT_TESTED"}
 REPLAYS = ("Q1", "Q1c", "Q2", "Q2c")
-T5T7_CODE = "check_predictions_t5_t7.py, commit 99e5617 (2026-12-20T02:17Z, before PILOT_DONE)"
+T5T7_CHECKER = HERE / "check_predictions_t5_t7.py"     # L4: its SHA-256 is read from the T5-T7 output, not hard-coded
 OPS_10_MOVE, OPS_FULL, TARGET = 49.7, 98.4, 0.80          # G6 note §4 (4.87 ops per move + 1)
 OP_KINDS = ("b_receive", "a_receive", "turn", "carry")
 KIND_NAME = {"b_receive": "A→B handoff (B receives)", "a_receive": "B→A handoff (A receives)", "turn": "turn",
@@ -227,6 +231,37 @@ def check_predictions(p: dict, keys, what: str) -> None:
             raise Refused(f"{what}: {k} has no valid outcome ({o!r})")
 
 
+def check_t5t7_extra(p: dict) -> None:
+    """L3/L4: the T5-T7 output must name the tours that gave scorable rows and carry its checker's SHA-256."""
+    if not isinstance(p.get("new_trials_with_rows"), list):
+        raise Refused("predictions T5-T7: no new_trials_with_rows list (output of an older checker?)")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(p.get("checker_sha256") or "")):
+        raise Refused("predictions T5-T7: no checker_sha256 (output of an older checker? re-run the current one)")
+
+
+def t5t7_note(p57: dict) -> str:
+    """The §1.2 note on how T5-T7 were scored (L4 checker hash; L3 tours without scorable turns; M2 unscored turns)."""
+    sha = p57["checker_sha256"]
+    try:
+        same = "same as" if sha256(T5T7_CHECKER) == sha else "**DIFFERENT from**"
+    except OSError:
+        same = "not compared with"
+    s = (f"T5-T7 were scored by `check_predictions_t5_t7.py` (sha256 `{sha[:16]}`, from the T5-T7 output; {same} the "
+         f"file in this worktree at fill time), with the README §7 rules, the X1-X3 definitions and the readings of "
+         f"`PRESTATED_READINGS.md` (T5c: one correlation over the +y and -y half turns, per-side values shown).")
+    nt = list(p57.get("new_trials") or [])
+    withr = set(p57.get("new_trials_with_rows") or [])
+    missing = [t for t in nt if t not in withr]
+    s += (f" New tours with no scorable turn: **{', '.join(missing)}** (not represented in T5-T7)." if missing else
+          f" Every new tour contributed scorable turns ({p57.get('n_new_turns')} in all).")
+    un = p57.get("unscored_new_turns") or []
+    if un:
+        s += (f" **{len(un)} new turn(s) without a `turn_pose.csv` row were not scored** (T7 is reported on scorable "
+              f"turns): " + "; ".join(f"{u.get('trial')} {u.get('tag')} core {f3(u.get('core_rot_deg'))}°"
+                                      for u in un[:8]) + ".")
+    return s
+
+
 # ---------------------------------------------------------------------------------------------- per tour
 def turn_failures(g_row: dict) -> list[dict]:
     out = []
@@ -286,6 +321,9 @@ def tour_rows(r: dict) -> list[dict]:
         pk = t.get("per_op_kind") or {}
         attempted = sum((pk.get(k) or {}).get("attempted", 0) for k in OP_KINDS)
         k_end = sum((pk.get(k) or {}).get("failed", 0) for k in OP_KINDS)
+        if stop and k_end == 0:          # L2: a SAFE_STOP counted in no per-op failure: listed, so "any" is a bound
+            other.append(f"SAFE_STOP \"{stop.get('reason')}\" (op {stop_op}, handoff {stop.get('k')}) not attributed "
+                         f"to an executed operation: counted in no per-operation failure")
         events = [(x["op"], f"turn {x['tag']} ({x['commanded']}, op {x['op']}): "
                             + "; ".join(short_fail(f, x["tag"]) for f in x["failures"][:3])) for x in tf]
         if stop:
@@ -432,7 +470,8 @@ def pred_text(k: str, v: dict) -> str:
                          for t in v["turns"][:6]))
     else:
         s = ""
-    return f"**{o}**" + (f": {s}" if s else "") + why
+    note = f" ({v['outcome_note']})" if v.get("outcome_note") else ""   # T5c reading-dependent (R3); T7 scope (R16)
+    return f"**{o}**" + (f": {s}" if s else "") + why + note
 
 
 def replay_text(tag: str, d: dict | None) -> str:
@@ -663,9 +702,7 @@ def fill(draft: str, r: dict, p14: dict, p57: dict, replays: dict, S6: dict, pro
     for k in T57:
         t = sub_line(t, f"| {k} |", pred_text(k, p57[k]), f"§1.2 {k}", log)
     t = sub_once(t, "\nDisclosure to add after `PILOT_DONE`",
-                 f"\nT5-T7 were scored by {T5T7_CODE}, with the README §7 rules and the X1-X3 definitions (T5c: one "
-                 f"correlation over the +y and -y half turns, per-side values shown).\n\nDisclosure to add after "
-                 f"`PILOT_DONE`", "§1.2 T5-T7 code note", log)
+                 f"\n{t5t7_note(p57)}\n\nDisclosure to add after `PILOT_DONE`", "§1.2 T5-T7 code note", log)
     for k in REPLAYS:
         rt = replay_text(k, replays.get(k))
         t = sub_line(t, f"| {k} |", rt if replays.get(k) is not None else f"{rt} ({when})", f"§1.3 {k}", log)
@@ -703,9 +740,13 @@ def main(argv=None) -> int:
         p57 = load_json(a.predictions_t5t7, "predictions T5-T7")
         check_predictions(p14, T14, "predictions T1-T4")
         check_predictions(p57, T57, "predictions T5-T7")
+        check_t5t7_extra(p57)
         if Path(str(p14.get("tables_dir"))).resolve() != Path(str(p57.get("tables_dir"))).resolve():
             raise Refused(f"the prediction files name different table folders: {p14.get('tables_dir')!r} vs "
                           f"{p57.get('tables_dir')!r}")
+        if a.tables_dir is not None and a.tables_dir.resolve() != Path(str(p14.get("tables_dir"))).resolve():
+            raise Refused(f"--tables-dir {a.tables_dir} is not the predictions' table folder "
+                          f"{p14.get('tables_dir')!r} (L6)")
         tables = a.tables_dir or Path(str(p14.get("tables_dir")))
         if under_pilot_r2(tables):
             raise Refused(f"tables dir {tables} is under pilot_r2/")

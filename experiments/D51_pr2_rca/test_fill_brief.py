@@ -28,6 +28,7 @@ _spec.loader.exec_module(F)
 DRAFT = HERE.parents[1] / "docs" / "G4_SCOPE_DECISION_BRIEF_DRAFT.md"
 SEEDS = list(range(28151, 28161))
 NOW = "2026-12-20T09:30:00Z"
+CHECKER_SHA = hashlib.sha256((HERE / "check_predictions_t5_t7.py").read_bytes()).hexdigest()
 
 
 # ------------------------------------------------------------------------------------------ independent arithmetic
@@ -164,7 +165,8 @@ def predictions(d: Path, tdir: str) -> tuple[Path, Path]:
            "T3": {"outcome": "HELD", "corr_z0_dz": -0.45, "corr_y0_dy_plus_x": -0.7, "n_all": 22, "n_plus_x": 6},
            "T4": {"outcome": "HELD", "new_failures": [{"trial": "s28157", "tag": "t6", "core_rot_deg": 1.2,
                                                          "drift_deg": 1.05, "offset_along_axis_deg": 1.31}]}}
-    p57 = {"label": "synthetic", "tables_dir": tdir, "new_trials": new,
+    p57 = {"label": "synthetic", "tables_dir": tdir, "new_trials": new, "new_trials_with_rows": new, "n_new_turns": 22,
+           "checker_sha256": CHECKER_SHA, "unscored_new_turns": [],
            "T5a": {"outcome": "HELD", "mean_y_half_deg": 1.2, "mean_quarter_deg": 0.5, "diff_deg": 0.7, "n_y_half": 5,
                    "n_quarter": 6},
            "T5b": {"outcome": "UNDECIDABLE", "n_plus_x_prime": 2, "why": "fewer than 4 new +x prime turns"},
@@ -233,7 +235,9 @@ def test_complete_report_fills_every_placeholder(env, capsys):
     assert "s28157 t6: core 1.200°, drift 1.050°, offset along axis 1.310°" in text
     assert "**UNDECIDABLE** (fewer than 4 new +x prime turns)" in text
     assert "**NOT_TESTED** (no new turn with core rotation > 1.5 deg)" in text
-    assert "check_predictions_t5_t7.py, commit 99e5617" in text
+    assert f"T5-T7 were scored by `check_predictions_t5_t7.py` (sha256 `{CHECKER_SHA[:16]}`, from the T5-T7 output; " \
+           f"same as the file in this worktree" in text                     # L4: read from the output, not hard-coded
+    assert "Every new tour contributed scorable turns (22 in all)." in text
     # replays not given
     assert text.count(f"not run when this brief was filled ({NOW})") == 4
     # the per-tour table in §1.1a has all 10 tours
@@ -412,3 +416,38 @@ def test_replay_dir(env):
 def test_missing_t10_tables_refused(env, capsys):
     (env["t10"] / "tables" / "handoff_decisions.csv").unlink()
     assert run(env) == 2 and "missing" in capsys.readouterr().err
+
+
+def test_t5t7_file_without_checker_hash_or_rows_refused(env, capsys):
+    d = json.loads(env["p57"].read_text())
+    for key in ("checker_sha256", "new_trials_with_rows"):
+        bad = copy.deepcopy(d)
+        del bad[key]
+        env["p57"].write_text(json.dumps(bad))
+        assert run(env) == 2 and key in capsys.readouterr().err and not env["out"].exists()
+    d["checker_sha256"] = "0" * 64                                          # another checker version: stated, not hidden
+    env["p57"].write_text(json.dumps(d))
+    assert run(env) == 0
+    assert "(sha256 `0000000000000000`, from the T5-T7 output; **DIFFERENT from** the file" in \
+        env["out"].read_text(encoding="utf-8")
+
+
+def test_tables_dir_must_be_the_predictions_folder(env, capsys):
+    other = env["tmp"] / "other_t10"
+    tables(other)
+    assert run(env, "--tables-dir", str(other)) == 2 and "L6" in capsys.readouterr().err
+    assert run(env, "--tables-dir", str(env["t10"])) == 0
+
+
+def test_outcome_notes_and_unscored_turns_shown(env):
+    d = json.loads(env["p57"].read_text())
+    d["T5c"]["reading_dependent"] = True
+    d["T5c"]["outcome_note"] = "T5c reading-dependent: per-side value of +y (n >= 5) lies on the other side of 0.3"
+    d["T7"]["outcome_note"] = "NOT_TESTED on scorable turns; 1 unscored new turn(s) (no turn_pose.csv row), 1 of them"
+    d["unscored_new_turns"] = [{"trial": "s28159", "tag": "t9", "core_rot_deg": 2.6}]
+    env["p57"].write_text(json.dumps(d))
+    assert run(env) == 0
+    text = env["out"].read_text(encoding="utf-8")
+    assert "(T5c reading-dependent: per-side value of +y" in text and "(NOT_TESTED on scorable turns; 1 unscored" in text
+    assert "**1 new turn(s) without a `turn_pose.csv` row were not scored** (T7 is reported on scorable turns): " \
+           "s28159 t9 core 2.600°." in text

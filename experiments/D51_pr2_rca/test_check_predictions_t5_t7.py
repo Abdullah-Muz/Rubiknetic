@@ -138,3 +138,74 @@ def test_refusals(tmp_path):
     assert run(tmp_path) == 0
     assert run(tmp_path) == 2                           # existing output is never overwritten
     assert run(tmp_path, "--out", str(tmp_path / "pilot_r2" / "x.json")) == 2
+
+
+# ---------------------------------------------------------------- (3) revision 1 (review REVIEW_T5T7_FILLER.md)
+def test_output_carries_checker_sha256(tmp_path):
+    import hashlib
+    synth(tmp_path)
+    assert run(tmp_path) == 0
+    r = json.loads((tmp_path / "results" / "predictions_T5_T7.json").read_text())
+    assert r["checker_sha256"] == hashlib.sha256((HERE / "check_predictions_t5_t7.py").read_bytes()).hexdigest()
+    assert r["unscored_new_turns"] == [] and r["unscored_new_turns_present"] is False
+    assert r["new_trials_without_rows"] == [] and "outcome_note" not in r["T7"]
+
+
+def _rows(d):
+    return C.new_rows(C.join_rows(C.rd(d, "turn_pose.csv"), C.rd(d, "turns.csv")), NEW.split(","))
+
+
+@pytest.mark.parametrize("col,which", [("core_rot_deg", "T5a"), ("resA_TA_y", "T5b"), ("resA_TA_x", "T5c"),
+                                       ("resA_TURN_z", "T6"), ("core_rot_deg", "T7")])
+def test_nan_gives_undecidable_never_falsified(tmp_path, col, which):
+    """L5: a literal nan in an input used by a prediction gives UNDECIDABLE with a reason."""
+    synth(tmp_path)
+    tp = C.rd(tmp_path, "turn_pose.csv")
+    tag = {"T5a": "h0", "T5b": "p1", "T5c": "h2", "T6": "q1", "T7": "h3"}[which]
+    for r in tp:
+        if r["trial"] in NEW.split(",") and r["tag"] == tag:
+            r[col] = "nan"
+    write(tmp_path, "turn_pose.csv", tp)
+    res = C.evaluate(_rows(tmp_path))
+    assert res[which]["outcome"] == "UNDECIDABLE" and "non-finite" in res[which]["why"]
+
+
+def test_t5c_reading_dependent(tmp_path):
+    """R3: pooled primary; a side with n >= 5 on the other side of 0.3 marks T5c reading-dependent."""
+    rows = []
+    for i in range(6):        # +y: core tracks |r0| strongly (per side corr ~ 1)
+        rows.append(turn("s28157", f"a{i}", "+y", 2, 1.0 + 0.1 * i, (0, 0, 0.5 + 0.1 * i), (0, 1, 0), (0, 1, 0)))
+    for i in range(6):        # -y: large |r0| with small core, pulling the pooled corr below 0.3
+        rows.append(turn("s28157", f"b{i}", "-y", 2, 1.3 - 0.05 * i, (0, 0, 2.0 + 0.1 * i), (0, 1, 0), (0, 1, 0)))
+    write(tmp_path, "turn_pose.csv", [r[0] for r in rows])
+    write(tmp_path, "turns.csv", [r[1] for r in rows])
+    r = C.t5c(_rows(tmp_path))
+    assert r["corr_core_r0"] < 0.3 and r["outcome"] == "HELD"
+    assert r["per_side_descriptive"]["+y"]["corr_core_r0"] >= 0.3 and r["per_side_descriptive"]["+y"]["n"] >= 5
+    assert r["reading_dependent"] is True and r["reading_dependent_sides"] == ["+y"]
+    assert "reading-dependent" in r["outcome_note"] and "neither cause" in r["outcome_note"]
+
+
+def test_t5c_side_below_five_does_not_make_it_reading_dependent(tmp_path):
+    rows = [turn("s28157", f"a{i}", "+y", 2, 1.0 + 0.1 * i, (0, 0, 0.5 + 0.1 * i), (0, 1, 0), (0, 1, 0))
+            for i in range(4)]
+    rows += [turn("s28157", f"b{i}", "-y", 2, 1.3 - 0.05 * i, (0, 0, 2.0 + 0.1 * i), (0, 1, 0), (0, 1, 0))
+             for i in range(6)]
+    write(tmp_path, "turn_pose.csv", [r[0] for r in rows])
+    write(tmp_path, "turns.csv", [r[1] for r in rows])
+    r = C.t5c(_rows(tmp_path))
+    assert r["per_side_descriptive"]["+y"]["n"] == 4 and r["reading_dependent"] is False
+
+
+def test_six_tour_t5c_not_reading_dependent(six):
+    r = C.evaluate(six)["T5c"]
+    assert round(r["corr_core_r0"], 2) == -0.03 and r["reading_dependent"] is False
+
+
+def test_every_prestated_reading_is_marked_in_code():
+    """Each reading R1-R16 of PRESTATED_READINGS.md is tied to a marked line of the checker."""
+    src = (HERE / "check_predictions_t5_t7.py").read_text(encoding="utf-8")
+    doc = (HERE / "PRESTATED_READINGS.md").read_text(encoding="utf-8")
+    for i in range(1, 17):
+        assert f"R{i}:" in src or f"R{i}/" in src or f"R{i} " in src, f"R{i} not marked in the checker"
+        assert f"| R{i} |" in doc, f"R{i} not in PRESTATED_READINGS.md"
