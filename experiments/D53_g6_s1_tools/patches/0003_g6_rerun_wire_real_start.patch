@@ -1,0 +1,31 @@
+diff --git a/experiments/D49_g6_offline/g6_rerun.py b/experiments/D49_g6_offline/g6_rerun.py
+index d216b73..884d204 100644
+--- a/experiments/D49_g6_offline/g6_rerun.py
++++ b/experiments/D49_g6_offline/g6_rerun.py
+@@ -824,6 +824,9 @@ def main(argv=None) -> int:
+         p.add_argument("--rerun-out", type=Path, required=True)
+         p.add_argument("--trials", type=Path, required=True)
+         p.add_argument("--base", type=Path, default=X.REPO)
++        if name == "run":
++            p.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving the real re-run (D53 T-1); it "
++                           "must quote the original list's registered_list_sha256")
+     a = ap.parse_args(argv)
+     if a.cmd == "select":
+         print(json.dumps(select_subset(_load_doc(a.trials)), indent=1, default=list))
+@@ -832,8 +835,14 @@ def main(argv=None) -> int:
+         probs = folder_problems(a.out, a.rerun_out)
+         if not X.REAL_EXECUTION_ENABLED:
+             probs.append("REAL_EXECUTION_ENABLED = False (a real re-run needs the same approvals as a G6 start)")
+-        print("REFUSED: " + "; ".join(probs) if probs else "REFUSED: real execution path not wired in D49",
+-              file=sys.stderr)
++        if not probs:                                 # D53 T-1 (patch 0003): the same gates as a real start
++            sys.path.insert(0, str(X.REPO / "experiments" / "D53_g6_s1_tools"))
++            import real_start as D53RS  # noqa: E402
++            try:
++                return D53RS.rerun_real_start(a)  # pragma: no cover  (tested with a fake seq_tour only)
++            except Refusal as e:
++                probs.append(str(e))
++        print("REFUSED: " + "; ".join(probs), file=sys.stderr)
+         return X.EXIT_REFUSED
+     r = compare_runs(a.out, a.rerun_out, a.trials, a.base)
+     recorded = None

@@ -1,0 +1,26 @@
+command: OMP_NUM_THREADS=1 PYTHONPATH=src python -B experiments/D53_g6_s1_tools/t5_registry_check.py --json experiments/D53_g6_s1_tools/results/t5_registry_check_2026-12-19.json (WSL; worktree at 40916b4 + D53 files, uncommitted; default git = git.exe)
+Mem:              14           8           0           0           4           5
+{
+ "registry": 0,
+ "files_scanned": 10082,
+ "tree_hits": 0,
+ "name_hits_other_roots": 0,
+ "inventory_overlap": 0,
+ "self_hits": 189,
+ "branches_scanned": true,
+ "clean": true,
+ "d53_own_hits": 120,
+ "seconds": 1227.8,
+ "branches": {
+  "n": 38,
+  "unique_blobs": 6471,
+  "hits": 0,
+  "name_hits": 0,
+  "missing_required": []
+ },
+ "after_registration_only_proposed_rows": true
+}
+MAXRSS_KB 213620 WALL 1229.76
+EXIT 0
+
+[exited with code 0]

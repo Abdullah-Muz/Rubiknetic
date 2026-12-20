@@ -1,0 +1,150 @@
+"""D53 T-4: the dev-seed trial-list builder on the D49 FIXTURE plans (D10 six-move plans seen as solves of their
+inverse; compiled by nobody: the committed D10 compile output). No MuJoCo, no compile, no simulation. The real
+Part-2 specs and plans do not exist; the dev-block seed check is tested on its own."""
+from __future__ import annotations
+
+import json
+import shutil
+
+import pytest
+
+import d53_common as C
+import g6_exec as X
+import g6_fake_executor as F
+import g6_integrity as GI
+import g6_runner as RN
+import s1_trial_list as TL
+import seed_audit as SA
+
+SEEDS = {t: int(t[1:]) + 400000 for t in F.D10_TIDS}           # D49 fake-executor test seeds (registry row)
+
+
+@pytest.fixture
+def fx(tmp_path):
+    """The D49 fixture, laid out as g6_compile would: base/specs, base/plans/seq_<draw>.json, base/compile_summary."""
+    raw = tmp_path / "raw"
+    doc, _ = F.d10_fixture_trials(raw, SEEDS, 100000, seed_guard="runner_seeds")
+    base = tmp_path / "base"
+    (base / "specs").mkdir(parents=True)
+    (base / "plans").mkdir()
+    specs = []
+    for t in doc["trials"]:
+        s = base / "specs" / t["plan_spec"]
+        shutil.copyfile(raw / t["plan_spec"], s)
+        shutil.copyfile(raw / t["plan"], base / "plans" / f"seq_{t['draw_seed']}.json")
+        specs.append(s)
+    shutil.copyfile(raw / "compile_summary.json", base / "compile_summary.json")
+    return {"base": base, "specs": specs, "doc": doc}
+
+
+def _build(fx, **kw):
+    kw.setdefault("seed_check", "none")
+    kw.setdefault("fixture", True)                     # the D49 fixture plans lack g6_compile provenance (D53-L4)
+    return TL.build(fx["specs"], fx["base"] / "compile_summary.json", fx["base"] / "plans", fx["base"], **kw)
+
+
+def test_builds_the_fixture_list_and_the_runner_accepts_it(fx):
+    doc, rep = _build(fx)
+    assert [t["seed"] for t in doc["trials"]] == list(SEEDS.values())
+    for t, f in zip(doc["trials"], fx["doc"]["trials"]):
+        assert set(t) == set(RN.TRIAL_FIELDS)
+        for k in ("seed", "draw_rule", "draw_seed", "r", "scramble", "solution", "plan_spec_sha256", "plan_sha256"):
+            assert t[k] == f[k], k
+        assert t["hold"] == RN.HOLD_BY_SEED_PARITY[t["seed"] % 2] and t["scored"] is False
+        assert t["plan"] == f"plans/seq_{t['draw_seed']}.json" and t["plan_spec"].startswith("specs/")
+    cfg = doc["config"]
+    assert (cfg["compute_cap_h"], cfg["per_solve_wall_cap_h"], cfg["min_free_mem_gb"], cfg["workers"],
+            cfg["seed_guard"], cfg["retry_max_tour"]) == (25.0, 8.0, 4.0, 1, "runner_seeds", 3)
+    assert doc["skipped_draws"] == [] and doc["compile_summaries"][0]["path"] == "compile_summary.json"
+    X.load_g6_trials(json.loads(json.dumps(doc)), base=fx["base"])             # the runner's full check again
+    assert rep["registered_list_sha256"] == GI.registered_list_sha256(json.loads(json.dumps(doc)))
+    assert any("no spec_sha256 provenance" in w for w in rep["warnings"])      # fixture plans: not g6_compile files
+    assert rep["fixture"] is True
+
+
+def test_cli_writes_list_and_registration_once(fx, tmp_path, monkeypatch):
+    orig = TL.build
+    monkeypatch.setattr(TL, "build", lambda *a, **k: orig(*a, **{**k, "seed_check": "none", "fixture": True}))
+    out = fx["base"] / "trials.json"
+    args = ["--base", str(fx["base"]), "--specs", ",".join(map(str, fx["specs"])), "--summary",
+            str(fx["base"] / "compile_summary.json"), "--plans", str(fx["base"] / "plans"), "--out", str(out)]
+    assert TL.main(args) == 0
+    reg = json.loads((fx["base"] / "trials_registration.json").read_text())
+    assert reg["trials_file_sha256"] == C.sha256_file(out) and reg["fixture"] is True
+    assert reg["registered_list_sha256"] == GI.registered_list_sha256(json.loads(out.read_text()))
+    assert TL.main(args) == 2                                                    # never overwritten
+
+
+def _mutate_plan(fx, i, fn):
+    t = fx["doc"]["trials"][i]
+    p = fx["base"] / "plans" / f"seq_{t['draw_seed']}.json"
+    plan = json.loads(p.read_text())
+    fn(plan)
+    p.write_text(json.dumps(plan))
+
+
+@pytest.mark.parametrize("what,needle", [
+    ("missing_plan", "missing in"),
+    ("failed_plan", "compiled plan failed"),
+    ("other_solution", "meta.moves != the spec's solution"),
+    ("other_spec", "compiled from another spec"),
+    ("summary_fail", "records a failure"),
+    ("gate_failed", "failed the G6 gate"),
+    ("outside_base", "is not under --base"),
+])
+def test_refusals(fx, tmp_path, what, needle):
+    t0 = fx["doc"]["trials"][0]
+    sp = fx["base"] / "compile_summary.json"
+    if what == "missing_plan":
+        (fx["base"] / "plans" / f"seq_{t0['draw_seed']}.json").unlink()
+    elif what == "failed_plan":
+        _mutate_plan(fx, 0, lambda p: p.update(fail={"kind": "ik"}))
+    elif what == "other_solution":
+        _mutate_plan(fx, 0, lambda p: p["meta"].update(moves="R"))
+    elif what == "other_spec":
+        _mutate_plan(fx, 0, lambda p: p["g6"].update(spec_sha256="0" * 64))
+    elif what in ("summary_fail", "gate_failed"):
+        s = json.loads(sp.read_text())
+        if what == "summary_fail":
+            s["records"][0]["fail"] = {"kind": "ik"}
+        else:
+            s["g6_gates_failed"] = [str(t0["draw_seed"])]
+        sp.write_text(json.dumps(s))
+    elif what == "outside_base":
+        moved = tmp_path / "elsewhere.json"
+        shutil.copyfile(fx["specs"][0], moved)
+        fx["specs"][0] = moved
+    with pytest.raises(TL.BuildError) as e:
+        _build(fx)
+    assert any(needle in p for p in e.value.args[0]), e.value.args[0]
+
+
+def test_the_runner_check_is_part_of_the_build(fx):
+    """A spec edited after its plan was compiled: provenance has no spec hash (fixture), so the runner's own
+    re-verification must catch it (scramble recomputed from the draw rule)."""
+    s = json.loads(fx["specs"][0].read_text())
+    s["g6"]["scramble"]["cubie"] = {"cp": list(range(8)), "co": [0] * 8, "ep": list(range(12)), "eo": [0] * 12}
+    fx["specs"][0].write_text(json.dumps(s))
+    with pytest.raises(TL.BuildError) as e:
+        _build(fx)
+    assert "runner's own check refuses" in e.value.args[0][0]
+
+
+def test_dev_block_seed_check(monkeypatch):
+    """L5: the row must be decided (approved-unused / used with a P-NNN); 'reserved' as patch 0004 writes it is not."""
+    assert TL.registry_problems([52000, 52002]) == [] or all("apply patch 0004" in p or "reserved" in p
+                                                              for p in TL.registry_problems([52000, 52002]))
+    assert "outside the development sub-block" in TL.registry_problems([38000])[0]
+    base = tuple(e for e in SA.REGISTRY if not (e.space == "seed" and e.lo <= 52000 <= e.hi))
+    for status, src, ok in (("reserved", "D53 T-5", False), ("approved-unused", "G-7 (no id)", False),
+                            ("approved-unused", "G6_DECISIONS_SHEET.md G-7; P-999", True), ("used", "P-998", True)):
+        monkeypatch.setattr(SA, "REGISTRY", base + (SA.Entry(52000, 52099, "seed", status,
+                                                             "G6 development sub-block (test)", src),))
+        assert (TL.registry_problems([52000, 52099]) == []) is ok, (status, src)
+    assert TL.registry_problems([52100])
+
+
+def test_fixture_seeds_are_refused_by_the_default_seed_check(fx):
+    with pytest.raises(TL.BuildError) as e:
+        _build(fx, seed_check="dev_block")
+    assert all("outside the development sub-block" in p for p in e.value.args[0])
