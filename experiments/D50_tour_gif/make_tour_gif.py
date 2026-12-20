@@ -1,4 +1,4 @@
-"""G4 tour GIFs (UNSCORED; rendering only): re-simulate one passing development tour and film it.
+"""G4 tour GIFs (UNSCORED; rendering only): re-simulate one passing PR2 pilot tour (c1 hold) and film it.
 
 Three stages, in two Python environments so that nothing is installed into the pinned project venv:
 
@@ -14,12 +14,16 @@ Three stages, in two Python environments so that nothing is installed into the p
      turn, one frame per CLOSE_EVERY_S.
   3. encode  (any Python with Pillow; no MuJoCo/numpy): captions, adaptive palette, GIFs into docs/media/.
 
-Only development seeds are used (P-193: the D10 seeds 28145-28150 are development data); never a PR2 seed
-(28151-28199 compile draws) and never a scored seed. The tour must pass for the GIF to be published (checked in
-`encode`: state_matches_expected and no safe_stop).
+Tour (changed 2026-12-20 for the c1-only round 3, P-208): PR2 s28158, c1 hold, the passing PR2 c1 tour with the most
+handoffs and carries within 30 operations (30 ops: 18 handoffs, 6 carries, 6 turns; committed record
+experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28158.json in the main tree, read-only). PR2 has ended (run state
+COMPLETE, D36 pr2_pilot_final.md), so filming a completed PR2 tour touches no pending trial; the re-run is a new
+simulation (it writes nothing under pilot_r2/) and is not a PR2 record. Refused: the unrun compile draws and later
+fresh seeds 28161-28199 (round-3 seeds 28163-28172 among them) and every scored seed. The tour must pass for the GIF
+to be published (checked in `encode`: state_matches_expected, no safe_stop, and the PR2 record's moves).
 
 Usage (WSL, repository root; run `record` only when no other MuJoCo job is running):
-  MUJOCO_GL=egl ~/.venvs/rubiknetic/bin/python -B experiments/D50_tour_gif/make_tour_gif.py record   # ~2.5-3 h
+  MUJOCO_GL=egl ~/.venvs/rubiknetic/bin/python -B experiments/D50_tour_gif/make_tour_gif.py record   # ~2.5-3.5 h
   MUJOCO_GL=egl ~/.venvs/rubiknetic/bin/python -B experiments/D50_tour_gif/make_tour_gif.py frames   # ~15-25 min
   ~/.venvs/drake/bin/python -B experiments/D50_tour_gif/make_tour_gif.py encode                      # Pillow only
   Quick check of the capture (start sequence and the first handoff only, a few minutes):
@@ -38,8 +42,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 OUT = Path(os.environ.get("RUBIKNETIC_TOUR_GIF_TMP", "/tmp/rubiknetic_tour_gif"))
-SEED, HOLD = 28146, "straddle"   # D10 tour that passed (6 moves, 30 ops, 8 carries); development data under P-193
-PLAN = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled" / "pilot_d10" / "seq_528146.json"
+SEED, HOLD = 28158, "c1"         # PR2 c1 tour that passed (6 moves, 30 ops, 18 handoffs, 6 carries; P-208 c1 scope)
+PLAN = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled" / "pilot_r2" / "seq_528158.json"
+PLAN_SHA256 = "541c24c6f8b076482c90c3f6a80379e16b07157dd5fbf1c020f461b029f771a0"   # = PR2 record plan_sha256
+EXPECTED_MOVES = "R' L D2 L' U R'"   # PR2 record s28158 `moves` (a string, as seq_tour.run returns it)
 CAPTURE_S = 0.07                 # pose copy every 0.07 s of simulated time
 WIDE_EVERY_S = 1.12              # wide: one frame per 1.12 s simulated, shown 70 ms -> 16x speed
 CLOSE_EVERY_S = 0.14             # close-up: one frame per 0.14 s simulated, shown 70 ms -> 2x speed
@@ -48,7 +54,7 @@ W, H = 480, 360
 WC, HC = 400, 300
 WIDE_CAM = {"lookat": (0.5, 0.0, 0.36), "distance": 1.35, "azimuth": 100.0, "elevation": -22.0}
 CLOSE_CAM = {"lookat": (0.5, 0.0, 0.32), "distance": 0.34, "azimuth": 130.0, "elevation": -32.0}
-BLOCKED_SEEDS = range(28151, 28200)   # PR2 and its compile draws: never filmed
+BLOCKED_SEEDS = range(28161, 28200)   # unrun PR2 compile draws and later fresh seeds (round 3: 28163-28172)
 
 
 def label(phase: str, turn_move: str | None) -> str:
@@ -71,8 +77,17 @@ def label(phase: str, turn_move: str | None) -> str:
     return "Arms reposition for the next step"
 
 
+def plan_check() -> None:
+    """The plan file is the one PR2 ran (SHA-256 of the committed PR2 record); no MuJoCo needed."""
+    import hashlib
+    assert SEED not in BLOCKED_SEEDS, SEED
+    assert PLAN.is_file(), f"plan missing: {PLAN} (committed in the main tree; check out a branch that has it)"
+    got = hashlib.sha256(PLAN.read_bytes()).hexdigest()
+    assert got == PLAN_SHA256, (str(PLAN), got)
+
+
 def record(stop_after: int, out: Path) -> None:
-    assert SEED not in BLOCKED_SEEDS
+    plan_check()
     import mujoco
     import numpy as np
     sys.path.insert(0, str(REPO / "experiments" / "D28_g4_planner"))
@@ -210,6 +225,9 @@ def encode(out: Path) -> None:
     info = json.loads((out / "tour_info.json").read_text())
     ok = info.get("state_matches_expected") is True and not info.get("safe_stop") and not info.get("harness_error")
     full = info.get("stop_after", 10 ** 6) >= 10 ** 6
+    if full and info.get("moves") != EXPECTED_MOVES:
+        print(f"re-run moves {info.get('moves')} != PR2 record moves {EXPECTED_MOVES}")
+        ok = False
     dest = HERE / "test_gifs" if not (ok and full) else REPO / "docs" / "media"
     if dest != REPO / "docs" / "media":
         print(f"tour not a full passing tour (ok={ok}, full={full}): GIFs go to {dest}, not docs/media")
@@ -244,9 +262,10 @@ def encode(out: Path) -> None:
         pal[0].save(p, save_all=True, append_images=pal[1:], duration=FRAME_MS, loop=0, optimize=True, disposal=1)
         print(f"{p}: {len(pal)} frames, {len(pal) * FRAME_MS / 1000:.1f} s, {p.stat().st_size / 1e6:.2f} MB")
 
-    moves = " ".join(info.get("moves") or [])
+    moves = info.get("moves") or ""                    # seq_tour.run gives a string ("R' L D2 L' U R'")
+    moves = moves if isinstance(moves, str) else " ".join(moves)
     build("wide", "g4_tour_two_arms.gif",
-          f"Rubiknetic (MuJoCo simulation): G4 development tour, moves {moves}, 16x speed", 12)
+          f"Rubiknetic (MuJoCo simulation): G4 pilot tour (unscored), moves {moves}, 16x speed", 12)
     build("close", "g4_handoff_and_turn_closeup.gif", "Handoff, then a layer turn (close-up, 2x speed)", 12)
 
 
