@@ -70,6 +70,22 @@ Step 12 additions (2026-12-19; still change log only):
     rate for an ideal camera, and the step-10 A1 result (0 false camera faults) does not hold under the nominal noise
     level (22 alignment faults in 264 unperturbed battery camera images).
 
+Step 13 additions (2026-12-19; still change log only):
+
+12. **§3 estimator / PH-1 (development candidate for E4-2; brief §E4).** A colour-camera estimator config
+    (`evaluate_noise.STEP13`: colour-filter-aware photosite reading, clean-interior subsets, EMVA-scaled uniformity
+    thresholds, alias check on strict gates; new `EstimatorConfig` fields, default off) was developed under a protocol
+    pushed first (`noise_dev.py` D0-D6). Rule N0-N6 re-run unchanged (`DEV`, 2,418 estimates): 0 confident-wrong at
+    every level; nominal fused 35/66 -> 63/66, AE single view 0/78 -> 25/78, fixed exposure 0/99 -> 40/99; none / low
+    single view regress (19/26 -> 16/26, 57/78 -> 48/78); pessimistic 0. No section text, PH-1 or recommendation
+    changes; E4-1 and E4-2 remain the user's decisions.
+13. **§12 limitation (update of note 11).** False alias faults on unperturbed battery cameras at nominal fall from 17
+    to 2 in 264 images with the step-13 config; `poor_alignment` faults (5 nominal, 51 pessimistic) are unchanged
+    because the floor was frozen in step 13; A1 (0 false camera faults) still does not hold at nominal.
+14. **§6 / S2 (proposal, not run).** If the estimator reading is chosen from the camera's pixel format (metadata), S2
+    would need one pre-stated development re-check on the 3-channel levels before freeze; the step-12 and step-13
+    tables must not be combined as if that configuration had been run.
+
 ## 0. Disclosure (read first)
 
 1. **Everything below was designed after unscored development on the same simulator, renderer and camera rig**

@@ -1,0 +1,379 @@
+2026-12-20T01:12:15Z start R shard= available=9 GB
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('none', 0) ['identified', 'unknown', 'identified']
+R real ('low', 0) ['identified', 'unknown', 'identified']
+R real ('low', 1) ['identified', 'unknown', 'identified']
+R real ('low', 2) ['identified', 'unknown', 'identified']
+R real ('nominal', 0) ['identified', 'unknown', 'identified']
+R real ('nominal', 1) ['identified', 'unknown', 'identified']
+R real ('nominal', 2) ['identified', 'unknown', 'identified']
+R real ('pessimistic', 0) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 1) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 2) ['unknown', 'unknown', 'unknown']
+R real ('stress', 0) ['unknown', 'unknown', 'unknown']
+R real ('stress', 1) ['unknown', 'unknown', 'unknown']
+R real ('stress', 2) ['unknown', 'unknown', 'unknown']
+done R 772.4 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 13:05.53
+	Maximum resident set size (kbytes): 1607880
+	Exit status: 0
+2026-12-20T01:25:21Z end R shard=
+2026-12-20T01:25:21Z start A shard=none,low available=9 GB
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 65 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 135 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 208 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 355 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 423 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 490 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 563 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 741 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 807 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 885 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 969 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 1176 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 1268 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 1385 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 1461 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 1599 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 1674 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1761 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1864 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 2049 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 2118 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 2207 s
+done A 2214.6 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 37:36.78
+	Maximum resident set size (kbytes): 1233620
+	Exit status: 0
+2026-12-20T02:02:58Z end A shard=none,low
+2026-12-20T02:02:58Z start A shard=nominal available=10 GB
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 100 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 211 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 315 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 390 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 545 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 602 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 752 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 836 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 942 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 1071 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 1168 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 1240 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 1323 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 1406 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 1504 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 1626 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 1711 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1799 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1935 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 2075 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 2150 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 2231 s
+done A 2241.4 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 38:12.48
+	Maximum resident set size (kbytes): 1232956
+	Exit status: 0
+2026-12-20T02:41:10Z end A shard=nominal
+2026-12-20T02:41:10Z start A shard=pessimistic available=8 GB
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 60 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 113 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 211 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 261 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 311 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 360 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 485 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 541 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 590 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 721 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 809 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 859 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 910 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 960 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 1074 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 1123 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 1174 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 1224 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 1283 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 1336 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 1388 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 1442 s
+done A 1450.2 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:49.04
+	Maximum resident set size (kbytes): 1219996
+	Exit status: 0
+2026-12-20T03:05:59Z end A shard=pessimistic
+2026-12-20T03:05:59Z start A shard=stress available=9 GB
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 58 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 122 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 171 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 226 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 281 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 333 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 377 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 424 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 473 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 515 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 562 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 608 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 655 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 699 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 740 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 787 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 827 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 869 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 918 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 959 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 1005 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 1055 s
+done A 1064.5 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:15.28
+	Maximum resident set size (kbytes): 1225724
+	Exit status: 0
+2026-12-20T03:24:14Z end A shard=stress
+2026-12-20T03:24:14Z start X shard=none,low available=8 GB
+X tuned_step2 s0_clean 4 identified of 4
+X tuned_step2 s1_clean 4 identified of 4
+X tuned_step2 s2_clean 4 identified of 4
+X tuned_step2 s3_clean 4 identified of 4
+X tuned_step2 s4_pose_jitter 4 identified of 4
+X tuned_step2 s5_pose_jitter 3 identified of 4
+X tuned_step2 s6_light_shade 4 identified of 4
+X tuned_step2 s7_light_shade 4 identified of 4
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 4
+X tuned_step2 s9_all_plus_cam_jitter 3 identified of 4
+X step5_A A0_pose_jitter 4 identified of 4
+X step5_A A1_pose_jitter 4 identified of 4
+X step5_A A2_pose_jitter 3 identified of 4
+X step5_A A3_light_shade 4 identified of 4
+X step5_A A4_light_shade 4 identified of 4
+X step5_A A5_all_plus_cam_jitter 0 identified of 4
+X step5_A A6_all_plus_cam_jitter 0 identified of 4
+X step5_A A7_all_plus_cam_jitter 0 identified of 4
+X step5_A A8_pose_jitter 4 identified of 4
+X step5_A A9_light_shade 4 identified of 4
+X fresh_F F0_B_mid_pose_jitter 4 identified of 4
+X fresh_F F1_B_away_bright 0 identified of 4
+X fresh_F F2_B_grasp_open_light_shade 4 identified of 4
+X fresh_F F3_B_mid_bright 0 identified of 4
+X fresh_F F4_B_grasp_open_pose_jitter 3 identified of 4
+X fresh_F F5_B_away_light_shade 4 identified of 4
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 4
+X fresh_F F7_B_grasp_open_pose_jitter 4 identified of 4
+X step7_F F0_B_grasp_open_bright 0 identified of 4
+X step7_F F1_B_mid_bright 0 identified of 4
+X step7_F F2_B_away_bright 0 identified of 4
+X step7_F F3_B_grasp_open_light_shade 4 identified of 4
+X step7_F F4_B_mid_pose_jitter 4 identified of 4
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 4
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 4
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 4
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 4
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 4
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 4
+X step5_B B0_+x_5.0deg 0 identified of 4
+X step5_B B1_+x_10.0deg 0 identified of 4
+X step5_B B2_+x_20.0deg 0 identified of 4
+X step5_B B3_+x_45.0deg 0 identified of 4
+X step5_B B4_+z_10.0deg 0 identified of 4
+X step5_B B5_+z_20.0deg 0 identified of 4
+X step7_M M0_+x_5.0deg 0 identified of 4
+X step7_M M1_+z_-5.0deg 0 identified of 4
+done X 1591.0 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 27:17.39
+	Maximum resident set size (kbytes): 1137372
+	Exit status: 0
+2026-12-20T03:51:32Z end X shard=none,low
+2026-12-20T03:51:32Z start X shard=nominal available=9 GB
+X tuned_step2 s0_clean 3 identified of 3
+X tuned_step2 s1_clean 3 identified of 3
+X tuned_step2 s2_clean 3 identified of 3
+X tuned_step2 s3_clean 3 identified of 3
+X tuned_step2 s4_pose_jitter 1 identified of 3
+X tuned_step2 s5_pose_jitter 3 identified of 3
+X tuned_step2 s6_light_shade 3 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 3 identified of 3
+X step5_A A2_pose_jitter 3 identified of 3
+X step5_A A3_light_shade 3 identified of 3
+X step5_A A4_light_shade 3 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 2 identified of 3
+X fresh_F F5_B_away_light_shade 3 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 3 identified of 3
+X step7_F F0_B_grasp_open_bright 1 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 1397.6 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:02.84
+	Maximum resident set size (kbytes): 1175088
+	Exit status: 0
+2026-12-20T04:15:35Z end X shard=nominal
+2026-12-20T04:15:35Z start X shard=pessimistic available=9 GB
+X tuned_step2 s0_clean 0 identified of 3
+X tuned_step2 s1_clean 0 identified of 3
+X tuned_step2 s2_clean 0 identified of 3
+X tuned_step2 s3_clean 0 identified of 3
+X tuned_step2 s4_pose_jitter 0 identified of 3
+X tuned_step2 s5_pose_jitter 0 identified of 3
+X tuned_step2 s6_light_shade 0 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 0 identified of 3
+X step5_A A2_pose_jitter 0 identified of 3
+X step5_A A3_light_shade 0 identified of 3
+X step5_A A4_light_shade 0 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 0 identified of 3
+X fresh_F F5_B_away_light_shade 0 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 0 identified of 3
+X step7_F F0_B_grasp_open_bright 0 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 956.6 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 16:28.96
+	Maximum resident set size (kbytes): 1147780
+	Exit status: 0
+2026-12-20T04:32:04Z end X shard=pessimistic
+2026-12-20T04:32:04Z start X shard=stress available=9 GB
+X tuned_step2 s0_clean 0 identified of 3
+X tuned_step2 s1_clean 0 identified of 3
+X tuned_step2 s2_clean 0 identified of 3
+X tuned_step2 s3_clean 0 identified of 3
+X tuned_step2 s4_pose_jitter 0 identified of 3
+X tuned_step2 s5_pose_jitter 0 identified of 3
+X tuned_step2 s6_light_shade 0 identified of 3
+X tuned_step2 s7_light_shade 0 identified of 3
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 3
+X tuned_step2 s9_all_plus_cam_jitter 0 identified of 3
+X step5_A A0_pose_jitter 0 identified of 3
+X step5_A A1_pose_jitter 0 identified of 3
+X step5_A A2_pose_jitter 0 identified of 3
+X step5_A A3_light_shade 0 identified of 3
+X step5_A A4_light_shade 0 identified of 3
+X step5_A A5_all_plus_cam_jitter 0 identified of 3
+X step5_A A6_all_plus_cam_jitter 0 identified of 3
+X step5_A A7_all_plus_cam_jitter 0 identified of 3
+X step5_A A8_pose_jitter 0 identified of 3
+X step5_A A9_light_shade 0 identified of 3
+X fresh_F F0_B_mid_pose_jitter 0 identified of 3
+X fresh_F F1_B_away_bright 0 identified of 3
+X fresh_F F2_B_grasp_open_light_shade 0 identified of 3
+X fresh_F F3_B_mid_bright 0 identified of 3
+X fresh_F F4_B_grasp_open_pose_jitter 0 identified of 3
+X fresh_F F5_B_away_light_shade 0 identified of 3
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 3
+X fresh_F F7_B_grasp_open_pose_jitter 0 identified of 3
+X step7_F F0_B_grasp_open_bright 0 identified of 3
+X step7_F F1_B_mid_bright 0 identified of 3
+X step7_F F2_B_away_bright 0 identified of 3
+X step7_F F3_B_grasp_open_light_shade 0 identified of 3
+X step7_F F4_B_mid_pose_jitter 0 identified of 3
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 3
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 3
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 0 identified of 3
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 3
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 3
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 3
+X step5_B B0_+x_5.0deg 0 identified of 3
+X step5_B B1_+x_10.0deg 0 identified of 3
+X step5_B B2_+x_20.0deg 0 identified of 3
+X step5_B B3_+x_45.0deg 0 identified of 3
+X step5_B B4_+z_10.0deg 0 identified of 3
+X step5_B B5_+z_20.0deg 0 identified of 3
+X step7_M M0_+x_5.0deg 0 identified of 3
+X step7_M M1_+z_-5.0deg 0 identified of 3
+done X 763.5 s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 13:11.72
+	Maximum resident set size (kbytes): 1137496
+	Exit status: 0
+2026-12-20T04:45:15Z end X shard=stress
+AE_single_view (step9+step8)/none             n   26 id   16 [0.4057, 0.7977] unk   10 cw 0 (up 0.1088) fw 0/1161
+AE_single_view (step9+step8)/low              n   78 id   48 [0.4983, 0.7234] unk   30 cw 0 (up 0.0377) fw 1/3486
+AE_single_view (step9+step8)/nominal          n   78 id   25 [0.2193, 0.4358] unk   53 cw 0 (up 0.0377) fw 0/3286
+AE_single_view (step9+step8)/pessimistic      n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 0/2048
+AE_single_view (step9+step8)/stress           n   78 id    0 [0.0, 0.0462] unk   78 cw 0 (up 0.0377) fw 1/779
+fused (step10)/none                           n   22 id   22 [0.8456, 1.0] unk    0 cw 0 (up 0.1273) fw None/None
+fused (step10)/low                            n   66 id   65 [0.9184, 0.9996] unk    1 cw 0 (up 0.0444) fw None/None
+fused (step10)/nominal                        n   66 id   63 [0.8729, 0.9905] unk    3 cw 0 (up 0.0444) fw None/None
+fused (step10)/pessimistic                    n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fused (step10)/stress                         n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+fixed_exposure (tuned, 5A, 6F, 7F)/none       n   33 id   23 [0.5129, 0.8441] unk   10 cw 0 (up 0.0868) fw 0/1404
+fixed_exposure (tuned, 5A, 6F, 7F)/low        n   99 id   65 [0.5544, 0.7491] unk   34 cw 0 (up 0.0298) fw 0/4196
+fixed_exposure (tuned, 5A, 6F, 7F)/nominal    n   99 id   40 [0.3066, 0.5074] unk   59 cw 0 (up 0.0298) fw 0/3919
+fixed_exposure (tuned, 5A, 6F, 7F)/pessimistic n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 0/2612
+fixed_exposure (tuned, 5A, 6F, 7F)/stress     n   99 id    0 [0.0, 0.0366] unk   99 cw 0 (up 0.0298) fw 2/1316
+bumped_camera (5C, 6G)/none                   n    6 id    0 [0.0, 0.4593] unk    6 cw 0 (up 0.393) fw 0/213
+bumped_camera (5C, 6G)/low                    n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/642
+bumped_camera (5C, 6G)/nominal                n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/621
+bumped_camera (5C, 6G)/pessimistic            n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/322
+bumped_camera (5C, 6G)/stress                 n   18 id    0 [0.0, 0.1853] unk   18 cw 0 (up 0.1533) fw 0/173
+controls N1-N3/none                           n   66 id    0 [0.0, 0.0544] unk   66 cw 0 (up 0.0444) fw None/None
+controls N1-N3/low                            n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/nominal                        n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/pessimistic                    n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+controls N1-N3/stress                         n  198 id    0 [0.0, 0.0185] unk  198 cw 0 (up 0.015) fw None/None
+real_pose (views + fused)/none                n    3 id    2 [0.0943, 0.9916] unk    1 cw 0 (up 0.6316) fw 0/90
+real_pose (views + fused)/low                 n    9 id    6 [0.2993, 0.9251] unk    3 cw 0 (up 0.2831) fw 0/270
+real_pose (views + fused)/nominal             n    9 id    6 [0.2993, 0.9251] unk    3 cw 0 (up 0.2831) fw 0/262
+real_pose (views + fused)/pessimistic         n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/215
+real_pose (views + fused)/stress              n    9 id    0 [0.0, 0.3363] unk    9 cw 0 (up 0.2831) fw 0/146
+layer {"none": {"positives": 8, "true_layer_flagged": 8, "positives_known_and_not_flagged": [], "negatives": 13, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 1, "B1_+x_10.0deg": 1, "B2_+x_20.0deg": 1, "B3_+x_45.0deg": 1, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 1, "M0_+x_5.0deg": 1, "M1_+z_-5.0deg": 1}}, "low": {"positives": 24, "true_layer_flagged": 24, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 3, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 3}}, "nominal": {"positives": 24, "true_layer_flagged": 19, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 1}}, "pessimistic": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 3, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 0}}, "stress": {"positives": 24, "true_layer_flagged": 18, "positives_known_and_not_flagged": [], "negatives": 39, "false_flags": 0, "per_tag_flagged": {"B0_+x_5.0deg": 3, "B1_+x_10.0deg": 3, "B2_+x_20.0deg": 3, "B3_+x_45.0deg": 3, "B4_+z_10.0deg": 1, "B5_+z_20.0deg": 0, "M0_+x_5.0deg": 3, "M1_+z_-5.0deg": 2}}}
+confident-wrong by level {'none': 0, 'low': 0, 'nominal': 0, 'pessimistic': 0, 'stress': 0} S-N holds True

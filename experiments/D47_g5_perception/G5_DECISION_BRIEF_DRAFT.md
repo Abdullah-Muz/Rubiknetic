@@ -152,11 +152,26 @@ Matrix Vision BVS CA-BN4-0246ZC EMVA reports, read 2026-12-19) applied to every 
 costs 1 of 16 battery states; the Bayer mosaic with bilinear demosaicking alone costs all 16 (patch-uniformity gate
 `max_chroma_mad` rejects ≈ 25 % of readable stickers); unperturbed cameras get alignment faults under nominal noise.
 
+Step 13 (`DEV`, unscored; added 2026-12-19; README step 13): E4-2 carried out as a **development step only**
+(protocol D0-D6 in `noise_dev.py`, pushed in `e32ff89` before any gate change; tuning set = 22 battery states, view 1,
+noise seed 0; everything else only in the final check). Factor breakdown (tuning set, step-12 estimator): Bayer +
+bilinear demosaic alone costs all 15 states temporal noise leaves, 0.5 px blur alone 8, 1 DN offset 2, PRNU and white
+balance 0; both act through thin (2-4 px) grazing stickers. Revision (new `EstimatorConfig` fields, default off):
+colour-filter-aware reading of measured photosite values, clean-interior sticker / ring subsets, uniformity thresholds
+widened by the EMVA-predicted noise (one config for every level), alias check on the strict gates. Final check = rule
+N0-N6 re-run unchanged (2,418 estimates), step 12 -> step 13: `FACT` **0 confident-wrong at every level** (unchanged);
+**nominal: fused 35/66 -> 63/66, AE single view 0/78 -> 25/78, fixed exposure 0/99 -> 40/99, real-pose handoff
+0/3 -> 3/3 (view 1 and fused); false alias faults on unperturbed battery cameras 17 -> 2** (poor_alignment 5 -> 5);
+**but none / low single-view regress** (AE 19/26 -> 16/26 and 57/78 -> 48/78; step 8 loses 3 of 4 states) and
+pessimistic stays 0. Targets: T1, T6, T7 met; T3 met for fused and fixed exposure, not for AE single view (25 < 29);
+T2, T4 not met; T5 missed by one fault in one seed. `PROPOSAL` (not run): choose the reading from the camera's pixel
+format (Bayer -> step-13 reading, 3-channel -> step-12 reading), which ties E4-2 to E4-1.
+
 | # | Decision | Options | Recommendation (`PROPOSAL`) | Blocks | When | Log |
 |---|---|---|---|---|---|---|
 | E4-1 (amends B1 / PH-1) | Camera noise model | (a) ideal pinhole RGB, noise as held-out axis only (v0) / (b) EMVA sensor model in development and in S2, levels as `sensor_noise.LEVELS` / (c) choose a 3-channel or binned camera model (= low level) as the design camera | **(b)**: the v0 plan (a) would put the first noise exposure in a held-out block, where the step-12 result predicts ≈ 0 identifications; noise belongs in development. Model the camera as a colour Bayer camera (nominal) unless the user decides on (c) as a hardware choice (stated as an assumption about the real rig). Keep pessimistic as a reported cell and stress as a diagnostic | S2 freeze, H2 | PR (wording); hardware choice (c) is the user's | note; (c) would be a log entry (camera hardware) |
-| E4-2 (new) | Estimator revision for colour-camera images (before S2) | none / noise-aware gates (uniformity and ring thresholds from the predicted per-pixel σ of the EMVA model at the patch level, or chroma from a median-filtered / 2x2-binned patch) / a better demosaic in the camera model (not a fix of the estimator) | noise-aware gates developed on the existing development images with the nominal model (no render needed), then this step's rule N0-N6 re-run unchanged (≈ 3.7 h at one process; ≈ 35 min reduced loop); confident-wrong must stay 0 and A1 (0 false camera faults) must be re-checked under noise | S2 | before S2 | note |
-| E4-3 (new) | Safety claim under noise | report only / pass line | keep "0 confident-wrong under the adopted noise level" as part of H1 in S2 (step 12: 0 in 2,418 estimates, development) | H1 | PR | note |
+| E4-2 (new; development candidate exists, step 13) | Estimator revision for colour-camera images (before S2) | none / step-13 reading for every camera (as run) / step-13 reading only for Bayer cameras, step-12 reading for 3-channel ones (camera pixel format as metadata) / further work for pessimistic (the `poor_alignment` floor under blur and gain) | **still the user's decision.** If E4-1 = (b) (Bayer design camera): adopt the step-13 config as the S2 candidate (nominal fused 63/66, 0 confident-wrong) after a pre-stated re-check of the pixel-format switch on the none / low levels; if E4-1 = (c): keep the step-12 reading, the step-13 revision brings nothing for 3-channel images (it costs 3-9 single-view states). Pessimistic needs a separate step (poor_alignment floor was frozen here) | S2 | before S2 | note |
+| E4-3 (new) | Safety claim under noise | report only / pass line | keep "0 confident-wrong under the adopted noise level" as part of H1 in S2 (step 12 and step 13: 0 in 2,418 estimates each, development) | H1 | PR | note |
 
 ## F. Items that need a DECISION_LOG entry (summary)
 

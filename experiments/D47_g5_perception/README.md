@@ -33,6 +33,8 @@ used. Branch `g5-perception-kickoff` (from `main` `b585661`). Nothing here feeds
 | `src/rubiknetic/perception/g6_adapter.py`, `tests/fixtures/g5_g6_interface_fixtures.json` | Step 11 item 2: G5 -> G6 interface adapter and its fixture (generated from the G6 worktree code) |
 | `sensor_noise.py`, `evaluate_noise.py`, `evaluate_noise_*.log`, `results_noise*.json`, `noise_rca.py`, `noise_rca.log`, `tests/test_perception_noise.py` | Step 12 item 1: EMVA 1288 camera sensor model (simulator side), evaluation rule N0-N6 and harness, results on every existing image set, post-hoc RCA |
 | `S2_BUDGET.md` | Step 12 item 2: S2 machine-time and render budget at one process |
+| `noise_dev.py`, `noise_dev_factors_step12.log`, `results_noise_dev_factors_step12.json`, `results_noise_dev_level_*.json` | Step 13 items 1-3: development protocol D0-D6 (pushed before any gate change), factor breakdown, tuning record of candidates c1-c8 (tuning set only) |
+| `evaluate_noise13.log`, `results_noise13.json`, `results_noise13_{A,R,X}*.json`, `tests/test_perception_step13.py` | Step 13 item 4: final check (rule N0-N6 unchanged, `D47_PIPELINE=step13`) and the tests of the new estimator options |
 | `png/` | 9 example renders + 3 step-5 samples + 3 step-6 samples + step-7/step-8 samples + 2 step-11 real-pose samples |
 | `out/images.npz` | RGB input arrays (4.4 MB; not committed, `.gitignore`; regenerate with `render_probe.py`) |
 
@@ -41,7 +43,7 @@ Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelet
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
 `tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests. With `tests/test_perception_step10.py` (14): 138. Step 11:
 `tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): 158
-tests. Step 12: `tests/test_perception_noise.py` (9): **167 tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
+tests. Step 12: `tests/test_perception_noise.py` (9): 167 tests. Step 13: `tests/test_perception_step13.py` (13): **180 tests, all pass** (`PYTHONPATH=src:tests`, 2026-12-19).
 
 ## Probe design (`render_probe.py`)
 
@@ -832,6 +834,164 @@ nominal keys; `results_noise_rca.json`):**
 
 `S2_BUDGET.md`: ≈ 2,100 renders and ≈ 470 estimates, ≈ 2.2-2.4 h at one process for S2 (100 non-bright + 30 bright +
 20 bumps + paired fused cell metered + one real-pose tour); estimation dominates (FK occlusion test).
+
+## Step 13 (2026-12-19): estimator revision for colour-camera images (DEVELOPMENT; UNSCORED)
+
+Brief item E4-2 carried out as a **development step only**. The user's decisions **E4-1** (where the sensor model is
+used / which design camera) and **E4-2** (whether the gates are revised before S2) stay **open**: nothing here adopts a
+design camera, freezes a setting for S2, or is held-out evidence.
+
+### Item 1: development protocol (committed and pushed first, `e32ff89`, before any gate change)
+
+`noise_dev.py` docstring D0-D6 (`PROPOSAL`): tuning set = the 22 step-9 battery states, view 1 with AE, noise seed 0
+(levels none / low / nominal / pessimistic; stress diagnostic only); everything else (seeds 1-2, step 8, step 10 /
+fused, fixed-exposure, fault and layer sets, real pose, N1-N3) only in the final check. Allowed changes: patch
+extraction, uniformity thresholds scaled by the EMVA-predicted noise (data-sheet constants, ONE config for every
+level), alias check, numpy demosaic in the estimator. Frozen: tau_facelet, max_unknown, colour model, completion,
+centre / blank checks, FK mask, ring thresholds, min_intensity, camera-fault rules, fusion, layer test, AE, the sensor
+model. Targets T1-T7 (T1 hard: 0 confident-wrong everywhere). Final check D6 = rule N0-N6 re-run unchanged with only
+the estimator config replaced (`D47_PIPELINE=step13`, result files `results_noise13*.json`; step-12 files untouched).
+D0 discloses one pre-protocol diagnostic (thin-sticker table).
+
+### Item 2: factor breakdown of the nominal loss (`noise_dev.py factors step12`; step-12 estimator, before any change)
+
+Tuning set (22 battery states, AE view 1, seed 0, nominal keys); one component changed at a time
+(`results_noise_dev_factors_step12.json`, `noise_dev_factors_step12.log`; six rows reused from `results_noise_rca.json`,
+same keys and code). Sticker gate codes: front-facing, in-frame, unoccluded stickers summed over 4 cameras x 22 states.
+
+| Variant | identified | ok / nonuniform / ring |
+|---|---|---|
+| nominal (step 12) | 0/22 | 1,031 / 436 / 161 |
+| temporal noise only (shot + read) | 15/22 | 1,520 / 10 / 98 |
+| low (reference) | 16/22 | 1,519 / 10 / 99 |
+| temporal + Bayer RGGB / bilinear demosaic | **0/22** | 1,100 / 403 / 125 |
+| temporal + blur σ 0.5 px | **7/22** | 1,386 / 130 / 112 |
+| temporal + dark offset 1 DN | 13/22 | 1,514 / 9 / 105 |
+| temporal + fixed pattern (PRNU 0.74 %, DSNU 0.36 e-) | 15/22 | 1,520 / 8 / 100 |
+| temporal + QE ratios + white balance | 15/22 | 1,523 / 7 / 98 |
+| nominal - Bayer | 7/22 | 1,393 / 119 / 116 |
+| nominal - blur | 0/22 | 1,087 / 400 / 141 |
+| nominal - offset | 0/22 | 1,038 / 442 / 148 |
+| nominal - fixed pattern | 0/22 | 1,033 / 425 / 170 |
+| nominal - QE / white balance | 0/22 | 1,037 / 426 / 165 |
+| nominal - temporal noise | 0/22 | 1,049 / 410 / 169 |
+
+`FACT` (tuning set): the Bayer mosaic with bilinear demosaicking alone costs all 15 states that temporal noise leaves;
+the 0.5 px blur alone costs 8; the 1 DN offset 2; fixed-pattern noise and QE / white balance 0. The effects are not
+additive (Bayer or blur alone is enough to lose most states; removing either one from nominal leaves the other).
+`INFERENCE` (D0 table): both act through thin (2-4 px, grazing) stickers, whose 5 x 5 patch then straddles the
+sticker edge in the demosaicked / blurred image.
+
+### Item 3: estimator revision (`perception/estimator.py`; new `EstimatorConfig` fields, all OFF by default)
+
+Every earlier config, frozen setting and test is unchanged (`EstimatorConfig()` defaults; step-12 `CFG12` asserted
+unchanged by a test). Step-13 config `evaluate_noise.STEP13` = tuning candidate c8, set and pushed (`6aa67b5`) before
+the final check:
+
+- **Colour-filter-aware reading** (`cfa="RGGB"`, `cfa_read`): a demosaicked colour image keeps each photosite's
+  measured value at its own site and interpolates the other two channels from neighbours, which mixes a thin sticker
+  with its black border. Each channel of a sample point is now read at a photosite of that colour in the point's
+  3 x 3 neighbourhood, never nearer to the sticker edge than the step-12 pixel unless both are >= 1.5 px inside
+  (`cfa_rule="own"`); ring points likewise outside every sticker and never nearer to the sticker or the cubie-face edge
+  (`cfa_ring_both`). Only measured values are read. The CFA phase is camera metadata (pixel format), like the
+  intrinsics (`ASSUMPTION`: the camera's demosaicker preserves photosite values, true for bilinear and most others).
+- **Clean subsets** (`cfa_clean_px=1.0`, `cfa_ring_clean_px=1.0`): if >= 3 sample points (ring points) were read
+  only from photosites >= 1 px inside the sticker (outside every sticker), the uniformity (ring) test and the colour
+  use those points only (blur at the edge of thin stickers); otherwise all points, as before.
+- **Noise-scaled uniformity thresholds** (`noise_nsig=2`, `noise_mad`): threshold = sqrt(base^2 + (2 x MAD
+  predicted by the EMVA 1288 temporal variance wb K y + (wb K sigma_d)^2 + 1/12 of the patch median)^2) with the
+  nominal data-sheet constants at 0 dB (K = 255 / 9,503 DN/e-, sigma_d 2.2 e-, wb = 1 / QE). One config for every
+  level; the estimator is not told the level or the gain.
+- **Alias check** (`align_alias_strict_gates`): the edge alias test counts edge stickers with the un-loosened gates
+  (no noise scaling, no ring subset; CFA reading kept): with the looser gates more mis-aligned edge stickers passed
+  and the test faulted unperturbed cameras (c7: 4 alias faults at nominal, 1 at none on the tuning set; c8: 0). The
+  margin itself is unchanged: on the tuning set the false alias faults came from the gates (A and B counts), not from
+  the margin, so a noise-scaled margin was not needed and not tried (`INFERENCE`).
+- Unchanged (protocol D3): tau_facelet, max_unknown, colour model, completion, centre / blank checks, FK mask, ring
+  thresholds, min_intensity, camera-fault rules (at_bound, poor_alignment floor, drop), fusion, layer test, AE.
+
+Tuning record (protocol D5; tuning set only; `noise_dev.CANDIDATES`, `results_noise_dev_level_*.json`):
+
+| Candidate | none | nominal | pessimistic | nominal ok / nonuniform / ring | nominal camera faults (88 images) |
+|---|---|---|---|---|---|
+| step 12 | 16/22 | 0/22 | 0/22 | 1,031 / 436 / 161 | (step-12 run, 3 seeds: 17 alias + 5 poor in 264) |
+| c1 first CFA reading | 9/22 | 2/22 | - | 1,313 / 105 / 210 | alias 1, poor 2 |
+| c2 nearest photosite >= 0.75 px | 15/22 | 2/22 | - | 1,308 / 126 / 194 | alias 1, poor 2 |
+| c3 rule "own", 1.5 px | 15/22 | 1/22 | 0/22 | 1,308 / 133 / 187 | alias 2, poor 2 |
+| c4 c3 + noise thresholds | 15/22 | 4/22 | 0/22 | 1,344 / 91 / 193 | alias 2, poor 2 |
+| c5 c3 + clean sticker subset | 15/22 | 5/22 | 0/22 | 1,350 / 88 / 190 | alias 2, poor 2 |
+| c6 c5 + ring rule on cubie edge | 15/22 | 9/22 | - | 1,330 / 89 / 209 | poor 2 |
+| c7 c6 + noise thresholds + ring subset | 16/22 | 8/22 | 0/22 | 1,367 / 73 / 188 | alias 4, poor 2 (none: alias 1) |
+| **c8 c7 + alias test on strict gates** | **16/22** | **9/22** | - | 1,367 / 72 / 189 | poor 2 |
+
+0 wrong facelets in every tuning row except c1 none (1 of 970). Pessimistic stays 0/22 on the tuning set (c7: 17
+poor_alignment faults in 88 images; the poor_alignment floor is frozen by the protocol; the 1 px blur and +12 dB gain
+leave too few readable stickers). Compute: the four parallel dev processes of c3-c6 (~1 GB each) broke the
+coordinator's memory rule; from then on one process at a time with >= 5 GB available checked first.
+
+### Item 4: final check D6, rule N0-N6 re-run unchanged (`D47_PIPELINE=step13`; `results_noise13.json`, shards `results_noise13_{A,R,X}*.json`, `evaluate_noise13.log`)
+
+Same material, levels, seeds, noise keys, tallies and intervals as step 12 (2,418 estimates); only the estimator config
+replaced (step-12 files untouched). `DEV`; pooled n = states x seeds (noise realisations of the same states); exact
+95 % intervals. Step 12 -> **step 13**:
+
+| Cell (states) | none | low | nominal | pessimistic | stress |
+|---|---|---|---|---|---|
+| AE single view, step 9 + step 8 (26) | 19/26 [0.52, 0.88] -> **16/26** [0.41, 0.80] | 57/78 [0.62, 0.83] -> **48/78** [0.50, 0.72] | 0/78 [0, 0.046] -> **25/78** [0.22, 0.44] | 0/78 -> 0/78 | 0/78 -> 0/78 |
+| of which step 9 battery (22) | 16 -> 16 | 48/66 -> 45/66 | 0/66 -> 25/66 [0.26, 0.51] (seeds 9, 9, 7) | 0 -> 0 | 0 -> 0 |
+| of which step 8 (4) | 3/4 -> 0/4 | 9/12 -> 3/12 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| step-10 view 2 (22) | 18/22 -> 15/22 [0.45, 0.86] | 54/66 -> 51/66 [0.65, 0.87] | 0/66 -> **28/66** [0.30, 0.55] | 0 -> 0 | 0 -> 0 |
+| **fused, step 10 (22)** | 22/22 -> 22/22 [0.85, 1] | 66/66 -> 65/66 [0.92, 1.00] | 35/66 [0.40, 0.65] -> **63/66** [0.87, 0.99] (seeds 21, 21, 21) | 0/66 -> 0/66 [0, 0.054] | 0 -> 0 |
+| fixed exposure: tuned, 5A, 6F, 7F (33) | 23/33 -> 23/33 [0.51, 0.84] | 69/99 -> 65/99 [0.55, 0.75] | 0/99 [0, 0.037] -> **40/99** [0.31, 0.51] | 0/99 -> 0/99 | 0 -> 0 |
+| bumped camera 5C, 6G (6) | 1/6 -> 0/6 | 3/18 -> 0/18 | 0/18 -> 0/18 | 0 -> 0 | 0 -> 0 |
+| negative controls N1-N3 (66 per seed) | 0 -> 0 KNOWN | 0 -> 0 (198) | 0 -> 0 (198) | 0 -> 0 | 0 -> 0 |
+| real-pose handoff: view 1 / view 2 / fused | id / UNK / id -> same | 3/3 / 0/3 / 3/3 -> same | 0/3 / 0/3 / 0/3 -> **3/3 / 0/3 / 3/3** | 0 -> 0 | 0 -> 0 |
+| **confident-wrong states** | 0 -> **0** | 0 -> **0** | 0 -> **0** | 0 -> **0** | 0 -> **0** |
+| wrong / read facelets, all truth-bearing reads | 0/3,937 -> 0/3,864 | 0/11,785 -> 1/11,591 | 2/8,022 -> 0/10,859 | 0/5,336 -> 0/6,901 | 1/2,802 -> 4/3,119 |
+| camera faults, unperturbed step-9 cameras (88 per seed) | 0 -> 0 | 0 -> 0 | 22 (6, 10, 6) -> **7 (2, 2, 3)**: alias 17 -> 2, poor 5 -> 5 | 65 -> 61 | 116 -> 135 |
+| camera faults, unperturbed step-10 view-2 cameras | 0 -> 1 alias | 0 -> 0 | 26 (9, 9, 8) -> 16 (6, 5, 5): alias 11 -> 1, poor 15 -> 15 | 80 -> 64 | 115 -> 129 |
+| misaligned layers 5B, 7M: KNOWN of a non-lattice cube | 1 -> 1 | 3 -> 3 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| layer test: flagged / false flags | 8/8 / 0 (identical) | 24/24 / 0 (identical) | 19/24 / 0 (identical) | 18/24 / 0 | 18/24 / 0 |
+
+Confident-wrong one-sided 95 % upper bounds per level are unchanged (AE single view 0.038 at 78; fused 0.044; fixed
+exposure 0.030; N1-N3 0.015). Every wrong facelet is in a state the estimator reported UNKNOWN. The layer test
+(`hypothesis.layer_offsets`) does not use the patch gates, so its results are identical by construction. (The
+`paired_lost` / `paired_gained` counters in the file compare each level with the same estimator's noiseless result,
+as in step 12, not step 13 with step 12; at nominal every step-13 identification is a gain over step 12, which had
+none.)
+
+Targets (protocol D4; judged on D6; not changed after D6 was seen):
+
+| Target | Result |
+|---|---|
+| T1 (hard) 0 confident-wrong everywhere | **met** (0 in 2,418 estimates; S-N holds) |
+| T2 none / low not below step 12 by > 1 state per seed | **not met**: AE single view none 19 -> 16 (step 8: 3 -> 0; one seed), low 57 -> 48 (per seed 19 -> 17 / 15 / 16; step 8: 9 -> 3); view 2 none 18 -> 15; fixed exposure low 69 -> 65 (per seed -1, -1, -2). Fused none 22/22 and fixed exposure none 23/33 unchanged; fused low 65/66 |
+| T3 nominal: AE >= 29/78; fixed >= 35/99; fused >= 55/66 | **partly met**: AE 25/78 (not met); fixed exposure 40/99 (met); fused 63/66 (met) |
+| T4 pessimistic AE >= 15/78 | **not met** (0/78; poor_alignment floor, frozen) |
+| T5 step-9 unperturbed faults: 0 at none / low; <= 2 per seed nominal | **not met by 1**: none 0, low 0, nominal 2 / 2 / 3 (step 12: 6 / 10 / 6); alias 17 -> 2 |
+| T6 bumped cameras still faulted / UNKNOWN; layer test | **met** (0/24 identified, 0 confident-wrong; layer test identical, 0 false flags) |
+| T7 tests | **met**: 13 new tests (`tests/test_perception_step13.py`); full perception suite 180 tests, exit 0 (one process, peak RSS 0.53 GB) |
+
+`INFERENCE` (post hoc; not tuned on): the none / low losses are 1-2 extra unread facelets per read that push a state
+past the ambiguity / `too_many_unknown` limit (step 8 none: 8, 7, 10, 9 -> 9, 8, 12, 11 unread). For an ideal or
+3-channel image the colour-filter-aware reading uses 1 of 3 measured channels per photosite and a shifted, smaller
+patch, i.e. it throws information away; the single config for every level (protocol D3) was a deliberate choice, and
+its cost lands exactly on the 3-channel levels. `PROPOSAL` (not run): select the reading from the camera's pixel
+format (Bayer -> step 13 reading; 3-channel / binned -> step 12 reading), which is camera metadata like the
+intrinsics; this would be checked by a new pre-stated run, not by combining the two tables.
+
+- Compute: R 13 min (peak RSS **1.57 GB, above the 1.5 GB cap**; part R was not split; step 12's R was 1.56 GB),
+  A 116 min in 4 level shards (peak 1.20 GB each), X 78 min in 4 shards (peak 1.15 GB); one process at a time, >= 8 GB
+  available at every start; total 3.6 h.
+- Limits: development material only (D6 used seeds and sets not looked at while tuning, but they are development
+  images); single sensor model with generic data-sheet constants, bilinear demosaic (the CFA reading assumes the ISP
+  keeps the measured photosite values; a demosaicker that smooths them would not be helped); the noise threshold
+  constants are the nominal camera's at 0 dB (at +12 dB the predicted noise is underestimated by design); pessimistic
+  is limited by the frozen `poor_alignment` floor, not by the sticker gates.
+
+### Item 5: documents
+
+Brief §E4 (step-13 evidence; E4-1 and E4-2 remain the user's decisions) and pre-registration v0.1 notes 12-14 updated.
 
 ## Limitations
 
