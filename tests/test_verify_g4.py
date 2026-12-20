@@ -459,6 +459,158 @@ def test_git_check_on_a_throwaway_repository(g4, tmp_path, capsys):
     assert "inputs differ from the committed records" in capsys.readouterr().out
 
 
+# ---- review findings F1-F3 (REVIEW_09_PART_D.md, branch g4-partd-review), fixed from the pre-registration text --------
+def test_every_criterion_id_has_an_appendix_a_reason(g4):
+    """F1: no criterion id this tool emits may fall through Appendix A ("UNMAPPED"); "5.4 missed-detections" (P-195:
+    also the silent-rule carry audits, which P-197 (2) keeps in category OTHER) is OTHER."""
+    for c in g4.CRITERIA_ORDER:
+        assert g4.failure_reason([c])[1] not in (None, "UNMAPPED"), c
+    assert g4.failure_reason(["5.4 missed-detections", "5.4 sequence"]) == ("5.4 missed-detections", "OTHER")
+    assert g4.failure_reason(["5.4 missed-detections", "5.4 residual-end"]) == ("5.4 missed-detections", "OTHER")
+
+
+@need_d10
+def test_f1_unstopped_clean_tour_with_a_missed_detection(g4):
+    r = copy.deepcopy(_rec("s28145"))
+    r["missed_detections"] = [{"op": 3, "why": "carry audit failed, rule silent"}]
+    j = g4.judge_record(r, _trial("s28145"), "smoke")
+    assert j["ids"] == ["5.4 missed-detections"] and (j["first"], j["reason"]) == ("5.4 missed-detections", "OTHER")
+
+
+def _stop_op(r: dict) -> int:
+    return r["safe_stop"]["op"]
+
+
+@need_d10
+def test_f2_stopped_clean_tour_ops_completed_must_equal_the_stopped_op(g4):
+    """F2: §5.1 'the record shows an online stop': the operations recorded as completed end at the stopped op. A
+    mismatch is its own 5.1 ops-recorded failure, separate from the SAFE_STOP failure (whose message starts with
+    'SAFE_STOP ', the stop consequence a later reason rule may skip)."""
+    r = copy.deepcopy(_rec("s28148"))
+    assert r["ops_completed"] == _stop_op(r)
+    j = g4.judge_record(r, _trial("s28148"), "smoke")
+    assert not [m for c, m in j["failures"] if c == "5.1 ops-recorded" and not m.startswith("SAFE_STOP ")]
+    for d in (-1, 1):
+        r2 = copy.deepcopy(r)
+        r2["ops_completed"] = r["ops_completed"] + d
+        j = g4.judge_record(r2, _trial("s28148"), "smoke")
+        extra = [m for c, m in j["failures"] if c == "5.1 ops-recorded" and not m.startswith("SAFE_STOP ")]
+        assert any(f"!= stopped op {_stop_op(r)}" in m for m in extra), j["failures"]
+
+
+@need_d10
+@pytest.mark.parametrize("reason", ["something new", "A7d: drop suspected", "A2/I1 failed (A empty)", "jam_stop"])
+def test_f3_fault_tour_stop_at_the_fault_op_is_judged_by_s1_not_ops_recorded(g4, reason):
+    """F3: §5.1 'an online stop that the fault rules allow' is a stop at the fault op of a TF2-TF5 tour; whether its
+    rule is the expected one is S1's question (§4.1: an "A2/I1 failed (A empty)" stop at the fault op fails S1; the
+    carry stops, never at a fault op, fail 5.1 ops-recorded and S1)."""
+    r = copy.deepcopy(_rec("s28148"))
+    op = _stop_op(r)
+    r["fault"] = {"id": "TF2", "op": op, "op_kind": "b_receive"}
+    r["safe_stop"]["reason"] = reason
+    r["safe_stop"]["state"] = g4.stop_label(reason) or "UNKNOWN"
+    j = g4.judge_record(r, None, "smoke")
+    assert "5.1 ops-recorded" not in j["ids"] and "5.5 S1" in j["ids"], j["failures"]
+    r2 = copy.deepcopy(r)
+    r2["safe_stop"]["op"] = op - 1                                  # a stop elsewhere: not allowed by the fault rules
+    r2["ops_completed"] = op - 1
+    assert "5.1 ops-recorded" in g4.judge_record(r2, None, "smoke")["ids"]
+    r3 = copy.deepcopy(r)
+    r3["ops_completed"] = op - 1                                    # stop at the fault op, completed ops disagree
+    assert "5.1 ops-recorded" in g4.judge_record(r3, None, "smoke")["ids"]
+
+
+@need_d10
+def test_f3_fault_record_must_state_the_fault_op_kind(g4):
+    """F3: §5.5 fault definition: the record states the kind of the faulted op (record format "fault": {id, op,
+    op_kind}); a record without it is NOT_CHECKABLE, which fails, as every absent field here."""
+    r = copy.deepcopy(_rec("s28148"))
+    r["fault"] = {"id": "TF2", "op": _stop_op(r)}
+    j = g4.judge_record(r, None, "smoke")
+    assert any(c == "5.5 fault-definition" and "op_kind" in m for c, m in j["failures"]), j["failures"]
+
+
+# ---- pre-freeze comparison with criteria.py (VERIFY_G4_FIXES.md): criterion ids and the within-section order ---------
+@need_d10
+@pytest.mark.parametrize("tamper,cid,not_cid", [
+    (lambda r: r["magnets"].__setitem__("near_perpendicular", 1), "5.1 magnet-validity", "5.1 magnets"),
+    (lambda r: r["magnets"].__setitem__("max_near_tilt_deg", 5.5), "5.1 magnet-validity", "5.1 magnets"),
+    (lambda r: r["t0"]["start_contacts"].__setitem__("robot_table", 1), "5.1 start-contacts", "5.1 pre-t0"),
+    (lambda r: r["t0"]["start_contacts"].__setitem__("pen_cubie", 0.6), "5.1 start-contacts", "5.1 pre-t0"),
+    (lambda r: r["t0"].pop("start_contacts"), "5.1 start-contacts", "5.1 pre-t0"),
+])
+def test_section_5_1_names_the_pair_geometry_and_the_start_contacts(g4, tamper, cid, not_cid):
+    """§5.1 text: the magnets bullet's pair-geometry clause (largest near-pair tilt, no near-perpendicular pair) and 'the
+    start contacts' (named apart from 'the pre-t0 checks') have their own ids, in the §5.x order."""
+    r = copy.deepcopy(_rec("s28145"))
+    tamper(r)
+    j = g4.judge_record(r, _trial("s28145"), "smoke")
+    assert cid in j["ids"] and not_cid not in j["ids"], j["failures"]
+    assert g4.failure_reason([cid]) == (cid, "OTHER")
+    order = list(g4.CRITERIA_ORDER)
+    assert order.index("5.1 magnets") < order.index("5.1 magnet-validity") < order.index("5.1 t0-solved")
+    assert order.index("5.1 pre-t0") < order.index("5.1 start-contacts") < order.index("5.1 ops-recorded")
+
+
+@need_d10
+def test_drive_impulse_as_g2_not_judged_on_a_jam_stopped_turn(g4):
+    """§5.2 'Causality; drive impulse sign | as G2': G2's verdict rule (E8_scored_g2/analyze.py) requires a positive
+    drive impulse unless jam_stop fired on that turn; the jam itself fails 5.2 guard in a clean tour."""
+    r = copy.deepcopy(_rec("s28145"))
+    m = r["turn_logs"]["t2"]["move"]
+    m["drive_impulse_Nms"], m["jam_stop"] = 0.0, {"t": 1.0}
+    ids = g4.judge_record(r, _trial("s28145"), "smoke")["ids"]
+    assert "5.2 drive" not in ids and "5.2 guard" in ids, ids
+    m["jam_stop"] = None
+    assert "5.2 drive" in g4.judge_record(r, _trial("s28145"), "smoke")["ids"]
+
+
+def _mine(g4, ids):
+    first, reason = g4.failure_reason(ids)
+    return {"pass": not ids, "ids": ids, "first": first, "reason": reason}
+
+
+def _theirs(failures, first, reason):
+    return {"pass": not failures, "failures": failures, "first_failing": first, "reason": reason}
+
+
+def test_compare_within_section_order_of_criteria_before_rm2(g4):
+    """Before patch 05 (RM-2) criteria.py takes, within the first failing section, the first id of its own failure list
+    (Appendix A FACT; patch 05's PREREG note); this tool takes the §5.x text order. With order rule 'list' (a
+    criteria.py without CRITERION_ORDER) a first failing criterion that differs only so is accepted and noted, its
+    reason checked through this tool's Appendix A rows; with 'text' it is a disagreement."""
+    mine = {"t": _mine(g4, ["5.2 state", "5.2 core-slip"])}
+    theirs = {"t": _theirs(["[5.2 core-slip] t1 R: 1.2 mm", "[5.2 state] t1 R: x"], "5.2 core-slip", "CONTACT_SLIP")}
+    row = g4.compare(mine, theirs, True, order_rule="list")[0]
+    assert row["agree"] and row["notes"] and "within-section order" in row["notes"][0], row
+    row = g4.compare(mine, theirs, True, order_rule="text")[0]
+    assert not row["agree"] and any(d.startswith("first failing") for d in row["diffs"])
+    assert not g4.compare(mine, theirs, True)[0]["agree"]                        # default: strict
+    bad = {"t": _theirs(["[5.2 state] t1", "[5.2 core-slip] t1"], "5.2 core-slip", "CONTACT_SLIP")}
+    assert not g4.compare(mine, bad, True, order_rule="list")[0]["agree"]         # not the first of its own list
+    wrong_reason = {"t": _theirs(["[5.2 core-slip] t1", "[5.2 state] t1"], "5.2 core-slip", "OTHER")}
+    assert not g4.compare(mine, wrong_reason, True, order_rule="list")[0]["agree"]
+    other_section = {"t": _theirs(["[5.3 support] x", "[5.2 state] t1", "[5.2 core-slip] t1"], "5.3 support",
+                                  "HANDOFF_FAILURE")}
+    assert not g4.compare(mine, other_section, True, order_rule="list")[0]["agree"]
+
+
+def test_compare_tf1_s6_restatement_first_failing(g4):
+    mine = {"t": _mine(g4, ["5.5 S6"])}
+    theirs = {"t": _theirs(["[5.5 S6 / 5.4 final-state] x"], "5.5 S6 / 5.4 final-state", "OTHER")}
+    assert g4.compare(mine, theirs, True, order_rule="text")[0]["agree"]
+
+
+def test_criteria_order_rule_read_as_text(g4, tmp_path):
+    p = tmp_path / "experiments" / "E9_scored_g4"
+    p.mkdir(parents=True)
+    assert g4.criteria_order_rule(tmp_path) == "text"                            # absent: strict
+    (p / "criteria.py").write_text("def first_failing_criterion(failures):\n    pass\n")
+    assert g4.criteria_order_rule(tmp_path) == "list"
+    (p / "criteria.py").write_text("CRITERION_ORDER = (\n    '5.1 harness',\n)\n")
+    assert g4.criteria_order_rule(tmp_path) == "text"
+
+
 # ---- the committed D10 pilot records ---------------------------------------------------------------------------------
 @need_d10
 def test_real_d10_rejudge(g4, capsys):

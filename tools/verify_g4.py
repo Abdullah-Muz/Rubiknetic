@@ -12,14 +12,16 @@ state arithmetic (an independent symbolic model, G2-frozen; no MuJoCo). Its limi
 
 What is checked (per tour; a tour passes only if every check applies, §5 "A trial passes only if all apply"):
   5.1 integrity      harness, numerical failures, edit audit, model audit, magnets (steps > 0, none without force,
-                     steps = sim_steps = round(sim_time / 0.0005), tilt <= 5 deg, no near-perpendicular pair),
-                     t0 solved (flag and t0_observed_state = solved), pre-t0 (not void, no void reason, stand-drop
-                     shift <= 1 mm, t0 offset <= 3 mm, start contacts zero, cubie penetration <= 0.5 mm),
-                     ops recorded (every planned op recorded, or an online stop the fault rules allow)
+                     steps = sim_steps = round(sim_time / 0.0005)), magnet validity (tilt <= 5 deg, no near-
+                     perpendicular pair), t0 solved (flag and t0_observed_state = solved), pre-t0 (not void, no void
+                     reason, stand-drop shift <= 1 mm, t0 offset <= 3 mm), start contacts (zero, start cubie
+                     penetration <= 0.5 mm), ops recorded (every planned op recorded, or an online stop the fault rules
+                     allow: a stop at the fault op of a TF2-TF5 tour, its rule judged by S1; ops_completed = the
+                     stopped op)
   5.2 every turn     oracle (observed move = commanded), state (observed_state = solved + observed moves so far),
                      turn error <= 2 deg, drift <= 1 deg, cubie penetration <= 0.5 mm, causality (G2's rule),
-                     drive impulse > 0, roll-back <= 1 deg and state unchanged, contacts zero, core slip <= 1 mm,
-                     core rotation <= 2 deg, no jam_stop / R2
+                     drive impulse > 0 (as G2: not on a jam-stopped turn), roll-back <= 1 deg and state unchanged,
+                     contacts zero, core slip <= 1 mm, core rotation <= 2 deg, no jam_stop / R2
   5.3 handoffs       support (0 unsupported steps), contacts zero and penetration <= 0.5 mm in every phase, retries
                      (<= 1 per handoff, <= 3 per tour; in a clean tour a retry must be followed by a passing attempt),
                      no A7d drop in a clean tour, pose change relative to the receiver <= 1 mm / 2 deg per handoff
@@ -54,12 +56,16 @@ NOT PASSED. A smoke run is never a G4 verdict (rev3 §5.6) and is labelled so.
 Comparison with criteria.py (never imported here): `--compare FILE` reads per-tour output of criteria.py made in a
 separate process (`tools/g4_criteria_dump.py`); for the default D10 folder the committed D42 re-judge
 (`experiments/D42_carry_fixes/d10_rejudge.json`, criteria.py's pass and reason per record) is compared as well.
-Per tour: pass, failure reason, first failing criterion and the set of failing criterion ids.
+Per tour: pass, failure reason, first failing criterion and the set of failing criterion ids. The within-section order
+of the compared criteria.py is read from its text (criteria_order_rule): before patch 05 (RM-2) criteria.py takes the
+first id of its own failure list within a section, and a first failing criterion that differs from this tool's only so
+is accepted, noted, and its reason checked by this tool's Appendix A rows (VERIFY_G4_FIXES.md).
 
 Not re-implemented (stated in the output): the P4 carry-loss rule's per-sample decisions (no record field holds the
 samples), the I1 witness decision (no threshold field), the reported-only carry displacement and RCA trigger (§5.3,
 never pass/fail), Clopper-Pearson is computed but per-turn / per-handoff maxima are not, the registered-list rules of
-§3.4 (scored_list.py's job), the §7.6 bitwise re-run, and the artifact hashes of git-ignored files that are absent.
+§3.4 (scored_list.py's job), the §7.6 bitwise re-run, the artifact hashes of git-ignored files that are absent, and the
+R2 / jam_stop decisions against their recorded raw values (§8; criteria.py checks them).
 
 Exit codes: 0 every run-level check passes and the re-judge agrees with every comparison given; 1 an INVALID cause, a
 disagreement with criteria.py's output, an uncommitted or untracked input, or a write attempt; 2 an input is missing
@@ -135,14 +141,13 @@ STOP_LABELS = {                       # §5.5 S5 and §8 / P-195 registered labe
     "A2/I1 failed": "KNOWN", "A2/I1 failed (A separated)": "UNKNOWN", "A2/I1 failed (A empty)": "UNKNOWN",
     "jam_stop": "UNKNOWN", "R2": "UNKNOWN", "A7d: drop suspected": "UNKNOWN",
     "carry/transit start discontinuity": "KNOWN", "carry loss suspected": "UNKNOWN"}
-FAULT_RULE_STOPS = {"A2/I1 failed", "A2/I1 failed (A separated)", "jam_stop", "R2", "A7d: drop suspected"}  # §4.1
 FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # §4
 FAULT_BLOCK = {None: "G4-1", "TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}    # §4
 
 # Criterion ids in section order (§5.1 ... §5.5, §8), within a section in the order the criteria appear in §5.x.
 CRITERIA_ORDER = (
-    "5.1 harness", "5.1 numerical", "5.1 edit-audit", "5.1 model-audit", "5.1 magnets", "5.1 t0-solved",
-    "5.1 pre-t0", "5.1 ops-recorded",
+    "5.1 harness", "5.1 numerical", "5.1 edit-audit", "5.1 model-audit", "5.1 magnets", "5.1 magnet-validity",
+    "5.1 t0-solved", "5.1 pre-t0", "5.1 start-contacts", "5.1 ops-recorded",
     "5.2 oracle", "5.2 state", "5.2 turn-error", "5.2 drift", "5.2 penetration", "5.2 causality", "5.2 drive",
     "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard",
     "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop", "5.3 handoff-pose",
@@ -156,6 +161,10 @@ _RANK = {c: i for i, c in enumerate(CRITERIA_ORDER)}
 REASON_ROWS = (
     (r"5\.1 numerical", "SIM_NUMERICAL_ERROR"),
     (r"5\.1 .*", "OTHER"),
+    # F1 (REVIEW_09_PART_D.md): Appendix A's table names no row for a missed detection. §7.1's taxonomy keeps OTHER
+    # for what the table does not name, and since P-195 `missed_detections` holds the silent-rule carry audits, whose
+    # category P-197 (2) keeps OTHER. Its own row (not appended to the last one, so that patch 06 still applies).
+    (r"5\.4 missed-detections", "OTHER"),
     (r"5\.2 (oracle|drift)", "WRONG_LAYER_TURN"),
     (r"5\.2 state|5\.4 final-state", "ILLEGAL_CUBE_STATE"),
     (r"5\.2 (turn-error|rollback)|5\.4 residual-end", "INCOMPLETE_FACE_TURN"),
@@ -406,9 +415,9 @@ def check_integrity(rec: dict, F: Fails) -> None:
             F.add("5.1 magnets", f"steps {steps}, sim_steps {sim}, round(sim_time / dt) {round(st / SIM_DT_S)}")
         tilt = m.get("max_near_tilt_deg")
         if not (_num(tilt) and tilt <= MAG_TILT_MAX_DEG):
-            F.add("5.1 magnets", f"max_near_tilt_deg = {tilt}")
+            F.add("5.1 magnet-validity", f"max_near_tilt_deg = {tilt}")
         if m.get("near_perpendicular") != 0:
-            F.add("5.1 magnets", f"near_perpendicular = {m.get('near_perpendicular')}")
+            F.add("5.1 magnet-validity", f"near_perpendicular = {m.get('near_perpendicular')}")
     if rec.get("t0_solved") is not True:
         F.add("5.1 t0-solved", f"t0_solved = {rec.get('t0_solved')}")
     s0 = state_of(rec.get("t0_observed_state"))
@@ -432,13 +441,13 @@ def check_integrity(rec: dict, F: Fails) -> None:
         F.add("5.1 pre-t0", f"t0 offset {off} mm (limit {T0_OFFSET_MAX_MM})")
     sc = t0.get("start_contacts")
     if not isinstance(sc, dict):
-        F.add("5.1 pre-t0", "t0.start_contacts absent (NOT_CHECKABLE)")
+        F.add("5.1 start-contacts", "t0.start_contacts absent (NOT_CHECKABLE)")
     else:
         for k in START_CONTACTS:
             if sc.get(k) != 0:
-                F.add("5.1 pre-t0", f"start contact {k} = {sc.get(k)}")
+                F.add("5.1 start-contacts", f"start contact {k} = {sc.get(k)}")
         if not (_num(sc.get("pen_cubie")) and sc["pen_cubie"] <= PEN_MAX_MM):
-            F.add("5.1 pre-t0", f"start cubie penetration {sc.get('pen_cubie')} mm")
+            F.add("5.1 start-contacts", f"start cubie penetration {sc.get('pen_cubie')} mm")
 
 
 def check_ops_recorded(rec: dict, kind: str, fault_op, F: Fails) -> None:
@@ -456,20 +465,26 @@ def check_ops_recorded(rec: dict, kind: str, fault_op, F: Fails) -> None:
     bad = [o for o in ops if op_kind(o) not in ("b_receive", "a_receive", "turn", "carry", "reorient")]
     if bad:
         F.add("5.1 ops-recorded", f"unknown operation codes {bad[:5]}")
+    # "the record shows an online stop": the operations recorded as completed end at the stopped op (F2: a mismatch is
+    # its own failure, whose message does not start with "SAFE_STOP ", in every kind of tour)
+    sop = ss.get("op") if isinstance(ss, dict) else None
+    if ss is not None and done != sop:
+        F.add("5.1 ops-recorded", f"ops_completed {done} != stopped op {sop}: the record does not show where it "
+                                  f"stopped")
     if kind in ("clean", "TF1"):
         if ss is not None:
             F.add("5.1 ops-recorded", f"SAFE_STOP {ss} in a {kind} tour (no fault rule allows it)")
         elif done != len(ops):
             F.add("5.1 ops-recorded", f"{done} of {len(ops)} operations recorded, no online stop")
-    else:
-        comps = stop_components(ss.get("reason")) if isinstance(ss, dict) else []
-        if not isinstance(ss, dict):
-            if done != len(ops):
-                F.add("5.1 ops-recorded", f"{done} of {len(ops)} operations recorded, no online stop")
-        elif not comps or any(c not in FAULT_RULE_STOPS for c in comps) or ss.get("op") != fault_op \
-                or done != fault_op:
-            F.add("5.1 ops-recorded", f"SAFE_STOP {ss} (ops_completed {done}) is not a fault-rule stop at the "
-                                      f"fault op {fault_op}")
+    elif ss is None:
+        if done != len(ops):
+            F.add("5.1 ops-recorded", f"{done} of {len(ops)} operations recorded, no online stop")
+    elif kind not in FAULT_OP_KIND or not _int(fault_op) or sop != fault_op:
+        # F3: the fault rules (§4, §4.1) allow an online stop at the fault op of a TF2-TF5 tour; which rule stopped it
+        # is S1's question (§4.1: an "A2/I1 failed (A empty)" stop fails S1 of every fault; the carry stops, never at a
+        # fault op, fail 5.1 ops-recorded and S1)
+        F.add("5.1 ops-recorded", f"SAFE_STOP {ss} is not at the fault op {fault_op} of a {kind} tour (no fault rule "
+                                  f"allows it)")
     # recorded: every completed op has its record entries
     rn = receive_numbers(ops)
     tl = rec.get("turn_logs") if isinstance(rec.get("turn_logs"), dict) else {}
@@ -535,8 +550,8 @@ def check_turns(rec: dict, F: Fails, select=None) -> None:
             F.add("5.2 causality", f"{w}: causality times absent (NOT_CHECKABLE)")
         elif not (tm is None or (_num(tf) and _num(tm) and tf <= tm)):   # G2 §4.1 / scored.py rule
             F.add("5.2 causality", f"{w}: tip force at {tf} s, layer motion at {tm} s")
-        di = m.get("drive_impulse_Nms")
-        if not (_num(di) and di > 0):
+        di = m.get("drive_impulse_Nms")      # "as G2" (§5.2 table): G2's rule skips the sign on a jam-stopped turn
+        if not (_num(di) and (di > 0 or m.get("jam_stop") is not None)):
             F.add("5.2 drive", f"{w}: drive impulse {di} N m s")
         rb = m.get("rollback_rot_deg")
         if not (_num(rb) and abs(rb) <= ROLLBACK_MAX_DEG) or m.get("rollback_state_unchanged") is not True:
@@ -778,9 +793,11 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
         return
     d7 = first_fault_op(ops, fid)
     info["d7_first_eligible_op"] = d7
-    if not _int(fop) or fop != d7 or (f.get("op_kind") not in (None, FAULT_OP_KIND[fid])):
-        F.add("5.5 fault-definition", f"fault op {fop} ({f.get('op_kind')}) != D7 first eligible op {d7} "
-                                      f"({FAULT_OP_KIND[fid]})")
+    if not _int(fop) or fop != d7:
+        F.add("5.5 fault-definition", f"fault op {fop} != D7 first eligible op {d7} ({FAULT_OP_KIND[fid]})")
+    if f.get("op_kind") != FAULT_OP_KIND[fid]:          # F3: the record states the faulted op's kind (record format)
+        F.add("5.5 fault-definition", f"fault op_kind {f.get('op_kind')!r} != {FAULT_OP_KIND[fid]!r}"
+                                      + (" (not recorded: NOT_CHECKABLE)" if "op_kind" not in f else ""))
     if trial is not None and (trial.get("fault") != fid or trial.get("fault_op") != fop):
         F.add("5.5 fault-definition", f"record fault ({fid}, {fop}) != registered ({trial.get('fault')}, "
                                       f"{trial.get('fault_op')})")
@@ -1410,11 +1427,59 @@ def criteria_ids(failures: list[str]) -> list[str]:
     return out
 
 
-def compare(mine: dict[str, dict], theirs: dict[str, dict], detailed: bool) -> list[dict]:
-    """Per tour: pass, reason, (detailed: first failing id, id sets). Each row: {'tid', 'agree', 'diffs': [...]}."""
+def criteria_order_rule(repo: Path) -> str:
+    """Within-section order of the criteria.py being compared, read as text (never imported): 'text' (the §5.x order,
+    as this tool; criteria.py defines CRITERION_ORDER, patch 05 / RM-2) or 'list' (before RM-2: within a section the
+    first id of criteria.py's own failure list, as the Appendix A FACT and patch 05's PREREG note state). An absent or
+    unreadable file gives 'text' (strict)."""
+    try:
+        text = (repo / E9 / "criteria.py").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return "text"
+    return "text" if re.search(r"(?m)^CRITERION_ORDER\s*=", text) else "list"
+
+
+SECTIONS = ("5.1", "5.2", "5.3", "5.4", "5.5", "8")   # Appendix A: "in the order 5.1 → 5.2 → 5.3 → 5.4 → 5.5 → 8"
+
+
+def _section(cid: str) -> str:
+    return str(cid).split(" ", 1)[0]
+
+
+def _reconcile_first(a: dict, b: dict, order_rule: str) -> tuple[dict, list[str]]:
+    """This tool's result `a`, adjusted where criteria.py's first failing criterion differs from it only by (1) TF1's
+    "5.5 S6 / ..." re-statement form, or (2) with order rule 'list', the within-section order: criteria.py's first id
+    is the first of its own failure list within the first failing section, that section is this tool's, and this tool
+    fails that id too. In (2) the reason compared is this tool's Appendix A reason of criteria.py's first id. Pass,
+    the id sets and every other difference are still compared. Returns (a or an adjusted copy, notes)."""
+    bf = b.get("first_failing")
+    if not isinstance(bf, str) or a.get("first") is None or bf == a["first"]:
+        return a, []
+    bfn = bf.split(" / ")[0]
+    if bfn == a["first"]:
+        return dict(a, first=bf), []
+    if order_rule != "list" or bfn not in _RANK or bfn not in a.get("ids", []):
+        return a, []
+    sec = _section(a["first"])
+    theirs = criteria_ids(b.get("failures"))
+    srank = lambda c: SECTIONS.index(_section(c)) if _section(c) in SECTIONS else len(SECTIONS)   # noqa: E731
+    if not theirs or _section(bfn) != sec or min(srank(c) for c in theirs) != srank(bfn):
+        return a, []
+    if next(c for c in theirs if _section(c) == sec) != bfn:
+        return a, []
+    _, reason = failure_reason([bfn])
+    note = (f"within-section order: criteria.py (failure-list order, before RM-2 / patch 05) {bf}, this tool (§5.x "
+            f"text order) {a['first']} -> {a.get('reason')}; reason of {bfn} by this tool's Appendix A rows: {reason}")
+    return dict(a, first=bf, reason=reason), [note]
+
+
+def compare(mine: dict[str, dict], theirs: dict[str, dict], detailed: bool, order_rule: str = "text") -> list[dict]:
+    """Per tour: pass, reason, (detailed: first failing id, id sets). Each row: {'tid', 'agree', 'diffs': [...],
+    'notes': [...]}. `order_rule`: criteria_order_rule() of the compared criteria.py (see _reconcile_first)."""
     rows = []
     for tid in sorted(set(mine) | set(theirs)):
         a, b = mine.get(tid), theirs.get(tid)
+        a, notes = _reconcile_first(a, b, order_rule) if (detailed and a is not None and b is not None) else (a, [])
         d = []
         if a is None or b is None:
             d.append("present in only one of the two")
@@ -1430,7 +1495,7 @@ def compare(mine: dict[str, dict], theirs: dict[str, dict], detailed: bool) -> l
                 if set(a["ids"]) != ci:
                     d.append(f"criterion ids only mine {sorted(set(a['ids']) - ci)}, only criteria.py "
                              f"{sorted(ci - set(a['ids']))}")
-        rows.append({"tid": tid, "agree": not d, "diffs": d})
+        rows.append({"tid": tid, "agree": not d, "diffs": d, "notes": notes})
     return rows
 
 
@@ -1533,6 +1598,7 @@ def main(argv=None) -> int:
         if a.compare is not None:
             cmp_sources.append((str(a.compare) + " (criteria.py, separate process)", *load_compare(a.compare)))
         run_py_fp = read_frozen_paths_text(repo / RUN_PY)
+        order_rule = criteria_order_rule(repo)
     except WriteBlocked as e:
         print(f"G4 re-judge: FAILED, something tried to write: {e}")
         return EXIT_DIFF
@@ -1607,20 +1673,29 @@ def main(argv=None) -> int:
           + (f"; missing {missing}" if missing else ""))
     # comparisons
     n_dis = 0
+    if cmp_sources:
+        print(f"criteria.py within-section order (read as text): {order_rule}"
+              + (" (before RM-2 / patch 05: a first failing criterion that differs from this tool's only by the "
+                 "within-section order is accepted and noted; its reason is checked by this tool's Appendix A rows)"
+                 if order_rule == "list" else " (§5.x text order, as this tool: compared strictly)"))
     for name, theirs, detailed in cmp_sources:
-        rows = compare(judged, theirs, detailed)
+        rows = compare(judged, theirs, detailed, order_rule)
         dis = [r for r in rows if not r["agree"]]
         n_dis += len(dis)
         print(f"comparison with {name}: {len(rows) - len(dis)} of {len(rows)} tours agree"
               + (" (pass, reason, first failing criterion, criterion-id set)" if detailed else " (pass, reason)"))
         for r in dis:
             print(f"  DISAGREE {r['tid']}: " + "; ".join(r["diffs"]))
+        for r in rows:
+            for n in r.get("notes", []):
+                print(f"  note: {r['tid']}: {n}")
     if not cmp_sources:
         print("comparison with criteria.py: none given (--compare FILE from tools/g4_criteria_dump.py)")
     if n_dis:
         failures.append(f"{n_dis} disagreement(s) with criteria.py's output")
     print("not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, carry displacement / RCA "
-          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules, §7.6 bitwise re-run")
+          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules, §7.6 bitwise re-run, R2 / jam_stop "
+          "decisions against their raw values (§8)")
     # frozen paths and git
     git_missing = False
     if run_py_fp is not None and man.get("frozen_paths") != run_py_fp:
