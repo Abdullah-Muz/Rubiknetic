@@ -1,0 +1,2 @@
+G4 re-judge: INPUTS MISSING (exit 2):
+  35 of 51 manifest artifacts absent here (git-ignored inputs; not hashed)

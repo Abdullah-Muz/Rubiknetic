@@ -1,0 +1,79 @@
+{
+ "s28151": {
+  "pass": false,
+  "failures": [
+   "[5.2 drift] t18 D2: 1.391 deg > 1.0",
+   "[5.2 core-rot] t18 D2: 2.195 deg > 2.0",
+   "[5.4 missed-detections] missed_detections = [{'k': 18, 'op': 27, 'turn': 't18', 'ok_oracle': True, 'failed': ['ok_drift', 'ok_core_rot', 'ok_all']}]"
+  ],
+  "first_failing": "5.2 drift",
+  "reason": "WRONG_LAYER_TURN"
+ },
+ "s28152": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28153": {
+  "pass": false,
+  "failures": [
+   "[5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None)",
+   "[5.2 core-rot] t2 R': 2.155 deg > 2.0",
+   "[5.3 retries] handoff 7: retry in a clean tour not followed by a passing attempt",
+   "[5.4 ops-completed] 11 of 30 planned operations",
+   "[5.4 ops-completed] handoffs_completed 6 of 18 planned",
+   "[5.4 safe-stop] safe_stop = {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'}",
+   "[5.4 missed-detections] missed_detections = [{'k': 2, 'op': 3, 'turn': 't2', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]",
+   "[5.4 final-state] observed moves [\"R'\", 'U2'] do not form a 6-move sequence",
+   "[5.4 final-state] final_observed_state != symbolic application of \"R' U2 R' F' L2 R'\" to the solved state"
+  ],
+  "first_failing": "5.1 ops-recorded",
+  "reason": "OTHER"
+ },
+ "s28154": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28155": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28156": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28157": {
+  "pass": false,
+  "failures": [
+   "[5.2 core-rot] t8 L2: 2.263 deg > 2.0",
+   "[5.4 missed-detections] missed_detections = [{'k': 8, 'op': 15, 'turn': 't8', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]"
+  ],
+  "first_failing": "5.2 core-rot",
+  "reason": "CONTACT_SLIP"
+ },
+ "s28158": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28159": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28160": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ }
+}
