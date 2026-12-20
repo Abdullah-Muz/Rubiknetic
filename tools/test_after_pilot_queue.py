@@ -407,7 +407,8 @@ def test_real_option_tests_conf_all_disabled_and_parsed():
     names = [ln.split()[1] for ln in lines]
     assert names == ["a2_s28153_ab", "a2_s28148_off", "a2_s28148_ab", "a2_s28153_off_regress", "a2_check",
                      "replay_Q3", "q3_analyse", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
-                     "x7_q2_squared", "c5_s28154_squared", "c5_analyse"]
+                     "x7_q2_squared", "c5_s28154_squared", "c5_analyse", "replay_Q4", "q4_analyse",
+                     "c5b_s28157_squared", "c5b_analyse"]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
     r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--list"], env=env, capture_output=True,
                        text=True, timeout=30)
@@ -522,11 +523,11 @@ def test_x_replay_entries_get_the_checkout_checks(q):
     c = extra(q, {"x6_t18_perturb": 1, "x6_analyse": 1})
     (q["code"] / MODEL).unlink()
     assert_refused(run(q, "--config", c, "--only-config"), "robot model not reachable", q)
-    for name in ("x4_t18_squared", "c5_s28154_squared"):
+    for name in ("x4_t18_squared", "c5_s28154_squared", "replay_Q4", "c5b_s28157_squared"):
         assert_refused(run(q, "--config", extra(q, {name: 1}), "--only-config"), "robot model not reachable", q)
-    c2 = extra(q, {"x6_analyse": 1})
-    r = run(q, "--config", c2, "--only-config")              # the analysis entry needs no checkout
-    assert r.returncode == 0 and calls(q) == ["x6_analyse"]
+    c2 = extra(q, {"x6_analyse": 1, "q4_analyse": 1, "c5b_analyse": 1})
+    r = run(q, "--config", c2, "--only-config")              # the analysis entries need no checkout
+    assert r.returncode == 0 and calls(q) == ["x6_analyse", "q4_analyse", "c5b_analyse"]
 
 
 def test_real_conf_review_order_list():
@@ -542,3 +543,47 @@ def test_real_conf_review_order_list():
     assert "x_t18_variants.py run --variant c5" in r.stdout
     assert "x_t18_variants.py run --variant x6 --code /mnt/c/dev/Rubiknetic_wt_pr2_code" in r.stdout
     assert "pilot_r2" not in r.stdout
+
+
+# ---- 2026-12-20 after PR2: Q4 (replay of s28157 t8) and C5b (its squared-core variant) -----------------------------
+def test_q4_c5b_entries_disabled_and_real_commands():
+    """The four new entries are disabled; enabled on the command line they list the real commands (nothing runs)."""
+    lines = {ln.split()[1]: ln for ln in REAL_CONF.read_text().splitlines()
+             if ln.strip() and not ln.lstrip().startswith("#")}
+    for n in ("replay_Q4", "q4_analyse", "c5b_s28157_squared", "c5b_analyse"):
+        assert lines[n].split()[0] == "0"
+    assert "replay_pr2.py --code /mnt/c/dev/Rubiknetic_wt_pr2_code --preset Q4 --out " in lines["replay_Q4"]
+    assert "cd /mnt/c/dev/Rubiknetic_wt_pr2_code && " in lines["replay_Q4"]
+    assert lines["q4_analyse"].endswith("analyse_replay.py Q4")
+    assert "x_t18_variants.py run --variant c5b --code /mnt/c/dev/Rubiknetic_wt_pr2_code" in lines["c5b_s28157_squared"]
+    assert lines["c5b_analyse"].endswith("x_t18_variants.py analyse --variant c5b")
+    assert all("pilot_r2" not in ln for ln in lines.values())
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
+    r = subprocess.run(["bash", str(QUEUE), "--review-order", "--config", str(REAL_CONF), "--only-config", "--enable",
+                        "c5b_analyse,replay_Q4,x4_t18_squared,c5b_s28157_squared,q4_analyse,x7_q2_squared", "--list"],
+                       env=env, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    names = [ln.split()[0] for ln in r.stdout.splitlines() if not ln.startswith("config entries")]
+    assert names == ["x4_t18_squared", "replay_Q4", "q4_analyse", "c5b_s28157_squared", "c5b_analyse",
+                     "x7_q2_squared"]
+
+
+def test_review_order_places_q4_c5b_after_c5_before_x7(q):
+    c = extra(q, {"x7_q2_squared": 1, "c5b_analyse": 1, "replay_Q4": 1, "c5_s28154_squared": 1,
+                  "c5b_s28157_squared": 1, "q4_analyse": 1, "a2_check": 1})
+    r = run(q, "--review-order", "--config", c)
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["replay_Q1", "replay_Q2", "c5_s28154_squared", "replay_Q4", "q4_analyse",
+                        "c5b_s28157_squared", "c5b_analyse", "x7_q2_squared", "replay_Q2c", "replay_Q1c",
+                        "gif_record", "gif_frames", "a2_check"]
+
+
+def test_default_order_puts_q4_c5b_after_builtins_in_file_order(q):
+    c = extra(q, {"c5b_s28157_squared": 1, "replay_Q4": 1})
+    r = run(q, "--config", c)
+    assert r.returncode == 0 and calls(q) == JOBS + ["c5b_s28157_squared", "replay_Q4"]
+
+
+def test_q4_wrong_checkout_commit_refused(q):
+    (q["code"] / ".git" / "HEAD").write_text("0" * 40 + "\n")
+    assert_refused(run(q, "--config", extra(q, {"replay_Q4": 1}), "--only-config"), "expected detached", q)

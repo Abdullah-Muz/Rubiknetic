@@ -26,6 +26,8 @@ Labels: `FACT` (read in code, a record or a committed table, or computed from th
 | 7 | X4: s28151 t18 with the core squared in A's grip (review; **diagnostic-only state edit**) | causes 1 vs 5 at t18 | about 1.9-2.8 h | `x_t18_variants.py` (copied from the review) | ready, NOT RUN (§8) |
 | 8 | C5: s28154 t4 (−y half turn) squared (**diagnostic-only state edit**); cheapest MuJoCo test of cause 5 | cause 5 (move type) | about 30-45 min | `x_t18_variants.py`, `OPTION_DESIGNS.md` Revision 1 | ready, NOT RUN (§8) |
 | 9 | X7: s28153 k7 squared before H1_7 (review) | cause 2's link to cause 1 | - | review table | **not prepared** (placeholder entry refuses) |
+| 10 | Q4: replay of s28157 t8 (L2, +x half turn; added after PR2 ended) | causes 1 vs 5 at t8; base state for C5b | about 53-79 min | `analyse_replay.py` (P4a, P4b) | ready, NOT RUN (§9) |
+| 11 | C5b: s28157 t8 squared (**diagnostic-only state edit**; added after PR2 ended) | cause 1 vs a +x half-turn push | about 55-80 min | `x_t18_variants.py` | ready, NOT RUN (§9) |
 
 Revision 1 (2026-12-20, after the independent review and X1-X3; `OPTION_DESIGNS.md` "Revision 1"): rows 6-9 added;
 test 2's predicted apertures are now `ASSUMPTION` (its pass/fail C1-C4 is unchanged); the A3/A4 in-tour pass line is
@@ -335,3 +337,28 @@ Q2c, Q1c and the GIF jobs. X5 is not prepared.
 Machine time (`INFERENCE`, 12-18 s wall per simulated second): X6 and X4 each about 1.8-2.7 h for the prefix to
 530.8 s plus a few minutes per variant; C5 about 27-40 min for the prefix to 124.5 s. Memory: while a child runs, the
 waiting parent stays resident (copy-on-write), about twice one replay's RSS.
+
+## 9. Q4 and C5b: s28157 turn t8, the third PR2 core-rotation excess (PREPARED 2026-12-20 after PR2 ended, NOT RUN; C5b is a diagnostic state edit)
+
+Written after `PILOT_DONE`, with the records of tours 7-10 read; before either test ran. Context and the post hoc
+fit the C5b readings use: `docs/G4_SCOPE_BRIEF_ADDENDUM_T10.md` §2 and §8.
+
+| Check | Trial, window | Edit | Pre-stated outcome |
+|---|---|---|---|
+| Q4 | s28157, TA_t8 start (255.729 s) to the end of TURN_t8 (263.538 s); `replay_pr2.py --preset Q4` (named Q4: Q3 is the s28153 t2 replay of §4) | none | V1, V2 as Q1 (void if either fails); P4a: ≥ 50 % of the core's rotation about A's pad normal (y) during B's roll → "drag", otherwise "grasp/release induced" (prediction "drag", weak); P4b reported only (the audit has per-layer yaw about A's z only; t8 rotates about y) |
+| C5b | s28157 t8, forked before TA_t8 | as X4 (core squared in A's grip) | ≤ 0.3° "cause 1"; ≥ 1.0° "move type"; 0.3-1.0° with w_y < 0 and \|w_y\|/\|w\| ≥ 0.7 "cause 1 + half-turn push"; otherwise "mixed" (prediction "cause 1 + half-turn push") |
+
+Validity of C5b: V1p, V1c (record 2.262743°), Vm, E1, E2 as X4; E3 ≤ 0.2° as C5. Disclosure as §8: outputs under
+`out/C5b/` only, every output marked `DIAGNOSTIC_STATE_EDIT`.
+
+Queue entries (all disabled) in `tools/after_pilot_option_tests.conf`: `replay_Q4`, `q4_analyse`,
+`c5b_s28157_squared`, `c5b_analyse`; `replay_Q4` and `c5b_s28157_squared` get the same checkout checks as the
+built-in replays. `--review-order` places them after C5 and before X7. Example (WSL, only after step 5's checkout
+exists; nothing else may run):
+
+```
+bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --config /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf --only-config --enable replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse
+```
+
+Machine time (`INFERENCE`, 12-18 s wall per simulated second; Q2 and Q1c estimates in README §7 use about 12-13):
+Q4 about 53-79 min (263.5 s simulated); C5b about 51-77 min for the prefix to 255.7 s plus a few minutes.

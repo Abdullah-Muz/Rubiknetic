@@ -1,4 +1,4 @@
-"""D51 (UNSCORED, diagnostic): pre-stated checks on the PR2 replays (replay_pr2.py presets Q2, Q2c, Q1, Q1c).
+"""D51 (UNSCORED, diagnostic): pre-stated checks on the PR2 replays (replay_pr2.py presets Q2, Q2c, Q1, Q1c, Q4).
 
 Written BEFORE any PR2 replay ran (2026-12-19, while the pilot was still running); the predictions below are fixed
 here so that the replays can falsify them. Reads out/<tag>/{summary.json, audit.npz} (D41 audit format: per-step
@@ -34,8 +34,24 @@ Q1 / Q1c (turn by B on the +y face while A holds):
       with the whole cube).
   P1c (contrast): in Q1c (pre-turn offset -1.70 deg, record) the core's rotation about A's approach axis during the
       roll is < 0.3 deg in magnitude.
+Q4 (added 2026-12-20 after PR2 ended and its records were read; stated before any Q4 replay ran): s28157 turn t8
+(L2, +x side, half turn, op 15; B turns, A holds; the same A and B grasps as s28153 t2). FACT (tables/turn_pose.csv of
+D51_pr2_rca_t10, record): the core's residual in A's axes went (+0.346, +1.014, -0.015) -> (+0.137, -1.231, -0.204)
+deg over the move, i.e. the rotation (2.263 deg) is about A's PAD NORMAL (A's y), not about the face axis (z) that
+P1a/P1b use; so Q4's checks are taken about A's y.
+  V1, V2  as above (a failure voids Q4; V2 also covers the TA_t8 / TURN_t8 phase-end poses that give dy = -2.245 deg).
+  P4a (timing, about A's y): the move split as P1a (pre-roll / roll / post by B's J7 command ramps); roll fraction =
+      |dy during the roll| / |dy over the move|. >= 50 % -> "drag (>= 50 % in roll)": the pad-normal rotation is made
+      while the face turns (the turn-type push of the addendum's section 2.2 acts in the roll); < 50 % ->
+      "grasp/release induced": it is made when B's grip closes or opens (a re-seat at grasp). Prediction (INFERENCE,
+      weak; docs/G4_SCOPE_BRIEF_ADDENDUM_T10.md section 2.2): "drag". Either outcome is kept.
+  P4b (what moves; REPORTED, not judged): P1b's test about the face axis (layer -1's mean yaw vs the core's dz). It
+      cannot decide t8: the audit stores per-layer rotation about A's z only (D41 layer_yawA_deg) and t8's dz is
+      -0.19 deg. The pad-normal layer test would need replay_pr2_t2.py's read-only audit extension (layer_rotA_y_deg),
+      which Q4 does not use (Q4 is a plain replay_pr2.py preset, like Q1).
+  Also reported: dx, dy, dz over the move and dy per segment.
 
-Usage (WSL): python -B analyse_replay.py Q2 Q2c Q1 Q1c        (or any subset; also accepts a D41 out folder path)
+Usage (WSL): python -B analyse_replay.py Q2 Q2c Q1 Q1c Q4     (or any subset; also accepts a D41 out folder path)
 """
 from __future__ import annotations
 
@@ -53,7 +69,8 @@ from closure_pose import residual  # noqa: E402
 EXPECT = {"Q2": {"tid": "s28153", "close": ["H2_7", "H2_7#2"], "approach": ["H1_7", "H1_7#2"]},
           "Q2c": {"tid": "s28155", "close": ["H2_7"], "approach": ["H1_7"]},
           "Q1": {"tid": "s28151", "turn": "t18"},
-          "Q1c": {"tid": "s28156", "turn": "t14"}}
+          "Q1c": {"tid": "s28156", "turn": "t14"},
+          "Q4": {"tid": "s28157", "turn": "t8", "axis": "y"}}
 
 
 def load(folder: Path):
@@ -218,6 +235,41 @@ def turn_checks(tag, S, Z, c, cfg) -> dict:
     return out
 
 
+def p4a_verdict(roll_fraction: float) -> str:
+    return "drag (>= 50 % in roll)" if roll_fraction >= 0.5 else "grasp/release induced"
+
+
+def turn_checks_padnormal(tag, S, Z, c, cfg) -> dict:
+    """Q4: P4a about A's y (pad normal), P4b reported (see the docstring)."""
+    last = phase_last_rows(S, c)
+    t = cfg["turn"]
+    ta, tu = f"TA_{t}", f"TURN_{t}"
+    if ta not in last or tu not in last:
+        return {"error": "phases not in window"}
+    i0, i1 = last[ta], last[tu]
+    core = np.array([core_res_A(c, i) for i in range(i0, i1 + 1)])
+    yaw = c("layer_yawA_deg")[i0:i1 + 1]
+    d = core[-1] - core[0]
+    out = {"axis": "A's y (pad normal)", "core_resA_start_deg": np.round(core[0], 4).tolist(),
+           "core_resA_end_deg": np.round(core[-1], 4).tolist(), "d_xyz_deg": [float(x) for x in d]}
+    segs = roll_bounds(c, i0, i1)
+    out["J7_command_ramps_rows"] = segs
+    if segs:
+        rs, re_ = segs[0][0] - i0, segs[0][1] - i0
+        out["dy_pre_roll"] = float(core[rs, 1] - core[0, 1])
+        out["dy_roll"] = float(core[re_, 1] - core[rs, 1])
+        out["dy_post"] = float(core[-1, 1] - core[re_, 1])
+        out["P4a_roll_fraction"] = float(abs(out["dy_roll"]) / max(abs(d[1]), 1e-9))
+        out["P4a"] = p4a_verdict(out["P4a_roll_fraction"])
+    else:
+        out["P4a"] = "UNDECIDABLE (no J7 command ramp in the window)"
+    dl = float(yaw[-1, 0] - yaw[0, 0])
+    out["P4b_reported_layer_minus1_dyaw_z"] = dl
+    out["P4b_reported_core_dz"] = float(d[2])
+    out["P4b"] = "reported only (t8 rotates about A's y; the audit has per-layer yaw about A's z only)"
+    return out
+
+
 def main():
     tags = sys.argv[1:] or list(EXPECT)
     results = {}
@@ -234,7 +286,7 @@ def main():
         if cfg and "close" in cfg:
             res["receive"] = receive_checks(tag, S, Z, c, cfg)
         if cfg and "turn" in cfg:
-            res["turn"] = turn_checks(tag, S, Z, c, cfg)
+            res["turn"] = (turn_checks_padnormal if cfg.get("axis") == "y" else turn_checks)(tag, S, Z, c, cfg)
         (folder / "d51_checks.json").write_text(json.dumps(res, indent=1, default=float))
         print(json.dumps(res, indent=1, default=float)[:6000])
         results[tag] = res

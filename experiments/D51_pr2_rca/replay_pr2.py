@@ -23,6 +23,10 @@ Presets (windows chosen from the records' phase_end_core_pose times):
                                                                                      sim 539.1 s
   Q1c  s28156 c1, contrast on the same edge (A n-y:y+z, B c1:n+y:y+x, half turn) and A posture, core rotation
        0.570 deg: TA_t14 to the end of TURN_t14.                                     sim 453.2 s
+  Q4   s28157 straddle, turn t8 (L2, op 15, +x side, half turn; the same A and B grasps as s28153 t2), core rotation
+       2.263 deg: window TA_t8 start (255.729 s, the record's TP_t8 phase end) to the end of TURN_t8 (263.538 s).
+       Added 2026-12-20 after PR2 ended (PREPARED, NOT RUN); pre-stated checks V1, V2, P4a, P4b in
+       analyse_replay.py. Named Q4 because Q3 is the s28153 t2 replay of replay_pr2_t2.py (out/Q3). sim 263.5 s
 
 Usage (WSL, one at a time, after `free -g` shows >= 3 GB available):
   (the checkout, corrected 2026-12-20: WSL git cannot read the main repository's objects, so it is made with WINDOWS
@@ -53,6 +57,7 @@ PRESETS = {
     "Q2c": {"tid": "s28155", "window_phase": "H1_7", "stop_phase_end": "H2_7"},
     "Q1": {"tid": "s28151", "window_phase": "TA_t18", "stop_phase_end": "TURN_t18"},
     "Q1c": {"tid": "s28156", "window_phase": "TA_t14", "stop_phase_end": "TURN_t14"},
+    "Q4": {"tid": "s28157", "window_phase": "TA_t8", "stop_phase_end": "TURN_t8"},
 }
 
 

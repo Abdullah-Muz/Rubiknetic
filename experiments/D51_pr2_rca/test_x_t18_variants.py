@@ -75,8 +75,9 @@ def test_perturbation_is_1e9_m_along_one_axis():
         d = q - p
         assert np.isclose(d[k], 1e-9, rtol=1e-6) and np.count_nonzero(d) == 1
     assert np.array_equal(p, [0.1, 0.2, 0.3])                  # input untouched
-    assert X.VARIANTS == {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"], "c5": ["c5_sq"]}
-    assert X.TARGET == {"x6": ("s28151", "t18"), "x4": ("s28151", "t18"), "c5": ("s28154", "t4")}
+    assert X.VARIANTS == {"x6": ["x6_px", "x6_py", "x6_pz"], "x4": ["x4_sq"], "c5": ["c5_sq"], "c5b": ["c5b_sq"]}
+    assert X.TARGET == {"x6": ("s28151", "t18"), "x4": ("s28151", "t18"), "c5": ("s28154", "t4"),
+                        "c5b": ("s28157", "t8")}
 
 
 def test_turn_rotation_A_is_move_metric():
@@ -115,6 +116,8 @@ def test_c5_verdict_prestated(rot, verdict):
 def test_set_target():
     X.set_target("c5")
     assert (X.TID, X.FORK_PHASE, X.STOP_PHASE_END) == ("s28154", "TA_t4", "TURN_t4")
+    X.set_target("c5b")
+    assert (X.TID, X.FORK_PHASE, X.STOP_PHASE_END) == ("s28157", "TA_t8", "TURN_t8")
     X.set_target("x4")
     assert (X.TID, X.FORK_PHASE, X.STOP_PHASE_END) == ("s28151", "TA_t18", "TURN_t18")
 
@@ -183,6 +186,7 @@ def rec(tmp_path, monkeypatch):
     (r / "PR2").mkdir(parents=True)
     (r / "PR2" / "s28151.json").write_text(json.dumps({"turn_logs": {"t18": {"move": {"core_rot_deg": 2.195}}}}))
     (r / "PR2" / "s28154.json").write_text(json.dumps({"turn_logs": {"t4": {"move": {"core_rot_deg": 1.4812}}}}))
+    (r / "PR2" / "s28157.json").write_text(json.dumps({"turn_logs": {"t8": {"move": {"core_rot_deg": 2.262743}}}}))
     monkeypatch.setattr(X, "PR2_RESULTS", r)
     return r
 
@@ -262,3 +266,72 @@ def test_analyse_c5_outcomes(tmp_path, rec):
         res = _analyse(f, "c5")
         assert res["outcome"].startswith(outcome), (name, res["outcome"])
         assert res["V1c"] and res["record_core_rot_deg"] == 1.4812
+
+
+# ---- C5b (s28157 t8; added 2026-12-20 after PR2) ---------------------------------------------------------------------
+@pytest.mark.parametrize("rot,w,verdict", [
+    (0.3, [0.0, -0.3, 0.0], "cause 1"),
+    (0.25, [0.2, 0.1, 0.1], "cause 1"),                         # <= 0.3 deg whatever the axis
+    (0.55, [0.05, -0.54, 0.05], "cause 1 + half-turn push"),
+    (0.31, [0.0, -0.31, 0.0], "cause 1 + half-turn push"),
+    (0.55, [0.05, +0.54, 0.05], "mixed"),                       # about +y: not the fitted push direction
+    (0.6, [0.4, -0.3, 0.3], "mixed"),                           # not mostly about the pad normal
+    (0.99, [0.0, -0.99, 0.0], "cause 1 + half-turn push"),
+    (1.0, [0.0, -1.0, 0.0], "move type"),
+    (2.26, [-0.2, -2.24, -0.2], "move type")])
+def test_c5b_verdict_prestated(rot, w, verdict):
+    assert X.c5b_verdict(rot, w)["verdict"].startswith(verdict)
+
+
+def test_c5b_disclosure_names_no_wrong_phase():
+    d = X.DISCLOSURE.format(v="c5b_sq")
+    assert d.startswith("DIAGNOSTIC_STATE_EDIT") and "TA_t18" not in d and "c5b_sq" in d
+
+
+def _write_t8(folder, role, core_rot, w, r0=(0.0, 0.0, 0.0), edit=None):
+    _write_role(folder, role, core_rot, w, r0_deg=r0, edit=edit)
+    z = folder / role / "rows.npz"
+    Z = dict(np.load(z))
+    Z["phase_names"] = np.array(["TA_t8", "TURN_t8"])
+    np.savez_compressed(z, **Z)
+
+
+def test_analyse_c5b_outcomes(tmp_path, rec):
+    good = {"residual_after_edit_deg": [0.0, 0.0, 1e-4], "max_cubie_robot_penetration_after_mm": 0.1}
+    for name, rot, w, r0, outcome in (("a", 0.25, [0.05, -0.24, 0.05], (0, 0.1, 0), "cause 1"),
+                                      ("b", 0.56, [0.05, -0.55, 0.05], (0, 0.1, 0), "cause 1 + half-turn push"),
+                                      ("c", 1.2, [0.1, -1.19, 0.1], (0, 0.1, 0), "move type"),
+                                      ("d", 0.56, [0.05, -0.55, 0.05], (0, 0.25, 0), "UNDECIDABLE (E3"),
+                                      ("e", 0.6, [0.45, -0.3, 0.27], (0, 0.1, 0), "mixed")):
+        f = tmp_path / name
+        _write_t8(f, "control", 2.262743, [0.1, -2.245, -0.19], r0=(0.346, 1.014, -0.015))
+        _write_t8(f, "c5b_sq", rot, w, r0=r0, edit=good)
+        res = _analyse(f, "c5b")
+        assert res["outcome"].startswith(outcome), (name, res["outcome"])
+        assert res["V1c"] and res["record_core_rot_deg"] == 2.262743 and res["DIAGNOSTIC_STATE_EDIT"]
+        assert res["edit_checks"]["E3_max_deg"] == 0.2
+    f = tmp_path / "void"
+    _write_t8(f, "control", 2.262743, [0.1, -2.245, -0.19], r0=(0.346, 1.014, -0.015))
+    _write_t8(f, "c5b_sq", 0.56, [0.05, -0.55, 0.05], edit={**good, "max_cubie_robot_penetration_after_mm": 0.7})
+    assert _analyse(f, "c5b")["outcome"].startswith("VOID (edit check")
+
+
+def test_c5b_preflight_and_out_folder(tmp_path):
+    X.set_target("c5b")
+    try:
+        code = tmp_path / "code"
+        (code / "experiments" / "D41_rca_replay").mkdir(parents=True)
+        (code / "experiments" / "D41_rca_replay" / "replay.py").write_text("#\n")
+        (code / ".git").write_text("gitdir: C:/dev/Rubiknetic/.git/worktrees/x\n")
+        (code / X.MODEL_REL).parent.mkdir(parents=True)
+        (code / X.MODEL_REL).write_text("<mujoco/>")
+        rec = tmp_path / "rec"
+        rec.mkdir()
+        man = tmp_path / "MANIFEST.json"
+        man.write_text("{}")
+        why = X.preflight(code, rec, man, HERE / "out" / "C5b")
+        assert len(why) == 1 and "s28157.json" in why[0]          # the target trial's record is required
+        (rec / "s28157.json").write_text("{}")
+        assert X.preflight(code, rec, man, HERE / "out" / X.FOLDER["c5b"]) == []
+    finally:
+        X.set_target("x4")

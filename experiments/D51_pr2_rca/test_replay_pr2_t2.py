@@ -19,8 +19,8 @@ import replay_pr2_t2 as T2  # noqa: E402
 
 def test_preset_q3_window_and_no_clash():
     assert T2.PRESET == {"Q3": {"tid": "s28153", "window_phase": "TA_t2", "stop_phase_end": "TURN_t2"}}
-    assert "Q3" not in RP.PRESETS                    # replay_pr2.py is not changed; Q1, Q1c, Q2, Q2c untouched
-    assert set(RP.PRESETS) == {"Q1", "Q1c", "Q2", "Q2c"}
+    assert "Q3" not in RP.PRESETS                    # replay_pr2.py has no Q3; Q1, Q1c, Q2, Q2c untouched
+    assert set(RP.PRESETS) == {"Q1", "Q1c", "Q2", "Q2c", "Q4"}   # Q4 (s28157 t8) added 2026-12-20 after PR2
 
 
 def test_p3a_verdict_prestated():
