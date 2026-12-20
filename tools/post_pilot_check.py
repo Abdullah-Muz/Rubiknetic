@@ -41,6 +41,11 @@ BRANCHES = ("g4-prereview-fixes", "g4-p188-gate", "g4-verdict-notes")   # P-188 
 # Controller paths of the zero-diff rule (P-187 #14 a / N-R3-6 a; P-188 R3-79 a: base = pilot commit, src/rubiknetic =
 # its FROZEN_PATHS entries). Brief #14 / FRP 10.5 list: seq_tour, D26 handoff/signals/tour, two_arm, layout, fresh_run
 # "and its imports"; the imports are taken from the run.py FROZEN_PATHS comments ("imported by fresh_run.py" chain).
+# Extended 2026-12-19 (PROPOSAL, user decision; branch g4-launcher-fix): the last 25 entries are the frozen files that
+# seq_tour.py can load in the simulation worker through layout.py (D17 hold.py / turn.py, D16 grip_probe.py and its
+# load_e7 chain) and that the 16-entry list omitted. Source: tools/sim_import_graph.py (static import graph from
+# seq_tour.py; tools/test_sim_import_graph.py fails if a reachable frozen file is missing here). All 25 were unchanged
+# between 2276c24 (PR2 launch), e3fa63b, de6b231 and HEAD when added, so the extension refuses nothing today.
 CONTROLLER_PATHS = (
     "experiments/D28_g4_planner/seq_tour.py",
     "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
@@ -53,6 +58,21 @@ CONTROLLER_PATHS = (
     "experiments/G3_env/residual/residual_arm.py", "experiments/G3_env/residual/g3_magnets.py",
     "experiments/E8_scored_g2/trials.py",
     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
+    # simulation-time imports of layout.py (2026-12-19 extension; run.py FROZEN_PATHS order)
+    "experiments/D17_real_holder_m7/hold.py", "experiments/D17_real_holder_m7/turn.py",
+    "experiments/D16_free_core_m7/grip_probe.py", "experiments/P2_robot_model/build_model.py",
+    "experiments/E7_scored_m7/run.py", "experiments/E7_scored_m7/analyze.py",
+    "experiments/E5_scored_m5/run.py", "experiments/E5_scored_m5/analyze.py",
+    "experiments/E4_scored_m4/run.py", "experiments/E1_scored/run.py",
+    "experiments/D8_alignment/d8_1b_stage1.py", "experiments/D8_alignment/magnets.py",
+    "experiments/D10_m5_rest_diagnostic/d10_rest.py",
+    "experiments/D13_rest_slip_mechanism/d13_run.py", "experiments/D13_rest_slip_mechanism/d13_analyze.py",
+    "experiments/D11_rest_slip_count/d11_analyze.py",
+    "experiments/ER9_anchored_core_layouts/er9g_run.py", "experiments/ER9_anchored_core_layouts/er9g_layouts.py",
+    "experiments/ER9_anchored_core_layouts/er9g_stats.py", "experiments/ER9_anchored_core_layouts/er9g_scan.py",
+    "experiments/ER9_anchored_core_layouts/er9g_replay.py", "experiments/ER9_anchored_core_layouts/er9_probe.py",
+    "experiments/ER9_anchored_core_layouts/er9_layout.py",
+    "experiments/ER7_core_magnet_rehearsal/er7_run.py", "experiments/ER7_core_magnet_rehearsal/er7_analyze.py",
 )
 EXIT_LINE = re.compile(r"^start(\d+) exit (-?\d+)\s*$")
 START_LINE = re.compile(r"^start (\d+): commit (\S+); (\d+) of (\d+) trials to run")
