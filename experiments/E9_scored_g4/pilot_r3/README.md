@@ -127,7 +127,17 @@ throwaway clone of `/mnt/c/dev/Rubiknetic` with push disabled. In order, it:
 6. runs `apply_freeze_patches.sh --check` with the PR3 key.
 
 Every Python process loads a guard that makes any MuJoCo model or renderer build raise an error and logs the attempt.
-Result: see the commit message of the dry-run commit, and the report to the coordinator.
+**Result (`FACT`, 2026-12-20, on main `8a6273c` plus the merges above, kit `cad14c1`): all 42 checks as expected, and the
+guard log is empty: no MuJoCo model was built. PASS variant: re-judge AGREE (10 of 10); D8 gate PASS on 160 judged
+handoffs; reading PASS; selfcheck key `PR3/s28163`; `min_free_mem_gb` 2.0; postmerge controller-path zero-diff empty;
+the freeze STOP prints the 03R command; `apply_freeze_patches.sh --check --selfcheck-key PR3/s28163` reports that all 9
+patches apply in order (09 still AWAITING REVIEW); an `R3/s...` key is refused. FAIL variant: reading FAIL naming
+s28167 and s28170; merge 2 is refused; the walk ends at the scope STOP.
+
+The first attempt found a gap in the stand-in, not in the kit. Its records had no trace, so the D36 D8 gate was
+NOT_CHECKABLE, and the kit read that as FAIL, as P-200 (1) says. The walk then refused every PASS-only step,
+consistently. These are synthetic records: the result shows only that the kit's tooling works, not anything about
+the controller.
 
 ## Tests
 
