@@ -59,8 +59,11 @@ def test_perfect_perception_no_false_stop_all_faults_stopped(plans):
     for f in E.FAULTS:
         assert agg["faults"][f]["detected"]["k"] == agg["faults"][f]["detected"]["n"], f
         assert agg["faults"][f]["false_stop_before_onset"] == 0
-    # a skipped turn is a one-move fault: two contradicting views stop it with the faulted state KNOWN
-    assert agg["faults"]["skipped_turn"]["stop_state_known_and_correct"] == agg["faults"]["skipped_turn"]["detected"]["k"]
+    # two contradicting views (or a re-check view accepting the named alternative) give the faulted state KNOWN
+    for f in E.FAULTS:
+        assert agg["faults"][f]["stop_state_known_and_correct"] == agg["faults"][f]["detected"]["k"], f
+        assert agg["faults"][f]["missed_final_confirmed"] == 0
+    assert all(v["k"] == 0 for v in agg["per_check_false_confirmation"].values())
     # no turn is executed on a wrong belief before the stop
     assert all(agg["faults"][f]["turns_on_wrong_belief_max"] == 0 for f in E.FAULTS)
 

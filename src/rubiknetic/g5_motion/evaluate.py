@@ -267,9 +267,13 @@ def aggregate(rows: list[dict]) -> dict:
     detection / missed / latency per fault type."""
     clean_checks: dict[str, list[int]] = {}
     tours_by_type: dict[str, set] = {}
+    false_confirm: dict[str, list[int]] = {}             # CONFIRM on a check whose world state != expected
     for r in rows:
         for c in r["checks"]:
             if not c["clean"]:
+                d = false_confirm.setdefault(c["o_point"], [0, 0])
+                d[0] += int(c["evidence"] == "CONFIRM")
+                d[1] += 1
                 continue
             key = c["o_point"]
             d = clean_checks.setdefault(key, [0, 0])
@@ -280,7 +284,8 @@ def aggregate(rows: list[dict]) -> dict:
     gating_n = sum(clean_checks[k][1] for k in clean_checks if k in ("O0", "O2", "O3", "O4"))
     out = {"per_check_false_contradiction": {k: {**rate(*v), "n_tours": len(tours_by_type[k])}
                                              for k, v in sorted(clean_checks.items())},
-           "gating_checks_false_contradiction": rate(gating_k, gating_n)}
+           "gating_checks_false_contradiction": rate(gating_k, gating_n),
+           "per_check_false_confirmation": {k: rate(*v) for k, v in sorted(false_confirm.items())}}
     clean = [r for r in rows if r["clean_tour"]]
     out["clean_tours"] = {"false_stop": rate(sum(r["false_stop"] for r in clean), len(clean)),
                           "final_unconfirmed": sum(r["final_label"] == "UNCONFIRMED" for r in clean),
@@ -293,6 +298,8 @@ def aggregate(rows: list[dict]) -> dict:
             continue
         det = [r for r in fr if r["detected"]]
         by_fault[f] = {"detected": rate(len(det), len(fr)), "missed": rate(sum(r["missed"] for r in fr), len(fr)),
+                       "missed_final_confirmed": sum(r["missed"] and r["final_label"] == "CONFIRMED" for r in fr),
+                       "missed_final_unconfirmed": sum(r["missed"] and r["final_label"] != "CONFIRMED" for r in fr),
                        "false_stop_before_onset": sum(r["false_stop_before_onset"] for r in fr),
                        "latency_checks_mean": round(float(np.mean([r["latency_checks"] for r in det])), 3)
                        if det else None,

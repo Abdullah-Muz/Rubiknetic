@@ -27,7 +27,9 @@ Step 2 -- decision rules (PROPOSAL; aimed at the false-alarm budget of S3 note Â
      in ``stop_immediately_on`` (default: none).
   M2 one re-check: a pending contradiction must be resolved at the next ``max_recheck_points`` (default 1) acted-on
      check point(s): CONFIRM clears it (CONTINUE; logged as an unconfirmed contradiction), CONTRADICT stops (M1),
-     anything else -> SAFE_STOP "contradiction unresolved".
+     anything else -> SAFE_STOP "contradiction unresolved". If the first contradiction named an alternative state
+     (FAULT_DETECTED / KNOWN reading), a re-check view that abstains on the expected state but positively supports
+     that alternative counts as the second contradicting view (ALTERNATIVE_CONFIRMED; the stop state is then KNOWN).
   M3 abstentions defer (S3-b / D2): an abstention never stops by itself; the belief stays CONFIRMED if it was.
   M4 pre-turn gate (D2): at a pre-turn point (TP), after its own evidence, the belief must be CONFIRMED for every
      turn completed so far and no contradiction may be pending; otherwise SAFE_STOP (state UNKNOWN). The start
@@ -147,6 +149,15 @@ def assess(cp, obs: Observation | None, cfg: MonitorConfig = MonitorConfig()) ->
     return Evidence(ABSTAIN, tc.decision, tc.detail, None, hs)
 
 
+def _confirms(state: str, est, cfg: MonitorConfig) -> bool:
+    """The observation positively supports ``state`` (KNOWN and equal, or the 'none' hypothesis test ACCEPTs)."""
+    if est is None or getattr(est, "loglik", None) is None or np.asarray(est.n_samples).sum() == 0:
+        return False
+    if getattr(est, "label", None) == "KNOWN" and getattr(est, "state", None) is not None:
+        return est.state == state
+    return post_turn_test(state, NONE, est, cfg.hyp).decision == "ACCEPT"
+
+
 class RuntimeMonitor:
     """Stateful decision maker over one tour's check points. ``step(cp, obs)`` -> Decision; ``log`` keeps every
     record. Ground truth is never an argument."""
@@ -186,6 +197,12 @@ class RuntimeMonitor:
         status_before = self.belief_status(cp)
         action, rule = CONTINUE, ""
         cls = ev.cls if ev.cls != SUSPECT else ABSTAIN
+        if self.pending is not None and cls == ABSTAIN and self.pending["alt_state"] is not None:
+            alt = self.pending["alt_state"]                  # M2: the re-check also tests the named alternative
+            if obs is not None and _confirms(alt, obs.estimate, cfg):
+                ev = Evidence(CONTRADICT, "ALTERNATIVE_CONFIRMED", "re-check view accepts the pending alternative",
+                              alt, ev.hyp)
+                cls = CONTRADICT
         if self.pending is not None:
             p = self.pending
             independent = not hashes or hashes != p["hashes"]
