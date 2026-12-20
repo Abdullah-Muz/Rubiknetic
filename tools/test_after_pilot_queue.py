@@ -68,11 +68,13 @@ def q(tmp_path):
         '#!/bin/bash\necho "$1" >> "$FAKE_CALLS"\necho "fake output of $1"\n'
         '[ "$1" = "$FAKE_PS_AFTER" ] && echo "999 1 python -B experiments/E9_scored_g4/run.py smoke" >> "$FAKE_PS"\n'
         '[ "$1" = "$FAKE_WRITE" ] && touch "$FAKE_PR2/run/stray_file"\n'
+        '[ "$1" = "$FAKE_PR3_AFTER" ] && mkdir -p "$FAKE_PR3" && touch "$FAKE_PR3/start1.log"\n'
         'if [ "$1" = "$FAKE_SLEEP" ]; then echo $$ > "$FAKE_PIDFILE"; sleep 30; fi\n'
         '[ "$1" = "$FAKE_FAIL" ] && exit 4\nexit 0\n')
     runner.chmod(0o755)
     env = dict(os.environ, AFTER_PILOT_QUEUE_TEST="1", AQ_LOGDIR=str(t / "out" / "queue"),
                AQ_PILOT_DONE=str(t / "pilot_r2" / "logs" / "PILOT_DONE"), AQ_PR2DIR=str(t / "pilot_r2"),
+               AQ_PR3_LOGDIR=str(t / "pilot_r3" / "logs"), FAKE_PR3=str(t / "pilot_r3" / "logs"), FAKE_PR3_AFTER="",
                AQ_CODE=str(code), AQ_GIF=str(gif), AQ_GIF_OUT=str(t / "gifout"), AQ_REPLAY_OUT=str(t / "out"),
                AQ_JOB_RUNNER=str(runner), AQ_PS=f"cat {t / 'ps.txt'}", AQ_FREE=f"cat {t / 'free.txt'}",
                AQ_PROC=str(t / "proc"), AQ_STAMP_SLEEP="0", AQ_POLL_S="1", AQ_DEV=str(dev),
@@ -160,6 +162,7 @@ def test_refused_without_pilot_done(q):
 
 @pytest.mark.parametrize("line", ["77 1 /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/run.py smoke",
                                   "78 1 bash experiments/E9_scored_g4/pilot_r2/run_pilot.sh",
+                                  "76 1 bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh",
                                   "79 1 python -B experiments/D28_g4_planner/seq_tour.py 28146"])
 def test_refused_while_pr2_process_alive(q, line):
     (q["t"] / "ps.txt").write_text(f"PID PPID COMMAND\n1 0 /sbin/init\n{line}\n")
@@ -864,3 +867,108 @@ def test_d57_dev_windows_gitdir_branch_accepted(q):
     (gd / "HEAD").write_text("ref: refs/heads/g4-optionA-dev\n")
     r = run(q, "--config", extra(q, {"d57_flagoff_dev": 1}), "--only-config", AQ_DRIVE_ROOT=str(q["t"] / "drives"))
     assert r.returncode == 0, r.stderr
+
+
+# ---- check 1b: PR3 under way (added 2026-12-20, P-212: PR3 first, the queue afterwards) -----------------------------
+def pr3_logs(q, *names):
+    d = q["t"] / "pilot_r3" / "logs"
+    d.mkdir(parents=True, exist_ok=True)
+    for n in names:
+        (d / n).write_text("x\n")
+    return d
+
+
+def test_pr3_not_launched_passes(q):
+    """No pilot_r3/logs (PR3 never launched), or an empty logs/ (a launcher that refused in its low-memory wait)."""
+    assert run(q).returncode == 0 and calls(q) == JOBS
+    (q["t"] / "calls.txt").unlink()
+    for j in JOBS:
+        (q["log"] / f"{j}.ok").unlink()
+    pr3_logs(q)
+    assert run(q).returncode == 0 and calls(q) == JOBS
+
+
+@pytest.mark.parametrize("names", [("HEAD_at_launch.txt",), ("HEAD_at_launch.txt", "start1.log"), ("start2.log",)])
+def test_refused_while_pr3_launched_without_pilot_done(q, names):
+    """Between start 1 and start 2 (or interrupted) no process may map libmujoco; the logs still show the launch."""
+    pr3_logs(q, *names)
+    r = run(q)
+    assert_refused(r, "PR3 launched", q)
+    assert all(n in r.stderr for n in names) and "P-212" in r.stderr and "REFUSED" in qlog(q)
+
+
+def test_pr3_ended_passes(q):
+    pr3_logs(q, "HEAD_at_launch.txt", "start1.log", "start2.log", "PILOT_DONE")
+    assert run(q).returncode == 0 and calls(q) == JOBS
+
+
+def test_pr3_check_writes_nothing_under_pilot_r3(q):
+    d = pr3_logs(q, "HEAD_at_launch.txt", "start1.log")
+    before = sorted(p.name for p in d.iterdir())
+    run(q)
+    run(q, "--dry-run")
+    run(q, "--pr3-abandoned")
+    assert sorted(p.name for p in d.iterdir()) == before and sorted(p.name for p in d.parent.iterdir()) == ["logs"]
+
+
+def test_wait_min_waits_for_pr3_pilot_done(q):
+    d = pr3_logs(q, "HEAD_at_launch.txt", "start1.log")
+    threading.Timer(2.5, lambda: (d / "PILOT_DONE").write_text("DONE\n")).start()
+    r = run(q, "--wait-min", "1")
+    assert r.returncode == 0, r.stderr
+    assert "WAIT replay_Q2: PR3 launched" in qlog(q) and calls(q) == JOBS
+
+
+def test_wait_for_mujoco_free_waits_for_pr3(q):
+    d = pr3_logs(q, "HEAD_at_launch.txt")
+    threading.Timer(2.5, lambda: (d / "PILOT_DONE").write_text("DONE\n")).start()
+    r = run(q, "--wait-for-mujoco-free", "1", AQ_MIN_S="1")
+    assert r.returncode == 0, r.stderr
+    assert "WAIT replay_Q2: PR3 launched" in qlog(q) and calls(q) == JOBS
+
+
+def test_pr3_launch_appearing_mid_queue_stops_before_next_job(q):
+    r = run(q, FAKE_PR3_AFTER="replay_Q1")
+    assert r.returncode == 2 and "PR3 launched" in r.stderr
+    assert calls(q) == ["replay_Q2", "replay_Q1"] and (q["log"] / "replay_Q1.ok").exists()
+
+
+def test_pr3_abandoned_skips_only_check_1b(q):
+    pr3_logs(q, "HEAD_at_launch.txt", "start1.log")
+    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n76 1 bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh\n")
+    r = run(q, "--pr3-abandoned")
+    assert_refused(r, "run_pilot.sh / seq_tour process is alive (PR2 or PR3)", q)
+    assert "PR3 launched" not in r.stderr
+    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
+    r = run(q, "--pr3-abandoned")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == JOBS
+    assert "pr3-abandoned 1" in qlog(q) and "PR3 check 1b skipped by --pr3-abandoned" in qlog(q)
+
+
+def test_dry_run_reports_pr3_state(q):
+    pr3_logs(q, "HEAD_at_launch.txt", "start1.log")
+    r = run(q, "--dry-run")
+    assert r.returncode == 0 and calls(q) == [] and "NOT READY: PR3 launched" in r.stdout
+    r = run(q, "--dry-run", "--pr3-abandoned")
+    assert "machine ready" in r.stdout and "check 1b (PR3 under way) skipped" in r.stdout and calls(q) == []
+
+
+def test_output_under_pilot_r3_refused(q):
+    for var in ("AQ_LOGDIR", "AQ_REPLAY_OUT", "AQ_GIF_OUT"):
+        target = str(q["t"] / "pilot_r3" / "x")
+        r = run(q, **{var: target})
+        assert r.returncode == 2 and "pilot_r3" in r.stderr and calls(q) == []
+        assert not (q["t"] / "pilot_r3").exists()
+
+
+def test_test_mode_pr3_guards(q):
+    r = run(q, AQ_PR3_LOGDIR="")
+    assert r.returncode == 2 and "AQ_PR3_LOGDIR is required" in r.stderr
+    r = run(q, AQ_PR3_LOGDIR="/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs")
+    assert r.returncode == 2 and "test mode with AQ_PR3_LOGDIR" in r.stderr and calls(q) == []
+
+
+def test_real_mode_pr3_path_is_the_main_tree():
+    src = QUEUE.read_text()
+    assert "PR3_LOGDIR=$MAIN/experiments/E9_scored_g4/pilot_r3/logs" in src and "MAIN=/mnt/c/dev/Rubiknetic\n" in src

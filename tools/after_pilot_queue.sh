@@ -2,6 +2,10 @@
 # After-pilot job queue (PROPOSAL; written 2026-12-19 while PR2 was running; NOT RUN for real). Launched by the user
 # from a WSL terminal after PR2 has ended (experiments/D51_pr2_rca/AFTER_PILOT_FAIL_PATH.md step 6):
 #   bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh [--wait-min N | --wait-for-mujoco-free N] [--retry-failed]
+#        [--pr3-abandoned]
+# Order after P-212 (2026-12-20): round 3 (PR3, main's experiments/E9_scored_g4/pilot_r3/run_pilot.sh) runs FIRST; this
+# queue only after PR3 has ended (check 1b). Do not start it, not even waiting, while PR3 runs or before PR3 is
+# launched: PR3's launcher refuses while an after_pilot_queue process exists.
 #   bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --list | --dry-run | --help
 # Runs the heavy MuJoCo jobs one at a time, in this fixed order:
 #   replay_Q2  replay_Q1  replay_Q2c  replay_Q1c   D51 replays (experiments/D51_pr2_rca/replay_pr2.py, README section 7)
@@ -15,7 +19,15 @@
 # AQ_POLL_S seconds, default 60, for up to N minutes before refusing; --wait-for-mujoco-free N re-checks them every N
 # minutes with no deadline, see "Waiting" below):
 #   1. experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE exists in the main tree (existence only; not read);
-#   2. no PR2 process: no run.py, run_pilot.sh or seq_tour process in the process list;
+#  1b. PR3 is not under way (added 2026-12-20, P-212): refused while experiments/E9_scored_g4/pilot_r3/logs/ in the main
+#      tree shows a launch (HEAD_at_launch.txt or a start<k>.log) and no PILOT_DONE there (existence only; read-only;
+#      nothing under pilot_r3/ is ever written). Why: between PR3's start 1 (run.py stops itself with exit 3 after the
+#      first record) and start 2, and during the launcher's pre-flight and low-memory wait (up to 6 h), no process has
+#      libmujoco mapped; check 2 sees the launcher only while it runs as a process named run_pilot.sh, and not at all
+#      when PR3 was interrupted and awaits the user's resume or abandonment (P-188 O-2). No PR3 launch (no logs/ or
+#      neither file): passes. --pr3-abandoned skips 1b only (the user's recorded decision that PR3 was abandoned
+#      without PILOT_DONE; logged in queue.log); every other check still applies;
+#   2. no PR2 (or PR3) process: no run.py, run_pilot.sh or seq_tour process in the process list;
 #   3. no other MuJoCo job (of this project or any other): no process whose arguments name replay.py, replay_pr2.py,
 #      make_tour_gif.py, dev_compile.py (D57) or mujoco, and no process with libmujoco mapped (/proc/<pid>/maps); WSL
 #      processes only. The NOT READY / WAIT / REFUSED text names each such process with its working directory (the
@@ -89,13 +101,14 @@ CODE_COMMIT=2276c247782d8b2cc96298f9b75b7ba79af4352c
 MIN_FREE_GB=5
 TEST=${AFTER_PILOT_QUEUE_TEST:-0}
 if [ "$TEST" = 1 ]; then
-  for v in AQ_LOGDIR AQ_PILOT_DONE AQ_PR2DIR AQ_CODE AQ_GIF AQ_GIF_OUT AQ_REPLAY_OUT AQ_JOB_RUNNER AQ_PS AQ_FREE AQ_PROC AQ_DEV; do
+  for v in AQ_LOGDIR AQ_PILOT_DONE AQ_PR2DIR AQ_PR3_LOGDIR AQ_CODE AQ_GIF AQ_GIF_OUT AQ_REPLAY_OUT AQ_JOB_RUNNER AQ_PS AQ_FREE AQ_PROC AQ_DEV; do
     [ -n "${!v:-}" ] || { echo "REFUSED: $v is required in test mode" >&2; exit 2; }
   done
-  for v in AQ_LOGDIR AQ_PILOT_DONE AQ_PR2DIR AQ_CODE AQ_GIF AQ_GIF_OUT AQ_REPLAY_OUT AQ_PROC AQ_DEV; do   # paths, not commands
+  for v in AQ_LOGDIR AQ_PILOT_DONE AQ_PR2DIR AQ_PR3_LOGDIR AQ_CODE AQ_GIF AQ_GIF_OUT AQ_REPLAY_OUT AQ_PROC AQ_DEV; do   # paths, not commands
     case "$(readlink -m "${!v}")" in /mnt/c/dev*|/proc) echo "REFUSED: test mode with $v=${!v}" >&2; exit 2;; esac
   done
   LOGDIR=$AQ_LOGDIR; PILOT_DONE=$AQ_PILOT_DONE; PR2DIR=$AQ_PR2DIR; CODE=$AQ_CODE; GIF=$AQ_GIF; GIF_OUT=$AQ_GIF_OUT
+  PR3_LOGDIR=$AQ_PR3_LOGDIR
   REPLAY_OUT=$AQ_REPLAY_OUT; PSCMD=$AQ_PS; FREECMD=$AQ_FREE; PROC=$AQ_PROC; CODE_COMMIT=${AQ_CODE_COMMIT:-$CODE_COMMIT}
   DEV=$AQ_DEV; MIN_S=${AQ_MIN_S:-60}
   PY=/bin/false; STAMP_SLEEP=${AQ_STAMP_SLEEP:-1}
@@ -108,6 +121,7 @@ else
   LOGDIR=$D51/out/queue
   PR2DIR=$MAIN/experiments/E9_scored_g4/pilot_r2
   PILOT_DONE=$PR2DIR/logs/PILOT_DONE
+  PR3_LOGDIR=$MAIN/experiments/E9_scored_g4/pilot_r3/logs                         # read-only existence checks (1b)
   CODE=/mnt/c/dev/Rubiknetic_wt_pr2_code
   GIF=/mnt/c/dev/Rubiknetic_wt_g4_tour_gif
   GIF_OUT=$HOME/rubiknetic_tour_gif
@@ -118,14 +132,15 @@ else
   MIN_S=60
 fi
 MANIFEST=$PR2DIR/run/results/MANIFEST.json      # PR2's manifest (read only; the D57 jobs' artifact check)
+PR3DIR=$(dirname "$PR3_LOGDIR")                 # pilot_r3/ (never written; output folders under it are refused)
 DEV_BRANCH=g4-optionA-dev
 POLL_S=${AQ_POLL_S:-60}
-WAIT_MIN=0; WAIT_FREE=; RETRY=0; MODE=run
+WAIT_MIN=0; WAIT_FREE=; RETRY=0; MODE=run; PR3_ABANDONED=0
 CONFIG=; ENABLE=; ONLY_CONFIG=0; REVIEW_ORDER=0
 REVIEW_MID="x6_t18_perturb x6_analyse x4_t18_squared x4_analyse c5_s28154_squared c5_analyse replay_Q4 q4_analyse c5b_s28157_squared c5b_analyse x7_q2_squared"   # --review-order: after Q1, Q2
 MODEL_REL=third_party_cad/robot/generated/xarm7_g2_1305+.xml                       # the robot model (git-ignored)
 TABLE_REL=experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz   # magnet table (git-ignored)
-usage() { echo "usage: $0 [--wait-min N | --wait-for-mujoco-free N] [--retry-failed] [--review-order] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
+usage() { echo "usage: $0 [--wait-min N | --wait-for-mujoco-free N] [--retry-failed] [--pr3-abandoned] [--review-order] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --wait-min) [ $# -ge 2 ] || usage; WAIT_MIN=$2; shift 2
@@ -133,6 +148,7 @@ while [ $# -gt 0 ]; do
     --wait-for-mujoco-free) [ $# -ge 2 ] || usage; WAIT_FREE=$2; shift 2
                 [[ "$WAIT_FREE" =~ ^[1-9][0-9]*$ ]] || { echo "REFUSED: --wait-for-mujoco-free takes whole minutes >= 1 (the poll interval)" >&2; exit 2; };;
     --retry-failed) RETRY=1; shift;;
+    --pr3-abandoned) PR3_ABANDONED=1; shift;;
     --list) MODE=list; shift;;
     --dry-run) MODE=dry; shift;;
     --config) [ $# -ge 2 ] || usage; CONFIG=$2; shift 2;;
@@ -221,7 +237,11 @@ fi
 
 # ---- once at start ---------------------------------------------------------------------------------------------------
 under_pr2() { case "$(readlink -m "$1")/" in "$(readlink -m "$PR2DIR")"/*) return 0;; esac; return 1; }
-for d in "$LOGDIR" "$REPLAY_OUT" "$GIF_OUT"; do under_pr2 "$d" && die "output folder $d is under $PR2DIR"; done
+under_pr3() { case "$(readlink -m "$1")/" in "$(readlink -m "$PR3DIR")"/*) return 0;; esac; return 1; }
+for d in "$LOGDIR" "$REPLAY_OUT" "$GIF_OUT"; do
+  under_pr2 "$d" && die "output folder $d is under $PR2DIR"
+  under_pr3 "$d" && die "output folder $d is under $PR3DIR"
+done
 if [ "$RETRY" = 0 ]; then
   for j in $JOBS; do
     [ -f "$LOGDIR/$j.failed" ] && die "$j failed before ($LOGDIR/$j.failed, $LOGDIR/$j.log): look first; rerun with --retry-failed"
@@ -245,11 +265,20 @@ annotate() {  # "pid ppid args" lines from ps -> the same with the owner's proje
     printf '%s %s [project path %s; %s]; ' "$pid" "$rest" "$cwd" "$who"
   done
 }
+pr3_state() {  # 1b: prints why PR3 counts as under way (empty: not launched, or ended with PILOT_DONE); read-only
+  [ -e "$PR3_LOGDIR/PILOT_DONE" ] && return 0
+  local f launch=
+  for f in "$PR3_LOGDIR/HEAD_at_launch.txt" "$PR3_LOGDIR"/start[0-9]*.log; do
+    [ -e "$f" ] && launch="$launch $(basename "$f")"
+  done
+  [ -z "$launch" ] || echo "PR3 launched ($PR3_LOGDIR:$launch) and no PILOT_DONE: PR3 is running, between its starts, or interrupted (resume or abandonment is the user's decision, P-188 O-2); the queue runs after PR3 (P-212); --pr3-abandoned only after the user has abandoned PR3"
+}
 gates() {  # prints the reasons the machine is not ready (empty: ready)
   [ -e "$PILOT_DONE" ] || echo "PILOT_DONE absent ($PILOT_DONE): PR2 has not ended"
+  [ "$PR3_ABANDONED" = 1 ] || pr3_state
   local ps; ps=$($PSCMD)
   local pr2; pr2=$(echo "$ps" | AQ_RE='(^|[ /])run\.py( |$)|run_pilot\.sh|seq_tour' awk -v me=$$ 'NR > 1 && $1 != me && $0 ~ ENVIRON["AQ_RE"]')
-  [ -z "$pr2" ] || echo "a PR2 run.py / run_pilot.sh / seq_tour process is alive: $(echo "$pr2" | annotate)"
+  [ -z "$pr2" ] || echo "a PR2 run.py / run_pilot.sh / seq_tour process is alive (PR2 or PR3): $(echo "$pr2" | annotate)"
   local mj; mj=$(echo "$ps" | AQ_RE='replay(_pr2)?\.py|make_tour_gif\.py|dev_compile\.py|mujoco' awk -v me=$$ 'NR > 1 && $1 != me && $0 ~ ENVIRON["AQ_RE"]')
   [ -z "$mj" ] || echo "another MuJoCo job is running: $(echo "$mj" | annotate)"
   local pids p n=0 more=0 txt=
@@ -346,6 +375,7 @@ lock_state() {  # dry run only: a non-blocking probe on a separate descriptor, r
 
 if [ "$MODE" = dry ]; then
   why=$(gates); [ -z "$why" ] && echo "machine ready" || echo "NOT READY: $why"
+  [ "$PR3_ABANDONED" = 0 ] || echo "check 1b (PR3 under way) skipped: --pr3-abandoned"
   echo "lock $LOGDIR/.lock: $(lock_state)"
   for j in $JOBS; do
     st=$(status_of "$j"); w=$(inputs "$j")
@@ -376,7 +406,8 @@ on_signal() {
   exit 3
 }
 trap on_signal INT TERM
-log "QUEUE start: jobs $JOBS; pid $$; wait-min $WAIT_MIN; wait-for-mujoco-free ${WAIT_FREE:-off}; poll_s $POLL_S; retry-failed $RETRY; test_mode $TEST"
+log "QUEUE start: jobs $JOBS; pid $$; wait-min $WAIT_MIN; wait-for-mujoco-free ${WAIT_FREE:-off}; poll_s $POLL_S; retry-failed $RETRY; pr3-abandoned $PR3_ABANDONED; test_mode $TEST"
+[ "$PR3_ABANDONED" = 0 ] || log "PR3 check 1b skipped by --pr3-abandoned (the user's decision that PR3 was abandoned without PILOT_DONE): $(pr3_state)"
 for j in $JOBS; do
   CUR=$j
   if [ -f "$LOGDIR/$j.ok" ]; then log "SKIP $j (recorded success: $LOGDIR/$j.ok)"; continue; fi

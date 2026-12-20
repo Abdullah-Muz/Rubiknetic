@@ -273,6 +273,28 @@ because its MANIFEST.txt now records the table's SHA-256). Tests with fakes: `to
 
 ## Step 6 (U3). The job queue (the user launches it; then unattended)
 
+**Order after P-212 (added 2026-12-20; decision-log rows P-209..P-212 on main).** Round 3 (PR3: c1 only, seeds
+28163-28172) runs **first**, launched from the main tree: `bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh`
+(main's `pilot_r3/README.md`). This queue (replays, then the GIF) runs **afterwards**, once
+`pilot_r3/logs/PILOT_DONE` exists.
+- Do not start the queue while PR3 runs, nor before PR3 is launched, not even with a wait option. PR3's launcher
+  refuses while any `after_pilot_queue` process exists, so a waiting queue would block PR3's launch. The queue
+  refuses while any libmujoco process exists.
+- `FACT` (main's `pilot_r3/run_pilot.sh`, read-only): run.py ends start 1 itself (exit 3, after the first record),
+  and the launcher then begins start 2. In that gap no process has libmujoco mapped. The same holds during the
+  launcher's pre-flight and its low-memory wait (up to 6 h). `--wait-for-mujoco-free` alone could therefore start a
+  replay while PR3 is paused. Check 2 (a process named `run_pilot.sh` / `run.py`) covers the gap only while the
+  launcher runs. It does not cover an interrupted PR3 that awaits the user's resume or abandonment (P-188 O-2).
+- Guard added (check **1b**): the queue refuses while the main tree's `experiments/E9_scored_g4/pilot_r3/logs/`
+  shows a launch (`HEAD_at_launch.txt` or a `start<k>.log`) but no `PILOT_DONE`. With `--wait-min` or
+  `--wait-for-mujoco-free`, it waits instead. The check only tests whether files exist; nothing under `pilot_r3/` is
+  written, and output folders under it are refused. An empty `logs/` (a launcher that refused in its memory wait)
+  does not count as a launch. `--pr3-abandoned` skips 1b only. Use it only after the user has abandoned PR3 without
+  `PILOT_DONE`; it is logged in `queue.log`. Tests with fakes: `tools/test_after_pilot_queue.py` 105 (15 new).
+- `FACT` (`--dry-run` on this branch, 2026-12-20): `NOT READY`, because of four libmujoco processes of another
+  project (`/home/fwdev/projects/polypanda_integ`, `run_v42_cell.py`). There was no PR3 launch yet and the lock was
+  free. The inputs of all six jobs were ready.
+
 `tools/after_pilot_queue.sh` (branch `g4-pr2-rca`; first version `deac4a7`) runs, one at a time and in this order: `replay_Q2`, `replay_Q1`,
 `replay_Q2c`, `replay_Q1c`, `gif_record`, `gif_frames`. Before **every** job it refuses (exit 2) unless:
 `PILOT_DONE` exists; no `run.py` / `run_pilot.sh` / `seq_tour` process is alive; no other MuJoCo job runs, of this
@@ -335,7 +357,8 @@ cat /home/fwdev/d57_regress/verdict.json       # PASS / FAIL with reasons (after
   `wall_s`, with no `optA` / `optA_log` key. A FAIL stops the queue (`d57_flagoff_compare.failed`, `verdict.json`
   kept) and refutes the flag-OFF identity: no D57 candidate tour until the cause is found. Outputs stay on the WSL
   disk (`/home/fwdev/d57_regress/`). Machine time from P-194's record (`wall_s` 2812.5 s = 47 min per run).
-- Tests with fakes (2026-12-20): `tools/test_after_pilot_queue.py` 90, `tools/test_d57_flagoff_regress.py` 18.
+- Tests with fakes (2026-12-20): `tools/test_after_pilot_queue.py` 90 (105 with check 1b, above),
+  `tools/test_d57_flagoff_regress.py` 18.
 
 - Log folder `experiments/D51_pr2_rca/out/queue/`: `queue.log` (command, start/end UTC, exit code, wall seconds, peak
   RSS per job), `<job>.log`, `<job>.time`, `<job>.ok` or `<job>.failed`. The replay audit files
@@ -416,10 +439,19 @@ cd /mnt/c/dev/Rubiknetic_wt_g4_tour_gif || exit 1
 ~/.venvs/drake/bin/python -B experiments/D50_tour_gif/make_tour_gif.py encode --out ~/rubiknetic_tour_gif
 ```
 
-`FACT` (`make_tour_gif.py`): the GIFs go to `docs/media/` of that worktree only if the re-run tour passed (state
-matches, no safe stop); otherwise to the git-ignored `test_gifs/`. The tour is a D10 development seed (28146);
-PR2 seeds are refused. Putting a GIF in the README (`README_SNIPPET.md`) and merging `g4-tour-gif` are the user's
-decisions (merge approval 2 in `post_pr2.sh`; D50 "publish only if the re-run passes").
+`FACT` (`make_tour_gif.py` at `e67d2a6`, merged into this branch 2026-12-20; the queue runs it from the
+`Rubiknetic_wt_g4_tour_gif` worktree, which is at `e67d2a6`). The tour is **PR2 s28158, c1 hold** (P-208 c1 scope),
+the passing PR2 c1 tour with the most handoffs and carries: moves R' L D2 L' U R', 30 operations (18 handoffs, 6
+carries, 6 turns). `record` refuses any plan other than the committed `pilot_r2/seq_528158.json`; its SHA-256 must
+equal the PR2 record's. Refused seeds: 28161-28199, which are unrun compile draws and fresh seeds and include the
+round-3 seeds 28163-28172. Until 2026-12-19 the tour was the D10 development seed 28146. The re-run writes nothing
+under `pilot_r2/` and is not a PR2 record. It runs after PR3 (P-212, step 6).
+`encode` writes the GIFs to `docs/media/` of that worktree only if the re-run passed: state matches, no safe stop, and
+moves equal to the PR2 record's. Otherwise they go to the git-ignored `test_gifs/`. Timing (`INFERENCE`, D50 README,
+from the PR2 record of s28158: 598.2 s simulated, 12473 s wall at RTF 0.048 under load): `gif_record` about 2.5-3.5
+h, then `gif_frames` and `encode` take minutes. The full s28158 tour has not been rendered. Putting a GIF in the
+README (`README_SNIPPET.md`) and merging `g4-tour-gif` are the user's decisions (merge approval 2 in `post_pr2.sh`;
+D50 "publish only if the re-run passes").
 
 ## Step 9. Fill the scope brief (A)
 
