@@ -25,7 +25,10 @@ Presets (windows chosen from the records' phase_end_core_pose times):
        0.570 deg: TA_t14 to the end of TURN_t14.                                     sim 453.2 s
 
 Usage (WSL, one at a time, after `free -g` shows >= 3 GB available):
-  git -C /mnt/c/dev/Rubiknetic worktree add --detach /mnt/c/dev/Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
+  (the checkout, corrected 2026-12-20: WSL git cannot read the main repository's objects, so it is made with WINDOWS
+   git, and third_party_cad/ is git-ignored, so the robot model is linked in from WSL; AFTER_PILOT_FAIL_PATH.md step 5)
+  PowerShell:  git -c core.autocrlf=false -C C:\\dev\\Rubiknetic worktree add --detach C:\\dev\\Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
+  WSL:         ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/third_party_cad
   cd /mnt/c/dev/Rubiknetic_wt_pr2_code
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/mnt/c/dev/Rubiknetic_wt_pr2_code/src \
     /usr/bin/time -v /home/fwdev/.venvs/rubiknetic/bin/python -B -u \
@@ -79,7 +82,8 @@ def main() -> int:
     R.BLOBS = HERE / "py_blobs_2276c24.tsv"
     R.PILOT_COMMIT = PR2_COMMIT[:7]
     R.PRESETS = dict(PRESETS)
-    for p in (R.TRIALS, R.REC_DIR, R.MANIFEST, R.BLOBS):
+    for p in (R.TRIALS, R.REC_DIR, R.MANIFEST, R.BLOBS,
+              code / "third_party_cad" / "robot" / "generated" / "xarm7_g2_1305+.xml"):   # git-ignored robot model
         if not p.exists():
             print(f"REFUSED: {p} not found")
             return 2

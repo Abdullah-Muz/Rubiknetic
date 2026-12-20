@@ -1,6 +1,6 @@
 #!/bin/bash
 # After-pilot job queue (PROPOSAL; written 2026-12-19 while PR2 was running; NOT RUN for real). Launched by the user
-# from a WSL terminal after PR2 has ended (experiments/D51_pr2_rca/AFTER_PILOT_FAIL_PATH.md step 7):
+# from a WSL terminal after PR2 has ended (experiments/D51_pr2_rca/AFTER_PILOT_FAIL_PATH.md step 6):
 #   bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh [--wait-min N] [--retry-failed]
 #   bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --list | --dry-run | --help
 # Runs the heavy MuJoCo jobs one at a time, in this fixed order:
@@ -18,9 +18,19 @@
 #   3. no other MuJoCo job of this project: no process whose arguments name replay.py, replay_pr2.py, make_tour_gif.py
 #      or mujoco, and no process with libmujoco mapped (/proc/<pid>/maps); WSL processes only;
 #   4. `free -g` shows at least 5 GB available (column "available" of the Mem line);
-#   5. the job's inputs exist: for replays the D41 replay in the checkout, whose HEAD (read from its gitdir, no git
-#      call) is 2276c247782d8b2cc96298f9b75b7ba79af4352c, detached; for the GIF the recorder script, and for
-#      gif_frames a recorded success of gif_record.
+#   5. the job's inputs exist: for replays the D41 replay and src/rubiknetic in the checkout, whose HEAD (read from
+#      its gitdir, no git call) is 2276c247782d8b2cc96298f9b75b7ba79af4352c, detached; for the GIF the recorder
+#      script, and for gif_frames a recorded success of gif_record. Added 2026-12-20 (two FACTs found on
+#      2026-12-19): (a) WSL git cannot read the main repository's objects, so the checkout must be made with WINDOWS
+#      git (AFTER_PILOT_FAIL_PATH.md step 5); a checkout whose .git names a /mnt/... gitdir was made by WSL git and is
+#      refused; (b) third_party_cad/ is git-ignored, so a fresh checkout has no robot model: replays and GIF jobs
+#      are refused unless <checkout>/third_party_cad/robot/generated/xarm7_g2_1305+.xml is readable (a link to,
+#      or a copy of, the main tree's third_party_cad; never committed).
+# Order: the fixed order above by default. --review-order (added 2026-12-20; the independent review's suggested order,
+# REVIEW_RCA_INDEPENDENT.md / brief section 1.3): replay_Q1 replay_Q2, then the enabled config entries x6_t18_perturb
+# x6_analyse x4_t18_squared x4_analyse x7_q2_squared (in this order, those enabled), then replay_Q2c replay_Q1c
+# gif_record gif_frames, then any other enabled config entries in file order. Needs nothing else; with
+# --only-config it keeps the same relative order of the config entries.
 # Once at start (exit 2): another queue holds the lock (flock on out/queue/.lock); an output folder (queue log, replay
 # output, GIF folder) resolves under pilot_r2/; a job with a recorded failure and no --retry-failed.
 # Log: experiments/D51_pr2_rca/out/queue/ in this worktree: queue.log (one START line with the command and one END
@@ -41,7 +51,8 @@
 #   A malformed line, a duplicate or clashing name, an unknown --enable name, --enable/--only-config without --config,
 #   or --only-config with no enabled entry: refused (exit 2) before anything runs.
 # Tests: tools/test_after_pilot_queue.py with AFTER_PILOT_QUEUE_TEST=1 and the AQ_* stand-ins (fake jobs, fake ps,
-# fake free, fake /proc); in test mode no path under /mnt/c/dev is accepted.
+# fake free, fake /proc, AQ_DRIVE_ROOT in place of /mnt for drive-letter gitdirs); in test mode no path under
+# /mnt/c/dev is accepted.
 set -e
 SELF=$(readlink -f "$0")
 RCA=$(dirname "$(dirname "$SELF")")
@@ -60,7 +71,10 @@ if [ "$TEST" = 1 ]; then
   LOGDIR=$AQ_LOGDIR; PILOT_DONE=$AQ_PILOT_DONE; PR2DIR=$AQ_PR2DIR; CODE=$AQ_CODE; GIF=$AQ_GIF; GIF_OUT=$AQ_GIF_OUT
   REPLAY_OUT=$AQ_REPLAY_OUT; PSCMD=$AQ_PS; FREECMD=$AQ_FREE; PROC=$AQ_PROC; CODE_COMMIT=${AQ_CODE_COMMIT:-$CODE_COMMIT}
   PY=/bin/false; STAMP_SLEEP=${AQ_STAMP_SLEEP:-1}
+  DRIVE_ROOT=${AQ_DRIVE_ROOT:-/mnt}
+  case "$(readlink -m "$DRIVE_ROOT")" in /mnt*) [ "$DRIVE_ROOT" = /mnt ] || { echo "REFUSED: test mode with AQ_DRIVE_ROOT=$DRIVE_ROOT" >&2; exit 2; };; esac
 else
+  DRIVE_ROOT=/mnt
   STAMP_SLEEP=1
   MAIN=/mnt/c/dev/Rubiknetic
   LOGDIR=$D51/out/queue
@@ -75,8 +89,10 @@ else
 fi
 POLL_S=${AQ_POLL_S:-60}
 WAIT_MIN=0; RETRY=0; MODE=run
-CONFIG=; ENABLE=; ONLY_CONFIG=0
-usage() { echo "usage: $0 [--wait-min N] [--retry-failed] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
+CONFIG=; ENABLE=; ONLY_CONFIG=0; REVIEW_ORDER=0
+REVIEW_MID="x6_t18_perturb x6_analyse x4_t18_squared x4_analyse x7_q2_squared"   # --review-order: after Q1, Q2
+MODEL_REL=third_party_cad/robot/generated/xarm7_g2_1305+.xml                       # the robot model (git-ignored)
+usage() { echo "usage: $0 [--wait-min N] [--retry-failed] [--review-order] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --wait-min) [ $# -ge 2 ] || usage; WAIT_MIN=$2; shift 2
@@ -87,7 +103,8 @@ while [ $# -gt 0 ]; do
     --config) [ $# -ge 2 ] || usage; CONFIG=$2; shift 2;;
     --enable) [ $# -ge 2 ] || usage; ENABLE=$2; shift 2;;
     --only-config) ONLY_CONFIG=1; shift;;
-    -h|--help) sed -n '2,44p' "$SELF"; exit 0;;
+    --review-order) REVIEW_ORDER=1; shift;;
+    -h|--help) sed -n '2,55p' "$SELF"; exit 0;;
     *) usage;;
   esac
 done
@@ -128,11 +145,18 @@ else
   done
   if [ "$ONLY_CONFIG" = 1 ]; then
     [ -n "$CFG_JOBS" ] || { echo "REFUSED: --only-config but no enabled entry in $CONFIG" >&2; exit 2; }
-    JOBS=${CFG_JOBS# }
-  else
-    JOBS="$JOBS$CFG_JOBS"
   fi
 fi
+CFG_JOBS=${CFG_JOBS:-}
+if [ "$REVIEW_ORDER" = 1 ]; then          # the review's order: Q1, Q2, X6, X4, X7 (those enabled), Q2c, Q1c, GIF, rest
+  MID=; REST=
+  for r in $REVIEW_MID; do [ -n "${CFG_CMD[$r]:-}" ] && MID="$MID $r"; done
+  for j in $CFG_JOBS; do case " $REVIEW_MID " in *" $j "*) ;; *) REST="$REST $j";; esac; done
+  if [ "$ONLY_CONFIG" = 1 ]; then JOBS="$MID$REST"
+  else JOBS="replay_Q1 replay_Q2$MID replay_Q2c replay_Q1c gif_record gif_frames$REST"; fi
+elif [ "$ONLY_CONFIG" = 1 ]; then JOBS=$CFG_JOBS
+else JOBS="$JOBS$CFG_JOBS"; fi
+JOBS=$(echo $JOBS)
 
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 log() { echo "$(now) $*" | tee -a "$LOGDIR/queue.log"; }
@@ -196,22 +220,41 @@ code_head() {  # HEAD of the replay checkout, read from its gitdir (WSL git cann
   local g
   if [ -f "$CODE/.git" ]; then
     g=$(sed -n 's/^gitdir: //p' "$CODE/.git" | tr -d '\r')
-    if [[ "$g" =~ ^([A-Za-z]):[/\\](.*)$ ]]; then g="/mnt/$(echo "${BASH_REMATCH[1]}" | tr 'A-Z' 'a-z')/${BASH_REMATCH[2]//\\//}"; fi
+    if [[ "$g" =~ ^([A-Za-z]):[/\\](.*)$ ]]; then g="$DRIVE_ROOT/$(echo "${BASH_REMATCH[1]}" | tr 'A-Z' 'a-z')/${BASH_REMATCH[2]//\\//}"
+    elif [[ "$g" == "$DRIVE_ROOT"/* ]]; then echo "made by WSL git (gitdir $g)"; return 0; fi
   elif [ -d "$CODE/.git" ]; then g=$CODE/.git
   else echo "no .git"; return 0; fi
   [ -r "$g/HEAD" ] || { echo "unreadable $g/HEAD"; return 0; }
   head -c 200 "$g/HEAD" | tr -d '\r\n'
 }
+model_check() {  # (b): the git-ignored robot model must be reachable in a checkout ($1)
+  [ -r "$1/$MODEL_REL" ] || echo "robot model not reachable: $1/$MODEL_REL (third_party_cad is git-ignored; link or copy the main tree's: AFTER_PILOT_FAIL_PATH.md step 5)"
+}
+checkout_check() {  # (a) + (b) for the detached replay checkout of 2276c24
+  [ -f "$CODE/experiments/D41_rca_replay/replay.py" ] && [ -d "$CODE/src/rubiknetic" ] || \
+    echo "replay checkout $CODE missing or incomplete (create it with WINDOWS git, AFTER_PILOT_FAIL_PATH.md step 5; WSL git cannot read the main repository's objects)"
+  local h; h=$(code_head)
+  case "$h" in
+    "made by WSL git"*) echo "replay checkout $CODE was $h; WSL git cannot read the main repository's objects: remove it and re-create it with WINDOWS git (step 5)";;
+    "$CODE_COMMIT") ;;
+    *) echo "replay checkout $CODE HEAD is '$h', expected detached $CODE_COMMIT";;
+  esac
+  model_check "$CODE"
+}
+CHECKOUT_CFG_JOBS="x6_t18_perturb x4_t18_squared"   # config entries that replay from the checkout: same checkout check
 inputs() {  # prints why the job's inputs are not ready (empty: ready)
-  [ -n "${CFG_CMD[$1]:-}" ] && return 0                  # --config entry: its own command checks its inputs
+  if [ -n "${CFG_CMD[$1]:-}" ]; then                     # --config entry: its own command checks its inputs, except
+    case " $CHECKOUT_CFG_JOBS " in *" $1 "*) checkout_check;; esac   # the D51 X replays also get the checkout check
+    return 0
+  fi
   case "$1" in
     replay_*)
       [ -f "$D51/replay_pr2.py" ] || echo "$D51/replay_pr2.py missing"
-      [ -f "$CODE/experiments/D41_rca_replay/replay.py" ] || echo "replay checkout $CODE missing (create it: AFTER_PILOT_FAIL_PATH.md step 6)"
-      local h; h=$(code_head)
-      [ "$h" = "$CODE_COMMIT" ] || echo "replay checkout $CODE HEAD is '$h', expected detached $CODE_COMMIT";;
-    gif_record) [ -f "$GIF/experiments/D50_tour_gif/make_tour_gif.py" ] || echo "$GIF/experiments/D50_tour_gif/make_tour_gif.py missing";;
+      checkout_check;;
+    gif_record) [ -f "$GIF/experiments/D50_tour_gif/make_tour_gif.py" ] || echo "$GIF/experiments/D50_tour_gif/make_tour_gif.py missing"
+                model_check "$GIF";;
     gif_frames) [ -f "$GIF/experiments/D50_tour_gif/make_tour_gif.py" ] || echo "$GIF/experiments/D50_tour_gif/make_tour_gif.py missing"
+                model_check "$GIF"
                 [ -f "$LOGDIR/gif_record.ok" ] || echo "gif_record has no recorded success";;
   esac
 }

@@ -27,8 +27,8 @@ offline scripts, the prediction check and the queue refuse to). Who: **U** = the
 | **STOP U1** | **The user confirms the P-200 verdict (FAIL expected) and the reading of rows 1-6** | **U** | |
 | 3 | Offline RCA re-run on the full PR2 set into `experiments/D51_pr2_rca_t10/` | A | about 3 min, < 0.3 GB |
 | 4 | Mechanical check of predictions T1-T4 on tours 7-10 | A | seconds |
-| **5 (U2)** | **Create the detached replay checkout of `2276c24` (a git write in the main repository's metadata)** | **U** | seconds |
-| **6 (U3)** | **Launch `tools/after_pilot_queue.sh` from a WSL terminal: replays Q2, Q1, Q2c, Q1c, GIF record, GIF frames** | **U** launches, then unattended | about 7.7-8.4 h |
+| **5 (U2)** | **Create the detached replay checkout of `2276c24` with Windows git and link the robot model into it (a git write in the main repository's metadata; corrected 2026-12-20)** | **U** | seconds |
+| **6 (U3)** | **Launch `tools/after_pilot_queue.sh` from a WSL terminal: replays Q2, Q1, Q2c, Q1c, GIF record, GIF frames** (or, the user's choice, `--review-order` with X6/X4 enabled: Q1, Q2, X6, X4, Q2c, Q1c, GIF) | **U** launches, then unattended | about 7.7-8.4 h (with X6/X4 about 11.5-14 h) |
 | 7 | `analyse_replay.py Q2 Q2c Q1 Q1c` (no MuJoCo) | A | minutes |
 | 8 | GIF encode (Pillow only); publishing stays a user decision | A; publishing **U** | about 1 min |
 | 9 | Fill the `⟦FILL⟧` slots of `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md` | A | |
@@ -162,16 +162,46 @@ NOT_TESTED per prediction. A FALSIFIED prediction is kept and reported as such (
 ## Step 5 (U2). Detached checkout of the PR2 commit for the replays (user)
 
 `FACT` (README section 7): the replays run the code PR2 ran (`2276c24`), because merges after PR2 may change controller
-paths. Creating the worktree writes into the main repository's `.git/worktrees/`, so the user runs it (from WSL, so
-that WSL can read it):
+paths. Creating the worktree writes into the main repository's `.git/worktrees/`, so the user runs it.
 
-```bash
-git -C /mnt/c/dev/Rubiknetic worktree add --detach /mnt/c/dev/Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
-cat /mnt/c/dev/Rubiknetic_wt_pr2_code/.git
+**Corrected 2026-12-20.** The first version of this step ran `git worktree add` from WSL. Two facts found on
+2026-12-19 (`OPTION_TESTS_READY.md` §6) break that:
+- (a) `FACT`: WSL git (2.43) cannot read the main repository's objects (`git archive 2276c24` from WSL: "unable to
+  read tree"; Windows git 2.55 reads it). The worktree must be made with **Windows git**.
+- (b) `FACT`: `third_party_cad/` is git-ignored (`.gitignore` line 75 at `2276c24`: `third_party_cad/`), so a fresh
+  checkout has no robot model, and every replay (and the GIF) would fail at model load. The robot model is made
+  available by a link to the main tree's copy, made from WSL (Git Bash's `ln -s` copies by default; Windows git
+  cannot make a WSL link). The GIF worktree already has such a link (`FACT`, checked 2026-12-20:
+  `/mnt/c/dev/Rubiknetic_wt_g4_tour_gif/third_party_cad -> /mnt/c/dev/Rubiknetic/third_party_cad`).
+
+In the user's **PowerShell** (or Git Bash: the same `git` line with `/c/dev/...` paths):
+
+```powershell
+git -c core.autocrlf=false -C C:\dev\Rubiknetic worktree add --detach C:\dev\Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
+wsl -d Ubuntu-24.04 -- ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/third_party_cad
+git -C C:\dev\Rubiknetic_wt_pr2_code rev-parse HEAD        # 2276c247782d8b2cc96298f9b75b7ba79af4352c
+git -C C:\dev\Rubiknetic_wt_pr2_code status --short        # expected: only "?? third_party_cad" (the link)
+wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh --dry-run
 ```
 
-The queue checks the checkout's HEAD by reading its gitdir (no git call) and refuses anything other than detached
-`2276c247782d8b2cc96298f9b75b7ba79af4352c`.
+- `-c core.autocrlf=false` applies to this command only. The repository's `.gitattributes` (`* text=auto eol=lf`)
+  already keeps LF; the option is a second guard, because the replay compares every loaded module's git blob with
+  `py_blobs_2276c24.tsv` (D41 accepts CRLF-only differences, but LF avoids the question).
+- The link is read-only in use (the replays only load the model) and is **never committed**: the ignore rule
+  `third_party_cad/` matches directories, not a link, so `git status` shows the link as untracked (`FACT`, the same
+  output in the GIF worktree). Never run `git add` in this checkout; it is a throwaway detached checkout.
+- Fallback if a link is not wanted: a copy from WSL,
+  `cp -a /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/` (about 203 MB; a directory, so the
+  ignore rule hides it). The replay's manifest check compares every model artifact's SHA-256 with PR2's manifest
+  either way.
+- `--dry-run` must show no `INPUTS NOT READY` for the replays (it runs nothing).
+
+The queue checks, before every replay (and before the X6/X4 entries), without calling git: the checkout holds the D41
+replay and `src/rubiknetic`; its `.git` file's gitdir is a drive-letter path (Windows git) whose `HEAD` is detached
+`2276c247782d8b2cc96298f9b75b7ba79af4352c` (a `/mnt/...` gitdir means WSL git made it: refused, with this step's
+instruction); and `third_party_cad/robot/generated/xarm7_g2_1305+.xml` is readable through the checkout. Before the
+GIF jobs it checks the same model path in the GIF worktree. Tests with fakes: `tools/test_after_pilot_queue.py`
+(57 tests, 2026-12-20).
 
 ## Step 6 (U3). The job queue (the user launches it; then unattended)
 
@@ -202,6 +232,28 @@ bash $Q --list                                   # done / failed / pending per j
 - Ctrl-C or `kill <queue pid>` stops the running job's process tree (exit 3); that job reruns next time.
 - Keep the machine awake (no Windows sleep) for the about 8 h.
 
+**The review's suggested order (`PROPOSAL`, added 2026-12-20; the user chooses).** The independent review and the
+revised brief (§1.3) suggest Q1 → Q2 → X6 → X4 → X7 → Q2c/Q1c → X5: Q1 first (validity and the starting state of the
+new variants), then Q2, then the counterfactual variants, the contrasts last. `--review-order` runs that order; the
+default order above is unchanged. X6 and X4 are prepared (`x_t18_variants.py`, NOT RUN) as disabled entries of
+`tools/after_pilot_option_tests.conf`; X7 has a placeholder entry that refuses (not prepared); X5 is not prepared.
+
+```bash
+C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf
+bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse --dry-run
+nohup bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse \
+     --wait-min 30 > /dev/null 2>&1 &
+```
+
+- Order then: `replay_Q1`, `replay_Q2`, `x6_t18_perturb`, `x6_analyse`, `x4_t18_squared`, `x4_analyse`, `replay_Q2c`,
+  `replay_Q1c`, `gif_record`, `gif_frames`. Added machine time (`INFERENCE`): X6 and X4 each replay s28151 to TA_t18
+  once (about 1.8-2.7 h) and fork their variants there (a few minutes each), so about +3.7-5.5 h; the queue then
+  totals about 11.5-14 h.
+- **X4 is a diagnostic-only state edit** (the cube squared in A's grip by hand) and X6 a 1e-9 m perturbation of the
+  same kind. Both must be disclosed wherever quoted, and neither may enter any scored path (CLAUDE.md, physics
+  constraints). The script refuses to be imported, writes only under `out/X4/` and `out/X6/`, and marks every output
+  `DIAGNOSTIC_STATE_EDIT`. Pre-stated outcomes: the script's docstring and `OPTION_TESTS_READY.md` §8.
+
 ## Step 7. Replay checks (A; no MuJoCo)
 
 After the four replays have `.ok` (it may run while `gif_record` runs; it imports numpy only):
@@ -213,6 +265,11 @@ $P -B analyse_replay.py Q2 Q2c Q1 Q1c          # writes out/<tag>/d51_checks.jso
 
 The pre-stated checks V1, V2, P2b, P2c, P1a, P1b, P1c are in README section 7 and in the docstring of
 `analyse_replay.py`. V1 failing voids that replay.
+
+If X6/X4 ran (queue entries `x6_analyse` / `x4_analyse`, or by hand:
+`$P -B x_t18_variants.py analyse --variant x6`, then `--variant x4`): `out/X6/x6_checks.json`,
+`out/X4/x4_checks.json`, each with its validity (V1p prefix, V1c control, X4's edit checks E1-E3) and the pre-stated
+outcome. Quote X4 and X6 only with the `DIAGNOSTIC_STATE_EDIT` disclosure.
 
 ## Step 8. GIF encode (A); publishing (U)
 

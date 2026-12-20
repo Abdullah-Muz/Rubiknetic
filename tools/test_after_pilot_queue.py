@@ -23,6 +23,7 @@ import pytest  # noqa: E402
 QUEUE = Path(__file__).resolve().parent / "after_pilot_queue.sh"
 JOBS = ["replay_Q2", "replay_Q1", "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
 COMMIT = "2276c247782d8b2cc96298f9b75b7ba79af4352c"
+MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+.xml"
 FREE_OK = ("               total        used        free      shared  buff/cache   available\n"
            "Mem:              14           4           4           0           5           9\n"
            "Swap:              4           0           4\n")
@@ -42,6 +43,10 @@ def q(tmp_path):
     gif = t / "gif"
     (gif / "experiments" / "D50_tour_gif").mkdir(parents=True)
     (gif / "experiments" / "D50_tour_gif" / "make_tour_gif.py").write_text("# stand-in\n")
+    (code / "src" / "rubiknetic").mkdir(parents=True)
+    for root in (code, gif):                       # the git-ignored robot model, reachable in each checkout (fake)
+        (root / MODEL).parent.mkdir(parents=True)
+        (root / MODEL).write_text("<mujoco/>\n")
     (t / "proc" / "123").mkdir(parents=True)
     (t / "proc" / "123" / "maps").write_text("7f00 r-xp /usr/lib/x86_64-linux-gnu/libc.so.6\n")
     (t / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n200 1 -bash\n")
@@ -401,7 +406,8 @@ def test_real_option_tests_conf_all_disabled_and_parsed():
     assert lines and all(ln.split()[0] == "0" for ln in lines)
     names = [ln.split()[1] for ln in lines]
     assert names == ["a2_s28153_ab", "a2_s28148_off", "a2_s28148_ab", "a2_s28153_off_regress", "a2_check",
-                     "replay_Q3", "q3_analyse"]
+                     "replay_Q3", "q3_analyse", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
+                     "x7_q2_squared"]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
     r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--list"], env=env, capture_output=True,
                        text=True, timeout=30)
@@ -421,3 +427,114 @@ def test_config_job_named_like_a_builtin_kind_skips_builtin_input_checks(q):
     r = run(q, "--config", c, "--only-config")
     assert r.returncode == 0, r.stderr
     assert calls(q) == ["replay_Q3"]
+
+
+# ---- 2026-12-20: (a) Windows-git checkout, (b) git-ignored robot model, review order --------------------------------
+def test_refused_when_robot_model_missing_in_replay_checkout(q):
+    """(b): third_party_cad is git-ignored, so a fresh checkout has no robot model; the replays are refused."""
+    (q["code"] / MODEL).unlink()
+    assert_refused(run(q), "robot model not reachable", q)
+    r = run(q, "--dry-run")
+    assert "INPUTS NOT READY" in r.stdout and "third_party_cad" in r.stdout and calls(q) == []
+
+
+def test_robot_model_through_a_link_to_the_main_tree_accepted(q):
+    """The runbook's link (checkout/third_party_cad -> the main tree's copy) satisfies the check."""
+    import shutil
+    main_cad = q["t"] / "maintree" / "third_party_cad"
+    main_cad.parent.mkdir()
+    shutil.move(str(q["code"] / "third_party_cad"), str(main_cad))
+    (q["code"] / "third_party_cad").symlink_to(main_cad)
+    assert run(q).returncode == 0 and calls(q) == JOBS
+
+
+def test_gif_refused_when_robot_model_missing_at_its_turn(q):
+    (q["gif"] / MODEL).unlink()
+    r = run(q)
+    assert r.returncode == 2 and "robot model not reachable" in r.stderr and calls(q) == JOBS[:4]
+
+
+def test_refused_incomplete_checkout_without_src(q):
+    (q["code"] / "src" / "rubiknetic").rmdir()
+    assert_refused(run(q), "create it with WINDOWS git", q)
+
+
+def _windows_gitdir(q, gitdir_line, head=COMMIT):
+    (q["code"] / ".git" / "HEAD").unlink()
+    (q["code"] / ".git").rmdir()
+    (q["code"] / ".git").write_text(gitdir_line)
+    drives = q["t"] / "drives"
+    gd = drives / "c" / "dev" / "Rubiknetic" / ".git" / "worktrees" / "Rubiknetic_wt_pr2_code"
+    gd.mkdir(parents=True)
+    (gd / "HEAD").write_text(head + "\n")
+    return str(drives)
+
+
+def test_windows_git_checkout_accepted(q):
+    """(a): a worktree made by Windows git has a drive-letter gitdir; the queue maps it (here onto AQ_DRIVE_ROOT in
+    place of /mnt) and reads HEAD without calling git."""
+    root = _windows_gitdir(q, "gitdir: C:/dev/Rubiknetic/.git/worktrees/Rubiknetic_wt_pr2_code\r\n")
+    r = run(q, AQ_DRIVE_ROOT=root)
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == JOBS
+
+
+def test_wsl_git_checkout_refused(q):
+    """(a): a worktree made by WSL git names a /mnt/... gitdir; WSL git cannot read the main repository's objects, so
+    such a checkout is refused with the Windows-git instruction."""
+    root = _windows_gitdir(q, "")
+    (q["code"] / ".git").write_text(f"gitdir: {root}/c/dev/Rubiknetic/.git/worktrees/Rubiknetic_wt_pr2_code\n")
+    assert_refused(run(q, AQ_DRIVE_ROOT=root), "made by WSL git", q)
+    r = run(q, "--dry-run", AQ_DRIVE_ROOT=root)
+    assert "re-create it with WINDOWS git" in r.stdout
+
+
+def test_drive_root_guard_in_test_mode(q):
+    r = run(q, AQ_DRIVE_ROOT="/mnt/c")
+    assert r.returncode == 2 and "AQ_DRIVE_ROOT" in r.stderr and calls(q) == []
+
+
+def test_review_order_without_config(q):
+    r = run(q, "--review-order")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["replay_Q1", "replay_Q2", "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+
+
+def test_review_order_places_enabled_x_entries_after_q2(q):
+    c = extra(q, {"a2_check": 1, "x7_q2_squared": 1, "x4_t18_squared": 1, "x6_analyse": 0, "x6_t18_perturb": 1})
+    r = run(q, "--review-order", "--config", c, "--list")
+    assert [ln.split()[0] for ln in r.stdout.splitlines()[:10]] == [
+        "replay_Q1", "replay_Q2", "x6_t18_perturb", "x4_t18_squared", "x7_q2_squared", "replay_Q2c", "replay_Q1c",
+        "gif_record", "gif_frames", "a2_check"]
+    r = run(q, "--review-order", "--config", c, "--only-config")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["x6_t18_perturb", "x4_t18_squared", "x7_q2_squared", "a2_check"]
+
+
+def test_default_order_unchanged_with_x_entries(q):
+    c = extra(q, {"x4_t18_squared": 1, "x6_t18_perturb": 1})
+    r = run(q, "--config", c)
+    assert r.returncode == 0 and calls(q) == JOBS + ["x4_t18_squared", "x6_t18_perturb"]
+
+
+def test_x_replay_entries_get_the_checkout_checks(q):
+    """X6/X4 replay from the same checkout: missing model or a WSL-made checkout refuses them like replay_*."""
+    c = extra(q, {"x6_t18_perturb": 1, "x6_analyse": 1})
+    (q["code"] / MODEL).unlink()
+    assert_refused(run(q, "--config", c, "--only-config"), "robot model not reachable", q)
+    c2 = extra(q, {"x6_analyse": 1})
+    r = run(q, "--config", c2, "--only-config")              # the analysis entry needs no checkout
+    assert r.returncode == 0 and calls(q) == ["x6_analyse"]
+
+
+def test_real_conf_review_order_list():
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
+    r = subprocess.run(["bash", str(QUEUE), "--review-order", "--config", str(REAL_CONF), "--enable",
+                        "x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse", "--list"], env=env,
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    names = [ln.split()[0] for ln in r.stdout.splitlines() if not ln.startswith("config entries")]
+    assert names == ["replay_Q1", "replay_Q2", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
+                     "replay_Q2c", "replay_Q1c", "gif_record", "gif_frames"]
+    assert "x_t18_variants.py run --variant x6 --code /mnt/c/dev/Rubiknetic_wt_pr2_code" in r.stdout
+    assert "pilot_r2" not in r.stdout
