@@ -35,7 +35,8 @@ def q(tmp_path):
     t = tmp_path
     (t / "pilot_r2" / "logs").mkdir(parents=True)
     (t / "pilot_r2" / "logs" / "PILOT_DONE").write_text("")
-    (t / "pilot_r2" / "run").mkdir()
+    (t / "pilot_r2" / "run" / "results").mkdir(parents=True)
+    (t / "pilot_r2" / "run" / "results" / "MANIFEST.json").write_text("{}\n")
     code = t / "code"
     (code / "experiments" / "D41_rca_replay").mkdir(parents=True)
     (code / "experiments" / "D41_rca_replay" / "replay.py").write_text("# stand-in\n")
@@ -45,7 +46,15 @@ def q(tmp_path):
     (gif / "experiments" / "D50_tour_gif").mkdir(parents=True)
     (gif / "experiments" / "D50_tour_gif" / "make_tour_gif.py").write_text("# stand-in\n")
     (code / "src" / "rubiknetic").mkdir(parents=True)
-    for root in (code, gif):                       # the git-ignored robot model, reachable in each checkout (fake)
+    dev = t / "dev"                                   # the D57 option-A worktree (fake), on its branch
+    (dev / "experiments" / "D28_g4_planner").mkdir(parents=True)
+    (dev / "experiments" / "D28_g4_planner" / "seq_tour.py").write_text("# stand-in\n")
+    (dev / "experiments" / "D57_optionA_dev").mkdir(parents=True)
+    (dev / "experiments" / "D57_optionA_dev" / "flag_off_identity.py").write_text("# stand-in\n")
+    (dev / "src" / "rubiknetic").mkdir(parents=True)
+    (dev / ".git").mkdir()
+    (dev / ".git" / "HEAD").write_text("ref: refs/heads/g4-optionA-dev\n")
+    for root in (code, gif, dev):                       # the git-ignored robot model, reachable in each checkout (fake)
         (root / MODEL).parent.mkdir(parents=True)
         (root / MODEL).write_text("<mujoco/>\n")
         (root / TABLE).parent.mkdir(parents=True)  # and the git-ignored magnet table (fake)
@@ -66,10 +75,10 @@ def q(tmp_path):
                AQ_PILOT_DONE=str(t / "pilot_r2" / "logs" / "PILOT_DONE"), AQ_PR2DIR=str(t / "pilot_r2"),
                AQ_CODE=str(code), AQ_GIF=str(gif), AQ_GIF_OUT=str(t / "gifout"), AQ_REPLAY_OUT=str(t / "out"),
                AQ_JOB_RUNNER=str(runner), AQ_PS=f"cat {t / 'ps.txt'}", AQ_FREE=f"cat {t / 'free.txt'}",
-               AQ_PROC=str(t / "proc"), AQ_STAMP_SLEEP="0", AQ_POLL_S="1",
+               AQ_PROC=str(t / "proc"), AQ_STAMP_SLEEP="0", AQ_POLL_S="1", AQ_DEV=str(dev),
                FAKE_CALLS=str(t / "calls.txt"), FAKE_PS=str(t / "ps.txt"), FAKE_PR2=str(t / "pilot_r2"),
                FAKE_PIDFILE=str(t / "fake.pid"), FAKE_FAIL="", FAKE_WRITE="", FAKE_SLEEP="", FAKE_PS_AFTER="")
-    return {"t": t, "env": env, "log": t / "out" / "queue", "code": code, "gif": gif}
+    return {"t": t, "env": env, "log": t / "out" / "queue", "code": code, "gif": gif, "dev": dev}
 
 
 def run(q, *args, **extra):
@@ -160,10 +169,11 @@ def test_refused_while_pr2_process_alive(q, line):
 @pytest.mark.parametrize("line", ["80 1 python -B -u /x/experiments/D51_pr2_rca/replay_pr2.py --preset Q2",
                                   "81 1 python -B experiments/D41_rca_replay/replay.py --preset R1",
                                   "82 1 python -B experiments/D50_tour_gif/make_tour_gif.py record",
-                                  "83 1 python -c import mujoco"])
+                                  "83 1 python -c import mujoco",
+                                  "84 1 python -B experiments/D57_optionA_dev/dev_compile.py compile --candidate off"])
 def test_refused_while_other_mujoco_job_named(q, line):
     (q["t"] / "ps.txt").write_text(f"PID PPID COMMAND\n1 0 /sbin/init\n{line}\n")
-    assert_refused(run(q), "another MuJoCo job of this project is running", q)
+    assert_refused(run(q), "another MuJoCo job is running", q)
 
 
 def test_refused_while_libmujoco_mapped(q):
@@ -411,7 +421,7 @@ def test_real_option_tests_conf_all_disabled_and_parsed():
     assert names == ["a2_s28153_ab", "a2_s28148_off", "a2_s28148_ab", "a2_s28153_off_regress", "a2_check",
                      "replay_Q3", "q3_analyse", "x6_t18_perturb", "x6_analyse", "x4_t18_squared", "x4_analyse",
                      "x7_q2_squared", "c5_s28154_squared", "c5_analyse", "replay_Q4", "q4_analyse",
-                     "c5b_s28157_squared", "c5b_analyse"]
+                     "c5b_s28157_squared", "c5b_analyse", "d57_flagoff_pr2", "d57_flagoff_dev", "d57_flagoff_compare"]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
     r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--list"], env=env, capture_output=True,
                        text=True, timeout=30)
@@ -613,3 +623,244 @@ def test_help_prints_the_whole_header():
     r = subprocess.run(["bash", str(QUEUE), "--help"], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0
     assert r.stdout.rstrip().endswith("# /mnt/c/dev is accepted.") and "set -e" not in r.stdout
+
+
+# ---- 2026-12-20: who owns the other MuJoCo process; --wait-for-mujoco-free; the lock shared with D57 ----------------
+def _fake_mujoco_proc(q, pid, cwd, argv):
+    d = q["t"] / "proc" / str(pid)
+    d.mkdir()
+    (d / "maps").write_text("7f00 r-xp /home/fwdev/x/.venv/lib/python3.12/site-packages/mujoco/libmujoco.so.3.3.0\n")
+    (d / "cwd").symlink_to(cwd)                     # dangling is fine: only readlink is used
+    (d / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+    return d
+
+
+def test_not_ready_names_the_other_project(q):
+    _fake_mujoco_proc(q, 1959856, "/home/fwdev/projects/polypanda_integ",
+                      ["/home/fwdev/projects/polypanda_integ/.venv/bin/python", "scripts/run_v42_cell.py", "--jobs", "3"])
+    r = run(q, "--dry-run")
+    assert r.returncode == 0 and calls(q) == []
+    line = [ln for ln in r.stdout.splitlines() if ln.startswith("NOT READY")][0]
+    assert "libmujoco loaded: 1959856: pid 1959856 [project path /home/fwdev/projects/polypanda_integ; OTHER project]" in line
+    assert "scripts/run_v42_cell.py --jobs 3" in line
+    r = run(q)
+    assert_refused(r, "OTHER project", q)
+    assert "project path /home/fwdev/projects/polypanda_integ" in r.stderr and "run_v42_cell.py" in qlog(q)
+
+
+def test_this_project_process_labelled(q):
+    _fake_mujoco_proc(q, 4243, "/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff",
+                      ["/home/fwdev/.venvs/rubiknetic/bin/python", "-B", "experiments/D47_g5_perception/step15a_check.py"])
+    r = run(q, "--dry-run")
+    assert "[project path /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff; this project]" in r.stdout
+    assert "step15a_check.py" in r.stdout
+
+
+def test_many_mujoco_processes_capped(q):
+    for i in range(8):
+        _fake_mujoco_proc(q, 5000 + i, "/home/fwdev/projects/other", ["python", f"job{i}.py"])
+    r = run(q, "--dry-run")
+    assert "(+2 more)" in r.stdout and "job5.py" in r.stdout and "job6.py" not in r.stdout
+
+
+def test_ps_matched_process_annotated_with_project_path(q):
+    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n86 1 python -c import mujoco\n")
+    (q["t"] / "proc" / "86").mkdir()
+    (q["t"] / "proc" / "86" / "cwd").symlink_to("/home/fwdev/projects/polypanda_integ")
+    r = run(q, "--dry-run")
+    assert "another MuJoCo job is running: 86 1 python -c import mujoco [project path " \
+           "/home/fwdev/projects/polypanda_integ; OTHER project]" in r.stdout
+
+
+def test_wait_min_deadline_refuses_after_n_minutes(q):
+    """--wait-min (documented, unchanged): polls every AQ_POLL_S, refuses once N minutes have passed."""
+    _fake_mujoco_proc(q, 4242, "/home/fwdev/projects/other", ["python", "train.py"])
+    t0 = time.time()
+    r = run(q, "--wait-min", "2", AQ_MIN_S="1")
+    assert_refused(r, "replay_Q2 not started", q)
+    assert time.time() - t0 >= 1 and qlog(q).count("WAIT replay_Q2") >= 1 and "OTHER project" in qlog(q)   # whole-second clock
+
+
+def test_wait_for_mujoco_free_polls_without_deadline(q):
+    """--wait-for-mujoco-free N: polls every N minutes (AQ_MIN_S stands in for a minute) and never gives up; the
+    same situation refuses under --wait-min 1 after one minute."""
+    d = _fake_mujoco_proc(q, 4242, "/home/fwdev/projects/other", ["python", "train.py"])
+    assert run(q, "--wait-min", "1", AQ_MIN_S="1").returncode == 2
+    import shutil
+    threading.Timer(3.5, lambda: shutil.rmtree(d)).start()
+    t0 = time.time()
+    r = run(q, "--wait-for-mujoco-free", "1", AQ_MIN_S="1")
+    assert r.returncode == 0, r.stderr
+    assert time.time() - t0 >= 3 and calls(q) == JOBS
+    L = qlog(q)
+    assert L.count("WAIT replay_Q2: process(es) with libmujoco loaded: 4242") >= 2
+    assert "wait-for-mujoco-free 1; poll_s 1;" in L
+
+
+@pytest.mark.parametrize("args,msg", [(["--wait-for-mujoco-free", "0"], "whole minutes >= 1"),
+                                      (["--wait-for-mujoco-free", "x"], "whole minutes >= 1"),
+                                      (["--wait-for-mujoco-free", "5", "--wait-min", "3"], "exclude each other")])
+def test_wait_for_mujoco_free_bad_use_refused(q, args, msg):
+    assert_refused(run(q, *args), msg, q)
+
+
+def _hold_lock(path, seconds, readonly=True):
+    """Hold the queue's lock file like D57's run_candidate.sh: opened read-only, flock, released after `seconds`."""
+    fh = open(path, "r" if readonly else "w")
+    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    t = threading.Timer(seconds, lambda: (fcntl.flock(fh, fcntl.LOCK_UN), fh.close()))
+    t.start()
+    return t
+
+
+def test_lock_held_by_d57_refuses_without_wait(q):
+    q["log"].mkdir(parents=True)
+    (q["log"] / ".lock").write_text("")
+    t = _hold_lock(q["log"] / ".lock", 5)
+    try:
+        assert_refused(run(q), "a D57 run_candidate.sh heavy job holds", q)
+    finally:
+        t.join()
+
+
+def test_wait_min_waits_for_the_lock(q):
+    """NOTE_FOR_QUEUE_BRANCH item 1: with --wait-min the queue waits for a D57 job's lock instead of refusing."""
+    q["log"].mkdir(parents=True)
+    (q["log"] / ".lock").write_text("")
+    t = _hold_lock(q["log"] / ".lock", 2.5)
+    r = run(q, "--wait-min", "1")
+    t.join()
+    assert r.returncode == 0, r.stderr
+    assert "WAIT lock:" in qlog(q) and calls(q) == JOBS
+
+
+def test_wait_for_mujoco_free_waits_for_the_lock(q):
+    q["log"].mkdir(parents=True)
+    (q["log"] / ".lock").write_text("")
+    t = _hold_lock(q["log"] / ".lock", 2.5)
+    r = run(q, "--wait-for-mujoco-free", "1", AQ_MIN_S="1")
+    t.join()
+    assert r.returncode == 0 and "WAIT lock:" in qlog(q)
+
+
+def test_lock_file_kept_same_inode_and_not_truncated(q):
+    """NOTE item 3: the queue never deletes, recreates or truncates out/queue/.lock (D57 holds that inode open)."""
+    q["log"].mkdir(parents=True)
+    lock = q["log"] / ".lock"
+    lock.write_text("keep\n")
+    ino = lock.stat().st_ino
+    assert run(q).returncode == 0
+    assert lock.stat().st_ino == ino and lock.read_text() == "keep\n"
+
+
+def test_dry_run_takes_no_lock_and_reports_it(q):
+    r = run(q, "--dry-run")
+    assert "lock " in r.stdout and ": absent" in r.stdout and not q["log"].exists()
+    q["log"].mkdir(parents=True)
+    (q["log"] / ".lock").write_text("")
+    assert ".lock: free" in run(q, "--dry-run").stdout
+    t = _hold_lock(q["log"] / ".lock", 4)
+    try:
+        r = run(q, "--dry-run")
+        assert r.returncode == 0 and ".lock: HELD" in r.stdout and calls(q) == []
+    finally:
+        t.join()
+
+
+# ---- 2026-12-20: D57 flag-OFF regression entries -------------------------------------------------------------------
+D57 = ["d57_flagoff_pr2", "d57_flagoff_dev", "d57_flagoff_compare"]
+
+
+def test_d57_entries_disabled_with_the_decision_table_commands():
+    lines = {ln.split()[1]: ln for ln in REAL_CONF.read_text().splitlines()
+             if ln.strip() and not ln.lstrip().startswith("#")}
+    for n in D57:
+        assert lines[n].split()[0] == "0" and "pilot_r2" not in lines[n]
+    tour = ("experiments/D28_g4_planner/seq_tour.py --seed 29899 --hold c1 --plan "
+            "experiments/D28_g4_planner/results/compiled/d22_tour.json --stop-after 5 --out /home/fwdev/d57_regress/{} "
+            "--tag c1")
+    assert lines["d57_flagoff_pr2"].startswith("0 d57_flagoff_pr2 cd /mnt/c/dev/Rubiknetic_wt_pr2_code && ")
+    assert lines["d57_flagoff_pr2"].endswith(tour.format("ref"))
+    assert "PYTHONPATH=/mnt/c/dev/Rubiknetic_wt_pr2_code/src" in lines["d57_flagoff_pr2"]
+    assert "precheck --role ref --root /mnt/c/dev/Rubiknetic_wt_pr2_code" in lines["d57_flagoff_pr2"]
+    assert lines["d57_flagoff_dev"].startswith("0 d57_flagoff_dev cd /mnt/c/dev/Rubiknetic_wt_optA && ")
+    assert lines["d57_flagoff_dev"].endswith(tour.format("new"))
+    assert "PYTHONPATH=/mnt/c/dev/Rubiknetic_wt_optA/src" in lines["d57_flagoff_dev"]
+    assert "seq_tour_dev" not in lines["d57_flagoff_dev"] and "--candidate" not in lines["d57_flagoff_dev"]
+    assert "precheck --role new --root /mnt/c/dev/Rubiknetic_wt_optA" in lines["d57_flagoff_dev"]
+    assert "d57_flagoff_regress.py compare --dir /home/fwdev/d57_regress" in lines["d57_flagoff_compare"]
+    text = REAL_CONF.read_text()
+    assert "PRE-STATED PASS RULE" in text and "2812.5" in text
+
+
+@pytest.mark.parametrize("review", [False, True])
+def test_real_conf_d57_order_after_default_replays(review):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
+    args = ["bash", str(QUEUE)] + (["--review-order"] if review else []) + \
+        ["--config", str(REAL_CONF), "--enable", "d57_flagoff_compare,d57_flagoff_dev,d57_flagoff_pr2,x6_t18_perturb",
+         "--list"]
+    r = subprocess.run(args, env=env, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    names = [ln.split()[0] for ln in r.stdout.splitlines() if not ln.startswith("config entries")]
+    if review:
+        assert names == ["replay_Q1", "replay_Q2", "x6_t18_perturb", "replay_Q2c", "replay_Q1c", "gif_record",
+                         "gif_frames"] + D57
+    else:
+        assert names == JOBS + ["x6_t18_perturb"] + D57
+
+
+def test_d57_jobs_run_in_order_with_their_input_checks(q):
+    c = extra(q, {n: 1 for n in D57})
+    r = run(q, "--config", c)
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == JOBS + D57
+
+
+def test_d57_compare_needs_both_runs(q):
+    c = extra(q, {n: 0 for n in D57})
+    r = run(q, "--config", c, "--only-config", "--enable", "d57_flagoff_compare")
+    assert_refused(r, "d57_flagoff_pr2 has no recorded success", q)
+    assert "d57_flagoff_dev has no recorded success" in r.stderr
+    r = run(q, "--config", c, "--only-config", "--enable", "d57_flagoff_compare", "--dry-run")
+    assert "INPUTS NOT READY" not in r.stdout                  # judged once the runs have recorded successes
+
+
+def test_d57_pr2_run_gets_the_checkout_and_manifest_checks(q):
+    c = extra(q, {"d57_flagoff_pr2": 1})
+    (q["code"] / MODEL).unlink()
+    assert_refused(run(q, "--config", c, "--only-config"), "robot model not reachable", q)
+    (q["code"] / MODEL).write_text("<mujoco/>\n")
+    (q["t"] / "pilot_r2" / "run" / "results" / "MANIFEST.json").unlink()
+    assert_refused(run(q, "--config", c, "--only-config"), "PR2 manifest not readable", q)
+
+
+@pytest.mark.parametrize("breakage,msg", [
+    ("model", "robot model not reachable"),
+    ("table", "magnet table not reachable"),
+    ("branch", "expected 'ref: refs/heads/g4-optionA-dev'"),
+    ("ident", "option-A worktree"),
+])
+def test_d57_dev_run_checks_the_option_a_worktree(q, breakage, msg):
+    dev = q["dev"]
+    if breakage == "model":
+        (dev / MODEL).unlink()
+    elif breakage == "table":
+        (dev / TABLE).unlink()
+    elif breakage == "branch":
+        (dev / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    else:
+        (dev / "experiments" / "D57_optionA_dev" / "flag_off_identity.py").unlink()
+    r = run(q, "--config", extra(q, {"d57_flagoff_dev": 1}), "--only-config")
+    assert_refused(r, msg, q)
+
+
+def test_d57_dev_windows_gitdir_branch_accepted(q):
+    dev = q["dev"]
+    (dev / ".git" / "HEAD").unlink()
+    (dev / ".git").rmdir()
+    (dev / ".git").write_text("gitdir: C:/Dev/Rubiknetic/.git/worktrees/Rubiknetic_wt_optA\r\n")
+    gd = q["t"] / "drives" / "c" / "Dev" / "Rubiknetic" / ".git" / "worktrees" / "Rubiknetic_wt_optA"
+    gd.mkdir(parents=True)
+    (gd / "HEAD").write_text("ref: refs/heads/g4-optionA-dev\n")
+    r = run(q, "--config", extra(q, {"d57_flagoff_dev": 1}), "--only-config", AQ_DRIVE_ROOT=str(q["t"] / "drives"))
+    assert r.returncode == 0, r.stderr

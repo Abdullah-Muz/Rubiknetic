@@ -256,8 +256,10 @@ wsl -d Ubuntu-24.04 --exec bash /mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pil
   `cp -a /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_pr2_code/` (about 203 MB; a directory, so the
   ignore rule hides it). The replay's manifest check compares every model artifact's SHA-256 with PR2's manifest
   either way.
-- `--dry-run` must show no `INPUTS NOT READY` for the replays (it runs nothing; it creates `out/queue/` and its lock
-  file in this worktree). It prints "NOT READY" if any other MuJoCo job runs or fewer than 5 GB are available.
+- `--dry-run` must show no `INPUTS NOT READY` for the replays (it runs nothing; since 2026-12-20 it takes no lock and
+  creates nothing, and prints the lock as free / HELD / absent). It prints "NOT READY" if any other MuJoCo job runs
+  (naming each process's project path, "this project" or "OTHER project", and command line) or fewer than 5 GB are
+  available.
 
 The queue checks, before every replay (and before the X6/X4/C5/Q4/C5b replay entries), without calling git: the
 checkout holds the D41 replay and `src/rubiknetic`; its `.git` file's gitdir is a drive-letter path (Windows git) whose
@@ -273,19 +275,67 @@ because its MANIFEST.txt now records the table's SHA-256). Tests with fakes: `to
 
 `tools/after_pilot_queue.sh` (branch `g4-pr2-rca`; first version `deac4a7`) runs, one at a time and in this order: `replay_Q2`, `replay_Q1`,
 `replay_Q2c`, `replay_Q1c`, `gif_record`, `gif_frames`. Before **every** job it refuses (exit 2) unless:
-`PILOT_DONE` exists; no `run.py` / `run_pilot.sh` / `seq_tour` process is alive; no other MuJoCo job of the project
-runs (arguments naming `replay.py`, `replay_pr2.py`, `make_tour_gif.py` or `mujoco`, or `libmujoco` mapped in
-`/proc/<pid>/maps`); `free -g` shows at least 5 GB available; the job's inputs exist (step 5's checks). It stops on the first failure
-(exit 1), including any file under `pilot_r2/` newer than the job's start. It is resumable: jobs with a recorded
-success are skipped.
+`PILOT_DONE` exists; no `run.py` / `run_pilot.sh` / `seq_tour` process is alive; no other MuJoCo job runs, of this
+project or any other (arguments naming `replay.py`, `replay_pr2.py`, `make_tour_gif.py`, `dev_compile.py` or `mujoco`,
+or `libmujoco` mapped in `/proc/<pid>/maps`); `free -g` shows at least 5 GB available; the job's inputs exist (step
+5's checks). It stops on the first failure (exit 1), including any file under `pilot_r2/` newer than the job's start.
+It is resumable: jobs with a recorded success are skipped.
+
+**Added 2026-12-20 (tooling, not run for real).**
+- The NOT READY / WAIT / REFUSED text names each blocking process: `pid N [project path <cwd>; this project|OTHER
+  project] <command line>` (cwd from `/proc/<pid>/cwd`; "this project" when the cwd or command line contains
+  `Rubiknetic`). `FACT` (dry run, 2026-12-20, this branch): five libmujoco processes, one of this project
+  (`Rubiknetic_wt_g5_perception_kickoff`, `step15a_check.py`) and four of `/home/fwdev/projects/polypanda_integ`
+  (`scripts/run_v42_cell.py`), labelled OTHER project.
+- `--wait-for-mujoco-free N` (N >= 1 minutes): re-checks every N minutes and never gives up (one WAIT line per poll
+  in `queue.log`); for when another project's MuJoCo jobs occupy WSL. `--wait-min N` keeps its meaning (poll every
+  60 s, refuse after N minutes). The two exclude each other. Both now also wait for the lock.
+- The lock `out/queue/.lock` is shared with the D57 option-A launcher (`run_candidate.sh` on `g4-optionA-dev` holds it
+  around each heavy job, read-only). While D57 holds it the queue waits (with either wait option) or refuses. Never
+  delete `out/queue/.lock`: D57 refuses when it is absent and shares its inode.
+
+Commands (WSL terminal; the `nohup` lines survive closing the terminal; `queue.log` is the record):
 
 ```bash
 Q=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh
-bash $Q --dry-run                                # machine ready? inputs ready? the exact commands; runs nothing
-nohup bash $Q --wait-min 30 > /dev/null 2>&1 &   # survives closing the terminal; its log is the record
-tail -f /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/out/queue/queue.log
+C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf
+tail -f /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/out/queue/queue.log   # in a second terminal
 bash $Q --list                                   # done / failed / pending per job
+
+# (1) default: Q2, Q1, Q2c, Q1c, GIF record, GIF frames (about 8 h)
+bash $Q --dry-run
+nohup bash $Q --wait-for-mujoco-free 10 > /dev/null 2>&1 &
+
+# (2) review order with the prepared diagnostics: Q1, Q2, X6, X4, C5, Q4, C5b, Q2c, Q1c, GIF
+#     (X7 is a refusing placeholder and is not enabled; about 13.8-17.5 h, INFERENCE from the per-job times below)
+bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,c5_s28154_squared,c5_analyse,replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse --dry-run
+nohup bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,c5_s28154_squared,c5_analyse,replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse \
+     --wait-for-mujoco-free 10 > /dev/null 2>&1 &
+
+# (3) D57 flag-OFF regression (DECISION_TABLE.md section 1 on g4-optionA-dev; about 1.6 h, 1.2-2.4 h).
+#     Once, first: the option-A worktree needs the robot model and the magnet table (git-ignored; as step 5)
+wsl -d Ubuntu-24.04 --exec ln -s /mnt/c/dev/Rubiknetic/third_party_cad /mnt/c/dev/Rubiknetic_wt_optA/third_party_cad
+wsl -d Ubuntu-24.04 --exec cp -a /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables /mnt/c/dev/Rubiknetic_wt_optA/experiments/D8_alignment/results/
+#     (the two wsl lines are for PowerShell; in a WSL terminal drop "wsl -d Ubuntu-24.04 --exec")
+#     alone:
+bash $Q --config $C --only-config --enable d57_flagoff_pr2,d57_flagoff_dev,d57_flagoff_compare --dry-run
+nohup bash $Q --config $C --only-config --enable d57_flagoff_pr2,d57_flagoff_dev,d57_flagoff_compare \
+     --wait-for-mujoco-free 10 > /dev/null 2>&1 &
+#     or after (2) in the same queue run (the D57 entries run after the GIF jobs):
+nohup bash $Q --review-order --config $C --enable x6_t18_perturb,x6_analyse,x4_t18_squared,x4_analyse,c5_s28154_squared,c5_analyse,replay_Q4,q4_analyse,c5b_s28157_squared,c5b_analyse,d57_flagoff_pr2,d57_flagoff_dev,d57_flagoff_compare \
+     --wait-for-mujoco-free 10 > /dev/null 2>&1 &
+cat /home/fwdev/d57_regress/verdict.json       # PASS / FAIL with reasons (after d57_flagoff_compare)
 ```
+
+- D57 regression (`tools/d57_flagoff_regress.py`): `d57_flagoff_pr2` (pre-check: PR2 manifest artifacts' sha256 and
+  `seq_tour.py` = PR2 blob, then the REF tour on `Rubiknetic_wt_pr2_code`), `d57_flagoff_dev` (pre-check: D57
+  `flag_off_identity.py --manifest` PASS, then plain `seq_tour.py` on `Rubiknetic_wt_optA`, branch `g4-optionA-dev`
+  required), `d57_flagoff_compare`. Pre-stated pass rule (conf comment): both pre-checks PASS; `cmp_prefix` NEW->REF
+  and REF->NEW pass for trace and signals; no `harness_error`; NEW's `tour_29899_c1.json` equals REF's except
+  `wall_s`, with no `optA` / `optA_log` key. A FAIL stops the queue (`d57_flagoff_compare.failed`, `verdict.json`
+  kept) and refutes the flag-OFF identity: no D57 candidate tour until the cause is found. Outputs stay on the WSL
+  disk (`/home/fwdev/d57_regress/`). Machine time from P-194's record (`wall_s` 2812.5 s = 47 min per run).
+- Tests with fakes (2026-12-20): `tools/test_after_pilot_queue.py` 90, `tools/test_d57_flagoff_regress.py` 18.
 
 - Log folder `experiments/D51_pr2_rca/out/queue/`: `queue.log` (command, start/end UTC, exit code, wall seconds, peak
   RSS per job), `<job>.log`, `<job>.time`, `<job>.ok` or `<job>.failed`. The replay audit files
