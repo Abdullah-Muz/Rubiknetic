@@ -1,17 +1,18 @@
 diff --git a/experiments/D49_g6_offline/g6_rerun.py b/experiments/D49_g6_offline/g6_rerun.py
-index b48a7fd..5db7245 100644
+index d216b73..884d204 100644
 --- a/experiments/D49_g6_offline/g6_rerun.py
 +++ b/experiments/D49_g6_offline/g6_rerun.py
-@@ -638,6 +638,8 @@ def main(argv=None) -> int:
+@@ -824,6 +824,9 @@ def main(argv=None) -> int:
          p.add_argument("--rerun-out", type=Path, required=True)
          p.add_argument("--trials", type=Path, required=True)
          p.add_argument("--base", type=Path, default=X.REPO)
 +        if name == "run":
-+            p.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving the real re-run (D53 T-1)")
++            p.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving the real re-run (D53 T-1); it "
++                           "must quote the original list's registered_list_sha256")
      a = ap.parse_args(argv)
      if a.cmd == "select":
          print(json.dumps(select_subset(_load_doc(a.trials)), indent=1, default=list))
-@@ -646,8 +648,14 @@ def main(argv=None) -> int:
+@@ -832,8 +835,14 @@ def main(argv=None) -> int:
          probs = folder_problems(a.out, a.rerun_out)
          if not X.REAL_EXECUTION_ENABLED:
              probs.append("REAL_EXECUTION_ENABLED = False (a real re-run needs the same approvals as a G6 start)")
@@ -27,4 +28,4 @@ index b48a7fd..5db7245 100644
 +        print("REFUSED: " + "; ".join(probs), file=sys.stderr)
          return X.EXIT_REFUSED
      r = compare_runs(a.out, a.rerun_out, a.trials, a.base)
-     print(json.dumps({k: r[k] for k in ("label", "status", "selection", "rerun_integrity", "mismatches", "trials",
+     recorded = None

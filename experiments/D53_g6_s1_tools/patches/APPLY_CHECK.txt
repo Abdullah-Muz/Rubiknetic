@@ -1,17 +1,18 @@
-git apply --check against 40916b4 (worktree /c/dev/Rubiknetic_wt_g6_s1 at 40916b4 on g6-s1-tools); 2026-12-19T23:49Z
-base check: files touched by the patches equal 40916b4:
-  experiments/D49_g6_offline/g6_exec.py: same as 40916b4
-  experiments/D49_g6_offline/g6_integrity.py: same as 40916b4
-  experiments/D49_g6_offline/g6_rerun.py: same as 40916b4
-  experiments/D49_g6_offline/seed_audit.py: same as 40916b4
-  experiments/D49_g6_offline/test_d49_seed_audit.py: same as 40916b4
+D53 patches 0001-0004 against g6-offline-tools f555815fe85071af975a0056d62b9c689c0aabd1 (2026-12-20, after the review fixes)
+WSL-git throwaway clone (--no-local --no-checkout of C:\dev\Rubiknetic, sparse-checkout without experiments/E9_scored_g4/pilot_r2/, then rm -rf of that folder and its absence verified before any other step);
+0002 / 0003 regenerated there by scratchpad regen.py (same edits as before, re-based: CODE_FILES now g6_integrity.py:104-108, g6_rerun main at line 816); 0001 / 0004 unchanged.
+The head of g6-offline-tools was read again after the run: still f555815.
+
 OK  0001_g6_exec_wire_real_start.patch
 OK  0002_code_files_pin_d53_modules.patch
 OK  0003_g6_rerun_wire_real_start.patch
 OK  0004_seed_registry_g6_dev_block.patch
-OK  all four together (0001 0002 0003 0004)
-files changed by each patch:
-  0001_g6_exec_wire_real_start.patch: experiments/D49_g6_offline/g6_exec.py(+5 -1) 
-  0002_code_files_pin_d53_modules.patch: experiments/D49_g6_offline/g6_integrity.py(+2 -2) experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md(+3 -3) 
-  0003_g6_rerun_wire_real_start.patch: experiments/D49_g6_offline/g6_rerun.py(+10 -2) 
-  0004_seed_registry_g6_dev_block.patch: experiments/D49_g6_offline/seed_audit.py(+2 -0) experiments/D49_g6_offline/test_d49_seed_audit.py(+4 -2) 
+OK  all four together
+files changed by all four applied together (git diff --stat in the clone):
+ .../D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md   |  6 +++---
+ experiments/D49_g6_offline/g6_exec.py                       |  6 +++++-
+ experiments/D49_g6_offline/g6_integrity.py                  |  4 ++--
+ experiments/D49_g6_offline/g6_rerun.py                      | 13 +++++++++++--
+ experiments/D49_g6_offline/seed_audit.py                    |  2 ++
+ experiments/D49_g6_offline/test_d49_seed_audit.py           |  6 ++++--
+ 6 files changed, 27 insertions(+), 10 deletions(-)
