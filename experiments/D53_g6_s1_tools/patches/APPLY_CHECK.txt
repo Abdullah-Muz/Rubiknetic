@@ -21,5 +21,5 @@ files changed by all four applied together (git diff --stat in the clone):
 OK      0002_code_files_pin_d53_modules.patch     applied as is; then by hand: seq_tour_adapter.py / g4_freeze.py removed from g6_integrity.PIN_WHEN_PRESENT (bfd7a36 F-3; CODE_FILES and that list stay disjoint)
 FAILED  0001_g6_exec_wire_real_start.patch        context moved by bfd7a36 (--attempt-registry); the same two edits applied by hand
 FAILED  0003_g6_rerun_wire_real_start.patch       context moved by bfd7a36 (--attempt-registry); the same edits applied by hand
-OK      0004_seed_registry_g6_dev_block.patch     NOT applied (waits for G-7); regenerated on the merged head with block="G6-dev-52000" on its seven rows (bfd7a36 F-1), status still reserved; git apply --check OK on the integration commit
+OK      0004_seed_registry_g6_dev_block.patch     NOT applied (waits for G-7); regenerated on the merged head with block="G6-dev-52000" on its seven rows (bfd7a36 F-1), status still reserved; git apply --check OK, without offset, on the integration commit 4171c3f (regenerated there after the D49 test-file markers moved its context by 4 lines)
 0001 / 0002 / 0003 in this folder are kept as the f555815 versions (history); their edits are now in the D49 files of g6-offline-tools.
