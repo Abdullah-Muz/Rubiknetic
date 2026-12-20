@@ -31,6 +31,15 @@
 # keeping its old log as <job>.log.prev-<UTC>. Ctrl-C or SIGTERM stops the running job's process tree (exit 3; no
 # .ok written; the job reruns next time). It never writes under pilot_r2/, never commits, never merges.
 # Exit codes: 0 all jobs done (or --list/--help/--dry-run that would run); 1 a job failed; 2 refused; 3 interrupted.
+# Optional extra jobs (added 2026-12-19, D51 option tests; without --config nothing above changes):
+#   --config FILE     lines "<0|1> <name> <command...>" ('#' comments, blank lines ignored); entries with 1 (or named
+#                     in --enable) run AFTER the six jobs above, in file order, with the same per-job gates, logs,
+#                     .ok/.failed records and pilot_r2 write check; their command is logged and run as is
+#                     (tools/after_pilot_option_tests.conf: every entry 0, i.e. disabled by default)
+#   --enable a,b      also enable these config entries (each must exist in FILE)
+#   --only-config     run only the enabled config entries (not the six jobs above)
+#   A malformed line, a duplicate or clashing name, an unknown --enable name, --enable/--only-config without --config,
+#   or --only-config with no enabled entry: refused (exit 2) before anything runs.
 # Tests: tools/test_after_pilot_queue.py with AFTER_PILOT_QUEUE_TEST=1 and the AQ_* stand-ins (fake jobs, fake ps,
 # fake free, fake /proc); in test mode no path under /mnt/c/dev is accepted.
 set -e
@@ -66,7 +75,8 @@ else
 fi
 POLL_S=${AQ_POLL_S:-60}
 WAIT_MIN=0; RETRY=0; MODE=run
-usage() { echo "usage: $0 [--wait-min N] [--retry-failed] | --list | --dry-run | --help" >&2; exit 2; }
+CONFIG=; ENABLE=; ONLY_CONFIG=0
+usage() { echo "usage: $0 [--wait-min N] [--retry-failed] [--config FILE [--enable a,b] [--only-config]] | --list | --dry-run | --help" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --wait-min) [ $# -ge 2 ] || usage; WAIT_MIN=$2; shift 2
@@ -74,10 +84,55 @@ while [ $# -gt 0 ]; do
     --retry-failed) RETRY=1; shift;;
     --list) MODE=list; shift;;
     --dry-run) MODE=dry; shift;;
-    -h|--help) sed -n '2,40p' "$SELF"; exit 0;;
+    --config) [ $# -ge 2 ] || usage; CONFIG=$2; shift 2;;
+    --enable) [ $# -ge 2 ] || usage; ENABLE=$2; shift 2;;
+    --only-config) ONLY_CONFIG=1; shift;;
+    -h|--help) sed -n '2,44p' "$SELF"; exit 0;;
     *) usage;;
   esac
 done
+
+# ---- optional config jobs (--config) ---------------------------------------------------------------------------------
+declare -A CFG_CMD=()
+CFG_DISABLED=
+if [ -z "$CONFIG" ]; then
+  [ -z "$ENABLE" ] && [ "$ONLY_CONFIG" = 0 ] || { echo "REFUSED: --enable / --only-config need --config" >&2; exit 2; }
+else
+  if [ "$TEST" = 1 ]; then
+    case "$(readlink -m "$CONFIG")" in /mnt/c/dev*) echo "REFUSED: test mode with --config $CONFIG" >&2; exit 2;; esac
+  fi
+  [ -f "$CONFIG" ] || { echo "REFUSED: config $CONFIG not found" >&2; exit 2; }
+  declare -A CFG_SEEN=() WANT=()
+  for e in ${ENABLE//,/ }; do WANT[$e]=1; done
+  CFG_JOBS=
+  n=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    line=${line%$'\r'}
+    [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
+    if ! [[ "$line" =~ ^[[:space:]]*([01])[[:space:]]+([A-Za-z0-9_]+)[[:space:]]+(.*[^[:space:]])[[:space:]]*$ ]]; then
+      echo "REFUSED: config $CONFIG line $n is not '<0|1> <name> <command>': $line" >&2; exit 2
+    fi
+    en=${BASH_REMATCH[1]}; name=${BASH_REMATCH[2]}; cmd=${BASH_REMATCH[3]}
+    for d in $JOBS; do [ "$d" = "$name" ] && { echo "REFUSED: config job $name clashes with a built-in job" >&2; exit 2; }; done
+    [ -z "${CFG_SEEN[$name]:-}" ] || { echo "REFUSED: config job $name appears twice" >&2; exit 2; }
+    CFG_SEEN[$name]=1
+    if [ "$en" = 1 ] || [ -n "${WANT[$name]:-}" ]; then
+      CFG_CMD[$name]=$cmd; CFG_JOBS="$CFG_JOBS $name"
+    else
+      CFG_DISABLED="$CFG_DISABLED $name"
+    fi
+  done < "$CONFIG"
+  for e in "${!WANT[@]}"; do
+    [ -n "${CFG_SEEN[$e]:-}" ] || { echo "REFUSED: --enable $e: no such entry in $CONFIG" >&2; exit 2; }
+  done
+  if [ "$ONLY_CONFIG" = 1 ]; then
+    [ -n "$CFG_JOBS" ] || { echo "REFUSED: --only-config but no enabled entry in $CONFIG" >&2; exit 2; }
+    JOBS=${CFG_JOBS# }
+  else
+    JOBS="$JOBS$CFG_JOBS"
+  fi
+fi
 
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 log() { echo "$(now) $*" | tee -a "$LOGDIR/queue.log"; }
@@ -85,6 +140,7 @@ die() { echo "REFUSED: $*" >&2; [ -d "$LOGDIR" ] && echo "$(now) REFUSED $*" >> 
 
 job_cmd() {  # the command line of a job (logged as is)
   local j=$1
+  if [ -n "${CFG_CMD[$j]:-}" ]; then echo "${CFG_CMD[$j]}"; return 0; fi    # --config entry: its command as is
   if [ "$TEST" = 1 ]; then echo "$AQ_JOB_RUNNER $j"; return 0; fi
   case "$j" in
     replay_*) echo "cd $CODE && env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/src $PY -B -u $D51/replay_pr2.py --code $CODE --preset ${j#replay_} --out $REPLAY_OUT";;
@@ -96,6 +152,7 @@ status_of() { if [ -f "$LOGDIR/$1.ok" ]; then echo done; elif [ -f "$LOGDIR/$1.f
 
 if [ "$MODE" = list ]; then
   for j in $JOBS; do printf '%-11s %-8s %s\n' "$j" "$(status_of "$j")" "$(job_cmd "$j")"; done
+  [ -z "$CFG_DISABLED" ] || echo "config entries disabled (not run):$CFG_DISABLED"
   exit 0
 fi
 
@@ -146,6 +203,7 @@ code_head() {  # HEAD of the replay checkout, read from its gitdir (WSL git cann
   head -c 200 "$g/HEAD" | tr -d '\r\n'
 }
 inputs() {  # prints why the job's inputs are not ready (empty: ready)
+  [ -n "${CFG_CMD[$1]:-}" ] && return 0                  # --config entry: its own command checks its inputs
   case "$1" in
     replay_*)
       [ -f "$D51/replay_pr2.py" ] || echo "$D51/replay_pr2.py missing"

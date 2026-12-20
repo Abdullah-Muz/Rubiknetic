@@ -1,0 +1,44 @@
+available 5 GB
+cwd /mnt/c/dev/Rubiknetic_wt_pr2_rca
+PR2 s28151 compiled h20 par 6/20 | pilot/base: h20 p6/20  pilot/tie: h20 p6/20  pilot/p05: h20 p6/20  pilot/max: h20 p6/20  pilot/tienew: h20 p6/20  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28152 compiled h14 par 7/14 | pilot/base: h14 p7/14  pilot/tie: h14 p7/14  pilot/p05: h14 p7/14  pilot/max: h22 p4/22  pilot/tienew: h14 p7/14  all/base: h10 p5/10  all/tie: h10 p0/10  all/p05: h10 p0/10  all/max: h10 p0/10  all/tienew: h10 p0/10
+PR2 s28153 compiled h18 par 6/18 | pilot/base: h18 p6/18  pilot/tie: h18 p6/18  pilot/p05: h18 p6/18  pilot/max: h22 p4/22  pilot/tienew: h18 p6/18  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28154 compiled h16 par 5/16 | pilot/base: h16 p5/16  pilot/tie: h16 p5/16  pilot/p05: h16 p5/16  pilot/max: h18 p4/18  pilot/tienew: h16 p5/16  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28155 compiled h12 par 4/12 | pilot/base: h12 p4/12  pilot/tie: h12 p4/12  pilot/p05: h12 p4/12  pilot/max: h14 p3/14  pilot/tienew: h12 p4/12  all/base: h10 p3/10  all/tie: h10 p0/10  all/p05: h10 p0/10  all/max: h10 p0/10  all/tienew: h10 p0/10
+PR2 s28156 compiled h14 par 6/14 | pilot/base: h14 p6/14  pilot/tie: h14 p5/14  pilot/p05: h14 p5/14  pilot/max: h16 p4/16  pilot/tienew: h14 p5/14  all/base: h10 p4/10  all/tie: h10 p0/10  all/p05: h10 p0/10  all/max: h10 p0/10  all/tienew: h10 p0/10
+PR2 s28157 compiled h14 par 3/14 | pilot/base: h14 p3/14  pilot/tie: h14 p3/14  pilot/p05: h14 p3/14  pilot/max: h14 p3/14  pilot/tienew: h14 p3/14  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28158 compiled h18 par 5/18 | pilot/base: h18 p5/18  pilot/tie: h18 p5/18  pilot/p05: h18 p5/18  pilot/max: h20 p4/20  pilot/tienew: h18 p5/18  all/base: h12 p3/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28159 compiled h16 par 2/16 | pilot/base: h16 p2/16  pilot/tie: h16 p2/16  pilot/p05: h16 p2/16  pilot/max: h16 p2/16  pilot/tienew: h16 p2/16  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28160 compiled h18 par 3/18 | pilot/base: h18 p3/18  pilot/tie: h18 p3/18  pilot/p05: h18 p3/18  pilot/max: h18 p3/18  pilot/tienew: h18 p3/18  all/base: h12 p6/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28161 compiled h16 par 4/16 | pilot/base: h16 p4/16  pilot/tie: h16 p4/16  pilot/p05: h16 p4/16  pilot/max: h16 p4/16  pilot/tienew: h16 p4/16  all/base: h12 p3/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+PR2 s28162 compiled h16 par 8/16 | pilot/base: h16 p8/16  pilot/tie: h16 p8/16  pilot/p05: h16 p8/16  pilot/max: h28 p4/28  pilot/tienew: h16 p8/16  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+D10 s28145 compiled h14 par 3/14 | d10/base: h14 p3/14  d10/tie: h14 p3/14  d10/p05: h14 p3/14  d10/max: h16 p2/16  d10/tienew: h14 p3/14  all/base: h12 p3/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+D10 s28146 compiled h16 par 3/16 | d10/base: h16 p3/16  d10/tie: h16 p1/16  d10/p05: h16 p1/16  d10/max: h16 p1/16  d10/tienew: h16 p1/16  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+D10 s28147 compiled h14 par 3/14 | d10/base: h14 p3/14  d10/tie: h14 p2/14  d10/p05: h14 p2/14  d10/max: h16 p1/16  d10/tienew: h14 p2/14  all/base: h12 p3/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+D10 s28148 compiled h16 par 4/16 | d10/base: h16 p4/16  d10/tie: h16 p3/16  d10/p05: h16 p3/16  d10/max: h18 p2/18  d10/tienew: h16 p3/16  all/base: h12 p6/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+D10 s28149 compiled h12 par 5/12 | d10/base: h12 p5/12  d10/tie: h12 p2/12  d10/p05: h12 p2/12  d10/max: h16 p1/16  d10/tienew: h12 p2/12  all/base: h10 p4/10  all/tie: h10 p0/10  all/p05: h10 p0/10  all/max: h10 p0/10  all/tienew: h10 p0/10
+D10 s28150 compiled h14 par 5/14 | d10/base: h14 p5/14  d10/tie: h14 p5/14  d10/p05: h14 p5/14  d10/max: h18 p3/18  d10/tienew: h14 p5/14  all/base: h12 p4/12  all/tie: h12 p0/12  all/p05: h12 p0/12  all/max: h12 p0/12  all/tienew: h12 p0/12
+draws pilot: 100/1000 (11 s)
+draws pilot: 200/1000 (21 s)
+draws pilot: 300/1000 (31 s)
+draws pilot: 400/1000 (42 s)
+draws pilot: 500/1000 (54 s)
+draws pilot: 600/1000 (69 s)
+draws pilot: 700/1000 (86 s)
+draws pilot: 800/1000 (97 s)
+draws pilot: 900/1000 (108 s)
+draws pilot: 1000/1000 (120 s)
+pilot {"base": {"planned": 1000, "handoffs_mean": 17.106, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": 0.0, "orthogonal_share": 0.7086, "distinct_edges_outside_pilot_set": 0}, "tie": {"planned": 1000, "handoffs_mean": 17.106, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": 0.0, "orthogonal_share": 0.7254, "distinct_edges_outside_pilot_set": 0}, "p05": {"planned": 1000, "handoffs_mean": 17.106, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": 0.0, "orthogonal_share": 0.7254, "distinct_edges_outside_pilot_set": 0}, "max": {"planned": 1000, "handoffs_mean": 19.018, "added_handoffs_vs_base_mean": 1.912, "added_handoffs_vs_pilot_planner_mean": 1.912, "orthogonal_share": 0.7981, "distinct_edges_outside_pilot_set": 0}, "tienew": {"planned": 1000, "handoffs_mean": 17.106, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": 0.0, "orthogonal_share": 0.7254, "distinct_edges_outside_pilot_set": 0}}
+draws all: 100/1000 (291 s)
+draws all: 200/1000 (533 s)
+draws all: 300/1000 (725 s)
+draws all: 400/1000 (832 s)
+draws all: 500/1000 (931 s)
+draws all: 600/1000 (1026 s)
+draws all: 700/1000 (1104 s)
+draws all: 800/1000 (1187 s)
+draws all: 900/1000 (1260 s)
+draws all: 1000/1000 (1334 s)
+all {"base": {"planned": 1000, "handoffs_mean": 11.648, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": -5.458, "orthogonal_share": 0.7194, "distinct_edges_outside_pilot_set": 85}, "tie": {"planned": 1000, "handoffs_mean": 11.648, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": -5.458, "orthogonal_share": 1.0, "distinct_edges_outside_pilot_set": 136}, "p05": {"planned": 1000, "handoffs_mean": 11.648, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": -5.458, "orthogonal_share": 1.0, "distinct_edges_outside_pilot_set": 136}, "max": {"planned": 1000, "handoffs_mean": 11.648, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": -5.458, "orthogonal_share": 1.0, "distinct_edges_outside_pilot_set": 136}, "tienew": {"planned": 1000, "handoffs_mean": 11.648, "added_handoffs_vs_base_mean": 0.0, "added_handoffs_vs_pilot_planner_mean": -5.458, "orthogonal_share": 1.0, "distinct_edges_outside_pilot_set": 123}}
+wrote /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/results/a3_coverage.json in 1511.7 s
+WALL 1516.19 s MAXRSS 50844 kB

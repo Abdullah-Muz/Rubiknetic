@@ -315,3 +315,109 @@ def test_real_mode_list_prints_real_commands():
     assert "--code /mnt/c/dev/Rubiknetic_wt_pr2_code --preset Q2 " in lines[0]
     assert "make_tour_gif.py record --out" in lines[4] and "MUJOCO_GL=egl" in lines[5]
     assert "pilot_r2" not in r.stdout
+
+
+# ---- --config extra jobs (D51 option tests; added 2026-12-19) -------------------------------------------------------
+REAL_CONF = Path(__file__).resolve().parent / "after_pilot_option_tests.conf"
+
+
+def conf(q, text):
+    p = q["t"] / "extra.conf"
+    p.write_text(text)
+    return str(p)
+
+
+def extra(q, names_enabled):
+    """A config of fake-runner entries: enabled ones per names_enabled {name: 0|1}."""
+    lines = ["# test config", ""] + [f"{e} {n} {q['t'] / 'fakejob'} {n}" for n, e in names_enabled.items()]
+    return conf(q, "\n".join(lines) + "\n")
+
+
+def test_config_disabled_entries_change_nothing(q):
+    c = extra(q, {"x_one": 0, "x_two": 0})
+    r = run(q, "--config", c)
+    assert r.returncode == 0 and calls(q) == JOBS
+    assert "x_one" not in qlog(q)
+    r = run(q, "--config", c, "--list")
+    assert "config entries disabled (not run): x_one x_two" in r.stdout
+
+
+def test_config_enabled_entries_run_after_builtins_in_file_order(q):
+    c = extra(q, {"x_b": 1, "x_off": 0, "x_a": 1})
+    r = run(q, "--config", c)
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == JOBS + ["x_b", "x_a"]
+    assert (q["log"] / "x_a.ok").exists() and not (q["log"] / "x_off.ok").exists()
+    assert f"START x_b cmd: {q['t'] / 'fakejob'} x_b" in qlog(q)
+
+
+def test_config_enable_and_only_config(q):
+    c = extra(q, {"x_b": 0, "x_off": 0, "x_a": 0})
+    r = run(q, "--config", c, "--only-config", "--enable", "x_a,x_b")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["x_b", "x_a"]                 # file order, not --enable order
+    r = run(q, "--config", c, "--only-config", "--enable", "x_a,x_b")
+    assert r.returncode == 0 and qlog(q).count("SKIP") == 2   # resumable as the built-in jobs
+
+
+def test_config_jobs_get_the_same_gates_and_failure_stop(q):
+    c = extra(q, {"x_a": 1, "x_b": 1})
+    (q["t"] / "free.txt").write_text(FREE_OK.replace("           9\n", "           3\n"))
+    r = run(q, "--config", c, "--only-config")
+    assert_refused(r, "only 3 GB available", q)
+    (q["t"] / "free.txt").write_text(FREE_OK)
+    r = run(q, "--config", c, "--only-config", FAKE_FAIL="x_a")
+    assert r.returncode == 1 and calls(q) == ["x_a"] and (q["log"] / "x_a.failed").exists()
+    r = run(q, "--config", c, "--only-config", FAKE_WRITE="")
+    assert_refused(r, "x_a failed before", q, ["x_a"])
+
+
+@pytest.mark.parametrize("text,msg", [
+    ("1 x_a\n", "is not '<0|1> <name> <command>'"),
+    ("2 x_a cmd\n", "is not '<0|1> <name> <command>'"),
+    ("1 X-A cmd\n", "is not '<0|1> <name> <command>'"),
+    ("1 x_a cmd\n0 x_a cmd\n", "appears twice"),
+    ("1 replay_Q2 cmd\n", "clashes with a built-in job"),
+])
+def test_config_malformed_refused_before_anything(q, text, msg):
+    r = run(q, "--config", conf(q, text))
+    assert_refused(r, msg, q)
+    assert not (q["log"] / "queue.log").exists()
+
+
+def test_config_option_misuse_refused(q):
+    c = extra(q, {"x_a": 0})
+    assert_refused(run(q, "--enable", "x_a"), "need --config", q)
+    assert_refused(run(q, "--only-config"), "need --config", q)
+    assert_refused(run(q, "--config", c, "--enable", "x_zz"), "no such entry", q)
+    assert_refused(run(q, "--config", c, "--only-config"), "no enabled entry", q)
+    assert_refused(run(q, "--config", str(q["t"] / "nope.conf")), "not found", q)
+    assert_refused(run(q, "--config", "/mnt/c/dev/x.conf"), "test mode with --config", q)
+
+
+def test_real_option_tests_conf_all_disabled_and_parsed():
+    """The committed config: every entry disabled; --list in real mode parses it and shows the six jobs only."""
+    lines = [ln for ln in REAL_CONF.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    assert lines and all(ln.split()[0] == "0" for ln in lines)
+    names = [ln.split()[1] for ln in lines]
+    assert names == ["a2_s28153_ab", "a2_s28148_off", "a2_s28148_ab", "a2_s28153_off_regress", "a2_check",
+                     "replay_Q3", "q3_analyse"]
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AQ_", "AFTER_PILOT"))}
+    r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--list"], env=env, capture_output=True,
+                       text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert [ln.split()[0] for ln in r.stdout.splitlines()[:6]] == JOBS
+    assert "config entries disabled (not run): " + " ".join(names) in r.stdout
+    r = subprocess.run(["bash", str(QUEUE), "--config", str(REAL_CONF), "--only-config", "--enable", "a2_check",
+                        "--list"], env=env, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0 and r.stdout.splitlines()[0].split()[0] == "a2_check"
+    assert "option_test.sh a2_check" in r.stdout and "pilot_r2" not in r.stdout
+
+
+def test_config_job_named_like_a_builtin_kind_skips_builtin_input_checks(q):
+    """A config entry called replay_* is not a D51 replay: the replay checkout's input check does not apply to it."""
+    (q["code"] / "experiments" / "D41_rca_replay" / "replay.py").unlink()
+    c = extra(q, {"replay_Q3": 1})
+    r = run(q, "--config", c, "--only-config")
+    assert r.returncode == 0, r.stderr
+    assert calls(q) == ["replay_Q3"]

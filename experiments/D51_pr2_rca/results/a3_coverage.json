@@ -1,0 +1,8359 @@
+{
+ "meta": {
+  "note": "UNSCORED; PROPOSAL; static kinematics (D22), planner only, no compile, no MuJoCo",
+  "variants": {
+   "base": {
+    "H": 100,
+    "P": 0,
+    "N": 0
+   },
+   "tie": {
+    "H": 1000000,
+    "P": 1000,
+    "N": 0
+   },
+   "p05": {
+    "H": 1000,
+    "P": 500,
+    "N": 0
+   },
+   "max": {
+    "H": 1000,
+    "P": 1000000,
+    "N": 0
+   },
+   "tienew": {
+    "H": 10000000,
+    "P": 10000,
+    "N": 10
+   }
+  },
+  "sets": {
+   "pilot": "run + greedy ranks 1-4,7",
+   "d10": "run + greedy ranks 1-4,7,8",
+   "all": "every D22 FIXED coax edge"
+  },
+  "draws": "178000-178999",
+  "length": 6,
+  "pad_axis": "last char of the 3rd gid token (option_numbers.py S2)",
+  "wall_s_per_handoff": 375.0,
+  "runtime_s": 1511.7
+ },
+ "tours": {
+  "s28151": {
+   "set": "PR2",
+   "moves": "D2 F' R' F' D2 B2",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 20,
+    "reorients": 6,
+    "receives": 20,
+    "parallel": 6,
+    "orthogonal": 14,
+    "parallel_B_receives": 6,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 20,
+     "reorients": 6,
+     "receives": 20,
+     "parallel": 6,
+     "orthogonal": 14,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 20,
+     "reorients": 6,
+     "receives": 20,
+     "parallel": 6,
+     "orthogonal": 14,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 20,
+     "reorients": 6,
+     "receives": 20,
+     "parallel": 6,
+     "orthogonal": 14,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 20,
+     "reorients": 6,
+     "receives": 20,
+     "parallel": 6,
+     "orthogonal": 14,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 20,
+     "reorients": 6,
+     "receives": 20,
+     "parallel": 6,
+     "orthogonal": 14,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 6,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28152": {
+   "set": "PR2",
+   "moves": "U B2 U R' B R",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 6,
+    "receives": 14,
+    "parallel": 7,
+    "orthogonal": 7,
+    "parallel_B_receives": 7,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 7,
+     "orthogonal": 7,
+     "parallel_B_receives": 7,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 7,
+     "orthogonal": 7,
+     "parallel_B_receives": 7,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 7,
+     "orthogonal": 7,
+     "parallel_B_receives": 7,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 22,
+     "reorients": 6,
+     "receives": 22,
+     "parallel": 4,
+     "orthogonal": 18,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 7,
+     "orthogonal": 7,
+     "parallel_B_receives": 7,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 5,
+     "orthogonal": 5,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 3,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 10,
+     "reorients": 4,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28153": {
+   "set": "PR2",
+   "moves": "R' U2 R' F' L2 R'",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 18,
+    "reorients": 6,
+    "receives": 18,
+    "parallel": 6,
+    "orthogonal": 12,
+    "parallel_B_receives": 6,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 6,
+     "orthogonal": 12,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 6,
+     "orthogonal": 12,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 6,
+     "orthogonal": 12,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 22,
+     "reorients": 5,
+     "receives": 22,
+     "parallel": 4,
+     "orthogonal": 18,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 6,
+     "orthogonal": 12,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "A",
+       "COAX-p97:n-y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28154": {
+   "set": "PR2",
+   "moves": "R2 L2 U D F D2",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 5,
+    "receives": 16,
+    "parallel": 5,
+    "orthogonal": 11,
+    "parallel_B_receives": 5,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 5,
+     "orthogonal": 11,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 5,
+     "orthogonal": 11,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 5,
+     "orthogonal": 11,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 4,
+     "orthogonal": 14,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 5,
+     "orthogonal": 11,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y-x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28155": {
+   "set": "PR2",
+   "moves": "U' B2 D U2 R2 D'",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 12,
+    "reorients": 4,
+    "receives": 12,
+    "parallel": 4,
+    "orthogonal": 8,
+    "parallel_B_receives": 4,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 12,
+     "reorients": 4,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 12,
+     "reorients": 4,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 12,
+     "reorients": 4,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 14,
+     "reorients": 4,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 12,
+     "reorients": 4,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 3,
+     "orthogonal": 7,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 10,
+     "reorients": 5,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y-x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28156": {
+   "set": "PR2",
+   "moves": "U' R' F2 U R' U2",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 5,
+    "receives": 14,
+    "parallel": 6,
+    "orthogonal": 8,
+    "parallel_B_receives": 6,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 14,
+     "reorients": 5,
+     "receives": 14,
+     "parallel": 6,
+     "orthogonal": 8,
+     "parallel_B_receives": 6,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 14,
+     "reorients": 5,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 14,
+     "reorients": 5,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 14,
+     "reorients": 5,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 4,
+     "orthogonal": 6,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 10,
+     "reorients": 2,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 10,
+     "reorients": 4,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28157": {
+   "set": "PR2",
+   "moves": "F' L' B' L2 U L2",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 6,
+    "receives": 14,
+    "parallel": 3,
+    "orthogonal": 11,
+    "parallel_B_receives": 3,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 14,
+     "reorients": 6,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 3,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y-x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "A",
+       "COAX-p97:n-y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y-x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y-x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28158": {
+   "set": "PR2",
+   "moves": "R' L D2 L' U R'",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 18,
+    "reorients": 6,
+    "receives": 18,
+    "parallel": 5,
+    "orthogonal": 13,
+    "parallel_B_receives": 5,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 5,
+     "orthogonal": 13,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 5,
+     "orthogonal": 13,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 5,
+     "orthogonal": 13,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 20,
+     "reorients": 5,
+     "receives": 20,
+     "parallel": 4,
+     "orthogonal": 16,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 18,
+     "reorients": 6,
+     "receives": 18,
+     "parallel": 5,
+     "orthogonal": 13,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 3,
+     "orthogonal": 9,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 6,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28159": {
+   "set": "PR2",
+   "moves": "L D2 U F U' F2",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 5,
+    "receives": 16,
+    "parallel": 2,
+    "orthogonal": 14,
+    "parallel_B_receives": 2,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28160": {
+   "set": "PR2",
+   "moves": "L' D2 R2 F D F",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 18,
+    "reorients": 4,
+    "receives": 18,
+    "parallel": 3,
+    "orthogonal": 15,
+    "parallel_B_receives": 3,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 18,
+     "reorients": 4,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 6,
+     "orthogonal": 6,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 3,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n-y:y+z"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-y:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-y:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-y:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 6,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28161": {
+   "set": "PR2",
+   "moves": "R2 F' U D2 B2 F",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 3,
+    "receives": 16,
+    "parallel": 4,
+    "orthogonal": 12,
+    "parallel_B_receives": 4,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 16,
+     "reorients": 3,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 16,
+     "reorients": 3,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 16,
+     "reorients": 3,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 16,
+     "reorients": 3,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 16,
+     "reorients": 3,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 3,
+     "orthogonal": 9,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+z:y-x"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28162": {
+   "set": "PR2",
+   "moves": "B U2 R2 U2 R' B'",
+   "allowed_meta": "k8-x568-sg10",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 8,
+    "receives": 16,
+    "parallel": 8,
+    "orthogonal": 8,
+    "parallel_B_receives": 8,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "pilot/base": {
+     "handoffs": 16,
+     "reorients": 8,
+     "receives": 16,
+     "parallel": 8,
+     "orthogonal": 8,
+     "parallel_B_receives": 8,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tie": {
+     "handoffs": 16,
+     "reorients": 8,
+     "receives": 16,
+     "parallel": 8,
+     "orthogonal": 8,
+     "parallel_B_receives": 8,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/p05": {
+     "handoffs": 16,
+     "reorients": 8,
+     "receives": 16,
+     "parallel": 8,
+     "orthogonal": 8,
+     "parallel_B_receives": 8,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/max": {
+     "handoffs": 28,
+     "reorients": 8,
+     "receives": 28,
+     "parallel": 4,
+     "orthogonal": 24,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "pilot/tienew": {
+     "handoffs": 16,
+     "reorients": 8,
+     "receives": 16,
+     "parallel": 8,
+     "orthogonal": 8,
+     "parallel_B_receives": 8,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y+z"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+y:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28145": {
+   "set": "D10",
+   "moves": "L R2 F2 L2 U2 D",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 2,
+    "receives": 14,
+    "parallel": 3,
+    "orthogonal": 11,
+    "parallel_B_receives": 3,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 14,
+     "reorients": 2,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/tie": {
+     "handoffs": 14,
+     "reorients": 2,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/p05": {
+     "handoffs": 14,
+     "reorients": 2,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/max": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 2,
+     "orthogonal": 14,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tienew": {
+     "handoffs": 14,
+     "reorients": 2,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 3,
+     "orthogonal": 9,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n+y:y-x"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+y:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-y",
+       "B",
+       "COAX-c1:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "A",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n-y:y+x",
+       "A",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28146": {
+   "set": "D10",
+   "moves": "F' B R B2 R2 F2",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 8,
+    "receives": 16,
+    "parallel": 3,
+    "orthogonal": 13,
+    "parallel_B_receives": 3,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": [
+     [
+      "reorient",
+      "A",
+      "COAX-p97:n-x:y+y",
+      "COAX-p97:n+y:y+z"
+     ]
+    ]
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 16,
+     "reorients": 8,
+     "receives": 16,
+     "parallel": 3,
+     "orthogonal": 13,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tie": {
+     "handoffs": 16,
+     "reorients": 9,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/p05": {
+     "handoffs": 16,
+     "reorients": 9,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/max": {
+     "handoffs": 16,
+     "reorients": 9,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tienew": {
+     "handoffs": 16,
+     "reorients": 9,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y-z"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28147": {
+   "set": "D10",
+   "moves": "R2 L B2 F R B'",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 5,
+    "receives": 14,
+    "parallel": 3,
+    "orthogonal": 11,
+    "parallel_B_receives": 3,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": [
+     [
+      "reorient",
+      "A",
+      "COAX-p97:n-x:y+y",
+      "COAX-p97:n+y:y+z"
+     ]
+    ]
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 14,
+     "reorients": 5,
+     "receives": 14,
+     "parallel": 3,
+     "orthogonal": 11,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tie": {
+     "handoffs": 14,
+     "reorients": 8,
+     "receives": 14,
+     "parallel": 2,
+     "orthogonal": 12,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/p05": {
+     "handoffs": 14,
+     "reorients": 8,
+     "receives": 14,
+     "parallel": 2,
+     "orthogonal": 12,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/max": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tienew": {
+     "handoffs": 14,
+     "reorients": 8,
+     "receives": 14,
+     "parallel": 2,
+     "orthogonal": 12,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 3,
+     "orthogonal": 9,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+x",
+       "A",
+       "COAX-p97:n-y:y+z"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "COAX-c1:n+z:y+x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+y",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "COAX-c1:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+y",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "COAX-c1:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 1,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+y",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "COAX-c1:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-y",
+       "B",
+       "COAX-c1:n-y:y+x"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n-y:y+x",
+       "A",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-x:y+z"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28148": {
+   "set": "D10",
+   "moves": "L B L2 F2 U' F",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 16,
+    "reorients": 5,
+    "receives": 16,
+    "parallel": 4,
+    "orthogonal": 12,
+    "parallel_B_receives": 4,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 16,
+     "reorients": 5,
+     "receives": 16,
+     "parallel": 4,
+     "orthogonal": 12,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/tie": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 3,
+     "orthogonal": 13,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/p05": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 3,
+     "orthogonal": 13,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/max": {
+     "handoffs": 18,
+     "reorients": 7,
+     "receives": 18,
+     "parallel": 2,
+     "orthogonal": 16,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/tienew": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 3,
+     "orthogonal": 13,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 6,
+     "orthogonal": 6,
+     "parallel_B_receives": 4,
+     "parallel_A_receives": 2,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-x:y-y"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 2,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 6,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-y",
+       "B",
+       "COAX-c1:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+y:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+y:y+x",
+       "A",
+       "COAX-p97:n-y:y+z"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+y:y+z",
+       "COAX-c1:n+x:y+y"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28149": {
+   "set": "D10",
+   "moves": "U2 R' F B2 R B",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 12,
+    "reorients": 4,
+    "receives": 12,
+    "parallel": 5,
+    "orthogonal": 7,
+    "parallel_B_receives": 5,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 12,
+     "reorients": 4,
+     "receives": 12,
+     "parallel": 5,
+     "orthogonal": 7,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/tie": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 2,
+     "orthogonal": 10,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/p05": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 2,
+     "orthogonal": 10,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/max": {
+     "handoffs": 16,
+     "reorients": 6,
+     "receives": 16,
+     "parallel": 1,
+     "orthogonal": 15,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tienew": {
+     "handoffs": 12,
+     "reorients": 5,
+     "receives": 12,
+     "parallel": 2,
+     "orthogonal": 10,
+     "parallel_B_receives": 2,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "all/base": {
+     "handoffs": 10,
+     "reorients": 1,
+     "receives": 10,
+     "parallel": 4,
+     "orthogonal": 6,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 1,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-y",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "COAX-p97:n-x:y-y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 10,
+     "reorients": 1,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 10,
+     "reorients": 1,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 10,
+     "reorients": 1,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y-z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "COAX-p97:n-x:y-z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 10,
+     "reorients": 4,
+     "receives": 10,
+     "parallel": 0,
+     "orthogonal": 10,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "B",
+       "COAX-c1:n+z:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+z:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n+y:y+z"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "1"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  },
+  "s28150": {
+   "set": "D10",
+   "moves": "B L2 D' F2 U' L'",
+   "allowed_meta": "k8-x56",
+   "compiled_plan": {
+    "handoffs": 14,
+    "reorients": 4,
+    "receives": 14,
+    "parallel": 5,
+    "orthogonal": 9,
+    "parallel_B_receives": 5,
+    "parallel_A_receives": 0,
+    "max_consecutive_parallel": 1,
+    "edges_outside_pilot_set": []
+   },
+   "replans": {
+    "d10/base": {
+     "handoffs": 14,
+     "reorients": 4,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/tie": {
+     "handoffs": 14,
+     "reorients": 4,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/p05": {
+     "handoffs": 14,
+     "reorients": 4,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "d10/max": {
+     "handoffs": 18,
+     "reorients": 7,
+     "receives": 18,
+     "parallel": 3,
+     "orthogonal": 15,
+     "parallel_B_receives": 3,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": [
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+y:y+z"
+      ]
+     ]
+    },
+    "d10/tienew": {
+     "handoffs": 14,
+     "reorients": 4,
+     "receives": 14,
+     "parallel": 5,
+     "orthogonal": 9,
+     "parallel_B_receives": 5,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 1,
+     "edges_outside_pilot_set": []
+    },
+    "all/base": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 4,
+     "orthogonal": 8,
+     "parallel_B_receives": 1,
+     "parallel_A_receives": 3,
+     "max_consecutive_parallel": 2,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+z",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tie": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/p05": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/max": {
+     "handoffs": 12,
+     "reorients": 3,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n+z:y-x",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+z",
+       "B",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+y",
+       "A",
+       "COAX-p97:n-x:y+z"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n+y:y+x"
+      ],
+      [
+       "handoff",
+       "B",
+       "COAX-c1:n+x:y+z",
+       "A",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n+y:y+x",
+       "COAX-p97:n+z:y-y"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n+z:y-x"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+z",
+       "COAX-p97:n+z:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n+y:y+x",
+       "COAX-c1:n-y:y+x",
+       "3"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-x:y+z",
+       "COAX-c1:n+x:y+y",
+       "2"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+x",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    },
+    "all/tienew": {
+     "handoffs": 12,
+     "reorients": 6,
+     "receives": 12,
+     "parallel": 0,
+     "orthogonal": 12,
+     "parallel_B_receives": 0,
+     "parallel_A_receives": 0,
+     "max_consecutive_parallel": 0,
+     "edges_outside_pilot_set": [
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "B",
+       "COAX-c1:n+y:y+z"
+      ],
+      [
+       "handoff",
+       "A",
+       "COAX-p97:n-y:y+x",
+       "B",
+       "COAX-c1:n+x:y+z"
+      ],
+      [
+       "reorient",
+       "A",
+       "COAX-p97:n-x:y+y",
+       "COAX-p97:n-y:y+x"
+      ],
+      [
+       "reorient",
+       "B",
+       "COAX-c1:n+y:y+z",
+       "COAX-c1:n+x:y+y"
+      ],
+      [
+       "turn",
+       "COAX-p97:n-y:y+z",
+       "COAX-c1:n+y:y+x",
+       "3"
+      ]
+     ]
+    }
+   },
+   "base_reproduces_compiled_cost": true
+  }
+ },
+ "tour_summary": {
+  "PR2": {
+   "n_tours": 12,
+   "base_reproduces_all": true,
+   "compiled": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 16.0,
+    "reorients_mean": 5.333,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 192,
+    "parallel": 59,
+    "orthogonal_share": 0.6927,
+    "parallel_B_receives": 59,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "pilot/base": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 16.0,
+    "reorients_mean": 5.333,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 192,
+    "parallel": 59,
+    "orthogonal_share": 0.6927,
+    "parallel_B_receives": 59,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "pilot/tie": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 16.0,
+    "reorients_mean": 5.333,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 192,
+    "parallel": 58,
+    "orthogonal_share": 0.6979,
+    "parallel_B_receives": 58,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "pilot/p05": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 16.0,
+    "reorients_mean": 5.333,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 192,
+    "parallel": 58,
+    "orthogonal_share": 0.6979,
+    "parallel_B_receives": 58,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "pilot/max": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 18.667,
+    "reorients_mean": 5.083,
+    "added_handoffs_vs_base_mean": 2.667,
+    "added_handoffs_vs_base_max": 12,
+    "added_wall_h_vs_base_mean": 0.278,
+    "added_handoffs_vs_pilot_planner_mean": 2.667,
+    "added_reorients_vs_pilot_planner_mean": -0.25,
+    "receives": 224,
+    "parallel": 45,
+    "orthogonal_share": 0.7991,
+    "parallel_B_receives": 45,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "pilot/tienew": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 16.0,
+    "reorients_mean": 5.333,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 192,
+    "parallel": 58,
+    "orthogonal_share": 0.6979,
+    "parallel_B_receives": 58,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0
+   },
+   "all/base": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 11.5,
+    "reorients_mean": 1.917,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -4.5,
+    "added_reorients_vs_pilot_planner_mean": -3.417,
+    "receives": 138,
+    "parallel": 48,
+    "orthogonal_share": 0.6522,
+    "parallel_B_receives": 26,
+    "parallel_A_receives": 22,
+    "plans_with_edges_outside_pilot_set": 12,
+    "distinct_edges_outside_pilot_set": 26
+   },
+   "all/tie": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 11.5,
+    "reorients_mean": 1.917,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -4.5,
+    "added_reorients_vs_pilot_planner_mean": -3.417,
+    "receives": 138,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 12,
+    "distinct_edges_outside_pilot_set": 41
+   },
+   "all/p05": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 11.5,
+    "reorients_mean": 1.917,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -4.5,
+    "added_reorients_vs_pilot_planner_mean": -3.417,
+    "receives": 138,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 12,
+    "distinct_edges_outside_pilot_set": 41
+   },
+   "all/max": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 11.5,
+    "reorients_mean": 1.917,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -4.5,
+    "added_reorients_vs_pilot_planner_mean": -3.417,
+    "receives": 138,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 12,
+    "distinct_edges_outside_pilot_set": 41
+   },
+   "all/tienew": {
+    "planned": 12,
+    "n": 12,
+    "handoffs_mean": 11.5,
+    "reorients_mean": 5.083,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -4.5,
+    "added_reorients_vs_pilot_planner_mean": -0.25,
+    "receives": 138,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 12,
+    "distinct_edges_outside_pilot_set": 36
+   }
+  },
+  "D10": {
+   "n_tours": 6,
+   "base_reproduces_all": true,
+   "compiled": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 14.333,
+    "reorients_mean": 4.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 86,
+    "parallel": 23,
+    "orthogonal_share": 0.7326,
+    "parallel_B_receives": 23,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 2,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "d10/base": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 14.333,
+    "reorients_mean": 4.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 86,
+    "parallel": 23,
+    "orthogonal_share": 0.7326,
+    "parallel_B_receives": 23,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 2,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "d10/tie": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 14.333,
+    "reorients_mean": 5.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 1.0,
+    "receives": 86,
+    "parallel": 16,
+    "orthogonal_share": 0.814,
+    "parallel_B_receives": 16,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 3,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "d10/p05": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 14.333,
+    "reorients_mean": 5.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 1.0,
+    "receives": 86,
+    "parallel": 16,
+    "orthogonal_share": 0.814,
+    "parallel_B_receives": 16,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 3,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "d10/max": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 16.667,
+    "reorients_mean": 6.833,
+    "added_handoffs_vs_base_mean": 2.333,
+    "added_handoffs_vs_base_max": 4,
+    "added_wall_h_vs_base_mean": 0.243,
+    "added_handoffs_vs_pilot_planner_mean": 2.333,
+    "added_reorients_vs_pilot_planner_mean": 2.167,
+    "receives": 100,
+    "parallel": 10,
+    "orthogonal_share": 0.9,
+    "parallel_B_receives": 10,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 5,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "d10/tienew": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 14.333,
+    "reorients_mean": 5.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 1.0,
+    "receives": 86,
+    "parallel": 16,
+    "orthogonal_share": 0.814,
+    "parallel_B_receives": 16,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 3,
+    "distinct_edges_outside_pilot_set": 1
+   },
+   "all/base": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 11.667,
+    "reorients_mean": 1.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -2.667,
+    "added_reorients_vs_pilot_planner_mean": -3.0,
+    "receives": 70,
+    "parallel": 24,
+    "orthogonal_share": 0.6571,
+    "parallel_B_receives": 15,
+    "parallel_A_receives": 9,
+    "plans_with_edges_outside_pilot_set": 6,
+    "distinct_edges_outside_pilot_set": 15
+   },
+   "all/tie": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 11.667,
+    "reorients_mean": 1.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -2.667,
+    "added_reorients_vs_pilot_planner_mean": -3.0,
+    "receives": 70,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 6,
+    "distinct_edges_outside_pilot_set": 33
+   },
+   "all/p05": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 11.667,
+    "reorients_mean": 1.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -2.667,
+    "added_reorients_vs_pilot_planner_mean": -3.0,
+    "receives": 70,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 6,
+    "distinct_edges_outside_pilot_set": 33
+   },
+   "all/max": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 11.667,
+    "reorients_mean": 1.667,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -2.667,
+    "added_reorients_vs_pilot_planner_mean": -3.0,
+    "receives": 70,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 6,
+    "distinct_edges_outside_pilot_set": 33
+   },
+   "all/tienew": {
+    "planned": 6,
+    "n": 6,
+    "handoffs_mean": 11.667,
+    "reorients_mean": 4.833,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -2.667,
+    "added_reorients_vs_pilot_planner_mean": 0.167,
+    "receives": 70,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 6,
+    "distinct_edges_outside_pilot_set": 27
+   }
+  }
+ },
+ "draws": {
+  "pilot": {
+   "base": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 17.106,
+    "reorients_mean": 5.163,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.0,
+    "receives": 17106,
+    "parallel": 4985,
+    "orthogonal_share": 0.7086,
+    "parallel_B_receives": 4985,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0,
+    "verdict_vs_prestated_A3 (ref: same-set base)": null,
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": null,
+    "unplannable_draws": []
+   },
+   "tie": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 17.106,
+    "reorients_mean": 5.291,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.128,
+    "receives": 17106,
+    "parallel": 4697,
+    "orthogonal_share": 0.7254,
+    "parallel_B_receives": 4697,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "BETWEEN",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "BETWEEN",
+    "unplannable_draws": []
+   },
+   "p05": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 17.106,
+    "reorients_mean": 5.291,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.128,
+    "receives": 17106,
+    "parallel": 4697,
+    "orthogonal_share": 0.7254,
+    "parallel_B_receives": 4697,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "BETWEEN",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "BETWEEN",
+    "unplannable_draws": []
+   },
+   "max": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 19.018,
+    "reorients_mean": 5.407,
+    "added_handoffs_vs_base_mean": 1.912,
+    "added_handoffs_vs_base_max": 10,
+    "added_wall_h_vs_base_mean": 0.199,
+    "added_handoffs_vs_pilot_planner_mean": 1.912,
+    "added_reorients_vs_pilot_planner_mean": 0.244,
+    "receives": 19018,
+    "parallel": 3840,
+    "orthogonal_share": 0.7981,
+    "parallel_B_receives": 3840,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "BETWEEN",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "BETWEEN",
+    "unplannable_draws": []
+   },
+   "tienew": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 17.106,
+    "reorients_mean": 5.291,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": 0.0,
+    "added_reorients_vs_pilot_planner_mean": 0.128,
+    "receives": 17106,
+    "parallel": 4697,
+    "orthogonal_share": 0.7254,
+    "parallel_B_receives": 4697,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 0,
+    "distinct_edges_outside_pilot_set": 0,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "BETWEEN",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "BETWEEN",
+    "unplannable_draws": []
+   }
+  },
+  "all": {
+   "base": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 11.648,
+    "reorients_mean": 2.057,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -5.458,
+    "added_reorients_vs_pilot_planner_mean": -3.106,
+    "receives": 11648,
+    "parallel": 3269,
+    "orthogonal_share": 0.7194,
+    "parallel_B_receives": 1795,
+    "parallel_A_receives": 1474,
+    "plans_with_edges_outside_pilot_set": 1000,
+    "distinct_edges_outside_pilot_set": 85,
+    "verdict_vs_prestated_A3 (ref: same-set base)": null,
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "BETWEEN",
+    "unplannable_draws": []
+   },
+   "tie": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 11.648,
+    "reorients_mean": 2.057,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -5.458,
+    "added_reorients_vs_pilot_planner_mean": -3.106,
+    "receives": 11648,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 1000,
+    "distinct_edges_outside_pilot_set": 136,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "PASS",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "PASS",
+    "unplannable_draws": []
+   },
+   "p05": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 11.648,
+    "reorients_mean": 2.057,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -5.458,
+    "added_reorients_vs_pilot_planner_mean": -3.106,
+    "receives": 11648,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 1000,
+    "distinct_edges_outside_pilot_set": 136,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "PASS",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "PASS",
+    "unplannable_draws": []
+   },
+   "max": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 11.648,
+    "reorients_mean": 2.057,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -5.458,
+    "added_reorients_vs_pilot_planner_mean": -3.106,
+    "receives": 11648,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 1000,
+    "distinct_edges_outside_pilot_set": 136,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "PASS",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "PASS",
+    "unplannable_draws": []
+   },
+   "tienew": {
+    "planned": 1000,
+    "n": 1000,
+    "handoffs_mean": 11.648,
+    "reorients_mean": 4.681,
+    "added_handoffs_vs_base_mean": 0.0,
+    "added_handoffs_vs_base_max": 0,
+    "added_wall_h_vs_base_mean": 0.0,
+    "added_handoffs_vs_pilot_planner_mean": -5.458,
+    "added_reorients_vs_pilot_planner_mean": -0.482,
+    "receives": 11648,
+    "parallel": 0,
+    "orthogonal_share": 1.0,
+    "parallel_B_receives": 0,
+    "parallel_A_receives": 0,
+    "plans_with_edges_outside_pilot_set": 1000,
+    "distinct_edges_outside_pilot_set": 123,
+    "verdict_vs_prestated_A3 (ref: same-set base)": "PASS",
+    "verdict_vs_prestated_A3 (ref: D28 planner, pilot set)": "PASS",
+    "unplannable_draws": []
+   }
+  }
+ }
+}
