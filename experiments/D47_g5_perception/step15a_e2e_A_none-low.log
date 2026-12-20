@@ -1,0 +1,50 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+A state 0 B00_34700_clean_O0_nominal_B_grasp_open done 16 s
+A state 1 B01_34701_light_shade_O0_nominal_B_away done 32 s
+A state 2 B02_34702_bright_O0_nominal_B_mid done 48 s
+A state 3 B03_34703_pose_jitter_O0_nominal_B_grasp_open done 70 s
+A state 4 B04_34704_clean_O1_Ry90_B_away done 86 s
+A state 5 B05_34705_light_shade_O1_Ry90_B_mid done 101 s
+A state 6 B06_34706_bright_O1_Ry90_B_grasp_open done 117 s
+A state 7 B07_34707_pose_jitter_O1_Ry90_B_away done 142 s
+A state 8 B08_34708_clean_O2_Ry180_B_mid done 157 s
+A state 9 B09_34709_light_shade_O2_Ry180_B_grasp_open done 173 s
+A state 10 B10_34710_bright_O2_Ry180_B_away done 189 s
+A state 11 B11_34711_pose_jitter_O2_Ry180_B_mid done 215 s
+A state 12 B12_34712_clean_O3_Rx90_B_grasp_open done 230 s
+A state 13 B13_34713_light_shade_O3_Rx90_B_away done 248 s
+A state 14 B14_34714_bright_O3_Rx90_B_mid done 264 s
+A state 15 B15_34715_pose_jitter_O3_Rx90_B_grasp_open done 286 s
+A state 16 B16_34716_clean_O0_nominal_B_away done 301 s
+A state 17 B17_34717_light_shade_O0_nominal_B_mid done 317 s
+A state 18 B18_34718_bright_O0_nominal_B_grasp_open done 335 s
+A state 19 B19_34719_pose_jitter_O0_nominal_B_away done 361 s
+A state 20 B20_34720_clean_O1_Ry90_B_mid done 376 s
+A state 21 B21_34721_light_shade_O1_Ry90_B_grasp_open done 393 s
+{"part": "A", "shard": "none-low", "C2_pass": true, "differing_fields": [], "first_differing_row": null, "rows": 528, "layer_rows": 0, "n_estimates": 264, "wall_s_new": 401.3, "wall_s_committed": 1692.4, "rss_mb_max_new": 1075.9, "rss_mb_max_committed": 1202.4921875, "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.10546875, 4.80322265625, 4.92822265625], "omp": "1", "utc": "2026-12-20T19:13:07Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [4.857421875, 4.78076171875, 4.837890625], "omp": "1", "utc": "2026-12-20T19:20:21Z"}}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py e2e A none,low"
+	User time (seconds): 429.58
+	System time (seconds): 5.83
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:17.61
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1101672
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 740647
+	Voluntary context switches: 20475
+	Involuntary context switches: 1957
+	Swaps: 0
+	File system inputs: 68723
+	File system outputs: 352
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

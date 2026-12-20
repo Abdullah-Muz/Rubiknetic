@@ -1,0 +1,33 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('none', 0) ['identified', 'unknown', 'identified']
+{"mode": "calls", "part": "R", "protocol": "STEP15A_PROTOCOL.md C1 + T1", "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [4.40087890625, 4.76025390625, 5.388671875], "omp": "1", "utc": "2026-12-20T18:59:05Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [4.3447265625, 4.6328125, 5.28369140625], "omp": "1", "utc": "2026-12-20T19:00:36Z"}, "tri_calls": 864, "calls_differing": 0, "first_diff": null, "query_points_total": 691416, "occluded_points_total": 10156, "C1_pass": true, "rows_none": 7, "rows_equal_committed_none": true, "layer_rows_none": 0, "layer_rows_equal_committed_none": true, "T1": {"ref_total_s": 69.279, "new_total_s": 8.814, "ratio_total": 7.86, "ref_median_ms": 1.884, "new_median_ms": 1.595}, "wall_s": 87.2, "rss_mb_max": 859.67578125}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py calls R"
+	User time (seconds): 83.04
+	System time (seconds): 10.73
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:35.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 880308
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1200307
+	Voluntary context switches: 18506
+	Involuntary context switches: 216
+	Swaps: 0
+	File system inputs: 169001
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

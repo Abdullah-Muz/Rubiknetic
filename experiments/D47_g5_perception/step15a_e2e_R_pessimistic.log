@@ -1,0 +1,35 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('pessimistic', 0) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 1) ['unknown', 'unknown', 'unknown']
+R real ('pessimistic', 2) ['unknown', 'unknown', 'unknown']
+{"part": "R", "shard": "pessimistic", "C2_pass": true, "differing_fields": [], "first_differing_row": null, "rows": 21, "layer_rows": 0, "n_estimates": null, "wall_s_new": 64.1, "wall_s_committed": 179.2, "rss_mb_max_new": 920.9, "rss_mb_max_committed": 1024.80859375, "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.24755859375, 5.3193359375, 5.04248046875], "omp": "1", "utc": "2026-12-20T19:46:03Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.13427734375, 5.27392578125, 5.04248046875], "omp": "1", "utc": "2026-12-20T19:47:12Z"}}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py e2e R pessimistic"
+	User time (seconds): 66.06
+	System time (seconds): 3.08
+	Percent of CPU this job got: 92%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:14.47
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 942972
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 335494
+	Voluntary context switches: 19591
+	Involuntary context switches: 260
+	Swaps: 0
+	File system inputs: 34722
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,36 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('none', 0) ['identified', 'unknown', 'identified']
+R real ('low', 0) ['identified', 'unknown', 'identified']
+R real ('low', 1) ['identified', 'unknown', 'identified']
+R real ('low', 2) ['identified', 'unknown', 'identified']
+{"part": "R", "shard": "none-low", "C2_pass": true, "differing_fields": [], "first_differing_row": null, "rows": 28, "layer_rows": 0, "n_estimates": null, "wall_s_new": 55.7, "wall_s_committed": 184.2, "rss_mb_max_new": 941.6, "rss_mb_max_committed": 1063.66796875, "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.654296875, 5.34716796875, 5.0087890625], "omp": "1", "utc": "2026-12-20T19:43:40Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.46435546875, 5.34814453125, 5.02685546875], "omp": "1", "utc": "2026-12-20T19:44:39Z"}}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py e2e R none,low"
+	User time (seconds): 57.72
+	System time (seconds): 2.80
+	Percent of CPU this job got: 95%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:03.40
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 964152
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 286509
+	Voluntary context switches: 19528
+	Involuntary context switches: 154
+	Swaps: 0
+	File system inputs: 34726
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

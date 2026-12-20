@@ -1,0 +1,46 @@
+{
+ "mode": "calls",
+ "part": "R",
+ "protocol": "STEP15A_PROTOCOL.md C1 + T1",
+ "env_start": {
+  "numpy": "2.5.4",
+  "python": "3.12.3",
+  "loadavg": [
+   4.40087890625,
+   4.76025390625,
+   5.388671875
+  ],
+  "omp": "1",
+  "utc": "2026-12-20T18:59:05Z"
+ },
+ "env_end": {
+  "numpy": "2.5.4",
+  "python": "3.12.3",
+  "loadavg": [
+   4.3447265625,
+   4.6328125,
+   5.28369140625
+  ],
+  "omp": "1",
+  "utc": "2026-12-20T19:00:36Z"
+ },
+ "tri_calls": 864,
+ "calls_differing": 0,
+ "first_diff": null,
+ "query_points_total": 691416,
+ "occluded_points_total": 10156,
+ "C1_pass": true,
+ "rows_none": 7,
+ "rows_equal_committed_none": true,
+ "layer_rows_none": 0,
+ "layer_rows_equal_committed_none": true,
+ "T1": {
+  "ref_total_s": 69.279,
+  "new_total_s": 8.814,
+  "ratio_total": 7.86,
+  "ref_median_ms": 1.884,
+  "new_median_ms": 1.595
+ },
+ "wall_s": 87.2,
+ "rss_mb_max": 859.67578125
+}

@@ -1,0 +1,33 @@
+2026-12-20T18:40:47Z START bench free 10 GB load 4.45 6.43 6.92
+2026-12-20T18:41:50Z END bench ok; peak RSS 903960 kB
+2026-12-20T18:41:50Z START calls:A free 10 GB load 4.60 6.11 6.78
+2026-12-20T18:59:01Z END calls:A ok; peak RSS 1024960 kB
+2026-12-20T18:59:01Z START calls:R free 10 GB load 4.44 4.77 5.40
+2026-12-20T19:00:37Z END calls:R ok; peak RSS 880308 kB
+2026-12-20T19:00:37Z START calls:X free 10 GB load 4.34 4.63 5.28
+2026-12-20T19:13:04Z END calls:X ok; peak RSS 994232 kB
+2026-12-20T19:13:04Z START e2e:A:none,low free 10 GB load 5.11 4.80 4.93
+2026-12-20T19:20:22Z END e2e:A:none,low ok; peak RSS 1101672 kB
+2026-12-20T19:20:22Z START e2e:A:nominal free 10 GB load 4.86 4.78 4.84
+2026-12-20T19:29:54Z END e2e:A:nominal ok; peak RSS 1099624 kB
+2026-12-20T19:29:54Z START e2e:A:pessimistic free 10 GB load 4.09 4.56 4.77
+2026-12-20T19:37:18Z END e2e:A:pessimistic ok; peak RSS 1100440 kB
+2026-12-20T19:37:18Z START e2e:A:stress free 12 GB load 3.68 4.32 4.62
+2026-12-20T19:43:36Z END e2e:A:stress ok; peak RSS 1072632 kB
+2026-12-20T19:43:36Z START e2e:R:none,low free 10 GB load 5.71 5.35 5.01
+2026-12-20T19:44:40Z END e2e:R:none,low ok; peak RSS 964152 kB
+2026-12-20T19:44:40Z START e2e:R:nominal free 10 GB load 5.46 5.35 5.03
+2026-12-20T19:45:58Z END e2e:R:nominal ok; peak RSS 920880 kB
+2026-12-20T19:45:58Z START e2e:R:pessimistic free 10 GB load 5.27 5.33 5.04
+2026-12-20T19:47:13Z END e2e:R:pessimistic ok; peak RSS 942972 kB
+2026-12-20T19:47:13Z START e2e:R:stress free 10 GB load 5.12 5.27 5.04
+2026-12-20T19:48:11Z END e2e:R:stress ok; peak RSS 928404 kB
+2026-12-20T19:48:11Z START e2e:X:none,low free 10 GB load 8.19 6.13 5.35
+2026-12-20T19:55:25Z END e2e:X:none,low ok; peak RSS 1035108 kB
+2026-12-20T19:55:25Z START e2e:X:nominal free 10 GB load 5.51 5.78 5.49
+2026-12-20T20:02:52Z END e2e:X:nominal ok; peak RSS 1024140 kB
+2026-12-20T20:02:52Z START e2e:X:pessimistic free 10 GB load 4.06 4.72 5.13
+2026-12-20T20:09:10Z END e2e:X:pessimistic ok; peak RSS 1003224 kB
+2026-12-20T20:09:10Z START e2e:X:stress free 10 GB load 6.24 5.42 5.25
+2026-12-20T20:14:53Z END e2e:X:stress ok; peak RSS 973644 kB
+2026-12-20T20:14:53Z ALL DONE

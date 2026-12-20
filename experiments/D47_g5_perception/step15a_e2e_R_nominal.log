@@ -1,0 +1,35 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R step8 N0_B_grasp_open_bright
+R step8 N1_B_mid_bright
+R step8 N2_B_away_bright
+R step8 N3_B_grasp_open_light_shade
+R real ('nominal', 0) ['identified', 'unknown', 'identified']
+R real ('nominal', 1) ['identified', 'unknown', 'identified']
+R real ('nominal', 2) ['identified', 'unknown', 'identified']
+{"part": "R", "shard": "nominal", "C2_pass": true, "differing_fields": [], "first_differing_row": null, "rows": 21, "layer_rows": 0, "n_estimates": null, "wall_s_new": 68.8, "wall_s_committed": 190.1, "rss_mb_max_new": 899.3, "rss_mb_max_committed": 1073.53125, "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.4267578125, 5.34228515625, 5.0263671875], "omp": "1", "utc": "2026-12-20T19:44:44Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.26953125, 5.3251953125, 5.04296875], "omp": "1", "utc": "2026-12-20T19:45:57Z"}}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py e2e R nominal"
+	User time (seconds): 70.80
+	System time (seconds): 2.97
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16.78
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 920880
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 321736
+	Voluntary context switches: 19510
+	Involuntary context switches: 1098
+	Swaps: 0
+	File system inputs: 34717
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

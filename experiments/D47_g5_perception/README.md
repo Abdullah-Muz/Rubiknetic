@@ -44,7 +44,7 @@ Package (new, outside every frozen path): `src/rubiknetic/perception/` (`facelet
 `tests/test_perception_g5.py` (21) and `tests/test_perception_step6.py` (12): 87 tests; with
 `tests/test_perception_step7.py` (23) and `tests/test_perception_step8.py` (9): 119 tests (2026-12-19). With `tests/test_perception_step9.py` (5): 124 tests. With `tests/test_perception_step10.py` (14): 138. Step 11:
 `tests/test_perception_real_pose.py` (12) and `tests/test_perception_g6_adapter.py` (8; module `g6_adapter`): 158
-tests. Step 12: `tests/test_perception_noise.py` (9): 167 tests. Step 13: `tests/test_perception_step13.py` (13): 180 tests. Step 14: `tests/test_perception_step14.py` (7): **187 tests, all pass** (2026-12-20).
+tests. Step 12: `tests/test_perception_noise.py` (9): 167 tests. Step 13: `tests/test_perception_step13.py` (13): 180 tests. Step 14: `tests/test_perception_step14.py` (7): 187 tests (2026-12-20). Step 15a: `tests/test_perception_step15a.py` (23): **210 tests, all pass** (2026-12-20).
 
 ## Probe design (`render_probe.py`)
 
@@ -1085,6 +1085,64 @@ the layer test are identical to `results_noise13.json`, and none / low identifie
 ### Item 4: documents
 
 Brief §E4 step-14 note and pre-registration v0.1 note 15 (change log only). E4-1 and E4-2 remain the user's decisions.
+
+## Step 15a (2026-12-20): faster FK occlusion test, outputs bit-identical (ENGINEERING; UNSCORED)
+
+Register R04 (first half). No render, no new image, no MuJoCo step, no estimator setting changed. The equality checks are `FACT`
+for the material named; timings are `DEV` measurements on a shared machine.
+
+### Item 1: protocol (committed and pushed first, `ac1b4fc`, before any code change, check or timing run)
+
+`STEP15A_PROTOCOL.md`:
+- the change (A1);
+- checks C1 (call level, every committed image set at level none), C2 (the whole step-14 re-check re-run against
+  the committed shards) and C3 (unit tests), where one differing element anywhere is a FAIL;
+- timing T1-T3.
+
+### Item 2: implementation (`3a9fd9f`, before any check run)
+
+- `occlusion._tri_occluded` evaluates only the (point, triangle) pairs inside the polygon's pixel bounding box grown
+  by margin + 1 px.
+  - Pairs come from points sorted by u (one `searchsorted` range per polygon), then a v test.
+  - Thin polygons (area / longest edge < 0.01 px) are tested against every point.
+  - The per-triangle quantities and per-pair expressions are the reference's, unchanged.
+  - The perspective depth is computed only for pairs found inside.
+- The af2ddc5 code is kept verbatim as `_tri_occluded_ref`, used only by the checks.
+- `occluded`, `mask_image`, the hull path and every setting are unchanged.
+
+### Item 3: results (`results_step15a_*.json`, `step15a_*.log`, runner `step15a_run.sh`, harness `step15a_check.py`)
+
+- **C1 PASS:** 16,560 `_tri_occluded` calls, 0 differing (A 9,504, R 864, X 6,192). That is 13.25 M query points,
+  202,275 of them occluded. Each call was evaluated by both implementations and compared on shape, dtype and
+  `np.array_equal`.
+  - Material: every committed set at level none:
+    - part A: step-9 battery, step-10 view 2, fusion, N1-N3;
+    - part R: the real-pose handoff;
+    - part X: tuned, 5A/B/C, 6F/G, 7F/M, step 8.
+  - The level-none rows (A 132, R 7, X 47) and layer rows (21) also equal the committed step-14 rows.
+- **C2 PASS:** all 12 step-14 shards (A, R, X × none,low / nominal / pessimistic / stress), re-run with the new
+  code. Every field except `wall_s` and `rss_mb_max` equals the committed `results_noise14_*` shard: 2,418 rows,
+  273 layer rows, `n_estimates`, AE flips, cfg, runs and pixel formats. The full outputs were kept in
+  `/tmp/d47_step15a/` (scratch); the committed shards were not touched.
+- **C3 PASS:** 23 new tests (random meshes; points on edges and vertices and at exactly the margin; degenerate,
+  sliver, near-plane and behind-camera triangles; margins 0 / 2 / 3; empty input; forced chunking; `occluded` and
+  `mask_image`). All 210 perception tests pass.
+- **T1 (same process, identical inputs, order alternating):** the occlusion test took 1,449 s (reference) vs
+  179 s (new), **8.1x** (A 8.2x, R 7.9x, X 8.0x). The median per call is about the same (1.9-2.1 ms vs
+  1.6-1.7 ms): the gain is in the large meshes.
+- **T2 (cold estimate, battery B00, median of 3 interleaved):** 13.64 s → 2.13 s wall, **6.4x**. The occlusion
+  share fell from 95.5 % to 72.4 % (1.55 s), and the estimate outputs are equal. Of the remaining time, about
+  0.26 s is spent projecting every mesh vertex per call (unchanged prelude).
+- **T3 (re-check wall):** 170.7 min (committed step 14) → 56.5 min, **3.0x** (per shard 1.6-4.2x; loadavg 3.6-9.1
+  at the starts, other projects' jobs running). Peak RSS 0.92-1.10 GB per process. This measure is confounded by
+  machine load; T1 and T2 are the controlled ones.
+- `INFERENCE` (not measured): with estimation about 65-70 % of the drafted S2 (S2_BUDGET.md) and about 3x faster,
+  S2 would take about 1.2-1.3 h instead of 2.2-2.4 h. Rendering then dominates.
+- Limits:
+  - Bit-identity is shown on this machine (numpy 2.5.4, WSL, one thread) for the committed material and the unit
+    cases. It rests on element-wise IEEE arithmetic; `einsum` was checked equal to explicit products here.
+  - Another numpy build (e.g. FMA in `einsum`) could differ in the last bit and is not covered.
+  - The C1 harness keeps the reference alive only for testing.
 
 ## Limitations
 

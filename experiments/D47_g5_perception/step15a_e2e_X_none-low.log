@@ -1,0 +1,75 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+X tuned_step2 s0_clean 4 identified of 4
+X tuned_step2 s1_clean 4 identified of 4
+X tuned_step2 s2_clean 4 identified of 4
+X tuned_step2 s3_clean 4 identified of 4
+X tuned_step2 s4_pose_jitter 4 identified of 4
+X tuned_step2 s5_pose_jitter 4 identified of 4
+X tuned_step2 s6_light_shade 4 identified of 4
+X tuned_step2 s7_light_shade 4 identified of 4
+X tuned_step2 s8_all_plus_cam_jitter 0 identified of 4
+X tuned_step2 s9_all_plus_cam_jitter 4 identified of 4
+X step5_A A0_pose_jitter 4 identified of 4
+X step5_A A1_pose_jitter 4 identified of 4
+X step5_A A2_pose_jitter 4 identified of 4
+X step5_A A3_light_shade 4 identified of 4
+X step5_A A4_light_shade 4 identified of 4
+X step5_A A5_all_plus_cam_jitter 0 identified of 4
+X step5_A A6_all_plus_cam_jitter 0 identified of 4
+X step5_A A7_all_plus_cam_jitter 0 identified of 4
+X step5_A A8_pose_jitter 4 identified of 4
+X step5_A A9_light_shade 4 identified of 4
+X fresh_F F0_B_mid_pose_jitter 4 identified of 4
+X fresh_F F1_B_away_bright 0 identified of 4
+X fresh_F F2_B_grasp_open_light_shade 4 identified of 4
+X fresh_F F3_B_mid_bright 0 identified of 4
+X fresh_F F4_B_grasp_open_pose_jitter 4 identified of 4
+X fresh_F F5_B_away_light_shade 4 identified of 4
+X fresh_F F6_B_mid_all_plus_cam_jitter 0 identified of 4
+X fresh_F F7_B_grasp_open_pose_jitter 4 identified of 4
+X step7_F F0_B_grasp_open_bright 0 identified of 4
+X step7_F F1_B_mid_bright 0 identified of 4
+X step7_F F2_B_away_bright 0 identified of 4
+X step7_F F3_B_grasp_open_light_shade 4 identified of 4
+X step7_F F4_B_mid_pose_jitter 4 identified of 4
+X step5_C C0_rig_az60_el-30_1.0deg 0 identified of 4
+X step5_C C1_rig_az60_el-30_2.0deg 0 identified of 4
+X fresh_G_bump G0_rig_az270_el15_2.0deg_onF0 4 identified of 4
+X fresh_G_bump G1_low_az30_el15_2.0deg_onF2 0 identified of 4
+X fresh_G_bump G2_rig_az240_el-60_1.5deg_onF4 0 identified of 4
+X fresh_G_bump G3_rig_az60_el-30_3.0deg_onF7 0 identified of 4
+X step5_B B0_+x_5.0deg 0 identified of 4
+X step5_B B1_+x_10.0deg 0 identified of 4
+X step5_B B2_+x_20.0deg 0 identified of 4
+X step5_B B3_+x_45.0deg 0 identified of 4
+X step5_B B4_+z_10.0deg 0 identified of 4
+X step5_B B5_+z_20.0deg 0 identified of 4
+X step7_M M0_+x_5.0deg 0 identified of 4
+X step7_M M1_+z_-5.0deg 0 identified of 4
+{"part": "X", "shard": "none-low", "C2_pass": true, "differing_fields": [], "first_differing_row": null, "rows": 188, "layer_rows": 84, "n_estimates": null, "wall_s_new": 397.4, "wall_s_committed": 1399.8, "rss_mb_max_new": 1010.8, "rss_mb_max_committed": 1129.6015625, "env_start": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [9.05712890625, 6.34033203125, 5.42529296875], "omp": "1", "utc": "2026-12-20T19:48:18Z"}, "env_end": {"numpy": "2.5.4", "python": "3.12.3", "loadavg": [5.4658203125, 5.7763671875, 5.49169921875], "omp": "1", "utc": "2026-12-20T19:55:24Z"}}
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step15a_check.py e2e X none,low"
+	User time (seconds): 415.97
+	System time (seconds): 10.03
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:12.82
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1035108
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1485677
+	Voluntary context switches: 21227
+	Involuntary context switches: 5214
+	Swaps: 0
+	File system inputs: 57811
+	File system outputs: 184
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
