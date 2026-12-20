@@ -1,0 +1,90 @@
+{
+ "seq_tour": {
+  "guards": [
+   {
+    "line": 311,
+    "end_line": 312,
+    "function": "run",
+    "hooks": [
+     "describe"
+    ]
+   },
+   {
+    "line": 1233,
+    "end_line": 1234,
+    "function": "run",
+    "hooks": []
+   },
+   {
+    "line": 595,
+    "end_line": 596,
+    "function": "b_receive",
+    "hooks": [
+     "b_after_p1"
+    ]
+   },
+   {
+    "line": 790,
+    "end_line": 791,
+    "function": "a_receive",
+    "hooks": [
+     "a_after_r1"
+    ]
+   },
+   {
+    "line": 793,
+    "end_line": 794,
+    "function": "a_receive",
+    "hooks": [
+     "a_after_r2"
+    ]
+   },
+   {
+    "line": 1032,
+    "end_line": 1034,
+    "function": "do_turn",
+    "hooks": [
+     "pre_turn"
+    ]
+   },
+   {
+    "line": 616,
+    "end_line": 617,
+    "function": "b_receive",
+    "hooks": [
+     "b_before_h2"
+    ]
+   },
+   {
+    "line": 620,
+    "end_line": 621,
+    "function": "b_receive",
+    "hooks": [
+     "b_after_h2"
+    ]
+   },
+   {
+    "line": 740,
+    "end_line": 741,
+    "function": "r1",
+    "hooks": [
+     "a_r1_orientation"
+    ]
+   }
+  ],
+  "n_guards": 9,
+  "lines_removed": 20,
+  "rebuilt_blob": "6d77ad2e290c20c1a75303e508ee0dccc396949a",
+  "base_blob": "6d77ad2e290c20c1a75303e508ee0dccc396949a",
+  "problems": [],
+  "pass": true
+ },
+ "table": {
+  "files": 448,
+  "checked": 447,
+  "differ": [],
+  "pass": true
+ },
+ "seq_tour_blob_now": "02f7b8a6df719d6adf8cddee589600e9041b3545",
+ "pass": true
+}

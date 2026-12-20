@@ -133,6 +133,7 @@ CARRY_FT_REF_N = 20                                  # P4: B's F/T reference = m
 CARRY_STOP = "carry loss suspected"                  # P4 SAFE_STOP reason (state UNKNOWN)
 A_EMPTY_MM = 45.0                                    # P4: A's aperture below this = A closed on nothing (A2/I1 stop)
 KNOWN_STOPS = ("A2/I1 failed", START_STOP)           # SAFE_STOP reasons whose state is KNOWN (an arm holds, no motion)
+OPTA = None                                          # D57 option-A dev hooks (g4-optionA-dev only); None = unchanged
 
 
 # ---- P2 / P4 pure helpers (robot signals and plan joints only; unit-tested without MuJoCo) ----------------------------
@@ -307,6 +308,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                                  "A7d_c2c": [A7D_SLOPE_N_S, A7D_HORIZON_S], "retry_max_tour": RETRY_MAX_TOUR,
                                  "carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],
                                  "start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM}})
+    if OPTA is not None:                             # D57 option-A development hooks: mode and parameters recorded
+        rec["optA"] = OPTA.describe()
     if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
         obs_v = arm.ro.observe(arm.d)
         rec.update(audit_t0_fields(arm, obs_v))
@@ -589,6 +592,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
             return a is not None and a.get("result") == "drop"
 
         run_phase(f"P1_{k}", p1)
+        if OPTA is not None:                         # D57 A2: B's roll matched to A's gripper (encoders only)
+            OPTA.b_after_p1(k, arm=arm, h=h, run_phase=run_phase, roll_B=roll_B)
         attempts, released_early = [], False
         for attempt in (1, 2):
             run_phase(f"H1_{k}", h1)
@@ -608,8 +613,12 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                     out.setdefault("A7d", []).append(watch_finish())
                     run_phase(f"BACK_{k}", back)
                     return out, "A7d: drop suspected"
+            if OPTA is not None:                     # D57 A1: cage close, giver soft, receiver push (B receives)
+                OPTA.b_before_h2(k, attempt, arm=arm, h=h, run_phase=run_phase)
             target = miss if (fault == "TF2" or (fault == "TF1" and attempt == 1)) else bm.DRIVE_RANGE[1]
             n2 = run_phase(f"H2_{k}", h2_to(target))
+            if OPTA is not None:                     # D57 A1: the giver's grip target restored (own phase)
+                OPTA.b_after_h2(k, attempt, arm=arm, h=h, run_phase=run_phase)
             if watch_fired():
                 out["attempts"] = attempts
                 out.setdefault("A7d", []).append(watch_finish())
@@ -728,6 +737,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         def r1():
             off = cube_from_B() - C
             p1, R1 = np.array(c["p_grasp"]) + off, np.array(c["R_grasp"])
+            if OPTA is not None:                     # D57 A2 (ab): A's target orientation from B's measured gripper
+                R1 = OPTA.a_r1_orientation(k, R1, arm=arm)
             pa, Ra = h.a_fk(np.array(c["q_app"]))
             q = h.a_ik_local(np.array(c["q_app"]), Ra.T @ (p1 - APPROACH * R1[:, 2] - pa), Ra.T @ R1)
             h.move_A(q, 1.0)
@@ -776,7 +787,11 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
 
         run_phase(f"T1_{k}", t1)
         run_phase(f"R1_{k}", r1)
+        if OPTA is not None:                         # D57 A1: cage close, giver soft, receiver push (A receives)
+            OPTA.a_after_r1(k, arm=arm, h=h, run_phase=run_phase)
         run_phase(f"R2_{k}", r2)
+        if OPTA is not None:                         # D57 A1: the giver's grip target restored (own phase)
+            OPTA.a_after_r2(k, arm=arm, h=h, run_phase=run_phase)
         run_phase(f"R3_{k}", lambda: (h.step(arm.secs(0.5)), {})[1])
         pg, Rg = np.array(c["p_grasp"]), np.array(c["R_grasp"])
         if FUSE:
@@ -1014,6 +1029,9 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     def do_turn(tag, op, nomA, fault=None):
         recentre(tag, "A", nomA, skip_x=FUSE)
         mark_stage(f"z{tag}", "A", nomA)
+        if OPTA is not None:                         # D57 A4: pre-turn squaring grip by B (development only)
+            OPTA.pre_turn(tag, op, arm=arm, h=h, run_phase=run_phase, set_B_pads=set_B_pads, pBn=pBn,
+                          depth_hold=HO.HOLDS[hold], cube_off=cube_from_A(nomA) - C)
         prev = ro.observe(d)                         # audit
         ctl.update({"r2": None, "r2_n": 0, "r2_frozen": None, "r2_ap_max": None})
         out = turn(tag, op, nomA, fault)
@@ -1212,6 +1230,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         "residual_end_max_deg": float(np.max(np.abs(TA.lattice_residual_deg(ro.poses(d)[1])))),
     })
     rec.update(audit_end_fields(arm, obs1))          # P-185, audit: d.time read beside the magnet counters, obs1
+    if OPTA is not None:                             # D57: the hooks' per-handoff / per-turn logs
+        rec["optA_log"] = OPTA.log
     rec["_trace"] = np.array(h.trace)
     rec["_signals"] = h.mon.export()
     return rec
