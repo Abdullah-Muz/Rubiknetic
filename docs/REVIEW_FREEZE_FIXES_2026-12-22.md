@@ -197,3 +197,110 @@ that key there with the value None. It is caused by the guard, not by the code u
   stopped before any Python started and run again alone. An empty `python -` command on the Windows side hung for a few minutes and was
   stopped; it ran no code, but it may have been a second Python process beside a test run. I listed WSL processes (command lines and working directories), PR3's included, but read none of its
   files.
+
+---
+
+## Closure check (added 2026-12-22, about 23:10Z; the text above is unchanged)
+
+Reviewed: `g4-freeze-r3` `0aebc32c..df37c51c` and `g4-post-pr3-plan` `e92dcdc0..b68a3eef`. PR3 still running
+(`PILOT_DONE` absent); nothing under `pilot_r3/run/` or `logs/` read. Same labels. My own rebuild: `49cac47f` + the six
+branches (new tips) + T1-T3 + SC1_01, then the documented steps.
+
+### Verdict: READY WITH CHANGES. 14 of 15 findings closed, 1 partly closed; no finding is left untouched.
+
+What is left is small, but N1 should be fixed before the user signs row 4b.
+
+### The 15 findings
+
+| # | State | Own evidence |
+|---|---|---|
+| 1 RB check | **CLOSED** | The chain was cut out of the runbook by `awk`, not retyped. Real order (a row and a D-3 file on `main`): old check exit 1, new chain exit 0, PREREG files equal to the branch tip. Exit 1, nothing checked out, with: an RB path moved on `main`; the PREREG draft moved on `main`; FC3 forgotten; a third file changed on the branch |
+| 2 worktree | **CLOSED** | text in `FREEZE_COMMIT_EDITS.md` 2.0, runbook P12 and `post_pr3.sh`; the P12 commands run in a new worktree: S exit 0, the same tree as RB, main checkout untouched. WSL git fails there (exit 128), as the text says |
+| 3 scratch-clone jobs | **CLOSED** | activated venv, relative `replay.py`, clone path without the project name: refused now (dropped before) |
+| 4 missed jobs | **CLOSED** for LS1-LS4 | orphaned spawn worker (with and without MuJoCo mapped), pytest, `replay_pr2.py`, GIF recorder: all refused. `plan_provenance.py`, `selfcheck.py rerun` and `freeze_tests.sh` still have no check; the row now says so |
+| 5 compute cap | **PARTLY** | decided before the freeze, with a value rule; but it has not reached the edit list, the frozen code or the walk (N1, N2) |
+| 6 `fill_check.py` | **CLOSED** | every wrong state of question 4 now exits 1: `P-000`, `FROZEN` False, candidate not copied, ack file or draft missing, `⟦OPEN`, `⟦RESULT`, `⟦PR3 OUTCOME⟧`, `⟦ FILL`, and `⟦V⟧` in `scored_list.py`. Also a missing scored list and a freeze row absent from the log. The good state exits 0 |
+| 7 P-202 (2) | **CLOSED** | L1-L6 and section 7 cite it; F2 is put to the user again |
+| 8 leftover shell | **CLOSED** | PIDs 2590070 and 2602138 are gone. Part 2 gives about 21:45Z as the stop time, the coordinator about 21:39Z |
+| 9 flag reader | **CLOSED** | `test_g4_verdict.py` 61 passed; reader forced True: 1 failed; committed flag False: 1 failed |
+| 10, 11 order, `&&` | **CLOSED** | `fill_check.py` stands before the commit; one chain ends in the checkout |
+| 12 memory value | **CLOSED** | P-217 (3) holds and P10-P11 are repeated at P13. Read, not re-run |
+| 13 postmerge | **CLOSED** | stops when `freeze_groups.py list` fails (read; covered by the author's test) |
+| 14 V7, `3109a28` | **CLOSED** | both texts corrected |
+| 15 LS3 path | **CLOSED** | the helper is read from the repository after `cd` |
+
+Question 2's swapped-path gap is closed by FC3: two different swaps at 85 entries both fail.
+
+### New points
+
+| # | Severity | Where | Point | Fix (`PROPOSAL`) |
+|---|---|---|---|---|
+| N1 | Medium | row 4b (3), (4); `FREEZE_COMMIT_EDITS.md` (no entry for the cap); `run.py` l. 50-53 and `compute_line` | Row 4b says the run **continues** at the cap. The frozen runner would still print "stop the run and report to the user before any further start", and its docstring says the operator stops the run. PREREG section 6 (post-series l. 1096-1098) says the same. `FACT`: the edit list has no line for that message, the docstring, the PREREG text, `COMPUTE_CAP_H` or the 120.0 pin in `test_compute_line`. At the cap the operator would have two opposite instructions, one of them frozen | Add these edits to the list: the PREREG text on the review branch, the code and test in the freeze commit. They are needed even if the value stays 120 h |
+| N2 | Medium | `post_pr3.sh` freeze STOP; runbook P12, P13 | The walk the operator follows does not mention the cap decision (only P14's text, update 4 and gap G-24 do). No step says when LS1-LS3 are applied; only the proposal does ("after merge 2 and after the row") | One line for the cap in P12 and in the freeze STOP; one line for LS1-LS3 before P5 |
+| N3 | Medium | the RB chain | It no longer notices anything staged **outside** RB's paths. `FACT`: with a change to the controller file `seq_tour.py` also staged, the chain exits 0. It also exits 0 when `run.py` was edited but not staged. The controller zero-diff would catch that one, but only after the freeze commit | Add: `git diff --cached --name-only` must equal RB's path list, and `git diff --quiet` must exit 0 |
+| N4 | Low | the RB chain | When it stops, `main` is left with series S staged and in the work tree (17 files), and no text says how to undo it. The PREREG files are untouched, so the chain itself changes nothing. Three of its four reasons to stop can be tested before S | Run `git diff --quiet RB^ HEAD -- $RBP` and the last two checks **before** S; state the undo: `git reset --hard HEAD`, on a tree that was clean before S |
+| N5 | Low | LS1-LS3 patterns | Read-only tools in this project's tree are refused when their command line has one of the names (`less run_scored.sh`, `rg pytest docs`, `tail -f` on a D45 log). This was possible before; `pytest` and names without `.sh` make it more frequent. It fails safe and the process is named | Say in the runbook: close such viewers, then start again |
+| N6 | Low | `project_only` | A polypanda job started from a shell where the Rubiknetic venv is active is kept (`VIRTUAL_ENV`), and so is a matching process of another user (unreadable). Both refuse for no real reason, both are rare | Ignore `VIRTUAL_ENV` when the working directory or the mapped libmujoco belongs to another project; or accept it |
+| N7 | Low | row 4b (3) | "F2 (`--run-stopped compute_cap`) is used only for a real abandonment": the option for that is `--run-stopped abandoned` | Name `abandoned`, and say when `compute_cap` may still be used |
+| N8 | Low | `docs/G4_POST_PILOT_RUNBOOK.md` step 11 (l. 543-545) | Still says to keep `⟦OPEN: N-R3-7 result⟧`, against section 2.8 | Correct it in commit E |
+
+**Can the wider filter block a launch because of polypanda or AstraMesh?** Not in normal use. `FACT`, live process list: three
+polypanda MuJoCo processes were running, one of them a pytest run that matches the new pattern; none was kept. Only
+PR3's four processes were (two launcher shells, `run.py`, its spawn worker). Synthetic polypanda `replay.py` and AstraMesh pytest: ignored. N5 and
+N6 are the exceptions.
+
+### `tools/compute_cap_projection.py`
+
+- **Formula:** the same as row 4b (2). PR2 records: 9 full tours, mean 2.416 h, scored 56.55-58.85 h, 65.5-67.8 h with
+  D10, cap stays 120 h. This agrees with my own calculation.
+- **Failed tours** that stop early are left out of the mean, so they cannot pull it down: with 3 of 10 stopped after 600 s the
+  result is unchanged. A tour with `safe_stop` empty but too few operations is also left out.
+- **Refused:** fewer than 10 records, a missing, null or NaN wall, an exception record, no `PILOT_DONE`. A wall of `true`
+  counts as 1 s; the runner cannot write that.
+- **Few full tours:** one full tour of ten is accepted without a warning. This does not matter for the freeze, because a PASS has ten.
+- **Exactly 100 h:** the rule is "below 100", so 100 h raises the cap (to 150 h). The tool compares unrounded values but prints
+  two decimals, so a printed 100.0 can come with "keep 120". Print the unrounded total.
+- **Are PR3's c1 walls a fair basis? Yes** (`INFERENCE`). Every scored tour is c1 too, from the same compiler and tag. In PR2 c1 and
+  straddle cost the same per operation (0.0893 and 0.0894 h). PR3's plans have 25-33 operations, mean 27.5; PR2's nine full
+  tours 22-32, mean 27.0. The weak points are the load, which may differ over the 2-3 days of the scored run (rehearsals and
+  reviews also ran beside PR3, which errs on the safe side), and the mean, which carries no spread.
+
+### The disputed point: no `⟦` exception for N-R3-7
+
+**The author is right; my proposal was wrong.** `FACT`: the candidate's own note (l. 68-70) says the one `RESULT` marker is
+replaced at application, by the run's result or by its "had not run at the freeze" text. Its change list (l. 2032, 2051-2052) says the
+item was changed from `OPEN` to `RESULT` for this reason. Series S leaves that rule as it is, and the note that explains the marker
+is deleted from the draft, so a marker left there would have no meaning. Only the old runbook says "keep" (N8).
+
+### Row 4b, read as the user
+
+- **Accurate** on what the cap counts, the value rule, the PR2 figures and why F2 is asked again. (3) is not yet true of the frozen
+  code (N1), and (4) names an edit that is on no list.
+- **Not clear enough on what changes.** The title says it amends P-187 #18 a, but not how. The approved rule is "about 5
+  machine-days ... a stop-and-report trigger, not a target". Unchanged: wall time is counted; only D10 and the scored run count; 120 h if the projection
+  is below 100 h. **Changed: at the cap the run no longer stops, it only reports.** That happens even when the number stays 120 h, and the row
+  presents it as a definition. The user would also be agreeing not to be told per-tour results at that moment.
+- `PROPOSAL`: open the row with two lines: "Today (P-187 #18 a): at 120 h stop and report to you. New: at the cap you are
+  told the hours and the run goes on to 30 tours." Then ask two separate questions: the cap, and F2. Name the options not chosen
+  (keep the rule, count CPU time, pause the other project).
+
+### What was run
+
+MuJoCo blocked as before, one Python process at a time, at least 10 GB available.
+
+| Files | Result |
+|---|---|
+| `test_g4_verdict.py`, freeze state | 61 passed |
+| FC3's test; with two different swaps | 1 passed; fails both times |
+| `test_fill_check.py` | 41 passed |
+| `test_project_jobs.py` + `test_compute_cap_projection.py` | 28 passed |
+| `test_post_pr3.py` | 55 passed |
+| `test_run_scored.py` with LS3 | 32 passed |
+| `test_scored_g4_runner.py`, freeze state | 126 passed |
+| `test_after_pilot_queue.py` with LS4 | 114 passed |
+
+LS1-LS4: SHA-256 OK, all apply; `bash -n` passes on the four launchers.
+
+Not checked: LS1 and LS2 as whole launchers (only `bash -n`, the pattern and the helper), the freeze tests themselves, the 2.5 GB memory
+case. Deviations: none that touch PR3. I listed WSL processes, PR3's included, and opened none of its files.
+Git-only scripts of mine ran beside a test process, in another clone.
