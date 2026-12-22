@@ -79,7 +79,8 @@ that already carries S**, and S and the reviewed text reach `main` together in t
 edit made on such a branch reaches the freeze state this way, and S applies and stays byte-identical. `FACT`
 (rehearsal part 3, `docs/REHEARSAL_AFTER_PR3_2026-12-22_PART3.md` on `g4-post-pr3-plan`): with rows and D-3/D45-like
 files committed on `main` between P12 and P13, the old whole-tree check exits 1 and the check above exits 0; with one
-of RB's paths changed on `main`, or a PREREG file changed on `main`, it exits 1.
+of RB's paths changed on `main`, a PREREG file changed on `main`, or the review branch changing a third file, it
+exits 1, and the PREREG files are not checked out.
 
 ### 2.1 `experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md`
 
