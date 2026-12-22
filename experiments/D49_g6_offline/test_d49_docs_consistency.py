@@ -1,7 +1,7 @@
 """D49: the G6 documents quote the code at HEAD (twelfth session; documents only; no simulation, no compile).
 
 Every `file:line` citation in the current D49 documents (drafts v1 and v2, decision brief, one-pager, STATUS, README, the
-real-executor integration note, the decision sheet and the S1 pilot plan) must be registered in ``ANCHORS`` with a
+real-executor integration note, the decision sheet, the S1 pilot plan and the 2026-12-22 G6 recommendations) must be registered in ``ANCHORS`` with a
 token that appears on the cited line(s), so a code or document edit that moves a cited line fails here until the
 citation is re-pinned. Also checked: every quoted ``NAME = value`` against the module-level value in the D49 code (or
 the frozen G4 file it names), every backticked ``module.attr`` of a D49 module, every backticked file name, the G-id
@@ -31,8 +31,9 @@ D48 = REPO / "experiments" / "D48_g6_groundwork" / "G6_GROUNDWORK_2026-12-18.md"
 
 DOC_NAMES = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md",
              "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md", "STATUS.md",
-             "README.md", "REAL_EXECUTOR_INTEGRATION.md", "G6_DECISIONS_SHEET.md", "S1_PILOT_PLAN.md")
-DOCS = tuple(HERE / n for n in DOC_NAMES)
+             "README.md", "REAL_EXECUTOR_INTEGRATION.md", "G6_DECISIONS_SHEET.md", "S1_PILOT_PLAN.md",
+             "G6_RECOMMENDATIONS_2026-12-22.md")
+DOCS =tuple(HERE / n for n in DOC_NAMES)
 # documents that state the current list of open decisions (README is a dated session log and keeps old ranges)
 CURRENT_LIST_DOCS = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md",
                      "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md",
@@ -113,7 +114,13 @@ ANCHORS: dict[str, str] = {
     "README.md:455": "3.23-4.29 CPU-h", "README.md:457": "2.97-3.46 h quiet / 4.36-5.08 h",
     "README.md:458": "754-794 / 960-1,034 MiB", "README.md:459": "42-49 MB", "README.md:669": "### 19.4",
     "README.md:682-687": "R5", "README.md:729-768": "### 20.1", "README.md:770-802": "### 20.2",
-    "README.md:804-814": "### 20.3",
+    "README.md:804-814": "### 20.3", "README.md:290": "S2 (partial solve",
+    # cited by G6_RECOMMENDATIONS_2026-12-22.md (twenty-second session)
+    "C1_ONLY_PLANNING_STUDY.md:16": "c1-only planner is the current planner",
+    "COST_AWARE_SOLVE_STUDY.md:84": "1.4-2 points", "S1_PILOT_PLAN.md:24": "seed inside `SEEDS_OK`",
+    "S1_PILOT_PLAN.md:87": "N = 3 is fixed", "S1_PILOT_PLAN.md:106-108": "Do not continue",
+    "S1_PILOT_PLAN.md:168": "| 3 | 1.70 / 1.44", "G6_DECISION_BRIEF_DRAFT.md:119-120": "re-use spent dev seeds 28100-28150",
+    "G6_DECISION_BRIEF_DRAFT.md:278": "**Recommendation: b**",
     "v1:88-89": "6/116", "v1:131": "simulator-truth t0", "v1:246-247": "end at X^-1",
     "v1:319": "An INVALID run reports no rate",
     "v1:26-77": "## Change log v0 → v1", "v1:188-189": "seed parity",          # cited by draft v2 (history)

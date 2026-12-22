@@ -1324,3 +1324,19 @@ G4 pilot: PR2's controller unchanged, c1 receives only (P-211 (a)), seeds 28163-
   G-33, the memory gate, W-1..W-3, the S1 approval row).
 - **Tests:** draft v2 checks in `test_d49_prereg_draft.py` (banner, change log, wording, decision table, §13 anchors,
   hold rule and scope phrase); the docs-consistency checker now reads v2 as well.
+
+## 34. Twenty-second session, 2026-12-22 (recommendations for the "answerable now" G6 decisions; draft v2.1; UNSCORED; DRAFT)
+
+No MuJoCo, compile, simulation or rendering. Under the user's standing approval (P-214 on `main`: a stated
+recommendation counts as approved unless the user objects; the coordinator records each row):
+
+- **`G6_RECOMMENDATIONS_2026-12-22.md`:** one block per item of the register's §1 (U-2, U-3, U-4, S1-1..S1-3, PF-1,
+  PF-2 and the brief G-items that do not depend on PR3): question, options, one recommendation, rationale with
+  evidence, the draft change, and a ready-to-paste decision-log row (status "APPROVED (USER STANDING APPROVAL,
+  P-214)", number P-2xx). The register's §2 items are only restated with the reason they wait.
+- **Draft v2 → revision v2.1** (same file; v0 and v1 hash-frozen): change log V2.1-1..V2.1-10, placeholders
+  ⟦G-n v2.1: …⟧, §9.3 effective values. Substantive changes: the reliability quotation rule (U-3), the S1 pilot fixed
+  at L_s = 10, N = 3 with a 4.53 % "do not continue" line (S1-1..S1-3), G6 item 4 claimed from stage R only (G-2),
+  c = 1 with no C13 probe (G-10), the S2 seed route (G-13), the R10 no-record rule (iv) b (G-24, code pending).
+- **Tests:** 3 new in `test_d49_prereg_draft.py` (v2.1 marking and scope, coverage of every register item, the S1-3
+  arithmetic with exact intervals); the docs-consistency checker now also reads the recommendations file.

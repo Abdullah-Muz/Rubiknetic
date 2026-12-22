@@ -24,6 +24,13 @@ stage list itself stays open as G-2).
 
 ## 1. Answerable now (no PR3 result needed)
 
+**Update 2026-12-22 (twenty-second session):** every item of this section has one recommendation, with evidence and
+a ready-to-paste decision-log row, in `G6_RECOMMENDATIONS_2026-12-22.md`; under the standing approval P-214 (`main`)
+they count as approved unless the user objects, and the coordinator records the rows. They are applied in draft v2
+revision v2.1 (§9.3). Where a recommendation there differs from the column below, it supersedes it: G-2 (item 4 from
+stage R only), G-10 (c = 1, no probe), G-13 (S2 on a spent dev seed), S1-3 (b, 4.53 %), U-3 (quotation rule). The
+tables below are kept as written.
+
 Each of these is independent of whether PR3 passes: if PR3 fails, G6 does not run at all, so an answer given now is
 simply not used; if it passes, it is needed before the first G6 step it names.
 

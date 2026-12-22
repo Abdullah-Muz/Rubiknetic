@@ -36,7 +36,7 @@ with run-integrity checks; a second scorer that shares no code with the first bu
 must agree field by field; G6 failure reasons; the seed registry; the reproducibility re-run (`g6_rerun.py`: one
 trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run is INVALID); and the stage-R futility
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
-failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 525 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
+failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. 528 tests pass (1 opt-in slow test skipped, 3 tests that read pilot_r2 files
 skipped; 0 review probes xfailed: the 7 strict probes of the independent review of the P-202 / P-204 changes,
 `REVIEW_P202_P204_INDEPENDENT.md`, now pass after the fixes of 2026-12-19; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.

@@ -10,7 +10,9 @@ sources; `G6_DECISION_BRIEF_DRAFT.md` ("the brief", decisions **G-1..G-33**, the
 `G6_OPEN_DECISIONS.md` (the register, revised with this draft); `RELIABILITY_UPDATE_PR2_FINAL.md`;
 `C1_ONLY_PLANNING_STUDY.md`; `OPTION_B_PATCHES/README.md`; the D49 `README.md`; D48
 `experiments/D48_g6_groundwork/G6_GROUNDWORK_2026-12-18.md` ("D48"); the G4 decisions P-207..P-213 on `main` (read
-only).
+only). **Revision v2.1 (2026-12-22, twenty-second session):** the "answerable now" decisions are applied as
+recommended in `G6_RECOMMENDATIONS_2026-12-22.md` (standing approval P-214; change log v2 → v2.1, §9.3); still
+not in force.
 
 - **Citation rule.** Every number is cited as `file:line` or is a placeholder. D49 code and README lines refer to the
   branch commit that adds this file (`test_d49_prereg_draft.py` checks the code anchors of §13 still hold; the
@@ -20,7 +22,10 @@ only).
 - **Placeholders.** ⟦G-n: proposal⟧ = an open decision of the brief (G-n), with the recommended option in the
   bracket; ⟦G-n DECIDED (P-202): …⟧ = decided by the user on 2026-12-19 (P-202, `main` commit 085334c) for this draft,
   still not in force until the freeze; ⟦FREEZE: …⟧ = filled only at the freeze commit. v0's PH-n placeholders are
-  replaced (map in §9.2).
+  replaced (map in §9.2). **Revision v2.1:** ⟦G-n v2.1: …⟧ = recommended on 2026-12-22 in
+  `G6_RECOMMENDATIONS_2026-12-22.md` and approved under the user's standing approval (P-214) unless the user objects;
+  the decision-log row (numbered P-2xx there) is recorded on `main` by the coordinator; still not in force until the
+  freeze. A placeholder without "v2.1" or "DECIDED" is still open (it waits on PR3, the G4 freeze, S3 or block P).
 - **Labels:** `FACT` (committed record, code, test result or approved decision; source given), `INFERENCE`,
   `ASSUMPTION`, `PROPOSAL`, `DEV` (unscored offline measurement, never a validated result).
 - Gate table (`FACT`, `docs/DECISION_LOG.md:290-292` on this branch; on `main` the G4 rows P-207..P-212): G4
@@ -29,6 +34,28 @@ only).
   result exists or is used); G5 NOT STARTED; G6 NOT STARTED. PR2 numbers come from the committed
   `RELIABILITY_UPDATE_PR2_FINAL.md` and its result JSON only; no `pilot_r2/` or `pilot_r3/` file was read for this
   text. No MuJoCo simulation, compile or rendering was run for this text.
+
+## Change log v2 → v2.1
+
+Revision v2.1 (twenty-second session, 2026-12-22, same file; v0 and v1 stay hash-frozen): the recommendations of
+`G6_RECOMMENDATIONS_2026-12-22.md` for every "answerable now" item of `G6_OPEN_DECISIONS.md` §1 are applied, under
+the standing approval P-214 (`FACT`, DECISION_LOG on `main`: a stated recommendation counts as approved unless the
+user objects; the coordinator records each row). Still DRAFT, NOT IN FORCE; G6 NOT STARTED; no PR3 result is used.
+The "waiting on PR3" items (register §2: U-5, G-9, G-33, the memory gate, the block cap, W-1..W-3, the S1 approval
+row) are unchanged. The effective values are listed in §9.3.
+
+| # | Change | Where | Item |
+|---|---|---|---|
+| V2.1-1 | Placeholders of the answered items relabelled ⟦G-n v2.1: …⟧ with the recommended option unchanged in substance; U-2 (hold c1) and U-4 (G6 claim form, still outside `REPORT_WORDING` until PR3 passes) marked recommended | all, §3.2, §3.5, §9 | G-1, G-4, G-6, G-8, G-14..G-19, G-22, G-23, G-25, G-27, U-2, U-4 |
+| V2.1-2 | **Quotation rule** for reliability figures: the exact one-sided 95 % bound first, then the Bayesian ranges under both priors; never a single c1 success figure | §6.4 | U-3 |
+| V2.1-3 | S1 pilot fixed: L_s = 10, N = 3, no extension; new "do not continue" line: observed per-op failure rate above 4.53 % (3 × 4/265), fixed whatever PR3 shows | §3.1 | S1-1, S1-2, S1-3 |
+| V2.1-4 | G6 item 4 ("nontrivial scramble") is claimed from stage R only; stage S stays a stepping stone | §1.2, §3.1 | G-2 |
+| V2.1-5 | Solution choice a for every run under this draft; b only through a later revision before the freeze | §3.3 | G-3 |
+| V2.1-6 | First G6-runner runs on 52000-52099 via `runner_seeds` after sign-off; S2 partial solve on the `seq_tour.py` command line with one spent dev seed from 28100-28150 (recorded re-use), before S1 Part 2 | §3.4, §4 | G-7, G-13 |
+| V2.1-7 | c = 1 for every run; no C13 probe (scored mode already requires one worker); per-solve wall cap flag-only for S2, S3 and block P; S1 / S2-S3 caps and runner self-stop | §6.3 | G-10, G-11, G-32 |
+| V2.1-8 | R10: fixed rule and k = 1 per stage; no-record case (iv) b, the next trial in the stage's ranking (code pending, reviewed before the freeze; until then RERUN_REQUIRED) | §5.4, §7.6 | G-24 (i), (ii), (iv) |
+| V2.1-9 | Arrays: every array kept; off-machine copy before any verdict is reported; locations named by the user in the first block's run-approval row | §7.8 | G-18 |
+| V2.1-10 | Confirmations without a text change: G-5 a (N still from the cap), G-12 a, G-20 a, G-21 (not in G6 v1), PF-1 / PF-2 (G-29 kept) | §9.3 | G-5, G-12, G-20, G-21, PF-1, PF-2 |
 
 ## Change log v1 → v2
 
@@ -115,7 +142,7 @@ finding in its §5).** Still DRAFT v1, not in force.
    data bound the rate only at ≤ 2.10 % (one-sided 95 %), 4.8× (L_s = 10) to 9.4× (random states) above the rate
    80 % solve success needs (§6.4).
    **Reliability, not tooling, is the binding constraint.**
-4. **The scramble is realised by recolouring** (⟦G-1: a⟧): the cube starts physically home; X is applied logically.
+4. **The scramble is realised by recolouring** (⟦G-1 v2.1: a⟧): the cube starts physically home; X is applied logically.
    A G6 solve is physically a long G4-style tour of X's solution from home. The wording of §3.5 is mandatory.
 5. **Plans are long** (`DEV`): stage R 88-108 ops incl. t0, mean 100.2 (README:229, draws 880020-880024); stage S
    (L_s = 10) 46-55, mean 49.0 (README:454, draws 938000-938009).
@@ -143,12 +170,12 @@ scramble X, take the cube from a recoloured start to an independently verified c
 contacts only, without any hidden reset — once (G6 item 4), then on a pre-registered distribution with a declared
 denominator (G6 item 5)? Gate text: `docs/VALIDATION_PLAN.md:94-102`; pass line `:102`.
 
-### 1.1 Hypotheses (⟦G-5: a⟧)
+### 1.1 Hypotheses (⟦G-5 v2.1: a⟧)
 
 | ID | Hypothesis | Measurement | Pass line |
 |---|---|---|---|
 | H1 first verified solve | ≥ 1 uninterrupted solve passes every per-solve criterion (§5.1) | per-solve verdict | ≥ 1 PASS per stage named in the claim |
-| H2 solve-level success | reported, not assumed | k/N, two-sided exact 95 % interval (`stats.py:21`), one-sided lower bound (`stats.py:30`) | ⟦G-5: none in v1⟧ |
+| H2 solve-level success | reported, not assumed | k/N, two-sided exact 95 % interval (`stats.py:21`), one-sided lower bound (`stats.py:30`) | ⟦G-5 v2.1: none in v1⟧ |
 | H3 integrity | no hidden reset, state edit or unreported restart | §5.4, §7.7 | 0 violations found by positive audit evidence (hidden reset, edit audit, model audit): such a finding makes the run INVALID. A cube-state discontinuity is not one: solve FAIL + review flag, ⟦G-28 DECIDED (P-202): c⟧. `INFERENCE` (review D2): a hidden state edit that the edit audit does not catch leaves exactly the trace of an unobserved slip, a discontinuity, so under P-202 it fails that solve and flags the run but no longer voids it |
 | H4 verification | colour-solved by three code paths over one oracle reading (not an observer independent of the simulator, ⟦G-31⟧); scramble ∘ solution = identity in both models; primary and the code-independent re-scorer agree | §3.5, §7.5 | 0 disagreements |
 | H5 transparent denominator | every registered trial accounted for exactly once; every failure labelled | §5.3, §5.4 | 0 unlabelled failures, 0 dropped trials |
@@ -161,15 +188,15 @@ denominator (G6 item 5)? Gate text: `docs/VALIDATION_PLAN.md:94-102`; pass line 
 | G6 item | Criterion (`PROPOSAL`) | Evidence today |
 |---|---|---|
 | 1 legal scrambles from an independent oracle | X from a registered draw rule (§3.4), recorded in both cube models | `g6_pipeline.make_scramble`; `test_d49_pipeline.py`, `test_d49_cube.py`; re-derived by the re-scorer's own model (`test_d49_rescore.py`) |
-| 2 robot contacts only ("system **observes**, plans and executes") | planner → `g6_compile.py` → executor; simulator-truth t0 until G5 (⟦G-14: preparation runs yes⟧) | none (no G6 run); **"observes" is not met by this design** (nothing observes a scrambled cube; ⟦G-31 DECIDED (P-202): b⟧) |
+| 2 robot contacts only ("system **observes**, plans and executes") | planner → `g6_compile.py` → executor; simulator-truth t0 until G5 (⟦G-14 v2.1: preparation runs yes⟧) | none (no G6 run); **"observes" is not met by this design** (nothing observes a scrambled cube; ⟦G-31 DECIDED (P-202): b⟧) |
 | 3 everything traced | one record per solve, every op, per-turn oracle chain; record bound to its trial (§7.1) | fake-executor replays of D10 only |
-| 4 ≥ 1 verified full solve, nontrivial scramble | H1 per stage; "nontrivial" for L_s = 10 ⟦G-2: c, the user's call⟧ | none |
+| 4 ≥ 1 verified full solve, nontrivial scramble | H1 per stage; ⟦G-2 v2.1: c; item 4 is claimed from stage R (uniform random states) only, a stage-S PASS (L_s = 10) is a stepping stone and never claimed as "nontrivial"⟧ | none |
 | 5 pre-registered distribution (target 100) | stage-R block, N ⟦G-5 / G-11⟧ from the cap | none; 100 stage-R solves ≈ 26.7 / 39 machine-days at c = 1 (D48:36) |
 | pass: verified, transparent, no hidden reset | H3, H4, H5, H8 | **plumbing only** (`FACT`, README:804-814; `results/d10_dry_verdict_2026-12-19.json`, regenerated in the thirteenth session, `"fields_compared": 40`): a SYNTHETIC folder of six replayed D10 tours gives 2/6, both scorers agree on 40 fields, combined REPORTED; not a G6 result |
 | pass-line interpretation | "solved states" = "colour-solved (recoloured start)": the physical cube ends at X⁻¹; verified by the simulator's oracle | **does NOT meet the gate as written** (⟦G-31 DECIDED (P-202): b⟧): v1 does not meet item 2 and the Pass line as written and cannot sign G6 off alone; VALIDATION_PLAN is amended (option a, brief §7.5) only if the user later asks |
 
-Out of scope (v0:89-91): sim-to-real; optimal solutions; RL (⟦G-21⟧); replanning (⟦G-17: a⟧); in-tour checkpoints
-(⟦G-16: a⟧).
+Out of scope (v0:89-91): sim-to-real; optimal solutions; RL (⟦G-21 v2.1: not in G6 v1⟧); replanning (⟦G-17 v2.1: a⟧); in-tour checkpoints
+(⟦G-16 v2.1: a⟧).
 
 ## 2. System under test (to be frozen; `PROPOSAL`)
 
@@ -178,13 +205,13 @@ Out of scope (v0:89-91): sim-to-real; optimal solutions; RL (⟦G-21⟧); replan
   off for c1 receives only (P-211). ⟦FREEZE: G4 sign-off commit⟧. If PR3 fails there is no executor of record for
   G6 and this draft cannot run (P-210 (2)).
 - **Planner / compiler:** D28 planner, round-2 set (ranks 5, 6, 8 excluded; tag `k8-x568-sg10`, `g6_compile.py:82`),
-  ⟦G-19: a, unchanged⟧; `compile.py` through `compile_batch.py`, driven by `g6_compile.py`; carry gate 10 mm and P1
+  ⟦G-19 v2.1: a, unchanged⟧; `compile.py` through `compile_batch.py`, driven by `g6_compile.py`; carry gate 10 mm and P1
   continuity 0.2 rad (`g6_compile.py:82`), `MAX_EXPANSIONS = 400` (v0:102, `compile.py:650`). No frozen compile file
   is edited. c1-only receives change no plan (`DEV`, `C1_ONLY_PLANNING_STUDY.md`: the planner has no hold
   dimension, the c1-only allowed set removes 0 of 17 edges, 110/110 development solutions plan identically; the
   hold is B's insertion depth, a run parameter).
 - **Solver:** in-house two-phase `cube_solve/solver.py`, policy `rubiknetic.g6.stage_solve.policy_for_stage`
-  (`stage_solve.py:79-107`), every solution verified in both cube models (⟦G-3: in-house, option a⟧, ⟦G-4⟧).
+  (`stage_solve.py:79-107`), every solution verified in both cube models (⟦G-3 v2.1: in-house, option a⟧, ⟦G-4 v2.1⟧).
 - **G6 runner:** `g6_exec.py`; refuses real starts (`g6_exec.py:92` `REAL_EXECUTION_ENABLED = False`) and scored
   starts (`g6_exec.py:91` `G6_FROZEN = False`); both flipped only in the freeze commit.
 - **Verdict:** primary = `g6_integrity.py` + `g6_verdict.py` (G4 `criteria.py` read-only) + `g6_reasons.py`;
@@ -213,22 +240,28 @@ yet** (to add at the freeze, `PROPOSAL`): `g6_compile.py`, `s1_compile.sh`, `run
 
 ## 3. Task distribution
 
-### 3.1 Stages (⟦G-2: c⟧)
+### 3.1 Stages (⟦G-2 v2.1: c⟧)
 
 | Stage | X | Policy | Ops (`DEV`) | Wall per solve, one process (`INFERENCE`) |
 |---|---|---|---|---|
-| S — short (stepping stone, never a "random cube") | `random_scramble(L_s, draw)`, L_s ⟦G-2: 10⟧ | target = L_s, max 30 (`stage_solve.py:79-107`) | 46-55, mean 49.0 (README:454) | 2.97-3.46 h quiet / 4.36-5.08 h busy (README:457) |
-| R — random state (G6 items 4-5) | `uniform_random_state(draw)` | target 20, max 30, ladder 30 / 60 / 120 s (`stage_solve.py:79-107`); accept a verified 21 ⟦G-4⟧ | 88-108, mean 100.2 (README:229) | 6.4 h quiet / 9.4 h busy at ≈ 98 ops (D48:78) |
+| S — short (stepping stone, never a "random cube") | `random_scramble(L_s, draw)`, L_s ⟦G-2 v2.1: 10⟧ | target = L_s, max 30 (`stage_solve.py:79-107`) | 46-55, mean 49.0 (README:454) | 2.97-3.46 h quiet / 4.36-5.08 h busy (README:457) |
+| R — random state (G6 items 4-5) | `uniform_random_state(draw)` | target 20, max 30, ladder 30 / 60 / 120 s (`stage_solve.py:79-107`); accept a verified 21 ⟦G-4 v2.1⟧ | 88-108, mean 100.2 (README:229) | 6.4 h quiet / 9.4 h busy at ≈ 98 ops (D48:78) |
 
-**Scramble-length plan under c1 (V2-5; `PROPOSAL`, the user decides G-2, S1-1, S1-2):**
+**Scramble-length plan under c1 (V2-5; v2.1: G-2, S1-1, S1-2 and S1-3 as recommended, P-214; V2.1-3, V2.1-4):**
 1. S1 Part 1 (compile only) at L_s = 10, the 10 S0 specs, unchanged.
-2. S1 Part 2 pilot (preparation, smoke): 3 solves at L_s = 10, as `S1_PILOT_PLAN.md` §7.2-§7.3 recommends; the c1
-   ranges of §6.4 do not separate 8 from 10 any better than the PR2 ranges did, and 10 keeps Part 1 and Part 2 on the
-   stage-S length. L_s = 8 stays the user's alternative for the pilot only.
-3. Registered stage S at L_s = 10 (⟦G-2: c⟧), N_S from the cap (§6.2); stage R only after ≥ 1 stage-S PASS
-   (⟦G-29 DECIDED (P-202): b, m = 1⟧).
+2. S1 Part 2 pilot (preparation, smoke): **N = 3 solves at L_s = 10** (v2.1, S1-1 / S1-2), fixed before the start,
+   with no extension and no outcome-dependent stop (`S1_PILOT_PLAN.md` S-7); the c1 ranges of §6.4 do not separate 8
+   from 10, and 10 keeps Part 1 and Part 2 on the stage-S length. L_s = 8 is not used.
+3. Registered stage S at L_s = 10 (⟦G-2 v2.1: c⟧), N_S from the cap (§6.2); stage R only after ≥ 1 stage-S PASS
+   (⟦G-29 DECIDED (P-202): b, m = 1⟧). G6 item 4 ("nontrivial scramble") is claimed from stage R only (v2.1, G-2).
 4. No length is chosen to make a rate claim, and no rate claim is planned at any length (§6.4: the chance of 14/14
    clean solves is 9-41 % now and 17-53 % after a PR3 pass, by stage and prior).
+5. **"Do not continue" line of the S1 pilot** (v2.1, S1-3; replaces the 3 × D10 reference of `S1_PILOT_PLAN.md` §6):
+   no larger stage follows if the pilot's observed per-op failure rate (all operation failures over all exposed
+   operations of the Part-2 solves) is above **4.53 %** = 3 × the PR2 all-hold rate 4/265, a reference fixed now and
+   not changed by any PR3 result. `INFERENCE` (exact Clopper-Pearson, `rubiknetic.g6.stats`): at pilot exposures
+   (60-165 operations) it triggers at the same or a smaller failure count than a c1-incompatibility test (exact
+   one-sided 95 % lower bound above 2.10 %), e.g. 7 failures at 147-150 operations under both.
 
 ### 3.2 Start state and holds
 
@@ -239,40 +272,46 @@ scored-mode integrity cause and a smoke-mode warning (review R7). The v1 rule (s
 G4 P-187 #12 a, `v1:188-189`) is withdrawn with it. Planning is unchanged (§2). Roles as G4 (v0:168-169).
 `FACT` (code at the commit that adds this file): option-B patches 0001-0003 and 0005 applied (`OPTION_B_PATCHES/README.md`).
 Whether G6 keeps c1 if a later G4 extension covers straddle (P-208 (3)) is a new decision then (register U-2).
+**v2.1 (U-2):** the c1 rule is the recommended G6 hold rule (standing approval P-214); no code change.
 
 ### 3.3 Solving, planning, compiling
 
-1. Trial i with seed s_i takes draw d_i = s_i + ⟦G-7: 700000⟧ + 1000·r, r = 0 first; X recorded in both models.
+1. Trial i with seed s_i takes draw d_i = s_i + ⟦G-7 v2.1: 700000⟧ + 1000·r, r = 0 first; X recorded in both models.
 2. The stage policy solves X; the solution is verified in both models and recorded with every attempt and its
-   time-out flag; **the recorded solution is authoritative** (⟦G-4⟧). Solution choice ⟦G-3: a, first solution meeting
-   the target⟧.
+   time-out flag; **the recorded solution is authoritative** (⟦G-4 v2.1⟧). Solution choice ⟦G-3 v2.1: a, first solution meeting
+   the target⟧, for every run under this draft; the cost-aware choice (P-205 (3), option b) may enter only through a
+   later revision reviewed and tested before the freeze, never after any G6 record exists (V2.1-5).
 3. Unplannable solution, compile failure or post-compile gate failure → the draw is listed in `skipped_draws`
-   (outside N) and the trial takes r + 1 (⟦G-8: r + 1⟧). Permitted reasons `g6_draws.py:44`; each listed draw carries
+   (outside N) and the trial takes r + 1 (⟦G-8 v2.1: r + 1⟧). Permitted reasons `g6_draws.py:44`; each listed draw carries
    hashed evidence (plan-spec status, or a registered compile summary's record / gate result); a harness compile
    exception is **not** a permitted skip (strict default, brief G-8). The runner refuses and the verdict invalidates a
    list that breaks the rule (`FACT`, `g6_draws.py:149`, 12 unit tests, README:669).
 4. All registered plans compiled before the freeze with `g6_compile.py --confirm-compile`; gates as v0:183-184.
-   S1 reading ⟦G-25: a, all 10 stage-S specs⟧ = code default `S1_PASS_RULE = "all"` (`g6_compile.py:94`).
-5. **Stop rule:** more than ⟦G-8: 5 %⟧ skipped (`g6_draws.py:48`) or any trial needing r > ⟦G-8: 5⟧ (`g6_draws.py:47`)
+   S1 reading ⟦G-25 v2.1: a, all 10 stage-S specs⟧ = code default `S1_PASS_RULE = "all"` (`g6_compile.py:94`).
+5. **Stop rule:** more than ⟦G-8 v2.1: 5 %⟧ skipped (`g6_draws.py:48`) or any trial needing r > ⟦G-8 v2.1: 5⟧ (`g6_draws.py:47`)
    → the pre-registration does not freeze; reported.
 6. No registered plan is simulated before the registered run.
 
-### 3.4 Seeds and draws (⟦G-7⟧)
+### 3.4 Seeds and draws (⟦G-7 v2.1⟧)
 
 - **Registry:** `seed_audit.REGISTRY` is the source of truth; seeds and draws share one integer namespace (v0:197-199).
-- **Block:** trial seeds ⟦G-7: 52000-52999⟧, draws 752000-757999 (r ≤ 5). Sub-blocks ⟦G-7: 52000-52099 development,
-  52100-52199 multi-solve pilot (⟦G-15: a⟧), 52200-52999 registered (stages S and R disjoint, contiguous)⟧. `FACT`
+- **Block:** trial seeds ⟦G-7 v2.1: 52000-52999⟧, draws 752000-757999 (r ≤ 5). Sub-blocks ⟦G-7 v2.1: 52000-52099 development,
+  52100-52199 multi-solve pilot (⟦G-15 v2.1: a⟧), 52200-52999 registered (stages S and R disjoint, contiguous)⟧. `FACT`
   (`results/seed_audit_checks_2026-12-19_seed1.json`, README §19.6 line 689): no use found in the worktree, every
   local branch and remote-tracking ref, or the registry; not a completeness guarantee.
 - **Withdrawn / never used by G6:** 34000-34999 (contains G5 development 34700-34739, SEED-1); 28151-28199 (G4: PR2 28151-28160 and its spares, development data since P-212 (1); PR3 28163-28172 with draws 528163-528172; 28173-28199 an unassigned G4 reserve; P-212 (1): "G6 uses none of 28151-28199"; refused under every guard mode by `g6_exec.G4_RESERVED_SEEDS`);
   33000-33999 and 533000-538999 (G4 scored); S0 draws 938000-938009 and seeds 38000-38009 (v0:205-207) as G6
   trials: S1 compiles the S0 specs for feasibility only (`s1_compile.sh`), and those plans are never simulated for G6
   nor registered (review IR-9).
-- **First preparation runs** ⟦G-7 §3.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev
-  seeds 28100-28150 with new plans⟧.
+- **First preparation runs** ⟦G-7 v2.1: (iii) every G6-runner run waits for sign-off and uses 52000-52099 via
+  `runner_seeds`⟧. **S2 exception** (⟦G-13 v2.1⟧, V2.1-6): the S2 partial solve runs before S1 Part 2 on the
+  `seq_tour.py` command line with `--stop-after`, unscored, with one spent G4 development seed from 28100-28150 (a
+  recorded re-use, G-7 option (ii) for S2 only, named in the S2 run-approval row) and one Part-2 development plan,
+  because the command line admits only `SEEDS_OK` seeds (`seq_tour.py:90`) and 28151-28199 are G4's; no frozen-file
+  edit. D53 patch 0004 (registry rows) is applied citing the G-7 row once it is logged.
 - `seed_audit.py check` re-run at the freeze; output committed; registry exemption for the block (review R14, open).
 
-### 3.5 Scramble realisation and mandatory wording (⟦G-1: a⟧)
+### 3.5 Scramble realisation and mandatory wording (⟦G-1 v2.1: a⟧)
 
 **Method (`FACT`, `recolour.py:122`):** physically home at t0; X applied logically; `recolour_record` returns
 `COLOUR_SOLVED`, `NOT_COLOUR_SOLVED`, `START_NOT_HOME`, `NOT_CHECKABLE`, `STATE_DISCONTINUITY` or `PATHS_DISAGREE`
@@ -317,16 +356,17 @@ observed moves also sees it; otherwise the geometric path disagrees with the rep
   registered solves were colour-solved (recoloured start), executed by the G4 controller signed off for one-layer
   receives (c1 one-layer receives only, narrowed after PR2); two-layer (straddle) receives were not used." Not yet
   in `REPORT_WORDING` or the verdict code: added only after PR3 passes and the user approves the G6 form, because the
-  phrase is the G4 pass statement and exists only if G4 passes with it (§10 item 9).
+  phrase is the G4 pass statement and exists only if G4 passes with it (§10 item 9). **v2.1 (U-4):** this G6 form
+  is the recommended one (standing approval P-214); the code change still waits for a PR3 pass (register W-1).
 
 ## 4. Conditions and blocks
 
 | Block | Seeds | Content | Counts toward H1-H8 |
 |---|---|---|---|
-| D development | ⟦G-7: 52000-52099⟧ | S2 partial solve (⟦G-13: `seq_tour.py` command line⟧), S3a / S3b first solves | no |
-| P multi-solve pilot | ⟦G-7: 52100-52199⟧ | 3-5 solves through `g6_exec.py` (⟦G-15: a⟧) | no |
-| S registered, stage S | ⟦G-7⟧ inside 52200-52999 | N_S ⟦G-5 / G-11⟧ | yes |
-| R registered, stage R | ⟦G-7⟧ inside 52200-52999 | N_R ⟦G-5 / G-11⟧ | yes; G6 item 5 |
+| D development | ⟦G-7 v2.1: 52000-52099⟧ | S2 partial solve (⟦G-13 v2.1: `seq_tour.py` command line, one spent dev seed from 28100-28150, §3.4⟧), S3a / S3b first solves | no |
+| P multi-solve pilot | ⟦G-7 v2.1: 52100-52199⟧ | 3-5 solves through `g6_exec.py` (⟦G-15 v2.1: a⟧) | no |
+| S registered, stage S | ⟦G-7 v2.1⟧ inside 52200-52999 | N_S ⟦G-5 / G-11⟧ | yes |
+| R registered, stage R | ⟦G-7 v2.1⟧ inside 52200-52999 | N_R ⟦G-5 / G-11⟧ | yes; G6 item 5 |
 
 No fault block in v1. S before R; R starts only if S gives ≥ 1 PASS (⟦G-29 DECIDED (P-202): b, m = 1⟧), not "once S
 is complete, whatever its k" (review R11, superseded); otherwise R is a stated abandonment whose registered trials
@@ -353,7 +393,7 @@ verdict time, so the verdict does not depend on the verdict host's load (review 
 Each executed op is exposed; the first failed op is attributed (`g6_verdict.py:75` `phase_ops`). Per op type:
 exposed, failed, one-sided 95 % upper bound. No claim rests on these numbers.
 
-### 5.3 Failure reasons (⟦G-6: primary = G6 rule table, G4 table secondary, `carry_drop` sub-label⟧)
+### 5.3 Failure reasons (⟦G-6 v2.1: primary = G6 rule table, G4 table secondary, `carry_drop` sub-label⟧)
 
 `FACT` (`g6_reasons.py:34-67`, first match): M0 begun / registered without a record → `OTHER` / `no_record` or
 `not_started`; M1 harness → `OTHER`; M2 fault in a G6 record → `OTHER`; M3 void → `OTHER`; M4 numerical →
@@ -363,7 +403,7 @@ M6a-f SAFE_STOP labelled by its rule (A7d → `HANDOFF_FAILURE` / `a7d_drop`; A2
 failed op; M8 tour level. Each rule cites its record field and source line (citation test, `test_d49_reasons.py`).
 On D10 replays: 2 × `HANDOFF_FAILURE`/`a7d_drop`, 1 × `HANDOFF_FAILURE`/`carry_drop`, 1 × `ROBOT_COLLISION`/`5.3
 contacts`, against 4 × `OTHER` under the G4 table (README:770-802). Labels only from the VALIDATION_PLAN taxonomy; a
-new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
+new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6 v2.1⟧).
 
 ### 5.4 Verdict
 
@@ -384,8 +424,10 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
   IR-4; probe IR-4 is now an ordinary passing test).
 - **RERUN_REQUIRED:** the integrity checks do not reproduce (`check_reproduced`, `g6_integrity.py:867`); the primary
   verdict and the independent re-scorer disagree on any compared field (§7.5); a selected R10 trial without a record
-  (never INVALID, stated; ⟦G-24 (iv)⟧ open, review IR-10).
-- **Denominator (C-1, ⟦G-27: a⟧):** N = every registered trial that began, plus — once the run has ended (last of
+  (never INVALID, stated; review IR-10). ⟦G-24 (iv) v2.1: b, the next trial in the same stage's SHA-256 ranking is
+  re-run instead, by a rule fixed before the run; the no-record trial stays a failure in k/N⟧ (V2.1-8): the
+  record-aware step is built, tested and reviewed before the freeze; until then the code keeps RERUN_REQUIRED.
+- **Denominator (C-1, ⟦G-27 v2.1: a⟧):** N = every registered trial that began, plus — once the run has ended (last of
   `MAX_STARTS` = 6 starts used, `g6_integrity.py:101`, or a stated compute-cap / abandonment stop,
   `g6_exec.py:105`) — every registered trial never begun (`g6_verdict.py:393-396`, reason `OTHER`). `aggregate`
   is INVALID unless results + no-record + never-started cover the registered list exactly once
@@ -405,7 +447,7 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
 Exact Clopper-Pearson two-sided 95 % (`stats.py:21`), one-sided bounds (`stats.py:30`, `:36`), checked against
 bisection and G4 `criteria.cp_upper` (`test_d49_stats.py`); the re-scorer recomputes them independently by bisection
 (agreement to 1e-10, `test_d49_rescore.py`). All-clean one-sided lower bounds (`G6_PREREG_OUTLINE_DRAFT.md:143-145`):
-5/5 → 54.9 %, 14/14 → 80.7 %, 59/59 → 95.0 %. No success threshold (⟦G-5: none⟧); stages never pooled.
+5/5 → 54.9 %, 14/14 → 80.7 %, 59/59 → 95.0 %. No success threshold (⟦G-5 v2.1: none⟧); stages never pooled.
 
 ### 6.2 Sample size (⟦G-5⟧, ⟦G-11⟧)
 
@@ -419,11 +461,11 @@ target (`docs/VALIDATION_PLAN.md:100`)⟧.
 |---|---|---|
 | Compile per plan, one core | stage S 18.1-29.0 CPU-min (README:455); stage R 40-53 CPU-min (D48:81) | `INFERENCE` |
 | S1 compile (10 stage-S specs) | 3.23-4.29 CPU-h, 1.26-1.68 h wall on 3 workers (README:455) | `INFERENCE` |
-| S1 cap / S3 cap | ⟦G-11: ≤ 9 CPU-h⟧ / ⟦G-11: ≤ 60 machine-h⟧ | brief G-11 |
+| S1 cap / S3 cap | ⟦G-11 v2.1: ≤ 9 CPU-h⟧ / ⟦G-11 v2.1: ≤ 60 machine-h⟧ | brief G-11 |
 | Block cap `compute_cap_h` | ⟦G-11: from N and c after S3⟧ | — |
 | Cap semantics | the runner stops before a trial whose busy-host estimate would cross the cap (STOP-AND-REPORT, exit 4) | `FACT`, `g6_exec.py:25-27` |
-| Per-solve wall cap | ⟦G-11: flag-only for S2-S3; watchdog decided before the block⟧ | — |
-| Parallelism c | ⟦G-10: c = 1 until the C13 probe reports⟧ | — |
+| Per-solve wall cap | ⟦G-11 v2.1 (G-32 a): flag-only for S2, S3 and block P; an over-cap solve finishes, then the run stops and re-budgets⟧; watchdog or time limit ⟦G-32: decided before the freeze from S3 wall times⟧ | — |
+| Parallelism c | ⟦G-10 v2.1: c = 1 for every run under this draft; no C13 probe (scored mode already requires one worker, `g6_integrity.py:102`); reconsidered only if c > 1 is later wanted for preparation runs⟧ | — |
 | Memory gate | ⟦G-11: `min_free_mem_gb` after block P⟧; per-trial threshold = max(config, peak-RSS estimate + in-flight growth + 2.0 GB floor) | `FACT`, `g6_exec.py:245-251`, `g6_runner.py:63` |
 | Peak RSS per tour | stage S 754-1,034 MiB (README:458); stage R ≈ 1.0-1.5 GB, planning value 1.3 GB (D48:79) | `INFERENCE` |
 | Disk per solve | stage S 42-49 MB (README:459); stage R ≈ 90 MB (D48:80) | `INFERENCE` |
@@ -463,7 +505,14 @@ Beta(0.5, 0.5) prior on the rate):
 Reading (`INFERENCE`):
 - **The prior decides the middle.** With no failures the data fix only the pessimistic end; the two reference priors
   differ by 12-18 points in the predictive mean now. The interval ends, not the means, are what the data support;
-  documents quote the range, never a single c1 success figure (proposal for U-3).
+  documents quote the range, never a single c1 success figure (U-3).
+- **Quotation rule (v2.1, U-3, V2.1-2).** Any G6 document that states a reliability figure for the c1 controller
+  gives, in this order: (1) the exact one-sided 95 % upper bound of the per-op rate (now 2.10 % at 0/141) and the
+  per-solve success at that bound (now 34.4 % at L_s = 10, 12.2 % for uniform states); (2) the Bayesian 90 % ranges
+  under both the uniform and the Jeffreys prior; never a posterior mean or any other single c1 success figure on its
+  own; the all-hold PR2 rate 4/265 only as a labelled cross-check; every figure labelled projection (`INFERENCE`,
+  independence `ASSUMPTION`). After a PR3 pass the same rule applies to the "PR3 alone" row, with PR3's own exposure
+  (register W-3).
 - **The pessimistic end is far from 80 %.** The one-sided bound 2.10 % is 4.8× (L_s = 10) to 9.4× (uniform) the rate
   80 % success needs (0.442 % / 0.224 %). A zero-failure exposure of 677 / 1,334 operations would bound the rate at
   that level: 536 / 1,193 more than now, 395 / 1,052 more than PR3 alone would give.
@@ -506,9 +555,9 @@ must equal the manifest trial; otherwise INVALID.
 
 ### 7.3 Interruptions and resume
 
-Trial granularity, no in-tour checkpoint (⟦G-16: a⟧); at most `MAX_STARTS` = 6 starts (`g6_integrity.py:101`,
-⟦G-23: 6 as G4⟧); a begun trial without a record is a failed solve (§5.4). Interruptions per 10 solves reported; ≥ 1
-per 10 reopens C9 (⟦G-16⟧). `FACT` (`test_d49_exec.py`): kill-after-link, MemoryError and load-error resumes behave
+Trial granularity, no in-tour checkpoint (⟦G-16 v2.1: a⟧); at most `MAX_STARTS` = 6 starts (`g6_integrity.py:101`,
+⟦G-23 v2.1: 6 as G4⟧); a begun trial without a record is a failed solve (§5.4). Interruptions per 10 solves reported; ≥ 1
+per 10 reopens C9 (⟦G-16 v2.1⟧). `FACT` (`test_d49_exec.py`): kill-after-link, MemoryError and load-error resumes behave
 as the G4 runner on the fake executor.
 
 ### 7.4 Integrity checks in the verdict
@@ -516,7 +565,7 @@ as the G4 runner on the fake executor.
 Read-only, deterministic, run twice (`check_reproduced`); every verdict run kept in exclusive-create mode
 (`g6_exec.py verdict --keep`, review R9).
 
-### 7.5 Independent re-scorer (⟦G-22: b, registered as the combined verdict⟧)
+### 7.5 Independent re-scorer (⟦G-22 v2.1: b, registered as the combined verdict⟧)
 
 `FACT` (`g6_rescore.py`, README:729-768): a code-independent second implementation written by the same author team
 from the same draft, **not author-independent** (review IR-7; stated in every combined verdict with the uncovered
@@ -534,8 +583,8 @@ hashes (README §20.1).
 
 `FACT` (code `g6_rerun.py`; fake executor only; README §21.1, line 826):
 - **Subset, fixed before the run and outcome-blind:** per stage (draw-rule kind, `g6_rerun.py:92`), the
-  ⟦G-24 (ii): k = 1⟧ (`RERUN_K_PER_STAGE`, `:91`) trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid), key
-  ⟦G-24 (i): `"g6-r10-subset-v1"` (`:90`), rule `sha256_rank_per_stage` (`:89`), instead of v0's hand-listed
+  ⟦G-24 (ii) v2.1: k = 1⟧ (`RERUN_K_PER_STAGE`, `:91`) trial(s) with the smallest SHA-256(`RERUN_SEED`|exp|tid), key
+  ⟦G-24 (i) v2.1: `"g6-r10-subset-v1"` (`:90`), rule `sha256_rank_per_stage` (`:89`), instead of v0's hand-listed
   trials⟧. A pure function of the registered list; no record is read (test). Pinned by the manifest's code hash.
 - **Re-run:** the subset through the same runner into a separate folder at the original manifest commit.
 - **Comparison, no tolerance** (`TOLERANCES = {}`, `:92`): re-run folder integrity; manifests (commit, environment,
@@ -544,8 +593,8 @@ hashes (README §20.1).
   decoded content; a key-order difference is a difference (review IR-11; `KEY_ORDER_COMPARED`, strict); a record
   without a usable `g6.execution_order` (old format) is a mismatch with the format reason. A selected trial without an original record
   (`MISSING_ORIGINAL_RULE`, `:93`), or without a re-run record once the re-run has ended, is a no-record case: combined
-  verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv): b, the next trial in the
-  stage's ranking, recommended⟧, review IR-10). A harness-exception traceback is compared on its last line.
+  verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv) v2.1: b, the next trial in the
+  stage's ranking; code pending, reviewed before the freeze; until then RERUN_REQUIRED as stated⟧, review IR-10). A harness-exception traceback is compared on its last line.
 - **Severity** (⟦G-24 (iii) DECIDED (P-202): INVALID⟧): `RERUN_MISMATCH_RULE` (`:91`) = `"invalid_run"`: a genuine
   mismatch makes the combined verdict INVALID and says so (`rerun_statement`), as the G4 precedent (P-188 X-2 b,
   `docs/DECISION_LOG.md:267`: "a non-identical result is INVALID"). `INFERENCE`: a re-run folder that fails its own
@@ -591,11 +640,12 @@ Edit / model audits, magnet step counting, `hidden_reset` (`g6_verdict.py:184`),
 rewinds and replays bit-identically (`FACT`, README:94); §7.6 and the G4 controller-blindness evidence cover that gap
 only partially (limitation).
 
-### 7.8 Storage (⟦G-18: a⟧)
+### 7.8 Storage (⟦G-18 v2.1: a⟧)
 
 Records, MANIFEST / STARTS / LEDGER / BEGUN and an `ARRAY_LEDGER.json` per run in git; `*.npz` outside git in a
-write-once archive with SHA-256 (`python -m rubiknetic.g6.ledger`), for blocks above ⟦G-18: 10⟧ solves; ≈ 90 MB per
-stage-R record (D48:80). Archive location, off-machine copy, retention ⟦G-18⟧.
+write-once archive with SHA-256 (`python -m rubiknetic.g6.ledger`), for blocks above ⟦G-18 v2.1: 10⟧ solves; ≈ 90 MB per
+stage-R record (D48:80). ⟦G-18 v2.1: every array kept (no deletion); an off-machine copy made before any verdict
+is reported; archive and copy locations named by the user in the first block's run-approval row⟧ (V2.1-9).
 
 ### 7.9 Deviations — as v0:404-413.
 
@@ -606,47 +656,96 @@ The G4 values in force at sign-off, unchanged, except the retry budget (§2.2 C7
 
 ## 9. Decisions
 
-### 9.1 Decided — G6 design rules G-24 (iii), G-26 (c), G-28 (c), G-29 (b, m = 1), G-30 (a), G-31 (b) by P-202 (`main` commit 085334c, 2026-12-19; for this draft, not in force until the freeze); their clarifications by P-204 (4) (`main` commit 3b9dfaf, 2026-12-19): G-29 scored lists only, one declared R10 re-attempt for pre-listed procedural causes (G-24 with G-30), G-26 path disagreement stays INVALID (D-6..D-8). The G6 gate stays NOT STARTED (`docs/DECISION_LOG.md:292` on this branch, `main` line 293). G4 decisions P-183..P-200 apply to the executor, as amended by P-209..P-212 (round 3, c1 receives only; v2). Not brief G-ids, kept in `G6_OPEN_DECISIONS.md`: U-2 (G6 hold rule; code now follows P-211, the user may still choose otherwise) and U-3 (which rate G6 documents quote; proposed: the c1 ranges of §6.4).
+### 9.1 Decided — G6 design rules G-24 (iii), G-26 (c), G-28 (c), G-29 (b, m = 1), G-30 (a), G-31 (b) by P-202 (`main` commit 085334c, 2026-12-19; for this draft, not in force until the freeze); their clarifications by P-204 (4) (`main` commit 3b9dfaf, 2026-12-19): G-29 scored lists only, one declared R10 re-attempt for pre-listed procedural causes (G-24 with G-30), G-26 path disagreement stays INVALID (D-6..D-8). The G6 gate stays NOT STARTED (`docs/DECISION_LOG.md:292` on this branch, `main` line 293). G4 decisions P-183..P-200 apply to the executor, as amended by P-209..P-212 (round 3, c1 receives only; v2). Not brief G-ids, kept in `G6_OPEN_DECISIONS.md`: U-2 (G6 hold rule; code now follows P-211) and U-3 (which rate G6 documents quote); both recommended in v2.1 (§9.3: c1; the quotation rule of §6.4).
 
 ### 9.2 Open decisions, and those decided by P-202 (brief ids; v0 PH map; code behaviour today)
 
-| G | Decision | v0 PH | Recommendation (`PROPOSAL`) | Code today (strict default) |
+"**v2.1**" in the recommendation column = recommended on 2026-12-22 and approved under P-214 unless the user objects
+(§9.3); "waits" = still open, with what it waits for.
+
+| G | Decision | v0 PH | Recommendation (`PROPOSAL`; v2.1 / waits) | Code today (strict default) |
 |---|---|---|---|---|
-| G-1 | recolouring, wording | PH-19 | a, `REPORT_WORDING` verbatim | implemented (`recolour.py:41`) |
-| G-2 | stages, L_s, "nontrivial" | PH-1 | c: S (L_s = 10) then R | — |
-| G-3 | solver, solution choice | PH-2 | in-house; a | — |
-| G-4 | solver settings; accept 21 | PH-3 | as `policy_for_stage`; accept 21 | `stage_solve.py:79` |
-| G-5 | result shape, N, threshold | PH-14, PH-6 | a; none; N from the cap | — |
-| G-6 | failure-reason rule | PH-12 | G6 table primary, `carry_drop` | `g6_reasons.py:34` |
-| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | 52000-52999, +700000 + 1000 r; (iii) | — |
-| G-8 | compile fallback, stop rule | PH-13, PH-24 | r + 1; 5 %; r ≤ 5 | `g6_draws.py:44-48` |
-| G-9 | C6 / C7 routes | PH-10, PH-11 | C6 `runner_seeds`; C7 by user | `g6_exec.py:97` (3 enforced) |
-| G-10 | parallelism, C13 probe | PH-8 | c = 1 until probe | — |
-| G-11 | caps, wall cap, memory gate | PH-6, PH-7, PH-9, PH-16 | 9 CPU-h; 60 machine-h; flag-only | `g6_exec.py:25-27` |
-| G-12 | S1 compile timing | — | a, after P-201's queue (review IR-9), not merely after PR2 ends | launcher refuses before `PILOT_DONE` and while a G4 job runs (`s1_compile.sh`) |
-| G-13 | S2 partial-solve path | — | `seq_tour.py` command line | — |
-| G-14 | first solves before G5 | PH-17 | yes, labelled preparation | — |
-| G-15 | gate S5 on block P | PH-18 | a (when R starts after S: G-29) | — |
-| G-16 | C9 checkpoint | — | a, not now | — |
-| G-17 | replanning | — | a, none | — |
-| G-18 | storage | PH-15 | a, outside git + ledger | `rubiknetic.g6.ledger` |
-| G-19 | edge set | PH-20 | a, round-2 unchanged | `g6_compile.py:82` |
-| G-20 | build offline before sign-off | — | a (done) | — |
-| G-21 | RL placement | PH-23 | out of G6 v1 | — |
-| G-22 | second verdict | PH-22 | **b** (was "not required" in v0) | `g6_combined.py` |
-| G-23 | `MAX_STARTS` | PH-25 | 6 | `g6_integrity.py:101` |
-| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; one declared re-attempt for pre-listed procedural causes (**P-204 (4)(b)**, D-7); open: (i) fixed rule; (ii) 1 per stage; (iv) next trial in the stage's ranking | `g6_rerun.py:88-98` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED) |
-| G-25 | S1 pass line | — | a, all 10 | `g6_compile.py:94` |
+| G-1 | recolouring, wording | PH-19 | **v2.1:** a, `REPORT_WORDING` verbatim (+ the U-4 scope phrase after PR3) | implemented (`recolour.py:41`) |
+| G-2 | stages, L_s, "nontrivial" | PH-1 | **v2.1:** c: S (L_s = 10) then R; item 4 claimed from stage R only | — |
+| G-3 | solver, solution choice | PH-2 | **v2.1:** in-house; a for every run under this draft; b only via a revision before the freeze | — |
+| G-4 | solver settings; accept 21 | PH-3 | **v2.1:** as `policy_for_stage`; accept 21; one solver run per draw | `stage_solve.py:79` |
+| G-5 | result shape, N, threshold | PH-14, PH-6 | **v2.1:** a; no threshold; N waits for the block cap (after S3) | — |
+| G-6 | failure-reason rule | PH-12 | **v2.1:** G6 table primary, G4 secondary, `carry_drop` | `g6_reasons.py:34` |
+| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | **v2.1:** 52000-52999, +700000 + 1000 r; (iii); S2 exception under G-13 | — (D53 patch 0004 after the row) |
+| G-8 | compile fallback, stop rule | PH-13, PH-24 | **v2.1:** r + 1; 5 %; r ≤ 5 | `g6_draws.py:44-48` |
+| G-9 | C6 / C7 routes | PH-10, PH-11 | waits (G4 sign-off): C6 `runner_seeds`; C7 by user | `g6_exec.py:97` (3 enforced) |
+| G-10 | parallelism, C13 probe | PH-8 | **v2.1:** c = 1 for every run; no probe | scored mode: one worker |
+| G-11 | caps, wall cap, memory gate | PH-6, PH-7, PH-9, PH-16 | **v2.1:** 9 CPU-h; 60 machine-h; runner self-stop; flag-only. Waits: block cap (S3), memory gate (PR3 + block P) | `g6_exec.py:25-27` |
+| G-12 | S1 compile timing | — | **v2.1:** a, after the P-201 (3) queue with "PR2" read as "PR3" (P-212 (6)), with an approval row | launcher refuses before `PILOT_DONE` and while a G4 job runs (`s1_compile.sh`) |
+| G-13 | S2 partial-solve path | — | **v2.1:** `seq_tour.py` command line, before Part 2, one spent dev seed from 28100-28150 | — |
+| G-14 | first solves before G5 | PH-17 | **v2.1:** yes, labelled preparation | — |
+| G-15 | gate S5 on block P | PH-18 | **v2.1:** a (when R starts after S: G-29) | — |
+| G-16 | C9 checkpoint | — | **v2.1:** a, not now | — |
+| G-17 | replanning | — | **v2.1:** a, none | — |
+| G-18 | storage | PH-15 | **v2.1:** a, outside git + ledger; keep all; off-machine copy before any verdict | `rubiknetic.g6.ledger` |
+| G-19 | edge set | PH-20 | **v2.1:** a, round-2 unchanged | `g6_compile.py:82` |
+| G-20 | build offline before sign-off | — | **v2.1:** a (done), confirmed | — |
+| G-21 | RL placement | PH-23 | **v2.1:** out of G6 v1 | — |
+| G-22 | second verdict | PH-22 | **v2.1:** **b** (was "not required" in v0) | `g6_combined.py` |
+| G-23 | `MAX_STARTS` | PH-25 | **v2.1:** 6 | `g6_integrity.py:101` |
+| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; one declared re-attempt for pre-listed procedural causes (**P-204 (4)(b)**, D-7); **v2.1:** (i) fixed rule; (ii) 1 per stage; (iv) b, next trial in the stage's ranking (code pending) | `g6_rerun.py:88-98` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED) |
+| G-25 | S1 pass line | — | **v2.1:** a, all 10 | `g6_compile.py:94` |
 | G-26 | `PATHS_DISAGREE` severity | — | **DECIDED (P-202): c** (geometric case = `STATE_DISCONTINUITY`, follows G-28, but only where the cube_logic replay of the observed moves also sees a discontinuity; a geometric discontinuity the replay does not see is a code fault and makes the run INVALID: strict option, review F4); a cubie / facelet disagreement stays run INVALID (confirmed **P-204 (4)(c)**, D-8) | `g6_integrity.py:114`, `recolour.recolour_record` |
-| G-27 | no-record trials in N | — | a, count as failure | `g6_verdict.py:393-395` |
+| G-27 | no-record trials in N | — | **v2.1:** a, count as failure | `g6_verdict.py:393-395` |
 | G-28 | cube-state discontinuity severity | — | **DECIDED (P-202): c**, solve FAIL + run flagged for review | `g6_integrity.py:116` (`"fail_solve_and_flag"`) |
 | G-29 | stage-R futility rule | — | **DECIDED (P-202): b, m = 1**, R only if S gives ≥ 1 PASS; scored lists only (**P-204 (4)(a)**, D-6) | `g6_exec.futility_problems` (scored stage-R start refused otherwise) |
 | G-30 | repeat attempts, list pin, attempt registry | — | **DECIDED (P-202): a**, as G4 P-188 D-6 a; exception: the one declared R10 re-attempt (P-204 (4)(b), D-7) | `g6_integrity.py:137` `REPEAT_ATTEMPT_RULE` |
 | G-31 | G6 gate text vs recoloured design | — | **DECIDED (P-202): b**, state "not met as written"; amend only if the user later asks | `REPORT_WORDING["gate_status"]` in every verdict |
-| G-32 | per-solve wall cap inside a tour (`REAL_EXECUTOR_INTEGRATION.md` PFD-3) | — | a, flag only, for the first preparation runs; b / c decided before the freeze from S3 wall times | flag only: `over_per_solve_wall_cap` (`g6_exec.py:342`) |
-| G-33 | pin the G4 freeze for G6 runs (PFD-6; part of the freeze slot) | — | a, record the freeze commit and refuse a start unless the G4 FROZEN_PATHS equal it | dirty-tree check only (`g6_exec.py:17`) |
+| G-32 | per-solve wall cap inside a tour (`REAL_EXECUTOR_INTEGRATION.md` PFD-3) | — | **v2.1:** a, flag only, for S2, S3 and block P; waits (S3 wall times): b / c decided before the freeze | flag only: `over_per_solve_wall_cap` (`g6_exec.py:342`) |
+| G-33 | pin the G4 freeze for G6 runs (PFD-6; part of the freeze slot) | — | waits (the G4 freeze commit): a, record the freeze commit and refuse a start unless the G4 FROZEN_PATHS equal it | dirty-tree check only (`g6_exec.py:17`) |
 
 PH-21 was reserved for the freeze (hashes, commit): now ⟦FREEZE⟧.
+
+### 9.3 Revision v2.1: effective values of the "answerable now" decisions
+
+Recommended 2026-12-22 in `G6_RECOMMENDATIONS_2026-12-22.md` (options, rationale with evidence, and a ready-to-paste
+decision-log row for each); approved under the standing approval P-214 unless the user objects; the rows are
+recorded on `main` by the coordinator (numbers P-2xx there). Not in force until the freeze. Where §§0-8 show a
+⟦G-n v2.1: …⟧ placeholder, this table is its value.
+
+| Item | v2.1 value | Sections |
+|---|---|---|
+| **U-2** | one declared hold c1 for every solve; seed parity withdrawn; revisit only with a later G4 straddle extension | §3.2 |
+| **U-3** | c1 basis; quotation rule: the one-sided 95 % bound first, then both priors' ranges; never a single c1 success figure | §6.4 |
+| **U-4** | G6 claim form of §3.5, verbatim; enters `REPORT_WORDING` only after a PR3 pass (W-1) | §3.5 |
+| **S1-1** | S1 Part 2 at L_s = 10 | §3.1 |
+| **S1-2** | N = 3, fixed, no extension, no outcome-dependent stop | §3.1 |
+| **S1-3** | do not continue above an observed per-op failure rate of 4.53 % (3 × 4/265) | §3.1 |
+| **PF-1, PF-2** | G-29 kept unchanged (descriptive) | §6.4 |
+| **G-1** | a, `REPORT_WORDING` verbatim | §3.5 |
+| **G-2** | c, L_s = 10; G6 item 4 from stage R only | §1.2, §3.1 |
+| **G-3** | a for every run under this draft; b only via a revision before the freeze | §3.3 |
+| **G-4** | as `policy_for_stage`; accept a verified 21; one solver run per draw | §3.1, §3.3 |
+| **G-5** | a; no threshold, no planned rate claim; N_S / N_R wait for the block cap | §1.1, §5.4, §6 |
+| **G-6** | G6 rule table primary, G4 table secondary, `carry_drop`; no new label | §5.3 |
+| **G-7** | 52000-52999, draw = seed + 700000 + 1000 r; sub-blocks as §3.4; first runs (iii); S2 exception (G-13) | §3.3, §3.4, §4 |
+| **G-8** | r + 1; `MAX_R = 5`; stop above 5 %; harness exception not a skip | §3.3 |
+| **G-10** | c = 1 for every run; no C13 probe | §6.3 |
+| **G-11 (S1, S2-S3)** | 9 CPU-h; 60 machine-h; runner self-stop | §6.3 |
+| **G-12** | a, after the P-201 (3) / P-212 (6) queue, with an approval row | §10 |
+| **G-13** | `seq_tour.py` command line before Part 2; one spent dev seed from 28100-28150 | §3.4, §4 |
+| **G-14** | yes, labelled "G6 preparation" | §1.2 |
+| **G-15** | a, block P before the registered block | §3.4, §4 |
+| **G-16** | a, no in-tour checkpoint; reconsider at ≥ 1 interruption per 10 solves | §7.3 |
+| **G-17** | a, no replanning beyond the A2/I1 retry | §1.2 |
+| **G-18** | a; every array kept; off-machine copy before any verdict; locations in the first block's approval row | §7.8 |
+| **G-19** | a, round-2 edge set unchanged | §2 |
+| **G-20** | a, offline only, confirmed | — |
+| **G-21** | not in G6 v1 | §1.2 |
+| **G-22** | b, the combined verdict | §7.5 |
+| **G-23** | 6 | §7.3 |
+| **G-24 (i), (ii), (iv)** | fixed rule; k = 1 per stage; (iv) b, next-ranked trial (code pending) | §5.4, §7.6 |
+| **G-25** | a, all 10 | §3.3 |
+| **G-27** | a, count as failure | §5.4 |
+| **G-32** | a, flag only for S2, S3 and block P | §6.3 |
+
+Still open (register §2, unchanged by v2.1): U-5, G-9, G-33, the G-11 memory gate and block cap, the G-32 b / c
+choice, N_S / N_R, W-1..W-3, the S1 approval row.
 
 ## 10. To be finished before a freeze
 
