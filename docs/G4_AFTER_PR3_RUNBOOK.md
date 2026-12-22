@@ -63,15 +63,17 @@ The remaining options are:
 - a further fix-and-pilot round, which needs a new amendment because P-209 forbids it today.
 
 Meanwhile the replay queue prepared after PR2 (about 14-17 h) and the option-A development for the two-layer grip can
-run, one MuJoCo job at a time. The root-cause tools from PR2 (D51) are hard-wired to PR2. Using them on PR3 needs small
-adapters that do not exist yet. The predictions for a PR3 failure analysis were committed on 2026-12-22 at 09:19:30Z,
+run, one MuJoCo job at a time. The root-cause tools from PR2 (D51) are hard-wired to PR2. Copies that take the pilot as a
+parameter now exist for the record-only tables and for one replay preset (`experiments/D58_pr3_rca/tools/`, `6269bbc`;
+gap G-8 partly closed); none has been run on PR3. The predictions for a PR3 failure analysis were committed on 2026-12-22 at 09:19:30Z,
 before any PR3 record existed (`experiments/D58_pr3_rca/`, commit `b5c5f14`; gap G-9 closed).
 
 **Main gaps (section 8):**
 - (closed 2026-12-22, `4d89df6`) the D-3 launcher now takes the pilot of record explicitly (`--pilot-of-record PR3`);
 - (closed 2026-12-22, `e90c5982`) `post_pr3.sh`'s merge list now includes the variant-B freeze branch and its patches;
 - the scored tooling has not been re-tested under c1-only;
-- the D51 tools are PR2-only;
+- (partly closed 2026-12-22, `6269bbc`) the D51 offline tables and a replay preset now take PR3; `check_predictions*` and
+  `fill_brief.py` are still PR2-only;
 - three things are not fixed by any row: what a failed D-3 tour means, where D45 stage 0 sits relative to the freeze,
   and when the replays run on the pass branch;
 - the README headline is already out of date.
@@ -389,7 +391,7 @@ At the `derive` STOP U chooses one of two things (P-188 O-2; P-210 (2)):
 | F1 | S1-S4 with outcome FAIL; `scope` STOP | C; U accepts the reading and the row | minutes | P-210 (2); P-212 (5); P-193 (e) |
 | F2 | RCA scope approved: records only; no re-judging to another outcome; no subset re-reading by hold, edge, turn type or offset as a scope change | U (P-214 may apply to the recommendation; the scope decision itself stays U's) | – | P-211 (d); post_pr3.sh `scope` text |
 | F3 | First RCA pass from what exists: the D36 report, the independent re-judge, the per-tour failure reasons, carry-slip, D8 pose | C | minutes (the outputs of S1 already exist) | P-210 (2) |
-| F4 | D51-style table extraction on the PR3 records (adapters needed, gap G-8) | C | ~3 min, < 0.3 GB for 10 tours (D51 step 3, `FACT` for PR2) | P-210 (2) |
+| F4 | D51-style table extraction on the PR3 records (`experiments/D58_pr3_rca/tools/run_offline.sh --pilot PR3`, gap G-8) | C | ~3 min, < 0.3 GB for 10 tours (D51 step 3, `FACT` for PR2; the D58 copies on PR2's 10 records: ~13 s, < 0.05 GB per script) | P-210 (2) |
 | F5 | Interim scope brief to U (options in 3.3) | C | – | P-210 (2) |
 | F6 | Replay queue (PR2 diagnostics; PR3 ran PR2's controller unchanged) | U creates the checkout and launches; then unattended | default ~7.7-8.4 h; `--review-order` with X6/X4/Q4/C5b ~13.3-16.7 h, with C5 ~13.8-17.5 h (`AFTER_PILOT_FAIL_PATH.md`) | P-208 (1); P-209 (replays deferred until after PR3) |
 | F7 | `analyse_replay.py`; brief replay rows (`fill_brief.py --replay-dir`) | C | minutes | P-208 (1) |
@@ -411,16 +413,46 @@ drift > 1.0°, A2/I1 SAFE_STOP) without pooling PR2 tours into PR3 (P-211 (d)).
 - `closure_pose.py` and `closure_settle.py` hard-code the PR2 folder in `SETS`.
 - `check_predictions*.py` and `fill_brief.py` refuse anything but PR2 seeds.
 
-So a PR3 pass needs a small adapter: a new folder that passes `--pr2 experiments/E9_scored_g4/pilot_r3/run/results/PR3`
-and adds a `PR3` entry to the copied scripts' `SETS`, never writing under `pilot_r3/`. It does not exist. Any PR3
+The adapter now exists (2026-12-22, `6269bbc`, gap G-8). D51's files are unchanged. The six record-only scripts are
+copied to `experiments/D58_pr3_rca/tools/`. The pilot label, record folder, trial list and output folder come from
+`pilot_cfg.py`, and `run_offline.sh` passes them:
+```bash
+bash /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/tools/run_offline.sh --pilot PR3 --out <new folder>
+```
+- Defaults: the records are `pilot_r3/run/results/PR3` and the trials are `s28163-s28172`. The output folder must not
+  exist and must not lie under `pilot_r2/` or `pilot_r3/`.
+- Refusals: exit 2, before any record is opened, unless `pilot_r3/logs/PILOT_DONE` exists. Only the marker's existence
+  is checked. For a folder under `pilot_r3/` the marker path is fixed and cannot be redirected. A live `run.py` /
+  `run_pilot.sh` is also refused, and so are PR3 ids in PR2 mode.
+- PR2 check (`VALIDATED_RESULT`, 2026-12-22): PR2 mode with D51's six records, and with the ten, gives the same bytes
+  as D51's committed tables and `summary.json` (`D51_pr2_rca`: 10/10 files; `D51_pr2_rca_t10`: 10/10 files). Each file
+  matched the D51 worktree's file byte for byte and its LF-normalised git blob. The two `x_*` tables come from
+  `x_checks.py`, which is not part of the six.
+- PR3 differences: the hold, closure, misalignment and re-seat statistics use PR3 rows only (no PR2 or D10 pooling,
+  P-211 (d)). A statistic with too few values is written as `skipped`; PR3 is c1 only. `tours` holds no pass counts.
+  These outputs are descriptive and are not the pre-stated readings.
+- Tests: 63 pass, on synthetic records only (`tools/test_offline_tools.py`, `tools/test_replay_pr3.py`).
+
+Not ported: `check_predictions*.py` (PR2's T1-T7) and `fill_brief.py` (the PR2 brief) still refuse anything but PR2
+seeds. The PR3 readings have their own checker, below. Any PR3
 predictions (as T1-T7 were for PR2) must be committed before the PR3 records are opened. They are:
 `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` and `check_pr3_readings.py`, commit `b5c5f14`, 2026-12-22T09:19:30Z,
 before any PR3 record existed (gap G-9 closed). The checker reads PR3 records directly (no D51 adapter needed for these
 readings) and refuses them until `--pr3-results-exist` is given and `pilot_r3/logs/PILOT_DONE` exists. Run it in F4.
 
-Replays of PR3 failures would need a `replay_pr3.py`, a counterpart of `replay_pr2.py`: its presets are PR2 windows
-only, and D41 `replay.py` is D10 only. It would also need a detached checkout of the PR3 launch commit. Neither
-exists (gap G-8).
+Replays of PR3 failures: `experiments/D58_pr3_rca/tools/replay_pr3.py` (`6269bbc`, PREPARED, NOT RUN) is the
+counterpart of `replay_pr2.py`. It takes one event on the command line: `--seed` (28163-28172), `--plan` (must equal
+the trial's `plan` in the checkout's `pilot_r3/trials.json`), `--window-phase` or `--window-time`, and
+`--stop-phase-end` or `--stop-time`. It turns them into a D41 preset and points D41 `replay.py`'s module paths at
+PR3, as `replay_pr2.py` does. The default is a dry run, which loads neither D41 nor MuJoCo and opens no record.
+`--execute` refuses, before D41 is loaded, unless all of these hold:
+- PR3's `PILOT_DONE` exists and no pilot process is alive;
+- `--pilot-commit` is given and equals the `head` in `pilot_r3/logs/HEAD_at_launch.txt`;
+- `--blobs` is given;
+- the record, manifest, plan, robot model and magnet table exist.
+
+Still missing: a detached checkout of the PR3 launch commit, and that commit's `.py` blob table (PR2's counterpart is
+`py_blobs_2276c24.tsv`). Both can only be made after the launch.
 
 **F6 Replay queue** (`g4-pr2-rca`; `AFTER_PILOT_FAIL_PATH.md` steps 5-6):
 ```powershell
@@ -598,7 +630,8 @@ with two interruptions (readiness: 8.95 + 74 + 7 = 90 h).
 ## 8. Gaps (missing tools, stale text, undecided points)
 
 Status update 2026-12-22 (branch `g4-post-pr3-plan`, under P-214): G-9, G-1 and G-2 are **closed** (rows below say
-where); G-6 is cross-referenced to the freeze edit list on `g4-freeze-r3`. The other rows are unchanged.
+where); G-6 is cross-referenced to the freeze edit list on `g4-freeze-r3`. G-8 is partly closed (`6269bbc`). The
+other rows are unchanged.
 
 | # | Gap | Blocks | Kind |
 |---|---|---|---|
@@ -609,7 +642,7 @@ where); G-6 is cross-referenced to the freeze edit list on `g4-freeze-r3`. The o
 | G-5 | `scored_list.py` `min_free_mem_gb` comment (after 01R) cites the round-2 pilot of record / P-200 (2); P-212 (5) makes it max(PR2, PR3) | P13 text | freeze-time text |
 | G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). Handled in the freeze edit list on `g4-freeze-r3` (cross-reference only; the G-1 commit `4d89df6` edits other lines of the same test file, line 277 is untouched, so the two edits do not overlap) | P13 freeze tests | freeze-time test edit |
 | G-7 | Scored tooling (`fill_scored_trials.py`, `run_scored.sh`, `seed_search.py`, `pr2_mem_threshold.py` + tests) validated before B01 (docstrings still say "even c1 / odd straddle"); not in the 01R validation's 17-file test set; no recorded run under c1-only rules | P9-P14 | re-test needed |
-| G-8 | D51 RCA tools are PR2-bound (`run_offline.sh` PILOT_DONE path and no record-dir pass-through; `closure_pose/closure_settle` `SETS`; `check_predictions*`, `fill_brief.py` PR2 seeds; `replay_pr2.py` PR2 presets; D41 `replay.py` D10 only). No PR3 adapter or `replay_pr3.py` | F4, PR3 replays | tool |
+| G-8 | **PARTLY CLOSED** 2026-12-22, `6269bbc`. Closed: D51's six record-only scripts are copied to `experiments/D58_pr3_rca/tools/`, with the pilot, record folder, trials and output folder as parameters (`pilot_cfg.py`, `run_offline.sh --pilot PR3`). PR3 is refused unless `pilot_r3/logs/PILOT_DONE` exists. PR2 defaults reproduce `D51_pr2_rca` and `D51_pr2_rca_t10` byte for byte (10/10 files each). `replay_pr3.py` takes a parameterised PR3 event (seed, plan, window) through D41's machinery; dry run by default, not run. 63 tests on synthetic inputs. D51 is unchanged. Open: `check_predictions*` and `fill_brief.py` are still PR2-only (the PR3 readings use `check_pr3_readings.py`); a PR3 replay also needs a checkout of the PR3 launch commit and its blob table (after launch). Was: the D51 tools were PR2-bound (`run_offline.sh` PILOT_DONE path, no record-dir pass-through, `SETS`, PR2 presets) | F4, PR3 replays | tool |
 | G-9 | **CLOSED** 2026-12-22T09:19:30Z, `b5c5f14` (time line `3109a28`), before any PR3 record existed: `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` (F1-F6 per-event readings, P1-P7 population readings, G1-G4 guard) and `check_pr3_readings.py` (refuses PR3 records without `--pr3-results-exist` and `PILOT_DONE`; PR2 calibration reproduces D51's readings; 24 tests) | F4 | decision / time-critical |
 | G-10 | What a failing D-3 tour leads to is not decided: a controller fix voids PR3 (P-210 (2)) and P-209 forbids a fourth round | P6 | user decision |
 | G-11 | D45 stage 0 placement: only "after D-3" (P-210 (3)) is decided; whether it precedes the freeze / scored run, and whether its result gates anything, is not stated | P7, critical path | user decision |
