@@ -15,8 +15,9 @@ and replaces neither. No existing patch file is edited. Nothing here is applied 
 | T2 | after T1 | `R3B_apply_freeze_patches_01R.patch` (new here: `SERIES_REAL` 01 → 01R; 01 superseded; the guard also catches unlisted `NN*_` files; 2 tests) | `ecd821f9235375fe2637fa4cf94dd2dcc83f1b9ee1774c225c9ebb5592ba5d79` |
 | T3 | after T2; P-206 says "only when the freeze branches are merged" | `P206_release_09_from_awaiting_review.patch` (new here: `AWAITING_REVIEW_REAL` empty, citing P-206; row 09 of `APPLY_ORDER.md`; test) | `22fb76a7ec74496556dc8fcb7183dab1522cc3f780e67ef13dcc31713e0caccd` |
 | S | at the freeze STOP, after the D-3 smoke tours and D45 stage 0 | `bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same command without `--check` (stages, never commits). It applies the series below in this order | — |
+| SC1 | **after S**, staged with it and committed in the freeze commit P (P-217 (1), (2)). Not in the script series (see note SC1) | `scored_c1/SC1_01_fill_scored_trials_c1.patch`, then `scored_c1/SC1_02_verify_g4_hold_scope.patch`, each `git apply --check` then `git apply --index` | SC1_01 `04f70eeb06baa531dc7e791c095384314200e3c0f11918860c2050aab2864f99`; SC1_02 `08ae965bcfa6aaf9dfd0f860d2d73a98d9b6ee6ac09a8584dfd4410ccf05a8e8` |
 | E | before the scored compile (runbook step 10), at the latest with merge 2. Not in the script series (see note E) | `E4A_allowed_tag_sg10_runbook_launcherfix.patch`, then `E7A_runbook_step14_launcher_launcherfix.patch` (P-212 (6): "E4A and E7A join the freeze set", user Q2 = yes) | E4A `d88bda2b9b5c5dca1f35fce860334a35b7b79008a8d5a9282c1f856c3bfd4164`; E7A `f2a22a663d70a1e92c7aa810f295212084a81048b8ff866dfd11acff1da3ad43` |
-| P | the freeze commit, after S | PREREG hold-text rewrite (P-211 (e); kit list B1-B8), the revision-3 fills, `FROZEN = True`, the scored list | — |
+| P | the freeze commit, after S and SC1 | PREREG hold-text rewrite (P-211 (e); kit list B1-B8), the revision-3 fills, `FROZEN = True`, the scored list | — |
 
 **Series S (`SERIES_REAL` after T1-T3):**
 
@@ -35,6 +36,23 @@ and replaces neither. No existing patch file is edited. Nothing here is applied 
 Superseded, kept in the folder, never applied: `01_appendix_B_recommended_set.patch` (`82e77234…`) and
 `03_E3A_selfcheck_defaults_pr2.patch` (`24501a1c…`). `p200_4_extra_rest.patch` is not part of the series (merge 1,
 already on `main` as `53c4b7b`).
+
+**Note SC1 (added 2026-12-22; `FACT` for the row, `PROPOSAL` for the mechanics).** P-217 (main
+`docs/DECISION_LOG.md`, approved under P-214) adopts the two scored-run fixes of `experiments/E9_scored_g4/SCORED_C1_READINESS.md`
+(branch `g4-scored-c1-check` `4516bd3`, brought to this branch by cherry-pick) into the freeze series: "Both are
+applied after series S in the freeze commit and listed in the freeze apply order." Applied **only at a G4 freeze after a
+PR3 pass; nothing applied now**.
+- `SC1_01` (`fill_scored_trials.py`: `pilot_r3` in `PROTECTED_DIRS`, c1 docstring; `test_fill_scored_trials.py`: the
+  two parity asserts become c1, one refusal test). Required: without it the fill tool's tests stay red (P-217 (1)).
+- `SC1_02` (`tools/verify_g4.py`: its own `SCOPE_HOLDS = ("c1",)` and `hold_scope_problems()`, an INVALID cause in scored
+  runs; `tests/test_verify_g4.py`: one test). It needs the tree after S, because patch 06 changes `verify_g4.py`
+  (P-217 (2)).
+- They live in the subfolder `patches/scored_c1/`, so `apply_freeze_patches.sh`'s unlisted-file guard (which globs
+  `patches/[0-9][0-9]*_*.patch` after T2) does not see them, and `SERIES_REAL` is not changed. They are applied by hand
+  after the script has staged S, with the same `--check` then `--index` pair as E4A/E7A, and committed with the staged
+  series in P. Neither file is in `run.py` `FROZEN_PATHS` (readiness section 3), so the D-3 pin (85 after S) is
+  unchanged by them.
+- The freeze-commit edit list (`FREEZE_COMMIT_EDITS.md` section 1 and 2.5) carries the same order and P-217 (3).
 
 **Note E (`PROPOSAL`).** E4A and E7A change only `docs/G4_POST_PILOT_RUNBOOK.md`, which is not frozen. E4A sets the
 **scored compile** command (runbook step 10). Step 10 runs before the freeze commit, so E4A must already be in place

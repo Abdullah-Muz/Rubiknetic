@@ -21,7 +21,8 @@ only.
 | E | before the scored compile (runbook step 10), at the latest with merge 2 | **R3**: E4A, E7A and their fills (section 3) |
 | D-3, D45 | after M2, **before S** (section 5) | none (run only) |
 | S | freeze STOP | `apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same without `--check` (stages) |
-| P (the freeze commit) | after S, in the same commit as the staged series | **R2** and P-211 (e) (section 2) and the usual step-13 items |
+| SC1 | after S, staged with it (P-217 (1), (2); `APPLY_ORDER_VARIANT_B.md` row SC1) | `SC1_01`, then `SC1_02` (section 2.5) |
+| P (the freeze commit) | after S and SC1, in the same commit as the staged series | **R2** and P-211 (e) (section 2), P-217 (3) (section 2.5) and the usual step-13 items |
 
 ## 2. Freeze commit (after S): ordered edit list
 
@@ -80,7 +81,8 @@ changes no behaviour.
   `experiments/D36_pilot_report/results/pr3_pilot_final_mem_threshold.json`, written by `tools/post_pr3.sh` step
   `derive` (`post_pr3_lib.py mem-threshold`). That file holds `peak_rss_mb` {PR3, PR2, used}, `min_free_mem_gb` and
   `change_from_2_0`. If `change_from_2_0` is false, ⟦V⟧ = `2.0` (the value does not change). If it is true, ⟦V⟧ is the
-  file's value, entered with its own DECISION_LOG row. `FACT`: no test pins `SKELETON_CONFIG`'s 2.0
+  file's value, entered with its own DECISION_LOG row. P-217 (3) records the same rule for the freeze commit (item
+  M1 in section 2.5). `FACT`: no test pins `SKELETON_CONFIG`'s 2.0
   (`tests/test_g4_scored_list.py`, `tests/test_scored_g4_runner.py` use test values).
 
 **P15 (`PROPOSAL`, optional; review "seen, out of scope").** The B01 v2 comments still cite "P-NEW-B", the kit's name
@@ -115,6 +117,21 @@ These follow `docs/G4_POST_PILOT_RUNBOOK.md` step 13 and `APPLY_ORDER_VARIANT_B.
 - `D10_COMPUTE_H`'s `⟦FILL: freeze commit⟧`;
 - `scored_trials.json`;
 - the freeze DECISION_LOG row, which also records the section 5 reading.
+
+### 2.5 P-217: SC1_01, SC1_02 and the memory config (added 2026-12-22)
+
+P-217 (main `docs/DECISION_LOG.md`, approved under P-214) adds three items. They are applied only at a G4 freeze
+after a PR3 pass; nothing is applied now.
+
+| # | P-217 item | When, in this commit | What |
+|---|---|---|---|
+| SC1a | (1) | right after S has been staged by `apply_freeze_patches.sh`, before the P1-P16 edits | `git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch`, then `git apply --index` the same file (SHA-256 `04f70eeb…`, `APPLY_ORDER_VARIANT_B.md` row SC1) |
+| SC1b | (2) | after SC1a | the same for `scored_c1/SC1_02_verify_g4_hold_scope.patch` (`08ae965b…`). Needs the post-S `verify_g4.py` (patch 06); it does not apply before S |
+| M1 | (3) | with P14 (section 2.2) | If max(PR2, PR3) peak memory implies `min_free_mem_gb` above 2.0 (`pr3_pilot_final_mem_threshold.json` `change_from_2_0` true), `scored_list.py` `SKELETON_CONFIG["min_free_mem_gb"]` takes that value **in this same freeze commit**, with P14's comment text. If it is false the value stays 2.0 and only P14's comments change. Reason (readiness 2.10, `FACT` there): `fill_scored_trials.py` refuses any `--min-free-mem-gb` other than `SKELETON_CONFIG`'s, and `run_scored.sh` refuses a threshold JSON whose value differs from the list's |
+
+Checks after SC1a/SC1b (`FACT` at the validation recorded in `APPLY_ORDER_VARIANT_B.md`): `test_fill_scored_trials.py`
+passes with SC1a (it has 2 red tests without it, a P1 stop condition); `tests/test_verify_g4.py` passes with SC1b. The
+two patches add no `FROZEN_PATHS` entry, so P16's 85 is unchanged.
 
 ## 3. R3: E4A and E7A (commit E, before the scored compile)
 
