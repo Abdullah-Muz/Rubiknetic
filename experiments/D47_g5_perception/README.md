@@ -1163,6 +1163,15 @@ In short (`DEV`, tuning set only: battery view 1, noise seed 0):
 - **The final check B6, the final floor battery and the bump checks were not run.** All of them load MuJoCo, and the
   G4 round-3 compile and pilot have priority on this machine. Targets T1-T7 are not judged, and nothing is proposed.
 
+## Step 17 (2026-12-22): calibration from images and cube pose from edges (DEVELOPMENT; UNSCORED)
+
+Protocol `STEP17_PROTOCOL.md` (`5128bd2a`, before any code), results `STEP17_RESULTS.md`. Saved images only, no MuJoCo.
+- **The deciding case fails:** calibrated on 10 offset scenes, the pose on 44 test scenes is off by a constant 0.8-0.9 mm (limit
+  0.7 mm), because one grasp gives no independent reference for the cube's place.
+- Changes of pose are measured to 0.05 mm (noiseless) and 0.24 mm (nominal), median over 230 pairs.
+- Focal length and camera distance cannot be separated from these images. Stage S1 needs new renders after PR3.
+- New module `perception/edge_pose.py`; no existing module changed. (Step 16, the alias test, has not been started.)
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
