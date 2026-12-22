@@ -100,13 +100,13 @@ TOLERANCES: dict = {}               # none: every compared field and array bitwi
 # leaf); a record without a usable order block (old format) is a mismatch with the format reason. JSON key order no
 # longer carries meaning, but stays compared (strict default; a re-run of the same executor writes the same order).
 KEY_ORDER_COMPARED = True
-# Review IR-10: a selected trial that leaves no record (none in the original run: a NO_RECORD / never-started trial,
-# i.e. a failed solve; or none in a re-run that has ended) cannot be compared. Strict option, stated in the verdict:
-# such a case is "not reproduced (no record)" and makes the combined verdict RERUN_REQUIRED -- never INVALID, not even
-# under RERUN_MISMATCH_RULE = "invalid_run" (decided, P-202) -- so the run's status never swings between INVALID and
-# REPORTED on whether a selected trial happened to fail without a record. (G-24 (iv) open; the brief recommends the
-# next trial in the stage's SHA-256 ranking, option b, not implemented; this is the code default a until decided.)
-NO_RECORD_RERUN_RULES = ("rerun_required",)
+# Review IR-10 / G-24 (iv), option b adopted P-215: "next_in_stage_ranking" re-runs, instead of a selected trial
+# without an ORIGINAL record (a NO_RECORD / never-started trial, a failed solve), the next trial of the same stage's
+# SHA-256 ranking that has one (select_for_rerun; record presence only, content never read); the skipped trial stays a
+# failure in k/N. Code default stays "rerun_required" (option a: it stays selected, "not reproduced (no record)",
+# combined RERUN_REQUIRED, never INVALID) until (iv) b is reviewed before the freeze (P-215). A re-run that ENDS
+# without a record is a no-record case under both rules (RERUN_REQUIRED, never INVALID, even under "invalid_run").
+NO_RECORD_RERUN_RULES = ("rerun_required", "next_in_stage_ranking")
 NO_RECORD_RERUN_RULE = "rerun_required"
 # a harness-exception record's traceback carries file paths and line numbers of the host checkout; it is compared on
 # its last line (exception type and message); every other field stays bitwise (review IR-10, G-24 (iv))
@@ -220,6 +220,90 @@ def subset_document(doc: dict, sel: dict) -> dict:
     return d
 
 
+def has_original_record(out, t: dict) -> bool:
+    """G-24 (iv) b: whether the original run folder holds trial ``t``'s record file. Presence only (the predicate
+    ``_compare_one`` uses for "no original record"); the file is never opened, so no outcome is read."""
+    return R4.record_path(Path(out), (t["exp"], t["tid"])).exists()
+
+
+def original_ended(out, original_stopped: str | None = None) -> bool:
+    """The original run can no longer resume: MAX_STARTS starts used, or the operator states a stop (RUN_STOP_REASONS),
+    as ``g6_exec.run_verdict`` decides it."""
+    if original_stopped is not None and original_stopped not in X.RUN_STOP_REASONS:
+        raise ValueError(f"original_stopped {original_stopped!r} not in {X.RUN_STOP_REASONS}")
+    return original_stopped is not None or len(R4.read_lines(Path(out) / R4.STARTS)) >= X.MAX_STARTS
+
+
+def select_for_rerun(doc: dict, out=None, seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE, rule: str | None = None,
+                     *, require_ended: bool = False, original_stopped: str | None = None) -> dict:
+    """The R10 re-run subset of record (every selection site uses this step). ``rule`` (default: the module's
+    NO_RECORD_RERUN_RULE, read at call time):
+      * "rerun_required" (G-24 (iv) a, the code default until (iv) b is reviewed, P-215): exactly ``select_subset``;
+        nothing but the trial list is read;
+      * "next_in_stage_ranking" (G-24 (iv) b, adopted P-215): the same per-stage SHA-256 ranking under the same key;
+        in each stage the first k trials whose ORIGINAL record file exists in ``out`` are taken, so a trial ranked
+        ahead of them without an original record (a NO_RECORD / never-started trial, a failed solve) is skipped and
+        the next trial in that ranking is re-run instead. Only the presence of record files is read
+        (``has_original_record``), never their content. The skipped trial stays a failure in k/N (the verdict reads
+        the original run, not this selection). A stage with fewer than k recorded trials fills its remaining places
+        with its next-ranked trials without a record (rule a for those places: no-record cases, RERUN_REQUIRED,
+        never INVALID), listed in ``stages_without_record``.
+    ``require_ended`` (the re-run starts, not the comparison): under b, a substitution is refused (Refusal) while the
+    original run can still resume (``original_ended``), because a later record would change the subset of record.
+    Under b the result adds ``no_record_rule``, ``skipped_no_record`` {stage: [tid ...]}, ``substitutions``
+    [{stage, skipped, taken}] and ``stages_without_record``; the other fields are as ``select_subset``'s."""
+    rule = NO_RECORD_RERUN_RULE if rule is None else rule
+    if rule not in NO_RECORD_RERUN_RULES:
+        raise ValueError(f"no-record rule {rule!r} not in {NO_RECORD_RERUN_RULES}")
+    base = select_subset(doc, seed, k)
+    if rule == "rerun_required":
+        return base
+    if out is None:
+        raise ValueError("G-24 (iv) b (next_in_stage_ranking) needs the original run folder")
+    trials = [t for t in doc.get("trials") or [] if isinstance(t, dict)]
+    groups: dict[str, list[dict]] = {}
+    for t in trials:
+        groups.setdefault(stage_of(t), []).append(t)
+    chosen, stages, ranking, skipped, subs, short = set(), {}, {}, {}, [], []
+    for st, ts in groups.items():
+        ranked = sorted(ts, key=lambda t: (rank_key(seed, t), t["exp"], t["tid"]))
+        rec = [t for t in ranked if has_original_record(out, t)]
+        take = rec[:k]
+        if len(take) < k:
+            short.append(st)
+            take += [t for t in ranked if t not in take][:k - len(take)]
+        take_ids = {(t["exp"], t["tid"]) for t in take}
+        last = max(ranked.index(t) for t in take)
+        skip = [t for t in ranked[:last + 1] if (t["exp"], t["tid"]) not in take_ids] if st not in short else []
+        stages[st] = [t["tid"] for t in sorted(take, key=ranked.index)]
+        for t in take + skip:
+            ranking[t["tid"]] = rank_key(seed, t)
+        chosen |= take_ids
+        if skip:
+            skipped[st] = [t["tid"] for t in skip]
+            subs.append({"stage": st, "skipped": skipped[st], "taken": [t["tid"] for t in take
+                                                                         if t["tid"] not in base["stages"][st]]})
+    if subs and require_ended and not original_ended(out, original_stopped):
+        raise Refusal(f"refusing the R10 selection under G-24 (iv) b: trial(s) {[s['skipped'] for s in subs]} have no "
+                      f"original record and the original run {out} can still resume (fewer than {X.MAX_STARTS} starts "
+                      "and no stated stop), so the subset of record is not fixed yet")
+    order = [t["tid"] for t in trials]
+    return {**base, "stages": stages, "tids": [t["tid"] for t in trials if (t["exp"], t["tid"]) in chosen],
+            "keys": sorted(chosen, key=lambda e: order.index(e[1])), "ranking": ranking, "no_record_rule": rule,
+            "skipped_no_record": skipped, "substitutions": subs, "stages_without_record": short}
+
+
+def substitution_statement(sel: dict) -> str | None:
+    """G-24 (iv) b: the sentence every comparison and combined verdict carries when a substitution happened."""
+    subs = sel.get("substitutions") or []
+    if not subs:
+        return None
+    parts = "; ".join(f"stage {s['stage']}: {s['skipped']} -> {s['taken']}" for s in subs)
+    return (f"R10 re-run subset under NO_RECORD_RERUN_RULE = 'next_in_stage_ranking' (G-24 (iv) b, P-215): selected "
+            f"trial(s) without an original record were replaced by the next trial in the same stage's SHA-256 ranking "
+            f"({parts}); the replaced trial(s) stay a failure in k/N, by this rule fixed before the run")
+
+
 # --------------------------------------------------------------------------------------------------------- 2 re-run
 def folder_problems(out: Path, rerun_out: Path) -> list[str]:
     a, b = Path(out).resolve(), Path(rerun_out).resolve()
@@ -234,10 +318,13 @@ def folder_problems(out: Path, rerun_out: Path) -> list[str]:
 
 
 def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dict, head: str,
-              seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE, **execute_kw) -> dict:
+              seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE, original_stopped: str | None = None,
+              **execute_kw) -> dict:
     """Re-executes the selected trials of the finished run ``out`` into ``rerun_out`` through ``g6_exec.execute``
     (in tests: the fake executor). Commit = the original manifest's commit. Raises Refusal / Interrupted / CapReached
-    as ``execute``. Returns {selection, written}."""
+    as ``execute``. Selection: ``select_for_rerun`` (G-24 (iv) b refuses a substitution while the original can still
+    resume; ``original_stopped``: the operator states the original run's stop, as RUN_STOP_REASONS). Returns
+    {selection, written}."""
     out, rerun_out = Path(out), Path(rerun_out)
     probs = folder_problems(out, rerun_out)
     man_p = out / R4.MANIFEST
@@ -249,7 +336,7 @@ def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dic
     if manifest.get("gate") != "G6":
         raise Refusal(f"refusing re-run: manifest gate {manifest.get('gate')!r} is not G6")
     reg = _load_doc(trials)
-    sel = select_subset(reg, seed, k)
+    sel = select_for_rerun(reg, out, seed, k, require_ended=True, original_stopped=original_stopped)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
     # review F1: every R10 re-run logs its begun trials, records and end-of-start folder state in the attempt registry
     n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=True, **execute_kw)
@@ -359,7 +446,7 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
     that is neither declared folder, a re-attempt that was not allowed, or a second re-attempt is a mismatch."""
     out, rerun_out = Path(out), Path(rerun_out)
     reg = _load_doc(trials)
-    sel = select_subset(reg, seed, k)
+    sel = select_for_rerun(reg, out, seed, k)            # G-24 (iv): the same subset of record as run_rerun
     sub = subset_document(reg, sel)
     if rerun_stopped is not None and rerun_stopped not in X.RUN_STOP_REASONS:
         raise ValueError(f"rerun_stopped {rerun_stopped!r} not in {X.RUN_STOP_REASONS}")
@@ -763,7 +850,8 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
     status = "NOT_REPRODUCED" if (mism or no_rec) else "INCOMPLETE" if incomplete else "REPRODUCED"
     return {"label": "UNSCORED D49 R10 reproducibility re-run comparison (G-24 placeholder rule)", "status": status,
             "selection": sel, "rerun_integrity": rr["status"], "mismatches": mism, "no_record_cases": no_rec,
-            "no_record_rule": NO_RECORD_RERUN_RULE, "rerun_ended": rerun_ended, "notes": notes, "trials": per,
+            "no_record_rule": sel.get("no_record_rule", NO_RECORD_RERUN_RULE),
+            "substitution_statement": substitution_statement(sel), "rerun_ended": rerun_ended, "notes": notes, "trials": per,
             "tolerances": dict(TOLERANCES), "host_fields_excluded": list(HOST_FIELDS) + [
                 f"g6.{x}" for x in HOST_FIELDS_G6], "missing_original_rule": MISSING_ORIGINAL_RULE,
             "rerun_folder": str(rerun_out), "folder_problems": fprobs, "original_problems": oprobs,
@@ -774,7 +862,7 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
 
 def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, base: Path = X.REPO, env: dict,
                   head: str, seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE, attempt_registry: Path | None = None,
-                  check_kw: dict | None = None, **execute_kw) -> dict:
+                  check_kw: dict | None = None, original_stopped: str | None = None, **execute_kw) -> dict:
     """P-204 (4)(b): the one R10 re-attempt. Refused (Refusal, nothing written) unless the first re-run
     ``first_rerun_out`` is the only declared attempt over the subset list and ``reattempt_problems`` is empty for the
     declared ``causes``; then the re-attempt is declared in the attempt registry (hash-chained REATTEMPT_KIND line)
@@ -783,7 +871,7 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     out, first, rerun_out = Path(out), Path(first_rerun_out), Path(rerun_out)
     registry = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base)
     reg = _load_doc(trials)
-    sel = select_subset(reg, seed, k)
+    sel = select_for_rerun(reg, out, seed, k, require_ended=True, original_stopped=original_stopped)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
     reg_sha = GI.registered_list_sha256(doc)
     probs = folder_problems(out, rerun_out) + [f"first re-run: {p}" for p in folder_problems(first, rerun_out)]
@@ -818,6 +906,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("select")
     s.add_argument("--trials", type=Path, required=True)
+    s.add_argument("--out", type=Path, default=None, help="the original run folder (needed under G-24 (iv) b)")
     for name in ("run", "compare"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
@@ -826,11 +915,19 @@ def main(argv=None) -> int:
         p.add_argument("--base", type=Path, default=X.REPO)
         p.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
         if name == "run":
+            p.add_argument("--original-stopped", choices=X.RUN_STOP_REASONS, default=None,
+                           help="the original run has stopped (G-24 (iv) b: needed for a substitution before "
+                           f"{X.MAX_STARTS} starts)")
             p.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving the real re-run (D53 T-1); it "
                            "must quote the original list's registered_list_sha256")
     a = ap.parse_args(argv)
     if a.cmd == "select":
-        print(json.dumps(select_subset(_load_doc(a.trials)), indent=1, default=list))
+        try:
+            sel = select_for_rerun(_load_doc(a.trials), a.out)
+        except ValueError as e:
+            print(f"REFUSED: {e} (pass --out)", file=sys.stderr)
+            return 2
+        print(json.dumps(sel, indent=1, default=list))
         return 0
     if a.cmd == "run":
         probs = folder_problems(a.out, a.rerun_out)

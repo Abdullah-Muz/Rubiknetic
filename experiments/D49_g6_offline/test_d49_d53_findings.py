@@ -29,9 +29,14 @@ def _rows(tag: str = TAG) -> tuple:
                  tag) for r in range(6))
 
 
+def _base() -> tuple:
+    """The registry without D53 patch 0004's rows (applied 2026-12-22 under P-215): the fixture rows stand in for them."""
+    return tuple(e for e in SA.REGISTRY if "D53 T-5" not in e.source)
+
+
 @pytest.fixture
 def registered(monkeypatch):
-    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY) + _rows())
+    monkeypatch.setattr(SA, "REGISTRY", _base() + _rows())
 
 
 def _trial(seed: int = 52005, r: int = 0, plan_spec: str = "nope.json", scored: bool = True) -> dict:
@@ -60,7 +65,7 @@ def test_f1_own_block_rows_are_not_collisions(registered):
 
 def test_f1_foreign_row_overlapping_the_block_still_collides(monkeypatch):
     foreign = SA.Entry(752000, 752009, "draw", "used", "another lane (TEST FIXTURE)", "test")
-    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY) + _rows() + (foreign,))
+    monkeypatch.setattr(SA, "REGISTRY", _base() + _rows() + (foreign,))
     got = P.draw_collisions([752005], trial_seed=52005)
     assert len(got) == 1 and "another lane" in got[0]
     other = _rows("G6-other-block")[1]                                  # a row of a different G6 block
@@ -69,11 +74,11 @@ def test_f1_foreign_row_overlapping_the_block_still_collides(monkeypatch):
 
 
 def test_f1_a_scored_list_over_its_registered_block_is_not_refused_for_collisions(monkeypatch, tmp_path):
-    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY) + _rows())
+    monkeypatch.setattr(SA, "REGISTRY", _base() + _rows())
     v = RN.validate_trials(_doc([_trial(52005), _trial(52006, r=1)]), base=tmp_path)
     assert not [p for p in v["problems"] if "used range" in p], v["problems"]
     assert any("plan spec nope.json missing" in p for p in v["problems"])     # the other checks still run
-    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY[:-7]) + _rows(""))  # same rows WITHOUT a block tag
+    monkeypatch.setattr(SA, "REGISTRY", _base() + _rows(""))  # same rows WITHOUT a block tag
     v = RN.validate_trials(_doc([_trial(52005)]), base=tmp_path)
     assert any("used range 752000-752099" in p for p in v["problems"])
 

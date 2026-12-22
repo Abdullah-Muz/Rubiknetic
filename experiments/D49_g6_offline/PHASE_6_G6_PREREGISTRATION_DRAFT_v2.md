@@ -24,8 +24,8 @@ not in force.
   still not in force until the freeze; ⟦FREEZE: …⟧ = filled only at the freeze commit. v0's PH-n placeholders are
   replaced (map in §9.2). **Revision v2.1:** ⟦G-n v2.1: …⟧ = recommended on 2026-12-22 in
   `G6_RECOMMENDATIONS_2026-12-22.md` and approved under the user's standing approval (P-214) unless the user objects;
-  the decision-log row (numbered P-2xx there) is recorded on `main` by the coordinator; still not in force until the
-  freeze. A placeholder without "v2.1" or "DECIDED" is still open (it waits on PR3, the G4 freeze, S3 or block P).
+  the decision-log row is **P-215** on `main` (adopted 2026-12-22, recorded by the coordinator); still not in force
+  until the freeze. A placeholder without "v2.1" or "DECIDED" is still open (it waits on PR3, the G4 freeze, S3 or block P).
 - **Labels:** `FACT` (committed record, code, test result or approved decision; source given), `INFERENCE`,
   `ASSUMPTION`, `PROPOSAL`, `DEV` (unscored offline measurement, never a validated result).
 - Gate table (`FACT`, `docs/DECISION_LOG.md:290-292` on this branch; on `main` the G4 rows P-207..P-212): G4
@@ -56,6 +56,7 @@ row) are unchanged. The effective values are listed in §9.3.
 | V2.1-8 | R10: fixed rule and k = 1 per stage; no-record case (iv) b, the next trial in the stage's ranking (code pending, reviewed before the freeze; until then RERUN_REQUIRED) | §5.4, §7.6 | G-24 (i), (ii), (iv) |
 | V2.1-9 | Arrays: every array kept; off-machine copy before any verdict is reported; locations named by the user in the first block's run-approval row | §7.8 | G-18 |
 | V2.1-10 | Confirmations without a text change: G-5 a (N still from the cap), G-12 a, G-20 a, G-21 (not in G6 v1), PF-1 / PF-2 (G-29 kept) | §9.3 | G-5, G-12, G-20, G-21, PF-1, PF-2 |
+| V2.1-11 | The recommendations are adopted as decision-log row **P-215** (`main`, 2026-12-22): §9.3 cites it instead of "pending"; G-24 (iv) b code built 2026-12-22 as `g6_rerun.select_for_rerun` (rule `"next_in_stage_ranking"`, tested on synthetic folders and the FAKE executor); active once reviewed before the freeze; until then the code default stays RERUN_REQUIRED; D53 patch 0004 applied (52000-52099 and its draw images registered, status reserved, citing P-215) | header, §5.4, §7.6, §9, §9.3 | G-7, G-24 (iv) |
 
 ## Change log v1 → v2
 
@@ -426,7 +427,8 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6 v2.1⟧).
   verdict and the independent re-scorer disagree on any compared field (§7.5); a selected R10 trial without a record
   (never INVALID, stated; review IR-10). ⟦G-24 (iv) v2.1: b, the next trial in the same stage's SHA-256 ranking is
   re-run instead, by a rule fixed before the run; the no-record trial stays a failure in k/N⟧ (V2.1-8): the
-  record-aware step is built, tested and reviewed before the freeze; until then the code keeps RERUN_REQUIRED.
+  record-aware step is built and tested (`g6_rerun.select_for_rerun`, P-215) and is reviewed before the freeze; until
+  then the code keeps RERUN_REQUIRED.
 - **Denominator (C-1, ⟦G-27 v2.1: a⟧):** N = every registered trial that began, plus — once the run has ended (last of
   `MAX_STARTS` = 6 starts used, `g6_integrity.py:101`, or a stated compute-cap / abandonment stop,
   `g6_exec.py:105`) — every registered trial never begun (`g6_verdict.py:393-396`, reason `OTHER`). `aggregate`
@@ -594,7 +596,8 @@ hashes (README §20.1).
   without a usable `g6.execution_order` (old format) is a mismatch with the format reason. A selected trial without an original record
   (`MISSING_ORIGINAL_RULE`, `:93`), or without a re-run record once the re-run has ended, is a no-record case: combined
   verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv) v2.1: b, the next trial in the
-  stage's ranking; code pending, reviewed before the freeze; until then RERUN_REQUIRED as stated⟧, review IR-10). A harness-exception traceback is compared on its last line.
+  stage's ranking (P-215); code built (`select_for_rerun`), reviewed before the freeze; until then RERUN_REQUIRED as
+  stated⟧, review IR-10). A harness-exception traceback is compared on its last line.
 - **Severity** (⟦G-24 (iii) DECIDED (P-202): INVALID⟧): `RERUN_MISMATCH_RULE` (`:91`) = `"invalid_run"`: a genuine
   mismatch makes the combined verdict INVALID and says so (`rerun_statement`), as the G4 precedent (P-188 X-2 b,
   `docs/DECISION_LOG.md:267`: "a non-identical result is INVALID"). `INFERENCE`: a re-run folder that fails its own
@@ -688,7 +691,7 @@ The G4 values in force at sign-off, unchanged, except the retry budget (§2.2 C7
 | G-21 | RL placement | PH-23 | **v2.1:** out of G6 v1 | — |
 | G-22 | second verdict | PH-22 | **v2.1:** **b** (was "not required" in v0) | `g6_combined.py` |
 | G-23 | `MAX_STARTS` | PH-25 | **v2.1:** 6 | `g6_integrity.py:101` |
-| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; one declared re-attempt for pre-listed procedural causes (**P-204 (4)(b)**, D-7); **v2.1:** (i) fixed rule; (ii) 1 per stage; (iv) b, next trial in the stage's ranking (code pending) | `g6_rerun.py:88-98` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED) |
+| G-24 | re-run subset (i), k (ii), severity (iii) | PH-26 | **(iii) DECIDED (P-202): INVALID**; one declared re-attempt for pre-listed procedural causes (**P-204 (4)(b)**, D-7); **v2.1:** (i) fixed rule; (ii) 1 per stage; (iv) b, next trial in the stage's ranking (P-215; code built, review pending) | `g6_rerun.py:88-98` ((iii) `"invalid_run"`; (iv) code default RERUN_REQUIRED until reviewed; b = `select_for_rerun`) |
 | G-25 | S1 pass line | — | **v2.1:** a, all 10 | `g6_compile.py:94` |
 | G-26 | `PATHS_DISAGREE` severity | — | **DECIDED (P-202): c** (geometric case = `STATE_DISCONTINUITY`, follows G-28, but only where the cube_logic replay of the observed moves also sees a discontinuity; a geometric discontinuity the replay does not see is a code fault and makes the run INVALID: strict option, review F4); a cubie / facelet disagreement stays run INVALID (confirmed **P-204 (4)(c)**, D-8) | `g6_integrity.py:114`, `recolour.recolour_record` |
 | G-27 | no-record trials in N | — | **v2.1:** a, count as failure | `g6_verdict.py:393-395` |
@@ -704,8 +707,8 @@ PH-21 was reserved for the freeze (hashes, commit): now ⟦FREEZE⟧.
 ### 9.3 Revision v2.1: effective values of the "answerable now" decisions
 
 Recommended 2026-12-22 in `G6_RECOMMENDATIONS_2026-12-22.md` (options, rationale with evidence, and a ready-to-paste
-decision-log row for each); approved under the standing approval P-214 unless the user objects; the rows are
-recorded on `main` by the coordinator (numbers P-2xx there). Not in force until the freeze. Where §§0-8 show a
+decision-log row for each); **adopted as decision-log row P-215** on `main` (2026-12-22, under the standing approval
+P-214; branch `g6-offline-tools` commit `5275f9b`). Not in force until the freeze. Where §§0-8 show a
 ⟦G-n v2.1: …⟧ placeholder, this table is its value.
 
 | Item | v2.1 value | Sections |
@@ -723,7 +726,7 @@ recorded on `main` by the coordinator (numbers P-2xx there). Not in force until 
 | **G-4** | as `policy_for_stage`; accept a verified 21; one solver run per draw | §3.1, §3.3 |
 | **G-5** | a; no threshold, no planned rate claim; N_S / N_R wait for the block cap | §1.1, §5.4, §6 |
 | **G-6** | G6 rule table primary, G4 table secondary, `carry_drop`; no new label | §5.3 |
-| **G-7** | 52000-52999, draw = seed + 700000 + 1000 r; sub-blocks as §3.4; first runs (iii); S2 exception (G-13) | §3.3, §3.4, §4 |
+| **G-7** | 52000-52999, draw = seed + 700000 + 1000 r; sub-blocks as §3.4; first runs (iii); S2 exception (G-13); P-215 (D53 patch 0004 applied: 52000-52099 registered, status reserved) | §3.3, §3.4, §4 |
 | **G-8** | r + 1; `MAX_R = 5`; stop above 5 %; harness exception not a skip | §3.3 |
 | **G-10** | c = 1 for every run; no C13 probe | §6.3 |
 | **G-11 (S1, S2-S3)** | 9 CPU-h; 60 machine-h; runner self-stop | §6.3 |
@@ -739,7 +742,7 @@ recorded on `main` by the coordinator (numbers P-2xx there). Not in force until 
 | **G-21** | not in G6 v1 | §1.2 |
 | **G-22** | b, the combined verdict | §7.5 |
 | **G-23** | 6 | §7.3 |
-| **G-24 (i), (ii), (iv)** | fixed rule; k = 1 per stage; (iv) b, next-ranked trial (code pending) | §5.4, §7.6 |
+| **G-24 (i), (ii), (iv)** | fixed rule; k = 1 per stage; (iv) b, next-ranked trial; P-215 (code built as `select_for_rerun`; the default stays RERUN_REQUIRED until reviewed before the freeze) | §5.4, §7.6 |
 | **G-25** | a, all 10 | §3.3 |
 | **G-27** | a, count as failure | §5.4 |
 | **G-32** | a, flag only for S2, S3 and block P | §6.3 |

@@ -7,8 +7,10 @@ This file is the only place where the two scorers meet; ``g6_rescore.py`` itself
 disagreement makes the combined status RERUN_REQUIRED (G1/G2 precedent); a primary INVALID / RERUN_REQUIRED stands.
 R10: a NOT_REPRODUCED re-run with a genuine mismatch makes the combined status INVALID (``g6_rerun.RERUN_MISMATCH_RULE =
 "invalid_run"``: G-24 (iii) DECIDED, P-202, 2026-12-19, as the G4 precedent P-188 X-2 b); a no-record case alone makes
-it RERUN_REQUIRED, never INVALID (G-24 (iv) open, stated in ``rerun_statement``); only a REPRODUCED re-run removes the
-R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final`` stays false).
+it RERUN_REQUIRED, never INVALID (stated in ``rerun_statement``; G-24 (iv) b, P-215, once reviewed replaces a selected
+trial without an original record by the next-ranked one of its stage, stated in ``rerun_substitution_statement``);
+only a REPRODUCED re-run removes the R10 item from ``unresolved``; INCOMPLETE or no re-run leaves it there (``final``
+stays false).
 R10 re-attempt (P-204 (4)(b)): the attempt registry, not the caller, decides which re-run folders count; a declared
 re-attempt is reported in ``rerun_reattempt`` / ``rerun_reattempt_statement`` (both attempts), and one that was not
 allowed is a mismatch, so the run is INVALID.
@@ -77,8 +79,9 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
                     f"NO_RECORD_RERUN_RULE = {RR.NO_RECORD_RERUN_RULE!r} this makes the combined verdict "
                     "RERUN_REQUIRED and never INVALID, whatever RERUN_MISMATCH_RULE says, so the run's status does "
                     "not swing between INVALID and REPORTED on whether a selected trial failed without a record; "
-                    "this status depends on that outcome and is stated here, not applied silently (G-24 (iv) open; "
-                    "G-24 (iii), decided P-202, makes a genuine mismatch INVALID)")
+                    "this status depends on that outcome and is stated here, not applied silently (G-24 (iv): option "
+                    "b, the next trial in the stage's ranking, adopted P-215, active only once reviewed; G-24 (iii), "
+                    "decided P-202, makes a genuine mismatch INVALID)")
         if rerun["status"] == "REPRODUCED":
             unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
     sd = primary.get("state_discontinuities") or {}
@@ -90,6 +93,8 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],          # G-31, P-202
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
             "rerun_statement": rerun_statement,
+            # G-24 (iv) b (P-215): which selected trial(s) without an original record were replaced (None: none)
+            "rerun_substitution_statement": None if rerun is None else rerun.get("substitution_statement"),
             # P-204 (4)(b): the one declared R10 re-attempt, both attempts reported (None: no re-attempt declared)
             "rerun_reattempt": None if rerun is None else rerun.get("reattempt"),
             "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
@@ -112,7 +117,8 @@ def main(argv=None) -> int:
                          attempt_registry=a.attempt_registry, rerun_attempt_registry=a.attempt_registry)  # D53 F-4
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
-            "rerun_status", "rerun_statement", "rerun_reattempt_statement", "unresolved", "final")
+            "rerun_status", "rerun_statement", "rerun_substitution_statement", "rerun_reattempt_statement",
+            "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

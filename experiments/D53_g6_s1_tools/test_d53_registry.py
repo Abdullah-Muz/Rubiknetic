@@ -1,5 +1,6 @@
-"""D53 T-5: the proposed registry rows for 52000-52099 (patch 0004) and the check wrapper, on synthetic trees only
-(the real-tree run is recorded in results/; it is not part of this suite). No file of pilot_r2 is read."""
+"""D53 T-5: the registry rows for 52000-52099 (patch 0004, applied 2026-12-22 under P-215, G-7) and the check wrapper,
+on synthetic trees only (the real-tree run is recorded in results/; it is not part of this suite). No file of pilot_r2
+is read."""
 from __future__ import annotations
 
 import pytest
@@ -20,8 +21,16 @@ def _rows_in_patch() -> tuple:
     return ns["ROWS"]
 
 
+def _span(e) -> tuple:
+    return (e.lo, e.hi, e.space, e.status, e.block)
+
+
 def test_patch_rows_equal_the_proposed_rows():
-    assert _rows_in_patch() == T5.PROPOSED_ROWS
+    """The applied rows are the patch's rows (spans, space, status, block tag); only use / source were brought to
+    P-215's wording (the patch file keeps its 2026-12-20 text as history)."""
+    assert [_span(e) for e in _rows_in_patch()] == [_span(e) for e in T5.PROPOSED_ROWS]
+    assert all("P-215" in e.source and "D53 T-5" in e.source and "P-215" in e.use for e in T5.PROPOSED_ROWS)
+    assert not any("until the G-7" in e.use for e in T5.PROPOSED_ROWS)
     seeds = [e for e in T5.PROPOSED_ROWS if e.space == "seed"]
     draws = [e for e in T5.PROPOSED_ROWS if e.space == "draw"]
     assert [(e.lo, e.hi) for e in seeds] == [C.DEV_SUB_BLOCK]
@@ -72,11 +81,14 @@ def test_run_check_on_a_synthetic_tree_excludes_pilot_r2(tmp_path, monkeypatch):
     assert SA.FORBIDDEN_REL == ("experiments/E9_scored_g4/pilot_r2/run",)    # restored
 
 
-@pytest.mark.skipif(not any("D53 T-5" in e.source for e in SA.REGISTRY),
-                    reason="patch 0004 not applied: it waits for the user's G-7 decision (seed block / first-run seeds); "
-                           "kept as a patch file, status 'reserved'")
 def test_patched_registry_holds_the_rows():
+    """Patch 0004 applied (P-215, G-7): the registry holds exactly the T-5 rows, status reserved as P-215 states, and
+    the S1 trial-list builder still refuses the sub-block (D53-L5: a reserved row is not a decided use)."""
+    import s1_trial_list as TL
     assert tuple(e for e in SA.REGISTRY if "D53 T-5" in e.source) == T5.PROPOSED_ROWS
+    assert all(e.status == "reserved" for e in T5.PROPOSED_ROWS)
+    probs = TL.registry_problems([52000, 52002])
+    assert len(probs) == 2 and all("'reserved'" in p for p in probs)
 
 
 def test_proposed_rows_carry_one_g6_block_tag(monkeypatch):
@@ -86,7 +98,9 @@ def test_proposed_rows_carry_one_g6_block_tag(monkeypatch):
     assert T5.BLOCK_TAG.startswith(SA.G6_BLOCK_PREFIX)
     assert {e.block for e in T5.PROPOSED_ROWS} == {T5.BLOCK_TAG}
     assert all(e.block == T5.BLOCK_TAG for e in _rows_in_patch())
-    assert SA.own_block_tags(52000) == set()                         # not registered on this branch (G-7 open)
+    assert SA.own_block_tags(52000) == {T5.BLOCK_TAG}                # registered on this branch (P-215, G-7)
+    monkeypatch.setattr(SA, "REGISTRY", T5.registry_without_rows())
+    assert SA.own_block_tags(52000) == set()                         # and only through these rows
     monkeypatch.setattr(SA, "REGISTRY", T5.registry_without_rows() + T5.PROPOSED_ROWS)
     assert SA.own_block_tags(52000) == {T5.BLOCK_TAG} and SA.own_block_tags(52099) == {T5.BLOCK_TAG}
     assert P.draw_collisions([752000, 757099], trial_seed=52000) == []

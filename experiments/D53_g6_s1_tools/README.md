@@ -19,7 +19,7 @@ the current `g6-offline-tools` head (§2). Not re-reviewed yet (`PROPOSAL`: a sh
 
 **Integration (2026-12-20, later; §8).** `g6-s1-tools` is merged into `g6-offline-tools` (on top of `bfd7a36`, which
 fixed findings F-1..F-4 of §6). On that branch patches **0002, 0001 and 0003 are applied** (by hand where `bfd7a36`
-had changed the same code); `REAL_EXECUTION_ENABLED` stays False. Patch **0004 is not applied** (it waits for G-7); it
+had changed the same code); `REAL_EXECUTION_ENABLED` stays False. Patch **0004 was not applied** then (it waited for G-7; **applied 2026-12-22 under P-215, §9**); it
 was regenerated on the merged head with the F-1 block tag (`G6-dev-52000`), status still reserved. The sentences
 above and §2-§6 describe this branch before the merge; §8 is the state on `g6-offline-tools`.
 
@@ -273,3 +273,21 @@ Suites in the worktree (WSL, `OMP_NUM_THREADS=1`, one process at a time, no MuJo
 `G4_RESERVED_SEEDS` (28151-28199: G4 PR2, round 3, G4 reserve; G6 uses none of them, G4 round-3 proposal rev 2 on
 P-208); test `test_adapter_refuses_g4_reserved_seeds_before_seq_tour`. D53: **101 tests, 100 passed, 1 skipped**;
 D49: **513 passed, 4 skipped, 0 xfailed**.
+
+## 9. Patch 0004 applied under P-215 (2026-12-22)
+
+The G-7 decision is decision-log row **P-215** on `main` (block 52000-52999, draw = seed + 700000 + 1000 r, r ≤ 5,
+development sub-block 52000-52099, first G6-runner runs option (iii); "D53 patch 0004 (registry rows, status
+reserved) is applied citing this row"). Patch 0004 was applied on `g6-offline-tools` with `git apply` (clean; offsets
+only). The seven rows keep status **reserved**, as P-215 states, with use / source citing P-215;
+`t5_registry_check.PROPOSED_ROWS` are the applied rows; the patch file keeps its 2026-12-20 text (history) and
+`test_d53_registry.py` compares spans, status and block tag with it; `test_patched_registry_holds_the_rows` now runs.
+
+Stated difference (`FACT`; not resolved here): §1 T-5 and D53-L5 planned that the G-7 row would flip the status to
+`approved-unused`; P-215 keeps it `reserved`, so `s1_trial_list.registry_problems` still refuses 52000-52002 (the
+builder needs `approved-unused` / `used` with a P-row). A later decision row (for example the S1 approval row) must
+flip it before an S1 Part-2 trial list can be built.
+
+`real_start.rerun_real_start` now selects the R10 subset through `g6_rerun.select_for_rerun` (G-24 (iv) b, P-215;
+D49 README §35) and passes `--original-stopped` on. Suite counts after this change: D49 STATUS (measured).
+- D53: **101 passed, 0 skipped** (measured, full directory, 2026-12-22, 62 s, max RSS 126 MiB; the 0004 test now runs).

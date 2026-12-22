@@ -1,10 +1,10 @@
 """D53 T-5: the seed-audit check for the G6 development sub-block 52000-52099 (UNSCORED; DRAFT; read-only).
 
-Patch ``patches/0004_seed_registry_g6_dev_block.patch`` adds to ``seed_audit.REGISTRY`` (status "reserved" until the
-G-7 decision row exists; then "approved-unused" with the row id):
+Patch ``patches/0004_seed_registry_g6_dev_block.patch`` (APPLIED 2026-12-22 under P-215, G-7; status "reserved" as
+P-215 states, use / source citing P-215; the patch file keeps its 2026-12-20 text as history) adds to the registry:
   seeds 52000-52099                          the development sub-block (G-7 (iii); S1 Part 2 = 52000-52002)
   draws 752000-752099 + 1000 r, r = 0..5     its draw images (draw = seed + 700000 + 1000 r)
-``PROPOSED_ROWS`` below is the same list (a test compares it with the patch text).
+``PROPOSED_ROWS`` below are the rows as applied (a test compares their spans, status and tag with the patch text).
 
 This script runs, in one process and read-only, ``seed_audit.check_block`` (the P-196 method: every text file < 3 MB
 and every file name of the checkout, every local branch and remote-tracking ref through git, the registry and the
@@ -35,17 +35,18 @@ import seed_audit as SA  # noqa: E402
 
 OWN_PREFIX = "experiments/D53_g6_s1_tools/"
 EXTRA_FORBIDDEN = ("experiments/E9_scored_g4/pilot_r2",)
-SRC = "G6_DECISIONS_SHEET.md G-7; D53 T-5"
+SRC = "P-215 (G-7); G6_RECOMMENDATIONS_2026-12-22.md G-7; D53 T-5"
 # D49 F-1 (g6-offline-tools bfd7a36): the seven rows that register one G6 block share a block tag starting with
 # seed_audit.G6_BLOCK_PREFIX, so the block's own draws are not collisions with its own rows.
 BLOCK_TAG = "G6-dev-52000"
 PROPOSED_ROWS = (
-    SA.Entry(52000, 52099, "seed", "reserved", "G6 development sub-block (G-7 option (iii): first G6 preparation runs "
-             "via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row",
-             "G6_DECISIONS_SHEET.md G-7; S1_PILOT_PLAN.md §1; D53 T-5", block=BLOCK_TAG),
+    SA.Entry(52000, 52099, "seed", "reserved", "G6 development sub-block of the G6 block 52000-52999 (G-7, P-215: draw "
+             "offset 700000, r <= 5; first G6-runner runs, option (iii), via runner_seeds after the G4 sign-off; S1 pilot "
+             "Part 2 = 52000-52002); status reserved as P-215 states: nothing runs under G6 before a G4 pass and freeze",
+             "P-215 (G-7); G6_RECOMMENDATIONS_2026-12-22.md G-7; S1_PILOT_PLAN.md §1; D53 T-5", block=BLOCK_TAG),
     *(SA.Entry(752000 + 1000 * r, 752099 + 1000 * r, "draw", "reserved", f"r = {r} images of the G6 development "
-               "sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen "
-               "until the G-7 row)", SRC, block=BLOCK_TAG) for r in range(6)),
+               "sub-block 52000-52099 (G-7, P-215: draw = seed + 700000 + 1000 r; random_scramble(L, draw), L = 10 for "
+               "S1 Part 2 (S1-1); scrambles unseen until a run is approved)", SRC, block=BLOCK_TAG) for r in range(6)),
 )
 BLOCK = SA.Block(C.DEV_SUB_BLOCK[0], C.DEV_SUB_BLOCK[1], C.DRAW_OFFSET, C.DRAW_STEP, C.RMAX)
 

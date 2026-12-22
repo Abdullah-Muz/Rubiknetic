@@ -1340,3 +1340,38 @@ recommendation counts as approved unless the user objects; the coordinator recor
   c = 1 with no C13 probe (G-10), the S2 seed route (G-13), the R10 no-record rule (iv) b (G-24, code pending).
 - **Tests:** 3 new in `test_d49_prereg_draft.py` (v2.1 marking and scope, coverage of every register item, the S1-3
   arithmetic with exact intervals); the docs-consistency checker now also reads the recommendations file.
+
+## 35. Twenty-third session, 2026-12-22 (P-215 follow-ups: measured test counts, D53 patch 0004, G-24 (iv) b; UNSCORED; DRAFT)
+
+No MuJoCo, compile, simulation or rendering; one Python process at a time in WSL. The recommendations of §34 are
+decision-log row **P-215** on `main` (adopted 2026-12-22 under P-214).
+
+- **Measured counts** (`FACT`): at `5275f9b`, before any change, the whole D49 directory: 528 passed, 4 skipped
+  (394 s, max RSS 237 MiB), so §34's arithmetic 525 + 3 held; D53: 100 passed, 1 skipped (142 s, 126 MiB). After
+  this session: see STATUS (measured, full directories).
+- **D53 patch 0004 applied** (G-7, P-215): `git apply` clean (offsets 1-18 lines, no fuzz); its seven rows (seeds
+  52000-52099; draws 752000-752099 + 1000 r, r = 0..5; block tag `G6-dev-52000`) keep status `reserved`, as P-215's
+  G-7 row states, and their use / source now cite P-215 (`t5_registry_check.PROPOSED_ROWS` = the applied rows; the
+  patch file keeps its 2026-12-20 text as history; `test_d53_registry` compares spans, status and tag with it).
+  Numbers checked against P-215: block 52000-52999, draw offset 700000, r ≤ 5, development sub-block 52000-52099,
+  none of 28151-28199: no conflict. One difference, stated rather than resolved: D53 (README T-5, D53-L5,
+  `s1_trial_list.registry_problems`) expected the G-7 row to flip `reserved` → `approved-unused`; P-215 says
+  reserved, so the S1 trial-list builder keeps refusing 52000-52002 until a later row flips it. The rest of the G6
+  block (52100-52999, pilot and registered sub-blocks) is not yet a registry row (outside patch 0004).
+  `test_d49_d53_findings.py` now builds its fixture registry without the applied rows (they would double them).
+- **G-24 (iv) b** (`PROPOSAL` built to the adopted rule; not active): `g6_rerun.select_for_rerun` is the one
+  selection step of `run_rerun`, `compare_runs`, `run_reattempt`, the `select` command (`--out`) and the D53 real
+  re-run gate (`real_start.rerun_real_start`). Under `NO_RECORD_RERUN_RULE = "next_in_stage_ranking"` it walks the
+  same per-stage SHA-256 ranking (key `g6-r10-subset-v1`) and takes the first k trials whose original record file
+  exists (presence only; the file is never opened); the trials ranked ahead without a record are listed
+  (`skipped_no_record`, `substitutions`) and stay failures in k/N (the verdict reads the original run, unchanged); a
+  stage without any recorded trial keeps rule a for its places (`stages_without_record`: a no-record case,
+  RERUN_REQUIRED, never INVALID); a re-run that ends without a record stays a no-record case; a substitution is
+  refused (Refusal) while the original run can still resume (fewer than `MAX_STARTS` starts and no stated stop,
+  `--original-stopped`), since a later record would change the subset of record. Comparisons carry
+  `substitution_statement`, the combined verdict `rerun_substitution_statement`. Under the default `"rerun_required"`
+  the step returns `select_subset` unchanged. As P-215 requires, the default stays `"rerun_required"` until (iv) b is
+  reviewed before the freeze (an independent review is still needed). Lines 88-119 of `g6_rerun.py` (cited) unchanged
+  in position. 13 tests in `test_d49_rerun_no_record_b.py`.
+- **Draft v2.1:** §9.3 and the header cite P-215 instead of "pending" / "P-2xx"; G-7 and G-24 rows updated;
+  change-log row V2.1-11. v0 / v1 untouched (hash-frozen).
