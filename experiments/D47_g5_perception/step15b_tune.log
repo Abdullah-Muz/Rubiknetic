@@ -1,0 +1,15 @@
+2026-12-20T20:56:01Z START avail=11G load=4.88 6.72 8.47 :: /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/D47_g5_perception/step15b_dev.py levels c1_opt_white none,low,nominal,pessimistic
+none                     {'identified': 16, 'unknown': 6} gates {'ok': 1523, 'ring': 100, 'nonuniform': 5} faults {} wrong 0/998 rss 719 MB
+low                      {'identified': 16, 'unknown': 6} gates {'ok': 1524, 'ring': 99, 'nonuniform': 5} faults {} wrong 0/999 rss 774 MB
+nominal                  {'identified': 10, 'unknown': 12} gates {'ok': 1367, 'ring': 189, 'nonuniform': 72} faults {} wrong 0/943 rss 774 MB
+pessimistic              {'unknown': 22} gates {'ok': 1155, 'ring': 312, 'nonuniform': 161} faults {'alignment_alias': 5, 'poor_alignment': 1} wrong 0/689 rss 774 MB
+wrote results_step15b_dev_levels_c1_opt_white.json 324.5 s
+2026-12-20T21:02:06Z END 365 s :: /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/D47_g5_perception/step15b_dev.py levels c1_opt_white none,low,nominal,pessimistic
+2026-12-20T21:02:06Z START avail=10G load=6.37 6.60 7.87 :: D47_15B_CANDIDATE=c1_opt_white /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/D47_g5_perception/step15b_checks.py battery none,low,nominal,pessimistic 0 tune
+battery none/0 done rss 799 MB
+battery low/0 done rss 865 MB
+battery nominal/0 done rss 870 MB
+battery pessimistic/0 done rss 871 MB
+wrote results_step15b_battery_tune_c1_opt_white_none-low-nominal-pessimistic.json 406.2 s {"hard": {"M1_black_all_faulted_step15b": true, "M4_swap_confident_wrong_step15b": 0, "M4_swap_confident_wrong_step14": 0}}
+2026-12-20T21:09:34Z END 448 s :: D47_15B_CANDIDATE=c1_opt_white /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/D47_g5_perception/step15b_checks.py battery none,low,nominal,pessimistic 0 tune
+2026-12-20T21:09:34Z ALL DONE

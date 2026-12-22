@@ -1,0 +1,12 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+none             faults {None: 88} rss 693 MB
+low              faults {None: 88} rss 720 MB
+pessimistic      faults {None: 66, 'alignment_alias': 5, 'poor_alignment': 17} rss 725 MB
+nominal          faults {None: 86, 'poor_alignment': 2} rss 725 MB
+nominal-bayer    faults {None: 88} rss 726 MB
+nominal-blur     faults {None: 87, 'poor_alignment': 1} rss 726 MB
+temporal_only    faults {None: 88} rss 726 MB
+wrote results_step15b_diag.json 210.1 s

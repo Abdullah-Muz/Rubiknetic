@@ -155,11 +155,21 @@ CFG13 = replace(CFG12, **STEP13)
 # Step 14 config (protocol P1): the step-13 config as a template resolved per run from the declared pixel format.
 STEP14: dict = dict(STEP13, cfa_by_pixel_format=True)
 CFG14 = replace(CFG12, **STEP14)
+# ---- D47 step 15b (DEVELOPMENT; UNSCORED; 2026-12-20; protocol STEP15B_PROTOCOL.md, pushed in 3f7b8ff before any
+# code change): the rule N0-N6 above re-run UNCHANGED with the step-14 config plus the optics-aware poor_alignment
+# floor chosen on the tuning set (protocol B3; candidates in step15b_dev.CANDIDATES). D47_PIPELINE=step15b, result
+# suffix "15b". STEP15B_FLOOR is set once, after tuning and before the final check (empty = step 14).
+# Set 2026-12-20 after tuning, before the final check: candidate c1 (step15b_dev.CANDIDATES), the first that met the
+# protocol-B3 stopping rule on the tuning set (nominal seed 0: 0 poor_alignment, 10/22 vs 9/22; none / low 16/22 as
+# step 14; black frames all faulted; camera swap 0 KNOWN). c2 / c3 were not tried.
+STEP15B_FLOOR: dict = dict(align_floor_model="white", align_floor_psf_px=0.5, align_floor_kmin=0.5)
+STEP15B: dict = dict(STEP14, **STEP15B_FLOOR)
+CFG15B = replace(CFG12, **STEP15B)
 PIPELINE = __import__("os").environ.get("D47_PIPELINE", "step12")
-if PIPELINE not in ("step12", "step13", "step14"):
-    raise SystemExit(f"D47_PIPELINE must be step12, step13 or step14, not {PIPELINE}")
-CFG = {"step12": CFG12, "step13": CFG13, "step14": CFG14}[PIPELINE]
-SUFFIX = {"step12": "", "step13": "13", "step14": "14"}[PIPELINE]
+if PIPELINE not in ("step12", "step13", "step14", "step15b"):
+    raise SystemExit(f"D47_PIPELINE must be step12, step13, step14 or step15b, not {PIPELINE}")
+CFG = {"step12": CFG12, "step13": CFG13, "step14": CFG14, "step15b": CFG15B}[PIPELINE]
+SUFFIX = {"step12": "", "step13": "13", "step14": "14", "step15b": "15b"}[PIPELINE]
 AE = E9.AE9
 FCFG = FusionConfig(max_unknown=CFG.max_unknown)
 KEY = 4713
@@ -374,7 +384,7 @@ def part_r(res):
     beliefs = RPE.track_beliefs([gfk.poses(js) for js in robot_states], list(lab["phase"]), *RPE.setup_prior(m))
     pipe = RPE.load_pipeline(m)
     assert pipe.cfg == CFG12
-    if PIPELINE in ("step13", "step14"):
+    if PIPELINE in ("step13", "step14", "step15b"):
         pipe = replace(pipe, cfg=CFG)
     assert pipe.cfg == CFG
     pipe0 = pipe

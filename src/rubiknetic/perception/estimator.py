@@ -166,6 +166,18 @@ class EstimatorConfig:
     # gets the colour-filter-aware reading (``cfa`` = its phase), a 3-channel format the full-pixel reading
     # (``cfa`` = ""); every other field applies to every format. ``estimate`` refuses an unresolved config.
     cfa_by_pixel_format: bool = False
+    # ---- D47 step 15b (2026-12-20, DEVELOPMENT; protocol STEP15B_PROTOCOL.md): optics-aware poor_alignment floor ----
+    # "" = off (the floor is align_min_score x exposure, as before). "white" / "mono_rb": the floor is multiplied by
+    # kappa = s_cam / s_ideal, the predicted contrast transfer of the frozen alignment score through the declared
+    # camera optics, computed from the projected sticker geometry only (calibration + assumed pose, never image
+    # content): s_ideal = the score at shift 0 on a synthetic image of the scored stickers (sticker 1, else 0; 2 x 2
+    # sub-pixel coverage), s_cam = the same after a Gaussian PSF of align_floor_psf_px and, when the resolved config
+    # declares a colour-filter mosaic (cfa "RGGB"), RGGB sampling + bilinear demosaic. "white": equal signal in all
+    # channels; "mono_rb": signal in the red channel only (a quarter of the photosites). kappa is clipped to
+    # [align_floor_kmin, 1]. The score surface, shift, at_bound and alias tests are unchanged.
+    align_floor_model: str = ""
+    align_floor_psf_px: float = 0.0
+    align_floor_kmin: float = 0.5
 
 
 # Declared pixel formats (GenICam PFNC names) -> colour-filter phase of the reading; "" = full-pixel reading.
@@ -588,6 +600,117 @@ def _projected_pitch(uv_centres: np.ndarray, groups: np.ndarray) -> float:
     return best
 
 
+_DM_G = np.array([[0, 1, 0], [1, 4, 1], [0, 1, 0]], float) / 4.0     # bilinear demosaic kernels (RGGB)
+_DM_RB = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], float) / 4.0
+
+
+def _gauss_blur(a: np.ndarray, sigma: float) -> np.ndarray:
+    """Separable Gaussian blur of a 2-D array (radius int(4 sigma + 0.5), edge values repeated)."""
+    if sigma <= 0:
+        return a
+    rad = int(4.0 * sigma + 0.5)
+    x = np.arange(-rad, rad + 1, dtype=float)
+    k = np.exp(-0.5 * (x / sigma) ** 2)
+    k /= k.sum()
+    H, W = a.shape
+    p = np.pad(a, ((rad, rad), (0, 0)), mode="edge")
+    a = sum(k[j] * p[j:j + H] for j in range(len(k)))
+    p = np.pad(a, ((0, 0), (rad, rad)), mode="edge")
+    return sum(k[j] * p[:, j:j + W] for j in range(len(k)))
+
+
+def _conv3(a: np.ndarray, k: np.ndarray) -> np.ndarray:
+    """3 x 3 convolution (symmetric kernels), reflected border."""
+    H, W = a.shape
+    p = np.pad(a, 1, mode="reflect")
+    return sum(k[i, j] * p[i:i + H, j:j + W] for i in range(3) for j in range(3))
+
+
+def _coverage(corners: np.ndarray, u0: int, v0: int, H: int, W: int) -> np.ndarray:
+    """(H, W) fraction of each pixel (pixel (v, u) covers [u, u + 1) x [v, v + 1) in image coordinates; crop origin
+    (u0, v0)) inside the union of convex quads ``corners`` (n, 4, 2), from 2 x 2 sub-pixel samples."""
+    cov = np.zeros((H, W))
+    for q in corners:
+        lo = np.floor(q.min(0)).astype(int) - np.array([u0, v0])
+        hi = np.ceil(q.max(0)).astype(int) - np.array([u0, v0]) + 1
+        a0, a1_ = max(lo[0], 0), min(hi[0], W)
+        b0, b1 = max(lo[1], 0), min(hi[1], H)
+        if a0 >= a1_ or b0 >= b1:
+            continue
+        uu = np.arange(a0, a1_) + u0
+        vv = np.arange(b0, b1) + v0
+        hit = np.zeros((b1 - b0, a1_ - a0))
+        for du in (0.25, 0.75):
+            for dv in (0.25, 0.75):
+                pu = (uu + du)[None, :]
+                pv = (vv + dv)[:, None]
+                sgn = []
+                for k in range(4):
+                    (x1, y1), (x2, y2) = q[k], q[(k + 1) % 4]
+                    sgn.append((x2 - x1) * (pv - y1) - (y2 - y1) * (pu - x1))
+                s = np.stack(np.broadcast_arrays(*sgn))
+                hit += (np.all(s >= 0, 0) | np.all(s <= 0, 0)) * 0.25
+        cov[b0:b1, a0:a1_] = np.maximum(cov[b0:b1, a0:a1_], hit)
+    return cov
+
+
+def _score_at(M: np.ndarray, uv: np.ndarray, u0: int, v0: int) -> float:
+    """The frozen alignment score (``shift_scores`` at shift 0) of grid points ``uv`` (n, 17, 2) on image M (crop
+    origin (u0, v0))."""
+    u = uv[..., 0].astype(int) - u0
+    v = uv[..., 1].astype(int) - v0
+    val = M[v, u]
+    n_in = len(_INS)
+    return float((val[:, :n_in].mean(1) - val[:, n_in:].mean(1)).mean())
+
+
+def floor_kappa(cam: Camera, cen: np.ndarray, a1: np.ndarray, a2: np.ndarray, sticker_half: float, uv: np.ndarray,
+                r: int, cfg: EstimatorConfig) -> float:
+    """D47 step 15b: predicted contrast transfer kappa in [align_floor_kmin, 1] of the alignment score through the
+    declared camera optics (``EstimatorConfig.align_floor_model``). ``cen``, ``a1``, ``a2``: the scored (front,
+    in-view) stickers; ``uv`` their projected grid points (n, 17, 2); ``r`` the alignment search radius (the same
+    stickers as ``shift_scores`` are used). Geometry and camera metadata only; no image is read."""
+    model = cfg.align_floor_model
+    if model not in ("white", "mono_rb"):
+        raise ValueError(f"unknown align_floor_model {model!r}")
+    if cfg.cfa not in ("", "RGGB"):
+        raise ValueError(f"unsupported colour-filter phase {cfg.cfa!r}")
+    W_img, H_img = cam.width, cam.height
+    keep = ((uv[..., 0].min(1) >= r) & (uv[..., 1].min(1) >= r) & (uv[..., 0].max(1) < W_img - r - 1)
+            & (uv[..., 1].max(1) < H_img - r - 1))
+    if not keep.any():
+        return 1.0
+    uv = uv[keep]
+    s = sticker_half
+    corners3 = np.stack([cen[keep] + s * (x * a1[keep] + y * a2[keep]) for x, y in ((1, 1), (-1, 1), (-1, -1),
+                                                                                    (1, -1))], 1)
+    corners, _ = cam.project(corners3)
+    pad = int(4.0 * max(cfg.align_floor_psf_px, 0.0) + 0.5) + 4
+    lo = np.floor(np.minimum(uv.reshape(-1, 2).min(0), corners.reshape(-1, 2).min(0))).astype(int) - pad
+    hi = np.ceil(np.maximum(uv.reshape(-1, 2).max(0), corners.reshape(-1, 2).max(0))).astype(int) + pad
+    u0, v0 = int(lo[0]) & ~1, int(lo[1]) & ~1                 # even origin keeps the RGGB phase of the full image
+    Wc, Hc = int(hi[0]) - u0 + 1, int(hi[1]) - v0 + 1
+    cov = _coverage(corners, u0, v0, Hc, Wc)
+    s_ideal = _score_at(cov, uv, u0, v0)
+    if s_ideal <= 0:
+        return 1.0
+    b = _gauss_blur(cov, cfg.align_floor_psf_px)
+    if cfg.cfa == "RGGB":
+        m = np.zeros((Hc, Wc, 3), bool)
+        m[0::2, 0::2, 0] = True
+        m[0::2, 1::2, 1] = True
+        m[1::2, 0::2, 1] = True
+        m[1::2, 1::2, 2] = True
+        if model == "white":
+            M = np.max([_conv3(b * m[..., c], k) for c, k in ((0, _DM_RB), (1, _DM_G), (2, _DM_RB))], 0)
+        else:
+            M = _conv3(b * m[..., 0], _DM_RB)
+    else:
+        M = b
+    s_cam = _score_at(M, uv, u0, v0)
+    return float(min(max(s_cam / s_ideal, cfg.align_floor_kmin), 1.0))
+
+
 def exposure_cfg(cfg: EstimatorConfig, e: float) -> EstimatorConfig:
     """D47 step 8: the config for a frame taken at exposure factor ``e`` (camera metadata; 1 = design exposure). The
     absolute brightness thresholds (alignment score floor, border-ring floor, too-dark floor) scale with the exposure;
@@ -641,10 +764,19 @@ def align_cameras(images, cams, design: CubeDesign, R, t, cfg: EstimatorConfig,
         dv = float((a_idx - r) @ w / w.sum())
         du = float((b_idx - r) @ w / w.sum())
         at_bound = bool(a_idx.min() == 0 or b_idx.min() == 0 or a_idx.max() == 2 * r or b_idx.max() == 2 * r)
-        fault = "alignment_at_bound" if at_bound else ("poor_alignment" if best < cfg.align_min_score else None)
+        floor = cfg.align_min_score
+        kappa = None
+        if cfg.align_floor_model:                       # D47 step 15b (OFF by default): optics-aware floor
+            fi = np.nonzero(front)[0][ok]
+            kappa = floor_kappa(cam, cen[fi], a1[fi], a2[fi], design.sticker_half, uv[ok], r, cfg)
+            floor = cfg.align_min_score * kappa
+        fault = "alignment_at_bound" if at_bound else ("poor_alignment" if best < floor else None)
         info = {"camera": cam.name, "shift_px": [round(du, 2), round(dv, 2)], "score0": round(float(sc[r, r]), 4),
                 "score_best": round(best, 4), "score_median": round(med, 4), "plateau_px": int(plateau.sum()),
                 "n_stickers": int(ok.sum()), "n_robot_excluded": n_rob, "fault": fault}
+        if kappa is not None:
+            info["kappa"] = round(kappa, 4)
+            info["floor_eff"] = round(floor, 5)
         if cfg.align_alias_check and cfg.align_alias_mode == "edge" and fault is None:
             info["alias"] = edge_alias_test(img, cam, design, cen, nor, a1, a2, np.nonzero(front)[0][ok], uv[ok],
                                             (du, dv), cfg)

@@ -1144,6 +1144,25 @@ for the material named; timings are `DEV` measurements on a shared machine.
   - Another numpy build (e.g. FMA in `einsum`) could differ in the last bit and is not covered.
   - The C1 harness keeps the reference alive only for testing.
 
+## Step 15b (2026-12-20/22): optics-aware `poor_alignment` floor (DEVELOPMENT; UNSCORED; PARTIAL, final check not run)
+
+Register R04 (second half) and R10. The protocol `STEP15B_PROTOCOL.md` was pushed in `3f7b8ff` before any code
+change. The status, with every number and the remaining runs, is in `STEP15B_STATUS_PARTIAL.md`.
+
+In short (`DEV`, tuning set only: battery view 1, noise seed 0):
+- The B2 diagnostic finds that the colour-filter mosaic, not temporal noise, pushes the low camera under the floor
+  (nominal without Bayer: 0 faults; temporal noise only: 0).
+- Candidate c1 scales the floor by the predicted optical contrast transfer kappa. kappa comes from the sticker
+  geometry and the declared PSF (0.5 px) and mosaic, and is clipped to [0.5, 1].
+- On the tuning set, c1 gives:
+  - nominal 10/22 with 0 camera faults (step 14: 9/22, 2 `poor_alignment`);
+  - none and low 16/22, unchanged;
+  - pessimistic still 0/22, with poor faults 17 -> 1;
+  - black frames all faulted, and the camera swap all UNKNOWN.
+- 12 new tests; perception suite 222 passed.
+- **The final check B6, the final floor battery and the bump checks were not run.** All of them load MuJoCo, and the
+  G4 round-3 compile and pilot have priority on this machine. Targets T1-T7 are not judged, and nothing is proposed.
+
 ## Limitations
 
 - Kinematic poses only: no contact settling, no grip-induced cube offset beyond the injected jitter, arm B postures
