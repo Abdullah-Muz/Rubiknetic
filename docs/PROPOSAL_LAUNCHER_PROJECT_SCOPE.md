@@ -26,6 +26,26 @@ command line.
 
 ## 2. The smallest change (`PROPOSAL`)
 
+**Revised 2026-12-22 late evening** (written after PR3 launched, before any PR3 record was read) after the
+independent review `docs/REVIEW_FREEZE_FIXES_2026-12-22.md`, findings 3, 4 and 15 (`FACT`, synthetic proc folders):
+(3) an activated-venv job in a scratch clone whose path has no "rubiknetic" was dropped by the filter; (4) the
+launcher patterns miss `replay_pr2.py`, `replay_pr3.py`, `make_tour_gif.py`, `dev_compile.py`, the queue, the freeze
+tests, `run_scored.sh`, pytest and a spawn worker whose parent died; (15) `run_scored.sh` found the helper through
+`readlink -f "$0"` after `cd`. Now:
+- `project_only` also keeps a process whose working directory holds `src/rubiknetic` (a clone under any name), whose
+  memory map names "rubiknetic" (a project-venv module loaded), or whose `VIRTUAL_ENV` names it; a live process whose
+  working directory **or memory map** cannot be read is kept (fail safe).
+- `mujoco_pids` lists every process with libmujoco mapped, and `project_jobs` (pattern matches + those, filtered,
+  one line per pid) is what LS1-LS3 call: every launcher refuses on any project process with libmujoco mapped, as the
+  queue's check 3 already did.
+- The patterns gain `run_pilot.sh`'s wider form (`replay[A-Za-z0-9_]*.py`, `after_pilot_queue`, `make_tour_gif`) plus
+  `pytest`, `run_scored`, `freeze_tests`, `run_candidate`, `dev_compile` and `multiprocessing.spawn`, each launcher
+  without its own name (a wrapper naming the launcher itself is not refused).
+- `run_scored.sh` reads the helper as `tools/project_jobs.sh` after `cd "$REPO"`, like the other launchers; LS3 adds
+  tests that run the filter inside the launcher (`RS_PROC`). LS4's queue sources the same helper, which LS4 adds to
+  `g4-pr2-rca` byte for byte (checked by `tools/test_project_jobs.py`).
+The text below is the first version, kept for the record; where it differs, this paragraph holds.
+
 One rule, the one the queue already uses to label processes (`pinfo`: "this project" when the working directory or the
 command line contains "Rubiknetic"), applied as a filter after each existing check. The patterns are not changed.
 
@@ -57,8 +77,9 @@ What it does not change: the one-job-at-a-time rule inside this project (P-201 (
 patterns are unchanged); the memory gates (`run.py`'s wait before each tour, `run_scored.sh`'s `min_free_mem_gb`,
 the queue's 5 GB, the D-3 and compile 4 GB checks); `pilot_r3/run_pilot.sh`.
 
-Residual risk (`INFERENCE`): a process of this project started from outside the tree with a path that never names
-"rubiknetic" (for example a copy of a script under `/tmp` run by a system Python) would be missed. Every launcher and
+Residual risk (`INFERENCE`, revised): a process of this project run by a system Python from a copy outside any
+clone, with no project module mapped and no project venv activated, would be missed; so would a MuJoCo job of this
+project run as another user (its map cannot be read, so `mujoco_pids` cannot see it). Every launcher and
 runbook command here runs from the main tree or a `Rubiknetic_wt_*` worktree with the project venv, so this needs a
 deliberate departure from the runbook.
 
@@ -87,7 +108,8 @@ other project keeps several CPU-heavy processes running for the whole 2-3 days; 
 time (`SCORED_WORKERS = 1`), the slowdown comes from memory bandwidth, cache and WSL scheduling rather than from a lack
 of cores, so it is not predictable from the core count.
 
-**What to do (`PROPOSAL`).**
+**What to do (`PROPOSAL`; superseded 2026-12-22 by the review's option B, drafted as row 4b of
+`docs/ROWS_AFTER_PR3_DRAFT.md`: the cap is decided before the freeze commit, with `tools/compute_cap_projection.py`).**
 1. Before the scored launch, read PR3's own measured walls (section c of `pr3_pilot_final.md`, available after
    `PILOT_DONE`): PR3 ran beside `polypanda_integ` (P-218). Their ratio to PR2's walls is the measured slowdown under
    that contention. If (scored tours at PR3's walls) + 8.95 h exceeds about 100 h, report it to U before the launch.
@@ -98,7 +120,7 @@ of cores, so it is not predictable from the core count.
    scored run, or a new row that changes what is counted. Neither is proposed here; counting CPU time instead of wall
    time would change a frozen file and the pre-registered rule.
 
-## 4. Validation (`FACT`, 2026-12-22, see `docs/REHEARSAL_AFTER_PR3_2026-12-22_PART2.md`)
+## 4. Validation (`FACT`, 2026-12-22; first version: `docs/REHEARSAL_AFTER_PR3_2026-12-22_PART2.md`; revised version: `docs/REHEARSAL_AFTER_PR3_2026-12-22_PART3.md`)
 
 - `tools/test_project_jobs.py`: 3 passed (synthetic proc folder).
 - LS1-LS3 apply with `git apply --check` on the rehearsal clone after merge 2; `bash -n` passes on all four scripts;

@@ -1,28 +1,32 @@
 diff --git a/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh b/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
-index c5022f13..ea4320d2 100644
+index c5022f13..5349b9c9 100644
 --- a/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
 +++ b/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
-@@ -28,6 +28,9 @@ NOTE="G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm
+@@ -27,7 +27,10 @@ NOTE="G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm
+ 
  die() { echo "REFUSED: $*" >&2; exit 2; }
  
- OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|D45_drop_injection' | grep -v grep)
+-OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|D45_drop_injection' | grep -v grep)
++OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay[A-Za-z0-9_]*\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|D45_drop_injection|after_pilot_queue|make_tour_gif|pytest|run_scored|freeze_tests|run_candidate|dev_compile|multiprocessing[.]spawn' | grep -v grep)
 +. tools/project_jobs.sh || die "tools/project_jobs.sh is absent (the launcher_scope patch needs its helper)"
-+OTHERS=$(printf '%s\n' "$OTHERS" | project_only /proc)   # this project's processes only: P-218 (1)'s rule for
-+                                                           # the jobs after PR3 (tools/launcher_scope/, its row)
++OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
++                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time; the round-2 compile must finish first):
  $OTHERS"
  [ -e "$C/$KEEP" ] && die "$C/$KEEP exists: plans are never overwritten (move it aside only with the user's decision)"
 diff --git a/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh b/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
-index 362923a3..6c0f9da7 100644
+index 362923a3..b7afbcc0 100644
 --- a/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
 +++ b/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
-@@ -80,6 +80,9 @@ PH=$(awk '$1 == "head" {print $2; exit}' "$PRL/HEAD_at_launch.txt" 2> /dev/null)
+@@ -79,7 +79,10 @@ PH=$(awk '$1 == "head" {print $2; exit}' "$PRL/HEAD_at_launch.txt" 2> /dev/null)
+ # ALLOWED_TO_DIFFER that differs from the pilot of record's launch commit refuses; listed scoring/report/doc paths may
  # differ.
  $P -B $D/frozen_check.py --base "$PH" || die "frozen_check.py (option B) refused or failed against the $POR launch commit $PH (P-199 (2), P-210 (2); user's decision)"
- OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|D45_drop_injection' | grep -v grep)
+-OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|D45_drop_injection' | grep -v grep)
++OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay[A-Za-z0-9_]*\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|D45_drop_injection|after_pilot_queue|make_tour_gif|pytest|run_scored|freeze_tests|run_candidate|dev_compile|multiprocessing[.]spawn' | grep -v grep)
 +. tools/project_jobs.sh || die "tools/project_jobs.sh is absent (the launcher_scope patch needs its helper)"
-+OTHERS=$(printf '%s\n' "$OTHERS" | project_only /proc)   # this project's processes only: P-218 (1)'s rule for
-+                                                           # the jobs after PR3 (tools/launcher_scope/, its row)
++OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
++                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time, runbook 'Conventions'):
  $OTHERS"
  $P -B experiments/E9_scored_g4/pilot_r2/check_plans.py --seeds 28135,28137,28139,28141,28143 \

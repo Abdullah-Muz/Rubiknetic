@@ -112,5 +112,9 @@ freeze tests).
 - Deviations (`FACT`): (1) about 20:24Z a one-second Python edit script (it rewrote the four launcher copies in a
   clone) may have started while the queue test process was still running, so two Python processes (both under
   50 MB) may have overlapped for a few seconds; no result depends on it. (2) A `bash -n` call lost its file argument
-  through `wsl` and waited on standard input; it was stopped after about 2.5 minutes. (3) The first launch of the
+  through `wsl` and waited on standard input. **Corrected 2026-12-22 (review of the freeze fixes, finding 8):** only
+  its `bash -n` child was stopped after about 2.5 minutes; the shell around it, WSL processes 2590070 and 2602138,
+  stayed alive, waiting, from 20:27:42Z until the coordinator stopped them at about 21:45Z. Their command line named
+  `run_smoke.sh`, `compile_plans.sh` and `D45_drop_injection`, so while they lived the D-3 and scored launchers would
+  have refused (fail safe); nothing was launched then, and PR3 and `post_pr3.sh` were not affected. (3) The first launch of the
   freeze-state tests failed on an output path before starting; nothing ran, and it was relaunched.

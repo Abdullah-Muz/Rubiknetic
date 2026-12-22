@@ -31,7 +31,7 @@ Draft row:
 
 | Row | Text | Status |
 |---|---|---|
-| P-⟦n⟧ | **PR3 rulings made after launch and before any PR3 record was read.** Copied from `experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md` (`g4-post-pr3-plan`), each section written while `pilot_r3/logs/PILOT_DONE` was absent and no PR3 record had been read: V1-V4 and R1-R7 (`f526cb5`, 2026-12-22T17:44:02Z, after review `516f786`), addendum A1-A5 (`b6d4765`, 18:13:14Z), addendum 2 V5-V6 (`0078070`, 18:44:45Z, after review `960fc48`), addendum 3 V7 (`d519325`, 19:10:32Z). The pre-stated readings and their checker (`b5c5f14`, SHA-256 `dc57851b…`) did not change; the checker's output is reported as it is, with the ruling beside it. Every ruling takes the stricter or less conclusive option, and every report states that they were made after launch. Implemented in `f6e91bc`, `abf7767`, `7141260`. PR3's reading under them: ⟦PR3 OUTCOME⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦date⟧ |
+| P-⟦n⟧ | **PR3 rulings made after launch and before any PR3 record was read.** Copied from `experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md` (`g4-post-pr3-plan`), each section written while `pilot_r3/logs/PILOT_DONE` was absent and no PR3 record had been read: V1-V4 and R1-R7 (`f526cb5`, 2026-12-22T17:44:02Z, after review `516f786`), addendum A1-A5 (`b6d4765`, 18:13:14Z), addendum 2 V5-V6 (`0078070`, 18:44:45Z, after review `960fc48`), addendum 3 V7 (`d519325`, 19:10:32Z). The pre-stated readings and their checker (`b5c5f14`, SHA-256 `dc57851b…`) did not change, except the commit note `3109a28` (before launch: five lines added to `PR3_PRESTATED_READINGS.md` stating its own commit, time and the checker's SHA-256; no reading changed); the checker's output is reported as it is, with the ruling beside it. Every ruling takes the stricter or less conclusive option, and every report states that they were made after launch. Implemented in `f6e91bc`, `abf7767`, `7141260`. PR3's reading under them: ⟦PR3 OUTCOME⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦date⟧ |
 
 ## 3. SC1_01 moves to merge 2 (amends P-217)
 
@@ -43,7 +43,19 @@ Draft row:
 
 | Row | Text | Status |
 |---|---|---|
-| P-⟦n⟧ | **The Rubiknetic jobs after PR3 may run while the user's other projects run (extends P-218 (1) beyond PR3).** P-218 covered PR3 only. The jobs after PR3 (D-3 compile and tours, D45 stage 0, the scored compile, plan provenance, the freeze tests, the scored run and its re-runs, and on the FAIL path the replays and option-A work) may run while `polypanda_integ` or another project's processes run. (1) Their launchers' other-job refusals and the replay queue's checks 2 and 3 count only this project's processes: those whose working directory or command line contains "rubiknetic" (`docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md`; patches `tools/launcher_scope/LS1`-`LS4`, helper `tools/project_jobs.sh`; the queue with `--project-only`). (2) One Rubiknetic MuJoCo job at a time still holds (P-201 (3)), and every memory gate is unchanged. (3) Wall-clock figures are reported as measured under contention. (4) `COMPUTE_CAP_H` counts wall time: before the scored launch, PR3's measured walls give the slowdown; if the projected compute exceeds about 100 h it is reported to the user first; reaching the cap remains a stop-and-report trigger (P-187 #18 a). No frozen or controller path and not `pilot_r3/run_pilot.sh` changes | ⟦approval⟧ |
+| P-⟦n⟧ | **The Rubiknetic jobs after PR3 may run while the user's other projects run (extends P-218 (1) beyond PR3).** P-218 covered PR3 only. The jobs after PR3 (D-3 compile and tours, D45 stage 0, the scored compile, plan provenance, the freeze tests, the scored run and its re-runs, and on the FAIL path the replays and option-A work) may run while `polypanda_integ` or another project's processes run. (1) Once the patches `tools/launcher_scope/LS1`-`LS4` are applied with this row (helper `tools/project_jobs.sh`; the queue with `--project-only`; `docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md`), their launchers' other-job refusals and the replay queue's checks 2 and 3 count only this project's processes: a working directory or command line containing "rubiknetic", a working directory that is a clone of the repository, the project venv mapped or activated; a process whose working directory or memory map cannot be read counts as this project's. Every launcher also refuses on any process of this project with libmujoco mapped (replays, pytest, the GIF recorder, a spawn worker left by a dead parent). `plan_provenance.py`, `selfcheck.py rerun` and the freeze tests have no launcher check: for them the one-job rule is kept by hand (U checks `ps` first). (2) One Rubiknetic MuJoCo job at a time still holds (P-201 (3)), and every memory gate is unchanged. (3) Wall-clock figures are reported as measured under contention. (4) The compute cap under contention is decided separately, before the freeze commit (row 4b). No frozen or controller path and not `pilot_r3/run_pilot.sh` changes | ⟦approval⟧ |
+
+## 4b. Compute cap: option B (recommended; the user's decision; amends P-187 #18 a; settled BEFORE the freeze commit)
+
+Review of the freeze fixes (`docs/REVIEW_FREEZE_FIXES_2026-12-22.md` finding 5, question 7): `COMPUTE_CAP_H` (120 h)
+is in frozen `run.py` and PREREG section 6, so it can change only in the freeze commit; with F2, stopping at the cap
+turns a run with no failed tour into a final NOT PASSED. The projection comes from PR3's walls as soon as
+`PILOT_DONE` exists: `tools/compute_cap_projection.py --pilot PR3` (tested on the committed PR2 records: 9 full tours,
+mean 2.416 h, scored 56.55-58.85 h, 65.5-67.8 h with D10, so 120 h would be kept).
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **G4 compute cap: what it counts, its value and what it means (amends P-187 #18 a; the user's decision; recorded before the freeze commit).** (1) The cap keeps counting wall time (`wall_s`, `run.py` `compute_line`: D10's 8.95 h plus the scored records' walls). (2) Value: from PR3's measured walls (`tools/compute_cap_projection.py --pilot PR3`, output committed with this row): if the projected total with D10 is below 100 h, `COMPUTE_CAP_H` stays 120 h; otherwise it is set in the freeze commit to 8.95 h + 1.5 x the projected scored run (the high end), rounded up to a multiple of 10 h (`test_compute_line` changes with it). PR3's projection: ⟦tool output⟧. (3) The cap is a machine-time trigger, never a result. If it is reached, the user is told the hours only, never per-tour results, and the run continues to 30 tours unless a reason written down before the scored launch applies; F2 (`--run-stopped compute_cap`) is used only for a real abandonment. (4) PREREG section 6 states (1)-(3) in the freeze commit. (5) **The user is asked to re-confirm F2** (P-202 (2), R33A: a scored INCOMPLETE with no failed record becomes NOT PASSED once `--run-stopped` is given), because P-202 was given before the cap could be reached through another project's load | ⟦approval⟧ |
 
 ## 5. G6: rule G-24 (iv) b (the reviewer's wording, verbatim)
 
@@ -60,18 +72,25 @@ The text below keeps them, as quoted:
 
 | Row | Text | Status |
 |---|---|---|
-| P-⟦n⟧ | **Disclosure: a stray run of the default test suite beside PR3.** On 2026-12-22, at about 19:05-19:14Z (up to 9 minutes), while PR3 was running, an assistant session started the default pytest suite in a worktree. The default suite can load MuJoCo (it includes tests that build models). It was a second Rubiknetic process beside PR3, against P-218 (2) ("no other Rubiknetic MuJoCo job ... runs during PR3"). `INFERENCE`: it cannot change PR3's simulated results (separate processes; PR3's verdicts depend on simulation time only, P-218), but it may have lengthened the wall time of the tour that was running then; that tour's wall time is reported with this note. ⟦PR3 tour running at 19:05-19:14Z, from the start log, after `PILOT_DONE`⟧ | ⟦approval⟧ |
+| P-⟦n⟧ | **Disclosure: a stray run of the default test suite beside PR3.** Source: the main (coordinator) session's own log of 2026-12-22; no committed file records it. On 2026-12-22, at about 19:05-19:14Z (up to 9 minutes, times from that log), while PR3 was running, an assistant session started the default pytest suite in a worktree. The default suite can load MuJoCo (it includes tests that build models). It was a second Rubiknetic process beside PR3, against P-218 (2) ("no other Rubiknetic MuJoCo job ... runs during PR3"). `INFERENCE`: it cannot change PR3's simulated results (separate processes; PR3's verdicts depend on simulation time only, P-218), but it may have lengthened the wall time of the tour that was running then; that tour's wall time is reported with this note. ⟦PR3 tour running at 19:05-19:14Z, from the start log, after `PILOT_DONE`⟧ | ⟦approval⟧ |
 | P-⟦n⟧ | **Disclosure: the seed search was run once, by mistake, on the registered scored block.** During the after-PR3 rehearsal (`docs/REHEARSAL_AFTER_PR3_2026-12-22.md` section 8), one check ran `seed_search.py` on 33000-33999 in a throwaway clone. `G4_FREEZE_EDITS_PROPOSAL.md` (E9) makes that search the user's act. The run was read-only, wrote nothing to the repository, ran on a clone in an inconsistent state, and its output was discarded and not used: it is not reading 1 or 2. The search is still done as registered (runbook P9 and P13). The check was repeated on a fake block | ⟦approval⟧ |
 
-## 7. Decisions the freeze row must state (no other row covers them)
+## 7. What the freeze row states and cites
 
-`FACT` (`docs/DECISION_LOG.md` at `49cac47`, `grep`): no row names these. They are listed in
-`experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` section 2.6 (on `g4-freeze-r3`), where their code markers are
-filled with the freeze row. Only on a PR3 PASS (⟦PR3 OUTCOME⟧).
-- **O-5 A** (`run.py` l. 228): only the D10 pilot and the scored run count against `COMPUTE_CAP_H`.
-- **F2** (`verdict.py` l. 19, 104, 426, 495): a scored INCOMPLETE with no failed record becomes NOT PASSED once
-  `--run-stopped compute_cap|abandoned` is given. It changes a status, so it is the user's decision.
-- **FC1, FC2**: the two test fixes of the freeze commit (tests only; the verdict code is unchanged).
-- **The rewrite on a review branch** that carries series S, brought to `main` with S (section 2.0 there).
-- **Before reading 1 (runbook P9), a separate row:** the acknowledged use in `seed_search_ack.json` (the planner-only
-  `D35_stand_gate/results/gate_cost.json`, draws 533000-533999), which fills that file's `FILL: DECISION_LOG row`.
+Corrected 2026-12-22 (review of the freeze fixes, finding 7). `FACT`: no row of `docs/DECISION_LOG.md` (`49cac47`)
+*names* O-5 A, F2 or the acknowledged entry, but **P-202 (2)** (user, 2026-12-19) approved "the recommended freeze-edit
+set (`docs/G4_FREEZE_EDITS_PROPOSAL.md` Appendix B …)", and Appendix B's recommended set lists **E2A** (O-5 A),
+**R33A** (F2) and **E9A** (the acknowledged seed-search entry). So the code markers of
+`experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` section 2.6 (on `g4-freeze-r3`) are filled with
+"P-202 (2) (E2A / R33A / E9A)" plus the freeze row. Only on a PR3 PASS (⟦PR3 OUTCOME⟧).
+- **O-5 A** (`run.py` l. 228; P-202 (2), E2A): only the D10 pilot and the scored run count against `COMPUTE_CAP_H`.
+- **F2** (`verdict.py` l. 19, 104, 426, 495; P-202 (2), R33A): a scored INCOMPLETE with no failed record becomes NOT
+  PASSED once `--run-stopped compute_cap|abandoned` is given. **The freeze row asks the user to re-confirm F2**
+  (row 4b (5)): P-202 was given before the cap could be reached through another project's load.
+- **The acknowledged seed-search entry** (`seed_search_ack.json`, the planner-only
+  `D35_stand_gate/results/gate_cost.json`, draws 533000-533999; P-202 (2), E9A, approved 2026-12-19, before reading 1):
+  no separate row is needed before runbook P9.
+- **No row yet, stated by the freeze row:** FC1, FC2, FC3 (test fixes of the freeze commit; the verdict code is
+  unchanged), and the rewrite on a review branch in its own worktree that carries series S, brought to `main` with S
+  (section 2.0 there).
+- **Before the freeze commit, its own row:** the compute cap (row 4b).

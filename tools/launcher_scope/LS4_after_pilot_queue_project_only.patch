@@ -1,5 +1,5 @@
 diff --git a/tools/after_pilot_queue.sh b/tools/after_pilot_queue.sh
-index d8e11391..d3b6412c 100644
+index d8e11391..c817fe90 100644
 --- a/tools/after_pilot_queue.sh
 +++ b/tools/after_pilot_queue.sh
 @@ -2,7 +2,7 @@
@@ -11,20 +11,22 @@ index d8e11391..d3b6412c 100644
  # Order after P-212 (2026-12-20): round 3 (PR3, main's experiments/E9_scored_g4/pilot_r3/run_pilot.sh) runs FIRST; this
  # queue only after PR3 has ended (check 1b). Do not start it, not even waiting, while PR3 runs or before PR3 is
  # launched: PR3's launcher refuses while an after_pilot_queue process exists.
-@@ -33,6 +33,12 @@
+@@ -33,6 +33,14 @@
  #      processes only. The NOT READY / WAIT / REFUSED text names each such process with its working directory (the
  #      project path, /proc/<pid>/cwd), "this project" or "OTHER project" (cwd or command line contains "Rubiknetic"
  #      or not) and its command line (/proc/<pid>/cmdline, first 200 characters);
 +#      --project-only (PROPOSAL 2026-12-22, docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md on g4-post-pr3-plan; to be used
 +#      only under the decision-log row drafted there, the P-218 (1) form for the jobs after PR3): checks 2 and 3 count
-+#      only this project's processes, those whose working directory or command line contains "rubiknetic" in any
-+#      case (a live process whose working directory cannot be read counts as this project's; an exited one is
-+#      dropped). Each other-project process it leaves out is written to queue.log as "IGNORED (--project-only)".
++#      only this project's processes, by tools/project_jobs.sh project_only (beside this file): working directory
++#      or command line containing "rubiknetic" in any case, a working directory that holds src/rubiknetic, a memory
++#      map naming "rubiknetic" or VIRTUAL_ENV naming it (a live process whose working directory or map cannot be read
++#      counts as this project's; an exited one is dropped). Each other-project process it leaves out is written to
++#      queue.log as "IGNORED (--project-only)".
 +#      Check 4 (memory) is unchanged and still sees every process;
  #   4. `free -g` shows at least 5 GB available (column "available" of the Mem line);
  #   5. the job's inputs exist: for replays the D41 replay and src/rubiknetic in the checkout, whose HEAD (read from
  #      its gitdir, no git call) is 2276c247782d8b2cc96298f9b75b7ba79af4352c, detached; for the GIF the recorder
-@@ -135,12 +141,12 @@ MANIFEST=$PR2DIR/run/results/MANIFEST.json      # PR2's manifest (read only; the
+@@ -135,12 +143,12 @@ MANIFEST=$PR2DIR/run/results/MANIFEST.json      # PR2's manifest (read only; the
  PR3DIR=$(dirname "$PR3_LOGDIR")                 # pilot_r3/ (never written; output folders under it are refused)
  DEV_BRANCH=g4-optionA-dev
  POLL_S=${AQ_POLL_S:-60}
@@ -39,7 +41,7 @@ index d8e11391..d3b6412c 100644
  while [ $# -gt 0 ]; do
    case "$1" in
      --wait-min) [ $# -ge 2 ] || usage; WAIT_MIN=$2; shift 2
-@@ -149,6 +155,7 @@ while [ $# -gt 0 ]; do
+@@ -149,6 +157,7 @@ while [ $# -gt 0 ]; do
                  [[ "$WAIT_FREE" =~ ^[1-9][0-9]*$ ]] || { echo "REFUSED: --wait-for-mujoco-free takes whole minutes >= 1 (the poll interval)" >&2; exit 2; };;
      --retry-failed) RETRY=1; shift;;
      --pr3-abandoned) PR3_ABANDONED=1; shift;;
@@ -47,23 +49,32 @@ index d8e11391..d3b6412c 100644
      --list) MODE=list; shift;;
      --dry-run) MODE=dry; shift;;
      --config) [ $# -ge 2 ] || usage; CONFIG=$2; shift 2;;
-@@ -273,16 +280,33 @@ pr3_state() {  # 1b: prints why PR3 counts as under way (empty: not launched, or
+@@ -159,6 +168,9 @@ while [ $# -gt 0 ]; do
+     *) usage;;
+   esac
+ done
++if [ "$PROJECT_ONLY" = 1 ]; then   # the helper sits beside the queue (tools/launcher_scope/LS4 adds it to this branch)
++  . "$(dirname "$SELF")/project_jobs.sh" || { echo "REFUSED: --project-only needs tools/project_jobs.sh beside the queue" >&2; exit 2; }
++fi
+ if [ -n "$WAIT_FREE" ]; then
+   [ "$WAIT_MIN" = 0 ] || { echo "REFUSED: --wait-min and --wait-for-mujoco-free exclude each other" >&2; exit 2; }
+   POLL_S=$(( WAIT_FREE * MIN_S ))               # poll every N minutes, no deadline
+@@ -273,16 +285,32 @@ pr3_state() {  # 1b: prints why PR3 counts as under way (empty: not launched, or
    done
    [ -z "$launch" ] || echo "PR3 launched ($PR3_LOGDIR:$launch) and no PILOT_DONE: PR3 is running, between its starts, or interrupted (resume or abandonment is the user's decision, P-188 O-2); the queue runs after PR3 (P-212); --pr3-abandoned only after the user has abandoned PR3"
  }
-+ours() {  # --project-only: keeps the "pid rest" lines (stdin) of this project's processes; logs the others
-+  local pid rest cwd cmd
++ours() {  # --project-only: keeps the "pid rest" lines (stdin) of this project's processes, by project_only of
++          # tools/project_jobs.sh (working directory, command line, a clone of the repository, the memory map or an
++          # activated project venv; an unreadable working directory or map is kept; review findings 3 and 4); logs
++          # every live other-project process it leaves out
++  local pid rest
 +  while read -r pid rest; do
 +    [ -n "$pid" ] || continue
-+    if [ "$PROJECT_ONLY" = 1 ]; then
-+      if cwd=$(readlink "$PROC/$pid/cwd" 2> /dev/null); then
-+        cmd=${rest:-$(tr '\0' ' ' < "$PROC/$pid/cmdline" 2> /dev/null || true)}
-+        case "${cwd,,} ${cmd,,}" in
-+          *rubiknetic*) ;;
-+          *) [ -d "$LOGDIR" ] && echo "$(now) IGNORED (--project-only): $(pinfo "$pid")" >> "$LOGDIR/queue.log"; continue;;
-+        esac
-+      elif [ ! -e "$PROC/$pid" ]; then continue                       # exited since the list was read
++    if [ "$PROJECT_ONLY" = 1 ] && [ -z "$(echo "$pid${rest:+ $rest}" | project_only "$PROC")" ]; then
++      if [ -e "$PROC/$pid" ] && [ -d "$LOGDIR" ]; then
++        echo "$(now) IGNORED (--project-only): $(pinfo "$pid")" >> "$LOGDIR/queue.log"
 +      fi
++      continue                                                        # another project's, or exited since read
 +    fi
 +    echo "$pid${rest:+ $rest}"
 +  done
@@ -84,7 +95,7 @@ index d8e11391..d3b6412c 100644
    for p in $pids; do
      n=$((n + 1)); if [ "$n" -le 6 ]; then txt="$txt$(pinfo "$p"); "; else more=$((more + 1)); fi
    done
-@@ -376,6 +400,7 @@ lock_state() {  # dry run only: a non-blocking probe on a separate descriptor, r
+@@ -376,6 +404,7 @@ lock_state() {  # dry run only: a non-blocking probe on a separate descriptor, r
  if [ "$MODE" = dry ]; then
    why=$(gates); [ -z "$why" ] && echo "machine ready" || echo "NOT READY: $why"
    [ "$PR3_ABANDONED" = 0 ] || echo "check 1b (PR3 under way) skipped: --pr3-abandoned"
@@ -92,11 +103,84 @@ index d8e11391..d3b6412c 100644
    echo "lock $LOGDIR/.lock: $(lock_state)"
    for j in $JOBS; do
      st=$(status_of "$j"); w=$(inputs "$j")
+diff --git a/tools/project_jobs.sh b/tools/project_jobs.sh
+new file mode 100644
+index 00000000..13d5478a
+--- /dev/null
++++ b/tools/project_jobs.sh
+@@ -0,0 +1,67 @@
++# tools/project_jobs.sh: sourced (not run) by the launchers whose one-job-at-a-time check reads the process list.
++# PROPOSAL 2026-12-22 (docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md); used only once the launcher patches in
++# tools/launcher_scope/ are applied under their decision-log row (draft in docs/ROWS_AFTER_PR3_DRAFT.md).
++# Revised 2026-12-22 after docs/REVIEW_FREEZE_FIXES_2026-12-22.md findings 3 and 4 (written after PR3 launched,
++# before any PR3 record was read).
++#
++# project_only PROC reads "pid rest" lines on stdin (ps output, or a bare pid; a header or any line not starting with
++# a pid is skipped) and prints only the lines of this project's processes. A process counts as this project's when
++#   1. its working directory (PROC/<pid>/cwd) or its line (or, for a bare pid, PROC/<pid>/cmdline) contains
++#      "rubiknetic" in any case (the main tree, every Rubiknetic_wt_* worktree, the venv /home/fwdev/.venvs/rubiknetic
++#      named on the command line), or
++#   2. its working directory holds src/rubiknetic (a clone of this repository under any name, e.g. a scratch clone), or
++#   3. its memory map (PROC/<pid>/maps) contains "rubiknetic" in any case (a module of the project venv or of the
++#      tree is loaded), or its environment (PROC/<pid>/environ) has VIRTUAL_ENV naming "rubiknetic" (an activated
++#      project venv before any venv module is loaded).
++# It fails safe: a live process whose working directory or memory map cannot be read is kept; a process that has
++# exited since the list was read is dropped. An unreadable environment alone keeps nothing (same access rule as the
++# map). This is P-218 (1)'s rule ("the launcher's other-job refusal applies only to this project's scripts; a polypanda
++# argument matching the replay pattern is not this project's job"), there for PR3 only, here for the jobs after PR3.
++#
++# mujoco_pids PROC [SKIP_PID ...] prints "pid cmdline" for every process whose PROC/<pid>/maps names libmujoco (the
++# queue's check 3, review finding 4): it catches what a name pattern misses (replay_pr2.py, pytest, the GIF recorder,
++# a spawn worker whose parent has died). Maps it cannot read (another user's processes) are skipped: every job of
++# this project runs as the WSL user (INFERENCE from the runbook commands), so they are not this project's.
++#
++# project_jobs PROC [SKIP_PID ...] reads the launcher's pattern matches on stdin, adds mujoco_pids, keeps this
++# project's processes (project_only) and prints one line per pid: the launcher refuses when it prints anything.
++project_only() {
++  local proc=${1:?project_only needs the proc directory} pid rest cwd cmd rc
++  while read -r pid rest; do
++    [[ "$pid" =~ ^[0-9]+$ ]] || continue
++    [ -e "$proc/$pid" ] || continue                                           # exited since the list was read
++    if ! cwd=$(readlink "$proc/$pid/cwd" 2> /dev/null); then
++      echo "$pid${rest:+ $rest}"; continue                                    # unreadable working directory: kept
++    fi
++    cmd=$rest
++    [ -n "$cmd" ] || cmd=$(tr '\0' ' ' < "$proc/$pid/cmdline" 2> /dev/null || true)
++    case "${cwd,,} ${cmd,,}" in
++      *rubiknetic*) echo "$pid${rest:+ $rest}"; continue;;
++    esac
++    if [ -d "$cwd/src/rubiknetic" ]; then echo "$pid${rest:+ $rest}"; continue; fi
++    rc=0; grep -qi rubiknetic "$proc/$pid/maps" 2> /dev/null || rc=$?
++    if [ "$rc" != 1 ]; then echo "$pid${rest:+ $rest}"; continue; fi        # 0: project module mapped; 2: unreadable
++    if tr '\0' '\n' < "$proc/$pid/environ" 2> /dev/null | grep -qi '^VIRTUAL_ENV=.*rubiknetic'; then
++      echo "$pid${rest:+ $rest}"; continue
++    fi
++  done
++  return 0
++}
++
++mujoco_pids() {
++  local proc=${1:?mujoco_pids needs the proc directory} m pid
++  shift
++  { grep -ls libmujoco "$proc"/[0-9]*/maps 2> /dev/null || true; } | while read -r m; do
++    pid=${m#"$proc"/}; pid=${pid%/maps}
++    case " $* " in *" $pid "*) continue;; esac
++    echo "$pid $(tr '\0' ' ' < "$proc/$pid/cmdline" 2> /dev/null | cut -c1-200)"
++  done
++  return 0
++}
++
++project_jobs() {
++  local proc=${1:?project_jobs needs the proc directory}
++  shift
++  { cat; mujoco_pids "$proc" "$@"; } | project_only "$proc" | awk '!seen[$1]++'
++  return 0
++}
 diff --git a/tools/test_after_pilot_queue.py b/tools/test_after_pilot_queue.py
-index d59ad190..ec6287bc 100644
+index d59ad190..256dc630 100644
 --- a/tools/test_after_pilot_queue.py
 +++ b/tools/test_after_pilot_queue.py
-@@ -972,3 +972,50 @@ def test_test_mode_pr3_guards(q):
+@@ -972,3 +972,71 @@ def test_test_mode_pr3_guards(q):
  def test_real_mode_pr3_path_is_the_main_tree():
      src = QUEUE.read_text()
      assert "PR3_LOGDIR=$MAIN/experiments/E9_scored_g4/pilot_r3/logs" in src and "MAIN=/mnt/c/dev/Rubiknetic\n" in src
@@ -108,6 +192,7 @@ index d59ad190..ec6287bc 100644
 +                      ["/home/fwdev/projects/polypanda_integ/.venv/bin/python", "scripts/replay.py", "--cell", "3"])
 +    (q["t"] / "proc" / "87").mkdir()
 +    (q["t"] / "proc" / "87" / "cwd").symlink_to("/home/fwdev/projects/other")
++    (q["t"] / "proc" / "87" / "maps").write_text("7f00 r-xp /usr/lib/libc.so.6\n")   # readable map, no project module
 +    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n"
 +                                   "1959856 1 /home/fwdev/projects/polypanda_integ/.venv/bin/python scripts/replay.py\n"
 +                                   "87 1 python run.py --epochs 3\n")
@@ -147,3 +232,23 @@ index d59ad190..ec6287bc 100644
 +    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n89 1 python -c import mujoco\n")   # no proc/89
 +    r = run(q, "--project-only")
 +    assert r.returncode == 0 and calls(q) == JOBS, r.stderr
++
++
++@pytest.mark.parametrize("case", ["activated_venv", "unreadable_map"])
++def test_project_only_keeps_a_scratch_clone_job(q, case):
++    """Review finding 3: an activated project venv in a scratch clone whose path has no "rubiknetic"."""
++    d = q["t"] / "proc" / "90"
++    d.mkdir()
++    (d / "cwd").symlink_to(str(q["t"] / "scratchpad" / "clone"))
++    (d / "cmdline").write_bytes(b"python\0-B\0experiments/D41_rca_replay/replay.py\0")
++    if case == "activated_venv":
++        (d / "maps").write_text("7f00 r-xp /usr/lib/libc.so.6\n")
++        (d / "environ").write_bytes(b"VIRTUAL_ENV=/home/fwdev/.venvs/rubiknetic\0")
++    (q["t"] / "ps.txt").write_text("PID PPID COMMAND\n1 0 /sbin/init\n90 1 python -B experiments/D41_rca_replay/replay.py\n")
++    assert_refused(run(q, "--project-only"), "another MuJoCo job is running", q)
++
++
++def test_project_only_helper_is_the_one_on_g4_post_pr3_plan():
++    """The helper beside the queue is sourced only with --project-only; it must be present for that option."""
++    src = QUEUE.read_text()
++    assert '. "$(dirname "$SELF")/project_jobs.sh"' in src and (QUEUE.parent / "project_jobs.sh").is_file()

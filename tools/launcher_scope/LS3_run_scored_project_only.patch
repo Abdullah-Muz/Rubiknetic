@@ -1,5 +1,5 @@
 diff --git a/experiments/E9_scored_g4/run_scored.sh b/experiments/E9_scored_g4/run_scored.sh
-index 1dfbc67e..40fb28b9 100644
+index 1dfbc67e..75ad7b9b 100644
 --- a/experiments/E9_scored_g4/run_scored.sh
 +++ b/experiments/E9_scored_g4/run_scored.sh
 @@ -47,12 +47,14 @@ if [ "$TEST" = 1 ]; then
@@ -17,14 +17,94 @@ index 1dfbc67e..40fb28b9 100644
  fi
  cd "$REPO" || exit 2
  export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-@@ -119,6 +121,10 @@ $TRACKED"
+@@ -117,8 +119,14 @@ TRACKED=$($G status --porcelain --untracked-files=no)
+ [ -z "$TRACKED" ] || die "the work tree has tracked changes (commit or stash them first):
+ $TRACKED"
  # 4 one MuJoCo job at a time (pattern passed through the environment, so this check does not match itself)
- OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|run_scored\.sh|compile_plans\.sh|freeze_tests\.sh|D45_drop_injection' \
+-OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|run_scored\.sh|compile_plans\.sh|freeze_tests\.sh|D45_drop_injection' \
++OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay[A-Za-z0-9_]*\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|run_scored\.sh|compile_plans\.sh|freeze_tests\.sh|D45_drop_injection|after_pilot_queue|make_tour_gif|pytest|run_candidate|dev_compile|multiprocessing[.]spawn' \
    awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["RS_RE"]')
-+if [ -n "$PROC" ]; then   # this project's processes only: P-218 (1)'s rule for the jobs after PR3 (tools/launcher_scope/)
-+  . "$(dirname "$(readlink -f "$0")")/../../tools/project_jobs.sh" || die "tools/project_jobs.sh is absent (launcher_scope)"
-+  OTHERS=$(printf '%s\n' "$OTHERS" | project_only "$PROC")
++if [ -n "$PROC" ]; then   # this project's processes only (P-218 (1)'s rule for the jobs after PR3), plus each one with
++  # libmujoco mapped (review finding 4); tools/launcher_scope/. The helper is read from the repository ($REPO, the
++  # current directory), so the start directory does not matter (review finding 15)
++  . tools/project_jobs.sh || die "tools/project_jobs.sh is absent (the launcher_scope patch needs its helper)"
++  OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs "$PROC" $$)
 +fi
  [ -z "$OTHERS" ] || die "another MuJoCo job or launcher is running (one job at a time, P-196):
  $OTHERS"
  # 5 memory gate (P-200 (2)) and disk (P-189)
+diff --git a/experiments/E9_scored_g4/test_run_scored.py b/experiments/E9_scored_g4/test_run_scored.py
+index ea8f1060..4a98beb9 100644
+--- a/experiments/E9_scored_g4/test_run_scored.py
++++ b/experiments/E9_scored_g4/test_run_scored.py
+@@ -356,3 +356,70 @@ def test_launcher_shape_as_the_launcher_fix_tests_require():
+     assert not [x for x in pre if re.search(r"\brun_logged\s+\"", x)]   # no start before the start section
+     assert text.count('run_logged "$L/start$k.log"') == 1                # exactly one start per invocation
+     assert "--stop-after" not in text                                    # scored: no deliberate kill (run.py:1309)
++
++
++# ---- 2026-12-22: the project filter inside the launcher (PROPOSAL, tools/launcher_scope/LS3; review findings 3, 4, 15)
++VENV_MUJOCO = "7f00 r-xp /home/fwdev/.venvs/rubiknetic/lib/python3.12/site-packages/mujoco/libmujoco.so.3.3.0\n"
++OTHER_MUJOCO = "7f00 r-xp /home/fwdev/projects/polypanda_integ/.venv/lib/python3.12/site-packages/mujoco/libmujoco.so.3.3.0\n"
++
++
++def _fake_proc(root: Path, pid: int, cwd: str, maps: str, environ: list[str], argv: list[str]) -> None:
++    d = root / str(pid)
++    d.mkdir(parents=True)
++    (d / "cwd").symlink_to(cwd)                       # dangling is fine: only readlink and -d are used
++    (d / "maps").write_text(maps)
++    (d / "environ").write_bytes(b"\0".join(e.encode() for e in environ) + b"\0")
++    (d / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
++
++
++@pytest.mark.parametrize("case,refused", [
++    ("other_project_by_pattern", False),               # polypanda replay.py: matches the pattern, not this project
++    ("other_project_mujoco", False),                   # polypanda job with libmujoco mapped
++    ("scratch_clone_activated_venv", True),            # finding 3: no "rubiknetic" in cwd or command line
++    ("orphan_spawn_worker", True),                     # finding 4: no pattern match, libmujoco mapped
++    ("pytest_in_tree", True),                          # finding 4: pytest is in the pattern now
++])
++def test_project_filter_inside_the_launcher(tmp_path, case, refused):
++    repo, fc = _repo(tmp_path)
++    _w(repo, "tools/project_jobs.sh", (REPO / "tools" / "project_jobs.sh").read_text(encoding="utf-8"))  # untracked
++    proc = tmp_path / "proc"
++    proc.mkdir()
++    clone = tmp_path / "scratchpad" / "clone"
++    clone.mkdir(parents=True)
++    other = ""
++    if case == "other_project_by_pattern":
++        other = "/home/fwdev/projects/polypanda_integ/.venv/bin/python scripts/replay.py --cell 3"
++        _fake_proc(proc, 4242, "/home/fwdev/projects/polypanda_integ", OTHER_MUJOCO, [], other.split())
++    elif case == "other_project_mujoco":
++        _fake_proc(proc, 5151, "/home/fwdev/projects/polypanda_integ", OTHER_MUJOCO, [], ["python", "train.py"])
++    elif case == "scratch_clone_activated_venv":
++        other = "python -B experiments/D41_rca_replay/replay.py --preset R1"
++        _fake_proc(proc, 4242, str(clone), "7f00 r-xp /usr/lib/libc.so.6\n",
++                   ["VIRTUAL_ENV=/home/fwdev/.venvs/rubiknetic"], other.split())
++    elif case == "orphan_spawn_worker":
++        _fake_proc(proc, 5151, "/mnt/c/dev/Rubiknetic", VENV_MUJOCO, [],
++                   ["/home/fwdev/.venvs/rubiknetic/bin/python", "-c", "from multiprocessing.spawn import spawn_main"])
++    else:
++        other = "python -B -m pytest -q tests/test_g4_criteria.py"
++        _fake_proc(proc, 4242, "/mnt/c/dev/Rubiknetic", "7f00 r-xp /usr/lib/libc.so.6\n", [], other.split())
++    r = _launch(repo, _env(tmp_path, repo, fc, FAKE_OTHER=other, RS_PROC=proc))
++    if refused:
++        assert r.returncode == 2 and "another MuJoCo job or launcher is running" in r.stderr, r.stdout + r.stderr
++        assert ("4242" if other else "5151") in r.stderr and _starts(tmp_path) == []
++    else:
++        assert r.returncode == 0, r.stdout + r.stderr
++        assert len(_starts(tmp_path)) == 1
++
++
++def test_without_the_proc_folder_the_other_project_still_refuses(tmp_path):
++    """Test mode without RS_PROC keeps the old, machine-wide check (the existing tests rely on it)."""
++    repo, fc = _repo(tmp_path)
++    other = "/home/fwdev/projects/polypanda_integ/.venv/bin/python scripts/replay.py --cell 3"
++    r = _launch(repo, _env(tmp_path, repo, fc, FAKE_OTHER=other))
++    assert r.returncode == 2 and "another MuJoCo job" in r.stderr and _starts(tmp_path) == []
++
++
++def test_the_helper_is_read_from_the_repository_not_from_the_start_directory():
++    text = LAUNCHER.read_text(encoding="utf-8")
++    assert '. tools/project_jobs.sh || die' in text and 'readlink -f "$0"' not in text
++    assert text.index('cd "$REPO" || exit 2') < text.index(". tools/project_jobs.sh")

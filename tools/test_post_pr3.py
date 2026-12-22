@@ -207,14 +207,25 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert "G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results" in r.stdout
     # P-217 / rehearsal 2026-12-22: the rewrite on a branch with S; on main S, SC1_02, FC1, FC2, the tree check, the
     # reviewed PREREG files, the fill check, seed search reading 2 with --ack and every --own, then the freeze tests
-    sc = ["review\nbranch that already carries series S", "PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8)",
+    # review of the freeze fixes 2026-12-22: findings 1 (RB's paths only), 2 (own worktree), 10 (fill check before the
+    # commit), 11 (one chain), FC3
+    sc = ["review\nbranch that already carries series S",
+          "git -C /c/dev/Rubiknetic worktree add /c/dev/Rubiknetic_wt_rev3_rewrite -b g4-rev3-rewrite main",
+          "base commit RB = series S + SC1_02 + FC1 + FC2 + FC3",
+          "PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8)",
           "apply_freeze_patches.sh --selfcheck-key PR3/s28163",
           "--check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
           "--index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
           "--index experiments/E9_scored_g4/patches/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch",
           "--index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch",
-          "git diff --cached --quiet RB --", "git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3",
-          "freeze_commit/fill_check.py", "seed_search.py --seeds 33000-33999",
+          "--index experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch",
+          'RBP=$(git diff --name-only "$RB^" "$RB") && [ -n "$RBP" ] &&\n',
+          'git diff --cached --quiet "$RB" -- $RBP &&\n',
+          'git diff --quiet "$RB^" HEAD -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md &&\n',
+          "git diff --quiet \"$RB\" g4-rev3-rewrite -- . ':!experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md' "
+          "':!experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md' &&\n",
+          "git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3",
+          "freeze_commit/fill_check.py", "and only then the freeze commit", "seed_search.py --seeds 33000-33999",
           "--ack experiments/E9_scored_g4/seed_search_ack.json", "--own experiments/E9_scored_g4/scored_trials.json",
           "--own experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json",
           "G4_SELFCHECK_RESULTS="]
@@ -223,6 +234,8 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert "SC1_01_fill_scored_trials_c1.patch" not in r.stdout          # applied at merge2 (row SC1a)
     assert "P-217 (2)" in r.stdout and "P-217 (3)" in r.stdout and "change_from_2_0" in r.stdout
     assert "\\" not in r.stdout.replace("\\\n", "")                    # only line-end continuations
+    assert "git diff --cached --quiet RB --" not in r.stdout and "git switch" not in r.stdout   # findings 1, 2
+    assert "P-202 (2) (E2A / R33A / E9A)" in r.stdout                                        # finding 7
     assert "(end of the walk" in r.stdout
 
 
@@ -802,3 +815,18 @@ def test_no_placeholder_rows_left():                                            
     for p in (SCRIPT, HERE / "post_pr3_lib.py"):
         assert "P-NEW" not in p.read_text(encoding="utf-8"), p
     assert "not decided by any row" not in SCRIPT.read_text(encoding="utf-8")              # gap G-4
+
+
+# ---- review of the freeze fixes 2026-12-22, findings 13 and 14 -------------------------------------------------------
+@linux
+def test_postmerge_stops_when_freeze_groups_list_fails(env):
+    assert run(env).returncode == 10
+    (env["repo"] / "tools/freeze_groups.py").write_text("import sys\nsys.exit(3)\n")      # not a controller path
+    r = run(env, "--from", "postmerge", "--outcome", "PASS")
+    assert r.returncode == 1 and "freeze_groups.py list exit 3" in r.stderr, r.stdout + r.stderr
+    assert "STOP [d3]" not in r.stdout
+
+
+def test_commit_stop_names_rulings_v1_to_v7():
+    src = (Path(__file__).with_name("post_pr3.sh")).read_text(encoding="utf-8")
+    assert "the rulings V1-V7, R1-R7 and A1-A5" in src and "V1-V6" not in src

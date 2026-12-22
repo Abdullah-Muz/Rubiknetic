@@ -1,14 +1,16 @@
 diff --git a/experiments/D45_drop_injection/run_stage0.sh b/experiments/D45_drop_injection/run_stage0.sh
-index a103a8bb..bb4146ca 100644
+index a103a8bb..5f008987 100644
 --- a/experiments/D45_drop_injection/run_stage0.sh
 +++ b/experiments/D45_drop_injection/run_stage0.sh
-@@ -59,6 +59,9 @@ TRACKED=$($G status --porcelain --untracked-files=no)
+@@ -58,7 +58,10 @@ $G ls-files --error-unmatch $D/inject.py $D/trials_proposed.json $D/run_stage0.s
+ TRACKED=$($G status --porcelain --untracked-files=no)
  [ -z "$TRACKED" ] || die "the work tree has tracked changes (commit or stash them first):
  $TRACKED"
- OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|run_smoke\.sh|D45_drop_injection/inject\.py' | grep -v grep)
+-OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|run_smoke\.sh|D45_drop_injection/inject\.py' | grep -v grep)
++OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay[A-Za-z0-9_]*\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|compile_plans\.sh|run_smoke\.sh|D45_drop_injection/inject\.py|after_pilot_queue|make_tour_gif|pytest|run_scored|freeze_tests|run_candidate|dev_compile|multiprocessing[.]spawn' | grep -v grep)
 +. tools/project_jobs.sh || die "tools/project_jobs.sh is absent (the launcher_scope patch needs its helper)"
-+OTHERS=$(printf '%s\n' "$OTHERS" | project_only /proc)   # this project's processes only: P-218 (1)'s rule for
-+                                                           # the jobs after PR3 (tools/launcher_scope/, its row)
++OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
++                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time):
  $OTHERS"
  for t in $TRIALS; do
