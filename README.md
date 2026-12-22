@@ -6,7 +6,7 @@
 
 ### Learning-Enabled Bimanual Robotic Manipulation for Physically Solving a Rubik's Cube
 
-**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second and last pre-freeze pilot failed (7 of 10 tours passed), scope decision pending · No cube solve claimed**
+**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third and final pre-freeze pilot (c1 receives only) being prepared · No cube solve claimed**
 
 <img src="docs/media/g2_two_arm_u_turn.gif" alt="Two simulated xArm7 arms: arm A holds the cube's lower layers, arm B grips the top layer and turns it a quarter turn by contact" width="480">
 
