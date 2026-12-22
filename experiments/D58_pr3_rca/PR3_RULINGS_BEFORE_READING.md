@@ -43,3 +43,13 @@ Written 2026-12-22T18:13Z, still before any PR3 record was read (`logs/PILOT_DON
 | A3 (R5 with R2) | A failing tour with no failure event, or with only a FLAG_MISMATCH | R5 comes before R2: a set with such a tour and no other event reads NOT_EXPLAINED_BY_PR2_MECHANISMS. NO_FAILURE_EVENT is used only when no tour fails. |
 | A4 (R7) | One event that is not decidable | The set reads NOT_DECIDABLE_FROM_RECORDS; the decidable events are still listed with their own readings. |
 | A5 (V1) | An INCOMPLETE run whose records the re-judge cannot process | UNDECIDABLE, and it goes to the user. It is never read as PASS or FAIL. |
+
+## Addendum 2: verdict rulings from the second review
+
+Written 2026-12-22T18:44Z, still before any PR3 record was read (`logs/PILOT_DONE` absent). Source:
+`docs/REVIEW2_AFTER_PR3_TOOLS_2026-12-22.md` (`960fc48`).
+
+| # | Question | Ruling |
+|---|---|---|
+| V5 | May a run that was declared ended without `PILOT_DONE` read PASS? | No. If its records would otherwise read PASS, the reading is UNDECIDABLE and goes to the user. A FAIL or INCOMPLETE stays as read. The check file states that `PILOT_DONE` was absent and names the decision row. |
+| V6 | A kill-and-resume check that is PENDING (for example a start log without its exit line) | Not a FAIL and not a PASS: UNDECIDABLE, and it goes to the user with the missing line named. P-212 (2) fails PR3 on a check that reads FAIL, and that is unchanged. |
