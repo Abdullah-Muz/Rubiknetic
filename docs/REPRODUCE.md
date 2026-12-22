@@ -15,6 +15,9 @@ records (a smoke run, never a G4 verdict); nothing about G4 here is a gate resul
 **Update (2026-12-20, PR2):** §0.6 reproduces the round-2 pilot's 7/10 (P-207) from a fresh public clone of main,
 records only: criteria.py, the verdict code, `tools/verify_g4.py` and the D36 report. It also lists the git-ignored
 artifacts a public clone lacks.
+**Update (2026-12-22, G7 drafts):** §0.6 points to the release drafts in `docs/release/` (artifact bundle README,
+third-party notices, checklist, citation draft; nothing released). §0.7 is a placeholder skeleton for PR3, which has
+no committed records yet.
 
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
@@ -336,6 +339,58 @@ Artifact gaps (G7 release question):
   - ship the 35 inputs as a release bundle (RELEASE_READINESS §5 D5); or
   - add an explicit, reported artifact-skip option to the verdict for release readers; or
   - document INVALID-by-missing-artifacts as the expected public-clone result.
+- Update 2026-12-22: P-213 (user, 2026-12-20) approved the first option in principle (a separate release asset with
+  the licence notices, never committed); channel, the +3 mm pad value and the V1/V2 checks are still open. Drafts:
+  [`release/ARTIFACT_BUNDLE_README.md`](release/ARTIFACT_BUNDLE_README.md) (contents, unpacking, checksums, licences),
+  [`release/THIRD_PARTY_NOTICES.md`](release/THIRD_PARTY_NOTICES.md),
+  [`release/G7_RELEASE_CHECKLIST.md`](release/G7_RELEASE_CHECKLIST.md). Until a bundle is released, INVALID in (a)
+  means only that the 35 git-ignored inputs are absent; it is not a run fault.
+
+### 0.7 PR3 reproduction from a fresh public clone (SKELETON; PR3 has no committed records yet)
+
+> **Placeholders only.** Written 2026-12-22 on `g7-repro-guide` as a mirror of §0.6. PR3 had no committed trial list,
+> plans or records when this was written, so nothing below has been run and every `<TBD>` is unfilled. Fill it only
+> from committed PR3 records, by the §0.6 method (records only: nothing simulated, compiled, replayed or rendered).
+
+Design (`FACT`, P-212, P-210, P-211; all UNSCORED, drafts not in force): round-3 pre-freeze pilot PR3, 10 tours,
+seeds 28163-28172 (draws 528163-528172), hold c1 only, smoke mode, pass rule as P-200 (1). PR3 is never a G4 verdict.
+
+Host: `<TBD: host, venv, OMP_NUM_THREADS=1, one Python process at a time>`.
+
+```bash
+git clone https://github.com/Abdullah-Muz/Rubiknetic.git C && cd C          # <TBD: main commit, clone time, size>
+R=$PWD/experiments/E9_scored_g4/pilot_r3
+# T = a folder OUTSIDE the clone holding verify_g4.py, g4_criteria_dump.py and a PR3 read-only verdict wrapper
+# (<TBD: pr2_verdict_ro.py generalised to take the results folder, or a pr3 copy; not written yet>)
+# (a) criteria.py per tour, and the run-level verdict code
+$PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr3_dump.json
+$PY -B $T/<PR3_VERDICT_WRAPPER> $PWD                  # verdict.verdict() defaults (artifact check on)
+$PY -B $T/<PR3_VERDICT_WRAPPER> $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
+# (b) independent re-judge (git check on: an ordinary clone)
+$PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr3_dump.json
+# (c) D36 report: <TBD: main's report.py if it carries the PR3 sections by then, else the report branch named in the
+#     committed PR3 report>
+$PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json \
+    --name <TBD: pr3 report name> --out-dir experiments/D36_pilot_report/out_repro
+# (d) artifacts a public clone lacks (dry run, nothing copied)
+$PY -B tools/build_artifact_bundle.py --repo $PWD --manifest $R/run/results/MANIFEST.json --list
+```
+
+Results:
+
+| check | result |
+|---|---|
+| (a) `g4_criteria_dump.py` | `<TBD: n/10 pass; per-tour reasons; byte-identical to a committed PR3 re-judge dump?>` |
+| (a) `verdict.verdict()`, defaults | `<TBD: expected INVALID if git-ignored artifacts are absent (as PR2); count>` |
+| (a) `verdict.verdict(check_artifacts=False)` | `<TBD: status, n/10, reasons; equal to the committed D36 section a?>` |
+| (b) `verify_g4.py --compare` | `<TBD: exit code; tours agreeing with criteria.py; git check; frozen paths launch commit -> clone commit; artifacts hashed / absent>` |
+| (b) `verify_g4.py --require-artifacts` | `<TBD>` |
+| (c) D36 report | `<TBD: sections equal after normalisation; section e needs the robot MJCF>` |
+| (d) `build_artifact_bundle.py` dry run | `<TBD: tracked / untracked artifacts; same 35 files and hashes as PR2, or a different set>` |
+
+Artifact gaps: `<TBD>`. If PR3's manifest lists exactly PR2's 35 git-ignored files with the same SHA-256, the PR2
+bundle (§0.6) serves PR3 too; otherwise the bundle and `release/ARTIFACT_BUNDLE_README.md` need a PR3 entry
+(`INFERENCE`; to be checked with (d)).
 
 ---
 

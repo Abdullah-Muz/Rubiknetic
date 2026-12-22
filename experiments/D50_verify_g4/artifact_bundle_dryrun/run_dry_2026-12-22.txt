@@ -1,0 +1,64 @@
+               total        used        free      shared  buff/cache   available
+Mem:              14           3           7           0           4          11
+Swap:              4           0           3
+== 2026-12-22T08:58:43Z branch 242c6f93 (+ uncommitted test file)
+== T1 dry run, real PR2 manifest (git main), source = main working tree (read only; nothing copied)
+manifest: git main:experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json (sha256 25eba31415bdb4cd..., run commit 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke)
+tracked at main (da5b4ab7b37b): 16 of 51 artifacts (not bundled); untracked: 35; OK: 35 (8,730,218 bytes)
+  ALLOW        g2_meshes    7 files,  3,769,038 bytes, status ['OK']
+  ALLOW        generated    2 files,     16,259 bytes, status ['OK']
+  ALLOW        menagerie    9 files,  2,068,556 bytes, status ['OK']
+  ALLOW        tables       1 files,     39,192 bytes, status ['OK']
+  ALLOW        xarm_ros2   16 files,  2,837,173 bytes, status ['OK']
+  licence      LICENSE (11358 bytes) OK
+  licence      NOTICE (1218 bytes) OK
+  licence      third_party_cad/robot/g2_meshes/LICENSE (1538 bytes) OK
+  licence      third_party_cad/robot/generated/LICENSE (1522 bytes) OK
+  licence      third_party_cad/robot/src/xarm_ros2/LICENSE (1538 bytes) OK
+  licence      third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE (1522 bytes) OK
+plan written: <SCRATCH>/plan_2026-12-22.json
+DRY RUN: nothing copied. With --write --out DIR the bundle would hold 35 artifacts, 6 licence files, BUNDLE_NOTICE.txt and BUNDLE_MANIFEST.json.
+wall 2.65 s, maxrss 21876 KB
+exit 0
+== pytest tools/test_build_artifact_bundle.py (synthetic repositories in pytest tmp_path)
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/g2_step_derived/step_measurements.json]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/g2_step_derived/g2_with_fingers.glb]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/src/ufactory_g2_step/g2_3d_with_fingers.zip]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/src/ufactory_g2_step/Gripper G2 AG1200 20250710.STEP]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/gripper.step]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/gripper.STEP]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[a/b.stp]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[a/b.STP]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/Assembled_Rubiks_Cube.glb]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[rotatable-rubik-s-cube-3-x-3-x-3-1.snapshot.54.zip]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/m3_hulls_t0.01.json]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[.env]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[.env.local]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[sub/.env]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[keys/id.pem]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[keys/id.key]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/generated/model.glb]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[third_party_cad/robot/src/menagerie/ufactory_xarm7/x.step]
+PASSED tools/test_build_artifact_bundle.py::test_deny_rule[experiments/D8_alignment/results/tables/m3_hulls_t0.03.npz]
+PASSED tools/test_build_artifact_bundle.py::test_unclassified[third_party_cad/other/thing.stl]
+PASSED tools/test_build_artifact_bundle.py::test_unclassified[third_party_cad/robot/SOURCES.md]
+PASSED tools/test_build_artifact_bundle.py::test_unclassified[experiments/D8_alignment/results/tables/table.json]
+PASSED tools/test_build_artifact_bundle.py::test_unclassified[runs/x/out.json]
+PASSED tools/test_build_artifact_bundle.py::test_the_35_pr2_paths_are_allowed_in_the_documented_groups
+PASSED tools/test_build_artifact_bundle.py::test_licence_shas_match_the_proposal
+PASSED tools/test_build_artifact_bundle.py::test_tool_has_no_network_code_and_notice_states_exclusions
+PASSED tools/test_build_artifact_bundle.py::test_dry_run_ok_writes_nothing_but_the_plan
+PASSED tools/test_build_artifact_bundle.py::test_denied_file_refused_even_when_present_with_matching_hash
+PASSED tools/test_build_artifact_bundle.py::test_unclassified_refused
+PASSED tools/test_build_artifact_bundle.py::test_missing_and_mismatched_artifacts_refused
+PASSED tools/test_build_artifact_bundle.py::test_symlinked_artifact_refused
+PASSED tools/test_build_artifact_bundle.py::test_licence_file_with_other_text_blocks_the_group
+PASSED tools/test_build_artifact_bundle.py::test_missing_licence_file_blocks_the_group
+PASSED tools/test_build_artifact_bundle.py::test_group_passes_when_licence_hash_matches
+PASSED tools/test_build_artifact_bundle.py::test_write_without_out_refused
+PASSED tools/test_build_artifact_bundle.py::test_outputs_inside_a_git_tree_refused[--out]
+PASSED tools/test_build_artifact_bundle.py::test_outputs_inside_a_git_tree_refused[--json]
+PASSED tools/test_build_artifact_bundle.py::test_non_empty_out_refused_before_copying
+PASSED tools/test_build_artifact_bundle.py::test_git_failure_reported_as_exit_2
+39 passed in 2.27s
+wall 2.92 s, maxrss 35192 KB
