@@ -17,7 +17,9 @@ answering `REVIEW_OPTA_INDEPENDENT.md`; responses in `REVIEW_OPTA_RESPONSES.md`)
 | `flag_off_identity.py` | static proof that `seq_tour.py` with `OPTA None` is the PR2 controller byte for byte (result in `results/`); optional `--manifest` artifact sha256 check (m12) |
 | `run_candidate.sh` | launcher: one job at a time, a machine-wide lock shared with `tools/after_pilot_queue.sh`, memory and process guards, code version per job, resumable |
 | `NOTE_FOR_QUEUE_BRANCH.md` | what the queue side (branch `g4-pr2-rca`, not edited here) could add for the shared lock |
-| `test_*.py` | 146 tests with fakes (no MuJoCo) |
+| `opta_evidence.py`, `results/opta_evidence_2026-12-22.json` | records only (2026-12-22): per PR2/D10 failure and near event, what each candidate would have had to change; A5 excluded-turn counts; A3p receive changes in the 20 compiled plans (planner only, MuJoCo import blocked); timing basis; `decide.py` scenarios |
+| `OPTION_A_PLAN_AFTER_PR3.md` | ranked development plan for after PR3 (PROPOSAL): steps, seed blocks, machine time, the unchanged pass lines, what the replays could overturn |
+| `test_*.py` | 146 tests (+ 7 in `test_d57_opta_evidence.py`) with fakes (no MuJoCo) |
 
 Controller change on this branch (`experiments/D28_g4_planner/seq_tour.py`): one module line `OPTA = None` and nine
 `if OPTA is not None:` insertions (20 lines). Nothing else in the repository's 2276c24 blob table differs.

@@ -1,0 +1,3114 @@
+{
+ "label": "UNSCORED; records only; FACT unless a key says inference/assumption; no MuJoCo",
+ "inputs": {
+  "tables": "/mnt/c/dev/Rubiknetic_wt_optA/experiments/D51_pr2_rca_t10/tables",
+  "records": [
+   "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2",
+   "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10"
+  ],
+  "plans": {
+   "d178000": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+   "d178046": "experiments/D28_g4_planner/results/compiled/dev/seq_178046.json",
+   "s28145": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",
+   "s28146": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+   "s28147": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+   "s28148": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+   "s28149": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+   "s28150": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+   "s28151": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528151.json",
+   "s28152": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528152.json",
+   "s28153": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528153.json",
+   "s28154": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528154.json",
+   "s28155": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528155.json",
+   "s28156": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528156.json",
+   "s28157": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528157.json",
+   "s28158": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528158.json",
+   "s28159": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528159.json",
+   "s28160": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528160.json",
+   "s28161": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528161.json",
+   "s28162": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528162.json"
+  }
+ },
+ "turn_events": [
+  {
+   "set": "PR2",
+   "trial": "s28157",
+   "hold": "straddle",
+   "tag": "t8",
+   "move": "L2",
+   "q": 2,
+   "class": "+x half",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    2
+   ],
+   "core_rot_deg": 2.2627,
+   "drift_deg": 0.4352,
+   "tier": "FAIL",
+   "pre_turn_resA": {
+    "x": 0.3464,
+    "y_pad_normal": 1.0144,
+    "z_face_axis": -0.0149,
+    "norm": 1.072
+   },
+   "along_across_X3": {
+    "cos": 0.9677,
+    "along": 2.1897,
+    "across": 0.5703
+   },
+   "recv_N": {
+    "k": 8,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+z",
+     "A",
+     "COAX-p97:n-x:y+y"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 7,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n+z:y-y",
+     "B",
+     "COAX-c1:n+x:y+z"
+    ],
+    "parallel": false,
+    "resB_H2": {
+     "x": 0.9735,
+     "y_pad_normal": 0.924,
+     "z_approach": 1.6084,
+     "xz_pad_plane": 1.8801
+    },
+    "a2_mm": 55.7709,
+    "misBA_H1_z": 1.58
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.9735,
+     "A_abs_pre_turn": 1.0144,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "x",
+     "B_axis": "z",
+     "B_abs_residual_at_Nm1": 1.6084,
+     "A_abs_pre_turn": 0.0149,
+     "B_cage_could_square": true
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.3467,
+     "left_about_pad_normal_deg": 1.0144,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 1.8801,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "y",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.9735,
+      "A_abs_pre_turn": 1.0144,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.5144,
+      "z": 0.0
+     },
+     "across_floor_inference": 0.5703,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.58,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "x2",
+      "y2x2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": false,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28151",
+   "hold": "straddle",
+   "tag": "t18",
+   "move": "D2",
+   "q": 2,
+   "class": "+y half",
+   "edge": [
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    2
+   ],
+   "core_rot_deg": 2.1949,
+   "drift_deg": 1.3911,
+   "tier": "FAIL",
+   "pre_turn_resA": {
+    "x": -0.0675,
+    "y_pad_normal": -0.2909,
+    "z_face_axis": 1.5486,
+    "norm": 1.5771
+   },
+   "along_across_X3": {
+    "cos": 0.7064,
+    "along": 1.5504,
+    "across": 1.5536
+   },
+   "recv_N": {
+    "k": 18,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 17,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": 0.2991,
+     "y_pad_normal": 1.429,
+     "z_approach": 1.1163,
+     "xz_pad_plane": 1.1557
+    },
+    "a2_mm": 55.5827,
+    "misBA_H1_z": 1.5819
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.2991,
+     "A_abs_pre_turn": 0.2909,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 1.429,
+     "A_abs_pre_turn": 1.5486,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 1.5501,
+     "left_about_pad_normal_deg": 0.2909,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 1.1557,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.2991,
+      "A_abs_pre_turn": 0.2909,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": false,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.0,
+      "z": 1.0486
+     },
+     "across_floor_inference": 1.5536,
+     "a4_2_pass_possible_inference": false
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.5819,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "y2",
+      "y2x2",
+      "yy2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28153",
+   "hold": "straddle",
+   "tag": "t2",
+   "move": "R'",
+   "q": 3,
+   "class": "+x prime",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    3
+   ],
+   "core_rot_deg": 2.1552,
+   "drift_deg": 0.3886,
+   "tier": "FAIL",
+   "pre_turn_resA": {
+    "x": 0.3147,
+    "y_pad_normal": -1.3496,
+    "z_face_axis": 0.2624,
+    "norm": 1.4104
+   },
+   "along_across_X3": {
+    "cos": 0.8675,
+    "along": 1.8696,
+    "across": 1.0722
+   },
+   "recv_N": {
+    "k": 2,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 1,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": 0.2207,
+     "y_pad_normal": -0.6862,
+     "z_approach": 1.5764,
+     "xz_pad_plane": 1.5918
+    },
+    "a2_mm": 55.6496,
+    "misBA_H1_z": 1.6095
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.2207,
+     "A_abs_pre_turn": 1.3496,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 0.6862,
+     "A_abs_pre_turn": 0.2624,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.4097,
+     "left_about_pad_normal_deg": 1.3496,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 1.5918,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.2207,
+      "A_abs_pre_turn": 1.3496,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.8496,
+      "z": 0.0
+     },
+     "across_floor_inference": 1.0722,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.6095,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [],
+     "note": "q = 1/3 turns are never excluded"
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "D10",
+   "trial": "s28145",
+   "hold": "c1",
+   "tag": "t12",
+   "move": "U2",
+   "q": 2,
+   "class": "-y half",
+   "edge": [
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    2
+   ],
+   "core_rot_deg": 1.8167,
+   "drift_deg": 0.6419,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.1403,
+    "y_pad_normal": -0.8399,
+    "z_face_axis": -1.0741,
+    "norm": 1.3707
+   },
+   "along_across_X3": {
+    "cos": 0.6703,
+    "along": 1.2177,
+    "across": 1.3482
+   },
+   "recv_N": {
+    "k": 12,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 11,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": 0.4251,
+     "y_pad_normal": -1.2777,
+     "z_approach": 0.6949,
+     "xz_pad_plane": 0.8146
+    },
+    "a2_mm": 55.0485,
+    "misBA_H1_z": 1.1748
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.4251,
+     "A_abs_pre_turn": 0.8399,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 1.2777,
+     "A_abs_pre_turn": 1.0741,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 1.0832,
+     "left_about_pad_normal_deg": 0.8399,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 0.8146,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.4251,
+      "A_abs_pre_turn": 0.8399,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": false,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.3399,
+      "z": 0.5741
+     },
+     "across_floor_inference": 1.3482,
+     "a4_2_pass_possible_inference": false
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.1748,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "ym2",
+      "yy2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28157",
+   "hold": "straddle",
+   "tag": "t14",
+   "move": "L2",
+   "q": 2,
+   "class": "-y half",
+   "edge": [
+    "COAX-p97:n+y:y+z",
+    "COAX-c1:n-y:y+x",
+    2
+   ],
+   "core_rot_deg": 1.7366,
+   "drift_deg": 0.7365,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": -0.7519,
+    "y_pad_normal": -0.8881,
+    "z_face_axis": 0.6026,
+    "norm": 1.3104
+   },
+   "along_across_X3": {
+    "cos": 0.7936,
+    "along": 1.3782,
+    "across": 1.0566
+   },
+   "recv_N": {
+    "k": 14,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n+y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 13,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": 0.1403,
+     "y_pad_normal": 1.0334,
+     "z_approach": 2.0731,
+     "xz_pad_plane": 2.0778
+    },
+    "a2_mm": 55.89,
+    "misBA_H1_z": 1.8429
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.1403,
+     "A_abs_pre_turn": 0.8881,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 1.0334,
+     "A_abs_pre_turn": 0.6026,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.9636,
+     "left_about_pad_normal_deg": 0.8881,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 2.0778,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.1403,
+      "A_abs_pre_turn": 0.8881,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": false,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.3881,
+      "z": 0.1026
+     },
+     "across_floor_inference": 1.0566,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.8429,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "ym2",
+      "yy2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28155",
+   "hold": "straddle",
+   "tag": "t8",
+   "move": "U2",
+   "q": 2,
+   "class": "+y half",
+   "edge": [
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    2
+   ],
+   "core_rot_deg": 1.6744,
+   "drift_deg": 0.4903,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.989,
+    "y_pad_normal": -0.0591,
+    "z_face_axis": -0.1235,
+    "norm": 0.9984
+   },
+   "along_across_X3": {
+    "cos": 0.5345,
+    "along": 0.8949,
+    "across": 1.4152
+   },
+   "recv_N": {
+    "k": 8,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 7,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n+y:y+z",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": false,
+    "resB_H2": {
+     "x": -0.7504,
+     "y_pad_normal": 0.3691,
+     "z_approach": 2.1675,
+     "xz_pad_plane": 2.2937
+    },
+    "a2_mm": 56.0555,
+    "misBA_H1_z": 1.4864
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.7504,
+     "A_abs_pre_turn": 0.0591,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 0.3691,
+     "A_abs_pre_turn": 0.1235,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.9967,
+     "left_about_pad_normal_deg": 0.0591,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 2.2937,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.7504,
+      "A_abs_pre_turn": 0.0591,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": false,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.0,
+      "z": 0.0
+     },
+     "across_floor_inference": 1.4152,
+     "a4_2_pass_possible_inference": false
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.4864,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "y2",
+      "y2x2",
+      "yy2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": false,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28159",
+   "hold": "straddle",
+   "tag": "t16",
+   "move": "F2",
+   "q": 2,
+   "class": "+x half",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    2
+   ],
+   "core_rot_deg": 1.5986,
+   "drift_deg": 0.2651,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.4382,
+    "y_pad_normal": 0.5963,
+    "z_face_axis": 0.1106,
+    "norm": 0.7482
+   },
+   "along_across_X3": {
+    "cos": 0.9819,
+    "along": 1.5697,
+    "across": 0.3026
+   },
+   "recv_N": {
+    "k": 16,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+z",
+     "A",
+     "COAX-p97:n-x:y+y"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 15,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n+z:y-y",
+     "B",
+     "COAX-c1:n+x:y+z"
+    ],
+    "parallel": false,
+    "resB_H2": {
+     "x": 0.5507,
+     "y_pad_normal": 1.0666,
+     "z_approach": 0.4724,
+     "xz_pad_plane": 0.7256
+    },
+    "a2_mm": 55.6031,
+    "misBA_H1_z": 0.7543
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.5507,
+     "A_abs_pre_turn": 0.5963,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "x",
+     "B_axis": "z",
+     "B_abs_residual_at_Nm1": 0.4724,
+     "A_abs_pre_turn": 0.1106,
+     "B_cage_could_square": true
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.4519,
+     "left_about_pad_normal_deg": 0.5963,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 0.7256,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "y",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.5507,
+      "A_abs_pre_turn": 0.5963,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.0963,
+      "z": 0.0
+     },
+     "across_floor_inference": 0.3026,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 0.7543,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "x2",
+      "y2x2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": false,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28160",
+   "hold": "c1",
+   "tag": "t8",
+   "move": "R2",
+   "q": 2,
+   "class": "+x half",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    2
+   ],
+   "core_rot_deg": 1.5632,
+   "drift_deg": 0.2444,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.5251,
+    "y_pad_normal": 0.3992,
+    "z_face_axis": 0.1955,
+    "norm": 0.688
+   },
+   "along_across_X3": {
+    "cos": 0.9709,
+    "along": 1.5176,
+    "across": 0.3746
+   },
+   "recv_N": {
+    "k": 8,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+z",
+     "A",
+     "COAX-p97:n-x:y+y"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 7,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n+z:y-y",
+     "B",
+     "COAX-c1:n+x:y+z"
+    ],
+    "parallel": false,
+    "resB_H2": {
+     "x": 0.6649,
+     "y_pad_normal": 1.0713,
+     "z_approach": -0.1503,
+     "xz_pad_plane": 0.6816
+    },
+    "a2_mm": 55.1781,
+    "misBA_H1_z": 0.6571
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.6649,
+     "A_abs_pre_turn": 0.3992,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "x",
+     "B_axis": "z",
+     "B_abs_residual_at_Nm1": 0.1503,
+     "A_abs_pre_turn": 0.1955,
+     "B_cage_could_square": true
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.5603,
+     "left_about_pad_normal_deg": 0.3992,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 0.6816,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "y",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.6649,
+      "A_abs_pre_turn": 0.3992,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.0,
+      "z": 0.0
+     },
+     "across_floor_inference": 0.3746,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 0.6571,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "x2",
+      "y2x2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": false,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28151",
+   "hold": "straddle",
+   "tag": "t10",
+   "move": "R'",
+   "q": 3,
+   "class": "+x prime",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    3
+   ],
+   "core_rot_deg": 1.5604,
+   "drift_deg": 0.4948,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.5237,
+    "y_pad_normal": -1.2268,
+    "z_face_axis": 0.6844,
+    "norm": 1.4992
+   },
+   "along_across_X3": {
+    "cos": 0.7539,
+    "along": 1.1764,
+    "across": 1.0251
+   },
+   "recv_N": {
+    "k": 10,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 9,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": 0.0013,
+     "y_pad_normal": 0.5082,
+     "z_approach": 1.4589,
+     "xz_pad_plane": 1.4589
+    },
+    "a2_mm": 55.6537,
+    "misBA_H1_z": 0.9649
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.0013,
+     "A_abs_pre_turn": 1.2268,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 0.5082,
+     "A_abs_pre_turn": 0.6844,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.8618,
+     "left_about_pad_normal_deg": 1.2268,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 1.4589,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.0013,
+      "A_abs_pre_turn": 1.2268,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.7268,
+      "z": 0.1844
+     },
+     "across_floor_inference": 1.0251,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 0.9649,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [],
+     "note": "q = 1/3 turns are never excluded"
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "PR2",
+   "trial": "s28156",
+   "hold": "c1",
+   "tag": "t10",
+   "move": "R'",
+   "q": 3,
+   "class": "+x prime",
+   "edge": [
+    "COAX-p97:n-x:y+y",
+    "COAX-c1:n+x:y+y",
+    3
+   ],
+   "core_rot_deg": 1.5201,
+   "drift_deg": 0.2421,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": 0.332,
+    "y_pad_normal": -1.1737,
+    "z_face_axis": -0.661,
+    "norm": 1.3873
+   },
+   "along_across_X3": {
+    "cos": 0.6725,
+    "along": 1.0223,
+    "across": 1.125
+   },
+   "recv_N": {
+    "k": 10,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 9,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": -0.271,
+     "y_pad_normal": 0.6878,
+     "z_approach": 1.9713,
+     "xz_pad_plane": 1.9898
+    },
+    "a2_mm": 55.2936,
+    "misBA_H1_z": 1.0295
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.271,
+     "A_abs_pre_turn": 1.1737,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 0.6878,
+     "A_abs_pre_turn": 0.661,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 0.7397,
+     "left_about_pad_normal_deg": 1.1737,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 1.9898,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.271,
+      "A_abs_pre_turn": 1.1737,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": true,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.6737,
+      "z": 0.161
+     },
+     "across_floor_inference": 1.125,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 1.0295,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [],
+     "note": "q = 1/3 turns are never excluded"
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  },
+  {
+   "set": "D10",
+   "trial": "s28146",
+   "hold": "straddle",
+   "tag": "t16",
+   "move": "F2",
+   "q": 2,
+   "class": "+y half",
+   "edge": [
+    "COAX-p97:n-y:y+z",
+    "COAX-c1:n+y:y+x",
+    2
+   ],
+   "core_rot_deg": 1.519,
+   "drift_deg": 0.2984,
+   "tier": "near (>=1.5)",
+   "pre_turn_resA": {
+    "x": -0.1422,
+    "y_pad_normal": 0.46,
+    "z_face_axis": -1.2709,
+    "norm": 1.359
+   },
+   "along_across_X3": {
+    "cos": 0.5176,
+    "along": 0.7862,
+    "across": 1.2997
+   },
+   "recv_N": {
+    "k": 16,
+    "edge": [
+     "handoff",
+     "B",
+     "COAX-c1:n+x:y+y",
+     "A",
+     "COAX-p97:n-y:y+z"
+    ],
+    "parallel": false
+   },
+   "recv_Nm1": {
+    "k": 15,
+    "edge": [
+     "handoff",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "B",
+     "COAX-c1:n+x:y+y"
+    ],
+    "parallel": true,
+    "resB_H2": {
+     "x": -0.5264,
+     "y_pad_normal": 1.7066,
+     "z_approach": 0.2036,
+     "xz_pad_plane": 0.5644
+    },
+    "a2_mm": 55.4084,
+    "misBA_H1_z": 0.6285
+   },
+   "handover_chain_inference": {
+    "A_pad_normal_y": {
+     "world_axis_at_recv_N": "z",
+     "B_axis": "x",
+     "B_abs_residual_at_Nm1": 0.5264,
+     "A_abs_pre_turn": 0.46,
+     "B_cage_could_square": true
+    },
+    "A_face_axis_z": {
+     "world_axis_at_recv_N": "y",
+     "B_axis": "y",
+     "B_abs_residual_at_Nm1": 1.7066,
+     "A_abs_pre_turn": 1.2709,
+     "B_cage_could_square": false
+    }
+   },
+   "candidates": {
+    "A1_sides_A": {
+     "must_remove_pad_plane_deg": 1.2788,
+     "left_about_pad_normal_deg": 0.46,
+     "note": "A's cage at receive N squares A's x, z (pad plane), never A's y"
+    },
+    "A1_sides_B": {
+     "B_pad_plane_xz_at_Nm1": 0.5644,
+     "A_pad_normal_from_B": {
+      "world_axis_at_recv_N": "z",
+      "B_axis": "x",
+      "B_abs_residual_at_Nm1": 0.5264,
+      "A_abs_pre_turn": 0.46,
+      "B_cage_could_square": true
+     },
+     "note": "B's cage at receive N-1 squares B's x, z; it helps A's pad normal only where that world axis was one of B's x, z and B carried the offset (chain)"
+    },
+    "A4": {
+     "in_scope_x_only": false,
+     "in_scope_all": true,
+     "must_remove_to_A4_1": {
+      "y": 0.0,
+      "z": 0.7709
+     },
+     "across_floor_inference": 1.2997,
+     "a4_2_pass_possible_inference": true
+    },
+    "A2": {
+     "misBA_H1_z_at_Nm1": 0.6285,
+     "note": "A2 acts at B's receive (roll about B's approach axis); not a pre-turn lever"
+    },
+    "A5": {
+     "excluded_by": [
+      "all2",
+      "y2",
+      "y2x2",
+      "yy2"
+     ],
+     "note": ""
+    },
+    "A3p": {
+     "receive_N_parallel": false,
+     "receive_Nm1_parallel": true,
+     "note": "A3p changes receive geometry only; it squares nothing without A1 (D51 S3)"
+    }
+   }
+  }
+ ],
+ "stops": {
+  "closures": {
+   "straddle": {
+    "fit_a2_on_abs_resB_H1_z": {
+     "n": 51,
+     "slope": 0.2157,
+     "intercept": 55.4109,
+     "corr": 0.8482
+    },
+    "n_first_closures": 50,
+    "band_hi": 56.18,
+    "over_band": [
+     "s28153 H2_7"
+    ],
+    "min_margin_mm": -0.075,
+    "min_margin_after_A2_inference": 0.3134,
+    "min_margin_after_A1_inference": 0.5463,
+    "over_A2_3_line_after_A2_inference": [],
+    "top5": [
+     {
+      "trial": "s28153",
+      "phase": "H2_7",
+      "a2_mm": 56.255,
+      "band_hi": 56.18,
+      "resB_H1_z": 3.3981,
+      "misBA_H1_z": 1.8006,
+      "a2_after_A2_inference": 55.8666,
+      "a2_after_A1_inference": 55.5867
+     },
+     {
+      "trial": "s28148",
+      "phase": "H2_3",
+      "a2_mm": 56.1033,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.6081,
+      "misBA_H1_z": 1.7015,
+      "a2_after_A2_inference": 55.7362,
+      "a2_after_A1_inference": 55.6054
+     },
+     {
+      "trial": "s28159",
+      "phase": "H2_3",
+      "a2_mm": 56.0886,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.5402,
+      "misBA_H1_z": 1.7426,
+      "a2_after_A2_inference": 55.7127,
+      "a2_after_A1_inference": 55.6053
+     },
+     {
+      "trial": "s28155",
+      "phase": "H2_7",
+      "a2_mm": 56.0555,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.2707,
+      "misBA_H1_z": 1.4864,
+      "a2_after_A2_inference": 55.7348,
+      "a2_after_A1_inference": 55.6304
+     },
+     {
+      "trial": "s28155",
+      "phase": "H2_5",
+      "a2_mm": 55.9418,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.5818,
+      "misBA_H1_z": 1.8227,
+      "a2_after_A2_inference": 55.5486,
+      "a2_after_A1_inference": 55.4496
+     }
+    ]
+   },
+   "c1": {
+    "fit_a2_on_abs_resB_H1_z": {
+     "n": 58,
+     "slope": 0.0945,
+     "intercept": 55.0583,
+     "corr": 0.5397
+    },
+    "n_first_closures": 58,
+    "band_hi": 56.18,
+    "over_band": [],
+    "min_margin_mm": 0.6396,
+    "min_margin_after_A2_inference": 0.766,
+    "min_margin_after_A1_inference": 0.7555,
+    "over_A2_3_line_after_A2_inference": [],
+    "top5": [
+     {
+      "trial": "s28154",
+      "phase": "H2_1",
+      "a2_mm": 55.5404,
+      "band_hi": 56.18,
+      "resB_H1_z": 1.5262,
+      "misBA_H1_z": 1.715,
+      "a2_after_A2_inference": 55.414,
+      "a2_after_A1_inference": 55.4245
+     },
+     {
+      "trial": "s28158",
+      "phase": "H2_1",
+      "a2_mm": 55.5175,
+      "band_hi": 56.18,
+      "resB_H1_z": 1.6036,
+      "misBA_H1_z": 1.7142,
+      "a2_after_A2_inference": 55.3764,
+      "a2_after_A1_inference": 55.3943
+     },
+     {
+      "trial": "s28149",
+      "phase": "H2_1",
+      "a2_mm": 55.34,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.1872,
+      "misBA_H1_z": 2.1111,
+      "a2_after_A2_inference": 55.1405,
+      "a2_after_A1_inference": 55.1616
+     },
+     {
+      "trial": "s28152",
+      "phase": "H2_7",
+      "a2_mm": 55.3067,
+      "band_hi": 56.18,
+      "resB_H1_z": 1.8665,
+      "misBA_H1_z": 0.9662,
+      "a2_after_A2_inference": 55.2154,
+      "a2_after_A1_inference": 55.1586
+     },
+     {
+      "trial": "s28156",
+      "phase": "H2_9",
+      "a2_mm": 55.2936,
+      "band_hi": 56.18,
+      "resB_H1_z": 2.1157,
+      "misBA_H1_z": 1.0295,
+      "a2_after_A2_inference": 55.1963,
+      "a2_after_A1_inference": 55.122
+     }
+    ]
+   }
+  },
+  "K7": {
+   "trial": "s28153",
+   "phase": "H2_7",
+   "a2_mm": 56.255,
+   "band_hi": 56.18,
+   "resB_H1_z": 3.3981,
+   "misBA_H1_z": 1.8006,
+   "a2_after_A2_inference": 55.8666,
+   "a2_after_A1_inference": 55.5867,
+   "resA_H1_z_cube_in_A": -1.5992,
+   "reading": "A2 removes misBA_z only; A1 sides=B squares B's z (cube-in-A part included); both land under the band on the straddle fit (INFERENCE; review F5: additive model weak, r = -0.38)"
+  },
+  "safe_stops": [
+   {
+    "trial": "s28147",
+    "set": "D10",
+    "hold": "c1",
+    "k": 13,
+    "op": 22,
+    "reason": "A7d: drop suspected",
+    "state": "UNKNOWN"
+   },
+   {
+    "trial": "s28148",
+    "set": "D10",
+    "hold": "straddle",
+    "k": 7,
+    "op": 10,
+    "reason": "A7d: drop suspected",
+    "state": "UNKNOWN"
+   },
+   {
+    "trial": "s28149",
+    "set": "D10",
+    "hold": "c1",
+    "k": 9,
+    "op": 15,
+    "reason": "A2/I1 failed",
+    "state": "KNOWN"
+   },
+   {
+    "trial": "s28150",
+    "set": "D10",
+    "hold": "straddle",
+    "k": 5,
+    "op": 7,
+    "reason": "A7d: drop suspected",
+    "state": "UNKNOWN"
+   },
+   {
+    "trial": "s28153",
+    "set": "PR2",
+    "hold": "straddle",
+    "k": 7,
+    "op": 11,
+    "reason": "A2/I1 failed",
+    "state": "KNOWN"
+   }
+  ],
+  "d10_stop_causes_FACT_P193": {
+   "A7d: drop suspected": "false positives in the E_z release (D40 RCA); fixed by C2c (P-198); D46 re-ran s28148 to k8 with no stop",
+   "A2/I1 failed": "s28149: cube lost in carry 3 (2*pi joint-3 wrap, compiler defect); fixed by P1/P2/P4 (P-195)"
+  }
+ },
+ "A5": {
+  "run_tours": [
+   "s28145",
+   "s28146",
+   "s28147",
+   "s28148",
+   "s28149",
+   "s28150",
+   "s28151",
+   "s28152",
+   "s28153",
+   "s28154",
+   "s28155",
+   "s28156",
+   "s28157",
+   "s28158",
+   "s28159",
+   "s28160"
+  ],
+  "variants": {
+   "all2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      2
+     ],
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      2
+     ],
+     [
+      "turn",
+      "COAX-p97:n-x:y+y",
+      "COAX-c1:n+x:y+y",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 36,
+    "run_tours_with_excluded_turn": 16,
+    "excluded_turns_all_20_plans": 46,
+    "plans_with_excluded_turn_of_20": 20,
+    "per_plan": {
+     "s28151": 3,
+     "s28152": 1,
+     "s28153": 2,
+     "s28154": 3,
+     "s28155": 3,
+     "s28156": 2,
+     "s28157": 2,
+     "s28158": 1,
+     "s28159": 2,
+     "s28160": 2,
+     "s28161": 3,
+     "s28162": 3,
+     "s28145": 4,
+     "s28146": 3,
+     "s28147": 2,
+     "s28148": 2,
+     "s28149": 2,
+     "s28150": 2,
+     "d178000": 3,
+     "d178046": 1
+    },
+    "executed_turns_removed": 31,
+    "executed_removed_failing": [
+     "PR2 s28151 t18 D2 2.1949",
+     "PR2 s28157 t8 L2 2.2627"
+    ],
+    "executed_removed_ge_1p5": 8,
+    "executed_removed_lt_1p5": 23,
+    "core_rot_removed_turns": [
+     2.263,
+     2.195,
+     1.817,
+     1.737,
+     1.674,
+     1.599,
+     1.563,
+     1.519,
+     1.481,
+     1.472,
+     1.444,
+     1.424,
+     1.299,
+     1.271,
+     1.24,
+     1.2,
+     1.149,
+     0.985,
+     0.874,
+     0.843,
+     0.829,
+     0.589,
+     0.575,
+     0.57,
+     0.54,
+     0.522,
+     0.443,
+     0.324,
+     0.297,
+     0.216,
+     0.138
+    ]
+   },
+   "x2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n-x:y+y",
+      "COAX-c1:n+x:y+y",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 13,
+    "run_tours_with_excluded_turn": 10,
+    "excluded_turns_all_20_plans": 15,
+    "plans_with_excluded_turn_of_20": 11,
+    "per_plan": {
+     "s28151": 1,
+     "s28152": 0,
+     "s28153": 1,
+     "s28154": 0,
+     "s28155": 0,
+     "s28156": 0,
+     "s28157": 1,
+     "s28158": 0,
+     "s28159": 2,
+     "s28160": 2,
+     "s28161": 0,
+     "s28162": 0,
+     "s28145": 1,
+     "s28146": 2,
+     "s28147": 0,
+     "s28148": 1,
+     "s28149": 1,
+     "s28150": 1,
+     "d178000": 2,
+     "d178046": 0
+    },
+    "executed_turns_removed": 10,
+    "executed_removed_failing": [
+     "PR2 s28157 t8 L2 2.2627"
+    ],
+    "executed_removed_ge_1p5": 3,
+    "executed_removed_lt_1p5": 7,
+    "core_rot_removed_turns": [
+     2.263,
+     1.599,
+     1.563,
+     1.299,
+     1.271,
+     1.149,
+     0.874,
+     0.54,
+     0.522,
+     0.138
+    ]
+   },
+   "y2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 16,
+    "run_tours_with_excluded_turn": 13,
+    "excluded_turns_all_20_plans": 22,
+    "plans_with_excluded_turn_of_20": 16,
+    "per_plan": {
+     "s28151": 1,
+     "s28152": 1,
+     "s28153": 1,
+     "s28154": 2,
+     "s28155": 3,
+     "s28156": 1,
+     "s28157": 0,
+     "s28158": 1,
+     "s28159": 0,
+     "s28160": 0,
+     "s28161": 2,
+     "s28162": 3,
+     "s28145": 1,
+     "s28146": 1,
+     "s28147": 1,
+     "s28148": 1,
+     "s28149": 1,
+     "s28150": 1,
+     "d178000": 1,
+     "d178046": 0
+    },
+    "executed_turns_removed": 14,
+    "executed_removed_failing": [
+     "PR2 s28151 t18 D2 2.1949"
+    ],
+    "executed_removed_ge_1p5": 3,
+    "executed_removed_lt_1p5": 11,
+    "core_rot_removed_turns": [
+     2.195,
+     1.674,
+     1.519,
+     1.472,
+     1.24,
+     1.2,
+     0.985,
+     0.829,
+     0.589,
+     0.575,
+     0.57,
+     0.443,
+     0.297,
+     0.216
+    ]
+   },
+   "y2x2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      2
+     ],
+     [
+      "turn",
+      "COAX-p97:n-x:y+y",
+      "COAX-c1:n+x:y+y",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 29,
+    "run_tours_with_excluded_turn": 16,
+    "excluded_turns_all_20_plans": 37,
+    "plans_with_excluded_turn_of_20": 19,
+    "per_plan": {
+     "s28151": 2,
+     "s28152": 1,
+     "s28153": 2,
+     "s28154": 2,
+     "s28155": 3,
+     "s28156": 1,
+     "s28157": 1,
+     "s28158": 1,
+     "s28159": 2,
+     "s28160": 2,
+     "s28161": 2,
+     "s28162": 3,
+     "s28145": 2,
+     "s28146": 3,
+     "s28147": 1,
+     "s28148": 2,
+     "s28149": 2,
+     "s28150": 2,
+     "d178000": 3,
+     "d178046": 0
+    },
+    "executed_turns_removed": 24,
+    "executed_removed_failing": [
+     "PR2 s28151 t18 D2 2.1949",
+     "PR2 s28157 t8 L2 2.2627"
+    ],
+    "executed_removed_ge_1p5": 6,
+    "executed_removed_lt_1p5": 18,
+    "core_rot_removed_turns": [
+     2.263,
+     2.195,
+     1.674,
+     1.599,
+     1.563,
+     1.519,
+     1.472,
+     1.299,
+     1.271,
+     1.24,
+     1.2,
+     1.149,
+     0.985,
+     0.874,
+     0.829,
+     0.589,
+     0.575,
+     0.57,
+     0.54,
+     0.522,
+     0.443,
+     0.297,
+     0.216,
+     0.138
+    ]
+   },
+   "ym2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 7,
+    "run_tours_with_excluded_turn": 6,
+    "excluded_turns_all_20_plans": 9,
+    "plans_with_excluded_turn_of_20": 8,
+    "per_plan": {
+     "s28151": 1,
+     "s28152": 0,
+     "s28153": 0,
+     "s28154": 1,
+     "s28155": 0,
+     "s28156": 1,
+     "s28157": 1,
+     "s28158": 0,
+     "s28159": 0,
+     "s28160": 0,
+     "s28161": 1,
+     "s28162": 0,
+     "s28145": 2,
+     "s28146": 0,
+     "s28147": 1,
+     "s28148": 0,
+     "s28149": 0,
+     "s28150": 0,
+     "d178000": 0,
+     "d178046": 1
+    },
+    "executed_turns_removed": 7,
+    "executed_removed_failing": [],
+    "executed_removed_ge_1p5": 2,
+    "executed_removed_lt_1p5": 5,
+    "core_rot_removed_turns": [
+     1.817,
+     1.737,
+     1.481,
+     1.444,
+     1.424,
+     0.843,
+     0.324
+    ]
+   },
+   "yy2": {
+    "edges": [
+     [
+      "turn",
+      "COAX-p97:n-y:y+z",
+      "COAX-c1:n+y:y+x",
+      2
+     ],
+     [
+      "turn",
+      "COAX-p97:n+y:y+z",
+      "COAX-c1:n-y:y+x",
+      2
+     ]
+    ],
+    "excluded_turns_run_tours": 23,
+    "run_tours_with_excluded_turn": 14,
+    "excluded_turns_all_20_plans": 31,
+    "plans_with_excluded_turn_of_20": 18,
+    "per_plan": {
+     "s28151": 2,
+     "s28152": 1,
+     "s28153": 1,
+     "s28154": 3,
+     "s28155": 3,
+     "s28156": 2,
+     "s28157": 1,
+     "s28158": 1,
+     "s28159": 0,
+     "s28160": 0,
+     "s28161": 3,
+     "s28162": 3,
+     "s28145": 3,
+     "s28146": 1,
+     "s28147": 2,
+     "s28148": 1,
+     "s28149": 1,
+     "s28150": 1,
+     "d178000": 1,
+     "d178046": 1
+    },
+    "executed_turns_removed": 21,
+    "executed_removed_failing": [
+     "PR2 s28151 t18 D2 2.1949"
+    ],
+    "executed_removed_ge_1p5": 5,
+    "executed_removed_lt_1p5": 16,
+    "core_rot_removed_turns": [
+     2.195,
+     1.817,
+     1.737,
+     1.674,
+     1.519,
+     1.481,
+     1.472,
+     1.444,
+     1.424,
+     1.24,
+     1.2,
+     0.985,
+     0.843,
+     0.829,
+     0.589,
+     0.575,
+     0.57,
+     0.443,
+     0.324,
+     0.297,
+     0.216
+    ]
+   }
+  },
+  "executed_turns_total": 80,
+  "executed_ge_1p5_total": 11,
+  "note": "planning cost here = turns that would have to be routed through another edge; added handoffs are decided by dev_compile.py coverage (offline planner), not computed here"
+ },
+ "timing": {
+  "per_tour": {
+   "s28145": {
+    "set": "D10",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 9098.6,
+    "sim_s": 500.62,
+    "wall_per_sim": 18.17,
+    "peak_rss_mb": 1094.61328125,
+    "handoffs": 14,
+    "sim_at_k2": 48.29000000004855,
+    "sim_at_k3": 99.41200000029265,
+    "a4_stop_K_x_only": 10,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 360.9219999949213,
+    "sim_at_K_plus_1_all": 99.41200000029265
+   },
+   "s28146": {
+    "set": "D10",
+    "hold": "straddle",
+    "complete": true,
+    "wall_s": 9319.7,
+    "sim_s": 543.65,
+    "wall_per_sim": 17.14,
+    "peak_rss_mb": 1138.05078125,
+    "handoffs": 16,
+    "sim_at_k2": 57.583500000092926,
+    "sim_at_k3": 95.0245000002717,
+    "a4_stop_K_x_only": 2,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 95.0245000002717,
+    "sim_at_K_plus_1_all": 95.0245000002717
+   },
+   "s28147": {
+    "set": "D10",
+    "hold": "c1",
+    "complete": false,
+    "wall_s": 5657.9,
+    "sim_s": 472.88,
+    "wall_per_sim": 11.96,
+    "peak_rss_mb": 1069.421875,
+    "handoffs": 12,
+    "sim_at_k2": 46.0590000000379,
+    "sim_at_k3": 110.54500000034581,
+    "a4_stop_K_x_only": 14,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": null,
+    "sim_at_K_plus_1_all": 110.54500000034581
+   },
+   "s28148": {
+    "set": "D10",
+    "hold": "straddle",
+    "complete": false,
+    "wall_s": 2744.7,
+    "sim_s": 226.28,
+    "wall_per_sim": 12.13,
+    "peak_rss_mb": 777.31640625,
+    "handoffs": 6,
+    "sim_at_k2": 48.78050000005089,
+    "sim_at_k3": 99.6525000002938,
+    "a4_stop_K_x_only": 8,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": null,
+    "sim_at_K_plus_1_all": 99.6525000002938
+   },
+   "s28149": {
+    "set": "D10",
+    "hold": "c1",
+    "complete": false,
+    "wall_s": 3639.8,
+    "sim_s": 305.24,
+    "wall_per_sim": 11.92,
+    "peak_rss_mb": 869.08203125,
+    "handoffs": 8,
+    "sim_at_k2": 59.67400000010291,
+    "sim_at_k3": 96.41350000027833,
+    "a4_stop_K_x_only": 0,
+    "a4_stop_K_all": 0,
+    "sim_at_K_plus_1_x_only": 34.545999999982925,
+    "sim_at_K_plus_1_all": 34.545999999982925
+   },
+   "s28150": {
+    "set": "D10",
+    "hold": "straddle",
+    "complete": false,
+    "wall_s": 1745.5,
+    "sim_s": 149.13,
+    "wall_per_sim": 11.7,
+    "peak_rss_mb": 683.24609375,
+    "handoffs": 4,
+    "sim_at_k2": 47.1060000000429,
+    "sim_at_k3": 70.73900000015574,
+    "a4_stop_K_x_only": 6,
+    "a4_stop_K_all": 4,
+    "sim_at_K_plus_1_x_only": null,
+    "sim_at_K_plus_1_all": null
+   },
+   "s28151": {
+    "set": "PR2",
+    "hold": "straddle",
+    "complete": true,
+    "wall_s": 8985.2,
+    "sim_s": 642.67,
+    "wall_per_sim": 13.98,
+    "peak_rss_mb": 726.5859375,
+    "handoffs": 20,
+    "sim_at_k2": 47.3585000000441,
+    "sim_at_k3": 72.7400000001653,
+    "a4_stop_K_x_only": 4,
+    "a4_stop_K_all": 4,
+    "sim_at_K_plus_1_x_only": 133.64550000029564,
+    "sim_at_K_plus_1_all": 133.64550000029564
+   },
+   "s28152": {
+    "set": "PR2",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 6572.2,
+    "sim_s": 484.13,
+    "wall_per_sim": 13.58,
+    "peak_rss_mb": 680.42578125,
+    "handoffs": 14,
+    "sim_at_k2": 58.67400000009813,
+    "sim_at_k3": 82.05800000020979,
+    "a4_stop_K_x_only": 0,
+    "a4_stop_K_all": 0,
+    "sim_at_K_plus_1_x_only": 33.544999999978145,
+    "sim_at_K_plus_1_all": 33.544999999978145
+   },
+   "s28153": {
+    "set": "PR2",
+    "hold": "straddle",
+    "complete": false,
+    "wall_s": 3439.7,
+    "sim_s": 215.23,
+    "wall_per_sim": 15.98,
+    "peak_rss_mb": 598.84375,
+    "handoffs": 6,
+    "sim_at_k2": 47.357000000044096,
+    "sim_at_k3": 84.59750000022191,
+    "a4_stop_K_x_only": 2,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 84.59750000022191,
+    "sim_at_K_plus_1_all": 84.59750000022191
+   },
+   "s28154": {
+    "set": "PR2",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 10547.1,
+    "sim_s": 582.27,
+    "wall_per_sim": 18.11,
+    "peak_rss_mb": 704.14453125,
+    "handoffs": 16,
+    "sim_at_k2": 57.84450000009417,
+    "sim_at_k3": 74.18200000017218,
+    "a4_stop_K_x_only": null,
+    "a4_stop_K_all": 4,
+    "sim_at_K_plus_1_x_only": null,
+    "sim_at_K_plus_1_all": 161.51749999963656
+   },
+   "s28155": {
+    "set": "PR2",
+    "hold": "straddle",
+    "complete": true,
+    "wall_s": 7460.7,
+    "sim_s": 442.51,
+    "wall_per_sim": 16.86,
+    "peak_rss_mb": 662.89453125,
+    "handoffs": 12,
+    "sim_at_k2": 59.16500000010048,
+    "sim_at_k3": 82.79800000021332,
+    "a4_stop_K_x_only": 0,
+    "a4_stop_K_all": 0,
+    "sim_at_K_plus_1_x_only": 34.047499999980545,
+    "sim_at_K_plus_1_all": 34.047499999980545
+   },
+   "s28156": {
+    "set": "PR2",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 6519.5,
+    "sim_s": 469.21,
+    "wall_per_sim": 13.89,
+    "peak_rss_mb": 673.80859375,
+    "handoffs": 14,
+    "sim_at_k2": 58.674500000098135,
+    "sim_at_k3": 95.41400000027356,
+    "a4_stop_K_x_only": 0,
+    "a4_stop_K_all": 0,
+    "sim_at_K_plus_1_x_only": 33.54549999997815,
+    "sim_at_K_plus_1_all": 33.54549999997815
+   },
+   "s28157": {
+    "set": "PR2",
+    "hold": "straddle",
+    "complete": true,
+    "wall_s": 9207.0,
+    "sim_s": 485.32,
+    "wall_per_sim": 18.97,
+    "peak_rss_mb": 669.80859375,
+    "handoffs": 14,
+    "sim_at_k2": 58.08500000009532,
+    "sim_at_k3": 86.23350000022972,
+    "a4_stop_K_x_only": 2,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 86.23350000022972,
+    "sim_at_K_plus_1_all": 86.23350000022972
+   },
+   "s28158": {
+    "set": "PR2",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 12473.3,
+    "sim_s": 598.19,
+    "wall_per_sim": 20.85,
+    "peak_rss_mb": 692.9609375,
+    "handoffs": 18,
+    "sim_at_k2": 57.59300000009297,
+    "sim_at_k3": 73.93100000017098,
+    "a4_stop_K_x_only": 12,
+    "a4_stop_K_all": 4,
+    "sim_at_K_plus_1_x_only": 426.00299999338233,
+    "sim_at_K_plus_1_all": 160.26249999966623
+   },
+   "s28159": {
+    "set": "PR2",
+    "hold": "straddle",
+    "complete": true,
+    "wall_s": 8454.7,
+    "sim_s": 496.74,
+    "wall_per_sim": 17.02,
+    "peak_rss_mb": 687.06640625,
+    "handoffs": 16,
+    "sim_at_k2": 48.52700000004968,
+    "sim_at_k3": 99.64850000029378,
+    "a4_stop_K_x_only": 6,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 210.469499998479,
+    "sim_at_K_plus_1_all": 99.64850000029378
+   },
+   "s28160": {
+    "set": "PR2",
+    "hold": "c1",
+    "complete": true,
+    "wall_s": 8059.3,
+    "sim_s": 571.48,
+    "wall_per_sim": 14.1,
+    "peak_rss_mb": 696.359375,
+    "handoffs": 18,
+    "sim_at_k2": 48.291000000048555,
+    "sim_at_k3": 99.41200000029265,
+    "a4_stop_K_x_only": 6,
+    "a4_stop_K_all": 2,
+    "sim_at_K_plus_1_x_only": 221.55249999821692,
+    "sim_at_K_plus_1_all": 99.41200000029265
+   }
+  },
+  "pr2_complete_tour_wall_h": {
+   "n": 9,
+   "min": 1.81,
+   "mean": 2.42,
+   "max": 3.46
+  },
+  "wall_per_sim_all16": {
+   "min": 11.7,
+   "max": 20.85,
+   "mean": 15.4
+  },
+  "peak_rss_mb_max": 1138.05078125,
+  "d46": {
+   "p194_regress_29899_c1_to_k5": {
+    "wall_s": 2773.4,
+    "sim_s": 190.72,
+    "wall_per_sim": 14.54,
+    "handoffs": 5
+   },
+   "s28148_straddle_to_k8": {
+    "wall_s": 3802.8,
+    "sim_s": 274.14,
+    "wall_per_sim": 13.87,
+    "handoffs": 8
+   }
+  },
+  "compile_pr2_per_plan_s": {
+   "n": 12,
+   "min": 424.5,
+   "mean": 660.7,
+   "max": 885.3,
+   "workers": 3,
+   "runtime_s": 2872.3
+  },
+  "sim_at_k3_range": [
+   70.73900000015574,
+   110.54500000034581
+  ]
+ },
+ "decide_scenarios": [
+  {
+   "fired": [
+    "R1",
+    "R4",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=x_only (first: E2,E8)",
+    "A1 sides=AB (first: E18,K7)",
+    "A5 ym2 (first: E4)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R1",
+    "R5",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A1 sides=AB (first: E18,K7)",
+    "A5 x2 (second: E8)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R1",
+    "R6",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A1 sides=AB (first: E18,K7)",
+    "A5 all2 (second: E4,E8)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R2",
+    "R4",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A5 yy2 (first: E18,E4)",
+    "A4 scope=x_only (first: E2,E8)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R2",
+    "R5",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A5 y2 (first: E18)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R2",
+    "R6",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A5 y2 (first: E18)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R3",
+    "R4",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A5 yy2 (first: E18,E4)",
+    "A4 scope=x_only (first: E2,E8)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R3",
+    "R5",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A5 y2 (first: E18)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  },
+  {
+   "fired": [
+    "R3",
+    "R6",
+    "R8",
+    "R11",
+    "R13",
+    "S1"
+   ],
+   "order": [
+    "A4 scope=all (first: E2,E4,E8)",
+    "A5 y2 (first: E18)",
+    "A1 sides=B (first: K7)",
+    "A2 mode=ab (second: K7)"
+   ],
+   "events_without_candidate": []
+  }
+ ],
+ "A3p": {
+  "per_plan": {
+   "d178000": {
+    "set": "dev",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178000.json",
+    "allowed_meta": "k8",
+    "compiled_receives": 10,
+    "compiled_parallel": 2,
+    "pilot_base_steps_equal_compiled": false,
+    "pilot_base_changed_receives_vs_compiled": 10,
+    "tie": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 10,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": -3,
+     "added_handoffs_vs_compiled": 4
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 10,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": -3,
+     "added_handoffs_vs_compiled": 4
+    },
+    "max": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 12,
+     "changed_receives_vs_pilot_base": 8,
+     "parallel_removed_vs_compiled": -1,
+     "added_handoffs_vs_compiled": 8
+    }
+   },
+   "d178046": {
+    "set": "dev",
+    "plan": "experiments/D28_g4_planner/results/compiled/dev/seq_178046.json",
+    "allowed_meta": "k8",
+    "compiled_receives": 10,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": false,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 10,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 10,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 14,
+     "parallel": 2,
+     "changed_receives_vs_compiled": 8,
+     "changed_receives_vs_pilot_base": 8,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 4
+    }
+   },
+   "s28145": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528145.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 14,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28146": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528146.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 16,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": false,
+    "pilot_base_changed_receives_vs_compiled": 10,
+    "tie": {
+     "receives": 18,
+     "parallel": 7,
+     "changed_receives_vs_compiled": 8,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": -4,
+     "added_handoffs_vs_compiled": 2
+    },
+    "tienew": {
+     "receives": 18,
+     "parallel": 7,
+     "changed_receives_vs_compiled": 8,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": -4,
+     "added_handoffs_vs_compiled": 2
+    },
+    "max": {
+     "receives": 22,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 10,
+     "changed_receives_vs_pilot_base": 18,
+     "parallel_removed_vs_compiled": -2,
+     "added_handoffs_vs_compiled": 6
+    }
+   },
+   "s28147": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528147.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 14,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": false,
+    "pilot_base_changed_receives_vs_compiled": 7,
+    "tie": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 7,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 4
+    },
+    "tienew": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 7,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 4
+    },
+    "max": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 7,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 4
+    }
+   },
+   "s28148": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528148.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 16,
+    "compiled_parallel": 4,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 16,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 16,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 18,
+     "parallel": 2,
+     "changed_receives_vs_compiled": 10,
+     "changed_receives_vs_pilot_base": 10,
+     "parallel_removed_vs_compiled": 2,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28149": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528149.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 12,
+    "compiled_parallel": 5,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 12,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 12,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 14,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28150": {
+    "set": "D10",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+    "allowed_meta": "k8-x56",
+    "compiled_receives": 14,
+    "compiled_parallel": 5,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 20,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 12,
+     "changed_receives_vs_pilot_base": 12,
+     "parallel_removed_vs_compiled": 2,
+     "added_handoffs_vs_compiled": 6
+    }
+   },
+   "s28151": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528151.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 20,
+    "compiled_parallel": 6,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 20,
+     "parallel": 6,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 20,
+     "parallel": 6,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 20,
+     "parallel": 6,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28152": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528152.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 14,
+    "compiled_parallel": 7,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 14,
+     "parallel": 7,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 7,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 22,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 17,
+     "changed_receives_vs_pilot_base": 17,
+     "parallel_removed_vs_compiled": 3,
+     "added_handoffs_vs_compiled": 8
+    }
+   },
+   "s28153": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528153.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 18,
+    "compiled_parallel": 6,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 18,
+     "parallel": 6,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 18,
+     "parallel": 6,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 22,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 8,
+     "changed_receives_vs_pilot_base": 8,
+     "parallel_removed_vs_compiled": 2,
+     "added_handoffs_vs_compiled": 4
+    }
+   },
+   "s28154": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528154.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 16,
+    "compiled_parallel": 5,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 16,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 16,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 18,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 5,
+     "changed_receives_vs_pilot_base": 5,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28155": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528155.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 12,
+    "compiled_parallel": 4,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 12,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 12,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28156": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528156.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 14,
+    "compiled_parallel": 6,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 16,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 9,
+     "changed_receives_vs_pilot_base": 9,
+     "parallel_removed_vs_compiled": 2,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28157": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528157.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 14,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 14,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28158": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528158.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 18,
+    "compiled_parallel": 5,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 18,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 18,
+     "parallel": 5,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 20,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 4,
+     "changed_receives_vs_pilot_base": 4,
+     "parallel_removed_vs_compiled": 1,
+     "added_handoffs_vs_compiled": 2
+    }
+   },
+   "s28159": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528159.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 16,
+    "compiled_parallel": 2,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 16,
+     "parallel": 2,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 16,
+     "parallel": 2,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 16,
+     "parallel": 2,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28160": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528160.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 18,
+    "compiled_parallel": 3,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 18,
+     "parallel": 3,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28161": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528161.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 16,
+    "compiled_parallel": 4,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 16,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 16,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 16,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    }
+   },
+   "s28162": {
+    "set": "PR2",
+    "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528162.json",
+    "allowed_meta": "k8-x568-sg10",
+    "compiled_receives": 16,
+    "compiled_parallel": 8,
+    "pilot_base_steps_equal_compiled": true,
+    "pilot_base_changed_receives_vs_compiled": 0,
+    "tie": {
+     "receives": 16,
+     "parallel": 8,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "tienew": {
+     "receives": 16,
+     "parallel": 8,
+     "changed_receives_vs_compiled": 0,
+     "changed_receives_vs_pilot_base": 0,
+     "parallel_removed_vs_compiled": 0,
+     "added_handoffs_vs_compiled": 0
+    },
+    "max": {
+     "receives": 28,
+     "parallel": 4,
+     "changed_receives_vs_compiled": 22,
+     "changed_receives_vs_pilot_base": 22,
+     "parallel_removed_vs_compiled": 4,
+     "added_handoffs_vs_compiled": 12
+    }
+   }
+  },
+  "totals": {
+   "compiled_receives": 298,
+   "compiled_parallel": 87,
+   "tie": {
+    "receives": 308,
+    "parallel": 92,
+    "changed_receives_vs_compiled": 33,
+    "changed_receives_vs_pilot_base": 12,
+    "plans_changed": 5,
+    "plans_changed_vs_pilot_base": 3,
+    "added_handoffs": 10,
+    "unplannable": 0,
+    "orthogonal_share": 0.7013
+   },
+   "tienew": {
+    "receives": 308,
+    "parallel": 92,
+    "changed_receives_vs_compiled": 33,
+    "changed_receives_vs_pilot_base": 12,
+    "plans_changed": 5,
+    "plans_changed_vs_pilot_base": 3,
+    "added_handoffs": 10,
+    "unplannable": 0,
+    "orthogonal_share": 0.7013
+   },
+   "max": {
+    "receives": 362,
+    "parallel": 70,
+    "changed_receives_vs_compiled": 132,
+    "changed_receives_vs_pilot_base": 129,
+    "plans_changed": 14,
+    "plans_changed_vs_pilot_base": 13,
+    "added_handoffs": 64,
+    "unplannable": 0,
+    "orthogonal_share": 0.8066
+   },
+   "compiled_orthogonal_share": 0.7081
+  },
+  "mujoco_blocked": true,
+  "note": "planner only (D51 a3_coverage.plan_cost on the pilot edge set); A3p-1 line is >= 80 % orthogonal"
+ }
+}
