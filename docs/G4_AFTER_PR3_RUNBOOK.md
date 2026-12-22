@@ -33,6 +33,24 @@ PENDING kill-and-resume check reads **FAIL** (P-212 (2) needs every tour to pass
 (`kill_resume_pending`, `reading_notes`, and in the brief). V6 (UNDECIDABLE) applies only when the pending check is the
 only open point. V1, V3, V4 are checked first; V5 only blocks PASS.
 
+**Update 3, 2026-12-22 evening, also written after PR3 launched and before any PR3 record was read.** The rehearsal
+`docs/REHEARSAL_AFTER_PR3_2026-12-22.md` (branch `g4-r3-rehearsal`, `4253a8a7`) found blockers on the PASS path and
+errors in this runbook (its sections 5.1, 6 and 7). Changes, each checked again in a throwaway clone
+(`docs/REHEARSAL_AFTER_PR3_2026-12-22_PART2.md`):
+- **Order.** SC1_01 moves to merge 2 (P1); SC1_02 stays after series S. The c1 rewrite (P12) is written and reviewed
+  on a review branch that already carries S, and reaches `main` with S in the freeze commit; its last round copies
+  the candidate over the frozen `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` (P13;
+  `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` sections 2.0 and 2.8 on `g4-freeze-r3`).
+- **Freeze commit.** Two test fixes FC1, FC2 (the `FROZEN = True` assumption in `tests/test_g4_verdict.py`; the 82 pin
+  in `tools/test_post_pr2.py`) and every `⟦FILL⟧` left in code, with a checker (sections 2.6, 2.7 there).
+- **Commands.** P6 with `--pilot-of-record PR3`; P9 with the acknowledged-use file taken from patch 01R and U's row
+  before reading 1; P13's reading 2 with `--ack` and the compile summary as `--own`; F6 uses the replay checkout
+  that already exists, and `--pr3-abandoned` when PR3 ended without `PILOT_DONE`.
+- **Beside another project.** The launchers of D-3, D45, the compile and the scored run, and the replay queue, count
+  every matching process of every project. A launcher filter limited to this project (P-218 (1)'s rule) and the
+  compute-cap analysis are in `docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md` (patches, not applied); the rows needed are
+  drafted in `docs/ROWS_AFTER_PR3_DRAFT.md`.
+
 Labels as `CLAUDE.md`: `FACT` (read from a file, script or git), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
 **Who:** **U** = the user (their own WSL terminal for every long MuJoCo job, P-186 (5)); **C** = the coordinator (the
 assistant session); **R** = an independent reviewer (an AI assistant working alone, as for every earlier G4 review).
@@ -182,10 +200,11 @@ outcome with records, because every pilot is reported (P-193 (e)).
    experiments/D58_pr3_rca/results/pr3_pilot_final_readings_ruled.json docs/G4_SCOPE_BRIEF_PR3.md`, commit, push.
    Merge 2 then carries them to `main`.
 4. `bash $PP --from merge2 --name pr3_pilot_final --outcome PASS` → STOP `merge2`; merge `g4-post-pr3-plan` FIRST, then
-   the five branches and T1-T3, E4A/E7A (P1, P2).
+   the five branches, T1-T3, SC1_01 (row SC1a), E4A/E7A, and last `g7-techreport-update` once its PR3 placeholders
+   are filled (P1, P2).
 5. `bash $PP --from postmerge --name pr3_pilot_final --outcome PASS` (refuses uncommitted controller-path changes;
    zero-diff against the launch commit; B01 in force), then the `d3`, `d45`, `gif` and `freeze` STOPs (P4-P13; the
-   freeze STOP lists SC1_01, SC1_02 and P-217 (3)), then P14-P16.
+   freeze STOP lists the review branch, S, SC1_02, FC1, FC2, the fill check and P-217 (3)), then P14-P16.
 
 **B. FAIL** (`PILOT_DONE` present; reading FAIL; re-judge AGREE):
 1. `bash $PP` → STOP `reading`; U accepts FAIL.
@@ -280,7 +299,12 @@ tooling.
 - F1/F2/F3/F5 are to be fixed in the freeze commit.
 - The D-3 frozen-path pin (82 → 85) remains (gap G-6).
 
-Commands, in the main tree, one at a time, with the pure tests of `POST_PR2_MERGE_PLAN.md` §9.6 after each:
+Commands, in the main tree, one at a time. The order is `APPLY_ORDER_VARIANT_B.md` rows M2, T1-T3, SC1a, E; the text
+edits that go with them are in `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (on `g4-freeze-r3`): section 4
+(R4, `APPLY_ORDER.md`, with T3) and section 3 (E1-E3, with P2). After each merge, run the pure tests of
+`POST_PR2_MERGE_PLAN.md` §9.6 **that exist at that point**: the plan itself and several of its tests reach `main` only
+with later merges (`g4-postpilot-prep`). Its zero-diff base `2276c24` reads as the PR3 launch commit `49cac47` here
+(P-212 (5); `FACT`: the controller diff `2276c24..49cac47` is empty, so both give the same result today).
 ```bash
 # (PowerShell or Git Bash, Windows git; the commands post_pr3.sh's merge2 STOP prints)
 git -C /c/dev/Rubiknetic merge --no-ff g4-post-pr3-plan    # FIRST (review finding 2): post_pr3.sh, run_smoke.sh --pilot-of-record, D58
@@ -293,18 +317,26 @@ git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-r3        # APPLY_ORDER_VARIANT
 #   experiments/E9_scored_g4/patches/R3_apply_freeze_patches.patch           sha256 dc8fd1c6...0357
 #   experiments/E9_scored_g4/patches/R3B_apply_freeze_patches_01R.patch      sha256 ecd821f9...5d79
 #   experiments/E9_scored_g4/patches/P206_release_09_from_awaiting_review.patch  sha256 22fb76a7...caccd
+# SC1a (moved here from the freeze commit, rehearsal 2026-12-22 blocker 4; amends P-217's wording, row drafted in
+# docs/ROWS_AFTER_PR3_DRAFT.md): own commit, so the fill tool's tests are green for P1's test run and for P11
+#   experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch   sha256 04f70eeb...4f99
+# last, docs only, once its ⟦PR3: …⟧ placeholders are filled on its own branch (rehearsal section 3.1; it also merges
+# cleanly first): git -C /c/dev/Rubiknetic merge --no-ff g7-techreport-update
 ```
 Do not merge `g6-offline-tools` or `g5-perception-kickoff` yet (P-201 (3): after the G4 freeze). The re-test of the
 scored tooling under c1-only belongs here, run by C with the MuJoCo import guard as in the rehearsals:
 `experiments/E9_scored_g4/test_fill_scored_trials.py`, `test_run_scored.py`, `test_seed_search.py`,
 `test_pr2_mem_threshold.py`. These ran before B01 and are not in the 01R validation's 17-file set (gap G-7).
-Stop condition: a merge conflict, or a test failure other than the known D-3 pin → U.
+`FACT` (rehearsal part 2): series S touches neither file of SC1_01, S applies after it, and the tree after S + SC1_02
+equals the old order's. Stop condition: a merge conflict, or any test failure → U (the D-3 pin holds until S).
 
 **P2 E4A / E7A.**
 `git apply --check` then `git apply --index experiments/E9_scored_g4/patches/E4A_allowed_tag_sg10_runbook_launcherfix.patch`,
 then E7A (SHA-256 `d88bda2b…4164`, `f2a22a66…ad43`), committed together. They change only
 `docs/G4_POST_PILOT_RUNBOOK.md` (not frozen). They must precede P10, because E4A sets the compile command
-(`APPLY_ORDER_VARIANT_B.md` note E). Fill their `⟦FILL: DECISION_LOG row⟧` with P-212 (6).
+(`APPLY_ORDER_VARIANT_B.md` note E). In the same commit make edits E1-E3 of `FREEZE_COMMIT_EDITS.md` section 3: E1 and
+E3 fill the two `⟦FILL: DECISION_LOG row⟧` with P-212 (6); **E2** replaces `/tmp/pr2_mem_threshold.json` in the scored
+launch command with `/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_pilot_final_mem_threshold.json`.
 
 **P3 Postmerge.** `bash tools/post_pr3.sh --from postmerge --name pr3_pilot_final --outcome PASS` (after merge 2 the
 main tree's copy is this branch's). It checks that `verdict.py` has `--run-stopped` (g4-freeze-prep merged), that
@@ -337,7 +369,7 @@ eligible fault op → U. D-3 has no replacement rule (runbook step 9 (1)).
 
 **P6 D-3 run** (U, foreground):
 ```bash
-bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh             # exit 3: read logs/start<k>.log; U decides --resume (≤ 6 starts)
+bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --pilot-of-record PR3   # exit 3: read logs/start<k>.log; U decides --resume (≤ 6 starts)
 $P -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/fault_smoke_d3/run/results \
     --mode smoke --trials experiments/E9_scored_g4/fault_smoke_d3/trials.json
 OMP_NUM_THREADS=1 $P -B experiments/D36_pilot_report/report.py experiments/E9_scored_g4/fault_smoke_d3/run/results \
@@ -346,7 +378,9 @@ OMP_NUM_THREADS=1 $P -B experiments/D36_pilot_report/report.py experiments/E9_sc
 Success: every fault record passes its S1-S6 and pre-fault criteria (P-187 #9 a, P-188 D-1 a, D-2 a). The run state
 must be COMPLETE: 5 records, each with a ledger line. Stop condition: a failing fault tour is a finding for U before
 the freeze. **No row says what follows** (gap G-10). A fix under the 41 controller paths voids PR3 (P-210 (2)), and
-P-209 forbids a fourth round. C commits records, logs, the verdict run and the report.
+P-209 forbids a fourth round. C commits records, logs, the verdict run and the report. D-3, resumes included, must end before series S: its
+`frozen_check.py` refuses after S (rehearsal section 4). Without `--pilot-of-record PR3` the launcher prints its usage
+and exits 2.
 
 **P7 D45 stage 0** (U, foreground; launcher arrives with merge 2):
 ```bash
@@ -368,12 +402,24 @@ would take 6-14 h off the critical path.
 **P8 GIF (optional).** Not on the critical path. The queue on `g4-pr2-rca` also contains `gif_record` / `gif_frames`.
 Run it in one place only.
 
-**P9 Seed search, reading 1** (tool `seed_search.py` arrives with merge 2):
+**P9 Seed search, reading 1** (tool `seed_search.py` arrives with merge 2). `--rmax` and the acknowledged entry are
+U's (readiness G1). The acknowledged-use file `experiments/E9_scored_g4/seed_search_ack.json` (one entry: the
+planner-only D35 file `gate_cost.json`, draws 533000-533999) is added by patch 01R, so it exists only after series S
+(P13). For reading 1, U first approves that entry in a decision-log row (it fills the file's `FILL: DECISION_LOG row`
+at the freeze, `FREEZE_COMMIT_EDITS.md` 2.6 L6), and C takes the file out of the patch, unchanged, to a folder
+outside the repository:
 ```bash
-$P -B experiments/E9_scored_g4/seed_search.py --seeds 33000-33999 --rmax <U> --out <log dir>/seed_search_precompile.json
-# exit 0 PASS, 1 FAIL; in a Windows-git tree pass --git <Windows git.exe> (readiness G1 note; exact path UNVERIFIED, gap G-19)
+L=<log dir outside the repository>
+awk '/^\+\+\+ b\/experiments\/E9_scored_g4\/seed_search_ack.json/{f=1; next} f && /^diff --git/{exit} f && /^@@/{next} f {print substr($0, 2)}' \
+    experiments/E9_scored_g4/patches/01R_appendix_B_recommended_set_variant_b.patch > $L/seed_search_ack_01R.json
+git hash-object $L/seed_search_ack_01R.json      # must print fe53489..., the blob the patch names (index 0000000..fe53489)
+$P -B experiments/E9_scored_g4/seed_search.py --seeds 33000-33999 --rmax <U> --ack $L/seed_search_ack_01R.json \
+    --git '/mnt/c/Program Files/Git/cmd/git.exe' --out $L/seed_search_precompile.json
+# exit 0 PASS, 1 FAIL; --git: the main tree was made by Windows git (path from seed_search.py's docstring; it exists:
+# git version 2.55.0.windows.5, read 2026-12-22)
 ```
-`--rmax` and any `--ack` entry are U's (readiness G1). Stop condition: a STRONG hit → U.
+No `--own` here: no artifact of the block exists before the compile. Stop condition: a STRONG hit → U. `FACT`
+(rehearsal part 2, fake block): the extraction reproduces blob `fe53489`, and the search accepts the file.
 
 **P10 Scored compile** (U; the E4A command of `docs/G4_POST_PILOT_RUNBOOK.md` step 10). Run it only with ≥ 4 GB
 available and no other MuJoCo job:
@@ -411,31 +457,50 @@ Stop conditions:
 The filled list is copied to the registered path `experiments/E9_scored_g4/scored_trials.json` (a frozen path) only
 in the freeze commit (readiness M2).
 
-**P12 Revision 3 and reviews.** C writes and R reviews, in rounds until ACCEPTABLE AS IS:
+**P12 Revision 3 and reviews.** Not on `main` before S: a PREREG edit before series S makes S refuse (rehearsal
+blocker 2; even a one-line edit made before S gives `01R` refused, exit 2), and S may only reach `main` after D-3 and
+D45. So C makes a review branch that already carries S (`FREEZE_COMMIT_EDITS.md` section 2.0): `git switch -c
+g4-rev3-rewrite main` after merge 2, `apply_freeze_patches.sh --check` and then without `--check` (key `PR3/s<N>`),
+SC1_02, FC1, FC2, committed as its base commit RB ("series S on a review branch, not the freeze"). All PREREG work is
+committed on that branch. C writes and R reviews, in rounds until ACCEPTABLE AS IS:
 - the c1 rewrite of `PREREG_REV3_CANDIDATE.md` (`PRELAUNCH_CHANGES.md` B1-B8, as P-211 (e) lists);
 - the `⟦PILOT:…⟧` placeholders, pointing to PR3 / `pr3_pilot_final`;
 - the D-3 result;
-- the post-PR3 rows.
+- the post-PR3 rows;
+- the last round: the candidate copied over `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`, the only frozen
+  PREREG file, with the clean-up of the old runbook's step 11 (`FREEZE_COMMIT_EDITS.md` section 2.8); R reads the draft.
 
 A compiler change voids P10. A controller-path change voids PR3 (P-210 (2)). Can overlap P5-P11 in calendar time.
 
-**P13 Freeze** (the `freeze` STOP of `post_pr3.sh`, which prints the key):
+**P13 Freeze** (the `freeze` STOP of `post_pr3.sh`, which prints the key). The edit list is
+`experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (on `g4-freeze-r3`, merged at P1): sections 2.0-2.8 here,
+section 3 at P2, section 4 at P1. On `main`, after D-3 and D45:
 ```bash
 bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N> && \
 bash tools/apply_freeze_patches.sh --selfcheck-key PR3/s<N>            # stages 01R 02 03R 04-09, never commits
-# P-217 (1), (2): after series S, in the freeze apply order, each --check then --index:
-git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch && \
-git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch
+# P-217 (2): SC1_02 after series S (SC1_01 is already in, row SC1a at P1); then FC1, FC2 (FREEZE_COMMIT_EDITS.md 2.7);
+# each SHA-256 first (APPLY_ORDER_VARIANT_B.md), then --check, then --index:
 git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch && \
 git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch
+git apply --check experiments/E9_scored_g4/patches/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch && \
+git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch
+git apply --check experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch && \
+git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch
+# the staged tree must equal the review branch's base RB; then the two reviewed PREREG files (section 2.0 step 3):
+git diff --cached --quiet RB -- && git diff --stat RB g4-rev3-rewrite     # the second lists only the two PREREG files
+git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md
 # P-217 (3): if max(PR2, PR3) peak memory gives min_free_mem_gb above 2.0 (section 4), scored_list.py's config changes
 # in the same freeze commit
-# freeze commit (C, after U's freeze row): series + PREREG c1 rewrite + FROZEN = True + D10_COMPUTE_H (E2A) +
-# scored_trials.json + scored plans + D-3 pin 82 -> 85 (gap G-6) + review F1/F2/F3/F5 fixes
+# freeze commit (C, after U's freeze row): series + SC1_02 + FC1 + FC2 + the reviewed PREREG files + FROZEN = True +
+# P2-P16 and review F1/F2/F3/F5 (incl. P16, the D-3 pin 82 -> 85, gap G-6) + every ⟦FILL⟧ left in code (section 2.6:
+# run.py l. 228, verdict.py l. 19, 104, 426, 495, seed_search_ack.json) + scored_trials.json + scored plans; then
+$P -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py     # exit 0 required (no ⟦FILL / ⟦PILOT left)
 $P -B experiments/E9_scored_g4/plan_provenance.py --workers 3 --out <freeze log dir>/plan_provenance.json   # byte identity
 $P -B experiments/E9_scored_g4/seed_search.py --seeds 33000-33999 --rmax <U> \
+    --ack experiments/E9_scored_g4/seed_search_ack.json \
     --own experiments/E9_scored_g4/scored_trials.json --own 'experiments/D28_g4_planner/results/compiled/scored_g4/*' \
-    --out <freeze log dir>/seed_search.json                                                                 # reading 2, recorded
+    --own experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json \
+    --git '/mnt/c/Program Files/Git/cmd/git.exe' --out <freeze log dir outside the repository>/seed_search.json   # reading 2, recorded
 G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results bash tools/freeze_tests.sh --dry-run && \
 G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results bash tools/freeze_tests.sh   # U; PASS needs 0 failed, 0 skipped
 git diff --name-only <PR3 launch commit> <freeze commit> -- <CONTROLLER_PATHS>                   # must be empty, recorded
@@ -443,9 +508,14 @@ git diff --name-only <PR3 launch commit> <freeze commit> -- <CONTROLLER_PATHS>  
 $P -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/pilot_r3/run/results --mode smoke \
     --trials experiments/E9_scored_g4/pilot_r3/trials.json
 ```
-Stop conditions: any freeze-test failure or skip, a provenance mismatch, or a non-empty zero-diff → U. The fix is a new
-freeze commit; a controller change voids PR3. Whether the D-3 records are re-judged at the freeze commit, as pilot
-records are (P-187 N-R3-6 a), is not stated (gap G-15).
+Stop conditions: any freeze-test failure or skip, a provenance mismatch, a fill marker left, or a non-empty zero-diff
+→ U. The fix is a new freeze commit; a controller change voids PR3. Whether the D-3 records are re-judged at the
+freeze commit, as pilot records are (P-187 N-R3-6 a), is not stated (gap G-15). `FACT` (rehearsal part 2, fake block
+34000-34009 with stand-in list, plans and compile summary): without the compile summary as `--own` the search exits 1
+on the summary's own draws; with it and `--ack` it exits 0. If the compile log or the skeleton is kept inside the
+repository, add it as `--own` too. `INFERENCE`: `seed_search.py` never reads `pilot_r2/run` or `logs`, but it does read
+`pilot_r3/run` and `logs` in the main tree; after `PILOT_DONE` that is allowed, and PR3's seeds 28163-28172 are not in
+the block.
 
 **P14 Scored launch.** Dry run (C), then the launch (U, own terminal, foreground):
 ```bash
@@ -681,13 +751,17 @@ PR3, as `replay_pr2.py` does. The default is a dry run, which loads neither D41 
 Still missing: a detached checkout of the PR3 launch commit, and that commit's `.py` blob table (PR2's counterpart is
 `py_blobs_2276c24.tsv`). Both can only be made after the launch.
 
-**F6 Replay queue** (`g4-pr2-rca`; `AFTER_PILOT_FAIL_PATH.md` steps 5-6):
+**F6 Replay queue** (`g4-pr2-rca`; `AFTER_PILOT_FAIL_PATH.md` steps 5-6). The detached checkout **already exists**
+(`FACT`, 2026-12-22: `C:/Dev/Rubiknetic_wt_pr2_code` at `2276c247782d8b2cc96298f9b75b7ba79af4352c`, made by Windows
+git; `third_party_cad` is a link to the main tree's, `experiments/D8_alignment/results/tables` is present; its only
+untracked entry is the link). Do not run `worktree add` again (it would fail on the existing path). Check it instead:
 ```powershell
-# (PowerShell) U2: detached checkout of the PR2 run commit with WINDOWS git, then the git-ignored model and tables
-git -c core.autocrlf=false -C C:\dev\Rubiknetic worktree add --detach C:\dev\Rubiknetic_wt_pr2_code 2276c247782d8b2cc96298f9b75b7ba79af4352c
+git -C C:\dev\Rubiknetic_wt_pr2_code rev-parse HEAD          # must print 2276c247782d8b2cc96298f9b75b7ba79af4352c
+git -C C:\dev\Rubiknetic_wt_pr2_code status --porcelain      # only "?? third_party_cad"
 ```
-Then link `third_party_cad` and copy `experiments/D8_alignment/results/tables` into the checkout (step 5 gives the
-exact lines). After that:
+The queue's own check 5 repeats this before every replay (HEAD from the gitdir, model and table reachable). Only if it
+is missing: `git -c core.autocrlf=false -C C:\dev\Rubiknetic worktree add --detach C:\dev\Rubiknetic_wt_pr2_code
+2276c247782d8b2cc96298f9b75b7ba79af4352c`, then the link and the table copy (step 5). After that:
 ```bash
 Q=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh
 C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf
@@ -702,7 +776,11 @@ Order with `--review-order` (`FACT`, script header):
 4. `gif_record`, `gif_frames`.
 
 The default order (no `--review-order`) is Q2, Q1, Q2c, Q1c, then the GIF. The choice is U's. The queue's check 1b
-refuses while `pilot_r3/logs` shows a launch without `PILOT_DONE`. It stops on the first failure, and a replay that
+refuses while `pilot_r3/logs` shows a launch without `PILOT_DONE`: **if PR3 ended without `PILOT_DONE` (list D) and U
+recorded its end, add `--pr3-abandoned`** to both commands (it skips check 1b only, and is logged). The queue's check 3
+counts every MuJoCo process of every project, so with another project running `--wait-for-mujoco-free` may wait
+without end; the opt-in `--project-only` (patch LS4, `docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md`) limits checks 2 and 3
+to this project, and is used only under its row (draft in `docs/ROWS_AFTER_PR3_DRAFT.md`). It stops on the first failure, and a replay that
 fails V1 is void, not evidence. X4/X6/C5/C5b are diagnostic-only state edits, disclosed wherever quoted and never in
 a scored path.
 
@@ -870,7 +948,7 @@ closed G-3 and G-4 (rows below).
 | G-3 | **CLOSED** 2026-12-22 (review finding 15): the placeholder rows are replaced by P-209, P-210 (2) and P-212 (5) in `post_pr3.sh` and `post_pr3_lib.py` (the mem-threshold `rule` string included); `tools/test_post_pr3.py::test_no_placeholder_rows_left`. Was: `P-NEW-P`, `P-NEW-R`, `P-NEW-B` printed | S3, S4 | cosmetic |
 | G-4 | **CLOSED** 2026-12-22 (review findings 8, 15): the INCOMPLETE text cites P-210 (2) (abandonment takes the FAIL path, recorded in a row); `commit` is allowed for every outcome and `scope` for INCOMPLETE with `--abandon-row`. Was: "not decided by any row" | 3.0 | stale script text |
 | G-5 | `scored_list.py` `min_free_mem_gb` comment (after 01R) cites the round-2 pilot of record / P-200 (2); P-212 (5) makes it max(PR2, PR3) | P13 text | freeze-time text |
-| G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). Handled in the freeze edit list on `g4-freeze-r3` (cross-reference only; the G-1 commit `4d89df6` edits other lines of the same test file, line 277 is untouched, so the two edits do not overlap) | P13 freeze tests | freeze-time test edit |
+| G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). Handled in the freeze edit list on `g4-freeze-r3` (edit P16). **Corrected 2026-12-22 (rehearsal section 7):** the pin is at line 298 after merge 2 (the G-1 commit `4d89df6` adds lines above it), and the file is in no freeze-test group, so it does not block the freeze tests; it is fixed so the suite stays green. A second pin of the same kind, `tools/test_post_pr2.py` (82 in the D10 re-judge test), is fixed by FC2 | P13 test suite (not the freeze tests) | freeze-time test edit |
 | G-7 | Scored tooling (`fill_scored_trials.py`, `run_scored.sh`, `seed_search.py`, `pr2_mem_threshold.py` + tests) validated before B01 (docstrings still say "even c1 / odd straddle"); not in the 01R validation's 17-file test set; no recorded run under c1-only rules | P9-P14 | re-test needed |
 | G-8 | **PARTLY CLOSED** 2026-12-22, `6269bbc` and `d886854`. Closed: D51's six record-only scripts are copied to `experiments/D58_pr3_rca/tools/`, with the pilot, record folder, trials and output folder as parameters (`pilot_cfg.py`, `run_offline.sh --pilot PR3`). PR3 is refused unless `pilot_r3/logs/PILOT_DONE` exists. PR2 defaults reproduce `D51_pr2_rca` and `D51_pr2_rca_t10` byte for byte (10/10 files each). `replay_pr3.py` takes a parameterised PR3 event (seed, plan, window) through D41's machinery; dry run by default, not run. 63 tests on synthetic inputs. D51 is unchanged. Closed 2026-12-22, `d886854` (written after PR3 launched at 17:16:02Z and before any PR3 record was read): `tools/fill_brief.py --pilot PR3` writes the PR3 scope brief (c1-only outcome; what PASS, FAIL and INCOMPLETE trigger under P-209..P-212 and sections 2, 3, 3.0, 3.3; the D58 readings as given). It needs PR3 `PILOT_DONE` before opening any input and refuses seeds other than 28163-28172, non-c1 holds and readings not from the pre-stated checker. PR2 mode output is byte-identical to `G4_SCOPE_DECISION_BRIEF_FILLED.md` (blob `ac2ca3d`) on the real PR2 inputs. 39 tests on synthetic inputs. `check_predictions*` is not ported, by decision (F4 details): T1/T2 are straddle-only, T4/T5a/T5b/T6 are P3/P4/P6/P5 with the same thresholds, and T3/T5c/T7 are not in the `b5c5f14` pre-statement. Review fixes 2026-12-22 (written after PR3 launched, before any PR3 record was read; response file `docs/RESPONSE_REVIEW_AFTER_PR3_TOOLS_2026-12-22.md`): `apply_rulings.py` applies R1-R7 beside the unchanged checker; `fill_brief.py` quotes both readings and takes the real report shape (51 tests); the run-ended declaration (`tools/run_ended.py`) is accepted by `pilot_cfg.py`/`run_offline.sh` (`D58_RUN_ENDED`), `replay_pr3.py` (`--run-ended`), `fill_brief.py` and `apply_rulings.py`; `replay_pr3.py` checks every `head` line and refuses without `HEAD_at_launch.txt` and while another MuJoCo job runs; `analyse.py` adds `n_nonfinite` for non-PR2 labels. PR2 outputs re-proved unchanged (fill_brief sha256 `d0844290…` = blob `ac2ca3d`; run_offline six records = `D51_pr2_rca`). Second review 2026-12-22 (`docs/REVIEW2_AFTER_PR3_TOOLS_2026-12-22.md`; written after PR3 launched and before any PR3 record was read): rulings V5 and V6 in the reading; the declaration checked against its run by one implementation (`run_ended.py`); `readings_pr3.sh` wraps the checker with the process check and the two fixed markers; `apply_rulings.py` checks processes and markers itself, refuses an unlisted missing record and reports every A2 attempt (A1); the six-outcome rehearsal is a committed test (`tools/test_post_pr3.py::test_six_outcome_rehearsal`, real `round2.kill_resume_check`, stand-in report and re-judge). 230 tests (48 + 182). PR2 outputs re-proved unchanged (fill_brief sha256 `d0844290…`; run_offline six records = `D51_pr2_rca`; the ten-record run is refused while PR3 runs). Not done: the runner-level rehearsal and `pilot_r3/dryrun/dryrun.sh` (under `pilot_r3/`, not edited while PR3 runs; finding 12). Open: a PR3 replay also needs a checkout of the PR3 launch commit and its blob table (after launch). Was: the D51 tools were PR2-bound (`run_offline.sh` PILOT_DONE path, no record-dir pass-through, `SETS`, PR2 presets) | F4, PR3 replays | tool |
 | G-9 | **CLOSED** 2026-12-22T09:19:30Z, `b5c5f14` (time line `3109a28`), before any PR3 record existed: `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` (F1-F6 per-event readings, P1-P7 population readings, G1-G4 guard) and `check_pr3_readings.py` (refuses PR3 records without `--pr3-results-exist` and `PILOT_DONE`; PR2 calibration reproduces D51's readings; 24 tests) | F4 | decision / time-critical |
@@ -883,7 +961,10 @@ closed G-3 and G-4 (rows below).
 | G-16 | No generator for the scored report (D36 `report.py` is pilot-oriented); title/summary with the scope phrase written by hand | P16 | tool / manual |
 | G-17 | `README.md` line 9 headline is stale (says second and last pilot failed, scope pending) | now | doc |
 | G-18 | Open item O-4 (a plan-gate failure on a scored draw: skip or stop the freeze); readiness recommends E1C (in Appendix B → 01R) | P11 | confirm with freeze set |
-| G-19 | `seed_search.py --git` for the Windows-git main tree: the exact `git.exe` path is not recorded | P9, P13 | operator detail |
+| G-19 | **CLOSED** 2026-12-22 (rehearsal section 7: stale): the path is recorded in `seed_search.py`'s docstring, `"/mnt/c/Program Files/Git/cmd/git.exe"`, and exists (`git version 2.55.0.windows.5`, read 2026-12-22); P9 and P13 pass it | P9, P13 | operator detail |
 | G-20 | Order of P10 relative to the freeze row: the compile and list are pre-registration acts before the freeze; no row names when the compile may start beyond the P-183/P-187 rules (readiness: "U approves the act") | P10 | confirm (P-214 may apply) |
 | G-21 | P-212 (6) lists "merge 2, the freeze, the D-3 smoke tours"; P-188 D-3 a, `post_pr3.sh` and `APPLY_ORDER_VARIANT_B.md` put D-3 (and D45) before the freeze | P5-P7, P13 | wording ambiguity |
 | G-22 | Whether P-214's standing approval covers the PR3 verdict acceptance (P-212 (5)) and the scope decision (P-210 (2)); this runbook treats both as U's own | S2, F9 | user decision |
+| G-23 | The jobs after PR3 (D-3, D45, the compiles, the freeze tests, the scored run, the replays and option A) beside the user's other project: P-218 covers PR3 only, and the launchers count every project's processes. Proposal and patches: `docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md`; row drafted in `docs/ROWS_AFTER_PR3_DRAFT.md` | P5-P15, F6, F8 | row + launcher patch |
+| G-24 | `COMPUTE_CAP_H` counts wall time (`wall_s`): a slowdown of about 1.9 (1.5-2.0 on the readiness bracket) from CPU sharing would reach 120 h (`docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md` section 3); PR3's measured walls give the factor before the scored launch | P14 | check before launch |
+| G-25 | `g7-techreport-update` (not this branch): line 892 names `pr3_readings.json` (the tool writes `pr3_pilot_final_readings.json`), line 895 lists the freeze before the D-3 tours (rehearsal section 7) | P1 (last merge) | stale text on another branch |

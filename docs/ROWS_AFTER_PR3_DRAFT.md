@@ -1,0 +1,77 @@
+# Decision-log rows needed after PR3: drafts (`PROPOSAL`; not in force; `docs/DECISION_LOG.md` is not edited here)
+
+Written 2026-12-22 (UTC) on branch `g4-post-pr3-plan`, after PR3 launched (17:16:02Z, `main` `49cac47`) and before any
+PR3 record was read. `main` is not changed while PR3 runs, so these rows are drafted here and copied into
+`docs/DECISION_LOG.md` by the coordinator after PR3 ends, each with the user's approval or P-214 as it applies. Row
+numbers are left open (`P-⟦n⟧`): they follow the PR3 result row. **PR3's outcome is a marked blank throughout:
+`⟦PR3 OUTCOME: PASS / FAIL / INCOMPLETE / UNDECIDABLE⟧`.** Times are commit times in UTC (`git log`, read 2026-12-22).
+Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
+
+## 1. PR3 result (blank)
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **PR3 result: ⟦PR3 OUTCOME⟧.** ⟦the reading, the re-judge status, the run state, kill-and-resume, D8, the counts; written from the `post_pr3.sh` outputs after `PILOT_DONE`, with rows 2-6 below cited⟧ | ⟦approval⟧ |
+
+## 2. Rulings made after PR3 launched and before any PR3 record was read
+
+Source: `experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md` on `g4-post-pr3-plan`. Each section of that file says
+it was written while `logs/PILOT_DONE` was absent and no PR3 record had been read; the commit time is the
+authoritative time (the file's own statement). Basis: P-214.
+
+| Rulings | What they rule (one line each; the file has the text) | Ruling commit, time | Implemented in |
+|---|---|---|---|
+| V1-V4 | V1: PASS and FAIL need the independent re-judge AGREE, else UNDECIDABLE. V2: after an unplanned interruption and a manual resume PR3 cannot pass (P-212 (2)). V3: a complete PR3 is exactly s28163-s28172, c1, once each. V4: the manifest's run commit must equal `HEAD_at_launch.txt` | `f526cb57`, 2026-12-22T17:44:02Z (source: review `516f786d`, 17:43:05Z) | `f6e91bc8`, `11f74ff9` (18:12:24-25Z) |
+| R1-R7 | On the pre-stated readings (`PR3_PRESTATED_READINGS.md`, `b5c5f14e`, 09:19:30Z, unchanged): R1 one event per turn by its F2 label; R2 a lone FLAG_MISMATCH reads NO_FAILURE_EVENT, checked by hand; R3 misB_z from the failing attempt's own H1 pose; R4 a non-finite first-closure aperture makes P1 UNDECIDABLE; R5 F6 always quoted, a failing tour without an F1 event caps the set at PARTLY_EXPLAINED; R6 P1-P7 provisional when a record is missing or F6 is not decidable; R7 labels not in the text are "not decidable" | `f526cb57`, 17:44:02Z | `f6e91bc8` (`apply_rulings.py`) |
+| A1-A5 | A1 both closing attempts fail A2: the first failing decision decides, with its own pose; A2 an absent aperture is non-finite; A3 R5 before R2; A4 one undecidable event makes the set NOT_DECIDABLE_FROM_RECORDS; A5 an INCOMPLETE run the re-judge cannot process is UNDECIDABLE | `b6d47658`, 18:13:14Z | `f6e91bc8`, `abf77670` |
+| V5, V6 | V5: a run declared ended without `PILOT_DONE` never reads PASS (UNDECIDABLE instead). V6: a PENDING kill-and-resume check reads UNDECIDABLE with the missing line named | `00780704`, 18:44:45Z (source: review `960fc488`, 18:44:00Z) | `abf77670`, `eca0aca5` (19:09:38Z) |
+| V7 | Run state COMPLETE, re-judge AGREE, at least one failing tour, kill-and-resume PENDING: FAIL (P-212 (2) needs every tour to pass); the pending lines are still named | `d5193258`, 19:10:32Z | `71412609`, 19:14:45Z |
+
+Draft row:
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **PR3 rulings made after launch and before any PR3 record was read.** Copied from `experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md` (`g4-post-pr3-plan`), each section written while `pilot_r3/logs/PILOT_DONE` was absent and no PR3 record had been read: V1-V4 and R1-R7 (`f526cb5`, 2026-12-22T17:44:02Z, after review `516f786`), addendum A1-A5 (`b6d4765`, 18:13:14Z), addendum 2 V5-V6 (`0078070`, 18:44:45Z, after review `960fc48`), addendum 3 V7 (`d519325`, 19:10:32Z). The pre-stated readings and their checker (`b5c5f14`, SHA-256 `dc57851b…`) did not change; the checker's output is reported as it is, with the ruling beside it. Every ruling takes the stricter or less conclusive option, and every report states that they were made after launch. Implemented in `f6e91bc`, `abf7767`, `7141260`. PR3's reading under them: ⟦PR3 OUTCOME⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦date⟧ |
+
+## 3. SC1_01 moves to merge 2 (amends P-217)
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **SC1_01 is applied with merge 2, not in the freeze commit (amends P-217's wording for item (1)).** The rehearsal `docs/REHEARSAL_AFTER_PR3_2026-12-22.md` (`g4-r3-rehearsal` `4253a8a`, blocker 4) found that the runbook's P1 stops on red fill-tool tests and P11 uses the fill tool, both before series S. `SC1_01_fill_scored_trials_c1.patch` (SHA-256 `04f70eeb…`) is applied after T3 in its own commit; `SC1_02` stays after series S in the freeze commit (it needs patch 06's `verify_g4.py`). `FACT` (`docs/REHEARSAL_AFTER_PR3_2026-12-22_PART2.md`): S touches neither of SC1_01's files, S applies after it (9 × check OK, exit 0), and the tree after S + SC1_02 is byte-identical to the old order's. Nothing else in P-217 changes. Applies only after a PR3 PASS (⟦PR3 OUTCOME⟧) | ⟦approval⟧ |
+
+## 4. Jobs after PR3 beside the user's other project
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **The Rubiknetic jobs after PR3 may run while the user's other projects run (extends P-218 (1) beyond PR3).** P-218 covered PR3 only. The jobs after PR3 (D-3 compile and tours, D45 stage 0, the scored compile, plan provenance, the freeze tests, the scored run and its re-runs, and on the FAIL path the replays and option-A work) may run while `polypanda_integ` or another project's processes run. (1) Their launchers' other-job refusals and the replay queue's checks 2 and 3 count only this project's processes: those whose working directory or command line contains "rubiknetic" (`docs/PROPOSAL_LAUNCHER_PROJECT_SCOPE.md`; patches `tools/launcher_scope/LS1`-`LS4`, helper `tools/project_jobs.sh`; the queue with `--project-only`). (2) One Rubiknetic MuJoCo job at a time still holds (P-201 (3)), and every memory gate is unchanged. (3) Wall-clock figures are reported as measured under contention. (4) `COMPUTE_CAP_H` counts wall time: before the scored launch, PR3's measured walls give the slowdown; if the projected compute exceeds about 100 h it is reported to the user first; reaching the cap remains a stop-and-report trigger (P-187 #18 a). No frozen or controller path and not `pilot_r3/run_pilot.sh` changes | ⟦approval⟧ |
+
+## 5. G6: rule G-24 (iv) b (the reviewer's wording, verbatim)
+
+Source: `experiments/D49_g6_offline/RESPONSE_REVIEW2_G24_IVB.md` section 4 on `g6-offline-tools` `dc60a69d`
+(2026-12-22T19:03:41Z, "G-24 (iv) b: changes C1-C3, R2-6, R2-9 of the second independent review"). The response
+says C1-C3 are built, so the two bracketed conditions hold; whether to keep the brackets is the coordinator's choice.
+The text below keeps them, as quoted:
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | G-24 (iv) b clarified (P-215, review `REVIEW_G24_IVB.md` / `REVIEW2_G24_IVB.md`): "the next trial" is the next trial in the same stage's SHA-256 ranking (key g6-r10-subset-v1) that has an original record; every trial ranked ahead of it without one is skipped, listed and stated, and stays a failure in k/N; a stage with fewer than k recorded trials keeps rule a for its remaining places (RERUN_REQUIRED, never INVALID). b is refused unless both G-27 rules count a trial without a record as a failure. "Has an original record" = the record file exists and agrees with the original's LEDGER (record and array SHA-256s), the STARTS chain holds, and [after C1] the record logged for the original in the attempt registry; any disagreement refuses the re-run and is a mismatch at comparison. A stop of the original stated to a re-run is recorded in the attempt registry [after C3: only once every check has passed] and ends the original for good; the verdicts use it. Each R10 declaration names the original (attempt id) and records its selection and rule; a difference at comparison is a mismatch. Only the first ordinary R10 attempt over an original run, whatever its subset, is the R10 result; any other except the one declared P-204 re-attempt makes the run INVALID (G-30). Limit: a consistent rewrite of the attempt registry and its heads file is not detectable from files (both rules). Switched on once C1-C3 of REVIEW2 are in and its tests R2-1, R2-3, R2-7 pass. | ⟦approval⟧ (merged with `g6-offline-tools` after the G4 freeze, P-201 (3)) |
+
+## 6. Disclosures
+
+| Row | Text | Status |
+|---|---|---|
+| P-⟦n⟧ | **Disclosure: a stray run of the default test suite beside PR3.** On 2026-12-22, at about 19:05-19:14Z (up to 9 minutes), while PR3 was running, an assistant session started the default pytest suite in a worktree. The default suite can load MuJoCo (it includes tests that build models). It was a second Rubiknetic process beside PR3, against P-218 (2) ("no other Rubiknetic MuJoCo job ... runs during PR3"). `INFERENCE`: it cannot change PR3's simulated results (separate processes; PR3's verdicts depend on simulation time only, P-218), but it may have lengthened the wall time of the tour that was running then; that tour's wall time is reported with this note. ⟦PR3 tour running at 19:05-19:14Z, from the start log, after `PILOT_DONE`⟧ | ⟦approval⟧ |
+| P-⟦n⟧ | **Disclosure: the seed search was run once, by mistake, on the registered scored block.** During the after-PR3 rehearsal (`docs/REHEARSAL_AFTER_PR3_2026-12-22.md` section 8), one check ran `seed_search.py` on 33000-33999 in a throwaway clone. `G4_FREEZE_EDITS_PROPOSAL.md` (E9) makes that search the user's act. The run was read-only, wrote nothing to the repository, ran on a clone in an inconsistent state, and its output was discarded and not used: it is not reading 1 or 2. The search is still done as registered (runbook P9 and P13). The check was repeated on a fake block | ⟦approval⟧ |
+
+## 7. Decisions the freeze row must state (no other row covers them)
+
+`FACT` (`docs/DECISION_LOG.md` at `49cac47`, `grep`): no row names these. They are listed in
+`experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` section 2.6 (on `g4-freeze-r3`), where their code markers are
+filled with the freeze row. Only on a PR3 PASS (⟦PR3 OUTCOME⟧).
+- **O-5 A** (`run.py` l. 228): only the D10 pilot and the scored run count against `COMPUTE_CAP_H`.
+- **F2** (`verdict.py` l. 19, 104, 426, 495): a scored INCOMPLETE with no failed record becomes NOT PASSED once
+  `--run-stopped compute_cap|abandoned` is given. It changes a status, so it is the user's decision.
+- **FC1, FC2**: the two test fixes of the freeze commit (tests only; the verdict code is unchanged).
+- **The rewrite on a review branch** that carries series S, brought to `main` with S (section 2.0 there).
+- **Before reading 1 (runbook P9), a separate row:** the acknowledged use in `seed_search_ack.json` (the planner-only
+  `D35_stand_gate/results/gate_cost.json`, draws 533000-533999), which fills that file's `FILL: DECISION_LOG row`.

@@ -187,30 +187,42 @@ def test_pass_walk_to_the_freeze_stop(env):
     order = ["merge --no-ff g4-post-pr3-plan", "merge --no-ff g4-freeze-prep", "merge --no-ff g4-postpilot-prep",
              "merge --no-ff g4-freeze-r3",
              "R3_apply_freeze_patches.patch", "R3B_apply_freeze_patches_01R.patch",
-             "P206_release_09_from_awaiting_review.patch", "E4A_allowed_tag_sg10_runbook_launcherfix.patch",
-             "E7A_runbook_step14_launcher_launcherfix.patch"]
+             "P206_release_09_from_awaiting_review.patch", "SC1_01_fill_scored_trials_c1.patch",
+             "E4A_allowed_tag_sg10_runbook_launcherfix.patch", "E7A_runbook_step14_launcher_launcherfix.patch",
+             "merge --no-ff g7-techreport-update"]
     pos = [r.stdout.find(x) for x in order]
     assert all(p >= 0 for p in pos) and pos == sorted(pos), list(zip(order, pos))
-    assert "APPLY_ORDER_VARIANT_B.md" in r.stdout
+    assert "APPLY_ORDER_VARIANT_B.md" in r.stdout and "FREEZE_COMMIT_EDITS.md section 4" in r.stdout
+    assert f"zero-diff base 2276c24 as the PR3 launch commit {env['head']}" in r.stdout        # rehearsal section 7, P1
+    assert "SC1_02" not in r.stdout                                       # SC1_02 stays after series S
     r = run(env, "--from", "postmerge", "--outcome", "PASS")
     assert r.returncode == 10, r.stdout + r.stderr
     assert f"zero-diff against the PR3 launch commit {env['head']}: empty" in r.stdout and "STOP [d3]" in r.stdout
     assert "B01) in force" in r.stdout
     assert "run_smoke.sh --pilot-of-record PR3" in r.stdout and "item T3" not in r.stdout      # G-1 / G-2
+    assert "line 298" in r.stdout and "no\nfreeze-test group" in r.stdout and "must end before series S" in r.stdout
     r = run(env, "--from", "freeze", "--outcome", "PASS")
     assert r.returncode == 10 and "--selfcheck-key PR3/s28163" in r.stdout and "patch 01 regenerated" in r.stdout
     assert "B1-B8" in r.stdout and "P1-P4" not in r.stdout and "01R" in r.stdout                # G-2 citations
     assert "G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results" in r.stdout
-    # P-217: SC1_01 then SC1_02, both after the series S commands, and the memory-config item (3)
-    sc = ["apply_freeze_patches.sh --selfcheck-key PR3/s28163",
-          "--check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch",
-          "--index experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch",
+    # P-217 / rehearsal 2026-12-22: the rewrite on a branch with S; on main S, SC1_02, FC1, FC2, the tree check, the
+    # reviewed PREREG files, the fill check, seed search reading 2 with --ack and every --own, then the freeze tests
+    sc = ["review\nbranch that already carries series S", "PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8)",
+          "apply_freeze_patches.sh --selfcheck-key PR3/s28163",
           "--check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
           "--index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
+          "--index experiments/E9_scored_g4/patches/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch",
+          "--index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch",
+          "git diff --cached --quiet RB --", "git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3",
+          "freeze_commit/fill_check.py", "seed_search.py --seeds 33000-33999",
+          "--ack experiments/E9_scored_g4/seed_search_ack.json", "--own experiments/E9_scored_g4/scored_trials.json",
+          "--own experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json",
           "G4_SELFCHECK_RESULTS="]
     pos = [r.stdout.find(x) for x in sc]
     assert all(p >= 0 for p in pos) and pos == sorted(pos), list(zip(sc, pos))
-    assert "P-217 (1), (2)" in r.stdout and "P-217 (3)" in r.stdout and "change_from_2_0" in r.stdout
+    assert "SC1_01_fill_scored_trials_c1.patch" not in r.stdout          # applied at merge2 (row SC1a)
+    assert "P-217 (2)" in r.stdout and "P-217 (3)" in r.stdout and "change_from_2_0" in r.stdout
+    assert "\\" not in r.stdout.replace("\\\n", "")                    # only line-end continuations
     assert "(end of the walk" in r.stdout
 
 

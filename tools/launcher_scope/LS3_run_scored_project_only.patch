@@ -1,0 +1,30 @@
+diff --git a/experiments/E9_scored_g4/run_scored.sh b/experiments/E9_scored_g4/run_scored.sh
+index 1dfbc67e..40fb28b9 100644
+--- a/experiments/E9_scored_g4/run_scored.sh
++++ b/experiments/E9_scored_g4/run_scored.sh
+@@ -47,12 +47,14 @@ if [ "$TEST" = 1 ]; then
+   P=${RS_P:?RS_P is required in test mode}
+   MEMINFO=${RS_MEMINFO:-/proc/meminfo}
+   PSCMD=${RS_PS:-ps -eo pid,ppid,args}
++  PROC=${RS_PROC:-}                                # a fake proc folder for the project filter; unset: no filter
+   echo "TEST MODE (RUN_SCORED_TEST=1): repo $REPO, python $P"
+ else
+   REPO=$REAL_REPO
+   P=/home/fwdev/.venvs/rubiknetic/bin/python
+   MEMINFO=/proc/meminfo
+   PSCMD="ps -eo pid,ppid,args"
++  PROC=/proc
+ fi
+ cd "$REPO" || exit 2
+ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+@@ -119,6 +121,10 @@ $TRACKED"
+ # 4 one MuJoCo job at a time (pattern passed through the environment, so this check does not match itself)
+ OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|run_scored\.sh|compile_plans\.sh|freeze_tests\.sh|D45_drop_injection' \
+   awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["RS_RE"]')
++if [ -n "$PROC" ]; then   # this project's processes only: P-218 (1)'s rule for the jobs after PR3 (tools/launcher_scope/)
++  . "$(dirname "$(readlink -f "$0")")/../../tools/project_jobs.sh" || die "tools/project_jobs.sh is absent (launcher_scope)"
++  OTHERS=$(printf '%s\n' "$OTHERS" | project_only "$PROC")
++fi
+ [ -z "$OTHERS" ] || die "another MuJoCo job or launcher is running (one job at a time, P-196):
+ $OTHERS"
+ # 5 memory gate (P-200 (2)) and disk (P-189)
