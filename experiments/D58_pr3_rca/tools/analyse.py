@@ -105,10 +105,15 @@ def clopper_pearson(k, n, alpha=0.05):
     return lo, hi
 
 
+NONFINITE_COUNT = False                              # set in main() for non-PR2 labels
+
+
 def dist(v, lim=None):
     v = np.asarray(v, float)
     out = {"n": int(len(v)), "mean": float(v.mean()), "sd": float(v.std(ddof=1)) if len(v) > 1 else None,
            "p95": float(np.percentile(v, 95)), "max": float(v.max())}
+    if NONFINITE_COUNT:                              # non-PR2 labels only (review finding 13; PR2 output unchanged)
+        out["n_nonfinite"] = int((~np.isfinite(v)).sum())
     if lim:
         out.update({"n_over_limit": int((v > lim).sum()), "n_over_90pct": int((v > 0.9 * lim).sum()),
                     "n_over_75pct": int((v > 0.75 * lim).sum())})
@@ -123,6 +128,8 @@ def dist_or_none(v, lim=None):
 def main():
     L = CFG.label
     P2 = L == "PR2"                                  # True: D51's code path, unchanged
+    global NONFINITE_COUNT
+    NONFINITE_COUNT = not P2                         # n_nonfinite beside n_over_limit (NaN is never "over")
     if P2:
         S = {"label": "FACT = computed from records; tests exploratory (post hoc, after the PR2 interim read, P-203)"}
     else:

@@ -16,16 +16,19 @@
 #   rejudge    independent second judge: tools/g4_criteria_dump.py (criteria.py, own process) and tools/verify_g4.py
 #              (no judging code shared with criteria.py) -> results/<name>_criteria_dump.json, _rejudge.txt,
 #              _rejudge.json; STOP on any disagreement, INVALID cause or tool error (never resolved here)
-#   reading    the mechanical PR3 reading (tools/post_pr3_lib.py reading) -> results/<name>_pr3_check.json, then
-#              STOP PR3 verdict: U confirms PASS / FAIL / INCOMPLETE
+#   reading    the mechanical PR3 reading (post_pr3_lib.py reading, with rulings V1/V3/V4) ->
+#              results/<name>_pr3_check.json, then STOP PR3 verdict: U confirms PASS / FAIL / INCOMPLETE / UNDECIDABLE
 #   derive     (needs --outcome) PASS/FAIL: min_free_mem_gb on max(PR2, PR3) peak RSS, selfcheck key (lowest-seed PR3
-#              trial with a ledger line), fill_rev3_pilot.py (new files); INCOMPLETE: STOP resume or abandonment (end)
-#   commit     STOP records/logs commit and the PR3 DECISION_LOG row wording (U approves; every pilot is reported)
-#   scope      FAIL only: STOP RCA and the user's scope decision; no fourth round (round-3 row P-NEW-R); the walk ends
-#   merge2     PASS only: STOP merge approval 2 (g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep,
-#              g4-freeze-r3; then T1 R3, T2 R3B, T3 P206 and the E4A/E7A commit: APPLY_ORDER_VARIANT_B.md, gap G-2)
-#   postmerge  PASS only: read-only: freeze_groups.py list; controller-path zero-diff against the PR3 launch commit;
-#              B01 still in force (scored_list.SCORED_HOLDS == ("c1",))
+#              trial with a ledger line), fill_rev3_pilot.py (new files); INCOMPLETE: STOP resume or abandonment
+#   commit     every outcome (P-193 (e): every pilot is reported): STOP records/logs commit and the PR3 DECISION_LOG
+#              row wording (U approves); UNDECIDABLE ends here
+#   scope      FAIL, or INCOMPLETE abandoned under a named row (--abandon-row P-<n>): STOP RCA and the user's scope
+#              decision; no fourth round (P-209, P-210 (2)); the walk ends
+#   merge2     PASS only: STOP merge approval 2 (g4-post-pr3-plan FIRST (review finding 2), then g4-freeze-prep,
+#              g4-d45-inject, g4-tour-gif, g4-postpilot-prep, g4-freeze-r3; then T1 R3, T2 R3B, T3 P206 and the
+#              E4A/E7A commit: APPLY_ORDER_VARIANT_B.md, gap G-2)
+#   postmerge  PASS only: read-only: freeze_groups.py list; no uncommitted change under the controller paths;
+#              controller-path zero-diff against the PR3 launch commit; B01 in force (SCORED_HOLDS == ("c1",))
 #   d3         PASS only: STOP D-3 fault smoke tours (P-199 (3) with round 3; already c1; option B, P-201 (1))
 #   d45        PASS only: STOP D45 stage 0 (P-201 (2))
 #   gif        PASS only: STOP D50 tour GIF (optional media)
@@ -33,14 +36,27 @@
 #              SC1_01 and SC1_02 (P-217), freeze tests with the PR3 selfcheck record, then the kept verdict.py
 #              re-judge of the PR3 records)
 #
-# Refusals (exit 2), at EVERY invocation before any step: pilot_r3/logs/PILOT_DONE absent; a run.py / seq_tour /
-# run_pilot.sh process running; unknown step; a step after reading without --outcome; --outcome disagreeing with the
-# mechanical reading or that reading UNDECIDABLE; a PASS-only step with outcome FAIL or a step after derive with
-# INCOMPLETE; a step's precondition failing.
+# Refusals (exit 2), at EVERY invocation before any step: a run.py / seq_tour / run_pilot.sh process running;
+# pilot_r3/logs/PILOT_DONE absent (unless --run-ended and a valid declaration, below); unknown step; a step after
+# reading without --outcome; --outcome disagreeing with the mechanical reading; a step outside the outcome's path
+# (PASS: ... commit merge2 ... freeze; FAIL: ... commit scope; INCOMPLETE: ... commit scope (scope only with
+# --abandon-row); UNDECIDABLE: commit only); a step's precondition failing.
+# Run ended WITHOUT PILOT_DONE (interrupted by Ctrl-C, a reboot or the reaper, or abandoned; review finding 8): nobody
+# writes PILOT_DONE by hand. Once the user has recorded the end in a decision-log row:
+#   bash <this script> --declare-ended P-<row>     (no process alive, PILOT_DONE absent; writes the NEW file
+#                                                   experiments/D36_pilot_report/results/pr3_run_ended.json, never
+#                                                   anything under pilot_r3/; then exits)
+# and then add --run-ended to every later call (the declaration is validated each time and printed).
+# Rulings (experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md, f526cb5; this text written 2026-12-22 after PR3
+# launched and before any PR3 record was read): V1, V3, V4 make the reading UNDECIDABLE (post_pr3_lib.py); V2: after an
+# unplanned interruption a manual resume cannot give PASS (the kill-and-resume check fails), printed wherever a resume
+# is offered.
 # Exit codes: 0 --list/--help or the end of a read-only step run; 10 stopped at a STOP point; 2 refused; 1 a step failed.
 #
-# Usage (WSL, the main tree, after PR3 has ended):
-#   bash tools/post_pr3.sh [--from STEP] [--outcome PASS|FAIL|INCOMPLETE] [--name REPORT_NAME] [--list]
+# Usage (WSL, after PR3 has ended; review finding 2: run THIS branch's script by its worktree path; it works on the
+# main tree and uses its own post_pr3_lib.py):
+#   bash /mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh [--from STEP] [--outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE]
+#        [--name REPORT_NAME] [--abandon-row P-<n>] [--run-ended] [--declare-ended P-<n>] [--list]
 # Tests: POST_PR3_TEST=1 with PP_REPO (a synthetic repository; the real one is refused), PP_P (python), PP_PS (a ps
 # stand-in printing "pid ppid args" lines) replace the fixed values (tools/test_post_pr3.py; pilot_r3/dryrun/).
 {
@@ -70,15 +86,19 @@ LOGS=$PILOT/logs
 TRIALS=$PILOT/trials.json
 D36=experiments/D36_pilot_report
 PR2_REPORT=$D36/results/pr2_pilot_final.json            # P-207 (peak RSS 727 MB), for the max(PR2, PR3) memory rule
-FROM=verify; OUTCOME=; NAME=pr3_pilot_final; LIST=0
-usage() { echo "usage: $0 [--from STEP] [--outcome PASS|FAIL|INCOMPLETE] [--name REPORT_NAME] [--list]" >&2; exit 2; }
+ENDED_FILE=$D36/results/pr3_run_ended.json            # review finding 8: the declaration of an end without PILOT_DONE
+FROM=verify; OUTCOME=; NAME=pr3_pilot_final; LIST=0; ABANDON_ROW=; RUN_ENDED=0; DECLARE_ROW=
+usage() { echo "usage: $0 [--from STEP] [--outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE] [--name REPORT_NAME] [--abandon-row P-<n>] [--run-ended] [--declare-ended P-<n>] [--list]" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --from) [ $# -ge 2 ] || usage; FROM=$2; shift 2;;
     --outcome) [ $# -ge 2 ] || usage; OUTCOME=$2; shift 2;;
     --name) [ $# -ge 2 ] || usage; NAME=$2; shift 2;;
+    --abandon-row) [ $# -ge 2 ] || usage; ABANDON_ROW=$2; shift 2;;
+    --run-ended) RUN_ENDED=1; shift;;
+    --declare-ended) [ $# -ge 2 ] || usage; DECLARE_ROW=$2; shift 2;;
     --list) LIST=1; shift;;
-    -h|--help) sed -n '2,45p' "$0"; exit 0;;
+    -h|--help) sed -n '2,61p' "$0"; exit 0;;
     *) usage;;
   esac
 done
@@ -88,17 +108,25 @@ die() { echo "REFUSED: $*" >&2; exit 2; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 idx() { local i=0 s; for s in $STEPS; do [ "$s" = "$1" ] && { echo $i; return 0; }; i=$((i + 1)); done; return 1; }
 FROM_I=$(idx "$FROM") || die "unknown step '$FROM' (steps: $STEPS)"
-case "$OUTCOME" in ""|PASS|FAIL|INCOMPLETE) ;; *) die "--outcome must be PASS, FAIL or INCOMPLETE";; esac
+case "$OUTCOME" in ""|PASS|FAIL|INCOMPLETE|UNDECIDABLE) ;; *) die "--outcome must be PASS, FAIL, INCOMPLETE or UNDECIDABLE";; esac
 case "$NAME" in *[!A-Za-z0-9_.-]*|"") die "--name may contain only letters, digits, '_', '.', '-'";; esac
+for r in "$ABANDON_ROW" "$DECLARE_ROW"; do
+  [ -z "$r" ] || [[ "$r" =~ ^P-[0-9]{3,}$ ]] || die "a decision-log row looks like P-219, got '$r'"
+done
 pass_only() { case " $PASS_ONLY " in *" $1 "*) return 0;; esac; return 1; }
+path_of() {  # the steps of the walk for an outcome (review finding 8: commit for every outcome)
+  case "$1" in
+    PASS) echo "verify report rejudge reading derive commit merge2 postmerge d3 d45 gif freeze";;
+    FAIL|INCOMPLETE) echo "verify report rejudge reading derive commit scope";;
+    UNDECIDABLE) echo "verify report rejudge reading commit";;
+    *) echo "verify report rejudge reading";;
+  esac
+}
+in_path() { case " $(path_of "$OUTCOME") " in *" $1 "*) return 0;; esac; return 1; }
 next_of() {  # the next step of the walk for this outcome
-  local n s found=0
-  for s in $STEPS; do
-    if [ $found = 1 ]; then
-      if [ "$OUTCOME" = FAIL ] && pass_only "$s"; then continue; fi
-      if [ "$OUTCOME" = PASS ] && [ "$s" = scope ]; then continue; fi
-      echo "$s"; return 0
-    fi
+  local s found=0
+  for s in $(path_of "$OUTCOME"); do
+    [ $found = 1 ] && { echo "$s"; return 0; }
     [ "$s" = "$1" ] && found=1
   done
 }
@@ -107,7 +135,12 @@ cont() {
   [ -n "$nx" ] || { echo "(end of the walk: no further step)"; return 0; }
   printf 'bash %s --from %s --name %s' "$SELF_CMD" "$nx" "$NAME"
   [ -n "$OUTCOME" ] && printf ' --outcome %s' "$OUTCOME"
+  [ "$RUN_ENDED" = 1 ] && printf ' --run-ended'
+  [ "$OUTCOME" = INCOMPLETE ] && [ "$nx" = scope ] && printf ' --abandon-row P-<row recording the abandonment>'
   printf '\n'
+  [ "$OUTCOME" = INCOMPLETE ] && [ "$nx" = commit ] \
+    && echo "  (commit only after the user chose abandonment; after a manual resume do not commit: start again with a new --name)"
+  return 0
 }
 stop() {  # stop STEP TITLE [end] (body on stdin)
   echo; echo "======== STOP [$1]: $2 (user decision required) ========"
@@ -120,15 +153,32 @@ stop() {  # stop STEP TITLE [end] (body on stdin)
   exit 10
 }
 
+LIBPY=$(dirname "$SELF")/post_pr3_lib.py                # review finding 2: this script's own library, not the tree's
+[ -f "$LIBPY" ] || die "$LIBPY is absent"
 cd "$REPO" || die "cannot cd to $REPO"
 if [ "$SELF" = "$(readlink -f tools/post_pr3.sh 2> /dev/null)" ]; then SELF_CMD=tools/post_pr3.sh; else SELF_CMD=$SELF; fi
-LIB="$P -B tools/post_pr3_lib.py"
-[ -f tools/post_pr3_lib.py ] || die "tools/post_pr3_lib.py is absent (g4-round3-kit is not merged)"
+LIB="$P -B $LIBPY"
 # ---- refusals at every invocation ----------------------------------------------------------------------------------
-[ -e "$LOGS/PILOT_DONE" ] || die "$LOGS/PILOT_DONE does not exist: PR3 has not ended (run_pilot.sh writes it last)"
 RUNNING=$($PSCMD | PP_RE='(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh' awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["PP_RE"]')
 [ -z "$RUNNING" ] || die "a run.py / seq_tour / run_pilot.sh process is running (PR3 or another MuJoCo job):
 $RUNNING"
+if [ -n "$DECLARE_ROW" ]; then                           # review finding 8: the explicit route, then exit
+  [ -e "$LOGS/PILOT_DONE" ] && die "$LOGS/PILOT_DONE exists: the run ended normally; no declaration is needed"
+  $LIB declare-ended "$LOGS" "$DECLARE_ROW" "$ENDED_FILE" || die "the declaration was refused (see above)"
+  echo "PR3 declared ended without PILOT_DONE under $DECLARE_ROW. Next: bash $SELF_CMD --run-ended"
+  echo "V2: after an unplanned interruption PR3 cannot PASS (the kill-and-resume check fails, P-212 (2))."
+  exit 0
+fi
+ENDED_BY="$LOGS/PILOT_DONE"
+if [ ! -e "$LOGS/PILOT_DONE" ]; then
+  [ "$RUN_ENDED" = 1 ] || die "$LOGS/PILOT_DONE does not exist: PR3 has not ended (run_pilot.sh writes it last). If the run was
+interrupted or abandoned, the user records that in a decision-log row; then: bash $SELF_CMD --declare-ended P-<row>, and
+add --run-ended to every later call. Never write PILOT_DONE by hand."
+  ENDED_MSG=$($LIB check-ended "$ENDED_FILE") || die "--run-ended: $ENDED_FILE is not a valid declaration"
+  ENDED_BY="$ENDED_FILE ($ENDED_MSG)"
+elif [ "$RUN_ENDED" = 1 ]; then
+  die "--run-ended given but $LOGS/PILOT_DONE exists: the run ended normally; drop --run-ended"
+fi
 [ -f "$TRIALS" ] || die "$TRIALS is missing"
 LAUNCH_COMMIT=$($LIB launch-commit "$LOGS") || die "cannot read the PR3 launch commit from $LOGS/HEAD_at_launch.txt"
 KILL_RESUME=$(awk '$1 == "kill_resume" {v = $2} END {print v}' "$LOGS/HEAD_at_launch.txt")
@@ -141,22 +191,27 @@ REJ_TXT=$D36/results/${NAME}_rejudge.txt
 REJ_JSON=$D36/results/${NAME}_rejudge.json
 VERDICT_RUNS=$PILOT/run/verdict_runs
 if [ "$FROM_I" -gt "$(idx reading)" ]; then
-  [ -n "$OUTCOME" ] || die "step '$FROM' comes after the PR3 verdict: give --outcome PASS|FAIL|INCOMPLETE (the user's reading)"
+  [ -n "$OUTCOME" ] || die "step '$FROM' comes after the PR3 verdict: give --outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE (the user's reading)"
   [ -f "$CHECK" ] || die "$CHECK is missing: run the reading step first"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK") \
     || die "cannot read mechanical_outcome from $CHECK"
-  [ "$MECH" = UNDECIDABLE ] && die "the PR3 reading in $CHECK is UNDECIDABLE ('undecidable_why'); the user decides outside this script"
   [ "$MECH" = "$OUTCOME" ] || die "--outcome $OUTCOME disagrees with the mechanical PR3 reading $MECH in $CHECK"
-  [ "$OUTCOME" = INCOMPLETE ] && [ "$FROM_I" -gt "$(idx derive)" ] \
-    && die "outcome INCOMPLETE: the walk ends at derive (resume or abandonment, P-188 O-2); after a resume start again with a new --name"
-  [ "$OUTCOME" = FAIL ] && pass_only "$FROM" && die "step '$FROM' follows a PR3 PASS only; outcome FAIL ends at the scope STOP"
-  [ "$OUTCOME" = PASS ] && [ "$FROM" = scope ] && die "step 'scope' follows a PR3 FAIL only"
+  if ! in_path "$FROM"; then
+    case "$OUTCOME" in
+      FAIL) die "step '$FROM' follows a PR3 PASS only; outcome FAIL ends at the scope STOP";;
+      PASS) die "step '$FROM' follows a PR3 FAIL only (or an abandoned INCOMPLETE)";;
+      INCOMPLETE) die "outcome INCOMPLETE: step '$FROM' follows a PR3 PASS only (resume or abandonment, P-210 (2))";;
+      UNDECIDABLE) die "the PR3 reading in $CHECK is UNDECIDABLE: the only step this script continues with is commit (P-193 (e)); the user decides the rest outside this script";;
+    esac
+  fi
+  [ "$OUTCOME" = INCOMPLETE ] && [ "$FROM" = scope ] && [ -z "$ABANDON_ROW" ] \
+    && die "outcome INCOMPLETE: the scope step needs --abandon-row P-<row> (the decision-log row recording the abandonment, P-210 (2))"
 fi
 echo "post_pr3: repo $REPO, label $LABEL, launch commit $LAUNCH_COMMIT, report name $NAME, from step $FROM${OUTCOME:+, outcome $OUTCOME}, test_mode $TEST"
+echo "post_pr3: run ended by $ENDED_BY; library $LIBPY"
 run_from() {  # run the step if the walk has reached it and it belongs to this outcome's path
   [ "$FROM_I" -le "$(idx "$1")" ] || return 1
-  if pass_only "$1"; then [ "$OUTCOME" = PASS ] || return 1; fi
-  if [ "$1" = scope ]; then [ "$OUTCOME" = FAIL ] || return 1; fi
+  in_path "$1" || return 1
   return 0
 }
 
@@ -244,7 +299,8 @@ records, or could not be compared:
 $WHY
 Files: $REJ_TXT, $REJ_DUMP, $REJ_JSON. This script never resolves a disagreement and does not adjust the reading.
 The user decides (a tool fix and a re-report under a new --name, or going on with the disagreement stated in the
-PR3 DECISION_LOG row).
+PR3 DECISION_LOG row). Ruling V1: with any status other than AGREE the reading is UNDECIDABLE, so the walk then
+continues only to the commit step (--outcome UNDECIDABLE).
 EOF
   fi
   echo "independent re-judge agrees with criteria.py and the D36 report on every tour; run-level checks OK"
@@ -258,12 +314,14 @@ if run_from reading; then
     echo "$CHECK exists: kept (never overwritten)"
   else
     KR_ARG=; [ "$KILL_RESUME" = 0 ] && KR_ARG=--no-kill-resume
-    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" $KR_ARG || fail "the PR3 reading failed"
+    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $KR_ARG \
+      || fail "the PR3 reading failed"
   fi
   $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
 for k, v in d['fields'].items(): print(f'  {k:24s} {v}')
 print('mechanical PR3 reading:', d['mechanical_outcome'], d['undecidable_why'] or '')
 print('failing trials:', d['failing_trials'] or 'none')
+print('registered trials without a record:', d.get('missing_trials') or 'none')
 print('independent re-judge:', d.get('independent_rejudge'))" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
   UNKNOWN=$($P -B -c "import json, sys; print(' '.join(json.load(open(sys.argv[1], encoding='utf-8')).get('findings_unknown', [])))" "$CHECK")
@@ -273,15 +331,18 @@ print('independent re-judge:', d.get('independent_rejudge'))" "$CHECK" || fail "
 absent). The reading does not depend on it, but the finding must be seen: re-report under a new --name first.";;
   esac
   [ -z "$OUTCOME" ] && OUTCOME=$MECH
-  [ "$MECH" = UNDECIDABLE ] && OUTCOME=
   stop reading "PR3 verdict (P-208 (2): 10 of 10, as P-200 (1))" <<EOF
 Mechanical reading: $MECH (file $CHECK). The user confirms it.
   PASS        every registered PR3 tour passes, COMPLETE, kill-and-resume PASS, D8 PASS -> --outcome PASS
               (merges and freeze in the P-201 (3) order with PR2 read as PR3; G4's claim is "for c1 receives")
-  FAIL        COMPLETE and a rule row fails -> --outcome FAIL (RCA; no fourth round, round-3 row P-NEW-R; the
+  FAIL        COMPLETE and a rule row fails -> --outcome FAIL (RCA; no fourth round, P-209 and P-210 (2); the
               scope decision returns to the user)
-  INCOMPLETE  run state not COMPLETE -> --outcome INCOMPLETE (resume or abandonment, P-188 O-2)
-  UNDECIDABLE outside the rule: the user decides; this script refuses to continue
+  INCOMPLETE  run state not COMPLETE -> --outcome INCOMPLETE (resume or abandonment, P-188 O-2, P-210 (2)).
+              V2: after an unplanned interruption a manual resume cannot give PASS (the kill-and-resume check
+              fails, and that fails PR3, P-212 (2)); the user is told this before choosing
+  UNDECIDABLE outside the rule, or rulings V1 (re-judge not AGREE), V3 (not exactly s28163-s28172, c1, once each),
+              V4 (manifest commit is not the launch commit): the user decides; this script continues only with
+              the commit step (--outcome UNDECIDABLE; every pilot is reported, P-193 (e))
 Every PR3 report states: the c1 restriction was chosen after all 10 PR2 records and the D51 RCA were read, and after
 the interim view at 6 of 10 (P-203); PR2's c1 tours are not pooled with PR3.
 $UNKNOWN_TEXT
@@ -292,15 +353,21 @@ fi
 if run_from derive; then
   echo "== [derive] outcome $OUTCOME"
   if [ "$OUTCOME" = INCOMPLETE ]; then
-    stop derive "resume or abandonment (P-188 O-2)" end <<EOF
+    stop derive "resume or abandonment (P-188 O-2; P-210 (2))" <<EOF
 PR3 is neither passed nor failed. The user chooses:
   * manual resume: the run.py smoke command of pilot_r3/run_pilot.sh, by hand, foreground, through run_logged, only
-    while no frozen path differs from $LAUNCH_COMMIT; afterwards start again with a NEW report name:
-      bash $SELF_CMD --name ${NAME}_2
-  * abandonment: whether it counts as a failed round 3 is not decided by any row (ask the user to record it).
+    while no frozen path differs from $LAUNCH_COMMIT; afterwards start again with a NEW report name (and do not
+    commit this walk's outputs):
+      bash $SELF_CMD --name ${NAME}_2$( [ "$RUN_ENDED" = 1 ] && echo " --run-ended" )
+    V2 (PR3_RULINGS_BEFORE_READING.md): PR3 CANNOT PASS after an unplanned interruption and a manual resume. The
+    kill-and-resume check fails (a start k >= 3, or start 2 not exiting 0), and that fails PR3 (P-212 (2)); it is
+    not loosened. A resume can only complete the records for the report and the RCA.
+  * abandonment: it takes the FAIL path (P-210 (2): "if PR3 fails or ends INCOMPLETE ... no fourth round follows, a
+    root-cause analysis is done and the next step returns to the user"). The user records it in a decision-log row;
+    then commit and scope (scope needs --abandon-row P-<row>).
 EOF
   fi
-  echo "-- memory threshold (P-186 (2) on max(PR2, PR3) peak RSS; round-3 row P-NEW-P)"
+  echo "-- memory threshold (P-186 (2) on max(PR2, PR3) peak RSS; P-212 (5))"
   if [ -f "$MEMOUT" ]; then echo "$MEMOUT exists: kept"
   elif [ ! -f "$PR2_REPORT" ]; then echo "$PR2_REPORT absent: memory threshold not derived (report it, do not guess)"
   else $LIB mem-threshold "$REPORT" "$PR2_REPORT" "$MEMOUT" || echo "mem-threshold refused: report it, do not guess a value"
@@ -308,7 +375,7 @@ EOF
   [ -f "$MEMOUT" ] && $P -B -c "import json, sys; m = json.load(open(sys.argv[1], encoding='utf-8'))
 print('peak RSS MB', m['peak_rss_mb'], '-> min_free_mem_gb', m['min_free_mem_gb'],
       '| scored_list SKELETON_CONFIG change needed:', 'yes (scoring config change + DECISION_LOG row)' if m['change_from_2_0'] else 'no (2.0 stands)')" "$MEMOUT"
-  echo "-- selfcheck key (P-200 (3) rule on the PR3 ledger; round-3 row P-NEW-P)"
+  echo "-- selfcheck key (P-200 (3) rule on the PR3 ledger; P-212 (5))"
   $LIB selfcheck-key "$RESULTS/LEDGER.txt" || echo "cannot read $RESULTS/LEDGER.txt"
   echo "-- fill the rev-3 candidate (new files only)"
   if [ -f "$FILLED.md" ]; then echo "$FILLED.md exists: kept"
@@ -320,7 +387,17 @@ print('peak RSS MB', m['peak_rss_mb'], '-> min_free_mem_gb', m['min_free_mem_gb'
 fi
 
 # ---- commit (STOP) -------------------------------------------------------------------------------------------------
-run_from commit && stop commit "commit the PR3 records/logs/report and approve the PR3 DECISION_LOG row" <<EOF
+if run_from commit; then
+  case "$OUTCOME" in
+    INCOMPLETE) COMMIT_NOTE="Outcome INCOMPLETE: commit only after the user chose abandonment (recorded in the row). After a
+manual resume do not commit these outputs: start the walk again under a new --name.";;
+    UNDECIDABLE) COMMIT_NOTE="Outcome UNDECIDABLE: the records and this walk's outputs are committed as they are (P-193 (e)); the
+row states the undecidable_why of $CHECK and the user's decision. The walk ends after this STOP.";;
+    *) COMMIT_NOTE=;;
+  esac
+  [ "$RUN_ENDED" = 1 ] && COMMIT_NOTE="$COMMIT_NOTE
+The run ended without PILOT_DONE: also commit $ENDED_FILE and cite its row."
+  stop commit "commit the PR3 records/logs/report and approve the PR3 DECISION_LOG row" <<EOF
 One commit, explicit git add list, logs force-added, "UNSCORED smoke", counts from the reading: $RESULTS, $LOGS
 (force-add), $D36/results/$NAME.{json,md}, and this walk's outputs:
   $REJ_DUMP
@@ -330,13 +407,15 @@ One commit, explicit git add list, logs force-added, "UNSCORED smoke", counts fr
   $MEMOUT
 The filled candidate ($FILLED.md / .json) goes in a separate commit. The PR3 DECISION_LOG row (every pilot is
 reported, P-193 (e)) is worded by A and approved by U: outcome $OUTCOME, the failing tours with causes if any, the MEM
-value, the selfcheck key, the post hoc choice of c1 and P-203. This script does not commit and never edits
-docs/DECISION_LOG.md.
+value, the selfcheck key, the post hoc choice of c1 and P-203, and the rulings V1-V4 and R1-R7 (made after launch,
+before any record was read). This script does not commit and never edits docs/DECISION_LOG.md.
+$COMMIT_NOTE
 EOF
+fi
 
 # ---- scope (FAIL only, STOP end) -----------------------------------------------------------------------------------
-run_from scope && stop scope "PR3 FAILED: RCA, then the user's scope decision (no fourth round)" end <<EOF
-Round 3 was the last pre-freeze round (round-3 row P-NEW-R, amending P-193 (e) and P-199 (2)): no fourth round follows.
+run_from scope && stop scope "PR3 ${OUTCOME/INCOMPLETE/ABANDONED (INCOMPLETE, $ABANDON_ROW)}: RCA, then the user's scope decision (no fourth round)" end <<EOF
+Round 3 was the last pre-freeze round (P-209; P-210 (2), which covers a failed or INCOMPLETE PR3): no fourth round follows.
 PR3 stays a recorded negative result with PR2 and D10. Next, for the user: approve an RCA scope (records only, no
 re-judging to a different outcome, no subset re-reading by hold, edge or turn type: round-3 pre-registration text),
 then choose among stopping G4 with a negative result, option C (a statistical scored bar) or another re-scope. D-3,
@@ -348,6 +427,7 @@ run_from merge2 && stop merge2 "merge approval 2 (POST_PR2_MERGE_PLAN.md section
 Approve (U) and run in the main tree, one at a time, with the pure tests of merge plan section 9.6 after each
 (order: experiments/E9_scored_g4/patches/APPLY_ORDER_VARIANT_B.md rows M2, T1-T3, E; gap G-2 of
 docs/G4_AFTER_PR3_RUNBOOK.md):
+  git -C /c/dev/Rubiknetic merge --no-ff g4-post-pr3-plan    (FIRST: this walk, run_smoke.sh --pilot-of-record, D58; finding 2)
   git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-prep
   git -C /c/dev/Rubiknetic merge --no-ff g4-d45-inject
   git -C /c/dev/Rubiknetic merge --no-ff g4-tour-gif
@@ -378,6 +458,11 @@ for n in ast.parse(open('tools/post_pilot_check.py', encoding='utf-8').read()).b
         print(' '.join(ast.literal_eval(n.value))); break
 else:
     sys.exit(1)") || die "cannot read CONTROLLER_PATHS from tools/post_pilot_check.py"
+  DIRTY=$($G status --porcelain -- $CP) || fail "git status over the controller paths failed"
+  [ -z "$DIRTY" ] || die "uncommitted changes under the controller paths (review finding 7; a controller change voids PR3,
+P-210 (2)); stop and tell the user:
+$DIRTY"
+  echo "uncommitted changes under the controller paths: none"
   ZD=$($G diff --name-only "$LAUNCH_COMMIT" HEAD -- $CP) || fail "git diff against $LAUNCH_COMMIT failed"
   B01=$($P -B -c "import ast
 for n in ast.parse(open('experiments/E9_scored_g4/scored_list.py', encoding='utf-8').read()).body:

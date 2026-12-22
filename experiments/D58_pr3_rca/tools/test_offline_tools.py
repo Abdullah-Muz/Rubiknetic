@@ -28,7 +28,7 @@ PR3_IDS = [f"s{s}" for s in range(28163, 28173)]
 PR2_SIX = [f"s{s}" for s in range(28151, 28157)]
 D10_IDS = [f"s{s}" for s in range(28145, 28151)]
 ENV_KEYS = ("D58_PILOT", "D58_TRIALS", "D58_RESULTS", "D58_OUT", "D58_PILOT_DONE", "D58_D10", "D58_HISTORY_ROOTS",
-            "D58_G2")
+            "D58_G2", "D58_RUN_ENDED")
 
 
 def load(name: str):
@@ -269,6 +269,7 @@ def test_pr3_pipeline_synthetic(world):
     assert S["pilot"] == "PR3" and S["trials"] == PR3_IDS
     assert "PR3_core_rot" in S["margins"] and "PR2_core_rot" not in S["margins"]
     assert S["margins"]["PR3_core_rot"]["n"] == 30
+    assert S["margins"]["PR3_core_rot"]["n_nonfinite"] == 0                # review finding 13 (non-PR2 labels only)
     assert "skipped" in S["hold_turns"]["core_rot_deg"]              # PR3 is c1 only: no hold comparison
     assert S["hold_turns"]["core_rot_deg"]["straddle"] == {"n": 0}  # D10's straddle turns are not pooled in
     assert "skipped" in S["hold_closures"] and S["hold_closures"]["c1"]["n"] == 20
@@ -284,6 +285,7 @@ def test_pr2_pipeline_synthetic(world):
     run_all(world["env"], out)
     S = json.loads((out / "results" / "summary.json").read_text())
     assert list(S)[:2] == ["label", "margins"] and "pilot" not in S                    # D51's keys and order
+    assert "n_nonfinite" not in json.dumps(S)                                         # PR2 output unchanged
     assert "PR2_core_rot" in S["margins"] and S["tours"]["PR2_pass"] == {"c1": "3/3", "straddle": "1/3"}
     assert "perm_p_stratified" in S["hold_turns"]["core_rot_deg"]
     assert S["hold_turns"]["core_rot_deg"]["straddle"]["n"] == 18    # PR2 + D10 pooled, as D51
@@ -384,3 +386,40 @@ def test_sh_pr2_six_default_needs_no_marker(sh):
     assert calls(sh)[0].startswith(f"PR2|{','.join(PR2_SIX)}|")
     r = run_sh(sh, "--results", str(res), "--out", str(sh["tmp"] / "o2"), "s28157")
     assert r.returncode == 2 and "pilot_r2/logs/PILOT_DONE does not exist" in r.stderr
+
+
+# ---- the run-ended declaration (review finding 8; added 2026-12-22 after PR3 launched, before any PR3 record was read)
+DECL = {"label": "PR3", "row": "P-219", "pilot_done_present": False, "launch_commit": "a" * 40,
+        "declared_utc": "2026-12-23T00:00:00Z"}
+
+
+def test_pr3_run_ended_declaration_replaces_a_missing_marker(world, capsys):
+    C = load("pilot_cfg")
+    env = {"D58_PILOT": "PR3", "D58_RESULTS": str(world["pr3"]), "D58_OUT": str(world["tmp"] / "o")}
+    decl = world["tmp"] / "pr3_run_ended.json"
+    with pytest.raises(SystemExit):
+        C.resolve(dict(env, D58_RUN_ENDED=str(decl)))                  # absent declaration
+    decl.write_text(json.dumps(dict(DECL, pilot_done_present=True)))
+    with pytest.raises(SystemExit):
+        C.resolve(dict(env, D58_RUN_ENDED=str(decl)))                  # not a declaration of an end without DONE
+    decl.write_text(json.dumps(DECL))
+    cfg = C.resolve(dict(env, D58_RUN_ENDED=str(decl)))
+    assert cfg.trials == PR3_IDS and cfg.pilot_done == decl
+    assert "under P-219" in capsys.readouterr().err
+    with pytest.raises(SystemExit):                                     # PR2 never takes the declaration
+        C.resolve({"D58_PILOT": "PR2", "D58_TRIALS": "s28157", "D58_RESULTS": str(world["pr2"]),
+                   "D58_OUT": str(world["tmp"] / "o2"), "D58_RUN_ENDED": str(decl)})
+
+
+def test_sh_pr3_run_ended_declaration_is_validated_first(sh):
+    r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o"),
+               D58_RUN_ENDED=str(sh["tmp"] / "decl.json"))
+    c = calls(sh)
+    assert r.returncode == 0, r.stderr                                  # the fake Python accepts the declaration
+    assert c[0].endswith(f"run_ended.py {sh['tmp'] / 'decl.json'}") and len(c) == 7
+    fail = sh["tmp"] / "failpy"
+    fail.write_text("#!/bin/bash\nexit 2\n")
+    fail.chmod(0o755)
+    r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o2"),
+               D58_RUN_ENDED=str(sh["tmp"] / "decl.json"), D58_PY=str(fail))
+    assert r.returncode == 2 and "not a valid declaration" in r.stderr and not (sh["tmp"] / "o2").exists()

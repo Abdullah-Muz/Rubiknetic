@@ -3,14 +3,18 @@ MuJoCo, no simulation, no git; every output file is new (opened with mode "x", n
 
 Subcommands (exit 0 ok, 2 refused / input problem):
   launch-commit LOGS                   the head of LOGS/HEAD_at_launch.txt (every "head" line must agree)
-  selfcheck-key LEDGER                 P-200 (3) rule, kept for round 3 (round-3 row P-NEW-P, PROPOSAL): the lowest-seed
+  selfcheck-key LEDGER                 P-200 (3) rule, kept for round 3 (P-212 (5)): the lowest-seed
                                        trial with a ledger line; prints "ledgered keys: [...]" and "selfcheck key: K"
   rejudge-compare VTXT RC_V DUMP RC_D REPORT OUT
                                        verify_g4.py output vs criteria.py (g4_criteria_dump.py) vs the D36 report's
                                        per-trial pass_ (post_pr2.sh A3b, unchanged rule); writes OUT
-  reading REPORT TRIALS REJUDGE OUT [--no-kill-resume]
+  reading REPORT TRIALS REJUDGE OUT --launch-commit SHA [--no-kill-resume]
                                        the mechanical PR3 reading (below); writes OUT
-  mem-threshold REPORT PR2_REPORT OUT  P-186 (2) rule on max(PR2, PR3) peak RSS (round-3 row P-NEW-P); writes OUT
+  mem-threshold REPORT PR2_REPORT OUT  P-186 (2) rule on max(PR2, PR3) peak RSS (P-212 (5)); writes OUT
+  declare-ended LOGS ROW OUT           the explicit route for a PR3 run that ended WITHOUT PILOT_DONE (interrupted or
+                                       abandoned): refuses if LOGS/PILOT_DONE exists or ROW is not "P-<number>"; writes
+                                       the declaration OUT (never a PILOT_DONE; nothing is written under pilot_r3/)
+  check-ended FILE                     validates a declaration written by declare-ended (exit 0 valid, 2 not)
 
 The PR3 reading (P-200 (1) as carried to round 3 by P-208 (2) "pass rule 10 of 10 (as P-200 (1))"): PASS iff the run
 state is COMPLETE, the smoke verdict is PASS, every registered trial (TRIALS: label PR3, hold c1) has exactly one
@@ -21,6 +25,15 @@ log says kill_resume 0: then PASS or n/a) and the D8 gate is PASS. A carry RCA t
 an unreadable rule field, an integrity status (INVALID, RERUN_REQUIRED), a D8 gate NO_HANDOFF / NO_RECORDS, or a
 report whose trial ids, label or holds do not match TRIALS. INCOMPLETE: anything else with a run state other than
 COMPLETE. FAIL: COMPLETE and a rule row fails. Unlike post_pr2.sh it never assumes a pass: both outcomes have a path.
+
+Rulings V1, V3, V4 (experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md, f526cb5; implemented 2026-12-22 after PR3
+launched at 17:16:02Z and before any PR3 record was read): the reading is UNDECIDABLE unless (V1) the independent
+re-judge status is AGREE; (V3) the trial list is exactly s28163-s28172, label PR3, hold c1, once each, and the report
+has exactly one per-trial row for each of them; (V4) the manifest run commit (pilot.run_code_commit without its
+"+smoke" suffix) equals the head in HEAD_at_launch.txt. V2 is not loosened: the kill-and-resume check (round2.py)
+fails after an unplanned interruption and a manual resume, and that fails PR3 (P-212 (2)). Review finding 4/5: report
+rows with present false (a registered trial without a record) are compared by nobody and listed as missing_trials;
+failing_trials names only trials with a record.
 """
 from __future__ import annotations
 
@@ -33,6 +46,8 @@ from pathlib import Path
 
 LABEL = "PR3"
 HOLD = "c1"
+PR3_TIDS = [f"s{s}" for s in range(28163, 28173)]          # V3; P-212 (1)
+ROW_RE = r"P-\d{3,}"
 MEM_FLOOR_GB, MEM_FACTOR, MEM_STEP_GB = 2.0, 1.5, 0.5     # P-186 (2)
 
 
@@ -93,9 +108,11 @@ def rejudge_compare(vtxt: str, rc_v: int, dpath: str, rc_d: int, rpath: str) -> 
     why: list[str] = []
     try:
         rows = [x for x in _load(rpath)["a_verdict_criteria"]["per_trial"] if isinstance(x, dict)]
-        rep = {str(x["id"]).split("/")[-1]: x.get("pass_") for x in rows}
+        # review finding 4: a registered trial without a record (present false) is compared by nobody; listed apart
+        missing = sorted(str(x["id"]).split("/")[-1] for x in rows if x.get("present") is False)
+        rep = {str(x["id"]).split("/")[-1]: x.get("pass_") for x in rows if x.get("present") is not False}
     except Exception as e:  # noqa: BLE001
-        rep = None
+        rep, missing = None, []
         why.append(f"D36 report per_trial unreadable: {type(e).__name__}: {e}")
     dump = None
     if rc_d != 0:
@@ -153,11 +170,13 @@ def rejudge_compare(vtxt: str, rc_v: int, dpath: str, rc_d: int, rpath: str) -> 
             if v["criteria_py"] != v["d36_report"]:
                 why.append(f"{t}: criteria.py dump pass {v['criteria_py']}, D36 report pass_ {v['d36_report']}")
     status = "NOT_COMPARED" if not_compared else ("DISAGREE" if why else "AGREE")
-    return {"status": status, "why": why, "n_tours": len(tids), "per_tour": per, "verify_g4_exit": rc_v,
+    return {"status": status, "why": why, "n_tours": len(tids), "missing_records": missing, "per_tour": per,
+            "verify_g4_exit": rc_v,
             "criteria_dump_exit": rc_d, "comparison_line": cmp_line, "final_line": final, "report_only": report_only,
             "rule": "AGREE iff verify_g4.py exits 0 (run level OK, every tour agrees with criteria.py on pass, reason, "
                     "first failing criterion and criterion-id set) and criteria.py's pass equals the D36 report's "
-                    "per-trial pass_ for every tour; anything else stops the walk (never resolved by the script)",
+                    "per-trial pass_ for every tour with a record (report rows with present false are listed in "
+                    "missing_records and compared by nobody); anything else stops the walk (never resolved here)",
             "note": "records only, no simulation; --skip-git-check (PR3 records uncommitted until the commit STOP)"}
 
 
@@ -173,7 +192,12 @@ def _unreadable(v) -> bool:
     return isinstance(v, str) and v.startswith("UNREADABLE")
 
 
-def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_resume: bool = True) -> dict:
+def _base_commit(c) -> str | None:
+    return str(c).split("+")[0] if c else None
+
+
+def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_resume: bool = True,
+            launch_commit: str | None = None) -> dict:
     errs = sorted(k for k, v in report.items() if isinstance(v, dict) and "error" in v)
     a, h = report.get("a_verdict_criteria", {}), report.get("h_round2", {})
     ts = trials.get("trials") or []
@@ -192,6 +216,9 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         "10_section_errors": errs,
         "11_registered_trials": {"n": len(ts), "labels": sorted({t.get("exp") for t in ts}),
                                  "holds": sorted({t.get("hold") for t in ts})},
+        "12_independent_rejudge": rejudge_status,
+        "13_manifest_commit": _get(lambda: report["pilot"]["run_code_commit"]),
+        "14_launch_commit": launch_commit,
     }
     why = []
     if [e for e in errs if e[:2] in ("a_", "b_", "h_")]:
@@ -212,6 +239,20 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         ids = [str(x.get("id")) for x in rows]
         if len(ids) != len(set(ids)) or not set(ids) <= set(want):
             why.append(f"report per-trial ids {sorted(ids)} are not a subset of the registered trials (or repeat)")
+        elif sorted(ids) != sorted(want):                                          # V3: one row per registered trial
+            why.append(f"V3: the report has per-trial rows for {len(ids)} of the {len(want)} registered trials "
+                       f"(report.py lists every registered trial, present or not)")
+    tids = [t.get("tid") for t in ts]
+    if (sorted(tids) != PR3_TIDS or len(tids) != len(set(tids)) or any(t.get("exp") != LABEL for t in ts)
+            or any(t.get("hold") != HOLD for t in ts)):                           # V3
+        why.append("V3: the trial list is not exactly s28163-s28172, label PR3, hold c1, once each")
+    if rejudge_status != "AGREE":                                                 # V1
+        why.append(f"V1: the independent re-judge status is {rejudge_status!r}, not AGREE")
+    mc = f["13_manifest_commit"]
+    if launch_commit is None:                                                     # V4
+        why.append("V4: no launch commit given (HEAD_at_launch.txt)")
+    elif _unreadable(mc) or _base_commit(mc) != launch_commit:
+        why.append(f"V4: the manifest run commit {mc!r} (without '+smoke') is not the launch commit {launch_commit}")
     if why:
         out = "UNDECIDABLE"
     elif f["1_run_state"] != "COMPLETE":
@@ -225,12 +266,18 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
               and c["n_pass"] == c["n_tours"] == n and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
               and kr_ok and f["6_d8_gate"] == "PASS")
         out = "PASS" if ok else "FAIL"
-    failing = [] if _unreadable(rows) else [x.get("id") for x in rows if x.get("pass_") is not True]
+    failing = [] if _unreadable(rows) else [x.get("id") for x in rows
+                                            if x.get("present") is not False and x.get("pass_") is not True]
+    missing = [] if _unreadable(rows) else [x.get("id") for x in rows if x.get("present") is False]
     unknown = [k for k in ("7_n_rca_required",) if _unreadable(f[k])]
     return {"rule": "P-200 (1) as carried to round 3 by P-208 (2): PASS iff COMPLETE, smoke verdict PASS, every "
                     "registered PR3 trial has one passing row (n of n, n = len(trials)), kill-and-resume PASS, D8 PASS; "
                     "row 7 (carry RCA trigger) is a finding, not a failure",
+            "rulings": "V1, V3, V4 of experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md (f526cb5); V2: the "
+                       "kill-and-resume check is not loosened, so a manual resume after an unplanned interruption "
+                       "cannot give PASS",
             "fields": f, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
+            "missing_trials": missing,
             "findings_unknown": unknown, "independent_rejudge": rejudge_status,
             "status": "mechanical reading for the user's confirmation; not a decision"}
 
@@ -249,9 +296,37 @@ def mem_threshold(report: dict, pr2_report: dict) -> dict:
         if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0:
             raise Refused(f"{name} peak_rss_mb_max {v!r} is not a positive number")
     peak = max(p3, p2)
-    return {"rule": "P-186 (2) on max(PR2, PR3) peak RSS (round-3 row P-NEW-P, PROPOSAL; same controller code)",
+    return {"rule": "P-186 (2) on max(PR2, PR3) peak RSS (P-212 (5); same controller code)",
             "peak_rss_mb": {"PR3": p3, "PR2": p2, "used": peak}, "min_free_mem_gb": mem_rule_gb(peak),
             "pr3_only_gb": mem_rule_gb(p3), "change_from_2_0": mem_rule_gb(peak) != 2.0}
+
+
+# ---- run ended without PILOT_DONE (review finding 8) -------------------------------------------------------------------
+def declare_ended(logs: str, row: str, now_utc: str) -> dict:
+    """The explicit route for an interrupted or abandoned PR3 (run_pilot.sh writes PILOT_DONE only when it ends by
+    itself; nobody writes PILOT_DONE by hand). The decision-log row names the user's decision that the run has ended."""
+    if (Path(logs) / "PILOT_DONE").exists():
+        raise Refused(f"{logs}/PILOT_DONE exists: the run ended normally; no declaration is needed")
+    if not re.fullmatch(ROW_RE, row or ""):
+        raise Refused(f"the decision-log row must look like P-219, got {row!r}")
+    return {"label": LABEL, "kind": "PR3 run ended without PILOT_DONE (interrupted or abandoned)", "row": row,
+            "declared_utc": now_utc, "pilot_done_present": False, "launch_commit": launch_commit(logs),
+            "note": "written by tools/post_pr3.sh --declare-ended after its process check; not a PILOT_DONE (only "
+                    "run_pilot.sh writes PILOT_DONE); every tool that accepts it says so in its output"}
+
+
+def check_ended(path: str) -> dict:
+    p = Path(path)
+    parts = Path(str(p).replace("\\", "/")).parts
+    if "pilot_r2" in parts or "pilot_r3" in parts:
+        raise Refused(f"{p}: a declaration never lies under pilot_r2/ or pilot_r3/")
+    if not p.is_file():
+        raise Refused(f"{p} does not exist (write it with tools/post_pr3.sh --declare-ended P-<row>)")
+    d = _load(str(p))
+    if not (isinstance(d, dict) and d.get("label") == LABEL and d.get("pilot_done_present") is False
+            and re.fullmatch(ROW_RE, str(d.get("row"))) and d.get("launch_commit")):
+        raise Refused(f"{p} is not a PR3 run-ended declaration")
+    return d
 
 
 # ---- CLI -------------------------------------------------------------------------------------------------------------
@@ -271,9 +346,17 @@ def main(argv: list[str]) -> int:
             print("selfcheck key:", k if k else "NONE (no ledger line)")
         elif cmd == "rejudge-compare" and len(a) == 6:
             _write_new(a[5], rejudge_compare(a[0], int(a[1]), a[2], int(a[3]), a[4]))
-        elif cmd == "reading" and len(a) in (4, 5) and a[4:] in ([], ["--no-kill-resume"]):
+        elif cmd == "reading" and len(a) >= 6 and a[4] == "--launch-commit" and a[6:] in ([], ["--no-kill-resume"]):
             rej = _load(a[2])["status"] if os.path.isfile(a[2]) else "NOT RUN"
-            _write_new(a[3], reading(_load(a[0]), _load(a[1]), rej, kill_resume=not a[4:]))
+            _write_new(a[3], reading(_load(a[0]), _load(a[1]), rej, kill_resume=not a[6:], launch_commit=a[5]))
+        elif cmd == "declare-ended" and len(a) == 3:
+            import datetime as _dt
+            _write_new(a[2], declare_ended(a[0], a[1],
+                                           _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+            print(f"written {a[2]}")
+        elif cmd == "check-ended" and len(a) == 1:
+            d = check_ended(a[0])
+            print(f"run ended without PILOT_DONE, declared {d['declared_utc']} under {d['row']}")
         elif cmd == "mem-threshold" and len(a) == 3:
             _write_new(a[2], mem_threshold(_load(a[0]), _load(a[1])))
         else:

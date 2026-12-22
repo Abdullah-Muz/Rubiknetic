@@ -18,22 +18,33 @@ generated, not filled into a draft (no PR3 draft exists). Inputs (all read only,
   --check       the mechanical PR3 reading of tools/post_pr3.sh (results/pr3_pilot_final_pr3_check.json, step S1)
   --outcome     PASS, FAIL or INCOMPLETE: the user's accepted reading (step S2); must equal the check's
   --readings    check_pr3_readings.py output (D58 pre-stated readings, runbook F4); required for FAIL, optional
-                otherwise; its checker_sha256 must be the one recorded in PR3_PRESTATED_READINGS.md (b5c5f14)
+                otherwise; its checker_sha256 must be the one recorded in PR3_PRESTATED_READINGS.md (b5c5f14), its
+                records_dir the PR3 record folder, and its missing records those of the report (none if COMPLETE)
+  --rulings     apply_rulings.py output made from exactly that readings file (with --readings): the brief quotes the
+                checker's reading and the ruled reading (R1-R7) side by side, with every difference
 Guards (exit 2, nothing written): BEFORE any input is opened, experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE of
-the main tree must exist (existence only; the marker is never read; fixed path, no command-line override); PR2-mode
+the main tree must exist (existence only; the marker is never read; fixed path, no command-line override), or, for an
+interrupted or abandoned run, the main tree's experiments/D36_pilot_report/results/pr3_run_ended.json written by
+tools/post_pr3.sh --declare-ended (validated by run_ended.py; the brief says so); PR2-mode
 options in PR3 mode and PR3-mode options in PR2 mode; any input or output under pilot_r2/ or pilot_r3/; an existing
 output. After opening: a report whose pilot label is not PR3, whose registered seeds (pilot.seeds,
-counting.trial_seeds) are not exactly 28163-28172, whose tours or per-trial rows are not those seeds (all of them if
-COMPLETE, a subset if INCOMPLETE) or any hold other than c1 (P-211 (a)); a section error in a, b, g or h; a state
-outside the P-200 (1) rule; a check file that is UNDECIDABLE, is not for PR3 c1, or disagrees with --outcome or with
-this tool's own reading of the report; a readings file that is not the PR3 set (trials s28163-s28172, c1) or not
-from the pre-stated checker. The brief has no recommendation (written afterwards, labelled PROPOSAL).
+counting.trial_seeds) are not exactly 28163-28172, whose section-a rows are not exactly s28163-s28172 (ruling V3;
+rows with present false are registered trials without a record, review finding 5), whose tours and rows with a
+record are not the same seeds (all of them if COMPLETE, a subset if INCOMPLETE) or any hold other than c1
+(P-211 (a)); a section error in a, b, g or h; a state outside the P-200 (1) rule; a check file that is UNDECIDABLE,
+whose re-judge is not AGREE (V1), is not for PR3 c1, or disagrees with --outcome, with this tool's own reading of the
+report or with the report's failing or missing trials; a readings file that is not the PR3 set (trials
+s28163-s28172, c1, the PR3 record folder) or not from the pre-stated checker; a rulings file not made by the committed
+apply_rulings.py from that readings file. The brief has no recommendation (written afterwards, labelled PROPOSAL).
+The review fixes (findings 5, 8, 10, 12; rulings V1-V4, R1-R7) were added 2026-12-22 after PR3 launched and before
+any PR3 record was read.
 
 Usage (WSL, the main tree after PR3's PILOT_DONE; one Python process; no MuJoCo):
   python -B /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 \\
       experiments/D36_pilot_report/results/pr3_pilot_final.json \\
       --check experiments/D36_pilot_report/results/pr3_pilot_final_pr3_check.json --outcome FAIL \\
       --readings /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/results/pr3_readings.json \\
+      --rulings /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/results/pr3_readings_ruled.json \\
       --out /mnt/c/dev/Rubiknetic_wt_post_pr3/docs/G4_SCOPE_BRIEF_PR3.md
 
 ----- D51's docstring (PR2 mode), unchanged:
@@ -762,6 +773,16 @@ PR3_IDS = [f"s{s}" for s in PR3_SEEDS]
 PR3_PILOT_DONE = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE")  # main tree; fixed
 PR3_OUT = REPO / "docs" / "G4_SCOPE_BRIEF_PR3.md"
 PR3_OUTCOMES = ("PASS", "FAIL", "INCOMPLETE")
+# review findings 5, 8, 10, 12 and rulings V1-V4, R1-R7 (added 2026-12-22 after PR3 launched, before any PR3 record
+# was read): the run-ended declaration for an interrupted or abandoned run (no PILOT_DONE; tools/run_ended.py),
+# the record folder the readings must come from, and apply_rulings.py's output quoted beside the checker's
+PR3_ENDED = Path("/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json")   # main tree
+PR3_RECORDS = {"experiments/E9_scored_g4/pilot_r3/run/results/PR3",
+               "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run/results/PR3"}
+APPLY_RULINGS = HERE.parent / "apply_rulings.py"
+V2_TEXT = ("Ruling V2 (PR3_RULINGS_BEFORE_READING.md): after an unplanned interruption and a manual resume PR3 cannot "
+           "pass: the kill-and-resume check fails (a start k >= 3, or start 2 not exiting 0) and that fails PR3 "
+           "(P-212 (2)); it is not loosened. A pause without a process exit (the laptop sleeping) is not a start.")
 READINGS_CHECKER_SHA = "dc57851bd2df168fbc1c3c999b4c2680e7d79b3f0dcfcc521d8cb491f626ee85"   # b5c5f14 (PRESTATED §0)
 P_KEYS = ("P1_c1_closures_le_55p90", "P2_no_A2I1_safe_stop", "P3_T4_failures_have_offset", "P4_T5a_y_half_vs_quarter",
           "P5_T6_offset_persistence", "P6_T5b_plus_x_prime_offset", "P7_T10_plus_x_half_line")
@@ -826,7 +847,12 @@ def check_report_pr3(r: dict) -> str:
             raise Refused(f"report {name} = {s}, not exactly 28163-28172 (P-212 (1))")
     tours = [t for t in need(r, "h_round2", "tours") if isinstance(t, dict)]
     ts = sorted(t.get("seed") for t in tours)
-    ids = {"a": sorted(tid(x.get("id")) for x in need(r, "a_verdict_criteria", "per_trial") if isinstance(x, dict)),
+    a_rows = [x for x in need(r, "a_verdict_criteria", "per_trial") if isinstance(x, dict)]
+    a_all = sorted(tid(x.get("id")) for x in a_rows)
+    if a_all != PR3_IDS:                                   # ruling V3: one row per registered trial, present or not
+        raise Refused(f"report section a lists {a_all}, not exactly s28163-s28172 once each (ruling V3)")
+    # review finding 5: section a also lists registered trials without a record (present false); compared apart
+    ids = {"a": sorted(tid(x.get("id")) for x in a_rows if x.get("present") is not False),
            "g": sorted(tid(x.get("id")) for x in need(r, "g_labels_turns_oracle", "per_trial") if isinstance(x, dict))}
     if len(set(ts)) != len(ts) or not set(ts) <= set(PR3_SEEDS) or (st == "COMPLETE" and ts != PR3_SEEDS):
         raise Refused(f"report tour seeds {ts} are not {'exactly' if st == 'COMPLETE' else 'a subset of'} "
@@ -849,7 +875,12 @@ def check_report_pr3(r: dict) -> str:
     return st
 
 
-def check_check_file(chk: dict, outcome: str, own: str, failing: list[str]) -> None:
+def report_missing(r: dict) -> list[str]:
+    return sorted(tid(x.get("id")) for x in r["a_verdict_criteria"]["per_trial"]
+                  if isinstance(x, dict) and x.get("present") is False)
+
+
+def check_check_file(chk: dict, outcome: str, own: str, failing: list[str], missing: list[str]) -> None:
     mech = chk.get("mechanical_outcome")
     if mech == "UNDECIDABLE" or mech not in PR3_OUTCOMES:
         raise Refused(f"the mechanical PR3 reading is {mech!r} ({chk.get('undecidable_why')}): the user decides "
@@ -864,9 +895,14 @@ def check_check_file(chk: dict, outcome: str, own: str, failing: list[str]) -> N
         raise Refused(f"this tool reads the report as {own}, the check file says {mech}: inconsistent inputs")
     if sorted(tid(x) for x in chk.get("failing_trials") or []) != failing:
         raise Refused(f"the check file's failing trials {chk.get('failing_trials')} are not the report's {failing}")
+    if sorted(tid(x) for x in chk.get("missing_trials") or []) != missing:
+        raise Refused(f"the check file's trials without a record {chk.get('missing_trials')} are not the report's "
+                      f"{missing}")
+    if chk.get("independent_rejudge") != "AGREE":                                     # ruling V1
+        raise Refused(f"the independent re-judge is {chk.get('independent_rejudge')!r}, not AGREE (ruling V1)")
 
 
-def check_readings(rd: dict) -> None:
+def check_readings(rd: dict, st: str | None = None, missing: list[str] | None = None) -> None:
     if rd.get("checker_sha256") != READINGS_CHECKER_SHA:
         raise Refused(f"readings checker_sha256 {str(rd.get('checker_sha256'))[:16]} is not the pre-stated checker's "
                       f"(b5c5f14, {READINGS_CHECKER_SHA[:16]})")
@@ -874,9 +910,47 @@ def check_readings(rd: dict) -> None:
         raise Refused("the readings file is not the PR3 set (trials s28163-s28172, is_pr3_set, expect_hold c1)")
     if (rd.get("set_reading") or {}).get("reading") not in SET_READINGS:
         raise Refused("the readings file has no valid set reading")
+    if str(rd.get("records_dir")).replace("\\", "/").rstrip("/") not in PR3_RECORDS:       # review finding 12
+        raise Refused(f"the readings come from {rd.get('records_dir')!r}, not the PR3 record folder")
+    if st is not None:
+        rm = sorted(rd["set_reading"].get("missing_records") or [])
+        if st == "COMPLETE" and rm:
+            raise Refused(f"the readings miss records {rm} but the report is COMPLETE: inconsistent inputs")
+        if missing is not None and st != "COMPLETE" and rm != missing:
+            raise Refused(f"the readings miss records {rm}, the report {missing}: inconsistent inputs")
     for k in P_KEYS:
         if ((rd.get("population") or {}).get(k) or {}).get("outcome") not in OUTCOMES:
             raise Refused(f"the readings file has no valid outcome for {k}")
+
+
+def check_rulings(ru: dict, readings: Path) -> None:
+    """apply_rulings.py's output: written by the committed apply_rulings.py from exactly this readings file."""
+    if ru.get("checker_sha256") != READINGS_CHECKER_SHA:
+        raise Refused("the rulings file does not name the pre-stated checker")
+    if ru.get("apply_rulings_sha256") != sha256(APPLY_RULINGS):
+        raise Refused(f"the rulings file was written by another apply_rulings.py (sha256 "
+                      f"{str(ru.get('apply_rulings_sha256'))[:16]}, this one {sha256(APPLY_RULINGS)[:16]})")
+    if (ru.get("inputs") or {}).get("readings_sha256") != sha256(readings):
+        raise Refused("the rulings file was made from another readings file")
+    if ((ru.get("ruled") or {}).get("set_reading") or {}).get("reading") not in SET_READINGS:
+        raise Refused("the rulings file has no valid ruled set reading")
+    for k in P_KEYS:
+        if ((ru["ruled"].get("population") or {}).get(k) or {}).get("outcome") not in OUTCOMES | {"PROVISIONAL"}:
+            raise Refused(f"the rulings file has no valid ruled outcome for {k}")
+
+
+def run_ended_or_refuse() -> str:
+    """PILOT_DONE (existence only), or for an interrupted or abandoned run the declaration (review finding 8)."""
+    if PR3_PILOT_DONE.exists():
+        return f"`PILOT_DONE` present"
+    sys.path.insert(0, str(HERE))
+    import run_ended
+    try:
+        d = run_ended.check(PR3_ENDED)
+    except run_ended.NotDeclared as e:
+        raise Refused(f"{PR3_PILOT_DONE} does not exist: PR3 has not ended (nothing opened); and no valid run-ended "
+                      f"declaration: {e}") from None
+    return f"ended WITHOUT `PILOT_DONE` (interrupted or abandoned), declared under {d['row']} ({d.get('declared_utc')})"
 
 
 def own_reading(st: str, P: dict | None) -> str:
@@ -901,8 +975,8 @@ def triggers_table(outcome: str) -> list[str]:
                  "user as a scope decision (P-210 (2)).",
          "§3, F1-F9; the options in §3.3 (and below)"),
         ("INCOMPLETE", "The user chooses a manual resume or abandonment (P-188 O-2; P-210 (2)). A resume restarts the "
-                       "walk under a new report name; abandonment takes the FAIL path (P-210 (2); the runbook treats "
-                       "it so, gap G-4).",
+                       "walk under a new report name; abandonment takes the FAIL path (P-210 (2): \"if PR3 fails or "
+                       "ends INCOMPLETE\"), recorded in a decision-log row. " + V2_TEXT,
          "§3.0"),
     ]
     L = ["| Outcome | What it triggers (decision-log rows) | Runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`) |",
@@ -940,8 +1014,33 @@ def p_text(k: str, v: dict) -> str:
     return f"**{v['outcome']}**" + (f": {nums}" if nums else "") + extra + why
 
 
-def block_readings(rd: dict) -> list[str]:
+def block_rulings(ru: dict) -> list[str]:
+    rs = ru["ruled"]["set_reading"]
+    L = ["", "#### Checker reading and ruled reading side by side (rulings R1-R7)", "",
+         "`PR3_RULINGS_BEFORE_READING.md` (`f526cb5`) was written after PR3 launched and before any PR3 record was "
+         "read; each ruling takes the stricter or less conclusive option. `experiments/D58_pr3_rca/apply_rulings.py` "
+         f"(sha256 `{ru['apply_rulings_sha256'][:16]}`) applied them to the checker's unchanged output. Both are "
+         "quoted; neither replaces the other.", "",
+         f"- Ruled set reading (F6): **{rs['reading']}**; events {rs['n_events']} (explained {rs['n_explained']}, "
+         f"not explained {rs['n_unexplained']}, not decidable {rs['n_not_decidable']}); failing tours without an "
+         f"event: {', '.join(rs['failing_tours_without_event']) or 'none'}"
+         + (f"; rulings {', '.join(rs['rulings'])}" if rs["rulings"] else "") + ".",
+         f"- Flag mismatches for a hand check (R2): {len(ru['ruled']['hand_check'])}.", "",
+         "| Item | Checker | Ruled | Ruling(s) |", "|---|---|---|---|"]
+    for x in ru["side_by_side"]:
+        mark = " (differs)" if x["differs"] else ""
+        L.append(f"| {esc(str(x['item']))}{mark} | {esc(str(x['checker']))} | {esc(str(x['ruled']))} | "
+                 f"{', '.join(x['rulings']) or '-'} |")
+    L += ["", f"Differences: {ru['n_differences']}" + (" (" + "; ".join(f"{d['item']}: {d['checker']} -> {d['ruled']}"
+                                                                       for d in ru["differences"]) + ")"
+                                                         if ru["differences"] else "") + "."]
+    return L
+
+
+def block_readings(rd: dict, ru: dict | None = None, failing: list[str] | None = None) -> list[str]:
     sr = rd["set_reading"]
+    ev_trials = {e.get("trial") for e in rd.get("events") or [] if e.get("kind") != "FLAG_MISMATCH"}
+    without = [t for t in (failing or []) if t not in ev_trials]
     L = ["### 1.3 Pre-stated readings (D58, `b5c5f14`, committed before any PR3 record existed)", "",
          f"Scored by `experiments/D58_pr3_rca/check_pr3_readings.py` (checker sha256 `{rd['checker_sha256'][:16]}`, "
          f"the value recorded in `PR3_PRESTATED_READINGS.md`). The readings are copied as the checker gives them; "
@@ -949,7 +1048,8 @@ def block_readings(rd: dict) -> list[str]:
          f"- Set reading (F6): **{sr['reading']}**; events {sr.get('n_events')}, not explained by a PR2 mechanism "
          f"{sr.get('n_unexplained')}, flag mismatches {sr.get('flag_mismatches')}"
          + (f"; missing records {sr['missing_records']}" if sr.get("missing_records") else "")
-         + (f"; issues {'; '.join(sr['hold_issues'])}" if sr.get("hold_issues") else "") + "."]
+         + (f"; issues {'; '.join(sr['hold_issues'])}" if sr.get("hold_issues") else "") + "."
+         + f" Failing tours without a failure event (review finding 10; ruling R5): {', '.join(without) or 'none'}."]
     ev = rd.get("events") or []
     if ev:
         L += ["", "| Tour | Op | Event | Reading | What the reading means (`INFERENCE`, stated before PR3) |",
@@ -968,10 +1068,12 @@ def block_readings(rd: dict) -> list[str]:
     L += ["", "T1 and T2 (straddle closures) have no PR3 counterpart: PR3 has no straddle tour. T4, T5a, T5b and T6 "
               "are P3, P4, P6 and P5 with the same thresholds. T3, T5c and T7 were not restated for PR3 (T7's "
               "perpendicular line enters F2 as the C5 signature); they are not scored on PR3 (runbook gap G-8 row)."]
+    if ru is not None:
+        L += block_rulings(ru)
     return L
 
 
-def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov) -> str:
+def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
     T = C["tot"]
     n_reg = len(PR3_SEEDS)
     cnt = r["h_round2"]["counting"]["all"]
@@ -987,8 +1089,9 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov) -> str:
          f"> **Generated {prov['filled_utc']} by `experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3`** from "
          f"the D36 report `{prov['report']}` (sha256 `{prov['report_sha'][:16]}`), the mechanical PR3 reading "
          f"`{prov['check']}` (sha256 `{prov['check_sha'][:16]}`)"
-         + (f" and the D58 readings `{prov['readings']}` (sha256 `{prov['readings_sha'][:16]}`)" if rd else
-            "; the D58 readings were not given") +
+         + (f", the D58 readings `{prov['readings']}` (sha256 `{prov['readings_sha'][:16]}`) and their ruled "
+            f"version `{prov['rulings']}` (sha256 `{prov['rulings_sha'][:16]}`)" if rd else
+            "; the D58 readings were not given") + f". PR3 {prov['ended']}" +
          ". Records only through those files; no simulation; nothing under `pilot_r2/` or `pilot_r3/` was read by "
          "this tool. The generator was written after PR3 launched (2026-12-22T17:16:02Z) and before any PR3 record "
          "was read; its text does not depend on PR3's results.", "",
@@ -1003,15 +1106,17 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov) -> str:
          f"**What happened.** {T['n_pass']} of {n_reg} tours passed ({T['n_fail']} failed, "
          f"{T['n_tours'] - T['n_pass'] - T['n_fail']} not evaluated, {n_reg - T['n_tours']} without a record); run "
          f"state {st}; kill-and-resume {kr}; D8 {d8}. Mechanical reading **{chk['mechanical_outcome']}**, accepted as "
-         f"**{outcome}**" + (f"; failing tours {', '.join(failing)}" if failing else "") + ".", "",
+         f"**{outcome}**" + (f"; failing tours {', '.join(failing)}" if failing else "")
+         + (f"; registered tours without a record {', '.join(prov['missing'])}" if prov.get("missing") else "")
+         + ".", "",
          "**What it triggers.** " + {
              "PASS": "The freeze path: merges, D-3 fault smoke tours, D45 stage 0, the freeze and the 30-tour scored "
                      "run, all c1; only scoring, report and documentation changes may follow without a new pilot. "
                      "Any G4 pass is stated \"(c1 one-layer receives only, narrowed after PR2)\".",
              "FAIL": "No fourth round. PR3 is kept as a negative result, a root-cause analysis follows from the "
                      "records, and the next step is your scope decision (options in §3).",
-             "INCOMPLETE": "Your choice between a manual resume and abandonment; abandonment takes the FAIL path."}[
-             outcome] + " The table in §2 lists all three outcomes.", "",
+             "INCOMPLETE": "Your choice between a manual resume and abandonment; abandonment takes the FAIL path. "
+                           + V2_TEXT}[outcome] + " The table in §2 lists all three outcomes.", "",
          "## 1. Result (`FACT`, D36 report; rates `INFERENCE`)", "",
          "### 1.1 Per tour (all c1)", "", "| Tour | Hold | Result | First cause | Detail |", "|---|---|---|---|---|"]
     for x in rows:
@@ -1038,7 +1143,7 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov) -> str:
                  f"bound): " + "; ".join(esc(o[:120]) for o in T["other"][:8]))
     L.append("")
     if rd:
-        L += block_readings(rd) + [""]
+        L += block_readings(rd, ru, sorted(failing)) + [""]
     L += ["## 2. What each outcome triggers (P-209..P-212; runbook)", ""] + triggers_table(outcome) + [""]
     if outcome != "PASS":
         L += ["## 3. The decision you would face (runbook §3.3, F9)", "",
@@ -1062,16 +1167,17 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov) -> str:
 
 def main_pr3(a) -> int:
     try:
-        if not PR3_PILOT_DONE.exists():                    # guard first: existence only, before any input is opened
-            raise Refused(f"{PR3_PILOT_DONE} does not exist: PR3 has not ended (nothing opened)")
+        ended = run_ended_or_refuse()                      # guard first: before any input is opened
         if a.check is None or a.outcome is None:
             raise Refused("--pilot PR3 needs --check and --outcome")
         if a.outcome not in PR3_OUTCOMES:
             raise Refused(f"--outcome must be one of {PR3_OUTCOMES} (UNDECIDABLE goes to the user)")
         if a.outcome == "FAIL" and a.readings is None:
             raise Refused("outcome FAIL needs --readings (check_pr3_readings.py output, runbook F4)")
+        if (a.readings is None) != (a.rulings is None):
+            raise Refused("--readings and --rulings go together (apply_rulings.py output; both readings are quoted)")
         out = a.out or PR3_OUT
-        for p in [out, a.report, a.check] + ([a.readings] if a.readings else []):
+        for p in [out, a.report, a.check] + ([a.readings, a.rulings] if a.readings else []):
             if under_pilot(p):
                 raise Refused(f"{p} lies under pilot_r2/ or pilot_r3/")
         if out.exists():
@@ -1082,17 +1188,21 @@ def main_pr3(a) -> int:
         C = compute(r, rows)
         P = p200(r) if st == "COMPLETE" else None
         failing = sorted(x["id"] for x in rows if x["pass"] is not True)
+        missing = report_missing(r)
         chk = load_json(a.check, "PR3 check")
-        check_check_file(chk, a.outcome, own_reading(st, P), failing)
-        rd = None
+        check_check_file(chk, a.outcome, own_reading(st, P), failing, missing)
+        rd = ru = None
         if a.readings is not None:
             rd = load_json(a.readings, "PR3 readings")
-            check_readings(rd)
+            check_readings(rd, st, missing)
+            ru = load_json(a.rulings, "PR3 ruled readings")
+            check_rulings(ru, a.readings)
         prov = {"filled_utc": a.now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "report": str(a.report), "report_sha": sha256(a.report), "check": str(a.check),
                 "check_sha": sha256(a.check), "readings": str(a.readings) if rd else None,
-                "readings_sha": sha256(a.readings) if rd else None}
-        text = render_pr3(r, rows, C, P, st, a.outcome, chk, rd, prov)
+                "readings_sha": sha256(a.readings) if rd else None, "rulings": str(a.rulings) if rd else None,
+                "rulings_sha": sha256(a.rulings) if rd else None, "ended": ended, "missing": missing}
+        text = render_pr3(r, rows, C, P, st, a.outcome, chk, rd, prov, ru)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
@@ -1104,7 +1214,7 @@ def main_pr3(a) -> int:
 
 
 PR2_ONLY_OPTS = ("predictions", "predictions_t5t7", "tables_dir", "replay_dir", "draft")
-PR3_ONLY_OPTS = ("check", "outcome", "readings")
+PR3_ONLY_OPTS = ("check", "outcome", "readings", "rulings")
 
 
 def main(argv=None) -> int:
@@ -1120,11 +1230,12 @@ def main(argv=None) -> int:
     ap.add_argument("--check", type=Path, default=None, help="PR3: post_pr3.sh's <name>_pr3_check.json (required)")
     ap.add_argument("--outcome", default=None, help="PR3: the user's accepted reading PASS|FAIL|INCOMPLETE (required)")
     ap.add_argument("--readings", type=Path, default=None, help="PR3: check_pr3_readings.py output (FAIL: required)")
+    ap.add_argument("--rulings", type=Path, default=None, help="PR3: apply_rulings.py output (with --readings)")
     ap.add_argument("--out", type=Path, default=None, help=f"default PR2 {OUT}, PR3 {PR3_OUT}")
     ap.add_argument("--now", default=None, help=argparse.SUPPRESS)       # tests: a fixed fill time
     a = ap.parse_args(argv)
     paths = [p for p in (a.report, a.predictions, a.predictions_t5t7, a.tables_dir, a.replay_dir, a.draft, a.check,
-                         a.readings, a.out) if p is not None]
+                         a.readings, a.rulings, a.out) if p is not None]
     if any(under_pilot_r3(p) for p in paths):                             # D58: nothing under pilot_r3/ (either mode)
         print("REFUSED: an input or output path lies under pilot_r3/ (never read or written here)", file=sys.stderr)
         return 2

@@ -7,6 +7,11 @@ ledger; PP_P = this Python, PP_PS = a ps stand-in. No MuJoCo, no simulation, not
 
   cd /mnt/c/dev/<worktree> && OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B -m pytest -q -p no:cacheprovider \
       tools/test_post_pr3.py
+
+The tests of rulings V1-V4 and of review findings 2, 4, 7, 8 and 15 (docs/REVIEW_AFTER_PR3_TOOLS_2026-12-22.md,
+adversarial cases W1-W8) were added 2026-12-22 after PR3 launched and before any PR3 record was read. The stand-in
+report has the real D36 shape: a per-trial row for every registered trial, rows without a record marked present
+false (report.py section a), and pilot.run_code_commit = the manifest commit (run.py: head + "+smoke").
 """
 from __future__ import annotations
 
@@ -51,7 +56,7 @@ open(f"experiments/D36_pilot_report/results/{name}.md", "x").write("# fake repor
 open(arg("--list-json"), "x").write("{}")
 """,
     "tools/g4_criteria_dump.py": LOGGER + """rows = json.load(open(os.environ["PP_FAKE_REPORT"]))["a_verdict_criteria"]["per_trial"]
-json.dump({r["id"].split("/")[-1]: {"pass": r["pass_"]} for r in rows}, sys.stdout)
+json.dump({r["id"].split("/")[-1]: {"pass": r["pass_"]} for r in rows if r.get("present") is not False}, sys.stdout)
 """,
     "tools/verify_g4.py": LOGGER + """theirs = json.load(open(arg("--compare")))
 mine = {t: v["pass"] for t, v in theirs.items()}
@@ -78,14 +83,20 @@ sys.exit(1 if dis else 0)
 }
 
 
-def report(state="COMPLETE", fail=(), verdict=None, kr="PASS", d8="PASS", errors=(), ids=None, peak=800.0):
+def report(state="COMPLETE", fail=(), verdict=None, kr="PASS", d8="PASS", errors=(), ids=None, peak=800.0,
+           missing=(), commit=None):
+    """The D36 report shape: one section-a row per registered trial; rows without a record are present false."""
     ids = ids or [f"PR3/s{s}" for s in SEEDS]
-    per = [{"id": i, "pass_": i.split("/s")[-1] not in {str(f) for f in fail}} for i in ids]
-    n_pass = sum(x["pass_"] for x in per)
+    miss = {f"PR3/s{s}" for s in missing}
+    per = [{"id": i, "record": None, "present": False, "ledgered": False, "record_error": None} if i in miss else
+           {"id": i, "pass_": i.split("/s")[-1] not in {str(f) for f in fail}} for i in ids]
+    n_pass = sum(x.get("pass_") is True for x in per)
+    n_rec = sum(x.get("present") is not False for x in per)
     r = {"status": {"run_state": {"state": state}},
+         "pilot": {"label": "PR3", "seeds": list(SEEDS), "run_code_commit": commit},
          "a_verdict_criteria": {"per_trial": per, "verdict": {"status": verdict or ("PASS" if not fail else "NOT PASSED")},
                                 "d8_judged_summary": {"gate": d8}},
-         "h_round2": {"counting": {"all": {"n_tours": len(per), "n_pass": n_pass, "n_fail": len(per) - n_pass,
+         "h_round2": {"counting": {"all": {"n_tours": n_rec, "n_pass": n_pass, "n_fail": n_rec - n_pass,
                                            "n_not_evaluated": 0}},
                       "kill_resume_check": {"overall": kr}},
          "e_carry_slip": {"summary": {"n_rca_required": 0}},
@@ -131,7 +142,7 @@ def env(tmp_path):
     ps.write_text("#!/bin/bash\necho '  PID  PPID COMMAND'\ncat \"$PP_PS_EXTRA\" 2> /dev/null\n")
     ps.chmod(0o755)
     fake = tmp_path / "report.json"
-    fake.write_text(json.dumps(report()))
+    fake.write_text(json.dumps(report(commit=head + "+smoke")))
     e = {k: v for k, v in os.environ.items() if not k.startswith("PP_")}
     e.update(GIT_ENV, POST_PR3_TEST="1", PP_REPO=str(repo), PP_P=sys.executable, PP_PS=str(ps),
              PP_CALLS=str(tmp_path / "calls.jsonl"), PP_FAKE_REPORT=str(fake), PP_PS_EXTRA=str(tmp_path / "ps_extra.txt"))
@@ -141,6 +152,12 @@ def env(tmp_path):
 def run(k, *args, **extra):
     return subprocess.run(["bash", str(SCRIPT), *args], env={**k["env"], **extra}, capture_output=True, text=True,
                           timeout=120, stdin=subprocess.DEVNULL)
+
+
+def put(k, **kw):
+    """Write the stand-in report, naming the launch commit as the manifest commit unless told otherwise."""
+    kw.setdefault("commit", k["head"] + "+smoke")
+    k["fake"].write_text(json.dumps(report(**kw)))
 
 
 def check(k, name="pr3_pilot_final"):
@@ -165,7 +182,8 @@ def test_pass_walk_to_the_freeze_stop(env):
     r = run(env, "--from", "merge2", "--outcome", "PASS")
     assert r.returncode == 10 and "g4-postpilot-prep" in r.stdout and "R3_apply_freeze_patches.patch" in r.stdout
     # gap G-2: merge 2 includes g4-freeze-r3 and T1-T3 then E4A/E7A, in APPLY_ORDER_VARIANT_B.md's order
-    order = ["merge --no-ff g4-freeze-prep", "merge --no-ff g4-postpilot-prep", "merge --no-ff g4-freeze-r3",
+    order = ["merge --no-ff g4-post-pr3-plan", "merge --no-ff g4-freeze-prep", "merge --no-ff g4-postpilot-prep",
+             "merge --no-ff g4-freeze-r3",
              "R3_apply_freeze_patches.patch", "R3B_apply_freeze_patches_01R.patch",
              "P206_release_09_from_awaiting_review.patch", "E4A_allowed_tag_sg10_runbook_launcherfix.patch",
              "E7A_runbook_step14_launcher_launcherfix.patch"]
@@ -198,7 +216,7 @@ def test_pass_walk_to_the_freeze_stop(env):
 def test_outputs_are_never_overwritten_and_reruns_reuse_them(env):
     assert run(env).returncode == 10
     before = (env["repo"] / D36 / "results" / "pr3_pilot_final_pr3_check.json").read_bytes()
-    env["fake"].write_text(json.dumps(report(fail=[28165])))             # a changed report is not re-read
+    put(env, fail=[28165])                                                # a changed report is not re-read
     r = run(env)
     assert r.returncode == 10 and "reused, not regenerated" in r.stdout and "kept (never overwritten)" in r.stdout
     assert (env["repo"] / D36 / "results" / "pr3_pilot_final_pr3_check.json").read_bytes() == before
@@ -207,7 +225,7 @@ def test_outputs_are_never_overwritten_and_reruns_reuse_them(env):
 # ---- the FAIL path --------------------------------------------------------------------------------------------------
 @linux
 def test_fail_walk_ends_at_the_scope_stop_and_refuses_the_pass_steps(env):
-    env["fake"].write_text(json.dumps(report(fail=[28167, 28170])))
+    put(env, fail=[28167, 28170])
     r = run(env)
     assert r.returncode == 10 and "mechanical PR3 reading: FAIL" in r.stdout, r.stdout + r.stderr
     assert "PR3/s28167" in r.stdout and "PR3/s28170" in r.stdout
@@ -229,35 +247,135 @@ def test_scope_is_refused_after_a_pass(env):
     assert r.returncode == 2 and "follows a PR3 FAIL only" in r.stderr
 
 
-# ---- INCOMPLETE and UNDECIDABLE -------------------------------------------------------------------------------------
+# ---- INCOMPLETE and UNDECIDABLE (review findings 4 and 8; rulings V1-V4) ----------------------------------------------
 @linux
-def test_incomplete_ends_at_derive(env):
-    env["fake"].write_text(json.dumps(report(state="INCOMPLETE", ids=[f"PR3/s{s}" for s in SEEDS[:6]])))
+def test_incomplete_real_shape_agrees_and_reaches_commit_and_scope(env):
+    put(env, state="INCOMPLETE", missing=SEEDS[6:])                       # W8/finding 4: rows for missing records
     r = run(env)
-    assert r.returncode == 10 and "mechanical PR3 reading: INCOMPLETE" in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 10 and "independent re-judge: AGREE" in r.stdout, r.stdout + r.stderr
+    assert "mechanical PR3 reading: INCOMPLETE" in r.stdout
+    c = check(env)
+    assert c["missing_trials"] == [f"PR3/s{s}" for s in SEEDS[6:]] and c["failing_trials"] == []
+    rj = json.loads((env["repo"] / D36 / "results" / "pr3_pilot_final_rejudge.json").read_text())
+    assert rj["status"] == "AGREE" and rj["missing_records"] == [f"s{s}" for s in SEEDS[6:]]
     r = run(env, "--from", "derive", "--outcome", "INCOMPLETE")
-    assert r.returncode == 10 and "resume or abandonment" in r.stdout and "The walk ends here" in r.stdout
-    assert run(env, "--from", "commit", "--outcome", "INCOMPLETE").returncode == 2
+    assert r.returncode == 10 and "resume or abandonment" in r.stdout and "--from commit" in r.stdout
+    assert "PR3 CANNOT PASS after an unplanned interruption" in r.stdout                  # V2, where resume is offered
+    assert "not decided by any row" not in r.stdout and "P-210 (2)" in r.stdout          # G-4
+    r = run(env, "--from", "commit", "--outcome", "INCOMPLETE")                           # W6: commit for INCOMPLETE
+    assert r.returncode == 10 and "STOP [commit]" in r.stdout and "only after the user chose abandonment" in r.stdout
+    assert "--from scope" in r.stdout and "--abandon-row" in r.stdout
+    r = run(env, "--from", "scope", "--outcome", "INCOMPLETE")
+    assert r.returncode == 2 and "--abandon-row" in r.stderr
+    r = run(env, "--from", "scope", "--outcome", "INCOMPLETE", "--abandon-row", "P-22x")
+    assert r.returncode == 2 and "decision-log row" in r.stderr
+    r = run(env, "--from", "scope", "--outcome", "INCOMPLETE", "--abandon-row", "P-219")
+    assert r.returncode == 10 and "ABANDONED (INCOMPLETE, P-219)" in r.stdout and "The walk ends here" in r.stdout
+    for step in ("merge2", "postmerge", "freeze"):
+        assert run(env, "--from", step, "--outcome", "INCOMPLETE").returncode == 2, step
 
 
 @linux
 @pytest.mark.parametrize("fake,tr,why", [
-    (report(errors=("h_round2",)), None, "section error"),
-    (report(verdict="INVALID"), None, "INVALID"),
-    (report(d8="NO_HANDOFF"), None, "NO_HANDOFF"),
-    (report(), trials(hold="straddle"), "not the PR3 list"),
-    (report(ids=[f"PR2/s{s}" for s in SEEDS]), None, "not a subset"),
+    (dict(errors=("h_round2",)), None, "section error"),
+    (dict(verdict="INVALID"), None, "INVALID"),
+    (dict(d8="NO_HANDOFF"), None, "NO_HANDOFF"),
+    (dict(), trials(hold="straddle"), "not the PR3 list"),
+    (dict(ids=[f"PR2/s{s}" for s in SEEDS]), None, "not a subset"),
+    (dict(ids=[f"PR3/s{s}" for s in SEEDS[:9]]), None, "V3"),                          # W3: 9 rows
+    (dict(commit="0" * 40 + "+smoke"), None, "V4"),                                     # W4: another run commit
+    (dict(commit=None), None, "V4"),
 ])
-def test_undecidable_readings_stop_every_later_step(env, fake, tr, why):
-    env["fake"].write_text(json.dumps(fake))
+def test_undecidable_readings_commit_only(env, fake, tr, why):
+    put(env, **fake)
     if tr:
         (env["repo"] / PILOT / "trials.json").write_text(json.dumps(tr))
     r = run(env, "--from", "report")
     assert r.returncode == 10, r.stdout + r.stderr
     c = check(env)
     assert c["mechanical_outcome"] == "UNDECIDABLE" and any(why in w for w in c["undecidable_why"]), c
+    assert "--from commit --name pr3_pilot_final --outcome UNDECIDABLE" in r.stdout
     r = run(env, "--from", "derive", "--outcome", "PASS")
     assert r.returncode == 2 and "UNDECIDABLE" in r.stderr
+    for step in ("derive", "scope", "merge2", "freeze"):
+        r = run(env, "--from", step, "--outcome", "UNDECIDABLE")
+        assert r.returncode == 2 and "only step this script continues with is commit" in r.stderr, step
+    r = run(env, "--from", "commit", "--outcome", "UNDECIDABLE")                          # W7: commit for INVALID
+    assert r.returncode == 10 and "STOP [commit]" in r.stdout and "undecidable_why" in r.stdout
+    assert "(end of the walk" in r.stdout
+
+
+@linux
+def test_v1_disagreement_then_reading_is_undecidable(env):
+    r = run(env, PP_FAKE_INDEP=json.dumps({"s28165": False}))                           # W1
+    assert r.returncode == 10 and "STOP [rejudge]" in r.stdout and "Ruling V1" in r.stdout
+    r = run(env, "--from", "reading", PP_FAKE_INDEP=json.dumps({"s28165": False}))
+    assert r.returncode == 10
+    c = check(env)
+    assert c["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V1") for w in c["undecidable_why"])
+    assert run(env, "--from", "freeze", "--outcome", "PASS").returncode == 2
+
+
+@linux
+def test_v3_pr2_seed_ids_labelled_pr3_are_undecidable(env):
+    tr = trials()
+    for t in tr["trials"]:
+        t["tid"] = f"s{t['seed'] - 12}"                                                 # W3b: PR2 ids, label PR3
+    (env["repo"] / PILOT / "trials.json").write_text(json.dumps(tr))
+    put(env, ids=[f"PR3/s{s - 12}" for s in SEEDS])
+    assert run(env).returncode == 10
+    c = check(env)
+    assert c["mechanical_outcome"] == "UNDECIDABLE" and any("exactly s28163-s28172" in w for w in c["undecidable_why"])
+
+
+@linux
+def test_postmerge_refuses_uncommitted_controller_change(env):
+    assert run(env).returncode == 10
+    (env["repo"] / "experiments/D28_g4_planner/seq_tour.py").write_text("# uncommitted edit\n")   # W5
+    r = run(env, "--from", "postmerge", "--outcome", "PASS")
+    assert r.returncode == 2 and "uncommitted changes under the controller paths" in r.stderr
+    assert "seq_tour.py" in r.stderr
+
+
+# ---- an interrupted or abandoned run: no PILOT_DONE (review finding 8, W8) -----------------------------------------
+@linux
+def test_run_ended_without_pilot_done_needs_an_explicit_declaration(env):
+    logs = env["repo"] / PILOT / "logs"
+    (logs / "PILOT_DONE").unlink()
+    decl = env["repo"] / D36 / "results" / "pr3_run_ended.json"
+    r = run(env)
+    assert r.returncode == 2 and "PR3 has not ended" in r.stderr and "--declare-ended" in r.stderr
+    assert "Never write PILOT_DONE by hand" in r.stderr
+    assert run(env, "--run-ended").returncode == 2                                     # no declaration yet
+    (env["tmp"] / "ps_extra.txt").write_text("99 1 bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh\n")
+    r = run(env, "--declare-ended", "P-219")
+    assert r.returncode == 2 and "is running" in r.stderr and not decl.exists()
+    (env["tmp"] / "ps_extra.txt").unlink()
+    assert run(env, "--declare-ended", "219").returncode == 2 and not decl.exists()
+    r = run(env, "--declare-ended", "P-219")
+    assert r.returncode == 0 and "--run-ended" in r.stdout and "V2" in r.stdout, r.stdout + r.stderr
+    d = json.loads(decl.read_text())
+    assert d["row"] == "P-219" and d["pilot_done_present"] is False and d["launch_commit"] == env["head"]
+    assert not (logs / "PILOT_DONE").exists() and sorted(p.name for p in logs.iterdir()) == [
+        "HEAD_at_launch.txt", "start1.log", "start2.log"]                               # nothing under pilot_r3/
+    assert run(env, "--declare-ended", "P-219").returncode == 2                        # never overwritten
+    put(env, state="INCOMPLETE", missing=SEEDS[8:])
+    r = run(env, "--run-ended")
+    assert r.returncode == 10 and "run ended by " in r.stdout and "declared" in r.stdout, r.stdout + r.stderr
+    assert "mechanical PR3 reading: INCOMPLETE" in r.stdout and "--run-ended" in r.stdout
+    r = run(env, "--from", "commit", "--outcome", "INCOMPLETE", "--run-ended")
+    assert r.returncode == 10 and "pr3_run_ended.json" in r.stdout
+    (logs / "PILOT_DONE").write_text("DONE\n")
+    assert run(env, "--run-ended").returncode == 2                                     # contradicts PILOT_DONE
+    assert run(env, "--declare-ended", "P-220").returncode == 2
+
+
+@linux
+def test_runs_its_own_library_not_the_trees(env):
+    (env["repo"] / "tools" / "post_pr3_lib.py").write_text("raise SystemExit('the tree library was used')\n")
+    r = run(env)
+    assert r.returncode == 10 and "mechanical PR3 reading: PASS" in r.stdout, r.stdout + r.stderr
+    assert f"library {HERE / 'post_pr3_lib.py'}" in r.stdout
 
 
 # ---- rejudge disagreement, postmerge controller change, refusals ----------------------------------------------------
@@ -341,14 +459,112 @@ def test_launch_commit(tmp_path):
         LIB.launch_commit(str(tmp_path))
 
 
+def rd(rep=None, tr=None, rej="AGREE", launch="abc1234", **kw):
+    return LIB.reading(rep if rep is not None else report(commit="abc1234+smoke"), tr or trials(), rej,
+                       launch_commit=launch, **kw)
+
+
 def test_reading_rules():
-    assert LIB.reading(report(), trials())["mechanical_outcome"] == "PASS"
-    assert LIB.reading(report(kr="FAIL"), trials())["mechanical_outcome"] == "FAIL"
-    assert LIB.reading(report(d8="FAIL"), trials())["mechanical_outcome"] == "FAIL"
-    assert LIB.reading(report(ids=[f"PR3/s{s}" for s in SEEDS[:9]]), trials())["mechanical_outcome"] == "FAIL"
-    assert LIB.reading(report(kr="n/a"), trials())["mechanical_outcome"] == "FAIL"
-    assert LIB.reading(report(kr="n/a"), trials(), kill_resume=False)["mechanical_outcome"] == "PASS"
-    r = report()
+    assert rd()["mechanical_outcome"] == "PASS"
+    assert rd(report(kr="FAIL", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
+    assert rd(report(d8="FAIL", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
+    assert rd(report(kr="n/a", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
+    assert rd(report(kr="n/a", commit="abc1234+smoke"), kill_resume=False)["mechanical_outcome"] == "PASS"
+    r = report(commit="abc1234+smoke")
     r["e_carry_slip"] = {"error": "robot MJCF absent"}
-    x = LIB.reading(r, trials())
+    x = rd(r)
     assert x["mechanical_outcome"] == "PASS" and x["findings_unknown"] == ["7_n_rca_required"]
+
+
+@pytest.mark.parametrize("rej", ["NOT RUN", "DISAGREE", "NOT_COMPARED"])
+def test_v1_pass_and_fail_need_agree(rej):                                                  # W1, W2
+    for rep in (report(commit="abc1234+smoke"), report(fail=[28165], commit="abc1234+smoke")):
+        x = rd(rep, rej=rej)
+        assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V1") for w in x["undecidable_why"])
+    assert LIB.reading(report(commit="abc1234+smoke"), trials(), launch_commit="abc1234")["mechanical_outcome"] \
+        == "UNDECIDABLE"                                                                     # default: NOT RUN
+
+
+def test_v3_exactly_the_ten_pr3_trials():
+    nine = trials()
+    nine["trials"] = nine["trials"][:9]
+    ids9 = [f"PR3/s{s}" for s in SEEDS[:9]]
+    x = rd(report(ids=ids9, commit="abc1234+smoke"), nine)                                  # W3: 9 of 9
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any("exactly s28163-s28172" in w for w in x["undecidable_why"])
+    one = trials()
+    one["trials"] = one["trials"][:1]
+    assert rd(report(ids=ids9[:1], commit="abc1234+smoke"), one)["mechanical_outcome"] == "UNDECIDABLE"   # 1 of 1
+    dup = trials()
+    dup["trials"][9] = dict(dup["trials"][0])
+    assert rd(tr=dup)["mechanical_outcome"] == "UNDECIDABLE"
+    x = rd(report(ids=ids9, commit="abc1234+smoke"))                                        # 9 rows for 10 trials
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V3") for w in x["undecidable_why"])
+
+
+def test_v4_manifest_commit_must_be_the_launch_commit():
+    assert rd(report(commit="abc1234"))["mechanical_outcome"] == "PASS"                     # without "+smoke" too
+    for c in ("def5678+smoke", None, "abc12345+smoke"):
+        x = rd(report(commit=c))
+        assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V4") for w in x["undecidable_why"]), c
+    assert rd(launch=None)["mechanical_outcome"] == "UNDECIDABLE"
+    r = report(commit="abc1234+smoke")
+    del r["pilot"]
+    assert rd(r)["mechanical_outcome"] == "UNDECIDABLE"
+
+
+def test_missing_records_are_not_failing_trials():                                          # findings 4 and 5
+    x = rd(report(state="INCOMPLETE", missing=SEEDS[7:], fail=[28164], commit="abc1234+smoke"))
+    assert x["mechanical_outcome"] == "INCOMPLETE"
+    assert x["failing_trials"] == ["PR3/s28164"] and x["missing_trials"] == [f"PR3/s{s}" for s in SEEDS[7:]]
+
+
+def test_rejudge_compare_skips_rows_without_a_record(tmp_path):                             # finding 4
+    rep = tmp_path / "rep.json"
+    rep.write_text(json.dumps(report(state="INCOMPLETE", missing=[28172], commit="x")))
+    dump = tmp_path / "dump.json"
+    dump.write_text(json.dumps({f"s{s}": {"pass": True} for s in SEEDS[:9]}))
+    v = tmp_path / "v.txt"
+    v.write_text("per tour (independent re-judge):\n" + "".join(f"  s{s} c1       clean PASS; x\n" for s in SEEDS[:9])
+                 + "comparison with d (criteria.py, separate process): 9 of 9 tours agree\nG4 re-judge: OK\n")
+    x = LIB.rejudge_compare(str(v), 0, str(dump), 0, str(rep))
+    assert x["status"] == "AGREE" and x["missing_records"] == ["s28172"] and x["n_tours"] == 9, x["why"]
+
+
+def test_declare_and_check_ended(tmp_path):
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "HEAD_at_launch.txt").write_text("head abc1234\n")
+    d = LIB.declare_ended(str(logs), "P-219", "2026-12-23T00:00:00Z")
+    assert d["row"] == "P-219" and d["launch_commit"] == "abc1234" and d["pilot_done_present"] is False
+    f = tmp_path / "decl.json"
+    f.write_text(json.dumps(d))
+    assert LIB.check_ended(str(f))["row"] == "P-219"
+    with pytest.raises(LIB.Refused):
+        LIB.declare_ended(str(logs), "P219", "t")
+    (logs / "PILOT_DONE").write_text("DONE\n")
+    with pytest.raises(LIB.Refused, match="ended normally"):
+        LIB.declare_ended(str(logs), "P-219", "t")
+    bad = tmp_path / "pilot_r3" / "decl.json"
+    with pytest.raises(LIB.Refused, match="pilot_r3"):
+        LIB.check_ended(str(bad))
+    f.write_text(json.dumps(dict(d, pilot_done_present=True)))
+    with pytest.raises(LIB.Refused):
+        LIB.check_ended(str(f))
+    # the D58 tools validate the same file with the same rules
+    spec = importlib.util.spec_from_file_location(
+        "run_ended", HERE.parent / "experiments" / "D58_pr3_rca" / "tools" / "run_ended.py")
+    RE = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RE)
+    f.write_text(json.dumps(d))
+    assert RE.check(f)["row"] == "P-219"
+    f.write_text(json.dumps(dict(d, label="PR2")))
+    with pytest.raises(RE.NotDeclared):
+        RE.check(f)
+    with pytest.raises(LIB.Refused):
+        LIB.check_ended(str(f))
+
+
+def test_no_placeholder_rows_left():                                                        # finding 15, gap G-3
+    for p in (SCRIPT, HERE / "post_pr3_lib.py"):
+        assert "P-NEW" not in p.read_text(encoding="utf-8"), p
+    assert "not decided by any row" not in SCRIPT.read_text(encoding="utf-8")              # gap G-4

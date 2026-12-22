@@ -18,6 +18,10 @@
 #   * PR2: a trial outside the six finished records while pilot_r2/logs/PILOT_DONE is absent (as D51);
 #   * --out missing, existing, or under pilot_r2/ / pilot_r3/; a record folder under the other pilot's folder.
 #   A record folder with no pilot_r2/pilot_r3 component (synthetic tests) is guarded by $D58_PILOT_DONE instead.
+#   PR3 interrupted or abandoned (no PILOT_DONE; review finding 8, added after PR3 launched and before any PR3 record
+#   was read): D58_RUN_ENDED=<declaration written by tools/post_pr3.sh --declare-ended> is accepted in its place.
+#   One missing record or a harness-exception record stops the tables (extract_tables.py raises): run again with
+#   an explicit TRIALS list without those tours and a NEW --out, and state the omitted tours (review finding 11).
 # Exit codes: 0 done; 2 refused; anything else: an analysis script failed (its name is printed before it runs).
 # Tests: experiments/D58_pr3_rca/tools/test_offline_tools.py (D58_PY and D58_PS replace the fixed values).
 set -euo pipefail
@@ -35,7 +39,7 @@ while [ $# -gt 0 ]; do
     --pilot) [ $# -ge 2 ] || die "--pilot needs a value"; PILOT=$2; shift 2;;
     --out) [ $# -ge 2 ] || die "--out needs a value"; OUT=$2; shift 2;;
     --results) [ $# -ge 2 ] || die "--results needs a value"; RESULTS=$2; shift 2;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0;;
     -*) die "unknown option $1";;
     *) GOT_ARG=1; for t in ${1//,/ }; do RAW+=("$t"); done; shift;;
   esac
@@ -78,7 +82,10 @@ NEED=
 for t in $LIST; do case " $OPEN " in *" $t "*) ;; *) NEED="$NEED $t";; esac; done
 if [ -n "$NEED" ]; then
   [ -n "$MARKER" ] || die "trial(s)$NEED need a PILOT_DONE marker and none applies to $RESULTS"
-  [ -e "$MARKER" ] || die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
+  if [ ! -e "$MARKER" ]; then
+    [ "$PILOT" = PR3 ] && [ -n "${D58_RUN_ENDED:-}" ] || die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
+    "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" >&2 || die "trial(s)$NEED: $MARKER does not exist and D58_RUN_ENDED is not a valid declaration"
+  fi
   RUNNING=$($PSCMD | D58_RE='(^|[ /])run\.py( |$)|run_pilot\.sh' awk 'NR > 1 && $0 ~ ENVIRON["D58_RE"]')
   [ -z "$RUNNING" ] || die "a run.py / run_pilot.sh process is alive:
 $RUNNING"

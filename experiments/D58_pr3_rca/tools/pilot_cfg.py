@@ -13,6 +13,9 @@ edited). D51 hard-wires the PR2 record folder, the PR2 trial ids and the label "
   D58_PILOT_DONE   marker for a record folder with no `pilot_r2`/`pilot_r3` path component (synthetic test folders
                    only; for a real pilot folder the marker is always <...>/pilot_rN/logs/PILOT_DONE and this
                    variable is ignored, so it cannot open real records early)
+  D58_RUN_ENDED    PR3 only (review finding 8; added 2026-12-22 after PR3 launched, before any PR3 record was read):
+                   a run-ended declaration written by tools/post_pr3.sh --declare-ended (run_ended.py checks it),
+                   accepted in place of a missing PR3 PILOT_DONE for an interrupted or abandoned run
   D58_D10, D58_HISTORY_ROOTS (os.pathsep-separated), D58_G2   test overrides of the D10 records, the development
                    history roots and the G2 scored records (defaults: exactly D51's inputs)
 
@@ -126,7 +129,17 @@ def resolve(env: dict | None = None) -> Config:
         if marker is None:
             raise Refused(f"trial(s) {need} need a PILOT_DONE marker and none applies to {results}")
         if not marker.exists():                       # existence check only; the marker is never read
-            raise Refused(f"trial(s) {need}: {marker} does not exist ({label} has not ended)")
+            decl = env.get("D58_RUN_ENDED") if label == "PR3" else None
+            if not decl:
+                raise Refused(f"trial(s) {need}: {marker} does not exist ({label} has not ended)")
+            sys.path.insert(0, str(HERE))
+            import run_ended
+            try:
+                d = run_ended.check(decl)
+            except run_ended.NotDeclared as e:
+                raise Refused(f"trial(s) {need}: {marker} does not exist and D58_RUN_ENDED is not valid: {e}")
+            print(run_ended.describe(d, decl), file=sys.stderr)
+            marker = Path(decl)
     hist = env.get("D58_HISTORY_ROOTS")
     roots = ([Path(x) for x in hist.split(os.pathsep) if x] if hist else
              [WT / "experiments/D26_handoff_pilot", WT / "experiments/D28_g4_planner", D10_DIR])

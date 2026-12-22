@@ -18,10 +18,13 @@ The D41 machinery is used unchanged (as replay_pr2.py does): REPO, PILOT, TRIALS
 PILOT_COMMIT and PRESETS are pointed at PR3 and main() is called with --preset <tag>.
 
 --execute (not run so far) additionally needs, else it refuses (exit 2) before D41 is loaded:
-  * the PR3 marker <records>/../../../logs/PILOT_DONE (pilot_r3/logs/PILOT_DONE; existence only) and no live
-    run.py / run_pilot.sh process;
-  * --code: a checkout of the PR3 launch commit (--pilot-commit, 40 hex); if pilot_r3/logs/HEAD_at_launch.txt exists
-    (read only after PILOT_DONE) its `head` must equal --pilot-commit;
+  * the PR3 marker <records>/../../../logs/PILOT_DONE (pilot_r3/logs/PILOT_DONE; existence only), or for an
+    interrupted or abandoned run --run-ended <declaration of tools/post_pr3.sh --declare-ended> (run_ended.py);
+  * no live MuJoCo job of this project (run.py, run_pilot.sh, seq_tour, a replay, render or compile script) and no
+    other process whose command line names mujoco or polypanda, unless --allow-concurrent P-<row> names the
+    decision row that allows one (P-218 covered PR3 only); review finding 14;
+  * --code: a checkout of the PR3 launch commit (--pilot-commit, 40 hex); pilot_r3/logs/HEAD_at_launch.txt must exist
+    (read only after the run ended) and every `head` line in it must equal --pilot-commit (review finding 14);
   * --blobs: the PR3 commit's .py blob table (as D51's py_blobs_2276c24.tsv for PR2; made from `git ls-tree -r`);
   * the records folder, the manifest, the trial's record s<N>.json, the plan in the checkout, the git-ignored robot
     model and magnet table in the checkout (as replay_pr2.py).
@@ -32,12 +35,15 @@ Usage (WSL):
       --code /mnt/c/dev/Rubiknetic_wt_pr3_code --pilot-commit <40 hex>                      (dry run)
   ... the same with --execute --blobs <tsv>   (after PR3's PILOT_DONE, one MuJoCo job at a time, free -g >= 3 GB)
 Tests: test_replay_pr3.py (dry run and refusals on synthetic folders only).
+The --run-ended, --allow-concurrent and HEAD_at_launch.txt rules were added 2026-12-22 after PR3 launched and before
+any PR3 record was read.
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -54,6 +60,9 @@ RESERVED_TAGS = {"R1", "R2", "R2c", "R3", "smoke",                              
                  "Q1", "Q1c", "Q2", "Q2c", "Q3", "Q4"}                             # D51 replay_pr2(_t2).py
 PHASE_RE = re.compile(r"^[A-Za-z0-9_]+(#[0-9]+)?$")
 TAG_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+OWN_JOBS_RE = re.compile(r"(^|[ /])run\.py( |$)|run_pilot\.sh|seq_tour|replay[A-Za-z0-9_]*\.py|render[A-Za-z0-9_]*\.py"
+                         r"|compile[A-Za-z0-9_]*\.py")
+OTHER_MUJOCO_RE = re.compile(r"mujoco|polypanda", re.I)
 
 
 class Refused(Exception):
@@ -164,11 +173,33 @@ def execute_checks(a, info: dict, ps_cmd: list[str]) -> None:
     """The extra refusals of --execute (before D41 is loaded)."""
     marker = Path(info["marker"])
     if not marker.exists():
-        raise Refused(f"{marker} does not exist: PR3 has not ended")
-    ps = subprocess.run(ps_cmd, capture_output=True, text=True).stdout.splitlines()[1:]
-    alive = [x for x in ps if re.search(r"(^|[ /])run\.py( |$)|run_pilot\.sh", x)]
+        if not a.run_ended:
+            raise Refused(f"{marker} does not exist: PR3 has not ended (an interrupted or abandoned run: --run-ended)")
+        sys.path.insert(0, str(HERE))
+        import run_ended
+        try:
+            d = run_ended.check(a.run_ended)
+        except run_ended.NotDeclared as e:
+            raise Refused(f"{marker} does not exist and --run-ended is not valid: {e}") from None
+        print(run_ended.describe(d, a.run_ended), file=sys.stderr)
+    if a.allow_concurrent is not None and not re.fullmatch(r"P-\d{3,}", a.allow_concurrent):
+        raise Refused(f"--allow-concurrent needs a decision-log row P-<n>, got {a.allow_concurrent!r}")
+    rows = [x for x in subprocess.run(ps_cmd, capture_output=True, text=True).stdout.splitlines()[1:] if x.split()]
+    parent = {x.split()[0]: (x.split() + ["", ""])[1] for x in rows}
+    me, p = set(), str(os.getpid())
+    while p and p not in me:                          # this process and its ancestors (wrappers) are not other jobs
+        me.add(p)
+        p = parent.get(p, "")
+    me.add(str(os.getppid()))
+    ps = [x for x in rows if x.split()[0] not in me]
+    alive = [x for x in ps if OWN_JOBS_RE.search(x)]
     if alive:
-        raise Refused("a run.py / run_pilot.sh process is alive:\n" + "\n".join(alive))
+        raise Refused("a MuJoCo job of this project (run.py / run_pilot.sh / seq_tour / replay / render / compile) "
+                      "is alive:\n" + "\n".join(alive))
+    other = [x for x in ps if OTHER_MUJOCO_RE.search(x)]
+    if other and not a.allow_concurrent:
+        raise Refused("another MuJoCo job is alive (one MuJoCo job at a time; P-218 allowed this for PR3 only; give "
+                      "--allow-concurrent P-<row> if a decision row allows it):\n" + "\n".join(other))
     if not a.code:
         raise Refused("--execute needs --code (a checkout of the PR3 launch commit)")
     if not a.blobs:
@@ -176,10 +207,14 @@ def execute_checks(a, info: dict, ps_cmd: list[str]) -> None:
     if info["plan_matches_trials_json"] is not True:
         raise Refused(f"{info['trials_json']} not found in the checkout: the trial and plan cannot be checked")
     head_file = marker.parent / "HEAD_at_launch.txt"
-    if head_file.exists():
-        heads = [ln.split()[1] for ln in head_file.read_text().splitlines() if ln.startswith("head ")]
-        if heads and heads[0] != a.pilot_commit:
-            raise Refused(f"--pilot-commit {a.pilot_commit} differs from {head_file}: {heads[0]}")
+    if not head_file.exists():
+        raise Refused(f"{head_file} does not exist: the launch commit cannot be checked")
+    heads = [(ln.split() + [""])[1] for ln in head_file.read_text().splitlines() if ln.startswith("head ")]
+    if not heads:
+        raise Refused(f"{head_file} has no `head` line")
+    bad = [h for h in heads if h != a.pilot_commit]
+    if bad:
+        raise Refused(f"--pilot-commit {a.pilot_commit} differs from {head_file}: {bad}")
     code = Path(a.code)
     for p in (code / "experiments/D41_rca_replay/replay.py", Path(a.records), Path(a.manifest), Path(a.blobs),
               Path(a.records) / f"s{a.seed}.json", code / a.plan, code / ROBOT_REL, code / TABLE_REL):
@@ -226,6 +261,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--out", default=str(HERE / "out" / "replay"))
     ap.add_argument("--min-free-gb", default="3.0")
     ap.add_argument("--execute", action="store_true", help="run the replay (default: dry run)")
+    ap.add_argument("--run-ended", help="the run-ended declaration (interrupted or abandoned PR3, no PILOT_DONE)")
+    ap.add_argument("--allow-concurrent", help="decision-log row allowing another MuJoCo job (P-<n>)")
     return ap
 
 

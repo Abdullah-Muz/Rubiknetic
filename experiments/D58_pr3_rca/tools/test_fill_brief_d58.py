@@ -5,6 +5,9 @@ pilot_r3/ is opened, no simulation, no MuJoCo import).
 (1) PR2 mode: D51's filler and this copy give byte-identical output on D51's synthetic scenarios and refuse the same
     inputs (the proof on the real PR2 inputs is recorded in the runbook's G-8 row: it reads the PR2 D36 report).
 (2) PR3 mode: the PILOT_DONE guard comes before any input is opened; PASS / FAIL / INCOMPLETE briefs; refusals.
+(2b) Review findings 5, 8, 10, 12 and rulings V1-V4, R1-R7 (added 2026-12-22 after PR3 launched and before any PR3
+    record was read): the real report shape (section-a rows for registered trials without a record), the run-ended
+    declaration, the readings' record folder, the ruled readings quoted beside the checker's.
 (3) Task-1 evidence: the PR2 predictions T4, T5a, T5b, T6 restated as P3, P4, P6, P5 in check_pr3_readings.py carry
     the same thresholds and minimum counts; the readings checker is the pre-stated one (b5c5f14).
 Run (WSL, repo root):
@@ -42,6 +45,7 @@ FA = load("fill_brief_d51", D51 / "fill_brief.py")
 D51T = load("test_fill_brief_d51_helpers", D51 / "test_fill_brief.py")        # synthetic PR2 scenario builders
 CT = load("test_check_pr3_readings_helpers", D58 / "test_check_pr3_readings.py")   # synthetic record builders
 CR = CT.C                                                                      # check_pr3_readings.py
+AR = load("apply_rulings_d58", D58 / "apply_rulings.py")
 NOW = D51T.NOW
 PR3_IDS = [f"s{s}" for s in range(28163, 28173)]
 
@@ -160,11 +164,15 @@ def pass_report() -> dict:
 
 
 def incomplete_report() -> dict:
+    """The real D36 shape (review finding 5): section a keeps a row for every registered trial; the three without a
+    record are present false (report.py section a); sections g and h cover records only."""
     r = remap_pr3(D51T.scenario())
     keep = lambda x: int(str(x.get("id", x.get("seed"))).split("s")[-1]) < 28170   # noqa: E731
     r["h_round2"]["tours"] = [t for t in r["h_round2"]["tours"] if t["seed"] < 28170]
-    for sec in ("a_verdict_criteria", "g_labels_turns_oracle"):
-        r[sec]["per_trial"] = [x for x in r[sec]["per_trial"] if keep(x)]
+    r["g_labels_turns_oracle"]["per_trial"] = [x for x in r["g_labels_turns_oracle"]["per_trial"] if keep(x)]
+    r["a_verdict_criteria"]["per_trial"] = [
+        x if keep(x) else {"id": x["id"], "record": None, "present": False, "ledgered": False, "record_error": None}
+        for x in r["a_verdict_criteria"]["per_trial"]]
     tours = r["h_round2"]["tours"]
     att = sum(sum(v["attempted"] for v in t["per_op_kind"].values()) for t in tours)
     fail = sum(sum(v["failed"] for v in t["per_op_kind"].values()) for t in tours)
@@ -176,10 +184,14 @@ def incomplete_report() -> dict:
     return r
 
 
-def check_file(outcome: str, failing: list[str]) -> dict:
+def check_file(outcome: str, failing: list[str], missing: list[str] = ()) -> dict:
     return {"mechanical_outcome": outcome, "undecidable_why": [], "failing_trials": failing,
+            "missing_trials": list(missing),
             "fields": {"11_registered_trials": {"n": 10, "labels": ["PR3"], "holds": ["c1"]}},
-            "independent_rejudge": "AGREE (synthetic)"}
+            "independent_rejudge": "AGREE"}
+
+
+INC_MISSING = ["PR3/s28170", "PR3/s28171", "PR3/s28172"]
 
 
 FAILING = ["PR3/s28163", "PR3/s28165", "PR3/s28169", "PR3/s28171"]          # D51 scenario s28151/3/7/9, remapped
@@ -187,9 +199,11 @@ FAILING = ["PR3/s28163", "PR3/s28165", "PR3/s28169", "PR3/s28171"]          # D5
 
 @pytest.fixture
 def pr3(tmp_path, monkeypatch):
-    done = tmp_path / "PILOT_DONE_synthetic"
+    done = tmp_path / "logs" / "PILOT_DONE"
+    done.parent.mkdir()
     done.write_text("synthetic\n")
     monkeypatch.setattr(FB, "PR3_PILOT_DONE", done)
+    monkeypatch.setattr(FB, "PR3_ENDED", tmp_path / "no_declaration.json")
     rep = tmp_path / "pr3_report.json"
     rep.write_text(json.dumps(remap_pr3(D51T.scenario())))
     chk = tmp_path / "pr3_check.json"
@@ -202,16 +216,25 @@ def pr3(tmp_path, monkeypatch):
     rd = tmp_path / "readings.json"
     assert CR.main(["--records", str(recs), "--trials", ",".join(PR3_IDS), "--pr3-results-exist",
                     "--pilot-done", str(done), "--out", str(rd)]) == 0
-    return {"tmp": tmp_path, "rep": rep, "chk": chk, "rd": rd, "out": tmp_path / "brief" / "PR3.md", "done": done}
+    monkeypatch.setattr(FB, "PR3_RECORDS", {str(recs)})                         # finding 12: the PR3 record folder
+    ru = tmp_path / "ruled.json"
+    assert AR.main(["--readings", str(rd), "--report", str(rep), "--pr3-results-exist", "--pilot-done", str(done),
+                    "--out", str(ru)]) == 0
+    return {"tmp": tmp_path, "rep": rep, "chk": chk, "rd": rd, "ru": ru, "out": tmp_path / "brief" / "PR3.md",
+            "done": done, "recs": recs}
 
 
-def run3(e, outcome="FAIL", *extra, report=None, check=None, readings="default"):
+def run3(e, outcome="FAIL", *extra, report=None, check=None, readings="default", rulings="default"):
     args = ["--pilot", "PR3", str(report or e["rep"]), "--check", str(check or e["chk"]), "--outcome", outcome,
             "--out", str(e["out"]), "--now", NOW]
     if readings == "default":
         args += ["--readings", str(e["rd"])]
     elif readings is not None:
         args += ["--readings", str(readings)]
+    if rulings == "default" and readings is not None:
+        args += ["--rulings", str(e["ru"])]
+    elif rulings not in ("default", None):
+        args += ["--rulings", str(rulings)]
     return FB.main(args + list(extra))
 
 
@@ -274,11 +297,23 @@ def test_pr3_pass_brief_without_readings(pr3):
 
 def test_pr3_incomplete_brief(pr3):
     rep = write(pr3, "inc.json", incomplete_report())
-    chk = write(pr3, "inc_chk.json", check_file("INCOMPLETE", ["PR3/s28163", "PR3/s28165", "PR3/s28169"]))
-    assert run3(pr3, "INCOMPLETE", report=rep, check=chk, readings=None) == 0
+    chk = write(pr3, "inc_chk.json", check_file("INCOMPLETE", ["PR3/s28163", "PR3/s28165", "PR3/s28169"],
+                                                INC_MISSING))
+    assert run3(pr3, "INCOMPLETE", report=rep, check=chk, readings=None) == 0          # B1: the real report shape
     t = pr3["out"].read_text(encoding="utf-8")
     assert "| **INCOMPLETE (this outcome)** |" in t and "3 without a record" in t
     assert "3 every per-trial pass: not read (INCOMPLETE)" in t and "only after abandonment" in t
+    assert "registered tours without a record s28170, s28171, s28172" in t
+    assert t.count("Ruling V2") >= 2 and "cannot pass" in t                            # V2 wherever resume is offered
+    assert "gap G-4" not in t
+
+
+def test_pr3_incomplete_check_file_must_list_the_missing_trials(pr3, capsys):
+    rep = write(pr3, "inc.json", incomplete_report())
+    chk = write(pr3, "inc_chk.json", check_file("INCOMPLETE", ["PR3/s28163", "PR3/s28165", "PR3/s28169",
+                                                               "PR3/s28171"]))   # the old lib: missing = failing
+    assert run3(pr3, "INCOMPLETE", report=rep, check=chk, readings=None) == 2
+    assert "failing trials" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("fn,msg", [
@@ -286,6 +321,8 @@ def test_pr3_incomplete_brief(pr3):
     (lambda r: r["pilot"].update(seeds=list(range(28151, 28161))), "not exactly 28163-28172"),
     (lambda r: r["h_round2"]["counting"].update(trial_seeds=list(range(28163, 28172)) + [28173]), "not exactly"),
     (lambda r: r["h_round2"]["tours"].pop(), "tour seeds"),
+    (lambda r: r["a_verdict_criteria"]["per_trial"].pop(), "ruling V3"),
+    (lambda r: r["a_verdict_criteria"]["per_trial"][0].update(present=False), "not the tours' seeds"),
     (lambda r: r["h_round2"]["tours"][2].update(hold="straddle"), "c1 only"),
     (lambda r: r["a_verdict_criteria"]["verdict"].update(status="INVALID"), "outside the P-200 (1) rule"),
     (lambda r: r.update(h_round2={"error": "boom"}), "section error"),
@@ -311,6 +348,8 @@ def test_pr2_report_refused_in_pr3_mode(pr3, capsys):
                                                                                "holds": ["c1", "straddle"]}}),
      "not the PR3 list"),
     ("UNDECIDABLE", check_file("FAIL", FAILING), "--outcome must be"),
+    ("FAIL", dict(check_file("FAIL", FAILING), independent_rejudge="DISAGREE"), "ruling V1"),
+    ("FAIL", check_file("FAIL", FAILING, ["PR3/s28172"]), "without a record"),
 ])
 def test_pr3_check_file_refusals(pr3, capsys, outcome, chk, msg):
     assert run3(pr3, outcome, check=write(pr3, "c.json", chk)) == 2
@@ -322,12 +361,62 @@ def test_pr3_check_file_refusals(pr3, capsys, outcome, chk, msg):
     (lambda d: d.update(trials=PR3_IDS[:9]), "not the PR3 set"),
     (lambda d: d.update(expect_hold="any"), "not the PR3 set"),
     (lambda d: d["population"]["P5_T6_offset_persistence"].pop("outcome"), "P5_T6"),
+    (lambda d: d.update(records_dir="/tmp/elsewhere/PR3"), "not the PR3 record folder"),          # finding 12
+    (lambda d: d["set_reading"].update(missing_records=["s28172"]), "report is COMPLETE"),         # B2
 ])
 def test_pr3_readings_refusals(pr3, capsys, mut, msg):
     d = json.loads(pr3["rd"].read_text())
     mut(d)
-    assert run3(pr3, readings=write(pr3, "r.json", d)) == 2
+    assert run3(pr3, readings=write(pr3, "r.json", d), rulings=pr3["ru"]) == 2   # readings are checked first
     assert msg in capsys.readouterr().err
+
+
+def test_pr3_fail_brief_quotes_checker_and_ruled_readings(pr3):
+    assert run3(pr3) == 0
+    t = pr3["out"].read_text(encoding="utf-8")
+    # finding 10 / B3: four tours fail, one has an event; the three others are listed beside the set reading
+    assert "Set reading (F6): **EXPLAINED_BY_PR2_MECHANISMS**" in t
+    assert "Failing tours without a failure event (review finding 10; ruling R5): s28165, s28169, s28171." in t
+    assert "Ruled set reading (F6): **PARTLY_EXPLAINED**" in t and "rulings R5" in t
+    assert "| F6 set reading (differs) | EXPLAINED_BY_PR2_MECHANISMS | PARTLY_EXPLAINED | R5 |" in t
+    assert "written after PR3 launched and before any PR3 record was read" in t
+    ru = json.loads(pr3["ru"].read_text())
+    assert f"Differences: {ru['n_differences']}" in t and ru["n_differences"] >= 2
+
+
+@pytest.mark.parametrize("what,msg", [
+    ("missing", "--readings and --rulings go together"),
+    ("other_readings", "made from another readings file"),
+    ("other_tool", "another apply_rulings.py"),
+])
+def test_pr3_rulings_refusals(pr3, capsys, what, msg):
+    if what == "missing":
+        assert run3(pr3, rulings=None) == 2
+    else:
+        d = json.loads(pr3["ru"].read_text())
+        if what == "other_readings":
+            d["inputs"]["readings_sha256"] = "0" * 64
+        else:
+            d["apply_rulings_sha256"] = "0" * 64
+        assert run3(pr3, rulings=write(pr3, "ru2.json", d)) == 2
+    assert msg in capsys.readouterr().err and not pr3["out"].exists()
+
+
+def test_pr3_run_ended_declaration_in_place_of_pilot_done(pr3, monkeypatch, capsys):
+    """Review finding 8: an interrupted or abandoned run has no PILOT_DONE; the declaration of
+    tools/post_pr3.sh --declare-ended is accepted, validated, and named in the brief."""
+    monkeypatch.setattr(FB, "PR3_PILOT_DONE", pr3["tmp"] / "absent" / "PILOT_DONE")
+    decl = pr3["tmp"] / "pr3_run_ended.json"
+    monkeypatch.setattr(FB, "PR3_ENDED", decl)
+    assert run3(pr3) == 2 and "no valid run-ended declaration" in capsys.readouterr().err
+    decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": False,
+                                "launch_commit": "a" * 40, "declared_utc": "2026-12-23T01:00:00Z"}))
+    assert run3(pr3) == 0
+    t = pr3["out"].read_text(encoding="utf-8")
+    assert "ended WITHOUT `PILOT_DONE` (interrupted or abandoned), declared under P-219" in t
+    pr3["out"].unlink()
+    decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": True}))
+    assert run3(pr3) == 2
 
 
 def test_pr3_output_and_path_guards(pr3, capsys):
@@ -338,7 +427,8 @@ def test_pr3_output_and_path_guards(pr3, capsys):
     p = pr3["tmp"] / "pilot_r3" / "run" / "x.json"                       # never created, never opened
     assert run3(pr3, report=p) == 2 and "pilot_r3" in capsys.readouterr().err
     assert FB.main(["--pilot", "PR3", str(pr3["rep"]), "--check", str(pr3["chk"]), "--outcome", "FAIL",
-                    "--readings", str(pr3["rd"]), "--predictions", str(pr3["rd"]), "--out", str(pr3["out"])]) == 2
+                    "--readings", str(pr3["rd"]), "--rulings", str(pr3["ru"]), "--predictions", str(pr3["rd"]),
+                    "--out", str(pr3["out"])]) == 2
     assert "PR2-mode option" in capsys.readouterr().err and not pr3["out"].exists()
 
 

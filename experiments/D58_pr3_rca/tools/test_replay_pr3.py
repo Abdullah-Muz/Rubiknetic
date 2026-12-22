@@ -155,3 +155,61 @@ def test_dry_run_imports_no_simulation_module():
         assert m not in RP.__dict__
     src = (HERE / "replay_pr3.py").read_text()
     assert "import mujoco" not in src and "import numpy" not in src
+
+
+# ---- review finding 14 and the run-ended route (finding 8); added 2026-12-22 after PR3 launched, before any PR3
+# record was read
+def _done(w):
+    w["marker"].parent.mkdir(parents=True, exist_ok=True)
+    w["marker"].write_text("DONE\n")
+
+
+def test_execute_refused_without_head_file_or_on_any_differing_head(w, capsys):
+    _done(w)
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "HEAD_at_launch.txt does not exist" in err
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\nkill_resume 1\nhead {'b' * 40}\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "differs from" in err and "b" * 40 in err
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text("launch_utc x\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "no `head` line" in err
+
+
+@pytest.mark.parametrize("line,msg", [
+    ("7 1 python -B experiments/D41_rca_replay/replay.py --preset R1", "MuJoCo job of this project"),
+    ("7 1 bash seq_tour_wrapper.sh", "MuJoCo job of this project"),
+    ("7 1 python -B tools/render_tour_gif.py", "MuJoCo job of this project"),
+    ("7 1 /home/u/.venvs/pp/bin/python -m polypanda_integ.train", "another MuJoCo job"),
+    ("7 1 python run_mujoco_bench.py", "another MuJoCo job"),
+])
+def test_execute_refused_while_another_mujoco_job_runs(w, capsys, line, msg):
+    _done(w)
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    w["ps"].write_text(f"PID PPID COMMAND\n{line}\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and msg in err
+
+
+def test_allow_concurrent_needs_a_row_and_covers_other_projects_only(w, capsys):
+    _done(w)
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    w["ps"].write_text("PID PPID COMMAND\n7 1 python -m polypanda_integ.train\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "yes"), capsys)
+    assert rc == 2 and "decision-log row" in err
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "P-230"), capsys)
+    assert rc == 2 and "D41_rca_replay/replay.py not found" in err               # past the process checks
+    w["ps"].write_text("PID PPID COMMAND\n9 1 python -B run.py --pilot PR3\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "P-230"), capsys)
+    assert rc == 2 and "of this project" in err
+
+
+def test_execute_accepts_a_valid_run_ended_declaration(w, capsys):
+    (w["marker"].parent).mkdir(parents=True)
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    decl = w["tmp"] / "pr3_run_ended.json"
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", str(decl)), capsys)
+    assert rc == 2 and "--run-ended is not valid" in err
+    decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": False, "launch_commit": COMMIT}))
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", str(decl)), capsys)
+    assert rc == 2 and "declaration" in err and "D41_rca_replay/replay.py not found" in err
