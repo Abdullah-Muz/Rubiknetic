@@ -29,8 +29,9 @@
 #   d3         PASS only: STOP D-3 fault smoke tours (P-199 (3) with round 3; already c1; option B, P-201 (1))
 #   d45        PASS only: STOP D45 stage 0 (P-201 (2))
 #   gif        PASS only: STOP D50 tour GIF (optional media)
-#   freeze     PASS only: STOP freeze (revision 3 with the c1 text, patch 01 regenerated, the series with 03R, freeze
-#              tests with the PR3 selfcheck record, then the kept verdict.py re-judge of the PR3 records)
+#   freeze     PASS only: STOP freeze (revision 3 with the c1 text, patch 01 regenerated, the series with 03R, then
+#              SC1_01 and SC1_02 (P-217), freeze tests with the PR3 selfcheck record, then the kept verdict.py
+#              re-judge of the PR3 records)
 #
 # Refusals (exit 2), at EVERY invocation before any step: pilot_r3/logs/PILOT_DONE absent; a run.py / seq_tour /
 # run_pilot.sh process running; unknown step; a step after reading without --outcome; --outcome disagreeing with the
@@ -420,6 +421,14 @@ docs/DECISION_LOG.md (U), then, in this order:
      series S; review REVIEW_01R_INDEPENDENT.md F1/F2/F3/F5 go into the freeze commit):
        bash tools/apply_freeze_patches.sh --check --selfcheck-key $SKEY && \\
        bash tools/apply_freeze_patches.sh --selfcheck-key $SKEY
+     then the two scored-run fixes after series S, staged with it (P-217 (1), (2); APPLY_ORDER_VARIANT_B.md row SC1;
+     not in SERIES_REAL), SC1_01 before SC1_02 (SC1_02 needs the post-S verify_g4.py):
+       git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch && \\
+       git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch
+       git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch && \\
+       git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch
+     and in the same freeze commit, P-217 (3): if derive's mem-threshold JSON says change_from_2_0, scored_list.py
+     SKELETON_CONFIG min_free_mem_gb takes its value (FREEZE_COMMIT_EDITS.md 2.2 P14, 2.5 M1)
   1. freeze tests at the freeze commit; with 03R the selfcheck record is derived from the PR3 ledger:
        G4_SELFCHECK_RESULTS=$RESULTS bash tools/freeze_tests.sh --dry-run && \\
        G4_SELFCHECK_RESULTS=$RESULTS bash tools/freeze_tests.sh        (expected key $SKEY; ~3 h real simulation)

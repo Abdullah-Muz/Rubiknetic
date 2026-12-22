@@ -181,6 +181,16 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert r.returncode == 10 and "--selfcheck-key PR3/s28163" in r.stdout and "patch 01 regenerated" in r.stdout
     assert "B1-B8" in r.stdout and "P1-P4" not in r.stdout and "01R" in r.stdout                # G-2 citations
     assert "G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results" in r.stdout
+    # P-217: SC1_01 then SC1_02, both after the series S commands, and the memory-config item (3)
+    sc = ["apply_freeze_patches.sh --selfcheck-key PR3/s28163",
+          "--check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch",
+          "--index experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch",
+          "--check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
+          "--index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
+          "G4_SELFCHECK_RESULTS="]
+    pos = [r.stdout.find(x) for x in sc]
+    assert all(p >= 0 for p in pos) and pos == sorted(pos), list(zip(sc, pos))
+    assert "P-217 (1), (2)" in r.stdout and "P-217 (3)" in r.stdout and "change_from_2_0" in r.stdout
     assert "(end of the walk" in r.stdout
 
 
