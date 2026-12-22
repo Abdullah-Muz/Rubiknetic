@@ -1,5 +1,5 @@
 diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
-index 34be8dd1..f8a04e8c 100644
+index 34be8dd1..bd7af568 100644
 --- a/tests/test_g4_verdict.py
 +++ b/tests/test_g4_verdict.py
 @@ -169,7 +169,9 @@ def test_smoke_pass_is_provisional_read_only_and_kept(tmp_path):
@@ -22,3 +22,21 @@ index 34be8dd1..f8a04e8c 100644
      r = _rerun(out, executor=_differs(make_exec()))
      assert r["identical"] is False and r["attempt"] == 1
      kw = {**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None, "trials_file": tf}
+@@ -871,3 +875,17 @@ def test_verdict_imports_nothing_from_the_executor():
+     imps = C.module_imports(Path(V.__file__))
+     assert not imps & set(C.EXECUTOR_MODULES)
+     assert "run" not in imps and not any("seq_tour" in x for x in imps)
++
++
++# ---- freeze commit FC1 additions (review of the freeze fixes, 2026-12-22, finding 9) ------------------------------------
++@pytest.mark.parametrize("text,want", [("FROZEN = True\n", True), ("FROZEN = False\n", False),
++                                       ("FROZEN_PATHS = []\n", None)])
++def test_runner_frozen_flag_reads_the_runner_source(tmp_path, text, want):
++    p = tmp_path / "run.py"
++    p.write_text("X = 1\n" + text, encoding="utf-8")
++    assert V.runner_frozen_flag(p) is want
++
++
++def test_the_committed_runner_is_frozen():
++    """From the freeze commit on, run.py's committed FROZEN is True (the tests above that need False set it themselves)."""
++    assert V.runner_frozen_flag() is True

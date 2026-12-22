@@ -17,7 +17,7 @@ and replaces neither. No existing patch file is edited. Nothing here is applied 
 | S | at the freeze STOP, after the D-3 smoke tours and D45 stage 0 | `bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same command without `--check` (stages, never commits). It applies the series below in this order | — |
 | SC1a | **with merge 2**, after T3, its own commit (moved here 2026-12-22 from the freeze commit; rehearsal blocker 4; amends P-217's "after series S in the freeze commit" for SC1_01 only, so it needs a row, draft in `docs/ROWS_AFTER_PR3_DRAFT.md` on `g4-post-pr3-plan`). Not in the script series (see note SC1) | `scored_c1/SC1_01_fill_scored_trials_c1.patch`, `git apply --check` then `git apply --index` | SC1_01 `04f70eeb06baa531dc7e791c095384314200e3c0f11918860c2050aab2864f99` |
 | SC1b | **after S**, staged with it and committed in the freeze commit P (P-217 (2)) | `scored_c1/SC1_02_verify_g4_hold_scope.patch`, `git apply --check` then `git apply --index` | SC1_02 `08ae965bcfa6aaf9dfd0f860d2d73a98d9b6ee6ac09a8584dfd4410ccf05a8e8` |
-| FC | **after SC1b**, staged in the freeze commit P (rehearsal 2026-12-22 section 5.1; `FREEZE_COMMIT_EDITS.md` section 2.7) | `freeze_commit/FC1_test_g4_verdict_frozen_flag.patch`, then `freeze_commit/FC2_test_post_pr2_frozen_count.patch`, each `git apply --check` then `git apply --index` | FC1 `bca57a7445b20638933927a99e809d66e3dbcf3551372be0d14041afe1dba076`; FC2 `81e2080256eb663c83f45560e1c01664939c925371260a2dc54617e5b4a7ac8d` |
+| FC | **after SC1b**, staged in the freeze commit P (rehearsal 2026-12-22 section 5.1; `FREEZE_COMMIT_EDITS.md` section 2.7) | `freeze_commit/FC1_test_g4_verdict_frozen_flag.patch`, then `freeze_commit/FC2_test_post_pr2_frozen_count.patch`, then `freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch` (new 2026-12-22, review of the freeze fixes question 2), each `git apply --check` then `git apply --index`. The review branch's base RB is S + SC1_02 + FC1 + FC2 + FC3 (`FREEZE_COMMIT_EDITS.md` 2.0) | FC1 `67a537f0185b117d89c370482cc005e17a237bc5755a94b56846b73da089c51d` (regenerated 2026-12-22, finding 9; was `bca57a74…`); FC2 `81e2080256eb663c83f45560e1c01664939c925371260a2dc54617e5b4a7ac8d`; FC3 `f4700406463728fc6aa810d6c20953c947eec6edde4dc12a1732a38b8694612f` |
 | E | before the scored compile (runbook step 10), at the latest with merge 2. Not in the script series (see note E) | `E4A_allowed_tag_sg10_runbook_launcherfix.patch`, then `E7A_runbook_step14_launcher_launcherfix.patch` (P-212 (6): "E4A and E7A join the freeze set", user Q2 = yes) | E4A `d88bda2b9b5c5dca1f35fce860334a35b7b79008a8d5a9282c1f856c3bfd4164`; E7A `f2a22a663d70a1e92c7aa810f295212084a81048b8ff866dfd11acff1da3ad43` |
 | P | the freeze commit, after S, SC1b and FC | the reviewed PREREG rewrite brought from its review branch and copied over the frozen draft (`FREEZE_COMMIT_EDITS.md` sections 2.0 and 2.8), the revision-3 fills, every remaining `⟦FILL⟧` in code (section 2.6), `FROZEN = True`, the scored list | — |
 
@@ -176,9 +176,9 @@ on `g4-post-pr3-plan`. Base `main` `49cac47` + merge 2 (`g4-post-pr3-plan` `ca6d
 1. `test_fill_scored_trials.py` at the merge-2 state: 23 passed. FC2 there (82 frozen paths): its test passes.
 2. S after SC1a: `--check` exit 0, 9 × `check OK`; applied, exit 0. SC1_02 applies after S. The tree equals the old
    order's (S, SC1_01, SC1_02 by `git apply --cached` from the T3 commit): `854e3090…` both.
-3. FC1, FC2 (SHA-256 as row FC) apply after SC1_02. `FROZEN = True`: `test_g4_verdict.py` 57 passed with FC1 (2 failed
+3. FC1, FC2 (SHA-256 as row FC at that time: FC1 `bca57a74…`, since regenerated) apply after SC1_02. `FROZEN = True`: `test_g4_verdict.py` 57 passed with FC1 (2 failed
    without).
-4. Review branch (FREEZE_COMMIT_EDITS.md 2.0): RB = S + SC1_02 + FC1 + FC2; a one-line P9 edit and the copy over the
+4. Review branch (FREEZE_COMMIT_EDITS.md 2.0): RB = S + SC1_02 + FC1 + FC2 (FC3 added later, part 3); a one-line P9 edit and the copy over the
    draft committed on it; on the main-like branch the staged tree equals RB, and after bringing the two PREREG files it
    equals the review branch's tip (17 files).
 5. Freeze state (+ L1-L6 with placeholder text, `FROZEN = True`), one pytest process, MuJoCo import guard (0 blocks),
@@ -187,3 +187,11 @@ on `g4-post-pr3-plan`. Base `main` `49cac47` + merge 2 (`g4-post-pr3-plan` `ca6d
    `test_g4_scored_list.py`, `test_g4_check_plans.py`, `test_g4_criteria.py`, `test_scored_g4_runner.py`,
    `freeze_commit/test_fill_check.py` and the D10 re-judge test of `tools/test_post_pr2.py`: **751 passed, 0 failed,
    0 skipped** (356 s, peak RSS 139 MB).
+
+### Part 3: the review of the freeze fixes (`FACT`, 2026-12-22 late evening, written after PR3 launched and before any PR3 record was read)
+
+Review `docs/REVIEW_FREEZE_FIXES_2026-12-22.md` (`g4-post-pr3-plan` `e92dcdc0`, READY WITH CHANGES). Changes here:
+FC1 regenerated (finding 9), FC3 added (question 2: P16's name check in a freeze-test group), `fill_check.py`
+rewritten (finding 6), `FREEZE_COMMIT_EDITS.md` 2.0 (findings 1, 2), 2.5 M1 (finding 12), 2.6 L1-L6 (finding 7),
+2.8 (no marker left). Rehearsed in the real order (rows and D-3/D45-like files committed on `main` between P12 and P13):
+`docs/REHEARSAL_AFTER_PR3_2026-12-22_PART3.md` on `g4-post-pr3-plan`.

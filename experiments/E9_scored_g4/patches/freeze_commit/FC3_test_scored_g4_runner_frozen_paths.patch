@@ -1,0 +1,31 @@
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 6240cf94..2517f4ce 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -6,6 +6,7 @@ test values (no G4 seed is approved, draft §3.4).
+ from __future__ import annotations
+ 
+ import ast
++import hashlib
+ import importlib
+ import json
+ import os
+@@ -510,6 +511,18 @@ def test_static_closure_on_a_synthetic_tree(tmp_path):
+     assert not _covered("src/pkgx/a.py", ["src/pkg"])
+ 
+ 
++def test_frozen_paths_after_series_s():
++    """Freeze commit FC3 (edit P16's name check in a freeze-test group; review of the freeze fixes 2026-12-22, question 2):
++    series S makes FROZEN_PATHS 85 entries, adding these three; the SHA-256 of the list (in order, joined by newlines)
++    pins it, so a swapped entry fails too."""
++    frozen = list(R.FROZEN_PATHS)
++    assert len(frozen) == 85 and len(set(frozen)) == 85
++    assert {"experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
++            "tests/test_g4_check_plans.py"} <= set(frozen)
++    assert hashlib.sha256("\n".join(frozen).encode()).hexdigest() == \
++        "0f583694b248c02f765e0eddd77fb41cf561dbfbde11f59388f5ee5185935cc0"
++
++
+ def test_frozen_paths_exist_and_keep_the_provisional_note():
+     """Every frozen path exists, except the registered scored list, which is written at the freeze (pre-review B4).
+     Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not
