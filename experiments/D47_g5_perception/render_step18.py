@@ -1,0 +1,258 @@
+"""D47 step 18 renders R1-R4 (DEVELOPMENT; UNSCORED). WRITTEN BUT NOT RUN on 2026-12-22: the rendering part has never been executed.
+
+Kinematics only (mj_forward, never mj_step). The lists come from ``step18_render_plan.py``. Refuses to start if PR3 is unfinished,
+another process of this project has MuJoCo loaded, or less than 5 GB is available. One process renders one part (at most 160).
+
+  python render_step18.py all --dry-run                    lists every state, seed, camera and frame; MuJoCo is not imported
+  python render_step18.py R1|R2 --part P                   S1 target set (R2: three moved rigs)
+  python render_step18.py R3|R4 --part P --calibration F   pose test / slip pairs; F = calibration made by step18_s1_from_renders.py
+
+Outputs in out/: step18_<R>_p<P>_images.npz (not committed), ..._inputs.json (estimator side) and ..._labels.json (scoring side:
+true cube pose matrix, camera poses and intrinsics, cube-in-gripper transform). Inputs name the cameras cam0-cam3 only.
+Run in WSL from the worktree root with LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import step18_render_plan as P  # noqa: E402
+
+RUNS = ("R1", "R2", "R3", "R4")
+
+
+def dry_run(runs) -> dict:
+    plans = {r: P.plan(r) for r in runs}
+    n = P.check(plans)
+    for r in runs:
+        for x in plans[r]:
+            extra = {k: v for k, v in x.items() if k not in ("id", "part", "seed", "state", "frames")}
+            print(x["id"], "part", x["part"], "seed", x["seed"], x["state"], extra, "frames",
+                  " ".join(f"{c}:{f}" for c, f in x["frames"]))
+    tot = sum(n.values())
+    out = {"dry_run": True, "renders_at_most": n, "total_at_most": tot, "processes": sum(P.PARTS[r] for r in runs),
+           "minutes": [round(tot * s / 60, 1) for s in P.S_PER_RENDER],
+           "seeds": sorted({x["seed"] for p in plans.values() for x in p}), "mujoco_imported": sys.modules.get("mujoco") is not None}
+    print(json.dumps(out))
+    return out
+
+
+def load_s1_calibration(path: str | None):
+    """The camera file made from images. The simulator's design file is refused."""
+    if not path:
+        raise SystemExit("R3 and R4 need --calibration with a file made by stage S1")
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    if d.get("made_by") != "step18_rig_fit" or d.get("status") != "CALIBRATED" or len(d.get("cams") or []) != 4:
+        raise SystemExit("not a valid stage S1 calibration file")
+    from rubiknetic.perception.camera import Camera
+    return [Camera.from_dict(c) for c in d["cams"]]
+
+
+def render(run: str, part: int, calibration: str | None) -> None:
+    why = P.refusals()
+    if why:
+        raise SystemExit("REFUSED: " + "; ".join(why))
+    P.check({r: P.plan(r) for r in RUNS})
+    items = [x for x in P.plan(run) if x["part"] == part]
+    if not items:
+        raise SystemExit("no such part")
+    stem = HERE / "out" / f"step18_{run}_p{part}"
+    if stem.with_name(stem.name + "_inputs.json").exists():
+        raise SystemExit("this part exists already")
+    est_cams = load_s1_calibration(calibration) if run in ("R3", "R4") else None
+
+    os.environ.setdefault("MUJOCO_GL", "egl")
+    import mujoco
+
+    import render_probe as RP
+    import robot_fk as FK
+    from rubiknetic.cube_logic import GeometricCube, random_scramble
+    from rubiknetic.perception import colour as C
+    from rubiknetic.perception import exposure as X
+    from rubiknetic.perception import facelets as FL
+    from rubiknetic.perception.camera import free_camera, free_camera_params
+    from rubiknetic.perception.cube_model import CubeDesign
+
+    t_all = time.time()
+    ik0 = json.loads(RP.RECORD.read_text())["scene"]["ik"]
+    m, p, info, _, _, _ = RP.TA.build(1.0, 0.30, 0.8)
+    fk = FK.RobotFK(m)
+    d, d_ik = mujoco.MjData(m), mujoco.MjData(m)
+    design = CubeDesign(float(p.pitch), float(p.gap), float(RP.TA.STICKER_HALF), float(RP.TA.STICKER_T))
+    model = C.ColourModel(tuple("URFDLB"), np.array([RP.TA.FACE_RGBA[k][:3] for k in "URFDLB"], float))
+    fovy = float(m.vis.global_.fovy)
+    th = float(RP.TA.LY.calib()["theta_at_calib_width_rad"])
+    core_adr = m.jnt_qposadr[m.joint("core_free").id]
+    C0 = np.array(info["cube_centre"], float)
+    mujoco.mj_forward(m, d)
+    R_nom = d.xmat[m.body("core").id].reshape(3, 3).copy()
+    ARM = RP.TA.bm.ARM_JOINTS
+    base = m.body("xarm_gripper_base_link").id
+    lo, hi = m.jnt_range[[m.joint(j).id for j in ARM]].T
+    a_root, b_root = m.body("link_base").id, m.body("B_link_base").id
+    cube_root = m.body("core").id
+    light0 = (m.light_diffuse.copy(), m.light_specular.copy(), m.light_ambient.copy(), m.vis.headlight.diffuse.copy(),
+              m.vis.headlight.ambient.copy(), m.vis.headlight.specular.copy())
+
+    def expose(e: float) -> None:
+        m.light_diffuse[:], m.light_specular[:], m.light_ambient[:] = light0[0] * e, light0[1] * e, light0[2] * e
+        m.vis.headlight.diffuse[:], m.vis.headlight.ambient[:], m.vis.headlight.specular[:] = (
+            light0[3] * e, light0[4] * e, light0[5] * e)
+
+    def pose_robot(js: dict) -> None:
+        d.qpos[:] = m.qpos0
+        for name, val in js.items():
+            d.qpos[m.jnt_qposadr[m.joint(name).id]] = val
+
+    def joints(arm_b: str, qa=None) -> dict:
+        js = FK.robot_joint_state(arm_b, ik0, th, fk.b_qpos0(), 0.6)
+        if qa is not None:
+            js.update({j: float(q) for j, q in zip(ARM, qa)})
+        return js
+
+    def robot_contacts() -> set:
+        """Contacting body pairs with arm A and anything but the cube."""
+        out = set()
+        for i in range(d.ncon):
+            b = [int(m.geom_bodyid[g]) for g in (d.contact[i].geom1, d.contact[i].geom2)]
+            roots = [int(m.body_rootid[x]) for x in b]
+            if a_root in roots and cube_root not in roots:
+                out.add(tuple(sorted(b)))
+        return out
+
+    pose_robot(joints("B_away"))
+    d.qpos[core_adr:core_adr + 3] = C0
+    d.qpos[core_adr + 3:core_adr + 7] = RP.quat(R_nom)
+    mujoco.mj_forward(m, d)
+    contacts0 = robot_contacts()
+    Rg0, pg0 = d.xmat[base].reshape(3, 3).copy(), d.xpos[base].copy()
+
+    def reach(seed: int, k: int):
+        """Joint angles of arm A for the first reachable, contact-free draw of pose k."""
+        for a in range(P.CANDIDATES):
+            dc, dR = P.arm_target(seed, run, k, a)
+            c = C0 + dc
+            q, ep, er = RP.TA.LY.ik(m, d_ik, "xarm_gripper_base_link", c + dR @ (pg0 - C0), dR @ Rg0, [np.array(ik0["A"]["q"])])
+            if ep > 1e-5 or er > 1e-3 or np.degrees(np.minimum(q - lo, hi - q).min()) < 2.0:
+                continue
+            pose_robot(joints("B_away", q))
+            d.qpos[core_adr:core_adr + 3] = c
+            d.qpos[core_adr + 3:core_adr + 7] = RP.quat(dR @ R_nom)
+            mujoco.mj_forward(m, d)
+            if robot_contacts() <= contacts0:
+                return q, a
+        raise RuntimeError(f"pose {k}: no reachable draw in {P.CANDIDATES}")
+
+    move = P.rig_move(items[0]["seed"]) if run == "R2" else np.zeros((4, 3))
+    cams = [free_camera(P.CAMS[i], RP.LOOKAT, RP.DIST * (1 + move[i, 2]), az + move[i, 0], el + move[i, 1], RP.W, RP.H, fovy)
+            for i, (az, el) in enumerate(RP.FIXED.values())]
+    ren = mujoco.Renderer(m, RP.H, RP.W)
+    images: list[np.ndarray] = []
+    limit = sum(len(x["frames"]) for x in items)
+
+    def shoot(i: int, e: float) -> int:
+        if len(images) >= limit:
+            raise RuntimeError("render budget exceeded")
+        while P.available_gb() < P.MEM_MIN_GB:
+            time.sleep(30)
+        cp = free_camera_params(cams[i].pos, cams[i].pos + 0.4 * cams[i].forward)
+        cam = mujoco.MjvCamera()
+        cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        cam.lookat[:] = cp["lookat"]
+        cam.distance, cam.azimuth, cam.elevation = cp["distance"], cp["azimuth"], cp["elevation"]
+        expose(e)
+        ren.update_scene(d, camera=cam)
+        images.append(ren.render().copy())
+        expose(1.0)
+        return len(images) - 1
+
+    rots = P.lattice_rotations()
+    inputs, labels = [], []
+    for x in items:
+        seed, qa, attempt = x["seed"], None, 0
+        if run in ("R1", "R2"):
+            qa, attempt = reach(seed, x["pose"])
+            cube, O = GeometricCube(), np.eye(3)
+            off = P.grip_offset(seed, run)                               # one draw for the 20 poses of a rig
+        else:
+            cube, O = GeometricCube().apply_all(list(random_scramble(25, seed))), rots[x["orientation"]]
+            off = P.grip_offset(seed, run, x["view"]) if run == "R3" else P.grip_offset(seed, run, x["k"])
+            if run == "R4":
+                if x["check"] == 1:
+                    s = P.slip(seed, x["k"], x["kind"])
+                    off = (off[0] + s[0], s[1] @ off[1])
+                if x["check"] == 1 and x["gripper_moves"]:
+                    qa, attempt = reach(seed, x["k"])
+        js = joints(x["arm_B"], qa)
+        pose_robot(js)
+        mujoco.mj_forward(m, d)
+        Rg, pg = d.xmat[base].reshape(3, 3).copy(), d.xpos[base].copy()     # from joint angles
+        W = Rg @ Rg0.T                                                      # turn of the gripper from its nominal pose
+        R_cmd, t_cmd = W @ O @ R_nom, pg + W @ (C0 - pg0)
+        R_true, t_true = W @ off[1] @ O @ R_nom, t_cmd + W @ off[0]
+        d.qpos[core_adr:core_adr + 3] = t_true
+        d.qpos[core_adr + 3:core_adr + 7] = RP.quat(R_true)
+        RP.set_cubies(m, d, cube)
+        mujoco.mj_forward(m, d)
+        ta, tb, tc = RP.labels_from_cubies(m, d, design.pitch), RP.labels_from_stickers(m, d, design), FL.from_geometric(cube)
+        assert ta == tb == tc, "label routes disagree"
+        rows, ex = {}, {}
+        for i, c in enumerate(P.CAMS):
+            if run in ("R1", "R2"):
+                rows[c] = {f"e{e}": shoot(i, e) for e in P.S1_EXPOSURES}
+                ex[c] = list(P.S1_EXPOSURES)
+            else:
+                r0 = shoot(i, 1.0)
+                e, _ = X.choose_exposure(images[r0], est_cams[i], design, R_cmd, t_cmd, model, 1.0)
+                rows[c] = {"meter": r0, "exposed": shoot(i, e) if e < 1.0 else None}
+                ex[c] = [1.0, float(e)]
+        inputs.append({"id": x["id"], "rows": rows, "exposure": ex, "commanded_cube_pose": {"R": R_cmd.tolist(), "t": t_cmd.tolist()},
+                       "robot_joint_state": js, "gripper_pose": {"R": Rg.tolist(), "t": pg.tolist()},
+                       **{k: x[k] for k in ("pose", "view", "pair", "check") if k in x}})
+        labels.append({**{k: v for k, v in x.items() if k != "frames"}, "attempt": attempt, "truth_facelets": "".join(ta),
+                       "cube_pose": {"R": R_true.tolist(), "t": t_true.tolist()},
+                       "cube_in_gripper": {"R": (Rg.T @ R_true).tolist(), "t": (Rg.T @ (t_true - pg)).tolist()},
+                       "gripper_moved": bool(qa is not None)})
+        print(x["id"], "renders", len(images), flush=True)
+    ren.close()
+    img = np.stack(images)
+    np.savez_compressed(stem.with_name(stem.name + "_images.npz"), rgb=img)
+    head = {"status": "UNSCORED DEVELOPMENT (D47 step 18)", "run": run, "part": part}
+    # nominal place of the cube in the gripper: grasp design, not a label
+    nominal = {"R": (Rg0.T @ R_nom).tolist(), "t": (Rg0.T @ (C0 - pg0)).tolist()}
+    stem.with_name(stem.name + "_labels.json").write_text(json.dumps(
+        {**head, "note": "TEST LABELS ONLY; never estimator input", "cameras": [c.to_dict() for c in cams],
+         "rig_move_deg_deg_rel": move.tolist(), "states": labels}), encoding="utf-8")
+    stem.with_name(stem.name + "_inputs.json").write_text(json.dumps(
+        {**head, "note": "estimator side", "nominal_cube_in_gripper": nominal, "states": inputs}), encoding="utf-8")
+    (HERE / f"step18_{run}_p{part}_manifest.json").write_text(json.dumps(
+        {**head, "renders": len(images), "wall_s": round(time.time() - t_all, 1), "mujoco_version": mujoco.__version__,
+         "seeds": sorted({x["seed"] for x in items}), "images_sha256": hashlib.sha256(img.tobytes()).hexdigest()}), encoding="utf-8")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run", choices=(*RUNS, "all"))
+    ap.add_argument("--part", type=int)
+    ap.add_argument("--calibration")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+    if a.dry_run:
+        dry_run(RUNS if a.run == "all" else (a.run,))
+        return
+    if a.run == "all" or a.part is None:
+        raise SystemExit("render one run and one part per process")
+    render(a.run, a.part, a.calibration)
+
+
+if __name__ == "__main__":
+    main()

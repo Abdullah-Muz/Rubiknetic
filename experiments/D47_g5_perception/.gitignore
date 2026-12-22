@@ -11,3 +11,5 @@ results_step10_alias.json
 results_step10_alias_*of*.json
 alias_margin_build_*.log
 out/real_pose_*_images.npz
+out/step18_*_images.npz
+out/step18_subsets_poses.json
