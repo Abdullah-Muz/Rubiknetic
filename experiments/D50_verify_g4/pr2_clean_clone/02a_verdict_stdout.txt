@@ -1,0 +1,87 @@
+# G4 verdict (smoke): **INVALID (PROVISIONAL)**
+
+- results: <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/run/results
+- manifest SHA-256: 25eba31415bdb4cd7d535a0e3f5b8a6cdcb731d074042887da6b858d1ad3919c
+- run.py FROZEN: False; final: False (smoke run: not a G4 verdict (unscored))
+- integrity: INVALID; starts: 2
+
+Problems:
+- artifact unreadable: experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/base_link_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/left_finger_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/left_inner_knuckle_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/left_outer_knuckle_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/right_finger_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/right_inner_knuckle_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/g2_meshes/right_outer_knuckle_g2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/generated/xarm7_g2_1305+.xml (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/end_tool.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link1.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link3.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link4.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link5.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link6.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link7.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link_base.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link1.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link2.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link3.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link4.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link5.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link6.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link7.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link_base.obj (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link1.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link2.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link3.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link4.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link5.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link6.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link7.stl (FileNotFoundError)
+- artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link_base.stl (FileNotFoundError)
+
+§7.6 re-runs (registered folder <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/run/selfcheck_runs; every attempt for this manifest is read):
+- no result for this manifest
+
+Frozen-path git status per start (P-188 D-4 a; reported only, never changes the status):
+- clean at every logged start (2 starts)
+
+Unresolved (TBD in criteria.py; never guessed):
+- none
+
+Unresolved inputs (this driver):
+- §7.6 reproducibility re-run: cleared when the registered list names its re-run trials (selfcheck_rerun; scored_list R9, brief #12) and the registered folder RESULTS_DIR/../selfcheck_runs holds an identical full-mode selfcheck result for this manifest for every one of them; also cleared when a result there is not identical or the folder does not reconcile (the run is then INVALID, P-188 X-2 b)
+- §3.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when --excluded / --compile-failures are given (a cross-check only), they equal the derived counts
+- scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided
+
+- G4-1 clean tours judged: 10 (registered 20), failures 3, per hold {'c1': 5, 'straddle': 5}, one-sided 95 % Clopper-Pearson upper bound 0.6066
+- blocks: {"G4-1": {"n": 10, "pass": 7}}
+- fault blocks: registered n = 2 per fault
+- plans: {"above_stop_fraction": false, "compile_failures": 0, "counts_source": "manifest", "d6_total": 0, "draws": 10, "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))", "excluded": 0, "fraction": 0.0, "fraction_basis": "d6_total = excluded + compile failures + separate", "separate": {}, "skipped_draws_listed": 0}
+- throughput (G4-7, reported): {"n": 10, "rtf_median": 0.06257286966708113}
+
+| per-turn maximum (G4-1) | value |
+|---|---|
+| n_turns | 56 |
+| turn_error_deg | 0.3543 |
+| nontarget_drift_deg | 1.391 |
+| pen_cubie_mm | 0.179 |
+| pen_pad_mm | 1.937 |
+| core_slip_mm | 0.3654 |
+| core_rot_deg | 2.263 |
+| rollback_rot_deg | 0.06399 |
+| ft_tau_z_max_Nm | 0.6042 |
+| max_tool_torque_on_layer_Nm | 0.6148 |
+| grasp_err_mm | 1.539 |
+| armB_track_err_mm | 2.601 |
+| j7_lag_max_deg | 0.07151 |
+
+- per handoff (G4-1): {"A7d_mean_N_min": 0.11713600501594686, "n_handoffs": 149, "pose_change": {"judged": true, "max_rotation_deg": 0.5964564119693535, "max_translation_mm": 0.34293469475572397, "n": 148, "statuses": {"FAIL": 0, "NOT_CHECKABLE": 0, "PASS": 148}}, "retries_max": 1, "retries_total": 1}
+
+Carries (reported only; P-187 N-R3-2 A; the verdict status does not depend on them):
+- 50 carries in 10 clean/TF1 records; max D31 1.83 mm, max end 1.83 mm, max rotation 0.8193 deg, max segment net 3.287 mm, max post-carry static drift 0.05289 mm (RCA trigger > 0.1 mm)
+- RCA trigger: not tripped by any computed carry
+
+JSON {"check_artifacts": true, "failure_reasons_present": false, "final": false, "integrity": {"problems": ["artifact unreadable: experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/base_link_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/left_finger_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/left_inner_knuckle_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/left_outer_knuckle_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/right_finger_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/right_inner_knuckle_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/g2_meshes/right_outer_knuckle_g2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/generated/xarm7_g2_1305+.xml (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/end_tool.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link1.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link3.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link4.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link5.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link6.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link7.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link_base.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link1.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link2.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link3.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link4.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link5.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link6.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link7.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link_base.obj (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link1.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link2.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link3.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link4.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link5.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link6.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link7.stl (FileNotFoundError)", "artifact unreadable: third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link_base.stl (FileNotFoundError)"], "status": "INVALID"}, "n_pass": 7, "n_tours": 10, "status": "INVALID", "tours": {"PR2/s28151": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 3, "pass": false, "reason": null}, "PR2/s28152": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28153": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 9, "pass": false, "reason": null}, "PR2/s28154": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28155": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28156": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28157": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 2, "pass": false, "reason": null}, "PR2/s28158": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28159": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28160": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}}, "verdict_module": "<SCRATCH>/g7_clean/experiments/E9_scored_g4/verdict.py"}

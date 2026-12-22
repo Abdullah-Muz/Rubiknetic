@@ -1,0 +1,85 @@
+top-level keys committed 20, reproduced 17; same set: False
+[DIFF]  meta: 3 difference(s)
+          meta.logs: '<REPO>/experiments/E9_scored_g4/pilot_r2/logs' vs 'experiments/E9_scored_g4/pilot_r2/logs'
+          meta.source: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results' vs 'experiments/E9_scored_g4/pilot_r2/run/results'
+          meta.trials_file: '<REPO>/experiments/E9_scored_g4/pilot_r2/trials.json' vs 'experiments/E9_scored_g4/pilot_r2/trials.json'
+[DIFF]  status: 1 difference(s)
+          status.pilot_closure.rule: "the PR2 pilot counts as closed only when this report's status.run_state is COMPLETE (10 records, each with a ledger line); logs/PILOT_DONE alone does not mean 1" vs "the D10 pilot counts as closed only when this report's status.run_state is COMPLETE (6 records, each with a ledger line); logs/PILOT_DONE alone does not mean 6/"
+[DIFF]  decisions: 4 difference(s)
+          decisions.d8_handoff_pose.consequence: 'NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate §9.2' vs 'a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))'
+          decisions.d8_handoff_pose.pilot_code: 'the PR2 pilot ran at 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke; whether its criteria.py judges D8 is shown in judge_handoff_pose_in_loaded_criteria (the lo' vs 'the D10 pilot ran at e3fa63b, whose criteria.py has JUDGE_HANDOFF_POSE = None: its smoke verdict (UNSCORED) does not include D8, so the D8 gate is read from the'
+          decisions.pilot_closure.rule: "the PR2 pilot counts as closed only when this report's status.run_state is COMPLETE (10 records, each with a ledger line); logs/PILOT_DONE alone does not mean 1" vs "the D10 pilot counts as closed only when this report's status.run_state is COMPLETE (6 records, each with a ledger line); logs/PILOT_DONE alone does not mean 6/"
+          decisions.rank8_carry.rule: 'the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decide' vs 'the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decide'
+[MISSING] pilot: absent in the reproduced report
+[DIFF]  a_verdict_criteria: 20+ difference(s)
+          a_verdict_criteria.d8_decision.consequence: 'NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate §9.2' vs 'a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))'
+          a_verdict_criteria.d8_decision.pilot_code: 'the PR2 pilot ran at 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke; whether its criteria.py judges D8 is shown in judge_handoff_pose_in_loaded_criteria (the lo' vs 'the D10 pilot ran at e3fa63b, whose criteria.py has JUDGE_HANDOFF_POSE = None: its smoke verdict (UNSCORED) does not include D8, so the D8 gate is read from the'
+          a_verdict_criteria.d8_judged_summary.consequence: 'NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate §9.2' vs 'a D10 NOT_CHECKABLE means a mechanical fix and a pilot rerun; a D10 FAIL goes back to the user (P-186 (4))'
+          a_verdict_criteria.per_trial[0].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json'
+          a_verdict_criteria.per_trial[1].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28152.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28152.json'
+          a_verdict_criteria.per_trial[2].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json'
+          a_verdict_criteria.per_trial[3].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28154.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28154.json'
+          a_verdict_criteria.per_trial[4].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28155.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28155.json'
+          a_verdict_criteria.per_trial[5].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28156.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28156.json'
+          a_verdict_criteria.per_trial[6].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json'
+          a_verdict_criteria.per_trial[7].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28158.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28158.json'
+          a_verdict_criteria.per_trial[8].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28159.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28159.json'
+          a_verdict_criteria.per_trial[9].record: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28160.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28160.json'
+          a_verdict_criteria.verdict.failed: only in committed
+          a_verdict_criteria.verdict.failure_reasons: only in committed
+          a_verdict_criteria.verdict.failure_reasons_note: only in committed
+          a_verdict_criteria.verdict.integrity.problems: list length 0 vs 35
+          a_verdict_criteria.verdict.integrity.status: type NoneType vs str
+          a_verdict_criteria.verdict.problems: list length 0 vs 35
+          a_verdict_criteria.verdict.status: 'NOT PASSED' vs 'INVALID'
+[DIFF]  b_kill_resume: 5 difference(s)
+          b_kill_resume.frozen_paths.diff_by_head.33994962b3d33fd05d43b9783576809ba556975d: only in committed
+          b_kill_resume.frozen_paths.diff_by_head.8a6273cb6ffa1e7a57c469758f57de6a5c426aa2: only in reproduced
+          b_kill_resume.frozen_paths.head_now: '33994962b3d33fd05d43b9783576809ba556975d' vs '8a6273cb6ffa1e7a57c469758f57de6a5c426aa2'
+          b_kill_resume.logs.logs_dir: '<REPO>/experiments/E9_scored_g4/pilot_r2/logs' vs 'experiments/E9_scored_g4/pilot_r2/logs'
+          b_kill_resume.logs.pilot_done_mtime_utc: '2026-12-20T06:18:48+00:00' vs '2026-12-20T19:45:52+00:00'
+[DIFF]  c_resources: 2 difference(s)
+          c_resources.scored_thresholds.min_free_mem_gb.recorded_value_gb (P-193): only in committed
+          c_resources.scored_thresholds.min_free_mem_gb.round2_note: only in committed
+[DIFF]  d_stand_contact: 6 difference(s)
+          d_stand_contact.highlight.decision.rule: 'the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decide' vs 'the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decide'
+          d_stand_contact.highlight.n_records_joined: only in committed
+          d_stand_contact.highlight.planned_uses_D33.seq_528146: only in reproduced
+          d_stand_contact.highlight.planned_uses_D33.seq_528147: only in reproduced
+          d_stand_contact.highlight.planned_uses_note: only in committed
+          d_stand_contact.highlight.why: 'rank-8 carry, excluded from G4 by P-188 G-1 c (10 mm carry-only stand gate); the PR2 plans were compiled with the gate, so none is expected; any occurrence and ' vs 'D33: static arm-stand clearance 1.2 mm (no hull), same as excluded edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and seq_528147 x1. Rank-8 car'
+[DIFF]  e_carry_slip: 10 difference(s)
+          e_carry_slip.carries: only in committed
+          e_carry_slip.criteria_carry_report: only in committed
+          e_carry_slip.d32_reference: only in committed
+          e_carry_slip.error: only in reproduced
+          e_carry_slip.errors: only in committed
+          e_carry_slip.holding_segments_with_carries: only in committed
+          e_carry_slip.note: only in committed
+          e_carry_slip.rca_trigger: only in committed
+          e_carry_slip.rca_trigger_mm (D32 PROPOSAL, not approved): only in committed
+          e_carry_slip.summary: only in committed
+[DIFF]  f_d31_ledger: 20+ difference(s)
+          f_d31_ledger.output: 'experiments/D36_pilot_report/<OUT>/pr2_pilot_final_d31_ledger.json' vs 'experiments/D36_pilot_report/<OUT>/g7_clean_main_d31_ledger.json'
+          f_d31_ledger.rows_with_source[0].source: 'PR2_pilot' vs 'D10_pilot'
+          f_d31_ledger.rows_with_source[1].source: 'POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+PR2_pilot)' vs 'POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)'
+          f_d31_ledger.rows_with_source[2].source: 'POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+PR2_pilot)' vs 'POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)'
+          f_d31_ledger.rows_with_source[3].failures[0].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json'
+          f_d31_ledger.rows_with_source[3].failures[1].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json'
+          f_d31_ledger.rows_with_source[3].failures[2].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json'
+          f_d31_ledger.rows_with_source[3].source: 'PR2_pilot' vs 'D10_pilot'
+          f_d31_ledger.rows_with_source[4].failures[0].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json'
+          f_d31_ledger.rows_with_source[4].failures[1].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json'
+          f_d31_ledger.rows_with_source[4].failures[2].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json'
+          f_d31_ledger.rows_with_source[4].source: 'PR2_pilot' vs 'D10_pilot'
+          f_d31_ledger.rows_with_source[5].failures[0].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json'
+          f_d31_ledger.rows_with_source[5].failures[1].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json'
+          f_d31_ledger.rows_with_source[5].failures[2].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json'
+          f_d31_ledger.rows_with_source[5].source: 'POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+PR2_pilot)' vs 'POOLED_UNSCORED(D26_pilot+D26_dev+D28_dev+D10_pilot)'
+          f_d31_ledger.rows_with_source[6].failures[0].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json'
+          f_d31_ledger.rows_with_source[6].failures[1].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json'
+          f_d31_ledger.rows_with_source[6].failures[2].file: '<REPO>/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json' vs 'experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json'
+          f_d31_ledger.rows_with_source[6].source: 'POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+PR2_pilot)' vs 'POOLED_ALL(G2_scored+D26_pilot+D26_dev+D28_dev+D10_pilot)'
+[EQUAL] g_labels_turns_oracle
+[MISSING] h_round2: absent in the reproduced report
+1 of 12 top-level entries equal after normalisation

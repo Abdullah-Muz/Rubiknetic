@@ -1,0 +1,15 @@
+start 2026-12-20T19:50:23Z
+free before (c1): 9 GB available
+(c1) main report.py exit 0 (clone HEAD 8a6273cb)
+(c2) worktree 33994962b3d33fd05d43b9783576809ba556975d (origin/g4-pr2-report)
+  same as main: experiments/E9_scored_g4/criteria.py
+  same as main: experiments/E9_scored_g4/verdict.py
+  same as main: experiments/E9_scored_g4/integrity.py
+  same as main: experiments/E9_scored_g4/handoff_pose.py
+  same as main: experiments/D31_rl_qualification/ledger.py
+  same as main: experiments/D32_carry_slip/carry_slip.py
+free before (c2): 9 GB available
+(c2) g4-pr2-report report.py exit 0
+(c2) markdown, differing lines after replacing roots (diff of normalised text):
+43
+end 2026-12-20T19:57:16Z

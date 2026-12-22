@@ -1619,6 +1619,15 @@ def test_cp_upper():
         assert C.cp_upper(k, n) == pytest.approx(float(beta.ppf(0.95, k + 1, n - k)), abs=1e-9)
 
 
+def test_hold_counts_lists_scored_holds_then_any_other_hold():
+    """P-NEW-B, round-3 review m1 (report only): per_hold iterates SCORED_HOLDS; any other hold is shown, never hidden."""
+    assert C.SCORED_HOLDS == ("c1",) and set(C.SCORED_HOLDS) <= set(C.HOLDS)
+    assert C.hold_counts(["c1"] * 20) == {"c1": 20}                       # a V-B verdict: no "straddle": 0 entry
+    assert C.hold_counts([]) == {"c1": 0}
+    got = C.hold_counts(["c1", "straddle", None, "c1"])
+    assert got == {"c1": 2, "None": 1, "straddle": 1} and list(got)[0] == "c1"
+
+
 def test_unresolved_lists_every_tbd():
     assert set(C.TBD) == {"N_FAULT_PER_TF", "TF5_EXPECTED_RESTATED", "FAULT_PREFAULT_TURNS_JUDGED",
                           "STORED_PASS_RULE", "FAILURE_REASON_TABLE"}
@@ -1753,7 +1762,8 @@ DOCUMENTED_ONLY = {
     "DRAW_OFFSET": "draft §3.3",
     "DRAW_REPLACEMENT_STEP": "draft §3.3",
     "N_CLEAN": "P-183 D2",
-    "N_CLEAN_PER_HOLD": "P-183 D2",
+    "N_CLEAN_PER_HOLD": "P-183 D2 as amended by P-NEW-B",
+    "SCORED_HOLDS": "P-NEW-B (round-3 variant B, amending P-183 D9)",
     "CP_CONFIDENCE": "draft §5.6 (G2's form)",
     "MAX_STARTS": "draft §7.3 (runner)",
     "EXCLUSION_STOP_FRACTION": "P-183 D6",

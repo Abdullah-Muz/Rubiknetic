@@ -93,8 +93,28 @@ follows a failed round 2; which record the freeze selfcheck uses.
   `pilot_d10/run_pilot.sh:5-7`).
 - **Long runs** (> ~10 min, any MuJoCo tour, compile or freeze test) are started by the **user, in the foreground of
   their own WSL terminal**, not in a Claude Code background shell (reaped before: sheet §5 "memory reaper") and not with
-  `setsid`/`nohup` (P-186 (5)). Log with `2>&1 | tee -a FILE` and check `${PIPESTATUS[0]}`. `INFERENCE`: a plain
-  `> FILE 2>&1` lost `run_pilot.sh`'s `start1 exit N` line (step 1, finding F1), a pipe does not share a file offset.
+  `setsid`/`nohup` (P-186 (5)). **Log through `run_logged`** (`tools/run_logged.sh`, branch `g4-launcher-fix`,
+  tests `tools/test_run_logged.py`, no MuJoCo), never with a bare `CMD 2>&1 | tee -a FILE` + `${PIPESTATUS[0]}`:
+
+  ```bash
+  cd /mnt/c/dev/Rubiknetic && . tools/run_logged.sh     # once per shell; defines run_logged and RK_INTERRUPTED
+  RC=0; run_logged LOGFILE $PY -u SCRIPT.py ARGS || RC=$?
+  echo "SCRIPT exit $RC" | tee -a LOGFILE
+  [ "$RK_INTERRUPTED" = 1 ] && echo "interrupted by Ctrl-C: stop here, read LOGFILE"
+  ```
+
+  `FACT` (2026-12-19, PR2 start 1): the bare pipe waits for EOF, not for the command. `run.py`'s deliberate stop is
+  `os._exit(3)`, which skips the pool shutdown; an idle spawn worker and the `resource_tracker` kept the pipe's write
+  end open and the launcher hung for 2 h 20 min. Any runner death that skips the pool shutdown (SIGKILL, an
+  out-of-memory kill of the parent, a `compile_batch.py` `Pool` worker left by a crash) hangs it the same way.
+  `run_logged` still tees (`tee -i -a`) and returns the command's own exit status; once the command has exited it
+  stops processes still carrying its `RUBIKNETIC_LAUNCH_TAG` (SIGTERM after 2 s, SIGKILL 5 s later) and lists them
+  on `launcher:` lines in LOGFILE. `run_logged.sh` is a bash file (it uses `PIPESTATUS`, `trap -p`): source it from
+  bash, not `sh`. Alternative without the wrapper: `CMD >> LOGFILE 2>&1; echo "exit $?" >> LOGFILE` with a separate
+  `tail -f LOGFILE`. If a piped command hangs after the runner ended anyway: `ps -eo pid,ppid,args | grep -E
+  'multiprocessing.spawn|resource_tracker'` and stop those processes (they belong to the ended run).
+  `INFERENCE`: a plain `> FILE 2>&1` lost `run_pilot.sh`'s `start1 exit N` line (step 1, finding F1), a pipe does not
+  share a file offset; `run_logged` appends (`tee -a`), so it keeps that fix.
 - **Memory.** Before any MuJoCo job: `free -g`, column `available`. The pilot used a provisional 2.0 GB
   (`trials.json` config); after step 4 the threshold is the recorded MEM value. Other WSL jobs share this memory
   (sheet §5 "shared WSL memory"). One MuJoCo job at a time unless a step says otherwise.
@@ -125,13 +145,13 @@ Sources, short names: **sheet** = `docs/G4_FREEZE_STATUS_2026-12-11.md` (§2 cri
 | 4 | DECISION_LOG row: MEM value and pilot results | U approves, A writes | 30 min | P-186 (2); P-188 MEM a |
 | 5 | Commit pilot records, logs and report | A | 15 min | `CLAUDE.md` (preserve results); G2 precedent |
 | 6 | Finish and merge the code branches into `main`; tests | A (U approves the merge set) | 0.5-1 day + tests | addendum §4 D; P-186..P-191 |
-| 7 | Re-judge the pilot records at the merged code; zero-diff check | A | 15-30 min | P-187 N-R3-6 a; P-188 R3-79 a |
+| 7 | Zero-diff check at the merged code (the re-judge moved to step 13, after the freeze tests: F2, 2026-12-19) | A | 15-30 min | P-187 N-R3-6 a; P-188 R3-79 a |
 | 8 | Fill the PILOT markers of revision 3 (new file, not applied) | A | 15 min | P-187 N-R3-5 a; P-188 O-2 |
 | 9 | D-3 fault smoke tours (5 tours) | U runs, A prepares | ~0.4 h compile + 5-8 h | P-188 D-3 a |
 | 10 | Compile the scored list (`scored_trials.json`) | U runs, A prepares | ~2.3 h compile + checks | sheet step 7; addendum §4 F; P-187 #11-#13 |
 | 11 | Apply revision 3 to the draft (one commit) | U approves, A applies | 0.5-1 day | P-187 N-R3-5 a; addendum §4 G |
 | 12 | Review rounds until "ACCEPTABLE AS IS" | U + reviewer | days (G2: 7 rounds) | sheet step 10; FRP 10.8 |
-| 13 | Freeze commit; freeze tests incl. real-sim selfcheck; zero-diff recorded | U approves + runs tests, A commits | ~3 h+ tests | sheet steps 12-13; P-187 #16 a, N-R3-4 a; P-188 D-5 a, T-split; P-190 |
+| 13 | Freeze commit; freeze tests incl. real-sim selfcheck; then the kept re-judge of the pilot records; zero-diff recorded | U approves + runs tests, A commits | ~3 h+ tests | sheet steps 12-13; P-187 #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split; P-190 |
 | 14 | Scored launch | U | ~78-84 h serial | sheet step 14; P-186 (5); P-187 #15 a, #18 a |
 
 **Status 2026-12-12 (evening; see the update section above):** steps 1-5 **done for D10** (`e522e44`, `0d94393`);
@@ -230,7 +250,7 @@ Read from `d10_pilot_final.json` (keys: D36 "Decision labels"; brief §2.8, §2.
 
 | Key | Rule | If not met |
 |---|---|---|
-| `status.run_state.state` | `COMPLETE` closes the pilot (P-188 O-2) | `INCOMPLETE`: **U chooses** a manual resume (starts left: 6 − STARTS lines; draft L421) or abandonment (back to the P-186 (1) design). Resume = U runs the `run.py smoke` command of `run_pilot.sh:9,16` **by hand**, foreground, with `tee`; only while no frozen path differs from `e3fa63b` (checker row "frozen-path diff") |
+| `status.run_state.state` | `COMPLETE` closes the pilot (P-188 O-2) | `INCOMPLETE`: **U chooses** a manual resume (starts left: 6 − STARTS lines; draft L421) or abandonment (back to the P-186 (1) design). Resume = U runs the `run.py smoke` command of `run_pilot.sh:9,16` **by hand**, foreground, logged through `run_logged` (Conventions; not a bare `| tee`); only while no frozen path differs from `e3fa63b` (checker row "frozen-path diff") |
 | `a_verdict_criteria.d8_judged_summary.gate` | `PASS` | `NOT_CHECKABLE`: mechanical fix and pilot rerun; `FAIL`: back to U (P-186 (4)) |
 | `a_verdict_criteria.verdict.status` | `PASS` (UNSCORED smoke verdict at `e3fa63b`) | a failing tour goes back to U; a controller or threshold change needs a new revision and possibly a new pilot (sheet §5 "pilot outcome") |
 | `d_stand_contact.highlight` | disclosure only: rank 8 already excluded (P-188 G-1 c) | – |
@@ -325,6 +345,14 @@ $PY -B -m pytest -p no:cacheprovider -o addopts="" -q -rsf tools/test_post_pilot
 > re-judged are the new pilot's (`pilot_d10/` paths below are D10's, kept as written). D10's smoke verdict stands
 > (P-193 (a)).
 
+> **Changed 2026-12-19 (freeze rehearsal finding F2; `PROPOSAL` for the order, no decision changed):** the kept
+> `verdict.py --mode smoke` re-judge of the PR2 records is **not run in this step**. It writes
+> `pilot_r2/run/verdict_runs/`, and the freeze REST test `experiments/D36_pilot_report/test_pr2_report.py::
+> test_live_pr2_partial_read_only` asserts that folder does not exist, so a re-judge here makes the step-13 freeze run
+> fail. It runs in step 13, item 3, **after** the freeze tests, at the freeze commit (which is also where
+> `PR2_RUNBOOK.md` section 4 places it). This step keeps the two zero-diff commands only; the `verdict.py` line below is
+> left as the record of the D10-era plan. `tools/post_pr2.sh` refuses its freeze step if `verdict_runs/` already exists.
+
 **Who:** A. **Duration:** 15-30 min (**UNVERIFIED**: no timing of `verdict.py` on 6 full records exists).
 **Authorised by:** P-187 N-R3-6 a (runner, criteria and verdict code may change; the pilot records are re-judged;
 controller paths must not change); P-188 R3-79 a (base `e3fa63b`, `src` = its `FROZEN_PATHS` entries).
@@ -337,7 +365,17 @@ experiments/D26_handoff_pilot/tour.py experiments/D18_two_arm_m7/two_arm.py expe
 experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py experiments/G3_env/diagnostics/squaring/sq_run.py
 experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py experiments/G3_env/diagnostics/rca_core_physics/rca_run.py
 experiments/G3_env/residual/residual_arm.py experiments/G3_env/residual/g3_magnets.py experiments/E8_scored_g2/trials.py
-src/rubiknetic/__init__.py src/rubiknetic/cube_physics src/rubiknetic/cube_logic"
+src/rubiknetic/__init__.py src/rubiknetic/cube_physics src/rubiknetic/cube_logic
+experiments/D17_real_holder_m7/hold.py experiments/D17_real_holder_m7/turn.py experiments/D16_free_core_m7/grip_probe.py
+experiments/P2_robot_model/build_model.py experiments/E7_scored_m7/run.py experiments/E7_scored_m7/analyze.py
+experiments/E5_scored_m5/run.py experiments/E5_scored_m5/analyze.py experiments/E4_scored_m4/run.py experiments/E1_scored/run.py
+experiments/D8_alignment/d8_1b_stage1.py experiments/D8_alignment/magnets.py experiments/D10_m5_rest_diagnostic/d10_rest.py
+experiments/D13_rest_slip_mechanism/d13_run.py experiments/D13_rest_slip_mechanism/d13_analyze.py
+experiments/D11_rest_slip_count/d11_analyze.py experiments/ER9_anchored_core_layouts/er9g_run.py
+experiments/ER9_anchored_core_layouts/er9g_layouts.py experiments/ER9_anchored_core_layouts/er9g_stats.py
+experiments/ER9_anchored_core_layouts/er9g_scan.py experiments/ER9_anchored_core_layouts/er9g_replay.py
+experiments/ER9_anchored_core_layouts/er9_probe.py experiments/ER9_anchored_core_layouts/er9_layout.py
+experiments/ER7_core_magnet_rehearsal/er7_run.py experiments/ER7_core_magnet_rehearsal/er7_analyze.py"
 git --no-optional-locks diff --name-only e3fa63b HEAD -- $CP       # must print nothing (R3-79 a)
 git --no-optional-locks diff --name-only de6b231 HEAD -- $CP       # must print nothing (P-187 #14 a)
 ```
@@ -347,6 +385,19 @@ git --no-optional-locks diff --name-only de6b231 HEAD -- $CP       # must print 
   "Its imports" is taken here from the `run.py` `FROZEN_PATHS` comments ("imported by fresh_run.py" and onwards:
   `sq_run`, `of_run`, `rca_run`, `residual_arm`, `g3_magnets`, E8 `trials.py`): `INFERENCE`, to be confirmed at the
   freeze review. The checker uses the same list (`CONTROLLER_PATHS`).
+- **Changed 2026-12-19 (`PROPOSAL`, user decision; branch `g4-launcher-fix`): 16 → 41 entries.** The list above
+  now also holds the 25 frozen files that `layout.py` loads in the simulation worker and that the 16-entry reading of
+  "its imports" missed: D17 `hold.py`, `turn.py`; D16 `grip_probe.py`; P2 `build_model.py`; and the `load_e7` chain
+  (E7/E5/E4/E1 `run.py`/`analyze.py`, D8 `d8_1b_stage1.py`/`magnets.py`, D10, D11, D13, ER9, ER7). Source: the static
+  import graph `tools/sim_import_graph.py` from `seq_tour.py` (`tools/test_sim_import_graph.py` fails if a reachable
+  frozen file is missing from `CONTROLLER_PATHS`, and checks it against the frozen G4 coverage scan). D26 `tour.py`
+  stays although `seq_tour.py` does not import it (brief #14 names it). **Effect on this step and on
+  `tools/post_pilot_check.py`** (which uses the same list): the zero-diff rule is stricter, never looser. `FACT`
+  (2026-12-19, read-only `git diff --name-only`): none of the 25 differs between `de6b231`, `e3fa63b`, `2276c24`
+  (PR2 launch) and the heads of `main`, `g4-launcher-fix`, `g4-freeze-prep`, `g4-pr2-report`, `g4-d45-inject`,
+  `g4-tour-gif`, `g5-perception-kickoff`, `g6-offline-tools`, so both diffs above still print nothing and the
+  checker's controller-path row is unchanged for D10 and PR2. If the user keeps the 16-entry list, revert that commit
+  (`git log --oneline -- tools/post_pilot_check.py` names it) and this CP block with it (a test keeps them equal).
 - **Success:** `verdict.py` exit 0 (PASS; 1 = NOT PASSED/INCOMPLETE, 4 = INVALID/RERUN_REQUIRED, verdict.py
   docstring); it writes `pilot_d10/run/verdict_runs/VERDICT_<UTC>.{md,json}` (exclusive create), which A commits
   with the two diff outputs. Smoke mode skips `integrity.code_problems` (PF `integrity.py:400-405`), so the frozen
@@ -388,12 +439,21 @@ gate merged).
 
 1. **Compile the 5 plans** (draw seed = seed + 500000, r = 0; `run.py` `DRAW_OFFSET`):
 
+> **Changed 2026-12-19 (launcher fix):** use the committed launcher `experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh`
+> (refusals, compiler commit, `check_plans.py` gate; it runs `compile_batch.py` through `run_logged`, tag
+> `k8-x568-sg10`): `bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh` from `/mnt/c/dev/Rubiknetic`, in
+> the foreground. The manual form below (kept for reference) is changed from `| tee -a` to `run_logged`
+> (Conventions); the script is preferred because its flags and tag are the tested ones.
+
 ```bash
-cd /mnt/c/dev/Rubiknetic/experiments/D28_g4_planner && free -g
-OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
-    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568 --workers 3 \
+cd /mnt/c/dev/Rubiknetic/experiments/D28_g4_planner && free -g && . /mnt/c/dev/Rubiknetic/tools/run_logged.sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RC=0; run_logged results/compile_smoke_d3.log ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
+    --seeds 528135,528137,528139,528141,528143 \
+    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 3 \
     --keep results/compiled/smoke_d3 --out results/compile_smoke_d3_k8x568.json \
-    --note "G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate" 2>&1 | tee -a results/compile_smoke_d3.log
+    --note "G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate" || RC=$?
+echo "compile exit $RC" | tee -a results/compile_smoke_d3.log
 ```
 
    `--exclude-ranks 5,6,8`, the tag and the gate default come from the **uncommitted** D39 draft (step 0):
@@ -411,11 +471,21 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py --seeds 528
    otherwise, P-188 D-4 a).
 3. **Run** (U, foreground, one command; one tour at a time, `workers` 1):
 
+> **Changed 2026-12-19 (launcher fix):** the committed folder is `experiments/E9_scored_g4/fault_smoke_d3/` (not
+> `smoke_d3/`). Preferred: its launcher, which refuses before `pilot_r2/logs/PILOT_DONE`, with a dirty tree or a
+> frozen-path diff from the round-2 launch commit, and runs the start through `run_logged`:
+> `bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh` (first start) and, only after a start ended with exit
+> 3, `bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --resume`. Logs: `fault_smoke_d3/logs/start<k>.log`.
+> The manual form below is changed from `| tee -a` + `PIPESTATUS` to `run_logged` (Conventions).
+
 ```bash
 cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && free -g
-~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py smoke --trials experiments/E9_scored_g4/smoke_d3/trials.json \
-    --smoke-dir experiments/E9_scored_g4/smoke_d3/run 2>&1 | tee -a experiments/E9_scored_g4/smoke_d3/run_log.txt
-echo "run.py exit ${PIPESTATUS[0]}"     # 0 complete, 2 refused, 3 interrupted (run.py docstring)
+. tools/run_logged.sh && mkdir -p experiments/E9_scored_g4/fault_smoke_d3/logs
+LOG=experiments/E9_scored_g4/fault_smoke_d3/logs/start1.log          # start<k>.log, k = number of earlier starts + 1
+RC=0; run_logged "$LOG" ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py smoke \
+    --trials experiments/E9_scored_g4/fault_smoke_d3/trials.json \
+    --smoke-dir experiments/E9_scored_g4/fault_smoke_d3/run || RC=$?
+echo "start1 exit $RC" | tee -a "$LOG"     # 0 complete, 2 refused, 3 interrupted (run.py docstring)
 ```
 
    Exit 3: resume with the same command (≤ 6 starts, `run.py` `MAX_STARTS`). The R3-59 audit-hook worker "riding on
@@ -441,10 +511,18 @@ sheet step 7; addendum §4 F; P-187 #11 a-#13 a, N-R3-8 a; P-188 G-1 c, G-4 a (c
 ~/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/scored_list.py --skeleton > /tmp/g4_scored_skeleton.json
 # draws: clean 533000-533019, faults 533500-533509 (seed + 500000), replacements +1000 r (draft §3.3)
 SEEDS=$(python3 -c "print(','.join(map(str, [*range(533000, 533020), *range(533500, 533510)])))")
-cd experiments/D28_g4_planner && free -g && OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
+cd experiments/D28_g4_planner && free -g && . /mnt/c/dev/Rubiknetic/tools/run_logged.sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RC=0; run_logged results/compile_scored_g4.log ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
     --seeds "$SEEDS" --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568 --workers 3 \
-    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568.json 2>&1 | tee -a results/compile_scored_g4.log
+    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568.json || RC=$?
+echo "compile exit $RC" | tee -a results/compile_scored_g4.log
 ```
+
+(Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a`, Conventions; a `Pool` worker orphaned by a crash would
+otherwise hang the pipe. The allowed-set tag of the D-3 and round-2 compiles is `k8-x568-sg10`
+(`fault_smoke_d3/compile_plans.sh`); `PROPOSAL`: use the same tag here so `check_plans.py`'s default accepts the
+scored plans. **UNVERIFIED** which tag the scored list must carry: decide at step 10.)
 
 - **Then (A):** fill the skeleton (sequence, plan, `fault_op` by D7, `min_free_mem_gb` from step 4; any skipped draw
   with its reason and r + 1 replacement) into `experiments/E9_scored_g4/scored_trials.json`. No filling script exists
@@ -491,9 +569,23 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 # default G4_SELFCHECK_RESULTS = pilot_d10/run/results, key D10/s28145 (PF tools/freeze_groups.py:60)
 ```
 
-3. Zero-diff: the two `git diff --name-only` commands of step 7 with `HEAD` = the freeze commit; both empty. If empty,
+   (2026-12-19: the dry run now exits 1 on a `[MISSING]` precondition as well as on a collection problem, so the `&&`
+   above stops before the ~3 h run; freeze rehearsal W9. For PR2 the selfcheck record is P-200 (3)'s: pass
+   `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r2/run/results G4_SELFCHECK_KEY=<key from post_pr2.sh>` until
+   the freeze-edit proposal's E3A makes them the defaults.)
+   **Order (F2, 2026-12-19):** nothing may write into `experiments/E9_scored_g4/pilot_r2/` before these tests have
+   finished: `verdict_runs/` must not exist when they start (check: `ls experiments/E9_scored_g4/pilot_r2/run`).
+
+3. Kept re-judge of the PR2 records, only **after** item 2 has finished (P-187 N-R3-6 a; moved here from step 7,
+   finding F2): `$P -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/pilot_r2/run/results --mode smoke
+   --trials experiments/E9_scored_g4/pilot_r2/trials.json` at the freeze commit; it writes
+   `pilot_r2/run/verdict_runs/VERDICT_<UTC>.{md,json}` (exclusive create), committed with the freeze-test log. Exit 0
+   PASS; a verdict that differs from the D36 report's smoke verdict goes to U (step 7 "On failure").
+
+4. Zero-diff: the two `git diff --name-only` commands of step 7 with `HEAD` = the freeze commit; both empty. If empty,
    the `460cec1` regression and `indep_check` stand for the frozen code (P-187 #14 a); else both rerun (+~2 h).
-4. A commits the freeze-test log and the diff outputs (G2 precedent `E8_scored_g2/freeze_check_2026-11-28.log`).
+5. A commits the freeze-test log, the re-judge's `verdict_runs/` files and the diff outputs (G2 precedent
+   `E8_scored_g2/freeze_check_2026-11-28.log`).
 
 - **Success:** `FREEZE TESTS RESULT: PASS` (four processes G1, G2, G3, REST incl. the D36 tests; 0 failed, 0 skipped).
 - **On failure:** any skip or failure fails the freeze; fix, new freeze commit, rerun. **UNVERIFIED:** whether U wants
@@ -508,9 +600,17 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 
 ```bash
 cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && free -g
-~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py scored 2>&1 | tee -a experiments/E9_scored_g4/scored_run_log.txt
-echo "run.py exit ${PIPESTATUS[0]}"     # 3 = interrupted: same command resumes (≤ 6 starts)
+. tools/run_logged.sh
+LOG=experiments/E9_scored_g4/scored_run_log.txt
+RC=0; run_logged "$LOG" ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py scored || RC=$?
+echo "run.py exit $RC" | tee -a "$LOG"     # 3 = interrupted: same command resumes (≤ 6 starts)
+[ "$RK_INTERRUPTED" = 1 ] && echo "Ctrl-C: read $LOG before any resume"
 ```
+
+(Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a` + `PIPESTATUS`, Conventions. A scored start that ends
+by `os._exit` or an out-of-memory kill would otherwise leave the terminal hung on `tee`. `PROPOSAL`: a
+`run_scored.sh` launcher modelled on `fault_smoke_d3/run_smoke.sh` (refusals, `start<k>.log`, explicit `--resume`)
+before the freeze; not written.)
 
 - **Success:** `complete:` line; then `verdict.py experiments/E9_scored_g4/results --mode scored` plus the §7.6
   re-runs via `selfcheck.py rerun ... --as-runner-worker` (P-187 N-R3-3 a) for 33000 and 33001.

@@ -1,0 +1,23 @@
+	Command being timed: "/home/fwdev/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report/report.py <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/run/results --logs <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/logs --trials <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/trials.json --name g7_clean_main"
+	User time (seconds): 15.09
+	System time (seconds): 2.89
+	Percent of CPU this job got: 42%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:42.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 141992
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 62
+	Minor (reclaiming a frame) page faults: 41208
+	Voluntary context switches: 76729
+	Involuntary context switches: 59
+	Swaps: 0
+	File system inputs: 2771846
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
