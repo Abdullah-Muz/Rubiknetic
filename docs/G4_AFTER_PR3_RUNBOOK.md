@@ -64,12 +64,12 @@ The remaining options are:
 
 Meanwhile the replay queue prepared after PR2 (about 14-17 h) and the option-A development for the two-layer grip can
 run, one MuJoCo job at a time. The root-cause tools from PR2 (D51) are hard-wired to PR2. Using them on PR3 needs small
-adapters that do not exist yet. Any predictions for a PR3 failure analysis should be written down **before** the PR3
-records are opened.
+adapters that do not exist yet. The predictions for a PR3 failure analysis were committed on 2026-12-22 at 09:19:30Z,
+before any PR3 record existed (`experiments/D58_pr3_rca/`, commit `b5c5f14`; gap G-9 closed).
 
 **Main gaps (section 8):**
-- the D-3 launcher is not yet pointed at PR3;
-- `post_pr3.sh`'s merge list omits the variant-B freeze branch and its patches;
+- (closed 2026-12-22, `4d89df6`) the D-3 launcher now takes the pilot of record explicitly (`--pilot-of-record PR3`);
+- (closed 2026-12-22, `e90c5982`) `post_pr3.sh`'s merge list now includes the variant-B freeze branch and its patches;
 - the scored tooling has not been re-tested under c1-only;
 - the D51 tools are PR2-only;
 - three things are not fixed by any row: what a failed D-3 tour means, where D45 stage 0 sits relative to the freeze,
@@ -140,7 +140,7 @@ tooling.
 | P1 | Merge 2 and the variant-B tooling patches; tests | U approves (P-214 may apply); C merges and tests | ~0.5-1 h (pure test run 10.5 min for 17 files, `APPLY_ORDER_VARIANT_B.md` validation 7) | P-212 (6); P-201 (3); P-206; P-204 (1) |
 | P2 | E4A then E7A as their own commit (runbook compile tag `k8-x568-sg10`; launcher `run_scored.sh`) | C | seconds | P-212 (6) (E4A/E7A join the freeze set) |
 | P3 | Postmerge checks (read-only) | C | seconds | P-210 (2) (controller zero-diff against the PR3 launch commit) |
-| P4 | Re-point the D-3 launcher to `pilot_r3` (**tool gap G-1**) | C writes; R reads the diff | minutes | P-212 (6) ("`run_smoke.sh` re-pointed to `pilot_r3`") |
+| P4 | Re-point the D-3 launcher to `pilot_r3` (tool gap G-1, **closed** `4d89df6`: `run_smoke.sh --pilot-of-record PR3`; nothing left to write) | C writes; R reads the diff | minutes | P-212 (6) ("`run_smoke.sh` re-pointed to `pilot_r3`") |
 | P5 | D-3: compile 5 plans, trial list, commit | U runs the compile; C builds the list and commits | compile ~25-35 min (D-3 README, from the round-2 compile log: 424-863 s per plan, 3 workers) | P-188 D-3 a; P-199 (3); P-210 (3); P-201 (1) option B |
 | P6 | D-3: 5 fault smoke tours, then verdict and D36 report | **U** (foreground) | tours ~4-7 h (D-3 README, `INFERENCE`); P-188 states 5-8 h | P-188 D-3 a, D-4 a; P-210 (3) |
 | P7 | D45 stage 0 (20 trials + prefix check) | **U** (foreground) | 5.51 h quiet / 13.19 h loaded for the 20 trials (`STAGE0_READINESS.md` cost table); ~6 h / ~14 h with the prefix check (P-201 (2)) | P-201 (2); P-210 (3) (after D-3) |
@@ -171,7 +171,7 @@ git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-prep
 git -C /c/dev/Rubiknetic merge --no-ff g4-d45-inject
 git -C /c/dev/Rubiknetic merge --no-ff g4-tour-gif
 git -C /c/dev/Rubiknetic merge --no-ff g4-postpilot-prep
-git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-r3        # APPLY_ORDER_VARIANT_B.md row M2: NOT in post_pr3.sh's list (gap G-2)
+git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-r3        # APPLY_ORDER_VARIANT_B.md row M2 (in post_pr3.sh's list since gap G-2 was closed)
 # T1, T2, T3 in order, each `git apply --check` then `git apply --index`, own commit (APPLY_ORDER_VARIANT_B.md):
 #   experiments/E9_scored_g4/patches/R3_apply_freeze_patches.patch           sha256 dc8fd1c6...0357
 #   experiments/E9_scored_g4/patches/R3B_apply_freeze_patches_01R.patch      sha256 ecd821f9...5d79
@@ -194,7 +194,9 @@ then E7A (SHA-256 `d88bda2b…4164`, `f2a22a66…ad43`), committed together. The
 `scored_list.SCORED_HOLDS == ("c1",)`, and that `git diff --name-only <PR3 launch> HEAD -- <CONTROLLER_PATHS>` is
 empty. Stop condition: a non-empty controller diff voids PR3 as pilot of record (P-210 (2)) → U.
 
-**P4 D-3 re-pointing (gap G-1).** `FACT`: `fault_smoke_d3/run_smoke.sh` hard-codes
+**P4 D-3 re-pointing (gap G-1, closed 2026-12-22 in `4d89df6`: `run_smoke.sh` takes `--pilot-of-record PR<N>`,
+required, no default, mapped to `pilot_r<N>/logs`; run it as `run_smoke.sh --pilot-of-record PR3`. The text below is
+the state before the fix.)** `FACT`: `fault_smoke_d3/run_smoke.sh` hard-codes
 `R2L=experiments/E9_scored_g4/pilot_r2/logs` (line 58) for both the `PILOT_DONE` check and the frozen-path base. Its
 `frozen_check.py --base` help names the round-2 launch commit. `pilot_r3/run_pilot.sh` writes the same
 `head <sha>` line format (line 131), so the change is the path and the messages. `run_smoke.sh` is not a frozen path.
@@ -411,8 +413,10 @@ drift > 1.0°, A2/I1 SAFE_STOP) without pooling PR2 tours into PR3 (P-211 (d)).
 
 So a PR3 pass needs a small adapter: a new folder that passes `--pr2 experiments/E9_scored_g4/pilot_r3/run/results/PR3`
 and adds a `PR3` entry to the copied scripts' `SETS`, never writing under `pilot_r3/`. It does not exist. Any PR3
-predictions (as T1-T7 were for PR2) must be committed before the PR3 records are opened. None exist (gap G-9), and
-PR3 is running now.
+predictions (as T1-T7 were for PR2) must be committed before the PR3 records are opened. They are:
+`experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` and `check_pr3_readings.py`, commit `b5c5f14`, 2026-12-22T09:19:30Z,
+before any PR3 record existed (gap G-9 closed). The checker reads PR3 records directly (no D51 adapter needed for these
+readings) and refuses them until `--pr3-results-exist` is given and `pilot_r3/logs/PILOT_DONE` exists. Run it in F4.
 
 Replays of PR3 failures would need a `replay_pr3.py`, a counterpart of `replay_pr2.py`: its presets are PR2 windows
 only, and D41 `replay.py` is D10 only. It would also need a detached checkout of the PR3 launch commit. Neither
@@ -567,7 +571,8 @@ with two interruptions (readiness: 8.95 + 74 + 7 = 90 h).
 |---|---|
 | `tools/post_pr3.sh` (main) | `--from STEP`, `--outcome PASS\|FAIL\|INCOMPLETE`, `--name`, `--list`; steps as section 1 |
 | `tools/post_pr3_lib.py` (main) | `launch-commit`, `selfcheck-key`, `mem-threshold`, `reading`, `rejudge-compare` |
-| `fault_smoke_d3/{compile_plans.sh,make_trials.py,run_smoke.sh}` (main) | no args; `run_smoke.sh [--resume]`; `pilot_r2` hard-coded (G-1) |
+| `fault_smoke_d3/{compile_plans.sh,make_trials.py,run_smoke.sh}` (main; `run_smoke.sh` changed on `g4-post-pr3-plan`) | no args; `run_smoke.sh --pilot-of-record PR<N> [--resume] [--print-pilot]` (G-1 closed, `4d89df6`) |
+| `D58_pr3_rca/check_pr3_readings.py` (g4-post-pr3-plan) | `--pr3-results-exist`, `--records`, `--trials`, `--pilot-done`, `--plan-root`, `--expect-hold`, `--label`, `--out` |
 | `run.py` (main) | `smoke\|scored`, `--trials`, `--smoke-dir`, `--dry-run`, `--stop-after`, `--stop-point` |
 | `verdict.py` (main; `--run-stopped` from `g4-freeze-prep`) | `results`, `--mode`, `--trials`, `--plan-root`, `--excluded`, `--compile-failures`, `--selfcheck`, `--run-stopped` |
 | `selfcheck.py` (main) | `rerun results key [--scratch] [--as-runner-worker]`, `compare` |
@@ -590,19 +595,22 @@ with two interruptions (readiness: 8.95 + 74 + 7 = 90 h).
 
 ---
 
-## 8. Gaps (missing tools, stale text, undecided points; none fixed here)
+## 8. Gaps (missing tools, stale text, undecided points)
+
+Status update 2026-12-22 (branch `g4-post-pr3-plan`, under P-214): G-9, G-1 and G-2 are **closed** (rows below say
+where); G-6 is cross-referenced to the freeze edit list on `g4-freeze-r3`. The other rows are unchanged.
 
 | # | Gap | Blocks | Kind |
 |---|---|---|---|
-| G-1 | `fault_smoke_d3/run_smoke.sh` points at `pilot_r2/logs` (line 58) for `PILOT_DONE` and the frozen-path base; no re-pointing patch exists (kit C3; P-212 (6) authorises the re-pointing) | P6 | tool (non-frozen launcher; path swap + messages + any test) |
-| G-2 | `post_pr3.sh` `merge2` lists 4 branches; `APPLY_ORDER_VARIANT_B.md` adds `g4-freeze-r3` (M2), T2 R3B, T3 P206 and the E4A/E7A commit. Following the script alone leaves `SERIES_REAL` with 01, not 01R. Its `freeze` STOP cites "PRELAUNCH_CHANGES.md P1-P4", which do not exist (B1-B8, P-211 (e)) | P1, P13 | stale script text |
+| G-1 | **CLOSED** 2026-12-22, `4d89df6`: `run_smoke.sh --pilot-of-record PR<N>` (required, no default; `PR3` → `pilot_r3/logs` for `PILOT_DONE` and the launch commit), parsed before `cd`; `--print-pilot`; `frozen_check.py` and D-3 README wording; tests stop in argument parsing (29 pass). Not run. Was: `run_smoke.sh` pointed at `pilot_r2/logs` (line 58) for `PILOT_DONE` and the frozen-path base (kit C3; P-212 (6) authorises the re-pointing) | P6 | tool (non-frozen launcher) |
+| G-2 | **CLOSED** 2026-12-22 (`e90c5982`): `merge2` now lists `g4-freeze-r3` (M2), then T1 R3, T2 R3B (01 → 01R), T3 P206 and the E4A/E7A commit in `APPLY_ORDER_VARIANT_B.md` order; `freeze` cites `PRELAUNCH_CHANGES.md` B1-B8 (P-211 (e)) and 01R; `d3` cites item C3 (was "T3") and `--pilot-of-record PR3`; `tools/test_post_pr3.py` checks the order and the citations. Was: 4 branches only, `SERIES_REAL` left with 01; "P1-P4" | P1, P13 | stale script text |
 | G-3 | `post_pr3.sh` / `post_pr3_lib.py` print placeholder rows `P-NEW-P`, `P-NEW-R`, `P-NEW-B` (now P-209..P-212), and the mem-threshold JSON's `rule` string carries `P-NEW-P` into a committed output | S3, S4 | cosmetic |
 | G-4 | `post_pr3.sh` INCOMPLETE text: abandonment "not decided by any row"; P-210 (2) covers INCOMPLETE | 3.0 | stale script text |
 | G-5 | `scored_list.py` `min_free_mem_gb` comment (after 01R) cites the round-2 pilot of record / P-200 (2); P-212 (5) makes it max(PR2, PR3) | P13 text | freeze-time text |
-| G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). No patch | P13 freeze tests | freeze-time test edit |
+| G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). Handled in the freeze edit list on `g4-freeze-r3` (cross-reference only; the G-1 commit `4d89df6` edits other lines of the same test file, line 277 is untouched, so the two edits do not overlap) | P13 freeze tests | freeze-time test edit |
 | G-7 | Scored tooling (`fill_scored_trials.py`, `run_scored.sh`, `seed_search.py`, `pr2_mem_threshold.py` + tests) validated before B01 (docstrings still say "even c1 / odd straddle"); not in the 01R validation's 17-file test set; no recorded run under c1-only rules | P9-P14 | re-test needed |
 | G-8 | D51 RCA tools are PR2-bound (`run_offline.sh` PILOT_DONE path and no record-dir pass-through; `closure_pose/closure_settle` `SETS`; `check_predictions*`, `fill_brief.py` PR2 seeds; `replay_pr2.py` PR2 presets; D41 `replay.py` D10 only). No PR3 adapter or `replay_pr3.py` | F4, PR3 replays | tool |
-| G-9 | No pre-stated predictions for a PR3-failure RCA; they would have to be committed before the PR3 records are opened (PR3 is running) | F4 | decision / time-critical |
+| G-9 | **CLOSED** 2026-12-22T09:19:30Z, `b5c5f14` (time line `3109a28`), before any PR3 record existed: `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` (F1-F6 per-event readings, P1-P7 population readings, G1-G4 guard) and `check_pr3_readings.py` (refuses PR3 records without `--pr3-results-exist` and `PILOT_DONE`; PR2 calibration reproduces D51's readings; 24 tests) | F4 | decision / time-critical |
 | G-10 | What a failing D-3 tour leads to is not decided: a controller fix voids PR3 (P-210 (2)) and P-209 forbids a fourth round | P6 | user decision |
 | G-11 | D45 stage 0 placement: only "after D-3" (P-210 (3)) is decided; whether it precedes the freeze / scored run, and whether its result gates anything, is not stated | P7, critical path | user decision |
 | G-12 | Timing of the P-208 (1) replays and P-208 (3) option-A work on the PASS branch (P-209 defers the replays "until after PR3"; they compete with D-3, D45 and the scored run for the one MuJoCo slot); on the FAIL branch whether U waits for them before deciding | both | user decision |
