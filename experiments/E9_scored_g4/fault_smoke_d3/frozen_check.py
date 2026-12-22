@@ -22,7 +22,7 @@ ALLOWED_TO_DIFFER (open item O-9; README "Frozen-path check").
 Read-only git: `git --no-optional-locks -C <repo> diff --name-only <base> <head> -- <frozen paths>`.
 
 Usage (WSL, repo root):
-  python3 -B experiments/E9_scored_g4/fault_smoke_d3/frozen_check.py --base <round-2 launch commit> [--head HEAD]
+  python3 -B experiments/E9_scored_g4/fault_smoke_d3/frozen_check.py --base <pilot-of-record launch commit> [--head HEAD]
 Exit codes: 0 accepted (no controller or other frozen difference), 1 refused, 2 error (git, sources).
 """
 from __future__ import annotations
@@ -110,7 +110,8 @@ def changed_frozen(repo: Path, base: str, head: str, frozen) -> list[str]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--base", required=True, help="round-2 launch commit (pilot_r2/logs/HEAD_at_launch.txt head line)")
+    ap.add_argument("--base", required=True, help="launch commit of the pilot of record (pilot_r<N>/logs/"
+                                                  "HEAD_at_launch.txt head line; PR3 under P-212 (6))")
     ap.add_argument("--head", default="HEAD")
     ap.add_argument("--repo", default=str(REPO))
     a = ap.parse_args(argv)
@@ -132,7 +133,8 @@ def main(argv=None) -> int:
     bad = False
     if cls["controller"]:
         bad = True
-        print("REFUSED: frozen CONTROLLER paths differ from the round-2 launch commit (P-199 (2): the round-2 pilot "
+        print("REFUSED: frozen CONTROLLER paths differ from the pilot-of-record launch commit (P-199 (2), "
+              "P-210 (2): the pilot "
               "would no longer be the pilot of record; user's decision):\n  " + "\n  ".join(cls["controller"]),
               file=sys.stderr)
     if cls["other"]:

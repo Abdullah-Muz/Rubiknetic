@@ -89,8 +89,10 @@ b). The tours find fault-path bugs before the freeze; they are not a scored resu
    - It refuses when:
      - the trials file or a plan is not committed, or differs from the commit;
      - there are tracked changes anywhere in the tree (`D3_ALLOW_DIRTY_MD=1` tolerates changed `*.md` files only);
-     - the round-2 pilot has not ended (`pilot_r2/logs/PILOT_DONE` absent; P-199 (3));
-     - a frozen path differs from the round-2 launch commit (`pilot_r2/logs/HEAD_at_launch.txt`; P-199 (2)); which
+     - `--pilot-of-record PR<N>` is missing or malformed (gap G-1; under P-212 (6) it is `PR3`, mapped to
+       `pilot_r3/logs`; there is no default);
+     - the pilot of record has not ended (`pilot_r<N>/logs/PILOT_DONE` absent; P-199 (3));
+     - a frozen path differs from the pilot of record's launch commit (`pilot_r<N>/logs/HEAD_at_launch.txt`; P-199 (2)); which
        frozen paths count is the user's choice between options A and B (section "Frozen-path check: options A and
        B"); the script as committed carries option B;
      - another MuJoCo job runs;
@@ -239,9 +241,9 @@ bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
 ~/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/run.py smoke \
     --trials experiments/E9_scored_g4/fault_smoke_d3/trials.json --smoke-dir experiments/E9_scored_g4/fault_smoke_d3/run --dry-run
 # 3. launch (after the commit; one MuJoCo job at a time)
-bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
+bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --pilot-of-record PR3   # G-1: the pilot of record is explicit (P-212 (6))
 #    exit 3 (interrupted): read logs/start<k>.log, then, if the user decides to resume:
-bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --resume
+bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --pilot-of-record PR3 --resume
 ```
 
 ## After the run

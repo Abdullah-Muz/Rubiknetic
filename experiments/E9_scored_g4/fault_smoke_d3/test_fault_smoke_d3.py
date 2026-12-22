@@ -251,13 +251,34 @@ def test_shell_scripts_parse(script):
     assert r.returncode == 0, r.stderr
 
 
-def test_run_script_refuses_without_trials_and_bad_args():
-    if (HERE / "trials.json").exists():
-        pytest.skip("trials.json exists: the refusal path is not reachable")
-    r = subprocess.run(["bash", str(HERE / "run_smoke.sh")], capture_output=True, text=True)
-    assert r.returncode == 2 and "does not exist" in r.stderr
-    r = subprocess.run(["bash", str(HERE / "run_smoke.sh"), "--force"], capture_output=True, text=True)
-    assert r.returncode == 2 and "usage" in r.stderr
+def test_run_script_refuses_bad_args_before_any_check():
+    # G-1 (docs/G4_AFTER_PR3_RUNBOOK.md): the pilot of record is an explicit, required argument. Every case here
+    # stops in the argument parsing, before the script changes directory or checks anything.
+    for args, needle in (([], "usage"), (["--force"], "usage"), (["--resume"], "usage"),
+                         (["--pilot-of-record"], "usage"), (["--pilot-of-record", "r3"], "must be PR<N>"),
+                         (["--pilot-of-record", "PR0"], "must be PR<N>"),
+                         (["--pilot-of-record", "PR3", "--force"], "usage")):
+        r = subprocess.run(["bash", str(HERE / "run_smoke.sh"), *args], capture_output=True, text=True)
+        assert r.returncode == 2 and needle in r.stderr, (args, r.stderr)
+
+
+def test_run_script_pilot_of_record_mapping_and_no_round2_default():
+    # --print-pilot exits right after mapping PR<N> to its kit folder (an existence test only; nothing is read).
+    if not Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3").is_dir():
+        pytest.skip("main tree's pilot_r3 kit not present")
+    r = subprocess.run(["bash", str(HERE / "run_smoke.sh"), "--pilot-of-record", "PR3", "--print-pilot"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip() == ("pilot_of_record PR3 dir experiments/E9_scored_g4/pilot_r3 "
+                                "logs experiments/E9_scored_g4/pilot_r3/logs")
+    r = subprocess.run(["bash", str(HERE / "run_smoke.sh"), "--pilot-of-record", "PR97", "--print-pilot"],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "no pilot kit for PR97" in r.stderr
+    text = (HERE / "run_smoke.sh").read_text(encoding="utf-8")
+    assert "R2L" not in text and "pilot_r2/logs" not in text                     # no round-2 pilot hard-coded
+    body = text[text.index("{\n"):]
+    assert body.index('[ -n "$POR" ] || usage') < body.index("cd /mnt/c/dev/Rubiknetic")   # parse before cd
+    assert '"$PRL/PILOT_DONE"' in text and '"$PRL/HEAD_at_launch.txt"' in text
 
 
 def test_no_mujoco_loaded():
