@@ -84,3 +84,19 @@ def test_json_output_under_a_pilot_folder_is_refused(tmp_path, capsys):
     out = repo / "experiments/E9_scored_g4/pilot_r3/proj.json"
     assert CCP.main(["--pilot", "PR3", "--repo", str(repo), "--json", str(out)]) == 2
     assert not out.exists()
+
+
+def test_the_unrounded_total_is_printed_and_decides(tmp_path):
+    # closure check of the review: a printed 100.0 could come with "keep 120" when the exact total was 99.996 h
+    for wall_h in (3.80, 3.70):
+        res = CCP.projection([wall_h * 3600] * 10)
+        assert res["total_high_unrounded_h"] == pytest.approx(res["total_with_d10_h"][1], abs=0.005)
+        assert res["keep_120"] is (res["total_high_unrounded_h"] < 100.0)
+    # a wall whose exact total is just under 100 h but rounds to 100.0
+    lo, hi = 3.0, 4.0
+    for _ in range(60):
+        m_h = (lo + hi) / 2
+        t = CCP.projection([m_h * 3600] * 10)["total_high_unrounded_h"]
+        lo, hi = (m_h, hi) if t < 99.996 else (lo, m_h)
+    res = CCP.projection([lo * 3600] * 10)
+    assert res["total_with_d10_h"][1] == 100.0 and res["total_high_unrounded_h"] < 100.0 and res["keep_120"] is True

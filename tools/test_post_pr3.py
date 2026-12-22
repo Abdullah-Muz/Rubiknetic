@@ -201,6 +201,7 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert "B01) in force" in r.stdout
     assert "run_smoke.sh --pilot-of-record PR3" in r.stdout and "item T3" not in r.stdout      # G-1 / G-2
     assert "line 298" in r.stdout and "no\nfreeze-test group" in r.stdout and "must end before series S" in r.stdout
+    assert "apply LS1-LS3 first, after that row and\nbefore D-3 starts" in r.stdout                               # closure N2
     r = run(env, "--from", "freeze", "--outcome", "PASS")
     assert r.returncode == 10 and "--selfcheck-key PR3/s28163" in r.stdout and "patch 01 regenerated" in r.stdout
     assert "B1-B8" in r.stdout and "P1-P4" not in r.stdout and "01R" in r.stdout                # G-2 citations
@@ -213,18 +214,22 @@ def test_pass_walk_to_the_freeze_stop(env):
           "git -C /c/dev/Rubiknetic worktree add /c/dev/Rubiknetic_wt_rev3_rewrite -b g4-rev3-rewrite main",
           "base commit RB = series S + SC1_02 + FC1 + FC2 + FC3",
           "PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8)",
+          "tools/compute_cap_projection.py --pilot PR3", "Then the P9, cap and freeze rows",
+          'RBP=$(git diff --name-only "$RB^" "$RB") && [ -n "$RBP" ] &&\n',
+          "git diff --quiet && git diff --cached --quiet &&\n",
+          'git diff --quiet "$RB^" HEAD -- $RBP $DRAFT &&\n',
+          'git diff --quiet "$RB" g4-rev3-rewrite -- . ":(exclude)$CAND" ":(exclude)$DRAFT" &&\n',
           "apply_freeze_patches.sh --selfcheck-key PR3/s28163",
           "--check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
           "--index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch",
           "--index experiments/E9_scored_g4/patches/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch",
           "--index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch",
           "--index experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch",
-          'RBP=$(git diff --name-only "$RB^" "$RB") && [ -n "$RBP" ] &&\n',
+          "EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE_ADD)) && [ -z \"$EXTRA\" ] &&\n",
           'git diff --cached --quiet "$RB" -- $RBP &&\n',
-          'git diff --quiet "$RB^" HEAD -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md &&\n',
-          "git diff --quiet \"$RB\" g4-rev3-rewrite -- . ':!experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md' "
-          "':!experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md' &&\n",
-          "git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3",
+          "git checkout g4-rev3-rewrite -- $CAND $DRAFT &&\n",
+          "git reset --hard HEAD\n", "FC4A, or FC4B filled with the value",
+          'git diff --quiet && echo "staged set: OK"',
           "freeze_commit/fill_check.py", "and only then the freeze commit", "seed_search.py --seeds 33000-33999",
           "--ack experiments/E9_scored_g4/seed_search_ack.json", "--own experiments/E9_scored_g4/scored_trials.json",
           "--own experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json",
@@ -236,6 +241,9 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert "\\" not in r.stdout.replace("\\\n", "")                    # only line-end continuations
     assert "git diff --cached --quiet RB --" not in r.stdout and "git switch" not in r.stdout   # findings 1, 2
     assert "P-202 (2) (E2A / R33A / E9A)" in r.stdout                                        # finding 7
+    assert "experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py" in r.stdout          # closure N3: FREEZE_ADD
+    assert r.stdout.count("EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE_ADD))") == 2   # 3b, then before the commit
+    assert "never git clean" in r.stdout and "\"report and continue\"" in r.stdout                 # closure N4, N1
     assert "(end of the walk" in r.stdout
 
 

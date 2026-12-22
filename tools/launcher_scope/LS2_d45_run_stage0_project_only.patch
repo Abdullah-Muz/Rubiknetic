@@ -1,8 +1,8 @@
 diff --git a/experiments/D45_drop_injection/run_stage0.sh b/experiments/D45_drop_injection/run_stage0.sh
-index a103a8bb..5f008987 100644
+index a103a8bb..b9dec69e 100644
 --- a/experiments/D45_drop_injection/run_stage0.sh
 +++ b/experiments/D45_drop_injection/run_stage0.sh
-@@ -58,7 +58,10 @@ $G ls-files --error-unmatch $D/inject.py $D/trials_proposed.json $D/run_stage0.s
+@@ -58,9 +58,14 @@ $G ls-files --error-unmatch $D/inject.py $D/trials_proposed.json $D/run_stage0.s
  TRACKED=$($G status --porcelain --untracked-files=no)
  [ -z "$TRACKED" ] || die "the work tree has tracked changes (commit or stash them first):
  $TRACKED"
@@ -12,5 +12,10 @@ index a103a8bb..5f008987 100644
 +OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
 +                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time):
- $OTHERS"
+-$OTHERS"
++$OTHERS
++(each line: pid and command line. A viewer such as less or tail naming a project file, or a shell started
++with the project venv active, counts too: close it or deactivate the venv, then start again.)"
  for t in $TRIALS; do
+   $P -B $D/inject.py --trial "$t" --dry-run > /dev/null || die "inject.py --trial $t --dry-run refused (run it by hand to see why)"
+ done

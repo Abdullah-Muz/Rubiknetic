@@ -1,5 +1,5 @@
 diff --git a/experiments/E9_scored_g4/run_scored.sh b/experiments/E9_scored_g4/run_scored.sh
-index 1dfbc67e..75ad7b9b 100644
+index 1dfbc67e..3d9c2217 100644
 --- a/experiments/E9_scored_g4/run_scored.sh
 +++ b/experiments/E9_scored_g4/run_scored.sh
 @@ -47,12 +47,14 @@ if [ "$TEST" = 1 ]; then
@@ -17,7 +17,7 @@ index 1dfbc67e..75ad7b9b 100644
  fi
  cd "$REPO" || exit 2
  export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-@@ -117,8 +119,14 @@ TRACKED=$($G status --porcelain --untracked-files=no)
+@@ -117,10 +119,18 @@ TRACKED=$($G status --porcelain --untracked-files=no)
  [ -z "$TRACKED" ] || die "the work tree has tracked changes (commit or stash them first):
  $TRACKED"
  # 4 one MuJoCo job at a time (pattern passed through the environment, so this check does not match itself)
@@ -31,13 +31,18 @@ index 1dfbc67e..75ad7b9b 100644
 +  OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs "$PROC" $$)
 +fi
  [ -z "$OTHERS" ] || die "another MuJoCo job or launcher is running (one job at a time, P-196):
- $OTHERS"
+-$OTHERS"
++$OTHERS
++(each line: pid and command line. A viewer such as less or tail naming a project file, or a shell started
++with the project venv active, counts too: close it or deactivate the venv, then start again.)"
  # 5 memory gate (P-200 (2)) and disk (P-189)
+ MIN=$(cfg min_free_mem_gb) || die "cannot read config.min_free_mem_gb"
+ awk -v m="$MIN" 'BEGIN { if (m !~ /^[0-9]+(\.[0-9]+)?$/) exit 1; if (m + 0 < 2.0) exit 1; if (m * 2 != int(m * 2)) exit 1 }' \
 diff --git a/experiments/E9_scored_g4/test_run_scored.py b/experiments/E9_scored_g4/test_run_scored.py
-index ea8f1060..4a98beb9 100644
+index ea8f1060..70c8f3fb 100644
 --- a/experiments/E9_scored_g4/test_run_scored.py
 +++ b/experiments/E9_scored_g4/test_run_scored.py
-@@ -356,3 +356,70 @@ def test_launcher_shape_as_the_launcher_fix_tests_require():
+@@ -356,3 +356,71 @@ def test_launcher_shape_as_the_launcher_fix_tests_require():
      assert not [x for x in pre if re.search(r"\brun_logged\s+\"", x)]   # no start before the start section
      assert text.count('run_logged "$L/start$k.log"') == 1                # exactly one start per invocation
      assert "--stop-after" not in text                                    # scored: no deliberate kill (run.py:1309)
@@ -90,6 +95,7 @@ index ea8f1060..4a98beb9 100644
 +    r = _launch(repo, _env(tmp_path, repo, fc, FAKE_OTHER=other, RS_PROC=proc))
 +    if refused:
 +        assert r.returncode == 2 and "another MuJoCo job or launcher is running" in r.stderr, r.stdout + r.stderr
++        assert "deactivate the venv, then start again" in r.stderr                  # closure check N5, N6: the advice
 +        assert ("4242" if other else "5151") in r.stderr and _starts(tmp_path) == []
 +    else:
 +        assert r.returncode == 0, r.stdout + r.stderr

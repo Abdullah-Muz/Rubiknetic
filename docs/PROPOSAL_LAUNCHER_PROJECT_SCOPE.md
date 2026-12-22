@@ -83,6 +83,14 @@ project run as another user (its map cannot be read, so `mujoco_pids` cannot see
 runbook command here runs from the main tree or a `Rubiknetic_wt_*` worktree with the project venv, so this needs a
 deliberate departure from the runbook.
 
+False refusals (`INFERENCE`; reviewer's closure check N5, N6, 2026-12-22 night; kept fail safe, the filter is not loosened): a
+read-only viewer in this tree whose command line names a pattern (`less run_scored.sh`, `rg pytest docs`, `tail -f` on a
+D45 log), a job of another project started from a shell with the project venv active (`VIRTUAL_ENV`), and a matching
+process of another user (unreadable). Since then the LS1-LS3 refusal lists each process by pid and command line and
+adds: "A viewer such as less or tail naming a project file, or a shell started with the project venv active, counts
+too: close it or deactivate the venv, then start again." (`experiments/E9_scored_g4/test_run_scored.py` checks the
+advice in the refused cases; 32 passed, rehearsal part 4.)
+
 ## 3. Compute cap under contention (`FACT` for the code, `INFERENCE` for the estimate)
 
 **How the cap is counted.** `run.py` (`COMPUTE_CAP_H = 120.0`, P-187 #18 a; `compute_line`, `records_wall_s`,

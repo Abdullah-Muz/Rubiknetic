@@ -1,8 +1,8 @@
 diff --git a/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh b/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
-index c5022f13..5349b9c9 100644
+index c5022f13..83d2af24 100644
 --- a/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
 +++ b/experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
-@@ -27,7 +27,10 @@ NOTE="G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm
+@@ -27,9 +27,14 @@ NOTE="G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm
  
  die() { echo "REFUSED: $*" >&2; exit 2; }
  
@@ -12,13 +12,18 @@ index c5022f13..5349b9c9 100644
 +OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
 +                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time; the round-2 compile must finish first):
- $OTHERS"
+-$OTHERS"
++$OTHERS
++(each line: pid and command line. A viewer such as less or tail naming a project file, or a shell started
++with the project venv active, counts too: close it or deactivate the venv, then start again.)"
  [ -e "$C/$KEEP" ] && die "$C/$KEEP exists: plans are never overwritten (move it aside only with the user's decision)"
+ [ -e "$C/$OUT" ] && die "$C/$OUT exists"
+ [ -e "$D/compiler_commit.txt" ] && die "$D/compiler_commit.txt exists (an earlier compile attempt; review it first)"
 diff --git a/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh b/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
-index 362923a3..b7afbcc0 100644
+index 362923a3..12c9b3df 100644
 --- a/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
 +++ b/experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh
-@@ -79,7 +79,10 @@ PH=$(awk '$1 == "head" {print $2; exit}' "$PRL/HEAD_at_launch.txt" 2> /dev/null)
+@@ -79,9 +79,14 @@ PH=$(awk '$1 == "head" {print $2; exit}' "$PRL/HEAD_at_launch.txt" 2> /dev/null)
  # ALLOWED_TO_DIFFER that differs from the pilot of record's launch commit refuses; listed scoring/report/doc paths may
  # differ.
  $P -B $D/frozen_check.py --base "$PH" || die "frozen_check.py (option B) refused or failed against the $POR launch commit $PH (P-199 (2), P-210 (2); user's decision)"
@@ -28,5 +33,10 @@ index 362923a3..b7afbcc0 100644
 +OTHERS=$(printf '%s\n' "$OTHERS" | project_jobs /proc $$)   # this project's processes only (P-218 (1)'s rule for the
 +                    # jobs after PR3), plus each one with libmujoco mapped (review finding 4); tools/launcher_scope/
  [ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time, runbook 'Conventions'):
- $OTHERS"
+-$OTHERS"
++$OTHERS
++(each line: pid and command line. A viewer such as less or tail naming a project file, or a shell started
++with the project venv active, counts too: close it or deactivate the venv, then start again.)"
  $P -B experiments/E9_scored_g4/pilot_r2/check_plans.py --seeds 28135,28137,28139,28141,28143 \
+     --plans experiments/D28_g4_planner/results/compiled/smoke_d3 > /dev/null || die "pilot_r2/check_plans.py fails on the plans"
+ $P -B -u experiments/E9_scored_g4/run.py $ARGS --dry-run || die "run.py smoke --dry-run refused the trial list"

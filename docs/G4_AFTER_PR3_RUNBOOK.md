@@ -71,6 +71,25 @@ always fails in the real order, and other points. Changes, rehearsed again in th
   (LS1-LS4 regenerated; still proposals).
 - **Memory value above 2.0** (section 4): P-217 (3) holds; the value changes only after S, and P10-P11 are re-run at P13.
 
+**Update 5, 2026-12-22 night, also written after PR3 launched and before any PR3 record was read.** The reviewer's
+closure check (same file, section "Closure check": 14 of 15 findings closed, N1-N8 open). Changes, the changed steps
+rehearsed in a throwaway clone (`docs/REHEARSAL_AFTER_PR3_2026-12-22_PART4.md`):
+- **Compute cap (N1, N2, N7).** Row 4b now says plainly that "stop and report" becomes "report and continue" even
+  if 120 h stays, which changes P-187 #18 a, and asks the cap and F2 as two questions. The texts that still said
+  "stop" (PREREG section 6, `run.py`'s log line, docstrings, `COMPUTE_CAP_H` and its test pin) are prepared patches
+  with two variants (`FREEZE_COMMIT_EDITS.md` section 2.9: RW4A/FC4A for 120 h, RW4B/FC4B for a new value). The
+  decision is a step in P12 and in the `freeze` STOP.
+- **P4b (N2).** When LS1-LS3 are applied: after their row, after merge 2, before D-3 starts.
+- **P13 (N3, N4).** The RB check is split: 3a **before** S (tracked tree clean, `main` has not touched RB's paths or
+  the draft since RB^, the branch changed only the two PREREG files), 3b after S (nothing staged outside RB's paths
+  and an explicit `FREEZE_ADD` list, nothing unstaged, RB's paths as in RB, then the checkout), and the staged-set
+  check again before `fill_check.py`. Undo after a stop: `git reset --hard HEAD` (no history rewritten, untracked
+  records untouched).
+- **False refusals (N5, N6).** Kept fail safe; the LS1-LS3 refusal now also says that a viewer or a venv shell counts
+  and how to clear it (P4b).
+- **N8.** The old runbook's step 11 still says to keep the N-R3-7 marker; corrected in commit E (row E4).
+
+
 Labels as `CLAUDE.md`: `FACT` (read from a file, script or git), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
 **Who:** **U** = the user (their own WSL terminal for every long MuJoCo job, P-186 (5)); **C** = the coordinator (the
 assistant session); **R** = an independent reviewer (an AI assistant working alone, as for every earlier G4 review).
@@ -296,6 +315,7 @@ tooling.
 | P2 | E4A then E7A as their own commit (runbook compile tag `k8-x568-sg10`; launcher `run_scored.sh`) | C | seconds | P-212 (6) (E4A/E7A join the freeze set) |
 | P3 | Postmerge checks (read-only) | C | seconds | P-210 (2) (controller zero-diff against the PR3 launch commit) |
 | P4 | Re-point the D-3 launcher to `pilot_r3` (tool gap G-1, **closed** `4d89df6`: `run_smoke.sh --pilot-of-record PR3`; nothing left to write) | C writes; R reads the diff | minutes | P-212 (6) ("`run_smoke.sh` re-pointed to `pilot_r3`") |
+| P4b | Apply LS1-LS3 (launcher scope), only if its row is approved: after the row and merge 2, before D-3 | C | minutes (one test file) | the launcher-scope row (`docs/ROWS_AFTER_PR3_DRAFT.md` section 4) |
 | P5 | D-3: compile 5 plans, trial list, commit | U runs the compile; C builds the list and commits | compile ~25-35 min (D-3 README, from the round-2 compile log: 424-863 s per plan, 3 workers) | P-188 D-3 a; P-199 (3); P-210 (3); P-201 (1) option B |
 | P6 | D-3: 5 fault smoke tours, then verdict and D36 report | **U** (foreground) | tours ~4-7 h (D-3 README, `INFERENCE`); P-188 states 5-8 h | P-188 D-3 a, D-4 a; P-210 (3) |
 | P7 | D45 stage 0 (20 trials + prefix check) | **U** (foreground) | 5.51 h quiet / 13.19 h loaded for the 20 trials (`STAGE0_READINESS.md` cost table); ~6 h / ~14 h with the prefix check (P-201 (2)) | P-201 (2); P-210 (3) (after D-3) |
@@ -374,6 +394,22 @@ The current `ALLOWED_TO_DIFFER` list covers the seven frozen files `g4-freeze-pr
 no other frozen-path change against the PR3 launch commit, because B01 was committed before launch. P3's output
 confirms it. Commit the change with any test update. **No patch exists; C writes it, and nothing is invented beyond
 the path swap.**
+
+**P4b Launcher scope (only if the launcher-scope row is approved, `docs/ROWS_AFTER_PR3_DRAFT.md` section 4; review
+closure check N2).** After that row and after merge 2, **before D-3 starts** (P5), so that every later launcher uses
+the same rule; C applies, on `main`, in its own commit:
+```bash
+(cd tools/launcher_scope && sha256sum -c SHA256SUMS)                       # 4 x OK
+for p in LS1_fault_smoke_d3_project_only LS2_d45_run_stage0_project_only LS3_run_scored_project_only; do
+  git apply --check tools/launcher_scope/$p.patch && git apply --index tools/launcher_scope/$p.patch || break; done
+$P -B -m pytest -q experiments/E9_scored_g4/test_run_scored.py               # 32 passed in the rehearsal (one job, >= 4 GB)
+git commit -m "launcher scope LS1-LS3 (row P-<n>)"
+```
+LS4 (the replay queue) is applied on `g4-pr2-rca` in the same session; it only matters on the FAIL path. From then on
+a launcher refuses only on this project's processes. False refusals stay possible and fail safe (closure check N5,
+N6): a viewer such as `less run_scored.sh` or `tail -f` on a D45 log, `rg pytest docs`, or a shell (even another
+project's job) started with the project venv active. The refusal lists each process by pid and command line and says
+to close it or deactivate the venv; do that, then start again. The filter is not loosened for these cases.
 
 **P5 D-3 compile and list** (D-3 README "Before launch"; tools on `main`):
 ```bash
@@ -503,10 +539,29 @@ ACCEPTABLE AS IS:
 
 A compiler change voids P10. A controller-path change voids PR3 (P-210 (2)). Can overlap P5-P11 in calendar time.
 
+**Cap decision (row 4b; review closure check N1, N2), before the branch's first round.** Once `PILOT_DONE` exists, C
+runs `$P -B tools/compute_cap_projection.py --pilot PR3` (aggregates only; the rule reads `total_high_unrounded_h`)
+and commits its output with row 4b. U answers two questions: Q1, the cap rule and its value ("report and continue",
+which changes P-187 #18 a even if 120 h stays), and Q2, F2. If Q1 is approved, the branch's **first** round is RW4A
+(120 h) or RW4B filled with the value (`FREEZE_COMMIT_EDITS.md` section 2.9), and FC4A or FC4B goes into the freeze
+commit at P13. If not, neither is applied and P-187 #18 a stands (stop and report at 120 h).
+
+
 **P13 Freeze** (the `freeze` STOP of `post_pr3.sh`, which prints the key). The edit list is
 `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (on `g4-freeze-r3`, merged at P1): sections 2.0-2.8 here,
 section 3 at P2, section 4 at P1. On `main`, after D-3 and D45:
 ```bash
+# section 2.0 step 3 (review findings 1, 11; closure check N3, N4). Rows (P9, cap, freeze) and D-3/D45 records are
+# committed first. 3a runs first, on a clean tracked tree, before the series; 3b after it; one shell throughout.
+RB=<the review branch's base commit>
+CAND=experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md; DRAFT=experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md
+FREEZE_ADD="$DRAFT experiments/E9_scored_g4/scored_trials.json experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py experiments/D28_g4_planner/results/compiled/scored_g4 experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json"
+# 3a, before S:
+RBP=$(git diff --name-only "$RB^" "$RB") && [ -n "$RBP" ] &&
+git diff --quiet && git diff --cached --quiet &&
+git diff --quiet "$RB^" HEAD -- $RBP $DRAFT &&
+git diff --quiet "$RB" g4-rev3-rewrite -- . ":(exclude)$CAND" ":(exclude)$DRAFT" &&
+echo "before S: OK"
 bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N> && \
 bash tools/apply_freeze_patches.sh --selfcheck-key PR3/s<N>            # stages 01R 02 03R 04-09, never commits
 # P-217 (2): SC1_02 after series S (SC1_01 is already in, row SC1a at P1); then FC1, FC2 (FREEZE_COMMIT_EDITS.md 2.7);
@@ -519,21 +574,24 @@ git apply --check experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_p
 git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch
 git apply --check experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch && \
 git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch
-# section 2.0 step 3, one chain (review of the freeze fixes, findings 1 and 11): RB's paths staged exactly as in RB
-# (main has moved since RB^, so the whole tree is not compared), main has not touched the two PREREG files since RB^,
-# the branch changed only those two; then the checkout. A failing step stops the chain: rebase the branch, re-read.
-RB=<the review branch's base commit>
-RBP=$(git diff --name-only "$RB^" "$RB") && [ -n "$RBP" ] &&
+# 3b, after S, SC1_02, FC1-FC3 (the lines above): nothing outside RB's paths and FREEZE_ADD staged, nothing unstaged,
+# RB's paths as in RB, then the reviewed text from the branch:
+EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE_ADD)) && [ -z "$EXTRA" ] &&
+git diff --quiet &&
 git diff --cached --quiet "$RB" -- $RBP &&
-git diff --quiet "$RB^" HEAD -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md &&
-git diff --quiet "$RB" g4-rev3-rewrite -- . ':!experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md' ':!experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md' &&
-git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md
+git checkout g4-rev3-rewrite -- $CAND $DRAFT &&
+echo "RB check: OK"
+# a stop in 3b or later, before the commit: git reset --hard HEAD (HEAD does not move; untracked records untouched;
+# never git clean), then rebase the branch on main and re-read its last round
+# cap (row 4b approved): FC4A, or FC4B filled with the value (FREEZE_COMMIT_EDITS.md 2.9), SHA-256, --check, --index
 # P-217 (3): if max(PR2, PR3) peak memory gives min_free_mem_gb above 2.0 (section 4), scored_list.py's config changes
 # now (it cannot change before S), and P10's skeleton and P11's fill and rules check are re-run on this staged state
-# staged for the freeze commit (C, after U's freeze row): FROZEN = True + P2-P16 and review F1/F2/F3/F5 (incl. P16,
-# the D-3 pin 82 -> 85, gap G-6) + every ⟦FILL⟧ left in code (section 2.6: run.py l. 228, verdict.py l. 19, 104, 426,
-# 495, seed_search_ack.json, each with P-202 (2) (E2A / R33A / E9A) and the freeze row) + scored_trials.json + scored
-# plans; then, BEFORE the commit (finding 10):
+# staged for the freeze commit (C): FROZEN = True + P2-P16 and review F1/F2/F3/F5 (incl. P16, the D-3 pin 82 -> 85,
+# gap G-6) + every ⟦FILL⟧ left in code (section 2.6: run.py l. 228, verdict.py l. 19, 104, 426, 495,
+# seed_search_ack.json, each with P-202 (2) (E2A / R33A / E9A) and the freeze row; L8, the cap row) + scored_trials.json
+# + scored plans; then, BEFORE the commit (finding 10), the staged set again and the fill check:
+EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE_ADD)) && [ -z "$EXTRA" ] &&
+git diff --quiet && echo "staged set: OK"
 $P -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py     # exit 0 required; then the freeze commit
 $P -B experiments/E9_scored_g4/plan_provenance.py --workers 3 --out <freeze log dir>/plan_provenance.json   # byte identity
 $P -B experiments/E9_scored_g4/seed_search.py --seeds 33000-33999 --rmax <U> \
@@ -548,7 +606,7 @@ git diff --name-only <PR3 launch commit> <freeze commit> -- <CONTROLLER_PATHS>  
 $P -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/pilot_r3/run/results --mode smoke \
     --trials experiments/E9_scored_g4/pilot_r3/trials.json
 ```
-Stop conditions: a failing step of the RB chain, `fill_check.py` not exiting 0, any freeze-test failure or skip, a
+Stop conditions: a failing step of 3a, 3b or the staged-set check (after S: undo with `git reset --hard HEAD`), `fill_check.py` not exiting 0, any freeze-test failure or skip, a
 provenance mismatch, or a non-empty zero-diff → U. The fix is a new freeze commit; a controller change voids PR3. Whether the D-3 records are re-judged at the
 freeze commit, as pilot records are (P-187 N-R3-6 a), is not stated (gap G-15). `FACT` (rehearsal part 2, fake block
 34000-34009 with stand-in list, plans and compile summary): without the compile summary as `--own` the search exits 1
@@ -568,7 +626,7 @@ G4_FREEZE_COMMIT=<freeze sha> bash experiments/E9_scored_g4/run_scored.sh --resu
 ```
 `FACT`: `run_scored.sh` reads `min_free_mem_gb` from the JSON given, and the derive step writes that key. Low memory
 before a tour: the runner waits with 60 s polls for at most 6 h, then interrupts (P-186 (3)). Compute cap: `run.py`
-`COMPUTE_CAP_H` = 120 h. With E2A the compute line starts at 8.95 h (D10), and STOP-AND-REPORT is U's (P-187 #18 a). The cap value and its meaning are settled before the freeze commit (gap G-24; option B, `docs/ROWS_AFTER_PR3_DRAFT.md` section 4b): a machine-time trigger, never a result; if it is reached, U is told the hours only, not per-tour results, and the run continues to 30 tours unless a reason written down beforehand applies.
+`COMPUTE_CAP_H` = 120 h. With E2A the compute line starts at 8.95 h (D10), and the line at the cap is U's (P-187 #18 a: STOP-AND-REPORT; with row 4b and FC4A/FC4B: REPORT-AND-CONTINUE). The cap value and its meaning are settled before the freeze commit (gap G-24; option B, `docs/ROWS_AFTER_PR3_DRAFT.md` section 4b): a machine-time trigger, never a result; if it is reached, U is told the hours only, not per-tour results, and the run continues to 30 tours unless a reason written down beforehand applies.
 
 Machine-time basis (`INFERENCE`): PR2's 9 full tours took 6520-12473 s, a mean of 8698 s = 2.42 h. That is
 measured/model 0.81 against the D28 wall model (`experiments/D36_pilot_report/results/pr2_pilot_final.md` section c,

@@ -90,6 +90,7 @@ def projection(full_walls_s: list[float]) -> dict:
             "ratio_to_pr2_mean": round(scale, 4),
             "scored_projection_h": [round(x, 2) for x in scored],
             "total_with_d10_h": [round(x, 2) for x in total],
+            "total_high_unrounded_h": total[1],          # the rule compares this value, not the rounded one
             "rule": f"total (high) < {DECIDE_BELOW_H:g} h: keep {CAP_NOW_H:g} h; else 8.95 h + 1.5 x scored (high), "
                     "rounded up to 10 h",
             "keep_120": keep, "cap_h": cap,

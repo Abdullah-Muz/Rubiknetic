@@ -33,9 +33,10 @@
 #   d3         PASS only: STOP D-3 fault smoke tours (P-199 (3) with round 3; already c1; option B, P-201 (1))
 #   d45        PASS only: STOP D45 stage 0 (P-201 (2))
 #   gif        PASS only: STOP D50 tour GIF (optional media)
-#   freeze     PASS only: STOP freeze (revision 3 with the c1 text written and reviewed on a branch, in its own
-#              worktree, that carries series S, then on main: the series with 01R and 03R, SC1_02 (P-217), FC1-FC3,
-#              the check of RB's paths, the reviewed PREREG files, the fill check before the commit, seed search
+#   freeze     PASS only: STOP freeze (the compute-cap decision first; revision 3 with the c1 text written and
+#              reviewed on a branch, in its own worktree, that carries series S, then on main: the checks before S,
+#              the series with 01R and 03R, SC1_02 (P-217), FC1-FC3, the check of RB's paths and of the staged set,
+#              the reviewed PREREG files, FC4 if the cap row is approved, the fill check before the commit, seed search
 #              reading 2, freeze tests with the PR3 selfcheck record, then the kept verdict.py re-judge of the PR3
 #              records; FREEZE_COMMIT_EDITS.md on g4-freeze-r3)
 #
@@ -105,7 +106,7 @@ while [ $# -gt 0 ]; do
     --run-ended) RUN_ENDED=1; shift;;
     --declare-ended) [ $# -ge 2 ] || usage; DECLARE_ROW=$2; shift 2;;
     --list) LIST=1; shift;;
-    -h|--help) sed -n '2,68p' "$0"; exit 0;;
+    -h|--help) sed -n '2,69p' "$0"; exit 0;;
     *) usage;;
   esac
 done
@@ -514,6 +515,8 @@ fi
 
 # ---- d3, d45, gif, freeze (PASS, STOP) -----------------------------------------------------------------------------
 run_from d3 && stop d3 "D-3 fault smoke tours (P-199 (3) with round 3; option B, P-201 (1))" <<EOF
+If the launcher-scope row is approved (docs/ROWS_AFTER_PR3_DRAFT.md section 4), apply LS1-LS3 first, after that row and
+before D-3 starts (runbook P4b: tools/launcher_scope/SHA256SUMS, git apply --check, --index, test_run_scored.py, commit).
 D-3 runs after PR3 on the code to be frozen, before D45 stage 0 (P-201 (3)); its tours are already c1. Its launcher
 takes the pilot of record explicitly (gap G-1; pilot_r3/PRELAUNCH_CHANGES.md item C3; P-212 (6)):
   bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --pilot-of-record PR3
@@ -543,9 +546,21 @@ g4-rev3-rewrite in its own worktree, made with Windows git in Git Bash by
 never by a branch switch in the main checkout, which stays on main from P5 to P13 because D-3 and D45 run from it;
 base commit RB = series S + SC1_02 + FC1 + FC2 + FC3 on main's tree of that day, RB^), never on main before S: a
 PREREG edit before S makes S refuse. Its last round copies the candidate over the frozen
-experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8). Then the freeze row in docs/DECISION_LOG.md (U), then,
-on main, in this order:
-  0. patch 01 regenerated for variant B (independent review M4 (b)): done as 01R on g4-freeze-r3 and put in
+experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md (section 2.8). Compute cap (row 4b, FREEZE_COMMIT_EDITS.md section
+2.9), decided BEFORE the branch's first round: after PILOT_DONE, \$P -B tools/compute_cap_projection.py --pilot PR3;
+U answers the cap rule ("report and continue", which changes P-187 #18 a even if 120 h stays) and F2 separately; if
+approved, the branch's first round is RW4A (120 h) or RW4B (new value) and FC4A or FC4B goes into the freeze commit.
+Then the P9, cap and freeze rows in docs/DECISION_LOG.md (U), committed, then, on main, in this order:
+  0. in one shell, first the checks before S (section 2.0 step 3a; review closure check N3, N4):
+       RB=<the review branch's base commit>
+       CAND=experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md; DRAFT=experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md
+       FREEZE_ADD="\$DRAFT experiments/E9_scored_g4/scored_trials.json experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py experiments/D28_g4_planner/results/compiled/scored_g4 experiments/D28_g4_planner/results/compile_scored_g4_k8x568sg10.json"
+       RBP=\$(git diff --name-only "\$RB^" "\$RB") && [ -n "\$RBP" ] &&
+       git diff --quiet && git diff --cached --quiet &&
+       git diff --quiet "\$RB^" HEAD -- \$RBP \$DRAFT &&
+       git diff --quiet "\$RB" g4-rev3-rewrite -- . ":(exclude)\$CAND" ":(exclude)\$DRAFT" &&
+       echo "before S: OK"
+     then patch 01 regenerated for variant B (independent review M4 (b)): done as 01R on g4-freeze-r3 and put in
      SERIES_REAL by T2 (merge2); check that SERIES_REAL names 01R and 03R, then the series (APPLY_ORDER_VARIANT_B.md
      series S; review REVIEW_01R_INDEPENDENT.md F1/F2/F3/F5 go into the freeze commit):
        bash tools/apply_freeze_patches.sh --check --selfcheck-key $SKEY && \\
@@ -560,23 +575,27 @@ on main, in this order:
        git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC2_test_post_pr2_frozen_count.patch
        git apply --check experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch && \\
        git apply --index experiments/E9_scored_g4/patches/freeze_commit/FC3_test_scored_g4_runner_frozen_paths.patch
-     then the paths RB changes must be staged exactly as in RB (main has moved since RB^: rows, D-3 and D45 records,
-     so the whole tree is not compared), main must not have touched the two PREREG files since RB^, the branch must
-     have changed only those two files, and only then does the reviewed text come from the branch (one chain; a
-     failing step stops it before the checkout: rebase the review branch on main and re-read its last round):
-       RB=<the review branch's base commit>
-       RBP=\$(git diff --name-only "\$RB^" "\$RB") && [ -n "\$RBP" ] &&
+     then step 3b: nothing staged outside RB's paths and FREEZE_ADD, nothing unstaged, RB's paths staged exactly as in
+     RB (main has moved since RB^, so the whole tree is not compared), and only then the reviewed text from the branch:
+       EXTRA=\$(git diff --cached --name-only -- . \$(printf ' :(exclude)%s' \$RBP \$FREEZE_ADD)) && [ -z "\$EXTRA" ] &&
+       git diff --quiet &&
        git diff --cached --quiet "\$RB" -- \$RBP &&
-       git diff --quiet "\$RB^" HEAD -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md &&
-       git diff --quiet "\$RB" g4-rev3-rewrite -- . ':!experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md' ':!experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md' &&
-       git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md
+       git checkout g4-rev3-rewrite -- \$CAND \$DRAFT &&
+       echo "RB check: OK"
+     a failing step stops its chain (3a before anything is staged, 3b before the checkout); after S, undo with
+       git reset --hard HEAD
+     (HEAD does not move; untracked records are not touched; never git clean), then rebase the review branch on main
+     and re-read its last round. If row 4b is approved: FC4A, or FC4B filled with the value (section 2.9), each
+     SHA-256 first, --check, --index.
      P-217 (3): if derive's mem-threshold JSON says change_from_2_0, scored_list.py SKELETON_CONFIG min_free_mem_gb
      takes its value (FREEZE_COMMIT_EDITS.md 2.2 P14, 2.5 M1); the value cannot change before S (01R refuses), so
      the skeleton, the fill and the rules check of P10-P11 are re-run here, after S and M1 are staged
      then, staged in the same freeze commit: FROZEN = True; edits P2-P16 and F1/F2/F3/F5 (FREEZE_COMMIT_EDITS.md
      section 2); every fill marker left in code (section 2.6: run.py line 228, verdict.py lines 19, 104, 426, 495,
-     and seed_search_ack.json, each with P-202 (2) (E2A / R33A / E9A) and the freeze row); scored_trials.json and the
-     scored plans; then, BEFORE the commit:
+     and seed_search_ack.json, each with P-202 (2) (E2A / R33A / E9A) and the freeze row; L8, the cap row);
+     scored_trials.json and the scored plans; then, BEFORE the commit, the staged set again and the fill check:
+       EXTRA=\$(git diff --cached --name-only -- . \$(printf ' :(exclude)%s' \$RBP \$FREEZE_ADD)) && [ -z "\$EXTRA" ] &&
+       git diff --quiet && echo "staged set: OK"
        \$P -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py           (exit 0 required)
      and only then the freeze commit
   0b. after the freeze commit: plan_provenance.py, then seed search reading 2 (recorded), with the acknowledged entry
