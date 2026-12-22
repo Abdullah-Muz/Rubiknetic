@@ -30,3 +30,16 @@ launch, so every report says so. Each one takes the stricter or less conclusive 
 | R5 | A failing tour with no F1 event | F6 is always quoted with the list of such tours. If there is one, the set is at most PARTLY_EXPLAINED. |
 | R6 | P1-P7 when a record is missing or F6 is NOT_DECIDABLE | Provisional; never quoted as HELD. |
 | R7 | Labels that are not in the text (UNSCORABLE, DRIFT_UNSCORABLE, A2_UNKNOWN, A2_WIDE_UNKNOWN_POSE, A2_IN_BAND; DRIFT_WITHOUT_CORE from a NaN core value) | "Not decidable". Never read as a new mechanism. |
+
+## Addendum: points raised while implementing the rulings
+
+Written 2026-12-22T18:13Z, still before any PR3 record was read (`logs/PILOT_DONE` absent). Source:
+`docs/RESPONSE_REVIEW_AFTER_PR3_TOOLS_2026-12-22.md`, "Points reported, not changed". The rulings above keep their text.
+
+| # | Point | Ruling |
+|---|---|---|
+| A1 (R3) | Both closing attempts fail A2 | The first failing A2 decision decides, as F4 already says, with that decision's own H1 pose. The second attempt's values are reported beside it. |
+| A2 (R4) | A first-closure aperture that is absent (null) | Treated as non-finite: P1 is UNDECIDABLE. |
+| A3 (R5 with R2) | A failing tour with no failure event, or with only a FLAG_MISMATCH | R5 comes before R2: a set with such a tour and no other event reads NOT_EXPLAINED_BY_PR2_MECHANISMS. NO_FAILURE_EVENT is used only when no tour fails. |
+| A4 (R7) | One event that is not decidable | The set reads NOT_DECIDABLE_FROM_RECORDS; the decidable events are still listed with their own readings. |
+| A5 (V1) | An INCOMPLETE run whose records the re-judge cannot process | UNDECIDABLE, and it goes to the user. It is never read as PASS or FAIL. |
