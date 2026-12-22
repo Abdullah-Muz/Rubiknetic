@@ -1,5 +1,7 @@
 # G7 licence and third-party audit (DRAFT, 2026-12-19)
 
+> **Status note (2026-12-22, docs-status-sync):** The paper draft (`docs/paper/`) has been moved out of this public repository (commit `28386d2`); paths under `docs/paper/` here no longer resolve on `main`. The `docs/paper/` parts of A6 and A14, gap L3 (fonts in `docs/paper/main.pdf`) and §5.3 no longer apply to the public repository; they apply to the private copy.
+
 > **DRAFT for G7 (release and reproducibility). Not legal advice and not a G7 pass.** Written on branch
 > `g7-repro-guide` while the G4 round-2 pilot (PR2) was running. No file outside this document was changed; the
 > `NOTICE` and `README.md` changes in §5 are **proposals as text only**. No simulation was run.

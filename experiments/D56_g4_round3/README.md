@@ -1,5 +1,7 @@
 # D56: helpers for the G4 round-3 proposal (UNSCORED; PROPOSAL support; nothing applied)
 
+> **Status note (2026-12-22, docs-status-sync):** "nothing applied" is out of date: P-212 (3) applied `patches/B01_c1_only_scoring_v2.patch` on `main` (`1c72db6`) with the two kit excludes. Kept as written.
+
 Feeds `docs/G4_ROUND3_PROPOSAL_DRAFT.md`. No MuJoCo simulation, replay, compile, planner search or rendering ran.
 No frozen file, decision-log row or file under `pilot_r2/` was edited.
 

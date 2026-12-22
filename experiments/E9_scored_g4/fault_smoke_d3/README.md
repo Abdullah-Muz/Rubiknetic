@@ -1,5 +1,7 @@
 # G4 D-3 fault smoke tours (DRAFT; UNSCORED; not run, not compiled, not committed)
 
+> **Status note (2026-12-22, docs-status-sync):** superseded in part. The D-3 fault smoke tours now run after PR3, on the code to be frozen, all c1, before D45 stage 0 (P-210 (3)); `run_smoke.sh` is to be re-pointed from `pilot_r2` to `pilot_r3` (P-212 (6)); option B (41 controller paths) was adopted (P-201 (1)). "If round 2 fails, no third round" below is overtaken: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3.
+
 **Status: `PROPOSAL`. I prepared this on 2026-12-18 against `main` `aea37cc`, then checked it against `925f28d`, which
 adds P-199 (`63212ad`). I used static reading, read-only git and pure-Python tests only.** No MuJoCo, no compile, no simulation, no git write. A round-2 pilot compile was running in the
 user's terminal while I wrote this folder. Nothing here is committed. Labels follow `CLAUDE.md`: `FACT`, `INFERENCE`,

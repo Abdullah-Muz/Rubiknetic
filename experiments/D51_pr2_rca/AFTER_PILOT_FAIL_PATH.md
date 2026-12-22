@@ -1,5 +1,7 @@
 # After PR2 on the FAIL path: from `PILOT_DONE` to a scope brief ready for the user
 
+> **Status note (2026-12-22, docs-status-sync):** done. The PR2 verdict was confirmed (P-207) and the scope decision taken (P-208 to P-212). PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written.
+
 **Status: procedure (`PROPOSAL`), not a decision. NOT RUN.** Written 2026-12-19 on branch `g4-pr2-rca` while PR2 was
 still running (tour 7 of 10; `PILOT_DONE` absent). It orders steps that are already approved: accept the verdict
 after the D36 report (P-202 (1)); on FAIL, root-cause analysis first, then a scope decision by the user (P-199 (2));

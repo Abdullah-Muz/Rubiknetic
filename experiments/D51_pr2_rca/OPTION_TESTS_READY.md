@@ -1,5 +1,7 @@
 # D51 option tests made ready to run (PROPOSAL; NO OPTION CHOSEN; NONE OF THE MUJOCO TESTS HAS RUN)
 
+> **Status note (2026-12-22, docs-status-sync):** "no option chosen" is out of date: round 3 = c1 holds only (P-208 (2), P-209 to P-212); option A continues on development seeds only (P-208 (3)); the replays are deferred until after PR3 (P-209). Kept as written.
+
 Status: prepared 2026-12-19 while the PR2 pilot was still running. It feeds `OPTION_DESIGNS.md` (options A, B, E) and
 `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md`. **It recommends no option.** The user chooses after the pilot. Every test
 below is ready to start once the user has chosen. Each has its pass/fail written here and in its script before any

@@ -1,5 +1,7 @@
 # D51: root-cause analysis of the two PR2 failures (s28151 t18, s28153 k7) from saved records
 
+> **Status note (2026-12-22, docs-status-sync):** the scope decision of §6 was taken: P-208 (in principle), then P-209 to P-212. PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Option A's fix continues on development seeds only (P-208 (3)); options D and E were not chosen (P-208 (4)). Kept as written.
+
 Status: UNSCORED diagnostic. Written 2026-12-19 while the PR2 pilot was still running (tour 7 of 10).
 Interim results were seen at 6 of 10 (P-203). Every PR2 statement here is about the six finished records
 s28151-s28156. Records of tours 7-10 and `pilot_r2/logs/` were not read.

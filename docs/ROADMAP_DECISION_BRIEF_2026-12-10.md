@@ -1,5 +1,7 @@
 # Roadmap decision brief, 2026-12-10: every open user decision from G4 freeze to v1, in one place
 
+> **Status note (2026-12-22, docs-status-sync):** many items here were decided later (P-186 onward; G4 path P-207 to P-212; G7 artifacts and paper venue P-213; G6 draft decisions P-215). Kept as written; check `docs/DECISION_LOG.md` before acting on any item.
+
 **Status: `PROPOSAL`, not in force, not a decision.** Written 2026-12-10 against `main` `df310eb`. It changes no
 other file, code, seed or decision, and no simulation was run for it. Every recommendation below is a `PROPOSAL`
 for the user. An item counts as decided only where a `docs/DECISION_LOG.md` entry is cited.

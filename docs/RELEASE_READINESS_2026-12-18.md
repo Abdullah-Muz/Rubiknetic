@@ -1,5 +1,7 @@
 # Release readiness check (G7 groundwork), 2026-12-18
 
+> **Status note (2026-12-22, docs-status-sync):** The paper draft (`docs/paper/`) has been moved out of this public repository (commit `28386d2`); paths under `docs/paper/` here no longer resolve on `main`. Kept as written.
+
 **Status:** groundwork for G7 ([`VALIDATION_PLAN.md`](VALIDATION_PLAN.md) §G7). This is **not** a G7 pass, not a release
 sign-off and not legal advice. It changes no decision. Sections 4 and 5 are `PROPOSAL`s for the user.
 

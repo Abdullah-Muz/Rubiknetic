@@ -1,5 +1,7 @@
 # D51 option designs: what options A, B and E of the G4 scope brief would cost (PROPOSAL, nothing implemented)
 
+> **Status note (2026-12-22, docs-status-sync):** an option was chosen: round 3 = c1 holds only (variant B, P-208 (2), confirmed P-209 to P-212); option A is developed in parallel on development seeds only (P-208 (3)); options D and E were not chosen (P-208 (4)). Kept as written.
+
 Status: UNSCORED design note, written 2026-12-19 while the PR2 pilot was still running. It feeds
 `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md` (options A, B, E). **It recommends no option.** The user decides after the
 pilot (P-199 (2), P-202 (1)).
