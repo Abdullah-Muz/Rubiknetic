@@ -21,6 +21,7 @@ import shutil
 import pytest
 
 import d49_readonly as RO
+import d49_relog_testsupport as RELOG
 import g6_combined as GC
 import g6_exec as X
 import g6_fake_executor as F
@@ -151,9 +152,10 @@ def six(tmp_path_factory):
 
 @pytest.fixture
 def six_copy(six, tmp_path):
+    """A private copy of the plan root (plans, its attempt registry, REVIEW2 C1) and the run folder inside it."""
     d, doc, src, out = six
-    shutil.copytree(out, tmp_path / "run")
-    return d, json.loads(json.dumps(doc)), tmp_path / "run"
+    shutil.copytree(d, tmp_path / "d")
+    return tmp_path / "d", json.loads(json.dumps(doc)), tmp_path / "d" / out.name
 
 
 def test_all_six_d10_records_both_scorers_agree(six):
@@ -223,7 +225,8 @@ def test_killed_and_interrupted_run_agrees_mid_run_and_at_the_end(six, tmp_path)
 
 # ------------------------------------------------------------------------------------ 4 corrupted folders / verdicts
 def rewrite_record(out, tid, fn, exp="G6fake"):
-    """Change a record and keep its ledger line consistent (so only the change itself can matter)."""
+    """Change a record and keep its ledger line (and, REVIEW2 C1, its registry record line) consistent (so only the
+    change itself can matter)."""
     p = out / exp / f"{tid}.json"
     rec = json.loads(p.read_text())
     fn(rec)
@@ -237,6 +240,7 @@ def rewrite_record(out, tid, fn, exp="G6fake"):
             x["sha256"] = R4._sha(data)
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    RELOG.relog(out)                    # REVIEW2 C1: the registry's record line too (TEST SUPPORT, d49_relog_testsupport)
 
 
 def _first_turn(rec):

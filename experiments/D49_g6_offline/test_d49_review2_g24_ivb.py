@@ -1,6 +1,12 @@
 """INDEPENDENT RE-REVIEW of G-24 (iv) b after the author's fixes (b092a2c1), 2026-12-22. See REVIEW2_G24_IVB.md.
 
-NOT PART OF THE D49 SUITE unless the author adopts them (``review_tests/`` is not globbed by the D49 count check; the
+ADOPTED into the D49 suite on 2026-12-22 (moved from review_tests/test_review2_g24_ivb.py; RESPONSE_REVIEW2_G24_IVB.md).
+No assertion, set-up line or helper was changed. Markers only: the strict xfails R2-1, R2-3 (both rules) and R2-7 were
+removed because C1-C3 changed the behaviour; four tests that asserted the behaviour BEFORE the changes (R2-1 facts,
+R2-1 control, R2-6, R2-9) now carry ``xfail(strict=True, raises=...)`` with the reason, because the change they
+describe is the one REVIEW2 asked for (C1, R2-6, R2-9); the new behaviour is pinned in test_d49_review2_changes.py.
+
+(Original note) NOT PART OF THE D49 SUITE unless the author adopts them (``review_tests/`` is not globbed by the D49 count check; the
 repository's pytest testpaths is ``tests``). Synthetic folders and the FAKE executor only (committed D10 records
 replayed); no MuJoCo: ``mujoco`` is blocked in sys.modules, so any import fails loudly.
 
@@ -80,9 +86,6 @@ def _fabricate_no_record(out, doc, tid):
     lp.write_text("".join(keep))
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW2 R2-1: the original's records are not logged outside its folder; "
-                   "deleting the selected trial's record and LEDGER line is undetectable and, under b only, moves R10 "
-                   "to the next trial and makes the run final")
 def test_R2_1_fabricated_no_record_moves_r10_under_b(tmp_path, monkeypatch):
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
     reg = tmp_path / "att.jsonl"
@@ -100,6 +103,9 @@ def test_R2_1_fabricated_no_record_moves_r10_under_b(tmp_path, monkeypatch):
     assert outcome[0] in ("REFUSED", "INVALID"), outcome     # desired: detected
 
 
+@pytest.mark.xfail(strict=True, raises=X.Refusal, reason="ADOPTION NOTE: asserts the facts BEFORE C1; the original's "
+                   "records are now logged in the attempt registry, so after the fabrication the re-run is refused "
+                   "(original bookkeeping, REVIEW2 C1) at the set-up step; see test_d49_review2_changes")
 def test_R2_1_facts_fabrication_is_clean_and_b_reports(tmp_path, monkeypatch):
     """The facts behind R2-1 (holds today): after the fabrication the original's bookkeeping is clean, its primary
     verdict looks exactly like that of an HONEST run whose top trial never wrote a record (same integrity status, same
@@ -124,6 +130,9 @@ def test_R2_1_facts_fabrication_is_clean_and_b_reports(tmp_path, monkeypatch):
     assert not any(x.get("tid") == top for x in GI.read_registry(reg))    # no registry evidence of the original's trials
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ADOPTION NOTE: asserts rule a BEFORE C1 "
+                   "(RERUN_REQUIRED); the verdict now checks the logged records, so the deletion makes the run INVALID "
+                   "under rule a too (the reviewer's 'side benefit'); see test_d49_review2_changes")
 def test_R2_1_control_rule_a_gives_no_payoff(tmp_path):
     """Same fabrication under rule a: the deleted trial stays selected, a no-record case -> RERUN_REQUIRED (no payoff)."""
     reg = tmp_path / "att.jsonl"
@@ -157,9 +166,6 @@ def test_LIMIT_registry_and_heads_tail_cut_buries_a_first_rerun(tmp_path, monkey
 
 # ============================================================ R2-3: split registries through the API
 @pytest.mark.parametrize("rule", [A, B])
-@pytest.mark.xfail(strict=True, reason="REVIEW2 R2-3: combined_verdict accepts a re-run registry different from the "
-                   "original's; a prefix copy holding only the second re-run hides the first (both rules; the CLI "
-                   "passes one registry)")
 def test_R2_3_split_registries_hide_the_first_rerun(tmp_path, monkeypatch, rule):
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", rule)
     reg = tmp_path / "att.jsonl"
@@ -230,6 +236,9 @@ def test_R2_5b_crash_after_declaration_then_same_command_is_a_repeat(tmp_path, m
 
 
 # ============================================================ R2-6: edited / removed stop line
+@pytest.mark.xfail(strict=True, raises=X.Refusal, reason="ADOPTION NOTE: asserts the resume BEFORE R2-6; a resume "
+                   "now checks the registry chain and heads, so the resume at the set-up step is refused; see "
+                   "test_d49_review2_changes")
 def test_R2_6_blanked_stop_line_lets_the_original_resume_but_the_verdict_is_invalid(tmp_path, monkeypatch):
     """The stop line blanked in place (chain broken): execute's RESUME path does not check the registry chain, so the
     original resumes; the verdict's attempt check (chain + heads) then makes the original INVALID. Detected, late."""
@@ -261,8 +270,6 @@ def test_R2_6b_edited_stop_reason_is_invalid(tmp_path, monkeypatch):
 
 
 # ============================================================ R2-7: refusal after the stop is recorded (honest block)
-@pytest.mark.xfail(strict=True, reason="REVIEW2 R2-7: settle_original_stop writes the stop BEFORE the bookkeeping "
-                   "check; a refused re-run still ends the original for good")
 def test_R2_7_a_refused_rerun_does_not_end_the_original(tmp_path, monkeypatch):
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
     reg = tmp_path / "att.jsonl"
@@ -359,6 +366,9 @@ def test_R2_8_rule_change_between_declaration_and_compare_is_a_mismatch(tmp_path
 
 
 # ============================================================ R2-9: a re-run started outside run_rerun
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ADOPTION NOTE: asserts the guard BEFORE R2-9; under "
+                   "b a re-run folder declared without r10_of / r10_selection is now a guard problem; see "
+                   "test_d49_review2_changes")
 def test_R2_9_rerun_without_r10_declaration_fields_is_not_checked_under_b(tmp_path, monkeypatch):
     """INFO: a re-run folder started with plain g6_exec.execute over the subset (no r10_of / r10_selection) is not an
     'R10 line' for the guard, so under b neither the per-original count nor the recorded-selection check applies to

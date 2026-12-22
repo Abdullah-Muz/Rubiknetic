@@ -12,6 +12,7 @@ import shutil
 import pytest
 
 import d49_readonly as RO
+import d49_relog_testsupport as RELOG
 import g6_combined as GC
 import g6_exec as X
 import g6_fake_executor as F
@@ -141,7 +142,7 @@ def _run(out, d, doc, ex, **kw):
     return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=ex, **_exec_kw(**kw))
 
 
-def _rewrite(out, tid, fn, sort_keys=False, exp="G6fake"):
+def _rewrite(out, tid, fn, sort_keys=False, exp="G6fake", registry=None):
     p = out / exp / f"{tid}.json"
     rec = json.loads(p.read_text())
     fn(rec)
@@ -155,6 +156,7 @@ def _rewrite(out, tid, fn, sort_keys=False, exp="G6fake"):
             x["sha256"] = R4._sha(data)
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    RELOG.relog(out, registry)          # REVIEW2 C1: the registry's record line too (TEST SUPPORT, d49_relog_testsupport)
 
 
 @pytest.fixture(scope="module")
@@ -168,9 +170,12 @@ def two(tmp_path_factory):
 
 @pytest.fixture
 def two_copy(two, tmp_path):
+    """A private copy of the run folder and of the plans with their attempt registry (REVIEW2 C1: a rewritten record
+    is re-logged in the copy's registry, never in the shared one)."""
     plans, doc, src, out = two
     shutil.copytree(out, tmp_path / "run")
-    return plans, json.loads(json.dumps(doc)), tmp_path / "run"
+    shutil.copytree(plans, tmp_path / "plans")
+    return tmp_path / "plans", json.loads(json.dumps(doc)), tmp_path / "run"
 
 
 def test_key_sorted_run_folder_gives_the_same_combined_verdict(two, two_copy):
@@ -179,7 +184,7 @@ def test_key_sorted_run_folder_gives_the_same_combined_verdict(two, two_copy):
     for t in doc["trials"]:
         _rewrite(out2, t["tid"], lambda r: None, sort_keys=True)
     v1 = GC.combined_verdict(out, doc, plans, **KW)
-    v2 = GC.combined_verdict(out2, doc, plans, **KW)
+    v2 = GC.combined_verdict(out2, doc, _p, **KW)
     assert v1["comparison"]["combined_status"] == v2["comparison"]["combined_status"] == "REPORTED"
     for tid in (t["tid"] for t in doc["trials"]):
         a, b = v1["primary"]["trials"][tid], v2["primary"]["trials"][tid]
@@ -207,7 +212,7 @@ def test_r10_flags_an_old_format_record_with_the_format_reason(two, tmp_path):
     c = RR.compare_runs(out, rr, doc, plans, k=1, attempt_registry=reg, **KW)
     assert c["status"] == "REPRODUCED", c["mismatches"]
     tid = c["selection"]["tids"][0]
-    _rewrite(rr, tid, lambda r: r["g6"].pop("execution_order"))
+    _rewrite(rr, tid, lambda r: r["g6"].pop("execution_order"), registry=reg)
     c = RR.compare_runs(out, rr, doc, plans, k=1, attempt_registry=reg, **KW)
     assert c["status"] == "NOT_REPRODUCED"
     assert any("re-run record: record format" in m for m in c["mismatches"])

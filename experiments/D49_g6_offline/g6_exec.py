@@ -354,7 +354,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
             tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None,
-            stage_s_verdict: dict | None = None, reattempt: dict | None = None, r10_log: bool | dict = False) -> int:
+            stage_s_verdict: dict | None = None, reattempt: dict | None = None, r10_log: bool | dict = False, before_declare=None) -> int:  # noqa: E501
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
     Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
@@ -366,9 +366,9 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     then uses its attempt id instead of declaring a new attempt (refused unless it is in the registry, for this folder
     and list, as attempt 2 of 2).
     Review F2: STARTS line 1 carries the declaration's registry anchor (``g6_integrity.registry_anchor``).
-    Review F1: ``r10_log`` (set by g6_rerun for every R10 re-run) marks the declared attempt ``r10_log: true``; for
-    such an attempt every start logs R10_BEGUN (before BEGUN.txt) and R10_RECORD lines in the attempt registry and an
-    R10_SEAL line (every file of the folder) when the start ends, by return or by exception (a hard kill leaves none).
+    Review F1: ``r10_log`` (set by g6_rerun) marks the attempt ``r10_log: true``: R10_BEGUN (before BEGUN.txt), R10_RECORD
+    and, when a start ends (a hard kill leaves none), R10_SEAL lines. REVIEW2 C1: any other attempt logs RUN_RECORD lines
+    (``log_unlogged_records`` at a resume). C3: ``before_declare`` runs after every refusal check, before the declaration.
     Raises Refusal (no start used), Interrupted (resume with the same command) or CapReached."""
     out = Path(out)
     job = job or run_job
@@ -435,8 +435,8 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             rprobs += GI.reattempt_start_problems(lines, reattempt, reg_sha, out)
         else:
             rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
-        if rprobs:
-            raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))
+        if rprobs: raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))  # noqa: E701
+        if reattempt is None and before_declare is not None: before_declare()  # noqa: E701  REVIEW2 C3: last, then declare
         att = reattempt if reattempt is not None else GI.declare_attempt(
             reg_path, reg_sha, doc["mode"], out, R4._now(), extra=r10_declaration_extra(r10_log))
         attempt_id = att["attempt_id"]
@@ -470,7 +470,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                          "prev_starts_sha256": R4._sha(sp.read_bytes() if sp.exists() else b""),
                          **({"attempt_id": attempt_id, "registry_anchor": anchor} if start_k == 1 else {})})
     if start_k > 1:
-        R4.apply_resume(out, plan, start_k)
+        R4.apply_resume(out, plan, start_k); log_unlogged_records(out, reg_path, attempt_id, log_events, start_k)  # noqa: E702,E501
     guard_seeds = sorted(t["seed"] for t in doc["trials"]) if cfg["seed_guard"] == "runner_seeds" else None
     jobs = [{**t, "commit": commit, "head": head, "start_k": start_k, "guard_seeds": guard_seeds,
              "failure_reason_map": cfg["failure_reason_map"], "g6_block": info["blocks"][t["tid"]],
@@ -491,9 +491,9 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             rec = void_policy(rec, cfg)
         spt = stop_point if (stop_after is not None and written + 1 == stop_after) else None
         led = R4.write_trial_files(out, key, rec, arrays, start_k, spt, kill)
-        if log_events:                                # review F1: the record's SHA-256s, outside the folder
-            GI.append_event(reg_path, GI.R10_RECORD, attempt_id, out, R4._now(), exp=key[0], tid=key[1],
-                            start=start_k, record_sha256=led["sha256"], arrays=led["arrays"])
+        if attempt_id is not None:                    # review F1 / REVIEW2 C1: every run's record SHA-256s, outside
+            GI.log_record(reg_path, GI.R10_RECORD if log_events else GI.RUN_RECORD, attempt_id, out, R4._now(),
+                          exp=key[0], tid=key[1], start=start_k, record_sha256=led["sha256"], arrays=led["arrays"])
         written += 1
         log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
             f"exception={bool(rec.get('harness_exception'))}")
@@ -995,10 +995,30 @@ def main(argv=None) -> int:
 
 # ----------------------------------------------- review of G-24 (iv) b, finding F1 part 4: durable stop of a run
 def stop_problems(out: Path, reg_path: Path) -> list[str]:
-    """A resume is refused once the run's stop is recorded in the attempt registry (``g6_integrity.declare_stop``)."""
+    """A resume is refused once the run's stop is recorded in the attempt registry (``g6_integrity.declare_stop``),
+    and (REVIEW2 R2-6) whenever the registry's hash chain or its heads file does not hold, as the verdict checks them,
+    so a blanked or edited stop line is refused before any compute is spent; and (REVIEW2 C1) whenever a record
+    logged for this run in the registry is missing or differs (a resume would otherwise write it again)."""
     starts = R4.read_lines(Path(out) / R4.STARTS)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
-    return [f"refusing resume: {p}" for p in GI.stop_resume_problems(GI.read_registry(Path(reg_path)), aid)]
+    lines = GI.read_registry(Path(reg_path))
+    probs = [f"attempt registry (REVIEW2 R2-6): {p}" for p in GI.registry_problems(Path(reg_path))]
+    probs += GI.logged_record_problems(out, lines, aid)
+    return [f"refusing resume: {p}" for p in probs + GI.stop_resume_problems(lines, aid)]
+
+
+def log_unlogged_records(out: Path, reg_path: Path, attempt_id, log_events: bool, start_k: int) -> list[dict]:
+    """REVIEW2 C1: at a resume, after the LEDGER is reconciled, every record of this run that has a LEDGER line and no
+    record line in the attempt registry (a crash between the LEDGER line and the registry line, or a record reconciled
+    at this start) is logged, marked ``late`` with the start that logged it. Returns the lines written."""
+    if attempt_id is None:
+        return []
+    ledger = R4.read_lines(Path(out) / R4.LEDGER)
+    todo = GI.unlogged_records(out, ledger, GI.read_registry(Path(reg_path)), attempt_id)
+    kind = GI.R10_RECORD if log_events else GI.RUN_RECORD
+    return [GI.log_record(reg_path, kind, attempt_id, out, R4._now(), exp=x["exp"], tid=x["tid"], start=x.get("start"),
+                          record_sha256=x.get("sha256"), arrays=x.get("arrays") or {}, late=True,
+                          logged_at_start=start_k) for x in todo]
 
 
 def r10_declaration_extra(r10_log) -> dict | None:

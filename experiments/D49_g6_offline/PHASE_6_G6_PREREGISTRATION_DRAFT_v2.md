@@ -58,6 +58,7 @@ row) are unchanged. The effective values are listed in §9.3.
 | V2.1-10 | Confirmations without a text change: G-5 a (N still from the cap), G-12 a, G-20 a, G-21 (not in G6 v1), PF-1 / PF-2 (G-29 kept) | §9.3 | G-5, G-12, G-20, G-21, PF-1, PF-2 |
 | V2.1-11 | The recommendations are adopted as decision-log row **P-215** (`main`, 2026-12-22): §9.3 cites it instead of "pending"; G-24 (iv) b code built 2026-12-22 as `g6_rerun.select_for_rerun` (rule `"next_in_stage_ranking"`, tested on synthetic folders and the FAKE executor); active once reviewed before the freeze; until then the code default stays RERUN_REQUIRED; D53 patch 0004 applied (52000-52099 and its draw images registered, status reserved, citing P-215) | header, §5.4, §7.6, §9, §9.3 | G-7, G-24 (iv) |
 | V2.1-12 | G-24 (iv) b as built, after the independent review `REVIEW_G24_IVB.md` (findings F1-F4 fixed): substitute = next trial in the stage's ranking that has an original record; a stage with too few records keeps rule a there (stated, run non-final for R10); ledger-checked presence; durable stop of the original; R10 attempts counted per original run; selection and rule recorded at declaration; b refused unless both G-27 rules count as failure. The rule stays off (`NO_RECORD_RERUN_RULE = "rerun_required"`) until a second independent review | §7.6 | G-24 (iv) |
+| V2.1-13 | Second independent review `REVIEW2_G24_IVB.md` (APPROVE WITH CHANGES), answered in `RESPONSE_REVIEW2_G24_IVB.md`: C1 every G6 run logs its records in the attempt registry (`run_record` lines), checked by the verdict, a resume and rule b's selection; C2 one attempt registry per combined verdict (a second one: INVALID); C3 a stated stop written only after every check, just before the declaration, and `g6_rerun stop`; R2-6 a resume checks the registry chain and heads; R2-9 under b an R10 folder must carry `r10_of` / `r10_selection`; the registry-rewrite limit stated with an external anchor proposed (not built). The rule stays off until a decision-log row switches it on | §7.6, §12 | G-24 (iv) |
 
 ## Change log v1 → v2
 
@@ -603,12 +604,20 @@ hashes (README §20.1).
   stage's SHA-256 ranking **that has an original record** (every trial ranked ahead of it without one is skipped and
   listed; a failed solve with a record is never skipped); a stage with fewer than k recorded trials keeps rule a for
   its remaining places (no-record cases: RERUN_REQUIRED, never INVALID, so the run stays non-final for R10; stated);
-  "has an original record" must agree with the original's ledger, and a substitution is refused while the original can
-  still resume; a stop stated for the original is recorded in the attempt registry before it is used, after which the
-  original never resumes and the verdicts use the recorded stop; R10 attempts are counted per original run (a second
-  ordinary R10 attempt over any subset is a repeat, G-30) and each declaration records its selection and rule, checked
-  at comparison; rule b is refused unless both G-27 rules count a trial without a record as a failure, so the skipped
-  trial stays a failure in k/N. Active only after a second independent review.
+  "has an original record" = the record file exists and agrees with the original's LEDGER (record and array SHA-256s),
+  the STARTS chain holds, every record file has a LEDGER line, and every record logged for the original in the attempt
+  registry is still there unchanged (V2.1-13); a substitution is refused while the original can still resume; a stop
+  stated for the original is recorded in the attempt registry only once every check has passed, immediately before the
+  R10 declaration (irreversible: the original never resumes, and the verdicts use the recorded stop; `g6_rerun stop`
+  records one without a re-run); R10 attempts are counted per original run (a second ordinary R10 attempt over any
+  subset is a repeat, G-30) and each declaration names the original and records its selection and rule, checked at
+  comparison (under b a re-run folder declared without them is a mismatch); rule b is refused unless both G-27 rules
+  count a trial without a record as a failure, so the skipped trial stays a failure in k/N. Second independent review
+  `REVIEW2_G24_IVB.md` (APPROVE WITH CHANGES): changes C1-C3 built (V2.1-13); the rule is switched on only by a
+  decision-log row. **Limit (both rules):** a consistent rewrite of the attempt registry together with its heads file
+  (for example both cut back to an earlier line) is not detectable from the files alone (§12). After a crash between an
+  R10 declaration and its first start the recovery is the declared P-204 re-attempt (`host_interruption_before_first_record`);
+  repeating the same command is a G-30 repeat (INVALID).
 - **Severity** (⟦G-24 (iii) DECIDED (P-202): INVALID⟧): `RERUN_MISMATCH_RULE` (`:91`) = `"invalid_run"`: a genuine
   mismatch makes the combined verdict INVALID and says so (`rerun_statement`), as the G4 precedent (P-188 X-2 b,
   `docs/DECISION_LOG.md:267`: "a non-identical result is INVALID"). `INFERENCE`: a re-run folder that fails its own
@@ -810,6 +819,14 @@ attribution, the skipped-draw rule or hashes (§7.5). **G4 scope (v2):** every s
 nothing is shown for two-layer (straddle) receives; the executor's c1 restriction was chosen after PR2 had been
 inspected by hold (post hoc, disclosed in P-211 (d)); the reliability basis (§6.4) is 5 PR2 c1 tours with no failure,
 so every projection is a range set largely by the prior or by the interval end, not an estimate.
+**Run bookkeeping (V2.1-13):** every check of a run folder and of the R10 re-run rests on files the analyst controls;
+the attempt registry (hash-chained, with a heads file, now also logging every record) catches any change to one file
+that the other does not repeat, but cutting back or rewriting the registry and its heads file together cannot be
+detected from the files alone, under either R10 rule (`g6_integrity.LIMIT`). `PROPOSAL`, not built: the simplest
+external anchor is to commit (and push) the registry's head SHA-256 at each start and end of a run and of the R10
+re-run, so a later rewrite disagrees with the published history. A second narrow window: a record whose crash came
+after its LEDGER line and before its registry line is logged only at the next start; deleted consistently inside that
+window it leaves no registry trace.
 
 ## 13. Code anchors checked by test
 

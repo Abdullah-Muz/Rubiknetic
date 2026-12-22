@@ -1403,3 +1403,36 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
   F2 x2 and F3 ordinary; F1a, F1b, F1c strict xfail with `raises=Refusal`, since the fix refuses their set-up step);
   7 new author tests in `test_d49_rerun_no_record_b.py` (20); 1 in `test_d49_docs_consistency.py`.
   `NO_RECORD_RERUN_RULE` stays `"rerun_required"` until a second independent review.
+
+## 37. Twenty-fifth session, 2026-12-22 (changes for the second independent review of G-24 (iv) b; UNSCORED; DRAFT)
+
+No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3 running). The second review
+(`REVIEW2_G24_IVB.md`, APPROVE WITH CHANGES) is answered in `RESPONSE_REVIEW2_G24_IVB.md`; summary:
+
+- **C1 (R2-1):** every G6 attempt logs each record in the attempt registry (`run_record` lines; R10 re-runs keep
+  R10_RECORD) right after its LEDGER line; a record left unlogged by a crash is logged at the next start (`late`).
+  `g6_integrity.logged_record_problems` (missing, changed or twice-logged record) makes the verdict INVALID
+  (`check_reproduced`, both rules), refuses a resume, and under b refuses the selection (`original_record_problems`
+  with the registry). The consistent deletion of R2-1 is now REFUSED / INVALID.
+- **C2 (R2-3):** `combined_verdict` uses one registry; a different `rerun_attempt_registry` is INVALID
+  (`registry_problems`); without one the re-run uses the original's.
+- **C3 (R2-7):** a stated stop is written only after every check (`guarded_selection`), and by `run_rerun` /
+  `run_reattempt` immediately before the declaration (`g6_exec.execute(before_declare=...)`); `g6_rerun.py stop`
+  records a stop with no re-run.
+- **R2-6:** a resume checks the registry chain and heads (`g6_integrity.registry_problems`). **R2-9:** under b an R10
+  folder declared without `r10_of` / `r10_selection` is a mismatch.
+- **Limit** (both rules): a consistent rewrite of the registry and its heads file is not detectable from files
+  (`g6_integrity.LIMIT`; draft v2.1 §7.6, §12, V2.1-13; one-pager); `PROPOSAL`, not built: commit the registry's
+  head SHA-256 at each start and end.
+- **Tests:** the review's file moved into the suite as `test_d49_review2_g24_ivb.py` (21 tests; markers and the
+  docstring changed only: R2-1, R2-3 x2, R2-7 ordinary; R2-1 facts, R2-1 control, R2-6, R2-9 strict xfail with
+  `raises=`, since they assert the behaviour before C1 / R2-6 / R2-9); 20 new tests in `test_d49_review2_changes.py`
+  (6 crash points between record, LEDGER line and registry line, each resumed honestly).
+- **Existing tests adjusted for C1 / C2** (no weakening of what they check): tests that emulate an executor-written
+  record by editing a record and its LEDGER line also re-log it (`d49_relog_testsupport.relog`, TEST SUPPORT ONLY: the
+  consistent registry rewrite of the stated limit) and copy the plan root first, so the shared registry is never
+  changed; tests whose re-run used a second registry now declare the original and the re-run in one registry
+  (`test_d49_rerun.py`, `test_d49_rerun_no_record_b.py`, the P-202 / P-204 probes); `test_tampered_rerun_record_*`
+  now also expects the re-run folder INVALID (C1 finds the edit). A re-run whose subset is the whole list keeps its own
+  registry in two tests: over one registry it is a G-30 repeat of the original (same registered list), an edge case
+  stated in the response (section 6). `NO_RECORD_RERUN_RULE` stays `"rerun_required"`.

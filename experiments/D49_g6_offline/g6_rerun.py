@@ -363,11 +363,14 @@ def r10_original_lines(lines: list[dict], ident: dict, sub: dict) -> list[dict]:
             and (is_r10_of(x, ident) or (x.get("registered_list_sha256") == sha and x.get("r10_log")))]
 
 
-def original_record_problems(out) -> list[str]:
+def original_record_problems(out, registry=None, lines: list[dict] | None = None) -> list[str]:
     """Review F1 part 3 (rule b): "has an original record" is decided from the original's bookkeeping. The original's
     manifest must parse, its STARTS hash chain hold, every LEDGER line have its record file with the ledgered SHA-256,
     and every record file of a manifest trial have a LEDGER line. Any disagreement refuses the selection (a withheld,
-    restored, padded or hand-made file would otherwise choose the re-run trial)."""
+    restored, padded or hand-made file would otherwise choose the re-run trial).
+    REVIEW2 C1: with the attempt registry (``registry`` or its parsed ``lines``), every record logged there for the
+    original's attempt must still exist with its logged SHA-256s (``g6_integrity.logged_record_problems``), so a record
+    deleted together with its arrays and LEDGER line is found."""
     out = Path(out)
     man = out / R4.MANIFEST
     try:
@@ -384,6 +387,10 @@ def original_record_problems(out) -> list[str]:
     led = {(x.get("exp"), x.get("tid")) for x in ledger if isinstance(x, dict)}
     probs += [f"record {R4.key_of(t)} exists without a LEDGER line" for t in manifest.get("trials") or []
               if R4.record_path(out, R4.key_of(t)).exists() and R4.key_of(t) not in led]
+    if lines is None and registry is not None:
+        lines = GI.read_registry(Path(registry))
+    if lines is not None:
+        probs += GI.logged_record_problems(out, lines, original_attempt_id(out))
     return [f"original bookkeeping (review F1): {p}" for p in probs]
 
 
@@ -392,12 +399,13 @@ def recorded_original_stop(registry, out) -> dict | None:
     return GI.recorded_stop(GI.read_registry(Path(registry)), original_attempt_id(out))
 
 
-def settle_original_stop(registry, out, original_stopped: str | None) -> str | None:
+def settle_original_stop(registry, out, original_stopped: str | None, record: bool = True) -> str | None:
     """Review F1 part 4: a stated stop of the original is made durable before it is used. A stop stated here is
     written to the attempt registry (``g6_integrity.declare_stop``) unless the same stop is already recorded; after
     that ``g6_exec.execute`` refuses every resume of the original and the verdicts use the recorded stop. A stated stop
     that contradicts a recorded one, or one for an original without an attempt id, is refused. Returns the effective
-    stop (recorded or just recorded) or None."""
+    stop (recorded or just recorded) or None. REVIEW2 C3: with ``record`` False nothing is written (the stop is checked
+    and returned; ``record_original_stop`` writes it once every other check has passed)."""
     if original_stopped is not None and original_stopped not in X.RUN_STOP_REASONS:
         raise ValueError(f"original_stopped {original_stopped!r} not in {X.RUN_STOP_REASONS}")
     rec = recorded_original_stop(registry, out)
@@ -411,8 +419,18 @@ def settle_original_stop(registry, out, original_stopped: str | None) -> str | N
     aid = original_attempt_id(out)
     if aid is None:
         raise Refusal("refusing: a stop can only be recorded for an original with an attempt id (STARTS line 1)")
-    GI.declare_stop(Path(registry), out, aid, original_stopped, R4._now())
+    if record:
+        GI.declare_stop(Path(registry), out, aid, original_stopped, R4._now())
     return original_stopped
+
+
+def record_original_stop(registry, out, stopped: str | None) -> dict | None:
+    """REVIEW2 C3: writes the stated stop of the original (checked earlier by ``settle_original_stop(..., record=False)``)
+    unless it is already recorded; called last, immediately before the R10 declaration. Returns the line written."""
+    if stopped is None or recorded_original_stop(registry, out) is not None:
+        return None
+    settle_original_stop(registry, out, stopped)
+    return recorded_original_stop(registry, out)
 
 
 def selection_record(sel: dict, rule: str, stopped: str | None, out) -> dict:
@@ -444,6 +462,13 @@ def r10_guard_problems(out, rerun_out, sel: dict, sub: dict, ident: dict, lines:
                      f"({[x.get('folder') for x in ordinary]}); only the first ({ordinary[0].get('folder')}) is the "
                      "R10 result, and a further attempt over any subset is a repeat (no best-of; G-30)")
     decl = declared[0] if declared else None
+    if decl is None and rule != "rerun_required":       # REVIEW2 R2-9: under b the given folder must be a named R10 one
+        own = [x for x in lines if "attempt_id" in x and "registered_list_sha256" in x
+               and Path(str(x.get("folder"))).resolve() == given]
+        if own and not (isinstance(own[0].get("r10_of"), dict) and isinstance(own[0].get("r10_selection"), dict)):
+            probs.append("R10 declaration of the given re-run folder carries no r10_of / r10_selection (REVIEW2 R2-9): "
+                         "under rule b every R10 re-run is started by g6_rerun, which names the original and records "
+                         "the selection")
     if decl is not None:
         rs = decl.get("r10_selection")
         if not isinstance(rs, dict):
@@ -454,7 +479,7 @@ def r10_guard_problems(out, rerun_out, sel: dict, sub: dict, ident: dict, lines:
                          f"trials {rs.get('tids')}) != the selection now (rule {rule!r}, trials {sel['tids']}) "
                          "(review F1)")
     if rule != "rerun_required":
-        probs += original_record_problems(out)
+        probs += original_record_problems(out, lines=lines)
     return probs
 
 
@@ -493,27 +518,35 @@ def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dic
         raise Refusal(f"refusing re-run: manifest gate {manifest.get('gate')!r} is not G6")
     reg = _load_doc(trials)
     registry = Path(execute_kw.get("attempt_registry") or GI.registry_path(base))
-    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped)
+    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped, record_stop=False)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
-    # review F1: every R10 re-run logs its begun trials, records and end-of-start folder state in the attempt registry
-    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=r10, **execute_kw)
+    stopped = r10["r10_selection"]["original_stopped"]
+    # review F1: every R10 re-run logs its begun trials, records and end-of-start folder state in the attempt registry;
+    # REVIEW2 C3: a stated stop of the original is written only after every check of execute, just before the declaration
+    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=r10,
+                  before_declare=lambda: record_original_stop(registry, out, stopped), **execute_kw)
     return {"selection": sel, "written": n}
 
 
 def guarded_selection(out, reg: dict, registry, seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE,
-                      original_stopped: str | None = None) -> tuple[dict, dict]:
-    """(selection, declaration fields) for a re-run start (review F1): the original's stop settled (durable), under
-    rule b its bookkeeping checked, the selection made with require_ended, and the fields every R10 declaration
-    carries: the original run named (``r10_of``) and the selection with its rule (``r10_selection``)."""
+                      original_stopped: str | None = None, record_stop: bool = True) -> tuple[dict, dict]:
+    """(selection, declaration fields) for a re-run start (review F1): the original's stop checked, under rule b its
+    bookkeeping checked (with the records logged in the attempt registry, REVIEW2 C1), the selection made with
+    require_ended, and the fields every R10 declaration carries: the original run named (``r10_of``) and the selection
+    with its rule (``r10_selection``). REVIEW2 C3: a stated stop is written only once all of that has passed, and
+    only with ``record_stop`` (run_rerun / run_reattempt pass False and write it immediately before the declaration)."""
     out = Path(out)
     rule = NO_RECORD_RERUN_RULE
-    stopped = settle_original_stop(registry, out, original_stopped)
+    stopped = settle_original_stop(registry, out, original_stopped, record=False)
     if rule != "rerun_required":
-        bp = original_record_problems(out)
+        bp = original_record_problems(out, registry)
         if bp:
             raise Refusal("refusing the R10 selection under G-24 (iv) b: " + "; ".join(bp))
     sel = select_for_rerun(reg, out, seed, k, rule, require_ended=True, original_stopped=stopped)
-    return sel, {"r10_of": original_identity(out, reg), "r10_selection": selection_record(sel, rule, stopped, out)}
+    fields = {"r10_of": original_identity(out, reg), "r10_selection": selection_record(sel, rule, stopped, out)}
+    if record_stop:
+        record_original_stop(registry, out, stopped)
+    return sel, fields
 
 
 # -------------------------------------------------------------------------------------------------------- 3 compare
@@ -1055,7 +1088,7 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     out, first, rerun_out = Path(out), Path(first_rerun_out), Path(rerun_out)
     registry = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base)
     reg = _load_doc(trials)
-    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped)
+    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped, record_stop=False)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
     reg_sha = GI.registered_list_sha256(doc)
     probs = folder_problems(out, rerun_out) + [f"first re-run: {p}" for p in folder_problems(first, rerun_out)]
@@ -1076,6 +1109,7 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     if probs:
         raise Refusal("refusing R10 re-attempt (P-204 (4)(b)): " + "; ".join(probs))
     manifest = json.loads(man_p.read_text(encoding="utf-8"))
+    record_original_stop(registry, out, r10["r10_selection"]["original_stopped"])     # REVIEW2 C3: last, then declare
     line = GI.declare_attempt(registry, reg_sha, doc["mode"], rerun_out, R4._now(), extra={
         "kind": GI.REATTEMPT_KIND, "reattempt_of": same[0]["attempt_id"], "causes": sorted(set(causes)),
         "first_folder": str(first.resolve()), "r10_log": True, **r10})
@@ -1091,6 +1125,11 @@ def main(argv=None) -> int:
     s = sub.add_parser("select")
     s.add_argument("--trials", type=Path, required=True)
     s.add_argument("--out", type=Path, default=None, help="the original run folder (needed under G-24 (iv) b)")
+    st = sub.add_parser("stop", help="REVIEW2 C3: record that the original run has stopped (irreversible: it never "
+                        "resumes, and the verdicts count its unstarted trials as ended)")
+    st.add_argument("--out", type=Path, required=True)
+    st.add_argument("--reason", choices=X.RUN_STOP_REASONS, required=True)
+    st.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
     for name in ("run", "compare"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
@@ -1112,6 +1151,14 @@ def main(argv=None) -> int:
             print(f"REFUSED: {e} (pass --out)", file=sys.stderr)
             return 2
         print(json.dumps(sel, indent=1, default=list))
+        return 0
+    if a.cmd == "stop":                               # REVIEW2 C3: a stop with no re-run is its own explicit command
+        try:
+            settle_original_stop(a.attempt_registry, a.out, a.reason)
+        except Refusal as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return X.EXIT_REFUSED
+        print(json.dumps(recorded_original_stop(a.attempt_registry, a.out), indent=1))
         return 0
     if a.cmd == "run":
         probs = folder_problems(a.out, a.rerun_out)

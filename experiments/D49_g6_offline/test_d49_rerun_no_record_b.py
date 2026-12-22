@@ -39,7 +39,8 @@ def _run(out, d, doc, ex, **kw):
 
 
 def _reg(rerun_out):
-    return rerun_out.parent / f"{rerun_out.name}_attempts.jsonl"
+    """The ONE attempt registry of record, the original's (REVIEW2 C2: combined_verdict refuses a second one)."""
+    return rerun_out.parent / "att.jsonl"
 
 
 def _two_stage_list(n=6) -> dict:
@@ -202,7 +203,7 @@ def test_b_refuses_the_rerun_before_the_original_has_ended(tmp_path, monkeypatch
     out = tmp_path / "o"
     lost = RR.select_subset(doc)["tids"][0]
     with pytest.raises(X.Interrupted):                                  # one start only: the run can still resume
-        _run(out, d, doc, F.FakeExecutor(src, outcomes={lost: "interrupt"}), attempt_registry=tmp_path / "a.jsonl")
+        _run(out, d, doc, F.FakeExecutor(src, outcomes={lost: "interrupt"}), attempt_registry=tmp_path / "att.jsonl")
     rr = tmp_path / "r"
     with pytest.raises(RR.Refusal, match="can still resume"):
         RR.run_rerun(out, doc, rr, executor=F.FakeExecutor(src), base=d, env=ENV, head="abc123",
@@ -355,7 +356,7 @@ def test_F1b_per_original_accounting_alone_makes_a_later_attempt_invalid(tmp_pat
     """F1 part 1 as a second line of defence: with the ledger check switched off, the reviewer's F1b scenario (withheld
     record, first re-run, record restored, second re-run) still ends INVALID."""
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
-    monkeypatch.setattr(RR, "original_record_problems", lambda out: [])
+    monkeypatch.setattr(RR, "original_record_problems", lambda out, *a, **kw: [])
     reg = tmp_path / "att.jsonl"
     d, doc, src, out, top, other = _orig(tmp_path, reg, ended=True)
     p = R4.record_path(out, _key(doc, top))

@@ -874,6 +874,11 @@ def check_reproduced(out: Path, **kw) -> dict:
     reg = kw.get("attempt_registry") or registry_path(kw.get("plan_root", REPO))
     att = attempt_report(out, kw.get("registered"), m1 or {}, starts, reg,       # IR-2: every attempt, stated
                          bool(kw.get("reattempt_ok")))[1]
+    # REVIEW2 C1: every record logged for this attempt in the registry must still be in the folder, unchanged
+    lp = logged_record_problems(out, read_registry(Path(reg)), att.get("attempt_id"))
+    if lp:
+        s1, p1 = "INVALID", [p for p in (p1 if s1 != "INCOMPLETE" else []) if p] + lp
+        s2, p2 = s1, p1
     if (s1, p1) != (s2, p2):
         return {"status": "RERUN_REQUIRED", "problems": ["integrity checks did not reproduce", p1, p2],
                 "reproduced": False, "manifest": m1, "records": r1, "starts_tree_notes": notes, "run_attempts": att}
@@ -924,3 +929,79 @@ def stop_resume_problems(lines: list[dict], attempt_id) -> list[str]:
     st = recorded_stop(lines, attempt_id)
     return [] if st is None else [f"the stop of run attempt {attempt_id} ({st.get('reason')!r}) is recorded in the "
                                   f"attempt registry (seq {st.get('seq')}): a stopped run never resumes (review F1)"]
+
+
+# Second review of G-24 (iv) b, change C1 (REVIEW2 R2-1, 2026-12-22): every G6 run attempt logs each record it writes in
+# the hash-chained attempt registry, outside its own folder: an R10 re-run as before (R10_RECORD), any other attempt as
+# one RUN_RECORD line (``of_attempt``; never counted as an attempt), both with the record's and its arrays' SHA-256s.
+# The runner logs the line after the record's LEDGER line; a crash between the two leaves a record with no line, and
+# the next start of the run logs it then (``late``: true, ``logged_at_start``). ``logged_record_problems`` is checked by
+# the verdict (``check_reproduced``) and by g6_rerun before and at an R10 comparison: a logged record that is missing
+# or differs, or a record logged twice, makes the run INVALID / refuses the re-run. It turns the consistent deletion of
+# a record, its arrays and its LEDGER line (R2-1) into a registry rewrite, the general limit stated above (``LIMIT``).
+RUN_RECORD = "run_record"
+RECORD_EVENT_KINDS = (R10_RECORD, RUN_RECORD)
+LIMIT = ("a consistent rewrite of the attempt registry together with its heads file (for example both cut back to an "
+         "earlier line) is not detectable from the files alone, under either R10 rule; an anchor outside the files "
+         "(PROPOSAL, not built: commit the registry's head SHA-256 at each start and end) would make it detectable")
+
+
+def log_record(path: Path, kind: str, attempt_id, folder: Path, time: str, **fields) -> dict:
+    """REVIEW2 C1: one record line (RECORD_EVENT_KINDS) in the attempt registry, hash-chained like a declaration."""
+    if kind not in RECORD_EVENT_KINDS:
+        raise ValueError(f"unknown record event kind {kind!r}")
+    if attempt_id is None:
+        raise ValueError("a record line needs the run's attempt id")
+    path = Path(path)
+    return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": kind, "of_attempt": attempt_id,
+                                   "folder": str(Path(folder).resolve()), "time": time, **fields})
+
+
+def logged_records(lines: list[dict], attempt_id) -> list[dict]:
+    """The record lines (RECORD_EVENT_KINDS) logged for run attempt ``attempt_id``, in registry order."""
+    return [x for x in lines if x.get("kind") in RECORD_EVENT_KINDS and attempt_id is not None
+            and x.get("of_attempt") == attempt_id]
+
+
+def unlogged_records(out: Path, ledger: list[dict], lines: list[dict], attempt_id) -> list[dict]:
+    """LEDGER lines of ``out`` whose record has no record line for ``attempt_id`` yet (a crash between the LEDGER line
+    and the registry line, or a record reconciled at a resume); the runner logs them at its next start."""
+    seen = {(x.get("exp"), x.get("tid")) for x in logged_records(lines, attempt_id)}
+    return [x for x in ledger if isinstance(x, dict) and (x.get("exp"), x.get("tid")) not in seen
+            and (Path(out) / str(x.get("exp")) / f"{x.get('tid')}.json").is_file()]
+
+
+def logged_record_problems(out: Path, lines: list[dict], attempt_id) -> list[str]:
+    """REVIEW2 C1: every record logged for run attempt ``attempt_id`` must still exist in ``out`` with the logged record
+    SHA-256 and array SHA-256s, and no record may be logged twice (a record is written once; a second line means it
+    was removed and written again)."""
+    probs, seen = [], set()
+    out = Path(out)
+    for x in logged_records(lines, attempt_id):
+        k = (x.get("exp"), x.get("tid"))
+        if k in seen:
+            probs.append(f"record {k} of run attempt {attempt_id} is logged twice in the attempt registry (seq "
+                         f"{x.get('seq')}): it was removed and written again (REVIEW2 C1)")
+            continue
+        seen.add(k)
+        p = out / str(k[0]) / f"{k[1]}.json"
+        if not p.is_file():
+            probs.append(f"record {k} logged in the attempt registry (seq {x.get('seq')}) for run attempt {attempt_id} "
+                         "is missing from the run folder (removed with its arrays and LEDGER line?; REVIEW2 C1)")
+            continue
+        if _sha(p.read_bytes()) != x.get("record_sha256"):
+            probs.append(f"record {k} differs from the SHA-256 logged in the attempt registry (seq {x.get('seq')}; "
+                         "REVIEW2 C1)")
+        for n, s in sorted((x.get("arrays") or {}).items()):
+            ap = out / str(k[0]) / f"{k[1]}.{n}.npz"
+            if not ap.is_file() or _sha(ap.read_bytes()) != s:
+                probs.append(f"array {n} of record {k} is missing or differs from the SHA-256 logged in the attempt "
+                             f"registry (seq {x.get('seq')}; REVIEW2 C1)")
+    return probs
+
+
+def registry_problems(path: Path) -> list[str]:
+    """REVIEW2 R2-6: the registry's hash chain and its heads file, as the verdict checks them (used by a resume)."""
+    probs: list[str] = []
+    read_registry(Path(path), probs)
+    return probs + heads_problems(Path(path))

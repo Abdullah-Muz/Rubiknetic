@@ -62,7 +62,9 @@ test passes as an ordinary test. The fill keeps the first-ranked trials without 
 The constant comment and the comparison message now read "(NO_RECORD / never started; counted as a failed solve)".
 Draft v2.1 §7.6 states that the substitute is the next trial in the ranking that has an original record, that a stage
 with too few recorded trials keeps rule a there (RERUN_REQUIRED; the run stays non-final for R10), and the F1 / F2
-guards (V2.1-12). Proposed clarifying decision-log wording (for the coordinator; the decision log is not edited here):
+guards (V2.1-12). **Withdrawn 2026-12-22:** the wording below is replaced by the second review's corrected version
+(`REVIEW2_G24_IVB.md` section 4, quoted in `RESPONSE_REVIEW2_G24_IVB.md` section 4). Original proposal (for the
+coordinator; the decision log is not edited here):
 
 > G-24 (iv) b clarified (P-215): "the next trial" means the next trial in the same stage's SHA-256 ranking that has
 > an original record (every trial ranked ahead of it without one is skipped and listed, and stays a failure in k/N);

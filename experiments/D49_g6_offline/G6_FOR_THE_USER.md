@@ -38,8 +38,11 @@ trial per stage, chosen by a fixed rule, must re-run bit for bit, else the run i
 rule (the runner refuses a scored stage-R start unless stage S has a pass). G6 also works under the clearer G4
 failure-reason mapping you approved for the G4 freeze (P-202 (2)), and under the further part D of P-204 (3), each tested on a patched copy. The S1 pilot tools (D53: real-executor adapter behind approval and G4-freeze-pin gates, trial-list builder, seed check) are merged in; real starts stay switched off. The seed rows for the G6 development seeds 52000-52099 are registered (status reserved, P-215), and the re-run's rule for a chosen trial that left no record (re-run the next trial of its stage instead; P-215) is built and tested but not switched on: its first independent review (`REVIEW_G24_IVB.md`) found that it could be
 gamed by a second re-run attempt; that and the other findings are fixed (`RESPONSE_REVIEW_G24_IVB.md`), and the rule
-waits for a second independent review. 561 tests pass (measured, full run; 1 opt-in slow test skipped, 3 tests that read pilot_r2 files
-skipped; 3 review probes xfailed, all three from the G-24 (iv) b review: their set-up steps are now refused by the fix; the 7 strict probes of the independent review of the P-202 / P-204 changes,
+had a second independent review (`REVIEW2_G24_IVB.md`, approve with changes); its three required changes and two
+recommendations are built (`RESPONSE_REVIEW2_G24_IVB.md`), and the rule stays off until a decision-log row switches it
+on. 598 tests pass (measured, full run; 1 opt-in slow test skipped, 3 tests that read pilot_r2 files
+skipped; 7 review probes xfailed, 3 from the first G-24 (iv) b review and 4 from the second, each asserting behaviour
+that the fixes changed on purpose; the 7 strict probes of the independent review of the P-202 / P-204 changes,
 `REVIEW_P202_P204_INDEPENDENT.md`, now pass after the fixes of 2026-12-19; the earlier IR-4 probe passes under your G-28 decision). All runs use a fake
 executor that replays the six D10 records.
 
@@ -48,6 +51,12 @@ real executor adapter never called, and no full solve has been re-run to check i
 memory figure below is extrapolated from six-move D10 tours. D10 itself passed 2 of 6 tours with 6 of 116 operations
 failing (`README.md:74`); at that rate a ~100-op solve succeeds about 0.5 % of the time, so 30 random-state solves
 would give no success with 85 % probability (brief §7.2). **Reliability, not tooling, is the limit.**
+
+**Bookkeeping limit** (`INFERENCE`, both R10 rules): every run check rests on files we control. The attempt register
+(hash-chained, with a heads file, and since 2026-12-22 logging every record) catches a change to one file that the
+other does not repeat, but cutting back the register and its heads file together cannot be detected from the files
+alone. `PROPOSAL`, not built: commit the register's head SHA-256 at each start and end of a run, so a later rewrite
+would disagree with the pushed history (draft v2.1 §12).
 
 Update from all ten PR2 tours (PR2 ended 7 of 10: FAIL); see `RELIABILITY_UPDATE_PR2_FINAL.md` (`INFERENCE`; the
 interim note on six tours, `RELIABILITY_UPDATE_PR2_INTERIM.md`, is kept).

@@ -13,6 +13,7 @@ import pytest
 import d49_readonly as RO
 import g6_exec as X
 import g6_fake_executor as F
+import d49_relog_testsupport as RELOG
 import g6_integrity as GI
 import g6_runner as RN
 
@@ -60,8 +61,8 @@ def tid(run, i):
 
 
 def rewrite_record(out, t, fn, exp="G6fake"):
-    """Change a record and update its ledger line, so that the bookkeeping stays consistent and only the change
-    itself can make the run INVALID."""
+    """Change a record and update its ledger line and (REVIEW2 C1) its registry record line, so that the bookkeeping
+    stays consistent and only the change itself can make the run INVALID."""
     p = out / exp / f"{t}.json"
     rec = json.loads(p.read_text())
     fn(rec)
@@ -75,6 +76,7 @@ def rewrite_record(out, t, fn, exp="G6fake"):
             x["sha256"] = R4._sha(data)
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    RELOG.relog(out)                    # REVIEW2 C1: the registry's record line too (TEST SUPPORT, d49_relog_testsupport)
 
 
 def assert_invalid(res, needle):
@@ -483,7 +485,8 @@ def test_undeclared_folder_and_broken_registry_are_invalid(run):
     plans, doc, out = run
     reg = GI.registry_path(plans)
     lines = reg.read_text(encoding="utf-8").splitlines(keepends=True)
-    assert len(lines) == 1
+    assert len(lines) == 1 + len(doc["trials"])                       # the declaration + one record line each (C1)
+    assert [i for i, x in enumerate(lines) if "registered_list_sha256" in json.loads(x)] == [0]
     reg.write_text("", encoding="utf-8")                              # the declaration removed
     assert_invalid(check(run), "not declared in the attempt registry")
     obj = json.loads(lines[0])
@@ -491,7 +494,7 @@ def test_undeclared_folder_and_broken_registry_are_invalid(run):
     reg.write_text(json.dumps(obj, sort_keys=True) + "\n", encoding="utf-8")
     assert_invalid(check(run), "attempt registry rewritten")          # review F2: the STARTS line 1 anchor
     assert_invalid(check(run), "no longer match the head")            # review F2: the heads file
-    reg.write_text(lines[0], encoding="utf-8")
+    reg.write_text("".join(lines), encoding="utf-8")
     assert check(run)[0] is None                                      # restored byte for byte: valid again
     reg.write_text(lines[0] + json.dumps({"seq": 2, "prev_attempt_sha256": "x"}) + "\n", encoding="utf-8")
     assert_invalid(check(run), "hash chain broken")

@@ -48,23 +48,34 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
                      rerun_attempt_registry=None, **primary_kw) -> dict:
     """``primary``: a precomputed primary verdict (tests); otherwise g6_exec.run_verdict(out, trials, plan_root,
     run_stopped=..., **primary_kw). ``rerun_out``: the R10 re-run folder (g6_rerun.run_rerun), or None;
-    ``rerun_attempt_registry``: the attempt registry of the re-run folder (default: the plan root's, review IR-2)."""
+    ``attempt_registry`` / ``rerun_attempt_registry``: REVIEW2 C2, there is ONE attempt registry of record, used for
+    the primary verdict, the stop and the R10 comparison: ``attempt_registry`` if given, else
+    ``rerun_attempt_registry``, else the plan root's (review IR-2). Both given as different files: the combined status
+    is INVALID under both R10 rules (stated in ``registry_problems``; everything uses ``attempt_registry``)."""
     import g6_exec as X
     from rubiknetic.g6 import recolour as RCL
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     root = plan_root if plan_root is not None else X.REPO
+    import g6_integrity as GI
+    preg = Path(primary_kw.get("attempt_registry") or rerun_attempt_registry or GI.registry_path(root))
+    registry_problems = []
+    if rerun_attempt_registry is not None and Path(rerun_attempt_registry).resolve() != preg.resolve():
+        registry_problems.append(                     # REVIEW2 C2 (R2-3): one registry of record, refused otherwise
+            f"two attempt registries given: the original's {preg} and the re-run's {rerun_attempt_registry}; R10 "
+            "attempts are counted in one registry, so a second one could hide an earlier re-run (REVIEW2 C2): INVALID")
+    primary_kw = {**primary_kw, "attempt_registry": preg}
     # review F1 part 4 (G-24 (iv) b review): a stop recorded in the attempt registry decides, for both scorers
     run_stopped = X.effective_stop(out, run_stopped, primary_kw.get("attempt_registry"), root)[0]
     if primary is None:
         primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
     rs = RS.rescore(out, reg, run_stopped=run_stopped)
     cmp = RS.compare(primary, rs)
-    status = cmp["combined_status"]
+    status = "INVALID" if registry_problems else cmp["combined_status"]
     unresolved = list(primary.get("unresolved") or [])
     rerun, rerun_statement = None, None
     if rerun_out is not None:
         import g6_rerun as RR
-        rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=rerun_attempt_registry,
+        rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=preg,
                                 **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
             if rerun["mismatches"] and RR.RERUN_MISMATCH_RULE == "invalid_run":
@@ -94,7 +105,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "review_flags": [x for x in (sd.get("statement"),) if x],
             "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],          # G-31, P-202
             "rerun": rerun, "rerun_status": None if rerun is None else rerun["status"],
-            "rerun_statement": rerun_statement,
+            "rerun_statement": rerun_statement, "registry_problems": registry_problems,
             # G-24 (iv) b (P-215): which selected trial(s) without an original record were replaced (None: none)
             "rerun_substitution_statement": None if rerun is None else rerun.get("substitution_statement"),
             # P-204 (4)(b): the one declared R10 re-attempt, both attempts reported (None: no re-attempt declared)
@@ -119,7 +130,7 @@ def main(argv=None) -> int:
                          attempt_registry=a.attempt_registry, rerun_attempt_registry=a.attempt_registry)  # D53 F-4
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
-            "rerun_status", "rerun_statement", "rerun_substitution_statement", "rerun_reattempt_statement",
+            "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",
             "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]

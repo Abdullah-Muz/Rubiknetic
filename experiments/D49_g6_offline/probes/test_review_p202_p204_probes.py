@@ -55,8 +55,9 @@ def p204(tmp_path):
     d = tmp_path / "p"
     doc, src = F.d10_fixture_trials(d, TWO, 500000)
     o = tmp_path / "o"
-    assert _run(o, d, doc, F.FakeExecutor(src)) == 2
-    return {"d": d, "doc": doc, "src": src, "o": o, "reg": tmp_path / "r10_attempts.jsonl", "tmp": tmp_path}
+    reg = tmp_path / "r10_attempts.jsonl"                     # REVIEW2 C2: the original and its re-runs, one registry
+    assert _run(o, d, doc, F.FakeExecutor(src), attempt_registry=reg) == 2
+    return {"d": d, "doc": doc, "src": src, "o": o, "reg": reg, "tmp": tmp_path}
 
 
 def _rerun(c, name, ex=None):
@@ -92,7 +93,9 @@ def _writable(folder: Path):
 
 
 def _decl(c):
-    return [x for x in GI.read_registry(c["reg"]) if "registered_list_sha256" in x]
+    """Declarations over the R10 subset list (since REVIEW2 C2 the original is declared in the same registry)."""
+    doc2, _info = X.load_g6_trials(RR.subset_document(c["doc"], RR.select_subset(c["doc"])), base=c["d"])
+    return [x for x in GI.read_registry(c["reg"]) if x.get("registered_list_sha256") == GI.registered_list_sha256(doc2)]
 
 
 def _force_reattempt(c, r1, name="r2"):
@@ -287,9 +290,9 @@ def test_F2_rewriting_the_heads_file_too_is_caught_by_the_folder_anchor(p204):
 
 def test_F2_registry_head_is_stated_in_every_verdict(p204):
     c = p204
-    v = GC.combined_verdict(c["o"], c["doc"], c["d"], **KW)
+    v = GC.combined_verdict(c["o"], c["doc"], c["d"], attempt_registry=c["reg"], **KW)   # REVIEW2 C2: one registry
     ra = v["primary"]["run_attempts"]
-    reg = GI.registry_path(c["d"])
+    reg = c["reg"]
     assert ra["registry_head"]["registry_sha256"] == hashlib.sha256(reg.read_bytes()).hexdigest()
     assert "attempt registry head" in ra["statement"]
 

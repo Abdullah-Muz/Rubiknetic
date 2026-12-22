@@ -37,14 +37,24 @@ def _run(out, d, doc, ex, **kw):
     return X.execute(out, doc2, info, "abc123+smoke", ENV, "abc123", executor=ex, **_exec_kw(**kw))
 
 
-def _reg(rerun_out):
+def _reg(rerun_out, d=None):
     """Each test's re-run folder declares its attempt in its own registry (review IR-2): the module fixture's original
-    run is shared, and several tests re-run the same subset; test_repeat_rerun_* checks the shared default."""
-    return rerun_out.parent / f"{rerun_out.name}_attempts.jsonl"
+    run is shared, and several tests re-run the same subset; test_repeat_rerun_* checks the shared default.
+    REVIEW2 C2 (one registry of record for the original and its re-run): the test's registry starts as a copy of the
+    original's (plan root ``d``), heads file included, so each test's re-run is the first R10 attempt over it. A
+    re-run whose subset is the WHOLE list (k = 2 of a two-trial list) has the original's registered-list SHA-256, so
+    in the original's registry it is a G-30 repeat; those tests pass ``attempt_registry=_reg(rr)`` (no copy)."""
+    p = rerun_out.parent / f"{rerun_out.name}_attempts.jsonl"
+    src = GI.registry_path(d) if d is not None else None
+    if not p.exists() and src is not None and src.exists():
+        shutil.copy(src, p)
+        shutil.copy(GI.heads_path(src), GI.heads_path(p))
+    return p
 
 
 def _rerun(out, d, doc, rerun_out, ex, k=2, **kw):
-    kw.setdefault("attempt_registry", _reg(rerun_out))
+    if "attempt_registry" not in kw:
+        kw["attempt_registry"] = _reg(rerun_out, d)
     return RR.run_rerun(out, doc, rerun_out, executor=ex, base=d, env=ENV, head="abc123", k=k, **_exec_kw(**kw))
 
 
@@ -132,12 +142,13 @@ def test_harness_error_and_safe_stop_records_reproduce(tmp_path):
     out = tmp_path / "o"
     assert _run(out, d, doc, F.FakeExecutor(src, outcomes={tids[0]: "harness_error"})) == 2
     rr = tmp_path / "r"
-    _rerun(out, d, doc, rr, F.FakeExecutor(src, outcomes={tids[0]: "harness_error"}))
+    # the subset is the whole list (k = 2 of 2), so each re-run keeps a registry of its own (see _reg)
+    _rerun(out, d, doc, rr, F.FakeExecutor(src, outcomes={tids[0]: "harness_error"}), attempt_registry=_reg(rr))
     c = _cmp(out, d, doc, rr)
     assert c["status"] == "REPRODUCED", c["mismatches"]
     # a different outcome on the re-run (the tour now runs) is a mismatch
     rr2 = tmp_path / "r2"
-    _rerun(out, d, doc, rr2, F.FakeExecutor(src))
+    _rerun(out, d, doc, rr2, F.FakeExecutor(src), attempt_registry=_reg(rr2))
     c2 = _cmp(out, d, doc, rr2)
     assert c2["status"] == "NOT_REPRODUCED" and any("harness_exception" in m for m in c2["mismatches"])
 
@@ -229,8 +240,8 @@ def test_environment_or_commit_change_is_not_reproduced(six, tmp_path):
 
 
 def test_tampered_rerun_record_is_not_reproduced(six, tmp_path):
-    """A re-run record edited with its ledger line kept consistent passes the folder integrity, so only the
-    field-by-field comparison can catch it."""
+    """A re-run record edited with its ledger line kept consistent: the field-by-field comparison catches it, and
+    (REVIEW2 C1, 2026-12-22) so does the folder integrity now, through the record SHA-256 logged in the registry."""
     d, doc, src, out = six
     rr = tmp_path / "rerun"
     _rerun(out, d, doc, rr, F.FakeExecutor(src))
@@ -249,7 +260,8 @@ def test_tampered_rerun_record_is_not_reproduced(six, tmp_path):
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
     c = _cmp(out, d, doc, rr)
-    assert c["status"] == "NOT_REPRODUCED" and c["rerun_integrity"] is None
+    assert c["status"] == "NOT_REPRODUCED" and c["rerun_integrity"] == "INVALID"            # REVIEW2 C1
+    assert any("REVIEW2 C1" in m for m in c["mismatches"])
     assert c["trials"][tid]["diffs"] and "residual_end_max_deg" in c["trials"][tid]["diffs"][0]
 
 
@@ -272,7 +284,7 @@ def test_missing_original_record_is_not_reproduced(tmp_path):
     with pytest.raises(X.Interrupted):                                  # the original loses trial 2 (NO_RECORD)
         _run(out, d, doc, F.FakeExecutor(src, outcomes={tids[1]: "interrupt"}))
     rr = tmp_path / "r"
-    _rerun(out, d, doc, rr, F.FakeExecutor(src))
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), attempt_registry=_reg(rr))   # whole list (k = 2 of 2), see _reg
     c = _cmp(out, d, doc, rr)
     assert c["status"] == "NOT_REPRODUCED" and c["mismatches"] == [] and len(c["no_record_cases"]) == 1
     assert c["trials"][tids[1]]["original"] is False and "cannot be reproduced" in c["trials"][tids[1]]["diffs"][0]
@@ -297,8 +309,8 @@ def test_no_record_case_is_rerun_required_never_invalid_and_stated(tmp_path, mon
         except X.Interrupted:
             pass
     rr = tmp_path / "r"
-    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1)
-    v = GC.combined_verdict(out, doc, d, rerun_out=rr, rerun_attempt_registry=_reg(rr), attempt_registry=reg, **KW)
+    _rerun(out, d, doc, rr, F.FakeExecutor(src), k=1, attempt_registry=reg)              # REVIEW2 C2: one registry
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr, attempt_registry=reg, **KW)
     assert v["primary"]["aggregate"]["status"] == "REPORTED" and lost in v["primary"]["aggregate"]["failed_tids"]
     assert v["rerun_status"] == "NOT_REPRODUCED" and v["rerun"]["mismatches"] == [], v["rerun"]["mismatches"]
     assert v["combined_status"] == "RERUN_REQUIRED"                     # not INVALID, even under "invalid_run"
@@ -433,8 +445,9 @@ def p204(tmp_path):
     d = tmp_path / "p"
     doc, src = F.d10_fixture_trials(d, two, 500000)
     o = tmp_path / "o"
-    assert _run(o, d, doc, F.FakeExecutor(src)) == 2
-    return {"d": d, "doc": doc, "src": src, "o": o, "reg": tmp_path / "r10_attempts.jsonl", "tmp": tmp_path}
+    reg = tmp_path / "r10_attempts.jsonl"                     # REVIEW2 C2: the original and its re-runs, one registry
+    assert _run(o, d, doc, F.FakeExecutor(src), attempt_registry=reg) == 2
+    return {"d": d, "doc": doc, "src": src, "o": o, "reg": reg, "tmp": tmp_path}
 
 
 def _first(c, ex=None, **kw):
@@ -468,8 +481,9 @@ def _stray(c, r1):
 
 
 def _decl(c):
-    """The attempt declarations in the R10 registry (R10 evidence lines, review F1, are not attempts)."""
-    return [x for x in GI.read_registry(c["reg"]) if "registered_list_sha256" in x]
+    """The attempt declarations over the R10 subset list in the R10 registry (R10 evidence lines, review F1, are not
+    attempts; since REVIEW2 C2 the original run is declared in the same registry, over its own list)."""
+    return [x for x in GI.read_registry(c["reg"]) if x.get("registered_list_sha256") == _sub_sha(c)]
 
 
 def _partial(c, r1):
@@ -541,7 +555,7 @@ def test_p204_each_allowed_cause_permits_one_declared_reattempt(p204, cause, mon
         assert ra["allowed"] is True and ra["declared"]["causes"] == [cause] and ra["first_status"] == "NOT_REPRODUCED"
         assert "P-204 (4)(b)" in v["rerun_reattempt_statement"] and str(r1) in v["rerun_reattempt_statement"]
         assert not any("R10" in u for u in v["unresolved"])
-    v0 = GC.combined_verdict(c["o"], c["doc"], c["d"], **KW)   # the original run's own verdict is unchanged
+    v0 = GC.combined_verdict(c["o"], c["doc"], c["d"], attempt_registry=c["reg"], **KW)   # the original run's own verdict
     assert v0["rerun_reattempt"] is None and v0["combined_status"] == "REPORTED"
 
 

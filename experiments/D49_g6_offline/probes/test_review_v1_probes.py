@@ -19,6 +19,7 @@ import pytest
 D49 = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D49))
 
+import d49_relog_testsupport as RELOG  # noqa: E402
 import g6_combined as GC  # noqa: E402
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
@@ -95,6 +96,8 @@ def test_ir4_unobserved_slip_fails_the_solve_not_the_run(clean, tmp_path):
     plans, doc, src, out = clean
     shutil.copytree(out, tmp_path / "run")
     out = tmp_path / "run"
+    shutil.copytree(plans, tmp_path / "plans")                      # REVIEW2 C1: a private registry for the re-log
+    plans = tmp_path / "plans"
     tid = doc["trials"][0]["tid"]                                   # the passing s28145 replay
     p = out / "G6fake" / f"{tid}.json"
     rec = json.loads(p.read_text())
@@ -110,6 +113,7 @@ def test_ir4_unobserved_slip_fails_the_solve_not_the_run(clean, tmp_path):
             x["sha256"] = R4._sha(data)
     os.chmod(lp, 0o644)
     lp.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    RELOG.relog(out, GI.registry_path(plans))   # REVIEW2 C1: TEST SUPPORT, d49_relog_testsupport
     assert GI.H3_DISCONTINUITY_RULE == "fail_solve_and_flag"
     st, probs, _m, _r = GI.integrity(out, registered=doc, plan_root=plans, code=CODE, git=_git)
     assert st is None and probs == [], probs                        # the run is scored (no run-level cause)
