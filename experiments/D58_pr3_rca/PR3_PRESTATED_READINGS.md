@@ -11,6 +11,11 @@ the runbook's recommended fixes). Modelled on `experiments/D51_pr2_rca/PRESTATED
   PR3 record existed** when this file and its checker were written and committed, not only "none was read".
 - Commit time: the authoritative time is `git log -1 --format=%cI -- experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md`
   at the commit that added this file; a follow-up commit adds a line with the hash and time and changes nothing else.
+
+Commit: `b5c5f14` (`b5c5f14e856e0a22b94f3375f7bcd19e4be4a253`), committed **2026-12-22T09:19:30Z** (UTC), pushed to
+`origin/g4-post-pr3-plan` at once; `check_pr3_readings.py` in that commit has SHA-256
+`dc57851bd2df168fbc1c3c999b4c2680e7d79b3f0dcfcc521d8cb491f626ee85`. At 09:19:51Z `pilot_r3/run/` still did not exist
+(`test -e`). This line was added by the follow-up commit, which changes nothing else.
 - Inputs used: the D51 revised RCA (README revision 1, X1-X3), `docs/G4_SCOPE_BRIEF_ADDENDUM_T10.md` (s28157 t8), the
   committed PR2 records (main `c1a0584`) and the D51 tables. No MuJoCo, simulation, replay, compile or rendering ran.
 - The checker's `residual()` is D51 `closure_pose.residual`'s algorithm with candidates of 90° or more skipped
