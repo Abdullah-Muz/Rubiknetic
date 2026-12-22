@@ -15,9 +15,11 @@ and replaces neither. No existing patch file is edited. Nothing here is applied 
 | T2 | after T1 | `R3B_apply_freeze_patches_01R.patch` (new here: `SERIES_REAL` 01 → 01R; 01 superseded; the guard also catches unlisted `NN*_` files; 2 tests) | `ecd821f9235375fe2637fa4cf94dd2dcc83f1b9ee1774c225c9ebb5592ba5d79` |
 | T3 | after T2; P-206 says "only when the freeze branches are merged" | `P206_release_09_from_awaiting_review.patch` (new here: `AWAITING_REVIEW_REAL` empty, citing P-206; row 09 of `APPLY_ORDER.md`; test) | `22fb76a7ec74496556dc8fcb7183dab1522cc3f780e67ef13dcc31713e0caccd` |
 | S | at the freeze STOP, after the D-3 smoke tours and D45 stage 0 | `bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same command without `--check` (stages, never commits). It applies the series below in this order | — |
-| SC1 | **after S**, staged with it and committed in the freeze commit P (P-217 (1), (2)). Not in the script series (see note SC1) | `scored_c1/SC1_01_fill_scored_trials_c1.patch`, then `scored_c1/SC1_02_verify_g4_hold_scope.patch`, each `git apply --check` then `git apply --index` | SC1_01 `04f70eeb06baa531dc7e791c095384314200e3c0f11918860c2050aab2864f99`; SC1_02 `08ae965bcfa6aaf9dfd0f860d2d73a98d9b6ee6ac09a8584dfd4410ccf05a8e8` |
+| SC1a | **with merge 2**, after T3, its own commit (moved here 2026-12-22 from the freeze commit; rehearsal blocker 4; amends P-217's "after series S in the freeze commit" for SC1_01 only, so it needs a row, draft in `docs/ROWS_AFTER_PR3_DRAFT.md` on `g4-post-pr3-plan`). Not in the script series (see note SC1) | `scored_c1/SC1_01_fill_scored_trials_c1.patch`, `git apply --check` then `git apply --index` | SC1_01 `04f70eeb06baa531dc7e791c095384314200e3c0f11918860c2050aab2864f99` |
+| SC1b | **after S**, staged with it and committed in the freeze commit P (P-217 (2)) | `scored_c1/SC1_02_verify_g4_hold_scope.patch`, `git apply --check` then `git apply --index` | SC1_02 `08ae965bcfa6aaf9dfd0f860d2d73a98d9b6ee6ac09a8584dfd4410ccf05a8e8` |
+| FC | **after SC1b**, staged in the freeze commit P (rehearsal 2026-12-22 section 5.1; `FREEZE_COMMIT_EDITS.md` section 2.7) | `freeze_commit/FC1_test_g4_verdict_frozen_flag.patch`, then `freeze_commit/FC2_test_post_pr2_frozen_count.patch`, each `git apply --check` then `git apply --index` | FC1 `bca57a7445b20638933927a99e809d66e3dbcf3551372be0d14041afe1dba076`; FC2 `81e2080256eb663c83f45560e1c01664939c925371260a2dc54617e5b4a7ac8d` |
 | E | before the scored compile (runbook step 10), at the latest with merge 2. Not in the script series (see note E) | `E4A_allowed_tag_sg10_runbook_launcherfix.patch`, then `E7A_runbook_step14_launcher_launcherfix.patch` (P-212 (6): "E4A and E7A join the freeze set", user Q2 = yes) | E4A `d88bda2b9b5c5dca1f35fce860334a35b7b79008a8d5a9282c1f856c3bfd4164`; E7A `f2a22a663d70a1e92c7aa810f295212084a81048b8ff866dfd11acff1da3ad43` |
-| P | the freeze commit, after S and SC1 | PREREG hold-text rewrite (P-211 (e); kit list B1-B8), the revision-3 fills, `FROZEN = True`, the scored list | — |
+| P | the freeze commit, after S, SC1b and FC | the reviewed PREREG rewrite brought from its review branch and copied over the frozen draft (`FREEZE_COMMIT_EDITS.md` sections 2.0 and 2.8), the revision-3 fills, every remaining `⟦FILL⟧` in code (section 2.6), `FROZEN = True`, the scored list | — |
 
 **Series S (`SERIES_REAL` after T1-T3):**
 
@@ -36,6 +38,13 @@ and replaces neither. No existing patch file is edited. Nothing here is applied 
 Superseded, kept in the folder, never applied: `01_appendix_B_recommended_set.patch` (`82e77234…`) and
 `03_E3A_selfcheck_defaults_pr2.patch` (`24501a1c…`). `p200_4_extra_rest.patch` is not part of the series (merge 1,
 already on `main` as `53c4b7b`).
+
+**Amendment to note SC1 (2026-12-22, evening; `PROPOSAL`, needs the row drafted in `docs/ROWS_AFTER_PR3_DRAFT.md`).**
+The rehearsal `docs/REHEARSAL_AFTER_PR3_2026-12-22.md` (branch `g4-r3-rehearsal`, `4253a8a7`) found that P1 stops
+on red fill tests and P11 uses the fill tool, both before S. So `SC1_01` moves to merge 2 (row SC1a above);
+`SC1_02` stays after S (row SC1b), because it needs patch 06's `verify_g4.py`. `FACT` (validation "New order"
+below): S touches neither file of `SC1_01`, and the tree after S + SC1b is byte-identical to the old order's.
+Where the note below says both are applied after S, read it for `SC1_02` only.
 
 **Note SC1 (added 2026-12-22; `FACT` for the row, `PROPOSAL` for the mechanics).** P-217 (main
 `docs/DECISION_LOG.md`, approved under P-214) adopts the two scored-run fixes of `experiments/E9_scored_g4/SCORED_C1_READINESS.md`

@@ -18,16 +18,42 @@ only.
 | Commit | When | Edits here |
 |---|---|---|
 | M2 | after a PR3 PASS: merge 2 + T1-T3 (`APPLY_ORDER_VARIANT_B.md`) | **R4** (section 4) |
+| SC1a | with M2, after T3, own commit (moved 2026-12-22; `APPLY_ORDER_VARIANT_B.md` row SC1a; needs a row) | `SC1_01` (section 2.5) |
 | E | before the scored compile (runbook step 10), at the latest with merge 2 | **R3**: E4A, E7A and their fills (section 3) |
 | D-3, D45 | after M2, **before S** (section 5) | none (run only) |
+| RW | any time after M2, on a review branch that already carries S (section 2.0) | the PREREG rewrite P1-P13 and the copy over the draft (2.8), reviewed until ACCEPTABLE AS IS; never on `main` |
 | S | freeze STOP | `apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same without `--check` (stages) |
-| SC1 | after S, staged with it (P-217 (1), (2); `APPLY_ORDER_VARIANT_B.md` row SC1) | `SC1_01`, then `SC1_02` (section 2.5) |
-| P (the freeze commit) | after S and SC1, in the same commit as the staged series | **R2** and P-211 (e) (section 2), P-217 (3) (section 2.5) and the usual step-13 items |
+| SC1b | after S, staged with it (P-217 (2); `APPLY_ORDER_VARIANT_B.md` row SC1b) | `SC1_02` (section 2.5) |
+| FC | after SC1b, staged with it | `FC1`, then `FC2` (section 2.7) |
+| P (the freeze commit) | after S, SC1b and FC, in the same commit as the staged series | the reviewed PREREG files from RW (2.0, 2.8), **R2** and P-211 (e) (section 2), P-217 (3) (section 2.5), the `⟦FILL⟧` list (2.6) and the usual step-13 items |
 
 ## 2. Freeze commit (after S): ordered edit list
 
 The PREREG edits follow P-211 (e)'s ordering rule: write them **after** S, because 01R, 04, 05 and 09 carry PREREG
 context. The edits are listed in file order. All are in one commit with the staged series.
+
+### 2.0 Where the PREREG rewrite is written (rehearsal 2026-12-22, blocker 2; `PROPOSAL`)
+
+`FACT` (`docs/REHEARSAL_AFTER_PR3_2026-12-22.md` section 6.1, branch `g4-r3-rehearsal` `4253a8a7`): a PREREG edit
+made before S, even one line (P9), makes S refuse (`01R` does not apply, exit 2), and the old texts of P2, P8 and
+P14 exist only after S. The rewrite takes days of review (runbook P12), but S may only be applied on `main` after
+D-3 and D45 (section 5; D-3's `frozen_check.py` refuses after S). So the rewrite is written on a **review branch
+that already carries S**, and S and the reviewed text reach `main` together in the freeze commit:
+
+1. After M2 (with SC1a), C makes the review branch from `main`: `git switch -c g4-rev3-rewrite main`, then
+   `bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>` and the same without `--check`, then
+   SC1b, and commits that as the branch's base commit **RB** ("series S on a review branch, not the freeze").
+2. C writes P1-P13 (2.1) and the step-11 copy and clean-up (2.8) on that branch, one commit per review round; R
+   reviews the branch until ACCEPTABLE AS IS. Nothing else changes on it: no code file, no test.
+3. At the freeze, on `main` (after D-3 and D45): S by the script, SC1b, FC1, FC2 (all staged). Then check that
+   the staged tree equals RB's tree: `git diff --cached --quiet RB --` must exit 0 (any difference: stop, the
+   review branch was made on another base). Then bring the two reviewed files:
+   `git checkout g4-rev3-rewrite -- experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`.
+   `git diff --cached --stat RB g4-rev3-rewrite` before that must list only those two paths.
+4. Then the code and list items of the freeze commit (2.2-2.7, 2.4), and the commit P.
+
+`FACT` (rehearsed 2026-12-22 evening, throwaway clone; `APPLY_ORDER_VARIANT_B.md` "New order"): a one-line P9
+edit made on such a branch reaches the freeze state this way, and S applies and stays byte-identical.
 
 ### 2.1 `experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md`
 
@@ -97,7 +123,11 @@ freeze commit changes no behaviour or test text beyond P16.
 
 **P16, the D-3 pin (review (e); R2).** Make this edit after S, not before D-3. `FACT`: `FROZEN_PATHS` has 82 entries at
 the series base `d6c3534` and 85 after S. The three added entries are `experiments/E9_scored_g4/pilot_r2/check_plans.py`
-and `experiments/E9_scored_g4/pilot_r2/make_trials.py` (01R) and `tests/test_g4_check_plans.py` (02). Line 277, old:
+and `experiments/E9_scored_g4/pilot_r2/make_trials.py` (01R) and `tests/test_g4_check_plans.py` (02). Line 277 at the
+time of the review; **line 298** after merge 2, because `g4-post-pr3-plan` (`4d89df6`, D-3 re-pointing) adds lines
+above it (`FACT`, rehearsal clone 2026-12-22). This file is in none of the freeze-test groups (`tools/freeze_groups.py`
+lists no `fault_smoke_d3` path), so the pin does not block the freeze tests; it is fixed so the test suite stays green.
+Old:
 ```
     assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 82        # ast parse == the imported list
 ```
@@ -114,7 +144,9 @@ The "82" in `frozen_check.py`'s docstring (option A history) stays.
 These follow `docs/G4_POST_PILOT_RUNBOOK.md` step 13 and `APPLY_ORDER_VARIANT_B.md` step P:
 - `FROZEN = True`;
 - the revision-3 fills (`fill_rev3_pilot.py` on `pr3_pilot_final`; check kit C4 first);
-- `D10_COMPUTE_H`'s `⟦FILL: freeze commit⟧`;
+- the PREREG `D10_COMPUTE_H` marker: `⟦FILL: freeze` / `commit⟧` (split over two lines, post-series l. 1094-1095; the
+  value 8.95 is already set by 01R). The code marker next to `D10_COMPUTE_H` in `run.py` is a different text, listed
+  in 2.6;
 - `scored_trials.json`;
 - the freeze DECISION_LOG row, which also records the section 5 reading.
 
@@ -125,14 +157,75 @@ after a PR3 pass; nothing is applied now.
 
 | # | P-217 item | When, in this commit | What |
 |---|---|---|---|
-| SC1a | (1) | right after S has been staged by `apply_freeze_patches.sh`, before the P1-P16 edits | `git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch`, then `git apply --index` the same file (SHA-256 `04f70eeb…`, `APPLY_ORDER_VARIANT_B.md` row SC1) |
+| SC1a | (1) | **moved to merge 2** (after T3, own commit; was: right after S, before the P1-P16 edits); see the note below the table | `git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch`, then `git apply --index` the same file (SHA-256 `04f70eeb…`, `APPLY_ORDER_VARIANT_B.md` row SC1) |
 | SC1b | (2) | after SC1a | the same for `scored_c1/SC1_02_verify_g4_hold_scope.patch` (`08ae965b…`). Needs the post-S `verify_g4.py` (patch 06); it does not apply before S |
 | M1 | (3) | with P14 (section 2.2) | If max(PR2, PR3) peak memory implies `min_free_mem_gb` above 2.0 (`pr3_pilot_final_mem_threshold.json` `change_from_2_0` true), `scored_list.py` `SKELETON_CONFIG["min_free_mem_gb"]` takes that value **in this same freeze commit**, with P14's comment text. If it is false the value stays 2.0 and only P14's comments change. Reason (readiness 2.10, `FACT` there): `fill_scored_trials.py` refuses any `--min-free-mem-gb` other than `SKELETON_CONFIG`'s, and `run_scored.sh` refuses a threshold JSON whose value differs from the list's |
+
+**SC1a moved to merge 2 (2026-12-22 evening, `PROPOSAL`; amends P-217's wording for item (1), so it needs a row:
+`docs/ROWS_AFTER_PR3_DRAFT.md` on `g4-post-pr3-plan`).** P1 stops on red fill tests and P11 uses the fill tool, both
+before S. S touches neither `fill_scored_trials.py` nor its test (`FACT`: no series patch names them), so SC1_01
+applies at merge 2 and S still applies after it; the tree after S + SC1b equals the old order's
+(`APPLY_ORDER_VARIANT_B.md` "New order").
 
 Checks after SC1a/SC1b (`FACT`, "Validation with SC1" in `APPLY_ORDER_VARIANT_B.md`, main `589f52c` + merge 2 +
 T1-T3 + S + SC1 + E4A/E7A): `test_fill_scored_trials.py` and `tests/test_verify_g4.py` pass (with the freeze-tool
 tests: 149 passed, 0 skipped). Without SC1a the fill tool has 2 red tests (readiness row 2.3), a P1 stop condition.
 The two patches add no `FROZEN_PATHS` entry, so P16's 85 is unchanged.
+
+### 2.6 Every `⟦FILL⟧` left in code and data after S (rehearsal 2026-12-22, section 7, row P13; `PROPOSAL`)
+
+`FACT` (rehearsal clone 2026-12-22 evening, post-series tree): `grep` over the 85 `FROZEN_PATHS` and
+`seed_search_ack.json` finds these markers outside the PREREG files. The value of each fill is a decision-log row;
+where no row exists yet, it is the freeze row, which must then state the decision.
+
+| # | File, post-series line | Marker | Fill (`INFERENCE` where marked) |
+|---|---|---|---|
+| L1 | `experiments/E9_scored_g4/run.py` l. 228 (comment of `D10_COMPUTE_H`) | `⟦FILL: DECISION_LOG row⟧: no other G4 run is counted)` | O-5 A has no row on `main` (`FACT`, `grep "O-5"` on `docs/DECISION_LOG.md` at `49cac47`): the freeze row, which states O-5 A |
+| L2 | `experiments/E9_scored_g4/verdict.py` l. 19 (docstring) | `F2 (⟦FILL: DECISION_LOG row⟧)` | F2 (a scored INCOMPLETE with no failed record becomes NOT PASSED once `--run-stopped` is given) has no row (`FACT`: no row names `stopped_incomplete` or F2's rule; P-192 NR1 a covers only a run with a failed record). It changes a status, so it is U's decision: the freeze row states it |
+| L3 | `verdict.py` l. 104 (comment) | the same | the same row as L2 |
+| L4 | `verdict.py` l. 426 (docstring of `verdict`) | `(F2, ⟦FILL: DECISION_LOG row⟧)` | the same row as L2 |
+| L5 | `verdict.py` l. 495 (comment) | `F2 (self-review 2026-12-18; ⟦FILL: DECISION_LOG row⟧)` | the same row as L2 |
+| L6 | `experiments/E9_scored_g4/seed_search_ack.json` l. 4 (`source`; not a frozen path) | `acknowledged before the freeze search by FILL: DECISION_LOG row` | the row in which U approves the acknowledged entry **before reading 1** (runbook P9), so the same entry serves both readings |
+| L7 | `PREREG_REV3_CANDIDATE.md` l. 1094-1095 | `⟦FILL: freeze` / `commit⟧` (`D10_COMPUTE_H`) | the freeze commit is not known while it is written: fill with "this commit" or leave the reference to the freeze row (part of the rewrite, 2.1) |
+
+L1-L5 change comments and docstrings only; no behaviour. Check before the commit (work tree = index), with the
+read-only checker added here (stdlib, no MuJoCo; tests `test_fill_check.py`, 3 passed):
+```bash
+$P -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py      # exit 0: no ⟦FILL / ⟦PILOT left; 1: listed
+```
+It reads the 85 `FROZEN_PATHS` (ast) and the ack file and lists every `⟦FILL`, `⟦PILOT`, `⟦REHEARSAL` and
+`FILL: DECISION_LOG` line; the draft's one `⟦OPEN: N-R3-7 result⟧` item is allowed. `FACT` (rehearsal clone): on the
+post-series tree before these edits it lists L1-L6 plus the draft's markers; after them and the copy (2.8), 0.
+
+### 2.7 FC1 and FC2: tests that assumed the pre-freeze state (rehearsal 2026-12-22, section 5.1; `PROPOSAL`)
+
+| # | Patch (`patches/freeze_commit/`) | SHA-256 | What |
+|---|---|---|---|
+| FC1 | `FC1_test_g4_verdict_frozen_flag.patch` | `bca57a7445b20638933927a99e809d66e3dbcf3551372be0d14041afe1dba076` | `tests/test_g4_verdict.py` (frozen; on `ALLOWED_TO_DIFFER`): `test_scored_pass_judges_manifest_blocks_and_is_not_final_while_draft` and `test_nonidentical_rerun_is_invalid_and_final_when_all_else_is_resolved[False]` set `V.runner_frozen_flag` to False themselves instead of reading `run.py`'s committed `FROZEN` |
+| FC2 | `FC2_test_post_pr2_frozen_count.patch` | `81e2080256eb663c83f45560e1c01664939c925371260a2dc54617e5b4a7ac8d` | `tools/test_post_pr2.py` (not frozen): `test_rejudge_with_the_real_tools_on_the_d10_records` reads `FROZEN_PATHS`'s length from `run.py` (82 before S, 85 after) instead of pinning 82 |
+
+Why the tests, not the code (`FACT`, rehearsal clone, `FROZEN = True` on the post-series tree): `verdict.py` sets
+`final = mode == "scored" and runner_frozen and not unresolved and not unresolved_inputs and status in (...)`
+(post-series l. 470-471). After S every TBD of `criteria.py` is decided, so with `FROZEN = True` and nothing pending a
+scored result is final. That is the registered rule; the two tests encoded the draft state (`FROZEN = False`). With
+FC1 the file passes 57 of 57 with `FROZEN = True`; without it 2 fail. The verdict code is unchanged.
+
+FC1 is made against the tree after S + SC1b (patch 02 changes the same file) and applies only there; FC2 touches a file
+S does not change and applies before or after S. Each: SHA-256 check, `git apply --check`, `git apply --index`.
+
+### 2.8 Copy the candidate over the frozen draft (rehearsal 2026-12-22, blocker 3; `PROPOSAL`)
+
+Only `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` is a frozen path; every PR3 edit goes to
+`PREREG_REV3_CANDIDATE.md`. The copy is the old runbook's step 11 (`docs/G4_POST_PILOT_RUNBOOK.md` "11. Apply revision 3
+to the draft"), which that runbook places before S. Here it is the last commit on the review branch (2.0), so the
+reviewed text is exactly what is frozen:
+1. `cp experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`;
+2. in the draft: fill every `⟦FILL⟧` and `⟦PILOT:…⟧`, keep the one `⟦OPEN: N-R3-7 result⟧` item, delete the candidate
+   note and Appendices Y-Z (Appendix A stays), delete every bracket whose option was not chosen (step 11's list);
+3. `grep -c "⟦" experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` must count only the N-R3-7 item;
+4. the reviewer's last round reads the draft, not only the candidate.
+
+At the freeze, 2.0 step 3 brings both files to `main` with `git checkout g4-rev3-rewrite -- <the two paths>`.
 
 ## 3. R3: E4A and E7A (commit E, before the scored compile)
 
