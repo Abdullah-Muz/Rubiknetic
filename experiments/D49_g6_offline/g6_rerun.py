@@ -101,11 +101,11 @@ TOLERANCES: dict = {}               # none: every compared field and array bitwi
 # longer carries meaning, but stays compared (strict default; a re-run of the same executor writes the same order).
 KEY_ORDER_COMPARED = True
 # Review IR-10 / G-24 (iv), option b adopted P-215: "next_in_stage_ranking" re-runs, instead of a selected trial
-# without an ORIGINAL record (a NO_RECORD / never-started trial, a failed solve), the next trial of the same stage's
-# SHA-256 ranking that has one (select_for_rerun; record presence only, content never read); the skipped trial stays a
-# failure in k/N. Code default stays "rerun_required" (option a: it stays selected, "not reproduced (no record)",
-# combined RERUN_REQUIRED, never INVALID) until (iv) b is reviewed before the freeze (P-215). A re-run that ENDS
-# without a record is a no-record case under both rules (RERUN_REQUIRED, never INVALID, even under "invalid_run").
+# without an ORIGINAL record (NO_RECORD / never started; counted as a failed solve), the next trial of the same stage's
+# ranking that HAS one (select_for_rerun: presence, checked against the ledger); the skipped trial stays a failure in
+# k/N. Code default stays "rerun_required" (a: it stays selected, "not reproduced (no record)", combined
+# RERUN_REQUIRED, never INVALID) until (iv) b passes a second independent review (P-215). A re-run that ENDS without
+# a record is a no-record case under both rules (RERUN_REQUIRED, never INVALID, even under "invalid_run").
 NO_RECORD_RERUN_RULES = ("rerun_required", "next_in_stage_ranking")
 NO_RECORD_RERUN_RULE = "rerun_required"
 # a harness-exception record's traceback carries file paths and line numbers of the host checkout; it is compared on
@@ -241,15 +241,19 @@ def select_for_rerun(doc: dict, out=None, seed: str = RERUN_SEED, k: int = RERUN
       * "rerun_required" (G-24 (iv) a, the code default until (iv) b is reviewed, P-215): exactly ``select_subset``;
         nothing but the trial list is read;
       * "next_in_stage_ranking" (G-24 (iv) b, adopted P-215): the same per-stage SHA-256 ranking under the same key;
-        in each stage the first k trials whose ORIGINAL record file exists in ``out`` are taken, so a trial ranked
-        ahead of them without an original record (a NO_RECORD / never-started trial, a failed solve) is skipped and
-        the next trial in that ranking is re-run instead. Only the presence of record files is read
-        (``has_original_record``), never their content. The skipped trial stays a failure in k/N (the verdict reads
-        the original run, not this selection). A stage with fewer than k recorded trials fills its remaining places
-        with its next-ranked trials without a record (rule a for those places: no-record cases, RERUN_REQUIRED,
-        never INVALID), listed in ``stages_without_record``.
+        in each stage the first k trials whose ORIGINAL record file exists in ``out`` are taken: a trial ranked ahead
+        of them without an original record (a NO_RECORD / never-started trial, counted as a failed solve; a failed
+        solve WITH a record is never skipped) is skipped and the next trial in that ranking THAT HAS A RECORD is
+        re-run instead (a chain, review F4). Only the presence of record files is read (``has_original_record``),
+        never their content; the callers that start a re-run first check that presence agrees with the original's
+        ledger (``original_record_problems``, review F1). The skipped trial stays a failure in k/N: b is refused
+        unless both G-27 counting rules are "count_as_failure" (``g27_problems``, review F2). A stage with fewer than
+        k recorded trials fills its remaining places with its first-ranked trials without a record (rule a for those
+        places: no-record cases, RERUN_REQUIRED, never INVALID), is listed in ``stages_without_record`` and stated;
+        a trial it passes over is listed in ``skipped_no_record`` like any other (review F3).
     ``require_ended`` (the re-run starts, not the comparison): under b, a substitution is refused (Refusal) while the
     original run can still resume (``original_ended``), because a later record would change the subset of record.
+    ``original_stopped`` is a bare statement here; the re-run steps make it durable first (``settle_original_stop``).
     Under b the result adds ``no_record_rule``, ``skipped_no_record`` {stage: [tid ...]}, ``substitutions``
     [{stage, skipped, taken}] and ``stages_without_record``; the other fields are as ``select_subset``'s."""
     rule = NO_RECORD_RERUN_RULE if rule is None else rule
@@ -260,6 +264,9 @@ def select_for_rerun(doc: dict, out=None, seed: str = RERUN_SEED, k: int = RERUN
         return base
     if out is None:
         raise ValueError("G-24 (iv) b (next_in_stage_ranking) needs the original run folder")
+    g27 = g27_problems()
+    if g27:
+        raise ValueError("G-24 (iv) b refused (review F2): " + "; ".join(g27))
     trials = [t for t in doc.get("trials") or [] if isinstance(t, dict)]
     groups: dict[str, list[dict]] = {}
     for t in trials:
@@ -274,7 +281,7 @@ def select_for_rerun(doc: dict, out=None, seed: str = RERUN_SEED, k: int = RERUN
             take += [t for t in ranked if t not in take][:k - len(take)]
         take_ids = {(t["exp"], t["tid"]) for t in take}
         last = max(ranked.index(t) for t in take)
-        skip = [t for t in ranked[:last + 1] if (t["exp"], t["tid"]) not in take_ids] if st not in short else []
+        skip = [t for t in ranked[:last + 1] if (t["exp"], t["tid"]) not in take_ids]       # review F3: short too
         stages[st] = [t["tid"] for t in sorted(take, key=ranked.index)]
         for t in take + skip:
             ranking[t["tid"]] = rank_key(seed, t)
@@ -294,14 +301,161 @@ def select_for_rerun(doc: dict, out=None, seed: str = RERUN_SEED, k: int = RERUN
 
 
 def substitution_statement(sel: dict) -> str | None:
-    """G-24 (iv) b: the sentence every comparison and combined verdict carries when a substitution happened."""
-    subs = sel.get("substitutions") or []
-    if not subs:
+    """G-24 (iv) b: the sentence every comparison and combined verdict carries when a substitution happened, or when a
+    stage has fewer than k recorded trials (review F3)."""
+    subs, short = sel.get("substitutions") or [], sel.get("stages_without_record") or []
+    if not (subs or short):
         return None
-    parts = "; ".join(f"stage {s['stage']}: {s['skipped']} -> {s['taken']}" for s in subs)
-    return (f"R10 re-run subset under NO_RECORD_RERUN_RULE = 'next_in_stage_ranking' (G-24 (iv) b, P-215): selected "
-            f"trial(s) without an original record were replaced by the next trial in the same stage's SHA-256 ranking "
-            f"({parts}); the replaced trial(s) stay a failure in k/N, by this rule fixed before the run")
+    text = "R10 re-run subset under NO_RECORD_RERUN_RULE = 'next_in_stage_ranking' (G-24 (iv) b, P-215): "
+    if subs:
+        parts = "; ".join(f"stage {s['stage']}: {s['skipped']} -> {s['taken']}" for s in subs)
+        text += (f"selected trial(s) without an original record were replaced by the next trial in the same stage's "
+                 f"SHA-256 ranking that has a record ({parts}); the replaced trial(s) stay a failure in k/N, by this "
+                 "rule fixed before the run")
+    if short:
+        text += ("; " if subs else "") + (
+            f"stage(s) {short} have fewer than k = {sel.get('k_per_stage')} trials with an original record: their "
+            "remaining places keep the first-ranked trials without a record (no-record cases: RERUN_REQUIRED, never "
+            "INVALID; the run stays non-final for R10)")
+    return text
+
+
+def g27_problems() -> list[str]:
+    """Review F2: rule b re-runs another trial instead of a skipped one only if the skipped trial stays a failure in
+    k/N, i.e. both G-27 counting rules of g6_verdict count a trial without a record as a failure."""
+    return [f"g6_verdict.{n} = {getattr(V, n)!r}: under it a skipped trial would leave N instead of failing in k/N; "
+            "rule b needs 'count_as_failure'" for n in ("NO_RECORD_RULE", "NEVER_STARTED_AT_END_RULE")
+            if getattr(V, n) != "count_as_failure"]
+
+
+# ---------------------------------------------------- review F1: guards around the record-aware selection (rule b)
+def original_attempt_id(out) -> str | None:
+    """The original run's attempt id (its STARTS line 1), or None."""
+    try:
+        starts = R4.read_lines(Path(out) / R4.STARTS)
+    except (OSError, ValueError):
+        return None
+    return starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+
+
+def original_identity(out, reg: dict) -> dict:
+    """What an R10 declaration names as its original run (review F1 part 1): attempt id, registered list SHA-256 and
+    folder. R10 attempts are counted per original run, whatever subset each one re-ran."""
+    return {"original_attempt_id": original_attempt_id(out), "original_list_sha256": GI.registered_list_sha256(reg),
+            "original_folder": str(Path(out).resolve())}
+
+
+def is_r10_of(line: dict, ident: dict) -> bool:
+    of = line.get("r10_of")
+    if not isinstance(of, dict):
+        return False
+    if ident.get("original_attempt_id") is not None:
+        return of.get("original_attempt_id") == ident["original_attempt_id"]
+    return of.get("original_folder") == ident.get("original_folder")
+
+
+def r10_original_lines(lines: list[dict], ident: dict, sub: dict) -> list[dict]:
+    """Every R10 attempt declaration over this original run: lines naming it (``r10_of``), plus R10 lines
+    (``r10_log``) over the same subset list (rule a's accounting), never the original's own; in registry order."""
+    sha = GI.registered_list_sha256(sub)
+    return [x for x in lines if "attempt_id" in x and "registered_list_sha256" in x
+            and x.get("attempt_id") != ident.get("original_attempt_id")
+            and (is_r10_of(x, ident) or (x.get("registered_list_sha256") == sha and x.get("r10_log")))]
+
+
+def original_record_problems(out) -> list[str]:
+    """Review F1 part 3 (rule b): "has an original record" is decided from the original's bookkeeping. The original's
+    manifest must parse, its STARTS hash chain hold, every LEDGER line have its record file with the ledgered SHA-256,
+    and every record file of a manifest trial have a LEDGER line. Any disagreement refuses the selection (a withheld,
+    restored, padded or hand-made file would otherwise choose the re-run trial)."""
+    out = Path(out)
+    man = out / R4.MANIFEST
+    try:
+        manifest = json.loads(man.read_text(encoding="utf-8"))
+        ledger = R4.read_lines(out / R4.LEDGER)
+    except (OSError, ValueError) as e:
+        return [f"original bookkeeping unreadable ({type(e).__name__}): manifest / LEDGER"]
+    sp = out / R4.STARTS
+    probs = list(R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0])
+    try:
+        probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
+    except (KeyError, TypeError, ValueError) as e:
+        probs.append(f"original LEDGER malformed ({type(e).__name__})")
+    led = {(x.get("exp"), x.get("tid")) for x in ledger if isinstance(x, dict)}
+    probs += [f"record {R4.key_of(t)} exists without a LEDGER line" for t in manifest.get("trials") or []
+              if R4.record_path(out, R4.key_of(t)).exists() and R4.key_of(t) not in led]
+    return [f"original bookkeeping (review F1): {p}" for p in probs]
+
+
+def recorded_original_stop(registry, out) -> dict | None:
+    """The stop of the original run recorded in the attempt registry (review F1 part 4), or None."""
+    return GI.recorded_stop(GI.read_registry(Path(registry)), original_attempt_id(out))
+
+
+def settle_original_stop(registry, out, original_stopped: str | None) -> str | None:
+    """Review F1 part 4: a stated stop of the original is made durable before it is used. A stop stated here is
+    written to the attempt registry (``g6_integrity.declare_stop``) unless the same stop is already recorded; after
+    that ``g6_exec.execute`` refuses every resume of the original and the verdicts use the recorded stop. A stated stop
+    that contradicts a recorded one, or one for an original without an attempt id, is refused. Returns the effective
+    stop (recorded or just recorded) or None."""
+    if original_stopped is not None and original_stopped not in X.RUN_STOP_REASONS:
+        raise ValueError(f"original_stopped {original_stopped!r} not in {X.RUN_STOP_REASONS}")
+    rec = recorded_original_stop(registry, out)
+    if rec is not None:
+        if original_stopped is not None and original_stopped != rec.get("reason"):
+            raise Refusal(f"refusing: the original's stop is recorded as {rec.get('reason')!r} (registry seq "
+                          f"{rec.get('seq')}), not {original_stopped!r}")
+        return rec.get("reason")
+    if original_stopped is None:
+        return None
+    aid = original_attempt_id(out)
+    if aid is None:
+        raise Refusal("refusing: a stop can only be recorded for an original with an attempt id (STARTS line 1)")
+    GI.declare_stop(Path(registry), out, aid, original_stopped, R4._now())
+    return original_stopped
+
+
+def selection_record(sel: dict, rule: str, stopped: str | None, out) -> dict:
+    """Review F1 part 2: what the R10 declaration line records about its selection, before the re-run starts."""
+    try:
+        n_starts = len(R4.read_lines(Path(out) / R4.STARTS))
+    except (OSError, ValueError):
+        n_starts = None
+    return {"no_record_rule": rule, "keys": [list(x) for x in sel["keys"]], "tids": list(sel["tids"]),
+            "skipped_no_record": sel.get("skipped_no_record") or {}, "substitutions": sel.get("substitutions") or [],
+            "stages_without_record": sel.get("stages_without_record") or [], "original_starts_used": n_starts,
+            "original_stopped": stopped}
+
+
+def r10_guard_problems(out, rerun_out, sel: dict, sub: dict, ident: dict, lines: list[dict]) -> list[str]:
+    """Review F1 at comparison time: (part 1) more than one ordinary R10 attempt over this original run (any subset):
+    only the first is the R10 result, the given folder must be it (or the declared P-204 re-attempt, checked by the
+    caller), and a later one is a repeat (no best-of; G-30); (part 2) the selection recorded in the given folder's
+    declaration must equal the selection now, including the rule; (part 3, rule b) the original's bookkeeping."""
+    probs = []
+    rule = sel.get("no_record_rule", "rerun_required")
+    olines = r10_original_lines(lines, ident, sub)
+    ordinary = [x for x in olines if x.get("kind") != GI.REATTEMPT_KIND]
+    given = Path(rerun_out).resolve()
+    declared = [x for x in olines if Path(str(x.get("folder"))).resolve() == given]
+    if len(ordinary) > 1 and not (declared and declared[0] is ordinary[0]):
+        probs.append(f"R10 attempts are counted per original run (review F1): {len(ordinary)} ordinary R10 re-run "
+                     f"attempts over original {ident.get('original_attempt_id')} "
+                     f"({[x.get('folder') for x in ordinary]}); only the first ({ordinary[0].get('folder')}) is the "
+                     "R10 result, and a further attempt over any subset is a repeat (no best-of; G-30)")
+    decl = declared[0] if declared else None
+    if decl is not None:
+        rs = decl.get("r10_selection")
+        if not isinstance(rs, dict):
+            if rule != "rerun_required":
+                probs.append("R10 declaration carries no recorded selection (review F1): required under rule b")
+        elif rs.get("no_record_rule") != rule or rs.get("keys") != [list(x) for x in sel["keys"]]:
+            probs.append(f"R10 selection recorded at the re-run's declaration (rule {rs.get('no_record_rule')!r}, "
+                         f"trials {rs.get('tids')}) != the selection now (rule {rule!r}, trials {sel['tids']}) "
+                         "(review F1)")
+    if rule != "rerun_required":
+        probs += original_record_problems(out)
+    return probs
 
 
 # --------------------------------------------------------------------------------------------------------- 2 re-run
@@ -323,8 +477,10 @@ def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dic
     """Re-executes the selected trials of the finished run ``out`` into ``rerun_out`` through ``g6_exec.execute``
     (in tests: the fake executor). Commit = the original manifest's commit. Raises Refusal / Interrupted / CapReached
     as ``execute``. Selection: ``select_for_rerun`` (G-24 (iv) b refuses a substitution while the original can still
-    resume; ``original_stopped``: the operator states the original run's stop, as RUN_STOP_REASONS). Returns
-    {selection, written}."""
+    resume; ``original_stopped``: the operator states the original run's stop, as RUN_STOP_REASONS, made durable in
+    the attempt registry first, ``settle_original_stop``). Under b the original's bookkeeping must agree with its files
+    (``original_record_problems``). The declaration names the original run and records the selection and the rule
+    (review F1 parts 1-2). Returns {selection, written}."""
     out, rerun_out = Path(out), Path(rerun_out)
     probs = folder_problems(out, rerun_out)
     man_p = out / R4.MANIFEST
@@ -336,11 +492,28 @@ def run_rerun(out, trials, rerun_out, *, executor, base: Path = X.REPO, env: dic
     if manifest.get("gate") != "G6":
         raise Refusal(f"refusing re-run: manifest gate {manifest.get('gate')!r} is not G6")
     reg = _load_doc(trials)
-    sel = select_for_rerun(reg, out, seed, k, require_ended=True, original_stopped=original_stopped)
+    registry = Path(execute_kw.get("attempt_registry") or GI.registry_path(base))
+    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
     # review F1: every R10 re-run logs its begun trials, records and end-of-start folder state in the attempt registry
-    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=True, **execute_kw)
+    n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, r10_log=r10, **execute_kw)
     return {"selection": sel, "written": n}
+
+
+def guarded_selection(out, reg: dict, registry, seed: str = RERUN_SEED, k: int = RERUN_K_PER_STAGE,
+                      original_stopped: str | None = None) -> tuple[dict, dict]:
+    """(selection, declaration fields) for a re-run start (review F1): the original's stop settled (durable), under
+    rule b its bookkeeping checked, the selection made with require_ended, and the fields every R10 declaration
+    carries: the original run named (``r10_of``) and the selection with its rule (``r10_selection``)."""
+    out = Path(out)
+    rule = NO_RECORD_RERUN_RULE
+    stopped = settle_original_stop(registry, out, original_stopped)
+    if rule != "rerun_required":
+        bp = original_record_problems(out)
+        if bp:
+            raise Refusal("refusing the R10 selection under G-24 (iv) b: " + "; ".join(bp))
+    sel = select_for_rerun(reg, out, seed, k, rule, require_ended=True, original_stopped=stopped)
+    return sel, {"r10_of": original_identity(out, reg), "r10_selection": selection_record(sel, rule, stopped, out)}
 
 
 # -------------------------------------------------------------------------------------------------------- 3 compare
@@ -453,10 +626,12 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
     registry = integrity_kw.get("attempt_registry") or GI.registry_path(plan_root)
     lines = r10_attempt_lines(registry, sub)
     rx = [x for x in lines if x.get("kind") == GI.REATTEMPT_KIND]
+    # review F1 (G-24 (iv) b review): attempts per ORIGINAL run, the recorded selection, the original's bookkeeping
+    guard = r10_guard_problems(out, rerun_out, sel, sub, original_identity(out, reg), GI.read_registry(Path(registry)))
     if not rx:
         res = _compare_one(out, rerun_out, sel, sub, plan_root, rerun_stopped, False, integrity_kw)
         res["reattempt"] = None
-        return res
+        return _with_guard(res, guard)
     first_folder, re_folder = Path(str(lines[0].get("folder"))), Path(str(rx[0].get("folder")))
     # review F1: the first re-run is compared as a FINISHED attempt (a re-attempt abandons it): a selected trial without
     # a record is a no-record case, never "incomplete"
@@ -479,8 +654,8 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
         probs.append("the re-attempt's first_folder is not the first declared re-run folder")
     probs += reattempt_problems(first, rx[0].get("causes"), out, first_folder, sel, registry=registry,
                                 first_line=lines[0], before_index=re_index)
-    res = dict(second)
-    res["mismatches"] = [f"R10 re-attempt not allowed (P-204 (4)(b)): {p}" for p in probs] + list(second["mismatches"])
+    res = _with_guard(dict(second), guard)
+    res["mismatches"] = [f"R10 re-attempt not allowed (P-204 (4)(b)): {p}" for p in probs] + list(res["mismatches"])
     res["status"] = "NOT_REPRODUCED" if (res["mismatches"] or res["no_record_cases"]) else second["status"]
     allowed = not probs
     res["reattempt"] = {
@@ -501,6 +676,15 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
                f"comparison of record: {second['status']}. Both attempts are reported." if allowed else
                f"It is NOT allowed: {probs}; the R10 check fails and the run is INVALID (G-24 (iii), P-202). Both "
                "attempts are reported."))}
+    return res
+
+
+def _with_guard(res: dict, guard: list[str]) -> dict:
+    """The review-F1 guard problems are genuine mismatches (the R10 check fails: INVALID under P-202)."""
+    res["mismatches"] = list(guard) + list(res["mismatches"])
+    res["r10_guard_problems"] = list(guard)
+    if guard:
+        res["status"] = "NOT_REPRODUCED"
     return res
 
 
@@ -820,8 +1004,8 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
         per[tid] = row
         if not po.exists():
             if MISSING_ORIGINAL_RULE == "not_reproduced":
-                row["diffs"].append("no original record (NO_RECORD / never started, a failed solve): cannot be "
-                                    "reproduced")
+                row["diffs"].append("no original record (NO_RECORD / never started; counted as a failed solve): "
+                                    "cannot be reproduced")
                 no_rec.append(f"{tid}: {row['diffs'][-1]}")
             continue
         if not pr.exists():
@@ -871,7 +1055,7 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     out, first, rerun_out = Path(out), Path(first_rerun_out), Path(rerun_out)
     registry = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base)
     reg = _load_doc(trials)
-    sel = select_for_rerun(reg, out, seed, k, require_ended=True, original_stopped=original_stopped)
+    sel, r10 = guarded_selection(out, reg, registry, seed, k, original_stopped)
     doc, info = X.load_g6_trials(subset_document(reg, sel), base=base)
     reg_sha = GI.registered_list_sha256(doc)
     probs = folder_problems(out, rerun_out) + [f"first re-run: {p}" for p in folder_problems(first, rerun_out)]
@@ -894,7 +1078,7 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     manifest = json.loads(man_p.read_text(encoding="utf-8"))
     line = GI.declare_attempt(registry, reg_sha, doc["mode"], rerun_out, R4._now(), extra={
         "kind": GI.REATTEMPT_KIND, "reattempt_of": same[0]["attempt_id"], "causes": sorted(set(causes)),
-        "first_folder": str(first.resolve()), "r10_log": True})
+        "first_folder": str(first.resolve()), "r10_log": True, **r10})
     n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, attempt_registry=registry,
                   reattempt=line, **execute_kw)
     return {"selection": sel, "written": n, "reattempt": line, "first_comparison": cmp1}

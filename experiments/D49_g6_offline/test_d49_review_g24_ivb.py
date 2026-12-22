@@ -1,14 +1,15 @@
 """INDEPENDENT REVIEW of G-24 (iv) b (``g6_rerun.select_for_rerun``, rule "next_in_stage_ranking"), 2026-12-22.
 
-NOT PART OF THE D49 SUITE unless the author adopts them (this folder is not globbed by the D49 docs-consistency
-test-count check, and the repository's pytest testpaths is ``tests``). Synthetic folders and the FAKE executor only
-(committed D10 records replayed); no MuJoCo: ``mujoco`` is blocked in sys.modules below, so any import fails loudly.
-
-Convention: a test marked ``xfail(strict=True)`` asserts the property the rule SHOULD have; XFAIL = the finding is
-confirmed on f04ce41c (an unexpected pass fails the run, so a fix is noticed). Unmarked tests assert properties that
-hold today. Run (WSL, worktree root):
-  PYTHONPATH=src:experiments/D49_g6_offline python -B -m pytest -p no:cacheprovider -q -rxX \
-      experiments/D49_g6_offline/review_tests/test_review_g24_ivb.py
+ADOPTED INTO THE D49 SUITE by the author on 2026-12-22 (moved from ``review_tests/test_review_g24_ivb.py``; the
+review's own text is ``REVIEW_G24_IVB.md``, the answer ``RESPONSE_REVIEW_G24_IVB.md``). The reviewer's tests are kept
+as written; only the xfail markers changed: F2 (x2) and F3 are now ordinary tests (the behaviour changed). F1a and F1b
+keep their text and stay strict xfails, now with ``raises=Refusal``: their set-up step (a resume after a stated stop;
+a re-run started while a record is withheld) is itself refused by the required F1 fix (parts 4 and 3), so they can
+no longer reach their final assertion. For the same reason F1c (passing on f04ce41c) is now a strict xfail with
+``raises=Refusal``: its first re-run, with a record withheld, is refused. The author's companion tests in ``test_d49_rerun_no_record_b.py``
+(``test_F1a_*`` / ``test_F1b_*``) show both refusals and that, with those two guards switched off, the per-original
+accounting (part 1) alone makes the final verdict INVALID as the reviewer asked. Synthetic folders and the FAKE
+executor only (committed D10 records replayed); no MuJoCo: ``mujoco`` is blocked in sys.modules below.
 """
 from __future__ import annotations
 
@@ -88,9 +89,9 @@ def _ended_original_all_records(tmp_path, reg):
 
 
 # ============================================================ F1: the subset of record is not fixed by anything
-@pytest.mark.xfail(strict=True, reason="REVIEW F1: a stated stop is not recorded; the original resumes after a b-"
-                   "substitution re-run, the subset changes, and the first R10 attempt (a mismatch) drops out of the "
-                   "verdict because R10 attempt accounting is keyed by the SUBSET list's SHA-256")
+@pytest.mark.xfail(strict=True, raises=RR.Refusal, reason="REVIEW F1, fixed: the stated stop is now recorded "
+                   "(part 4) and the resume at the set-up step is refused, so the final assertion is not reached; see "
+                   "test_d49_rerun_no_record_b.test_F1a_*")
 def test_F1a_stated_stop_then_resume_buries_a_mismatching_rerun(tmp_path, monkeypatch):
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
     reg = tmp_path / "att.jsonl"                           # ONE registry for every run, as in production
@@ -113,9 +114,9 @@ def test_F1a_stated_stop_then_resume_buries_a_mismatching_rerun(tmp_path, monkey
     assert v["combined_status"] == "INVALID", (v["combined_status"], v["rerun_status"])
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F1: presence of a record file is read at run_rerun time without the "
-                   "original's ledger/integrity check; withholding a record during selection, then restoring it, "
-                   "gives the analyst a second, unreported R10 attempt over a different subset")
+@pytest.mark.xfail(strict=True, raises=RR.Refusal, reason="REVIEW F1, fixed: the original's ledger is now checked "
+                   "against its files (part 3), so the first re-run with a withheld record is refused at the set-up "
+                   "step; see test_d49_rerun_no_record_b.test_F1b_*")
 def test_F1b_withheld_record_gives_an_unreported_second_r10_attempt(tmp_path, monkeypatch):
     monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
     reg = tmp_path / "att.jsonl"
@@ -163,6 +164,9 @@ def test_F1d_control_rule_a_second_ordinary_attempt_over_the_same_subset(tmp_pat
     assert v["combined_status"] == "INVALID"
 
 
+@pytest.mark.xfail(strict=True, raises=RR.Refusal, reason="ADOPTION NOTE: passed on f04ce41c; the F1 fix (part 3) "
+                   "now refuses the re-run started while a record is withheld, before what this test checks; see "
+                   "test_d49_rerun_no_record_b.test_F1b_withheld_record_refuses_the_selection")
 def test_F1c_withholding_is_caught_if_the_analyst_keeps_the_first_rerun(tmp_path, monkeypatch):
     """Holds today: comparing the first re-run after restoring the record is a manifest mismatch (INVALID), and
     keeping the record withheld makes the ORIGINAL INVALID (ledger key without a record)."""
@@ -187,8 +191,6 @@ def test_F1c_withholding_is_caught_if_the_analyst_keeps_the_first_rerun(tmp_path
 # ============================================================ F2: "stays a failure in k/N" is not enforced
 @pytest.mark.parametrize("const,val", [("NO_RECORD_RULE", "exclude"),
                                        ("NEVER_STARTED_AT_END_RULE", "report_separately")])
-@pytest.mark.xfail(strict=True, reason="REVIEW F2: select_for_rerun under b does not check the G-27 counting rules; "
-                   "under their permitted alternatives the skipped trial leaves N instead of failing in k/N")
 def test_F2_rule_b_requires_the_skipped_trial_to_count_as_a_failure(tmp_path, monkeypatch, const, val):
     doc = T._two_stage_list()
     s_rank = T._ranked(doc, "inverse_of_g4_draw")
@@ -218,9 +220,6 @@ def test_F2b_skipped_trial_is_never_a_success_even_with_inconsistent_stop_statem
 
 
 # ============================================================ F3: k >= 2 short stage: silent substitution
-@pytest.mark.xfail(strict=True, reason="REVIEW F3 (latent: k = 1 is decided): with k >= 2 and fewer than k recorded "
-                   "trials in a stage, a trial is passed over without being listed, without the statement and without "
-                   "the can-still-resume refusal")
 def test_F3_short_stage_with_k2_states_and_guards_its_substitution(tmp_path):
     doc = T._two_stage_list(8)
     s_rank = T._ranked(doc, "inverse_of_g4_draw")

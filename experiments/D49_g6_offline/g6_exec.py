@@ -354,7 +354,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             in_process: bool = False, mem_available=R4.mem_available_gb, find_workers=R4.leftover_workers,
             mem_poll_s: float = R4.MEM_POLL_S, mem_wait_max_s: float = R4.MEM_WAIT_MAX_S, sleep=None, clock=None,
             tree_status=None, job=None, load_retry_sleep_s: float = 2.0, attempt_registry: Path | None = None,
-            stage_s_verdict: dict | None = None, reattempt: dict | None = None, r10_log: bool = False) -> int:
+            stage_s_verdict: dict | None = None, reattempt: dict | None = None, r10_log: bool | dict = False) -> int:
     """Runs (or resumes) the trial list (from load_g6_trials) into `out`; returns the records written by this start.
     `in_process`, `job`, `kill`, `sleep`, `clock`, `mem_available`, `tree_status` are for tests (as in the G4 runner).
     Review IR-2: a first start declares the attempt in the attempt registry (``attempt_registry``; default
@@ -410,7 +410,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         probs = resume_problems(manifest, body, head, check_git)
         probs += [f"file that would make the run INVALID: {f}" for f in R4.foreign_files(out, starts, manifest)
                   if not R4.is_inflight_tmp(f, manifest) and f != GI.BEGUN]
-        probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out)
+        probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out) + stop_problems(out, reg_path)
         sp = out / R4.STARTS
         probs += R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0]
         if probs:
@@ -438,7 +438,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if rprobs:
             raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))
         att = reattempt if reattempt is not None else GI.declare_attempt(
-            reg_path, reg_sha, doc["mode"], out, R4._now(), extra={"r10_log": True} if r10_log else None)
+            reg_path, reg_sha, doc["mode"], out, R4._now(), extra=r10_declaration_extra(r10_log))
         attempt_id = att["attempt_id"]
         anchor = GI.registry_anchor(reg_path, attempt_id)            # review F2
         log_events = bool(att.get("r10_log"))                        # review F1
@@ -654,7 +654,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                          "colour_solved": bool((r.get("colour") or {}).get("colour_solved")),
                          # G6 primary reason (g6_reasons rule table; brief G-6 open); reason_g4_table = secondary
                          "reason_g6": {x: g6r[x] for x in ("rule", "reason", "sub_label", "op", "also")}}
-    run_ended = n_starts >= MAX_STARTS or run_stopped is not None
+    run_stopped, stop_rec = effective_stop(out, run_stopped, attempt_registry, plan_root); run_ended = n_starts >= MAX_STARTS or run_stopped is not None  # noqa: E702,E501
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None,
@@ -672,7 +672,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
-         "starts": n_starts,
+         "starts": n_starts, "run_stop_recorded": stop_rec,    # review F1 part 4 (G-24 (iv) b review)
          "trials": per, "aggregate": agg,
          "reasons_g6": dict(sorted(Counter(
              [f"{p['reason_g6']['reason']} / {p['reason_g6']['sub_label']}" for p in per.values()
@@ -991,6 +991,39 @@ def main(argv=None) -> int:
     except Refusal as e:
         print(f"REFUSED: {e}", file=sys.stderr, flush=True)
         return EXIT_REFUSED
+
+
+# ----------------------------------------------- review of G-24 (iv) b, finding F1 part 4: durable stop of a run
+def stop_problems(out: Path, reg_path: Path) -> list[str]:
+    """A resume is refused once the run's stop is recorded in the attempt registry (``g6_integrity.declare_stop``)."""
+    starts = R4.read_lines(Path(out) / R4.STARTS)
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    return [f"refusing resume: {p}" for p in GI.stop_resume_problems(GI.read_registry(Path(reg_path)), aid)]
+
+
+def r10_declaration_extra(r10_log) -> dict | None:
+    """Extra fields of an R10 re-run's declaration: ``r10_log`` True (review F1, 2026-12-19) or a dict of further
+    fields (G-24 (iv) b review F1 parts 1-2: the original run named, the selection recorded)."""
+    if not r10_log:
+        return None
+    return {**(r10_log if isinstance(r10_log, dict) else {}), "r10_log": True}
+
+
+def effective_stop(out: Path, run_stopped: str | None, attempt_registry=None, plan_root: Path = REPO):
+    """(stop, recorded line): a stop recorded in the attempt registry for this run decides (review F1 part 4); the
+    ``run_stopped`` argument is used only when none is recorded, and one that contradicts the record is refused."""
+    try:
+        starts = R4.read_lines(Path(out) / R4.STARTS)
+    except (OSError, ValueError):
+        return run_stopped, None
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    reg = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(plan_root)
+    rec = GI.recorded_stop(GI.read_registry(reg), aid)
+    if rec is None:
+        return run_stopped, None
+    if run_stopped is not None and run_stopped != rec.get("reason"):
+        raise ValueError(f"run_stopped {run_stopped!r} contradicts the stop recorded in {reg} ({rec.get('reason')!r})")
+    return rec.get("reason"), rec
 
 
 if __name__ == "__main__":

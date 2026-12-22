@@ -6,6 +6,7 @@ no pilot_r2 file). UNSCORED. The active rule stays NO_RECORD_RERUN_RULE = "rerun
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,9 @@ import pytest
 import g6_combined as GC
 import g6_exec as X
 import g6_fake_executor as F
+import g6_integrity as GI
 import g6_rerun as RR
+import g6_verdict as V
 
 R4 = X.R4
 B = "next_in_stage_ranking"
@@ -236,11 +239,180 @@ def test_select_cli_takes_the_original_folder(tmp_path, monkeypatch, capsys):
 
 
 def test_every_selection_site_uses_the_record_aware_step():
-    """run_rerun, compare_runs, run_reattempt and the D53 real re-run gate select through select_for_rerun only."""
+    """run_rerun and run_reattempt select through guarded_selection (review F1: stop settled, bookkeeping checked,
+    selection recorded), which calls select_for_rerun; compare_runs and the D53 real re-run gate call select_for_rerun;
+    none calls select_subset directly."""
     import inspect
-    for fn in (RR.run_rerun, RR.compare_runs, RR.run_reattempt):
+    for fn in (RR.run_rerun, RR.run_reattempt):
+        src = inspect.getsource(fn)
+        assert "guarded_selection(" in src and "select_subset(" not in src, fn.__name__
+    for fn in (RR.compare_runs, RR.guarded_selection):
         src = inspect.getsource(fn)
         assert "select_for_rerun(" in src and "select_subset(" not in src, fn.__name__
     rs = (Path(RR.__file__).resolve().parents[1] / "D53_g6_s1_tools" / "real_start.py").read_text(encoding="utf-8")
     body = rs.split("def rerun_real_start", 1)[1]
     assert "GR.select_for_rerun(" in body and "GR.select_subset(" not in body
+
+
+# ------------------------------------------- review REVIEW_G24_IVB.md F1-F3 (fixes of 2026-12-22, synthetic only)
+def _key(doc, tid):
+    t = next(t for t in doc["trials"] if t["tid"] == tid)
+    return (t["exp"], t["tid"])
+
+
+def _orig(tmp_path, reg, ended: bool):
+    """Two-trial original in registry ``reg``; the first-ranked trial ``top`` interrupted. ended=False: stops as soon
+    as ``other`` has a record (resumable); ended=True: MAX_STARTS used and ``top`` recorded at the last start."""
+    two = {t: SIX[t] for t in ("s28145", "s28146")}
+    d = tmp_path / "p"
+    doc, src = F.d10_fixture_trials(d, two, 500000)
+    top = RR.select_subset(doc)["tids"][0]
+    other = next(t["tid"] for t in doc["trials"] if t["tid"] != top)
+    out = tmp_path / "o"
+    for i in range(X.MAX_STARTS if ended else X.MAX_STARTS - 1):
+        oc = {} if (ended and i == X.MAX_STARTS - 1) else {top: "interrupt"}
+        try:
+            _run(out, d, doc, F.FakeExecutor(src, outcomes=oc), attempt_registry=reg)
+        except X.Interrupted:
+            pass
+        if not ended and R4.record_path(out, _key(doc, other)).exists():
+            break
+    return d, doc, src, out, top, other
+
+
+def _rr(out, d, doc, rr, ex, reg, **kw):
+    return RR.run_rerun(out, doc, rr, executor=ex, base=d, env=ENV, head="abc123", **_exec_kw(attempt_registry=reg),
+                        **kw)
+
+
+def test_F1a_stated_stop_is_recorded_and_the_original_never_resumes(tmp_path, monkeypatch):
+    """F1 part 4: the stop stated to the re-run step is written to the registry; the original's resume is refused; the
+    verdicts use the recorded stop (a contradicting statement is refused); the recorded R10 mismatch stands."""
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
+    reg = tmp_path / "att.jsonl"
+    d, doc, src, out, top, other = _orig(tmp_path, reg, ended=False)
+    rr1 = tmp_path / "r1"
+    r1 = _rr(out, d, doc, rr1, F.NondeterministicFakeExecutor(src), reg, original_stopped="abandoned")
+    assert r1["selection"]["tids"] == [other]
+    stop = RR.recorded_original_stop(reg, out)
+    assert stop["reason"] == "abandoned" and stop["kind"] == GI.RUN_STOP_KIND
+    with pytest.raises(X.Refusal, match="never resumes"):
+        _run(out, d, doc, F.FakeExecutor(src), attempt_registry=reg)
+    v0 = X.run_verdict(out, doc, d, attempt_registry=reg, **KW)            # no run_stopped argument given
+    assert v0["run_stop_recorded"]["reason"] == "abandoned" and v0["aggregate"]["status"] == "REPORTED"
+    assert top in v0["aggregate"]["counted_without_record"]
+    with pytest.raises(ValueError, match="contradicts"):
+        X.run_verdict(out, doc, d, run_stopped="compute_cap", attempt_registry=reg, **KW)
+    with pytest.raises(X.Refusal, match="recorded as"):
+        _rr(out, d, doc, tmp_path / "rx", F.FakeExecutor(src), reg, original_stopped="compute_cap")
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr1, rerun_attempt_registry=reg, attempt_registry=reg, **KW)
+    assert v["combined_status"] == "INVALID"
+
+
+def test_F1a_per_original_accounting_alone_makes_a_later_attempt_invalid(tmp_path, monkeypatch):
+    """F1 part 1 as a second line of defence: with the durable-stop refusal switched off, the reviewer's F1a scenario
+    (resume, then a second re-run over another subset) still ends INVALID: the second R10 attempt over the same
+    original is a repeat, whatever subset it re-ran."""
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
+    monkeypatch.setattr(GI, "stop_resume_problems", lambda lines, aid: [])
+    reg = tmp_path / "att.jsonl"
+    d, doc, src, out, top, other = _orig(tmp_path, reg, ended=False)
+    rr1 = tmp_path / "r1"
+    _rr(out, d, doc, rr1, F.NondeterministicFakeExecutor(src), reg, original_stopped="abandoned")
+    c1 = RR.compare_runs(out, rr1, doc, d, attempt_registry=reg, **KW)
+    RR.record_comparison(reg, rr1, c1, out, c1["selection"])
+    _run(out, d, doc, F.FakeExecutor(src), attempt_registry=reg)          # allowed only because the guard is off
+    rr2 = tmp_path / "r2"
+    assert _rr(out, d, doc, rr2, F.FakeExecutor(src), reg)["selection"]["tids"] == [top]
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr2, rerun_attempt_registry=reg, attempt_registry=reg, **KW)
+    assert v["combined_status"] == "INVALID"
+    assert any("counted per original run" in m for m in v["rerun"]["mismatches"])
+
+
+def test_F1b_withheld_record_refuses_the_selection(tmp_path, monkeypatch):
+    """F1 part 3: presence must agree with the original's ledger; a withheld record (and a record without a ledger
+    line, and a record whose bytes differ from the ledger) refuses the re-run before anything is written."""
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
+    reg = tmp_path / "att.jsonl"
+    d, doc, src, out, top, other = _orig(tmp_path, reg, ended=True)
+    p = R4.record_path(out, _key(doc, top))
+    hide = tmp_path / "hidden.json"
+    shutil.move(p, hide)
+    with pytest.raises(X.Refusal, match="bookkeeping"):
+        _rr(out, d, doc, tmp_path / "r1", F.FakeExecutor(src), reg)
+    assert not (tmp_path / "r1").exists()
+    shutil.move(hide, p)
+    raw = p.read_bytes()
+    p.write_bytes(raw + b" ")
+    assert any("differs from the ledger" in x for x in RR.original_record_problems(out))
+    p.write_bytes(raw)
+    assert RR.original_record_problems(out) == []
+    (out / R4.STARTS).write_text((out / R4.STARTS).read_text() + "{}\n")   # review F5: padding breaks the chain
+    assert RR.original_record_problems(out)
+
+
+def test_F1b_per_original_accounting_alone_makes_a_later_attempt_invalid(tmp_path, monkeypatch):
+    """F1 part 1 as a second line of defence: with the ledger check switched off, the reviewer's F1b scenario (withheld
+    record, first re-run, record restored, second re-run) still ends INVALID."""
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
+    monkeypatch.setattr(RR, "original_record_problems", lambda out: [])
+    reg = tmp_path / "att.jsonl"
+    d, doc, src, out, top, other = _orig(tmp_path, reg, ended=True)
+    p = R4.record_path(out, _key(doc, top))
+    hide = tmp_path / "hidden.json"
+    shutil.move(p, hide)
+    rr1 = tmp_path / "r1"
+    assert _rr(out, d, doc, rr1, F.NondeterministicFakeExecutor(src), reg)["selection"]["tids"] == [other]
+    c1 = RR.compare_runs(out, rr1, doc, d, attempt_registry=reg, **KW)
+    RR.record_comparison(reg, rr1, c1, out, c1["selection"])
+    shutil.move(hide, p)
+    rr2 = tmp_path / "r2"
+    _rr(out, d, doc, rr2, F.FakeExecutor(src), reg)
+    v = GC.combined_verdict(out, doc, d, rerun_out=rr2, rerun_attempt_registry=reg, attempt_registry=reg, **KW)
+    assert v["combined_status"] == "INVALID"
+    assert any("counted per original run" in m for m in v["rerun"]["mismatches"])
+
+
+def test_F1_recorded_selection_and_rule_are_checked_at_compare(tmp_path, monkeypatch):
+    """F1 part 2: the declaration carries the original's identity and the selection with its rule; a comparison under
+    another rule (an in-process override) or another subset is a mismatch, so the run is INVALID."""
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", B)
+    reg = tmp_path / "att.jsonl"
+    d, doc, src, out, top, other = _orig(tmp_path, reg, ended=False)
+    rr = tmp_path / "r"
+    _rr(out, d, doc, rr, F.FakeExecutor(src), reg, original_stopped="abandoned")
+    decl = RR.attempt_line_of(GI.read_registry(reg), rr)
+    assert decl["r10_selection"]["no_record_rule"] == B and decl["r10_selection"]["tids"] == [other]
+    assert decl["r10_of"]["original_attempt_id"] == RR.original_attempt_id(out)
+    assert decl["r10_selection"]["original_stopped"] == "abandoned"
+    assert RR.compare_runs(out, rr, doc, d, attempt_registry=reg, **KW)["status"] == "REPRODUCED"
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", "rerun_required")
+    c = RR.compare_runs(out, rr, doc, d, attempt_registry=reg, **KW)
+    assert c["status"] == "NOT_REPRODUCED" and any("recorded at the re-run's declaration" in m for m in c["mismatches"])
+
+
+def test_F2_rule_b_refused_unless_both_g27_rules_count_as_failure(tmp_path, monkeypatch):
+    doc = _two_stage_list()
+    assert RR.g27_problems() == []
+    for const, alts in (("NO_RECORD_RULE", ("exclude", "report_separately")),
+                        ("NEVER_STARTED_AT_END_RULE", ("exclude", "report_separately"))):
+        for val in alts:
+            monkeypatch.setattr(V, const, val)
+            with pytest.raises(ValueError, match="F2"):
+                RR.select_for_rerun(doc, tmp_path, rule=B)
+            monkeypatch.undo()
+    assert RR.select_for_rerun(doc, tmp_path)["tids"] == RR.select_subset(doc)["tids"]    # rule a: not affected
+
+
+def test_F3_short_stage_lists_states_and_guards_what_it_passes_over(tmp_path):
+    doc = _two_stage_list(8)
+    s_rank = _ranked(doc, "inverse_of_g4_draw")
+    _touch(tmp_path, doc, ({t["tid"] for t in doc["trials"]} - set(s_rank)) | {s_rank[2]})
+    sel = RR.select_for_rerun(doc, tmp_path, k=2, rule=B)
+    assert sel["stages"]["inverse_of_g4_draw"] == [s_rank[0], s_rank[2]]
+    assert sel["skipped_no_record"] == {"inverse_of_g4_draw": [s_rank[1]]}
+    assert sel["stages_without_record"] == ["inverse_of_g4_draw"]
+    st = RR.substitution_statement(sel)
+    assert s_rank[1] in st and "fewer than k = 2" in st
+    with pytest.raises(RR.Refusal, match="can still resume"):
+        RR.select_for_rerun(doc, tmp_path, k=2, rule=B, require_ended=True)

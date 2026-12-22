@@ -57,6 +57,7 @@ row) are unchanged. The effective values are listed in §9.3.
 | V2.1-9 | Arrays: every array kept; off-machine copy before any verdict is reported; locations named by the user in the first block's run-approval row | §7.8 | G-18 |
 | V2.1-10 | Confirmations without a text change: G-5 a (N still from the cap), G-12 a, G-20 a, G-21 (not in G6 v1), PF-1 / PF-2 (G-29 kept) | §9.3 | G-5, G-12, G-20, G-21, PF-1, PF-2 |
 | V2.1-11 | The recommendations are adopted as decision-log row **P-215** (`main`, 2026-12-22): §9.3 cites it instead of "pending"; G-24 (iv) b code built 2026-12-22 as `g6_rerun.select_for_rerun` (rule `"next_in_stage_ranking"`, tested on synthetic folders and the FAKE executor); active once reviewed before the freeze; until then the code default stays RERUN_REQUIRED; D53 patch 0004 applied (52000-52099 and its draw images registered, status reserved, citing P-215) | header, §5.4, §7.6, §9, §9.3 | G-7, G-24 (iv) |
+| V2.1-12 | G-24 (iv) b as built, after the independent review `REVIEW_G24_IVB.md` (findings F1-F4 fixed): substitute = next trial in the stage's ranking that has an original record; a stage with too few records keeps rule a there (stated, run non-final for R10); ledger-checked presence; durable stop of the original; R10 attempts counted per original run; selection and rule recorded at declaration; b refused unless both G-27 rules count as failure. The rule stays off (`NO_RECORD_RERUN_RULE = "rerun_required"`) until a second independent review | §7.6 | G-24 (iv) |
 
 ## Change log v1 → v2
 
@@ -598,6 +599,16 @@ hashes (README §20.1).
   verdict RERUN_REQUIRED, never INVALID, stated (`NO_RECORD_RERUN_RULE`; ⟦G-24 (iv) v2.1: b, the next trial in the
   stage's ranking (P-215); code built (`select_for_rerun`), reviewed before the freeze; until then RERUN_REQUIRED as
   stated⟧, review IR-10). A harness-exception traceback is compared on its last line.
+  **Rule b as built (V2.1-12, independent review `REVIEW_G24_IVB.md`):** the substitute is the next trial in the same
+  stage's SHA-256 ranking **that has an original record** (every trial ranked ahead of it without one is skipped and
+  listed; a failed solve with a record is never skipped); a stage with fewer than k recorded trials keeps rule a for
+  its remaining places (no-record cases: RERUN_REQUIRED, never INVALID, so the run stays non-final for R10; stated);
+  "has an original record" must agree with the original's ledger, and a substitution is refused while the original can
+  still resume; a stop stated for the original is recorded in the attempt registry before it is used, after which the
+  original never resumes and the verdicts use the recorded stop; R10 attempts are counted per original run (a second
+  ordinary R10 attempt over any subset is a repeat, G-30) and each declaration records its selection and rule, checked
+  at comparison; rule b is refused unless both G-27 rules count a trial without a record as a failure, so the skipped
+  trial stays a failure in k/N. Active only after a second independent review.
 - **Severity** (⟦G-24 (iii) DECIDED (P-202): INVALID⟧): `RERUN_MISMATCH_RULE` (`:91`) = `"invalid_run"`: a genuine
   mismatch makes the combined verdict INVALID and says so (`rerun_statement`), as the G4 precedent (P-188 X-2 b,
   `docs/DECISION_LOG.md:267`: "a non-identical result is INVALID"). `INFERENCE`: a re-run folder that fails its own

@@ -53,6 +53,8 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     from rubiknetic.g6 import recolour as RCL
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     root = plan_root if plan_root is not None else X.REPO
+    # review F1 part 4 (G-24 (iv) b review): a stop recorded in the attempt registry decides, for both scorers
+    run_stopped = X.effective_stop(out, run_stopped, primary_kw.get("attempt_registry"), root)[0]
     if primary is None:
         primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
     rs = RS.rescore(out, reg, run_stopped=run_stopped)

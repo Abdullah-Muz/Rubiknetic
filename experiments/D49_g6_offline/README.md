@@ -1375,3 +1375,31 @@ decision-log row **P-215** on `main` (adopted 2026-12-22 under P-214).
   in position. 13 tests in `test_d49_rerun_no_record_b.py`.
 - **Draft v2.1:** §9.3 and the header cite P-215 instead of "pending" / "P-2xx"; G-7 and G-24 rows updated;
   change-log row V2.1-11. v0 / v1 untouched (hash-frozen).
+
+## 36. Twenty-fourth session, 2026-12-22 (fixes for the independent review of G-24 (iv) b; UNSCORED; DRAFT)
+
+No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3 running). The review
+(`REVIEW_G24_IVB.md`, APPROVE WITH CHANGES) is answered finding by finding in `RESPONSE_REVIEW_G24_IVB.md`; summary:
+
+- **F1 (HIGH), four parts.** (1) R10 attempts are counted per ORIGINAL run: every R10 declaration names its original
+  (`r10_of`: attempt id, list SHA-256, folder); `g6_rerun.r10_guard_problems` makes any ordinary R10 attempt after
+  the first over the same original, whatever subset it re-ran, a mismatch (INVALID, G-30). (2) The declaration
+  records the selection and the rule (`r10_selection`, via `g6_exec.execute(..., r10_log=dict)`); the comparison
+  checks both against the selection now. (3) Under rule b `original_record_problems` checks the original's manifest,
+  STARTS chain, LEDGER lines against record files and their SHA-256s, and records without a LEDGER line; any problem
+  refuses the selection (`guarded_selection`) and is a mismatch at comparison. (4) A stop stated to a re-run step is
+  written to the attempt registry (`g6_integrity.declare_stop`, kind `run_stop`); `g6_exec.execute` then refuses every
+  resume of that run, and `run_verdict` / `combined_verdict` use the recorded stop (an argument that contradicts it
+  is refused). New code in `g6_exec.py` / `g6_integrity.py` sits after every cited line (in-place edits keep the
+  cited line numbers).
+- **F2 (MEDIUM):** `select_for_rerun` refuses rule b unless `g6_verdict.NO_RECORD_RULE` and
+  `NEVER_STARTED_AT_END_RULE` are both `"count_as_failure"` (`g27_problems`); a docs-consistency test checks the
+  constants and the draft sentence.
+- **F3 (LOW):** a stage with fewer than k recorded trials lists the trials it passes over in `skipped_no_record`,
+  states itself in `substitution_statement`, and the can-still-resume refusal applies.
+- **F4 (LOW):** constant comment and the comparison message say "counted as a failed solve"; draft v2.1 §7.6 states
+  the chain rule and the no-record stage (V2.1-12).
+- **Tests:** the review's file moved into the suite as `test_d49_review_g24_ivb.py` (15 tests; markers changed only:
+  F2 x2 and F3 ordinary; F1a, F1b, F1c strict xfail with `raises=Refusal`, since the fix refuses their set-up step);
+  7 new author tests in `test_d49_rerun_no_record_b.py` (20); 1 in `test_d49_docs_consistency.py`.
+  `NO_RECORD_RERUN_RULE` stays `"rerun_required"` until a second independent review.

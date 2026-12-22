@@ -539,3 +539,15 @@ def test_dry_verdict_field_count_quoted():
         pairs = re.findall(r"(\d+) fields compared|agree on (\d+) fields", text)
         quoted = {int(a or b) for a, b in pairs}
         assert quoted == {n}, (name, quoted, n)
+
+
+def test_rule_b_needs_both_g27_rules_count_as_failure():
+    """Review REVIEW_G24_IVB.md F2: G-24 (iv) b re-runs another trial only because the skipped one stays a failure in
+    k/N, which holds only while both G-27 rules are "count_as_failure"; g6_rerun refuses b otherwise, and draft v2
+    says so."""
+    import g6_rerun as RR
+    import g6_verdict as V
+    assert V.NO_RECORD_RULE == "count_as_failure" and V.NEVER_STARTED_AT_END_RULE == "count_as_failure"
+    assert RR.g27_problems() == []
+    v2 = re.sub(r"\s+", " ", (HERE / "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md").read_text(encoding="utf-8"))
+    assert "refused unless both G-27 rules count a trial without a record as a failure" in v2

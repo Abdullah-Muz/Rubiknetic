@@ -239,7 +239,9 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
     log = log or (lambda s: print(s, flush=True))
     reg = json.loads(Path(a.trials).read_text(encoding="utf-8"))
     stopped = getattr(a, "original_stopped", None)    # G-24 (iv) b (P-215): the record-aware subset of record
-    sel = GR.select_for_rerun(reg, Path(a.out), require_ended=True, original_stopped=stopped)
+    reg_p = Path(getattr(a, "attempt_registry", None) or GI.registry_path(GX.REPO))   # a recorded stop counts too
+    sel = GR.select_for_rerun(reg, Path(a.out), require_ended=True, original_stopped=stopped or (
+        GR.recorded_original_stop(reg_p, a.out) or {}).get("reason"))
     sub_doc, _info = GX.load_g6_trials(GR.subset_document(reg, sel), base=a.base)
     ctx = prepare(Path(a.rerun_out), sub_doc, getattr(a, "approval", None),
                   approved_list_sha256=GI.registered_list_sha256(reg), original_run=Path(a.out), **prep_kw)

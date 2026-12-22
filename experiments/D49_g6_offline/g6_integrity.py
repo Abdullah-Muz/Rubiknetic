@@ -896,3 +896,31 @@ PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D5
 def pinned_code_files(root: Path = REPO) -> tuple:
     """CODE_FILES plus every PIN_WHEN_PRESENT path present under ``root`` (D53 F-3), in that order, no duplicates."""
     return CODE_FILES + tuple(f for f in PIN_WHEN_PRESENT if f not in CODE_FILES and (Path(root) / f).is_file())
+
+
+# Review of G-24 (iv) b, finding F1 part 4 (2026-12-22): a stated stop of a run (g6_exec.RUN_STOP_REASONS) is made
+# durable as one hash-chained RUN_STOP_KIND line (``of_attempt`` = the run's attempt id; like an event line it is never
+# counted as an attempt). Once it exists g6_exec.execute refuses every resume of that run and the verdicts use it.
+RUN_STOP_KIND = "run_stop"
+
+
+def declare_stop(path: Path, folder: Path, attempt_id, reason: str, time: str) -> dict:
+    """Review F1 part 4: records the stop of run attempt ``attempt_id`` (hash-chained, fsync, heads line)."""
+    if attempt_id is None:
+        raise ValueError("a stop needs the run's attempt id")
+    path = Path(path)
+    return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": RUN_STOP_KIND, "of_attempt": attempt_id,
+                                   "folder": str(Path(folder).resolve()), "reason": reason, "time": time})
+
+
+def recorded_stop(lines: list[dict], attempt_id) -> dict | None:
+    """The first recorded stop of run attempt ``attempt_id`` (RUN_STOP_KIND line), or None."""
+    return next((x for x in lines if x.get("kind") == RUN_STOP_KIND and attempt_id is not None
+                 and x.get("of_attempt") == attempt_id), None)
+
+
+def stop_resume_problems(lines: list[dict], attempt_id) -> list[str]:
+    """Review F1 part 4: a run whose stop is recorded never resumes."""
+    st = recorded_stop(lines, attempt_id)
+    return [] if st is None else [f"the stop of run attempt {attempt_id} ({st.get('reason')!r}) is recorded in the "
+                                  f"attempt registry (seq {st.get('seq')}): a stopped run never resumes (review F1)"]
