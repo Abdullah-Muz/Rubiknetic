@@ -7,11 +7,24 @@ MuJoCo, no test run, nothing under `pilot_r2/` or `pilot_r3/` opened or written.
 already authorise and names the row for each. Where no row authorises a step, or a tool is missing, it says so and
 lists it in section 8 (gaps). Nothing here decides a user decision.
 
+**Update 2026-12-22, written after PR3 launched (17:16:02Z, `main` `49cac47`) and before any PR3 record was read.**
+The independent review `docs/REVIEW_AFTER_PR3_TOOLS_2026-12-22.md` (`516f786`) found the after-PR3 tools READY WITH
+CHANGES. Its findings are answered one by one in `docs/RESPONSE_REVIEW_AFTER_PR3_TOOLS_2026-12-22.md`. The rulings
+`experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md` (`f526cb5`: V1-V4 on the verdict, R1-R7 on the pre-stated
+readings) are implemented in the tools: V1, V3 and V4 make the mechanical reading UNDECIDABLE, V2 is printed wherever a
+manual resume is offered, and R1-R7 are applied by `experiments/D58_pr3_rca/apply_rulings.py` beside the unchanged
+checker. **Section 1.1 gives one ordered command list per outcome** (PASS, FAIL, INCOMPLETE, interrupted, INVALID).
+Two decision rows are new since this runbook was first written: **P-217** (scored-run c1 fixes SC1_01 and SC1_02
+join the freeze series, applied only at a freeze after a PR3 pass; item (3), the memory config, P13) and **P-218**
+(PR3 runs alongside the user's `polypanda_integ` jobs; no other Rubiknetic MuJoCo job runs during PR3; PR3 wall-clock
+figures are measured under contention; launch inputs `612fa6c`).
+
 Labels as `CLAUDE.md`: `FACT` (read from a file, script or git), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
 **Who:** **U** = the user (their own WSL terminal for every long MuJoCo job, P-186 (5)); **C** = the coordinator (the
 assistant session); **R** = an independent reviewer (an AI assistant working alone, as for every earlier G4 review).
 
-Sources read (all on `main` `1489cd0` unless a branch is named): `docs/DECISION_LOG.md` P-181..P-214;
+Sources read (all on `main` `1489cd0` unless a branch is named; P-215..P-218 on `main` `49cac47`):
+`docs/DECISION_LOG.md` P-181..P-218;
 `experiments/E9_scored_g4/pilot_r3/{README.md,PRELAUNCH_CHANGES.md,run_pilot.sh}`; `tools/post_pr3.sh`,
 `tools/post_pr3_lib.py`; `docs/G4_ROUND3_CONFIRMATION_SHEET.md`; `docs/G4_POST_PILOT_RUNBOOK.md`;
 `experiments/E9_scored_g4/{scored_list.py,run.py,verdict.py,selfcheck.py,plan_provenance.py}`;
@@ -31,10 +44,15 @@ PR3 is the third and last practice run before the G4 test is frozen. It has 10 t
 ("c1") grip when arm B receives the cube, and it passes only if all 10 tours pass. What happens next depends on that
 one result.
 
-**When PR3 ends (either result).** The coordinator runs the after-pilot script `tools/post_pr3.sh`. It checks that the
-run has finished and writes the pilot report. It then has a second, independent tool re-score every tour and gives a
-mechanical reading: PASS, FAIL, INCOMPLETE or UNDECIDABLE. **The user accepts or corrects that reading** (P-212 (5)).
-The records are then committed, and a decision-log row records the result, whatever it is.
+**When PR3 ends (either result).** The coordinator runs this branch's after-pilot script by its worktree path,
+`bash /mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh` (`main` still has the older copy until merge 2; review
+finding 2). It checks that the run has finished and writes the pilot report. It then has a second, independent tool
+re-score every tour and gives a mechanical reading: PASS, FAIL, INCOMPLETE or UNDECIDABLE. The reading is UNDECIDABLE
+unless the independent re-score agrees, the trials are exactly s28163-s28172 (c1, once each) and the run commit is
+the launch commit (rulings V1, V3, V4). **The user accepts or corrects that reading** (P-212 (5)). The records are then
+committed, and a decision-log row records the result, whatever it is. If the run was interrupted and never wrote
+`PILOT_DONE`, the user records that in a row and the script is told so explicitly (section 1.1, list D); nobody writes
+`PILOT_DONE` by hand.
 
 **If PR3 passes (section 2), about 16 steps follow, in this order:**
 1. Four waiting branches are merged, plus the freeze-patch branch, and the merged code is checked.
@@ -106,25 +124,89 @@ before any PR3 record existed (`experiments/D58_pr3_rca/`, commit `b5c5f14`; gap
 
 ## 1. Common start: from `PILOT_DONE` to the accepted reading (both branches)
 
-The walk is `tools/post_pr3.sh` (`FACT`: steps verify, report, rejudge, reading, derive, commit, scope, merge2,
-postmerge, d3, d45, gif, freeze; it never decides, merges, commits, edits the decision log or starts a simulation; it
-refuses at every call unless `pilot_r3/logs/PILOT_DONE` exists and no `run.py` / `seq_tour` / `run_pilot.sh` process
-is alive; exit 10 = a STOP, 2 = refused, 1 = a step failed). Its PASS and FAIL walks ran end to end on synthetic
+The walk is `tools/post_pr3.sh` of this branch, run by its worktree path from WSL (it works on the main tree and uses
+its own `post_pr3_lib.py`; review finding 2). `FACT`: steps verify, report, rejudge, reading, derive, commit, scope,
+merge2, postmerge, d3, d45, gif, freeze; it never decides, merges, commits, edits the decision log or starts a
+simulation; it refuses at every call while a `run.py` / `seq_tour` / `run_pilot.sh` process is alive, and unless
+`pilot_r3/logs/PILOT_DONE` exists or, for an interrupted or abandoned run, `--run-ended` is given with a valid
+declaration (list D); exit 10 = a STOP, 2 = refused, 1 = a step failed. Below, `PP=/mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh`. Its PASS and FAIL walks ran end to end on synthetic
 records in a throwaway clone (kit README "Dry run", 42 checks as expected, no MuJoCo model built). That is evidence
 about the tooling only.
 
 | # | Step | Who | Command | Machine time (source) | Precondition | Stop condition | Rows |
 |---|---|---|---|---|---|---|---|
 | S0 | PR3 has ended: `PILOT_DONE`, no process, start logs end `start1 exit 3` / `start2 exit 0` | C (read-only) | `ls experiments/E9_scored_g4/pilot_r3/logs/; ps -eo pid,etime,args \| grep -E 'run.py\|run_pilot.sh\|seq_tour' \| grep -v grep` | seconds | the launcher has exited | a process still running: wait; `PILOT_DONE` absent: PR3 not ended | P-188 O-2; P-212 (2) |
-| S1 | verify, report (`pr3_pilot_final`), rejudge (`verify_g4.py` against `g4_criteria_dump.py`) | C | `bash tools/post_pr3.sh` | report 45-203 s on ten PR2-shaped records (`FACT`, freeze rehearsal §3, cited in `G4_SCORED_RUN_READINESS.md`); re-judge minutes | S0 | rejudge disagreement → STOP `rejudge` (U decides; the script never resolves it) | P-212 (5); P-207 precedent (independent re-judge) |
-| S2 | **STOP `reading`**: mechanical PASS / FAIL / INCOMPLETE / UNDECIDABLE in `experiments/D36_pilot_report/results/pr3_pilot_final_pr3_check.json` | **U** accepts or corrects | (printed by S1) | – | S1 | UNDECIDABLE: every later step refused; back to U | P-212 (2), (5); P-210 (1), (2); P-200 (1) rule; P-202 (1) |
-| S3 | derive: `min_free_mem_gb` (section 4), selfcheck key (lowest-seed PR3 ledger line, `PR3/s<N>`), `fill_rev3_pilot.py` into new files | C | `bash tools/post_pr3.sh --from derive --name pr3_pilot_final --outcome <PASS\|FAIL\|INCOMPLETE>` | seconds | S2 accepted | INCOMPLETE: STOP `derive` (end of walk; section 3.0) | P-212 (5); P-186 (2) |
-| S4 | **STOP `commit`**: one commit, explicit `git add`, of `pilot_r3/run/results`, `pilot_r3/logs` (force-add), the D36 report and the walk's outputs; the filled candidate in a separate commit; the PR3 decision-log row (outcome, failing tours and causes, MEM value, selfcheck key, post hoc c1 choice, P-203) | C prepares and commits; U approves the row wording (P-214 may apply) | `bash tools/post_pr3.sh --from commit --name pr3_pilot_final --outcome <…>` prints the list | minutes | S3 | – | P-193 (e) (every pilot reported); P-210 (2) last sentence; P-211 (d) |
+| S1 | verify, report (`pr3_pilot_final`), rejudge (`verify_g4.py` against `g4_criteria_dump.py`) | C | `bash $PP` | report 45-203 s on ten PR2-shaped records (`FACT`, freeze rehearsal §3, cited in `G4_SCORED_RUN_READINESS.md`); re-judge minutes | S0 | rejudge disagreement → STOP `rejudge` (U decides; the script never resolves it) | P-212 (5); P-207 precedent (independent re-judge) |
+| S2 | **STOP `reading`**: mechanical PASS / FAIL / INCOMPLETE / UNDECIDABLE in `experiments/D36_pilot_report/results/pr3_pilot_final_pr3_check.json` (UNDECIDABLE also under rulings V1, V3, V4) | **U** accepts or corrects | (printed by S1) | – | S1 | UNDECIDABLE: only the `commit` STOP follows (`--outcome UNDECIDABLE`); back to U | P-212 (2), (5); P-210 (1), (2); P-200 (1) rule; P-202 (1) |
+| S3 | derive: `min_free_mem_gb` (section 4), selfcheck key (lowest-seed PR3 ledger line, `PR3/s<N>`), `fill_rev3_pilot.py` into new files | C | `bash $PP --from derive --name pr3_pilot_final --outcome <PASS\|FAIL\|INCOMPLETE>` | seconds | S2 accepted | INCOMPLETE: STOP `derive` (resume or abandonment, with V2; section 3.0) | P-212 (5); P-186 (2) |
+| S4 | **STOP `commit`**, for every outcome (review finding 8): one commit, explicit `git add`, of `pilot_r3/run/results`, `pilot_r3/logs` (force-add), the D36 report and the walk's outputs (and the run-ended declaration, if any); the filled candidate in a separate commit; the PR3 decision-log row (outcome, failing tours and causes, MEM value, selfcheck key, post hoc c1 choice, P-203, the rulings V1-V4/R1-R7 made after launch) | C prepares and commits; U approves the row wording (P-214 may apply) | `bash $PP --from commit --name pr3_pilot_final --outcome <…>` prints the list | minutes | S3 | – | P-193 (e) (every pilot reported); P-210 (2) last sentence; P-211 (d) |
 
 Every PR3 report states that the c1 restriction was chosen after all 10 PR2 records, the D51 RCA and the interim view
 at 6 of 10 (P-203) had been read, and that PR2's c1 tours are not pooled with PR3 (P-210 last sentence; P-211 (d)).
 The report names which exposure it uses (P-212 (7)). Until the freeze commit rewrites the pre-registration's hold
 text, every PR3 report also discloses that this text contradicts `scored_list.py` (P-211 (e)).
+
+### 1.1 Ordered command lists, one per outcome (written after PR3 launched, before any PR3 record was read)
+
+All in WSL. `PP=/mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh`, `W=/mnt/c/dev/Rubiknetic_wt_post_pr3`,
+`P=/home/fwdev/.venvs/rubiknetic/bin/python`, `R=experiments/D36_pilot_report/results`. Each STOP waits for U's
+decision. "Readings" means F4's two commands (the pre-stated checker, then `apply_rulings.py`), which run on every
+outcome with records, because every pilot is reported (P-193 (e)).
+
+**A. PASS** (`PILOT_DONE` present; reading PASS; re-judge AGREE):
+1. `bash $PP` (verify, report, rejudge, reading) → STOP `reading`; U accepts PASS.
+2. `bash $PP --from derive --name pr3_pilot_final --outcome PASS` → STOP `commit`; C commits the records, logs, report
+   and outputs; U approves the PR3 row.
+3. Readings (F4) and the brief: `$P -B $W/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 ... --outcome PASS`
+   (F5; `--readings` and `--rulings` together, or neither).
+4. `bash $PP --from merge2 --name pr3_pilot_final --outcome PASS` → STOP `merge2`; merge `g4-post-pr3-plan` FIRST, then
+   the five branches and T1-T3, E4A/E7A (P1, P2).
+5. `bash $PP --from postmerge --name pr3_pilot_final --outcome PASS` (refuses uncommitted controller-path changes;
+   zero-diff against the launch commit; B01 in force), then the `d3`, `d45`, `gif` and `freeze` STOPs (P4-P13; the
+   freeze STOP lists SC1_01, SC1_02 and P-217 (3)), then P14-P16.
+
+**B. FAIL** (`PILOT_DONE` present; reading FAIL; re-judge AGREE):
+1. `bash $PP` → STOP `reading`; U accepts FAIL.
+2. `bash $PP --from derive --name pr3_pilot_final --outcome FAIL` → STOP `commit`; commit; U approves the PR3 row.
+3. Readings (F4), `run_offline.sh --pilot PR3` (F4), `fill_brief.py --pilot PR3 ... --outcome FAIL --readings ...
+   --rulings ...` (F5).
+4. `bash $PP --from scope --name pr3_pilot_final --outcome FAIL` → STOP `scope` (end): RCA scope, then F6-F9 and U's
+   scope decision.
+
+**C. INCOMPLETE** (`PILOT_DONE` present, run state not COMPLETE; re-judge AGREE over the records that exist):
+1. `bash $PP` → STOP `reading`; U accepts INCOMPLETE.
+2. `bash $PP --from derive --name pr3_pilot_final --outcome INCOMPLETE` → STOP `derive`: U chooses (section 3.0).
+   **V2: after an unplanned interruption and a manual resume PR3 cannot pass** (the kill-and-resume check fails, and
+   that fails PR3, P-212 (2)); a resume can only complete the records.
+3. Resume chosen: the manual resume (3.0); do not commit this walk's outputs; then start again at list A/B/C with
+   `--name pr3_pilot_final_2`.
+4. Abandonment chosen: U records it in a decision-log row P-<n>; `bash $PP --from commit --name pr3_pilot_final
+   --outcome INCOMPLETE` → STOP `commit`; commit; readings (F4, with the explicit trial list of F4 if a record is
+   missing or an exception record); brief (F5, `--outcome INCOMPLETE`).
+5. `bash $PP --from scope --name pr3_pilot_final --outcome INCOMPLETE --abandon-row P-<n>` → STOP `scope` (end); then
+   as list B step 4 (P-210 (2): "if PR3 fails or ends INCOMPLETE ... no fourth round").
+
+**D. Interrupted, no `PILOT_DONE`** (Ctrl-C, a reboot or the reaper: `run_pilot.sh` writes `PILOT_DONE` only when it
+ends by itself, `run_pilot.sh:138, 147`; a manual resume does not write it either). **Nobody writes `PILOT_DONE` by
+hand.**
+1. C checks that no `run.py` / `run_pilot.sh` / `seq_tour` process is alive (S0) and reports to U.
+2. U decides: a manual resume (then, once it has ended, this list again from step 1) or the end of the run. The end is
+   recorded in a decision-log row P-<n> (P-214 may apply to the recommendation; the decision is U's).
+3. `bash $PP --declare-ended P-<n>`: refuses while a process is alive or if `PILOT_DONE` exists; writes the NEW file
+   `$R/pr3_run_ended.json` in the main tree (never anything under `pilot_r3/`) and exits.
+4. Then list A, B or C, adding `--run-ended` to every `post_pr3.sh` call; pass `--pilot-done $R/pr3_run_ended.json`
+   (absolute path) to `check_pr3_readings.py` and `apply_rulings.py`, `D58_RUN_ENDED=<that path>` to
+   `run_offline.sh`, and `--run-ended <that path>` to `replay_pr3.py`. `fill_brief.py` finds the declaration itself.
+   Every tool says in its output that the run ended without `PILOT_DONE`. The commit STOP adds the declaration to
+   the commit.
+
+**E. INVALID or another UNDECIDABLE reading** (smoke verdict INVALID or RERUN_REQUIRED, a section error, D8
+NO_HANDOFF / NO_RECORDS, or ruling V1, V3 or V4):
+1. `bash $PP` → STOP `reading` with `undecidable_why`; U reads the reasons. A tool fault: fix and re-report under a new
+   `--name` (the old outputs are kept, never overwritten).
+2. Otherwise: `bash $PP --from commit --name pr3_pilot_final --outcome UNDECIDABLE` → STOP `commit` (the end of the
+   walk); commit; the row states `undecidable_why` and U's decision. Readings (F4) may be run and quoted; the brief
+   generator refuses UNDECIDABLE, so the brief is written by hand and labelled so. What follows is U's decision.
 
 ---
 
@@ -171,6 +253,7 @@ tooling.
 Commands, in the main tree, one at a time, with the pure tests of `POST_PR2_MERGE_PLAN.md` §9.6 after each:
 ```bash
 # (PowerShell or Git Bash, Windows git; the commands post_pr3.sh's merge2 STOP prints)
+git -C /c/dev/Rubiknetic merge --no-ff g4-post-pr3-plan    # FIRST (review finding 2): post_pr3.sh, run_smoke.sh --pilot-of-record, D58
 git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-prep
 git -C /c/dev/Rubiknetic merge --no-ff g4-d45-inject
 git -C /c/dev/Rubiknetic merge --no-ff g4-tour-gif
@@ -193,10 +276,11 @@ then E7A (SHA-256 `d88bda2b…4164`, `f2a22a66…ad43`), committed together. The
 `docs/G4_POST_PILOT_RUNBOOK.md` (not frozen). They must precede P10, because E4A sets the compile command
 (`APPLY_ORDER_VARIANT_B.md` note E). Fill their `⟦FILL: DECISION_LOG row⟧` with P-212 (6).
 
-**P3 Postmerge.** `bash tools/post_pr3.sh --from postmerge --name pr3_pilot_final --outcome PASS`. It checks that
-`verdict.py` has `--run-stopped` (g4-freeze-prep merged), that `freeze_groups.py list` exits 0, that
-`scored_list.SCORED_HOLDS == ("c1",)`, and that `git diff --name-only <PR3 launch> HEAD -- <CONTROLLER_PATHS>` is
-empty. Stop condition: a non-empty controller diff voids PR3 as pilot of record (P-210 (2)) → U.
+**P3 Postmerge.** `bash tools/post_pr3.sh --from postmerge --name pr3_pilot_final --outcome PASS` (after merge 2 the
+main tree's copy is this branch's). It checks that `verdict.py` has `--run-stopped` (g4-freeze-prep merged), that
+`freeze_groups.py list` exits 0, that `scored_list.SCORED_HOLDS == ("c1",)`, that `git status --porcelain --
+<CONTROLLER_PATHS>` is empty (refused otherwise; review finding 7), and that `git diff --name-only <PR3 launch> HEAD --
+<CONTROLLER_PATHS>` is empty. Stop condition: a non-empty controller diff voids PR3 as pilot of record (P-210 (2)) → U.
 
 **P4 D-3 re-pointing (gap G-1, closed 2026-12-22 in `4d89df6`: `run_smoke.sh` takes `--pilot-of-record PR<N>`,
 required, no default, mapped to `pilot_r<N>/logs`; run it as `run_smoke.sh --pilot-of-record PR3`. The text below is
@@ -309,6 +393,13 @@ A compiler change voids P10. A controller-path change voids PR3 (P-210 (2)). Can
 ```bash
 bash tools/apply_freeze_patches.sh --check --selfcheck-key PR3/s<N> && \
 bash tools/apply_freeze_patches.sh --selfcheck-key PR3/s<N>            # stages 01R 02 03R 04-09, never commits
+# P-217 (1), (2): after series S, in the freeze apply order, each --check then --index:
+git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch && \
+git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_01_fill_scored_trials_c1.patch
+git apply --check experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch && \
+git apply --index experiments/E9_scored_g4/patches/scored_c1/SC1_02_verify_g4_hold_scope.patch
+# P-217 (3): if max(PR2, PR3) peak memory gives min_free_mem_gb above 2.0 (section 4), scored_list.py's config changes
+# in the same freeze commit
 # freeze commit (C, after U's freeze row): series + PREREG c1 rewrite + FROZEN = True + D10_COMPUTE_H (E2A) +
 # scored_trials.json + scored plans + D-3 pin 82 -> 85 (gap G-6) + review F1/F2/F3/F5 fixes
 $P -B experiments/E9_scored_g4/plan_provenance.py --workers 3 --out <freeze log dir>/plan_provenance.json   # byte identity
@@ -377,24 +468,29 @@ PR2 (P-207) and D10 (P-193 (a)) (P-209).
 
 ### 3.0 INCOMPLETE first
 
-At the `derive` STOP U chooses one of two things (P-188 O-2; P-210 (2)):
+At the `derive` STOP U chooses one of two things (P-188 O-2; P-210 (2)); the ordered commands are section 1.1 list C
+(and list D if the run never wrote `PILOT_DONE`):
 - **Manual resume:** the `run.py smoke` command of `pilot_r3/run_pilot.sh`, by hand, in the foreground, through
   `run_logged`, only while no frozen path differs from the launch commit. Afterwards C restarts the walk with a new
-  name: `bash tools/post_pr3.sh --name pr3_pilot_final_2`.
-- **Abandonment.** `post_pr3.sh` prints "whether it counts as a failed round 3 is not decided by any row". P-210 (2)
-  reads "if PR3 fails or ends INCOMPLETE … no fourth round follows, a root-cause analysis is done and the next step
-  returns to the user", and the confirmation sheet §4 says abandonment takes the FAIL path. This runbook treats P-210
-  (2) as governing (gap G-4: the script text is stale).
+  name: `bash $PP --name pr3_pilot_final_2`; this walk's outputs are not committed. **Ruling V2** (`f526cb5`; P-212
+  (2) as approved): after an unplanned interruption and a manual resume PR3 cannot pass. The kill-and-resume check
+  (`round2.py:387-390`) fails when a start has k >= 3 or start 2 did not exit 0, and that fails PR3; it is not
+  loosened. A pause without a process exit (the laptop sleeping) is not a start. `post_pr3.sh` prints this at the
+  `reading` and `derive` STOPs, and the PR3 brief prints it for INCOMPLETE.
+- **Abandonment** takes the FAIL path: P-210 (2) reads "if PR3 fails or ends INCOMPLETE … no fourth round follows, a
+  root-cause analysis is done and the next step returns to the user", and the confirmation sheet §4 says the same.
+  U records the abandonment in a decision-log row; then `commit`, and `scope` with `--abandon-row P-<n>` (gap G-4
+  closed: the script text now says this).
 
 ### 3.1 Step list
 
 | # | Step | Who | Machine time (source) | Rows |
 |---|---|---|---|---|
-| F1 | S1-S4 with outcome FAIL; `scope` STOP | C; U accepts the reading and the row | minutes | P-210 (2); P-212 (5); P-193 (e) |
+| F1 | S1-S4 with outcome FAIL (or INCOMPLETE abandoned under a row, `--abandon-row`); `scope` STOP | C; U accepts the reading and the row | minutes | P-210 (2); P-212 (5); P-193 (e) |
 | F2 | RCA scope approved: records only; no re-judging to another outcome; no subset re-reading by hold, edge, turn type or offset as a scope change | U (P-214 may apply to the recommendation; the scope decision itself stays U's) | – | P-211 (d); post_pr3.sh `scope` text |
 | F3 | First RCA pass from what exists: the D36 report, the independent re-judge, the per-tour failure reasons, carry-slip, D8 pose | C | minutes (the outputs of S1 already exist) | P-210 (2) |
 | F4 | D51-style table extraction on the PR3 records (`experiments/D58_pr3_rca/tools/run_offline.sh --pilot PR3`, gap G-8) | C | ~3 min, < 0.3 GB for 10 tours (D51 step 3, `FACT` for PR2; the D58 copies on PR2's 10 records: ~13 s, < 0.05 GB per script) | P-210 (2) |
-| F5 | Interim scope brief to U (options in 3.3): `experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3` (gap G-8, `d886854`) | C | seconds | P-210 (2) |
+| F5 | Interim scope brief to U (options in 3.3): `experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3` with the checker's and the ruled readings (gap G-8, `d886854`; review fixes on this branch) | C | seconds | P-210 (2) |
 | F6 | Replay queue (PR2 diagnostics; PR3 ran PR2's controller unchanged) | U creates the checkout and launches; then unattended | default ~7.7-8.4 h; `--review-order` with X6/X4/Q4/C5b ~13.3-16.7 h, with C5 ~13.8-17.5 h (`AFTER_PILOT_FAIL_PATH.md`) | P-208 (1); P-209 (replays deferred until after PR3) |
 | F7 | `analyse_replay.py`; brief replay rows (`fill_brief.py --replay-dir`) | C | minutes | P-208 (1) |
 | F8 | Option-A development on development seeds (flag-OFF regression, then candidates in the D57 order) | U launches; C evaluates | flag-OFF regression ~1.6 h (1.2-2.4 h; P-194 record 47 min per run); each candidate block is a multi-hour MuJoCo job (not estimated in D57) | P-208 (3) |
@@ -435,6 +531,14 @@ bash /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/tools/run_offline
   P-211 (d)). A statistic with too few values is written as `skipped`; PR3 is c1 only. `tours` holds no pass counts.
   These outputs are descriptive and are not the pre-stated readings.
 - Tests: 63 pass, on synthetic records only (`tools/test_offline_tools.py`, `tools/test_replay_pr3.py`).
+- A missing record or a harness-exception record (no `plan`) stops every table (`extract_tables.py` raises
+  FileNotFoundError or KeyError; review finding 11). Run again with an explicit trial list without those tours and a
+  NEW `--out` (the failed folder stays; outputs are never overwritten), and state the omitted tours in the brief:
+  `bash $W/experiments/D58_pr3_rca/tools/run_offline.sh --pilot PR3 --out <new folder> s28163,s28164,...`.
+- Non-PR2 summaries carry `n_nonfinite` beside `n_over_limit` (review finding 13; a NaN is never "over"). PR2 output
+  is unchanged: re-checked 2026-12-22 after this change, D51's six records give `D51_pr2_rca`'s 10 files (the csv
+  tables equal after csv.writer's CRLF is normalised to LF, as git stores them; `summary.json` and `trials.json`
+  byte for byte). The ten-record run was refused while PR3 runs (its live-process check), as designed.
 
 **`check_predictions*.py` (PR2's T1-T7): not ported, by decision** (2026-12-22, written after PR3 launched at
 17:16:02Z and before any PR3 record was read; P-214). `FACT`, from the D51 checkers and `check_pr3_readings.py`:
@@ -468,14 +572,24 @@ tested on synthetic inputs only). `experiments/D58_pr3_rca/tools/fill_brief.py`:
   - any path under `pilot_r2/` or `pilot_r3/`;
   - a check file that is UNDECIDABLE, or that disagrees with `--outcome` or with the tool's own reading of the report;
   - on FAIL, a missing `--readings`; readings not produced by the pre-stated checker (sha256 `dc57851b…`).
-- Tests: 39 pass (`tools/test_fill_brief_d58.py`).
+- Review fixes (written after PR3 launched, before any PR3 record was read): section-a rows with `present: false`
+  (registered trials without a record) are accepted and listed apart (finding 5); section a must list exactly
+  s28163-s28172 (V3); the check file's re-judge must be AGREE (V1) and its missing trials the report's; the readings
+  must come from the PR3 record folder, with no missing records if COMPLETE (finding 12); `--rulings`
+  (`apply_rulings.py` output from exactly that readings file) is required with `--readings`, and the brief quotes the
+  checker's and the ruled reading side by side with every difference; failing tours without an event are listed
+  beside the set reading (finding 10); the INCOMPLETE text carries V2; an interrupted run is accepted through the
+  run-ended declaration (list D) and named in the brief.
+- Tests: 51 pass (`tools/test_fill_brief_d58.py`).
 
 Run after S1-S4 (F5) in WSL from the main tree:
 ```bash
 $P -B /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 \
     experiments/D36_pilot_report/results/pr3_pilot_final.json \
     --check experiments/D36_pilot_report/results/pr3_pilot_final_pr3_check.json --outcome <accepted reading> \
-    --readings <check_pr3_readings.py --out file> --out /mnt/c/dev/Rubiknetic_wt_post_pr3/docs/G4_SCOPE_BRIEF_PR3.md
+    --readings $W/experiments/D58_pr3_rca/results/pr3_readings.json \
+    --rulings $W/experiments/D58_pr3_rca/results/pr3_readings_ruled.json \
+    --out /mnt/c/dev/Rubiknetic_wt_post_pr3/docs/G4_SCOPE_BRIEF_PR3.md
 ```
 D51's PR2-only replay rows (`--replay-dir`, F7) exist only in PR2 mode. PR3 replay results are added to the brief by
 hand, labelled post hoc.
@@ -484,7 +598,25 @@ The PR3 readings have their own checker, below. Any PR3
 predictions (as T1-T7 were for PR2) must be committed before the PR3 records are opened. They are:
 `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` and `check_pr3_readings.py`, commit `b5c5f14`, 2026-12-22T09:19:30Z,
 before any PR3 record existed (gap G-9 closed). The checker reads PR3 records directly (no D51 adapter needed for these
-readings) and refuses them until `--pr3-results-exist` is given and `pilot_r3/logs/PILOT_DONE` exists. Run it in F4.
+readings) and refuses them until `--pr3-results-exist` is given and `pilot_r3/logs/PILOT_DONE` exists. Run it in F4,
+from the main tree (it is not on `main` before merge 2; in this worktree the marker path does not exist; review
+finding 9), then apply the rulings beside it (`apply_rulings.py`, below):
+```bash
+cd /mnt/c/dev/Rubiknetic && $P -B $W/experiments/D58_pr3_rca/check_pr3_readings.py --pr3-results-exist \
+    --out $W/experiments/D58_pr3_rca/results/pr3_readings.json
+cd /mnt/c/dev/Rubiknetic && $P -B $W/experiments/D58_pr3_rca/apply_rulings.py --pr3-results-exist \
+    --readings $W/experiments/D58_pr3_rca/results/pr3_readings.json \
+    --report experiments/D36_pilot_report/results/pr3_pilot_final.json \
+    --out $W/experiments/D58_pr3_rca/results/pr3_readings_ruled.json
+# interrupted run (list D): add --pilot-done /mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json
+# a missing record: the checker reads it as NOT_DECIDABLE_FROM_RECORDS (no trial list needed); an exception record
+# the checker cannot read: --trials <the others> and a NEW --out, the omitted tour stated
+```
+`apply_rulings.py` (written after PR3 launched and before any PR3 record was read; same guards as the checker; 15
+tests in `experiments/D58_pr3_rca/test_apply_rulings.py`, the review's cases C1-C9 among them) reads the checker's
+unchanged output, the D36 report (R5's failing tours) and, for R3 and R4 only, the records. It writes a second file
+with both readings side by side and every difference listed. Neither `PR3_PRESTATED_READINGS.md` nor
+`check_pr3_readings.py` changes; every report quotes the checker's reading and the ruled reading.
 
 Replays of PR3 failures: `experiments/D58_pr3_rca/tools/replay_pr3.py` (`6269bbc`, PREPARED, NOT RUN) is the
 counterpart of `replay_pr2.py`. It takes one event on the command line: `--seed` (28163-28172), `--plan` (must equal
@@ -492,8 +624,11 @@ the trial's `plan` in the checkout's `pilot_r3/trials.json`), `--window-phase` o
 `--stop-phase-end` or `--stop-time`. It turns them into a D41 preset and points D41 `replay.py`'s module paths at
 PR3, as `replay_pr2.py` does. The default is a dry run, which loads neither D41 nor MuJoCo and opens no record.
 `--execute` refuses, before D41 is loaded, unless all of these hold:
-- PR3's `PILOT_DONE` exists and no pilot process is alive;
-- `--pilot-commit` is given and equals the `head` in `pilot_r3/logs/HEAD_at_launch.txt`;
+- PR3's `PILOT_DONE` exists (or `--run-ended <declaration>`, list D) and no MuJoCo job of this project (run.py,
+  run_pilot.sh, seq_tour, a replay, render or compile script) is alive, nor another process naming mujoco or
+  polypanda unless `--allow-concurrent P-<n>` names a row that allows it (P-218 covered PR3 only; review finding 14);
+- `--pilot-commit` is given, `pilot_r3/logs/HEAD_at_launch.txt` exists and every `head` line in it equals it
+  (finding 14);
 - `--blobs` is given;
 - the record, manifest, plan, robot model and magnet table exist.
 
@@ -647,8 +782,9 @@ with two interruptions (readiness: 8.95 + 74 + 7 = 90 h).
 
 | Script (branch) | Flags / modes used here, confirmed in the source |
 |---|---|
-| `tools/post_pr3.sh` (main) | `--from STEP`, `--outcome PASS\|FAIL\|INCOMPLETE`, `--name`, `--list`; steps as section 1 |
-| `tools/post_pr3_lib.py` (main) | `launch-commit`, `selfcheck-key`, `mem-threshold`, `reading`, `rejudge-compare` |
+| `tools/post_pr3.sh` (g4-post-pr3-plan; older copy on main until merge 2) | `--from STEP`, `--outcome PASS\|FAIL\|INCOMPLETE\|UNDECIDABLE`, `--name`, `--abandon-row P-<n>`, `--run-ended`, `--declare-ended P-<n>`, `--list`; steps as section 1 |
+| `tools/post_pr3_lib.py` (g4-post-pr3-plan) | `launch-commit`, `selfcheck-key`, `mem-threshold`, `reading ... --launch-commit SHA`, `rejudge-compare`, `declare-ended`, `check-ended` |
+| `D58_pr3_rca/apply_rulings.py` (g4-post-pr3-plan) | `--readings`, `--report`, `--records`, `--pr3-results-exist`, `--pilot-done`, `--out` |
 | `fault_smoke_d3/{compile_plans.sh,make_trials.py,run_smoke.sh}` (main; `run_smoke.sh` changed on `g4-post-pr3-plan`) | no args; `run_smoke.sh --pilot-of-record PR<N> [--resume] [--print-pilot]` (G-1 closed, `4d89df6`) |
 | `D58_pr3_rca/check_pr3_readings.py` (g4-post-pr3-plan) | `--pr3-results-exist`, `--records`, `--trials`, `--pilot-done`, `--plan-root`, `--expect-hold`, `--label`, `--out` |
 | `run.py` (main) | `smoke\|scored`, `--trials`, `--smoke-dir`, `--dry-run`, `--stop-after`, `--stop-point` |
@@ -677,18 +813,19 @@ with two interruptions (readiness: 8.95 + 74 + 7 = 90 h).
 
 Status update 2026-12-22 (branch `g4-post-pr3-plan`, under P-214): G-9, G-1 and G-2 are **closed** (rows below say
 where); G-6 is cross-referenced to the freeze edit list on `g4-freeze-r3`. G-8 is partly closed (`6269bbc`, `d886854`; only the PR3 replay checkout and blob table remain). The
-other rows are unchanged.
+other rows are unchanged. Later the same day (after PR3 launched, before any PR3 record was read), the review fixes
+closed G-3 and G-4 (rows below).
 
 | # | Gap | Blocks | Kind |
 |---|---|---|---|
 | G-1 | **CLOSED** 2026-12-22, `4d89df6`: `run_smoke.sh --pilot-of-record PR<N>` (required, no default; `PR3` → `pilot_r3/logs` for `PILOT_DONE` and the launch commit), parsed before `cd`; `--print-pilot`; `frozen_check.py` and D-3 README wording; tests stop in argument parsing (29 pass). Not run. Was: `run_smoke.sh` pointed at `pilot_r2/logs` (line 58) for `PILOT_DONE` and the frozen-path base (kit C3; P-212 (6) authorises the re-pointing) | P6 | tool (non-frozen launcher) |
 | G-2 | **CLOSED** 2026-12-22 (`e90c5982`): `merge2` now lists `g4-freeze-r3` (M2), then T1 R3, T2 R3B (01 → 01R), T3 P206 and the E4A/E7A commit in `APPLY_ORDER_VARIANT_B.md` order; `freeze` cites `PRELAUNCH_CHANGES.md` B1-B8 (P-211 (e)) and 01R; `d3` cites item C3 (was "T3") and `--pilot-of-record PR3`; `tools/test_post_pr3.py` checks the order and the citations. Was: 4 branches only, `SERIES_REAL` left with 01; "P1-P4" | P1, P13 | stale script text |
-| G-3 | `post_pr3.sh` / `post_pr3_lib.py` print placeholder rows `P-NEW-P`, `P-NEW-R`, `P-NEW-B` (now P-209..P-212), and the mem-threshold JSON's `rule` string carries `P-NEW-P` into a committed output | S3, S4 | cosmetic |
-| G-4 | `post_pr3.sh` INCOMPLETE text: abandonment "not decided by any row"; P-210 (2) covers INCOMPLETE | 3.0 | stale script text |
+| G-3 | **CLOSED** 2026-12-22 (review finding 15): the placeholder rows are replaced by P-209, P-210 (2) and P-212 (5) in `post_pr3.sh` and `post_pr3_lib.py` (the mem-threshold `rule` string included); `tools/test_post_pr3.py::test_no_placeholder_rows_left`. Was: `P-NEW-P`, `P-NEW-R`, `P-NEW-B` printed | S3, S4 | cosmetic |
+| G-4 | **CLOSED** 2026-12-22 (review findings 8, 15): the INCOMPLETE text cites P-210 (2) (abandonment takes the FAIL path, recorded in a row); `commit` is allowed for every outcome and `scope` for INCOMPLETE with `--abandon-row`. Was: "not decided by any row" | 3.0 | stale script text |
 | G-5 | `scored_list.py` `min_free_mem_gb` comment (after 01R) cites the round-2 pilot of record / P-200 (2); P-212 (5) makes it max(PR2, PR3) | P13 text | freeze-time text |
 | G-6 | `fault_smoke_d3/test_fault_smoke_d3.py` pins `len(FROZEN_PATHS) == 82`; the series makes 85 (01R review: 896 passed, 1 failed). Handled in the freeze edit list on `g4-freeze-r3` (cross-reference only; the G-1 commit `4d89df6` edits other lines of the same test file, line 277 is untouched, so the two edits do not overlap) | P13 freeze tests | freeze-time test edit |
 | G-7 | Scored tooling (`fill_scored_trials.py`, `run_scored.sh`, `seed_search.py`, `pr2_mem_threshold.py` + tests) validated before B01 (docstrings still say "even c1 / odd straddle"); not in the 01R validation's 17-file test set; no recorded run under c1-only rules | P9-P14 | re-test needed |
-| G-8 | **PARTLY CLOSED** 2026-12-22, `6269bbc` and `d886854`. Closed: D51's six record-only scripts are copied to `experiments/D58_pr3_rca/tools/`, with the pilot, record folder, trials and output folder as parameters (`pilot_cfg.py`, `run_offline.sh --pilot PR3`). PR3 is refused unless `pilot_r3/logs/PILOT_DONE` exists. PR2 defaults reproduce `D51_pr2_rca` and `D51_pr2_rca_t10` byte for byte (10/10 files each). `replay_pr3.py` takes a parameterised PR3 event (seed, plan, window) through D41's machinery; dry run by default, not run. 63 tests on synthetic inputs. D51 is unchanged. Closed 2026-12-22, `d886854` (written after PR3 launched at 17:16:02Z and before any PR3 record was read): `tools/fill_brief.py --pilot PR3` writes the PR3 scope brief (c1-only outcome; what PASS, FAIL and INCOMPLETE trigger under P-209..P-212 and sections 2, 3, 3.0, 3.3; the D58 readings as given). It needs PR3 `PILOT_DONE` before opening any input and refuses seeds other than 28163-28172, non-c1 holds and readings not from the pre-stated checker. PR2 mode output is byte-identical to `G4_SCOPE_DECISION_BRIEF_FILLED.md` (blob `ac2ca3d`) on the real PR2 inputs. 39 tests on synthetic inputs. `check_predictions*` is not ported, by decision (F4 details): T1/T2 are straddle-only, T4/T5a/T5b/T6 are P3/P4/P6/P5 with the same thresholds, and T3/T5c/T7 are not in the `b5c5f14` pre-statement. Open: a PR3 replay also needs a checkout of the PR3 launch commit and its blob table (after launch). Was: the D51 tools were PR2-bound (`run_offline.sh` PILOT_DONE path, no record-dir pass-through, `SETS`, PR2 presets) | F4, PR3 replays | tool |
+| G-8 | **PARTLY CLOSED** 2026-12-22, `6269bbc` and `d886854`. Closed: D51's six record-only scripts are copied to `experiments/D58_pr3_rca/tools/`, with the pilot, record folder, trials and output folder as parameters (`pilot_cfg.py`, `run_offline.sh --pilot PR3`). PR3 is refused unless `pilot_r3/logs/PILOT_DONE` exists. PR2 defaults reproduce `D51_pr2_rca` and `D51_pr2_rca_t10` byte for byte (10/10 files each). `replay_pr3.py` takes a parameterised PR3 event (seed, plan, window) through D41's machinery; dry run by default, not run. 63 tests on synthetic inputs. D51 is unchanged. Closed 2026-12-22, `d886854` (written after PR3 launched at 17:16:02Z and before any PR3 record was read): `tools/fill_brief.py --pilot PR3` writes the PR3 scope brief (c1-only outcome; what PASS, FAIL and INCOMPLETE trigger under P-209..P-212 and sections 2, 3, 3.0, 3.3; the D58 readings as given). It needs PR3 `PILOT_DONE` before opening any input and refuses seeds other than 28163-28172, non-c1 holds and readings not from the pre-stated checker. PR2 mode output is byte-identical to `G4_SCOPE_DECISION_BRIEF_FILLED.md` (blob `ac2ca3d`) on the real PR2 inputs. 39 tests on synthetic inputs. `check_predictions*` is not ported, by decision (F4 details): T1/T2 are straddle-only, T4/T5a/T5b/T6 are P3/P4/P6/P5 with the same thresholds, and T3/T5c/T7 are not in the `b5c5f14` pre-statement. Review fixes 2026-12-22 (written after PR3 launched, before any PR3 record was read; response file `docs/RESPONSE_REVIEW_AFTER_PR3_TOOLS_2026-12-22.md`): `apply_rulings.py` applies R1-R7 beside the unchanged checker; `fill_brief.py` quotes both readings and takes the real report shape (51 tests); the run-ended declaration (`tools/run_ended.py`) is accepted by `pilot_cfg.py`/`run_offline.sh` (`D58_RUN_ENDED`), `replay_pr3.py` (`--run-ended`), `fill_brief.py` and `apply_rulings.py`; `replay_pr3.py` checks every `head` line and refuses without `HEAD_at_launch.txt` and while another MuJoCo job runs; `analyse.py` adds `n_nonfinite` for non-PR2 labels. PR2 outputs re-proved unchanged (fill_brief sha256 `d0844290…` = blob `ac2ca3d`; run_offline six records = `D51_pr2_rca`). Open: a PR3 replay also needs a checkout of the PR3 launch commit and its blob table (after launch). Was: the D51 tools were PR2-bound (`run_offline.sh` PILOT_DONE path, no record-dir pass-through, `SETS`, PR2 presets) | F4, PR3 replays | tool |
 | G-9 | **CLOSED** 2026-12-22T09:19:30Z, `b5c5f14` (time line `3109a28`), before any PR3 record existed: `experiments/D58_pr3_rca/PR3_PRESTATED_READINGS.md` (F1-F6 per-event readings, P1-P7 population readings, G1-G4 guard) and `check_pr3_readings.py` (refuses PR3 records without `--pr3-results-exist` and `PILOT_DONE`; PR2 calibration reproduces D51's readings; 24 tests) | F4 | decision / time-critical |
 | G-10 | What a failing D-3 tour leads to is not decided: a controller fix voids PR3 (P-210 (2)) and P-209 forbids a fourth round | P6 | user decision |
 | G-11 | D45 stage 0 placement: only "after D-3" (P-210 (3)) is decided; whether it precedes the freeze / scored run, and whether its result gates anything, is not stated | P7, critical path | user decision |
