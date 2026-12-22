@@ -53,3 +53,11 @@ Written 2026-12-22T18:44Z, still before any PR3 record was read (`logs/PILOT_DON
 |---|---|---|
 | V5 | May a run that was declared ended without `PILOT_DONE` read PASS? | No. If its records would otherwise read PASS, the reading is UNDECIDABLE and goes to the user. A FAIL or INCOMPLETE stays as read. The check file states that `PILOT_DONE` was absent and names the decision row. |
 | V6 | A kill-and-resume check that is PENDING (for example a start log without its exit line) | Not a FAIL and not a PASS: UNDECIDABLE, and it goes to the user with the missing line named. P-212 (2) fails PR3 on a check that reads FAIL, and that is unchanged. |
+
+## Addendum 3: a failing tour with a pending check
+
+Written 2026-12-22T19:10Z, still before any PR3 record was read (`logs/PILOT_DONE` absent). Source: the author's report on `eca0aca`.
+
+| # | Question | Ruling |
+|---|---|---|
+| V7 | Run state COMPLETE, the re-judge AGREE, at least one tour fails, and the kill-and-resume check is PENDING | FAIL. P-212 (2) requires every tour to pass, so the pending check cannot change the outcome. The pending lines are still named. V6 applies only when the pending check is the only thing left to decide. |
