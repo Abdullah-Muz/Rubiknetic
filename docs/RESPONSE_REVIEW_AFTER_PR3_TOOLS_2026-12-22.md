@@ -65,3 +65,41 @@ existing `PILOT_DONE` or a valid declaration; G2 on each record; output never ov
 4. **Not re-run:** the pilot_r3 dry run (`pilot_r3/dryrun/dryrun.sh`, 42 checks) calls `post_pr3.sh`; it starts
    `run.py`'s main with a stand-in executor and was not run while PR3 runs. Its reading may now be UNDECIDABLE under
    V4 if its manifest commit differs from its launch head. No PR3 record, replay or simulation was run.
+
+## Second review (`docs/REVIEW2_AFTER_PR3_TOOLS_2026-12-22.md`, `960fc48`) and addendum 2 (V5, V6, `00780704`)
+
+**Also written after PR3 launched and before any PR3 record was read.** The only look at the main tree's `pilot_r3/`
+was the existence check for `logs/PILOT_DONE` (absent each time). The fixed files are unchanged: `PR3_PRESTATED_READINGS.md`,
+`check_pr3_readings.py`, the rulings file, both reviews, the D51 files and `round2.py`.
+
+Tests (`FACT`, WSL, one pytest at a time, synthetic inputs only): `tools/test_post_pr3.py` 48 and
+`experiments/D58_pr3_rca/` 182, which is 230 in total. The D58 count breaks down as `test_apply_rulings.py` 20,
+`tools/test_fill_brief_d58.py` 55, `test_check_pr3_readings.py` 24 (unchanged), `tools/test_offline_tools.py` 41,
+`tools/test_replay_pr3.py` 34 and `tools/test_readings_pr3.py` 8 (new). All 230 pass.
+
+PR2 outputs are unchanged (`VALIDATED_RESULT`):
+- `fill_brief.py` PR2 still produces sha256 `d0844290…`, equal to blob `ac2ca3d`.
+- `run_offline.sh` on D51's six records matches `D51_pr2_rca` on 10 of 10 files, once csv.writer's CRLF is normalised.
+- The ten-record run is refused while PR3's processes are alive, as designed.
+
+| # | Finding | Answer |
+|---|---|---|
+| 1 (High) + V6 | A lost `start<k> exit N` line turns a clean 10 of 10 into FAIL | **Fixed.** A COMPLETE run whose kill-and-resume check is neither PASS nor FAIL now reads **UNDECIDABLE**. Every undecided check and its detail is named in `kill_resume_pending` and in `undecidable_why` (V6). A check that reads FAIL still fails PR3. If a tour fails as well, it is listed beside the V6 reason; V6 is applied as written. `round2.py` is untouched. Tests: `test_v6_…`, `test_pending_kill_resume_check_reads_undecidable_through_the_walk`, and rehearsal case 2. |
+| 2 + V5 | The declaration is weakly tied to its run; a declared run can PASS | **Fixed.** There is now one implementation, `experiments/D58_pr3_rca/tools/run_ended.py`, used by `post_pr3_lib.py` and by every D58 tool. A declaration must name a row that exists in `docs/DECISION_LOG.md`. It records the launch commit and launch time from `HEAD_at_launch.txt`, plus the start state (the STARTS.txt line count and the `start*.log` list). All of these are re-checked on every use, and the declaration time must not be before the launch. **Any later start makes the declaration invalid**, and a new row is needed. `--abandon-row` and `replay_pr3.py --allow-concurrent` must also name existing rows. V5: a declared run that would read PASS reads UNDECIDABLE; FAIL and INCOMPLETE stay as read. The check file's `15_run_ended_by` says whether `PILOT_DONE` was present and names the row. `fill_brief.py` refuses a check file that disagrees with how the run ended. |
+| 3 | The checker and `apply_rulings.py` can read records while a run is alive | **Fixed.** `apply_rulings.py` now refuses a PR3 set while `run.py`, `seq_tour` or `run_pilot.sh` is alive, or if the process list cannot be read. It accepts only the two fixed main-tree markers (`pilot_r3/logs/PILOT_DONE`, or the declaration). The checker's file is fixed, so the new `experiments/D58_pr3_rca/tools/readings_pr3.sh` runs those guards before it calls the checker and then `apply_rulings.py`. Runbook F4 and lists A-D call this wrapper. |
+| 4 / A1 | Second attempt's values missing | **Fixed.** Each A2/I1 event lists every attempt with its phase, aperture, band, ok, and misB_z from its own H1 pose; the deciding attempt is marked. The brief quotes them. |
+| 5 | A missing record skipped silently | **Fixed.** A trial with no record file is refused unless the checker listed it in `missing_records`; the refusal names the folder. |
+| 6 | V1 can turn a clear FAIL into UNDECIDABLE | **Listed, not loosened.** With V1, `failing_under_both_scorers` names the tours that both `verify_g4.py` and `criteria.py` fail, and the reason states that P-212 (2) then leaves no way to PASS. The reading stays UNDECIDABLE under V1. |
+| 7 | V4 ignores everything after `+` | **Fixed.** The manifest commit must equal `<launch commit>+smoke` exactly. |
+| 8 | A failed `ps` reads as "nothing running" | **Fixed** in `post_pr3.sh`, `readings_pr3.sh`, `apply_rulings.py`, `run_offline.sh` and `replay_pr3.py`: a non-zero exit or empty output is a refusal. |
+| 9 | `kill_resume 0` with "n/a" would read PASS | **Fixed.** `kill_resume 0` at launch reads UNDECIDABLE (P-212 (2) repeats the planned stop and resume). |
+| 10 | The brief does not check which report the ruled file used | **Fixed.** `inputs.report_sha256` must be the given report's. |
+| 11 | Runbook details | **Fixed.** The summary is corrected (six branches; D-3 already takes PR3, `4d89df6`; V5/V6 named). Lists A and B gain step 3a, which commits the readings and the brief before merge 2. F4 and F5 outputs are named after the report, so a second walk gets its own. The manual resume has an exact command (section 3.0, also printed by the `derive` STOP). `fill_brief.py` accepts readings made with an explicit trial list; the brief names the left-out tours and treats them as missing records, and `apply_rulings.py` does the same. That last part is an `INFERENCE` from the checker's own rule for a missing record, not a new ruling. |
+| 12 | `dryrun.sh` no longer runs on today's `main` | **Not changed; reported.** The file is under `pilot_r3/`, which nothing may write to while PR3 runs. `PROPOSAL`: after PR3, skip the patch-apply lines (49, 54) when `git apply --check --reverse` shows the patch is already on `main`. |
+| Rehearsal | Six outcomes as a committed test | **Done at walk level:** `tools/test_post_pr3.py::test_six_outcome_rehearsal`. Each kill-and-resume section is computed by the real `round2.kill_resume_check`, and the real `post_pr3.sh` and library are used; the report and the re-judge are stand-ins. Readings now: PASS; UNDECIDABLE (was FAIL); INCOMPLETE; FAIL; INCOMPLETE; UNDECIDABLE (was PASS). The runner-level form (`run.py` main with the stand-in executor) is **not** committed. It needs a clone of `main` at the launch commit, because `pilot_r3/trials.json` and the compiled plans are not on this branch, and it spawns runner workers while PR3 runs. `PROPOSAL`: run it after PR3. |
+
+Points reported, not changed:
+1. V6 is applied as written, even when a tour also fails: such a run reads UNDECIDABLE, not FAIL, and the failing tour
+   is named. If the user wants FAIL there, that needs a new ruling.
+2. After a manual resume without `PILOT_DONE`, the old declaration lapses (V5, finding 2). The user must record a new
+   row before the walk can continue. This is by design.
