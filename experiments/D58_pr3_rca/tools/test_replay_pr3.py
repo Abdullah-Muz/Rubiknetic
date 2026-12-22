@@ -1,0 +1,157 @@
+"""Tests of replay_pr3.py: the preset built from (seed, plan, window), the dry run and the refusals, on SYNTHETIC
+folders in tmp_path only. Nothing loads D41's replay.py or MuJoCo (execute() is never called: every --execute case
+here stops in execute_checks), no record is opened, nothing is written outside tmp_path. Run (WSL, repo root):
+
+  python -B -m pytest -p no:cacheprovider -o addopts="" -q experiments/D58_pr3_rca/tools/test_replay_pr3.py
+"""
+from __future__ import annotations
+
+import sys
+
+sys.dont_write_bytecode = True
+
+import importlib.util  # noqa: E402
+import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("replay_pr3", HERE / "replay_pr3.py")
+RP = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(RP)
+
+COMMIT = "a" * 40
+PLAN = "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528165.json"
+
+
+@pytest.fixture
+def w(tmp_path, monkeypatch):
+    code = tmp_path / "code"
+    (code / RP.PILOT_REL).mkdir(parents=True)
+    (code / RP.PILOT_REL / "trials.json").write_text(json.dumps({"trials": [
+        {"exp": "PR3", "tid": "s28165", "seed": 28165, "hold": "c1", "plan": PLAN},
+        {"exp": "PR3", "tid": "s28166", "seed": 28166, "hold": "c1", "plan": PLAN.replace("528165", "528166")}]}))
+    records = tmp_path / "E9" / "pilot_r3" / "run" / "results" / "PR3"
+    records.mkdir(parents=True)
+    ps = tmp_path / "ps.txt"
+    ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
+    # guard: the D41 loader must never run in these tests
+    monkeypatch.setattr(RP, "execute", lambda a, info: pytest.fail("execute() reached"))
+    return {"tmp": tmp_path, "code": code, "records": records, "ps": ps,
+            "marker": tmp_path / "E9" / "pilot_r3" / "logs" / "PILOT_DONE"}
+
+
+def args(w, *extra, seed="28165", plan=PLAN, window=("--window-phase", "TA_t8"), stop=("--stop-phase-end", "TURN_t8")):
+    return ["--seed", seed, "--plan", plan, *window, *stop, "--code", str(w["code"]), "--pilot-commit", COMMIT,
+            "--records", str(w["records"]), "--manifest", str(w["records"].parent / "MANIFEST.json"),
+            "--out", str(w["tmp"] / "out"), *extra]
+
+
+def run(w, argv, capsys):
+    rc = RP.main(argv, ps_cmd=("cat", str(w["ps"])))
+    o = capsys.readouterr()
+    return rc, o.out, o.err
+
+
+def test_build_preset_phase_and_time():
+    assert RP.build_preset(28165, "TA_t8", None, "TURN_t8", None) == {
+        "tid": "s28165", "window_phase": "TA_t8", "stop_phase_end": "TURN_t8"}
+    assert RP.build_preset(28172, None, 12.5, None, 20.0) == {"tid": "s28172", "window_time": 12.5, "stop_time": 20.0}
+    assert RP.build_preset(28163, "H1_7", None, "H2_7#2", None)["stop_phase_end"] == "H2_7#2"
+    assert RP.default_tag({"tid": "s28165", "window_phase": "H2_7#2"}) == "P3_s28165_H2_7-2"
+    assert RP.default_tag({"tid": "s28165", "window_time": 12.5}) == "P3_s28165_t12.5"
+
+
+@pytest.mark.parametrize("call", [
+    lambda: RP.build_preset(28151, "TA_t8", None, "TURN_t8", None),          # a PR2 seed
+    lambda: RP.build_preset(28173, "TA_t8", None, "TURN_t8", None),
+    lambda: RP.build_preset(28165, None, None, "TURN_t8", None),             # no window
+    lambda: RP.build_preset(28165, "TA_t8", 1.0, "TURN_t8", None),           # two windows
+    lambda: RP.build_preset(28165, "TA_t8", None, None, None),               # no stop
+    lambda: RP.build_preset(28165, "TA t8", None, "TURN_t8", None),          # bad phase name
+    lambda: RP.build_preset(28165, None, 5.0, None, 4.0),                    # stop before window
+    lambda: RP.check_tag("Q2"),                                              # a D51 preset name
+    lambda: RP.check_tag("R1"),                                              # a D41 preset name
+    lambda: RP.check_tag("a/b"),
+])
+def test_pure_refusals(call):
+    with pytest.raises(RP.Refused):
+        call()
+
+
+def test_dry_run_prints_preset_and_d41_paths(w, capsys):
+    rc, out, err = run(w, args(w), capsys)
+    assert rc == 0, err
+    doc = json.loads(out[:out.rindex("}") + 1])
+    assert doc["mode"] == "dry-run" and doc["tag"] == "P3_s28165_TA_t8"
+    assert doc["preset"] == {"P3_s28165_TA_t8": {"tid": "s28165", "window_phase": "TA_t8", "stop_phase_end": "TURN_t8"}}
+    assert doc["plan_matches_trials_json"] is True
+    assert doc["marker"] == str(w["marker"]) and doc["marker_exists"] is False
+    assert doc["d41_module_paths"]["PILOT_COMMIT"] == "aaaaaaa"
+    assert doc["d41_module_paths"]["PILOT"] == str(w["code"] / RP.PILOT_REL)
+    assert doc["d41_argv"] == ["--preset", "P3_s28165_TA_t8", "--out", str(w["tmp"] / "out"), "--min-free-gb", "3.0"]
+    assert "DRY RUN" in out
+    assert not (w["tmp"] / "out").exists()
+
+
+def test_dry_run_time_window_and_tag(w, capsys):
+    rc, out, _ = run(w, args(w, "--tag", "P3_custom", window=("--window-time", "10"), stop=("--stop-time", "12.5")),
+                     capsys)
+    assert rc == 0
+    doc = json.loads(out[:out.rindex("}") + 1])
+    assert doc["preset"] == {"P3_custom": {"tid": "s28165", "window_time": 10.0, "stop_time": 12.5}}
+
+
+@pytest.mark.parametrize("extra,kw,msg", [
+    ((), {"plan": PLAN.replace("528165", "528166")}, "differs from the trial's plan"),
+    ((), {"seed": "28167"}, "has 0 entries"),
+    ((), {"seed": "28151"}, "not a PR3 seed"),
+    ((), {"plan": "/abs/plan.json"}, "repository-relative"),
+    (("--tag", "Q4"), {}, "preset name"),
+    (("--out", "/x/pilot_r3/out"), {}, "lies under"),
+    (("--records", "/x/pilot_r2/run/results/PR2"), {}, "not under a pilot_r3"),
+])
+def test_dry_run_refusals(w, capsys, extra, kw, msg):
+    rc, _, err = run(w, args(w, *extra, **kw), capsys)
+    assert rc == 2 and msg in err, err
+
+
+def test_bad_commit_refused(w, capsys):
+    a = args(w)
+    a[a.index("--pilot-commit") + 1] = "abc123"
+    rc, _, err = run(w, a, capsys)
+    assert rc == 2 and "40 lowercase hex" in err
+
+
+def test_execute_refused_without_marker(w, capsys):
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "PR3 has not ended" in err
+
+
+def test_execute_refused_while_pilot_runs(w, capsys):
+    w["marker"].parent.mkdir(parents=True)
+    w["marker"].write_text("DONE\n")
+    w["ps"].write_text("PID PPID COMMAND\n9 1 python -B run.py --pilot PR3\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "alive" in err
+
+
+def test_execute_refused_on_commit_mismatch_and_missing_files(w, capsys):
+    w["marker"].parent.mkdir(parents=True)
+    w["marker"].write_text("DONE\n")
+    rc, _, err = run(w, args(w, "--execute"), capsys)
+    assert rc == 2 and "--blobs" in err
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"launch_utc x\nhead {'b' * 40}\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "differs from" in err
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"launch_utc x\nhead {COMMIT}\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "D41_rca_replay/replay.py not found" in err     # the synthetic checkout has no D41
+
+
+def test_dry_run_imports_no_simulation_module():
+    for m in ("mujoco", "numpy", "d41_replay"):
+        assert m not in RP.__dict__
+    src = (HERE / "replay_pr3.py").read_text()
+    assert "import mujoco" not in src and "import numpy" not in src
