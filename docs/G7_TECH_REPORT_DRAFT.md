@@ -1,5 +1,7 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
+> **Status note (2026-12-22, docs-status-sync):** the placeholders for "the user's scope decision" (status block, §4.4) and the heading "last allowed round" (§4.4.3) are out of date: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written until the next revision.
+
 > **DRAFT. Not for circulation, not for publication, not a G7 pass.** Skeleton of the project technical report that
 > `docs/G7_PLAN_DRAFT.md:122-139` (§6) proposes and decision G7-8 (`docs/G7_PLAN_DRAFT.md:154`, still open) would
 > adopt. Written 2026-12-19 on branch `g7-repro-guide` while the G4 round-2 pilot (PR2) was running. Sections for G1-G3

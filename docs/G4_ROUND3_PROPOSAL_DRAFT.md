@@ -1,5 +1,7 @@
 # G4 round 3: two variants the user could approve (PROPOSAL, NOT IN FORCE, revision 2, 2026-12-20)
 
+> **Status note (2026-12-22, docs-status-sync):** decided. Variant B (revision 2) was confirmed by P-209 to P-212 (`cf6f6ad`); the draft rows below became P-NEW-R → P-209 (round cap 3; P-210 applies P-199's rules to PR3), P-NEW-B → P-211 (c1-only amendment), P-NEW-S and P-NEW-P → P-212 (1) and (2) (seeds, pilot); variant A (P-NEW-A) was not adopted; the label is PR3, not R3. The P-208 (1) replays were deferred until after PR3 (P-209). Kept as written.
+
 ## Revision 2 (2026-12-20): what changed and why
 
 Revision 1 is `g4-pr2-rca` `8838b3e`. The independent review (`experiments/D56_g4_round3/REVIEW_ROUND3_INDEPENDENT.md`,

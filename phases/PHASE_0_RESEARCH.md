@@ -1,6 +1,6 @@
 # Phase 0 — Research & Engineering Foundations
 
-**Status:** NOT STARTED  
+**Status:** G0 CONDITIONAL PASS (2026-11-12, P-01…P-04; open conditions in the `docs/DECISION_LOG.md` gate table)  
 **Gate:** G0 in `../docs/VALIDATION_PLAN.md`  
 **Purpose:** Understand feasibility, not merely collect citations. No detailed fingertip CAD, cube mechanism implementation or RL training authorized in this phase.
 

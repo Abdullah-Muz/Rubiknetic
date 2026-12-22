@@ -1,5 +1,7 @@
 # G4 round 3: what you are confirming (confirmation sheet, `PROPOSAL`, NOT IN FORCE, 2026-12-20)
 
+> **Status note (2026-12-22, docs-status-sync):** confirmed by the user on 2026-12-20 and recorded as P-209 to P-212 (`cf6f6ad`); "nothing here is recorded" below describes the sheet before that. Kept as written.
+
 Branch `g4-round3-confirm`: `g4-round3-kit` `5a1b888`, plus `g4-pr2-rca` `d028661` merged at `4978f1e` (no conflicts),
 plus the kit fix for B01 v2 `33ba0dc`. Nothing here is recorded. `docs/DECISION_LOG.md`, the master specification,
 `VALIDATION_PLAN.md`, frozen files, G6 files and `pilot_r2/` were not edited. No MuJoCo simulation, compile, replay or

@@ -1,5 +1,7 @@
 # G4 scope brief, addendum T10: what tours 7-10 of PR2 changed (2026-12-20)
 
+> **Status note (2026-12-22, docs-status-sync):** the scope decision this addendum fed was taken: P-208 (in principle), then P-209 to P-212 (PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3.) Kept as written.
+
 **Status: analysis note for the coordinator and the user. Not a decision, no recommendation.** It sits beside
 `docs/G4_SCOPE_DECISION_BRIEF_FILLED.md` (filled 2026-12-20T16:26:07Z by `fill_brief.py`; its page 1 and §2 are still
 the 6-of-10 draft text) and `docs/G4_SCOPE_DECISION_BRIEF_DRAFT.md`; neither is edited. Numbers in §1.1a and §3.0 of

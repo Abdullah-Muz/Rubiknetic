@@ -1,4 +1,5 @@
-"""Render the G2 two-arm scene for docs/paper/main.tex (Fig. 1). Kinematic posing only: no simulation step is taken.
+"""Render the G2 two-arm scene (the paper's Fig. 1; the paper is kept outside this repository).
+Kinematic posing only: no simulation step is taken.
 
 The scene is built by the frozen G2 scene builder (experiments/D18_two_arm_m7/two_arm.py `build`, default G2 settings:
 L = 1.0 m, H = 0.30 m, pad mu 0.8, F/T sensor, stickers and visual environment on). Nothing in any model or controller
@@ -12,7 +13,7 @@ Pose (all from committed data or the builder's own deterministic layout):
   * cube solved at the nominal centre; the stand lowered by its 30 mm drop (as after the start sequence).
 This is therefore an illustration of the nominal grasp configuration, not a frame from a simulated trial.
 Outputs: fig_scene.png (whole scene) and fig_scene_closeup.png (cube and fingertips).
-Run (WSL): MUJOCO_GL=egl PYTHONPATH=src python -B docs/paper/figs/render_scene.py
+Run (WSL): MUJOCO_GL=egl PYTHONPATH=src python -B docs/media/render_scene.py
 """
 from __future__ import annotations
 

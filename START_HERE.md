@@ -1,5 +1,7 @@
 # Start Here — Rubiknetic Documentation Handoff
 
+> **Status note (2026-12-22, docs-status-sync):** historical. This file describes the original documentation package of 2026-11-12. Gates have moved since: G0 conditional pass, G1 and G2 passed for M7 (P-95, P-144), G3 closed as a neutral comparison (P-166), G4 in unscored pilots (PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3.) Current status: `README.md` "Current status" and the gate table in `docs/DECISION_LOG.md`.
+
 This directory is the **documentation package** for a proposed Rubiknetic repository. It contains no completed research report, physics simulation or RL policy. Every phase gate starts **NOT STARTED**.
 
 ## Quick start

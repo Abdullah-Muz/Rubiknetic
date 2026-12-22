@@ -1,5 +1,7 @@
 # PR2 runbook: from "the round-2 pilot has finished" to a committed, reported result
 
+> **Status note (2026-12-22, docs-status-sync):** done. PR2's result is recorded (P-207, FAIL 7/10; records and report in `c1a0584`). The round-2 rules quoted in §7 were later amended for round 3 (P-209 to P-212). Kept as written.
+
 **Status: procedure (`PROPOSAL`), not a decision.** Written 2026-12-18 on branch `g4-pr2-report` (`75defb4`, based on
 `main` `b585661`) while the round-2 pilot of record (label `PR2`, seeds 28151-28160, launched 20:33 UTC from the main
 tree at `2276c24`) was running. It orders steps that `docs/DECISION_LOG.md` already authorises and quotes the decided

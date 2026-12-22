@@ -1,5 +1,7 @@
 # G4 freeze status, 2026-12-11: what stands between now and the scored G4 run
 
+> **Status note (2026-12-22, docs-status-sync):** superseded by later decision-log rows. PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written; for the current G4 path see `README.md` and `docs/DECISION_LOG.md`.
+
 ## Update 2026-12-12 evening
 
 Written against `main` `0d94393` by static reading and read-only git only; no simulation or test of the G4 code. The

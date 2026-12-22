@@ -1,5 +1,7 @@
 # Post-PR2 documentation fixes (PROPOSAL, 2026-12-19)
 
+> **Status note (2026-12-22, docs-status-sync):** PR2 has ended (P-207). The paper draft (`docs/paper/`) has been moved out of this public repository (commit `28386d2`); paths under `docs/paper/` here no longer resolve on `main`. L5 (a diff against `docs/paper/main.tex` on `paper-draft3`) and the `docs/paper/` paths in the L1/L8 texts concern the private copy only. Kept as written.
+
 **Status: `PROPOSAL`. Nothing here is applied.** Exact diffs for documentation on `main` that must not be touched while
 the G4 round-2 pilot (PR2) runs from the main tree: the hinge correction found by the G7 technical-report claim audit
 (`docs/G7_TECH_REPORT_DRAFT.md` §10, G1 row) and the licence gaps L1, L2, L4, L5, L7, L8 of `docs/G7_LICENCE_AUDIT.md`,
