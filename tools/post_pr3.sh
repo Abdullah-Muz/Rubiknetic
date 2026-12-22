@@ -333,7 +333,8 @@ print('mechanical PR3 reading:', d['mechanical_outcome'], d['undecidable_why'] o
 print('failing trials:', d['failing_trials'] or 'none')
 print('registered trials without a record:', d.get('missing_trials') or 'none')
 print('independent re-judge:', d.get('independent_rejudge'))
-print('kill-and-resume checks not decided (V6):', d.get('kill_resume_pending') or 'none')
+print('kill-and-resume checks not decided (V6/V7):', d.get('kill_resume_pending') or 'none')
+print('notes:', d.get('reading_notes') or 'none')
 print('tours failing under both scorers:', d.get('failing_under_both_scorers') or 'none')
 print('run ended by:', d['fields'].get('15_run_ended_by'))" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
@@ -357,7 +358,7 @@ Mechanical reading: $MECH (file $CHECK). The user confirms it.
               V4 (manifest commit is not exactly <launch commit>+smoke), V5 (a run declared ended without
               PILOT_DONE would read PASS), V6 (a kill-and-resume check PENDING, e.g. a start log without its
               'start<k> exit N' line: the missing lines are named above; a check that reads FAIL still fails
-              PR3), or kill_resume 0 at launch: the user decides; this script continues only with the commit
+              PR3; V7: with a failing tour a PENDING check reads FAIL), or kill_resume 0 at launch: the user decides; this script continues only with the commit
               step (--outcome UNDECIDABLE; every pilot is reported, P-193 (e))
 Every PR3 report states: the c1 restriction was chosen after all 10 PR2 records and the D51 RCA were read, and after
 the interim view at 6 of 10 (P-203); PR2's c1 tours are not pooled with PR3.

@@ -441,6 +441,29 @@ def test_pr3_run_ended_declaration_in_place_of_pilot_done(pr3, monkeypatch, caps
     assert run3(pr3, check=write(pr3, "c_decl3.json", chk)) == 2
 
 
+def test_pr3_v7_fail_check_file_with_pending_checks_is_accepted(pr3, capsys):      # ruling V7 (addendum 3)
+    r = remap_pr3(D51T.scenario())                                         # COMPLETE, four tours fail
+    r["h_round2"]["kill_resume_check"]["overall"] = "PENDING"
+    chk = check_file("FAIL", FAILING)
+    chk["kill_resume_pending"] = ["start 1 stopped by --stop-after 1 (exit 3): start1.log has no 'start1 exit N' "
+                                  "line yet"]
+    chk["reading_notes"] = ["V7: ..."]
+    rep = write(pr3, "v7.json", r)
+    ru = pr3["tmp"] / "ruled_v7.json"
+    assert AR.main(["--readings", str(pr3["rd"]), "--report", str(rep), "--pr3-results-exist", "--out", str(ru)]) == 0
+    assert run3(pr3, report=rep, check=write(pr3, "v7_chk.json", chk), rulings=ru) == 0, capsys.readouterr().err
+    t = pr3["out"].read_text(encoding="utf-8")
+    assert "kill-and-resume PENDING" in t and "Kill-and-resume checks not decided (ruling V7" in t
+    assert "start1.log has no 'start1 exit N' line yet" in t
+    pr3["out"].unlink()
+    p = remap_pr3(D51T.scenario())                                         # nothing failing + PENDING: refused (V6)
+    for x in p["a_verdict_criteria"]["per_trial"]:
+        x["pass_"] = True
+    p["h_round2"]["kill_resume_check"]["overall"] = "PENDING"
+    assert run3(pr3, report=write(pr3, "v6.json", p), check=write(pr3, "v6_chk.json", check_file("FAIL", []))) == 2
+    assert "outside the P-200 (1) rule" in capsys.readouterr().err
+
+
 def test_pr3_rulings_must_come_from_the_same_report(pr3, capsys):              # second review, finding 10
     d = json.loads(pr3["ru"].read_text())
     d["inputs"]["report_sha256"] = "0" * 64

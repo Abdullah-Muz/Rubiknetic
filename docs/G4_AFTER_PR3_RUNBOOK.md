@@ -27,7 +27,11 @@ reads FAIL still fails PR3) are answered in `docs/RESPONSE_REVIEW_AFTER_PR3_TOOL
 review"). Changes here: the run-ended declaration is tied to its run (row in the decision log, launch commit and time,
 lapses on a later start); the readings step is the guarded wrapper `experiments/D58_pr3_rca/tools/readings_pr3.sh`
 (no live run, only the two named markers; outputs named after the report); lists A and B commit the readings and the
-brief before merge 2; the manual resume has an exact command (section 3.0).
+brief before merge 2; the manual resume has an exact command (section 3.0). **Addendum 3 (`d5193258`, ruling V7),
+also before any PR3 record was read:** a COMPLETE run with the re-judge AGREE, at least one failing tour and a
+PENDING kill-and-resume check reads **FAIL** (P-212 (2) needs every tour to pass); the pending lines are still named
+(`kill_resume_pending`, `reading_notes`, and in the brief). V6 (UNDECIDABLE) applies only when the pending check is the
+only open point. V1, V3, V4 are checked first; V5 only blocks PASS.
 
 Labels as `CLAUDE.md`: `FACT` (read from a file, script or git), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
 **Who:** **U** = the user (their own WSL terminal for every long MuJoCo job, P-186 (5)); **C** = the coordinator (the
@@ -60,8 +64,9 @@ finding 2). It checks that the run has finished and writes the pilot report. It 
 re-score every tour and gives a mechanical reading: PASS, FAIL, INCOMPLETE or UNDECIDABLE. The reading is UNDECIDABLE
 unless the independent re-score agrees, the trials are exactly s28163-s28172 (c1, once each) and the run commit is
 the launch commit (rulings V1, V3, V4). It is also UNDECIDABLE, never PASS, if the run never wrote `PILOT_DONE`
-(ruling V5), and if the kill-and-resume check is still pending, for example because a start log lost its last line
-(ruling V6). **The user accepts or corrects that reading** (P-212 (5)). The records are then
+(ruling V5), and if the kill-and-resume check is still pending, for example because a start log lost its last line,
+and nothing else has failed (ruling V6); if a tour has failed, a pending check does not matter and PR3 reads FAIL
+(ruling V7). **The user accepts or corrects that reading** (P-212 (5)). The records are then
 committed, and a decision-log row records the result, whatever it is. If the run was interrupted and never wrote
 `PILOT_DONE`, the user records that in a row and the script is told so explicitly (section 1.1, list D); nobody writes
 `PILOT_DONE` by hand.
@@ -225,7 +230,8 @@ hand.**
    `PILOT_DONE`. The commit STOP adds the declaration to the commit.
 
 **E. INVALID or another UNDECIDABLE reading** (smoke verdict INVALID or RERUN_REQUIRED, a section error, D8
-NO_HANDOFF / NO_RECORDS, ruling V1, V3, V4, V5 or V6, or `kill_resume 0` at launch):
+NO_HANDOFF / NO_RECORDS, ruling V1, V3, V4, V5 or V6 (V6 only when no tour fails; with a failing tour, V7 gives
+FAIL, list B), or `kill_resume 0` at launch):
 1. `bash $PP` → STOP `reading` with `undecidable_why`; U reads the reasons. A tool fault: fix and re-report under a new
    `--name` (the old outputs are kept, never overwritten).
 2. Otherwise: `bash $PP --from commit --name pr3_pilot_final --outcome UNDECIDABLE` → STOP `commit` (the end of the

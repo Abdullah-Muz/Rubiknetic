@@ -447,7 +447,16 @@ def compute(r: dict, rows: list[dict]) -> dict:
     return {"tot": tot, "by_hold": by_hold, "kinds": kinds, "cnt": cnt}
 
 
-def p200(r: dict) -> dict:
+def v7_pending_with_failing_tour(r: dict) -> bool:
+    """PR3 only, ruling V7 (addendum 3, d5193258): a kill-and-resume check that is neither PASS nor FAIL, with at
+    least one tour with a record failing, reads FAIL (P-212 (2) needs every tour to pass)."""
+    kr = ((r.get("h_round2") or {}).get("kill_resume_check") or {}).get("overall")
+    rows = (r.get("a_verdict_criteria") or {}).get("per_trial") or []
+    return kr not in KR_STATES and any(isinstance(x, dict) and x.get("present") is not False
+                                       and x.get("pass_") is not True for x in rows)
+
+
+def p200(r: dict, pr3_v7: bool = False) -> dict:
     a = r["a_verdict_criteria"]
     h = r["h_round2"]
     smoke = need(a, "verdict", "status")
@@ -457,7 +466,7 @@ def p200(r: dict) -> dict:
         raise Refused(f"smoke verdict status {smoke!r} is outside the P-200 (1) rule (integrity status): the user decides")
     if d8 not in D8_GATES:
         raise Refused(f"D8 gate {d8!r} is outside the P-200 (1) rule: the user decides")
-    if kr not in KR_STATES:
+    if kr not in KR_STATES and not (pr3_v7 and v7_pending_with_failing_tour(r)):
         raise Refused(f"kill-and-resume check {kr!r} with run state COMPLETE is outside the rule: the user decides")
     c = h["counting"]["all"]
     per = [x.get("pass_") for x in a["per_trial"]]
@@ -867,7 +876,8 @@ def check_report_pr3(r: dict) -> str:
     d8 = need(r, "a_verdict_criteria", "d8_judged_summary", "gate")
     if st == "COMPLETE":
         kr = need(r, "h_round2", "kill_resume_check", "overall")
-        if smoke not in SMOKE_STATUSES or d8 not in D8_GATES or kr not in KR_STATES:
+        if (smoke not in SMOKE_STATUSES or d8 not in D8_GATES
+                or (kr not in KR_STATES and not v7_pending_with_failing_tour(r))):          # V7: FAIL
             raise Refused(f"smoke verdict {smoke!r}, D8 {d8!r} or kill-and-resume {kr!r} is outside the P-200 (1) "
                           f"rule: the user decides")
     elif smoke in ("INVALID", "RERUN_REQUIRED") or d8 in ("NO_HANDOFF", "NO_RECORDS"):
@@ -1169,7 +1179,9 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
           f"{P['rows'][3] if P else 'not read (INCOMPLETE)'}; 4 counting all {cnt.get('n_pass')} pass "
           f"/ {cnt.get('n_fail')} fail / {cnt.get('n_not_evaluated', 0)} not evaluated of {cnt.get('n_tours')}; "
           f"5 kill-and-resume {kr}; 6 D8 {d8}; 7 n_rca_required {n_rca} (a finding, not a pass condition). "
-          f"`PILOT_DONE` written {done} (report). Independent re-judge: {chk.get('independent_rejudge')}."]
+          f"`PILOT_DONE` written {done} (report). Independent re-judge: {chk.get('independent_rejudge')}."
+          + (f" Kill-and-resume checks not decided (ruling V7: a failing tour makes PR3 FAIL whatever they read): "
+             f"{'; '.join(map(str, chk['kill_resume_pending']))}." if chk.get("kill_resume_pending") else "")]
     if T["other"]:
         L.append(f"- **{len(T['other'])} criteria failure id(s) not attributed to an operation** (so *any* is a lower "
                  f"bound): " + "; ".join(esc(o[:120]) for o in T["other"][:8]))
@@ -1218,7 +1230,7 @@ def main_pr3(a) -> int:
         st = check_report_pr3(r)
         rows = tour_rows(r)
         C = compute(r, rows)
-        P = p200(r) if st == "COMPLETE" else None
+        P = p200(r, pr3_v7=True) if st == "COMPLETE" else None
         failing = sorted(x["id"] for x in rows if x["pass"] is not True)
         missing = report_missing(r)
         chk = load_json(a.check, "PR3 check")

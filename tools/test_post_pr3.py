@@ -730,12 +730,52 @@ def test_v6_a_pending_kill_and_resume_check_is_undecidable():
     assert x["mechanical_outcome"] == "UNDECIDABLE" and x["kill_resume_pending"] == [
         "start 1 stopped by --stop-after 1 (exit 3): start1.log has no 'start1 exit N' line yet"]
     assert any(w.startswith("V6") and "start1 exit N" in w for w in x["undecidable_why"])
-    x = rd(report(kr="PENDING", kr_checks=pend, fail=[28166], commit="abc1234+smoke"))
-    assert x["mechanical_outcome"] == "UNDECIDABLE" and any("PR3/s28166" in w for w in x["undecidable_why"])
     fail = pend + [{"check": "one scripted resume only (no start k >= 3)", "state": "FAIL", "detail": "starts [1, 2, 3]"}]
     assert rd(report(kr="FAIL", kr_checks=fail, commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"   # V2
     assert rd(report(state="INCOMPLETE", missing=SEEDS[9:], kr="PENDING", kr_checks=pend,
                      commit="abc1234+smoke"))["mechanical_outcome"] == "INCOMPLETE"
+
+
+PEND = [{"check": "start 1 stopped by --stop-after 1 (exit 3)", "state": "PENDING",
+         "detail": "start1.log has no 'start1 exit N' line yet"}]
+PEND_LINE = "start 1 stopped by --stop-after 1 (exit 3): start1.log has no 'start1 exit N' line yet"
+
+
+def test_v7_failing_tour_with_a_pending_check_reads_fail():                                # addendum 3
+    x = rd(report(kr="PENDING", kr_checks=PEND, fail=[28166], commit="abc1234+smoke"))
+    assert x["mechanical_outcome"] == "FAIL" and x["undecidable_why"] == []
+    assert x["kill_resume_pending"] == [PEND_LINE] and x["failing_trials"] == ["PR3/s28166"]
+    assert any(n.startswith("V7") and "PR3/s28166" in n and "start1 exit N" in n for n in x["reading_notes"])
+
+
+def test_v7_all_tours_passing_with_a_pending_check_stays_v6():
+    x = rd(report(kr="PENDING", kr_checks=PEND, commit="abc1234+smoke"))
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V6") for w in x["undecidable_why"])
+    assert x["reading_notes"] == [] and x["kill_resume_pending"] == [PEND_LINE]
+
+
+def test_v7_failing_tour_pending_and_disagree_is_v1_undecidable():
+    x = rd(report(kr="PENDING", kr_checks=PEND, fail=[28166], commit="abc1234+smoke"), rej="DISAGREE")
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V1") for w in x["undecidable_why"])
+    assert x["reading_notes"] == []
+
+
+def test_v7_failing_tour_pending_in_a_declared_run_reads_fail():
+    ended = {"row": "P-219", "declared_utc": "2026-12-23T00:00:00Z"}
+    x = rd(report(kr="PENDING", kr_checks=PEND, fail=[28166], commit="abc1234+smoke"), ended=ended)
+    assert x["mechanical_outcome"] == "FAIL" and x["fields"]["15_run_ended_by"]["declaration_row"] == "P-219"
+    assert x["kill_resume_pending"] == [PEND_LINE]
+    x = rd(report(kr="PENDING", kr_checks=PEND, commit="abc1234+smoke"), ended=ended)      # nothing fails: V6
+    assert x["mechanical_outcome"] == "UNDECIDABLE"
+
+
+@linux
+def test_v7_through_the_walk(env):
+    put(env, kr="PENDING", kr_checks=PEND, fail=[28166])
+    r = run(env)
+    assert r.returncode == 10 and "mechanical PR3 reading: FAIL" in r.stdout and "V7" in r.stdout, r.stdout + r.stderr
+    r = run(env, "--from", "derive", "--outcome", "FAIL")
+    assert r.returncode == 10 and "STOP [commit]" in r.stdout
 
 
 def test_v1_lists_the_tours_failing_under_both_scorers():                                 # second review, finding 6

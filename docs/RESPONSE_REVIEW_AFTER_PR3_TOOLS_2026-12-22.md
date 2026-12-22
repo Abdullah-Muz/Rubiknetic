@@ -99,7 +99,21 @@ PR2 outputs are unchanged (`VALIDATED_RESULT`):
 | Rehearsal | Six outcomes as a committed test | **Done at walk level:** `tools/test_post_pr3.py::test_six_outcome_rehearsal`. Each kill-and-resume section is computed by the real `round2.kill_resume_check`, and the real `post_pr3.sh` and library are used; the report and the re-judge are stand-ins. Readings now: PASS; UNDECIDABLE (was FAIL); INCOMPLETE; FAIL; INCOMPLETE; UNDECIDABLE (was PASS). The runner-level form (`run.py` main with the stand-in executor) is **not** committed. It needs a clone of `main` at the launch commit, because `pilot_r3/trials.json` and the compiled plans are not on this branch, and it spawns runner workers while PR3 runs. `PROPOSAL`: run it after PR3. |
 
 Points reported, not changed:
-1. V6 is applied as written, even when a tour also fails: such a run reads UNDECIDABLE, not FAIL, and the failing tour
-   is named. If the user wants FAIL there, that needs a new ruling.
+1. V6 was applied as written, even when a tour also failed (UNDECIDABLE, not FAIL). **Superseded by ruling V7**
+   (addendum 3, `d5193258`); see below.
 2. After a manual resume without `PILOT_DONE`, the old declaration lapses (V5, finding 2). The user must record a new
    row before the walk can continue. This is by design.
+
+## Ruling V7 (addendum 3, `d5193258`)
+
+**Written after PR3 launched and before any PR3 record was read** (`PILOT_DONE` absent). `post_pr3_lib.reading`:
+run state COMPLETE, no V1/V3/V4 reason (so the re-judge is AGREE), at least one tour with a record failing, and a
+kill-and-resume check that is neither PASS nor FAIL now reads **FAIL**. The pending checks are still named in
+`kill_resume_pending` and in a `reading_notes` entry "V7: …"; `post_pr3.sh` prints both. With no failing tour, V6
+(UNDECIDABLE) stays. V1, V3 and V4 keep priority (checked first). V5 only blocks a PASS, so a declared run with a
+failing tour and a pending check reads FAIL. No path to PASS was added: a PENDING check never satisfies row 5.
+`fill_brief.py --pilot PR3` accepts the report and a FAIL check file with pending checks only in the V7 case (at least
+one failing tour with a record) and quotes the pending lines in the brief. PR2 mode is unchanged: `p200` takes the V7
+case only with `pr3_v7=True`, and the PR2 brief is still sha256 `d0844290…`. Tests: `tools/test_post_pr3.py` 53 (V7: a
+failing tour + pending; all tours passing + pending; a failing tour + pending + DISAGREE; a failing tour + pending in a
+declared run; the walk), `experiments/D58_pr3_rca/` 183 (`test_pr3_v7_fail_check_file_with_pending_checks_is_accepted`).

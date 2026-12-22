@@ -41,7 +41,10 @@ Addendum 2 (00780704) and the second review (docs/REVIEW2_AFTER_PR3_TOOLS_2026-1
 still before any PR3 record was read): V5, a run declared ended without PILOT_DONE never reads PASS (UNDECIDABLE
 instead; FAIL and INCOMPLETE stay), and field 15_run_ended_by states whether PILOT_DONE was present and names the row;
 V6, a COMPLETE run whose kill-and-resume check is neither PASS nor FAIL (round2.py PENDING) is UNDECIDABLE, the
-undecided checks named in kill_resume_pending (a check that reads FAIL still fails PR3); finding 9, kill_resume 0 at
+undecided checks named in kill_resume_pending (a check that reads FAIL still fails PR3), when that check is the only
+open point; V7 (addendum 3, d5193258): if a tour with a record also fails, the reading is FAIL (P-212 (2) needs every
+tour to pass), the pending checks still named (kill_resume_pending, reading_notes); V1, V3, V4 keep priority (checked
+first), V5 only blocks PASS; finding 9, kill_resume 0 at
 launch is UNDECIDABLE; finding 6, with V1 the tours failing under both scorers are listed (failing_under_both_scorers).
 """
 from __future__ import annotations
@@ -283,7 +286,7 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
     if not kill_resume:                                                           # second review, finding 9
         why.append("kill_resume 0 in HEAD_at_launch.txt: P-212 (2) repeats the planned stop and resume, so PR3 is "
                    "not read without it (second review, finding 9)")
-    pending = []
+    pending, notes = [], []
     if why:
         out = "UNDECIDABLE"
     elif f["1_run_state"] != "COMPLETE":
@@ -297,15 +300,19 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
               and c["n_pass"] == c["n_tours"] == n and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
               and kr == "PASS" and f["6_d8_gate"] == "PASS")
         out = "PASS" if ok else "FAIL"
-        if kr not in ("PASS", "FAIL"):                                            # V6: not a FAIL and not a PASS
+        if kr not in ("PASS", "FAIL"):                                            # V6 / V7: neither PASS nor FAIL
             pending = _kr_pending(h)
-            other = [] if ok else [x.get("id") for x in rows if x.get("present") is not False
-                                   and x.get("pass_") is not True]
-            why.append(f"V6: the kill-and-resume check is {kr!r}, neither PASS nor FAIL; not decided: "
-                       f"{pending or 'no check detail in the report'}"
-                       + (f"; failing tours {other} are listed apart (P-212 (2) fails PR3 on them whatever the "
-                          "check reads)" if other else ""))
-            out = "UNDECIDABLE"
+            failing_present = [x.get("id") for x in rows if x.get("present") is not False
+                               and x.get("pass_") is not True]
+            open_txt = (f"the kill-and-resume check is {kr!r}, neither PASS nor FAIL; not decided: "
+                        f"{pending or 'no check detail in the report'}")
+            if failing_present:                                                   # V7 (addendum 3): FAIL
+                notes.append(f"V7: {open_txt}; failing tours {failing_present}: P-212 (2) requires every tour to "
+                             "pass, so the pending check cannot change the outcome (FAIL)")
+                out = "FAIL"
+            else:                                                                 # V6: the only open point
+                why.append(f"V6: {open_txt}")
+                out = "UNDECIDABLE"
         if out == "PASS" and ended is not None:                                   # V5
             why.append(f"V5: the run was declared ended without PILOT_DONE (row {ended.get('row')}, "
                        f"{ended.get('declared_utc')}); a declared run never reads PASS")
@@ -320,10 +327,12 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
             "rulings": "V1, V3, V4 of experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md (f526cb5); V2: the "
                        "kill-and-resume check is not loosened, so a manual resume after an unplanned interruption "
                        "cannot give PASS; V5 (a declared run never reads PASS) and V6 (a PENDING kill-and-resume "
-                       "check is UNDECIDABLE; a FAIL still fails PR3) of addendum 2 (00780704); V4 exact and "
+                       "check is UNDECIDABLE; a FAIL still fails PR3) of addendum 2 (00780704); V7 (a failing tour "
+                       "with a PENDING check is FAIL) of addendum 3 (d5193258); V4 exact and "
                        "kill_resume 0 UNDECIDABLE after the second review (findings 7, 9)",
             "fields": f, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
-            "missing_trials": missing, "kill_resume_pending": pending, "failing_under_both_scorers": both_fail,
+            "missing_trials": missing, "kill_resume_pending": pending, "reading_notes": notes,
+            "failing_under_both_scorers": both_fail,
             "findings_unknown": unknown, "independent_rejudge": rejudge_status,
             "status": "mechanical reading for the user's confirmation; not a decision"}
 
