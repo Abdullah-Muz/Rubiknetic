@@ -129,9 +129,10 @@ after a PR3 pass; nothing is applied now.
 | SC1b | (2) | after SC1a | the same for `scored_c1/SC1_02_verify_g4_hold_scope.patch` (`08ae965b…`). Needs the post-S `verify_g4.py` (patch 06); it does not apply before S |
 | M1 | (3) | with P14 (section 2.2) | If max(PR2, PR3) peak memory implies `min_free_mem_gb` above 2.0 (`pr3_pilot_final_mem_threshold.json` `change_from_2_0` true), `scored_list.py` `SKELETON_CONFIG["min_free_mem_gb"]` takes that value **in this same freeze commit**, with P14's comment text. If it is false the value stays 2.0 and only P14's comments change. Reason (readiness 2.10, `FACT` there): `fill_scored_trials.py` refuses any `--min-free-mem-gb` other than `SKELETON_CONFIG`'s, and `run_scored.sh` refuses a threshold JSON whose value differs from the list's |
 
-Checks after SC1a/SC1b (`FACT` at the validation recorded in `APPLY_ORDER_VARIANT_B.md`): `test_fill_scored_trials.py`
-passes with SC1a (it has 2 red tests without it, a P1 stop condition); `tests/test_verify_g4.py` passes with SC1b. The
-two patches add no `FROZEN_PATHS` entry, so P16's 85 is unchanged.
+Checks after SC1a/SC1b (`FACT`, "Validation with SC1" in `APPLY_ORDER_VARIANT_B.md`, main `589f52c` + merge 2 +
+T1-T3 + S + SC1 + E4A/E7A): `test_fill_scored_trials.py` and `tests/test_verify_g4.py` pass (with the freeze-tool
+tests: 149 passed, 0 skipped). Without SC1a the fill tool has 2 red tests (readiness row 2.3), a P1 stop condition.
+The two patches add no `FROZEN_PATHS` entry, so P16's 85 is unchanged.
 
 ## 3. R3: E4A and E7A (commit E, before the scored compile)
 

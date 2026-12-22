@@ -125,6 +125,29 @@ Results:
      the freeze (P-210 (3)), so the pin holds then. It needs an update in the freeze commit (82 → 85, or derived from
      the list), with the freeze edits.
 
+### Validation with SC1 (`FACT`, 2026-12-22, P-217; throwaway WSL-git clone in the session scratchpad, push disabled, deleted afterwards)
+
+Base: `main` `589f52c` (B01 v2 already on `main` since `1c72db6`), then merge 2 with `--no-ff`: `g4-freeze-prep`
+`0f0258a`, `g4-d45-inject` `d086e72`, `g4-tour-gif` `e67d2a6`, `g4-postpilot-prep` `3c04385`, `g4-freeze-r3` `5e96bd9`
+(this branch with the SC1 cherry-pick and the SC1 rows). No conflict (auto-merges as before). Then T1, T2, T3, each
+SHA-256-checked, `--check` + `--index`, committed: series base `0edd35a`.
+1. Before S: `SC1_02` does not apply (expected: it needs patch 06's `verify_g4.py`); `SC1_01` applies.
+2. `apply_freeze_patches.sh --check --selfcheck-key PR3/s28163`: **exit 0**, 9 × `check OK`; without `--check`:
+   **exit 0**, 9 applied and staged, 15 files, +971/-112 (as on 2026-12-20 and 2026-12-22).
+3. Then `SC1_01`, then `SC1_02`, each SHA-256-checked, `--check` + `--index`: both apply; 17 files staged, +1019/-120.
+   Committed `4840c98`. Then E4A, then E7A: both apply; final `ccbd04a`. Work tree clean after.
+4. Byte identity: plain `git apply --cached` of the 9 series files and then SC1_01, SC1_02 in a temporary index from
+   `0edd35a` gives the same tree as the script + SC1 (`4840c98^{tree}`).
+5. `FROZEN_PATHS` (ast read, no import): 85 at `ccbd04a`; no entry for `fill_scored_trials`, `verify_g4`, `run_scored`,
+   `run_smoke`, `freeze_tests` or `pilot_r3`. SC1 adds none, so P16's 85 holds.
+6. Tests at `ccbd04a`, one pytest process (WSL venv, `-B`, `OMP_NUM_THREADS=1`, MemAvailable 11 GiB at start; 1 min
+   16 s; peak RSS 85 MB) with a `sitecustomize.py` guard that refuses and logs any `import mujoco`:
+   `experiments/E9_scored_g4/test_fill_scored_trials.py`, `tests/test_verify_g4.py`, `tools/test_apply_freeze_patches.py`,
+   `tools/test_freeze_patch_03r.py`, `tools/test_freeze_tests_dry_run.py`, `tests/test_freeze_groups.py`.
+   **149 passed, 0 failed, 0 skipped**; guard log: 0 blocked imports. One test deselected, not run, for the MuJoCo
+   rule: `tests/test_freeze_groups.py::test_collection_guard_blocks_model_building` (it imports MuJoCo in a child
+   process on purpose; it belongs to the real freeze-test run).
+
 Observed while doing this (`FACT`; for the reviewer, no action taken):
 - (a) `git apply` warns "tools/apply_freeze_patches.sh has type 100644, expected 100755" for T1, T2 and T3. The index
   lines of these patches record mode 100755, while the merged base has the file as 100644. The patches apply, and the
