@@ -69,7 +69,7 @@ def hold_sources() -> dict:
             "transit_DEPTHS_m": _assigned_literal(TRANSIT_PY, "DEPTHS"),
             "compile_TT_DEPTHS_uses": comp.count("TT.DEPTHS"),
             "compile_header_both_depths": ["both B hold depths" in head, "both depths" in head],
-            "g6_HOLD_BY_SEED_PARITY": list(_assigned_literal(RUNNER_PY, "HOLD_BY_SEED_PARITY"))}
+            "g6_DECLARED_HOLD": _assigned_literal(RUNNER_PY, "DECLARED_HOLD")}
 
 
 def planner_audit(planner) -> dict:

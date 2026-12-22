@@ -412,10 +412,11 @@ def test_registered_skipped_draws_must_match_the_manifest(run):
 
 
 # ------------------------------------------------------------------------------------ review R7, R9, R10 (item 2)
-def test_hold_parity_is_a_scored_integrity_cause():
+def test_declared_hold_is_a_scored_integrity_cause():
     trials = [{"exp": "e", "tid": "a", "seed": 34000, "hold": "straddle"}, {"exp": "e", "tid": "b", "seed": 34001,
-                                                                            "hold": "straddle"}]
-    assert GI.hold_parity_problems(trials) == ["trial e/a: hold straddle != c1 (seed parity, R7)"]
+                                                                            "hold": "c1"}]
+    assert GI.declared_hold_problems(trials) == ["trial e/a: hold straddle != c1 (declared hold, R7)"]
+    assert GI.DECLARED_HOLD == RN.DECLARED_HOLD == "c1" and RN.DECLARED_HOLD in R4.HOLDS   # one rule in both modules
 
 
 def test_verdict_runs_kept_in_exclusive_create_mode(run):

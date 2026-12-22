@@ -50,7 +50,7 @@ def test_builds_the_fixture_list_and_the_runner_accepts_it(fx):
         assert set(t) == set(RN.TRIAL_FIELDS)
         for k in ("seed", "draw_rule", "draw_seed", "r", "scramble", "solution", "plan_spec_sha256", "plan_sha256"):
             assert t[k] == f[k], k
-        assert t["hold"] == RN.HOLD_BY_SEED_PARITY[t["seed"] % 2] and t["scored"] is False
+        assert t["hold"] == RN.DECLARED_HOLD and t["scored"] is False
         assert t["plan"] == f"plans/seq_{t['draw_seed']}.json" and t["plan_spec"].startswith("specs/")
     cfg = doc["config"]
     assert (cfg["compute_cap_h"], cfg["per_solve_wall_cap_h"], cfg["min_free_mem_gb"], cfg["workers"],

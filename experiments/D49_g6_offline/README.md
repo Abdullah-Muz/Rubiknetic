@@ -1297,3 +1297,30 @@ reserve 28173-28199. G6 uses none of 28151-28199 (reserved for G4 PR2/PR3 and th
   (`test_d49_exec.py`), `test_g4_block_rows_follow_round3_proposal_rev2` (`test_d49_seed_audit.py`), and in D53
   `test_adapter_refuses_g4_reserved_seeds_before_seq_tour`. The option-B patches and D53 patch 0004 still pass
   `git apply --check`.
+
+## 33. Twenty-first session, 2026-12-22 (G4 round 3, c1 receives only, applied to G6; UNSCORED; DRAFT)
+
+`FACT` (source, DECISION_LOG on `main`, read only): P-209..P-212 (2026-12-20) make round 3 (PR3) the last pre-freeze
+G4 pilot: PR2's controller unchanged, c1 receives only (P-211 (a)), seeds 28163-28172, 10/10 rule; a G4 pass carries
+"(c1 one-layer receives only, narrowed after PR2)" (P-211 (b)); if PR3 fails, no fourth round (P-210 (2)). P-213
+(G7, paper venue) does not touch G6.
+
+- **Draft v2** (`PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md`, NOT IN FORCE; change log V2-1..V2-7): one declared hold c1;
+  the executor is the G4 controller frozen after a PR3 pass; the G4 scope phrase beside the recolouring wording
+  (`PROPOSAL` for the G6 form; enters `REPORT_WORDING` only after PR3, §10 item 9); reliability basis §6.4;
+  scramble-length plan §3.1 (S1 pilot 3 solves at L_s = 10; stage S at 10; no planned rate claim); seeds; gaps and
+  limitations. v1 is unchanged and now hash-frozen (`test_v1_is_kept_unchanged`, LF SHA-256 at `23bfd20`).
+- **Option-B patches:** 0001, 0002, 0003, 0005 applied after `git apply --check` on `23bfd20` (no regeneration
+  needed); 0004 superseded by v2 §3.2 / §5.4 (it edited v1). The constant's comments now cite P-211 (a) (same lines).
+  None depends on the G4 freeze or touches a G4 frozen path (`OPTION_B_PATCHES/README.md`, update at its top).
+- **c1 reliability** (`reliability_c1.py`, `results/reliability_c1_2026-12-22.json`, `test_d49_reliability_c1.py`):
+  committed inputs only. PR2 c1 0/141 operations; scenarios now / after a PR3 pass (PR3 alone 0/282, an exposure
+  `ASSUMPTION`; pooled 0/423, descriptive); frequentist pessimistic ends and Bayesian predictive ranges under uniform
+  and Jeffreys priors; P(PR3 10/10) 33.5 % / 57.8 % (P-211 (c) quotes 0.33-0.38 for the uniform prior). Internal
+  checks: p-needed values and the one-sided-bound projections equal the final PR2 result; in PR2 a tour passed exactly
+  when none of its operations failed.
+- **Register** `G6_OPEN_DECISIONS.md` revised: §0 answered (U-1, P-204 (1), the code part of U-2), §1 answerable now
+  (U-2..U-4, S1-1..S1-3, PF-2 and the G-items independent of PR3), §2 waiting on PR3 / the G4 freeze (U-5, G-9,
+  G-33, the memory gate, W-1..W-3, the S1 approval row).
+- **Tests:** draft v2 checks in `test_d49_prereg_draft.py` (banner, change log, wording, decision table, §13 anchors,
+  hold rule and scope phrase); the docs-consistency checker now reads v2 as well.

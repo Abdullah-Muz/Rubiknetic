@@ -1,6 +1,6 @@
 """D49: the G6 documents quote the code at HEAD (twelfth session; documents only; no simulation, no compile).
 
-Every `file:line` citation in the current D49 documents (draft v1, decision brief, one-pager, STATUS, README, the
+Every `file:line` citation in the current D49 documents (drafts v1 and v2, decision brief, one-pager, STATUS, README, the
 real-executor integration note, the decision sheet and the S1 pilot plan) must be registered in ``ANCHORS`` with a
 token that appears on the cited line(s), so a code or document edit that moves a cited line fails here until the
 citation is re-pinned. Also checked: every quoted ``NAME = value`` against the module-level value in the D49 code (or
@@ -29,11 +29,13 @@ REPO = RO.REPO
 PKG = REPO / "src" / "rubiknetic" / "g6"
 D48 = REPO / "experiments" / "D48_g6_groundwork" / "G6_GROUNDWORK_2026-12-18.md"
 
-DOC_NAMES = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md", "STATUS.md",
+DOC_NAMES = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md",
+             "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md", "STATUS.md",
              "README.md", "REAL_EXECUTOR_INTEGRATION.md", "G6_DECISIONS_SHEET.md", "S1_PILOT_PLAN.md")
 DOCS = tuple(HERE / n for n in DOC_NAMES)
 # documents that state the current list of open decisions (README is a dated session log and keeps old ranges)
-CURRENT_LIST_DOCS = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md",
+CURRENT_LIST_DOCS = ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md",
+                     "G6_DECISION_BRIEF_DRAFT.md", "G6_FOR_THE_USER.md",
                      "STATUS.md", "G6_DECISIONS_SHEET.md", "S1_PILOT_PLAN.md")
 
 # frozen G4 / repository files that D49 documents cite by bare name (read-only; never imported here)
@@ -89,7 +91,7 @@ ANCHORS: dict[str, str] = {
     "g6_integrity.py:101": "MAX_STARTS", "g6_integrity.py:102": "SCORED_WORKERS", "g6_integrity.py:104": "CODE_FILES",
     "g6_integrity.py:104-108": "CODE_FILES", "g6_integrity.py:109": "G6_BLOCK_BOUND",
     "g6_integrity.py:114": "PATHS_DISAGREE_RULE", "g6_integrity.py:116": "H3_DISCONTINUITY_RULE",
-    "g6_integrity.py:118": "STORED_PASS_RULE", "g6_integrity.py:121": "HOLD_BY_SEED_PARITY",
+    "g6_integrity.py:118": "STORED_PASS_RULE", "g6_integrity.py:121": "DECLARED_HOLD",
     "g6_integrity.py:137": "REPEAT_ATTEMPT_RULE", "g6_integrity.py:574": "def binding_problems",
     "g6_integrity.py:589-592": "RS-1", "g6_integrity.py:677": "def integrity",
     "g6_integrity.py:867": "def check_reproduced",
@@ -98,7 +100,7 @@ ANCHORS: dict[str, str] = {
     "g6_rerun.py:91": "RERUN_K_PER_STAGE", "g6_rerun.py:92": "STAGE_KEY", "g6_rerun.py:93": "MISSING_ORIGINAL_RULE",
     "g6_rerun.py:97": "RERUN_MISMATCH_RULE", "g6_rerun.py:98": "TOLERANCES", "g6_rerun.py:117-119": "HOST_FIELDS",
     "g6_rescore.py:89": "OUT_OF_SCOPE", "g6_rescore.py:1118": "def compare",
-    "g6_runner.py:63": "MEM_FLOOR_GB",
+    "g6_runner.py:51": "DECLARED_HOLD", "g6_runner.py:63": "MEM_FLOOR_GB", "g6_exec.py:790": "G4_RESERVED_SEEDS",
     "g6_verdict.py:75": "def phase_ops", "g6_verdict.py:184": "def hidden_reset", "g6_verdict.py:393": "NO_RECORD_RULE",
     "g6_verdict.py:393-395": "NEVER_STARTED_AT_END_RULE", "g6_verdict.py:393-396": "NO_RECORD_REASON",
     "g6_verdict.py:395": "NEVER_STARTED_AT_END_RULE", "g6_verdict.py:431": "C-1", "g6_verdict.py:431-451": "C-1",
@@ -114,6 +116,7 @@ ANCHORS: dict[str, str] = {
     "README.md:804-814": "### 20.3",
     "v1:88-89": "6/116", "v1:131": "simulator-truth t0", "v1:246-247": "end at X^-1",
     "v1:319": "An INVALID run reports no rate",
+    "v1:26-77": "## Change log v0 → v1", "v1:188-189": "seed parity",          # cited by draft v2 (history)
     "G6_PREREG_OUTLINE_DRAFT.md:143-145": "54.9 %",
     # D48 and other repository documents (present on this branch)
     "D48:35-36": "8.0 / 11.8 d", "D48:36": "26.7 / 39 d", "D48:38-39": "0.70 / 0.23 / 0.052 %",
@@ -455,9 +458,10 @@ def test_g_id_list_is_one_list():
         if d.name in CURRENT_LIST_DOCS:
             for m in re.finditer(r"G-1 ?\.\. ?G-(\d+)", text):
                 assert int(m.group(1)) == n, (d.name, m.group(0))
-    v1 = (HERE / "PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md").read_text(encoding="utf-8")
-    sec = v1.split("### 9.2 Open decisions", 1)[1].split("\n## ", 1)[0]
-    assert [int(g) for g in re.findall(r"^\| G-(\d+) \|", sec, flags=re.M)] == ids
+    for draft in ("PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md"):
+        text = (HERE / draft).read_text(encoding="utf-8")
+        sec = text.split("### 9.2 Open decisions", 1)[1].split("\n## ", 1)[0]
+        assert [int(g) for g in re.findall(r"^\| G-(\d+) \|", sec, flags=re.M)] == ids, draft
     sheet = HERE / "G6_DECISIONS_SHEET.md"
     if sheet.is_file():
         rows = [int(g) for g in re.findall(r"^\| (?:\*\*)?G-(\d+)", sheet.read_text(encoding="utf-8"), flags=re.M)]
@@ -508,9 +512,10 @@ def test_suite_count_quoted_consistently(request):
         assert sum(counts.values()) == passed + skipped + xfailed
 
 
-def test_pinned_file_count_and_list_in_v1():
+@pytest.mark.parametrize("draft", ["PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md"])
+def test_pinned_file_count_and_list_in_v1(draft):
     from g6_integrity import CODE_FILES
-    v1 = re.sub(r"\s+", " ", (HERE / "PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md").read_text(encoding="utf-8"))
+    v1 = re.sub(r"\s+", " ", (HERE / draft).read_text(encoding="utf-8"))
     sec = v1.split("### 2.1 Files pinned at the freeze", 1)[1].split("**Not pinned", 1)[0]
     d49 = [f for f in CODE_FILES if f.startswith("experiments/")]
     pkg = [f for f in CODE_FILES if f.startswith("src/")]
@@ -522,7 +527,7 @@ def test_pinned_file_count_and_list_in_v1():
 def test_dry_verdict_field_count_quoted():
     rep = json.loads((HERE / "results" / "d10_dry_verdict_2026-12-19.json").read_text(encoding="utf-8"))
     n = rep["fields_compared"]
-    for name in ("STATUS.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md"):
+    for name in ("STATUS.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md", "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md"):
         text = re.sub(r"\s+", " ", (HERE / name).read_text(encoding="utf-8"))
         pairs = re.findall(r"(\d+) fields compared|agree on (\d+) fields", text)
         quoted = {int(a or b) for a, b in pairs}

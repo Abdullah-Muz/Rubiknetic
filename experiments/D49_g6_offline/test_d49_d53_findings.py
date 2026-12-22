@@ -38,7 +38,7 @@ def _trial(seed: int = 52005, r: int = 0, plan_spec: str = "nope.json", scored: 
     rule = P.DrawRule("random_moves", OFFSET, 10)
     draw = rule.draw_seed(seed, r)
     sc = P.make_scramble(rule, draw)
-    return {"exp": "g6dev", "tid": f"t{seed}", "seed": seed, "hold": RN.HOLD_BY_SEED_PARITY[seed % 2],
+    return {"exp": "g6dev", "tid": f"t{seed}", "seed": seed, "hold": RN.DECLARED_HOLD,
             "scored": scored, "draw_rule": {"kind": "random_moves", "offset": OFFSET, "length": 10, "step": 1000},
             "draw_seed": draw, "r": r, "scramble": {"cubie": sc["cubie"], "moves": sc["moves"]}, "solution": "U",
             "plan_spec": plan_spec, "plan_spec_sha256": "0" * 64, "plan": None, "plan_sha256": None}

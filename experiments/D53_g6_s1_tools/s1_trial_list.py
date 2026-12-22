@@ -16,7 +16,7 @@ runner is then called with the same ``--base``). For every spec, in the given or
   * (``seed_check="dev_block"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND
     its ``seed_audit.REGISTRY`` row is decided: status ``approved-unused`` / ``used`` with a ``P-NNN`` in its source
     (review D53-L5; the ``reserved`` row of patch 0004 is not enough: G-7 must be decided first).
-It writes the trial entries (``g6_runner.TRIAL_FIELDS``: hold by seed parity, R7; ``scored`` False), ``skipped_draws``
+It writes the trial entries (``g6_runner.TRIAL_FIELDS``: hold = g6_runner.DECLARED_HOLD, R7; ``scored`` False), ``skipped_draws``
 [] (a failed draw is refused, not replaced: the r + 1 rule G-8 is not applied by this builder), the compile summary as
 ``compile_summaries`` [{path, sha256}] and the Part-2 config of ``S1_PILOT_PLAN.md`` §4 (``compute_cap_h`` 25,
 ``per_solve_wall_cap_h`` 8, ``min_free_mem_gb`` 4.0, ``workers`` 1, ``seed_guard`` "runner_seeds", ``retry_max_tour``
@@ -144,7 +144,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
             probs.append(f"{tag}: the compile summary has no meta.specs (not written by g6_compile; D53-L4)")
         try:
             t = {"exp": exp, "tid": f"{tid_prefix}_{seed}", "seed": seed,
-                 "hold": RN.HOLD_BY_SEED_PARITY[seed % 2], "scored": False, "draw_rule": g["draw_rule"],
+                 "hold": RN.DECLARED_HOLD, "scored": False, "draw_rule": g["draw_rule"],
                  "draw_seed": draw, "r": r, "scramble": {"cubie": g["scramble"]["cubie"],
                                                          "moves": g["scramble"].get("moves")},
                  "solution": sol, "plan_spec": _rel(sp, base), "plan_spec_sha256": spec_sha,

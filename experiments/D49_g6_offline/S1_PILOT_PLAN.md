@@ -196,3 +196,15 @@ with ≥ 1 PASS. The S1 pilot is a preparation (smoke) run, so the rule does not
 true rate is near the pessimistic end of the PR2 interval or worse. It guards against a broken executor, not against
 a low stage-R success rate (uniform states project to 25.7 %, cost-chosen, at the PR2 point). This is a description of
 a decided rule, not a proposal to change it.
+
+## 8. Update 2026-12-22: c1 receives only (P-209..P-212; §1-§7 above are unchanged)
+
+`FACT` (DECISION_LOG on `main`): G4 round 3 (PR3) runs PR2's controller with c1 receives only; a G4 pass carries
+"(c1 one-layer receives only, narrowed after PR2)" (P-211 (b)). The pilot therefore runs with hold c1 for every
+solve (the D53 trial-list builder now writes `g6_runner.DECLARED_HOLD`, option-B patch 0003), and waits for a PR3
+pass and the G4 freeze instead of "G4 signed off in some form"; if PR3 fails it does not run (P-210 (2)).
+`INFERENCE`: the planning rate is PR2's c1 exposure, 0/141 operations, which gives ranges only
+(`PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md` §6.4, `results/reliability_c1_2026-12-22.json`). At L_s = 10 with 3 solves:
+P(≥ 1 PASS) 94.4 % (uniform prior) to 97.9 % (Jeffreys), expected passes 2.21-2.58; at L_s = 8, 96.6-98.7 %. The
+§7.2 / §7.3 trade-offs are unchanged in kind: 3 solves at L_s = 10 stays the proposal (register S1-1, S1-2), and the
+§6 "do not continue" reference is restated in the register as S1-3 (`G6_OPEN_DECISIONS.md` §1.1).

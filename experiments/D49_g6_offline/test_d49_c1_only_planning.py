@@ -26,7 +26,7 @@ def test_hold_enters_only_as_b_insertion_depth_and_g6_rule():
     h = C1.hold_sources()
     assert h["handoff_HOLDS_m"] == h["transit_DEPTHS_m"] == {"c1": 0.014, "straddle": 0.025}
     assert h["compile_TT_DEPTHS_uses"] >= 5 and all(h["compile_header_both_depths"])
-    assert h["g6_HOLD_BY_SEED_PARITY"] == ["c1", "straddle"]
+    assert h["g6_DECLARED_HOLD"] == "c1"
 
 
 def test_planner_has_no_hold_dimension(planners):
@@ -51,7 +51,9 @@ def test_hold_dependent_edge_filter_flags_hold_keys_not_pad_family():
 
 def test_committed_result_static_part_recomputes(res, planners):
     cur, _ = planners
-    assert res["hold_sources"] == C1.hold_sources()
+    live, rec = dict(C1.hold_sources()), dict(res["hold_sources"])     # the committed result predates option B:
+    assert rec.pop("g6_HOLD_BY_SEED_PARITY") == ["c1", "straddle"] and live.pop("g6_DECLARED_HOLD") == "c1"
+    assert rec == live
     assert res["planner_audit"] == json.loads(json.dumps(C1.planner_audit(cur)))
     assert res["hold_dependent_edges"] == [] and res["c1_allowed_equals_current"] is True
     assert res["meta"]["cost_study_sha256"] == C1.sha256(C1.COST_STUDY)

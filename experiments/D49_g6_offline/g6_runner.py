@@ -20,7 +20,7 @@ G6 TRIALS FILE (JSON, PROPOSAL):
                "plan_spec": repo-relative path, "plan_spec_sha256": sha256 of the file bytes,
                "plan": repo-relative path of the COMPILED plan or null, "plan_sha256": str or null}]}
 
-Dry-run checks per trial: fields; unique tid / seed / draw; hold = seed parity (scored: problem; smoke: warning;
+Dry-run checks per trial: fields; unique tid / seed / draw; hold = DECLARED_HOLD (scored: problem; smoke: warning;
 review R7); seed in config seed_ranges; draw = rule(seed, r); draw not
 in a known-used range (scored: problem; smoke: warning); scramble recomputed from the draw rule; plan spec present,
 hash-matched and re-verified (g6_pipeline.verify_plan_spec); compiled plan (if any) hash-matched with turn ops equal
@@ -48,7 +48,7 @@ R4 = RO.g4_runner()
 TRIAL_FIELDS = ("exp", "tid", "seed", "hold", "scored", "draw_rule", "draw_seed", "r", "scramble", "solution",
                 "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")
 CONFIG_REQUIRED = tuple(R4.CONFIG_REQUIRED) + ("compute_cap_h", "per_solve_wall_cap_h")
-HOLD_BY_SEED_PARITY = ("c1", "straddle")          # even seed c1, odd straddle (draft §3.2; as G4 P-187 #12 a); R7
+DECLARED_HOLD = "c1"     # G4 option B, P-211 (a): one declared hold for every solve, c1 (draft v2 §3.2); was seed parity; R7
 
 # ---- budget model (FACT inputs with source; the model itself is an INFERENCE / ASSUMPTION) -------------------------
 # Mean simulated seconds per executed op kind, from the D10 records' phase sim_s (per_kind_sim_seconds() recomputes
@@ -191,8 +191,8 @@ def _check_trial(t, tid, doc: dict, scored: bool, ranges, seen: dict, warnings: 
         tp.append(f"seed {t['seed']!r} is not an integer")
     if t["hold"] not in R4.HOLDS:
         tp.append(f"hold {t['hold']} not in {R4.HOLDS}")
-    elif seed_ok and t["hold"] != HOLD_BY_SEED_PARITY[t["seed"] % 2]:
-        msg = f"hold {t['hold']} != {HOLD_BY_SEED_PARITY[t['seed'] % 2]} (seed parity, R7)"
+    elif t["hold"] != DECLARED_HOLD:
+        msg = f"hold {t['hold']} != {DECLARED_HOLD} (declared hold, R7)"
         (tp if scored else warnings).append(msg if scored else f"{tid}: {msg}")
     if t["scored"] is not scored:
         tp.append(f"scored flag {t['scored']} != mode {doc['mode']}")

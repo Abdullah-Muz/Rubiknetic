@@ -1,6 +1,19 @@
-# Option-B readiness: patches that would switch G6 to c1-only holds (NOT APPLIED; PROPOSAL)
+# Option-B readiness: patches that would switch G6 to c1-only holds (0001-0003, 0005 APPLIED 2026-12-22; 0004 SUPERSEDED)
 
-**Status.** Prepared 2026-12-20 on `g6-offline-tools` at `fcff316`. Nothing here is applied on any branch. The patches
+**Update 2026-12-22 (twenty-first session; `FACT`).** The option-B decision rows now exist on `main`: P-208 (2)
+(round 3 = variant B, c1 holds only) and P-211 (a) ("Every PR3 tour and every scored trial uses hold c1"; P-209,
+P-210, P-212 with it). Applied on `g6-offline-tools` (each passed `git apply --check` on the branch head `23bfd20`
+first; no regeneration was needed): **0001, 0002, 0003, 0005**. None depends on the G4 freeze: they set G6's own
+hold constant, its integrity check, the S1 trial-list builder and the c1 study's audit; none touches a G4 frozen path
+(`OPTION_B_PATCHES` §2), and P-211 fixes c1 whatever PR3 shows (if PR3 fails, G6 has no executor of record and
+nothing runs, P-210 (2)). The two code comments on the constant now cite P-211 (a) and draft v2 §3.2 (same lines).
+**0004 was not applied:** it edits draft v1, which stays unchanged and hash-frozen; its content (the c1 rule, the
+withdrawn parity rule, the §5.4 INVALID wording) is in `PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md` §3.2 / §5.4 with
+⟦P-NNN⟧ filled as P-211. The user's own G6 hold decision (register U-2) stays open; reverting is one commit. Items
+that do wait for the G4 freeze are listed in draft v2 §10 item 9 (the scope phrase in `REPORT_WORDING`, the threshold
+table, the freeze commit, the PR3 exposure). The text below is the 2026-12-20 record, unchanged.
+
+**Status (2026-12-20).** Prepared 2026-12-20 on `g6-offline-tools` at `fcff316`. Nothing here is applied on any branch. The patches
 are for the case that the user chooses G4 scope option B (narrow G4 to c1 holds) after PR2 (P-207). That decision is
 pending; nothing here presumes it. Apply only after a DECISION_LOG row for option B exists, and then replace the
 `⟦P-NNN⟧` placeholder in draft v1 §3.2 with that row's id. Labels: `FACT`, `INFERENCE`, `PROPOSAL`.

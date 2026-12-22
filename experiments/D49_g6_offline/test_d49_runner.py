@@ -51,7 +51,7 @@ def trials_dir(tmp_path_factory, planner):
         cp = d / f"plan_{seed}.json"
         cp.write_text(json.dumps(P.attach_compile(spec, _fake_compile(spec))), encoding="utf-8")
         g = spec["g6"]
-        trials.append({"exp": "G6-dev", "tid": f"g6_{seed}", "seed": seed, "hold": ("c1", "straddle")[i],
+        trials.append({"exp": "G6-dev", "tid": f"g6_{seed}", "seed": seed, "hold": "c1",
                        "scored": False, "draw_rule": g["draw_rule"], "draw_seed": g["draw_seed"], "r": 0,
                        "scramble": {"cubie": g["scramble"]["cubie"], "moves": g["scramble"]["moves"]},
                        "solution": g["solution"], "plan_spec": sp.name, "plan_spec_sha256": _sha(sp),
@@ -117,11 +117,11 @@ def test_dry_run_detects_problems(trials_dir, planner, tmp_path):
     assert has(r, "turn ops != solution") and has(r, "!= identity")
 
 
-def test_hold_follows_seed_parity(trials_dir, planner):
-    """R7: hold = seed parity (even c1, odd straddle; draft §3.2, as G4 P-187 #12 a): a problem in scored mode, a
-    warning in smoke mode."""
+def test_hold_is_the_declared_hold(trials_dir, planner):
+    """R7: hold = DECLARED_HOLD (c1 for every solve, G4 option B; draft §3.2): a problem in scored mode, a warning in
+    smoke mode."""
     def swap(doc, d):
-        doc["trials"][0]["hold"], doc["trials"][1]["hold"] = doc["trials"][1]["hold"], doc["trials"][0]["hold"]
+        doc["trials"][0]["hold"] = "straddle"
 
     def scored_swap(doc, d):
         swap(doc, d)
@@ -129,9 +129,9 @@ def test_hold_follows_seed_parity(trials_dir, planner):
         for t in doc["trials"]:
             t["scored"] = True
     r = _bad(trials_dir, planner, scored_swap)
-    assert any("hold straddle != c1 (seed parity" in p for p in r["problems"]), r["problems"]
+    assert any("hold straddle != c1 (declared hold" in p for p in r["problems"]), r["problems"]
     r = _bad(trials_dir, planner, swap)
-    assert not any("seed parity" in p for p in r["problems"]) and any("seed parity" in w for w in r["warnings"])
+    assert not any("declared hold" in p for p in r["problems"]) and any("declared hold" in w for w in r["warnings"])
 
 
 def test_uncompiled_trial_is_noted(trials_dir, planner):
