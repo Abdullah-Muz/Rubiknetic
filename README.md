@@ -205,10 +205,11 @@ G3 checklist.
   Of the predictions written down before the last four tours were read, seven held and two could not be decided;
   those two were the ones that would tell the leading causes apart, and the last four tours had too few of the
   relevant turns. No cause is established. Replays that would separate the causes are prepared and not run.
-- **Next:** this was the last pilot round the decision log allows before the pre-registration freeze, so the owner
-  chose the path in principle (decision P-208): first run the replays, then a third, c1-only pilot of 10 fresh tours
-  (all 10 must pass; the c1 choice was made after seeing the results and is disclosed as such), with a fix for the
-  straddle hold developed alongside. The rule changes that allow a third round are not yet in force. The G4
+- **Next:** a third and final pre-freeze pilot (round 3) is approved (decisions P-209 to P-212): 10 fresh tours, all
+  with the one-layer (c1) receive, and all 10 must pass. The c1 choice was made after seeing round 2's results and is
+  disclosed as such; any G4 pass will carry the scope "(c1 one-layer receives only, narrowed after PR2)". If round 3
+  fails, there is no fourth round; the next step goes back to the owner. The replays and a fix for the two-layer
+  (straddle) receive follow after round 3. The G4
   [pre-registration](experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md) is a draft, not frozen or in force. Limits so
   far: only arm A holds for turns and only arm B turns (no turner/stabiliser swap); no replanning.
 
