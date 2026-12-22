@@ -32,7 +32,7 @@ FLOOR = {"align_floor_model", "align_floor_psf_px", "align_floor_kmin"}
 ANCHORS = {
     "PHASE_5_G5_PREREGISTRATION_DRAFT_v0.md": {129: "H1 safety", 130: "H2 usefulness, single", 135: "H6 cost",
                                                202: "S1-S4 only", 234: "noise / blur only as held-out", 248: "PH-15"},
-    "README.md": {571: "**0.017**", 648: "Lagged exposure", 786: "**0/78**", 970: "AE 25/78 (not met)", 971: "0/78", 1034: "**25/78**", 1045: "19/24",
+    "README.md": {128: "−1.25°", 571: "**0.017**", 648: "Lagged exposure", 786: "**0/78**", 970: "AE 25/78 (not met)", 971: "0/78", 1034: "**25/78**", 1045: "19/24",
                   1062: "stays missed by 1", 1133: "2.13 s"},
     "S3_DYNAMIC_READING_DESIGN.md": {40: "no first turn without a KNOWN B0"},
     "STEP15B_STATUS_PARTIAL.md": {52: "| nominal | 9", 76: "1.7-2.2 h", 79: "not judged"},
@@ -215,3 +215,75 @@ def test_response_covers_every_finding():
     log = _text(V2).split("## Change log v1 → v2", 1)[1].split("\n## 0.", 1)[0]
     cited = {int(n) for cell in re.findall(r"^\| V2-\d+ \| ([\d, ]+)", log, flags=re.M) for n in re.findall(r"\d+", cell)}
     assert cited >= set(range(1, 19))
+
+
+# ----------------------------------------------------------------------------------------- draft v2.1 (2026-12-22)
+V21 = HERE / "PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md"
+REC21 = HERE / "G5_RECOMMENDATIONS_2026-12-22_v2_1.md"
+RESP2 = HERE / "RESPONSE_REVIEW2_G5_DRAFT_V2.md"
+V2_SHA256_LF = "5ee64e4f091f0622742fb47eb4d44ea7976bfd0ccf5491d5bea6656044e6845b"       # v2 as committed at a61a8ac9
+REC2_SHA256_LF = "eede37c885c7501db329b87d521e42fcc1375befbd0e48fe03ec7cc244e0bcb9"     # rows v2, d5b936b8
+
+
+def test_v2_and_its_rows_are_kept_unchanged():
+    for path, sha in ((V2, V2_SHA256_LF), (REC2, REC2_SHA256_LF)):
+        assert hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == sha
+
+
+def test_v21_banner_settings_seeds_and_work_items():
+    v2, v21 = _text(V2), _text(V21)
+    assert "DRAFT v2.1 — NOT IN FORCE" in v21.splitlines()[2]
+    table = [t.split("\n## 8. Settings", 1)[1].split("\n## 9.", 1)[0] for t in (v2, v21)]
+    assert table[0] == table[1]
+    sec = v21.split("### 3.5 Seeds", 1)[1].split("### 3.6", 1)[0]
+    rows = re.findall(r"^\s*\| (\d{5})-(\d{5}) \|[^|]*\| (?:(\d+) \+ (\d+)|none) \|", sec, flags=re.M)
+    assert rows[0][0] == "54000" and rows[-1][1] == "55999"
+    assert all(int(b[0]) == int(a[1]) + 1 for a, b in zip(rows, rows[1:]))
+    assert all(int(n) + int(r) <= int(b) - int(a) + 1 for a, b, n, r in rows if n)
+    work = [int(n) for n in re.findall(r"^\| W-(\d+) \|", v21, flags=re.M)]
+    assert work == list(range(1, 18))
+    assert {int(n) for n in re.findall(r"W-(\d+)", v21)} == set(work)
+    for phrase in ("115-151", "with probability 0.25", "at most **2 of 105** in S2 and **4 of 165** in S8a"):
+        assert phrase in v21
+
+
+def test_v21_rows_unchanged_or_repointed():
+    pat = r"^#{2,3} (G5-\d+):.*?^```text\n(\| P-2xx \|.*?\|)\n```$"
+    old, new = (dict(re.findall(pat, _text(p), flags=re.M | re.S)) for p in (REC2, REC21))
+    assert list(new) == [f"G5-{i}" for i in range(1, 19)] == list(old)
+    same = {i for i in new if new[i] == old[i]}
+    assert same == {"G5-1", "G5-4", "G5-5", "G5-6", "G5-7", "G5-9", "G5-15"}
+    for i in set(new) - same:
+        assert re.search(rf"Source: `experiments/D47_g5_perception/{re.escape(REC21.name)}` {i}, branch "
+                         r"`g5-perception-kickoff`, commit `(?:[0-9a-f]{8}|@@COMMIT@@)`\.", new[i]), i
+        assert "draft v2.1, not in force" in new[i] and new[i].count(" | ") == 2, i
+    assert "narrower" not in _text(REC21) and "gate-reading question" not in _text(REC21)
+
+
+def test_v21_binomial_figures():
+    def ub(k, n, p):                                            # P(X <= k): the line is met iff this is <= 0.05
+        return 1 - _tail(n, k + 1, p)
+    assert ub(2, 105, .062) <= .05 < ub(3, 105, .062) and ub(4, 165, .062) <= .05 < ub(5, 165, .062)
+    assert .972 ** 106 <= .05 < .972 ** 105 and .972 ** 120 <= .05
+    assert ub(2, 105, 3 / 15) < 1e-6 and ub(4, 165, 3 / 15) < 1e-6
+    for n, k, lo in ((30, 20, .50), (30, 28, .80)):
+        assert _tail(n, k, lo) <= .05 < _tail(n, k - 1, lo)
+    assert f"{_tail(12, 10, .7):.2f}" == "0.25" and f"{_tail(12, 10, .5):.2f}" == "0.02"
+    r = math.sqrt(3) * 28.5
+    assert abs(r - 49.4) < .05 and round(math.degrees(2 * math.asin(.7 / 2 / r)), 1) == .8
+
+
+def test_response2_covers_every_finding():
+    found = {int(n) for n in re.findall(r"N(\d+)", _text(RESP2).split("**Other points", 1)[0])}
+    assert found >= set(range(1, 15))
+
+
+def test_v21_line_citations():
+    text = _text(V21)
+    alias = {"README": "README.md", "S3 note": "S3_DYNAMIC_READING_DESIGN.md"}
+    names = "|".join(re.escape(n) for n in sorted([*ANCHORS, *alias], key=len, reverse=True))
+    cites = re.findall(rf"(?<![\w/])({names}):(\d+)", text)
+    assert len(cites) >= 7
+    for name, line in cites:
+        f = alias.get(name, name)
+        assert ANCHORS[f][int(line)] in _text(HERE / f).splitlines()[int(line) - 1], (f, line)
