@@ -194,8 +194,10 @@ read-only checker added here (stdlib, no MuJoCo; tests `test_fill_check.py`, 3 p
 $P -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py      # exit 0: no ⟦FILL / ⟦PILOT left; 1: listed
 ```
 It reads the 85 `FROZEN_PATHS` (ast) and the ack file and lists every `⟦FILL`, `⟦PILOT`, `⟦REHEARSAL` and
-`FILL: DECISION_LOG` line; the draft's one `⟦OPEN: N-R3-7 result⟧` item is allowed. `FACT` (rehearsal clone): on the
-post-series tree before these edits it lists L1-L6 plus the draft's markers; after them and the copy (2.8), 0.
+`FILL: DECISION_LOG` line; the draft's one `⟦OPEN: N-R3-7 result⟧` item is allowed. `FACT` (rehearsal clone
+2026-12-22 evening, freeze state after the review-branch flow of 2.0 with the candidate copied unfilled): before
+L1-L6 it lists the 6 lines L1-L6 plus 47 marker lines of the copied draft (exit 1); after L1-L6, only the 47 draft
+lines. The draft's fills (2.8 step 2) were not written in the rehearsal; the commit needs exit 0.
 
 ### 2.7 FC1 and FC2: tests that assumed the pre-freeze state (rehearsal 2026-12-22, section 5.1; `PROPOSAL`)
 

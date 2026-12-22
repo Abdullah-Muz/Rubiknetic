@@ -166,3 +166,24 @@ Observed while doing this (`FACT`; for the reviewer, no action taken):
   04/05/09 also change PREREG. The refusal is still correct; only its wording is less helpful.
 - (c) `APPLY_ORDER.md`'s opening paragraph and note 5 still describe 09 as AWAITING REVIEW after T3. T3 changes only
   row 09 and the script.
+
+### New order: SC1_01 at merge 2, FC1/FC2, rewrite branch (`FACT`, 2026-12-22 evening, written after PR3 launched and before any PR3 record was read)
+
+Throwaway clones (Windows git, push disabled, deleted afterwards); full record `docs/REHEARSAL_AFTER_PR3_2026-12-22_PART2.md`
+on `g4-post-pr3-plan`. Base `main` `49cac47` + merge 2 (`g4-post-pr3-plan` `ca6dc7cc`, the four branches, this branch
+`3d289a5a`), no conflict; T1-T3 and SC1a (SC1_01) SHA-256-checked, `--check` + `--index`, own commits; then
+`g7-techreport-update` merged, no conflict.
+1. `test_fill_scored_trials.py` at the merge-2 state: 23 passed. FC2 there (82 frozen paths): its test passes.
+2. S after SC1a: `--check` exit 0, 9 × `check OK`; applied, exit 0. SC1_02 applies after S. The tree equals the old
+   order's (S, SC1_01, SC1_02 by `git apply --cached` from the T3 commit): `854e3090…` both.
+3. FC1, FC2 (SHA-256 as row FC) apply after SC1_02. `FROZEN = True`: `test_g4_verdict.py` 57 passed with FC1 (2 failed
+   without).
+4. Review branch (FREEZE_COMMIT_EDITS.md 2.0): RB = S + SC1_02 + FC1 + FC2; a one-line P9 edit and the copy over the
+   draft committed on it; on the main-like branch the staged tree equals RB, and after bringing the two PREREG files it
+   equals the review branch's tip (17 files).
+5. Freeze state (+ L1-L6 with placeholder text, `FROZEN = True`), one pytest process, MuJoCo import guard (0 blocks),
+   `test_collection_guard_blocks_model_building` deselected: `test_g4_verdict.py`, `test_verify_g4.py`,
+   `test_fill_scored_trials.py`, `test_apply_freeze_patches.py`, `test_freeze_patch_03r.py`, `test_freeze_groups.py`,
+   `test_g4_scored_list.py`, `test_g4_check_plans.py`, `test_g4_criteria.py`, `test_scored_g4_runner.py`,
+   `freeze_commit/test_fill_check.py` and the D10 re-judge test of `tools/test_post_pr2.py`: **751 passed, 0 failed,
+   0 skipped** (356 s, peak RSS 139 MB).
