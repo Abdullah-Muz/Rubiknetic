@@ -36,8 +36,9 @@
 #              SC1_01 and SC1_02 (P-217), freeze tests with the PR3 selfcheck record, then the kept verdict.py
 #              re-judge of the PR3 records)
 #
-# Refusals (exit 2), at EVERY invocation before any step: a run.py / seq_tour / run_pilot.sh process running;
-# pilot_r3/logs/PILOT_DONE absent (unless --run-ended and a valid declaration, below); unknown step; a step after
+# Refusals (exit 2), at EVERY invocation before any step: a run.py / seq_tour / run_pilot.sh process running, or a
+# process list that cannot be read (ps failing or printing nothing); --abandon-row naming no row of
+# docs/DECISION_LOG.md; pilot_r3/logs/PILOT_DONE absent (unless --run-ended and a valid declaration, below); unknown step; a step after
 # reading without --outcome; --outcome disagreeing with the mechanical reading; a step outside the outcome's path
 # (PASS: ... commit merge2 ... freeze; FAIL: ... commit scope; INCOMPLETE: ... commit scope (scope only with
 # --abandon-row); UNDECIDABLE: commit only); a step's precondition failing.
@@ -46,11 +47,14 @@
 #   bash <this script> --declare-ended P-<row>     (no process alive, PILOT_DONE absent; writes the NEW file
 #                                                   experiments/D36_pilot_report/results/pr3_run_ended.json, never
 #                                                   anything under pilot_r3/; then exits)
-# and then add --run-ended to every later call (the declaration is validated each time and printed).
-# Rulings (experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md, f526cb5; this text written 2026-12-22 after PR3
-# launched and before any PR3 record was read): V1, V3, V4 make the reading UNDECIDABLE (post_pr3_lib.py); V2: after an
-# unplanned interruption a manual resume cannot give PASS (the kill-and-resume check fails), printed wherever a resume
-# is offered.
+# and then add --run-ended to every later call (the declaration is validated each time and printed). The row must be
+# in docs/DECISION_LOG.md; the declaration records the launch commit and time and the start state, and lapses when the
+# run moves (a later resume; experiments/D58_pr3_rca/tools/run_ended.py; second review, finding 2).
+# Rulings (experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md, f526cb5 and addendum 2 00780704; this text written
+# 2026-12-22 after PR3 launched and before any PR3 record was read): V1, V3, V4 make the reading UNDECIDABLE
+# (post_pr3_lib.py); V2: after an unplanned interruption a manual resume cannot give PASS (the kill-and-resume check
+# fails), printed wherever a resume is offered; V5: a declared run never reads PASS (UNDECIDABLE); V6: a PENDING
+# kill-and-resume check is UNDECIDABLE with the missing lines named (a FAIL still fails PR3).
 # Exit codes: 0 --list/--help or the end of a read-only step run; 10 stopped at a STOP point; 2 refused; 1 a step failed.
 #
 # Usage (WSL, after PR3 has ended; review finding 2: run THIS branch's script by its worktree path; it works on the
@@ -98,7 +102,7 @@ while [ $# -gt 0 ]; do
     --run-ended) RUN_ENDED=1; shift;;
     --declare-ended) [ $# -ge 2 ] || usage; DECLARE_ROW=$2; shift 2;;
     --list) LIST=1; shift;;
-    -h|--help) sed -n '2,61p' "$0"; exit 0;;
+    -h|--help) sed -n '2,65p' "$0"; exit 0;;
     *) usage;;
   esac
 done
@@ -159,14 +163,19 @@ cd "$REPO" || die "cannot cd to $REPO"
 if [ "$SELF" = "$(readlink -f tools/post_pr3.sh 2> /dev/null)" ]; then SELF_CMD=tools/post_pr3.sh; else SELF_CMD=$SELF; fi
 LIB="$P -B $LIBPY"
 # ---- refusals at every invocation ----------------------------------------------------------------------------------
-RUNNING=$($PSCMD | PP_RE='(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh' awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["PP_RE"]')
+PSOUT=$($PSCMD) && [ -n "$PSOUT" ] || die "the process list could not be read ($PSCMD): nothing is assumed (second review, finding 8)"
+RUNNING=$(printf '%s\n' "$PSOUT" | PP_RE='(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh' awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["PP_RE"]')
 [ -z "$RUNNING" ] || die "a run.py / seq_tour / run_pilot.sh process is running (PR3 or another MuJoCo job):
 $RUNNING"
+if [ -n "$ABANDON_ROW" ]; then                           # second review, finding 2: the row must exist in the log
+  $LIB row-exists "$ABANDON_ROW" "$LOGS" || die "--abandon-row $ABANDON_ROW: no such row in docs/DECISION_LOG.md (the user records the abandonment first)"
+fi
 if [ -n "$DECLARE_ROW" ]; then                           # review finding 8: the explicit route, then exit
   [ -e "$LOGS/PILOT_DONE" ] && die "$LOGS/PILOT_DONE exists: the run ended normally; no declaration is needed"
   $LIB declare-ended "$LOGS" "$DECLARE_ROW" "$ENDED_FILE" || die "the declaration was refused (see above)"
   echo "PR3 declared ended without PILOT_DONE under $DECLARE_ROW. Next: bash $SELF_CMD --run-ended"
   echo "V2: after an unplanned interruption PR3 cannot PASS (the kill-and-resume check fails, P-212 (2))."
+  echo "V5: a declared run never reads PASS (UNDECIDABLE instead). The declaration lapses if the run moves (a resume)."
   exit 0
 fi
 ENDED_BY="$LOGS/PILOT_DONE"
@@ -174,7 +183,7 @@ if [ ! -e "$LOGS/PILOT_DONE" ]; then
   [ "$RUN_ENDED" = 1 ] || die "$LOGS/PILOT_DONE does not exist: PR3 has not ended (run_pilot.sh writes it last). If the run was
 interrupted or abandoned, the user records that in a decision-log row; then: bash $SELF_CMD --declare-ended P-<row>, and
 add --run-ended to every later call. Never write PILOT_DONE by hand."
-  ENDED_MSG=$($LIB check-ended "$ENDED_FILE") || die "--run-ended: $ENDED_FILE is not a valid declaration"
+  ENDED_MSG=$($LIB check-ended "$ENDED_FILE" "$LOGS") || die "--run-ended: $ENDED_FILE is not a valid declaration for this run (see above)"
   ENDED_BY="$ENDED_FILE ($ENDED_MSG)"
 elif [ "$RUN_ENDED" = 1 ]; then
   die "--run-ended given but $LOGS/PILOT_DONE exists: the run ended normally; drop --run-ended"
@@ -313,8 +322,9 @@ if run_from reading; then
   if [ -f "$CHECK" ]; then
     echo "$CHECK exists: kept (never overwritten)"
   else
-    KR_ARG=; [ "$KILL_RESUME" = 0 ] && KR_ARG=--no-kill-resume
-    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $KR_ARG \
+    KR_ARG=; [ "$KILL_RESUME" = 1 ] || KR_ARG=--no-kill-resume       # second review, finding 9: UNDECIDABLE
+    ENDED_ARG=; [ "$RUN_ENDED" = 1 ] && ENDED_ARG="--run-ended $ENDED_FILE"   # ruling V5
+    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $KR_ARG $ENDED_ARG \
       || fail "the PR3 reading failed"
   fi
   $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -322,7 +332,10 @@ for k, v in d['fields'].items(): print(f'  {k:24s} {v}')
 print('mechanical PR3 reading:', d['mechanical_outcome'], d['undecidable_why'] or '')
 print('failing trials:', d['failing_trials'] or 'none')
 print('registered trials without a record:', d.get('missing_trials') or 'none')
-print('independent re-judge:', d.get('independent_rejudge'))" "$CHECK" || fail "cannot print $CHECK"
+print('independent re-judge:', d.get('independent_rejudge'))
+print('kill-and-resume checks not decided (V6):', d.get('kill_resume_pending') or 'none')
+print('tours failing under both scorers:', d.get('failing_under_both_scorers') or 'none')
+print('run ended by:', d['fields'].get('15_run_ended_by'))" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
   UNKNOWN=$($P -B -c "import json, sys; print(' '.join(json.load(open(sys.argv[1], encoding='utf-8')).get('findings_unknown', [])))" "$CHECK")
   UNKNOWN_TEXT=
@@ -341,8 +354,11 @@ Mechanical reading: $MECH (file $CHECK). The user confirms it.
               V2: after an unplanned interruption a manual resume cannot give PASS (the kill-and-resume check
               fails, and that fails PR3, P-212 (2)); the user is told this before choosing
   UNDECIDABLE outside the rule, or rulings V1 (re-judge not AGREE), V3 (not exactly s28163-s28172, c1, once each),
-              V4 (manifest commit is not the launch commit): the user decides; this script continues only with
-              the commit step (--outcome UNDECIDABLE; every pilot is reported, P-193 (e))
+              V4 (manifest commit is not exactly <launch commit>+smoke), V5 (a run declared ended without
+              PILOT_DONE would read PASS), V6 (a kill-and-resume check PENDING, e.g. a start log without its
+              'start<k> exit N' line: the missing lines are named above; a check that reads FAIL still fails
+              PR3), or kill_resume 0 at launch: the user decides; this script continues only with the commit
+              step (--outcome UNDECIDABLE; every pilot is reported, P-193 (e))
 Every PR3 report states: the c1 restriction was chosen after all 10 PR2 records and the D51 RCA were read, and after
 the interim view at 6 of 10 (P-203); PR2's c1 tours are not pooled with PR3.
 $UNKNOWN_TEXT
@@ -356,9 +372,15 @@ if run_from derive; then
     stop derive "resume or abandonment (P-188 O-2; P-210 (2))" <<EOF
 PR3 is neither passed nor failed. The user chooses:
   * manual resume: the run.py smoke command of pilot_r3/run_pilot.sh, by hand, foreground, through run_logged, only
-    while no frozen path differs from $LAUNCH_COMMIT; afterwards start again with a NEW report name (and do not
-    commit this walk's outputs):
+    while no frozen path differs from $LAUNCH_COMMIT, in U's own WSL terminal, K = the next unused start number
+    (one more than the highest start<k>.log in $LOGS; review 2, finding 11):
+      cd $REPO && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && . tools/run_logged.sh && K=<k> \\
+        && RC=0 && { run_logged $LOGS/start\$K.log $P -u experiments/E9_scored_g4/run.py smoke --trials $TRIALS \\
+        --smoke-dir $PILOT/run || RC=\$?; }; echo "start\$K exit \$RC" | tee -a $LOGS/start\$K.log
+    It writes no PILOT_DONE. Afterwards start again with a NEW report name (and do not commit this walk's outputs):
       bash $SELF_CMD --name ${NAME}_2$( [ "$RUN_ENDED" = 1 ] && echo " --run-ended" )
+    (with --run-ended: the old declaration has lapsed with the new start; the user records a new row and runs
+    bash $SELF_CMD --declare-ended P-<new row> first; ruling V5: a declared run never reads PASS)
     V2 (PR3_RULINGS_BEFORE_READING.md): PR3 CANNOT PASS after an unplanned interruption and a manual resume. The
     kill-and-resume check fails (a start k >= 3, or start 2 not exiting 0), and that fails PR3 (P-212 (2)); it is
     not loosened. A resume can only complete the records for the report and the RCA.
@@ -407,7 +429,7 @@ One commit, explicit git add list, logs force-added, "UNSCORED smoke", counts fr
   $MEMOUT
 The filled candidate ($FILLED.md / .json) goes in a separate commit. The PR3 DECISION_LOG row (every pilot is
 reported, P-193 (e)) is worded by A and approved by U: outcome $OUTCOME, the failing tours with causes if any, the MEM
-value, the selfcheck key, the post hoc choice of c1 and P-203, and the rulings V1-V4 and R1-R7 (made after launch,
+value, the selfcheck key, the post hoc choice of c1 and P-203, and the rulings V1-V6, R1-R7 and A1-A5 (made after launch,
 before any record was read). This script does not commit and never edits docs/DECISION_LOG.md.
 $COMMIT_NOTE
 EOF

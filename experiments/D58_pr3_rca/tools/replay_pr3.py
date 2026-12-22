@@ -178,13 +178,22 @@ def execute_checks(a, info: dict, ps_cmd: list[str]) -> None:
         sys.path.insert(0, str(HERE))
         import run_ended
         try:
-            d = run_ended.check(a.run_ended)
+            d = run_ended.check(a.run_ended, marker.parent)   # the marker's logs folder (second review, finding 2)
         except run_ended.NotDeclared as e:
             raise Refused(f"{marker} does not exist and --run-ended is not valid: {e}") from None
         print(run_ended.describe(d, a.run_ended), file=sys.stderr)
     if a.allow_concurrent is not None and not re.fullmatch(r"P-\d{3,}", a.allow_concurrent):
         raise Refused(f"--allow-concurrent needs a decision-log row P-<n>, got {a.allow_concurrent!r}")
-    rows = [x for x in subprocess.run(ps_cmd, capture_output=True, text=True).stdout.splitlines()[1:] if x.split()]
+    if a.allow_concurrent is not None:                # second review, finding 2: the row must exist in the log
+        sys.path.insert(0, str(HERE))
+        import run_ended
+        if not run_ended.row_exists(a.allow_concurrent, marker.parent):
+            raise Refused(f"--allow-concurrent {a.allow_concurrent}: no such row in "
+                          f"{run_ended.decision_log(marker.parent)}")
+    psr = subprocess.run(ps_cmd, capture_output=True, text=True)
+    if psr.returncode != 0 or not psr.stdout.strip():  # second review, finding 8: a failed ps is not "nothing running"
+        raise Refused(f"the process list could not be read ({' '.join(ps_cmd)}: exit {psr.returncode})")
+    rows = [x for x in psr.stdout.splitlines()[1:] if x.split()]
     parent = {x.split()[0]: (x.split() + ["", ""])[1] for x in rows}
     me, p = set(), str(os.getpid())
     while p and p not in me:                          # this process and its ancestors (wrappers) are not other jobs

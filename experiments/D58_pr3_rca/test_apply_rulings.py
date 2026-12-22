@@ -138,6 +138,32 @@ def test_c4_r3_second_attempt_uses_its_own_h1_pose(tmp_path):
     assert ru["ruled"]["population"]["P2_no_A2I1_safe_stop"]["readings"] == ["A2_WIDE_OFFSET"]
 
 
+def test_a1_every_attempt_is_reported_with_its_own_pose(tmp_path):
+    """Ruling A1 (second review, finding 4): both closing attempts fail A2; the first decides with its own H1 pose,
+    and the second attempt's aperture and own-pose misB_z are reported beside it."""
+    d = CT.write_set(tmp_path / "recs", {"s29001": {
+        "turns": QUIET, "a2": [("1", 55.1, 0.2), ("2", 56.30, 0.5), ("2#2", 56.47, 3.4)],
+        "safe_stop": {"k": 2, "op": 5, "reason": "A2/I1 failed", "state": "KNOWN"}, "ops_completed": 5}})
+    rec = json.loads((d / "s29001.json").read_text())
+    pe = rec["phase_end_core_pose"]
+    pe["H1_2"] = {"A": {"R": CT.expm([0, 0, 0]).tolist()}, "B": {"R": CT.expm([0, 0, 0.5]).tolist()}}
+    pe["H1_2#2"] = {"A": {"R": CT.expm([0, 0, 0]).tolist()}, "B": {"R": CT.expm([0, 0, 3.4]).tolist()}}
+    (d / "s29001.json").write_text(json.dumps(rec))
+    rd = tmp_path / "rd.json"
+    assert C.main(["--records", str(d), "--trials", "s29001", "--label", "SYN", "--out", str(rd)]) == 0
+    rep = tmp_path / "rep.json"
+    rep.write_text(json.dumps(report(["s29001"], ["s29001"])))
+    out = tmp_path / "ru.json"
+    assert AR.main(["--readings", str(rd), "--report", str(rep), "--out", str(out)]) == 0
+    e = [x for x in json.loads(out.read_text())["ruled"]["events"] if x["kinds"] == ["SAFE_STOP_A2I1"]][0]
+    assert e["failing_phase"] == "H2_2" and e["rulings"] == []                    # the first failing decision decides
+    a = {x["phase"]: x for x in e["attempts"]}
+    assert a["H2_2"]["deciding"] and not a["H2_2#2"]["deciding"]
+    assert a["H2_2#2"]["aperture_mm"] == pytest.approx(56.47) and a["H2_2#2"]["own_pose"] == "H1_2#2"
+    assert a["H2_2#2"]["misB_z_own_deg"] == pytest.approx(3.4, abs=1e-6)
+    assert a["H2_2"]["misB_z_own_deg"] == pytest.approx(0.5, abs=1e-6)
+
+
 def test_c1_r4_nan_first_closure_makes_p1_undecidable(tmp_path):
     trials = {f"s{29000 + i}": {"turns": QUIET, "a2": [("1", 55.1, 0.1), ("2", 55.3, 0.1)]} for i in range(1, 7)}
     trials["s29001"]["a2"] = [("1", NAN, 0.1), ("2", 55.3, 0.1)]
@@ -190,6 +216,19 @@ def test_r5_failing_tours_without_an_event(tmp_path):
     assert rs["rulings"] == ["R5"]
 
 
+def test_finding5_a_record_the_readings_do_not_list_as_missing_is_a_refusal(tmp_path, capsys):
+    d = CT.write_set(tmp_path / "recs", {"s29001": {"turns": QUIET}, "s29002": {"turns": QUIET}})
+    rd = tmp_path / "rd.json"
+    assert C.main(["--records", str(d), "--trials", "s29001,s29002", "--label", "SYN", "--out", str(rd)]) == 0
+    rep = tmp_path / "rep.json"
+    rep.write_text(json.dumps(report([], ["s29001", "s29002"])))
+    other = tmp_path / "elsewhere"                                                 # e.g. run from another folder
+    other.mkdir()
+    assert AR.main(["--readings", str(rd), "--report", str(rep), "--records", str(other),
+                    "--out", str(tmp_path / "ru.json")]) == 2
+    assert "do not list s29001 as missing" in capsys.readouterr().err and not (tmp_path / "ru.json").exists()
+
+
 def test_c5_r6_missing_record_makes_p_outcomes_provisional(tmp_path):
     d = CT.write_set(tmp_path / "recs", {"s29001": {"turns": QUIET}})
     rd = tmp_path / "rd.json"
@@ -220,16 +259,27 @@ def test_side_by_side_lists_every_difference_and_nothing_else(tmp_path):
 
 # ---------------------------------------------------------------- guards (as the checker's G1-G3)
 @pytest.fixture
-def pr3set(tmp_path):
+def pr3set(tmp_path, monkeypatch):
     d = CT.write_set(tmp_path / "recs", {f"s{s}": {"turns": QUIET} for s in range(28163, 28173)}, experiment="PR3")
-    done = tmp_path / "logs" / "PILOT_DONE"
-    done.parent.mkdir()
+    repo = tmp_path / "main"                                                       # a synthetic main tree
+    done = repo / "experiments" / "E9_scored_g4" / "pilot_r3" / "logs" / "PILOT_DONE"
+    done.parent.mkdir(parents=True)
     done.write_text("synthetic\n")
+    (done.parent / "HEAD_at_launch.txt").write_text("launch_utc 2026-12-22T17:16:02Z\nhead abc1234\n")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n")
+    ended = repo / "experiments" / "D36_pilot_report" / "results" / "pr3_run_ended.json"
+    ended.parent.mkdir(parents=True)
+    ps = tmp_path / "ps.txt"
+    ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
+    monkeypatch.setattr(AR, "PR3_DONE", done)
+    monkeypatch.setattr(AR, "PR3_ENDED", ended)
+    monkeypatch.setattr(AR, "PS_CMD", ["cat", str(ps)])
     rd = tmp_path / "rd.json"
     assert C.main(["--records", str(d), "--pr3-results-exist", "--pilot-done", str(done), "--out", str(rd)]) == 0
     rep = tmp_path / "rep.json"
     rep.write_text(json.dumps(report([], [f"s{s}" for s in range(28163, 28173)])))
-    return {"tmp": tmp_path, "rd": rd, "rep": rep, "done": done}
+    return {"tmp": tmp_path, "rd": rd, "rep": rep, "done": done, "ended": ended, "ps": ps, "recs": d}
 
 
 def ar(e, *extra, out="ru.json"):
@@ -238,32 +288,75 @@ def ar(e, *extra, out="ru.json"):
 
 def test_guard_pr3_set_needs_the_flag_and_the_marker(pr3set, capsys):
     assert ar(pr3set) == 2 and "--pr3-results-exist" in capsys.readouterr().err
-    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(pr3set["tmp"] / "logs" / "nope" / "PILOT_DONE")) == 2
+    pr3set["done"].unlink()
+    assert ar(pr3set, "--pr3-results-exist") == 2
     assert "PR3 has not ended" in capsys.readouterr().err
-    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(pr3set["done"])) == 0
+    pr3set["done"].write_text("synthetic\n")
+    assert ar(pr3set, "--pr3-results-exist") == 0                                   # default: the fixed PILOT_DONE
     assert json.loads((pr3set["tmp"] / "ru.json").read_text())["is_pr3_set"] is True
 
 
+def test_guard_only_the_two_named_markers(pr3set, capsys):                         # second review, finding 3
+    other = pr3set["tmp"] / "pilot_r2_like" / "PILOT_DONE"                          # e.g. PR2's marker
+    other.parent.mkdir()
+    other.write_text("DONE\n")
+    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(other)) == 2
+    assert "only the two named markers" in capsys.readouterr().err
+
+
+def test_guard_refuses_while_a_run_is_alive_or_ps_fails(pr3set, capsys, monkeypatch):   # findings 3 and 8
+    pr3set["ps"].write_text("PID PPID COMMAND\n9 1 /x/python -u experiments/E9_scored_g4/run.py smoke --trials t\n")
+    assert ar(pr3set, "--pr3-results-exist") == 2 and "is alive" in capsys.readouterr().err
+    monkeypatch.setattr(AR, "PS_CMD", ["false"])
+    assert ar(pr3set, "--pr3-results-exist") == 2 and "could not be read" in capsys.readouterr().err
+    monkeypatch.setattr(AR, "PS_CMD", ["true"])
+    assert ar(pr3set, "--pr3-results-exist") == 2 and "could not be read" in capsys.readouterr().err
+    assert not (pr3set["tmp"] / "ru.json").exists()
+
+
 def test_guard_accepts_a_valid_run_ended_declaration_only(pr3set, capsys):
-    decl = pr3set["tmp"] / "pr3_run_ended.json"
+    pr3set["done"].unlink()
+    decl = pr3set["ended"]
     decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": False, "launch_commit": "a"}))
+    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(decl)) == 2       # no launch time, other commit
+    assert "not a valid declaration" in capsys.readouterr().err
+    sys.path.insert(0, str(HERE / "tools"))
+    import run_ended
+    decl.write_text(json.dumps(run_ended.declare(pr3set["done"].parent, "P-219", "2026-12-23T00:00:00Z")))
     assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(decl)) == 0
     assert "declaration" in capsys.readouterr().err
-    decl.write_text(json.dumps({"label": "PR3", "row": "x"}))
+    (pr3set["done"].parent / "start3.log").write_text("a later resume\n")
     assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(decl), out="ru2.json") == 2
-    assert "neither PILOT_DONE nor a valid declaration" in capsys.readouterr().err
+    assert "moved after the declaration" in capsys.readouterr().err
+
+
+def test_omitted_trials_are_treated_as_missing_records(pr3set, capsys):
+    """Runbook F4: an exception record the checker cannot read is left out with --trials; the ruled set reading
+    treats the omitted PR3 trials as missing records (NOT_DECIDABLE, R6 PROVISIONAL), and a failing omitted tour is
+    accepted, not refused."""
+    rd9 = pr3set["tmp"] / "rd9.json"
+    nine = ",".join(f"s{s}" for s in range(28163, 28172))
+    assert C.main(["--records", str(pr3set["recs"]), "--trials", nine, "--pr3-results-exist", "--pilot-done",
+                   str(pr3set["done"]), "--out", str(rd9)]) == 0
+    rep = pr3set["tmp"] / "rep9.json"
+    rep.write_text(json.dumps(report(["s28172"], [f"s{s}" for s in range(28163, 28173)])))
+    out = pr3set["tmp"] / "ru9.json"
+    assert AR.main(["--readings", str(rd9), "--report", str(rep), "--out", str(out), "--pr3-results-exist"]) == 0
+    ru = json.loads(out.read_text())
+    assert ru["omitted_trials"] == ["s28172"] and ru["ruled"]["set_reading"]["reading"] == "NOT_DECIDABLE_FROM_RECORDS"
+    assert ru["ruled"]["set_reading"]["failing_tours_without_event"] == []
+    assert all(v["outcome"] not in ("HELD", "FALSIFIED") for v in ru["ruled"]["population"].values())
 
 
 def test_guard_outputs_and_checker_identity(pr3set, capsys):
     (pr3set["tmp"] / "ru.json").write_text("user work")
-    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(pr3set["done"])) == 2
+    assert ar(pr3set, "--pr3-results-exist") == 2
     assert (pr3set["tmp"] / "ru.json").read_text() == "user work"
-    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(pr3set["done"]),
-              out="pilot_r3/ru.json") == 2 and not (pr3set["tmp"] / "pilot_r3").exists()
+    assert ar(pr3set, "--pr3-results-exist", out="pilot_r3/ru.json") == 2 and not (pr3set["tmp"] / "pilot_r3").exists()
     d = json.loads(pr3set["rd"].read_text())
     d["checker_sha256"] = "0" * 64
     pr3set["rd"].write_text(json.dumps(d))
-    assert ar(pr3set, "--pr3-results-exist", "--pilot-done", str(pr3set["done"]), out="ru3.json") == 2
+    assert ar(pr3set, "--pr3-results-exist", out="ru3.json") == 2
     assert "pre-stated checker" in capsys.readouterr().err
 
 

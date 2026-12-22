@@ -84,7 +84,7 @@ sys.exit(1 if dis else 0)
 
 
 def report(state="COMPLETE", fail=(), verdict=None, kr="PASS", d8="PASS", errors=(), ids=None, peak=800.0,
-           missing=(), commit=None):
+           missing=(), commit=None, kr_checks=None):
     """The D36 report shape: one section-a row per registered trial; rows without a record are present false."""
     ids = ids or [f"PR3/s{s}" for s in SEEDS]
     miss = {f"PR3/s{s}" for s in missing}
@@ -98,7 +98,7 @@ def report(state="COMPLETE", fail=(), verdict=None, kr="PASS", d8="PASS", errors
                                 "d8_judged_summary": {"gate": d8}},
          "h_round2": {"counting": {"all": {"n_tours": n_rec, "n_pass": n_pass, "n_fail": n_rec - n_pass,
                                            "n_not_evaluated": 0}},
-                      "kill_resume_check": {"overall": kr}},
+                      "kill_resume_check": {"overall": kr, "checks": kr_checks if kr_checks is not None else []}},
          "e_carry_slip": {"summary": {"n_rca_required": 0}},
          "c_resources": {"peak_rss_mb_max": peak}}
     for e in errors:
@@ -126,6 +126,8 @@ def env(tmp_path):
     (repo / PILOT / "trials.json").write_text(json.dumps(trials()))
     (repo / D36 / "results").mkdir(parents=True)
     (repo / D36 / "results" / "pr2_pilot_final.json").write_text(json.dumps({"c_resources": {"peak_rss_mb_max": 727.0}}))
+    (repo / "docs").mkdir()
+    (repo / "docs" / "DECISION_LOG.md").write_text("| P-218 | x |\n| P-219 | PR3 ended |\n| P-221 | resumed |\n")
     _git(tmp_path, "init", "-q", str(repo))
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "base")
@@ -134,12 +136,12 @@ def env(tmp_path):
     logs.mkdir(parents=True)
     res.mkdir(parents=True)
     (logs / "PILOT_DONE").write_text("DONE\n")
-    (logs / "HEAD_at_launch.txt").write_text(f"launch_utc x\nhead {head}\nkill_resume 1\nlabel PR3\n")
+    (logs / "HEAD_at_launch.txt").write_text(f"launch_utc 2020-01-01T00:00:00Z\nhead {head}\nkill_resume 1\nlabel PR3\n")
     (logs / "start1.log").write_text("start1 exit 3\n")
     (logs / "start2.log").write_text("start2 exit 0\n")
     (res / "LEDGER.txt").write_text("".join(json.dumps({"exp": "PR3", "tid": f"s{s}"}) + "\n" for s in reversed(SEEDS)))
     ps = tmp_path / "ps.sh"
-    ps.write_text("#!/bin/bash\necho '  PID  PPID COMMAND'\ncat \"$PP_PS_EXTRA\" 2> /dev/null\n")
+    ps.write_text("#!/bin/bash\necho '  PID  PPID COMMAND'\ncat \"$PP_PS_EXTRA\" 2> /dev/null\nexit 0\n")
     ps.chmod(0o755)
     fake = tmp_path / "report.json"
     fake.write_text(json.dumps(report(commit=head + "+smoke")))
@@ -352,8 +354,10 @@ def test_run_ended_without_pilot_done_needs_an_explicit_declaration(env):
     assert r.returncode == 2 and "is running" in r.stderr and not decl.exists()
     (env["tmp"] / "ps_extra.txt").unlink()
     assert run(env, "--declare-ended", "219").returncode == 2 and not decl.exists()
+    r = run(env, "--declare-ended", "P-999")                                            # second review, finding 2
+    assert r.returncode == 2 and "not in" in r.stderr and not decl.exists()
     r = run(env, "--declare-ended", "P-219")
-    assert r.returncode == 0 and "--run-ended" in r.stdout and "V2" in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 0 and "--run-ended" in r.stdout and "V2" in r.stdout and "V5" in r.stdout, r.stdout + r.stderr
     d = json.loads(decl.read_text())
     assert d["row"] == "P-219" and d["pilot_done_present"] is False and d["launch_commit"] == env["head"]
     assert not (logs / "PILOT_DONE").exists() and sorted(p.name for p in logs.iterdir()) == [
@@ -365,9 +369,52 @@ def test_run_ended_without_pilot_done_needs_an_explicit_declaration(env):
     assert "mechanical PR3 reading: INCOMPLETE" in r.stdout and "--run-ended" in r.stdout
     r = run(env, "--from", "commit", "--outcome", "INCOMPLETE", "--run-ended")
     assert r.returncode == 10 and "pr3_run_ended.json" in r.stdout
+    assert check(env)["fields"]["15_run_ended_by"]["declaration_row"] == "P-219"        # V5: stated in the check file
+    put(env)                                                                            # V5: a clean 10 of 10, declared
+    r = run(env, "--name", "d2", "--run-ended")
+    assert r.returncode == 10 and "mechanical PR3 reading: UNDECIDABLE" in r.stdout and "V5" in r.stdout, r.stdout
+    (logs / "start3.log").write_text("start 3\n")                                       # a later resume: lapsed
+    r = run(env, "--name", "d3", "--run-ended")
+    assert r.returncode == 2 and "moved after the declaration" in r.stderr
+    (logs / "start3.log").unlink()
     (logs / "PILOT_DONE").write_text("DONE\n")
     assert run(env, "--run-ended").returncode == 2                                     # contradicts PILOT_DONE
     assert run(env, "--declare-ended", "P-220").returncode == 2
+
+
+@linux
+def test_pending_kill_resume_check_reads_undecidable_through_the_walk(env):
+    """Second review, finding 1 (ruling V6): a start log without its exit line; a clean 10 of 10 is not a FAIL."""
+    put(env, kr="PENDING", kr_checks=[{"check": "start 1 stopped by --stop-after 1 (exit 3)", "state": "PENDING",
+                                       "detail": "start1.log has no 'start1 exit N' line yet"}])
+    r = run(env)
+    assert r.returncode == 10 and "mechanical PR3 reading: UNDECIDABLE" in r.stdout, r.stdout + r.stderr
+    assert "start1.log has no 'start1 exit N' line yet" in r.stdout and "V6" in r.stdout
+    assert check(env)["failing_trials"] == []
+    assert run(env, "--from", "commit", "--outcome", "UNDECIDABLE").returncode == 10
+    assert run(env, "--from", "derive", "--outcome", "FAIL").returncode == 2
+
+
+@linux
+def test_refused_when_ps_fails_or_prints_nothing(env, tmp_path):                       # second review, finding 8
+    for body in ("exit 1", "true"):
+        ps = tmp_path / f"ps_{body[:4]}.sh"
+        ps.write_text(f"#!/bin/bash\n{body}\n")
+        ps.chmod(0o755)
+        for args in ((), ("--declare-ended", "P-219")):
+            r = run(env, *args, PP_PS=str(ps))
+            assert r.returncode == 2 and "process list could not be read" in r.stderr, args
+    assert not (env["tmp"] / "calls.jsonl").exists()
+
+
+@linux
+def test_abandon_row_must_exist_in_the_decision_log(env):                              # second review, finding 2
+    put(env, state="INCOMPLETE", missing=SEEDS[9:])
+    assert run(env).returncode == 10
+    r = run(env, "--from", "scope", "--outcome", "INCOMPLETE", "--abandon-row", "P-999")
+    assert r.returncode == 2 and "no such row" in r.stderr
+    r = run(env, "--from", "scope", "--outcome", "INCOMPLETE", "--abandon-row", "P-221")
+    assert r.returncode == 10 and "STOP [scope]" in r.stdout
 
 
 @linux
@@ -376,6 +423,70 @@ def test_runs_its_own_library_not_the_trees(env):
     r = run(env)
     assert r.returncode == 10 and "mechanical PR3 reading: PASS" in r.stdout, r.stdout + r.stderr
     assert f"library {HERE / 'post_pr3_lib.py'}" in r.stdout
+
+
+# ---- the second review's six-outcome rehearsal (docs/REVIEW2_AFTER_PR3_TOOLS_2026-12-22.md section 6) --------------
+# Written 2026-12-22 after PR3 launched and before any PR3 record was read. The kill-and-resume section of each
+# synthetic report is computed by the REAL round2.kill_resume_check (experiments/D36_pilot_report/round2.py, the same
+# file as main 49cac47) from a synthetic section b; post_pr3.sh and its library are real; report.py and the re-judge
+# are the stand-ins above. The reviewer's runner-level rehearsal (run.py's own main() with the kit's stand-in executor,
+# the real report.py and verify_g4.py, in a clone of main at the launch commit) is not repeated here: it needs files
+# that are not on this branch (pilot_r3/trials.json, the compiled plans) and spawns runner workers.
+_r2spec = importlib.util.spec_from_file_location("d36_round2", HERE.parent / "experiments" / "D36_pilot_report"
+                                                 / "round2.py")
+R2 = importlib.util.module_from_spec(_r2spec)
+_r2spec.loader.exec_module(R2)
+KEY1 = "PR3/s28163/0"
+
+
+def kr_section(start1_exit=3, start2_exit=0, start3=False):
+    """round2.kill_resume_check on a synthetic section b: start 1 stopped after one record, start 2 reconciled it."""
+    files = [{"file": "start1.log", "exit": start1_exit, "records": []},
+             {"file": "start2.log", "exit": start2_exit, "records": []}]
+    starts = [{"k": 1}, {"k": 2, "reconciled": [{"key": KEY1}]}] + ([{"k": 3}] if start3 else [])
+    b = {"applicable": True, "starts": starts, "logs": {"files": files},
+         "interrupted_trials": [{"reconciled_at_start": 2, "re_run_on_resume": False, "RECORD_log_lines": [],
+                                 "record_start_k": 1, "ledger_sha_equals_reconciled_sha": True, "ledger_line": "x",
+                                 "orphans_of_this_key": [], "resume_todo_line": {"todo": 9, "of": 10}}]}
+    items = [{"id": "PR3/s28163", "key": KEY1, "record": {"start_k": 1}}] + [
+        {"id": f"PR3/s{s}", "key": f"PR3/s{s}/0", "record": {"start_k": 2}} for s in SEEDS[1:]]
+    return R2.kill_resume_check(b, items, True)
+
+
+SIX = [  # (case, report state, missing, kill-and-resume, PILOT_DONE, reading now, reading at review 2)
+    ("clean, planned stop and resume", "COMPLETE", (), {}, True, "PASS", "PASS"),
+    ("the same, start1 exit line lost", "COMPLETE", (), {"start1_exit": None}, True, "UNDECIDABLE", "FAIL"),
+    ("last record missing", "INCOMPLETE", SEEDS[9:], {"start2_exit": 3}, True, "INCOMPLETE", "INCOMPLETE"),
+    ("the same, then a real start 3", "COMPLETE", (), {"start2_exit": 3, "start3": True}, True, "FAIL", "FAIL"),
+    ("last record missing, no PILOT_DONE, declared", "INCOMPLETE", SEEDS[9:], {"start2_exit": 3}, False,
+     "INCOMPLETE", "INCOMPLETE"),
+    ("clean, no PILOT_DONE, declared", "COMPLETE", (), {}, False, "UNDECIDABLE", "PASS"),
+]
+
+
+@linux
+@pytest.mark.parametrize("case,state,missing,kr,done,want,was", SIX, ids=[c[0] for c in SIX])
+def test_six_outcome_rehearsal(env, case, state, missing, kr, done, want, was):
+    krc = kr_section(**kr)
+    rep = report(state=state, missing=missing, commit=env["head"] + "+smoke", kr=krc["overall"],
+                 kr_checks=krc["checks"])
+    env["fake"].write_text(json.dumps(rep))
+    extra = ()
+    if not done:
+        (env["repo"] / PILOT / "logs" / "PILOT_DONE").unlink()
+        assert run(env, "--declare-ended", "P-219").returncode == 0
+        extra = ("--run-ended",)
+    r = run(env, *extra)
+    assert r.returncode == 10 and f"mechanical PR3 reading: {want}" in r.stdout, (case, r.stdout + r.stderr)
+    c = check(env)
+    assert c["mechanical_outcome"] == want and c["fields"]["15_run_ended_by"]["pilot_done_present"] is done
+    if want == "UNDECIDABLE":
+        assert any(w.startswith("V6" if done else "V5") for w in c["undecidable_why"]), c["undecidable_why"]
+    if kr.get("start1_exit", 3) is None:
+        assert any("start1.log has no 'start1 exit N' line yet" in x for x in c["kill_resume_pending"])
+    nxt = {"PASS": "derive", "FAIL": "derive", "INCOMPLETE": "derive", "UNDECIDABLE": "commit"}[want]
+    r = run(env, "--from", nxt, "--outcome", want, *extra)
+    assert r.returncode == 10 and "STOP [" in r.stdout, (case, r.stdout + r.stderr)
 
 
 # ---- rejudge disagreement, postmerge controller change, refusals ----------------------------------------------------
@@ -468,8 +579,9 @@ def test_reading_rules():
     assert rd()["mechanical_outcome"] == "PASS"
     assert rd(report(kr="FAIL", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
     assert rd(report(d8="FAIL", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
-    assert rd(report(kr="n/a", commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"
-    assert rd(report(kr="n/a", commit="abc1234+smoke"), kill_resume=False)["mechanical_outcome"] == "PASS"
+    assert rd(report(kr="n/a", commit="abc1234+smoke"))["mechanical_outcome"] == "UNDECIDABLE"       # V6
+    x = rd(report(kr="n/a", commit="abc1234+smoke"), kill_resume=False)              # second review, finding 9
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any("kill_resume 0" in w for w in x["undecidable_why"])
     r = report(commit="abc1234+smoke")
     r["e_carry_slip"] = {"error": "robot MJCF absent"}
     x = rd(r)
@@ -502,8 +614,8 @@ def test_v3_exactly_the_ten_pr3_trials():
 
 
 def test_v4_manifest_commit_must_be_the_launch_commit():
-    assert rd(report(commit="abc1234"))["mechanical_outcome"] == "PASS"                     # without "+smoke" too
-    for c in ("def5678+smoke", None, "abc12345+smoke"):
+    for c in ("def5678+smoke", None, "abc12345+smoke", "abc1234", "abc1234+dirty+smoke", "abc1234+smoke+x"):
+        # second review, finding 7: exactly "<launch commit>+smoke"
         x = rd(report(commit=c))
         assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V4") for w in x["undecidable_why"]), c
     assert rd(launch=None)["mechanical_outcome"] == "UNDECIDABLE"
@@ -530,38 +642,108 @@ def test_rejudge_compare_skips_rows_without_a_record(tmp_path):                 
     assert x["status"] == "AGREE" and x["missing_records"] == ["s28172"] and x["n_tours"] == 9, x["why"]
 
 
+def _synthetic_logs(tmp_path):
+    """A synthetic repository holding docs/DECISION_LOG.md and experiments/E9_scored_g4/pilot_r3/logs."""
+    repo = tmp_path / "r"
+    logs = repo / PILOT / "logs"
+    logs.mkdir(parents=True)
+    (repo / "docs").mkdir()
+    (repo / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n| P-221 | resumed, ended |\n")
+    (logs / "HEAD_at_launch.txt").write_text("launch_utc 2026-12-22T17:16:02Z\nhead abc1234\nkill_resume 1\n")
+    (logs / "start1.log").write_text("start1 exit 3\n")
+    (logs / "start2.log").write_text("start 2\n")
+    (repo / PILOT / "run" / "results").mkdir(parents=True)
+    (repo / PILOT / "run" / "results" / "STARTS.txt").write_text("{}\n{}\n")
+    return logs
+
+
 def test_declare_and_check_ended(tmp_path):
-    logs = tmp_path / "logs"
-    logs.mkdir()
-    (logs / "HEAD_at_launch.txt").write_text("head abc1234\n")
+    """Review finding 8; second review finding 2 (row in the log, launch commit and time, lapses on a later start)."""
+    logs = _synthetic_logs(tmp_path)
     d = LIB.declare_ended(str(logs), "P-219", "2026-12-23T00:00:00Z")
     assert d["row"] == "P-219" and d["launch_commit"] == "abc1234" and d["pilot_done_present"] is False
+    assert d["launch_utc"] == "2026-12-22T17:16:02Z" and d["n_starts_lines"] == 2
+    assert d["start_logs"] == ["start1.log", "start2.log"]
     f = tmp_path / "decl.json"
     f.write_text(json.dumps(d))
-    assert LIB.check_ended(str(f))["row"] == "P-219"
-    with pytest.raises(LIB.Refused):
-        LIB.declare_ended(str(logs), "P219", "t")
-    (logs / "PILOT_DONE").write_text("DONE\n")
-    with pytest.raises(LIB.Refused, match="ended normally"):
-        LIB.declare_ended(str(logs), "P-219", "t")
+    assert LIB.check_ended(str(f), str(logs))["row"] == "P-219"
+    for row, msg in (("P219", "look like"), ("P-999", "not in"), ("P-21", "look like")):
+        with pytest.raises(LIB.Refused, match=msg):
+            LIB.declare_ended(str(logs), row, "2026-12-23T00:00:00Z")
+    with pytest.raises(LIB.Refused, match="before the launch"):
+        LIB.declare_ended(str(logs), "P-219", "2026-12-22T17:00:00Z")
     bad = tmp_path / "pilot_r3" / "decl.json"
     with pytest.raises(LIB.Refused, match="pilot_r3"):
-        LIB.check_ended(str(bad))
-    f.write_text(json.dumps(dict(d, pilot_done_present=True)))
-    with pytest.raises(LIB.Refused):
-        LIB.check_ended(str(f))
-    # the D58 tools validate the same file with the same rules
+        LIB.check_ended(str(bad), str(logs))
+    for k, v in (("pilot_done_present", True), ("row", "P-999"), ("launch_commit", "def5678"),
+                 ("launch_utc", "2020-01-01T00:00:00Z"), ("declared_utc", "2026-12-22T17:00:00Z"),
+                 ("n_starts_lines", 1), ("start_logs", ["start1.log"]), ("label", "PR2")):
+        f.write_text(json.dumps(dict(d, **{k: v})))
+        with pytest.raises(LIB.Refused):
+            LIB.check_ended(str(f), str(logs))
+    f.write_text(json.dumps(d))
+    (logs / "start3.log").write_text("a manual resume\n")                   # the run moved: the declaration lapses
+    with pytest.raises(LIB.Refused, match="moved after the declaration"):
+        LIB.check_ended(str(f), str(logs))
+    (logs / "start3.log").unlink()
+    with open(logs.parent / "run" / "results" / "STARTS.txt", "a") as fh:
+        fh.write("{}\n")
+    with pytest.raises(LIB.Refused, match="moved after the declaration"):
+        LIB.check_ended(str(f), str(logs))
+    d2 = LIB.declare_ended(str(logs), "P-221", "2026-12-24T00:00:00Z")         # a new declaration under a new row
+    f.write_text(json.dumps(d2))
+    assert LIB.check_ended(str(f), str(logs))["row"] == "P-221"
+    (logs / "PILOT_DONE").write_text("DONE\n")
+    with pytest.raises(LIB.Refused, match="ended normally"):
+        LIB.declare_ended(str(logs), "P-219", "2026-12-24T00:00:00Z")
+    with pytest.raises(LIB.Refused, match="ended normally"):
+        LIB.check_ended(str(f), str(logs))
+    # the D58 tools validate the same file with the same code (one implementation)
     spec = importlib.util.spec_from_file_location(
         "run_ended", HERE.parent / "experiments" / "D58_pr3_rca" / "tools" / "run_ended.py")
     RE = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(RE)
-    f.write_text(json.dumps(d))
-    assert RE.check(f)["row"] == "P-219"
-    f.write_text(json.dumps(dict(d, label="PR2")))
+    (logs / "PILOT_DONE").unlink()
+    assert RE.check(f, logs)["row"] == "P-221"
+    f.write_text(json.dumps(dict(d2, label="PR2")))
     with pytest.raises(RE.NotDeclared):
-        RE.check(f)
-    with pytest.raises(LIB.Refused):
-        LIB.check_ended(str(f))
+        RE.check(f, logs)
+
+
+def test_v5_a_declared_run_never_reads_pass():
+    ended = {"row": "P-219", "declared_utc": "2026-12-23T00:00:00Z"}
+    x = rd(ended=ended)
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V5") for w in x["undecidable_why"])
+    assert x["fields"]["15_run_ended_by"] == {"pilot_done_present": False, "declaration_row": "P-219",
+                                             "declared_utc": "2026-12-23T00:00:00Z"}
+    assert rd()["fields"]["15_run_ended_by"] == {"pilot_done_present": True}
+    assert rd(report(fail=[28165], commit="abc1234+smoke"), ended=ended)["mechanical_outcome"] == "FAIL"
+    assert rd(report(state="INCOMPLETE", missing=SEEDS[9:], commit="abc1234+smoke"),
+              ended=ended)["mechanical_outcome"] == "INCOMPLETE"
+
+
+def test_v6_a_pending_kill_and_resume_check_is_undecidable():
+    pend = [{"check": "start 1 stopped by --stop-after 1 (exit 3)", "state": "PENDING",
+             "detail": "start1.log has no 'start1 exit N' line yet"},
+            {"check": "start 2 ended with exit 0", "state": "PASS", "detail": "start2 exit 0"}]
+    x = rd(report(kr="PENDING", kr_checks=pend, commit="abc1234+smoke"))
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and x["kill_resume_pending"] == [
+        "start 1 stopped by --stop-after 1 (exit 3): start1.log has no 'start1 exit N' line yet"]
+    assert any(w.startswith("V6") and "start1 exit N" in w for w in x["undecidable_why"])
+    x = rd(report(kr="PENDING", kr_checks=pend, fail=[28166], commit="abc1234+smoke"))
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and any("PR3/s28166" in w for w in x["undecidable_why"])
+    fail = pend + [{"check": "one scripted resume only (no start k >= 3)", "state": "FAIL", "detail": "starts [1, 2, 3]"}]
+    assert rd(report(kr="FAIL", kr_checks=fail, commit="abc1234+smoke"))["mechanical_outcome"] == "FAIL"   # V2
+    assert rd(report(state="INCOMPLETE", missing=SEEDS[9:], kr="PENDING", kr_checks=pend,
+                     commit="abc1234+smoke"))["mechanical_outcome"] == "INCOMPLETE"
+
+
+def test_v1_lists_the_tours_failing_under_both_scorers():                                 # second review, finding 6
+    rj = {"status": "DISAGREE", "per_tour": {"s28165": {"verify_g4": False, "criteria_py": False, "d36_report": False},
+                                             "s28166": {"verify_g4": True, "criteria_py": True, "d36_report": True}}}
+    x = rd(report(fail=[28165], commit="abc1234+smoke"), rej="DISAGREE", rejudge=rj)
+    assert x["mechanical_outcome"] == "UNDECIDABLE" and x["failing_under_both_scorers"] == ["s28165"]
+    assert any("no way to PASS" in w for w in x["undecidable_why"])
 
 
 def test_no_placeholder_rows_left():                                                        # finding 15, gap G-3

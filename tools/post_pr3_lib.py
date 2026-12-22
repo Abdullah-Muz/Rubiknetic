@@ -8,19 +8,22 @@ Subcommands (exit 0 ok, 2 refused / input problem):
   rejudge-compare VTXT RC_V DUMP RC_D REPORT OUT
                                        verify_g4.py output vs criteria.py (g4_criteria_dump.py) vs the D36 report's
                                        per-trial pass_ (post_pr2.sh A3b, unchanged rule); writes OUT
-  reading REPORT TRIALS REJUDGE OUT --launch-commit SHA [--no-kill-resume]
+  reading REPORT TRIALS REJUDGE OUT --launch-commit SHA [--no-kill-resume] [--run-ended FILE]
                                        the mechanical PR3 reading (below); writes OUT
   mem-threshold REPORT PR2_REPORT OUT  P-186 (2) rule on max(PR2, PR3) peak RSS (P-212 (5)); writes OUT
   declare-ended LOGS ROW OUT           the explicit route for a PR3 run that ended WITHOUT PILOT_DONE (interrupted or
-                                       abandoned): refuses if LOGS/PILOT_DONE exists or ROW is not "P-<number>"; writes
-                                       the declaration OUT (never a PILOT_DONE; nothing is written under pilot_r3/)
-  check-ended FILE                     validates a declaration written by declare-ended (exit 0 valid, 2 not)
+                                       abandoned; experiments/D58_pr3_rca/tools/run_ended.py): refuses if
+                                       LOGS/PILOT_DONE exists or ROW is not a row of docs/DECISION_LOG.md; records the
+                                       launch commit and time and the start state; writes the declaration OUT (never a
+                                       PILOT_DONE; nothing is written under pilot_r3/)
+  check-ended FILE LOGS                validates a declaration against LOGS now (exit 0 valid, 2 not): row in the
+                                       log, launch commit and time, no start since it was declared
+  row-exists ROW LOGS                  exit 0 iff ROW is a row of the decision log of the repository holding LOGS
 
 The PR3 reading (P-200 (1) as carried to round 3 by P-208 (2) "pass rule 10 of 10 (as P-200 (1))"): PASS iff the run
 state is COMPLETE, the smoke verdict is PASS, every registered trial (TRIALS: label PR3, hold c1) has exactly one
 per-trial row and every row passes, the counts are n_pass == n_tours == len(TRIALS) with no failure and nothing not
-evaluated, the kill-and-resume check is PASS (unless the launcher
-log says kill_resume 0: then PASS or n/a) and the D8 gate is PASS. A carry RCA trigger
+evaluated, the kill-and-resume check is PASS and the D8 gate is PASS. A carry RCA trigger
 (row 7) is a finding, never a failure. UNDECIDABLE (the user decides outside the script): a section error in a, b or h,
 an unreadable rule field, an integrity status (INVALID, RERUN_REQUIRED), a D8 gate NO_HANDOFF / NO_RECORDS, or a
 report whose trial ids, label or holds do not match TRIALS. INCOMPLETE: anything else with a run state other than
@@ -29,11 +32,17 @@ COMPLETE. FAIL: COMPLETE and a rule row fails. Unlike post_pr2.sh it never assum
 Rulings V1, V3, V4 (experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md, f526cb5; implemented 2026-12-22 after PR3
 launched at 17:16:02Z and before any PR3 record was read): the reading is UNDECIDABLE unless (V1) the independent
 re-judge status is AGREE; (V3) the trial list is exactly s28163-s28172, label PR3, hold c1, once each, and the report
-has exactly one per-trial row for each of them; (V4) the manifest run commit (pilot.run_code_commit without its
-"+smoke" suffix) equals the head in HEAD_at_launch.txt. V2 is not loosened: the kill-and-resume check (round2.py)
-fails after an unplanned interruption and a manual resume, and that fails PR3 (P-212 (2)). Review finding 4/5: report
-rows with present false (a registered trial without a record) are compared by nobody and listed as missing_trials;
-failing_trials names only trials with a record.
+has exactly one per-trial row for each of them; (V4) the manifest run commit is exactly "<launch commit>+smoke", the
+launch commit being the head in HEAD_at_launch.txt (exact since the second review, finding 7). V2 is not loosened:
+the kill-and-resume check (round2.py) fails after an unplanned interruption and a manual resume, and that fails PR3
+(P-212 (2)). Review finding 4/5: report rows with present false (a registered trial without a record) are compared by
+nobody and listed as missing_trials; failing_trials names only trials with a record.
+Addendum 2 (00780704) and the second review (docs/REVIEW2_AFTER_PR3_TOOLS_2026-12-22.md; implemented 2026-12-22,
+still before any PR3 record was read): V5, a run declared ended without PILOT_DONE never reads PASS (UNDECIDABLE
+instead; FAIL and INCOMPLETE stay), and field 15_run_ended_by states whether PILOT_DONE was present and names the row;
+V6, a COMPLETE run whose kill-and-resume check is neither PASS nor FAIL (round2.py PENDING) is UNDECIDABLE, the
+undecided checks named in kill_resume_pending (a check that reads FAIL still fails PR3); finding 9, kill_resume 0 at
+launch is UNDECIDABLE; finding 6, with V1 the tours failing under both scorers are listed (failing_under_both_scorers).
 """
 from __future__ import annotations
 
@@ -192,12 +201,24 @@ def _unreadable(v) -> bool:
     return isinstance(v, str) and v.startswith("UNREADABLE")
 
 
-def _base_commit(c) -> str | None:
-    return str(c).split("+")[0] if c else None
+def _kr_pending(h) -> list[str]:
+    """The kill-and-resume checks that are not decided (round2.py: PENDING), each with its detail (ruling V6)."""
+    try:
+        return [f"{c.get('check')}: {c.get('detail')}" for c in h["kill_resume_check"]["checks"]
+                if c.get("state") not in ("PASS", "FAIL")]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _both_fail(rejudge: dict | None) -> list[str]:
+    """Tours that fail under both scorers (verify_g4.py and criteria.py; second review, finding 6)."""
+    per = (rejudge or {}).get("per_tour") or {}
+    return sorted(t for t, v in per.items() if isinstance(v, dict) and v.get("verify_g4") is False
+                  and v.get("criteria_py") is False)
 
 
 def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_resume: bool = True,
-            launch_commit: str | None = None) -> dict:
+            launch_commit: str | None = None, ended: dict | None = None, rejudge: dict | None = None) -> dict:
     errs = sorted(k for k, v in report.items() if isinstance(v, dict) and "error" in v)
     a, h = report.get("a_verdict_criteria", {}), report.get("h_round2", {})
     ts = trials.get("trials") or []
@@ -219,6 +240,9 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         "12_independent_rejudge": rejudge_status,
         "13_manifest_commit": _get(lambda: report["pilot"]["run_code_commit"]),
         "14_launch_commit": launch_commit,
+        "15_run_ended_by": ({"pilot_done_present": True} if ended is None else
+                            {"pilot_done_present": False, "declaration_row": ended.get("row"),
+                             "declared_utc": ended.get("declared_utc")}),
     }
     why = []
     if [e for e in errs if e[:2] in ("a_", "b_", "h_")]:
@@ -246,13 +270,20 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
     if (sorted(tids) != PR3_TIDS or len(tids) != len(set(tids)) or any(t.get("exp") != LABEL for t in ts)
             or any(t.get("hold") != HOLD for t in ts)):                           # V3
         why.append("V3: the trial list is not exactly s28163-s28172, label PR3, hold c1, once each")
+    both_fail = _both_fail(rejudge)
     if rejudge_status != "AGREE":                                                 # V1
-        why.append(f"V1: the independent re-judge status is {rejudge_status!r}, not AGREE")
+        why.append(f"V1: the independent re-judge status is {rejudge_status!r}, not AGREE"
+                   + (f"; tours failing under BOTH scorers (verify_g4.py and criteria.py): {both_fail}, so P-212 (2) "
+                      "leaves no way to PASS (second review, finding 6)" if both_fail else ""))
     mc = f["13_manifest_commit"]
     if launch_commit is None:                                                     # V4
         why.append("V4: no launch commit given (HEAD_at_launch.txt)")
-    elif _unreadable(mc) or _base_commit(mc) != launch_commit:
-        why.append(f"V4: the manifest run commit {mc!r} (without '+smoke') is not the launch commit {launch_commit}")
+    elif _unreadable(mc) or str(mc) != f"{launch_commit}+smoke":                 # second review, finding 7: exact
+        why.append(f"V4: the manifest run commit {mc!r} is not exactly '<launch commit>+smoke' ({launch_commit}+smoke)")
+    if not kill_resume:                                                           # second review, finding 9
+        why.append("kill_resume 0 in HEAD_at_launch.txt: P-212 (2) repeats the planned stop and resume, so PR3 is "
+                   "not read without it (second review, finding 9)")
+    pending = []
     if why:
         out = "UNDECIDABLE"
     elif f["1_run_state"] != "COMPLETE":
@@ -261,11 +292,24 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         c = f["4_counting_all"]
         ids = sorted(str(x.get("id")) for x in rows)
         n = len(ts)
-        kr_ok = f["5_kill_resume_check"] == "PASS" if kill_resume else f["5_kill_resume_check"] in ("PASS", "n/a")
+        kr = f["5_kill_resume_check"]
         ok = (st == "PASS" and ids == want and all(x.get("pass_") is True for x in rows)
               and c["n_pass"] == c["n_tours"] == n and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
-              and kr_ok and f["6_d8_gate"] == "PASS")
+              and kr == "PASS" and f["6_d8_gate"] == "PASS")
         out = "PASS" if ok else "FAIL"
+        if kr not in ("PASS", "FAIL"):                                            # V6: not a FAIL and not a PASS
+            pending = _kr_pending(h)
+            other = [] if ok else [x.get("id") for x in rows if x.get("present") is not False
+                                   and x.get("pass_") is not True]
+            why.append(f"V6: the kill-and-resume check is {kr!r}, neither PASS nor FAIL; not decided: "
+                       f"{pending or 'no check detail in the report'}"
+                       + (f"; failing tours {other} are listed apart (P-212 (2) fails PR3 on them whatever the "
+                          "check reads)" if other else ""))
+            out = "UNDECIDABLE"
+        if out == "PASS" and ended is not None:                                   # V5
+            why.append(f"V5: the run was declared ended without PILOT_DONE (row {ended.get('row')}, "
+                       f"{ended.get('declared_utc')}); a declared run never reads PASS")
+            out = "UNDECIDABLE"
     failing = [] if _unreadable(rows) else [x.get("id") for x in rows
                                             if x.get("present") is not False and x.get("pass_") is not True]
     missing = [] if _unreadable(rows) else [x.get("id") for x in rows if x.get("present") is False]
@@ -275,9 +319,11 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
                     "row 7 (carry RCA trigger) is a finding, not a failure",
             "rulings": "V1, V3, V4 of experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md (f526cb5); V2: the "
                        "kill-and-resume check is not loosened, so a manual resume after an unplanned interruption "
-                       "cannot give PASS",
+                       "cannot give PASS; V5 (a declared run never reads PASS) and V6 (a PENDING kill-and-resume "
+                       "check is UNDECIDABLE; a FAIL still fails PR3) of addendum 2 (00780704); V4 exact and "
+                       "kill_resume 0 UNDECIDABLE after the second review (findings 7, 9)",
             "fields": f, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
-            "missing_trials": missing,
+            "missing_trials": missing, "kill_resume_pending": pending, "failing_under_both_scorers": both_fail,
             "findings_unknown": unknown, "independent_rejudge": rejudge_status,
             "status": "mechanical reading for the user's confirmation; not a decision"}
 
@@ -302,34 +348,51 @@ def mem_threshold(report: dict, pr2_report: dict) -> dict:
 
 
 # ---- run ended without PILOT_DONE (review finding 8) -------------------------------------------------------------------
+def _run_ended():
+    """experiments/D58_pr3_rca/tools/run_ended.py of THIS tree (the one implementation; second review, finding 2)."""
+    import importlib.util
+    p = Path(__file__).resolve().parent.parent / "experiments" / "D58_pr3_rca" / "tools" / "run_ended.py"
+    if not p.is_file():
+        raise Refused(f"{p} is absent")
+    spec = importlib.util.spec_from_file_location("d58_run_ended", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def declare_ended(logs: str, row: str, now_utc: str) -> dict:
     """The explicit route for an interrupted or abandoned PR3 (run_pilot.sh writes PILOT_DONE only when it ends by
-    itself; nobody writes PILOT_DONE by hand). The decision-log row names the user's decision that the run has ended."""
-    if (Path(logs) / "PILOT_DONE").exists():
-        raise Refused(f"{logs}/PILOT_DONE exists: the run ended normally; no declaration is needed")
-    if not re.fullmatch(ROW_RE, row or ""):
-        raise Refused(f"the decision-log row must look like P-219, got {row!r}")
-    return {"label": LABEL, "kind": "PR3 run ended without PILOT_DONE (interrupted or abandoned)", "row": row,
-            "declared_utc": now_utc, "pilot_done_present": False, "launch_commit": launch_commit(logs),
-            "note": "written by tools/post_pr3.sh --declare-ended after its process check; not a PILOT_DONE (only "
-                    "run_pilot.sh writes PILOT_DONE); every tool that accepts it says so in its output"}
+    itself; nobody writes PILOT_DONE by hand). The row must exist in docs/DECISION_LOG.md; the declaration records the
+    launch commit and time and the start state, and is invalid once the run moves (run_ended.py)."""
+    RE = _run_ended()
+    try:
+        return RE.declare(logs, row, now_utc)
+    except RE.NotDeclared as e:
+        raise Refused(str(e)) from None
 
 
-def check_ended(path: str) -> dict:
-    p = Path(path)
-    parts = Path(str(p).replace("\\", "/")).parts
-    if "pilot_r2" in parts or "pilot_r3" in parts:
-        raise Refused(f"{p}: a declaration never lies under pilot_r2/ or pilot_r3/")
-    if not p.is_file():
-        raise Refused(f"{p} does not exist (write it with tools/post_pr3.sh --declare-ended P-<row>)")
-    d = _load(str(p))
-    if not (isinstance(d, dict) and d.get("label") == LABEL and d.get("pilot_done_present") is False
-            and re.fullmatch(ROW_RE, str(d.get("row"))) and d.get("launch_commit")):
-        raise Refused(f"{p} is not a PR3 run-ended declaration")
-    return d
+def check_ended(path: str, logs: str) -> dict:
+    RE = _run_ended()
+    try:
+        return RE.check(path, logs)
+    except RE.NotDeclared as e:
+        raise Refused(str(e)) from None
 
 
 # ---- CLI -------------------------------------------------------------------------------------------------------------
+def _reading_opts(rest: list[str]) -> dict | None:
+    o = {"kill_resume": True, "run_ended": None}
+    i = 0
+    while i < len(rest):
+        if rest[i] == "--no-kill-resume" and o["kill_resume"]:
+            o["kill_resume"], i = False, i + 1
+        elif rest[i] == "--run-ended" and i + 1 < len(rest) and o["run_ended"] is None:
+            o["run_ended"], i = rest[i + 1], i + 2
+        else:
+            return None
+    return o
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
@@ -346,17 +409,23 @@ def main(argv: list[str]) -> int:
             print("selfcheck key:", k if k else "NONE (no ledger line)")
         elif cmd == "rejudge-compare" and len(a) == 6:
             _write_new(a[5], rejudge_compare(a[0], int(a[1]), a[2], int(a[3]), a[4]))
-        elif cmd == "reading" and len(a) >= 6 and a[4] == "--launch-commit" and a[6:] in ([], ["--no-kill-resume"]):
-            rej = _load(a[2])["status"] if os.path.isfile(a[2]) else "NOT RUN"
-            _write_new(a[3], reading(_load(a[0]), _load(a[1]), rej, kill_resume=not a[6:], launch_commit=a[5]))
+        elif cmd == "reading" and len(a) >= 6 and a[4] == "--launch-commit" and _reading_opts(a[6:]) is not None:
+            o = _reading_opts(a[6:])
+            rj = _load(a[2]) if os.path.isfile(a[2]) else None
+            ended = _load(o["run_ended"]) if o["run_ended"] else None   # validated by check-ended in post_pr3.sh
+            _write_new(a[3], reading(_load(a[0]), _load(a[1]), rj["status"] if rj else "NOT RUN",
+                                     kill_resume=o["kill_resume"], launch_commit=a[5], ended=ended, rejudge=rj))
         elif cmd == "declare-ended" and len(a) == 3:
             import datetime as _dt
             _write_new(a[2], declare_ended(a[0], a[1],
                                            _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
             print(f"written {a[2]}")
-        elif cmd == "check-ended" and len(a) == 1:
-            d = check_ended(a[0])
+        elif cmd == "check-ended" and len(a) == 2:
+            d = check_ended(a[0], a[1])
             print(f"run ended without PILOT_DONE, declared {d['declared_utc']} under {d['row']}")
+        elif cmd == "row-exists" and len(a) == 2:
+            if not _run_ended().row_exists(a[0], a[1]):
+                raise Refused(f"{a[0]} is not a row of {_run_ended().decision_log(a[1])}")
         elif cmd == "mem-threshold" and len(a) == 3:
             _write_new(a[2], mem_threshold(_load(a[0]), _load(a[1])))
         else:

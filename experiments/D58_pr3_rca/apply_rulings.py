@@ -30,11 +30,24 @@ The rulings as implemented (each ruled item says which ruling changed it):
       non-finite core value read NOT_DECIDABLE, never "a new mechanism"; one such event makes the ruled set reading
       NOT_DECIDABLE_FROM_RECORDS (INFERENCE from "never read as a new mechanism": neither explained nor unexplained).
 
-Guards (as the checker's G1-G3): a PR3 set (readings is_pr3_set, a pilot_r3/PR3 path or a PR3 trial id) is refused
-without --pr3-results-exist; with it, --pilot-done must exist: pilot_r3/logs/PILOT_DONE, or for an interrupted or
-abandoned run the declaration written by tools/post_pr3.sh --declare-ended (validated by tools/run_ended.py). A record
-that is a PR3 record is refused without the flag (G2). --out must not exist and never lies under pilot_r2/ or pilot_r3/.
-Exit 0 written, 2 refused, 3 input error.
+Ruling A1 (addendum, 18:13Z): beside the deciding (first failing) A2 decision, EVERY A2 attempt of that receive is
+reported (phase, aperture, band, ok, misB_z from its own H1 pose); the checker's a2_attempts give every attempt the
+first attempt's pose, so the own-pose values are computed here (second review, finding 4).
+
+Guards (as the checker's G1-G3, tightened after the second review, findings 3 and 5): a PR3 set (readings is_pr3_set, a
+pilot_r3/PR3 path or a PR3 trial id) is refused without --pr3-results-exist; with it,
+  * the process list must be readable and show no run.py / seq_tour / run_pilot.sh process (other than this one's
+    ancestors): the run must not be alive (PILOT_DONE stays in place during a manual resume, and so does a declaration);
+  * --pilot-done must be one of two fixed paths and pass its check: the main tree's pilot_r3/logs/PILOT_DONE (it must
+    exist; existence only), or for an interrupted or abandoned run the main tree's
+    experiments/D36_pilot_report/results/pr3_run_ended.json, validated by tools/run_ended.py against that logs folder
+    (row in docs/DECISION_LOG.md, launch commit and time, no start since it was declared). Default: the PILOT_DONE path.
+A record that is a PR3 record is refused without the flag (G2). A trial of the readings without a record file is
+refused unless the checker listed it in missing_records (finding 5: never a silent skip). For a PR3 set read with an
+explicit trial list (an exception record the checker cannot read; runbook F4), the PR3 trials left out are listed as
+omitted_trials and treated as missing records (set reading NOT_DECIDABLE_FROM_RECORDS, R6 PROVISIONAL; INFERENCE: the
+checker's own rule for a missing record, not a new ruling). --out must not exist and never lies under pilot_r2/ or
+pilot_r3/. Exit 0 written, 2 refused, 3 input error.
 
 Usage (WSL, from the main tree root, after PR3 has ended and the checker has run; runbook F4):
   python -B /mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/apply_rulings.py --pr3-results-exist \
@@ -63,6 +76,10 @@ TURN_KINDS = ("TURN_CORE", "TURN_DRIFT")
 ND = "NOT_DECIDABLE"
 R7_LABELS = {"UNSCORABLE", "DRIFT_UNSCORABLE", "A2_UNKNOWN", "A2_WIDE_UNKNOWN_POSE", "A2_IN_BAND"}
 ND_SET = "NOT_DECIDABLE_FROM_RECORDS"
+PR3_DONE = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE")       # main tree; fixed
+PR3_ENDED = Path("/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json")  # main tree; fixed
+PS_CMD = ["ps", "-eo", "pid,ppid,args"]
+LIVE_RE = r"(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh"
 
 
 class Refused(Exception):
@@ -129,6 +146,15 @@ def rule_a2(e: dict, rec: dict | None, C) -> dict:
         own = "H1_" + str(f["phase"])[3:]
         used = "H1_" + str(f.get("k"))
         out.update(failing_phase=f["phase"], misB_z_checker_deg=f.get("misB_z_deg"), misB_z_checker_pose=used)
+        pose_all = (rec or {}).get("phase_end_core_pose") or {}
+        atts = []
+        for x in e.get("a2_attempts") or []:                                                       # A1
+            h1 = "H1_" + str(x.get("phase"))[3:]
+            mz = float(C.residual(np.array(pose_all[h1]["B"]["R"]))[2]) if h1 in pose_all else None
+            atts.append({"phase": x.get("phase"), "aperture_mm": x.get("aperture_mm"), "band": x.get("band"),
+                         "ok": x.get("ok"), "misB_z_own_deg": mz, "own_pose": h1,
+                         "deciding": x is f})
+        out["attempts"] = atts
         if own != used:                                                                               # R3
             pose = (rec or {}).get("phase_end_core_pose") or {}
             mz = float(C.residual(np.array(pose[own]["B"]["R"]))[2]) if own in pose else None
@@ -176,13 +202,13 @@ def rule_events(events: list[dict], recs: dict, C) -> tuple[list[dict], list[dic
 
 
 # ---------------------------------------------------------------- set reading (F6 with R2, R5, R7)
-def ruled_set(rd: dict, ruled: list[dict], failing_without: list[str]) -> dict:
+def ruled_set(rd: dict, ruled: list[dict], failing_without: list[str], omitted: list[str] = ()) -> dict:
     sr = rd["set_reading"]
     rules = []
     n_ex = sum(1 for e in ruled if e["class"] == "explained")
     n_un = sum(1 for e in ruled if e["class"] == "unexplained")
     n_nd = sum(1 for e in ruled if e["class"] == "not_decidable")
-    if sr.get("missing_records") or sr.get("hold_issues"):
+    if sr.get("missing_records") or sr.get("hold_issues") or omitted:
         reading = ND_SET
     elif n_nd:
         reading, rules = ND_SET, ["R7"]
@@ -204,6 +230,7 @@ def ruled_set(rd: dict, ruled: list[dict], failing_without: list[str]) -> dict:
     return {"reading": reading, "n_events": len(ruled), "n_explained": n_ex, "n_unexplained": n_un,
             "n_not_decidable": n_nd, "labels": sorted({e["reading"] for e in ruled}),
             "failing_tours_without_event": failing_without, "missing_records": sr.get("missing_records") or [],
+            "omitted_trials": list(omitted),
             "hold_issues": sr.get("hold_issues") or [], "rulings": rules}
 
 
@@ -231,7 +258,7 @@ def ruled_population(rd: dict, ruled: list[dict], recs: dict, rset: dict, C) -> 
         if new != p2.get("readings"):
             p2["readings"] = new
             p2["rulings"].append("R3/R7 (readings list only)")
-    provisional = bool(rd["set_reading"].get("missing_records")) or ND_SET in (rd["set_reading"].get("reading"),
+    provisional = bool(rd["set_reading"].get("missing_records") or rset.get("omitted_trials")) or ND_SET in (rd["set_reading"].get("reading"),
                                                                                  rset["reading"])
     for k, v in out.items():                                                                          # R6
         if provisional and v.get("outcome") in ("HELD", "FALSIFIED"):
@@ -266,22 +293,58 @@ def side_by_side(rd: dict, rset: dict, rpop: dict, ruled: list[dict], hand: list
 
 
 # ---------------------------------------------------------------- driver
-def guard(rd: dict, records: Path, flag: bool, pilot_done: Path, C) -> bool:
+def _run_ended():
+    sys.path.insert(0, str(HERE / "tools"))
+    import run_ended
+    return run_ended
+
+
+def live_runs(ps_cmd=None) -> list[str]:
+    """run.py / seq_tour / run_pilot.sh lines of the process list, this process and its ancestors excluded. Refused if
+    the list cannot be read (second review, findings 3 and 8)."""
+    import os
+    import re
+    import subprocess
+    cmd = list(ps_cmd or PS_CMD)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Refused(f"refused: the process list could not be read ({' '.join(cmd)}: {e})") from None
+    if r.returncode != 0 or not r.stdout.strip():
+        raise Refused(f"refused: the process list could not be read ({' '.join(cmd)}: exit {r.returncode})")
+    rows = [x for x in r.stdout.splitlines()[1:] if x.split()]
+    parent = {x.split()[0]: (x.split() + ["", ""])[1] for x in rows}
+    me, p = set(), str(os.getpid())
+    while p and p not in me:
+        me.add(p)
+        p = parent.get(p, "")
+    return [x for x in rows if x.split()[0] not in me and re.search(LIVE_RE, x)]
+
+
+def guard(rd: dict, records: Path, flag: bool, pilot_done: Path | None, C) -> bool:
     is_pr3 = bool(rd.get("is_pr3_set")) or C.path_is_pr3(records) or C.trials_are_pr3(rd.get("trials") or [])
     if is_pr3 and not flag:
         raise Refused("refused: this is the PR3 set; the rulings are applied only after PR3 has ended: re-run with "
                       "--pr3-results-exist (G1)")
     if is_pr3:
-        if not pilot_done.exists():
-            raise Refused(f"refused: {pilot_done} does not exist; PR3 has not ended (G3)")
-        if pilot_done.name != "PILOT_DONE":
-            sys.path.insert(0, str(HERE / "tools"))
-            import run_ended
+        alive = live_runs()
+        if alive:
+            raise Refused("refused: a run.py / seq_tour / run_pilot.sh process is alive (PR3 or a resume); nothing is "
+                          "read while a run is alive:\n" + "\n".join(alive))
+        pd = Path(pilot_done) if pilot_done is not None else PR3_DONE
+        if str(pd) not in (str(PR3_DONE), str(PR3_ENDED)):
+            raise Refused(f"refused: --pilot-done {pd} is neither {PR3_DONE} nor {PR3_ENDED} (second review, "
+                          "finding 3: only the two named markers)")
+        if str(pd) == str(PR3_DONE):
+            if not pd.exists():
+                raise Refused(f"refused: {pd} does not exist; PR3 has not ended (G3)")
+        else:
+            RE = _run_ended()
             try:
-                d = run_ended.check(pilot_done)
-            except run_ended.NotDeclared as e:
-                raise Refused(f"refused: {pilot_done} is neither PILOT_DONE nor a valid declaration: {e}") from None
-            print(run_ended.describe(d, pilot_done), file=sys.stderr)
+                d = RE.check(pd, PR3_DONE.parent)
+            except RE.NotDeclared as e:
+                raise Refused(f"refused: {pd} is not a valid declaration for this run: {e}") from None
+            print(RE.describe(d, pd), file=sys.stderr)
     return is_pr3
 
 
@@ -297,14 +360,20 @@ def evaluate(rd: dict, report: dict, *, records: Path, flag: bool, pilot_done: P
                       f"{str(rd.get('checker_sha256'))[:16]})")
     is_pr3 = guard(rd, records, flag, pilot_done, C)
     trials = list(rd.get("trials") or [])
+    omitted = [t for t in C.PR3_TRIALS if t not in trials] if is_pr3 else []
     failing = failing_tours(report)
-    if not set(failing) <= set(trials):
+    if not set(failing) <= set(trials) | set(omitted):
         raise Refused(f"the report's failing tours {failing} are not among the readings' trials")
+    listed_missing = set(rd["set_reading"].get("missing_records") or [])
     recs = {}
     for tid in trials:
         p = records / f"{tid}.json"
         if not p.exists():
-            continue
+            if tid in listed_missing:
+                continue
+            raise Refused(f"refused: {p} does not exist but the readings do not list {tid} as missing: the record "
+                          f"folder {records} is not the one the checker read (run from the main tree root, or give "
+                          f"--records; second review, finding 5)")
         with open(p, "r", encoding="utf-8") as f:
             rec = json.load(f)
         if C.record_is_pr3(rec) and not flag:                                                         # G2
@@ -312,14 +381,14 @@ def evaluate(rd: dict, report: dict, *, records: Path, flag: bool, pilot_done: P
         recs[tid] = rec
     ruled, hand = rule_events(rd.get("events") or [], recs, C)
     with_event = {e.get("trial") for e in ruled}
-    without = [t for t in failing if t not in with_event]
-    rset = ruled_set(rd, ruled, without)
+    without = [t for t in failing if t not in with_event and t not in omitted]
+    rset = ruled_set(rd, ruled, without, omitted)
     rpop = ruled_population(rd, ruled, recs, rset, C)
     rows, diffs = side_by_side(rd, rset, rpop, ruled, hand)
     return {"label": "UNSCORED; D58 rulings R1-R7 beside the pre-stated readings; " + WRITTEN,
             "apply_rulings_sha256": _sha(Path(__file__)), "rulings_file_sha256": _sha(RULINGS),
             "checker_sha256": CHECKER_SHA, "is_pr3_set": is_pr3, "records_dir": str(records), "trials": trials,
-            "failing_tours": failing, "checker": {"set_reading": rd["set_reading"],
+            "failing_tours": failing, "omitted_trials": omitted, "checker": {"set_reading": rd["set_reading"],
                                                   "population": {k: v.get("outcome")
                                                                  for k, v in rd["population"].items()}},
             "ruled": {"set_reading": rset, "population": rpop, "events": ruled, "hand_check": hand},
@@ -342,8 +411,8 @@ def main(argv=None) -> int:
     ap.add_argument("--report", required=True, type=Path)
     ap.add_argument("--records", default=None, help="record folder (default: the readings' records_dir)")
     ap.add_argument("--pr3-results-exist", action="store_true")
-    ap.add_argument("--pilot-done", default=None, help="PILOT_DONE, or the run-ended declaration (default: the "
-                                                       "checker's experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE)")
+    ap.add_argument("--pilot-done", default=None, help=f"{PR3_DONE} (default) or, for a run ended without it, "
+                                                       f"{PR3_ENDED}; no other path")
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args(argv)
     try:
@@ -358,10 +427,11 @@ def main(argv=None) -> int:
         rd = json.loads(a.readings.read_text(encoding="utf-8"))
         report = json.loads(a.report.read_text(encoding="utf-8"))
         records = Path(a.records) if a.records else Path(rd["records_dir"])
-        pilot_done = Path(a.pilot_done) if a.pilot_done else Path(C.DEFAULT_PILOT_DONE)
+        pilot_done = Path(a.pilot_done) if a.pilot_done else None
         res = evaluate(rd, report, records=records, flag=a.pr3_results_exist, pilot_done=pilot_done, C=C)
         res["inputs"] = {"readings": str(a.readings), "readings_sha256": _sha(a.readings), "report": str(a.report),
-                         "report_sha256": _sha(a.report), "pilot_done": str(pilot_done)}
+                         "report_sha256": _sha(a.report),
+                         "pilot_done": str(pilot_done if pilot_done is not None else PR3_DONE)}
     except Refused as e:
         print(str(e), file=sys.stderr)
         return 2

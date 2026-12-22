@@ -135,7 +135,7 @@ def resolve(env: dict | None = None) -> Config:
             sys.path.insert(0, str(HERE))
             import run_ended
             try:
-                d = run_ended.check(decl)
+                d = run_ended.check(decl, marker.parent)   # the marker's logs folder (second review, finding 2)
             except run_ended.NotDeclared as e:
                 raise Refused(f"trial(s) {need}: {marker} does not exist and D58_RUN_ENDED is not valid: {e}")
             print(run_ended.describe(d, decl), file=sys.stderr)

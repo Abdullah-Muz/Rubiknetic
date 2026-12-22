@@ -114,7 +114,7 @@ def world(tmp_path, clean_env):
     rng = np.random.default_rng(7)
     plans = tmp_path / "plans"
     plans.mkdir()
-    e9 = tmp_path / "E9"
+    e9 = tmp_path / "repo" / "experiments" / "E9"
     pr3 = e9 / "pilot_r3" / "run" / "results" / "PR3"
     pr2 = e9 / "pilot_r2" / "run" / "results" / "PR2"
     d10 = e9 / "pilot_d10" / "run" / "results" / "D10"
@@ -250,12 +250,12 @@ def test_script_refuses_at_import(world):
 def test_pr3_pipeline_synthetic(world):
     world["marker3"].parent.mkdir(parents=True)
     world["marker3"].write_text("")
-    before = snapshot(world["tmp"] / "E9")
+    before = snapshot(world["tmp"] / "repo" / "experiments" / "E9")
     world["env"].setenv("D58_PILOT", "PR3")
     world["env"].setenv("D58_RESULTS", str(world["pr3"]))
     out = world["tmp"] / "out"
     run_all(world["env"], out)
-    assert snapshot(world["tmp"] / "E9") == before                   # nothing written next to the records
+    assert snapshot(world["tmp"] / "repo" / "experiments" / "E9") == before                   # nothing written next to the records
     with open(out / "tables" / "turns.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     assert {r["set"] for r in rows} == {"PR3", "D10"}
@@ -403,12 +403,36 @@ def test_pr3_run_ended_declaration_replaces_a_missing_marker(world, capsys):
     with pytest.raises(SystemExit):
         C.resolve(dict(env, D58_RUN_ENDED=str(decl)))                  # not a declaration of an end without DONE
     decl.write_text(json.dumps(DECL))
+    with pytest.raises(SystemExit):
+        C.resolve(dict(env, D58_RUN_ENDED=str(decl)))                  # second review, finding 2: no row, no launch
+    logs = world["pr3"].parents[2] / "logs"                             # the synthetic repository's pilot_r3/logs
+    logs.mkdir()
+    (logs / "HEAD_at_launch.txt").write_text(f"launch_utc 2026-12-22T17:16:02Z\nhead {'a' * 40}\n")
+    (world["tmp"] / "repo" / "docs").mkdir()
+    (world["tmp"] / "repo" / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n")
+    sys.path.insert(0, str(HERE))
+    import run_ended
+    decl.write_text(json.dumps(run_ended.declare(logs, "P-219", "2026-12-23T00:00:00Z")))
     cfg = C.resolve(dict(env, D58_RUN_ENDED=str(decl)))
     assert cfg.trials == PR3_IDS and cfg.pilot_done == decl
     assert "under P-219" in capsys.readouterr().err
+    (logs / "start3.log").write_text("a later manual resume\n")
+    with pytest.raises(SystemExit):                                     # declared before a later resume: invalid
+        C.resolve(dict(env, D58_RUN_ENDED=str(decl)))
+    assert "the run moved after the declaration" in capsys.readouterr().err
+    (logs / "start3.log").unlink()
     with pytest.raises(SystemExit):                                     # PR2 never takes the declaration
         C.resolve({"D58_PILOT": "PR2", "D58_TRIALS": "s28157", "D58_RESULTS": str(world["pr2"]),
                    "D58_OUT": str(world["tmp"] / "o2"), "D58_RUN_ENDED": str(decl)})
+
+
+def test_sh_refuses_when_ps_fails_or_prints_nothing(sh):
+    """Second review, finding 8: a failed ps is never read as "nothing running"."""
+    sh["marker"].parent.mkdir(parents=True)
+    sh["marker"].write_text("DONE\n")
+    for ps in ("false", "true"):
+        r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / f"o_{ps}"), D58_PS=ps)
+        assert r.returncode == 2 and "process list could not be read" in r.stderr and not calls(sh)
 
 
 def test_sh_pr3_run_ended_declaration_is_validated_first(sh):
@@ -416,7 +440,7 @@ def test_sh_pr3_run_ended_declaration_is_validated_first(sh):
                D58_RUN_ENDED=str(sh["tmp"] / "decl.json"))
     c = calls(sh)
     assert r.returncode == 0, r.stderr                                  # the fake Python accepts the declaration
-    assert c[0].endswith(f"run_ended.py {sh['tmp'] / 'decl.json'}") and len(c) == 7
+    assert c[0].endswith(f"run_ended.py {sh['tmp'] / 'decl.json'} {sh['marker'].parent}") and len(c) == 7
     fail = sh["tmp"] / "failpy"
     fail.write_text("#!/bin/bash\nexit 2\n")
     fail.chmod(0o755)

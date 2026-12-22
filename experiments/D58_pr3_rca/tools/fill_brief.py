@@ -880,7 +880,8 @@ def report_missing(r: dict) -> list[str]:
                   if isinstance(x, dict) and x.get("present") is False)
 
 
-def check_check_file(chk: dict, outcome: str, own: str, failing: list[str], missing: list[str]) -> None:
+def check_check_file(chk: dict, outcome: str, own: str, failing: list[str], missing: list[str],
+                     ended_row: str | None = None) -> None:
     mech = chk.get("mechanical_outcome")
     if mech == "UNDECIDABLE" or mech not in PR3_OUTCOMES:
         raise Refused(f"the mechanical PR3 reading is {mech!r} ({chk.get('undecidable_why')}): the user decides "
@@ -900,14 +901,25 @@ def check_check_file(chk: dict, outcome: str, own: str, failing: list[str], miss
                       f"{missing}")
     if chk.get("independent_rejudge") != "AGREE":                                     # ruling V1
         raise Refused(f"the independent re-judge is {chk.get('independent_rejudge')!r}, not AGREE (ruling V1)")
+    eb = (chk.get("fields") or {}).get("15_run_ended_by")                            # ruling V5 (second review)
+    want = ({"pilot_done_present": True} if ended_row is None else
+            {"pilot_done_present": False, "declaration_row": ended_row})
+    if not isinstance(eb, dict) or any(eb.get(k) != v for k, v in want.items()):
+        raise Refused(f"the check file's run_ended_by {eb} does not match how the run ended ({want}; ruling V5)")
 
 
-def check_readings(rd: dict, st: str | None = None, missing: list[str] | None = None) -> None:
+def check_readings(rd: dict, st: str | None = None, missing: list[str] | None = None) -> list[str]:
+    """Returns the PR3 trials the readings leave out (an explicit --trials list for an exception record, runbook
+    F4; second review, finding 11); the brief names them."""
     if rd.get("checker_sha256") != READINGS_CHECKER_SHA:
         raise Refused(f"readings checker_sha256 {str(rd.get('checker_sha256'))[:16]} is not the pre-stated checker's "
                       f"(b5c5f14, {READINGS_CHECKER_SHA[:16]})")
-    if rd.get("trials") != PR3_IDS or rd.get("is_pr3_set") is not True or rd.get("expect_hold") != "c1":
-        raise Refused("the readings file is not the PR3 set (trials s28163-s28172, is_pr3_set, expect_hold c1)")
+    tr = rd.get("trials")
+    if (not isinstance(tr, list) or not tr or tr != [t for t in PR3_IDS if t in tr] or rd.get("is_pr3_set") is not True
+            or rd.get("expect_hold") != "c1"):
+        raise Refused("the readings file is not the PR3 set (trials s28163-s28172 or an ordered part of them, "
+                      "is_pr3_set, expect_hold c1)")
+    omitted = [t for t in PR3_IDS if t not in tr]
     if (rd.get("set_reading") or {}).get("reading") not in SET_READINGS:
         raise Refused("the readings file has no valid set reading")
     if str(rd.get("records_dir")).replace("\\", "/").rstrip("/") not in PR3_RECORDS:       # review finding 12
@@ -921,9 +933,10 @@ def check_readings(rd: dict, st: str | None = None, missing: list[str] | None = 
     for k in P_KEYS:
         if ((rd.get("population") or {}).get(k) or {}).get("outcome") not in OUTCOMES:
             raise Refused(f"the readings file has no valid outcome for {k}")
+    return omitted
 
 
-def check_rulings(ru: dict, readings: Path) -> None:
+def check_rulings(ru: dict, readings: Path, report: Path | None = None, omitted: list[str] = ()) -> None:
     """apply_rulings.py's output: written by the committed apply_rulings.py from exactly this readings file."""
     if ru.get("checker_sha256") != READINGS_CHECKER_SHA:
         raise Refused("the rulings file does not name the pre-stated checker")
@@ -932,6 +945,11 @@ def check_rulings(ru: dict, readings: Path) -> None:
                       f"{str(ru.get('apply_rulings_sha256'))[:16]}, this one {sha256(APPLY_RULINGS)[:16]})")
     if (ru.get("inputs") or {}).get("readings_sha256") != sha256(readings):
         raise Refused("the rulings file was made from another readings file")
+    if report is not None and (ru.get("inputs") or {}).get("report_sha256") != sha256(report):     # finding 10
+        raise Refused("the rulings file was made from another D36 report (inputs.report_sha256; second review, "
+                      "finding 10)")
+    if list(ru.get("omitted_trials") or []) != list(omitted):
+        raise Refused(f"the rulings file's omitted trials {ru.get('omitted_trials')} are not the readings' {omitted}")
     if ((ru.get("ruled") or {}).get("set_reading") or {}).get("reading") not in SET_READINGS:
         raise Refused("the rulings file has no valid ruled set reading")
     for k in P_KEYS:
@@ -939,18 +957,20 @@ def check_rulings(ru: dict, readings: Path) -> None:
             raise Refused(f"the rulings file has no valid ruled outcome for {k}")
 
 
-def run_ended_or_refuse() -> str:
-    """PILOT_DONE (existence only), or for an interrupted or abandoned run the declaration (review finding 8)."""
+def run_ended_or_refuse() -> tuple[str, str | None]:
+    """PILOT_DONE (existence only), or for an interrupted or abandoned run the declaration (review finding 8), checked
+    against the main tree's pilot_r3/logs (second review, finding 2). Returns (text, declaration row or None)."""
     if PR3_PILOT_DONE.exists():
-        return f"`PILOT_DONE` present"
+        return f"`PILOT_DONE` present", None
     sys.path.insert(0, str(HERE))
     import run_ended
     try:
-        d = run_ended.check(PR3_ENDED)
+        d = run_ended.check(PR3_ENDED, PR3_PILOT_DONE.parent)
     except run_ended.NotDeclared as e:
         raise Refused(f"{PR3_PILOT_DONE} does not exist: PR3 has not ended (nothing opened); and no valid run-ended "
                       f"declaration: {e}") from None
-    return f"ended WITHOUT `PILOT_DONE` (interrupted or abandoned), declared under {d['row']} ({d.get('declared_utc')})"
+    return (f"ended WITHOUT `PILOT_DONE` (interrupted or abandoned), declared under {d['row']} "
+            f"({d.get('declared_utc')}); ruling V5: a declared run never reads PASS", d["row"])
 
 
 def own_reading(st: str, P: dict | None) -> str:
@@ -1031,6 +1051,13 @@ def block_rulings(ru: dict) -> list[str]:
         mark = " (differs)" if x["differs"] else ""
         L.append(f"| {esc(str(x['item']))}{mark} | {esc(str(x['checker']))} | {esc(str(x['ruled']))} | "
                  f"{', '.join(x['rulings']) or '-'} |")
+    for e in ru["ruled"]["events"]:                                                 # ruling A1
+        if e.get("attempts"):
+            L.append("")
+            L.append(f"A2 attempts of {e.get('trial')} op {e.get('op')} (ruling A1; the deciding one first failing): "
+                     + "; ".join(f"{x['phase']}{' (deciding)' if x.get('deciding') else ''} aperture "
+                                 f"{f3(x.get('aperture_mm'))} mm, band {x.get('band')}, ok {x.get('ok')}, misB_z "
+                                 f"{f3(x.get('misB_z_own_deg'))}° ({x.get('own_pose')})" for x in e["attempts"]) + ".")
     L += ["", f"Differences: {ru['n_differences']}" + (" (" + "; ".join(f"{d['item']}: {d['checker']} -> {d['ruled']}"
                                                                        for d in ru["differences"]) + ")"
                                                          if ru["differences"] else "") + "."]
@@ -1050,6 +1077,11 @@ def block_readings(rd: dict, ru: dict | None = None, failing: list[str] | None =
          + (f"; missing records {sr['missing_records']}" if sr.get("missing_records") else "")
          + (f"; issues {'; '.join(sr['hold_issues'])}" if sr.get("hold_issues") else "") + "."
          + f" Failing tours without a failure event (review finding 10; ruling R5): {', '.join(without) or 'none'}."]
+    omitted = [t for t in PR3_IDS if t not in (rd.get("trials") or [])]
+    if omitted:
+        L += ["", f"**Tours left out of the readings: {', '.join(omitted)}** (an explicit trial list, runbook F4: a "
+                  "record the checker could not read). The readings cover the other tours only; the ruled set reading "
+                  "treats the left-out tours as missing records."]
     ev = rd.get("events") or []
     if ev:
         L += ["", "| Tour | Op | Event | Reading | What the reading means (`INFERENCE`, stated before PR3) |",
@@ -1167,7 +1199,7 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
 
 def main_pr3(a) -> int:
     try:
-        ended = run_ended_or_refuse()                      # guard first: before any input is opened
+        ended, ended_row = run_ended_or_refuse()           # guard first: before any input is opened
         if a.check is None or a.outcome is None:
             raise Refused("--pilot PR3 needs --check and --outcome")
         if a.outcome not in PR3_OUTCOMES:
@@ -1190,13 +1222,14 @@ def main_pr3(a) -> int:
         failing = sorted(x["id"] for x in rows if x["pass"] is not True)
         missing = report_missing(r)
         chk = load_json(a.check, "PR3 check")
-        check_check_file(chk, a.outcome, own_reading(st, P), failing, missing)
+        check_check_file(chk, a.outcome, own_reading(st, P), failing, missing, ended_row)
         rd = ru = None
+        omitted = []
         if a.readings is not None:
             rd = load_json(a.readings, "PR3 readings")
-            check_readings(rd, st, missing)
+            omitted = check_readings(rd, st, missing)
             ru = load_json(a.rulings, "PR3 ruled readings")
-            check_rulings(ru, a.readings)
+            check_rulings(ru, a.readings, a.report, omitted)
         prov = {"filled_utc": a.now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "report": str(a.report), "report_sha": sha256(a.report), "check": str(a.check),
                 "check_sha": sha256(a.check), "readings": str(a.readings) if rd else None,

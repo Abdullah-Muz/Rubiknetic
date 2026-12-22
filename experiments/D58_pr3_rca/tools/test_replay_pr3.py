@@ -32,14 +32,16 @@ def w(tmp_path, monkeypatch):
     (code / RP.PILOT_REL / "trials.json").write_text(json.dumps({"trials": [
         {"exp": "PR3", "tid": "s28165", "seed": 28165, "hold": "c1", "plan": PLAN},
         {"exp": "PR3", "tid": "s28166", "seed": 28166, "hold": "c1", "plan": PLAN.replace("528165", "528166")}]}))
-    records = tmp_path / "E9" / "pilot_r3" / "run" / "results" / "PR3"
+    records = tmp_path / "main" / "experiments" / "E9_scored_g4" / "pilot_r3" / "run" / "results" / "PR3"
     records.mkdir(parents=True)
     ps = tmp_path / "ps.txt"
     ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
+    (tmp_path / "main" / "docs").mkdir(parents=True)                  # the synthetic repository's decision log
+    (tmp_path / "main" / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n| P-230 | concurrent |\n")
     # guard: the D41 loader must never run in these tests
     monkeypatch.setattr(RP, "execute", lambda a, info: pytest.fail("execute() reached"))
     return {"tmp": tmp_path, "code": code, "records": records, "ps": ps,
-            "marker": tmp_path / "E9" / "pilot_r3" / "logs" / "PILOT_DONE"}
+            "marker": tmp_path / "main" / "experiments" / "E9_scored_g4" / "pilot_r3" / "logs" / "PILOT_DONE"}
 
 
 def args(w, *extra, seed="28165", plan=PLAN, window=("--window-phase", "TA_t8"), stop=("--stop-phase-end", "TURN_t8")):
@@ -197,6 +199,8 @@ def test_allow_concurrent_needs_a_row_and_covers_other_projects_only(w, capsys):
     w["ps"].write_text("PID PPID COMMAND\n7 1 python -m polypanda_integ.train\n")
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "yes"), capsys)
     assert rc == 2 and "decision-log row" in err
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "P-999"), capsys)
+    assert rc == 2 and "no such row" in err                                       # second review, finding 2
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--allow-concurrent", "P-230"), capsys)
     assert rc == 2 and "D41_rca_replay/replay.py not found" in err               # past the process checks
     w["ps"].write_text("PID PPID COMMAND\n9 1 python -B run.py --pilot PR3\n")
@@ -206,10 +210,23 @@ def test_allow_concurrent_needs_a_row_and_covers_other_projects_only(w, capsys):
 
 def test_execute_accepts_a_valid_run_ended_declaration(w, capsys):
     (w["marker"].parent).mkdir(parents=True)
-    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"launch_utc 2026-12-22T17:16:02Z\nhead {COMMIT}\n")
     decl = w["tmp"] / "pr3_run_ended.json"
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", str(decl)), capsys)
     assert rc == 2 and "--run-ended is not valid" in err
-    decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": False, "launch_commit": COMMIT}))
+    sys.path.insert(0, str(HERE))
+    import run_ended
+    d = run_ended.declare(w["marker"].parent, "P-219", "2026-12-23T00:00:00Z")
+    decl.write_text(json.dumps(d))
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", str(decl)), capsys)
     assert rc == 2 and "declaration" in err and "D41_rca_replay/replay.py not found" in err
+    (w["marker"].parent / "start3.log").write_text("a later manual resume\n")      # second review, finding 2
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", str(decl)), capsys)
+    assert rc == 2 and "the run moved after the declaration" in err
+
+
+def test_execute_refused_when_ps_fails(w, capsys):
+    _done(w)
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    rc = RP.main(args(w, "--execute", "--blobs", str(w["ps"])), ps_cmd=("false",))
+    assert rc == 2 and "process list could not be read" in capsys.readouterr().err          # second review, finding 8

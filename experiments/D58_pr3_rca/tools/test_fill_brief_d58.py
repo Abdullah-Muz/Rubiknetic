@@ -187,7 +187,8 @@ def incomplete_report() -> dict:
 def check_file(outcome: str, failing: list[str], missing: list[str] = ()) -> dict:
     return {"mechanical_outcome": outcome, "undecidable_why": [], "failing_trials": failing,
             "missing_trials": list(missing),
-            "fields": {"11_registered_trials": {"n": 10, "labels": ["PR3"], "holds": ["c1"]}},
+            "fields": {"11_registered_trials": {"n": 10, "labels": ["PR3"], "holds": ["c1"]},
+                       "15_run_ended_by": {"pilot_done_present": True}},
             "independent_rejudge": "AGREE"}
 
 
@@ -199,11 +200,20 @@ FAILING = ["PR3/s28163", "PR3/s28165", "PR3/s28169", "PR3/s28171"]          # D5
 
 @pytest.fixture
 def pr3(tmp_path, monkeypatch):
-    done = tmp_path / "logs" / "PILOT_DONE"
-    done.parent.mkdir()
+    main = tmp_path / "main"                                           # a synthetic main tree (second review)
+    done = main / "experiments" / "E9_scored_g4" / "pilot_r3" / "logs" / "PILOT_DONE"
+    done.parent.mkdir(parents=True)
     done.write_text("synthetic\n")
+    (done.parent / "HEAD_at_launch.txt").write_text("launch_utc 2026-12-22T17:16:02Z\nhead abc1234\n")
+    (main / "docs").mkdir()
+    (main / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n")
+    ps = tmp_path / "ps.txt"
+    ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
     monkeypatch.setattr(FB, "PR3_PILOT_DONE", done)
     monkeypatch.setattr(FB, "PR3_ENDED", tmp_path / "no_declaration.json")
+    monkeypatch.setattr(AR, "PR3_DONE", done)                           # apply_rulings: the fixed markers, fake ps
+    monkeypatch.setattr(AR, "PR3_ENDED", tmp_path / "no_declaration.json")
+    monkeypatch.setattr(AR, "PS_CMD", ["cat", str(ps)])
     rep = tmp_path / "pr3_report.json"
     rep.write_text(json.dumps(remap_pr3(D51T.scenario())))
     chk = tmp_path / "pr3_check.json"
@@ -358,7 +368,8 @@ def test_pr3_check_file_refusals(pr3, capsys, outcome, chk, msg):
 
 @pytest.mark.parametrize("mut,msg", [
     (lambda d: d.update(checker_sha256="0" * 64), "not the pre-stated checker"),
-    (lambda d: d.update(trials=PR3_IDS[:9]), "not the PR3 set"),
+    (lambda d: d.update(trials=["s28151"] + PR3_IDS[1:]), "not the PR3 set"),
+    (lambda d: d.update(trials=PR3_IDS[::-1]), "not the PR3 set"),
     (lambda d: d.update(expect_hold="any"), "not the PR3 set"),
     (lambda d: d["population"]["P5_T6_offset_persistence"].pop("outcome"), "P5_T6"),
     (lambda d: d.update(records_dir="/tmp/elsewhere/PR3"), "not the PR3 record folder"),          # finding 12
@@ -404,19 +415,65 @@ def test_pr3_rulings_refusals(pr3, capsys, what, msg):
 
 def test_pr3_run_ended_declaration_in_place_of_pilot_done(pr3, monkeypatch, capsys):
     """Review finding 8: an interrupted or abandoned run has no PILOT_DONE; the declaration of
-    tools/post_pr3.sh --declare-ended is accepted, validated, and named in the brief."""
-    monkeypatch.setattr(FB, "PR3_PILOT_DONE", pr3["tmp"] / "absent" / "PILOT_DONE")
+    tools/post_pr3.sh --declare-ended is accepted, validated against the run (second review, finding 2), named in the
+    brief, and must agree with the check file's run_ended_by (ruling V5)."""
+    pr3["done"].unlink()
     decl = pr3["tmp"] / "pr3_run_ended.json"
     monkeypatch.setattr(FB, "PR3_ENDED", decl)
     assert run3(pr3) == 2 and "no valid run-ended declaration" in capsys.readouterr().err
     decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": False,
                                 "launch_commit": "a" * 40, "declared_utc": "2026-12-23T01:00:00Z"}))
-    assert run3(pr3) == 0
+    assert run3(pr3) == 2 and "no valid run-ended declaration" in capsys.readouterr().err   # not this run's
+    import run_ended
+    decl.write_text(json.dumps(run_ended.declare(pr3["done"].parent, "P-219", "2026-12-23T01:00:00Z")))
+    assert run3(pr3) == 2 and "ruling V5" in capsys.readouterr().err        # the check file says PILOT_DONE present
+    chk = check_file("FAIL", FAILING)
+    chk["fields"]["15_run_ended_by"] = {"pilot_done_present": False, "declaration_row": "P-219",
+                                        "declared_utc": "2026-12-23T01:00:00Z"}
+    assert run3(pr3, check=write(pr3, "c_decl.json", chk)) == 0
     t = pr3["out"].read_text(encoding="utf-8")
     assert "ended WITHOUT `PILOT_DONE` (interrupted or abandoned), declared under P-219" in t
     pr3["out"].unlink()
+    (pr3["done"].parent / "start3.log").write_text("a later resume\n")       # the declaration lapses
+    assert run3(pr3, check=write(pr3, "c_decl2.json", chk)) == 2 and "moved after" in capsys.readouterr().err
+    (pr3["done"].parent / "start3.log").unlink()
     decl.write_text(json.dumps({"label": "PR3", "row": "P-219", "pilot_done_present": True}))
-    assert run3(pr3) == 2
+    assert run3(pr3, check=write(pr3, "c_decl3.json", chk)) == 2
+
+
+def test_pr3_rulings_must_come_from_the_same_report(pr3, capsys):              # second review, finding 10
+    d = json.loads(pr3["ru"].read_text())
+    d["inputs"]["report_sha256"] = "0" * 64
+    assert run3(pr3, rulings=write(pr3, "ru_other_report.json", d)) == 2
+    assert "another D36 report" in capsys.readouterr().err
+
+
+def test_pr3_readings_with_an_explicit_trial_list_name_the_left_out_tours(pr3):   # second review, finding 11
+    nine = ",".join(PR3_IDS[:9])
+    rd9 = pr3["tmp"] / "readings9.json"
+    assert CR.main(["--records", str(pr3["recs"]), "--trials", nine, "--pr3-results-exist", "--pilot-done",
+                    str(pr3["done"]), "--out", str(rd9)]) == 0
+    ru9 = pr3["tmp"] / "ruled9.json"
+    assert AR.main(["--readings", str(rd9), "--report", str(pr3["rep"]), "--pr3-results-exist", "--out",
+                    str(ru9)]) == 0
+    assert run3(pr3, readings=rd9, rulings=ru9) == 0
+    t = pr3["out"].read_text(encoding="utf-8")
+    assert "**Tours left out of the readings: s28172**" in t
+    assert "Ruled set reading (F6): **NOT_DECIDABLE_FROM_RECORDS**" in t
+
+
+def test_pr3_brief_lists_every_a2_attempt(pr3):                                # ruling A1 (second review, finding 4)
+    ru = json.loads(pr3["ru"].read_text())
+    ru["ruled"]["events"].append({"trial": "s28165", "op": 5, "kinds": ["SAFE_STOP_A2I1"], "reading": "A2_WIDE_OFFSET",
+                                  "attempts": [{"phase": "H2_2", "aperture_mm": 56.3, "band": [54.5, 56.0], "ok": False,
+                                                "misB_z_own_deg": 0.5, "own_pose": "H1_2", "deciding": True},
+                                               {"phase": "H2_2#2", "aperture_mm": 56.47, "band": [54.5, 56.0],
+                                                "ok": False, "misB_z_own_deg": 3.4, "own_pose": "H1_2#2",
+                                                "deciding": False}]})
+    lines = FB.block_rulings(ru)
+    a1 = [x for x in lines if x.startswith("A2 attempts of s28165")]
+    assert a1 and "H2_2 (deciding) aperture 56.300 mm" in a1[0] and "H2_2#2 aperture 56.470 mm" in a1[0]
+    assert "misB_z 3.400° (H1_2#2)" in a1[0]
 
 
 def test_pr3_output_and_path_guards(pr3, capsys):

@@ -84,9 +84,10 @@ if [ -n "$NEED" ]; then
   [ -n "$MARKER" ] || die "trial(s)$NEED need a PILOT_DONE marker and none applies to $RESULTS"
   if [ ! -e "$MARKER" ]; then
     [ "$PILOT" = PR3 ] && [ -n "${D58_RUN_ENDED:-}" ] || die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
-    "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" >&2 || die "trial(s)$NEED: $MARKER does not exist and D58_RUN_ENDED is not a valid declaration"
+    "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" "$(dirname "$MARKER")" >&2 || die "trial(s)$NEED: $MARKER does not exist and D58_RUN_ENDED is not a valid declaration"
   fi
-  RUNNING=$($PSCMD | D58_RE='(^|[ /])run\.py( |$)|run_pilot\.sh' awk 'NR > 1 && $0 ~ ENVIRON["D58_RE"]')
+  PSOUT=$($PSCMD) && [ -n "$PSOUT" ] || die "the process list could not be read ($PSCMD); nothing opened"   # review 2, finding 8
+  RUNNING=$(printf '%s\n' "$PSOUT" | D58_RE='(^|[ /])run\.py( |$)|run_pilot\.sh' awk 'NR > 1 && $0 ~ ENVIRON["D58_RE"]')
   [ -z "$RUNNING" ] || die "a run.py / run_pilot.sh process is alive:
 $RUNNING"
 fi
