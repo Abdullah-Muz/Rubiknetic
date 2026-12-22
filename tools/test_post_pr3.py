@@ -164,12 +164,22 @@ def test_pass_walk_to_the_freeze_stop(env):
     assert m["peak_rss_mb"] == {"PR3": 800.0, "PR2": 727.0, "used": 800.0} and m["min_free_mem_gb"] == 2.0
     r = run(env, "--from", "merge2", "--outcome", "PASS")
     assert r.returncode == 10 and "g4-postpilot-prep" in r.stdout and "R3_apply_freeze_patches.patch" in r.stdout
+    # gap G-2: merge 2 includes g4-freeze-r3 and T1-T3 then E4A/E7A, in APPLY_ORDER_VARIANT_B.md's order
+    order = ["merge --no-ff g4-freeze-prep", "merge --no-ff g4-postpilot-prep", "merge --no-ff g4-freeze-r3",
+             "R3_apply_freeze_patches.patch", "R3B_apply_freeze_patches_01R.patch",
+             "P206_release_09_from_awaiting_review.patch", "E4A_allowed_tag_sg10_runbook_launcherfix.patch",
+             "E7A_runbook_step14_launcher_launcherfix.patch"]
+    pos = [r.stdout.find(x) for x in order]
+    assert all(p >= 0 for p in pos) and pos == sorted(pos), list(zip(order, pos))
+    assert "APPLY_ORDER_VARIANT_B.md" in r.stdout
     r = run(env, "--from", "postmerge", "--outcome", "PASS")
     assert r.returncode == 10, r.stdout + r.stderr
     assert f"zero-diff against the PR3 launch commit {env['head']}: empty" in r.stdout and "STOP [d3]" in r.stdout
     assert "B01) in force" in r.stdout
+    assert "run_smoke.sh --pilot-of-record PR3" in r.stdout and "item T3" not in r.stdout      # G-1 / G-2
     r = run(env, "--from", "freeze", "--outcome", "PASS")
     assert r.returncode == 10 and "--selfcheck-key PR3/s28163" in r.stdout and "patch 01 regenerated" in r.stdout
+    assert "B1-B8" in r.stdout and "P1-P4" not in r.stdout and "01R" in r.stdout                # G-2 citations
     assert "G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results" in r.stdout
     assert "(end of the walk" in r.stdout
 

@@ -22,7 +22,8 @@
 #              trial with a ledger line), fill_rev3_pilot.py (new files); INCOMPLETE: STOP resume or abandonment (end)
 #   commit     STOP records/logs commit and the PR3 DECISION_LOG row wording (U approves; every pilot is reported)
 #   scope      FAIL only: STOP RCA and the user's scope decision; no fourth round (round-3 row P-NEW-R); the walk ends
-#   merge2     PASS only: STOP merge approval 2 (g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep)
+#   merge2     PASS only: STOP merge approval 2 (g4-freeze-prep, g4-d45-inject, g4-tour-gif, g4-postpilot-prep,
+#              g4-freeze-r3; then T1 R3, T2 R3B, T3 P206 and the E4A/E7A commit: APPLY_ORDER_VARIANT_B.md, gap G-2)
 #   postmerge  PASS only: read-only: freeze_groups.py list; controller-path zero-diff against the PR3 launch commit;
 #              B01 still in force (scored_list.SCORED_HOLDS == ("c1",))
 #   d3         PASS only: STOP D-3 fault smoke tours (P-199 (3) with round 3; already c1; option B, P-201 (1))
@@ -343,14 +344,23 @@ EOF
 
 # ---- merge2 (PASS, STOP) -------------------------------------------------------------------------------------------
 run_from merge2 && stop merge2 "merge approval 2 (POST_PR2_MERGE_PLAN.md section 9.6 steps 3-7, PR2 read as PR3)" <<EOF
-Approve (U) and run in the main tree, one at a time, with the pure tests of merge plan section 9.6 after each:
+Approve (U) and run in the main tree, one at a time, with the pure tests of merge plan section 9.6 after each
+(order: experiments/E9_scored_g4/patches/APPLY_ORDER_VARIANT_B.md rows M2, T1-T3, E; gap G-2 of
+docs/G4_AFTER_PR3_RUNBOOK.md):
   git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-prep
   git -C /c/dev/Rubiknetic merge --no-ff g4-d45-inject
   git -C /c/dev/Rubiknetic merge --no-ff g4-tour-gif
   git -C /c/dev/Rubiknetic merge --no-ff g4-postpilot-prep
-Then apply experiments/E9_scored_g4/patches/R3_apply_freeze_patches.patch (round-3 key and patch 03R in the
-apply script; APPLY_ORDER_R3.md) in its own reviewed commit. Not now: g6-offline-tools and g5-perception-kickoff (after
-the G4 freeze, P-201 (3)).
+  git -C /c/dev/Rubiknetic merge --no-ff g4-freeze-r3        (M2: the variant-B patch files 01R, R3B, P206, E4A, E7A)
+Then, in this order, each with git apply --check, then git apply --index, in its own reviewed commit:
+  T1 experiments/E9_scored_g4/patches/R3_apply_freeze_patches.patch        (round-3 key, 03R; APPLY_ORDER_R3.md)
+  T2 experiments/E9_scored_g4/patches/R3B_apply_freeze_patches_01R.patch   (SERIES_REAL 01 -> 01R)
+  T3 experiments/E9_scored_g4/patches/P206_release_09_from_awaiting_review.patch   (releases 09, P-206)
+Without T2, SERIES_REAL still names 01, not 01R. Then E4A and E7A (docs/G4_POST_PILOT_RUNBOOK.md only) as one commit:
+  experiments/E9_scored_g4/patches/E4A_allowed_tag_sg10_runbook_launcherfix.patch, then
+  experiments/E9_scored_g4/patches/E7A_runbook_step14_launcher_launcherfix.patch   (before the scored compile; P-212 (6))
+Check each file's SHA-256 against APPLY_ORDER_VARIANT_B.md first. Not now: g6-offline-tools and g5-perception-kickoff
+(after the G4 freeze, P-201 (3)).
 EOF
 
 # ---- postmerge (PASS, read-only) -----------------------------------------------------------------------------------
@@ -384,9 +394,11 @@ fi
 # ---- d3, d45, gif, freeze (PASS, STOP) -----------------------------------------------------------------------------
 run_from d3 && stop d3 "D-3 fault smoke tours (P-199 (3) with round 3; option B, P-201 (1))" <<EOF
 D-3 runs after PR3 on the code to be frozen, before D45 stage 0 (P-201 (3)); its tours are already c1. Its launcher
-(fault_smoke_d3/run_smoke.sh on g4-launcher-fix) refers to the round-2 pilot (pilot_r2/logs/PILOT_DONE and the PR2
-launch commit as the frozen-path base): it must point at pilot_r3 and $LAUNCH_COMMIT first (pilot_r3/PRELAUNCH_CHANGES.md
-item T3). The user starts D-3; this script never starts it.
+takes the pilot of record explicitly (gap G-1; pilot_r3/PRELAUNCH_CHANGES.md item C3; P-212 (6)):
+  bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --pilot-of-record PR3
+which reads pilot_r3/logs/PILOT_DONE and the PR3 launch commit ($LAUNCH_COMMIT) as the frozen-path base. Its test
+pins len(FROZEN_PATHS) == 82; the variant-B series makes 85 (gap G-6, fixed in the freeze edit list on g4-freeze-r3).
+The user starts D-3; this script never starts it.
 EOF
 run_from d45 && stop d45 "D45 stage 0 (approved by P-201 (2); the user starts it)" <<EOF
 experiments/D45_drop_injection/STAGE0_READINESS.md, then run_stage0.sh --approval P-201, in the user's own terminal,
@@ -401,11 +413,11 @@ freeze tests would fail; the freeze tests run BEFORE the kept re-judge. Tell the
   SKEY=$($LIB selfcheck-key "$RESULTS/LEDGER.txt" 2> /dev/null | sed -n 's/^selfcheck key: //p')
   case "$SKEY" in ""|NONE*) SKEY="<key: no ledger line in $RESULTS/LEDGER.txt; see derive>";; esac
   stop freeze "G4 freeze with PR3 as the pilot of record" <<EOF
-Revision 3 with the c1 text (PRELAUNCH_CHANGES.md P1-P4), review rounds, the freeze row in docs/DECISION_LOG.md (U),
-then, in this order:
-  0. patch 01 regenerated for variant B (independent review M4 (b): its item 17 and the parity sub-block text
-     contradict c1-only), re-hashed in SERIES_REAL / APPLY_ORDER.md and re-reviewed; then the series with 03R
-     (APPLY_ORDER_R3.md):
+Revision 3 with the c1 text (pilot_r3/PRELAUNCH_CHANGES.md B1-B8, P-211 (e)), review rounds, the freeze row in
+docs/DECISION_LOG.md (U), then, in this order:
+  0. patch 01 regenerated for variant B (independent review M4 (b)): done as 01R on g4-freeze-r3 and put in
+     SERIES_REAL by T2 (merge2); check that SERIES_REAL names 01R and 03R, then the series (APPLY_ORDER_VARIANT_B.md
+     series S; review REVIEW_01R_INDEPENDENT.md F1/F2/F3/F5 go into the freeze commit):
        bash tools/apply_freeze_patches.sh --check --selfcheck-key $SKEY && \\
        bash tools/apply_freeze_patches.sh --selfcheck-key $SKEY
   1. freeze tests at the freeze commit; with 03R the selfcheck record is derived from the PR3 ledger:
