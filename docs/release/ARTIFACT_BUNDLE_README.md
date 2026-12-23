@@ -1,6 +1,6 @@
 # The package with the 35 missing files: README (DRAFT, not released)
 
-> **Status: DRAFT, 2026-12-22, updated 2026-12-23, branch `g7-repro-guide`. Not a release, not legal advice, not a G7 pass.** User page: [`PACKAGE_HOWTO.md`](PACKAGE_HOWTO.md).
+> **Status: DRAFT, 2026-12-22, updated 2026-12-23, branch `g7-repro-guide`. Not a release, not legal advice, not a G7 pass.** Pages: [`PACKAGE_MAINTAINER.md`](PACKAGE_MAINTAINER.md), [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md).
 > P-213 (2) (user, 2026-12-20) approved *in principle* that the 35 git-ignored files a public clone lacks ship as a
 > separate release asset with their licence notices and are never committed. P-213 did **not** approve: the release
 > channel, the +3 mm pad-value check, the V1/V2 checks, or the `verdict.py` skip patch. No bundle has been built
@@ -107,17 +107,17 @@ Paths are repository-relative, so the two top-level folders drop straight into a
 
 ## 3. Building the package (maintainer; after the checklist decisions)
 
-Steps and what to look at: [`PACKAGE_HOWTO.md`](PACKAGE_HOWTO.md). `tools/build_artifact_bundle.py` packs the 35 files of `tools/artifact_bundle_files.json`, one by one, no wildcards.
+Steps and what to look at: [`PACKAGE_MAINTAINER.md`](PACKAGE_MAINTAINER.md). `tools/build_artifact_bundle.py` packs the 35 files of `tools/artifact_bundle_files.json`, one by one, no wildcards.
 
 - **It refuses** a file that is not on the list; a listed file that is tracked in git; STEP and GrabCAD material by name **and by content** (SHA-256 of the known files); any size or checksum that
-  differs from the list, the scored G2 run manifest or the two G4 pilot manifests; a changed licence file; a file that contains a local path or the builder's user name.
+  differs from the list, the scored G2 run manifest or the two G4 pilot manifests; a changed licence file; a file, meshes and the table included, with a local path or a known private name in it (login, computer name, git names, and every `--refuse-name`).
 - **Output:** `rubiknetic-artifacts-<VERSION>.tar.gz` and `.sha256`, only in a folder outside every git tree, never over an existing file. Sorted, times = release commit, owner 0/0, no names.
   The same commit, version and Python/zlib give the same bytes.
 
 ## 4. Installing into a clone (reader)
 
 `python3 tools/install_artifact_bundle.py <archive>`; `--check` only reports. Standard library only, no network. It trusts the checksums in the reader's own clone, not those in the archive; it
-refuses links, unsafe paths and unknown files; if one file in the clone differs, it installs nothing. The four BSD licence files land beside the files they cover. Keep the archive: it holds the
+refuses links, junctions, unsafe paths and unknown files; if one file in the clone differs, it installs nothing; if writing fails, it removes what it wrote (exit code 3). The four BSD licence files land beside the files they cover. Keep the archive: it holds the
 notes that must go with any copy you pass on (BSD-3-Clause, condition 2).
 
 Then, to check the verdict (records only, no simulation; validation V1, needs the user's approval before it is run and recorded):
@@ -228,24 +228,49 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Rubiknetic <VERSION>: robot model and magnet table (35 files that the public repository does not contain)
 
 Install them into a clone with tools/install_artifact_bundle.py of the same release. They are optional: the committed
-results can be checked without them.
+results can be checked without them. BUNDLE_MANIFEST.json lists every file with its SHA-256.
 
-- third_party_cad/robot/src/menagerie/ufactory_xarm7/ (9 files): unchanged files from MuJoCo Menagerie
-  (https://github.com/google-deepmind/mujoco_menagerie, ufactory_xarm7/), BSD-3-Clause,
-  Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE.
-- third_party_cad/robot/src/xarm_ros2/ (16 files): unchanged files from UFACTORY xarm_ros2
-  (https://github.com/xArm-Developer/xarm_ros2, xarm_description/), BSD-3-Clause,
-  Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/xarm_ros2/LICENSE.
-- third_party_cad/robot/g2_meshes/ (7 files) and third_party_cad/robot/generated/ (2 files): MODIFIED VERSIONS, made by
-  Rubiknetic from the two sources above with experiments/P2_robot_model/convert_g2_meshes.py and build_model.py. The
-  same BSD-3-Clause licence applies; a copy is in each folder (LICENSE).
-- experiments/D8_alignment/results/tables/ (1 file): computed by Rubiknetic code; Apache License 2.0
+1. UNCHANGED FILES (25)
+- third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/ (9 files), from MuJoCo Menagerie,
+  https://github.com/google-deepmind/mujoco_menagerie, folder ufactory_xarm7,
+  commit 370c43965323c0944b433b202aac5058b5f907a9.
+  Licence file of that folder: BSD-3-Clause text, Copyright (c) 2018, UFACTORY Inc. A copy is in
+  third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE.
+- third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/ (16 files), from UFACTORY xarm_ros2,
+  https://github.com/xArm-Developer/xarm_ros2, commit ac736c92b02de7ca7e0be6f737d77d46707464d8.
+  Licence file at the root of that repository: BSD-3-Clause text, Copyright (c) 2018, UFACTORY Inc. A copy is in
+  third_party_cad/robot/src/xarm_ros2/LICENSE.
+
+2. MODIFIED FILES (9), made by Rubiknetic from files of the two sources above
+- third_party_cad/robot/g2_meshes/ (7 files), from xarm_ros2 xarm_description/meshes/gripper/xarm/<name>_g2.dae with
+  experiments/P2_robot_model/convert_g2_meshes.py:
+  base_link_g2.stl: converted from .dae to binary .stl; 159 stray fragments (300 faces) far from the part removed.
+  left_finger_g2.stl, left_inner_knuckle_g2.stl, left_outer_knuckle_g2.stl, right_finger_g2.stl,
+  right_inner_knuckle_g2.stl, right_outer_knuckle_g2.stl: each converted from .dae to binary .stl; nothing removed.
+- third_party_cad/robot/generated/xarm7_g2_1305+.xml, from Menagerie xarm7.xml with
+  experiments/P2_robot_model/build_model.py. Changed: model name and mesh paths; arm meshes replaced by the xarm_ros2
+  1305 meshes; gripper meshes replaced by the 7 files above; arm force limits set to the values of xarm_ros2
+  joint_limits_1305.yaml; gravity compensation switched on; mounting angle of the gripper; friction loss of the gripper
+  joints set to 0; strength, damping, force limit and range of the gripper drive; gripper opening limited to 85 mm; outer
+  finger pads 3 mm longer; two measuring points added; start position of the gripper.
+- third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json: 16 numbers computed from that model by the
+  same script.
+Copies of the UFACTORY licence text are in both folders (LICENSE).
+
+3. OWN FILE (1)
+- experiments/D8_alignment/results/tables/ (1 file): computed by Rubiknetic code. Licence: Apache License 2.0
   (REPOSITORY_LICENSE, REPOSITORY_NOTICE).
 
-No UFACTORY STEP file, no shape taken from one, and no GrabCAD material is included. Two lengths in the generated robot
-model come from UFACTORY documents: the outer finger pads are 3 mm longer than in MuJoCo Menagerie (measured on
-UFACTORY's published G2 STEP file), and the gripper opens 85 mm (G2 user manual).
-Neither UFACTORY nor Google DeepMind endorses this project. BUNDLE_MANIFEST.json lists every file with its SHA-256.
+4. WHAT THE SOURCES SAY, AND DO NOT SAY
+- In xarm_ros2, the package that holds the meshes (xarm_description) has this entry in its package.xml:
+  "<license>TODO: License declaration</license>". The only licence file in that repository is the one at its root. This
+  concerns the 16 unchanged xarm_ros2 files, the 7 converted meshes, and the generated model, which uses values from
+  that package, with its calibration file.
+- Values in the generated model that come from other UFACTORY documents, among them: 3 mm for the finger pads, measured
+  on the G2 STEP file offered at https://www.ufactory.cc/download/ (no licence text was found there; the page footer
+  reads "All Rights Reserved"); 85 mm opening and 10 to 50 N grip force, from the G2 user manual.
+- No UFACTORY STEP file, no shape taken from one, and no GrabCAD material is included.
+Sources read on 2026-12-23. Neither UFACTORY nor Google DeepMind endorses this project.
 ```
 
 The user approves this text before a release (checklist U-R6).
@@ -265,7 +290,7 @@ The user approves this text before a release (checklist U-R6).
 
 ## 8. Limits of this draft
 
-- The builder and the installer have run on made-up files only (78 tests). For the real files there is the dry run of 2026-12-23: 35 of 35 correct, nothing written. The packed size is unknown.
+- The builder and the installer have run on made-up files only (tests: checklist section 3). The case of a Windows junction was not run on Windows after its repair. For the real files there is the dry run of 2026-12-23: 35 of 35 correct, nothing written. The packed size is unknown.
 - V1 (section 4) and V2 (rebuilding the 10 files we made and comparing them) have not been run.
 - The upstream checks of the proposal's section 6 were made on 2026-12-23, except the GrabCAD page, which the package does not need. Neither upstream repository has a `.gitattributes` file at its root.
 - A later run manifest (PR3, scored G4) that lists other git-ignored files needs a new list and a new package.

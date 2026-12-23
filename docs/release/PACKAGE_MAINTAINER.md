@@ -1,0 +1,58 @@
+# The package with the robot model and the magnet table: for the maintainer
+
+**Status 2026-12-23: tools ready, nothing built, nothing published.** The real files were only listed and checked (35 of 35 correct). For readers there is
+[`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md). Details: [`ARTIFACT_BUNDLE_README.md`](ARTIFACT_BUNDLE_README.md); the whole release: [`G7_RELEASE_CHECKLIST.md`](G7_RELEASE_CHECKLIST.md).
+
+**What it is.** 35 files (8.7 MB before packing) that the public repository lacks: 34 for the robot model, 1 table for the magnets. They become a download on the release page and are never committed.
+
+**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided.
+
+## 1. Build (WSL, before the version tag is published)
+
+```bash
+cd <your main folder> && git status --short --untracked-files=no         # must print nothing
+V=v0.1.0; REL=$(git rev-parse HEAD); OUT=~/rubiknetic_release            # HEAD = the commit that gets the tag
+PY=<Python of the project>                                               # any Python 3.10 or newer works
+OPT="--manifest-rev $REL --tracked-rev $REL --refuse-name <your Windows login>"
+$PY -B tools/build_artifact_bundle.py $OPT --list                        # only looks
+$PY -B tools/build_artifact_bundle.py $OPT --write --version $V --out $OUT     # builds
+```
+
+- The first command must print `OK: 35 (8,730,218 bytes)` near the top and `DRY RUN` at the end.
+- **Private names.** The tool looks for local paths, the login, the computer name and the git names in every file. It cannot know other names, so give each with its own `--refuse-name`: the
+  Windows login, account names. They are neither printed nor stored.
+- `REFUSED` means: stop, and pass the message on. Never change the list or a file to get past it.
+
+## 2. Look at it before you publish
+
+```bash
+cd $OUT && sha256sum -c rubiknetic-artifacts-$V.tar.gz.sha256            # OK
+tar -tzvf rubiknetic-artifacts-$V.tar.gz                                 # 43 lines, owner 0/0, no name of yours
+tar -xzOf rubiknetic-artifacts-$V.tar.gz rubiknetic-artifacts-$V/BUNDLE_NOTICE.txt     # the text everybody will see
+```
+
+- In the list: only `third_party_cad/robot/…`, one `.npz` table, four `LICENSE` files and four notes at the top. Nothing named `step`, `glb`, `Rubiks` or `snapshot`.
+- **Try it like a stranger:** follow [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md) in an empty folder, with your two files instead of the download, and with `git checkout <the commit>` instead of the tag.
+  Publish only if this works.
+
+## 3. Attach it to the release (your GitHub account)
+
+1. On the repository page: *Releases*, *Draft a new release*, new tag `v0.1.0` on exactly that commit.
+2. Drag **both** files into the box for attachments: the `.tar.gz` and the `.tar.gz.sha256`.
+3. Text: "Optional download: robot model and magnet table (35 files). Sources, licence texts and our changes are in BUNDLE_NOTICE.txt inside. How to install: docs/release/PACKAGE_INSTALL.md." Add the SHA-256 line.
+4. *Save draft*, read it once more, then *Publish*.
+
+## 4. Afterwards
+
+Follow `PACKAGE_INSTALL.md` once more from the first line, now with the real download. **If something is wrong:** delete the two attachments, do not replace them silently, and publish a new version number.
+
+## 5. Your decisions first
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Publish these files as an attachment on GitHub (U-R1)? | yes; an archive with a DOI only if the paper needs it |
+| 2 | One length in our robot model, +3 mm on the finger pads, was measured on a UFACTORY drawing file for which we found no licence. Ship the number (U-R5)? | yes; the notice says where it comes from. The drawing itself is refused by the tool |
+| 3 | Is the text of `BUNDLE_NOTICE.txt` right (U-R6)? | yes |
+| 4 | The package that holds 16 of the files has the licence entry "TODO" at UFACTORY. Ask them first? | yes: [`QUESTION_TO_UFACTORY_DRAFT.md`](QUESTION_TO_UFACTORY_DRAFT.md). Whether to wait for the answer is your choice |
+| 5 | May the package be tried in a fresh copy before publishing (U-R3)? | yes |
+| 6 | Version name (U-R2) | `v0.1.0`, once G4 has an outcome |

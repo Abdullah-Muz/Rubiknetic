@@ -145,7 +145,9 @@ def test_tool_has_no_network_code_and_notice_states_exclusions():
             mods |= {a.name.split(".")[0] for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module:
             mods.add(node.module.split(".")[0])
-    assert not mods & {"socket", "urllib", "http", "requests", "ftplib", "smtplib", "ssl", "urllib3"}
+    assert not mods & {"urllib", "http", "requests", "ftplib", "smtplib", "ssl", "urllib3"}
+    used = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and getattr(n.value, "id", "") == "socket"}
+    assert used == {"gethostname"}                        # the computer name for the search; no connection
     assert "No UFACTORY STEP file" in M.NOTICE_TEXT and "no GrabCAD material" in M.NOTICE_TEXT
     assert "endorses" in M.NOTICE_TEXT and "BSD-3-Clause" in M.NOTICE_TEXT and "Apache License 2.0" in M.NOTICE_TEXT
 

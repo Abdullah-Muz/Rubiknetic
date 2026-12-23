@@ -4,7 +4,7 @@
 A public clone has no robot model and no near-field magnet table: both are git-ignored. This tool packs exactly the 35
 files named one by one in tools/artifact_bundle_files.json into a reproducible .tar.gz for a GitHub release. It never
 uploads anything, has no network code, writes nothing into a repository and never changes its inputs. The reader's
-side is tools/install_artifact_bundle.py. Instructions: docs/release/PACKAGE_HOWTO.md.
+side is tools/install_artifact_bundle.py. Instructions: docs/release/PACKAGE_MAINTAINER.md.
 
 What it refuses (exit 2; nothing is written):
   - a file that is not on the list (there are no wildcards), or a listed file that the run manifest does not name;
@@ -14,7 +14,9 @@ What it refuses (exit 2; nothing is written):
   - a file whose size or SHA-256 differs from the list, from the scored G2 run manifest (the default --manifest), or
     from the G4 pilot manifests in CROSS_MANIFESTS;
   - a missing or different licence file of a source group;
-  - a file that contains a local path or the name of the user who builds.
+  - a file (meshes and the table included) with a local path or a private name in it: the login, the computer name, the git
+    name and e-mail address, the authors of the last 50 commits, and every name given with --refuse-name. A search for
+    known names cannot find a name nobody told it; --refuse-name is for the Windows login and other user names.
 Default: a dry run that lists the files. Only --write makes an archive, in a folder outside every git working tree:
   <out>/rubiknetic-artifacts-<version>.tar.gz and <the same>.sha256
 The archive holds the 35 files, the licence texts, BUNDLE_NOTICE.txt and BUNDLE_MANIFEST.json (sizes, SHA-256). Entries
@@ -26,7 +28,8 @@ Usage (WSL project venv or any Python 3.10+ with git; standard library only):
   python -B tools/build_artifact_bundle.py --source-root <main tree> --manifest-rev v0.1.0 --tracked-rev v0.1.0 \\
       --write --version v0.1.0 --out <folder outside git>
 Options:
-  --manifest PATH      a run MANIFEST.json instead of the scored one (a file; no comparison with the others)
+  --refuse-name NAME   a private name that must not be in the package (repeatable; not printed, not stored)
+  --manifest PATH      a run MANIFEST.json instead of the scored one (dry run only; no comparison with the others)
   --manifest-rev REV   git revision the manifests are read from (default main)
   --repo PATH          the repository whose git decides "tracked" (default: this file's repository)
   --tracked-rev REV    release commit: tracked files, licence, notice and entry times come from it (default HEAD)
@@ -49,8 +52,11 @@ import hashlib  # noqa: E402
 import io  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
+import socket  # noqa: E402  (only gethostname(): no connection is made)
 import subprocess  # noqa: E402
 import tarfile  # noqa: E402
+import zipfile  # noqa: E402
+import zlib  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 DEFAULT_REPO = Path(__file__).resolve().parents[1]
@@ -80,7 +86,11 @@ DENY_SHA256 = {     # contents that must never be shipped, whatever they are cal
     "154170b6019e5f08bca605208a58943a79d27547eb2a3a3164d15e7f8605ec22": "derived from UFACTORY STEP",
     "a65e2c4964dba1cf052c672c765e094d5b0487ac4d4d71479b9a349371ebb35d": "derived from UFACTORY STEP",
 }
-LOCAL_PATH = re.compile(rb"/home/[A-Za-z0-9]|/mnt/[a-z]/|/Users/[A-Za-z0-9]|[A-Za-z]:\\{1,2}(?:Users|dev)\\")
+LOCAL_PATH = re.compile(                    # home folders, WSL mounts, X:\dir\ or X:/dir/, \\server\share
+    rb"/home/[A-Za-z0-9]|/root/[A-Za-z0-9]|/mnt/[a-z]/|/Users/[A-Za-z0-9]"
+    rb"|(?<![A-Za-z0-9])[A-Za-z]:[\\/]{1,2}[\w .-]{2,}[\\/]|\\\\[\w.-]{2,}\\{1,2}[\w.$-]{2,}")
+GENERIC_NAMES = {"root", "user", "admin", "ubuntu", "localhost", "noreply", "github"}     # too common to look for
+UNZIP_MAX = 100_000_000                     # bytes
 
 MEN_LIC = "third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE"
 XR2_LIC = "third_party_cad/robot/src/xarm_ros2/LICENSE"
@@ -171,20 +181,62 @@ def inside_git_tree(p: Path) -> Path | None:
     return None
 
 
-def leak(data: bytes) -> str | None:
-    """A local path, or (in a text file) the builder's user name."""
-    if LOCAL_PATH.search(data):
-        return "a local path"
-    try:
-        user = getpass.getuser().encode()
-    except Exception:  # noqa: BLE001  (no user name known: nothing to look for)
-        return None
-    if len(user) >= 4 and b"\0" not in data and re.search(rb"(?i)\b" + re.escape(user) + rb"\b", data):
-        return "the builder's user name"
+def private_names(args) -> list[tuple[str, re.Pattern]]:
+    """[(what it is, pattern)] of names that must not be in the package: login, computer name, git name and e-mail (config,
+    and authors of the last 50 commits), and every --refuse-name. The names themselves are never printed or stored."""
+    for n in args.refuse_name:
+        if len(n.strip()) < 4 or n.strip().lower() in GENERIC_NAMES:
+            raise Refused("--refuse-name: that name is too short or too common to be searched for")
+    found: list[tuple[str, str]] = [("a name given with --refuse-name", n) for n in args.refuse_name]
+    for what, get in (("the login name", getpass.getuser), ("the computer name", socket.gethostname)):
+        try:
+            found.append((what, get()))
+        except Exception:  # noqa: BLE001  (not known here: nothing to look for)
+            pass
+    for what, cmd in (("the git name", ("config", "user.name")), ("the git e-mail address", ("config", "user.email")),
+                      ("the name of a commit author", ("log", "-50", "--format=%an%n%cn")),
+                      ("the e-mail address of a commit author", ("log", "-50", "--format=%ae%n%ce"))):
+        try:
+            found += [(what, line) for line in git(args.repo, *cmd).splitlines()]
+        except subprocess.CalledProcessError:       # not set
+            pass
+    out: dict[str, tuple[str, re.Pattern]] = {}
+    for what, name in found:
+        name = name.strip().lower()
+        for n in {name, name.split("@")[0].split("+")[-1]}:
+            if len(n) < 4 or n in GENERIC_NAMES or n in out:
+                continue
+            parts = [re.escape(p) for p in re.split(r"[\s._-]+", n) if p]
+            out[n] = (what, re.compile(rb"(?i)(?<![0-9a-z])" + r"[\s._-]*".join(parts).encode() + rb"(?![0-9a-z])"))
+    return list(out.values())
+
+
+def leak(data: bytes, names: list | tuple = ()) -> str | None:
+    """A local path or a private name in ``data``: as plain text, as UTF-16, or in a member of a zip file (.npz). In every
+    kind of file, meshes included. Says what kind of thing was found, never the thing itself."""
+    views = [data]
+    if b"\0" in data:
+        views.append(data.replace(b"\0", b""))              # UTF-16 text becomes plain text
+    if data[:4] == b"PK\x03\x04":
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                infos = z.infolist()
+                if sum(i.file_size for i in infos) > UNZIP_MAX:
+                    return "a zip file too large to be searched"
+                for i in infos:
+                    views += [i.filename.encode("utf-8", "replace"), i.comment, i.extra, z.read(i)]
+        except (zipfile.BadZipFile, zlib.error, NotImplementedError, RuntimeError, EOFError, OSError):
+            return "a zip file that cannot be searched"
+    for v in views:
+        if LOCAL_PATH.search(v):
+            return "a local path"
+        for what, pat in names:
+            if pat.search(v):
+                return what
     return None
 
 
-def read_checked(p: Path, size: int | None, want: str) -> tuple[bytes | None, str]:
+def read_checked(p: Path, size: int | None, want: str, names: list | tuple = ()) -> tuple[bytes | None, str]:
     """(content, "OK"), or (None, what is wrong)."""
     if p.is_symlink() or not p.is_file():
         return None, "NOT_A_REGULAR_FILE" if p.is_symlink() or p.exists() else "MISSING"
@@ -196,7 +248,7 @@ def read_checked(p: Path, size: int | None, want: str) -> tuple[bytes | None, st
         return None, f"DENY ({DENY_SHA256[got]})"
     if got != want:
         return None, "SHA_MISMATCH"
-    why = leak(data)
+    why = leak(data, names)
     return (None, f"CONTAINS {why}") if why else (data, "OK")
 
 
@@ -206,7 +258,7 @@ def plan(args) -> tuple[dict, dict]:
     man, man_name, man_sha, cross = load_manifests(args)
     arts = man.get("artifacts") or {}
     tracked = set(git(args.repo, "ls-tree", "-r", "--name-only", args.tracked_rev).splitlines())
-    src_root = Path(args.source_root).resolve()
+    src_root, names = Path(args.source_root).resolve(), private_names(args)
     rows, problems, licence_rows, data = [], [], {}, {}
     problems += [f"TRACKED in git, must never be committed: {r}" for r in listed if r in tracked]
     problems += [f"NOT_IN_MANIFEST: {r}" for r in listed if r not in arts]
@@ -233,7 +285,7 @@ def plan(args) -> tuple[dict, dict]:
             row["status"] = "SHA_MISMATCH"
             problems.append(f"SHA_MISMATCH: {rel} (the list and the run manifest differ)")
             continue
-        b, status = read_checked(src_root / rel, e.get("size"), want)
+        b, status = read_checked(src_root / rel, e.get("size"), want, names)
         row.update(status=status, licence=c["licence"], source=c["source"], kind=e.get("kind"))
         if b is None:
             problems.append(f"{status}: {rel}")
@@ -245,10 +297,10 @@ def plan(args) -> tuple[dict, dict]:
                 continue
             if lic in REPO_FILES:
                 lb, st = git_bytes(args.repo, "show", f"{args.tracked_rev}:{lic}"), "OK"
-                if leak(lb):
-                    lb, st = None, f"CONTAINS {leak(lb)}"
+                if leak(lb, names):
+                    lb, st = None, f"CONTAINS {leak(lb, names)}"
             else:
-                lb, st = read_checked(src_root / lic, None, lic_sha)
+                lb, st = read_checked(src_root / lic, None, lic_sha, names)
             lrow = {"path": lic, "expected_sha256": lic_sha, "for_group": c["group"], "status": st}
             if lb is None:
                 problems.append(f"BLOCKED licence file {st}: {lic}")
@@ -261,35 +313,61 @@ def plan(args) -> tuple[dict, dict]:
             "manifest_commit": man.get("commit"), "compared_with": [n for n, _ in cross],
             "tracked_rev_sha": git(args.repo, "rev-parse", f"{args.tracked_rev}^{{commit}}").strip(),
             "n_listed": len(listed), "n_manifest_artifacts": len(arts), "n_untracked": len(rows), "n_ok": len(ok),
-            "bytes_ok": sum(r["size"] for r in ok), "files": rows, "licence_files": list(licence_rows.values()),
+            "bytes_ok": sum(r["size"] for r in ok), "names_searched": len(names), "files": rows,
+            "licence_files": list(licence_rows.values()),
             "problems": problems}, data
 
 
 NOTICE_TEXT = """Rubiknetic {version}: robot model and magnet table (35 files that the public repository does not contain)
 
 Install them into a clone with tools/install_artifact_bundle.py of the same release. They are optional: the committed
-results can be checked without them.
+results can be checked without them. BUNDLE_MANIFEST.json lists every file with its SHA-256.
 
-- third_party_cad/robot/src/menagerie/ufactory_xarm7/ (9 files): unchanged files from MuJoCo Menagerie
-  (https://github.com/google-deepmind/mujoco_menagerie, ufactory_xarm7/), BSD-3-Clause,
-  Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE.
-- third_party_cad/robot/src/xarm_ros2/ (16 files): unchanged files from UFACTORY xarm_ros2
-  (https://github.com/xArm-Developer/xarm_ros2, xarm_description/), BSD-3-Clause,
-  Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/xarm_ros2/LICENSE.
-- third_party_cad/robot/g2_meshes/ (7 files) and third_party_cad/robot/generated/ (2 files): MODIFIED VERSIONS, made by
-  Rubiknetic from the two sources above with experiments/P2_robot_model/convert_g2_meshes.py and build_model.py. The
-  same BSD-3-Clause licence applies; a copy is in each folder (LICENSE).
-- experiments/D8_alignment/results/tables/ (1 file): computed by Rubiknetic code; Apache License 2.0
+1. UNCHANGED FILES (25)
+- third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/ (9 files), from MuJoCo Menagerie,
+  https://github.com/google-deepmind/mujoco_menagerie, folder ufactory_xarm7,
+  commit 370c43965323c0944b433b202aac5058b5f907a9.
+  Licence file of that folder: BSD-3-Clause text, Copyright (c) 2018, UFACTORY Inc. A copy is in
+  third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE.
+- third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/ (16 files), from UFACTORY xarm_ros2,
+  https://github.com/xArm-Developer/xarm_ros2, commit ac736c92b02de7ca7e0be6f737d77d46707464d8.
+  Licence file at the root of that repository: BSD-3-Clause text, Copyright (c) 2018, UFACTORY Inc. A copy is in
+  third_party_cad/robot/src/xarm_ros2/LICENSE.
+
+2. MODIFIED FILES (9), made by Rubiknetic from files of the two sources above
+- third_party_cad/robot/g2_meshes/ (7 files), from xarm_ros2 xarm_description/meshes/gripper/xarm/<name>_g2.dae with
+  experiments/P2_robot_model/convert_g2_meshes.py:
+  base_link_g2.stl: converted from .dae to binary .stl; 159 stray fragments (300 faces) far from the part removed.
+  left_finger_g2.stl, left_inner_knuckle_g2.stl, left_outer_knuckle_g2.stl, right_finger_g2.stl,
+  right_inner_knuckle_g2.stl, right_outer_knuckle_g2.stl: each converted from .dae to binary .stl; nothing removed.
+- third_party_cad/robot/generated/xarm7_g2_1305+.xml, from Menagerie xarm7.xml with
+  experiments/P2_robot_model/build_model.py. Changed: model name and mesh paths; arm meshes replaced by the xarm_ros2
+  1305 meshes; gripper meshes replaced by the 7 files above; arm force limits set to the values of xarm_ros2
+  joint_limits_1305.yaml; gravity compensation switched on; mounting angle of the gripper; friction loss of the gripper
+  joints set to 0; strength, damping, force limit and range of the gripper drive; gripper opening limited to 85 mm; outer
+  finger pads 3 mm longer; two measuring points added; start position of the gripper.
+- third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json: 16 numbers computed from that model by the
+  same script.
+Copies of the UFACTORY licence text are in both folders (LICENSE).
+
+3. OWN FILE (1)
+- experiments/D8_alignment/results/tables/ (1 file): computed by Rubiknetic code. Licence: Apache License 2.0
   (REPOSITORY_LICENSE, REPOSITORY_NOTICE).
 
-No UFACTORY STEP file, no shape taken from one, and no GrabCAD material is included. Two lengths in the generated robot
-model come from UFACTORY documents: the outer finger pads are 3 mm longer than in MuJoCo Menagerie (measured on
-UFACTORY's published G2 STEP file), and the gripper opens 85 mm (G2 user manual).
-Neither UFACTORY nor Google DeepMind endorses this project. BUNDLE_MANIFEST.json lists every file with its SHA-256.
+4. WHAT THE SOURCES SAY, AND DO NOT SAY
+- In xarm_ros2, the package that holds the meshes (xarm_description) has this entry in its package.xml:
+  "<license>TODO: License declaration</license>". The only licence file in that repository is the one at its root. This
+  concerns the 16 unchanged xarm_ros2 files, the 7 converted meshes, and the generated model, which uses values from
+  that package, with its calibration file.
+- Values in the generated model that come from other UFACTORY documents, among them: 3 mm for the finger pads, measured
+  on the G2 STEP file offered at https://www.ufactory.cc/download/ (no licence text was found there; the page footer
+  reads "All Rights Reserved"); 85 mm opening and 10 to 50 N grip force, from the G2 user manual.
+- No UFACTORY STEP file, no shape taken from one, and no GrabCAD material is included.
+Sources read on 2026-12-23. Neither UFACTORY nor Google DeepMind endorses this project.
 """
 
 
-def archive_bytes(pl: dict, data: dict, version: str, mtime: int) -> bytes:
+def archive_bytes(pl: dict, data: dict, version: str, mtime: int, names: list | tuple = ()) -> bytes:
     """The whole .tar.gz, made in memory (the input is about 9 MB)."""
     members = {rel: b for rel, (b, _) in data.items()}
     groups = {rel: g for rel, (_, g) in data.items()}
@@ -301,8 +379,8 @@ def archive_bytes(pl: dict, data: dict, version: str, mtime: int) -> bytes:
                     for r in sorted(members)]
     members[BUNDLE_MANIFEST] = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8")
     for rel in (BUNDLE_NOTICE, BUNDLE_MANIFEST):
-        if leak(members[rel]):
-            raise Refused(f"{rel} would contain {leak(members[rel])}")
+        if leak(members[rel], names):
+            raise Refused(f"{rel} would contain {leak(members[rel], names)}")
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as t:
         for rel in sorted(members):
@@ -320,7 +398,7 @@ def write_archive(pl: dict, data: dict, args) -> tuple[Path, str]:
         raise Refused(f"{LIST_REL} differs from the one at {args.tracked_rev}: use the tool of the release commit")
     mtime = int(git(args.repo, "log", "-1", "--format=%ct", args.tracked_rev))
     out = Path(args.out).resolve() / f"rubiknetic-artifacts-{args.version}.tar.gz"
-    blob = archive_bytes(pl, data, args.version, mtime)
+    blob = archive_bytes(pl, data, args.version, mtime, private_names(args))
     digest = sha256_bytes(blob)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("xb") as f:                             # never overwrites
@@ -339,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", type=Path, default=DEFAULT_REPO)
     ap.add_argument("--tracked-rev", default="HEAD")
     ap.add_argument("--source-root", type=Path)
+    ap.add_argument("--refuse-name", action="append", default=[], metavar="NAME",
+                    help="a private name that must not be in any file (repeatable; never printed or stored)")
     ap.add_argument("--list", action="store_true", help="print every file with its size and SHA-256")
     ap.add_argument("--json", type=Path, help="write the plan as JSON (outside any git working tree)")
     ap.add_argument("--write", action="store_true", help="make the archive (needs --out and --version)")
@@ -359,6 +439,8 @@ def main(argv: list[str] | None = None) -> int:
             for end in (".tar.gz", ".tar.gz.sha256"):
                 if (a.out / f"rubiknetic-artifacts-{a.version}{end}").exists():
                     raise Refused(f"refusing to write rubiknetic-artifacts-{a.version}{end}: it exists already")
+            if a.manifest:
+                raise Refused("--manifest is for dry runs only: an archive is compared with the committed manifests")
         try:
             pl, data = plan(a)
         except subprocess.CalledProcessError as e:
@@ -370,6 +452,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{pl['n_manifest_artifacts'] - pl['n_untracked']} of {pl['n_manifest_artifacts']} artifacts "
               f"(not bundled); untracked: {pl['n_untracked']}; on the list: {pl['n_listed']}; OK: {pl['n_ok']} "
               f"({pl['bytes_ok']:,} bytes)")
+        print(f"searched every file for local paths and {pl['names_searched']} private name(s)")
         by_group: dict = {}
         for r in pl["files"]:
             by_group.setdefault((r["rule"], r.get("group")), []).append(r)

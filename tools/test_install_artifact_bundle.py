@@ -106,17 +106,20 @@ def test_archive_is_reproducible_and_holds_exactly_the_listed_files(world, capsy
     assert {(m.uid, m.gid, m.uname, m.gname, m.mtime, m.mode, m.type) for m in ms} == {
         (0, 0, "", "", when, 0o644, tarfile.REGTYPE)}
     assert len(doc["files"]) == 42 and doc["version"] == V and doc["manifest"] == B.MANIFEST_REL
-    assert notice.startswith(f"Rubiknetic {V}: ") and "MODIFIED VERSIONS" in notice and "3 mm longer" in notice
+    assert notice.startswith(f"Rubiknetic {V}: ") and "MODIFIED FILES" in notice and "3 mm longer" in notice
     raw = gzip.decompress(a.read_bytes())
     assert str(world["tmp"]).encode() not in raw and b"maintainer" not in raw and B.leak(raw) is None
 
 
-def test_manifest_file_option_leaves_no_local_path(world):
+def test_manifest_file_option_is_for_dry_runs_and_leaves_no_local_path(world, capsys):
     man = world["tmp"] / "somewhere" / "MANIFEST.json"
     man.parent.mkdir()
     shutil.copyfile(world["repo"] / B.MANIFEST_REL, man)
     rc, a = _build(world, "pkg", "--manifest", str(man))
-    assert rc == 0 and b"somewhere" not in gzip.decompress(a.read_bytes())
+    assert rc == 1 and not a.parent.exists() and "dry runs only" in capsys.readouterr().err
+    pl = world["tmp"] / "plan.json"
+    assert B.main(["--repo", str(world["repo"]), "--manifest", str(man), "--json", str(pl)]) == 0
+    assert json.loads(pl.read_text())["manifest"] == "MANIFEST.json" and "somewhere" not in pl.read_text()
 
 
 def test_a_changed_file_is_refused(world, capsys):
@@ -171,7 +174,7 @@ def test_the_builders_user_name_inside_a_file_is_refused(world, capsys):
     _set_content(world, rel, b"<!-- made by Jane.Builder -->")
     world["mp"].setattr(B.getpass, "getuser", lambda: "jane.builder")
     rc, a = _build(world)
-    assert rc == 2 and not a.parent.exists() and "the builder's user name" in capsys.readouterr().out
+    assert rc == 2 and not a.parent.exists() and "CONTAINS the login name" in capsys.readouterr().out
 
 
 def test_a_list_that_differs_from_the_release_commit_is_refused(world, capsys):
@@ -327,3 +330,121 @@ def test_installer_needs_only_the_standard_library_and_no_network():
             mods.add(node.module.split(".")[0])
     assert mods <= set(sys.stdlib_module_names)
     assert not mods & {"socket", "urllib", "http", "ftplib", "smtplib", "ssl", "subprocess"}
+
+
+# ---------------------------------------------------------------- after the independent review (2026-12-23)
+
+def test_refused_names_are_searched_and_never_shown_or_stored(world, capsys):
+    rel = next(f["path"] for f in world["files"] if f["path"].endswith("link1.stl"))
+    _set_content(world, rel, b"\0\0solid by WORKSHOP_owner\0")
+    assert _build(world)[0] == 0
+    pl = world["tmp"] / "plan.json"
+    capsys.readouterr()
+    assert B.main(["--repo", str(world["repo"]), "--manifest-rev", "HEAD", "--refuse-name", "Workshop Owner", "--json", str(pl)]) == 2
+    out = "".join(capsys.readouterr())
+    assert f"CONTAINS a name given with --refuse-name: {rel}" in out
+    assert "workshop" not in (out + pl.read_text()).lower()
+    for bad in ("ab", " root "):
+        assert B.main(["--repo", str(world["repo"]), "--manifest-rev", "HEAD", "--refuse-name", bad]) == 1
+
+
+def test_names_of_commit_authors_are_searched(world):
+    """WSL often knows no git name of its own; the commits of the repository do."""
+    _git(world["repo"], "-c", "user.name=Jane Builder", "-c", "user.email=12+jb-dev@example.invalid", "commit", "-q", "--allow-empty",
+         "-m", "x", "--author=Other Person <other.person@example.invalid>")
+    for text in (b"janebuilder", b"JB-dev", b"other_person"):
+        _set_content(world, next(f["path"] for f in world["files"] if f["path"].endswith(".xml")), b"<!-- " + text + b" -->")
+        assert _build(world)[0] == 2, text
+
+
+@pytest.mark.parametrize("ok", [b"https://github.com/x/y", b"a:b/c", b"meshes/xarm7_1305/visual/link1.stl", b"\\n", b"1:/2"])
+def test_ordinary_text_is_not_a_local_path(ok):
+    assert B.leak(ok) is None
+
+
+def test_notice_names_every_modified_file_and_the_todo_entry():
+    for f in REAL["files"]:
+        if f["kind"] == "modified":
+            assert Path(f["path"]).name in B.NOTICE_TEXT
+    for part in ("<license>TODO: License declaration</license>", "370c43965323c0944b433b202aac5058b5f907a9",
+                 "ac736c92b02de7ca7e0be6f737d77d46707464d8", "10 to 50 N", "85 mm", "3 mm longer"):
+        assert part in B.NOTICE_TEXT
+
+
+def _full_disk(w, at: int):
+    real, n = Path.open, []
+
+    def full(self, mode="r", *x, **k):
+        if mode == "xb":
+            n.append(self)
+            if len(n) == at:
+                raise OSError(28, "No space left on device")
+        return real(self, mode, *x, **k)
+    w["mp"].setattr(Path, "open", full)
+
+
+def test_a_full_disk_leaves_nothing_behind_and_has_its_own_exit_code(world, capsys):
+    _, a = _build(world)
+    f = world["files"][0]
+    mine = _write(world["clone"], f["path"], (world["repo"] / f["path"]).read_bytes())
+    before = _tree(world["clone"])
+    _full_disk(world, 5)
+    assert _install(world, a) == 3
+    err = capsys.readouterr().err
+    assert "WRITING FAILED" in err and "No space left" in err and "Nothing of this run is left" in err
+    assert _tree(world["clone"]) == before and mine.exists()               # the reader's own file stays
+
+
+def test_files_that_cannot_be_removed_again_are_named(world, capsys):
+    _, a = _build(world)
+    _full_disk(world, 4)
+    real, stuck = Path.unlink, sorted(f["path"] for f in world["files"] + world["licences"])[1]
+
+    def unlink(self, *x, **k):
+        if str(self).endswith(stuck):
+            raise PermissionError(13, "no")
+        return real(self, *x, **k)
+    world["mp"].setattr(Path, "unlink", unlink)
+    assert _install(world, a) == 3
+    err = capsys.readouterr().err
+    assert "These 1 file(s)" in err and stuck in err
+    assert [f["path"] for f in world["files"] + world["licences"] if (world["clone"] / f["path"]).exists()] == [stuck]
+
+
+def test_a_link_that_appears_while_installing_is_not_followed(world, capsys):
+    """The place is looked at again just before every write."""
+    _, a = _build(world)
+    real, n = I.stays_inside, []
+
+    def flips(repo, p):
+        n.append(p)
+        return real(repo, p) and len(n) <= 39 + 3                          # 39 looks before, then the writing starts
+    world["mp"].setattr(I, "stays_inside", flips)
+    before = _tree(world["clone"])
+    assert _install(world, a) == 3 and _tree(world["clone"]) == before
+    assert "leads out of the clone" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="junctions exist on Windows only")
+def test_a_windows_junction_is_not_followed(world, capsys):
+    import _winapi
+    _, a = _build(world)
+    target = world["tmp"] / "elsewhere"
+    target.mkdir()
+    _winapi.CreateJunction(str(target), str(world["clone"] / "third_party_cad"))
+    assert _install(world, a) == 2 and list(target.iterdir()) == []
+    assert "NOTHING INSTALLED" in capsys.readouterr().out
+
+
+def test_a_link_that_is_symlink_does_not_see_is_not_followed(world, capsys):
+    """What a junction looks like to Python: the folder leads elsewhere, but is_symlink() says no."""
+    _, a = _build(world)
+    target = world["tmp"] / "elsewhere"
+    target.mkdir()
+    try:
+        (world["clone"] / "third_party_cad").symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks not available")
+    world["mp"].setattr(Path, "is_symlink", lambda self: False)
+    assert _install(world, a) == 2 and list(target.iterdir()) == []
+    assert "NOTHING INSTALLED" in capsys.readouterr().out

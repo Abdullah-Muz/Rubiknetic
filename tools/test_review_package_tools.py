@@ -1,6 +1,7 @@
 """Independent review of the release package tools at 74cec067 (2026-12-23): attack cases by the reviewer. Made-up files only.
 
-Each test states what SHOULD hold. A strict xfail marks a case that gets through today; it turns red once the tool is fixed.
+Each test states what SHOULD hold. A strict xfail marks a case that does not hold; it turns red once it does. After the repairs of the
+same day the marks of 14 cases were removed; no assertion was changed. One mark stays (I1), with the reason.
 Findings: docs/release/REVIEW_PACKAGE_TOOLS_2026-12-23.md. Run (repository root, WSL):
   python -B -m pytest -q -p no:cacheprovider tools/test_review_package_tools.py
 """
@@ -42,14 +43,12 @@ def test_two_listed_files_exchanged_are_refused(world, capsys):  # noqa: F811
     assert rc == 2 and not out.parent.exists()
 
 
-@hole("P1: the user name is not looked for in a file that holds a zero byte, so in no mesh and no table")
 def test_the_builders_user_name_in_a_mesh_header_is_refused(world):  # noqa: F811
     _set_content(world, rel_of(world, "link1.stl"), b"solid by Jane.Builder\0" + b"\0" * 58)
     world["mp"].setattr(B.getpass, "getuser", lambda: "jane.builder")
     assert _build(world)[0] == 2
 
 
-@hole("P1: only the login name of the shell is looked for. In WSL that is not the Windows name, the git name or the e-mail address")
 @pytest.mark.parametrize("text", [b"<!-- by Jane Builder -->", b"<!-- jane@example.org -->", b"<!-- saved on JANES-LAPTOP -->"])
 def test_the_git_name_mail_and_computer_name_are_refused(world, monkeypatch, text):  # noqa: F811
     _git(world["repo"], "config", "user.name", "Jane Builder")
@@ -60,7 +59,6 @@ def test_the_git_name_mail_and_computer_name_are_refused(world, monkeypatch, tex
     assert _build(world)[0] == 2
 
 
-@hole("P2: forms of a local path that LOCAL_PATH does not know")
 @pytest.mark.parametrize("text", [b"D:/work/robot/x", b"C:/dev/robot/x", b"E:\\cad\\robot", b"\\\\server\\share\\robot", b"/root/robot/x",
                                   "C:\\Users\\jane\\x".encode("utf-16-le")])
 def test_other_local_paths_are_refused(world, text):  # noqa: F811
@@ -68,7 +66,6 @@ def test_other_local_paths_are_refused(world, text):  # noqa: F811
     assert _build(world)[0] == 2
 
 
-@hole("P2: the packed members of the .npz table are not opened")
 def test_a_local_path_inside_the_table_is_refused(world):  # noqa: F811
     z = io.BytesIO()
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as f:
@@ -77,7 +74,6 @@ def test_a_local_path_inside_the_table_is_refused(world):  # noqa: F811
     assert _build(world)[0] == 2
 
 
-@hole("P3: --write takes any run manifest given with --manifest and then compares with no committed one")
 def test_an_archive_is_not_written_from_a_manifest_outside_git(world):  # noqa: F811
     rel = rel_of(world, "link1.stl")
     old = {m: (world["repo"] / m).read_bytes() for m in (B.MANIFEST_REL, *B.CROSS_MANIFESTS)}
@@ -157,7 +153,8 @@ def _differs(x: bytes, raw: bytes) -> bool:
     return view(x) != view(raw)
 
 
-@hole("I1: a full disk ends in a Python error with exit code 1, and the help says that 1 means nothing was installed")
+@hole("I1 is fixed in another way: this run removes what it wrote (so 0 files stay, not 4) and ends with a code of its own (3, not 2), as the "
+      "coordinator asked. Tested in test_install_artifact_bundle.py: test_a_full_disk_leaves_nothing_behind_and_has_its_own_exit_code")
 def test_a_full_disk_is_reported_as_an_incomplete_installation(world, capsys):  # noqa: F811
     _, a = _build(world)
     real, n = Path.open, []
@@ -189,7 +186,6 @@ def test_after_a_full_disk_a_second_run_finishes_and_overwrites_nothing(world): 
     assert _install(world, a) == 0 and p.stat().st_mtime_ns == t
 
 
-@hole("I2: --check looks at the 35 files only. The licence texts that belong to them can be missing")
 def test_check_names_a_missing_licence_file(world, capsys):  # noqa: F811
     _, a = _build(world)
     assert _install(world, a) == 0
@@ -199,7 +195,6 @@ def test_check_names_a_missing_licence_file(world, capsys):  # noqa: F811
     assert rc != 0 or "licence" in capsys.readouterr().out.lower()
 
 
-@hole("I3: the paths of the clone's own list are not checked. The clone is trusted, so this is a second line of defence only")
 def test_a_clone_list_with_a_path_outside_the_clone_is_refused(world):  # noqa: F811
     old, new = world["files"][0]["path"], "../outside.npz"
     for rel in (I.LIST_REL, I.SCORED_MANIFEST):

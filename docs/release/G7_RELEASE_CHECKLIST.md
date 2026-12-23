@@ -43,23 +43,23 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 | 0 | No G4 compile, pilot or scored run is writing to the machine when steps 6-8 run (they only read files, but the main tree must be stable) | `pgrep -fa` shows no runner; `free -g` ≥ 5 GB |
 | 1 | User decisions U-R1..U-R12 recorded in `docs/DECISION_LOG.md` (main session) | a DECISION_LOG row citing this checklist |
 | 2 | `g7-repro-guide` merged into `main` (P-212 (3) already lists it among the merges before the PR3 compile) | `git merge-base --is-ancestor <g7 head> main` |
-| 3 | Pick the release commit `REL` on `main`. Check that nothing restricted is tracked: `git ls-files third_party_cad '*.snapshot.*.zip' '*.step' '*.STEP' '*.stp' '*.glb'` prints nothing. Dry run of `tools/build_artifact_bundle.py` with `--manifest-rev $REL --tracked-rev $REL --list` (`PACKAGE_HOWTO.md` §1) | empty `ls-files`; exit 0, 35 OK, 8,730,218 bytes, 6 licence files OK (2026-12-23: as stated, against `main` `49cac47f`) |
+| 3 | Pick the release commit `REL` on `main`. Check that nothing restricted is tracked: `git ls-files third_party_cad '*.snapshot.*.zip' '*.step' '*.STEP' '*.stp' '*.glb'` prints nothing. Dry run of `tools/build_artifact_bundle.py` with `--manifest-rev $REL --tracked-rev $REL --list` (`PACKAGE_MAINTAINER.md` §1) | empty `ls-files`; exit 0, 35 OK, 8,730,218 bytes, 6 licence files OK (2026-12-23: as stated, against `main` `49cac47f`) |
 | 4 | Repository-side text in one commit before the tag: `CITATION.cff` at the root (U-R8); `../REPRODUCE.md` §0.6 gains the bundle step (README §4) and, if PR3 is included, §0.7 is filled; README links to `docs/release/ARTIFACT_BUNDLE_README.md` and `THIRD_PARTY_NOTICES.md` | review of the diff; `git apply --check` clean; tests below |
-| 5 | Tests of the builder and the installer; the user has approved the notice text (U-R5, U-R6) | `tools/test_build_artifact_bundle.py` and `tools/test_install_artifact_bundle.py` pass |
-| 6 | Build (`PACKAGE_HOWTO.md` §1) from `REL`: `--write --version <VERSION> --out <outside any git tree>` | exit 0; `BUNDLE_MANIFEST.json` lists 42 files; `manifest_sha256` equals `git show $REL:experiments/E8_scored_g2/results/MANIFEST.json \| sha256sum` |
-| 7 | Look at the archive (`PACKAGE_HOWTO.md` §2) | `sha256sum -c` OK; 43 files; no name with `step`, `glb`, `snapshot`, `m3_hulls` or `Rubiks` |
+| 5 | Tests of the builder and the installer; the user has approved the notice text (U-R5, U-R6) | the three test files of section 3 pass |
+| 6 | Build (`PACKAGE_MAINTAINER.md` §1) from `REL`: `--write --version <VERSION> --out <outside any git tree>` | exit 0; `BUNDLE_MANIFEST.json` lists 42 files; `manifest_sha256` equals `git show $REL:experiments/E8_scored_g2/results/MANIFEST.json \| sha256sum` |
+| 7 | Look at the archive (`PACKAGE_MAINTAINER.md` §2) | `sha256sum -c` OK; 43 files; no name with `step`, `glb`, `snapshot`, `m3_hulls` or `Rubiks` |
 | 8 | V1 (U-R3) on a fresh clone at `REL`: `tools/install_artifact_bundle.py <archive>`, then the two commands of README §4; V2 if U-R4. Record the log under `experiments/D50_verify_g4/` (new folder) and commit it | installer: 35 of 35, exit 0. V1: integrity holds, NOT PASSED 7/10, `verify_g4 --require-artifacts` exit 0. Any other result stops the release |
 | 9 | Tag `REL` (U-R2), annotated, by the user | `git tag -v`/`git show <tag>` |
 | 10 | Create the release on the chosen channel (U-R1) with notes that link to `docs/release/ARTIFACT_BUNDLE_README.md` at the tag, state that the bundle is optional, BSD-3-Clause for 34 files and Apache-2.0 for 1, and that PR2 is an unscored pilot (FAIL 7/10) | release page |
 | 11 | Upload the archive and its `.sha256` (user, or on explicit instruction) | asset list |
-| 12 | Post-release check: download both files from the channel into an empty folder and install them into a fresh clone (`PACKAGE_HOWTO.md` §4) | same SHA-256 as step 6; 35 of 35 |
+| 12 | Post-release check: download both files from the channel into an empty folder and install them into a fresh clone (`PACKAGE_INSTALL.md`) | same SHA-256 as step 6; 35 of 35 |
 | 13 | DECISION_LOG row: tag, release URL, asset SHA-256, V1 (and V2) result; VALIDATION_PLAN G7 status updated by the gate process, not by this checklist | DECISION_LOG row |
 
 ## 3. Tests and checks available today
 
-- `tools/test_build_artifact_bundle.py` and `tools/test_install_artifact_bundle.py`: made-up files only (whole archives included); outside pytest's `testpaths`, run by hand:
-  `python -B -m pytest -q -p no:cacheprovider -o addopts= tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py`.
-  2026-12-23, WSL Ubuntu-24.04, project venv: 78 passed, 12 s, 38 MB peak RSS.
+- `tools/test_build_artifact_bundle.py`, `tools/test_install_artifact_bundle.py` and the reviewer's `tools/test_review_package_tools.py`: made-up files only (whole archives included); outside pytest's `testpaths`, run by hand:
+  `python -B -m pytest -q -p no:cacheprovider -o addopts= tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py`.
+  2026-12-23, WSL Ubuntu-24.04, project venv: 127 passed, 1 skipped (Windows junction), 1 expected failure (explained in the test), 37 s, 42 MB peak RSS.
 - Dry run on the real files, 2026-12-23 (read only, nothing written), `main` `49cac47f`: 35 on the list, 35 OK (8,730,218 bytes), equal in the scored G2 manifest and both pilot manifests,
   6 licence files OK, exit 0, 3.3 s, 29 MB. An earlier dry run (2026-12-22, older tool) is in `../../experiments/D50_verify_g4/artifact_bundle_dryrun/`.
 - The licence texts quoted in `ARTIFACT_BUNDLE_README.md` §6.2 and `THIRD_PARTY_NOTICES.md` were compared with `cmp` against the files on disk: byte-identical. On 2026-12-23 both
@@ -67,7 +67,8 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 
 ## 4. Not covered
 
-- `--write` and the installer on the real files.
+- `--write` and the installer on the real files; the junction test on Windows.
+- A second look at the repairs made after `REVIEW_PACKAGE_TOOLS_2026-12-23.md` (READY WITH CHANGES).
 - The licence of the meshes in xarm_ros2 (`package.xml` says "TODO"; `ARTIFACT_BUNDLE_README.md` §2.5).
 - Whether the slim archive of `../REPRODUCE.md` §0.5 (RELEASE_READINESS D4 (b)) is also released; it is a separate
   decision and a separate asset.
