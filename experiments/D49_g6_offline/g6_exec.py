@@ -80,7 +80,7 @@ sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
 import g6_draws as GD  # noqa: E402
 import g6_integrity as GI  # noqa: E402
-import g6_runner as RN  # noqa: E402
+import g6_runner as RN, g6_interruptions as IN  # noqa: E401,E402
 
 from rubiknetic.g6 import record_order as RORD  # noqa: E402
 
@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available())
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers)
     if doc["mode"] == "scored":
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -407,7 +407,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         starts = R4.read_lines(out / R4.STARTS)
         if len(starts) >= MAX_STARTS:
             raise Refusal(f"refusing resume: {len(starts)} starts used (the first and {MAX_STARTS - 1} resumes)")
-        probs = resume_problems(manifest, body, head, check_git)
+        probs = resume_problems(manifest, body, head, check_git) + resume_rule_problems(out, doc, reg_path, starts)
         probs += [f"file that would make the run INVALID: {f}" for f in R4.foreign_files(out, starts, manifest)
                   if not R4.is_inflight_tmp(f, manifest) and f != GI.BEGUN]
         probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out) + stop_problems(out, reg_path)
@@ -420,7 +420,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     est = info["estimates"]
     cap_h = float(cfg["compute_cap_h"])
     comp = list(R4.records_wall_s(out, manifest)) if not first else [0.0, 0]
-    todo_keys = [t for t in doc["trials"] if not R4.record_path(out, R4.key_of(t)).exists()]
+    todo_keys = startable([t for t in doc["trials"] if not R4.record_path(out, R4.key_of(t)).exists()], out, doc, reg_path)
     if todo_keys:                                     # refused before a start is used (no STARTS line)
         nt = todo_keys[0]
         if comp[0] / 3600.0 + est[nt["tid"]]["wall_h"]["busy"] > cap_h:
@@ -477,13 +477,13 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
              "estimate": est[t["tid"]], "seed_guard": cfg["seed_guard"], "retry_max_tour": cfg["retry_max_tour"],
              "per_solve_wall_cap_h": cfg["per_solve_wall_cap_h"], "plan_path": str((base_of(info) / t["plan"])),
              "load_retry_sleep_s": load_retry_sleep_s} for t in doc["trials"]]
-    todo = [j for j in jobs if not R4.record_path(out, R4.key_of(j)).exists()]
+    todo = startable([j for j in jobs if not R4.record_path(out, R4.key_of(j)).exists()], out, doc, reg_path)
     log(f"start {start_k}: commit {commit}; {len(todo)} of {len(jobs)} trials to run; orphans moved "
         f"{len(plan['orphans'])}; ledger lines reconciled {len(plan['reconciled'])}; workers stopped {len(stopped)}; "
         f"seed guard {cfg['seed_guard']}")
     log("COMPUTE " + compute_line(comp[0], comp[1], cap_h))
     written = 0
-    void_policy = R4.VOID_POLICIES[cfg["void_policy"]]
+    void_policy = R4.VOID_POLICIES[cfg["void_policy"]]; rule = RunRule(out, doc, reg_path, attempt_id, est, mem_available, clock, sleep, log)  # noqa: E702,E501
 
     def _write(key, rec, arrays):
         nonlocal written
@@ -509,12 +509,12 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
 
     def _begin(j):
         """BEGUN.txt line before the tour is handed over (review R2): the verdict's started set. Hash-chained."""
-        bp = out / GI.BEGUN
+        bp = out / GI.BEGUN; machine = rule.begin(j, start_k)      # noqa: E702  (draft v3.1: machine facts, registry line first)
         if log_events:                                # review F1: begun evidence outside the folder, logged first
             GI.append_event(reg_path, GI.R10_BEGUN, attempt_id, out, R4._now(), exp=j["exp"], tid=j["tid"],
                             start=start_k)
         R4._append_line(bp, {"start": start_k, "exp": j["exp"], "tid": j["tid"], "time": R4._now(),
-                             "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b"")})
+                             "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b""), **machine})
 
     def _cap_ok(j, in_flight):
         proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
@@ -527,7 +527,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
 
     def _mem_ready(j, in_flight):
         cj = {**cfg, "min_free_mem_gb": memory_threshold_gb(cfg, j["estimate"], in_flight)}
-        mw = R4.wait_for_memory(cj, f"{j['exp']}/{j['tid']}", mem_available=mem_available, log=log, poll_s=mem_poll_s,
+        mw = rule.wait(cj, f"{j['exp']}/{j['tid']}", mem_available=mem_available, log=log, poll_s=mem_poll_s,
                                 max_s=mem_wait_max_s, sleep=sleep, clock=clock)
         return {**j, "mem_wait": mw, "mem_threshold_gb": cj["min_free_mem_gb"]}
 
@@ -545,7 +545,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                 try:
                     key, rec, arrays = job(j, executor)
                 except Exception as e:  # noqa: BLE001  (MemoryError, OSError incl. persistent load errors)
-                    raise Interrupted(f"{type(e).__name__}: {e}") from e
+                    raise Interrupted(rule.interrupted(e)) from e
                 _write(key, rec, arrays)
             return written
         R4.pin_threads()
@@ -572,7 +572,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                         j = {**queue.pop(0), "mem_wait": None, "mem_threshold_gb": th}
                     _begin(j)
                     pending[ex.submit(job, j, executor)] = j["estimate"]
-                done, _ = futures_wait(set(pending), return_when=FIRST_COMPLETED)
+                done = rule.wait_for(set(pending))
                 for fut in done:
                     pending.pop(fut)
                     try:
@@ -580,10 +580,10 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                     except BaseException as e:  # noqa: BLE001
                         if isinstance(e, (KeyboardInterrupt, SystemExit)):
                             raise
-                        raise Interrupted(f"{type(e).__name__}: {e}") from e
+                        raise Interrupted(rule.interrupted(e)) from e
                     _write(key, rec, arrays)
         finally:
-            ex.shutdown(wait=True, cancel_futures=True)
+            rule.watch.release(); ex.shutdown(wait=True, cancel_futures=True)  # noqa: E702
         remaining = [j for j in todo if not R4.record_path(out, R4.key_of(j)).exists()]
         if remaining:
             raise CapReached(f"compute cap {cap_h} h reached; {len(remaining)} trial(s) not started")
@@ -618,7 +618,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     import g6_pose_rescore as PR, g6_reasons as RSN  # noqa: E401
     import g6_verdict as V
     from rubiknetic.g6 import recolour as RCL
-    out = Path(out)
+    out = Path(out); verdict_rule = verdict_refusal(out, trials, attempt_registry, plan_root)  # noqa: E702  (draft v3.1)
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     res = GI.check_reproduced(out, registered=reg, plan_root=plan_root, code=code, git=git, check_code=check_code,
                               check_artifacts=check_artifacts, attempt_registry=attempt_registry,
@@ -654,12 +654,12 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                          "colour_solved": bool((r.get("colour") or {}).get("colour_solved")),
                          # G6 primary reason (g6_reasons rule table; brief G-6 open); reason_g4_table = secondary
                          "reason_g6": {x: g6r[x] for x in ("rule", "reason", "sub_label", "op", "also")}}
-    run_stopped, stop_rec = effective_stop(out, run_stopped, attempt_registry, plan_root); run_ended = n_starts >= MAX_STARTS or run_stopped is not None  # noqa: E702,E501
+    run_stopped, stop_rec = effective_stop(out, run_stopped, attempt_registry, plan_root); run_ended = n_starts >= MAX_STARTS or run_stopped is not None or verdict_rule.ended(recs)  # noqa: E702,E501
     agg = V.aggregate(results, n_registered=len(manifest.get("trials") or []), skipped=manifest.get("skipped_draws"),
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
-                      run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped) if run_ended else None,
+                      run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped or "interruption") if run_ended else None,
                       stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
-    unresolved = list(UNRESOLVED)
+    unresolved = list(UNRESOLVED) + missing_rule_items(reg)
     if not G6_FROZEN:
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
@@ -668,7 +668,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
-         "h1": h1_report(per),                            # review IR-12: each passing solve with its attempts
+         "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -962,10 +962,11 @@ def main(argv=None) -> int:
     v.add_argument("--run-stopped", choices=RUN_STOP_REASONS, help="the run has stopped (compute cap / abandoned)")
     v.add_argument("--keep", action="store_true", help="keep this run under verdict_runs/ (exclusive create; R9)")
     v.add_argument("--attempt-registry", type=Path, default=GI.registry_path(REPO), help=REGISTRY_HELP)
-    a = ap.parse_args(argv)
+    a = parse_with_interruption(ap, sub, argv)
+    if a.cmd == "interruption": return interruption_cli(a)  # noqa: E701
     if a.cmd == "verdict":
-        r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, keep=a.keep,
-                        attempt_registry=a.attempt_registry)
+        try: r = run_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, keep=a.keep, attempt_registry=a.attempt_registry)  # noqa: E701,E501
+        except Refusal as e: print(f"REFUSED: {e}", file=sys.stderr, flush=True); return EXIT_REFUSED  # noqa: E701,E702
         print(json.dumps(r, indent=1, default=str))
         st = r["aggregate"]["status"]
         return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0
@@ -1044,6 +1045,203 @@ def effective_stop(out: Path, run_stopped: str | None, attempt_registry=None, pl
     if run_stopped is not None and run_stopped != rec.get("reason"):
         raise ValueError(f"run_stopped {run_stopped!r} contradicts the stop recorded in {reg} ({rec.get('reason')!r})")
     return rec.get("reason"), rec
+
+
+# ----------------------------------------------- draft v3.1: memory and restart rule (g6_interruptions.py)
+def missing_rule_items(reg) -> list[str]:
+    """A scored list without the rules of draft v3.1 never gives a final verdict."""
+    cfg = (reg.get("config") or {}) if isinstance(reg, dict) and reg.get("mode") == "scored" else None
+    return [] if cfg is None else [f"the registered list does not set {k}: {v!r} (draft v3.1): this verdict can never be final"
+                                   for k, v in (("pose_log", True), ("interruption_rule", IN.RULE)) if cfg.get(k) != v]
+
+
+RESUME_ENABLED = False               # every resume is refused until the rule's code is tested AND independently reviewed
+RESUME_WITHOUT_RULE = False          # tests of the older bookkeeping only (conftest.py): a list without the rule may resume
+
+
+def rule_config_problems(doc: dict, workers: int) -> list[str]:
+    v = (doc.get("config") or {}).get("interruption_rule")
+    if v is None:
+        return []
+    if v != IN.RULE:
+        return [f"config: interruption_rule {v!r} is not {IN.RULE!r}"]
+    return [f"config: the interruption rule needs one worker, not {workers}"] if workers != 1 else []
+
+
+def _begun_and_records(out: Path, doc: dict) -> tuple[list[dict], set]:
+    keys = [R4.key_of(t) for t in doc.get("trials") or []]
+    return GI.begun_lines(out), {k for k in keys if R4.record_path(Path(out), k).exists()}
+
+
+def _run_attempt_id(out: Path):
+    starts = R4.read_lines(Path(out) / R4.STARTS)
+    return (starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None), len(starts)
+
+
+def resume_rule_problems(out: Path, doc: dict, reg_path: Path, starts: list[dict]) -> list[str]:
+    """Reasons to refuse a resume (called after the first start only)."""
+    if not IN.required(doc):
+        return [] if RESUME_WITHOUT_RULE else [
+            "this trial list has no interruption rule (config.interruption_rule: \"v3.1\"): a G6 run without it is never resumed "
+            "(draft v3.1 §5.4)"]
+    probs = [] if RESUME_ENABLED else ["G6 runs are not resumed yet: RESUME_ENABLED = False until the memory and restart rule is "
+                                       "tested and independently reviewed (draft v3.1 §10)"]
+    begun, records = _begun_and_records(out, doc)
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    lines = GI.read_registry(Path(reg_path))
+    return probs + IN.problems(out, begun, records, lines, aid, len(starts)) + IN.not_resumable(lines, aid)
+
+
+def startable(trials: list[dict], out: Path, doc: dict, reg_path: Path) -> list[dict]:
+    """Without the solves that have failed for good (interrupted twice): they are never begun again."""
+    if not IN.required(doc) or not (Path(out) / R4.STARTS).exists():
+        return trials
+    gone = IN.failed_for_good(GI.read_registry(Path(reg_path)), _run_attempt_id(out)[0])
+    return [t for t in trials if R4.key_of(t) not in gone]
+
+
+class _NoWatch:
+    def release(self) -> None:
+        pass
+
+
+class RunRule:
+    """What ``execute`` asks of the rule. For a list without the rule every method does what the runner did before."""
+
+    def __init__(self, out, doc, reg_path, attempt_id, est, mem_available, clock, sleep, log):
+        self.on, self.out, self.doc, self.reg, self.aid = IN.required(doc), Path(out), doc, Path(reg_path), attempt_id
+        self.planned = {tid: trial_peak_mib(e) / 1024 for tid, e in est.items()}
+        self.watch = IN.MemoryWatch(out, mem_available=mem_available, clock=clock, log=log, pids=lambda: [
+            p.pid for p in multiprocessing.active_children()]) if self.on else _NoWatch()
+
+    def _append(self, kind: str, **fields) -> dict:
+        return GI.log_interruption(self.reg, kind, self.aid, self.out, R4._now(), **fields)
+
+    def begin(self, j: dict, start_k: int) -> dict:
+        if not self.on:
+            return {}
+        k = R4.key_of(j)
+        n = 1 + sum(1 for x in GI.begun_lines(self.out) if (x.get("exp"), x.get("tid")) == k)
+        machine = {"machine": IN.snapshot()}          # unreadable: the start fails here, before the solve is begun
+        self._append(IN.RUN_BEGUN, exp=k[0], tid=k[1], attempt=n, start=start_k)
+        self.watch.begin(k[0], k[1], n)
+        return machine
+
+    def wait(self, cj: dict, label: str, *, mem_available, log, poll_s, max_s, sleep, clock):
+        if not self.on:
+            return R4.wait_for_memory(cj, label, mem_available=mem_available, log=log, poll_s=poll_s, max_s=max_s, sleep=sleep,
+                                      clock=clock)
+        got, why = IN.wait_stable(max(IN.START_FREE_GB, cj["min_free_mem_gb"]), mem_available=mem_available, sleep=sleep, clock=clock,
+                                  log=log)
+        if why:
+            raise Interrupted(f"before {label}: {why}; the solve was not begun")
+        return got
+
+    def wait_for(self, futures: set) -> set:
+        if not self.on:
+            return futures_wait(futures, return_when=FIRST_COMPLETED)[0]
+        while True:                                   # one memory reading every SAMPLE_S seconds while the solve runs
+            done = futures_wait(futures, return_when=FIRST_COMPLETED, timeout=IN.SAMPLE_S)[0]
+            if done:
+                return done
+            self.watch.tick()
+
+    def interrupted(self, e: BaseException) -> str:
+        """Settles the attempt that ``e`` ended: evidence file and registry line. Returns the message of ``Interrupted``."""
+        text = f"{type(e).__name__}: {e}"
+        if not self.on:
+            return text
+        from concurrent.futures.process import BrokenProcessPool
+        killed = isinstance(e, BrokenProcessPool)
+        begun, records = _begun_and_records(self.out, self.doc)
+        ev = IN.settle(self.out, begun, records, GI.read_registry(self.reg), self.aid, self._append, killed=killed,
+                       runner_stop=self.watch.stopped, python_error=None if killed else text, planned_gb=self.planned)
+        return "; ".join([text] + [x["statement"] for x in ev])
+
+
+class _NoRule:
+    def ended(self, recs) -> bool:
+        return False
+
+    def report(self, recs):
+        return None
+
+
+class VerdictRule:
+    def __init__(self, out, reg_path):
+        self.out, self.lines, self.aid = Path(out), GI.read_registry(Path(reg_path)), _run_attempt_id(out)[0]
+        self.begun = GI.begun_lines(out)
+
+    def ended(self, recs) -> bool:
+        keys = {(x.get("exp"), x.get("tid")) for x in self.begun} | set(self._trials())
+        return IN.ended(self.lines, self.aid, keys - set(recs))
+
+    def _trials(self) -> list:
+        return [R4.key_of(t) for t in json.loads((self.out / R4.MANIFEST).read_text(encoding="utf-8"))["trials"]]
+
+    def report(self, recs) -> dict:
+        return IN.report(self.out, self.begun, set(recs), self.lines, self.aid)
+
+
+def verdict_refusal(out: Path, trials, attempt_registry=None, plan_root: Path = REPO):
+    """Before a verdict opens any record: a run with an interrupted attempt and no evidence file is refused, records unopened.
+    The rule counts as on if the registered list OR the run's manifest asks for it."""
+    out = Path(out)
+    try:
+        man = json.loads((out / R4.MANIFEST).read_text(encoding="utf-8"))
+        reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
+        if not (IN.required(man) or IN.required(reg)):
+            return _NoRule()
+        registry = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(plan_root)
+        begun, records = _begun_and_records(out, man)
+        aid = _run_attempt_id(out)[0]
+        open_ = IN.unsettled(begun, records, GI.read_registry(registry), aid)
+        rule = VerdictRule(out, registry)
+        rule._trials()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return _NoRule()                              # unreadable run: the integrity check makes it INVALID
+    if open_:
+        raise Refusal("no verdict, records not opened: " + "; ".join(
+            f"{k[1]} attempt {n} was interrupted and has no evidence file" for k, n, _x in open_)
+            + ". Write it first: g6_exec.py interruption --out DIR --trials FILE")
+    IN.mark_opened(out)
+    return rule
+
+
+def write_evidence(out: Path, doc: dict, reg_path: Path, find_workers=R4.leftover_workers) -> list[dict]:
+    """The evidence for a run whose runner is gone (crash of the runner, restart of the machine)."""
+    if not IN.required(doc):
+        raise Refusal("this trial list has no interruption rule")
+    left = find_workers(Path(out))
+    if left:
+        raise Refusal(f"a worker of this run is still alive ({[w.get('pid') for w in left]}): the run has not ended")
+    begun, records = _begun_and_records(out, doc)
+    aid, reg = _run_attempt_id(out)[0], Path(reg_path)
+    if aid is None:
+        raise Refusal("the run has no attempt id")
+    probs = GI.registry_problems(reg)
+    if probs:
+        raise Refusal("attempt registry: " + "; ".join(probs))
+    return IN.settle(Path(out), begun, records, GI.read_registry(reg), aid, lambda kind, **f: GI.log_interruption(
+        reg, kind, aid, Path(out), R4._now(), **f), killed=True)
+
+
+def parse_with_interruption(ap, sub, argv):
+    s = sub.add_parser("interruption", help="write the evidence file of an interrupted solve (before any verdict)")
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--trials", type=Path, required=True)
+    s.add_argument("--attempt-registry", type=Path, default=GI.registry_path(REPO), help=REGISTRY_HELP)
+    return ap.parse_args(argv)
+
+
+def interruption_cli(a) -> int:
+    try:
+        ev = write_evidence(a.out, json.loads(a.trials.read_text(encoding="utf-8")), a.attempt_registry)
+    except Refusal as e:
+        print(f"REFUSED: {e}", file=sys.stderr, flush=True)
+        return EXIT_REFUSED
+    print(json.dumps([{k: x[k] for k in ("exp", "tid", "attempt", "cause", "reason", "decision", "statement")} for x in ev], indent=1))
+    return EXIT_OK
 
 
 if __name__ == "__main__":

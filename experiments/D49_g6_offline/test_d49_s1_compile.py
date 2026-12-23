@@ -1,5 +1,5 @@
 """D49 S1 compile launcher (s1_compile.sh): every refusal and the fake-compile happy path, in a FAKE environment (a
-temporary git checkout holding copies of the S0 specs and a decision log, a /proc stand-in, a PILOT_DONE stand-in and
+temporary git checkout holding copies of the S0 specs and a decision log, a /proc stand-in and
 a fake compile command). No MuJoCo, no compile: the real path of the launcher has never run."""
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ LAUNCHER = HERE / "s1_compile.sh"
 SPEC_REL = Path("experiments/D49_g6_offline/s0_dryrun/specs")
 APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | ... |"
 UNRELATED = "| P-902 | **G4: something else** | ... |"
+SIGNED = "| P-903 | **G4 signed off; freeze commit `SHA`** (test row) | ... |"
 
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
 
@@ -55,6 +56,12 @@ def _git(root, *args):
                    capture_output=True, text=True)
 
 
+def _log(root, *rows):
+    """The committed decision log: the S1 approval, an unrelated G4 row and ``rows``."""
+    (root / "docs" / "DECISION_LOG.md").write_text("\n".join(["# log", "", "| ID | Decision |", "|---|---|", APPROVED, UNRELATED, *rows]) + "\n")
+    _git(root, "commit", "-q", "-am", "log")
+
+
 @pytest.fixture
 def env(tmp_path):
     """A clean fake checkout + every other condition met; returns (env dict, paths)."""
@@ -67,19 +74,17 @@ def env(tmp_path):
     _git(root, "init", "-q", "-b", "work")
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "fake checkout")
+    freeze = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    _log(root, SIGNED.replace("SHA", freeze))
     proc = tmp_path / "proc"
     (proc / "4242").mkdir(parents=True)
     (proc / "4242" / "cmdline").write_bytes(b"python\0-u\0train_policy.py\0--runs\0run_py_like\0")
-    done = tmp_path / "PILOT_DONE"
-    done.write_text("DONE\n")
-    done.chmod(0)                       # unreadable: the launcher may test existence only, never read it
     fake = tmp_path / "fake_compile.py"
     fake.write_text(FAKE_COMPILE)
     arglog = tmp_path / "args.jsonl"
-    paths = {"root": root, "proc": proc, "done": done, "arglog": arglog, "tmp": tmp_path, "fake": fake}
+    paths = {"root": root, "proc": proc, "freeze": freeze, "arglog": arglog, "tmp": tmp_path, "fake": fake}
     _fake_cfg(paths)
-    e = {"S1_COMPILE_CMD": f"{sys.executable} {fake}", "S1_REPO": str(root), "S1_PROC": str(proc),
-         "S1_PILOT_DONE": str(done)}
+    e = {"S1_COMPILE_CMD": f"{sys.executable} {fake}", "S1_REPO": str(root), "S1_PROC": str(proc)}
     return e, paths
 
 
@@ -137,7 +142,7 @@ def test_happy_path_fake_compile(env):
     assert "approval=P-901 source=docs/DECISION_LOG.md (checkout)" in log
     assert "COMPILED_OK 10 / 10 (fake)" in log                      # through run_logged
     assert "fake=1" in log and "exit=0" in log and log.count("S1_COMPILE spec ") == 10
-    assert "(existence checked, not read)" in log
+    assert "g4_signoff=HEAD:docs/DECISION_LOG.md freeze_commit=" in log
 
 
 def test_compile_failure_and_refusal_exit_codes(env):
@@ -175,20 +180,43 @@ def test_approval_row_committed_on_main_only_is_accepted(env):
     root = p["root"]
     _git(root, "checkout", "-q", "-b", "main")
     log = root / "docs" / "DECISION_LOG.md"
-    log.write_text(log.read_text() + "| P-903 | **G6: S1 compile approved on main** |\n")
+    log.write_text(log.read_text() + "| P-906 | **G6: S1 compile approved on main** |\n")
     _git(root, "commit", "-q", "-am", "approval on main")
-    _git(root, "checkout", "-q", "work")                            # the checkout's own log lacks P-903
-    assert "P-903" not in log.read_text()
-    r = _launch(["--approval", "P-903", "--confirm-compile", str(p["tmp"] / "out")], e)
+    _git(root, "checkout", "-q", "work")                            # the checkout's own log lacks P-906
+    assert "P-906" not in log.read_text()
+    r = _launch(["--approval", "P-906", "--confirm-compile", str(p["tmp"] / "out")], e)
     assert r.returncode == 0, r.stderr
     assert "source=main:docs/DECISION_LOG.md (committed)" in (p["tmp"] / "out" / "s1_compile.log").read_text()
 
 
-def test_refuses_before_pilot_done(env):
+@pytest.mark.parametrize("row", [None, "| P-903 | **G4 not signed off; freeze commit `SHA`** |", "| P-903 | **G4 signed off** |",
+                                 "| P-903 | **G4: PR3 passed; freeze commit `SHA`** |"])
+def test_refuses_without_a_g4_signoff_row(env, row):
     e, p = env
-    p["done"].chmod(0o600)
-    p["done"].unlink()
-    _assert_refused(_launch(_ok_args(p), e), p, "PR2 has not ended")
+    (p["tmp"] / "PILOT_DONE").write_text("DONE\n")                # proves nothing
+    _log(p["root"], *([row.replace("SHA", p["freeze"])] if row else ["| P-904 | other |"]))
+    _assert_refused(_launch(_ok_args(p), e), p, "G4 is not signed off")
+
+
+def test_signoff_must_be_committed_exist_and_stand(env):
+    e, p = env
+    _log(p["root"], "| P-904 | other |")
+    log = p["root"] / "docs" / "DECISION_LOG.md"
+    log.write_text(log.read_text() + SIGNED.replace("SHA", p["freeze"]) + "\n")
+    _assert_refused(_launch(_ok_args(p), e), p, "G4 is not signed off")      # working copy only
+    _log(p["root"], SIGNED.replace("SHA", "a" * 40))
+    _assert_refused(_launch(_ok_args(p), e), p, "does not exist")
+    _log(p["root"], SIGNED.replace("SHA", p["freeze"]), "| P-905 | G4 sign-off withdrawn |")
+    _assert_refused(_launch(_ok_args(p), e), p, "withdrawn")
+
+
+@pytest.mark.parametrize("mark", ["E9_SCORED_G4_RESULTS", "D49_G6_RESULTS"])
+def test_refuses_while_a_worker_of_a_dead_runner_lives(env, mark):
+    e, p = env
+    (p["proc"] / "778").mkdir()
+    (p["proc"] / "778" / "cmdline").write_bytes(b"python\0-c\0from multiprocessing.spawn import spawn_main\0")
+    (p["proc"] / "778" / "environ").write_bytes(b"HOME=/h\0" + mark.encode() + b"=/x/results\0")
+    _assert_refused(_launch(_ok_args(p), e), p, "778: worker of a G4 or G6 runner")
 
 
 @pytest.mark.parametrize("cmd", [
@@ -268,7 +296,7 @@ def test_refuses_when_dry_run_reports_a_problem(env):
     _assert_refused(_launch(_ok_args(p), e), p, "PROBLEM seed 938003")
 
 
-@pytest.mark.parametrize("var", ["S1_REPO", "S1_PROC", "S1_PILOT_DONE"])
+@pytest.mark.parametrize("var", ["S1_REPO", "S1_PROC"])
 def test_test_overrides_refused_in_real_mode(env, var):
     e, p = env
     r = _launch(_ok_args(p), {var: e[var]})                        # no S1_COMPILE_CMD: real mode

@@ -14,11 +14,14 @@
 #   R1 --confirm-compile is given (prepared only);
 #   R2 --approval P-NNN names a row "| P-NNN | ..." of docs/DECISION_LOG.md (the checkout's file, or the committed
 #      main:docs/DECISION_LOG.md read through git) and that row mentions G6;
-#   R3 the G4 round-2 pilot has ended: experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE exists in the tree PR2 runs
-#      from (/mnt/c/dev/Rubiknetic, run_pilot.sh). EXISTENCE ONLY: the file is never opened or read;
+#   R3 G4 is signed off: a committed docs/DECISION_LOG.md (HEAD, or main) has a row "| P-NNN | ..." with "G4 signed off" (not
+#      "not signed off") and "freeze commit <40-hex>", and that commit exists here (the rule of rubiknetic.g6.g4_freeze P7).
+#      No PILOT_DONE file is looked at: run_pilot.sh writes it for every exit code, also after a crash (PR3, 2026-12-23);
 #   R4 no G4 (or other MuJoCo / G6) job runs: no /proc/*/cmdline matching seq_tour.py, a run.py, run_pilot.sh,
 #      compile_batch.py, *replay.py, inject.py, run_stage0.sh, plan_provenance.py, g6_compile.py, g6_exec.py,
-#      c13_probe.sh (checked again just before the compile; g6_compile.py also checks on its own);
+#      c13_probe.sh, and no process that carries the marker of a G4 or G6 runner in its environment
+#      (E9_SCORED_G4_RESULTS, D49_G6_RESULTS: a worker left behind by a dead runner has no telling command line). Checked again
+#      just before the compile; g6_compile.py also checks on its own;
 #   R5 the checkout is clean: `git status --porcelain` (untracked files included) is empty; if git cannot read the tree
 #      (WSL git cannot follow a Windows worktree link, so git.exe through WSL interop is tried) it refuses;
 #   R6 OUTDIR does not exist or is empty;
@@ -29,7 +32,7 @@
 #   bash experiments/D49_g6_offline/s1_compile.sh --approval P-NNN --confirm-compile OUTDIR
 # Environment: S1_PY (/home/fwdev/.venvs/rubiknetic/bin/python).
 #   Tests only, honoured ONLY together with S1_COMPILE_CMD (a fake compile command called with g6_compile.py's
-#   arguments; no MuJoCo): S1_REPO (checkout root), S1_PROC (/proc stand-in), S1_PILOT_DONE (marker path). Any of these
+#   arguments; no MuJoCo): S1_REPO (checkout root), S1_PROC (/proc stand-in). Any of these
 #   set without S1_COMPILE_CMD is itself a refusal.
 # Exit: 0 compiled, every plan ok; 1 the compile ran with a failed plan or G6 gate (or crashed); 2 refused here;
 # 3 g6_compile.py itself refused (its exit 2 or 3: a plan file appeared, or another job started); 130 interrupted.
@@ -55,13 +58,12 @@ done
 
 FAKE=${S1_COMPILE_CMD:-}
 if [ -z "$FAKE" ]; then
-  for v in S1_REPO S1_PROC S1_PILOT_DONE; do
+  for v in S1_REPO S1_PROC; do
     [ -z "${!v:-}" ] || refuse "$v is a test-only override (honoured only with S1_COMPILE_CMD); unset it"
   done
 fi
 ROOT=${S1_REPO:-$(cd "$HERE/../.." && pwd)}
 PROC=${S1_PROC:-/proc}
-PILOT_DONE=${S1_PILOT_DONE:-/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/logs/PILOT_DONE}
 PY=${S1_PY:-/home/fwdev/.venvs/rubiknetic/bin/python}
 WORKERS=3
 SPEC_DIR=experiments/D49_g6_offline/s0_dryrun/specs
@@ -113,8 +115,20 @@ fi
 [ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of docs/DECISION_LOG.md (checkout or main)"
 [[ "$ROW" == *G6* ]] || refuse "decision-log row $APPROVAL does not mention G6; name the row that approves the S1 compile"
 
-# ---- R3 PR2 ended (existence only; never read) -----------------------------------------------------------------------
-[ -e "$PILOT_DONE" ] || refuse "PR2 has not ended: $PILOT_DONE does not exist (S1 runs after the G4 round-2 pilot, decision brief G-12)"
+# ---- R3 G4 signed off (committed text only) ------------------------------------------------------------------------------
+[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT, so the G4 sign-off is unknown ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' '))"
+FREEZE_RE='freeze commit `?[0-9a-f]{40}'
+SIGNOFF=""
+SIGNOFF_SRC=""
+for rev in HEAD main; do
+  LOG_TEXT=$("${GIT[@]}" show "$rev:docs/DECISION_LOG.md" 2> /dev/null | tr -d '\r')
+  SIGNOFF=$(grep -E "^\| P-[0-9]+ \|" <<< "$LOG_TEXT" | grep -F "G4 signed off" | grep -vi "not signed off" | grep -m1 -E "$FREEZE_RE")
+  ! grep -qi "G4 sign-off withdrawn" <<< "$LOG_TEXT" || refuse "a decision-log row ($rev) says that the G4 sign-off was withdrawn"
+  [ -n "$SIGNOFF" ] && SIGNOFF_SRC="$rev:docs/DECISION_LOG.md" && break
+done
+[ -n "$SIGNOFF" ] || refuse "G4 is not signed off: no committed decision-log row says 'G4 signed off' with 'freeze commit <40-hex>' (a PILOT_DONE file proves nothing)"
+FREEZE_SHA=$(grep -oE "$FREEZE_RE" <<< "$SIGNOFF" | grep -oE "[0-9a-f]{40}" | head -1)
+"${GIT[@]}" cat-file -e "$FREEZE_SHA^{commit}" 2> /dev/null || refuse "the sign-off row names freeze commit $FREEZE_SHA, which does not exist in $ROOT"
 
 # ---- R4 no other job ---------------------------------------------------------------------------------------------------
 busy_jobs() {   # "pid: cmdline" of running jobs matching JOB_RE (no grep process, so the pattern cannot match itself)
@@ -125,6 +139,8 @@ busy_jobs() {   # "pid: cmdline" of running jobs matching JOB_RE (no grep proces
     cmd=$(tr '\0' ' ' < "$p/cmdline" 2> /dev/null) || continue
     if [[ "$cmd" =~ $JOB_RE ]]; then
       echo "$pid: ${cmd:0:200}"; n=$((n + 1)); [ $n -ge 5 ] && break
+    elif { tr '\0' '\n' < "$p/environ" | grep -qE "^(E9_SCORED_G4_RESULTS|D49_G6_RESULTS)="; } 2> /dev/null; then
+      echo "$pid: worker of a G4 or G6 runner: ${cmd:0:160}"; n=$((n + 1)); [ $n -ge 5 ] && break
     fi
   done
 }
@@ -176,7 +192,7 @@ LOG="$OUT/s1_compile.log"
   echo "S1_COMPILE launch_utc=$(date -u +%FT%TZ) host=$(hostname) nproc=$(nproc) memavail_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo 2> /dev/null) fake=$([ -n "$FAKE" ] && echo 1 || echo 0)"
   echo "S1_COMPILE head=$HEAD_SHA root=$ROOT workers=$WORKERS"
   echo "S1_COMPILE approval=$APPROVAL source=$ROW_SRC row=${ROW:0:200}"
-  echo "S1_COMPILE pilot_done_exists=$PILOT_DONE (existence checked, not read)"
+  echo "S1_COMPILE g4_signoff=$SIGNOFF_SRC freeze_commit=$FREEZE_SHA row=${SIGNOFF:0:160}"
   echo "S1_COMPILE g6_compile_sha256=$(sha256sum "$ROOT/experiments/D49_g6_offline/g6_compile.py" 2> /dev/null | cut -d' ' -f1) compile_batch_sha256=$(sha256sum "$ROOT/experiments/D28_g4_planner/compile_batch.py" 2> /dev/null | cut -d' ' -f1)"
   echo "$SPECS_SHA256" | sed -e '/^$/d' -e 's/^/S1_COMPILE spec /'
   echo "S1_COMPILE preflight: dry run exit 0"

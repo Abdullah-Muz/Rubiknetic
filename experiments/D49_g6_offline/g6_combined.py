@@ -70,7 +70,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     if primary is None:
         primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
     pose = PR.run_failures(out, reg)                 # N2 (draft v3.1): not solved without a complete, agreeing pose log
-    rs = RS.rescore(out, reg, run_stopped=run_stopped, pose=pose)
+    rs = RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg)
     cmp = RS.compare(primary, rs)
     status = "INVALID" if registry_problems else cmp["combined_status"]
     differs = sorted("/".join(k) for k, x in pose.items() if x.startswith("pose log DIFFERS"))
@@ -80,6 +80,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     rerun, rerun_statement = None, None
     if rerun_out is not None:
         import g6_rerun as RR
+        X.verdict_refusal(Path(rerun_out), None, preg)          # draft v3.1: an interrupted re-run without evidence is not opened
         rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=preg,
                                 **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
@@ -117,6 +118,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "rerun_reattempt": None if rerun is None else rerun.get("reattempt"),
             "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
+            "interruptions": primary.get("interruptions"),     # draft v3.1: every interrupted attempt, never dropped
             "pose_log": {"required": PR.required(reg), "not_solved": {"/".join(k): x for k, x in sorted(pose.items())},
                          "contradictions": differs},
             "unresolved": unresolved, "final": not unresolved}
@@ -133,12 +135,16 @@ def main(argv=None) -> int:
     import g6_integrity as GI
     ap.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
     a = ap.parse_args(argv)
-    v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out,
-                         attempt_registry=a.attempt_registry, rerun_attempt_registry=a.attempt_registry)  # D53 F-4
+    try:
+        v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out,
+                             attempt_registry=a.attempt_registry, rerun_attempt_registry=a.attempt_registry)  # D53 F-4
+    except X.Refusal as e:
+        print(f"REFUSED: {e}", file=sys.stderr, flush=True)
+        return 2
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",
-            "unresolved", "final")
+            "interruptions", "pose_log", "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

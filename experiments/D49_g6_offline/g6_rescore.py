@@ -936,7 +936,7 @@ def stage_of(t) -> str:
     return str(x)
 
 
-def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None) -> dict:
+def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None, registry=None) -> dict:  # noqa: E501
     """Independent re-score of a G6 run folder against the registered trials document (path or dict)."""
     out = Path(out)
     probs: list[str] = []
@@ -1062,7 +1062,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
     for k in recs:
         if k not in begun_keys:
             probs.append(f"{k[1]}: record without a BEGUN line")
-    run_ended = len(starts) >= MAX_STARTS or run_stopped is not None
+    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
     # per trial
     per, no_rec, never = {}, [], []
     for k in keys:
@@ -1100,7 +1100,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
            "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
            "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
-           "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+           "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
         res.update(k_in_scope=only["k_in_scope"], colour_solved=only["colour_solved"])
@@ -1141,6 +1141,9 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     check("status", pst, qst)
     check("n_registered", pa.get("n_registered"), rs.get("n_registered"))
     check("run_ended", pa.get("run_ended"), rs.get("run_ended"))
+    if primary.get("interruptions") is not None or rs.get("interruptions") is not None:       # draft v3.1
+        check("interruptions", sorted([str(x.get("tid")), x.get("attempt"), x.get("cause"), x.get("decision")] for x in (
+            primary.get("interruptions") or {}).get("attempts") or []), rs.get("interruptions"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
     # G-28 (c) (P-202): both scorers flag the same trials for a cube-state discontinuity
@@ -1221,3 +1224,72 @@ def _with_pose(s: dict, text: str | None) -> dict:
         return s
     return {**s, "pass_in_scope": False, "failures": list(s["failures"]) + [_F("5.1 pose-log", text)],
             "failure_ids": sorted(set(s["failure_ids"]) | {"5.1 pose-log"})}
+
+
+def _outside_cause(f: dict) -> bool:
+    """Draft v3.1 §5.4, written again here: is an interruption proven to come from outside by the facts of its evidence file?"""
+    a, b = f["begun"], f["now"]
+    if f["python_error"] or f["verdict_was_run"]:
+        return False
+    if None not in (f["own_peak_gb"], f["planned_peak_gb"]) and f["own_peak_gb"] / f["planned_peak_gb"] > 1.5:
+        return False
+    free = [x for x in f["free_log_gb"] if x is not None]
+    lowest = min(free, default=99.0)
+    if a["boot_id"] != b["boot_id"]:
+        return True
+    if f["runner_stop"]:
+        return lowest < 1.0 or (len(free) == 10 and max(free) < 6.0)
+    return bool(f["killed"]) and b["oom_kill"] > a["oom_kill"] and lowest < 2.0
+
+
+def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, starts: list, recs: set, keys: set) -> dict:
+    """Second implementation of the memory and restart rule, from the files alone: the attempt registry, BEGUN.txt and the evidence
+    files beside the run folder. {"problems", "ended", "attempts": sorted [tid, attempt, cause, decision] or None}."""
+    if not any(isinstance(d, dict) and (d.get("config") or {}).get("interruption_rule") == "v3.1" for d in (man, reg)):
+        return {"problems": [], "ended": False, "attempts": None}
+    if registry is None:
+        return {"problems": ["interruption rule: no attempt registry given"], "ended": False, "attempts": []}
+    p, rows, aid = [], [], (starts[0] if starts else {}).get("attempt_id")
+    mine = [x for x in _jsonl(Path(registry), "attempt registry", p) if isinstance(x, dict) and aid and x.get("of_attempt") == aid]
+    side = out.with_name(out.name + "_interruptions")
+    tries = {k: [b for b in begun if (b.get("exp"), b.get("tid")) == k] for k in keys}
+    proof: dict = {}
+    for x in mine:
+        if x.get("kind") != "run_interruption":
+            continue
+        k, n = (x.get("exp"), x.get("tid")), x.get("attempt")
+        try:
+            raw = (side / str(x.get("file"))).read_bytes()
+            ev = json.loads(raw)
+            line = tries[k][n - 1]
+            same = [ev["exp"], ev["tid"], ev["attempt"], ev["start"], ev["begun"], ev["of_attempt"]] == [
+                k[0], k[1], n, line["start"], line["machine"], aid]
+            outside = _outside_cause(ev)
+            if _sha(raw) != x.get("evidence_sha256") or not same or not ev["sources"] or (k, n) in proof or n < 1:
+                p.append(f"interruption rule: evidence of {k[1]} attempt {n} was altered, doubled or belongs to another attempt")
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            p.append(f"interruption rule: evidence of {k[1]} attempt {n} is missing or unreadable")
+            continue
+        if outside != (x.get("cause") == "external") or ev["cause"] != x.get("cause"):
+            p.append(f"interruption rule: the cause stated for {k[1]} attempt {n} does not follow from its evidence")
+        want = "restart" if outside and n == 1 else "failed"
+        if x.get("decision") != want:
+            p.append(f"interruption rule: the decision for {k[1]} attempt {n} should be {want!r}")
+        if not outside and len(starts) > line["start"]:
+            p.append(f"interruption rule: a start follows the unproven interruption of {k[1]} attempt {n}")
+        proof[(k, n)] = want
+        rows.append([str(k[1]), n, x.get("cause"), x.get("decision")])
+    for k, t in tries.items():
+        logged = [x.get("start") for x in mine if x.get("kind") == "run_begun" and (x.get("exp"), x.get("tid")) == k]
+        if logged != [b.get("start") for b in t]:
+            p.append(f"interruption rule: attempts of {k[1]} differ between BEGUN.txt and the attempt registry")
+        need = len(t) - (1 if k in recs else 0)
+        if len(t) > 2 or {n for (q, n) in proof if q == k} != set(range(1, need + 1)):
+            p.append(f"interruption rule: {k[1]} has {len(t)} attempts and evidence for {sum(q == k for q, _ in proof)}, "
+                     f"{need} needed")
+        elif len(t) == 2 and proof[(k, 1)] != "restart":
+            p.append(f"interruption rule: {k[1]} was started again without a proven outside cause")
+    open_ = keys - recs
+    unproven = any(r[2] != "external" for r in rows)
+    lost = {k for (k, _n), want in proof.items() if want == "failed"}
+    return {"problems": p, "ended": unproven or (bool(open_) and open_ <= lost), "attempts": sorted(rows)}

@@ -1,0 +1,15 @@
+"""Older tests of the runner's file bookkeeping resume lists that carry no interruption rule. The runner refuses that now
+(draft v3.1); these tests switch the refusal off. The tests of the rule itself run with the real settings."""
+import sys
+
+import pytest
+
+RULE_TESTS = ("test_d49_interruptions", "test_d49_v31_rules")
+
+
+@pytest.fixture(autouse=True)
+def _older_resumes(request, monkeypatch):
+    X = sys.modules.get("g6_exec")
+    if X is not None and request.module.__name__ not in RULE_TESTS:
+        monkeypatch.setattr(X, "RESUME_WITHOUT_RULE", True)
+    yield

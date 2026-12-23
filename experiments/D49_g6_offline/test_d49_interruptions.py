@@ -1,0 +1,390 @@
+"""Draft v3.1 §5.4 / §6.3 in the runner, the integrity check, the verdict and the re-scorer. MuJoCo blocked; the FAKE executor
+replays committed D10 records; crashes, memory and the machine's /proc are made up. No real kill of a tour was tested."""
+from __future__ import annotations
+
+import sys
+
+sys.modules["mujoco"] = None
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import subprocess  # noqa: E402
+from concurrent.futures.process import BrokenProcessPool  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+import g6_combined as GC  # noqa: E402
+import g6_exec as X  # noqa: E402
+import g6_fake_executor as F  # noqa: E402
+import g6_integrity as GI  # noqa: E402
+import g6_interruptions as IN  # noqa: E402
+import g6_rescore as RS  # noqa: E402
+
+R4 = X.R4
+CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64}
+ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake", "threads": {}}
+
+
+class Gone(BaseException):
+    """The runner itself dies: nothing after it runs."""
+
+
+@pytest.fixture(scope="module")
+def fixture_list(tmp_path_factory):
+    d = tmp_path_factory.mktemp("g6int")
+    doc, src = F.d10_fixture_trials(d, {t: int(t[1:]) for t in F.D10_TIDS[:3]}, 500000, interruption_rule="v3.1")
+    return d, doc, src
+
+
+class Case:
+    def __init__(self, tmp, d, doc, src, monkeypatch):
+        self.tmp, self.d, self.doc, self.src = tmp, d, doc, src
+        self.out, self.reg, self.t = tmp / "run", tmp / "reg.jsonl", [0.0]
+        self.tids = [t["tid"] for t in doc["trials"]]
+        self.proc = tmp / "proc"
+        (self.proc / "sys/kernel/random").mkdir(parents=True)
+        self.machine()
+        monkeypatch.setattr(IN, "PROC", self.proc)
+        monkeypatch.setattr(X, "RESUME_ENABLED", True)
+        self.boom: dict = {}
+        self.ran: list = []
+
+    def machine(self, boot="boot-a", oom=0, free_gb=10.0):
+        (self.proc / "sys/kernel/random/boot_id").write_text(boot)
+        (self.proc / "vmstat").write_text(f"oom_kill {oom}\n")
+        (self.proc / "meminfo").write_text(f"MemAvailable: {int(free_gb * 1024 ** 2)} kB\n")
+
+    def outside(self, oom=1):
+        """What an out-of-memory kill from outside leaves: low readings, a higher counter, a broken pool."""
+        def act(j):
+            n = sum(1 for x in GI.begun_lines(self.out) if x["tid"] == j["tid"])
+            for free in (5.0, 1.7, 0.34):
+                IN._append(IN.folder(self.out) / IN.MEMORY_LOG, {"exp": j["exp"], "tid": j["tid"], "attempt": n, "free_gb": free,
+                                                               "own_gb": 0.8, "act": "run"})
+            self.machine(oom=oom)
+            raise BrokenProcessPool("a worker was terminated abruptly")
+        return act
+
+    def error(self, e):
+        def act(j):
+            raise e
+        return act
+
+    def job(self, j, ex):
+        todo = self.boom.get(j["tid"])
+        self.ran.append(j["tid"])
+        if todo:
+            todo.pop(0)(j)
+        return X.run_job(j, ex)
+
+    def run(self, **kw):
+        doc, info = X.load_g6_trials(self.doc, base=self.d)
+        return X.execute(self.out, doc, info, "c+smoke", ENV, "c", executor=F.FakeExecutor(self.src), code=CODE, log=lambda s: None,
+                         in_process=True, check_git=False, mem_available=kw.pop("mem", lambda: 10.0), find_workers=lambda o: [],
+                         sleep=lambda s: self.t.__setitem__(0, self.t[0] + s), clock=lambda: self.t[0], job=self.job,
+                         attempt_registry=self.reg, **kw)
+
+    def verdict(self, **kw):
+        return GC.combined_verdict(self.out, self.doc, self.d, code=CODE, git=lambda *a: "", attempt_registry=self.reg, **kw)
+
+    def rescore(self):
+        return RS.rescore(self.out, self.doc, registry=self.reg)
+
+    def evidence(self):
+        return sorted(p for p in IN.folder(self.out).glob("*.json"))
+
+
+@pytest.fixture
+def case(tmp_path, fixture_list, monkeypatch):
+    return Case(tmp_path, *fixture_list, monkeypatch)
+
+
+def passed(v):
+    return sorted(t for t, x in v["primary"]["trials"].items() if x.get("pass"))
+
+
+# ---- one restart after a proven outside crash ---------------------------------------------------------------------------
+def test_an_outside_crash_is_restarted_once_and_reported(case, tmp_path):
+    assert case.run() == 3                                     # reference: no interruption
+    ref = case.verdict()
+    assert ref["combined_status"] == "REPORTED" and passed(ref) and ref["interruptions"]["attempts"] == []
+    case.out, case.reg = tmp_path / "run2", tmp_path / "reg2.jsonl"
+    tid = passed(ref)[0]
+    case.boom = {tid: [case.outside()]}
+    with pytest.raises(X.Interrupted, match="interrupted from outside"):
+        case.run()
+    (f,) = case.evidence()
+    ev = json.loads(f.read_text())
+    assert (ev["cause"], ev["decision"], ev["attempt"]) == ("external", "restart", 1) and len(ev["sources"]) == 3
+    assert ev["free_log_gb"] == [5.0, 1.7, 0.34] and "no verdict had been run" in ev["records_opened"]
+    case.run()
+    assert case.ran.count(tid) == 3                            # once in the reference run, twice here
+    v = case.verdict()
+    assert v["combined_status"] == "REPORTED" and passed(v) == passed(ref), v["comparison"]
+    (a,) = v["interruptions"]["attempts"]
+    assert (a["tid"], a["attempt"], a["cause"], a["decision"]) == (tid, 1, "external", "restart") and a["sources"] and a["begun_at"]
+    assert v["interruptions"]["records_from_a_restart"] == [tid] and tid in v["interruptions"]["statement"]
+    h1 = [x for xs in v["primary"]["h1"].values() for x in xs if x["tid"] == tid]
+    assert h1 == [{"tid": tid, "attempts": 2, "earlier_interrupted_attempts": 1}]      # not a first attempt
+    assert v["rescore"]["interruptions"] == [[tid, 1, "external", "restart"]]
+
+
+def test_a_second_outside_crash_fails_the_solve_and_the_others_go_on(case):
+    tid = case.tids[0]
+    case.boom = {tid: [case.outside(1), case.outside(2)]}
+    for want in ("restarted once", "interrupted 2 times"):
+        with pytest.raises(X.Interrupted, match=want):
+            case.run()
+    assert case.run() == 2 and case.ran.count(tid) == 2        # the third start does not begin it again
+    v = case.verdict()
+    assert v["combined_status"] == "REPORTED" and tid not in passed(v)
+    st = next(iter(v["primary"]["aggregate"]["per_stage"].values()))
+    assert st["n_started"] == 3 and tid in st["failed_tids"] and v["primary"]["trials"][tid]["status"] == "NO_RECORD"
+    assert [x["decision"] for x in v["interruptions"]["attempts"]] == ["restart", "failed"]
+
+
+@pytest.mark.parametrize("what", ["own error", "killed without proof"])
+def test_an_inside_or_unproven_crash_ends_the_run(case, what):
+    tid = case.tids[1]
+    case.boom = {tid: [case.error(MemoryError("ours") if what == "own error" else BrokenProcessPool("gone"))]}
+    with pytest.raises(X.Interrupted, match="failed solve, not started again"):
+        case.run()
+    assert json.loads(case.evidence()[0].read_text())["cause"] == ("internal" if what == "own error" else "unproven")
+    with pytest.raises(X.Refusal, match="the run is not resumed"):
+        case.run()
+    v = case.verdict()
+    st = next(iter(v["primary"]["aggregate"]["per_stage"].values()))
+    assert v["combined_status"] == "REPORTED" and st["n_started"] == 3 and {tid, case.tids[2]} <= set(st["failed_tids"])
+    assert v["primary"]["aggregate"]["run_end_reason"] == "interruption"
+
+
+# ---- no evidence: no resume, no verdict ----------------------------------------------------------------------------------
+def crash_of_the_runner(case, tid):
+    case.boom = {tid: [case.error(Gone())]}
+    with pytest.raises(Gone):
+        case.run()
+
+
+def test_without_evidence_the_run_is_neither_resumed_nor_judged(case):
+    crash_of_the_runner(case, case.tids[0])
+    assert case.evidence() == []
+    with pytest.raises(X.Refusal, match="has no evidence file"):
+        case.run()
+    with pytest.raises(X.Refusal, match="records not opened"):
+        case.verdict()
+    assert not (IN.folder(case.out) / IN.OPENED_LOG).exists()
+    assert any("needed" in p for p in case.rescore()["problems"]) and case.rescore()["status"] == "INVALID"
+    s, p, _m, _r = GI.integrity(case.out, case.doc, case.d, code=CODE, git=lambda *a: "", attempt_registry=case.reg)
+    assert s == "INVALID" and any("no evidence file" in x for x in p)
+    with pytest.raises(X.Refusal, match="still alive"):
+        X.write_evidence(case.out, case.doc, case.reg, find_workers=lambda o: [{"pid": 7}])
+    (ev,) = X.write_evidence(case.out, case.doc, case.reg, find_workers=lambda o: [])
+    assert ev["cause"] == "unproven"                           # a vanished runner alone proves nothing
+    with pytest.raises(X.Refusal, match="the run is not resumed"):
+        case.run()
+
+
+def test_a_restarted_machine_is_proof(case):
+    crash_of_the_runner(case, case.tids[0])
+    case.machine(boot="boot-b")
+    (ev,) = X.write_evidence(case.out, case.doc, case.reg, find_workers=lambda o: [])
+    assert (ev["cause"], ev["decision"]) == ("external", "restart")
+    assert X.write_evidence(case.out, case.doc, case.reg, find_workers=lambda o: []) == []         # nothing twice
+    assert case.run() == 3 and case.verdict()["combined_status"] == "REPORTED"
+
+
+def test_evidence_written_after_a_verdict_proves_nothing(case):
+    crash_of_the_runner(case, case.tids[0])
+    IN.mark_opened(case.out)
+    case.machine(boot="boot-b")
+    (ev,) = X.write_evidence(case.out, case.doc, case.reg, find_workers=lambda o: [])
+    assert ev["cause"] == "unproven" and "before the evidence was written" in ev["reason"]
+
+
+# ---- missing or altered attempts -----------------------------------------------------------------------------------------
+def rewrite_begun(case, keep):
+    """BEGUN.txt with a line removed and its hash chain repaired."""
+    p, out = case.out / GI.BEGUN, b""
+    for x in [x for i, x in enumerate(GI.begun_lines(case.out)) if keep(i, x)]:
+        x["prev_begun_sha256"] = hashlib.sha256(out).hexdigest()
+        out += (json.dumps(x, sort_keys=True) + "\n").encode()
+    p.write_bytes(out)
+
+
+def edit(case, **kw):
+    f = case.evidence()[0]
+    f.write_text(json.dumps({**json.loads(f.read_text()), **kw}, indent=1, sort_keys=True))
+
+
+@pytest.mark.parametrize("tamper", ["evidence removed", "evidence edited", "sources removed", "attempt removed", "extra file",
+                                    "attempt line edited", "evidence and attempt removed"])
+def test_a_missing_or_altered_attempt_never_passes(case, tamper):
+    tid = case.tids[0]
+    case.boom = {tid: [case.outside()]}
+    with pytest.raises(X.Interrupted):
+        case.run()
+    case.run()
+    assert case.verdict()["combined_status"] == "REPORTED"
+    first = next(i for i, x in enumerate(GI.begun_lines(case.out)) if x["tid"] == tid)
+    if tamper in ("evidence removed", "evidence and attempt removed"):
+        case.evidence()[0].unlink()
+    if tamper in ("attempt removed", "evidence and attempt removed"):
+        rewrite_begun(case, lambda i, x: i != first)
+    if tamper == "evidence edited":
+        edit(case, free_log_gb=[0.1])
+    if tamper == "sources removed":
+        edit(case, sources=[])
+    if tamper == "extra file":
+        (IN.folder(case.out) / "note.json").write_text("{}")
+    if tamper == "attempt line edited":
+        rewrite_begun(case, lambda i, x: x["machine"].update(oom_kill=-1) or True)
+    v = case.verdict()
+    assert v["combined_status"] == "INVALID" and v["primary"]["aggregate"].get("per_stage") is None
+    if tamper != "extra file":                                 # the re-scorer finds it on its own too
+        assert case.rescore()["status"] == "INVALID"
+
+
+def test_a_false_cause_with_a_fitting_hash_is_found(case, monkeypatch):
+    """Someone writes 'external' into an evidence file whose facts say otherwise, and logs the matching hash."""
+    monkeypatch.setattr(IN, "cause", lambda *a, **k: ("external", "because I say so"))
+    case.boom = {case.tids[0]: [case.error(BrokenProcessPool("gone"))]}
+    with pytest.raises(X.Interrupted):
+        case.run()
+    case.run()
+    monkeypatch.undo()
+    monkeypatch.setattr(IN, "PROC", case.proc)
+    v = case.verdict()
+    assert v["combined_status"] == "INVALID"
+    assert any("does not follow from its evidence" in p for p in case.rescore()["problems"])
+
+
+def test_a_third_attempt_is_invalid():
+    begun = [{"exp": "e", "tid": "t", "start": s, "machine": {}} for s in (1, 2, 3)]
+    p = IN.problems(Path("nowhere/run"), begun, {("e", "t")}, [], "a", 3)
+    assert any("3 attempts, at most 2" in x for x in p)
+
+
+# ---- resumes are refused by default --------------------------------------------------------------------------------------
+def test_every_resume_is_refused_until_the_rule_is_released(case, monkeypatch, fixture_list):
+    d, doc, src = fixture_list
+    src_text = Path(X.__file__).read_text(encoding="utf-8")
+    assert "\nRESUME_ENABLED = False " in src_text and "\nRESUME_WITHOUT_RULE = False " in src_text
+    with pytest.raises(X.Interrupted):
+        case.run(stop_after=1)                                 # a clean stop between two solves
+    monkeypatch.setattr(X, "RESUME_ENABLED", False)
+    with pytest.raises(X.Refusal, match="RESUME_ENABLED = False"):
+        case.run()
+    assert len(R4.read_lines(case.out / R4.STARTS)) == 1       # no start used
+    monkeypatch.setattr(X, "RESUME_ENABLED", True)
+    assert case.run() == 2                                     # nothing was in flight: no evidence needed
+    plain = json.loads(json.dumps(doc))
+    del plain["config"]["interruption_rule"]
+    case.doc, case.out, case.reg = plain, case.tmp / "plain", case.tmp / "plain.jsonl"
+    with pytest.raises(X.Interrupted):
+        case.run(stop_after=1)
+    with pytest.raises(X.Refusal, match="no interruption rule"):
+        case.run()
+
+
+def test_config_values(case):
+    assert X.rule_config_problems({"config": {"interruption_rule": "v9"}}, 1) and X.rule_config_problems(case.doc, 2)
+    assert X.rule_config_problems(case.doc, 1) == [] == X.rule_config_problems({"config": {}}, 3)
+    miss = X.missing_rule_items({"mode": "scored", "config": {"pose_log": True}})
+    assert len(miss) == 1 and "interruption_rule" in miss[0] and X.missing_rule_items(case.doc) == []
+
+
+# ---- memory ---------------------------------------------------------------------------------------------------------------
+def test_a_solve_waits_for_6_gb_over_ten_minutes(case):
+    vals = [10.0, 10.0] + [9.0] * 5 + [5.9] + [6.0] * 21        # two start checks, then the readings of the first solve
+    with pytest.raises(X.Interrupted, match="stop-after"):
+        case.run(stop_after=1, mem=lambda: vals.pop(0) if vals else 10.0)
+    rec = json.loads((case.out / "G6fake" / f"{case.tids[0]}.json").read_text())
+    w = rec["mem_wait"]
+    assert w["threshold_gb"] == 6.0 and w["stable_s"] == 600 and w["waited_s"] == 780.0     # 6 readings lost, then 20 x 30 s
+    got, why = IN.wait_stable(6.0, mem_available=lambda: 5.0, sleep=lambda s: case.t.__setitem__(0, case.t[0] + s),
+                              clock=lambda: case.t[0], log=lambda s: None)
+    assert got is None and "less than 6.0 GB" in why
+    case.boom = {}
+    begun = len(GI.begun_lines(case.out))
+    with pytest.raises(X.Interrupted, match="was not begun"):
+        case.run(mem=lambda n=[0]: n.__setitem__(0, n[0] + 1) or (10.0 if n[0] < 3 else 5.0))
+    assert len(GI.begun_lines(case.out)) == begun               # waiting is not an attempt
+
+
+def watch(tmp_path, readings, sent, t):
+    w = IN.MemoryWatch(tmp_path / "run", mem_available=lambda: readings.pop(0), pids=lambda: [11], clock=lambda: t[0],
+                       kill=lambda p, s: sent.append(s.name), log=lambda s: None)
+    w.begin("e", "t", 1)
+    return w
+
+
+def test_pause_resume_and_stop(tmp_path):
+    sent, t = [], [0.0]
+    w = watch(tmp_path, [8.0, 1.9, 3.0, 5.9, 6.0, 8.0, None, 0.9], sent, t)
+    acts = [w.tick() for _ in range(8)]
+    assert acts == ["run", "pause", "paused", "paused", "resume", "run", "run", "stop"]
+    assert sent == ["SIGSTOP", "SIGCONT", "SIGKILL"] and w.stopped
+    log = IN._lines(IN.folder(tmp_path / "run") / IN.MEMORY_LOG)
+    assert [x["act"] for x in log] == acts and log[1]["free_gb"] == 1.9 and log[0]["tid"] == "t"
+    sent.clear()
+    w = watch(tmp_path, [1.5, 3.0], sent, t)
+    w.tick()
+    t[0] += IN.PAUSE_MAX_S
+    assert w.tick() == "stop" and sent == ["SIGSTOP", "SIGKILL"]
+    w = watch(tmp_path, [1.5], sent, t)
+    w.tick()
+    w.release()
+    w.release()
+    assert sent[-2:] == ["SIGSTOP", "SIGCONT"]
+
+
+def test_the_signals_halt_and_end_a_real_process(tmp_path):
+    p = subprocess.Popen(["sleep", "60"])
+
+    def state():
+        return Path(f"/proc/{p.pid}/stat").read_text().split(")")[-1].split()[0]
+    try:
+        r = [1.5, 7.0, 0.5]
+        w = IN.MemoryWatch(tmp_path / "run", mem_available=lambda: r.pop(0), pids=lambda: [p.pid], log=lambda s: None)
+        w.begin("e", "t", 1)
+        w.tick()
+        import time
+        time.sleep(0.2)
+        assert state() == "T"
+        w.tick()
+        time.sleep(0.2)
+        assert state() == "S"
+        w.tick()
+        assert p.wait(timeout=5) == -9
+    finally:
+        p.poll() is None and p.kill()
+
+
+def test_the_runner_reads_memory_every_30_s_while_a_solve_runs(monkeypatch):
+    calls, ticks = [], []
+
+    def wait(futures, return_when, timeout=None):
+        calls.append(timeout)
+        return (futures if len(calls) == 3 else set()), set()
+    monkeypatch.setattr(X, "futures_wait", wait)
+    r = X.RunRule.__new__(X.RunRule)
+    r.on, r.watch = True, type("W", (), {"tick": lambda self: ticks.append(1)})()
+    assert r.wait_for({"f"}) == {"f"} and calls == [30, 30, 30] and len(ticks) == 2
+
+
+def test_no_clock_is_read_inside_the_stepping_code():
+    """The code reading behind 'a pause does not change the physics': wall-clock calls sit only in outer main / run functions."""
+    import ast
+    root = Path(X.REPO)
+    seen = {}
+    for rel in ("experiments/D28_g4_planner/seq_tour.py", "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
+                "experiments/D18_two_arm_m7/two_arm.py", "experiments/G3_env/residual/residual_arm.py", "experiments/G3_env/residual/g3_magnets.py",
+                "experiments/G3_env/diagnostics/squaring/sq_run.py", "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py",
+                "src/rubiknetic/cube_physics/rig.py", "src/rubiknetic/cube_physics/readout.py", "src/rubiknetic/cube_physics/magnets.py",
+                "src/rubiknetic/cube_physics/switching.py"):
+        for fn in ast.parse((root / rel).read_text(encoding="utf-8")).body:
+            for n in ast.walk(fn):
+                if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in ("time", "datetime"):
+                    seen.setdefault(rel, set()).add(getattr(fn, "name", "<module>"))
+    assert set().union(*seen.values()) <= {"main", "run"}, seen

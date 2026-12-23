@@ -6,7 +6,7 @@
 #   1  s1_compile.sh in this checkout without --confirm-compile        -> refusal R1 (nothing written)
 #   2  s1_compile.sh --approval P-999 --confirm-compile                -> refusal R2 (no such decision-log row)
 #   3  s1_compile.sh in a FAKE checkout (copies of the 10 S0 specs, a fake G6 approval row P-901, a /proc stand-in,
-#      a PILOT_DONE stand-in and a fake compile command: the test-only path of test_d49_s1_compile.py) -> exit 0
+#      a fake G4 sign-off row and a fake compile command: the test-only path of test_d49_s1_compile.py) -> exit 0
 #   4  g6_compile.py --dry-run on the 10 S0 specs (planner only; the stub compiler raises if constructed)
 #   5  g6_pipeline.py verify on one S0 spec (re-derives draw, scramble, solution, plan turn steps; no compile)
 #   6  g6_runner.py dry-run on s0_dryrun/trials_uncompiled.json
@@ -21,7 +21,7 @@
 #   8  g6_exec.py smoke (a real start) on the synthetic list        -> refusal (REAL_EXECUTION_ENABLED = False)
 #  14  g6_rerun.py run (a real re-run)                             -> refusal (REAL_EXECUTION_ENABLED = False)
 #  15  g6_rerun.py compare with no re-run folder                   -> not REPRODUCED
-# Never touches experiments/E9_scored_g4/pilot_r2 (step 2 stops at R2, before the PILOT_DONE existence check).
+# Never touches experiments/E9_scored_g4/pilot_r2 (step 2 stops at R2, before the G4 sign-off check).
 # Usage (WSL): bash experiments/D49_g6_offline/s1_pilot_dryrun.sh OUTDIR     (OUTDIR must not exist)
 set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -60,7 +60,9 @@ printf '# log\n\n| ID | Decision |\n|---|---|\n| P-901 | **G6: S1 compile of the
 git -C "$F/repo" init -q -b work && git -C "$F/repo" add -A \
   && git -C "$F/repo" -c user.name=t -c user.email=t@t commit -q -m "fake checkout"
 printf 'python\0-u\0train_policy.py\0' > "$F/proc/4242/cmdline"
-echo DONE > "$F/PILOT_DONE"
+FZ=$(git -C "$F/repo" rev-parse HEAD)
+printf '| P-903 | **G4 signed off; freeze commit %s** (fake row) | ... |\n' "$FZ" >> "$F/repo/docs/DECISION_LOG.md"
+git -C "$F/repo" -c user.name=t -c user.email=t commit -q -am "fake sign-off"
 cat > "$F/fake_compile.py" <<'PYEOF'
 import json, sys
 from pathlib import Path
@@ -74,7 +76,7 @@ out.write_text(json.dumps({"compiled_ok": 10, "fake": True}))
 print("COMPILED_OK 10 / 10 (FAKE compile command; nothing compiled)")
 PYEOF
 step 3 "S1 launcher, FAKE checkout + fake compile command (happy path)" \
-  env S1_COMPILE_CMD="$PY $F/fake_compile.py" S1_REPO="$F/repo" S1_PROC="$F/proc" S1_PILOT_DONE="$F/PILOT_DONE" \
+  env S1_COMPILE_CMD="$PY $F/fake_compile.py" S1_REPO="$F/repo" S1_PROC="$F/proc" \
   bash "$HERE/s1_compile.sh" --approval P-901 --confirm-compile "$OUT/s1_fake_out"
 
 step 4 "compile driver --dry-run on the 10 S0 specs (planner only)" \

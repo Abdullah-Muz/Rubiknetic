@@ -790,7 +790,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
         probs += h3_problems(k, rec)
         probs += colour_problems(k, rec)
         recs[k] = rec
-    probs += begun_problems(out, manifest, starts, begun, recs)
+    probs += begun_problems(out, manifest, starts, begun, recs) + interruption_problems(out, manifest, registered, starts, begun, recs, attempt_registry, plan_root)  # noqa: E501
     # ---- review IR-2: registered list pinned; this folder a declared, first attempt over it
     probs += pin_problems(registered_list_sha256(registered if isinstance(registered, dict) else manifest), mode,
                           pinned_sha256)
@@ -896,7 +896,8 @@ def check_reproduced(out: Path, **kw) -> dict:
 # after the start changes the set, so the run is INVALID). The list is checked at the G6 freeze (it then moves into
 # CODE_FILES or is emptied).
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
-                    "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py")
+                    "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
+                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_interruptions.py")
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:
@@ -1006,3 +1007,27 @@ def registry_problems(path: Path) -> list[str]:
     probs: list[str] = []
     read_registry(Path(path), probs)
     return probs + heads_problems(Path(path))
+
+
+# ---- draft v3.1: memory and restart rule (g6_interruptions.py) ---------------------------------------------------------
+def log_interruption(path: Path, kind: str, attempt_id, folder: Path, time: str, **fields) -> dict:
+    """One RUN_BEGUN or RUN_INTERRUPTION line in the attempt registry, hash-chained; never counted as a run attempt."""
+    import g6_interruptions as IN
+    if kind not in (IN.RUN_BEGUN, IN.RUN_INTERRUPTION):
+        raise ValueError(f"unknown interruption event kind {kind!r}")
+    if attempt_id is None:
+        raise ValueError("an interruption line needs the run's attempt id")
+    path = Path(path)
+    return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": kind, "of_attempt": attempt_id,
+                                   "folder": str(Path(folder).resolve()), "time": time, **fields})
+
+
+def interruption_problems(out: Path, manifest: dict, registered, starts: list[dict], begun: list[dict], recs: dict,
+                          attempt_registry, plan_root: Path) -> list[str]:
+    """Each problem makes the run INVALID. The rule is on if the registered list or the manifest asks for it."""
+    import g6_interruptions as IN
+    if not (IN.required(manifest) or IN.required(registered)):
+        return []
+    lines = read_registry(Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root))
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    return [f"interruption rule: {p}" for p in IN.problems(out, begun, set(recs), lines, aid, len(starts))]

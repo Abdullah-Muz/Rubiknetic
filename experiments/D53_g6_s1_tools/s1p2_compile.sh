@@ -126,6 +126,8 @@ busy_jobs() {
     cmd=$(tr '\0' ' ' < "$p/cmdline" 2> /dev/null) || continue
     if [[ "$cmd" =~ $JOB_RE ]]; then
       echo "$pid: ${cmd:0:200}"; n=$((n + 1)); [ $n -ge 5 ] && break
+    elif { tr '\0' '\n' < "$p/environ" | grep -qE "^(E9_SCORED_G4_RESULTS|D49_G6_RESULTS)="; } 2> /dev/null; then
+      echo "$pid: worker of a G4 or G6 runner: ${cmd:0:160}"; n=$((n + 1)); [ $n -ge 5 ] && break
     fi
   done
 }

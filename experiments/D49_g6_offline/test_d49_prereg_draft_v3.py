@@ -148,7 +148,6 @@ def test_code_citations():
     assert "RERUN_MISMATCH_RULE = \"invalid_run\"" in line(d + "g6_rerun.py", 97)
     assert "TOLERANCES" in line(d + "g6_rerun.py", 98)
     assert "the executor receives X" in line("src/rubiknetic/g6/recolour.py", 66)
-    assert "pilot_r2/logs/PILOT_DONE" in line(d + "s1_compile.sh", 64)
     assert "TA.STICKERS, TA.ENV" in line("experiments/E8_scored_g2/trials.py", 80) and "= False, False" in line(
         "experiments/E8_scored_g2/trials.py", 80)
     assert "def add_stickers" in line("experiments/D18_two_arm_m7/two_arm.py", 195)
