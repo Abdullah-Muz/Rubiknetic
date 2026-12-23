@@ -11,7 +11,10 @@ import camera_planner as CP
 import offline_list as OL
 import offline_run as OR
 import offline_verdict as OV
+import fake_frames as FF
 import reading_log as RL
+from frame_store import FrameStore
+from frozen_reader import Picture
 from rubiknetic.g5_scoring import attempts as A
 from d59_made_up import full_list, known, reading, readings_for
 
@@ -77,7 +80,7 @@ def test_attempts_are_declared_and_not_repeated(fast, tmp_path):
 
 
 def failed(v) -> set:
-    return {k for k, s in v["lines"].items() if s != "PASS"}
+    return {k for k, s in v["lines"].items() if s not in ("PASS", "NOT_DONE")}                # NOT_DONE: no frames were given
 
 
 def reseal(run: Path) -> None:
@@ -97,6 +100,32 @@ def test_good_made_up_run_passes_every_line_but_is_not_a_result(good):
     assert w["refused"] == [] and w["mujoco_blocked"] and w["readings"] == 60
     assert not [f for f in w["repo_files_opened"] if "D59" in f and Path(f).name not in
                 ("camera_planner.py", "planner_adapter.py", "reading_log.py", "plan_worker.py")]
+
+
+def test_offline_readings_are_made_again_from_the_frames(fast, tmp_path):
+    """Made-up frames of 60 states. The wrong one is found although its reading, plan and hashes fit together."""
+    lst = full_list()
+    rd, reader, frames = [], FF.FakeReader(), []
+    for wrong in (False, True):
+        p = tmp_path / f"{wrong}.frames"
+        store = FrameStore(p)
+        rd = []
+        for k, (i, s) in enumerate(sorted(OL.labels(lst)["labels"].items())):
+            store.new_check(10.0 * (k + 1), {})
+            pics = {}
+            for c, im in FF.pictures((i,), "KNOWN", "all_facelets_read_legal", s, s).items():
+                im, sha = store.frame(1, c, "metering", 10.0 * (k + 1), im)
+                pics[c] = Picture(im, sha)
+            rd.append(RL.make(i, reader.read(pics, {}).view if not (wrong and k == 7) else known(s, "invented")))
+        store.close()
+        frames.append(p.read_bytes())
+    d = tmp_path / "r"
+    OR.prepare(d, lst, OL.labels(lst), rd, frames[1])
+    OR.declare(d, registry_of(d))
+    OR.run(d, registry=registry_of(d))
+    assert OV.judge(d)["lines"]["reread"] == "NOT_DONE"
+    v = OV.judge(d, reader=reader)
+    assert failed(v) == {"reread"} and v["counts"]["not_reread"] == ["r008"] and v["status"] == "FAIL"
 
 
 def test_an_image_used_twice_fails(fast, tmp_path):

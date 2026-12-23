@@ -7,7 +7,8 @@ another fault than the registered one, so the record contradicts itself.
   CF3             the layer is at least 10 degrees off at the first check after it (plan section 3.4)
   CF4             slip of at least 2 mm or 4 degrees (plan section 4.2)
   CF6, CF7, CF8   no limits in the plan; PROPOSAL: a set-up rotation by a multiple of 90 degrees before the first check; at least one named
-                  camera that is dead, frozen, or moved by at least 1 degree; the cube falls at least 20 mm
+                  camera that is dead, frozen, or moved by at least 1 degree; the cube falls at least 20 mm, measured
+                  against the gripper that held it, and no arm holds it
 Used by the runner (replacement tours) and the verdict. The re-scorer has its own rules.
 """
 from __future__ import annotations
@@ -61,7 +62,7 @@ def finding(fault: str | None, rec: dict) -> tuple[str, str]:
             if m["way"] == "frozen" and any(len({x["sha256"] for x in c if x}) > 1 for c in cams):
                 return "other", "a camera that is said to be frozen delivers different images"
     else:
-        ok = m.get("fall_mm", 0) >= CF8_MIN_MM
+        ok = m.get("fall_mm", 0) >= CF8_MIN_MM and m.get("arms_holding") == 0
     return ("yes", "") if ok else ("no", "the measure does not reach the limit")
 
 

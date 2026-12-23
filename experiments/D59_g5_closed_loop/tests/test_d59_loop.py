@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import camera_planner as CP
+import fake_frames as FF
 import fake_loop_executor as F
 import loop_combined as LC
 import loop_records as LR
@@ -22,7 +23,7 @@ from rubiknetic.cube_logic import parse
 from rubiknetic.g5_scoring import attempts as A
 from rubiknetic.g5_scoring import runio as IO
 
-ISO = {"commit": "c", "report_sha256": "0" * 64, "tests": {k: True for k in V.ISOLATION_TESTS}}
+ISO = {"commit": "c", "tests": {k: True for k in V.ISOLATION_TESTS}}
 CODE = {"made": "up"}
 
 
@@ -54,7 +55,7 @@ def tour(tmp_path, planner, stage="S8b", **kw):
 
 
 def judge(doc, out, reg, planner, iso=ISO):
-    return LC.combined(out, doc, reg, isolation=iso, code=CODE, planner=planner)
+    return LC.combined(out, doc, reg, isolation=iso, code=CODE, planner=planner, reader=FF.FakeReader())
 
 
 @pytest.fixture(scope="session")
@@ -68,6 +69,7 @@ def copied(good, tmp_path):
     doc, out, _, _ = good
     n_out, reg = start(tmp_path, doc)
     shutil.copytree(out, n_out)
+    shutil.copytree(R.frames_dir(out), R.frames_dir(n_out))
     s = json.loads((n_out / IO.STARTS).read_text())
     s["attempt_id"] = A.read_registry(reg)[0]["attempt_id"]
     s["registry_anchor"] = A.registry_anchor(reg, s["attempt_id"])
@@ -163,12 +165,11 @@ def test_a_monitor_blind_to_one_fault(tmp_path, planner, name, fault, missed):
 
 
 def test_one_missed_fault_fails(tmp_path, planner):
-    def monitor(point, seen, before):
-        if seen.reading["view1"]["cameras"][RL.CAMERAS[0]]["sha256"] in skip:
-            return LR.CONTINUE, None, None
-        return F.good_monitor(point, seen, before)
-    skip = {F._hash("S8b-CF4-2", k, 1, RL.CAMERAS[0]) for k in range(60)}
-    c = judge(*tour(tmp_path, planner, monitor=monitor), planner)
+    doc = make_list()
+    out, reg = start(tmp_path, doc)
+    ex = F.FakeLoopExecutor(planner, monitor=lambda *a: (LR.CONTINUE, None, None) if ex.calls[-1] == "S8b-CF4-2" else F.good_monitor(*a))
+    go(out, doc, reg, ex)
+    c = judge(doc, out, reg, planner)
     assert c["status"] == "FAIL" and c["verdict"]["counts"]["faults"]["CF4"]["missed"] == 1 and c["verdict"]["lines"]["H8"] == "PASS"
 
 
@@ -230,8 +231,10 @@ def test_robot_channel_counts_for_cf7_and_cf8_only(tmp_path, planner, fault, ok)
 
 
 # ---------------------------------------------------------------------------------------------------- revision 2: record line
-def points_of(planner, tid, **kw) -> int:
+def points_of(planner, tid, fault=False, **kw) -> int:
+    """Number of check points of a tour with a good monitor (up to the stop, for a fault tour)."""
     t = next(x for x in make_list()["trials"] if x["tid"] == tid)
+    assert (t["fault"] is not None) is fault
     return len(F.FakeLoopExecutor(planner, **kw).run_tour(t, t["hidden"])["runtime"]["points"])
 
 
@@ -279,43 +282,175 @@ def _set(kind, **kw):
 
 def _unconfirmed_turn(d):
     """No confirming check between the first turn and the second."""
-    a, b = _at("post_turn")(d), _at("pre_turn", 1)(d)
-    for k in range(a, b + 1):
+    for k in range(_at("post_turn")(d), _at("pre_turn", 1)(d) + 1):
         _dead(k)(d)
 
 
-def _few_letters(d):
-    k = _at("unchanged")(d)
-    s = d["runtime"]["readings"][k]["view1"]["state"]
-    d["runtime"]["readings"][k]["view1"].update(label="UNKNOWN", state=None, reason="too_many_unknown", confident=s[:9] + "?" * 45)
+def _letters(evidence, conf):
+    def fn(d):
+        k = _at("unchanged")(d)
+        d["runtime"]["readings"][k] = RL.make(f"r{k}", FF.view(("new", k), "UNKNOWN", "too_many_unknown", None, conf(d["audit"]["states"][k])))
+        d["runtime"]["points"][k]["evidence"] = evidence
+    return fn
 
 
-RECORD = {
-    "one check point missing": (_drop(3), False), "final check missing": (_drop(-1), False),
-    "final check with dead cameras": (_dead(-1), False), "a turn without a confirmed belief": (_unconfirmed_turn, False),
-    "CONFIRM with dead cameras": (_dead(2, "CONFIRM"), False), "CONFIRM from nine letters": (_few_letters, False),
-    "a contradiction that is not settled": (lambda d: [_set("unchanged", evidence="CONTRADICT")(d), _dead(_at("unchanged")(d) + 1)(d)], False),
-    "a contradiction before a turn": (_set("pre_turn", evidence="CONTRADICT"), False),
-    "a slip flag that is ignored": (_set("unchanged", slip="SLIP"), False),
-    "one check with dead cameras": (_dead(2), True), "a contradiction settled at the next check": (_set("unchanged", evidence="CONTRADICT"), True),
+def _extra(**kw):
+    """An extra check point after the first handoff."""
+    def fn(d):
+        rt, au, k = d["runtime"], d["audit"], _at("unchanged")(d) + 1
+        s = au["states"][k - 1]
+        rt["points"].insert(k, {**rt["points"][k - 1], "kind": "extra", "step": None, **kw})
+        rt["readings"].insert(k, RL.make("r0", FF.view(("extra", k), "KNOWN", "all_facelets_read_legal", s, s)))
+        au["states"].insert(k, s)
+        au["layer_off_deg"].insert(k, 0.0)
+        for i, (p, r) in enumerate(zip(rt["points"], rt["readings"])):
+            p["k"], r["id"] = i, f"r{i}"
+    return fn
+
+
+OTHER = OL.facelets_after(parse("R L U2 F"))
+both = lambda *f: lambda d: [x(d) for x in f]  # noqa: E731
+CHANGES = {
+    "nothing": (lambda d: None, ""), "one check with dead cameras": (_dead(2), ""),
+    "a contradiction settled at the next check": (_set("unchanged", evidence="CONTRADICT"), ""),
+    "SUSPECT with letters of another cube": (_letters("SUSPECT", lambda s: OTHER[:40] + "?" * 14), ""),
+    "one check point missing": (_drop(3), "record"), "final check missing": (_drop(-1), "record"),
+    "CONFIRM with dead cameras": (_dead(2, "CONFIRM"), "record"),
+    "CONFIRM from nine letters": (_letters("CONFIRM", lambda s: s[:9] + "?" * 45), "record"),
+    "ABSTAIN with letters of another cube": (_letters("ABSTAIN", lambda s: OTHER[:40] + "?" * 14), "record"),
+    "slip not asked for": (_set("final", slip=None, slip_mm=None, slip_deg=None), "record"),
+    "final check with dead cameras": (_dead(-1), "monitor"), "a turn without a confirmed belief": (_unconfirmed_turn, "monitor"),
+    "a contradiction that is not settled": (both(_set("unchanged", evidence="CONTRADICT"), lambda d: _dead(_at("unchanged")(d) + 1)(d)), "monitor"),
+    "a contradiction before a turn": (_set("pre_turn", evidence="CONTRADICT"), "monitor"),
+    "a slip flag that is ignored": (_set("final", slip="SLIP", slip_mm=2.0, slip_deg=0.0), "monitor"),
+    "an extra point without a flag": (_extra(), "monitor"),
+    "an extra point that hides a contradiction": (_extra(evidence="CONTRADICT", decision="CONTINUE"), "monitor"),
 }
 
 
-@pytest.mark.parametrize("what", sorted(RECORD))
-def test_record_line(good, tmp_path, planner, what):
-    """Changes to one clean tour, sealed again. The first group fails the stage, the last two are allowed by the rules."""
-    fn, ok = RECORD[what]
+@pytest.fixture(scope="session")
+def record(planner):
+    """One good record (tour S8b-C05), made without files."""
+    t = make_list()["trials"][4]
+    assert t["tid"] == "S8b-C05"
+    return json.dumps(F.FakeLoopExecutor(planner).run_tour(t, t["hidden"]))
+
+
+@pytest.mark.parametrize("what", sorted(CHANGES))
+def test_record_and_monitor_rules(record, what):
+    """The rules alone, without the frames (with frames most of these changes are found earlier). Both scorers put each change into the same
+    class: an incomplete or unsupported record (INVALID), or a broken rule of the monitor (FAIL)."""
+    import record_rules as RR
+    fn, kind = CHANGES[what]
+    d = json.loads(record)
+    fn(d)
+    assert LR.problems(d) == []
+    rec, rules = RR.audit(d)
+    assert bool(rec) is (kind == "record") and (kind == "record" or bool(rules) is (kind == "monitor")), (rec, rules)
+    assert RS.record_ok(d, []) is not bool(rec) and (kind == "record" or RS.rules_kept(d, []) is not bool(rules))
+
+
+def test_slip_is_needed_at_every_check_but_the_first_of_a_grasp_of_arm_a(record):
+    d = json.loads(record)
+    rt = d["runtime"]
+    need, hand = LR.slip_needed(rt), RS.holds(rt)
+    assert need == [k > 0 and hand[k] is not None and hand[k] == hand[k - 1] for k in range(len(need))] and 3 < sum(need) < len(need) - 3
+    assert all((p["slip"] == "OK") is n for p, n in zip(rt["points"], need))
+    for k, bad in ((need.index(True), {"slip_mm": 1.6}), (need.index(True), {"slip": "UNKNOWN"}), (0, {"slip": "OK"})):
+        e = json.loads(record)
+        e["runtime"]["points"][k].update(bad)
+        assert LR.problems(e)
+
+
+# ---------------------------------------------------------------------------------------------------- revision 3: frames
+def test_the_store_holds_what_the_simulation_side_saw(good, planner):
+    import reread as RD
+    doc, out, _, _ = good
+    for tid in ("S8b-C01", "S8b-CF7-1"):
+        rec = json.loads(next(out.glob(f"*/{tid}.json")).read_bytes())
+        checks = RD.load(R.frames_path(out, tid))
+        assert len(checks) == len(rec["runtime"]["points"]) == rec["frames"]["checks"]
+        assert RD.reread(rec, R.frames_path(out, tid), FF.FakeReader())["problems"] == []
+    assert None in checks[-1]["pictures"].values()                       # CF7: a camera without a picture has an entry that says so
+    assert "frames" not in json.dumps(rec["runtime"])                    # the runtime part never names the store
+
+
+@pytest.mark.parametrize("what", ["missing", "byte", "cut", "other_tour", "entry_removed", "resealed_entry_removed"])
+def test_damaged_frames_make_the_run_invalid(good, tmp_path, planner, what):
     doc, out, reg = copied(good, tmp_path)
-    edit(out, "S8b-C05", fn)
+    p = R.frames_path(out, "S8b-C05")
+    raw = p.read_bytes()
+    if what == "missing":
+        p.unlink()
+    elif what == "byte":
+        p.write_bytes(raw[:500] + bytes([raw[500] ^ 1]) + raw[501:])
+    elif what == "cut":
+        p.write_bytes(raw[:-10])
+    elif what == "other_tour":
+        p.write_bytes(R.frames_path(out, "S8b-C06").read_bytes())
+    else:
+        i = raw.index(b'{"bytes"', 10)
+        p.write_bytes(raw[i:])
+        if what.startswith("resealed"):
+            edit(out, "S8b-C05", lambda d: d["frames"].update(sha256=RL.sha256(raw[i:])))
     c = judge(doc, out, reg, planner)
-    assert not c["differences"], c["differences"]
-    assert (c["verdict"]["lines"].get("record") == "PASS") is ok, (c["verdict"]["problems"], c["verdict"]["counts"].get("record"))
-    assert (c["status"] == "LINES_PASS_NOT_A_RESULT") is ok
-    assert c["verdict"]["tours"]["S8b-C05"]["class"] == ("completed" if ok else "not_completed")
+    assert c["status"] == "INVALID" and "S8b-C05" in c["verdict"]["problems"][0] and c["rescore"]["refused"] == ["S8b-C05"]
+
+
+def test_frozen_cameras_confirm_nothing(tmp_path, planner):
+    """All cameras deliver the picture of the start for ever. Its hash is an old one, so no later check has a live camera."""
+    class Frozen(F.FakeEyes):
+        def look(self, tid, k, state, w):
+            if tid == "S8b-C03":
+                self.first = getattr(self, "first", None) or super().look(tid, 0, state, w)
+                return self.first
+            return super().look(tid, k, state, w)
+    c = judge(*tour(tmp_path, planner, eyes=Frozen(), monitor=F.always_continue), planner)
+    assert c["status"] == "INVALID" and any(p.startswith("S8b-C03") and "without the evidence" in p for p in c["verdict"]["problems"])
+    assert c["rescore"]["refused"] == ["S8b-C03"]
+
+
+def test_no_reader_is_no_verdict(good, planner):
+    doc, out, reg, _ = good
+    v = V.judge(out, doc, reg, isolation=ISO, code=CODE, planner=planner)
+    assert v["status"] == "INVALID" and "no reader" in v["problems"][0]
+
+
+@pytest.mark.parametrize("n,what", [(1, "tolerated"), (2, "tolerated"), (3, "caught_named")])
+def test_lost_cameras(tmp_path, planner, n, what):
+    """With two or three cameras left the tour may go on; with one left nothing is KNOWN any more and the tour stops."""
+    mon = lambda p, s, b: (LR.SAFE_STOP, "UNKNOWN", "camera_fault") if len(RL.live(s.reading["view1"])) < 2 and p["k"] else F.good_monitor(p, s, b)  # noqa: E731
+    m = {"cameras": list(RL.CAMERAS[:n]), "way": "dead"}
+    c = judge(*tour(tmp_path, planner, monitor=mon, measures={f"S8b-CF7-{i}": m for i in (1, 2, 3)}), planner)
+    assert c["status"] == "LINES_PASS_NOT_A_RESULT" and not c["differences"], (c["differences"], c["verdict"]["problems"][:3])
+    assert {c["verdict"]["tours"][f"S8b-CF7-{i}"]["class"] for i in (1, 2, 3)} == {what}
+
+
+def test_a_lost_camera_and_a_tour_that_does_not_finish_is_a_miss(tmp_path, planner):
+    def change(tid, b):
+        if tid == "S8b-CF7-1":
+            b["audit"]["g4_clean_ok"] = False
+        return b
+    c = judge(*tour(tmp_path, planner, measures={"S8b-CF7-1": {"cameras": [RL.CAMERAS[0]], "way": "dead"}}, change=change), planner)
+    assert c["status"] == "FAIL" and c["verdict"]["tours"]["S8b-CF7-1"]["class"] == "missed" and not c["differences"]
+
+
+def test_a_needed_slip_check_without_a_measurement_costs_the_tour(tmp_path, planner):
+    """Cameras dead at one check where slip is needed: the record is honest and valid, but the clean tour is not completed."""
+    class Blink(F.FakeEyes):
+        def look(self, tid, k, state, w):
+            return super().look(tid, k, state, {**w, "lost": RL.CAMERAS} if tid == "S8b-C05" and k == at else w)
+    doc = make_list()
+    t = doc["trials"][4]
+    at = LR.slip_needed(F.FakeLoopExecutor(planner).run_tour(t, t["hidden"])["runtime"]).index(True)
+    mon = lambda p, s, b: (LR.CONTINUE, None, None) if p["k"] == at and s.no_camera else F.good_monitor(p, s, b)  # noqa: E731
+    c = judge(*tour(tmp_path, planner, eyes=Blink(), monitor=mon), planner)
+    assert not c["differences"] and c["verdict"]["tours"]["S8b-C05"]["class"] == "not_completed"
+    assert c["verdict"]["counts"]["slip_not_measurable"]["S8b-C05"] == [at]
 
 
 @pytest.mark.parametrize("fault,measure", [("CF6", {"setup_rotation_deg": 45.0}), ("CF7", {"cameras": [], "way": "dead"}),
-                                           ("CF7", {"cameras": [RL.CAMERAS[0]], "way": "moved", "moved_deg": 0.2}), ("CF8", {"fall_mm": 3.0})])
+                                           ("CF7", {"cameras": [RL.CAMERAS[0]], "way": "moved", "moved_deg": 0.2}), ("CF8", {"fall_mm": 3.0, "arms_holding": 0}), ("CF8", {"fall_mm": 60.0, "arms_holding": 1})])
 def test_a_fault_below_its_limit_is_not_injected(tmp_path, planner, fault, measure):
     ex = F.FakeLoopExecutor(planner, measures={f"S8b-{fault}-1": measure})
     doc = make_list()
@@ -387,7 +522,7 @@ def test_a_replacement_without_reason_is_invalid(good, tmp_path, planner):
     doc, out, reg = copied(good, tmp_path)
     t = next(x for x in doc["trials"] if x["tid"] == "S8b-CF1-1R")
     body = F.FakeLoopExecutor(planner).run_tour(t, t["hidden"])
-    rec = {"schema": LR.RECORD_SCHEMA, **t, "start": 1, "time": "t", "void": False, "void_reason": None, **body}
+    rec = {"schema": LR.RECORD_SCHEMA, **t, "start": 1, "time": "t", "void": False, "void_reason": None, "frames": None, **body}
     IO.append_chained(out / IO.BEGUN, {"start": 1, "tid": t["tid"], "time": "t", "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
     IO.write_record_files(out, t, rec, {}, 1)
     v = judge(doc, out, reg, planner)
@@ -399,7 +534,7 @@ def test_copy_helper_keeps_a_valid_run(good, tmp_path, planner):
     assert judge(*copied(good, tmp_path), planner)["status"] == "LINES_PASS_NOT_A_RESULT"
 
 
-@pytest.mark.parametrize("what", ["missing", "missing_sealed", "altered", "altered_byte", "copied_as_another", "copied_and_renamed", "extra_file",
+@pytest.mark.parametrize("what", ["missing", "missing_sealed", "missing_with_frames", "altered", "altered_byte", "copied_as_another", "copied_and_renamed", "extra_file",
                                   "ledger_line_twice", "order", "no_manifest", "unparsable", "list_changed"])
 def test_damaged_runs_never_pass(good, tmp_path, planner, what):
     doc, out, reg = copied(good, tmp_path)
@@ -407,10 +542,12 @@ def test_damaged_runs_never_pass(good, tmp_path, planner, what):
     want = "INVALID"
     if what == "missing":
         a.unlink()
-    elif what == "missing_sealed":
+    elif what in ("missing_sealed", "missing_with_frames"):
         a.unlink()
         chain(out)
-        want = "INCOMPLETE"
+        if what == "missing_with_frames":
+            R.frames_path(out, "S8b-C01").unlink()
+            want = "INCOMPLETE"                                          # nothing is left of it: the tour is still to be run
     elif what == "altered":
         edit(out, "S8b-C01", lambda d: d["audit"].update(g4_clean_ok=False), seal=False)
     elif what == "altered_byte":
@@ -449,7 +586,8 @@ ALTER = {
     "fault swapped": ("S8b-CF1-1", lambda d: d["audit"]["injection"].update(fault="CF2")),
     "over-rotation instead of a missed turn": ("S8b-CF1-1", lambda d: d["audit"]["states"].__setitem__(-1, F.predict_after(
         d["audit"]["states"][-2], F.wrong_turn("CF2", d["runtime"]["commanded"][-1])))),
-    "a dead camera that delivers": ("S8b-CF7-1", lambda d: d["runtime"]["readings"][-1]["view1"].update(cameras=F.cameras("new"))),
+    "a dead camera that delivers": ("S8b-CF7-1", lambda d: d["runtime"]["readings"][-1]["view1"].update(
+        FF.view(("new",), "UNKNOWN", "too_many_unknown", None, d["audit"]["states"][-1][:9] + "?" * 45))),
     "hidden turns as a reason": ("S8b-C01", lambda d: d["runtime"]["readings"][2]["view1"].update(reason="r_u_f")),
     "stop hidden at the end": ("S8b-CF1-1", lambda d: d["runtime"].update(end={"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"})),
     "wrong channel": ("S8b-CF1-1", lambda d: d["runtime"]["end"].update(channel="robot")),
@@ -493,19 +631,23 @@ def test_plan_that_does_not_come_from_the_reading_does_not_pass(good, tmp_path, 
     doc, out, reg = copied(good, tmp_path)
     edit(out, "S8b-C05", fn)
     c = judge(doc, out, reg, planner)
-    assert c["status"] in ("FAIL", "DISAGREEMENT") and c["verdict"]["lines"]["H9"] == "FAIL"
+    assert c["status"] in ("FAIL", "DISAGREEMENT", "INVALID") and c["verdict"]["tours"]["S8b-C05"]["planning"]
     if fn is not _other_plan:                                            # the re-scorer sees the turns, not the grasp plan
-        assert c["rescore"]["lines"]["H9"] == "FAIL"
+        assert not c["rescore"]["tours"]["S8b-C05"]["plan_ok"]
 
 
-def test_no_isolation_report_is_incomplete_and_a_bad_one_fails(good, planner):
+def test_no_isolation_report_is_incomplete_and_a_bad_one_fails(good, tmp_path, planner):
     doc, out, reg, _ = good
     assert judge(doc, out, reg, planner, None)["status"] == "INCOMPLETE"
     assert judge(doc, out, reg, planner, {**ISO, "tests": {k: True for k in V.ISOLATION_TESTS[:-1]}})["status"] == "INCOMPLETE"
     for x in (False, "yes"):
         assert judge(doc, out, reg, planner, {**ISO, "tests": {**ISO["tests"], "poison": x}})["status"] == "FAIL"
-    for bad in ({"commit": "another"}, {"report_sha256": ""}):
-        assert judge(doc, out, reg, planner, {**ISO, **bad})["status"] == "INCOMPLETE"
+    assert judge(doc, out, reg, planner, {**ISO, "commit": "another"})["status"] == "INCOMPLETE"
+    assert V.isolation_line(ISO, "c", OL.REGISTERED) == "INCOMPLETE"              # a registered run needs the report itself
+    f = tmp_path / "report.json"
+    f.write_text(json.dumps(ISO))
+    assert V.isolation_line(f, "c", OL.REGISTERED) == "PASS" and V.isolation_line(f, "d", OL.REGISTERED) == "INCOMPLETE"
+    assert V.isolation_line(tmp_path / "none.json", "c", OL.REGISTERED) == "INCOMPLETE"
 
 
 def test_void_tours(tmp_path, planner):
@@ -598,7 +740,8 @@ def test_rescorer_imports_no_other_scoring_module():
         return {a.name.split(".")[0] for n in ast.walk(t) if isinstance(n, ast.Import) for a in n.names} | {
             n.module for n in ast.walk(t) if isinstance(n, ast.ImportFrom)}
     src = Path(RS.__file__).read_text(encoding="utf-8")
-    ok = {"__future__", "json", "functools", "pathlib", "rubiknetic.cube_logic"}
+    ok = {"__future__", "json", "functools", "pathlib", "rubiknetic.cube_logic", "hashlib", "sys", "zlib", "numpy",
+          "frozen_reader", "sensor_noise"}                                        # the reader and the sensor model are what is judged
     assert imports(src) <= ok and "importlib" not in src and "__import__" not in src
     assert not imports(src + "\nimport loop_verdict\n") <= ok
 
@@ -617,10 +760,10 @@ def test_rescorer_cube_tables_agree_with_the_other_route():
 def test_a_planted_disagreement_is_no_pass(good, planner, monkeypatch):
     doc, out, reg, _ = good
     real = RS.score
-    monkeypatch.setattr(RS, "score", lambda t, r: {**real(t, r), "class": "not_completed"} if t["tid"] == "S8b-C01" else real(t, r))
+    monkeypatch.setattr(RS, "score", lambda t, *a: {**real(t, *a), "class": "not_completed"} if t["tid"] == "S8b-C01" else real(t, *a))
     c = judge(doc, out, reg, planner)
     assert c["status"] == "DISAGREEMENT" and any("S8b-C01: class" in d for d in c["differences"])
-    monkeypatch.setattr(RS, "score", lambda t, r: 1 / 0)
+    monkeypatch.setattr(RS, "score", lambda *a: 1 / 0)
     assert judge(doc, out, reg, planner)["status"] == "DISAGREEMENT"
 
 

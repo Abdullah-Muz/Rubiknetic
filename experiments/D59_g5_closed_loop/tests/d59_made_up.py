@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 
+import fake_frames as FF
 import offline_list as OL
 import reading_log as RL
 
@@ -11,17 +12,14 @@ def h(*x) -> str:
     return hashlib.sha256("|".join(map(str, x)).encode()).hexdigest()
 
 
-def cams(*what, samples: int = 500) -> dict:
-    return {c: {"sha256": h(*what, c), "samples": samples} for c in RL.CAMERAS}
-
-
 def known(state: str, tag="", source="estimate", missing=0) -> dict:
-    conf = "?" * missing + state[missing:]
-    return RL.view("KNOWN", "completed_by_legality" if missing else "all_facelets_read_legal", state, conf, source, cams(state, tag))
+    conf, why = "?" * missing + state[missing:], "completed_by_legality" if missing else "all_facelets_read_legal"
+    return RL.view("KNOWN", why, state, conf, source) if source != "estimate" else FF.view((state, tag), "KNOWN", why, state, conf)
 
 
-def unknown(state: str, reason="too_many_unknown", tag="", source="estimate", missing=30) -> dict:
-    return RL.view("UNKNOWN", reason, None, "?" * missing + state[missing:], source, cams(state, tag, "u"))
+def unknown(state: str, reason="too_many_unknown", tag="", source="estimate", missing=30, other_half=False) -> dict:
+    conf = state[:54 - missing] + "?" * missing if other_half else "?" * missing + state[missing:]
+    return RL.view("UNKNOWN", reason, None, conf, source) if source != "estimate" else FF.view((state, tag, "u"), "UNKNOWN", reason, None, conf)
 
 
 def reading(rid: str, state: str, how: str) -> dict:
@@ -29,7 +27,7 @@ def reading(rid: str, state: str, how: str) -> dict:
     if how == "v1":
         return RL.make(rid, known(state))
     if how == "fused":
-        return RL.make(rid, unknown(state), unknown(state, tag="2"), known(state, "f", "fused", missing=3))
+        return RL.make(rid, unknown(state), unknown(state, tag="2", missing=18, other_half=True), known(state, "f", "fused", missing=3))
     return RL.make(rid, unknown(state), unknown(state, tag="2"), unknown(state, "ambiguous", "f", "fused"))
 
 

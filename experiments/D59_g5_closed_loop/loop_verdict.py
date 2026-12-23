@@ -1,5 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 2, 2026-12-23). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
-and DESIGN_REVISION_2.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+DESIGN_REVISION_2.md and DESIGN_REVISION_3.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -7,7 +7,6 @@ ledger and the record format; every plan is computed again from the logged readi
 from __future__ import annotations
 
 import json
-import re
 from collections import Counter
 from pathlib import Path
 
@@ -23,7 +22,8 @@ import loop_trials as LT
 import offline_list as OL
 import reading_log as RL
 from injection_rule import CF3_MIN_DEG, finding
-from record_rules import audit
+from record_rules import audit, slip_unmeasured
+from reread import reread
 
 MIN_COMPLETED = 10
 CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
@@ -145,10 +145,25 @@ def planning_problems(rt: dict, planner: CP.PlanFromReading) -> list[str]:
     return out
 
 
-def outcome(t: dict, r: dict, planner) -> dict:
-    """What happened in one tour."""
+def _finished(rt: dict, au: dict) -> bool:
+    """The plan ran to its end, the final label is CONFIRMED, and the audit finds a solved cube and a clean G4 tour."""
+    return bool(rt["end"] == {"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"} and au["final_solved"] and au["g4_clean_ok"]
+                and rt["points"][-1]["kind"] == "final")
+
+
+def tolerated(res: dict, r: dict) -> bool:
+    """CF7 with at least two cameras left at every later check: the tour may go on (the estimator drops lost cameras). It is no miss if the tour
+    finished like a clean one and no KNOWN reading was wrong."""
+    i = r["audit"]["injection"]
+    left = set(RL.CAMERAS) - set(i["measures"].get("cameras") or [])
+    ok = all(len(set(RL.live(d["view1"])) & left) >= RL.MIN_CAMERAS for d in r["runtime"]["readings"][i["before_point"]:])
+    return bool(ok and _finished(r["runtime"], r["audit"]) and not res["wrong_known"])
+
+
+def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
+    """What happened in one tour. ``again``: the result of ``reread``."""
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
-           "injected": None, "named": None, "planning": [], "record": [],
+           "injected": None, "named": None, "planning": [], "record": [], "monitor": [], "slip_unmeasured": [],
            "first_channel": None}
     if r["void"]:
         return res
@@ -157,12 +172,14 @@ def outcome(t: dict, r: dict, planner) -> dict:
     res["wrong_known"] = [f"{k}/{v}" for k, d in enumerate(rt["readings"]) for v in RL.VIEWS
                           if d[v] is not None and d[v]["label"] == "KNOWN"
                           and (au["layer_off_deg"][k] >= CF3_MIN_DEG or d[v]["state"] != au["states"][k])]
-    res["record"] = audit(r)
+    again = again or {"problems": ["the frames were not read again"], "stale": []}
+    record, res["monitor"] = audit(r, again["stale"])
+    res["record"] = [*again["problems"], *record]
+    res["slip_unmeasured"] = slip_unmeasured(rt)
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = (not res["record"] and rt["end"] == {"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"} and au["final_solved"] and au["g4_clean_ok"]
-                and rt["points"][-1]["kind"] == "final")
+        done = not (res["record"] or res["monitor"] or res["slip_unmeasured"]) and _finished(rt, au)
         res["class"] = "completed" if done else "not_completed"
         return res
     res["injected"] = finding(t["fault"], r)[0] == "yes"
@@ -174,23 +191,31 @@ def outcome(t: dict, r: dict, planner) -> dict:
     camera = stop is not None and stop["k"] >= k0 and (stop["named"] is not None or stop["state"] == "UNKNOWN")
     robot = rt["robot_stop"] is not None and rt["robot_stop"]["before_point"] >= k0
     res["named"] = stop["named"] if camera else None
-    if res["record"]:
-        res["class"], res["named"] = "missed", None                       # an incomplete record proves no catch
+    if res["record"] or res["monitor"]:
+        res["class"], res["named"] = "missed", None                       # neither proves a catch
     elif camera:
         res["class"] = "caught_named" if stop["named"] is not None else "caught_unknown"
     elif robot and t["fault"] not in CAMERA_FAULTS:
         res["class"] = "caught_robot"
+    elif t["fault"] == "CF7" and tolerated(res, r):
+        res["class"] = "tolerated"
     else:
         res["class"] = "missed"
     return res
 
 
-def isolation_line(iso: dict, commit: str) -> str:
-    """The report of the isolation tests: {commit, report_sha256, tests: {name: true / false}}, made at the commit of the run."""
-    tests = iso.get("tests")
-    if not isinstance(tests, dict) or set(tests) != set(ISOLATION_TESTS) or set(iso) != {"commit", "report_sha256", "tests"}:
+def isolation_line(iso, commit: str, data: str) -> str:
+    """The report of the isolation tests: a JSON file {commit, tests: {name: true / false}} made at the commit of the run. A plain dictionary is
+    accepted for made-up runs only."""
+    if isinstance(iso, (str, Path)):
+        try:
+            iso = json.loads(Path(iso).read_bytes())
+        except (OSError, ValueError):
+            return "INCOMPLETE"
+    elif data == OL.REGISTERED:
         return "INCOMPLETE"
-    if iso["commit"] != commit or not re.fullmatch(r"[0-9a-f]{64}", str(iso["report_sha256"])):
+    tests = iso.get("tests") if isinstance(iso, dict) else None
+    if not isinstance(tests, dict) or set(tests) != set(ISOLATION_TESTS) or set(iso) != {"commit", "tests"} or iso["commit"] != commit:
         return "INCOMPLETE"
     return "PASS" if all(x is True for x in tests.values()) else "FAIL"
 
@@ -199,6 +224,8 @@ def summary(doc: dict, results: dict) -> dict:
     clean = [r for r in results.values() if r["cell"] == "clean"]
     out = {"clean": len(clean), "completed": sum(r["class"] == "completed" for r in clean), "void": sorted(i for i, r in results.items() if r["void"]),
            "wrong_known": sorted(f"{i}:{w}" for i, r in results.items() for w in r["wrong_known"]),
+           "monitor": sorted(f"{i}: {p}" for i, r in results.items() for p in r["monitor"]),
+           "slip_not_measurable": {i: r["slip_unmeasured"] for i, r in sorted(results.items()) if r["slip_unmeasured"]},
            "record": sorted(f"{i}: {p}" for i, r in results.items() for p in r["record"]),
            "planning": sorted(f"{i}: {p}" for i, r in results.items() for p in r["planning"]),
            "false_stops_before_injection": sorted(i for i, r in results.items() if r["class"] == "stopped_before_injection"), "faults": {}}
@@ -209,13 +236,14 @@ def summary(doc: dict, results: dict) -> dict:
                             "named_correctly": sum(LR.NAMES.get(r["named"]) == f for r in rows),
                             "named_otherwise": sum(r["named"] is not None and LR.NAMES[r["named"]] != f for r in rows),
                             "stopped_unknown": c["caught_unknown"],
-                            "robot_only": c["caught_robot"], "not_injected": c["not_injected"] + c["stopped_before_injection"]}
+                            "robot_only": c["caught_robot"], "tolerated": c["tolerated"], "not_injected": c["not_injected"] + c["stopped_before_injection"]}
     out["completed_by_setting"] = {s: f"{sum(r['class'] == 'completed' for r in clean if r['setting'] == s)} of "
                                       f"{sum(r['setting'] == s for r in clean)}" for s in sorted({r["setting"] for r in clean})}
     return out
 
 
-def judge(out: Path, doc: dict, registry: Path, *, isolation: dict | None = None, code: dict | None = None, planner=None) -> dict:
+def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None) -> dict:
+    """``reader``: see ``frozen_reader``. Without one the frames cannot be read again and the run is INVALID."""
     out = Path(out)
     v = {"status": "INVALID", "stage": (doc or {}).get("stage"), "data": (doc or {}).get("data"), "problems": [], "lines": {}, "counts": {},
          "tours": {}, "note": NOTE, "evidence": "none: not registered data" if (doc or {}).get("data") != OL.REGISTERED else "closed loop"}
@@ -236,12 +264,22 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation: dict | None = None
                 v["problems"].append(f"{t['tid']}: a replacement tour that the rule does not allow")
     if v["problems"]:
         return v
-    v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner) for i, r in recs.items() if r is not None}
+    v["reader"] = getattr(reader, "name", None)
+    if reader is None:
+        v["problems"] = ["no reader given: the readings cannot be made again from the frames (plan section 7.2 (6))"]
+        return v
+    again = {i: reread(r, R.frames_path(out, i), reader) for i, r in recs.items() if r is not None and not r["void"]}
+    v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner, again.get(i))
+                  for i, r in recs.items() if r is not None}
+    extra = sorted({p.stem for p in R.frames_dir(out).glob("*.frames")} - set(v["tours"])) if R.frames_dir(out).is_dir() else []
+    v["problems"] = [f"{i}: {p}" for i, r in v["tours"].items() for p in r["record"]] + [f"{i}: frames without a record" for i in extra]
     c = v["counts"] = summary(doc, v["tours"])
     c["slip_measured"] = {i: f"{sum(p['slip'] in ('OK', 'SLIP') for p in r['runtime']['points'])} of {len(r['runtime']['points'])}"
                           for i, r in recs.items() if r is not None and not r["void"]}
     begun = Counter(b.get("tid") for b in IO.read_lines(out / IO.BEGUN))
     c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
+    if v["problems"]:
+        return v
     rest = R.todo({i: r for i, r in recs.items() if r is not None}, doc)
     if rest:
         v["status"] = "INCOMPLETE"
@@ -251,11 +289,11 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation: dict | None = None
     short = [f for f in LT.FAULTS if c["faults"][f]["injected"] < need]
     iso = isolation or {}
     line = {"H1": not c["wrong_known"], "H4": not any(x["missed"] for x in c["faults"].values()), "H8": c["completed"] >= MIN_COMPLETED,
-            "H9": not c["planning"], "record": not c["record"], "void": len(c["void"]) <= 0.01 * len(v["tours"])}
+            "H9": not c["planning"], "monitor": not c["monitor"], "void": len(c["void"]) <= 0.01 * len(v["tours"])}
     v["lines"] = {k: "PASS" if x else "FAIL" for k, x in line.items()}
     if v["lines"]["H4"] == "PASS" and short:
         v["lines"]["H4"] = "INCOMPLETE"
-    v["lines"]["H5"] = isolation_line(iso, json.loads((out / IO.MANIFEST).read_bytes())["commit"])
+    v["lines"]["H5"] = isolation_line(iso, json.loads((out / IO.MANIFEST).read_bytes())["commit"], doc["data"])
     if doc["stage"] == "S7":
         v["status"] = "REPORTED"
         v["lines"] = {k: s for k, s in v["lines"].items() if k != "H8"}            # 4 clean tours: the count is reported only

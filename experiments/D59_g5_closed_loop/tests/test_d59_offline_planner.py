@@ -13,7 +13,8 @@ import camera_planner as CP
 import offline_list as OL
 import planner_adapter as PA
 import reading_log as RL
-from d59_made_up import cams, known, reading, unknown
+import fake_frames as FF
+from d59_made_up import h, known, reading, unknown
 from rubiknetic.cube_logic import SOLVED, parse
 from rubiknetic.perception.facelets import SOLVED_FACELETS
 
@@ -184,17 +185,38 @@ def test_a_reading_with_an_extra_field_is_refused(extra):
 def test_known_needs_two_live_cameras_and_at_most_eight_gaps():
     p = CP.PlanFromReading(planner=_NoCall(), solver=_NoCall())
     s = state("R U F")
-    one = {c: x if i == 0 else None for i, (c, x) in enumerate(cams("a").items())}
-    blind = {c: {**x, "samples": 0} for c, x in cams("a").items()}
-    for c in ({}, one, blind):
-        v = RL.view("KNOWN", "all_facelets_read_legal", s, s, "estimate", c)
-        assert run(p, RL.make("r1", v))["reason"] == "state_unknown: view1:known_label_without_images"
+    # one camera sees three faces: 27 letters and 27 gaps. The rest of the state would be a guess
+    v = FF.view(("a",), "KNOWN", "completed_by_legality", s, s, lost=RL.CAMERAS[1:])
+    assert "too_few_letters" in run(p, RL.make("r1", v))["reason"]
+    assert RL.gate(known(s), 1).reason == "known_label_without_images" and RL.gate(known(s), 2).status == "KNOWN"
+    for lost in RL.CAMERAS:                                                                  # any single camera may be missing
+        assert RL.choose(RL.make("r1", FF.view(("a",), "KNOWN", "all_facelets_read_legal", s, s, lost=[lost]))).state == s
+
+
+def test_letters_need_samples_and_the_counts_must_add_up():
+    s = state("R U F")
+    d = reading("r1", s, "v1")
+    v = d["view1"]
+    one = {c: {**x, "samples": 1} for c, x in v["cameras"].items()}
+    many = {c: {**x, "samples": 28} for c, x in v["cameras"].items()}
+    for bad in ({"cameras": one}, {"cameras": many}, {"cameras": dict.fromkeys(RL.CAMERAS)}, {"facelet_samples": [0] * 54},
+                {"facelet_samples": v["facelet_samples"][:53]}, {"facelet_samples": [0, *v["facelet_samples"][1:-1], 4]},
+                {"cameras": one, "facelet_samples": [4] + [0] * 53}):
+        with pytest.raises(RL.ReadingError):
+            RL.check({**d, "view1": {**v, **bad}})
+    assert {x["samples"] for x in v["cameras"].values()} == {27} and set(v["facelet_samples"]) == {2}
+
+
+def test_a_fused_letter_must_come_from_a_view():
+    s = state("R U F")
+    d = RL.make("r1", unknown(s), unknown(s, tag="2"), known(s, "f", "fused"))               # both views miss the same 30 facelets
+    assert RL.choose(d).reason == "fused_letter_from_nowhere"
     assert RL.choose(RL.make("r1", known(s, missing=9))).state == s                        # 8 gaps and a centre
-    assert "too_few_letters" in run(p, RL.make("r1", known(s, missing=10)))["reason"]
+    assert "too_few_letters" in RL.choose(RL.make("r1", known(s, missing=10))).reason
 
 
 @pytest.mark.parametrize("field,value", [("reason", "hidden_r_u_f"), ("source", "seed_55900"), ("cameras", []), ("cameras", {"cam": None}),
-                                         ("cameras", {**cams("a"), "low_az30_el15": {"sha256": "R U F", "samples": 1}})])
+                                         ("cameras", {**dict.fromkeys(RL.CAMERAS), "low_az30_el15": {"sha256": "R U F", "samples": 1}})])
 def test_no_free_text_and_no_unknown_camera(field, value):
     d = reading("r1", state("R U F"), "v1")
     with pytest.raises(RL.ReadingError):
@@ -221,7 +243,9 @@ def test_views_from_the_real_estimate_and_fusion_types(planner):
     seen2 = np.array([i % 9 != 8 or i % 9 == 4 for i in range(54)])
     e = [_estimate([s[i] if v[i] else "?" for i in range(54)], v.astype(int) * 25, 20.0) for v in (seen1, seen2)]
     f = fuse(*e)
-    d = RL.make("r7", RL.view_from_estimate(e[0], cams("1")), RL.view_from_estimate(e[1], cams("2")), RL.view_from_fused(f))
+    e[0].n_samples, e[1].n_samples = seen1 * 2, seen2 * 2                                      # two cameras per facelet read
+    cams = [{c: {"sha256": h(k, c), "samples": int(v.sum()) // 2} for c in RL.CAMERAS} for k, v in enumerate((seen1, seen2))]
+    d = RL.make("r7", RL.view_from_estimate(e[0], cams[0]), RL.view_from_estimate(e[1], cams[1]), RL.view_from_fused(f))
     assert d["view1"]["label"] == "UNKNOWN" and d["fused"]["label"] == "KNOWN"
     r = run(planner, d)
     assert r["used"] == "fused" and r["read_state"] == s and r["action"] == "PLAN"

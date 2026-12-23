@@ -309,8 +309,7 @@ class D54InFakeLoop:
         self.det.verdicts = [seen.slip]
         act = self.mon.step(cp, obs, SI.SlipPoint(0, "A", None, None, pic))
         s = self.mon.stopped
-        ev = getattr(self.mon, "evidence", None)
-        return (act, s["state_label"] if s else None, s["named"] if s else None, *([ev] if ev else []))
+        return act, s["state_label"] if s else None, s["named"] if s else None
 
     @staticmethod
     def _move(a, b):

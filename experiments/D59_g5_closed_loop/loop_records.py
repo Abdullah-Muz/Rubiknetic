@@ -1,4 +1,4 @@
-"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 2, 2026-12-23). PROPOSAL for the executor of W-6.
+"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). PROPOSAL for the executor of W-6.
 
 The record has two parts that never mix. No field of the runtime part takes free text: every word comes from a closed list.
 
@@ -8,11 +8,12 @@ runtime   what the camera software, monitor, solver and planner had and decided
   points      one entry per check point, in order:
                 k          0, 1, 2, ...
                 kind       start / unchanged (after a handoff or a reorientation) / pre_turn / post_turn / final, or
-                           extra (a point used only to settle a slip flag; may stand anywhere after the start)
+                           extra (a point used only to settle a slip flag; only directly after the point with the flag)
                 step       index of the plan step the point belongs to; null for start, final and extra
                 expected   54 letters: the start reading with the planned turns so far; null while no state was read
                 evidence   D54's class of this check: CONFIRM / CONTRADICT / SUSPECT / ABSTAIN
-                slip       OK / SLIP / UNKNOWN, null if not asked
+                slip       OK / SLIP / UNKNOWN, null if not asked. ``slip_mm``, ``slip_deg``: the measured change of the cube pose in the
+                           holding gripper since the first check of this grasp; null without a measurement
                 decision   CONTINUE / RECHECK / SAFE_STOP of the CAMERA monitor. After a stop by the robot signals the monitor is
                            evaluated once more, at the next needed point, on the images of the stopped scene (plan section 4.2)
                 state      KNOWN / UNKNOWN, at SAFE_STOP only
@@ -21,6 +22,8 @@ runtime   what the camera software, monitor, solver and planner had and decided
   commanded   turns commanded from the plan, in order
   robot_stop  null, or {before_point, reason}: stop by the G4 robot signals; ``reason`` from ``ROBOT_STOPS``
   end         {how: PLAN_END / SAFE_STOP, channel: camera / robot / null, final_label: CONFIRMED / UNCONFIRMED / UNKNOWN}
+
+frames    written by the runner: file, SHA-256 and size of the frames that the simulation side saved for this tour (``frame_store``)
 
 audit     simulator truth, written by the part that nothing at runtime can read
   hidden         the hidden turns as executed
@@ -36,10 +39,10 @@ from __future__ import annotations
 
 import reading_log as RL
 
-RECORD_SCHEMA = "d59-g5-loop-record-v2"
+RECORD_SCHEMA = "d59-g5-loop-record-v3"
 RUNTIME = ("inputs", "readings", "points", "plan", "commanded", "robot_stop", "end")
 AUDIT = ("hidden", "states", "layer_off_deg", "injection", "final_solved", "g4_clean_ok")
-POINT = ("k", "kind", "step", "expected", "evidence", "slip", "decision", "state", "named")
+POINT = ("k", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "decision", "state", "named")
 KINDS = ("start", "unchanged", "pre_turn", "post_turn", "final", "extra")
 CONFIRM, CONTRADICT, SUSPECT, ABSTAIN = "CONFIRM", "CONTRADICT", "SUSPECT", "ABSTAIN"
 CONTINUE, RECHECK, SAFE_STOP = "CONTINUE", "RECHECK", "SAFE_STOP"
@@ -50,7 +53,8 @@ ALLOWED_INPUTS = ("camera_images", "exposure_factor", "pixel_format", "s1_calibr
 #: PROPOSAL; the executor maps the texts of G4's ``safe_stop.reason`` to these codes
 ROBOT_STOPS = ("drop", "handoff_failed", "carry_loss", "start_discontinuity", "jam", "force_limit", "other")
 FAULT_MEASURES = {"CF1": (), "CF2": (), "CF3": (), "CF4": ("slip_mm", "slip_deg"), "CF5": (), "CF6": ("setup_rotation_deg",),
-                  "CF7": ("cameras", "way", "moved_deg"), "CF8": ("fall_mm",)}
+                  "CF7": ("cameras", "way", "moved_deg"), "CF8": ("fall_mm", "arms_holding")}
+FLAG_MM, FLAG_DEG = 1.5, 3.0                      # plan section 2.4
 
 
 def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
@@ -61,6 +65,24 @@ def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
     for i, s in enumerate(steps):
         out += [("pre_turn", i), ("post_turn", i)] if s["kind"] == "turn" else [("unchanged", i)]
     return out + [("final", None)]
+
+
+def grasps(rt: dict) -> list[tuple[int, str]]:
+    """(number of the grasp, holding arm) per check point, from the plan's handoffs."""
+    steps = ((rt["plan"] or {}).get("plan") or {}).get("steps") or []
+    out, g, arm = [], 0, "A"
+    for p in rt["points"]:
+        i = p["step"]
+        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and steps[i]["kind"] == "handoff":
+            g, arm = g + 1, steps[i]["edge"][3]
+        out.append((g, arm))
+    return out
+
+
+def slip_needed(rt: dict) -> list[bool]:
+    """Plan section 2.4: slip is measured at every check point of a grasp of arm A except the first, which gives the reference."""
+    w = grasps(rt)
+    return [arm == "A" and k > 0 and w[k - 1][0] == g for k, (g, arm) in enumerate(w)]
 
 
 def _is_state(s) -> bool:
@@ -99,6 +121,12 @@ def _point_problems(k: int, p) -> list[str]:
         out.append(f"point {k}: evidence class")
     if p["decision"] not in (CONTINUE, RECHECK, SAFE_STOP) or p["slip"] not in ("OK", "SLIP", "UNKNOWN", None):
         out.append(f"point {k}: decision or slip value")
+    if any(p[x] is not None and not (_number(p[x]) and p[x] >= 0) for x in ("slip_mm", "slip_deg")) or \
+            (p["slip"] in ("OK", "SLIP")) != (p["slip_mm"] is not None and p["slip_deg"] is not None) or \
+            (p["slip"] not in ("OK", "SLIP") and (p["slip_mm"], p["slip_deg"]) != (None, None)):
+        out.append(f"point {k}: slip numbers")
+    elif p["slip_mm"] is not None and (p["slip"] == "SLIP") != (p["slip_mm"] > FLAG_MM or p["slip_deg"] > FLAG_DEG):
+        out.append(f"point {k}: the slip verdict does not fit the measured numbers")
     if p["state"] not in ("KNOWN", "UNKNOWN", None) or (p["decision"] == SAFE_STOP) != (p["state"] is not None):
         out.append(f"point {k}: a stop, and only a stop, has a state label")
     if p["named"] is not None and (p["named"] not in NAMES or p["decision"] != SAFE_STOP):

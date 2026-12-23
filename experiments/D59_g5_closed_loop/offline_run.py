@@ -44,12 +44,15 @@ def write_new(path: Path, data: bytes) -> None:
         f.write(data)
 
 
-def prepare(run: Path, lst: dict, labels: dict, readings: list[dict]) -> None:
+def prepare(run: Path, lst: dict, labels: dict, readings: list[dict], frames: bytes | None = None) -> None:
+    """``frames``: the frame file (``frame_store``) of the simulation side, one check per state in list order."""
     run = Path(run)
     if run.exists() and any(run.iterdir()):
         raise FileExistsError(run)
     write_new(run / "scoring/list.json", RL.canonical(lst))
     write_new(run / "scoring/labels.json", RL.canonical(labels))
+    if frames is not None:
+        write_new(run / "scoring/states.frames", frames)
     for r in readings:
         write_new(run / "readings" / f"{r['id']}.json", RL.canonical(r))
 

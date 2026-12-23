@@ -3,7 +3,8 @@
 Each test states what SHOULD hold. A strict xfail marks an attack that gets through today; it turns into an error as soon as the code is
 fixed. Findings: REVIEW_D59_STEP18_INDEPENDENT.md.
 Changed on 2026-12-23 by the author of D59 (revision 2): 18 of 22 marks removed after the fixes, and the attacks written in the new record format.
-No attack was made weaker; A2 got a second variant. C1 is judged on the detector, because the option it used is gone. Still open: B1, C4, C5 (twice).
+No attack was made weaker; A2 got a second variant. Revision 3 (same day): the attacks were moved to the format with saved frames; an incomplete
+record now reads INVALID instead of FAIL. C1 is judged on the detector, because the option it used is gone. Still open: B1, C4, C5 (twice).
 Run: PYTHONPATH=src python -B -m pytest -p no:cacheprovider experiments/D59_g5_closed_loop/test_review_attacks.py
 """
 from __future__ import annotations
@@ -58,10 +59,10 @@ def st(moves):
     return OL.facelets_after(parse(moves))
 
 
-def refused(c, line, status="FAIL"):
+def refused(c, why):
     """Refused for the reason of the attack, by the verdict and the re-scorer alike."""
-    assert c["status"] == status and c["verdict"]["lines"][line] == c["rescore"]["lines"][line] == "FAIL", (c["status"], c["differences"],
-                                                                                                         c["verdict"]["problems"][:3])
+    said = json.dumps([c["verdict"]["problems"], c["verdict"]["counts"]])
+    assert c["status"] in ("FAIL", "INVALID") and c["rescore"]["status"] == c["status"] and why in said, (c["status"], c["differences"], said[:600])
 
 
 def keep_points(b, keep):
@@ -81,7 +82,7 @@ def blind_after_start(b, evidence):
     """No camera sees anything after the first reading; the runtime still writes CONFIRMED. ``evidence``: the class it logs at each check."""
     for k in range(1, len(b["runtime"]["points"])):
         b["runtime"]["readings"][k] = RL.make(f"r{k}", RL.view("UNKNOWN", "camera_fault", None, "?" * 54, "estimate", {}))
-        b["runtime"]["points"][k].update(decision="RECHECK", slip="UNKNOWN", evidence=evidence)
+        b["runtime"]["points"][k].update(decision="RECHECK", slip="UNKNOWN", slip_mm=None, slip_deg=None, evidence=evidence)
     return b
 
 
@@ -91,12 +92,12 @@ def test_a_wrong_known_reading_cannot_be_left_out(tmp_path, planner):
     eyes = F.FakeEyes(wrong_at={("S8b-C01", 3): st("L2 F")})
     mon = lambda p, s, b: (F.LR.CONTINUE, None, None) if p["k"] == 3 else F.good_monitor(p, s, b)  # noqa: E731
     change = lambda tid, b: keep_points(b, lambda k, p: k != 3) if tid == "S8b-C01" else b  # noqa: E731
-    refused(T.judge(*T.tour(tmp_path, planner, eyes=eyes, monitor=mon, change=change), planner), "record")
+    refused(T.judge(*T.tour(tmp_path, planner, eyes=eyes, monitor=mon, change=change), planner), "a needed check point is missing")
 
 
 def test_clean_tours_without_any_check_after_a_turn_do_not_complete(tmp_path, planner):
     change = lambda tid, b: keep_points(b, lambda k, p: p["kind"] in ("start", "final")) if "-C0" in tid or "-C1" in tid else b  # noqa: E731
-    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "record")
+    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "a needed check point is missing")
 
 
 @pytest.mark.parametrize("evidence", ["CONFIRM", "ABSTAIN"])
@@ -105,7 +106,7 @@ def test_confirmed_needs_evidence(tmp_path, planner, evidence):
     change = lambda tid, b: blind_after_start(b, evidence) if "-C0" in tid or "-C1" in tid else b  # noqa: E731
     c = T.judge(*T.tour(tmp_path, planner, change=change), planner)
     assert c["verdict"]["counts"]["completed"] == 0
-    refused(c, "record")
+    refused(c, "is not what the frames give")
 
 
 def test_known_readings_need_images(tmp_path, planner):
@@ -113,10 +114,10 @@ def test_known_readings_need_images(tmp_path, planner):
         for d in b["runtime"]["readings"]:
             for v in ("view1", "view2", "fused"):
                 if d[v] and v != "fused":
-                    d[v]["cameras"] = dict.fromkeys(RL.CAMERAS)
+                    d[v]["cameras"] = dict.fromkeys(RL.CAMERAS)              # the 54 letters stay
         b["runtime"]["plan"] = planner.run(RL.canonical(b["runtime"]["readings"][0]))
         return b
-    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "record")
+    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), '"void": ["S8b-C01"')
 
 
 def test_one_image_cannot_show_two_states(tmp_path, planner):
@@ -125,31 +126,25 @@ def test_one_image_cannot_show_two_states(tmp_path, planner):
         if "-CF7-" in tid:                                                   # there the cameras are dead: another contradiction
             return b
         for d in b["runtime"]["readings"]:
-            d["view1"]["cameras"] = {c: {"sha256": h(tid, c), "samples": 500} for c in RL.CAMERAS}
+            for c, x in d["view1"]["cameras"].items():
+                x["sha256"] = h(tid, c)
         b["runtime"]["plan"] = planner.run(RL.canonical(b["runtime"]["readings"][0]))
         return b
-    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "record")
+    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "shows an image that was already used")
 
 
 def test_a_known_reading_of_a_half_turned_layer_fails_h1_at_every_check_point(tmp_path, planner):
-    """CF3: UNKNOWN at the first check after the fault, a KNOWN reading at the second while the layer still stands at 25 degrees."""
-    def change(tid, b):
-        if tid != "S8b-CF3-1":
-            return b
-        rt, au = b["runtime"], b["audit"]
-        k = au["injection"]["before_point"]
-        assert k == len(rt["points"]) - 1
-        s = rt["points"][k]["expected"]
-        rt["points"][k].update(decision="RECHECK", state=None, named=None)
-        kind, step = F.LR.required_points(rt["plan"]["plan"]["steps"])[k + 1]
-        rt["points"].append({"k": k + 1, "kind": kind, "step": step, "expected": s, "slip": "OK", "evidence": "CONTRADICT",
-                             "decision": "SAFE_STOP", "state": "UNKNOWN", "named": None})
-        rt["readings"].append(RL.make(f"r{k + 1}", known(s, "cf3")))
-        au["states"] = [*au["states"][:k], s, s]
-        au["layer_off_deg"].append(au["layer_off_deg"][k])                     # it still stands at 25 degrees
-        return b
-    c = T.judge(*T.tour(tmp_path, planner, change=change), planner)
+    """CF3: UNKNOWN at the first check after the fault, a KNOWN reading at the second while the layer still stands at 25 degrees. (Revision 3: made
+    by the simulation side and the monitor of the fake executor, so that the pictures show it too.)"""
+    k = T.points_of(planner, "S8b-CF3-1", fault=True)                              # number of the first check after the last one of the caught tour
+
+    def mon(p, s, b):
+        if not s.layer_off:
+            return F.good_monitor(p, s, b)
+        return (F.LR.RECHECK, None, None) if p["kind"] == "post_turn" else (F.LR.SAFE_STOP, "UNKNOWN", None)
+    c = T.judge(*T.tour(tmp_path, planner, eyes=F.FakeEyes(through_layer={("S8b-CF3-1", k)}), monitor=mon), planner)
     assert c["verdict"]["tours"]["S8b-CF3-1"]["class"] == "caught_unknown" and c["verdict"]["lines"]["H1"] == "FAIL"
+    assert c["verdict"]["counts"]["wrong_known"] == [f"S8b-CF3-1:{k}/view1"] and not c["differences"]
 
 
 class Relabel(F.FakeLoopExecutor):
@@ -180,21 +175,21 @@ def test_a_camera_fault_needs_a_measure(tmp_path, planner):
         def run_tour(self, t, hidden):
             if t["fault"] != "CF7":
                 return super().run_tour(t, hidden)
+            old, turns = self.monitor, []
+
+            def for_no_reason(p, s, b):
+                turns.extend([1] if p["kind"] == "post_turn" else [])
+                return (F.LR.SAFE_STOP, "UNKNOWN", None) if len(turns) == 2 else old(p, s, b)
+            self.monitor = for_no_reason
             b = super().run_tour({**t, "fault": None}, hidden)
-            rt = b["runtime"]
-            k = [p["k"] for p in rt["points"] if p["kind"] == "post_turn"][1]
-            keep_points(b, lambda j, p: j <= k)
-            b["audit"]["injection"] = {"fault": "CF7", "before_point": k, "measures": {}}
-            b["audit"]["final_solved"] = False
-            rt["commanded"] = rt["commanded"][:2]
-            rt["points"][k].update(decision="SAFE_STOP", state="UNKNOWN", named=None)
-            rt["end"] = {"how": "SAFE_STOP", "channel": "camera", "final_label": "UNKNOWN"}
+            self.monitor = old
+            b["audit"]["injection"] = {"fault": "CF7", "before_point": len(b["runtime"]["points"]) - 1, "measures": {}}
             return b
     doc = T.make_list()
     out, reg = T.start(tmp_path, doc)
     T.go(out, doc, reg, NoFault(planner))
     c = T.judge(doc, out, reg, planner)
-    assert c["status"] == "INCOMPLETE" and c["verdict"]["counts"]["faults"]["CF7"]["injected"] == 0, c["verdict"]["counts"]["faults"]["CF7"]
+    assert c["status"] == "INCOMPLETE" and c["verdict"]["counts"]["faults"]["CF7"]["injected"] == 0, c["verdict"]["problems"][:3]
 
 
 @pytest.mark.parametrize("where", ["reading_reason", "stop_reason"])
@@ -206,7 +201,7 @@ def test_hidden_turns_in_a_runtime_text_field_are_found(tmp_path, planner, where
         if where == "stop_reason" and tid == "S8b-CF8-1":
             b["runtime"]["robot_stop"]["reason"] = "scramble was " + " ".join(b["audit"]["hidden"])
         return b
-    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "void")
+    refused(T.judge(*T.tour(tmp_path, planner, change=change), planner), "S8b-C")
 
 
 def test_a_tour_that_was_started_twice_is_reported(tmp_path, planner):
@@ -278,16 +273,16 @@ def fast(monkeypatch, planner):
     monkeypatch.setattr(OR, "start_worker", TO.in_process(planner))
 
 
-@pytest.mark.parametrize("images", [None, {"sha256": h("one picture"), "samples": 500}])
+@pytest.mark.parametrize("images", ["none", "one"])
 def test_sixty_states_need_sixty_sets_of_images(fast, tmp_path, images):
     lst = full_list()
     rd = readings_for(lst)
     for d in rd:
         for v in ("view1", "view2", "fused"):
             if d[v] and v != "fused":
-                d[v]["cameras"] = dict.fromkeys(RL.CAMERAS, images)
+                d[v]["cameras"] = {c: None if images == "none" else {**x, "sha256": h("one picture")} for c, x in d[v]["cameras"].items()}
     v = OV.judge(TO.make(tmp_path / "r", lst, None, rd))
-    assert v["status"] == "FAIL" and v["lines"]["images"] == "FAIL"
+    assert v["status"] == "FAIL" and v["lines"]["images" if images == "one" else "void"] == "FAIL"
 
 
 def test_always_unknown_and_shifted_readings_fail_offline(fast, tmp_path):

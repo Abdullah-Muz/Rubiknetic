@@ -1,4 +1,4 @@
-"""D59 W-11: the logged camera reading, the ONLY input of the planning side (DEVELOPMENT; UNSCORED; revision 2, 2026-12-23).
+"""D59 W-11: the logged camera reading, the ONLY input of the planning side (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23).
 
 One file per reading, canonical JSON (sorted keys, no spaces), exactly these fields and no others:
 
@@ -12,7 +12,9 @@ One file per reading, canonical JSON (sorted keys, no spaces), exactly these fie
 
 A view: ``label`` KNOWN / UNKNOWN; ``reason`` and ``source``, codes from the closed lists below (no free text); ``state`` (54 letters, only if
 KNOWN); ``confident`` (54 characters: the letter where the estimator read the facelet confidently, else "?"); ``cameras``: for each of the four
-cameras null (no image) or {sha256 of the image, number of accepted samples}. A fused view has no images of its own: ``cameras`` is {}.
+cameras null (no image) or {sha256 of the image, samples: number of stickers it contributed, at most 27}; ``facelet_samples``: for each of the 54
+facelets the number of cameras that contributed (0-4). Both counts have the same sum, and a confident letter needs at least one. A fused view has
+no images of its own: ``cameras`` is {} and ``facelet_samples`` is [].
 Facelet order: ``perception.facelets.SLOTS``.
 
 ``parse`` refuses anything else. ``choose`` applies plan section 2.3 (2): view 1 if it is KNOWN, otherwise the fused reading, otherwise UNKNOWN.
@@ -31,9 +33,9 @@ from dataclasses import dataclass
 from rubiknetic.perception.facelets import CENTRE_INDICES, FACES, UNKNOWN
 from rubiknetic.perception.g6_adapter import G6StateInput, from_reading
 
-SCHEMA = "d59-g5-logged-reading-v2"
+SCHEMA = "d59-g5-logged-reading-v3"
 FIELDS = ("schema", "id", "grasp", "view1", "view2", "fused")
-VIEW_FIELDS = ("label", "reason", "state", "confident", "source", "cameras")
+VIEW_FIELDS = ("label", "reason", "state", "confident", "source", "cameras", "facelet_samples")
 VIEWS = ("view1", "view2", "fused")
 KNOWN, UNKNOWN_LABEL = "KNOWN", "UNKNOWN"
 CAMERAS = ("rig_az60_el-30", "rig_az270_el15", "rig_az240_el-60", "low_az30_el15")
@@ -45,6 +47,7 @@ REASONS = ("all_facelets_read_legal", "completed_by_legality", "single_view_know
 SOURCES = ("estimate", "fused", "view2_only", "none")
 MAX_GAPS = 8                    # ``max_unknown`` of the plan's settings (section 8)
 MIN_CAMERAS = 2
+MAX_STICKERS = 27               # one camera sees at most three faces
 _ID = re.compile(r"r\d{1,3}")
 _HEX = re.compile(r"[0-9a-f]{64}")
 _LETTERS = frozenset(FACES) | {UNKNOWN}
@@ -62,10 +65,11 @@ def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def view(label: str, reason: str, state: str | None, confident: str, source: str, cameras=None) -> dict:
+def view(label: str, reason: str, state: str | None, confident: str, source: str, cameras=None, facelet_samples=None) -> dict:
     """``cameras``: {name: {"sha256", "samples"} or None}; missing names become null."""
     cams = {} if source != "estimate" else {c: (cameras or {}).get(c) for c in CAMERAS}
-    return {"label": label, "reason": reason, "state": state, "confident": confident, "source": source, "cameras": cams}
+    return {"label": label, "reason": reason, "state": state, "confident": confident, "source": source, "cameras": cams,
+            "facelet_samples": [] if source != "estimate" else [0] * 54 if facelet_samples is None else list(facelet_samples)}
 
 
 def _code(x) -> str:
@@ -75,7 +79,8 @@ def _code(x) -> str:
 def view_from_estimate(est, cameras: dict) -> dict:
     """From ``estimator.Estimate``. ``cameras``: per camera the hash of its image and its accepted samples (``est.per_camera``)."""
     conf = "".join(f if r == "ok" else UNKNOWN for f, r in zip(est.facelets, est.reason))
-    return view(est.label, _code(est.reason_code), est.state if est.label == KNOWN else None, conf, "estimate", cameras)
+    return view(est.label, _code(est.reason_code), est.state if est.label == KNOWN else None, conf, "estimate", cameras,
+                [int(n) for n in est.n_samples])
 
 
 def view_from_fused(fr) -> dict:
@@ -92,15 +97,22 @@ def make(rid: str, view1: dict, view2: dict | None = None, fused: dict | None = 
 def _check_cameras(v: dict, name: str) -> None:
     c = v["cameras"]
     if name == "fused":
-        if c != {} or v["source"] == "estimate":
+        if c != {} or v["facelet_samples"] != [] or v["source"] == "estimate":
             raise ReadingError("fused: it has no images of its own")
         return
     if v["source"] != "estimate" or not isinstance(c, dict) or set(c) != set(CAMERAS):
         raise ReadingError(f"{name}: every one of the four cameras must be named")
     for x in c.values():
         if x is not None and (not isinstance(x, dict) or set(x) != {"sha256", "samples"} or not isinstance(x["sha256"], str)
-                              or not _HEX.fullmatch(x["sha256"]) or type(x["samples"]) is not int or x["samples"] < 0):
-            raise ReadingError(f"{name}: a camera entry is null or a SHA-256 and a number of accepted samples")
+                              or not _HEX.fullmatch(x["sha256"]) or type(x["samples"]) is not int or not 0 <= x["samples"] <= MAX_STICKERS):
+            raise ReadingError(f"{name}: a camera entry is null or a SHA-256 and 0 to {MAX_STICKERS} samples")
+    f = v["facelet_samples"]
+    if not isinstance(f, list) or len(f) != 54 or any(type(n) is not int or not 0 <= n <= len(CAMERAS) for n in f):
+        raise ReadingError(f"{name}: facelet_samples must be 54 numbers from 0 to {len(CAMERAS)}")
+    if sum(f) != sum(x["samples"] for x in c.values() if x is not None):
+        raise ReadingError(f"{name}: samples per camera and per facelet do not add up")
+    if any(ch != UNKNOWN and n == 0 for ch, n in zip(v["confident"], f)):
+        raise ReadingError(f"{name}: a confident letter without a sample")
 
 
 def _check_view(v, name: str) -> None:
@@ -199,6 +211,13 @@ def contradiction(d: dict) -> bool:
     return any(len({r[i] for r in rows} - {UNKNOWN}) > 1 for i in range(54))
 
 
+def from_nowhere(d: dict) -> bool:
+    """The fused view shows a letter (not a centre) that neither view 1 nor view 2 read confidently."""
+    f = d["fused"]
+    return f is not None and any(c != UNKNOWN and i not in CENTRE_INDICES and c not in (d["view1"]["confident"][i], d["view2"]["confident"][i])
+                                 for i, c in enumerate(f["confident"]))
+
+
 def choose(d: dict) -> Choice:
     # one view against itself is reported by ``gate`` with its own reason
     for name in ("view1", "fused"):
@@ -210,6 +229,8 @@ def choose(d: dict) -> Choice:
         if g.status == KNOWN:
             if d["view2"] is not None and contradiction(d):
                 return Choice(None, None, "views_contradict_each_other", None)
+            if name == "fused" and from_nowhere(d):
+                return Choice(None, None, "fused_letter_from_nowhere", None)
             return Choice(name, v["state"], v["reason"], g)
         if v["label"] == KNOWN:                                   # broken KNOWN reading: stop, do not look further
             return Choice(None, None, f"{name}:{g.reason}", None)

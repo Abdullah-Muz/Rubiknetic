@@ -7,6 +7,9 @@ unchanged). New here: the closed-loop list, the record format, and the replaceme
     (``loop_verdict.injected``). The detection result is never looked at for this
   * refused before a start is used: wrong list, dirty tree, too little memory, undeclared folder, a changed list or code at a
     resume, more than 6 starts, damaged files
+  * frames: one ``frame_store.FrameStore`` per tour, in ``<run>_frames`` beside the run folder. It goes to the executor's SIMULATION side
+    (``open_frames``), never into the runtime part. The runner writes the store's hash into the record. Frames of a tour that was
+    interrupted are moved to ``<run>_frames/_interrupted``
   * ``MemoryError`` / ``OSError``: no record, resume later. Any other exception, or a body with format problems: a VOID record
 """
 from __future__ import annotations
@@ -22,16 +25,19 @@ from rubiknetic.g5_scoring import runio as IO
 import loop_records as LR
 import loop_trials as LT
 import planner_adapter as PA
+from frame_store import FrameStore
 from injection_rule import injected
 
 HERE = Path(__file__).resolve().parent
 REPO = PA.REPO
-MANIFEST_SCHEMA = "d59-g5-loop-manifest-v2"
+MANIFEST_SCHEMA = "d59-g5-loop-manifest-v3"
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
-    "record_rules.py",     "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
+    "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
     "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
-    "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py")
+    "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py", "src/rubiknetic/perception/estimator.py", "src/rubiknetic/perception/fusion.py",
+    "src/rubiknetic/perception/hypothesis.py", "src/rubiknetic/g5_motion/monitor.py", "experiments/D59_g5_closed_loop/reader_settings.json",
+    "experiments/D47_g5_perception/sensor_noise.py")
 
 
 class Refusal(Exception):
@@ -60,6 +66,23 @@ def free_gb() -> float:
         if line.startswith("MemAvailable:"):
             return int(line.split()[1]) / 1024 ** 2
     return 0.0
+
+
+def frames_dir(out: Path) -> Path:
+    return Path(out).with_name(Path(out).name + "_frames")
+
+
+def frames_path(out: Path, tid: str) -> Path:
+    return frames_dir(out) / f"{tid}.frames"
+
+
+def open_store(out: Path, tid: str, start: int) -> FrameStore:
+    p = frames_path(out, tid)
+    if p.exists():
+        old = p.parent / "_interrupted" / f"k{start}__{p.name}"
+        old.parent.mkdir(exist_ok=True)
+        os.replace(p, old)
+    return FrameStore(p)
 
 
 def load_record(out: Path, t: dict) -> dict | None:
@@ -141,7 +164,9 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
         t = rest[0]
         IO.append_chained(out / IO.BEGUN, {"start": k, "tid": t["tid"], "time": IO.now(), "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
         void, body_t = None, None
+        store = open_store(out, t["tid"], k)
         try:
+            executor.open_frames(store)
             body_t = executor.run_tour({f: t[f] for f in ("tid", "fault", "setting", "seed")}, t["hidden"])
             fp = LR.problems(body_t)
             if fp:
@@ -150,8 +175,10 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
             raise Interrupted(f"{t['tid']}: {type(e).__name__}") from e
         except Exception as e:  # noqa: BLE001
             void = f"exception: {type(e).__name__}: {e}"[:300]
+        finally:
+            frames = store.close()
         rec = {"schema": LR.RECORD_SCHEMA, **{f: t[f] for f in LT.FIELDS}, "start": k, "time": IO.now(), "void": void is not None,
-               "void_reason": void, "runtime": None if void else body_t["runtime"], "audit": None if void else body_t["audit"]}
+               "void_reason": void, "frames": frames, "runtime": None if void else body_t["runtime"], "audit": None if void else body_t["audit"]}
         n += 1
         IO.write_record_files(out, t, rec, {}, k, stop_point if n == stop_after else None, kill)
         recs[t["tid"]] = rec

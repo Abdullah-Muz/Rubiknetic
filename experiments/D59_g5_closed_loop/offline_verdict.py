@@ -11,6 +11,8 @@ Lines (plan section 2.3; numbers as in DESIGN_W11_OFFLINE_PLANNING.md). Every on
   repeat       a second process gives the same bytes
   recomputed   the verdict's own new run of the planning process on the readings gives the same bytes
   images       every used image occurs once in the run, and every KNOWN reading has the evidence that ``reading_log.gate`` asks for
+  reread       every reading is made again from the saved frames by the frozen reader (``reread``). Without frames or without a reader the line is
+               NOT_DONE: allowed for made-up and development data only
   void         at most 1 % of the states void (a process error, a malformed reading or a solver time limit)
 
 status:  INVALID (files changed, doubled, missing in part, foreign, or a list / label / guard problem), INCOMPLETE (not the
@@ -33,6 +35,7 @@ from rubiknetic.perception.facelets import from_geometric, validate
 import offline_list as OL
 import offline_run as OR
 import reading_log as RL
+from reread import FrameError, load, read_check
 
 MIN_KNOWN, MAX_VOID_SHARE = 37, 0.01
 RESULT_FIELDS = {"schema", "reading_id", "reading_sha256", "action", "reason", "used", "read_state", "solver", "plan", "compiled"}
@@ -100,7 +103,29 @@ def image_problems(raw: dict[str, bytes]) -> list[str]:
     return out
 
 
-def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> dict:
+def reread_line(run: Path, ids: list[str], raw: dict[str, bytes], reader) -> tuple[str, list[str]]:
+    p = run / "scoring/states.frames"
+    if reader is None or not p.exists():
+        return "NOT_DONE", []
+    try:
+        checks = load(p)
+    except (FrameError, ValueError, KeyError) as e:
+        return "FAIL", [f"frames: {e}"]
+    if len(checks) != len(ids):
+        return "FAIL", [f"{len(checks)} states with frames, {len(ids)} in the list"]
+    bad = []
+    for i, c in zip(ids, checks):
+        try:
+            d = RL.parse(raw[f"{i}.json"])
+        except RL.ReadingError:
+            continue
+        got = read_check(c, reader)
+        if [got["view1"], got["view2"], got["fused"]] != [d["view1"], d["view2"], d["fused"]]:
+            bad.append(i)
+    return ("FAIL" if bad else "PASS"), bad
+
+
+def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER, reader=None) -> dict:
     run = Path(run_dir)
     out = {"status": None, "data": None, "problems": [], "lines": {}, "counts": {}, "evidence": ""}
     probs, info = _files(run)
@@ -218,12 +243,15 @@ def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> di
     else:
         line["recomputed"] = False
     out["lines"] = {k: "PASS" if v else "FAIL" for k, v in line.items()}
+    out["lines"]["reread"], not_reread = reread_line(run, ids, raw, reader)
     out["counts"] = {"states": len(ids), "known": len(known), "known_by_condition": dict(sorted(by_cond.items())),
-                     "wrong_known_readings": wrong, "known_not_solved": not_solved, "void": void, "images": pictures, "exchanged_wrong": bad_ex,
+                     "wrong_known_readings": wrong, "known_not_solved": not_solved, "void": void, "images": pictures, "not_reread": not_reread, "exchanged_wrong": bad_ex,
                      "unknown_with_output": bad_unknown, "exchanged": len(want_ex)}
-    ok = all(line.values())
+    ok = all(line.values()) and out["lines"]["reread"] != "FAIL"
     if not ok:
         out["status"] = "FAIL"
+    elif lst["data"] == OL.REGISTERED and out["lines"]["reread"] != "PASS":
+        out["status"] = "INCOMPLETE"
     elif lst["data"] == OL.REGISTERED and OL.G5_FROZEN:
         out["status"] = "PASS"
     else:
