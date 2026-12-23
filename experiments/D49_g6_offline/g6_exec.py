@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, out, check_git)
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts)
     if doc["mode"] == "scored":
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -1056,18 +1056,12 @@ def missing_rule_items(reg) -> list[str]:
         [] if cfg.get("go_result_sha256") else ["the registered list does not name the go rule's result (go_result_sha256): never final"])
 
 
-def go_start_problems(doc: dict, attempt_registry, info: dict, out=None, check_git: bool = False) -> list[str]:
-    """A scored list needs the hash-bound result of the go rule (g6_go.py), in the one registry of the repository, whose history must be
-    intact; a first start also needs the registry committed."""
+def go_start_problems(doc: dict, attempt_registry, info: dict, arts: dict | None = None) -> list[str]:
+    """A scored list needs the hash-bound result of the go rule (g6_go.py). That the registry is announced, committed and pushed is asked by
+    the real start path (real_start.registry_gate)."""
     import g6_go
-    if doc.get("mode") != "scored" or not IN.required(doc):
-        return []
     reg = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base_of(info))
-    probs = g6_go.start_problems(doc, reg)
-    if check_git and not g6_go.not_of_record(reg):
-        first = out is None or not (Path(out) / R4.MANIFEST).exists()
-        probs += [f"go rule: {p}" for p in g6_go.history_problems(reg, R4._git, committed=first)]
-    return probs
+    return g6_go.start_problems(doc if arts is None else {**doc, "artifacts": arts}, reg)
 
 
 def crash_report(interruptions: dict | None, recs: dict, n: int) -> dict:

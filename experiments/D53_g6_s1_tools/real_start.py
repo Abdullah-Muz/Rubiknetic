@@ -230,14 +230,16 @@ def cli_execute_kw(a, execute_kw: dict | None) -> dict:
     return {**kw, **(execute_kw or {})}
 
 
-def registry_gate(kw: dict, real: bool) -> dict:
-    """A real G6 run is declared in the one registry of the repository, and its committed history must be intact (g6_go.py)."""
+def registry_gate(kw: dict, real: bool, doc: dict | None) -> dict:
+    """Every real G6 start, first or resumed: the one registry of the repository, all its entries committed and pushed, and the list announced
+    in it on exactly this code (g6_go.py). ``doc`` None: a reproducibility re-run, whose original was announced."""
     if real:
         import g6_go
         reg = Path(kw.setdefault("attempt_registry", g6_go.registry_of_record()))
-        probs = g6_go.not_of_record(reg) or g6_go.history_problems(reg, R4._git, committed=False)
+        probs = g6_go.not_of_record(reg) or (g6_go.announced_problems(doc, reg) if doc is not None else []) + g6_go.history_problems(
+            reg, _git_default(C.REPO))
         if probs:
-            raise Refusal("refusing a real G6 start: " + "; ".join(probs))
+            raise Refusal("refusing a real G6 start: " + "; ".join(probs) + ". Ways out: experiments/D49_g6_offline/README.md, last table")
     return kw
 
 
@@ -246,7 +248,7 @@ def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | No
     ``approval``). Raises Refusal (g6_exec.main prints it, exit 2)."""
     log = log or (lambda s: print(s, flush=True))
     ctx = prepare(Path(a.out), doc, getattr(a, "approval", None), **prep_kw)
-    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None)
+    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None, doc)
     R4.pin_threads()
     t0 = time.perf_counter()
     try:
@@ -278,7 +280,7 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
     sub_doc, _info = GX.load_g6_trials(GR.subset_document(reg, sel), base=a.base)
     ctx = prepare(Path(a.rerun_out), sub_doc, getattr(a, "approval", None),
                   approved_list_sha256=GI.registered_list_sha256(reg), original_run=Path(a.out), **prep_kw)
-    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None)
+    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None, None)
     R4.pin_threads()
     try:
         r = GR.run_rerun(a.out, reg, a.rerun_out, executor=ctx["executor"], base=a.base, env=ctx["env"],

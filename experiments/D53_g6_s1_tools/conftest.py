@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-RULE_TESTS = ("test_d49_interruptions", "test_d49_v31_rules", "test_d49_review_v31_code", "test_d49_go", "test_d49_review_go")
+RULE_TESTS = ("test_d49_interruptions", "test_d49_v31_rules", "test_d49_review_v31_code", "test_d49_go", "test_d49_review_go", "test_d49_review_go2")
 
 
 @pytest.fixture(autouse=True)

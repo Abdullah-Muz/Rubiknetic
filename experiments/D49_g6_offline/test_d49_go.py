@@ -33,12 +33,19 @@ def scored(r, sha, **kw):
 SHORT = {"draw_rule": {"kind": "random_moves", "length": 10}, "solution": "R U F R U F R U F R", "scramble": {"moves": "R U F R U F R U F R"}}
 
 
+CODE: dict = {}
+
+
 @pytest.fixture
 def prep(case, monkeypatch):
     """Two preparation runs in one registry, made on request: run(i, ...) runs the list of trial i alone."""
     monkeypatch.setattr(PR, "run_failures", lambda out, doc: {})             # the replayed tours have no pose log
     monkeypatch.setattr(GO, "NEED", {"short": 2})
     monkeypatch.setattr(GO, "SHORT_TURNS", (1, 10))                         # the replayed tours have six turns
+    monkeypatch.setattr(GO, "PLANNED", {})                                  # as if all planned code were built
+    for n in ("exact_code", "code_now"):                                    # the real values, read once (150 files; slow on this disk)
+        v = CODE[n] = CODE.get(n) or getattr(GO, n)()
+        monkeypatch.setattr(GO, n, lambda v=v: dict(v) if isinstance(v, dict) else v)
     record = case.reg
     monkeypatch.setattr(GO, "registry_of_record", lambda: record)
     case.doc = json.loads(json.dumps(case.doc))
@@ -54,6 +61,7 @@ def prep(case, monkeypatch):
         d["config"].update(pose_log=True, **cfg)
         case.doc, case.out = d, case.tmp / (name or f"run{i}")
         docs[name or i] = d
+        GO.announce(case.reg, d, "now")
         while True:
             try:
                 case.run()
@@ -110,12 +118,16 @@ def test_a_scored_start_compares_code_settings_hold_and_later_runs(prep, monkeyp
     assert "settings differ" in GO.start_problems(scored(r, sha, retry_max_tour=10), prep.reg)[0]
     assert "hold" in GO.start_problems(scored(r, sha, trial={"hold": "straddle"}), prep.reg)[0]
     now = GO.code_now()
-    f = "experiments/D49_g6_offline/g6_verdict.py"
+    assert {"experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/readout.py", "experiments/D18_two_arm_m7/two_arm.py",
+            "experiments/D49_g6_offline/g6_go.py"} <= set(now) and set(r["system"]["code_compared"]) == set(now)
+    assert "magnet files" in GO.start_problems({**scored(r, sha), "artifacts": {"table.npz": "2"}}, prep.reg)[0] if r["system"]["artifacts"] else True
+    f = "experiments/D28_g4_planner/seq_tour.py"
     with monkeypatch.context() as m:
         m.setattr(GO, "code_now", lambda: {**now, f: "0" * 64})
         assert f in GO.start_problems(scored(r, sha), prep.reg)[0]
     text = "A = 1\nG6_FROZEN = False   # note\nB = 2\n"                    # the freeze switches are not a change of the code
     assert GO.comparable("x/g6_exec.py", text) == GO.comparable("x/g6_exec.py", text.replace("False", "True"))
+    assert GO.comparable("x/g6_exec.py", text) == GO.comparable("x/g6_exec.py", "\"\"\"New words.\"\"\"\n# note\n" + text)
     assert GO.comparable("x/g6_exec.py", text) != GO.comparable("x/g6_exec.py", text.replace("B = 2", "B = 3"))
     assert GO.comparable("x/g6_runner.py", text) != GO.comparable("x/g6_runner.py", text.replace("False", "True"))
     prep.boom = {prep.tids[c]: [prep.error(MemoryError("ours"))]}            # a later run must be named, with its crash
@@ -162,10 +174,11 @@ def test_the_length_is_read_from_the_turns(monkeypatch):
 
 # ---- sets: a repair starts a new one -------------------------------------------------------------------------------------------
 class FakeGit:
-    """Two commits; ``changed``: files whose text differs between them."""
+    """Two commits; ``changed``: files whose function ``check`` differs between them; ``log``: the committed decision log."""
+    TEXT = "\"\"\"doc\"\"\"\ndef check():\n    return 1\n\n\ndef other():\n    return 5\n"
 
-    def __init__(self, changed=(), text="A = 1\n", dirty=""):
-        self.changed, self.text, self.dirty = set(changed), text, dirty
+    def __init__(self, changed=(), text=TEXT, dirty="", log=""):
+        self.changed, self.text, self.dirty, self.log = set(changed), text, dirty, log
 
     def __call__(self, *a):
         if a[0] == "rev-parse":
@@ -175,7 +188,13 @@ class FakeGit:
         if a[0] == "ls-tree":
             return a[-1]
         rev, f = a[1].split(":", 1)
+        if f == "docs/DECISION_LOG.md":
+            return self.log
         return self.text if rev != "newhead" or f not in self.changed else self.text.replace("1", "2")
+
+
+def why(record, function="check", defect="the verdict misread a retry"):
+    return {"defect": defect, "record": record, "function": function}
 
 
 REPAIR = FakeGit(["experiments/D49_g6_offline/g6_verdict.py"])
@@ -186,12 +205,15 @@ def test_a_repair_starts_a_second_and_last_set_and_the_first_is_reported(prep, m
     c = c if c is not None else ({0, 1, 2} - {a, b}).pop()
     prep.boom = {prep.tids[c]: [prep.error(MemoryError("ours"))]}
     prep.run_list(c)
-    for git, why, match in ((FakeGit(), "a repair of the verdict code", "has not changed"), (REPAIR, "fix", "needs a sentence"),
+    for git, text, match in ((FakeGit(), "a repair of the verdict code", "has not changed"), (REPAIR, "fix", "needs a sentence"),
                             (FakeGit(REPAIR.changed, dirty=" M x"), "a repair of the verdict code", "uncommitted"),
                             (FakeGit(["experiments/D49_g6_offline/g6_exec.py"], text="G6_FROZEN = 1\n"), "only a switch was flipped", "has not changed")):
         with pytest.raises(GO.Refused, match=match):
-            GO.new_set(prep.reg, why, "now", git)
-    x = GO.new_set(prep.reg, "the verdict misread a retry", "now", REPAIR)
+            GO.new_set(prep.reg, text, "now", git)
+    for bad, match in ((why("s99999"), "not a solve of the set"), (why(prep.tids[c], "other"), "did not change"), (why(prep.tids[c], ""), "did not change")):
+        with pytest.raises(GO.Refused, match=match):
+            GO.new_set(prep.reg, bad["defect"], "now", REPAIR, repair=bad)
+    x = GO.new_set(prep.reg, "the verdict misread a retry", "now", REPAIR, repair=why(prep.tids[c]))
     assert (x["set"], x["ends_set"], x["from_commit"], x["to_commit"]) == (2, "abandoned", "c", "newhead")
     assert x["files_changed"] == ["experiments/D49_g6_offline/g6_verdict.py"]
     del prep.docs[c]
@@ -199,14 +221,17 @@ def test_a_repair_starts_a_second_and_last_set_and_the_first_is_reported(prep, m
     r = prep.go()                                              # the lists of the first set are not asked for any more
     (s,) = r["earlier_sets"]
     assert r["set"] == 2 and r["decision"] == "go" and s["ended_as"] == "abandoned" and s["crashes"]["of_our_own"] == 1
-    assert s["reason"] == "the verdict misread a retry" and s["commits"] == ["c", "newhead"] and s["records"] == 0
+    assert s["repair"] == why(prep.tids[c]) and s["reason"] == "the verdict misread a retry" and s["commits"] == ["c", "newhead"] and s["records"] == 0
     GO.print_result(r)
     out = capsys.readouterr().out
-    assert out.startswith("Earlier set 1: abandoned. Crashes: 1 of our own") and out.index("Earlier set 1") < out.index("Crashes in all") < out.index("Decision")
+    assert f"Shown by record {prep.tids[c]}. Changed function: check" in out and RULE.TWO_SETS_NOTE in out
+    assert out.startswith("Earlier set 1: abandoned. Crashes: 1 of our own") and out.index("Earlier set 1") < out.index("Crashes in all") < out.index("\nDecision: ")
     _, sha = GO.write(r, prep.reg, "now")
     assert GO.start_problems(scored(r, sha), prep.reg) == []
-    with pytest.raises(GO.Refused, match="new decision of the user"):
+    with pytest.raises(GO.Refused, match="recorded decision of the user"):
         GO.new_set(prep.reg, "another repair of the verdict", "now", REPAIR)
+    log = FakeGit(REPAIR.changed, log="| P-300 | **G6: preparation set 3 approved** by the user |\n")
+    assert GO.new_set(prep.reg, "another repair of the verdict", "now", log, decision="P-300")["decision_row"] == "P-300"
 
 
 def test_after_a_stop_the_same_seeds_and_the_old_result_do_not_count(prep, monkeypatch):
@@ -217,9 +242,14 @@ def test_after_a_stop_the_same_seeds_and_the_old_result_do_not_count(prep, monke
         old = prep.go()
     sha = GO.write(old, prep.reg, "now")[1]
     assert old["decision"] == "stop"
-    with pytest.raises(GO.Refused, match="has not changed"):
-        GO.new_set(prep.reg, "we would like another try", "now", FakeGit())
-    x = GO.new_set(prep.reg, "the grasp check was repaired", "now", REPAIR)
+    row = "| P-300 | **G6: preparation set 2 approved** by the user after the result " + sha + " |\n"
+    with pytest.raises(GO.Refused, match="has not changed"):       # a decision of the user does not replace the repair
+        GO.new_set(prep.reg, "we would like another try", "now", FakeGit(log=row), decision="P-300")
+    for log, pid, match in ((row, None, "recorded decision"), ("", "P-300", "does not say"), (row.replace(sha, ""), "P-300", "does not quote"),
+                            (row.replace("set 2", "set 3"), "P-300", "does not say")):
+        with pytest.raises(GO.Refused, match=match):
+            GO.new_set(prep.reg, "the grasp check was repaired", "now", FakeGit(REPAIR.changed, log=log), decision=pid)
+    x = GO.new_set(prep.reg, "the grasp check was repaired", "now", FakeGit(REPAIR.changed, log=row), decision="P-300")
     assert x["ends_set"] == "decided: stop"
     assert "last preparation set (set 2)" in GO.start_problems(scored(old, sha, trial=SHORT), prep.reg)[0]
     prep.docs.clear()
@@ -240,36 +270,134 @@ def test_an_earlier_set_with_records_is_counted_in_the_report(prep):
     assert len(GO.earlier_set(GO.sets(GI.read_registry(prep.reg))[0], x)["records_not_readable"]) == 1
 
 
+def test_a_run_is_announced_committed_and_pushed_before_it_starts(prep, monkeypatch):
+    a, b, _ = good(prep)
+    prep.run_list(a)
+    doc = prep.docs[a]
+    assert GO.announced_problems(doc, prep.reg) == []
+    with pytest.raises(GO.Refused, match="announced already"):
+        GO.announce(prep.reg, doc, "now")
+    other = json.loads(json.dumps(doc))
+    other["trials"] = [prep.doc["trials"][0] if a else json.loads(json.dumps(doc["trials"][0]))]
+    other["config"]["compute_cap_h"] = 98.0
+    assert "not announced" in GO.announced_problems(other, prep.reg)[0]
+    with monkeypatch.context() as m:                           # a repair inside a set is refused at the next announcement (review Y2)
+        m.setattr(GO, "exact_code", lambda: "other")
+        assert "has changed since" in GO.announced_problems(doc, prep.reg)[0]
+        with pytest.raises(GO.Refused, match="start a new set"):
+            GO.announce(prep.reg, other, "now")
+    GO.announce(prep.reg, other, "now")
+    prep.run_list(b)
+    with pytest.raises(GO.Refused, match="never run"):
+        prep.go()
+    with pytest.raises(GO.Refused, match="in a sentence"):
+        GO.withdraw(prep.reg, other, "typo", "now")
+    GO.withdraw(prep.reg, other, "the list named a wrong cap", "now")
+    GO.announce(prep.reg, other, "now")                        # a withdrawn list may be announced again
+    assert GO.announced_problems(other, prep.reg) == []
+    GO.withdraw(prep.reg, other, "the list named a wrong cap", "now")
+    assert "not announced" in GO.announced_problems(other, prep.reg)[0]
+    with pytest.raises(GO.Refused, match="cannot be withdrawn"):
+        GO.withdraw(prep.reg, doc, "we did not like it", "now")
+    r = prep.go()
+    assert r["decision"] == "go" and [w["reason"] for w in r["withdrawn"]] == ["the list named a wrong cap"] * 2
+
+
+def test_code_changed_between_the_announcement_and_the_start_has_a_way_out(prep, monkeypatch):
+    doc = json.loads(json.dumps(prep.doc))
+    GO.announce(prep.reg, doc, "now")
+    monkeypatch.setattr(GO, "exact_code", lambda: "new")
+    assert "has changed since" in GO.announced_problems(doc, prep.reg)[0]
+    GO.withdraw(prep.reg, doc, "a comment was corrected", "now")
+    GO.announce(prep.reg, doc, "now")
+    assert GO.announced_problems(doc, prep.reg) == []
+
+
+def test_damaged_files_end_an_undecided_set_only_by_a_decision_of_the_user(prep, monkeypatch):
+    a, _, _ = good(prep)
+    out = prep.run_list(a)
+    later = json.loads(json.dumps(prep.doc))
+    later["config"]["compute_cap_h"] = 98.0
+    GO.announce(prep.reg, later, "now")
+    (out / "MANIFEST.json").unlink()
+    row = FakeGit(log="| P-300 | **G6: preparation set 2 approved** by the user: disk error |\n")
+    with pytest.raises(GO.Refused, match="cannot be read from its manifest"):
+        GO.new_set(prep.reg, "the disk lost the manifest", "now", FakeGit())
+    x = GO.new_set(prep.reg, "the disk lost the manifest", "now", row, decision="P-300", repair=why(prep.tids[a], ""))
+    assert (x["set"], x["files_changed"], x["decision_row"]) == (2, [], "P-300")
+    assert "earlier set" in GO.announced_problems(later, prep.reg)[0]
+    GO.withdraw(prep.reg, later, "the set has ended", "now"), GO.announce(prep.reg, later, "now")
+    assert GO.announced_problems(later, prep.reg) == []
+
+
+def test_a_run_without_an_announcement_is_not_counted(prep, monkeypatch):
+    a, b, _ = good(prep)
+    prep.run_list(a)
+    with monkeypatch.context() as m:
+        m.setattr(GO, "announce", lambda *x: None)
+        prep.run_list(b)
+    with pytest.raises(GO.Refused, match="without an announcement"):
+        prep.go()
+
+
+def test_the_first_set_waits_for_all_planned_code(prep, monkeypatch):
+    doc = json.loads(json.dumps(prep.doc))
+    monkeypatch.setattr(GO, "PLANNED", {"one": True, "two": False})
+    with pytest.raises(GO.Refused, match="two"):
+        GO.announce(prep.reg, doc, "now")
+    monkeypatch.setattr(GO, "PLANNED", {"one": True, "two": True})
+    assert GO.announce(prep.reg, doc, "now")["kind"] == GO.ANNOUNCE
+
+
+def test_the_camera_code_gets_one_set_of_its_own_after_a_go(prep):
+    a, b, _ = good(prep)
+    prep.run_list(a), prep.run_list(b)
+    with pytest.raises(GO.Refused, match="after a 'go'"):
+        GO.new_set(prep.reg, "", "now", REPAIR, camera=True)
+    old = prep.go()
+    sha = GO.write(old, prep.reg, "now")[1]
+    x = GO.new_set(prep.reg, "", "now", REPAIR, camera=True)
+    assert x["camera"] and x["set"] == 2 and "last preparation set" in GO.start_problems(scored(old, sha), prep.reg)[0]    # needs its own go
+    ss = GO.sets(GI.read_registry(prep.reg))
+    assert sum(not s["camera"] for s in ss) == 1               # a repair is still possible without a decision of the user
+
+
 def test_the_history_of_the_one_registry_cannot_be_hidden(tmp_path):
     import subprocess
+    top, server = tmp_path / "repo", tmp_path / "server.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(server)], check=True)
+    top.mkdir()
 
     def git(*a):
-        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True,
+        return subprocess.run(["git", "-C", str(top), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True,
                               text=True).stdout.rstrip("\n")
-    git("init", "-q", "-b", "work")
-    reg = tmp_path / "results/reg.jsonl"
+    git("init", "-q", "-b", "work"), git("remote", "add", "origin", str(server)), git("commit", "-qm", "0", "--allow-empty")
+    reg = top / "results/reg.jsonl"
+    assert GO.history_problems(reg, git) == []                 # nothing yet: the first announcement is possible
     reg.parent.mkdir()
     reg.write_text("one\n")
-    assert "not committed" in GO.history_problems(reg, git, True)[0] and GO.history_problems(reg, git, False) == []
+    assert "not committed" in GO.history_problems(reg, git, False)[0]
     git("add", "-A"), git("commit", "-qm", "1")
-    assert GO.history_problems(reg, git, True) == []
+    assert GO.history_problems(reg, git, False) == [] and "push before" in GO.history_problems(reg, git)[0]
+    git("push", "-q", "origin", "work")
+    assert GO.history_problems(reg, git) == []
     reg.write_text("one\ntwo\n")
-    assert GO.history_problems(reg, git, False) == [] and "not committed" in GO.history_problems(reg, git, True)[0]
-    git("commit", "-qam", "2")
-    for text in ("one\n", "new\n", "", "one\ntwo!\n"):             # shortened, new, empty, edited
+    git("commit", "-qam", "2"), git("push", "-q", "origin", "work")
+    for text in ("one\n", "new\n", "", "one\ntwo!\n"):             # shortened, new, empty, edited; then committed as well
         reg.write_text(text)
         assert any("not the beginning" in p for p in GO.history_problems(reg, git, False)), text
         git("commit", "-qam", "hide it", "--allow-empty")
-        assert any("not the beginning" in p for p in GO.history_problems(reg, git, True)), text
+        assert any("not the beginning" in p for p in GO.history_problems(reg, git, False)), text
     reg.unlink()
     assert GO.history_problems(reg, git, False)
-    assert "cannot be read" in GO.history_problems(reg, lambda *a: 1 / 0, False)[0]
+    assert "cannot be read" in GO.history_problems(reg, lambda *a: 1 / 0)[0]
 
 
 def test_only_the_registry_of_the_repository_counts(prep, tmp_path):
     assert GO.not_of_record(prep.reg) == [] and "not the registry of record" in GO.not_of_record(tmp_path / "other.jsonl")[0]
     src = (Path(GO.HERE).parent / "D53_g6_s1_tools/real_start.py").read_text(encoding="utf-8")
-    assert src.count("registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get(\"executor\") is None)") == 2
+    assert src.count("registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get(\"executor\") is None, doc)") == 1
+    assert "g6_go.announced_problems(doc, reg)" in src and "g6_go.history_problems(\n            reg, _git_default(C.REPO))" in src
     assert "add_argument(\"--attempt-registry\"" not in (Path(GO.HERE) / "g6_go.py").read_text(encoding="utf-8")
 
 
@@ -404,13 +532,19 @@ def test_the_real_numbers():
     assert RULE.decide([ok] * 7 + [crash] * limit)["go"] and not RULE.decide([ok] * 7 + [crash] * (limit + 1))["go"]
 
 
+def test_the_stated_chances_are_the_computed_ones():
+    one = max(RULE.pass_probability([50] * 6 + [99], 0.04, e) for e in (0.0, 0.5, 1.0))
+    assert round(100 * one) == 4 and round(100 * (1 - (1 - one) ** 2)) == 8 and round(100 * (1 - (1 - 0.082) ** 2)) == 16
+    assert "up to 4 %" in RULE.TWO_SETS_NOTE and "about 8 %" in RULE.TWO_SETS_NOTE
+
+
 def test_a_scored_start_and_its_verdict_ask_for_the_result(case):
     doc = json.loads(json.dumps(case.doc))
     doc["mode"] = "scored"
     assert any("names no result" in p for p in GO.start_problems(doc, case.reg))
     assert any("not the registry of record" in p for p in GO.start_problems(doc, case.reg))
     src = {f: (Path(GO.HERE) / f).read_text(encoding="utf-8") for f in ("g6_exec.py", "g6_integrity.py")}
-    assert "go_start_problems(doc, attempt_registry, info, out, check_git)" in src["g6_exec.py"] and "g6_go.start_problems(" in src["g6_integrity.py"]
+    assert "go_start_problems(doc, attempt_registry, info, arts)" in src["g6_exec.py"] and "g6_go.start_problems(" in src["g6_integrity.py"]
     assert {"experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py"} <= set(GI.PIN_WHEN_PRESENT)
     assert X.missing_rule_items({"mode": "scored", "config": {"pose_log": True, "interruption_rule": "v3.1"}})[0].count("go_result_sha256")
 

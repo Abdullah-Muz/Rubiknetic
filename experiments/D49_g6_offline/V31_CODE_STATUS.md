@@ -89,3 +89,22 @@ old runs unusable for a decision (the way out is a new set), and a re-run that c
 
 Tests on this version: go 27, review_go 13, v31_rules 43, prereg_draft_v31 8, interruptions 36, docs_consistency 14 (1 skipped), futility 21, exec 17, dry_verdict 1, rerun 39, integrity 61, review2_g24_ivb 17 (4 expected failures),
 rerun_no_record_b 20, d53_findings 9, D53 executor 30. No test that crashes a process was run; `review_v31_code` was not run on this version. Seven real records do not exist yet: check the first real set by hand.
+
+## After the closure check of `g6_go.py` (2026-12-23, third version)
+
+| Finding | Repair |
+|---|---|
+| Z1 order of work | `PLANNED` in `g6_go.py`: the first set is refused while one planned change is missing. Today all five are missing, so **no preparation solve can start**. The reviewer checks each "True" |
+| Y1 nothing outside | every run is announced in the registry, committed and pushed before it starts. The start asks the server (`git ls-remote`). One announcement covers all solves of a list, by name and seed |
+| Y2 dead end | the new set compares with every run of the set; an announcement on other code is refused; README has a table with a way out for each refusal |
+| Y3 comment as repair | program files are compared by their syntax tree, without comments and introductions. Defect, record and changed function are named and checked. After a "stop" the user's row is needed too |
+| Y4 controller | every program file that can run in a solve is compared at a scored start, the frozen G4 files included, and the robot and magnet files by their hashes in the manifest |
+| own finding: damaged files | an undecided set may also end without a repair, but only by a committed row of the user |
+
+**Limits.** The push shows that a registry existed before a run started. It does not stop someone who runs a solve with other software and never announces it. The program cannot judge whether a named defect was the real
+cause; the reviewer and the user do that. The start was tested with a made-up git server in a temporary folder, not with GitHub from WSL: do that before the first real run.
+
+The four new attacks are in the suite (`test_d49_review_go2.py`); only the marks, their helper, the introduction and one path changed.
+
+Tests on this version, one file at a time, 0 failed: go 34, review_go 13, review_go2 4, v31_rules 43, prereg_draft_v31 8, docs_consistency 14 (1 skipped), exec 17, integrity 61, futility 21, rerun 39, interruptions 36, D53 executor 30.
+`v31_rules` and `exec` ran just before the last small change of `g6_go.py` (an announcement belongs to its set). `review_v31_code` was not run, by order. Not repeated: the files that do not touch the go rule.

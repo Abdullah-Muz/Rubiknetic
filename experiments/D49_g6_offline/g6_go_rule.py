@@ -15,6 +15,8 @@ from collections import defaultdict
 
 GOOD_RATE, MAX_WRONG_STOP = 0.01, 0.10
 PLANNED_SOLVES, MIN_OPS = 7, 200
+TWO_SETS_NOTE = ("Chance of a wrong go: a poor robot (4 % of its operations fail) gets 'go' in up to 4 % of cases with one set, and in up to about 8 % if a "
+                 "second set is tried; if failures cluster in some solves, up to about 8 % and 16 %.")
 
 
 def binom_cdf(c: int, n: int, p: float) -> float:
