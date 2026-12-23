@@ -22,10 +22,6 @@ from test_d49_go import prep  # noqa: E402,F401
 from test_d49_interruptions import case, fixture_list  # noqa: E402,F401
 
 
-def open_(what):
-    return pytest.mark.xfail(strict=True, reason=f"REVIEW_V31_CODE last go check, finding {what}")
-
-
 class Repo:
     """A repository with a server; only the registry and its heads file are committed."""
 
@@ -94,12 +90,15 @@ def test_P1_a_switch_can_be_turned_on_after_the_first_machine_checks(prep, monke
         GO.new_set(prep.reg, "the resume switch was turned on", "now", TG.FakeGit())      # and this is refused too
 
 
-@open_("P1")
 def test_P1_the_first_machine_checks_are_not_counted_as_preparation_solves(prep):
+    """Rewritten 2026-12-23 by the reviewer: the first version never said which run was the machine check, so refusing it was right."""
     a, b, c = TG.good(prep)
     c = c if c is not None else ({0, 1, 2} - {a, b}).pop()
-    prep.run_list(c), prep.run_list(a), prep.run_list(b)
-    assert prep.go()["decision"] == "go"
+    prep.run_list(c, check=True)
+    del prep.docs[c]
+    prep.run_list(a), prep.run_list(b)
+    r = prep.go()
+    assert r["decision"] == "go" and r["solves_begun"] == 2 and r["announced"][0]["machine_check"]
 
 
 def test_P2_FACT_edits_still_planned_after_the_go_change_the_compared_code():
@@ -153,10 +152,12 @@ def test_FACT_a_comment_buys_nothing_an_empty_statement_does_and_is_named(prep):
     assert x["repair"]["function"] == "check" and x["files_changed"]
 
 
-@pytest.mark.xfail(strict=True, raises=GO.Refused, reason="the FACT recorded here was the defect; since the last repair such a row is refused")
-def test_FACT_the_users_row_is_read_by_words_only():
+def test_a_row_that_ends_in_refused_is_no_approval():
+    """Rewritten 2026-12-23 by the reviewer: it recorded the defect, now repaired."""
     row = "| P-300 | **G6: preparation set 2 approved** asked; the user said no | **REFUSED** |\n"
-    assert GO.decision_row(TG.FakeGit(log=row), "P-300", 2, None) == "P-300"
+    for log in (row, TG.yes(2, status="REFUSED")):
+        with pytest.raises(GO.Refused, match="recorded decision of the user"):
+            GO.decision_row(TG.FakeGit(log=log), "P-300", 2, None)
 
 
 # ---- honest slips ---------------------------------------------------------------------------------------------------------------

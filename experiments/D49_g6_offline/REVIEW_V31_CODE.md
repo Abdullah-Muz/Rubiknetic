@@ -373,3 +373,57 @@ A real start; the real GitHub server from WSL; a real laptop sleep; seven real r
 
 Nothing can start today: all five planned changes are missing, and the program refuses the first set. So these repairs are not urgent, but **H1, P1, H2 and S1 must be done before the first list is announced**. H1, H2 and S1 are one rule each; H2 makes the program
 simpler. P2 and S2 are additions to a list and a table. A check that my five tests then pass is enough; no further full review is needed.
+
+## Check of the go-rule repairs (`efe445e1..27cc059a`, 2026-12-23)
+
+My own cases: `review_tests/test_review_go4.py` (new) and `test_review_go3.py`. `FACT` = tested or read in the code. No process was crashed, nothing under `pilot_r3/run` or `logs` was read, `main` and `RESUME_ENABLED` are unchanged.
+
+**H1, P1, H2, S1, P2 and S2 are repaired.** H1 leaves one narrow gap (R1).
+
+### The two cases that were left as expected failures: both honest
+
+- **Machine check.** My first version never said which run was the machine check. A program that guesses would let a bad solve be dropped. The author was right to refuse it. I rewrote the case with the new flag; it passes.
+- **Row marked REFUSED.** My case recorded the defect. Such a row is now refused, as it should be. I turned the case round; it passes.
+
+### Gaps that could turn a no-go into a go
+
+| Id | Severity | Gap (`FACT`) | Smallest repair (`PROPOSAL`) |
+|---|---|---|---|
+| **R1** | Medium | **"Same solve" means only same seed and same draw.** The announcement does not hold the solution or the plan. So a badly run solve can be taken back before its lines are committed, its list withdrawn, and the same seeds announced with **another solution**. The rule "the same seed gives the same solve" then no longer holds. It needs a deliberate step and a new approval row for the changed list, but nothing in the report shows it | Put the solution and the plan's SHA-256 into the announcement. If they differ later, refuse, or ask for the user's row |
+| **R2** | Medium | **A machine check blocks its seed, not its scramble.** The same draw can be reached with another seed and another offset. So scrambles can be tried first and the ones that go well chosen for the preparation set | Block the draw as well. The announcement already stores it |
+
+Both are one comparison each. No other way to a wrong "go" was found.
+
+### The five questions
+
+1. **Machine checks.** A bad practice run cannot be renamed afterwards, and a machine check cannot follow the first preparation list, even a withdrawn one. Their number is unlimited. That is acceptable: they are shown, never counted, and a repair before the first set is honest. With R2 closed they reveal nothing about the counted solves.
+2. **The five switches.** None is read by the controller or by the code that runs inside a solve (`FACT`, read). They allow a start, a resume, a scored run, the list pins, and the choice of the re-run solve. `RESUME_ENABLED` can only decide whether a run goes on after a crash.
+3. **What is unlimited now:** machine checks, withdrawals, and sets with the user's row for each. The camera set stays at one. None of these is hidden.
+4. **Way back from a damaged registry.** No entry that was ever committed whole can be dropped, altered or moved (`FACT`). A line that was never committed whole can go; it is shown, and its solve must be run anyway.
+5. **Draft v3.1 and the program agree** on every rule I compared. The sentence "the same seed gives the same solve" becomes true only with R1 closed.
+
+### Can an honest run be blocked for good?
+
+Not by a slip in one working copy. **One case remains, on purpose:** two working copies each add entries, and both are committed and pushed. This is refused for ever. Avoid it by running G6 from one folder and one branch only; write that into the README.
+
+### The rest, one line each
+
+- Forgetting `--machine-check` on the first list rules machine checks out for good; the way on is the user's row. A question "is this a machine check?" would help.
+- The final camera code cannot get a machine check of its own; a test run on it spoils its set.
+- The printed chance speaks of two sets; with more sets it is higher (`INFERENCE`: about 12 % for a poor robot after three).
+- A bad set stopped after six records is not called "complete" in the user's row; the report shows its failures.
+- A later "no" of the user counts only if it uses the same words about the set.
+- A scored list may reuse seeds from the preparation set; the reviewer must check the registered list.
+
+### Tests, exact counts
+
+One process at a time, `nice -n 15`, at least 12,160 MB available, each command under three minutes. `test_d49_go.py` 39 passed. `test_d49_review_go.py`, `test_d49_review_go2.py` and `test_d49_prereg_draft_v31.py` together 25 passed. Mine: `test_review_go3.py` 10 passed;
+`test_review_go4.py` 3 passed and 2 strict expected failures (R1, R2). **Together 77 passed, 2 expected failures, 0 failed.**
+
+### Not checked
+
+A real start; the real GitHub server from WSL; the ten planned changes, because none is built; that a solve with the same seed and plan repeats exactly; the author's other test files; `test_d49_review_v31_code.py`, by order; PR3.
+
+### Verdict: **READY WITH CHANGES**
+
+R1 and R2 before the first list is announced. When my two cases pass, no further review of the go rule is needed until the planned code is built.
