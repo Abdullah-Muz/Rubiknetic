@@ -9,7 +9,7 @@ import d10_dry_verdict as DV
 import d49_readonly as RO
 import g4_reason_mode as GRM
 
-REPORT = RO.HERE / "results" / "d10_dry_verdict_2026-12-19.json"
+REPORT = RO.HERE / "results" / "d10_dry_verdict_2026-12-23.json"
 STABLE = ("combined_status", "scorers_agree", "disagreements", "fields_compared")
 
 

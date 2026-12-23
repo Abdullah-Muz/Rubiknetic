@@ -102,7 +102,7 @@ RECORD_BLOCK_SCHEMA = "d49-g6-record-block-v2"      # v2: g6.execution_order (re
 RUNNER_NAME = "experiments/D49_g6_offline/g6_exec.py"
 CODE_FILES = GI.CODE_FILES                           # the D49 code pinned in the manifest (one list)
 EXIT_OK, EXIT_REFUSED, EXIT_INTERRUPTED, EXIT_CAP = 0, 2, 3, 4
-RUN_STOP_REASONS = ("compute_cap", "abandoned")
+RUN_STOP_REASONS = ("compute_cap", "abandoned", "stage_r_first_10_failed")
 UNRESOLVED_R10 = ("R10: the reproducibility re-run (draft §7.6; g6_rerun.py; a mismatch is INVALID, G-24 (iii)) is not "
                   "part of this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED")
 UNRESOLVED = (UNRESOLVED_R10,)
@@ -517,7 +517,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                              "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b""), **machine})
 
     def _cap_ok(j, in_flight):
-        proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
+        stage_r_stop_now(out, doc, reg_path, attempt_id, in_flight, log); proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
         if proj > cap_h:
             msg = compute_line(comp[0], comp[1], cap_h, {"tid": j["tid"], "wall_h": j["estimate"]["wall_h"]["busy"]})
             log(f"STOP-AND-REPORT {msg}; in flight {len(in_flight)}: projected {proj:.2f} h > cap. No further trial "
@@ -626,6 +626,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
     g29 = g29_recheck(reg, res["manifest"] or {}, pinned_sha256) if res["manifest"] else []
+    g29r = g29; r_stop = stage_r_stop_report(out, reg, attempt_registry, plan_root, res["status"], run_stopped); g29 = g29 + r_stop["problems"]  # noqa: E702,E501
     if g29:                                           # review F3: G-29 re-checked by the verdict; a failure voids the run
         res = {**res, "status": "INVALID",
                "problems": [p for p in (res["problems"] if res["status"] != "INCOMPLETE" else []) if p] + g29}
@@ -660,11 +661,10 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped or "interruption") if run_ended else None,
                       stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
     unresolved = list(UNRESOLVED) + missing_rule_items(reg)
-    if not G6_FROZEN:
-        unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
+    if not G6_FROZEN: unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"crashes": crash_report(verdict_rule.report(recs), recs, len(manifest.get("trials") or [])), "label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)
-         "g29_recheck": g29,
+         "g29_recheck": g29r, "stage_r_stop": r_stop,
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
@@ -1323,3 +1323,74 @@ def interruption_cli(a) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ----------------------------------------------- draft v3.1 §5.3: stage R stops after ten failures at its beginning
+STAGE_R_STOP, STAGE_R_STOP_AFTER = RUN_STOP_REASONS[2], 10
+
+
+class StageRStopped(CapReached):
+    """The first ten solves of stage R all failed: no further solve is begun."""
+
+
+def stage_r_stop_applies(doc) -> bool:
+    """Scored stage-R lists under the interruption rule that hold more than ten solves (a re-run list holds one)."""
+    return isinstance(doc, dict) and futility_applies(doc) and IN.required(doc) and len(doc["trials"]) > STAGE_R_STOP_AFTER
+
+
+def first_ten_failed(out: Path, doc: dict, reg_path: Path) -> list[str] | None:
+    """The first ten registered solves if every one of them has failed, else None. Judged as the verdict judges them: the record with its pose
+    log; a solve without a record has failed only if it can never be begun again."""
+    import g6_pose_rescore as PR
+    import g6_verdict as V
+    first = doc["trials"][:STAGE_R_STOP_AFTER]
+    recs = {R4.key_of(t): R4.record_path(Path(out), R4.key_of(t)) for t in first}
+    open_ = {R4.key_of(t) for t in startable(first, out, doc, reg_path)}
+    if any(not p.exists() and k in open_ for k, p in recs.items()):
+        return None                                   # one of the ten is not over yet
+    pose = PR.run_failures(out, doc)
+    for t in first:
+        k = R4.key_of(t)
+        if recs[k].exists() and PR.with_pose(V.evaluate_solve(json.loads(recs[k].read_text(encoding="utf-8")), t), pose.get(k))["pass"]:
+            return None
+    return [str(t["tid"]) for t in first]
+
+
+def stage_r_stop_now(out: Path, doc: dict, reg_path: Path, attempt_id, in_flight: list, log) -> None:
+    """Called before a solve is begun, so between two solves and never inside one. The stop goes into the attempt registry first."""
+    if in_flight or not stage_r_stop_applies(doc):
+        return
+    tids = first_ten_failed(out, doc, reg_path)
+    if tids is None:
+        return
+    GI.declare_stop(reg_path, out, attempt_id, STAGE_R_STOP, R4._now())
+    msg = (f"STAGE R STOPPED: its first {STAGE_R_STOP_AFTER} solves all failed ({tids}). The other {len(doc['trials']) - STAGE_R_STOP_AFTER} are not run "
+           "and count as failures; gate item 5 stays open (draft v3.1 §5.3)")
+    log(msg)
+    raise StageRStopped(msg)
+
+
+def stage_r_stop_report(out: Path, reg, attempt_registry, plan_root: Path, integrity_status, run_stopped=None) -> dict:
+    """Shown in every verdict. ``problems`` make the run INVALID: a stop for this reason that the records do not bear out, or solves begun after
+    the ten failures."""
+    r = {"rule": f"stage R stops when its first {STAGE_R_STOP_AFTER} solves all failed", "applies": stage_r_stop_applies(reg), "stopped": False,
+         "first_ten_failed": None, "statement": None, "problems": []}
+    if integrity_status not in (None, "INCOMPLETE"):
+        return r                                      # nothing is judged in a run that is already INVALID
+    reg_path = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(plan_root)
+    stopped = (GI.recorded_stop(GI.read_registry(reg_path), _run_attempt_id(out)[0]) or {}).get("reason") == STAGE_R_STOP
+    if run_stopped == STAGE_R_STOP and not stopped:
+        return {**r, "problems": ["stage R stop: stated, but not recorded in the attempt registry; only the runner records it"]}
+    if not r["applies"]:
+        return {**r, "problems": ["stage R stop: recorded for a list it does not apply to"] if stopped else []}
+    tids = first_ten_failed(out, reg, reg_path)
+    late = {R4.key_of(t) for t in reg["trials"][STAGE_R_STOP_AFTER:]} & {(x.get("exp"), x.get("tid")) for x in GI.begun_lines(out)}
+    if stopped and tids is None:
+        r["problems"].append("stage R stop: recorded, but the first ten solves did not all fail")
+    if late and tids is not None:
+        r["problems"].append(f"stage R stop: {len(late)} solve(s) were begun although the first ten had all failed")
+    r.update(stopped=stopped, first_ten_failed=tids)
+    if stopped:
+        r["statement"] = (f"Stage R was stopped by the rule: {STAGE_R_STOP_AFTER} run, all failed, {len(reg['trials']) - STAGE_R_STOP_AFTER} not run. The solves not run "
+                          "count as failures. Gate item 5 stays open")
+    return r

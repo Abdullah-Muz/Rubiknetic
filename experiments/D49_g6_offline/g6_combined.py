@@ -135,6 +135,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "rerun_reattempt": None if rerun is None else rerun.get("reattempt"),
             "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
+            "stage_r_stop": primary.get("stage_r_stop"),       # draft v3.1 §5.3
             "interruptions": primary.get("interruptions"),     # draft v3.1: every interrupted attempt, never dropped
             "rerun_interruptions": rerun_interruptions,
             "pose_log": {"required": PR.required(reg), "not_solved": {"/".join(k): x for k, x in sorted(pose.items())},
@@ -162,7 +163,7 @@ def main(argv=None) -> int:
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("crashes", "label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",
-            "interruptions", "rerun_interruptions", "pose_log", "unresolved", "final")
+            "stage_r_stop", "interruptions", "rerun_interruptions", "pose_log", "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

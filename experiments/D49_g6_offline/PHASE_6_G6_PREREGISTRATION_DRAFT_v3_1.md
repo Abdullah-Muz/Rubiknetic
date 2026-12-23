@@ -212,7 +212,7 @@ Pass criteria as v2 §5.1, plus the pose log. Failure reasons and verdict states
 | S1 | no larger stage if more than 4.53 % of the operations in S1 part 2 fail | P-215 |
 | **Go rule before the long registered solves** | count the operations begun (n) and failed (f) in all 7 preparation solves. Go only if f is not above the limit in the table | **[OPEN V3-4]**, replaces v3's "one of three long solves" |
 | Before stage R | at least one pass in stage S | G-29, P-202 |
-| Inside stage R | if the first 10 solves all fail, stop. The other 20 count as failures; item 5 stays open | [OPEN V3-4] |
+| Inside stage R | if the first 10 solves all fail, stop. The other 20 count as failures; item 5 stays open. **Built** | [OPEN V3-4] |
 
 | Operations begun | 100 | 150 | 200 | 300 | 350 | 399 (all 7 complete) |
 |---|---|---|---|---|---|---|
@@ -234,6 +234,11 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 | 1 pass in 6 long solves | 6.3 % | 10.0 % | up to 39 / 73 h |
 
 - **One rule can do both within the time budget,** because it counts operations and not whole solves. The six short solves are needed anyway.
+- **The 10-failure stop as built.** "The first 10" are the first ten of the registered list, in its order. The runner checks between two solves, never inside one. A solve counts as failed only if the
+  verdict's own rules say so, or if it left no record and can never be begun again. The runner writes the stop into the attempt registry; nobody can state it by hand, and a stopped run is never
+  resumed. Every verdict shows it. **Stricter readings:** a stop that the records do not bear out makes the run INVALID, and so do solves begun after ten failures. The rule cannot raise k: at that
+  point k is 0, and the solves not run count as failures. It applies only to registered lists of stage R.
+- **After such a stop** the re-run may pick a solve that was never run. With G-24 (iv) rule a the run then stays without a final verdict; rule b (V3-8) takes the next solve that has a record.
 - With the 10-failure stop on top, a good robot is stopped in at most about 9 % of cases. If cameras also misread one start in five, this rises to about 11 %.
 - **Why 200 and not 300 operations** (the review proposed 300): if every failure ends its solve, a good robot has fewer than 300 operations in 47 % of cases and would be stopped for
   that alone. With 200 it is stopped in 9 % in all.
@@ -411,7 +416,7 @@ In this order:
 1. **Finish all planned code.** The list is `PLANNED` in `g6_go.py`. "True" there means built and tested, not reviewed. Built are the items marked so:
    - k₁ (passes on a first attempt) beside k: **built**
    - passes over started trials beside k of N: **built**
-   - the stop of stage R after 10 failures
+   - the stop of stage R after 10 failures: **built**
    - the corrected wording in `recolour.py`
    - three more files on the pinned list (v2 §10, item 7)
    - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)

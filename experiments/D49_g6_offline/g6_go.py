@@ -67,7 +67,7 @@ HOLD = "c1"
 PLANNED = {
     "count of passes on first attempts (k1) beside k": True,
     "passes over started trials beside k of N": True,
-    "stop of stage R after 10 failures": False,
+    "stop of stage R after 10 failures": True,
     "corrected wording: the executor never receives X (recolour.py)": False,
     "camera route: pause, reading, second plan, record bound to its reading": False,
     "g6_compile.py, s1_compile.sh, run_logged.sh on the pinned list (v2 §10 item 7)": False,

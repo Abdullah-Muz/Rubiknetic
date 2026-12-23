@@ -7,15 +7,19 @@ import sys
 sys.modules["mujoco"] = None
 
 import copy  # noqa: E402
+import json  # noqa: E402
 
 import pytest  # noqa: E402
 
 import g6_exec as X  # noqa: E402
+import g6_fake_executor as F  # noqa: E402
+import g6_integrity as GI  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
 from test_d49_go import good  # noqa: E402
-from test_d49_interruptions import case, fixture_list  # noqa: E402,F401  (fixtures)
+import test_d49_interruptions as T  # noqa: E402
+from test_d49_interruptions import Case, case, fixture_list  # noqa: E402,F401  (fixtures)
 
 
 def block(v):
@@ -94,3 +98,140 @@ def test_passes_over_started_trials_stand_beside_k_of_n_without_a_rate(case):
         wrong["aggregate"]["over_started"].update(change)
         c2 = RS.compare(wrong, v["rescore"])
         assert c2["combined_status"] == "RERUN_REQUIRED" and any("over_started" in d for d in c2["disagreements"]), change
+
+
+# ---- the stop of stage R -------------------------------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def six(tmp_path_factory):
+    d = tmp_path_factory.mktemp("g6six")
+    doc, src = F.d10_fixture_trials(d, {t: int(t[1:]) for t in F.D10_TIDS}, 500000, interruption_rule="v3.1")
+    return d, doc, src
+
+
+@pytest.fixture
+def stage_r(six, tmp_path, monkeypatch):
+    """The six replayed tours as a stage-R list with the rule at three solves instead of ten; stage S is taken as passed."""
+    d, doc, src = six
+    c = Case(tmp_path, d, json.loads(json.dumps(doc)), src, monkeypatch)
+    monkeypatch.setattr(X, "STAGE_R", "inverse_of_g4_draw")
+    monkeypatch.setattr(X, "FUTILITY_MODES", ("smoke", "scored"))
+    monkeypatch.setattr(X, "futility_problems", lambda *a, **k: [])
+    monkeypatch.setattr(X, "futility_admission", lambda *a, **k: None)
+    monkeypatch.setattr(X, "g29_recheck", lambda *a, **k: [])
+    monkeypatch.setattr(X, "STAGE_R_STOP_AFTER", 3)
+    monkeypatch.setattr(RS, "STAGE_R_FIRST", 3)
+    c.bad = [t for t in c.doc["trials"] if t["seed"] in BAD]
+    c.ok = [t for t in c.doc["trials"] if t["seed"] not in BAD]
+    assert (len(c.ok), len(c.bad)) == (2, 4)
+    return c
+
+
+BAD = (28147, 28148, 28149, 28150)
+
+
+def stops(c):
+    return [x["reason"] for x in GI.read_registry(c.reg) if x.get("kind") == GI.RUN_STOP_KIND]
+
+
+def test_the_numbers_of_the_rule():
+    assert X.STAGE_R_STOP_AFTER == RS.STAGE_R_FIRST == 10 and X.RUN_STOP_REASONS == RS.RUN_STOP_REASONS and X.STAGE_R_STOP in X.RUN_STOP_REASONS
+    assert issubclass(X.StageRStopped, X.CapReached)                        # the real start path handles it as a stop, not as a crash
+
+
+def test_stage_r_stops_after_its_first_solves_all_failed(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    with pytest.raises(X.StageRStopped, match="all failed"):
+        c.run()
+    assert len(c.ran) == 3 and stops(c) == [X.STAGE_R_STOP]                 # between two solves: the third has its record, the fourth never began
+    v = c.verdict()
+    p, r = block(v), v["stage_r_stop"]
+    assert v["combined_status"] == "REPORTED" and (p["k_success"], p["n_started"]) == (0, 6) and len(p["never_started"]) == 3
+    assert r["stopped"] and "3 run, all failed, 3 not run" in r["statement"] and "item 5 stays open" in r["statement"]
+    assert v["primary"]["aggregate"]["run_end_reason"] == X.STAGE_R_STOP == p["over_started"]["reason"] and p["over_started"]["started"] == 3
+    with pytest.raises(X.Refusal, match="never resumes"):
+        c.run()
+
+
+def test_one_pass_among_the_first_solves_keeps_stage_r_going(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:2], c.ok[0], c.bad[2], c.bad[3], c.ok[1]]
+    c.run()
+    v = c.verdict()
+    assert len(c.ran) == 6 and stops(c) == [] and v["combined_status"] == "REPORTED"
+    assert v["stage_r_stop"]["applies"] and not v["stage_r_stop"]["stopped"] and v["stage_r_stop"]["first_ten_failed"] is None
+
+
+def test_a_solve_without_a_record_counts_only_when_it_is_over(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    third = c.bad[2]["tid"]
+    c.boom = {third: [c.error(MemoryError("ours"))]}
+    with pytest.raises(X.Interrupted):
+        c.run()
+    assert stops(c) == []
+    with pytest.raises(X.StageRStopped):                                    # our own crash: that solve is failed for good
+        c.run()
+    assert stops(c) == [X.STAGE_R_STOP] and c.ran.count(third) == 1 and len(c.ran) == 3
+
+
+def test_an_open_solve_among_the_first_does_not_stop_stage_r(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    third = c.bad[2]["tid"]
+    c.boom = {third: [c.outside()]}
+    with pytest.raises(X.Interrupted):
+        c.run()
+    with pytest.raises(X.StageRStopped):                                    # it is run again first, then the rule is asked
+        c.run()
+    assert c.ran.count(third) == 2
+
+
+def test_a_false_or_ignored_stop_makes_the_run_invalid(stage_r, monkeypatch):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    with monkeypatch.context() as m:                                        # a runner without the rule goes on
+        m.setattr(X, "stage_r_stop_now", lambda *a: None)
+        c.run()
+    v = c.verdict()
+    assert v["combined_status"] == "INVALID" and "begun although the first ten had all failed" in str(v["primary"]["integrity_problems"])
+    with monkeypatch.context() as m:
+        m.setattr(X, "STAGE_R_STOP_AFTER", 4)                               # now a pass is among the first: a stop would be false
+        aid = GI.read_registry(c.reg)[0]["attempt_id"]
+        GI.declare_stop(c.reg, c.out, aid, X.STAGE_R_STOP, "now")
+        v = c.verdict()
+        assert v["combined_status"] == "INVALID" and "did not all fail" in str(v["primary"]["integrity_problems"])
+
+
+def test_the_stop_cannot_be_stated_by_hand_and_the_second_scorer_checks_it_too(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    with pytest.raises(X.Interrupted):
+        c.run(stop_after=2)
+    v = c.verdict(run_stopped=X.STAGE_R_STOP)
+    assert v["combined_status"] == "INVALID" and "only the runner records it" in str(v["primary"]["integrity_problems"])
+    assert any("not the first 3 of the list" in p for p in RS.rescore(c.out, c.doc, run_stopped=X.STAGE_R_STOP, registry=c.reg)["problems"])
+
+
+def test_the_rule_is_for_registered_lists_of_stage_r_only(six):
+    _, doc, _ = six
+    for mode, kind, n, want in (("scored", X.STAGE_R, 11, True), ("scored", X.STAGE_R, 10, False), ("smoke", X.STAGE_R, 11, False),
+                                ("scored", X.STAGE_S, 11, False)):
+        d = {**doc, "mode": mode, "trials": [{**doc["trials"][0], "draw_rule": {"kind": kind}}] * n}
+        assert X.stage_r_stop_applies(d) is want, (mode, kind, n)
+    assert not X.stage_r_stop_applies({**doc, "mode": "scored", "config": {}, "trials": [{"draw_rule": {"kind": X.STAGE_R}}] * 11})
+
+
+def test_the_stop_also_holds_in_the_real_start_mode_with_a_worker_process(stage_r):
+    """Killed between the third record and the stop line: the next start, with a worker pool as in a real run, stops before any worker exists."""
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    with pytest.raises(X.Interrupted):
+        c.run(stop_after=3)
+    assert stops(c) == []
+    doc, info = X.load_g6_trials(c.doc, base=c.d)
+    said = []
+    with pytest.raises(X.StageRStopped):
+        X.execute(c.out, doc, info, "c+smoke", T.ENV, "c", executor=F.FakeExecutor(c.src), code=T.CODE, log=said.append, in_process=False, check_git=False,
+                  mem_available=lambda: 10.0, find_workers=lambda o: [], attempt_registry=c.reg)
+    assert stops(c) == [X.STAGE_R_STOP] and any("STAGE R STOPPED" in x for x in said) and len(GI.begun_lines(c.out)) == 3

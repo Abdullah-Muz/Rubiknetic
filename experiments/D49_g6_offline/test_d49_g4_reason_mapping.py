@@ -172,7 +172,7 @@ def test_dry_verdict_under_the_mapping(mapped, monkeypatch, tmp_path):
     for m in (V, M, GI):
         monkeypatch.setattr(m, "C", mapped[0])
     rep = DV.dry_verdict(tmp_path / "w")
-    committed = json.loads((RO.HERE / "results" / "d10_dry_verdict_2026-12-19.json").read_text(encoding="utf-8"))
+    committed = json.loads((RO.HERE / "results" / "d10_dry_verdict_2026-12-23.json").read_text(encoding="utf-8"))
     assert rep["combined_status"] == "REPORTED" and rep["scorers_agree"] and not rep["disagreements"]
     assert rep["fields_compared"] == committed["fields_compared"]
     assert rep["primary"]["reasons_g4_table"] == GRM.D10_G4_REASON_COUNTS[GRM.MAPPED]

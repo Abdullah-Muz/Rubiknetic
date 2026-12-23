@@ -71,7 +71,7 @@ START_CONTACT_KEYS = ("robot_cube_nonpad", "arm_arm", "robot_table", "robot_stan
 MODEL_AUDIT_KEYS = ("actuators_on_cube", "equalities_on_cube", "tendons_on_cube", "gravcomp_on_cube")
 FAULTS_WITH_ALLOWED_STOP = ("TF2", "TF3", "TF4", "TF5")
 MAX_STARTS = 6
-RUN_STOP_REASONS = ("compute_cap", "abandoned")
+RUN_STOP_REASONS = ("compute_cap", "abandoned", "stage_r_first_10_failed")
 CONF = 0.95
 # Review IR-3: k/N per stage, never pooled. Stage = the registered trial's draw-rule kind (copy of
 # g6_verdict.STAGE_KEY; a test compares the two).
@@ -1076,7 +1076,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
         else:
             never.append(tid)
             per[tid] = {"status": "NOT_STARTED", "pass_in_scope": False}
-    n = sum(v["status"] == "RECORD" for v in per.values()) + len(no_rec) + (len(never) if run_ended else 0)
+    probs += _stage_r_stop(keys, per, run_stopped); n = sum(v["status"] == "RECORD" for v in per.values()) + len(no_rec) + (len(never) if run_ended else 0)
     status = "INVALID" if probs else ("INCOMPLETE" if (no_rec or never) and not run_ended else "REPORTED")
     stage = {k[1]: stage_of(byk[k]) for k in keys}
     for tid, v in per.items():
@@ -1347,3 +1347,16 @@ def _attempt_counts(b: dict, rec_t: list, per: dict, begun: list, n_s: int, conf
         lo, hi = cp_two_sided(b["k1_in_scope"], n_s, conf)
         b["k1_interval_in_scope"] = {"point": b["k1_in_scope"] / n_s, "two_sided": [lo, hi],
                                      "lower_one_sided": cp_lower_one_sided(b["k1_in_scope"], n_s, conf)}
+
+
+STAGE_R_FIRST = 10
+
+
+def _stage_r_stop(keys: list, per: dict, run_stopped) -> list[str]:
+    """Draft v3.1 §5.3, second check: a run stopped because its first ten solves failed holds exactly those ten, all begun. Whether each one failed
+    is compared solve by solve (``compare``); a pass on a criterion this scorer does not cover is not held against the stop."""
+    if run_stopped != RUN_STOP_REASONS[2]:
+        return []
+    begun = [k[1] for k in keys if per[k[1]]["status"] != "NOT_STARTED"]
+    return [] if begun == [k[1] for k in keys[:STAGE_R_FIRST]] and len(keys) > STAGE_R_FIRST else [
+        f"stage R stop: recorded, but the solves begun are not the first {STAGE_R_FIRST} of the list ({len(begun)} begun)"]
