@@ -378,3 +378,61 @@ On the copy of `5036759f`: my 59 cases, 59 as required. My 13 cases, 12 as requi
 new cases with kernel lines, 7 as required and 9 not (B1 two, B2 two, B3 two, B4 one, the window two). 4 walk tests, all
 as required. MuJoCo blocked, at least 9552 MB available. An earlier run was discarded because the shared worktree
 changed under it. The author's tests were not re-run.
+
+## Closure check 3 (of `13d14dc0` and the cause file `356b4a7b`, added 2026-12-23 while start 3 was running)
+
+Same rules and limits. **Result: READY.** Only one sentence in the evidence needs a correction, and it does not change the
+reading.
+
+### B1-B4 and the whole walk
+
+- **B1 CLOSED.** `FACT`: lines with a line number in front are read; a kill or crash line without a readable time is refused.
+- **B2 CLOSED for a wrong PASS or FAIL.** `FACT`: a larger python, or a crash of another python, reads "unconfirmed", no longer
+  "internal". The real log has neither.
+- **B3 CLOSED** for helpers. A look-alike of the worker's size still matches, and the output says so.
+- **B4 CLOSED.** The zone printed in `kern.log` is used; no correction is typed.
+
+`FACT`, a fabricated three-start run with the **real** cause file through `post_pr3.sh`: honest run PASS, and on to the
+freeze STOP; one failing tour FAIL, and on to the scope STOP; scorers disagree UNDECIDABLE, then only the commit STOP;
+start 3 ended before the cause was committed UNDECIDABLE. From WSL, the tool reads the real commit time
+(04:42:06Z) and finds the file unchanged.
+
+### Is the cause file sound?
+
+`FACT`, compared with the log copy:
+- All 727 lines stand in the copy word for word (host name masked).
+- All six kills in the window are in the file. No crash line stands in the window, for python or anything else.
+- All 717 python rows of the 00:57:11Z table are there. The 81 rows left out hold 175 MB, about 1 %.
+- The tool's own full extract of the copy (5226 lines) gives the same result, the same victim and 96.6 % held by others.
+
+**One wrong sentence:** the field `command` says that every "Killed process" line of 16h and 17h (-08:00) was kept. Three
+later ones (01:03:03Z, 01:08:23Z, 01:11:05Z) are missing. They lie outside the window and change nothing. Correct it in the
+exception file and the row, not in the cause file, whose commit time should stay as it is.
+
+### Is "external confirmed" fair?
+
+Yes. The arguments against it, and what the log says:
+1. *It may have been another project's python.* The log holds better evidence than the file claims. `FACT`: two processes
+   (kernel numbers 15885 and 16400) have the sizes of a run's main process (297,704 kB; 309,284 kB for start 3 now) and of
+   its helper (17,052 kB, exactly start 3's value). Both are in every table up to the kill at 00:57:11Z and gone from the
+   next one at 00:58:40Z, as is the victim. The other two pythons in the size range are still there. `INFERENCE`: this is start 2
+   ending because its worker was killed. The victim also held 624 MB, against 622 MB measured for the worker at
+   00:49Z; the next largest python held 407 MB.
+2. *The kill may have followed the crash.* No: it came 8 s before start 2's end.
+3. *PR3 may have caused the shortage.* `FACT`: the victim held 3.4 % of the memory listed; 709 small helpers held 88 %; free swap was
+   0. The worker was no larger than eight minutes earlier.
+4. *The rule was written by the project itself.* True, but it was pushed before the log was opened. That stays a statement
+   by the project, as does "no record opened".
+
+What remains: the kernel names no project, so the link to PR3 and to the other project is an inference, though a strong one.
+
+### Anything else for tomorrow
+
+Nothing that blocks. Leave `start3.log` untouched after its exit line: a changed file time stops the walk.
+
+### What was run
+
+My 4 walk tests with the real file, all as required. My 59 cases: 57 as required; my 13: 11; my 16 kernel cases: 8. Of the 12
+others, 10 read UNDECIDABLE or "unconfirmed" where I had asked for something else, none of them a wrong PASS. The other two
+(a commit date set back, a look-alike) are known limits, already disclosed, and neither applies to the real file.
+MuJoCo blocked, at least 9657 MB available. The author's tests were not re-run.
