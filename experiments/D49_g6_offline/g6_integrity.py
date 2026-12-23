@@ -898,7 +898,10 @@ def check_reproduced(out: Path, **kw) -> dict:
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
                     "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_interruptions.py",
-                    "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py")
+                    "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",
+                    # draft v2 §2.1 / §10 item 7: the compile driver, its launcher and the logging wrapper
+                    "experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/s1_compile.sh",
+                    "experiments/D49_g6_offline/run_logged.sh")
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:

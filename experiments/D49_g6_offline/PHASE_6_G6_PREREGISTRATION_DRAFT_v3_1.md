@@ -419,7 +419,8 @@ In this order:
    - passes over started trials beside k of N: **built**
    - the stop of stage R after 10 failures: **built**
    - the corrected wording in `recolour.py`: **built**
-   - three more files on the pinned list (v2 §10, item 7)
+   - three more files on the pinned list (v2 §10, item 7), `g6_compile.py`, `s1_compile.sh` and `run_logged.sh`: **built**. Every manifest now holds their SHA-256, and a run whose files differ is INVALID.
+     In a shell file even a changed comment counts as a change (the stricter reading). No compile was started
    - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)
    - the status of the registered seeds in `seed_audit.py`
    - two decisions, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9)

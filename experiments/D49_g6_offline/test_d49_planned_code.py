@@ -13,6 +13,7 @@ import pytest  # noqa: E402
 
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
+import g6_go as GO  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
@@ -248,3 +249,35 @@ def test_the_wording_says_what_the_code_does():
     tour = (GI.REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
     assert not re.search(r"scramble|recolour|[\"']g6[\"']", tour)           # the plan file holds a note with X; the tour program never reads it
     assert set(re.findall(r"\bplan(?:\.get\(|\[)\"(\w+)\"", tour)) <= {"fail", "ops", "meta"}
+
+
+# ---- pinned files -------------------------------------------------------------------------------------------------------------------------
+THREE = ["experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/s1_compile.sh", "experiments/D49_g6_offline/run_logged.sh"]
+
+
+def test_the_compile_driver_its_launcher_and_the_log_wrapper_are_pinned(tmp_path, monkeypatch):
+    """On made-up files; nothing is compiled or started."""
+    assert set(THREE) <= set(GI.PIN_WHEN_PRESENT) and set(THREE) <= set(GI.pinned_code_files()) and set(THREE) <= set(GI.code_hashes())
+    for f in (*GI.CODE_FILES, *THREE):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x = 1\n", encoding="utf-8")
+    base = GI.code_hashes(tmp_path)
+    assert set(THREE) <= set(base)
+    for f in THREE:
+        (tmp_path / f).write_text("x = 2\n", encoding="utf-8")              # changed
+        assert {k for k, v in GI.code_hashes(tmp_path).items() if v != base[k]} == {f}
+        (tmp_path / f).unlink()                                             # gone
+        assert set(base) - set(GI.code_hashes(tmp_path)) == {f}
+        (tmp_path / f).write_text("x = 1\n", encoding="utf-8")
+    text = "echo a\n"                                                      # the go rule compares them too; a shell file by its whole text
+    assert set(THREE) <= set(GO.solve_files()) and GO.comparable(THREE[1], text) != GO.comparable(THREE[1], "# note\n" + text)
+
+
+def test_a_run_is_invalid_when_the_launcher_changed_after_its_start(case, monkeypatch):
+    code = {**T.CODE, THREE[1]: "1" * 64}
+    monkeypatch.setattr(T, "CODE", code)
+    case.run()
+    assert case.verdict()["combined_status"] == "REPORTED"
+    monkeypatch.setattr(T, "CODE", {**code, THREE[1]: "2" * 64})
+    v = case.verdict()
+    assert v["combined_status"] == "INVALID" and "s1_compile.sh" in str(v["primary"]["integrity_problems"])
