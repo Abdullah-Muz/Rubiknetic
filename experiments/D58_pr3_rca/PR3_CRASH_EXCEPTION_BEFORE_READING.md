@@ -1,0 +1,52 @@
+# PR3: exception for the unplanned stop of 2026-12-23 (ruling V8; written before any PR3 record was opened)
+
+Status: approved by the user on 2026-12-22 (local time), after the options were put to them as (1) resume under a recorded
+exception and still allow a pass, (2) resume without an exception, (3) stop and record INCOMPLETE. Option 1 was
+recommended; the user answered: "It's fine, we will continue from where we left off". To be copied into
+`docs/DECISION_LOG.md` as its own row when PR3 has ended (`main` stays unchanged while PR3 runs).
+
+## What happened
+
+- `FACT`: start 2 ended at 2026-12-23T00:57:19Z during tour 3. `start2.log`: "INTERRUPTED after 17170 s:
+  BrokenProcessPool: A process in the process pool was terminated abruptly", then "start2 exit 3".
+  `run_pilot.sh` then wrote `PILOT_DONE`, as it does for every exit code.
+- `FACT`: the ledger has 2 lines (s28163, s28164). At 00:52:10Z WSL had 343 MB available and 2578 MB of swap free, both
+  falling fast, with 561 self-spawning `python -c` helper processes of another project of the user
+  (`polypanda_v43train`; 422 at 00:49Z).
+- `INFERENCE`: the kernel's out-of-memory killer ended the worker. Not yet confirmed: WSL was not answering when this
+  was written. The kernel log is to be checked and the result added below the line at the end of this file.
+- `FACT`: this project's own agents were also running jobs in WSL in the hour before (about 0.6 GB resident when
+  stopped at about 00:50Z).
+
+## What has and has not been seen
+
+Nobody has opened a PR3 record, trace, or the ledger's content, or read a tour's outcome. What was looked at: the ledger's
+line count, file names under `run/results/`, `PILOT_DONE`, and those lines of `start2.log` that match a search for
+exit, kill and interruption words. Those lines name no tour outcome.
+
+## Ruling V8 (amends V2 for this one event only)
+
+1. One manual resume (start 3) is allowed. It runs the unchanged trial list with the unchanged code at the launch
+   commit. The two recorded tours stay as they are. Tour 3 (s28165) runs again from its beginning, and s28166-s28172 follow.
+2. Exactly two items of the kill-and-resume check are waived, because this stop alone causes them: "one scripted resume
+   only (no start k >= 3)" for k = 3, and "start 2 ended with exit 0" for the exit code 3 recorded above. Every other
+   item must pass as written.
+3. Everything else stands: 10 of 10 tours must pass with zero tolerance, run state COMPLETE, both scorers agreeing (V1),
+   exactly s28163-s28172 (V3), launch commit (V4), V5-V7, R1-R7, A1-A5, and no fourth round.
+4. The exception holds only if the cause is confirmed to lie outside the simulation (the kernel log shows an
+   out-of-memory kill, or other evidence of an external cause). If the evidence points to the simulation or the runner itself, V8 lapses
+   and V2 applies.
+5. It covers no second event. Another unplanned process exit goes back to the user, and without a new decision V2 applies.
+6. No record is opened until the resume has ended, whatever its exit code.
+7. The tools still apply V2. Until a reviewed change implements item 2, a PASS on everything except the two waived items is
+   reported as "UNDECIDABLE, V8 pending", never as PASS.
+8. Every report of PR3 discloses the crash, this exception, that it loosens a rule after launch, and that it was decided
+   before any result was seen.
+
+## Conditions for start 3
+
+WSL answers; the runaway processes are gone; at least 6 GB available, stable for 10 minutes; no other Rubiknetic
+process running; the frozen paths unchanged since `49cac47f`.
+
+---
+Additions after this commit (cause, start 3 time):
