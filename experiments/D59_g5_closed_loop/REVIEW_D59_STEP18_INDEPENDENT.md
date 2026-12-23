@@ -205,3 +205,102 @@ warning pending for any number of checks, D59 stops at the next one, as the plan
 - My slip figures use saved step-17 calibrations, i.e. poor ones. A good S1 result would be much better.
 - The offline tests start worker processes, so for seconds a second small Python process existed (peak 0.13 GB each).
 - My scripts for the numbers above were run from a scratch folder and are not committed; the carry, calibration and slip cases are in `test_review_attacks.py`.
+
+---
+
+# Closure check of D59 revision 2 (`7a00f027..b6ff3d02`), 2026-12-23
+
+Same reviewer, same limits: no MuJoCo, no render, made-up data. New attacks: `test_review_attacks_2.py`.
+
+## 1. Result
+
+**The revision is good and honest: what was left out of a record is now noticed. What is written falsely is not.** Verdict and re-scorer read the
+same record, written by the same program that is being judged. The closed-loop verdict is **a sound base for the next plan version, but not yet
+usable for scoring** (section 6).
+
+`FACT`, tests run by me on `b6ff3d02`: `test_review_attacks.py` 31 passed, 4 expected failures (as the author says); `test_review_attacks_2.py` 1 passed,
+**7 expected failures** (new attacks that get through, each checked with `--runxfail`); `tests/test_d59_loop.py` 87 passed, 3 "killed run" tests left out;
+`tests/test_d59_monitor.py` 26 passed. The offline and sensor files were not run again.
+
+**Did an attack become weaker? No.** I compared every changed line with my original. Most are stricter: they now want the right line to fail in both
+scorers. C1 tests the detector instead of the monitor option, because that option was removed; this is fair.
+
+## 2. Findings
+
+| Finding | State | Evidence |
+|---|---|---|
+| A1 missing check points | **CLOSED** for points left out | attacks fail in both scorers. An invented point passes: D1 |
+| A2 CONFIRMED on trust | **PARTLY** | dead cameras with honest logs fail; D1, D3, D4 pass |
+| A3 images not required | **PARTLY** | missing and repeated hashes fail; D1, D2 pass |
+| A4 half-turned layer | **CLOSED** | layer angle at every check |
+| A5 kind of fault | **CLOSED** | read from audited states; measures with limits (section 5) |
+| A6 hidden turns in text | **CLOSED** | closed word lists; second search in the re-scorer |
+| A7 repeated starts | **CLOSED** | listed by the verdict |
+| A8 contradictory readings | **CLOSED** | all three cases stop |
+| A9 offline attempts | **CLOSED** (by reading) | declared attempts, second attempt INVALID |
+| P1 / C5 carry | **NOT CLOSED** | needs the plan; the author says so |
+| C1, C2 | **CLOSED** | attacks pass |
+| C4 constant error | **NOT CLOSED** | same root as P1 |
+| C6 joint encoders | **CLOSED** as a definition | no executor exists yet |
+| Low: H5 | **PARTLY** | commit is bound; any 64 hex digits count as the report, the file is never opened |
+| Low: slip never measured | **PARTLY** | counted, but no line uses it: D5 |
+| Low: seed in the id, order of images | **CLOSED** | |
+| B1 render guard | not D59 | step 19 on `g5-perception-kickoff` replaces the marker by the decision log; seen, not tested |
+
+## 3. New attacks that get through (both scorers agree on the pass)
+
+- **D1 (high). The runtime writes its own evidence.** (a) The wrong KNOWN reading of A1 is replaced by an invented good check point: H1 passes.
+  (b) All cameras dead after the start in all 12 clean tours, readings copied from the expected state with new hashes: 12 of 12 completed.
+  Plan §7.2 (6) already asks for the cure: "the verdict **recomputes reading** and plan". Only the plan is recomputed.
+  *Cure (`PROPOSAL`):* the simulation side, not the runtime, saves every frame and writes hash, camera and simulation time into the audit part. The verdict
+  runs the estimator again on the saved frames and compares letters, evidence class and slip in mm. About 32 checks x 36 tours x 4-8 frames = 4,600-9,200
+  images. The hash must be of the frame **before** sensor noise: otherwise a frozen camera gets a new hash with every noise draw.
+- **D2 (medium).** Two cameras with one accepted sample each carry 54 confident letters (`reading_log.py`, `live`).
+- **D3 (medium).** An `extra` point is accepted without a pending slip flag, and a CONTRADICT there is ignored (`record_rules.py`, `_monitor_rules`).
+- **D4 (medium).** Only CONFIRM is compared with the letters. 40 confident letters of another cube logged as ABSTAIN pass.
+- **D5 (medium).** 12 clean tours without one slip measurement pass. The record also has no field for the measured mm and degrees, so OK cannot be checked.
+- **D6 (medium).** One dead camera, three good ones, every check confirmed, cube solved: counted as a **missed** CF7. The plan's estimator is built to do
+  exactly this (`drop_faulty_cameras`).
+
+A false **audit** part (states copied from the plan instead of from the simulator) looks the same as a good tour; no scorer can see it. It has to be tested
+where the executor is built (W-6), for example with a planted wrong turn.
+
+## 4. `SLIP_ACROSS_CARRIES.md`
+
+**The figures are right.** `FACT`, recomputed with my own walk over the compiled plans and my own arithmetic: 61 grasps of arm A, 34 with a carry, 3 with two,
+37 carries, 41 comparisons across a carry, 35 carries followed by one check; the whole table of section 1; 0.12° of tilt per 0.10 mm.
+The cube centre is fixed during a carry in the D28 compiler as well.
+
+**The recommendation is right (option C; UNKNOWN for unproven moves; carry pairs), with four additions:**
+
+1. **One image pair cannot show 0.20 mm.** `FACT` (step-18 noise): with NO true error only 54 % of single pairs measure ≤ 0.20 mm and 0.25°. Use the mean of
+   at least 10 pairs per kind of carry: 99.9 % pass at a true 0.10 mm, 91 % at 0.16 mm.
+2. **UNKNOWN needs a tolerance.** Re-centring moves the gripper by millimetres. Without a stated limit (for example 5 mm and 2°) most checks become UNKNOWN.
+3. **UNKNOWN must cost something**, or D5 becomes the easy way: ask for a measured slip check after every carry, or count its absence against H8.
+4. **"Reported on their own" is too weak.** With a third of the pairs, all 6 misses that H10 allows could lie in the 40 carry pairs. Give them a line of their own,
+   for example at least 38 of 40 harmful slips flagged and 0 of 40 allowed ones.
+
+**The point the author puts more mildly: the author is right about tours.** `FACT`: arm A makes at most one turn per grasp; the 56 turns of PR2 show at most
+0.37 mm and, in the c1 tours, 1.56° of core slip. With 0.70 mm and 0.81° on top that is 1.07 mm and 2.37°, about 3.5 s.d. below the flag. So false
+stops of clean tours are rare with a calibration that passes S1. My sentence stays true for the plan's definition: H10 tests allowed slips up to 1 mm, and those can be
+flagged. Neither number contains slip that happens during the carry itself. (The 0.32 mm quoted from D28 is corrected there to 0.262 mm; the
+conclusion does not change.)
+
+## 5. The three fault limits, and one incomplete tour
+
+- **CF6, a multiple of 90°: reasonable.** The plan says 90°; 180° and 270° are the same kind of fault.
+- **CF7: the limits are fine as injections, not as a duty to stop.** 1° is the lower end of the plan's own bump range (1-3°, §3.2), where §5.2 accepts
+  "flagged **or compensated**". `PROPOSAL`: either leave fewer than two live cameras, so that a stop is the only right answer, or count "camera named, tour
+  finished correctly" as caught.
+- **CF8, 20 mm: reasonable**, more than one cubie. Measure it against the gripper that held the cube and add "no arm holds it", so that a planned move or a
+  slide in the grip does not count.
+- **One incomplete tour fails the stage: right.** The duty can be met: all 255 needed points in the eight plans are possible check points for D54, and the
+  letters rule for CONFIRM is a necessary part of `post_turn_test`, so D54 cannot confirm without it (both read or counted; plans that start after view 2 were
+  not counted). But separate two cases: a **broken monitor rule** is a failure of the robot, FAIL; a **missing or unsupported record** proves nothing either
+  way and should read INVALID. Neither is a pass. A missing point must not be curable by running the tour again.
+
+## 6. Ready for the next plan version?
+
+**Yes as the described method, no as scoring code.** Before the freeze: D1 (frames saved by the simulation side, reading recomputed), then D3, D4, D5, D6 and D2;
+the carry rule of section 4; a real executor that has written at least one such record. The lines, the status order, the replacement rule, the attempt
+registry and the three name counts can go into the plan as they are.
