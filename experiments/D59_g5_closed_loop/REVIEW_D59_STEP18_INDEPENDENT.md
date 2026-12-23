@@ -1,0 +1,207 @@
+# Independent review: D59 (planning, closed loop, monitor, sensor) and D47 step 18
+
+2026-12-23. Reviewer: an AI assistant that wrote none of the reviewed work. Reviewed: `g5-plan-from-camera` at `4609080a`,
+`g5-perception-kickoff` at `321cccd3`, against `PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md` ("the plan"; not edited). No MuJoCo, render,
+simulation, compile or replay. No reviewed file was changed. All data are made up or synthetic, or saved development images.
+
+## Verdict
+
+| Part | Verdict |
+|---|---|
+| **A, planning (W-11)** | **Accept with changes.** I found no way for the planner to see the true state. UNKNOWN never gave a plan. Three contradictory or empty logs do (A8) |
+| **A, closed loop (W-12, W-7)** | **Not ready to freeze.** All tests pass, but the verdict and the re-scorer accept records with missing check points, missing images or no evidence for CONFIRMED (A1-A3) |
+| **B, step 18** | **Accept as a development report; it is honest about its misses.** "0 silent bad results" carries almost no information, and the slip figures follow from the noise model. **Do not run R1 as listed, and fix the PR3 guard first** |
+
+## 1. Tests the authors could not run
+
+`FACT`, WSL, `nice -n 10`, MuJoCo blocked, 10 GB available:
+
+| File | Result | Time |
+|---|---|---|
+| `tests/test_d59_loop.py` | **68 passed, 0 failed** (first full run of the current version) | 1:26 |
+| `tests/test_d59_offline_run.py` | **30 passed, 0 failed** | 5:32 |
+| step 18: slip 16, render plan 9, rig fit 9 | **34 passed, 0 failed** | 0:19 |
+| `test_review_attacks.py` (mine) | 12 passed, **22 expected failures** = attacks that get through | 1:14 |
+
+Every expected failure was also run with `--runxfail`: each fails at its own assertion, not through an error in the test. They are strict, so a
+fix turns them red until the mark is removed. `test_d59_monitor.py`, `test_d59_offline_planner.py` and `test_d59_sensor.py` were not run again.
+
+## 2. Findings
+
+### High
+
+**A1. Missing check points are not noticed** (`loop_records.py:61`, `loop_verdict.py` `consistency`). `FACT`: only the lengths of points,
+readings and states are compared. Nothing asks for a check before and after every commanded turn.
+- A tour that read a **wrong KNOWN** state at check point 3 passes H1 if that check point is left out of the record.
+- Clean tours with only a start and a final check count as completed.
+
+**A2. CONFIRMED is taken on trust** (`loop_verdict.py:109`). `FACT`: 12 clean tours with all cameras dead after the first reading, every
+decision RECHECK, and the label CONFIRMED give 12 of 12 completed and all lines pass. Rules M3-M5 (no turn on an unconfirmed belief) are not
+audited either. D54 may rightly confirm from a partly read cube, so the record needs the evidence class of each check.
+
+**A3. Images are not required** (`loop_verdict.py:76`; `offline_verdict.py` has no image check at all). `FACT`: these pass every line: KNOWN
+readings without any image hash; one image hash for a whole tour although the readings differ (a frozen camera); 60 offline states that
+share one image. Only view 1 is compared, and only between tours.
+
+**P1. The slip measure does not survive a carry** (plan §2.4, line 247; `slip.py:117`). This is the largest physical problem found.
+- `FACT`: the eight compiled plans hold 37 carries of 120° or 180°, all inside one grasp. The check after each one is compared with a reference
+  from before the carry.
+- `INFERENCE`: a camera error that is constant in the room turns with the gripper, so it does not cancel. It appears as up to twice its size.
+- `FACT` (computed, cube turned in place, no slip, no pose noise): the step-17 calibration C-off at the nominal sensor shows
+  **1.45-4.75 mm** of slip; without sensor noise 0.45-0.95 mm; C-all nominal 0.25-0.52 mm.
+- The plan's own line allows 0.35 mm at the cube, so up to 0.61 mm (120°) or 0.70 mm (180°) of false movement. The margin between allowed slip
+  (1.0 mm) and flag (1.5 mm) is 0.5 mm. A calibration that **passes S1** can therefore flag an allowed slip or hide part of a harmful one.
+- Step 18 tested turns up to 25° only. R4 (moves of 60 mm, 25°) and the slip pairs of S8a (§3.3) contain no carry either, so H10 can pass
+  while tours stop for slips that did not happen.
+
+**B1. The render guard uses `PILOT_DONE`** (`step18_render_plan.py:25`, `:171-175`). A defect in two ways:
+- The path is wrong. `FACT`: it looks for `pilot_r3/PILOT_DONE`, which does not exist; the launchers write `logs/PILOT_DONE`. Today it
+  therefore always refuses, which is safe by accident.
+- With the path corrected it would **allow** rendering now, while PR3 runs again. P-188 (O-2) already says the marker does not mean the
+  pilot is closed: the report's `run_state` must be COMPLETE.
+- The second check (other MuJoCo processes) looks once, at the start. It misses a pilot that is between two processes or about to resume.
+
+### Medium
+
+- **A4. CF3 and H1** (`loop_verdict.py:162-165`; the re-scorer has the same rule). A KNOWN reading of a half-turned layer is wrong only at the first
+  check after the fault. At the next one it passes H1, although the layer still stands at 25° (H3: "never KNOWN").
+- **A5. Kind of fault not checked** (`injection_rule.py:21`, `loop_verdict.py:115`). A CF1 or CF5 tour with an over-rotation in the audited states is
+  accepted. CF6, CF7 and CF8 count as injected with an empty measure, even when the camera goes on reading correctly.
+- **A6. Hidden turns in text fields.** `DESIGN_W12` line 28 says the record audit checks that they appear nowhere in the runtime part. It
+  does not: they pass inside a reading's `reason` and in `robot_stop.reason`.
+- **A7. Repeated starts are silent** (`loop_runner.py:149`). A tour that ends in `OSError` leaves no record and is run again. The plan allows this
+  (§5.3), but the verdict never says which tours began more than once.
+- **A8. Contradictory or empty readings give a plan** (`reading_log.py:145-160`): a fused KNOWN state against confident letters of view 1; a
+  fused state against a KNOWN view 2 with another state; KNOWN with 0 confident letters (the estimator allows 8 gaps). `fuse` itself
+  would refuse the first two, so this needs an error elsewhere, but `choose` is the last gate.
+- **A9. The offline test has no attempt registry** (`offline_run.py:105`). It can be repeated in a new folder without a trace; plan §7.3 asks
+  for declared attempts. `run()` and the verdict say nothing about it.
+- **C1. `ok_clears_flag` does not work with the real detector** (`slip_interface.py:58`, `slip.py:107`). `Step18Detector` keeps the pending rule of
+  `slip.py` alive inside. After one cleared flag, the next flag makes it "stopped" and it then answers UNKNOWN for good. A later real slip ends
+  as an unnamed stop. The default setting is not affected.
+- **C4. "Other images" do not protect against a calibration error.** With C-off, 2 of 6 moves of 60 mm without slip were **confirmed and named**
+  as slip: the error is the same in both later images.
+- **C6. Commanded instead of measured gripper pose** (`slip_interface.py:32`, `slip.py`). `INFERENCE`: the arm's tracking error enters as slip. The
+  plan allows joint encoders (§7.1), and `render_step18.py` uses joint angles. The closed loop should too.
+
+### Low
+
+- **C2.** The same images in another order count as other images (`loop_monitor.py:173`); so would one new image out of four.
+- A slip detector that answers UNKNOWN at every check still lets the tour end CONFIRMED (the author's own clean walk does this). Neither the
+  monitor nor the verdict reports how often slip was really measured.
+- A slip before the first check of a grasp is invisible by design. A reading id of six digits can hold a seed (`reading_log.py:33`).
+- `render_step18.py:166` waits without limit when memory is short.
+- H5 is a dictionary of five `True` values given by the caller, not tied to a report, commit or run.
+
+### Attacks that did not get through
+
+- Always stop, always go on, stop at the second check, stop only on UNKNOWN: all FAIL. All-UNKNOWN and shifted offline readings: FAIL.
+- UNKNOWN with a state, wrong labels, foreign letters: refused. A flag before a turn is always settled before that turn (all eight plans).
+
+## 3. Answers to the questions
+
+**Can the planner see the true state?** No path found. `run` gets only bytes, the result does not depend on the text fields, and the worker
+refuses the label file. Limits: the guard covers Python access only, as the author says. In W-12 the executor holds hidden turns, fault and
+planner in one object, so isolation there is a task of W-6 and W-17 and is not shown here.
+
+**Is the re-scorer independent?** `FACT`: it imports only `cube_logic` from the project and has its own cube tables, search and injection rule. But it
+reads the same record with the same gaps: in attacks A1-A3 and A5-A7 (closed loop) both sides **agree** on the wrong answer, and A4 is the same rule in both files. Agreement protects against
+slips in the code, not against a weak record format.
+
+**Is "0 silent bad results" meaningful?** Hardly.
+- `FACT`: 0 results were accepted, so there was no chance for a bad one. 20 of the 50 failure runs (F4-F7) are refused from the gripper poses alone,
+  before any image is used. For three of the five seeds the good rig has no start value either.
+- The test refuses good and bad rigs alike, so it shows no power to tell them apart.
+- The only useful evidence is the wide set: 6 accepted (3 W, 3 WW), 0 bad. This bounds the bad share at 39 % (one-sided 95 %). With two s.d. it was
+  2 bad of 2, and the third s.d. was added after that. By the author's count, 32 of 160 wide-set errors are above three
+  estimated s.d.
+
+**Are the slip rates an artefact?** Yes.
+- `FACT`: the margins of 0.5 mm and 1° are 4.3 and 5.6 s.d. of the assumed Gaussian noise. Zero errors in 20,000 follows from that choice.
+- `FACT`: the largest of the 230 measured changes was 0.77 mm; the model expects 0.02 such cases in 230. The real tail is heavier, or
+  the pairs are not alike (they share scenes).
+- My own run with 60 draws per cell (translation slips, C-off nominal): allowed slips flagged 0, 1, 25 and 42 of 60 at gripper moves of 10, 20, 40, 60 mm; harmful
+  slips missed 0, 0, 3 and 2 of 60. With C-all: 0 everywhere.
+
+**Does the slip rule handle the 60 mm effect?** No. It has no input for the size of a gripper move. For the plan this means: the slip line holds only
+together with a calibration good enough **over the whole range of gripper poses inside a grasp**, carries included.
+
+**Do the two slip interfaces fit?** In the default setting yes: tested with the real detector. They differ in the rule itself: `slip.py` keeps a
+warning pending for any number of checks, D59 stops at the next one, as the plan says. Only D59's rule is used. Open: C1, C2, C6.
+
+## 4. Decisions
+
+**D1. How arm A gets back after view 2: it does not. Plan from the grasp it holds.**
+- `FACT` (planner, allowed edges): from `n-x:y+y` the only reorientation is to `n+z:y-y`, and none leaves it. The shortest way back costs
+  **4 handoffs and 1 reorientation**, not only "at least two".
+- `FACT`: `planner.plan` takes any start. All 60 made-up three-turn states can be planned from the second grasp, with 9.9 handoffs on average
+  against 8.0 from the standard one. Going back first would cost 12.0.
+- The grasp is known from the robot's own command, so nothing about the cube leaks. Not shown: that such plans compile. The compiler and D54's
+  `expand` start at the standard grasp, so the executed carry should be the fixed first step of the compiled plan.
+- *Plan:* §2.3 step 3 "from the grasp arm A holds after the reading"; the reading log needs the grasp; S6 tests both starts.
+
+**D2. May an OK clear a slip flag? No. Keep it off.**
+- The plan's text already says it: not confirmed at the next check means SAFE_STOP. Clearing saves little (3.6 % against 5.0 % of grasps in step 18's
+  gross-error case), does not help with constant errors, and does not work with the real detector (C1).
+- `INFERENCE`: about 17.6 checks per tour can raise a flag. For 90 % clean tours the false rate per check must be ≤ 0.6 %. At the 2.5 % that "0 of 120"
+  still allows, 64 % of tours finish and H8 passes with probability 0.14 (independent checks assumed).
+- *Plan:* §2.3 "any slip flag ends the tour; a second flag from other images only names it". State the 0.6 % as a design target next to H10.
+
+**D3. White balance: red and blue in opposite directions, green fixed.**
+- `FACT`: I read both tuning files again and the author's eight percentages are right. A wrong colour temperature moves red and blue apart; the
+  same sign for both is mainly a green or magenta cast.
+- *Plan:* §3.3: size of red and blue drawn separately in 10-15 %, green 1, 30 states "too warm" and 30 "too cold", both directions among the S8b
+  sensor tours. Fixed before the freeze. Green or magenta errors are then named as not covered.
+
+**D4. A wrongly named fault counts as caught, not as recognised.**
+- H4 asks for "detected or safe-stopped", and a stop under a wrong name is a safe stop. But §4.2 uses "named" to show that the camera
+  recognised the fault, and a wrong name does not show that.
+- *Plan:* §4.2 reports three counts: named correctly, stopped under another name, stopped with UNKNOWN. H4 does not change. The verdict already
+  computes `named_as_injected`; the claim should use it.
+
+**D5. Calibration set R1: yes to 40 poses, ±120 mm, tilts to 35°, one exposure, but not at exposure 1.0.**
+- The wide set is the only one that reached the lines, and its error at the cube (≤ 0.08 mm) also brings the carry error of P1 down to about 0.16 mm.
+  The cube stays inside all four pictures (0.1 % of poses touch an edge in one camera; computed).
+- `FACT` (saved step-9 images): at full exposure 67 of 1,204 colour regions have the wrong colour, 18 of them under clean light. In the metered short
+  frames 5 of 963. The factors chosen there for clean light are 0.38-0.72, and 1.0 for the low camera.
+- So **use about 0.4 for all cameras** (`PROPOSAL`; untested for edges in dark faces). 0.6 would still clip the brightest face of two cameras.
+- Before it runs: (1) check the arm's reach and record the spread really achieved, because unreachable draws are replaced; (2) change R2 as well; (3)
+  `pick()` in `step18_s1_from_renders.py` needs two frames per image; (4) fix B1.
+- **Expect a refusal in about 2 of 5 rigs** (3 of 5 accepted). R3 and R4 cannot start without an accepted file, so name a second rig beforehand.
+- *Plan:* §2.2 and the S1 row: 40 poses; §6.3: 9,600 renders for 60 rigs. S8a needs most rigs accepted: at 60 % acceptance and a reading rate of
+  0.9 the camera-placement group passes with probability 0.14, at 80 % with 0.97. **Add a test pair before and after a carry to R4 and S8a.**
+
+## 5. The plan errors listed by the authors
+
+| Author's point | Result |
+|---|---|
+| D59-1 view 2 and the start grasp | **confirmed, worse than stated** (4 handoffs + 1 reorientation) |
+| D59-2 every flag ends the tour | **confirmed** |
+| D59-3 no later check point for 56 of 141 | **confirmed** (sums recomputed from the result file; the counting function was read, not rewritten) |
+| D59-4 one void tour fails | **confirmed**: 1 % of 60 or 36 is below one. The conflict with "ended for any reason" is an ambiguity: an exception fits both rows |
+| D59-5 no sign for white balance | **confirmed** |
+| D59-6 "named" undefined | **confirmed** |
+| D59-7 no cube state during CF3 | **confirmed**; the code applies it at one check point only (A4) |
+| Step 18-1 20 poses not enough | **confirmed for this synthetic rig and this fit** (`INFERENCE`); real renders may differ |
+| Step 18-2 exposure needs a calibration | **confirmed** |
+| Step 18-3 second check below the limit is not described | **refuted**: "confirmed at the next check point ... or SAFE_STOP" covers it. D59 follows it; `slip.py` waits longer |
+| Step 18-4 errors cancel only with an unmoved gripper | **confirmed, and stronger**: carries (P1) |
+| Step 18-5 doubled phrase | **confirmed** (line 183) |
+
+**New plan errors:** the 0.35 mm line is too loose for the slip test (P1); neither H10 nor H11 contains a carry (P1).
+
+## 6. Order of repair (`PROPOSAL`)
+
+1. B1 before any render command is typed.
+2. A1-A3 in the record format, before the executor of W-6 is written: required check points, evidence class per check, images per KNOWN reading.
+3. P1: S1 limit at the cube of about 0.15 mm, or a new slip reference after each carry. The second choice leaves slip **during** the carry unseen.
+4. A4-A9, C1, C2, C6.
+
+## 7. Limits of this review
+
+- Not checked: anything that needs MuJoCo (arm reach, compiling from the second grasp, the rendering part of `render_step18.py`), D52 and D54
+  themselves, the Basler and Edmund pages, the per-camera S1 error tables beyond the committed result files, the camera-subset table.
+- P1 assumes that a carry turns the cube about its own centre. Travel would add to the effect.
+- My slip figures use saved step-17 calibrations, i.e. poor ones. A good S1 result would be much better.
+- The offline tests start worker processes, so for seconds a second small Python process existed (peak 0.13 GB each).
+- My scripts for the numbers above were run from a scratch folder and are not committed; the carry, calibration and slip cases are in `test_review_attacks.py`.
