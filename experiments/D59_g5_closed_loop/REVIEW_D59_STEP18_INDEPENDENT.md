@@ -304,3 +304,104 @@ conclusion does not change.)
 **Yes as the described method, no as scoring code.** Before the freeze: D1 (frames saved by the simulation side, reading recomputed), then D3, D4, D5, D6 and D2;
 the carry rule of section 4; a real executor that has written at least one such record. The lines, the status order, the replacement rule, the attempt
 registry and the three name counts can go into the plan as they are.
+
+---
+
+# Closure check of D59 revision 3 (`155cba6e..18e6a950`), 2026-12-23
+
+Same reviewer. No MuJoCo, no render, nothing of the running round 3 was opened. New attacks: `test_review_attacks_3.py`.
+
+## 1. Result: READY WITH CHANGES
+
+**The main hole is closed.** A reading that the saved frames do not give is refused by both scorers. All 7 attacks of the last check are blocked, for the right
+reason, and none was made weaker. The method can go into the next plan version.
+**It cannot yet score S8b:** two of the three held-out settings do not fit into the format (E5, E7).
+
+## 2. Tests on `18e6a950`
+
+**One full run was not possible, and one file was not run.** My tool moves commands above 180 seconds to the background, which was forbidden, so I ran file by
+file. The run of `tests/test_d59_loop.py` was refused by the permission system of my session; I did not try another way.
+
+| File | Collected | Result |
+|---|---|---|
+| `test_review_attacks.py` | 35 | 31 passed, 4 expected failures (C4, C5 twice, B1) |
+| `test_review_attacks_2.py` (my 7 cases and 1 control) | 8 | 8 passed |
+| `tests/test_d59_sensor.py`, `tests/test_d59_frozen_reader.py` (with the saved images) | 12, 7 | 12, 7 passed |
+| `tests/test_d59_offline_planner.py` | 62 | 62 passed |
+| `tests/test_d59_monitor.py` | 26 | 26 passed |
+| `tests/test_d59_offline_run.py`, in three parts (1 + 2 + 33) | 36 | 36 passed |
+| **`tests/test_d59_loop.py`** | **113** | **NOT RUN by me** |
+| Sum | 299 | **182 passed, 4 expected failures, 0 failed, 113 not run** |
+| `test_review_attacks_3.py` (new) | 16 | 10 passed, 6 expected failures (each checked with `--runxfail`) |
+
+So "113 passed" for the loop file rests on the author's word, and those runs were made in parts, some before the last corrections.
+
+## 3. New attacks on the frames
+
+**Refused by both scorers** (files, chains, hashes and ledger rebuilt by a forger who knows the format): frames swapped between two looks; frames swapped
+between two tours; an earlier look replayed together with its reading; a check without entries, with three cameras, without a scene, or one scene too many. A
+file changed between the two scorers gives DISAGREEMENT. Real saved frames replayed with new sensor noise are recognised as old by both.
+
+**Findings, by rank:**
+
+- **E5 (high, before S8b). The held-out sensor setting cannot be saved** (`frame_store.py`, `SENSOR_KEYS`). A frame may carry the noise level and two keys, but not
+  the white-balance error, the corner darkening or the 5 DN offset. That is a third of S8b: 4 clean and 8 fault tours. Also, neither scorer checks the
+  level: all made-up tours have `sensor: null` and pass every line, so a real run without sensor noise would pass too.
+- **E7 (high, before S8b; by reading). One calibration for the whole run.** `judge` takes one reader with fixed cameras. In the camera-placement setting every rig has
+  its own S1 calibration (another 12 tours). Record and manifest name no calibration file. The runtime would use one calibration and the scorers another: every
+  such tour would read INVALID, or somebody would choose the reader by hand.
+- **E2 (medium). A failed run can be repaired afterwards.** I took a run that failed H1 and replaced the pictures of one check, their hashes, the reading
+  and the seals: all lines pass. Files alone cannot prevent this. *Cure:* the hash of each finished record goes to a place that the run's operator cannot rewrite,
+  for example a pushed commit after every tour. The documents name this limit for a false audit part, not for frames.
+- **E4 (medium). An error of the shared reader passes both scorers** (section 4).
+- **E6 (medium).** The code hashes leave out `camera`, `colour`, `cube_model`, `edge_pose`, `exposure`, `occlusion` and `slip` of `perception/`, all parts of the
+  reader, and the calibration file.
+- **E3 (low).** The record has no time per check point. All looks of a tour within a thousandth of a second pass.
+- **E1 (low).** Two cameras frozen in a clean tour: both scorers know it (`stale`), no report says it. The letters of such cameras still count.
+
+## 4. Are the two scorers independent?
+
+**In loading, comparing and rules: yes. In reading: no.** Each has its own code for chain, noise keys, comparison, grasps, needed points and monitor rules. Shared are
+the reader (`frozen_reader.py`: estimator, conversion to the log format, evidence class, slip measure) and the sensor model. The runtime uses the same reader.
+
+- **Disclosed?** The reader: yes, in README and in the module text. The sensor model: only in a comment of a test. The text of `loop_rescore.py` still says that it "imports no
+  other module of this folder"; it imports `frozen_reader`, which loads `reading_log`. That sentence is wrong.
+- **What can still find a shared error?** Wrong letters: H1, through the audited state. A wrong evidence class: partly, because both check it against the letters.
+  **A wrong slip number: nothing in a clean tour.** In E4 the shared measure hides slips below 2.6 mm; every clean tour slips by 2.5 mm, and all lines pass.
+  `PROPOSAL`: the audit part logs the true slip at every check, as it already does for the layer angle.
+
+## 5. The four saved scenes
+
+- **Clean pictures: 4 of 4 right.** Confirmed by test and by my own run.
+- **Nominal sensor: confirmed, but not from a saved result.** `results/reread_measure.json` holds times and sizes only, and the test covers scene 0. I made the
+  readings again with 3 noise draws per scene: 12 of 12 end UNKNOWN, each with exactly one wrong letter, always the same sticker of the scene and always "white".
+  **No wrong cube.** This must be saved as a result file.
+- **"The arms were not masked": only assumed by the author, and labelled so. It is now shown**, by two facts he did not use:
+  1. In the clean pictures both cameras that face the wrong sticker show grey there (35 and 138 of 255), not its colour (orange, blue or yellow).
+     The robot covers it.
+  2. The committed step-14 results (`results_noise14_X_nominal.json`, scenes s0-s3) hold the **same four pictures** with the same settings (compared field
+     by field) and nominal noise, **with** the mask: 12 of 12 right, 0 wrong letters, 5 stickers per scene marked as covered. Only the noise draws differ.
+- **Four scenes are one case here.** The two grey values are the same in all four, so it is one covered place on the cube, seen four times. This is no rate.
+- Consequence: without the mask the scorers cannot repeat a real reading. Both need the robot's kinematics, so a real verdict needs MuJoCo or stored link
+  poses. `PROPOSAL`: save the poses of the robot parts with every look.
+
+## 6. Does the text claim more than was tested?
+
+1. `frame_store.py` and `loop_runner.py`: the runtime "never gets this object or its path". Nothing enforces it; the fake executor holds the store in the same
+   object as the runtime part. It is a duty for the real executor (W-6) and should be written so.
+2. `loop_rescore.py`: "imports no other module of this folder": wrong (section 4).
+3. README: "All readings and tours used here are made up" no longer fits the four saved scenes; the noise figures have no saved source.
+4. README lists frames as "saved and read again" but not that no made-up tour contains sensor noise.
+5. In my first attack file the reason asserted for hidden turns ("S8b-C") occurs in every report, so it proves nothing. That the runs are refused is still tested.
+
+The weak points about made-up tours, missing executor, open calibration and shared reader are stated openly. I found no claim that G5 works.
+
+## 7. What has to change, and when
+
+- **Before the next plan version names this as the scoring method:** E5 and E7 in the format; texts 1-4.
+- **Before a real tour is recorded:** E6, true slip in the audit part (E4), poses of the robot parts per look, E3, E1.
+- **Before a scored run:** E2 (outside witness); one full test run in one go, `test_d59_loop.py` included.
+- Still open, as the author says: C4 and P1 / C5 (plan), the executor (W-6).
+
+**Not checked:** `tests/test_d59_loop.py`; the time and storage table beyond its arithmetic; the real reader on a whole tour, with a mask, with a second view or after a turn
+with known truth; the render guard on the other branch.
