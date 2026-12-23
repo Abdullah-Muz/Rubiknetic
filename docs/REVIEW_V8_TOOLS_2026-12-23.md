@@ -275,3 +275,106 @@ Not checked: the real kernel log and its time format, the real PR3 logs and ledg
    lines only; a wider time window; ignore line ends.
 4. N3 and N4.
 5. Then the cause file, committed and pushed before start 3 ends.
+
+## Closure check 2 (of `5036759f`, added 2026-12-23 while start 3 was running)
+
+Same rules and limits. **Result: NOT READY.** The reading itself is now right for an honest run. The open problems B1-B4
+all lie in how the cause is read from the kernel log. Of the announced follow-up, only the written rule (`39721c3b`, the
+exception file) was on the branch when I finished; it is reviewed below. The tool change (total-vm rule, whole
+`kern.log`) was still an unfinished edit in the shared worktree, so I tested a separate copy of `5036759f` and did not
+review that change.
+
+### N1-N7
+
+| Finding | State | Evidence |
+|---|---|---|
+| N1 ledger form | CLOSED | `FACT`: with the ledger as `run.py` writes it (`_append_line` in `write_trial_files` and `apply_resume`), honest runs read PASS; no cause file: UNDECIDABLE; a failing tour: FAIL, all through the whole walk |
+| N2 honest log refused | PARTLY | size, "no segfault", 76 s and line ends are accepted; a command to check the file exists; B1, B2 and B4 remain |
+| N3 fields made to fit | CLOSED | name, size and time come from the raw lines; typed values are refused |
+| N4 other projects' share | CLOSED | taken from the process table, or from cited measurements |
+| N5 weak limit | CLOSED | "as early as possible", with the number of finished tours recorded |
+| N6 times | CLOSED | see "Commit date" below |
+| N7 full path | CLOSED | read |
+
+The fixtures match the runner's code for a third start: the `STARTS.txt` line, `present` list, empty `orphans` and
+`reconciled`, ledger lines and log lines. As read, both scorers accept three starts. They were not run on a complete
+three-start folder.
+
+### What still makes a real reading wrong or blocks the operator
+
+- **B1: the runbook's own command hides lines from the tool.** Step 2a uses `grep -n`, which puts a line number in front of
+  each line. The tool then finds no time in it. `FACT`: an honest `kern.log` extract reads "unconfirmed". Worse, a python
+  segfault line at the time of the crash, collected as step 2a says, is ignored: the result was "external confirmed"
+  where "internal" is right. Fix: drop `-n`, and refuse a kill or crash line whose time cannot be read.
+- **B2: another project's process can make the cause "internal".** `FACT`: if the worker and another project's 5 GB python
+  are both killed in the window, the tool reads "internal", so FAIL. The same happens if another project's python
+  crashes. Nine kills were counted, so this is likely enough. The worker held 662 MB eight minutes earlier. Fix: if a
+  kill that fits the worker is in the window, a larger python or another python's crash line is reported, not decisive.
+- **B3: a kill that is not the worker counts as the worker.** `FACT`: a 24 MB helper alone reads "external confirmed" (the
+  hole the main session found). The planned rule closes that, but not the case below.
+- **B4: the clock correction is explained for the wrong log.** The exception file says that the live log (`dmesg`) starts
+  after the crash, so `kern.log` is the only source; the runbook calls `dmesg` the normal one. Step 2b measures the
+  correction for `dmesg`. `FACT`: typed for a `kern.log` with a printed zone, that number moves the kill by 5 h 21 min and
+  reads "unconfirmed". The check command shows this at once, so it can be corrected in time. Fix: state 0 for lines
+  with a zone, and -18000 for local time without one.
+
+### Which clock does the tool use?
+
+`FACT`: only the time at the start of the line, minus the typed correction. It ignores the kernel's seconds in brackets.
+For `kern.log` with the right prefix and correction 0 this works. The 5-minute window can still go wrong in two ways:
+- `INFERENCE`: the prefix is the time at which the log service received the line. WSL did not answer from about 00:57Z to
+  01:24Z, so that service may have been stalled and the prefix late. A prefix 10 minutes late reads "unconfirmed"
+  (`FACT`). In that case the bracketed seconds of neighbouring lines have to decide, stated openly.
+- A `dmesg` correction measured hours later may no longer fit. A shift of 6 minutes reads "unconfirmed" (`FACT`).
+
+### Could another project's python match the planned rule by accident?
+
+**Yes.** `FACT`, measured at about 04:29Z: a `polypanda_v43train` python, from the very project blamed for the crash, had
+total-vm 1,170,032 kB, `oom_score_adj` 0 and 297 MB of anonymous memory. PR3's worker had 1,144,076 kB and 0. An AstraMesh
+python was in the range too (1,417,656 kB). Four `polypanda_v44code` workers were just above it (1,593,912 kB). Whether
+such processes ran at 00:57Z is not known.
+
+`PROPOSAL`: keep the rule, and add
+1. with the process table, `rss` plus `swapents` of about 500-900 MB, since the worker held 662 MB at 00:49Z; this separates
+   it from the look-alike above;
+2. a list of every kill that fits, not only the nearest; if several fit, say so;
+3. this wording in the output, the row and the brief: "The kernel log shows that a python process of the worker's size
+   was killed for lack of memory at the time of the crash. That it was PR3's worker is an inference from name, size and
+   time. The process number cannot be matched, and other projects on this machine run python processes of the same
+   size."
+
+Without the table the doubt is larger, and the text should say that too.
+
+### The written rule of `39721c3b`
+
+It closes B3 for small helpers, and as written a 5 GB python of another project no longer reads "internal" (B2, first
+half). Three points:
+- `FACT` (arithmetic): its "internal" case for size cannot occur. "Such a line" has total-vm of at most 1,500,000 kB
+  (1465 MB), and a process's memory plus swap cannot exceed its total-vm, so it can never be above 1.5 GB. A worker that
+  had really grown to several GB would read "unconfirmed" (UNDECIDABLE), not "internal" (FAIL). It never gives PASS,
+  but the text promises something else. Say which is meant.
+- "a python crash line" still counts any project's python (B2, second half).
+- The look-alike processes named above still match it.
+
+The file says that the user's copy of the log had not been opened when the rule was written. I did not look at it. Any
+further change of the rule, including my proposals, must be committed **before** anyone opens that copy; after that it
+would be fitting the rule to the evidence.
+
+### W6 for start 2
+
+Safe. V8 item 1 is about start 3. The runner refuses a resume if a frozen path, an artifact or the trial list differs, and
+W6 still requires a clean frozen tree for every start. `FACT`: start 2 at another HEAD reads PASS, as intended; D36 lists
+each start's HEAD.
+
+### Commit date
+
+`FACT`: a commit date set back by hand, but after `written_utc`, still reads PASS. No local check can prevent that. Saying
+so and recording GitHub's push time is enough, if the push time gets its own blank: the row now has one blank for
+"committed and pushed". Record it on the day itself.
+
+### What was run
+
+On the copy of `5036759f`: my 59 cases, 59 as required. My 13 cases, 12 as required (the other is the commit date). 16
+new cases with kernel lines, 7 as required and 9 not (B1 two, B2 two, B3 two, B4 one, the window two). 4 walk tests, all
+as required. MuJoCo blocked, at least 9552 MB available. An earlier run was discarded because the shared worktree
+changed under it. The author's tests were not re-run.
