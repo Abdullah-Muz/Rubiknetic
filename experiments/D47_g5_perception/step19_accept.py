@@ -32,7 +32,7 @@ def config(name: str) -> RF.RigConfig:
 def kind_of(seed: int) -> str:
     if seed in range(0, 20) or seed in range(200, 230):
         return "ok"
-    a = {20: 20, 300: 300}[20 if seed in range(20, 60) else 300 if seed in range(300, 390) else -1]
+    a = {20: 20, 300: 300}[20 if seed in range(20, 60) else 300 if seed in range(300, 420) else -1]
     return ("slip", "poses", "narrow")[(seed - a) % 3]
 
 
