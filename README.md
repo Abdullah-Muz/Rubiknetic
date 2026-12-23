@@ -104,7 +104,11 @@ from the written records, not by human reviewers.
 **Phase 1 — cube physics: passed for mechanism M7** ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)).
 - A pre-registered, independently reviewed battery of **204/204 scored trials** passed with zero tolerance
   ([pre-registration](experiments/PHASE_1_M7_PREREGISTRATION.md), [results](experiments/E7_scored_m7/RESULTS.md)).
-- It covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
+- **Earlier cube mechanisms did not pass this test:** [M1](experiments/E1_scored/README.md) failed,
+  [M4](experiments/E4_scored_m4/results/SUMMARY.md) failed with 123 of 204 trials passed, and
+  [M5](experiments/E5_scored_m5/SUMMARY.md) failed with 203 of 204. M2 has no valid scored run
+  ([gate table](docs/DECISION_LOG.md#phase-gate-status)). M7 was designed after these failures and judged on new seeds.
+- The M7 battery covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
   screen.
 - Every turn is checked against an independent logical cube-state oracle; any direct state edit is audited and fails
   the trial.
