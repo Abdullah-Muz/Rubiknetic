@@ -93,3 +93,7 @@ Additions after this commit (cause, start 3 time):
   reviewer (closure check 3, `4a103e54`, READY), who compared all 727 lines with the log copy. The same check adds an
   `INFERENCE` on identity: two processes matching PR3's main process and its helper in size are in every table up to the
   kill at 00:57:11Z and gone from the next one.
+- 2026-12-23 05:2xZ, second form of crash message (found by the independent reviewer of the scored-run crash rules,
+  `f5c458b5`): on this system a program's own crash can also be logged as "WSL (... CaptureCrash) ... signal: 11", which the rule's
+  search words do not cover. `FACT`: the log copy holds no "CaptureCrash" line at all; in the window, the only line that
+  names a fatal signal is `systemd-journald` (signal 6) at 00:57:11Z, not python. The reading "external confirmed" is unchanged.
