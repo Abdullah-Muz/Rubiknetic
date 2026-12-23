@@ -10,10 +10,12 @@ Lines (plan section 2.3; numbers as in DESIGN_W11_OFFLINE_PLANNING.md). Every on
   unknown      an UNKNOWN reading gives SAFE_STOP without solver or planner output
   repeat       a second process gives the same bytes
   recomputed   the verdict's own new run of the planning process on the readings gives the same bytes
+  images       every used image occurs once in the run, and every KNOWN reading has the evidence that ``reading_log.gate`` asks for
   void         at most 1 % of the states void (a process error, a malformed reading or a solver time limit)
 
 status:  INVALID (files changed, doubled, missing in part, foreign, or a list / label / guard problem), INCOMPLETE (not the
-registered number of states, or a pass did not finish), FAIL, PASS. ``PASS`` is possible for REGISTERED data only; with made-up or
+registered number of states, or a pass did not finish), FAIL, PASS. An undeclared or repeated attempt over the list is INVALID; every attempt
+is listed. ``PASS`` is possible for REGISTERED data only; with made-up or
 development data the best status is ``LINES_PASS_NOT_A_RESULT``.
 """
 from __future__ import annotations
@@ -25,6 +27,7 @@ from collections import Counter
 from pathlib import Path
 
 from rubiknetic.cube_logic import SOLVED, GeometricCube, geometric_to_cubie, parse
+from rubiknetic.g5_scoring import attempts as A
 from rubiknetic.perception.facelets import from_geometric, validate
 
 import offline_list as OL
@@ -75,6 +78,28 @@ def _files(run: Path) -> tuple[list[str], dict]:
     return probs, info
 
 
+def image_problems(raw: dict[str, bytes]) -> list[str]:
+    seen, out = {}, []
+    for name, b in sorted(raw.items()):
+        try:
+            d = RL.parse(b)
+        except RL.ReadingError:
+            continue                                                     # counted as void
+        n = {}
+        for v in ("view1", "view2"):
+            pics = RL.live(d[v]) if d[v] else {}
+            again = [c for c, h in pics.items() if h in seen]
+            if again:
+                out.append(f"{name[:-5]}/{v}: {again[0]} shows an image that was already used ({seen[pics[again[0]]]})")
+            n[v] = len(pics) - len(again)
+            for h in pics.values():
+                seen.setdefault(h, f"{name[:-5]}/{v}")
+        n["fused"] = min(n["view1"] + n["view2"], len(RL.CAMERAS))
+        out += [f"{name[:-5]}/{v}: KNOWN without the evidence for it" for v in RL.VIEWS
+                if d[v] and d[v]["label"] == RL.KNOWN and RL.gate(d[v], n[v]).status != RL.KNOWN]
+    return out
+
+
 def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> dict:
     run = Path(run_dir)
     out = {"status": None, "data": None, "problems": [], "lines": {}, "counts": {}, "evidence": ""}
@@ -85,7 +110,15 @@ def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> di
         return {**out, "status": "INVALID", "problems": probs + ["list, labels or RUN.json missing"]}
     out["data"] = lst.get("data")
     out["evidence"] = "none: not registered data" if lst.get("data") != OL.REGISTERED else "offline planning test only"
+    ap, attempts = A.attempt_problems(Path(str(info.get("registry"))), OR.list_sha(run), run,
+                                      [{"attempt_id": info.get("attempt_id"), "registry_anchor": info.get("registry_anchor")}])
+    probs += ap
+    if lst.get("data") == OL.REGISTERED and Path(str(info.get("registry"))) != OR.REGISTRY.resolve():
+        probs.append("registered data need the attempt registry of the repository")
+    out["attempts"] = attempts
     states = lst.get("states") or []
+    if [s.get("id") for s in states] != [f"r{k + 1:03d}" for k in range(len(states))]:
+        probs.append("the ids are not the plain numbers 1, 2, 3, ...")
     ids = [s["id"] for s in states]
     if len(set(ids)) != len(ids):
         probs.append("an id appears twice in the list")
@@ -172,11 +205,12 @@ def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> di
         same = isinstance(a, dict) and b is not None and all(a.get(k) == b[k] for k in RESULT_FIELDS - {"reading_id", "reading_sha256"})
         if not same or a["action"] != "PLAN" or solves(truth[n[:-5]], a["plan"]["turns"]) or not solves(truth[m[:-5]], a["plan"]["turns"]):
             bad_ex.append(n[:-5])
+    pictures = image_problems(raw)
     line = {"known": len(known) >= MIN_KNOWN, "no_wrong": not wrong, "solves": not not_solved,
             "exchanged": bool(want_ex) and len(want_ex) == len(known) and not bad_ex,
             "damaged": all(res["damaged_labels"][n] == res["main"][n] for n in raw), "unknown": not bad_unknown,
             "repeat": all(res["repeat"][n] == res["main"][n] for n in raw),
-            "void": len(void) <= MAX_VOID_SHARE * len(ids)}
+            "images": not pictures, "void": len(void) <= MAX_VOID_SHARE * len(ids)}
     if recompute:
         with tempfile.TemporaryDirectory() as t:
             code = OR.start_worker(run / "readings", Path(t) / "out", worker)
@@ -185,7 +219,7 @@ def judge(run_dir: Path, recompute: bool = True, worker: Path = OR.WORKER) -> di
         line["recomputed"] = False
     out["lines"] = {k: "PASS" if v else "FAIL" for k, v in line.items()}
     out["counts"] = {"states": len(ids), "known": len(known), "known_by_condition": dict(sorted(by_cond.items())),
-                     "wrong_known_readings": wrong, "known_not_solved": not_solved, "void": void, "exchanged_wrong": bad_ex,
+                     "wrong_known_readings": wrong, "known_not_solved": not_solved, "void": void, "images": pictures, "exchanged_wrong": bad_ex,
                      "unknown_with_output": bad_unknown, "exchanged": len(want_ex)}
     ok = all(line.values())
     if not ok:

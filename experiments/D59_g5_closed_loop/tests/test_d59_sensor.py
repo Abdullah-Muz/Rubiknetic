@@ -76,6 +76,14 @@ def test_clipped_render_stays_clipped_in_a_dark_corner():
     assert (SN.apply(flat(255), replace(QUIET, corner_darkening=0.10), RNG(), None) == 255).all()
 
 
+def test_colour_temperature_error_moves_red_and_blue_apart():
+    assert np.allclose(SN.colour_temperature_error(0.04, 0.03, "warmer"), (1.04, 1.0, 0.97))
+    assert np.allclose(SN.colour_temperature_error(0.04, 0.03, "colder"), (0.96, 1.0, 1.03))
+    for bad in ((-0.04, 0.03, "warmer"), (0.04, 0.0, "warmer"), (0.04, 0.03, "green")):
+        with pytest.raises(ValueError):
+            SN.colour_temperature_error(*bad)
+
+
 @pytest.mark.parametrize("bad", [{"wb_error": (1.0, 1.0)}, {"wb_error": (0.0, 1.0, 1.0)}, {"corner_darkening": 1.0}, {"corner_darkening": -0.1}])
 def test_impossible_values_are_refused(bad):
     with pytest.raises(ValueError):

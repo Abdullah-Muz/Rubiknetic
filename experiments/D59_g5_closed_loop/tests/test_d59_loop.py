@@ -22,7 +22,7 @@ from rubiknetic.cube_logic import parse
 from rubiknetic.g5_scoring import attempts as A
 from rubiknetic.g5_scoring import runio as IO
 
-ISO = {k: True for k in V.ISOLATION_TESTS}
+ISO = {"commit": "c", "report_sha256": "0" * 64, "tests": {k: True for k in V.ISOLATION_TESTS}}
 CODE = {"made": "up"}
 
 
@@ -77,19 +77,23 @@ def copied(good, tmp_path):
 
 
 def chain(out: Path):
-    """Rebuilds BEGUN and LEDGER with correct hashes: a cheat who knows the file format."""
-    st, led = IO.sha((out / IO.STARTS).read_bytes()), IO.read_lines(out / IO.LEDGER)
-    beg = IO.read_lines(out / IO.BEGUN)
-    (out / IO.BEGUN).unlink()
-    (out / IO.LEDGER).unlink()
-    for b in beg:
-        b.pop("prev_begun_sha256")
-        IO.append_chained(out / IO.BEGUN, {**b, "starts_sha256": st})
+    """Rebuilds BEGUN and LEDGER with correct hashes: a cheat who knows the file format. (In memory: the disk is slow.)"""
+    st = IO.sha((out / IO.STARTS).read_bytes())
+    beg, led = IO.read_lines(out / IO.BEGUN), IO.read_lines(out / IO.LEDGER)
+
+    def lines(rows, key):
+        b = b""
+        for x in rows:
+            b += (json.dumps({**x, key: IO.sha(b)}, sort_keys=True) + "\n").encode()
+        return b
+    begun = lines([{**x, "starts_sha256": st} for x in beg], IO.CHAIN_KEY[IO.BEGUN])
+    (out / IO.BEGUN).write_bytes(begun)
+    rows = []
     for x in led:
-        x.pop("prev_ledger_sha256")
         p = out / x["cell"] / f"{x['tid']}.json"
         if p.exists():
-            IO.append_chained(out / IO.LEDGER, {**x, "sha256": IO.sha(p.read_bytes()), "begun_sha256": IO.sha((out / IO.BEGUN).read_bytes())})
+            rows.append({**x, "sha256": IO.sha(p.read_bytes()), "begun_sha256": IO.sha(begun)})
+    (out / IO.LEDGER).write_bytes(lines(rows, IO.CHAIN_KEY[IO.LEDGER]))
 
 
 def edit(out: Path, tid: str, fn, seal=True):
@@ -134,7 +138,7 @@ def test_good_made_up_run_passes_every_line_but_is_not_a_result(good, planner):
     assert set(v["lines"].values()) == {"PASS"} and v["counts"]["completed"] == 12
     f = v["counts"]["faults"]
     assert all(x["injected"] == 3 and x["missed"] == 0 for x in f.values())
-    assert f["CF8"]["robot_only"] == 3 and f["CF4"]["named_as_injected"] == 3 and "0.25" in v["note"]
+    assert f["CF8"]["robot_only"] == 3 and f["CF4"]["named_correctly"] == 3 and "0.25" in v["note"]
     assert len(list(out.glob("*/*.json"))) == 36
 
 
@@ -151,19 +155,19 @@ def test_dummy_monitors_fail(tmp_path, planner, monitor, bad):
 @pytest.mark.parametrize("name,fault,missed", [("missed_turn", "CF1", 0), ("partial_turn", "CF3", 3), ("slip", "CF4", 3),
                                                ("pose_mismatch", "CF6", 0)])
 def test_a_monitor_blind_to_one_fault(tmp_path, planner, name, fault, missed):
-    """CF1 is seen again at the next check point, under another name. CF6 gives no start reading, so there is no plan and the tour stops."""
+    """CF1 is seen again at the next check point, under another name (caught, not recognised). CF6 gives no start reading, so there is no plan and the tour stops."""
     c = judge(*tour(tmp_path, planner, monitor=F.blind_to(name)), planner)
     f = c["verdict"]["counts"]["faults"][fault]
-    assert f["missed"] == missed and f["named_as_injected"] == 0 and not c["differences"]
-    assert (c["status"] == "FAIL") is (missed > 0)
+    assert f["missed"] == missed and f["named_correctly"] == 0 and not c["differences"]
+    assert (c["status"] == "FAIL") is (missed > 0) and f["named_otherwise"] == (3 if fault == "CF1" else 0)
 
 
 def test_one_missed_fault_fails(tmp_path, planner):
     def monitor(point, seen, before):
-        if seen.reading["view1"]["image_sha256"][0] in skip:
+        if seen.reading["view1"]["cameras"][RL.CAMERAS[0]]["sha256"] in skip:
             return LR.CONTINUE, None, None
         return F.good_monitor(point, seen, before)
-    skip = {F._hash("S8b-CF4-2", k) for k in range(20)}
+    skip = {F._hash("S8b-CF4-2", k, 1, RL.CAMERAS[0]) for k in range(60)}
     c = judge(*tour(tmp_path, planner, monitor=monitor), planner)
     assert c["status"] == "FAIL" and c["verdict"]["counts"]["faults"]["CF4"]["missed"] == 1 and c["verdict"]["lines"]["H8"] == "PASS"
 
@@ -178,7 +182,7 @@ def test_10_of_12_passes_9_fails(tmp_path, planner, n_bad, ok):
 
 
 def test_unconfirmed_end_is_not_completed_and_is_a_miss(tmp_path, planner):
-    """The final reading of a clean tour is UNKNOWN: not completed. In a fault tour an UNCONFIRMED end without a stop is a miss."""
+    """The last two readings of a clean tour are UNKNOWN: not completed. In a fault tour an UNCONFIRMED end without a stop is a miss."""
     def change(tid, b):
         if tid == "S8b-CF4-1":
             for p in b["runtime"]["points"]:
@@ -186,7 +190,8 @@ def test_unconfirmed_end_is_not_completed_and_is_a_miss(tmp_path, planner):
             b["runtime"]["end"] = {"how": "PLAN_END", "channel": None, "final_label": "UNCONFIRMED"}
         return b
     mon = lambda p, s, b: (LR.CONTINUE, None, None) if p["kind"] == "final" else F.good_monitor(p, s, b)  # noqa: E731
-    doc, out, reg = tour(tmp_path, planner, monitor=mon, eyes=F.FakeEyes(unknown_at={("S8b-C01", 7)}), change=change)
+    n = points_of(planner, "S8b-C01")
+    doc, out, reg = tour(tmp_path, planner, monitor=mon, eyes=F.FakeEyes(unknown_at={("S8b-C01", n - 2), ("S8b-C01", n - 1)}), change=change)
     c = judge(doc, out, reg, planner)
     assert c["verdict"]["tours"]["S8b-C01"]["class"] == "not_completed" and c["verdict"]["tours"]["S8b-CF4-1"]["class"] == "missed"
     assert c["status"] == "FAIL"
@@ -215,13 +220,143 @@ def test_robot_channel_counts_for_cf7_and_cf8_only(tmp_path, planner, fault, ok)
             k = b["audit"]["injection"]["before_point"]
             for p in rt["points"]:
                 p.update(decision="CONTINUE", state=None, named=None)
-            rt["robot_stop"] = {"before_point": k, "reason": "made up"}
+            rt["robot_stop"] = {"before_point": k, "reason": "jam"}
             rt["end"] = {"how": "SAFE_STOP", "channel": "robot", "final_label": "UNKNOWN"}
         return b
     c = judge(*tour(tmp_path, planner, change=change), planner)
     f = c["verdict"]["counts"]["faults"][fault]
     assert not c["differences"] and (f["robot_only"] == 3) is ok and (f["missed"] == 3) is not ok
     assert (c["status"] == "FAIL") is not ok
+
+
+# ---------------------------------------------------------------------------------------------------- revision 2: record line
+def points_of(planner, tid, **kw) -> int:
+    t = next(x for x in make_list()["trials"] if x["tid"] == tid)
+    return len(F.FakeLoopExecutor(planner, **kw).run_tour(t, t["hidden"])["runtime"]["points"])
+
+
+def test_needed_points_follow_the_plan(planner):
+    doc = make_list()
+    for t in doc["trials"][:12]:
+        rt = F.FakeLoopExecutor(planner).run_tour(t, t["hidden"])["runtime"]
+        steps = rt["plan"]["plan"]["steps"]
+        assert [(p["kind"], p["step"]) for p in rt["points"]] == LR.required_points(steps)
+        assert len(rt["points"]) == 2 + sum(2 if s["kind"] == "turn" else 1 for s in steps)
+    assert LR.required_points(None) == [("start", None)]
+
+
+def test_a_tour_planned_after_view_2_passes(tmp_path, planner):
+    c = judge(*tour(tmp_path, planner, eyes=F.FakeEyes(two_views={"S8b-C01", "S8b-CF1-1", "S8b-CF4-2"})), planner)
+    assert c["status"] == "LINES_PASS_NOT_A_RESULT" and not c["differences"], c["differences"]
+    rec = json.loads((tmp_path / "run/clean/S8b-C01.json").read_bytes())["runtime"]
+    assert rec["plan"]["used"] == "fused" and rec["plan"]["plan"]["start_grasp"] == RL.VIEW2_GRASP
+
+
+def _drop(k):
+    def fn(d):
+        for x in (d["runtime"]["points"], d["runtime"]["readings"], d["audit"]["states"], d["audit"]["layer_off_deg"]):
+            x.pop(k)
+        for i, (p, r) in enumerate(zip(d["runtime"]["points"], d["runtime"]["readings"])):
+            p["k"], r["id"] = i, f"r{i}"
+    return fn
+
+
+def _dead(k, evidence="ABSTAIN"):
+    def fn(d):
+        d["runtime"]["readings"][k] = RL.make(d["runtime"]["readings"][k]["id"], RL.view("UNKNOWN", "camera_fault", None, "?" * 54, "estimate"))
+        d["runtime"]["points"][k]["evidence"] = evidence
+    return fn
+
+
+def _at(kind, n=0):
+    """Index of the n-th point of a kind."""
+    return lambda d: [p["k"] for p in d["runtime"]["points"] if p["kind"] == kind][n]
+
+
+def _set(kind, **kw):
+    return lambda d: d["runtime"]["points"][_at(kind)(d)].update(kw)
+
+
+def _unconfirmed_turn(d):
+    """No confirming check between the first turn and the second."""
+    a, b = _at("post_turn")(d), _at("pre_turn", 1)(d)
+    for k in range(a, b + 1):
+        _dead(k)(d)
+
+
+def _few_letters(d):
+    k = _at("unchanged")(d)
+    s = d["runtime"]["readings"][k]["view1"]["state"]
+    d["runtime"]["readings"][k]["view1"].update(label="UNKNOWN", state=None, reason="too_many_unknown", confident=s[:9] + "?" * 45)
+
+
+RECORD = {
+    "one check point missing": (_drop(3), False), "final check missing": (_drop(-1), False),
+    "final check with dead cameras": (_dead(-1), False), "a turn without a confirmed belief": (_unconfirmed_turn, False),
+    "CONFIRM with dead cameras": (_dead(2, "CONFIRM"), False), "CONFIRM from nine letters": (_few_letters, False),
+    "a contradiction that is not settled": (lambda d: [_set("unchanged", evidence="CONTRADICT")(d), _dead(_at("unchanged")(d) + 1)(d)], False),
+    "a contradiction before a turn": (_set("pre_turn", evidence="CONTRADICT"), False),
+    "a slip flag that is ignored": (_set("unchanged", slip="SLIP"), False),
+    "one check with dead cameras": (_dead(2), True), "a contradiction settled at the next check": (_set("unchanged", evidence="CONTRADICT"), True),
+}
+
+
+@pytest.mark.parametrize("what", sorted(RECORD))
+def test_record_line(good, tmp_path, planner, what):
+    """Changes to one clean tour, sealed again. The first group fails the stage, the last two are allowed by the rules."""
+    fn, ok = RECORD[what]
+    doc, out, reg = copied(good, tmp_path)
+    edit(out, "S8b-C05", fn)
+    c = judge(doc, out, reg, planner)
+    assert not c["differences"], c["differences"]
+    assert (c["verdict"]["lines"].get("record") == "PASS") is ok, (c["verdict"]["problems"], c["verdict"]["counts"].get("record"))
+    assert (c["status"] == "LINES_PASS_NOT_A_RESULT") is ok
+    assert c["verdict"]["tours"]["S8b-C05"]["class"] == ("completed" if ok else "not_completed")
+
+
+@pytest.mark.parametrize("fault,measure", [("CF6", {"setup_rotation_deg": 45.0}), ("CF7", {"cameras": [], "way": "dead"}),
+                                           ("CF7", {"cameras": [RL.CAMERAS[0]], "way": "moved", "moved_deg": 0.2}), ("CF8", {"fall_mm": 3.0})])
+def test_a_fault_below_its_limit_is_not_injected(tmp_path, planner, fault, measure):
+    ex = F.FakeLoopExecutor(planner, measures={f"S8b-{fault}-1": measure})
+    doc = make_list()
+    out, reg = start(tmp_path, doc)
+    go(out, doc, reg, ex)
+    assert ex.calls[36:] == [f"S8b-{fault}-1R"]
+    c = judge(doc, out, reg, planner)
+    assert c["status"] == "LINES_PASS_NOT_A_RESULT" and not c["differences"], c["differences"]
+
+
+def test_a_turn_made_as_commanded_is_no_injection(good, tmp_path, planner):
+    doc, out, reg = copied(good, tmp_path)
+    edit(out, "S8b-CF1-1", lambda d: d["audit"]["states"].__setitem__(-1, d["runtime"]["points"][-1]["expected"]))
+    c = judge(doc, out, reg, planner)
+    assert c["status"] == "INCOMPLETE" and "S8b-CF1-1R" in c["verdict"]["problems"][0] and not c["differences"]
+
+
+def test_rescorer_finds_hidden_turns_in_a_word():
+    r = {"runtime": {"a": ["x", {"b": "note_r_ui_f2_end"}], "plan": "R U' F2", "commanded": ["R", "U'", "F2"]}, "audit": {"hidden": ["R", "U'", "F2"]}}
+    assert RS.tells_hidden_turns(r)
+    r["runtime"]["a"][1]["b"] = "too_many_unknown"
+    assert not RS.tells_hidden_turns(r)
+
+
+def test_both_scorers_use_the_same_closed_letters_rule():
+    """``supported`` (verdict) and ``backs`` (re-scorer) agree on made-up partial readings of 60 states."""
+    import record_rules as RR
+    n = [0, 0]
+    for i, m in enumerate(OL.written_sequences(60)):
+        base = OL.facelets_after(parse(m))
+        exp = F.predict_after(base, "R")
+        conf = "".join(c if (k * 7 + i) % (2 + i % 9) else "?" for k, c in enumerate(exp)) if i % 2 else exp[:9 + i % 20] + "?" * (45 - i % 20)
+        if i % 4 == 1:                                                          # one confident letter against the expected state
+            k = next(k for k, c in enumerate(conf) if c != "?" and k % 9 != 4)
+            conf = conf[:k] + ("U" if exp[k] != "U" else "D") + conf[k + 1:]
+        v = RL.view("UNKNOWN", "too_many_unknown", None, conf, "estimate")
+        before = exp if i % 3 == 0 else base                              # check of an unchanged state, or after the turn R
+        a, b = RR.supported(conf, exp, before), RS.backs(v, exp, before)
+        assert a == b
+        n[a] += 1
+    assert min(n) > 5, n
 
 
 # ---------------------------------------------------------------------------------------------------------- injections
@@ -312,7 +447,10 @@ ALTER = {
     "other hidden turns": ("S8b-C01", lambda d: d["audit"].update(hidden=["R", "U", "F"])),
     "clean tour with a fault": ("S8b-C01", lambda d: d["audit"].update(injection={"fault": "CF1", "before_point": 2, "measures": {}})),
     "fault swapped": ("S8b-CF1-1", lambda d: d["audit"]["injection"].update(fault="CF2")),
-    "turning fault that did nothing": ("S8b-CF1-1", lambda d: d["audit"]["states"].__setitem__(4, d["runtime"]["points"][4]["expected"])),
+    "over-rotation instead of a missed turn": ("S8b-CF1-1", lambda d: d["audit"]["states"].__setitem__(-1, F.predict_after(
+        d["audit"]["states"][-2], F.wrong_turn("CF2", d["runtime"]["commanded"][-1])))),
+    "a dead camera that delivers": ("S8b-CF7-1", lambda d: d["runtime"]["readings"][-1]["view1"].update(cameras=F.cameras("new"))),
+    "hidden turns as a reason": ("S8b-C01", lambda d: d["runtime"]["readings"][2]["view1"].update(reason="r_u_f")),
     "stop hidden at the end": ("S8b-CF1-1", lambda d: d["runtime"].update(end={"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"})),
     "wrong channel": ("S8b-CF1-1", lambda d: d["runtime"]["end"].update(channel="robot")),
     "hidden turns at runtime": ("S8b-C01", lambda d: d["runtime"].update(hidden=d["audit"]["hidden"])),
@@ -339,7 +477,7 @@ def _other_turns(d):
 
 
 def _belief(d):
-    d["runtime"]["points"][3]["expected"] = d["runtime"]["points"][0]["expected"]
+    next(p for p in reversed(d["runtime"]["points"]) if p["kind"] == "post_turn")["expected"] = d["runtime"]["points"][0]["expected"]
 
 
 def _commanded(d):
@@ -363,9 +501,11 @@ def test_plan_that_does_not_come_from_the_reading_does_not_pass(good, tmp_path, 
 def test_no_isolation_report_is_incomplete_and_a_bad_one_fails(good, planner):
     doc, out, reg, _ = good
     assert judge(doc, out, reg, planner, None)["status"] == "INCOMPLETE"
-    assert judge(doc, out, reg, planner, {k: True for k in V.ISOLATION_TESTS[:-1]})["status"] == "INCOMPLETE"
-    assert judge(doc, out, reg, planner, {**ISO, "poison": False})["status"] == "FAIL"
-    assert judge(doc, out, reg, planner, {**ISO, "poison": "yes"})["status"] == "FAIL"
+    assert judge(doc, out, reg, planner, {**ISO, "tests": {k: True for k in V.ISOLATION_TESTS[:-1]}})["status"] == "INCOMPLETE"
+    for x in (False, "yes"):
+        assert judge(doc, out, reg, planner, {**ISO, "tests": {**ISO["tests"], "poison": x}})["status"] == "FAIL"
+    for bad in ({"commit": "another"}, {"report_sha256": ""}):
+        assert judge(doc, out, reg, planner, {**ISO, **bad})["status"] == "INCOMPLETE"
 
 
 def test_void_tours(tmp_path, planner):

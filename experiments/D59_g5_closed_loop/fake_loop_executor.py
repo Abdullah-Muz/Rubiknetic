@@ -1,7 +1,7 @@
-"""D59 W-12: FAKE executor for S7 / S8b (tests only; 2026-12-22). A cube of letters, no robot, no images, no physics.
+"""D59 W-12: FAKE executor for S7 / S8b (tests only; revision 2, 2026-12-23). A cube of letters, no robot, no images, no physics.
 
-It follows the steps of plan section 2.3: hidden turns, reading, planning (the real W-11 code), turns with check points before and after
-each, a final check. ``FakeEyes`` turns the true state into a logged reading; ``monitor`` decides at every check point and sees only the
+It follows the steps of plan section 2.3: hidden turns, reading, planning (the real W-11 code), a check point after each handoff and
+reorientation, before and after each turn, a final check. ``FakeEyes`` turns the true state into a logged reading; ``monitor`` decides at every check point and sees only the
 runtime part of the point. Rates and behaviour are invented. Results made with this file say nothing about G5.
 
 Faults (CF6 before the first reading, the others at the second planned turn): CF1 no turn; CF2 a quarter turn too much; CF3 the layer stays 25 degrees off; CF4 the cube slips
@@ -39,24 +39,41 @@ class Seen:
     slip: str = "OK"
 
 
-class FakeEyes:
-    """``unknown_at``: set of (tid, k) read as UNKNOWN; ``wrong_at``: {(tid, k): state} read as another KNOWN state."""
+def cameras(*what, samples: int = 500) -> dict:
+    return {c: {"sha256": _hash(*what, c), "samples": samples} for c in RL.CAMERAS}
 
-    def __init__(self, unknown_at=(), wrong_at=None):
-        self.unknown_at, self.wrong_at = set(unknown_at), dict(wrong_at or {})
+
+class FakeEyes:
+    """``unknown_at``: set of (tid, k) read as UNKNOWN; ``wrong_at``: {(tid, k): state} read as another KNOWN state; ``two_views``: tours whose
+    first view is UNKNOWN and whose fused reading is KNOWN."""
+
+    def __init__(self, unknown_at=(), wrong_at=None, two_views=()):
+        self.unknown_at, self.wrong_at, self.two_views = set(unknown_at), dict(wrong_at or {}), set(two_views)
 
     def look(self, tid: str, k: int, state: str, w: dict) -> Seen:
-        rid = f"r{k}"
-        pic = [_hash(tid, k)]
-        dark = w["no_camera"]
+        rid, dark = f"r{k}", w["no_camera"]
+        slip = "UNKNOWN" if dark else "SLIP" if w["slip"] else "OK"
         if dark or w["wrong_pose"] or w["layer_off"] or (tid, k) in self.unknown_at:
             why = "camera_fault" if dark else "centre_mismatch" if w["wrong_pose"] else "too_many_unknown"
-            v = RL.view("UNKNOWN", why, None, "?" * 54, "estimate", pic)
-            two = RL.view("UNKNOWN", why, None, "?" * 54, "estimate", [_hash(tid, k, 2)])
-            return Seen(RL.make(rid, v, two, {**two, "source": "fused"}) if k == 0 else RL.make(rid, v), bool(w["layer_off"]),
-                        w["wrong_pose"], dark, "UNKNOWN" if dark else "SLIP" if w["slip"] else "OK")
+            v = [RL.view("UNKNOWN", why, None, "?" * 54, "estimate", {} if dark else cameras(tid, k, n)) for n in (1, 2)]
+            d = RL.make(rid, v[0], v[1], RL.view("UNKNOWN", "view_conflict", None, "?" * 54, "none")) if k == 0 else RL.make(rid, v[0])
+            return Seen(d, bool(w["layer_off"]), w["wrong_pose"], dark, slip)
         s = self.wrong_at.get((tid, k), state)
-        return Seen(RL.make(rid, RL.view("KNOWN", "all_facelets_read_legal", s, s, "estimate", pic)), slip="SLIP" if w["slip"] else "OK")
+        if k == 0 and tid in self.two_views:
+            half = RL.view("UNKNOWN", "too_many_unknown", None, "?" * 30 + s[30:], "estimate", cameras(tid, k, 1))
+            other = RL.view("UNKNOWN", "too_many_unknown", None, s[:36] + "?" * 18, "estimate", cameras(tid, k, 2))
+            return Seen(RL.make(rid, half, other, RL.view("KNOWN", "all_facelets_read_legal", s, s, "fused")), slip=slip)
+        return Seen(RL.make(rid, RL.view("KNOWN", "all_facelets_read_legal", s, s, "estimate", cameras(tid, k, 1))), slip=slip)
+
+
+def honest_evidence(seen: Seen, expected: str | None, before: str | None) -> str:
+    """Made-up stand-in for D54's ``assess``, for monitors that do not report an evidence class themselves."""
+    if seen.no_camera or expected is None:
+        return LR.ABSTAIN
+    if seen.wrong_pose or seen.layer_off:
+        return LR.CONTRADICT
+    c = RL.choose(seen.reading)
+    return LR.ABSTAIN if c.state is None else LR.CONFIRM if c.state == expected else LR.CONTRADICT
 
 
 # ------------------------------------------------------------------------------------------------------------ monitors
@@ -73,7 +90,7 @@ def good_monitor(point: dict, seen: Seen, before: str | None) -> tuple[str, str 
         return stop, "UNKNOWN", "slip"
     c = RL.choose(seen.reading)
     if c.state is None:
-        return (stop, "UNKNOWN", None) if point["kind"] in ("start", "pre_turn") else (LR.RECHECK, None, None)
+        return (stop, "UNKNOWN", None) if point["kind"] in ("start", "pre_turn") else (LR.RECHECK, None, None)      # M3, M4
     if point["expected"] is not None and c.state != point["expected"]:
         return stop, "KNOWN", "missed_turn" if c.state == before else "other_state"
     return LR.CONTINUE, None, None
@@ -128,22 +145,23 @@ class FakeLoopExecutor:
             state = predict_after(state, str(m))
         rt = {"inputs": ["camera_images", "s1_calibration", "joint_encoders", "own_plan", "own_readings"], "readings": [], "points": [],
               "plan": None, "commanded": [], "robot_stop": None, "end": None}
-        au = {"hidden": hidden.split(), "states": [], "injection": None, "final_solved": False, "g4_clean_ok": True}
-        confirmed = True
+        au = {"hidden": hidden.split(), "states": [], "layer_off_deg": [], "injection": None, "final_solved": False, "g4_clean_ok": True}
+        confirmed = False
 
-        def check(kind, turn, expected, before=None) -> bool:
+        def check(kind, step, expected, before=None) -> bool:
             nonlocal confirmed
             k = len(rt["points"])
             seen = self.eyes.look(tid, k, state, world)
             rt["readings"].append(seen.reading)
             au["states"].append(state)
-            p = {"k": k, "kind": kind, "turn": turn, "expected": expected, "slip": seen.slip}
-            d, label, name = self.monitor(p, seen, before)
+            au["layer_off_deg"].append(world["layer_off"])
+            p = {"k": k, "kind": kind, "step": step, "expected": expected, "slip": seen.slip}
+            d, label, name, *more = self.monitor(p, seen, before)
             if kind == "start" and expected is None:                  # nothing was read or planned: the tour cannot go on
                 d, label = LR.SAFE_STOP, "UNKNOWN"
-            rt["points"].append({**p, "decision": d, "state": label, "named": name})
-            c = RL.choose(seen.reading)
-            confirmed = c.state is not None and c.state == expected
+            ev = more[0] if more else honest_evidence(seen, expected, before)
+            confirmed = ev == LR.CONFIRM or (confirmed and kind != "post_turn")
+            rt["points"].append({**p, "evidence": ev, "decision": d, "state": label, "named": name})
             return d == LR.SAFE_STOP
 
         def end(how, channel, label):
@@ -152,35 +170,44 @@ class FakeLoopExecutor:
             body = {"runtime": rt, "audit": au}
             return self.change(tid, body) if self.change else body
 
+        def inject(fault, k):
+            m = self.measures.get(tid, {"CF3": {"layer_off_deg": 25.0}, "CF4": {"slip_mm": 3.0, "slip_deg": 1.0}, "CF6": {"setup_rotation_deg": 90.0},
+                                        "CF7": {"cameras": list(RL.CAMERAS), "way": "dead"}, "CF8": {"fall_mm": 300.0}}.get(fault, {}))
+            world.update({"CF3": {"layer_off": m.get("layer_off_deg", 0.0)}, "CF4": {"slip": True}, "CF6": {"wrong_pose": True},
+                          "CF7": {"no_camera": True}}.get(fault, {}))
+            au["injection"] = {"fault": fault, "before_point": k, "measures": {} if fault == "CF3" else m}
+
         if t["fault"] == "CF6" and tid not in self.not_injected:
-            au["injection"] = {"fault": "CF6", "before_point": 0, "measures": {}}
-            world["wrong_pose"] = True
+            inject("CF6", 0)
         first = self.eyes.look(tid, 0, state, world).reading
         rt["plan"] = self.planner.run(RL.canonical(first))
         belief = rt["plan"]["read_state"] if rt["plan"]["action"] == "PLAN" else None
         if check("start", None, belief):
             return end("SAFE_STOP", "camera", "UNKNOWN")
-        turns = rt["plan"]["plan"]["turns"]
-        for i, m in enumerate(turns):
-            if check("pre_turn", i, belief):
+        turns, n = rt["plan"]["plan"]["turns"], 0
+        for si, s in enumerate(rt["plan"]["plan"]["steps"]):
+            if s["kind"] != "turn":
+                if check("unchanged", si, belief):
+                    return end("SAFE_STOP", "camera", "UNKNOWN")
+                continue
+            if check("pre_turn", si, belief):
                 return end("SAFE_STOP", "camera", "UNKNOWN")
-            fault = t["fault"] if i == min(1, len(turns) - 1) and tid not in self.not_injected and t["fault"] != "CF6" else None
+            m = turns[n]
+            fault = t["fault"] if n == min(1, len(turns) - 1) and tid not in self.not_injected and t["fault"] != "CF6" else None
+            n += 1
             actual, before = m, belief
             if fault:
-                au["injection"] = {"fault": fault, "before_point": len(rt["points"]), "measures": self.measures.get(tid, {
-                    "CF3": {"layer_off_deg": 25.0}, "CF4": {"slip_mm": 3.0, "slip_deg": 1.0}}.get(fault, {}))}
+                inject(fault, len(rt["points"]))
                 actual = {"CF1": None, "CF2": wrong_turn("CF2", m), "CF5": wrong_turn("CF5", m)}.get(fault, m)
-                world.update({"CF3": {"layer_off": 25.0}, "CF4": {"slip": True},
-                              "CF7": {"no_camera": True}}.get(fault, {}))
             rt["commanded"].append(m)
             if actual:
                 state = predict_after(state, actual)
             belief = predict_after(belief, m)
             if fault == "CF8":
-                rt["robot_stop"] = {"before_point": len(rt["points"]), "reason": "made-up drop signal"}
-                check("post_turn", i, belief, before)
+                rt["robot_stop"] = {"before_point": len(rt["points"]), "reason": "drop"}
+                check("post_turn", si, belief, before)
                 return end("SAFE_STOP", "robot", "UNKNOWN")
-            if check("post_turn", i, belief, before):
+            if check("post_turn", si, belief, before):
                 return end("SAFE_STOP", "camera", "UNKNOWN")
         if check("final", None, belief):
             return end("SAFE_STOP", "camera", "UNKNOWN")

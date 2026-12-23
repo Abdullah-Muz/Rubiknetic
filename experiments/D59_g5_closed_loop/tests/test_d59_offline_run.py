@@ -12,6 +12,7 @@ import offline_list as OL
 import offline_run as OR
 import offline_verdict as OV
 import reading_log as RL
+from rubiknetic.g5_scoring import attempts as A
 from d59_made_up import full_list, known, reading, readings_for
 
 WORKER_SRC = OR.WORKER.read_text(encoding="utf-8")
@@ -20,8 +21,13 @@ WORKER_SRC = OR.WORKER.read_text(encoding="utf-8")
 def make(folder: Path, lst=None, labels=None, readings=None, worker=OR.WORKER, n_unknown=10) -> Path:
     lst = lst or full_list()
     OR.prepare(folder, lst, labels or OL.labels(lst), readings if readings is not None else readings_for(lst, n_unknown))
-    OR.run(folder, worker)
+    OR.declare(folder, registry_of(folder))
+    OR.run(folder, worker, registry_of(folder))
     return folder
+
+
+def registry_of(folder: Path) -> Path:
+    return folder.with_name(folder.name + "_attempts.jsonl")
 
 
 @pytest.fixture(scope="session")
@@ -51,9 +57,38 @@ def fast(monkeypatch, planner):
     monkeypatch.setattr(OR, "start_worker", in_process(planner))
 
 
-def copy(good, tmp_path) -> Path:
-    shutil.copytree(good, tmp_path / "c")
-    return tmp_path / "c"
+def copy(good, tmp_path, name="c") -> Path:
+    """A copy with its own declared attempt, as if it had been run there."""
+    c = tmp_path / name
+    shutil.copytree(good, c)
+    a = OR.declare(c, registry_of(c))
+    info = json.loads((c / "RUN.json").read_bytes())
+    info.update(registry=str(registry_of(c).resolve()), attempt_id=a["attempt_id"], registry_anchor=A.registry_anchor(registry_of(c), a["attempt_id"]))
+    (c / "RUN.json").write_bytes(RL.canonical(info))
+    return c
+
+
+def test_copy_helper_keeps_a_valid_run(good, fast, tmp_path):
+    assert OV.judge(copy(good, tmp_path))["status"] == "LINES_PASS_NOT_A_RESULT"
+
+
+def test_attempts_are_declared_and_not_repeated(fast, tmp_path):
+    lst = full_list(4)
+    reg = tmp_path / "reg.jsonl"
+    for n in ("a", "b"):
+        OR.prepare(tmp_path / n, lst, OL.labels(lst), readings_for(lst, 0))
+    with pytest.raises(PermissionError):
+        OR.run(tmp_path / "a", registry=reg)
+    for n in ("a", "b"):
+        OR.declare(tmp_path / n, reg)
+        OR.run(tmp_path / n, registry=reg)
+    with pytest.raises(ValueError):
+        OR.declare(tmp_path / "a", reg)
+    v = OV.judge(tmp_path / "b")
+    assert v["status"] == "INVALID" and any("repeat attempt 2 of 2" in p for p in v["problems"]) and len(v["attempts"]["attempts"]) == 2
+    lines = reg.read_bytes().splitlines(keepends=True)                    # hiding the first attempt breaks the chain
+    reg.write_bytes(lines[1])
+    assert OV.judge(tmp_path / "b")["status"] == "INVALID"
 
 
 def failed(v) -> set:
@@ -80,6 +115,14 @@ def test_good_made_up_run_passes_every_line_but_is_not_a_result(good):
 
 
 @pytest.mark.parametrize("n_unknown,ok", [(23, True), (24, False)])
+def test_an_image_used_twice_or_a_dead_camera_set_fails(fast, tmp_path):
+    lst = full_list()
+    rd = readings_for(lst)
+    rd[20]["view1"]["cameras"] = rd[50]["view1"]["cameras"]
+    v = OV.judge(make(tmp_path / "twice", lst, None, rd))
+    assert failed(v) == {"images"} and v["counts"]["images"][0].startswith("r051")
+
+
 def test_37_known_passes_36_fails(fast, tmp_path, n_unknown, ok):
     v = OV.judge(make(tmp_path / "r", n_unknown=n_unknown))
     assert v["counts"]["known"] == 60 - n_unknown
@@ -163,8 +206,7 @@ def test_changes_hidden_by_a_new_run_file_still_do_not_pass(good, fast, tmp_path
         (r / "passes" / p / "r030.json").unlink()
     reseal(r)
     assert OV.judge(r)["status"] == "INCOMPLETE"
-    r2 = tmp_path / "d"
-    shutil.copytree(good, r2)
+    r2 = copy(good, tmp_path, "d")
     for p in ("main", "repeat", "damaged_labels"):                      # a hand-made longer plan, sealed again
         q = r2 / "passes" / p / "r030.json"
         d = json.loads(q.read_bytes())
@@ -187,7 +229,8 @@ def test_malformed_readings_are_void_and_one_is_too_many(fast, tmp_path):
     lst = full_list()
     OR.prepare(tmp_path / "r", lst, OL.labels(lst), readings_for(lst))
     (tmp_path / "r/readings/r050.json").write_bytes(b"{}")
-    OR.run(tmp_path / "r")
+    OR.declare(tmp_path / "r", registry_of(tmp_path / "r"))
+    OR.run(tmp_path / "r", registry=registry_of(tmp_path / "r"))
     v = OV.judge(tmp_path / "r")
     assert v["counts"]["void"] == ["r050"] and failed(v) == {"void"}
 

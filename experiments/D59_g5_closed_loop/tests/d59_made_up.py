@@ -11,13 +11,17 @@ def h(*x) -> str:
     return hashlib.sha256("|".join(map(str, x)).encode()).hexdigest()
 
 
+def cams(*what, samples: int = 500) -> dict:
+    return {c: {"sha256": h(*what, c), "samples": samples} for c in RL.CAMERAS}
+
+
 def known(state: str, tag="", source="estimate", missing=0) -> dict:
     conf = "?" * missing + state[missing:]
-    return RL.view("KNOWN", "completed_by_legality" if missing else "all_facelets_read_legal", state, conf, source, [h(state, tag)])
+    return RL.view("KNOWN", "completed_by_legality" if missing else "all_facelets_read_legal", state, conf, source, cams(state, tag))
 
 
 def unknown(state: str, reason="too_many_unknown", tag="", source="estimate", missing=30) -> dict:
-    return RL.view("UNKNOWN", reason, None, "?" * missing + state[missing:], source, [h(state, tag, "u")])
+    return RL.view("UNKNOWN", reason, None, "?" * missing + state[missing:], source, cams(state, tag, "u"))
 
 
 def reading(rid: str, state: str, how: str) -> dict:

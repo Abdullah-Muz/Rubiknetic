@@ -13,7 +13,7 @@ import camera_planner as CP
 import offline_list as OL
 import planner_adapter as PA
 import reading_log as RL
-from d59_made_up import known, reading, unknown
+from d59_made_up import cams, known, reading, unknown
 from rubiknetic.cube_logic import SOLVED, parse
 from rubiknetic.perception.facelets import SOLVED_FACELETS
 
@@ -52,10 +52,33 @@ def test_solved_reading_gives_an_empty_plan(planner):
 def test_fused_reading_is_used_only_when_view1_is_unknown(planner):
     a, b = state("R U F"), state("L D B")
     assert run(planner, reading("r1", a, "fused"))["used"] == "fused"
-    d = RL.make("r1", known(a), unknown(b), known(b, "f", "fused"))
+    d = RL.make("r1", known(a), unknown(a, tag="2"), known(a, "f", "fused"))
     r = run(planner, d)
     assert r["used"] == "view1" and r["read_state"] == a
+    assert run(planner, RL.make("r1", known(a), unknown(b), known(b, "f", "fused")))["reason"] == "state_unknown: views_contradict_each_other"
 
+
+@pytest.mark.parametrize("moves", ["R U F", "U2 R' B", "L D' L2", "D"])
+def test_after_view_2_the_plan_starts_from_the_grasp_that_arm_a_holds(planner, moves):
+    s = state(moves)
+    one, two = run(planner, reading("r1", s, "v1"))["plan"], run(planner, reading("r1", s, "fused"))["plan"]
+    grasp = lambda st: st["edge"][1] if st["kind"] == "turn" else st["edge"][2]  # noqa: E731
+    assert grasp(one["steps"][0]) == one["start_grasp"] == RL.START_GRASP and one["already_done"] is None
+    assert grasp(two["steps"][0]) == two["start_grasp"] == RL.VIEW2_GRASP
+    assert two["already_done"]["edge"] == ["reorient", "A", RL.START_GRASP, RL.VIEW2_GRASP]
+    assert one["turns"] == two["turns"] and CP.solution_solves(s, parse(" ".join(two["turns"])))
+
+
+def test_the_two_start_grasps_are_all_that_the_frozen_edge_set_allows(planner):
+    assert set(planner.planner.starts) == {RL.START_GRASP, RL.VIEW2_GRASP}
+    assert planner.planner.plan(parse("R"), "COAX-p97:n+y:y+z") is None
+
+
+def test_the_grasp_must_fit_the_views():
+    s = state("R U F")
+    for how, g in (("v1", RL.VIEW2_GRASP), ("fused", RL.START_GRASP), ("v1", "COAX-p97:n+y:y+z")):
+        with pytest.raises(RL.ReadingError):
+            RL.check({**reading("r1", s, how), "grasp": g})
 
 class _NoCall:
     def __call__(self, *a, **k):
@@ -104,7 +127,7 @@ def test_known_label_with_missing_letter_or_against_a_confident_letter_stops():
     s = state("R U F")
     for st in ("?" + s[1:], s[:53], "", None, s.lower(), s + "U"):
         v = {**known(s), "state": st}
-        assert run(p, RL.make("r1", v))["action"] == "SAFE_STOP"
+        assert run(p, {**RL.make("r1", known(s)), "view1": v})["action"] == "SAFE_STOP"
     v = {**known(s), "confident": state("L D B")}
     assert "against_confident_letter" in run(p, RL.make("r1", v))["reason"]
 
@@ -131,11 +154,11 @@ def test_wrong_solver_answer_and_wrong_plan_are_caught(planner):
     assert run(CP.PlanFromReading(planner=planner.planner, solver=lambda *a, **k: R()), d)["reason"] == "solution_check_failed"
 
     class P:
-        def plan(self, moves):
+        def plan(self, moves, grasp):
             return {"cost": [0, 0], "steps": [{"kind": "turn", "move": "U"}], "unrun_edges": []}
 
     class N:
-        def plan(self, moves):
+        def plan(self, moves, grasp):
             return None
     assert run(CP.PlanFromReading(planner=P()), d)["reason"] == "plan_turns_differ_from_solution"
     assert run(CP.PlanFromReading(planner=N()), d)["reason"] == "no_plan"
@@ -158,6 +181,31 @@ def test_a_reading_with_an_extra_field_is_refused(extra):
         RL.parse(twice)
 
 
+def test_known_needs_two_live_cameras_and_at_most_eight_gaps():
+    p = CP.PlanFromReading(planner=_NoCall(), solver=_NoCall())
+    s = state("R U F")
+    one = {c: x if i == 0 else None for i, (c, x) in enumerate(cams("a").items())}
+    blind = {c: {**x, "samples": 0} for c, x in cams("a").items()}
+    for c in ({}, one, blind):
+        v = RL.view("KNOWN", "all_facelets_read_legal", s, s, "estimate", c)
+        assert run(p, RL.make("r1", v))["reason"] == "state_unknown: view1:known_label_without_images"
+    assert RL.choose(RL.make("r1", known(s, missing=9))).state == s                        # 8 gaps and a centre
+    assert "too_few_letters" in run(p, RL.make("r1", known(s, missing=10)))["reason"]
+
+
+@pytest.mark.parametrize("field,value", [("reason", "hidden_r_u_f"), ("source", "seed_55900"), ("cameras", []), ("cameras", {"cam": None}),
+                                         ("cameras", {**cams("a"), "low_az30_el15": {"sha256": "R U F", "samples": 1}})])
+def test_no_free_text_and_no_unknown_camera(field, value):
+    d = reading("r1", state("R U F"), "v1")
+    with pytest.raises(RL.ReadingError):
+        RL.check({**d, "view1": {**d["view1"], field: value}})
+
+
+def test_an_id_cannot_hold_a_seed():
+    with pytest.raises(RL.ReadingError):
+        reading("r34722", state("R U F"), "v1")
+
+
 def test_result_is_a_function_of_the_reading_bytes(planner):
     raw = RL.canonical(reading("r1", state("F2 B U'"), "fused"))
     assert planner.run_bytes(raw) == CP.PlanFromReading().run_bytes(raw)
@@ -173,7 +221,7 @@ def test_views_from_the_real_estimate_and_fusion_types(planner):
     seen2 = np.array([i % 9 != 8 or i % 9 == 4 for i in range(54)])
     e = [_estimate([s[i] if v[i] else "?" for i in range(54)], v.astype(int) * 25, 20.0) for v in (seen1, seen2)]
     f = fuse(*e)
-    d = RL.make("r7", RL.view_from_estimate(e[0]), RL.view_from_estimate(e[1]), RL.view_from_fused(f))
+    d = RL.make("r7", RL.view_from_estimate(e[0], cams("1")), RL.view_from_estimate(e[1], cams("2")), RL.view_from_fused(f))
     assert d["view1"]["label"] == "UNKNOWN" and d["fused"]["label"] == "KNOWN"
     r = run(planner, d)
     assert r["used"] == "fused" and r["read_state"] == s and r["action"] == "PLAN"

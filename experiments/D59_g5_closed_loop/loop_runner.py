@@ -26,10 +26,10 @@ from injection_rule import injected
 
 HERE = Path(__file__).resolve().parent
 REPO = PA.REPO
-MANIFEST_SCHEMA = "d59-g5-loop-manifest-v1"
+MANIFEST_SCHEMA = "d59-g5-loop-manifest-v2"
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
-    "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
+    "record_rules.py",     "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
     "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
     "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py")
 
@@ -79,7 +79,7 @@ def todo(recs: dict, doc: dict) -> list[dict]:
     need = []
     for t in LT.primary(doc):
         r, rec = LT.reserve_of(doc, t["tid"]), recs[t["tid"]]
-        if r is not None and r["tid"] not in recs and not rec["void"] and not injected(t["fault"], rec["audit"]):
+        if r is not None and r["tid"] not in recs and not rec["void"] and not injected(t["fault"], rec):
             need.append(r)
     return need
 

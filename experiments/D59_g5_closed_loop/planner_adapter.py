@@ -26,7 +26,6 @@ COVERAGE = REPO / "experiments/D28_g4_planner/results/coverage_coax_L6.json"
 FILES = (PLANNER, GRAPH, REACH, RUN_GRAPH, COVERAGE)
 EDGE_K, EDGE_EXCLUDED = 8, (5, 6, 8)
 EDGE_TAG = "k8-x568"
-START = "standard start grasp (planner.load, G2 pose, arm A)"
 NOT_COMPILED = "NOT_COMPILED"
 
 
@@ -71,12 +70,31 @@ class FrozenPlanner:
         extra = {tuple(int(x) if x.isdigit() else x for x in e)
                  for rank, (e, _) in enumerate(order[:EDGE_K], 1) if rank not in EDGE_EXCLUDED}
         self.allowed = self.run_edges | extra
+        self.starts = {}                                     # {grasp of arm A at the cube: (planner state, reorientation already executed)}
+        self._add_starts()
         self.files = {p.relative_to(REPO).as_posix(): file_sha256(p) for p in FILES}
 
-    def plan(self, moves) -> dict | None:
-        """Least-cost plan from the standard start grasp for a list of ``Move``; None if there is none."""
-        p = self._mod.plan(self._B, self._G, self._start, list(moves), allowed=self.allowed)
+    def _add_starts(self) -> None:
+        """The standard start, and every grasp that one allowed reorientation reaches from it (view 2)."""
+        m, B = self._mod, self._B
+        gid = lambda s: B["lut"][s[2]][s[1]]  # noqa: E731
+        self.starts[gid(self._start)] = (self._start, None)
+        for _, how, s2 in m.GR.neighbours(B, self._G, self._start):
+            e = m.edge_key(B, self._start, how, s2)
+            if how[0] == "reorient" and e in self.allowed:
+                if gid(s2) in self.starts:
+                    raise RuntimeError("two reorientations end in the same grasp: the grasp would not fix the start")
+                self.starts[gid(s2)] = (s2, {"kind": "reorient", "edge": list(e), "to": m.GR.oname(B["rots"][s2[2]]),
+                                             "R_before": B["rots"][self._start[2]].tolist(), "R_after": B["rots"][s2[2]].tolist()})
+
+    def plan(self, moves, grasp: str) -> dict | None:
+        """Least-cost plan for a list of ``Move`` from the grasp that arm A holds; None if there is none or the grasp is no start.
+        ``already_done``: the reorientation for view 2. A compiler that begins at the standard grasp must put it first and not repeat it."""
+        if grasp not in self.starts:
+            return None
+        start, done = self.starts[grasp]
+        p = self._mod.plan(self._B, self._G, start, list(moves), allowed=self.allowed)
         if p is None:
             return None
-        return {"cost": list(p["cost"]), "steps": json.loads(json.dumps(p["steps"])),
+        return {"start_grasp": grasp, "already_done": done, "cost": list(p["cost"]), "steps": json.loads(json.dumps(p["steps"])),
                 "unrun_edges": [list(map(str, s["edge"])) for s in p["steps"] if s["edge"] not in self.run_edges]}

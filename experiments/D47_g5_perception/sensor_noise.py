@@ -166,6 +166,16 @@ def light_factor(cfg: SensorConfig, h: int, w: int) -> np.ndarray:
     return 1.0 / (1.0 + a * r2) ** 2
 
 
+def colour_temperature_error(red: float, blue: float, light: str) -> tuple:
+    """``wb_error`` of a camera whose white balance is set for another colour temperature than that of the light: red and blue shift in
+    opposite directions, green is fixed (decision of the main session, 2026-12-23). ``red``, ``blue``: size of the shift, e.g. 0.04.
+    ``light`` "warmer" than the setting: red too strong, blue too weak; "colder": the other way round. Green or magenta errors are not covered."""
+    if not (0.0 < red < 1.0 and 0.0 < blue < 1.0) or light not in ("warmer", "colder"):
+        raise ValueError("two sizes between 0 and 1, and 'warmer' or 'colder'")
+    s = 1.0 if light == "warmer" else -1.0
+    return (1.0 + s * red, 1.0, 1.0 - s * blue)
+
+
 def pattern_maps(cfg: SensorConfig, shape: tuple, rng: np.random.Generator) -> dict:
     """Fixed-pattern maps of one camera: PRNU gain (relative) and DSNU offset (e-) per photosite and channel."""
     return {"prnu": rng.standard_normal(shape) * cfg.prnu, "dsnu": rng.standard_normal(shape) * cfg.dsnu_e}

@@ -12,7 +12,7 @@ Slip rule (plan section 2.3), per grasp:
       not named. While a flag is pending, every possible check point counts, also those D54 calls "extra"
   S3  a handoff asked for, or a new grasp seen, while a flag is pending -> SAFE_STOP. A new grasp never clears a flag
   S4  a flag at the last check point of the tour cannot be settled -> SAFE_STOP
-  ``ok_clears_flag`` (off; needs a decision): in S2 an OK from other images clears the flag instead of stopping
+  An OK never clears a flag (decision of the main session, 2026-12-23). "Other images" means: no image shared with the first view
 The cube state at a slip stop is reported as UNKNOWN.
 
 Inputs: check points of the plan, camera observations, slip points. No simulator value.
@@ -27,7 +27,6 @@ from rubiknetic.perception.hypothesis import NONE, predict_after
 
 import reading_log as RL
 from slip_interface import SLIP, VERDICTS, SlipPoint
-from slip_interface import OK as SLIP_OK
 
 G5_CONFIG = M.MonitorConfig(evidence_only_contradiction_blocks_turn=True)
 GO = "GO"
@@ -88,18 +87,20 @@ def fault_name(pre: str | None, commanded: str | None, seen: str | None) -> str:
 
 
 class LoopMonitor:
-    def __init__(self, detector, cfg: M.MonitorConfig = G5_CONFIG, ok_clears_flag: bool = False):
+    def __init__(self, detector, cfg: M.MonitorConfig = G5_CONFIG):
         if not cfg.evidence_only_contradiction_blocks_turn:
             raise ValueError("G5: the D54 exception must be off (evidence_only_contradiction_blocks_turn=True)")
         if not cfg.require_confirmed_before_turn:
             raise ValueError("G5: no turn may start on an unconfirmed belief")
-        self.base, self.detector, self.ok_clears_flag = M.RuntimeMonitor(cfg), detector, ok_clears_flag
+        self.base, self.detector = M.RuntimeMonitor(cfg), detector
         self.log: list[dict] = []
         self.pending: dict | None = None
         self.stopped: dict | None = None
         self.grasp: int | None = None
         self._last_turn = (None, None)
         self._first_named = None
+        self.evidence: str | None = None         # D54 class of the last check, for the record
+        self.slip_counts = dict.fromkeys(VERDICTS, 0)
 
     # ------------------------------------------------------------------------------------------------- interface
     def acts_on(self, cp) -> bool:
@@ -138,6 +139,7 @@ class LoopMonitor:
                     return self._note(cp, None, None, M.SAFE_STOP)
             else:
                 self.new_grasp(slip_point.grasp, slip_point.holder, cp.phase)
+        self.evidence = None
         slip = self._slip(cp, slip_point)
         state = self._state(cp, obs) if self.base.acts_on(cp) else None
         if cp.kind == "final" and self.pending is not None and self.stopped is None:
@@ -166,15 +168,14 @@ class LoopMonitor:
             v = self.detector.step(point)
             if v not in VERDICTS:
                 raise ValueError(f"slip detector returned {v!r}")
+            self.slip_counts[v] += 1
         if self.pending is None:
             if v == SLIP:
                 self.pending = {"phase": cp.phase, "images": tuple(point.images)}
             return v
-        other = point is not None and bool(point.images) and tuple(point.images) != self.pending["images"]
+        other = point is not None and bool(point.images) and not set(point.images) & set(self.pending["images"])
         if v == SLIP and other:
             self._stop(cp.phase, "S2 slip confirmed in the same grasp", "slip")
-        elif v == SLIP_OK and other and self.ok_clears_flag:
-            self.pending = None
         else:
             self._stop(cp.phase, f"S2 slip flag not confirmed ({v if other else 'no other images'})", None)
         return v
@@ -184,6 +185,7 @@ class LoopMonitor:
             self._last_turn = (cp.pre_turn, cp.commanded)
         d = self.base.step(cp, obs)
         ev = d.evidence
+        self.evidence = ev.cls
         if ev.cls == M.CONTRADICT and self._first_named is None:
             self._first_named = ("partial_turn" if ev.test == "MISALIGNED" else "pose_mismatch" if ev.test == "POSE_MISMATCH"
                                  else fault_name(*self._last_turn, ev.alt_state))

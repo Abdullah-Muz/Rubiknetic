@@ -25,10 +25,10 @@ def _remember_pure_functions():
     plan = planner_adapter.FrozenPlanner.plan
     memo = {}
 
-    def remembered(self, moves):
-        k = " ".join(map(str, moves))
+    def remembered(self, moves, grasp):
+        k = (grasp, " ".join(map(str, moves)))
         if k not in memo:
-            memo[k] = json.dumps(plan(self, moves))
+            memo[k] = json.dumps(plan(self, moves, grasp))
         return json.loads(memo[k])
     planner_adapter.FrozenPlanner.plan = remembered
 

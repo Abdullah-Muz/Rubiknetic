@@ -1,4 +1,4 @@
-"""D59 W-7: interface between the slip detector and the loop monitor (DEVELOPMENT; UNSCORED; 2026-12-22).
+"""D59 W-7: interface between the slip detector and the loop monitor (DEVELOPMENT; UNSCORED; revision 2, 2026-12-23).
 
 A detector has two methods:
 
@@ -10,16 +10,23 @@ A detector has two methods:
   OK        measured, and below both limits
   UNKNOWN   not measured, no valid pose, or this point only set the reference
 
-It judges single steps. Pending flags, confirmation, the handoff ban and the stop belong to ``loop_monitor``. A ``SlipPoint`` holds
-nothing from the simulator: the commanded pose of the holding gripper, the cube pose measured in the images, and the image hashes.
+It judges single steps. Pending flags, confirmation, the handoff ban and the stop belong to ``loop_monitor``. A ``SlipPoint`` holds nothing
+from the simulator: the pose of the holding gripper from the JOINT ENCODERS (not the commanded pose: the arm's tracking error would count as
+slip), the cube pose measured in the images, and the image hashes.
 
-``Step18Detector`` adapts ``perception/slip.py`` (D47 step 18). That class has a pending rule of its own; the adapter uses only its
-measurement of the single step, so the rule exists once.
+``Step18Detector`` measures with the functions of ``perception/slip.py`` (D47 step 18: ``in_gripper``, ``change``, ``SlipConfig``). It does not use
+``SlipMonitor``, which has a pending rule of its own: that rule changed the answer for single steps after the first flag. Allowed settings:
+any positive ``flag_mm`` and ``flag_deg``; ``clear_on_second_ok`` must stay False (an OK never clears a slip flag).
+
+Known limit (review P1, not solved here): the measure is wrong by up to twice the calibration error when the gripper turned since the
+reference. See ``SLIP_ACROSS_CARRIES.md``.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Protocol
+
+import numpy as np
 
 OK, SLIP, UNKNOWN = "OK", "SLIP", "UNKNOWN"
 VERDICTS = (OK, SLIP, UNKNOWN)
@@ -29,7 +36,7 @@ VERDICTS = (OK, SLIP, UNKNOWN)
 class SlipPoint:
     grasp: int                    # 0 at the start of the tour, +1 at every handoff
     holder: str                   # "A" or "B"
-    gripper: tuple | None         # (R, t) commanded pose of the holding gripper, robot base frame
+    gripper: tuple | None         # (R, t) of the holding gripper from the joint encoders, robot base frame
     cube: tuple | None            # (R, t) of the cube from the images, same frame; None: no pose
     images: tuple                 # SHA-256 of the images behind ``cube``
 
@@ -40,24 +47,38 @@ class SlipDetector(Protocol):
     def step(self, point: SlipPoint) -> str: ...
 
 
+def valid_pose(p) -> bool:
+    if p is None:
+        return False
+    R, t = np.asarray(p[0], float), np.asarray(p[1], float)
+    return bool(R.shape == (3, 3) and t.shape == (3,) and np.isfinite(R).all() and np.isfinite(t).all()
+                and np.abs(R @ R.T - np.eye(3)).max() < 1e-3 and np.linalg.det(R) > 0)
+
+
 class Step18Detector:
     def __init__(self, config=None):
         from rubiknetic.perception import slip
-        self._slip, self._config = slip, config if config is not None else slip.SlipConfig()
-        self._m = None
+        self._slip, self.config = slip, config if config is not None else slip.SlipConfig()
+        if self.config.clear_on_second_ok:
+            raise ValueError("an OK never clears a slip flag: clear_on_second_ok must be False")
+        if not (self.config.flag_mm > 0 and self.config.flag_deg > 0):
+            raise ValueError("the flag limits must be positive")
+        self.reference, self.last = None, None
 
     def new_grasp(self, grasp: int, holder: str) -> None:
-        self._m = self._slip.SlipMonitor(self._config)
+        self.reference, self.last = None, None
 
     def step(self, point: SlipPoint) -> str:
-        if self._m is None:
-            self.new_grasp(point.grasp, point.holder)
-        if point.gripper is None or point.cube is None:
+        """``last`` keeps the measured (mm, degrees) for the log."""
+        self.last = None
+        if not valid_pose(point.gripper) or not valid_pose(point.cube):
             return UNKNOWN
-        d = self._m.update(self._slip.CheckPoint(point.grasp, point.gripper, point.cube, "|".join(point.images)))
-        if d.moved_mm is None:
+        q = self._slip.in_gripper(point.gripper, point.cube)
+        if self.reference is None:
+            self.reference = q
             return UNKNOWN
-        return SLIP if d.flagged else OK
+        self.last = self._slip.change(self.reference, q)
+        return SLIP if self.last[0] > self.config.flag_mm or self.last[1] > self.config.flag_deg else OK
 
 
 class ScriptedDetector:

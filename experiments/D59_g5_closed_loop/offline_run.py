@@ -9,6 +9,9 @@ Added by ``run``:
   work/                                      input copies of the two controls
   RUN.json                                   SHA-256 of every input and output, exit code of every process
 
+An attempt is declared first (``declare``; D52's hash-chained registry, plan section 7.3). ``run`` refuses an undeclared folder, and the verdict
+refuses a second attempt over the same list.
+
 ``damaged_labels``: the same readings next to a label file in which every label is changed. ``exchanged``: every KNOWN reading
 is replaced by the reading of the next KNOWN state with another cube state (only the id is kept).
 """
@@ -18,7 +21,10 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
+
+from rubiknetic.g5_scoring import attempts as A
 
 import offline_list as OL
 import reading_log as RL
@@ -26,9 +32,10 @@ import reading_log as RL
 HERE = Path(__file__).resolve().parent
 WORKER = HERE / "plan_worker.py"
 PASSES = ("main", "repeat", "damaged_labels", "exchanged")
-RUN_SCHEMA = "d59-g5-offline-run-v1"
+RUN_SCHEMA = "d59-g5-offline-run-v2"
+REGISTRY = HERE / "results/G5_OFFLINE_ATTEMPTS.jsonl"             # the only one allowed for registered data
 CODE = ("plan_worker.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py", "offline_run.py",
-        "offline_verdict.py")
+        "offline_verdict.py", "../../src/rubiknetic/g5_scoring/attempts.py")
 
 
 def write_new(path: Path, data: bytes) -> None:
@@ -45,6 +52,17 @@ def prepare(run: Path, lst: dict, labels: dict, readings: list[dict]) -> None:
     write_new(run / "scoring/labels.json", RL.canonical(labels))
     for r in readings:
         write_new(run / "readings" / f"{r['id']}.json", RL.canonical(r))
+
+
+def list_sha(run_dir: Path) -> str:
+    return RL.sha256((Path(run_dir) / "scoring/list.json").read_bytes())
+
+
+def declare(run_dir: Path, registry: Path = REGISTRY, note: str = "") -> dict:
+    """Before the run, once per folder. Registered data may be declared once per list; more than one attempt over a list is INVALID."""
+    kind = json.loads((Path(run_dir) / "scoring/list.json").read_bytes())["data"]
+    return A.declare_attempt(registry, list_sha(run_dir), "scored" if kind == OL.REGISTERED else "smoke", "S6", Path(run_dir),
+                             time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), note)
 
 
 def read_folder(d: Path) -> dict[str, bytes]:
@@ -102,8 +120,11 @@ def start_worker(readings: Path, out: Path, worker: Path = WORKER) -> int:
     return p.returncode
 
 
-def run(run_dir: Path, worker: Path = WORKER) -> dict:
-    run_dir = Path(run_dir)
+def run(run_dir: Path, worker: Path = WORKER, registry: Path = REGISTRY) -> dict:
+    run_dir, bad = Path(run_dir), []
+    mine = A.declaration_for(A.read_registry(registry, bad), list_sha(run_dir), run_dir)
+    if bad or A.heads_problems(registry) or len(mine) != 1:
+        raise PermissionError(f"declare this attempt first, once ({len(mine)} declaration(s) of this list and folder in {registry})")
     if (run_dir / "RUN.json").exists() or (run_dir / "passes").exists():
         raise FileExistsError("this folder has already been run")
     raw = read_folder(run_dir / "readings")
@@ -120,7 +141,8 @@ def run(run_dir: Path, worker: Path = WORKER) -> dict:
     for n, b in exchanged(raw).items():
         write_new(w / "readings" / n, b)
     code["exchanged"] = start_worker(w / "readings", run_dir / "passes/exchanged", worker)
-    info = {"schema": RUN_SCHEMA, "exit_codes": code, "code": code_sha256(),
+    info = {"schema": RUN_SCHEMA, "registry": str(Path(registry).resolve()), "attempt_id": mine[0]["attempt_id"],
+            "registry_anchor": A.registry_anchor(registry, mine[0]["attempt_id"]), "exit_codes": code, "code": code_sha256(),
             "scoring": {n: RL.sha256(b) for n, b in read_folder(run_dir / "scoring").items()},
             "readings": {n: RL.sha256(b) for n, b in raw.items()},
             "passes": {p: {n: RL.sha256(b) for n, b in read_folder(run_dir / "passes" / p).items()} for p in PASSES}}
@@ -129,4 +151,6 @@ def run(run_dir: Path, worker: Path = WORKER) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(Path(sys.argv[1]))["exit_codes"]))
+    if len(sys.argv) != 3 or sys.argv[1] not in ("declare", "run"):
+        sys.exit("usage: offline_run.py declare|run FOLDER")
+    print(json.dumps(declare(Path(sys.argv[2])) if sys.argv[1] == "declare" else run(Path(sys.argv[2]))["exit_codes"]))

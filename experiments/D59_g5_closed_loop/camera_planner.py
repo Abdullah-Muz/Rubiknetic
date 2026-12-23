@@ -6,7 +6,7 @@
   SAFE_STOP  anything else, with a reason. No solver or planner call is made for an UNKNOWN reading
 
 Solver rule (plan section 2.3 (3)): the length cap is raised from 0 to 6 and the first solution is used. The solution is
-applied to the read state in both cube models before it goes to the planner.
+applied to the read state in both cube models before it goes to the planner. The plan starts from the grasp named in the reading.
 
 The result is a function of the reading bytes and the pinned files: no clock, host or path value is in it. The one
 exception is the solver's time limit. It gives SAFE_STOP ``solver_time_limit`` with ``reproducible`` false, never a plan.
@@ -21,9 +21,9 @@ from rubiknetic.perception.facelets import from_geometric, validate
 from rubiknetic.perception.g6_adapter import cubie_from_record
 
 import reading_log as RL
-from planner_adapter import EDGE_TAG, NOT_COMPILED, START, FrozenPlanner
+from planner_adapter import EDGE_TAG, NOT_COMPILED, FrozenPlanner
 
-SCHEMA = "d59-g5-camera-plan-v1"
+SCHEMA = "d59-g5-camera-plan-v2"
 PLAN, SAFE_STOP = "PLAN", "SAFE_STOP"
 MAX_CAP = 6
 SOLVER_TIME_LIMIT_S = 600.0            # per cap; far above need, see DESIGN_W11 and the result file
@@ -78,12 +78,12 @@ class PlanFromReading:
             return stop(why)
         if len(moves) > MAX_CAP or not solution_solves(c.state, moves):
             return stop("solution_check_failed")
-        p = self.planner.plan(moves)
+        p = self.planner.plan(moves, d["grasp"])
         if p is None:
             return stop("no_plan")
         if [s["move"] for s in p["steps"] if s["kind"] == "turn"] != [str(m) for m in moves]:
             return stop("plan_turns_differ_from_solution")
-        out["plan"] = {**p, "turns": [str(m) for m in moves], "edge_set": EDGE_TAG, "start": START}
+        out["plan"] = {**p, "turns": [str(m) for m in moves], "edge_set": EDGE_TAG}
         out["action"], out["reason"] = PLAN, "planned_from_reading"
         return out
 

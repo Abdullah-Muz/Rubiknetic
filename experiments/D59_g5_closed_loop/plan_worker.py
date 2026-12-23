@@ -106,12 +106,13 @@ def main(argv: list[str]) -> int:
     import reading_log as RL
     planner = CP.PlanFromReading()
     solved = "U" * 9 + "R" * 9 + "F" * 9 + "D" * 9 + "L" * 9 + "B" * 9
-    planner.run(RL.canonical(RL.make("r0", RL.view("KNOWN", "warm_up", solved, solved, "warm_up"))))   # loads what is loaded late
+    planner.run(RL.canonical(RL.make("r0", RL.view("KNOWN", "other", solved, solved, "estimate", {
+        c: {"sha256": "0" * 64, "samples": 1} for c in RL.CAMERAS}))))   # loads what is loaded late
     guard.phase = "planning"
     n = 0
     try:
         for name in sorted(os.listdir(guard.readings)):
-            if not re.fullmatch(r"r\d{1,6}\.json", name):
+            if not re.fullmatch(r"r\d{1,3}\.json", name):
                 raise ValueError(f"{name}: not a reading file")
             with open(os.path.join(guard.readings, name), "rb") as f:
                 raw = f.read()

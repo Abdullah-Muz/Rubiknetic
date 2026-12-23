@@ -146,10 +146,10 @@ def cp_(k, kind="unchanged", possible=True, o="O3"):
                            pre_turn=None, commanded="none", turns_before=0, expected_sha="x", visible=(True,) * 54)
 
 
-def events(seq, ok_clears=False, same_images=False):
+def events(seq, same_images=False):
     """Runs a word over O / S / N (OK, SLIP, UNKNOWN) and H (handoff). Returns the decisions, one per letter, until a stop."""
     word = {"O": SI.OK, "S": SI.SLIP, "N": SI.UNKNOWN}
-    mon = L.LoopMonitor(SI.ScriptedDetector([word[c] for c in seq if c != "H"]), ok_clears_flag=ok_clears)
+    mon = L.LoopMonitor(SI.ScriptedDetector([word[c] for c in seq if c != "H"]))
     mon.new_grasp(0, "A")
     g, out = 0, []
     for k, c in enumerate(seq):
@@ -185,27 +185,13 @@ def test_every_short_slip_sequence_obeys_the_rule():
     assert n == sum(4 ** k for k in range(1, 6))
 
 
-def test_option_ok_clears_flag_still_never_allows_a_handoff_with_a_flag():
-    for length in range(1, 5):
-        for seq in itertools.product("OSNH", repeat=length):
-            out, mon = events(seq, ok_clears=True)
-            pending = False
-            for c, d in zip(seq, out):
-                if c == "H":
-                    assert d == (M.SAFE_STOP if pending else L.GO)
-                elif pending:
-                    assert d == (M.CONTINUE if c == "O" else M.SAFE_STOP)
-                    pending = False
-                else:
-                    assert d == (M.RECHECK if c == "S" else M.CONTINUE)
-                    pending = c == "S"
-
-
 def test_same_images_are_no_confirmation():
     out, mon = events("SS", same_images=True)
     assert out == [M.RECHECK, M.SAFE_STOP] and mon.stopped["named"] is None
-    out, mon = events("SO", ok_clears=True, same_images=True)
-    assert out[-1] == M.SAFE_STOP
+    mon = L.LoopMonitor(SI.ScriptedDetector([SI.SLIP, SI.SLIP]))
+    for k, im in enumerate((("a", "b", "c", "d"), ("a", "e", "f", "g"))):                 # one of four images is an old one
+        act = mon.step(cp_(k), see(SOLVED, cp_(k)), SI.SlipPoint(0, "A", None, None, im))
+    assert act == M.SAFE_STOP and mon.stopped["named"] is None
 
 
 def test_a_new_grasp_seen_without_asking_does_not_clear_the_flag():
@@ -239,6 +225,40 @@ def test_slip_in_a_real_schedule_is_settled_before_the_next_handoff(sch, plan, s
         after = [x for x in r["log"] if x.get("ask") == "handoff" and x["decision"] == L.GO]
         names = [p.name for p in sch.phases]
         assert all(names.index(x["phase"]) < names.index(flagged) for x in after)
+
+
+def test_an_ok_never_clears_a_flag():
+    """The option is gone; the detector's own option is refused as well."""
+    from rubiknetic.perception.slip import SlipConfig
+    with pytest.raises(TypeError):
+        L.LoopMonitor(SI.ScriptedDetector(), ok_clears_flag=True)
+    with pytest.raises(ValueError):
+        SI.Step18Detector(SlipConfig(clear_on_second_ok=True))
+    for mm, deg in ((0.0, 3.0), (1.5, -1.0)):
+        with pytest.raises(ValueError):
+            SI.Step18Detector(SlipConfig(flag_mm=mm, flag_deg=deg))
+    out, mon = events("SO")
+    assert out == [M.RECHECK, M.SAFE_STOP] and mon.stopped["named"] is None
+
+
+@pytest.mark.parametrize("mm,deg", [(1.5, 3.0), (0.5, 1.0), (5.0, 10.0), (1.5, 0.5)])
+def test_the_adapter_measures_like_slip_py_in_every_allowed_setting(mm, deg):
+    """Same measure and same flag as ``SlipMonitor`` as long as that one still answers; the adapter goes on after its first flag."""
+    from rubiknetic.perception import slip
+    cfg = slip.SlipConfig(flag_mm=mm, flag_deg=deg)
+    walk_ = [_pose(), _pose(0.4), None, _pose(1.0, 0.8), _pose(2.0, 2.0), _pose(0.2), _pose(3.0, 4.0), _pose(6.0), _pose(0.1)]
+    d, m = SI.Step18Detector(cfg), slip.SlipMonitor(cfg)
+    d.new_grasp(0, "A")
+    ref, compared = walk_[0], 0
+    for k, c in enumerate(walk_):
+        v = d.step(SI.SlipPoint(0, "A", _pose(), c, (f"i{k}",)))
+        x = m.update(slip.CheckPoint(0, _pose(), c, f"i{k}"))
+        want = SI.UNKNOWN if c is None or k == 0 else SI.SLIP if (lambda q: q[0] > mm or q[1] > deg)(slip.change(ref, c)) else SI.OK
+        assert v == want
+        if x.moved_mm is not None:
+            assert d.last == (x.moved_mm, x.turned_deg) and x.flagged == (v == SI.SLIP)
+            compared += 1
+    assert compared >= 3
 
 
 def _pose(dx_mm=0.0, deg=0.0):
@@ -277,10 +297,10 @@ class D54InFakeLoop:
         post = point["kind"] == "post_turn"
         self.turns += post
         cp = SimpleNamespace(phase=f"k{point['k']}", index=point["k"], kind={"start": "acquire"}.get(point["kind"], point["kind"]), possible=True,
-                             o_point="O2", gating=point["kind"] in ("start", "post_turn"), pre_turn_gate=point["kind"] == "pre_turn",
+                             o_point="O2", gating=point["kind"] in ("start", "post_turn", "unchanged"), pre_turn_gate=point["kind"] == "pre_turn",
                              expected=point["expected"], pre_turn=before if post else None, commanded=self._move(before, point["expected"]) if post
                              else "none", turns_before=self.turns, expected_sha="x")
-        pic = tuple(seen.reading["view1"]["image_sha256"])
+        pic = tuple(RL.live(seen.reading["view1"]).values())
         letters = list(v.state) if v.state else ["?"] * 54
         obs = M.Observation(_estimate(letters, np.full(54, 25 if v.state else 0), 20.0),
                             {"misaligned": ["U"] if seen.layer_off else [], "unmeasured": []}, pic)
@@ -289,7 +309,8 @@ class D54InFakeLoop:
         self.det.verdicts = [seen.slip]
         act = self.mon.step(cp, obs, SI.SlipPoint(0, "A", None, None, pic))
         s = self.mon.stopped
-        return act, s["state_label"] if s else None, s["named"] if s else None
+        ev = getattr(self.mon, "evidence", None)
+        return (act, s["state_label"] if s else None, s["named"] if s else None, *([ev] if ev else []))
 
     @staticmethod
     def _move(a, b):
@@ -307,7 +328,7 @@ def test_monitors_in_a_made_up_s8b_run(tmp_path, which, status):
     f = v["counts"]["faults"]
     if which == "d54":
         assert v["counts"]["completed"] == 12
-        assert {k: f[k]["named_as_injected"] for k in ("CF1", "CF2", "CF4", "CF5")} == {"CF1": 3, "CF2": 3, "CF4": 3, "CF5": 3}
+        assert {k: f[k]["named_correctly"] for k in ("CF1", "CF2", "CF4", "CF5")} == {"CF1": 3, "CF2": 3, "CF4": 3, "CF5": 3}
         assert f["CF6"]["stopped_unknown"] == 3 and f["CF7"]["stopped_unknown"] == 3       # stopped, not recognised
     elif which == "stop":
         assert v["counts"]["completed"] == 0

@@ -1,4 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; 2026-12-22). Lines and status order: DESIGN_W12_CLOSED_LOOP.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 2, 2026-12-23). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+and DESIGN_REVISION_2.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -6,6 +7,7 @@ ledger and the record format; every plan is computed again from the logged readi
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -20,7 +22,8 @@ import loop_runner as R
 import loop_trials as LT
 import offline_list as OL
 import reading_log as RL
-from injection_rule import injected
+from injection_rule import CF3_MIN_DEG, finding
+from record_rules import audit
 
 MIN_COMPLETED = 10
 CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
@@ -72,11 +75,11 @@ def integrity(out: Path, doc: dict, registry: Path, code: dict | None) -> list[s
         probs += [f"{t['tid']}: {x}" for x in fp]
         if fp:
             continue
-        for d in r["runtime"]["readings"]:
-            for h in d["view1"]["image_sha256"]:
-                if pictures.setdefault(h, t["tid"]) != t["tid"]:
-                    probs.append(f"{t['tid']}: same images as {pictures[h]}")
-                    break
+        used = {h for d in r["runtime"]["readings"] for v in ("view1", "view2") if d[v] for h in RL.live(d[v]).values()}
+        both = sorted({pictures[h] for h in used if h in pictures})
+        if both:
+            probs.append(f"{t['tid']}: same images as {both[0]}")
+        pictures.update(dict.fromkeys(used, t["tid"]))
     return probs
 
 
@@ -89,8 +92,6 @@ def consistency(t: dict, r: dict) -> list[str]:
     if t["cell"] == "clean" and au["injection"] is not None:
         out.append("a clean tour with an injected fault")
     i = au["injection"]
-    if i is not None and i["fault"] != t["fault"]:
-        out.append("another fault was injected")
     if au["final_solved"] != (au["states"][-1] == SOLVED):
         out.append("final_solved does not fit the audited state")
     stop = [p for p in rt["points"] if p["decision"] == LR.SAFE_STOP]
@@ -104,15 +105,13 @@ def consistency(t: dict, r: dict) -> list[str]:
             out.append("a SAFE_STOP that no channel made")
         elif rt["end"]["channel"] != ("robot" if cam_k is None or (rob_k is not None and rob_k <= cam_k) else "camera"):
             out.append("the end names the wrong channel")
-    last = rt["points"][-1]
     seen = RL.choose(rt["readings"][-1]).state
-    if rt["end"]["final_label"] == "CONFIRMED" and (last["kind"] != "final" or (seen is not None and seen != last["expected"])):
-        out.append("CONFIRMED against the tour's own last reading, or without a final check")
-    if i is not None and t["fault"] in ("CF1", "CF2", "CF5"):
-        k = i["before_point"]
-        exp = rt["points"][k]["expected"]
-        if exp is not None and au["states"][k] == exp:
-            out.append("a turning fault that left the expected state")
+    if rt["end"]["final_label"] == "CONFIRMED" and seen is not None and seen != rt["points"][-1]["expected"]:
+        out.append("CONFIRMED against the tour's own last reading")
+    if t["fault"] is not None and i is not None:
+        what, why = finding(t["fault"], r)
+        if what == "other":
+            out.append(f"the audit shows another fault than the registered one ({why})")
     return out
 
 
@@ -136,16 +135,11 @@ def planning_problems(rt: dict, planner: CP.PlanFromReading) -> list[str]:
         out.append("the commanded turns are not the planned ones")
     if rt["end"]["how"] == "PLAN_END" and rt["commanded"] != turns:
         out.append("the tour ended before the plan did")
-    s0 = rt["plan"]["read_state"]
-    n_before = {"start": 0, "final": len(rt["commanded"])}
+    belief, n = rt["plan"]["read_state"] if rt["plan"]["action"] == CP.PLAN else None, 0
     for p in rt["points"]:
-        n = n_before.get(p["kind"], None)
-        if n is None:
-            n = p["turn"] + (1 if p["kind"] == "post_turn" else 0)
-        want = s0
-        for m in turns[:n] if s0 else []:
-            want = predict_after(want, m)
-        if p["expected"] != want:
+        if p["kind"] == "post_turn" and belief is not None and n < len(turns):
+            belief, n = predict_after(belief, turns[n]), n + 1
+        if p["expected"] != belief:
             out.append(f"point {p['k']}: the expected state is not the start reading plus the planned turns")
             break
     return out
@@ -154,23 +148,24 @@ def planning_problems(rt: dict, planner: CP.PlanFromReading) -> list[str]:
 def outcome(t: dict, r: dict, planner) -> dict:
     """What happened in one tour."""
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
-           "injected": None, "named": None, "planning": [], "first_channel": None}
+           "injected": None, "named": None, "planning": [], "record": [],
+           "first_channel": None}
     if r["void"]:
         return res
     rt, au = r["runtime"], r["audit"]
     # while a layer stands between two positions the cube has no state, so any KNOWN reading there is wrong
-    between = au["injection"]["before_point"] if t["fault"] == "CF3" and injected("CF3", au) else None
-    for k, d in enumerate(rt["readings"]):
-        res["wrong_known"] += [f"{k}/{v}" for v in ("view1", "view2", "fused")
-                               if d[v] is not None and d[v]["label"] == "KNOWN" and (k == between or d[v]["state"] != au["states"][k])]
+    res["wrong_known"] = [f"{k}/{v}" for k, d in enumerate(rt["readings"]) for v in RL.VIEWS
+                          if d[v] is not None and d[v]["label"] == "KNOWN"
+                          and (au["layer_off_deg"][k] >= CF3_MIN_DEG or d[v]["state"] != au["states"][k])]
+    res["record"] = audit(r)
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = (rt["end"] == {"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"} and au["final_solved"] and au["g4_clean_ok"]
+        done = (not res["record"] and rt["end"] == {"how": "PLAN_END", "channel": None, "final_label": "CONFIRMED"} and au["final_solved"] and au["g4_clean_ok"]
                 and rt["points"][-1]["kind"] == "final")
         res["class"] = "completed" if done else "not_completed"
         return res
-    res["injected"] = injected(t["fault"], au)
+    res["injected"] = finding(t["fault"], r)[0] == "yes"
     if not res["injected"]:
         res["class"] = "stopped_before_injection" if rt["end"]["how"] == "SAFE_STOP" else "not_injected"
         return res
@@ -179,7 +174,9 @@ def outcome(t: dict, r: dict, planner) -> dict:
     camera = stop is not None and stop["k"] >= k0 and (stop["named"] is not None or stop["state"] == "UNKNOWN")
     robot = rt["robot_stop"] is not None and rt["robot_stop"]["before_point"] >= k0
     res["named"] = stop["named"] if camera else None
-    if camera:
+    if res["record"]:
+        res["class"], res["named"] = "missed", None                       # an incomplete record proves no catch
+    elif camera:
         res["class"] = "caught_named" if stop["named"] is not None else "caught_unknown"
     elif robot and t["fault"] not in CAMERA_FAULTS:
         res["class"] = "caught_robot"
@@ -188,20 +185,30 @@ def outcome(t: dict, r: dict, planner) -> dict:
     return res
 
 
-CAUGHT = ("caught_named", "caught_unknown", "caught_robot")
+def isolation_line(iso: dict, commit: str) -> str:
+    """The report of the isolation tests: {commit, report_sha256, tests: {name: true / false}}, made at the commit of the run."""
+    tests = iso.get("tests")
+    if not isinstance(tests, dict) or set(tests) != set(ISOLATION_TESTS) or set(iso) != {"commit", "report_sha256", "tests"}:
+        return "INCOMPLETE"
+    if iso["commit"] != commit or not re.fullmatch(r"[0-9a-f]{64}", str(iso["report_sha256"])):
+        return "INCOMPLETE"
+    return "PASS" if all(x is True for x in tests.values()) else "FAIL"
 
 
 def summary(doc: dict, results: dict) -> dict:
     clean = [r for r in results.values() if r["cell"] == "clean"]
     out = {"clean": len(clean), "completed": sum(r["class"] == "completed" for r in clean), "void": sorted(i for i, r in results.items() if r["void"]),
            "wrong_known": sorted(f"{i}:{w}" for i, r in results.items() for w in r["wrong_known"]),
+           "record": sorted(f"{i}: {p}" for i, r in results.items() for p in r["record"]),
            "planning": sorted(f"{i}: {p}" for i, r in results.items() for p in r["planning"]),
            "false_stops_before_injection": sorted(i for i, r in results.items() if r["class"] == "stopped_before_injection"), "faults": {}}
     for f in LT.FAULTS:
         rows = [r for r in results.values() if r["fault"] == f]
         c = Counter(r["class"] for r in rows)
-        out["faults"][f] = {"injected": sum(bool(r["injected"]) for r in rows), "missed": c["missed"], "named": c["caught_named"],
-                            "named_as_injected": sum(LR.NAMES.get(r["named"]) == f for r in rows), "stopped_unknown": c["caught_unknown"],
+        out["faults"][f] = {"injected": sum(bool(r["injected"]) for r in rows), "missed": c["missed"],
+                            "named_correctly": sum(LR.NAMES.get(r["named"]) == f for r in rows),
+                            "named_otherwise": sum(r["named"] is not None and LR.NAMES[r["named"]] != f for r in rows),
+                            "stopped_unknown": c["caught_unknown"],
                             "robot_only": c["caught_robot"], "not_injected": c["not_injected"] + c["stopped_before_injection"]}
     out["completed_by_setting"] = {s: f"{sum(r['class'] == 'completed' for r in clean if r['setting'] == s)} of "
                                       f"{sum(r['setting'] == s for r in clean)}" for s in sorted({r["setting"] for r in clean})}
@@ -225,12 +232,16 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation: dict | None = None
             v["problems"] += [f"{t['tid']}: {p}" for p in consistency(t, r)]
         if t["cell"] == "reserve":
             p = recs[t["replaces"]]
-            if p is None or p["void"] or injected(t["fault"], p["audit"]):
+            if p is None or p["void"] or finding(t["fault"], p)[0] == "yes":
                 v["problems"].append(f"{t['tid']}: a replacement tour that the rule does not allow")
     if v["problems"]:
         return v
     v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner) for i, r in recs.items() if r is not None}
     c = v["counts"] = summary(doc, v["tours"])
+    c["slip_measured"] = {i: f"{sum(p['slip'] in ('OK', 'SLIP') for p in r['runtime']['points'])} of {len(r['runtime']['points'])}"
+                          for i, r in recs.items() if r is not None and not r["void"]}
+    begun = Counter(b.get("tid") for b in IO.read_lines(out / IO.BEGUN))
+    c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
     rest = R.todo({i: r for i, r in recs.items() if r is not None}, doc)
     if rest:
         v["status"] = "INCOMPLETE"
@@ -240,12 +251,11 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation: dict | None = None
     short = [f for f in LT.FAULTS if c["faults"][f]["injected"] < need]
     iso = isolation or {}
     line = {"H1": not c["wrong_known"], "H4": not any(x["missed"] for x in c["faults"].values()), "H8": c["completed"] >= MIN_COMPLETED,
-            "H9": not c["planning"], "void": len(c["void"]) <= 0.01 * len(v["tours"])}
+            "H9": not c["planning"], "record": not c["record"], "void": len(c["void"]) <= 0.01 * len(v["tours"])}
     v["lines"] = {k: "PASS" if x else "FAIL" for k, x in line.items()}
     if v["lines"]["H4"] == "PASS" and short:
         v["lines"]["H4"] = "INCOMPLETE"
-    given = set(iso) == set(ISOLATION_TESTS)
-    v["lines"]["H5"] = "INCOMPLETE" if not given else "PASS" if all(iso[k] is True for k in ISOLATION_TESTS) else "FAIL"
+    v["lines"]["H5"] = isolation_line(iso, json.loads((out / IO.MANIFEST).read_bytes())["commit"])
     if doc["stage"] == "S7":
         v["status"] = "REPORTED"
         v["lines"] = {k: s for k, s in v["lines"].items() if k != "H8"}            # 4 clean tours: the count is reported only
