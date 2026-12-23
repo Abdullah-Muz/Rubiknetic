@@ -85,3 +85,39 @@ how much of them repeats from pose to pose. The last one tests the assumption be
 ## 8. Limits
 
 At most 320 renders for R1 (160 if A is accepted), so at most 1,728 for R1-R4 instead of 1,568. One process, at least 6 GB available. Rendering only when the guard of step 19 allows it.
+
+## 9. Addendum of 2026-12-23, after the review `785bff29` (READY WITH CHANGES)
+
+**No R1 picture exists, and none has existed.** Written and pushed before the code that carries it out. Where it differs from the text above, this addendum counts. d3, both sets and the ten lines of §4
+stay as they are.
+
+**9.1 No second fit (replaces the repair clause at the end of §2).** Once a result file says CALIBRATED or NOT_CALIBRATED, that fit is never made again, whatever the reason. Result files are never deleted, moved or
+replaced. A programming error found later is reported as an error. The result then stands as it is, or is declared "no valid result". It is never a second try; a new test needs new seeds and its own protocol. A repair and
+a new start are allowed only if the program stopped **without** a result. Every result records the git commit, the files that differ from it (R1 is not fitted if there are any) and the SHA-256 of the pictures. A ledger keeps every start
+and every verdict, so that a missing result file does not open the way again.
+
+**9.2 Trial render, before set A.** One state, 4 pictures, only to see that the simulator part works. It is **never fitted and never scored.**
+
+- State: seed **34727**, pose 0 of the R1 stream, first draw that arm A reaches, solved cube, arm B away, exposure 0.4, its own grip offset. The seed belongs to neither set. Its labels may be opened.
+- Checked by program: four different pictures, 640 x 480, none black (mean level at least 10, s.d. at least 5, of 255); at least five coloured sticker regions in at least three cameras; at the label cameras at least 20
+  sticker edges found in at least three cameras, with a mean distance within 0.15 px in each of these (this fails for a flipped, shifted or wrongly scaled picture); all files can be read by the loaders of fit and score.
+- Looked at by eye: picture upright, cube held by arm A and visible, arm and light plausible. The low camera may be partly covered.
+- If it fails: stop, find the error, commit the repair, repeat the trial. The limit is now **1,732** renders for one trial; every further trial adds 4 and is reported.
+
+**9.3 Pictures without a fit.** Before each fit the program checks, without labels: 160 different pictures per set, right size, none black. A failure means **"no valid pictures", not a verdict.** The files are then kept under a new name,
+the cause is reported, and the part is rendered again after a committed repair.
+
+**9.4 A lost part.** A part that stopped before its inputs file was written gave no data. It is started again from the beginning with the same command and the same code. Each stop is logged with its reason. Lost renders are reported and
+do not count towards the 320. Nobody looks at leftover pictures. The poses are the same, and a repeat must give the same pictures: the script logs a checksum for every picture and stops if a repeat differs.
+
+**9.5 R2 to R4 need a good score.** They refuse to render unless `results_step20_r1_score_nominal.json` says accepted and good. R3 and R4 also need the very file that was scored (same checksum).
+
+**9.6 Known risk: the arm covers the cube for the low camera.** By the reviewer's ray test, arm A hides some stickers from the low camera in **37 of 40 poses of set A and 35 of 40 of set B**, half or more in 6 and 7, all in 2 and 5. Its
+share of edges was already 0.153-0.167 on saved renders, against the limit 0.15. So R1 may be refused for "too few edges". **Set B cannot cure that,** because the share is a median over the poses. B is rendered all the same after any refusal; this keeps the rule simple.
+
+- Poses, cameras and d3 are **not** changed for this reason now.
+- If it happens, R1 is reported as **refused**. New poses or camera places are then a new step with its own protocol, written before any new picture.
+
+**9.7 Comparison with the limits** uses unrounded values. Rounding is for display only.
+
+**9.8 For the report.** d3 was never tried with 80 poses on a bad rig; this is said if the joint fit decides. The silhouette line is the calibration's part only, not a check against pictures.
