@@ -59,12 +59,13 @@ jobs:
       #
       # Not run on CI (git-ignored inputs; they run locally before any freeze or scored run):
       # - tests/test_scored_m7.py::test_counts needs the near-field tables (experiments/D8_alignment/results/tables/);
-      # - the four G2 scene tests need the git-ignored robot model under third_party_cad/ (BSD-3-Clause UFACTORY files); they skip themselves when it is absent.
+      # - the four G2 scene tests need the git-ignored robot model under third_party_cad/ (BSD-3-Clause UFACTORY files);
+      #   they skip themselves when it is absent.
       - name: Run tests (all but G2)
         env:
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv
         run: >-
-          uv run --locked pytest --ignore=tests/test_scored_g2.py --ignore=tests/test_g3_residual.py --ignore=tests/test_g3_env.py
+          uv run --locked pytest -rs --ignore=tests/test_scored_g2.py --ignore=tests/test_g3_residual.py --ignore=tests/test_g3_env.py
           --ignore=tests/test_scored_m7.py
 
       # 2026-12-10: the G4/D28 tests now load the same modules (seq_tour -> handoff -> E8 trials -> E7 runner), so the G1

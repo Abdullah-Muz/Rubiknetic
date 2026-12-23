@@ -299,7 +299,8 @@ Host: WSL Ubuntu-24.04, `PY=~/.venvs/rubiknetic/bin/python`, `OMP_NUM_THREADS=1`
 ```bash
 git clone https://github.com/Abdullah-Muz/Rubiknetic.git C && cd C          # 16.5 min here; 9,996 files, .git 2.0 GB
 R=$PWD/experiments/E9_scored_g4/pilot_r2
-# T = a folder OUTSIDE the clone holding tools/verify_g1.py, verify_g4.py, g4_criteria_dump.py from g7-repro-guide,
+# T = a folder OUTSIDE the clone holding tools/verify_g1.py, verify_g4.py, g4_criteria_dump.py (since 2026-12-20 they
+# are on main, so copy them from the clone's own tools/; pr2_verdict_ro.py needs verify_g1.py beside it),
 # and pr2_verdict_ro.py from experiments/D50_verify_g4/pr2_clean_clone/
 # (a) criteria.py per tour, and the run-level verdict code (verdict.verdict(); run_and_keep is not called)
 $PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr2_dump.json
@@ -503,6 +504,9 @@ Check a rebuilt copy against it (§4.2).
 ## 3. Test suite
 
 **Collection (`FACT`, 2026-12-10, `pytest --collect-only -q`):** 1,183 tests in 32 files; 16 s wall, 338 MB peak RSS.
+**The table below is that count and is out of date.** CI on `main` `49cac47` (2026-12-22, a clean clone) ran the same
+four processes: 1,833 passed and 10 skipped; G1 runner 34 passed (1 deselected); G2 59 passed and 4 skipped; G3 5 passed
+and 10 skipped; about 5 min of test time in all.
 
 | File | Tests | File | Tests | File | Tests |
 |---|---|---|---|---|---|
@@ -546,8 +550,9 @@ Notes:
 - Without the git-ignored inputs, the four G2 scene tests skip themselves; with `G2_REQUIRE_SCENE=1` they fail.
 - `tests/test_scored_m7.py::test_counts` needs the near-field tables; CI deselects it.
 - The resume tests resolve earlier commits by hash, so they need the full git history (CI uses `fetch-depth: 0`).
-- `INFERENCE` (not checked): CI's first pytest step runs `test_scored_m7.py` in the same process as the G4 tests. The
-  addendum's failure mode would then apply in CI too. The workflow predates the addendum.
+- On a clean clone, expect `test_scored_m7.py` to give 34 passed and 1 failed (`test_counts`, no tables) unless you add
+  `--deselect tests/test_scored_m7.py::test_counts`, as CI does (`INFERENCE` from CI's deselection).
+- CI runs `test_scored_m7.py` in its own process, so the order issue above does not apply there (`FACT`, `ci.yml`).
 
 ---
 
@@ -897,7 +902,7 @@ Two more places to look:
 6. **Test suite:**
    - Order-dependent failures need several processes (§3).
    - Full-suite runtime has never been recorded.
-   - CI may currently hit the `test_scored_m7.py` order failure (`INFERENCE`).
+   - Resolved in CI: `test_scored_m7.py` has its own process, and CI is green at `49cac47` (2026-12-22).
 7. **Verdict scripts write into committed folders** when run as documented: G1 `RESULTS.md`; G2 `VERDICT.md`,
    `verdict.json`, `verdict_runs/`; G1 self-check `results_selfcheck/`. A release needs read-only re-check commands.
    §4 gives workarounds. Resolved 2026-12-11: `tools/verify_g1.py` and `tools/verify_g2.py` re-check both verdicts

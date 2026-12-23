@@ -39,7 +39,7 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | 2 | **Partly.** One fingertip design (30 × 30 mm flat stabiliser pad, 25 × 14 mm flat turner pad) is shown sufficient for holding the cube and turning one layer. Sequences with handoffs are not yet reliable enough: in the second pre-freeze pilot all 148 completed handoffs kept the cube within 1 mm / 2°, but one receive was rejected by a grip-width check and three turns rotated the cube's core more than the 2° limit. The root-cause analysis points partly at the pads: two flat pads do not resist the cube twisting about the pad axis, so small offsets carry across handoffs. No cause is established, and no comparison of different geometries has been made. | G2: 128/128 scored trials ([G2 report](experiments/E8_scored_g2/G2_REPORT.md)); G4 second pre-freeze pilot: 7 of 10 tours passed (unscored; [report](experiments/D36_pilot_report/results/pr2_pilot_final.md), decision P-207). |
 | 3 | **Inconclusive (closed as a neutral comparison).** No scored RL-vs-classical result exists: after a classical fix to arm A's grasp, the classical controller had 0 failures in 58 episodes, leaving no failure region for a residual policy to improve. RL stays available for skills where the best classical controller still fails at least 10 % of the time. | [G3 root-cause review](experiments/G3_env/G3_RCA_AND_PRACTICE_REVIEW.md); two unscored SAC pilots (22/33 vs 24/33 classical). |
 | 4 | **Open.** A planner exists, and unscored hints, all found after the fact, suggest the hold type and the move type matter. In the second pre-freeze pilot, tours with the "c1" hold (arm B receives the cube with a one-layer, 14 mm deep grip) passed 5 of 5 and tours with the "straddle" hold (a two-layer, 25 mm deep grip) 2 of 5; a split this uneven could still be chance (one-sided p = 0.08). Half turns about one cube axis rotated the cube core more in the first six tours; the check of that written down before the last four tours could not be decided (too few such turns). Ten tours are too few to conclude anything. A solution choice that minimises handoffs is planned (decision P-205), not built. | [D28 planner](experiments/D28_g4_planner/README.md): 1,000/1,000 random six-move sequences planned; G4 pilot records (unscored). |
-| 5 | **Open.** No complete solve has been attempted. A camera-based cube-state estimator is in development (unscored): it has given no confident wrong reading so far, but under a realistic camera-noise model it mostly answers "unknown". | Development branches only; Phases 5 and 6 not started as gates. |
+| 5 | **Open.** No complete solve has been attempted. A camera-based cube-state estimator is in development (unscored): it has reported no wrong cube state so far; under a realistic camera-noise model a single view mostly answers "unknown" (25 of 78 read), two fused views read 63 of 66. | Development branches only; Phases 5 and 6 not started as gates. |
 
 ## System (built so far, and planned)
 
@@ -129,7 +129,8 @@ from the written records, not by human reviewers.
 - **Stickers:** the cube carries coloured stickers in the viewer. They are visual only (no mass, no collision), and the
   physics is bit-identical with and without them.
 
-**Watch it** (WSL with a display, e.g. WSLg on Windows 11):
+**Watch it** (WSL with a display, e.g. WSLg on Windows 11). This needs the robot model and a magnet table, which are
+not in the repository ([how to rebuild them](docs/REPRODUCE.md)), and the environment of the section below:
 ```bash
 ~/.venvs/rubiknetic/bin/python experiments/D18_two_arm_m7/two_arm.py --view
 ```
@@ -165,8 +166,8 @@ G3 checklist.
   What failed:
   - **3 tours: false drop alarms.** In handoffs where arm A releases the cube from above, A's fingertips were still
     dragging the cube when the drop check ran, so arm B's force sensor read near zero although B held the cube at
-    about 19 N per pad. Exact replays of the pilot tours (bit-identical to the records) confirmed it: A's sideways
-    pad force explains 104–105 % of the reading, and A stayed in contact about 0.5 s past the check point.
+    about 19 N per pad. Exact replays of two of the three tours (bit-identical to the records) confirmed it: A's
+    sideways pad force explains 104–105 % of the reading, and A stayed in contact about 0.5 s past the check point.
   - **1 tour: cube thrown during a carry.** A planner bug: two stored arm postures differed by one full turn of a
     wrist-side joint, so the carry spun that joint 360° at up to 7 m/s and flung the cube. About 13 % of compiled
     plans contained such a mismatch.
@@ -179,8 +180,8 @@ G3 checklist.
     of 6 recorded drops caught with unchanged delay. Known gap, shared with the old check: a "partial-load" drop in
     which the released cube comes to rest on arm B's open lower finger is not detected; injected-drop tests are
     designed for it;
-  - memory: trace storage preallocated and two diagnostic logs trimmed (about 1.3 GB per tour instead of about
-    2.7 GB); a regression run was bit-identical to the earlier runs.
+  - memory: trace storage preallocated and two diagnostic logs trimmed (about 0.7 GB per tour at most instead of
+    about 1.1 GB, second against first pilot); a regression run was bit-identical to the earlier runs.
 - **Second pre-freeze pilot failed (2026-12-18/20, negative result kept; decision P-207).** Ten unscored tours on
   fresh random sequences (seeds 28151–28160), with fresh plans that all passed an independent plan check. The pass
   rule, fixed before any result existed, was 10 of 10 tours. The owner chose to look at the first six results early
@@ -216,9 +217,10 @@ G3 checklist.
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
 [colour reader prototype](experiments/D27_colour_reader/README.md)); no camera feeds any controller. On development
-branches (not merged, unscored): a cube-state estimator that answers "unknown" when unsure. It gave no confident wrong
-reading in any test so far, and fusing two camera views read 22 of 22 test states, but under a realistic colour-camera
-noise model it mostly answers "unknown"; that is being worked on. A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
+branches (not merged, unscored): a cube-state estimator that answers "unknown" when unsure. It reported no wrong cube
+state in any test so far (single stickers were misread in some tests; those states were reported "unknown"). Fusing
+two camera views read 22 of 22 test states without noise and 63 of 66 under a realistic colour-camera noise model; a
+single view under that model still mostly answers "unknown" (25 of 78 read). A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
 pre-registration are drafts, not approved.
 
 **Phase 6 — complete solving:** not started. Offline tools exist on a development branch (scramble-to-plan pipeline,
@@ -229,6 +231,26 @@ release (Phase 7). No autonomous cube solve is claimed. A
 [feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) shows why: a complete solve needs about 100 robot
 operations, and for an 80 % solve rate the per-operation failure rate would have to fall about 23-fold from the first
 pilot's 5.2 % (about 7-fold from the second pilot's 1.5 %).
+
+## Reproduce the verdicts
+
+The G1 and G2 verdicts and the G3 closure numbers can be re-checked from the committed records, without simulation and
+without a GPU. You need Ubuntu 24.04 (native or WSL2), Python 3.12, [uv](https://docs.astral.sh/uv/) 0.13.5, about
+5 GB of disk and about 2.1 GB of free memory for the G1 check. The clone downloads about 2 GB.
+
+```bash
+git clone https://github.com/Abdullah-Muz/Rubiknetic.git && cd Rubiknetic      # full history: the checks need it
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --python /usr/bin/python3.12
+PY=~/.venvs/rubiknetic/bin/python
+$PY -B tools/verify_g1.py                    # expected: PASS, report equal to RESULTS.md, exit 0
+$PY -B tools/verify_g2.py --no-artifacts     # expected: 128 scored, 0 failures, exit 0
+$PY -B tools/verify_g3.py                    # expected: 53 of 53 documented numbers, exit 0
+```
+
+Limits: the G2 check above skips the SHA-256 check of 35 input files (robot model, one magnet table) that are not in
+the repository. Re-running a simulation needs those files too. Rebuilding them is described but has never been
+demonstrated end to end. Expected outputs, the unscored G4 pilot records and all known gaps are in
+[docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 ## License
 
