@@ -121,3 +121,8 @@ Additions after this commit (cause, start 3 time):
   ledger has 3 lines. Under V2 a pause without a process exit is not a start and does not count. Tour 4's wall time (`wall_s`) will
   include up to about 10.3 h of standby, so it must not be used for time estimates or the compute-cap projection without
   correction. No PR3 record has been opened.
+- 2026-12-23 17:2xZ, open point closed as OPEN. The user decided not to copy `/var/log/syslog` (it needs administrator rights). As
+  fixed at `0c645d44`, the point therefore stays open and is disclosed in every report of PR3: **whether WSL logged a crash of
+  PR3's own worker (pid 2679074) at 00:57Z was not checked, although a log that could show it existed.** The reading "external
+  confirmed" is unchanged; it rests on the kernel's kill line 8 s before the stop, the match of 623 MB with 622 MB measured
+  before, and the kernel's process table. PR3 is on tour 4 with 3 ledger lines; no record has been opened.
