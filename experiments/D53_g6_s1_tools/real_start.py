@@ -230,18 +230,30 @@ def cli_execute_kw(a, execute_kw: dict | None) -> dict:
     return {**kw, **(execute_kw or {})}
 
 
+def registry_gate(kw: dict, real: bool) -> dict:
+    """A real G6 run is declared in the one registry of the repository, and its committed history must be intact (g6_go.py)."""
+    if real:
+        import g6_go
+        reg = Path(kw.setdefault("attempt_registry", g6_go.registry_of_record()))
+        probs = g6_go.not_of_record(reg) or g6_go.history_problems(reg, R4._git, committed=False)
+        if probs:
+            raise Refusal("refusing a real G6 start: " + "; ".join(probs))
+    return kw
+
+
 def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | None = None, **prep_kw) -> int:
     """Called by the patched ``g6_exec.main`` after ``load_g6_trials`` (``a``: its parsed arguments, with
     ``approval``). Raises Refusal (g6_exec.main prints it, exit 2)."""
     log = log or (lambda s: print(s, flush=True))
     ctx = prepare(Path(a.out), doc, getattr(a, "approval", None), **prep_kw)
+    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None)
     R4.pin_threads()
     t0 = time.perf_counter()
     try:
         n = GX.execute(Path(a.out), doc, info, ctx["commit"], ctx["env"], ctx["head"], executor=ctx["executor"],
                        arts=ctx["arts"], n_workers=getattr(a, "workers", None), stop_after=getattr(a, "stop_after", None),
                        stop_point=getattr(a, "stop_point", None) if getattr(a, "stop_after", None) else None, log=log,
-                       **cli_execute_kw(a, execute_kw))
+                       **ekw)
     except Interrupted as e:
         log(f"INTERRUPTED after {time.perf_counter() - t0:.0f} s: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED
@@ -266,11 +278,12 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
     sub_doc, _info = GX.load_g6_trials(GR.subset_document(reg, sel), base=a.base)
     ctx = prepare(Path(a.rerun_out), sub_doc, getattr(a, "approval", None),
                   approved_list_sha256=GI.registered_list_sha256(reg), original_run=Path(a.out), **prep_kw)
+    ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None)
     R4.pin_threads()
     try:
         r = GR.run_rerun(a.out, reg, a.rerun_out, executor=ctx["executor"], base=a.base, env=ctx["env"],
                          head=ctx["head"], arts=ctx["arts"], log=log, original_stopped=stopped,
-                         **cli_execute_kw(a, execute_kw))
+                         **ekw)
     except Interrupted as e:
         log(f"INTERRUPTED: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED

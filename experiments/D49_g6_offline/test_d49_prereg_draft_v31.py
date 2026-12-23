@@ -31,7 +31,7 @@ def row(start):
 def test_status_and_marks():
     assert "DRAFT v3.1 — NOT IN FORCE. UNSCORED. Requires G4 sign-off" in DOC.splitlines()[2]
     table = dict(re.findall(r"^\| \*\*(V3-\d+)\*\* \|[^|]*\| (taken|open)", DOC, flags=re.M))
-    assert list(table) == [f"V3-{i}" for i in range(1, 15)]
+    assert list(table) == [f"V3-{i}" for i in range(1, 18)]
     for state, ident in re.findall(r"\[(OPEN|TAKEN) (V3-\d+)", DOC):
         assert table[ident] == state.lower(), ident
     assert "recorded in the\ndecision log after PR3" in DOC.replace("**to be recorded", "to be recorded")
@@ -96,6 +96,8 @@ def test_the_text_and_the_code_state_the_same_rules():
     assert round(100 * (GO.pass_probability([50] * 6 + [99], 0.01, 1.0) - GO.pass_probability([50] * 6 + [99], 0.01, 1.0, min_ops=300))) > 35
     for reason in ("start_not_read", "start_reading_illegal"):
         assert reason in CS.FAILED_REASONS and reason in DOC
+    import g6_go
+    assert (g6_go.MAX_SETS, g6_go.SHORT_TURNS, g6_go.LONG_TURNS) == (2, (8, 10), (16, 30)) and "(8 to 10, 16 to 30)" in DOC and "at most two sets" in DOC
     line = (HERE / "g6_exec.py").read_text(encoding="utf-8")
     assert "the runner refuses an uncompiled trial" in line             # a camera list cannot be started today
 

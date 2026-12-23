@@ -137,6 +137,14 @@ My proposed wording in `RESPONSE_REVIEW_G24_IVB.md` is withdrawn. The reviewer's
 With C1-C3 built, the two bracketed conditions hold. Whether to keep or drop the brackets is the coordinator's choice
 when writing the row.
 
+**Update 2026-12-23** (review of `g6_go.py`, `REVIEW_V31_CODE.md`, last section). C1 to C3 are built, so the two brackets "[after C1]" and "[after C3: ...]" are dropped; their content holds. The reviewer's addition, verbatim:
+
+> "Without an original record" includes a solve that failed under the interruption rule (draft v3.1 §5.4: own or unproven crash, or a second interruption); its evidence file must exist. A solve whose record comes from the one allowed restart has a record and
+> is not skipped. The program still treats such a run as resumable, so its stop must be stated before the re-run. This rule does not cover a crash of the re-run itself.
+
+A crash of the re-run itself is covered by a separate decision (P-214, to be logged after PR3; draft v3.1 §5.5): the re-run is started again once after a proven outside crash; otherwise the run is final and says "not
+reproduced".
+
 ## 5. Tests
 
 - **Adoption.** The review's file is now `test_d49_review2_g24_ivb.py`, moved from `review_tests/` (which is now empty): 21 tests.

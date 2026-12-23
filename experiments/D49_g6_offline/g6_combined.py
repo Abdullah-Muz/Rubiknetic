@@ -45,6 +45,13 @@ UNCOVERED_BY_RESCORE = tuple(RS.OUT_OF_SCOPE) + (
     "recolouring three-path status beyond colour-solved")
 
 
+# Decision of 2026-12-23 (P-214, to be logged after PR3): a re-run solve is started again once after a proven outside crash (the same rule as every
+# solve). If it ends without a record for any other reason, the run is final and says "not reproduced".
+NOT_REPRODUCED_FINAL = ("R10: NOT REPRODUCED, final. The re-run ended without a record (a crash that is not proven to come from outside, or a second "
+                        "one). The count of the run stands; its reproducibility was not shown. No further re-run is allowed, and a long stage "
+                        "that needs a reproduced short stage does not start")
+
+
 def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None, rerun_out=None,
                      rerun_attempt_registry=None, **primary_kw) -> dict:
     """``primary``: a precomputed primary verdict (tests); otherwise g6_exec.run_verdict(out, trials, plan_root,
@@ -83,7 +90,11 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
         rr = X.verdict_refusal(Path(rerun_out), None, preg)     # an interrupted re-run without evidence is not opened
         rerun_interruptions = rr.report(X._begun_and_records(Path(rerun_out), X.json.loads((Path(rerun_out) / X.R4.MANIFEST).read_text(
             encoding="utf-8")))[1]) if not isinstance(rr, X._NoRule) else None     # review B7
-        rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=preg,
+        over = False                                 # a re-run that ended by a crash the rule does not restart (P-214, 2026-12-23)
+        if rerun_interruptions is not None:
+            over = rr.ended(X._begun_and_records(Path(rerun_out), X.json.loads((Path(rerun_out) / X.R4.MANIFEST).read_text(
+                encoding="utf-8")))[1])
+        rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=preg, rerun_stopped="abandoned" if over else None,
                                 **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
             if rerun["mismatches"] and RR.RERUN_MISMATCH_RULE == "invalid_run":
@@ -92,9 +103,12 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
                     f"R10 not reproduced: {len(rerun['mismatches'])} mismatch(es) between the original and the re-run. "
                     f"Under RERUN_MISMATCH_RULE = {RR.RERUN_MISMATCH_RULE!r} (G-24 (iii), decided P-202, as G4 "
                     "P-188 X-2 b) a non-identical reproducibility re-run makes the run INVALID; no rate is reported.")
+            elif over:                               # the count stands; reproducibility was not shown, for good
+                rerun_statement = NOT_REPRODUCED_FINAL
+                unresolved = [NOT_REPRODUCED_FINAL if u == X.UNRESOLVED_R10 else u for u in unresolved]
             elif status != "INVALID":
                 status = "RERUN_REQUIRED"
-            if rerun.get("no_record_cases") and not rerun["mismatches"]:   # review IR-10: never INVALID on this alone
+            if rerun.get("no_record_cases") and not rerun["mismatches"] and not over:   # review IR-10: never INVALID on this alone
                 rerun_statement = (
                     f"R10 not reproduced because selected trial(s) left no record: {rerun['no_record_cases']}. Under "
                     f"NO_RECORD_RERUN_RULE = {RR.NO_RECORD_RERUN_RULE!r} this makes the combined verdict "
@@ -125,7 +139,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "rerun_interruptions": rerun_interruptions,
             "pose_log": {"required": PR.required(reg), "not_solved": {"/".join(k): x for k, x in sorted(pose.items())},
                          "contradictions": differs},
-            "unresolved": unresolved, "final": not unresolved}
+            "unresolved": unresolved, "final": not [u for u in unresolved if u != NOT_REPRODUCED_FINAL]}
 
 
 def main(argv=None) -> int:

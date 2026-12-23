@@ -70,3 +70,22 @@ The older files run with one switch (`conftest.py`, `RESUME_WITHOUT_RULE = True`
 `test_d49_go.py` is new. Its end-to-end tests use two solves of six turns with lowered planned numbers; seven real records do not exist yet. On this code passed: go 16, interruptions 36, integrity 61, futility 21,
 exec 17, rescore 31, rerun 39, dry_verdict 1, docs_consistency 14 (1 skipped), d53_findings 9, prereg_draft_v31 8, D53 executor 30. **`review_v31_code` was NOT RUN on this code**, by order: one of its tests crashes a real process
 (README, last section). That test now runs only on request. The seven files left open above passed in the reviewer's closure check.
+
+## After the review of `g6_go.py` (2026-12-23, second version)
+
+| Finding | Repair |
+|---|---|
+| W1 second registry | only the registry of the repository counts, for the decision, for a scored start and for every real run; its committed history must be intact |
+| W2 signal 15 | every end without a record counts as a failure, except a proven outside crash |
+| W3 long solves labelled short | length read from the turns; without "go" only ten-move scrambles may be registered |
+| W4 code, settings, hold | in the result, compared at the start. The freeze flips some constants; these one-line switches are left out of the comparison and named in the result |
+| W5 later failures | preparation runs after the decision must be named in the registered list; the refusal shows their crashes |
+| V1 repair during preparation | `--new-set`: at most two sets, repair named, earlier set reported first, new seeds |
+| V2 killed between file and registry line | the same result completes it; another one is refused |
+| crash of the re-run | once again after a proven outside crash; otherwise final, "not reproduced" |
+
+**All 13 attacks pass in the suite** (`test_d49_review_go.py`; only the seven marks, their helper, the introduction and one path changed). Two of its tests describe today's behaviour on purpose: a changed code still makes
+old runs unusable for a decision (the way out is a new set), and a re-run that crashed by itself is not reproduced.
+
+Tests on this version: go 27, review_go 13, v31_rules 43, prereg_draft_v31 8, interruptions 36, docs_consistency 14 (1 skipped), futility 21, exec 17, dry_verdict 1, rerun 39, integrity 61, review2_g24_ivb 17 (4 expected failures),
+rerun_no_record_b 20, d53_findings 9, D53 executor 30. No test that crashes a process was run; `review_v31_code` was not run on this version. Seven real records do not exist yet: check the first real set by hand.

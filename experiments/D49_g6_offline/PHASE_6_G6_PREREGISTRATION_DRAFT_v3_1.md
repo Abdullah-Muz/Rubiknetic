@@ -5,7 +5,8 @@
 `REVIEW_DRAFT_v3_CLOSURE.md` (answers one by one: `RESPONSE_REVIEW_DRAFT_v3_CLOSURE.md`). No PR3 result was known or used. Nothing was simulated,
 compiled or rendered for this text. **After this version the plan is closed until PR3's outcome is known.**
 **Revision r2 (2026-12-23), after the code review `REVIEW_V31_CODE.md`:** only §5.3 (a minimum for the go rule), §5.4 (what proves an outside crash), §6.2 (pauses) and §6.3
-(readings) changed, and the rows that repeat them.
+(readings) changed, and the rows that repeat them. **Revision r3 (2026-12-23), after the review of `g6_go.py`:** §5.3 (sets, one registry, what counts as a failure), §5.5 (a crash
+of the re-run), and rows V3-15 to V3-17.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -215,7 +216,8 @@ Pass criteria as v2 §5.1, plus the pose log. Failure reasons and verdict states
 
 The limit is the smallest number that a robot failing 1 % of its operations keeps with at least 90 % (`g6_go_rule.py`). **Minimum:** all seven solves
 have a record, and together they began at least 200 operations. A failed solve without a failed operation, and a crash of our own program, count as one failure each. A solve without a record is
-replaced by another preparation solve and reported. **No go = no stage R under this plan.** Stage S alone may still be run
+replaced by another preparation solve and reported. A solve that ended without a record for any reason
+other than a proven outside crash (our own crash, unproven, or stopped by somebody) counts as one failure. **No go = no stage R under this plan.** Stage S alone may still be run
 as a narrower result; that is fixed here, not decided after seeing the numbers.
 
 **How good is the rule?** (`INFERENCE`: operations fail independently. The range covers all cases from "no failure ends a solve" to "every failure ends it".)
@@ -232,6 +234,12 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **Why 200 and not 300 operations** (the review proposed 300): if every failure ends its solve, a good robot has fewer than 300 operations in 47 % of cases and would be stopped for
   that alone. With 200 it is stopped in 9 % in all.
 - If failures cluster in some solves, the review's simulation gives 9 % for the good robot and 8 % for the poor one.
+- **Repairs and sets [TAKEN V3-15].** A repair of the code ends the set of seven, decided or not, and starts a new set with new seeds. The repair is named: reason, commits, changed files. The report shows the
+  earlier set first. There are at most two sets. After a second "stop" or a second abandoned set the long solves are not run without a new decision of the user. After a "stop" no new set starts without a repair.
+  So the go rule is applied **before** any other change of the code.
+- **One registry [TAKEN V3-15].** Only the attempt registry of the repository counts. It is committed, and every committed version must be the beginning of the present one.
+- **Short and long** are read from the turns of the solve (8 to 10, 16 to 30), not from its label. A scored start compares code, settings and hold with the result; only the switches of the freeze may differ. A
+  registered solve without "go" must be a ten-move scramble.
 - **Weak point:** it assumes that a long solve fails at the same rate per operation as a short one. One long solve can show only a gross difference. A robot between the two (2 %) passes in
   about 4 of 10 cases.
 
@@ -257,6 +265,11 @@ Written before any G6 run, after the PR3 crash; revised after the code review.
 pinned). Ending it would only turn unrelated solves into failures and waste up to 16 days of machine time. If our own crashes repeat, the limit of six starts ends the run.
 
 Code: `g6_interruptions.py`, wired into the runner, the integrity check, the verdict and the re-scorer. **Every resume is still refused (`RESUME_ENABLED = False`)** until the conditions of the review are met.
+
+### 5.5 A crash of the reproducibility re-run [TAKEN V3-17]
+
+If the re-run itself crashes, it is started again once, but only after a proven outside crash (§5.4). Otherwise the run is final and says **"not reproduced"**: its count stands, reproducibility was not shown,
+and no further re-run is allowed. A stage S that is not reproduced does not open stage R (G-29 asks for a reproduced one).
 
 ## 6. Machine time
 
@@ -355,6 +368,9 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
 | **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | taken, to be logged. The numbers 6, 3, 2 and 1 GB are my proposal |
+| **V3-15** | a repair starts a new set of seven; at most two sets; earlier sets reported first; one registry | taken, to be logged after PR3 |
+| **V3-16** | a preparation solve ended by signal 15 or by any stop of ours counts as a failure unless an outside crash is proven | taken, to be logged |
+| **V3-17** | a crashed re-run: once again after a proven outside crash, otherwise final and "not reproduced" | taken, to be logged |
 
 **Waiting for others, as in v2 §9:** G-9, G-33, G-32, W-1 to W-3, and one approval row for each machine run.
 

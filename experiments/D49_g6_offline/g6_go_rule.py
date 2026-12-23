@@ -37,11 +37,12 @@ def go(n: int, f: int) -> bool:
 
 def decide(solves: list[dict]) -> dict:
     """``solves``: every preparation solve that was begun, {"record": bool, "ops": begun, "failed_ops": failed, "solved": bool,
-    "own_crash": bool}. A failed solve without a failed operation, and a crash of our own program, count as one failure each. A solve
+    "not_outside": bool}. A failed solve without a failed operation, and a solve that ended without a record for any cause that is not a proven
+    outside crash (our own crash, an unproven end, a stop by somebody), count as one failure each. A solve
     without a record is not evidence for the robot: it has to be replaced by another preparation solve, and is reported."""
     rec = [s for s in solves if s["record"]]
     n = sum(s["ops"] for s in rec)
-    f = sum(max(s["failed_ops"], 0 if s["solved"] else 1) for s in rec) + sum(1 for s in solves if not s["record"] and s["own_crash"])
+    f = sum(max(s["failed_ops"], 0 if s["solved"] else 1) for s in rec) + sum(1 for s in solves if not s["record"] and s["not_outside"])
     why = []
     if len(rec) < PLANNED_SOLVES:
         why.append(f"{len(rec)} of {PLANNED_SOLVES} solves have a record")

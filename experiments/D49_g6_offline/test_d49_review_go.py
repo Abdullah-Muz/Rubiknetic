@@ -1,5 +1,5 @@
-"""Independent review of g6_go.py (2ef2ce41): attack tests, not part of the suite. MuJoCo blocked, FAKE executor, no process is crashed.
-A strict expected failure states the behaviour asked for; the other tests record what the code does. See REVIEW_V31_CODE.md."""
+"""Attack tests of the independent review of g6_go.py (REVIEW_V31_CODE.md, last section). In the suite since all pass: only the seven
+"expected failure" marks were removed; every assertion is the reviewer's. MuJoCo blocked, FAKE executor, no process is crashed."""
 from __future__ import annotations
 
 import sys
@@ -11,7 +11,7 @@ from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_go as GO  # noqa: E402
@@ -26,10 +26,6 @@ from test_d49_interruptions import case, fixture_list  # noqa: E402,F401
 LONG = {"kind": "uniform_state"}
 
 
-def open_(what):
-    return pytest.mark.xfail(strict=True, reason=f"REVIEW_V31_CODE go review, finding {what}")
-
-
 def scored(sha, rule=LONG):
     return {"mode": "scored", "config": {"interruption_rule": "v3.1", "go_result_sha256": sha}, "trials": [{"draw_rule": rule}]}
 
@@ -41,7 +37,6 @@ def decided(prep):
     return r, GO.write(r, prep.reg, "now")[1], c if c is not None else ({0, 1, 2} - {a, b}).pop()
 
 
-@open_("W1")
 def test_W1_a_second_set_in_a_new_registry_after_a_stop(prep, monkeypatch):
     a, b, _ = TG.good(prep)
     prep.run_list(a), prep.run_list(b)
@@ -60,7 +55,6 @@ def test_W1_a_second_set_in_a_new_registry_after_a_stop(prep, monkeypatch):
     assert X.go_start_problems(scored(sha), prep.reg, {"base": str(prep.tmp)})      # not the registry of record
 
 
-@open_("W2")
 def test_W2_solves_ended_by_signal_15_are_not_replaced_for_free(prep):
     a, b, _ = TG.good(prep)
     prep.signal = 15
@@ -74,7 +68,6 @@ def test_W2_solves_ended_by_signal_15_are_not_replaced_for_free(prep):
     assert r["failures"] >= 1
 
 
-@open_("W3")
 def test_W3_after_a_stop_long_scrambles_cannot_be_registered_as_short(prep, monkeypatch):
     a, b, _ = TG.good(prep)
     prep.run_list(a), prep.run_list(b)
@@ -83,14 +76,12 @@ def test_W3_after_a_stop_long_scrambles_cannot_be_registered_as_short(prep, monk
     assert GO.start_problems(scored(sha, {"kind": "random_moves", "length": 25}), prep.reg)
 
 
-@open_("W4")
 def test_W4_the_result_names_the_code_and_settings_of_the_solves(prep):
     r, _sha, _c = decided(prep)
     text = json.dumps({k: v for k, v in r.items() if k not in ("solves", "repeats_not_counted")})
     assert "commit" in text and "g6_exec.py" in text
 
 
-@open_("W4")
 def test_W4_solves_with_another_hold_are_refused(prep):
     a, b, _ = TG.good(prep)
     full = prep.doc
@@ -106,7 +97,6 @@ def test_W4_solves_with_another_hold_are_refused(prep):
         t["hold"] = old
 
 
-@open_("W5")
 def test_W5_failed_preparation_solves_after_the_go_are_seen_at_the_start(prep):
     _r, sha, c = decided(prep)
     prep.boom = {prep.tids[c]: [prep.error(MemoryError("ours"))]}
@@ -124,7 +114,6 @@ def test_V1_FACT_any_change_of_the_code_during_preparation_ends_the_decision(pre
         GO.evaluate(list(prep.docs.values()), prep.reg, prep.d, code=changed, git=lambda *x: "")
 
 
-@open_("V2")
 def test_V2_killed_between_the_result_file_and_the_registry_line(prep, monkeypatch):
     a, b, _ = TG.good(prep)
     prep.run_list(a), prep.run_list(b)

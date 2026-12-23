@@ -158,8 +158,8 @@ def test_a_minimum_of_300_operations_would_stop_good_robots():
 
 
 def test_the_decision_needs_seven_records():
-    ok = {"record": True, "ops": 57, "failed_ops": 0, "solved": True, "own_crash": False}
-    lost = {"record": False, "ops": 0, "failed_ops": 0, "solved": False, "own_crash": True}
+    ok = {"record": True, "ops": 57, "failed_ops": 0, "solved": True, "not_outside": False}
+    lost = {"record": False, "ops": 0, "failed_ops": 0, "solved": False, "not_outside": True}
     assert GO.decide([ok] * 7)["go"]
     assert not GO.decide([lost] * 6 + [{**ok, "ops": 50}])["go"]                 # six crashes and one clean short solve
     assert not GO.decide([ok] * 6)["go"] and not GO.decide([{**ok, "ops": 20}] * 7)["go"]
