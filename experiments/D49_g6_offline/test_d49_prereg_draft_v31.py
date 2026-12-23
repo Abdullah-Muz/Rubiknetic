@@ -31,7 +31,7 @@ def row(start):
 def test_status_and_marks():
     assert "DRAFT v3.1 — NOT IN FORCE. UNSCORED. Requires G4 sign-off" in DOC.splitlines()[2]
     table = dict(re.findall(r"^\| \*\*(V3-\d+)\*\* \|[^|]*\| (taken|open)", DOC, flags=re.M))
-    assert list(table) == [f"V3-{i}" for i in range(1, 20)]
+    assert list(table) == [f"V3-{i}" for i in range(1, 21)]
     for state, ident in re.findall(r"\[(OPEN|TAKEN) (V3-\d+)", DOC):
         assert table[ident] == state.lower(), ident
     assert "recorded in the\ndecision log after PR3" in DOC.replace("**to be recorded", "to be recorded")
@@ -97,7 +97,11 @@ def test_the_text_and_the_code_state_the_same_rules():
     for reason in ("start_not_read", "start_reading_illegal"):
         assert reason in CS.FAILED_REASONS and reason in DOC
     import g6_go
-    assert (g6_go.MAX_SETS, g6_go.SHORT_TURNS, g6_go.LONG_TURNS) == (2, (8, 10), (16, 30)) and "(8 to 10, 16 to 30)" in DOC and "at most two sets" in DOC
+    assert (g6_go.SHORT_TURNS, g6_go.LONG_TURNS) == ((8, 10), (16, 30)) and "(8 to 10, 16 to 30)" in DOC and "Every further set needs the user's row" in DOC
+    flat = " ".join(DOC.split())                                        # the fixed words of the user's row, and the switches: the same in both
+    assert g6_go.USER_YES.format("preparation set 2") in flat and "APPROVED (USER DECISION yyyy-mm-dd)" in flat
+    assert all(f"`{s}`" in flat for names in g6_go.SWITCHES.values() for s in names) and sum(map(len, g6_go.SWITCHES.values())) == 5
+    assert all(w in flat for w in ("set 1 is complete but has no result", "without a repair", "not running list", "G-32", "G-9", "`seed_audit.py`", "item 7", "item 9"))
     assert "up to about 8 % over two sets" in DOC and "up to about 8 %" in GO.TWO_SETS_NOTE
     assert not any(g6_go.PLANNED.values()) and "none of it is built today" in DOC      # change both in the commit that builds one
     line = (HERE / "g6_exec.py").read_text(encoding="utf-8")

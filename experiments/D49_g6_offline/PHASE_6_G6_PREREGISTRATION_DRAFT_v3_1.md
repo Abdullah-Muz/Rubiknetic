@@ -7,7 +7,8 @@ compiled or rendered for this text. **After this version the plan is closed unti
 **Revision r2 (2026-12-23), after the code review `REVIEW_V31_CODE.md`:** only §5.3 (a minimum for the go rule), §5.4 (what proves an outside crash), §6.2 (pauses) and §6.3
 (readings) changed, and the rows that repeat them. **Revision r3 (2026-12-23), after the review of `g6_go.py`:** §5.3 (sets, one registry, what counts as a failure), §5.5 (a crash
 of the re-run), and rows V3-15 to V3-17. **Revision r4 (2026-12-23), after the closure check of `g6_go.py`:** §5.3 (order of work, sets, announcement), rows V3-15, V3-18 and
-V3-19, and the order in §10. The plan is otherwise closed.
+V3-19, and the order in §10. **Revision r5 (2026-12-23), after the last closure check:** §5.3 (machine checks, nothing announced is left out, every further set needs the user, the
+user's row), rows V3-15, V3-18 to V3-20, and §10. The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -237,15 +238,27 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - If failures cluster in some solves, the review's simulation gives 9 % for the good robot and 8 % for the poor one.
 - **Order of work [TAKEN V3-18].** All planned code is finished first, the camera route included (§10, step 1). Only then is the first preparation solve run, on that final code. The program refuses the
   first set while a planned change is missing.
+- **Machine checks [TAKEN V3-18].** The first machine runs (§10, step 2) test the machine, not the robot. Each is announced as a machine check, before the first preparation list. They are no evidence: the
+  report shows them and their crashes, the go rule never counts them, and their seeds are never used again. They do not use up a set.
 - **Repairs and sets [TAKEN V3-15].** A set is seven solves on one code. A repair of the code ends the set, decided or not, and starts a new one with new seeds. The text of a repair names the defect, the
-  record that showed it, and the changed function; a changed comment is no repair. There are at most two sets without a new decision of the user. After a "stop", a new set needs both a repair and a decision
-  of the user in the decision log that quotes the result. The report shows the earlier sets first.
+  record that showed it, and the changed function; a changed comment is no repair.
+  **Every further set needs the user's row (below), whatever ended the one before:** a repair, a "stop", or a set that was given up. The row quotes the SHA-256 of the result if there is one. If the set had all
+  its records but no result was written, the row must say "set 1 is complete but has no result". So the approval cannot be avoided by not writing the decision. After a result, a new set also needs a
+  real repair. A set without a result may end without a repair (damaged files, wrong settings), but only if the row says "without a repair". The report shows the earlier sets first.
+- **The user's row [TAKEN V3-20].** It is the user's own explicit yes to that one set. The standing approval (P-214) does not count. The committed row must contain the words "explicit yes of the user to
+  preparation set 2, not under P-214" (with the number of the set), and its last cell must read "APPROVED (USER DECISION yyyy-mm-dd)". The program checks both. The last row about a set counts, so a later no
+  ends an earlier yes. Any other status, for example REFUSED, is a no.
+- **Nothing announced is left out [TAKEN V3-19].** Every announced preparation solve must be run with its own seeds. A list may be withdrawn with a reason before it starts, for example because of a wrong
+  setting, but its solves must then be run in a corrected list. Until then each missing solve counts as a failure and the program gives no decision. The only other way is a row of the user for "not running
+  list" with the first 12 characters of the list's SHA-256. The same seed gives the same solve (`ASSUMPTION` until a full solve was repeated), so hiding a bad run gains nothing. If a wrong seed was announced
+  and is run after all, the set has one solve more, and it counts. The report shows every announced solve and what became of it.
 - **The final camera code gets its own set [TAKEN V3-18].** If the camera code changes once more after a "go" (for example at the end of G5), seven new solves are run on it. This does not count as a repair,
-  is possible once, and needs its own "go".
+  is possible once, needs its own "go", and needs no row of the user.
 - **Two sets help a poor robot (`INFERENCE`).** One that fails 4 % of its operations gets "go" in up to 4 % of cases with one set, and in up to about 8 % over two sets. If failures cluster, the figures are
   about 8 % and 16 %. The camera set does not raise them: it needs a second "go" after the first. Every report of the program prints this.
 - **One registry, seen from outside [TAKEN V3-19].** Only the attempt registry of the repository counts. The list of a run, with every solve in it, is written into the registry before the run. The registry is
-  then committed and pushed. The start refuses if the server does not hold the same registry; the push is the outside record. Every committed version must be the beginning of the present one.
+  then committed and pushed. The start refuses if the server does not hold the same registry; the push is the outside record. Every entry that was ever committed must still be there, in
+  its place. If a damaged version was committed (a merge mark, a torn line), the good version is committed again. Only lines that are no entries may disappear; they stay in the history and are shown in the report.
 - **Short and long** are read from the turns of the solve (8 to 10, 16 to 30), not from its label. A scored start compares every program file that runs in a solve (the frozen controller included), the robot and magnet files, settings and hold with the
   result; only comments and the switches of the freeze may differ. A
   registered solve without "go" must be a ten-move scramble.
@@ -377,11 +390,12 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
 | **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | taken, to be logged. The numbers 6, 3, 2 and 1 GB are my proposal |
-| **V3-15** | a repair starts a new set of seven; at most two sets without the user; after a "stop" also a decision of the user; earlier sets reported first | taken, to be logged after PR3 |
+| **V3-15** | a repair starts a new set of seven; every further set needs the user's row; earlier sets reported first | taken, to be logged after PR3 |
 | **V3-16** | a preparation solve ended by signal 15 or by any stop of ours counts as a failure unless an outside crash is proven | taken, to be logged |
 | **V3-17** | a crashed re-run: once again after a proven outside crash, otherwise final and "not reproduced" | taken, to be logged |
-| **V3-18** | all planned code before the first preparation solve; the final camera code gets its own set, not counted as a repair | taken, to be logged |
-| **V3-19** | every run is announced, committed and pushed before it starts | taken, to be logged |
+| **V3-18** | all planned code before the first preparation solve; machine checks are not evidence; the final camera code gets its own set, not counted as a repair | taken, to be logged |
+| **V3-19** | every run is announced, committed and pushed before it starts; every announced solve is run, or the user's row says why not | taken, to be logged |
+| **V3-20** | the user's row is his own explicit yes for that set, in fixed words; P-214 does not count | taken, to be logged |
 
 **Waiting for others, as in v2 §9:** G-9, G-33, G-32, W-1 to W-3, and one approval row for each machine run.
 
@@ -393,12 +407,18 @@ In this order:
    - k₁ (passes on a first attempt) beside k, and passes over started trials
    - the stop of stage R after 10 failures
    - the corrected wording in `recolour.py`
+   - three more files on the pinned list (v2 §10, item 7)
+   - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)
+   - the status of the registered seeds in `seed_audit.py`
+   - two decisions, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9)
    - the camera route: the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
      against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
-2. **First machine runs, after PR3, not counted as preparation solves:** the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the same tour without a pause, bit
-   for bit. Then `RESUME_ENABLED`.
-3. **A check of the final code by the reviewer.**
-4. **The preparation set** on that code, then the go rule, then the freeze. If the camera code changes after the "go": its own set first (§5.3).
+2. **Machine checks, after the G4 sign-off and with an approval row** (§5.3; no evidence, never counted): the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the
+   same tour without a pause, bit for bit. `REAL_EXECUTION_ENABLED` is switched on for them.
+3. **`RESUME_ENABLED` is switched on,** if the paused tour was identical. It stays off until then.
+4. **A check of the final code by the reviewer.**
+5. **The preparation set** on that code, then the go rule. If the camera code changes after the "go": its own set first (§5.3).
+6. **The freeze:** `G6_FROZEN`, `REGISTERED_LIST_SHA256` and `NO_RECORD_RERUN_RULE` are set. The program does not count these five switches, or comments, as a change of the code.
 
 Everything listed in v2 §10 that is not named here belongs to step 1 if it is code. **Consequence (`INFERENCE`):** the preparation solves now wait for the camera route, and so for G5's work on it.
 

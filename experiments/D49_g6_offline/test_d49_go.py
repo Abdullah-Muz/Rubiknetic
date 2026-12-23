@@ -55,13 +55,13 @@ def prep(case, monkeypatch):
     monkeypatch.setattr(RULE, "MIN_OPS", 30)
     full, docs = case.doc, {}
 
-    def run(i, name=None, doc=None, **cfg):
+    def run(i, name=None, doc=None, check=False, **cfg):
         d = json.loads(json.dumps(doc or full))
         d["trials"] = [full["trials"][i]]
         d["config"].update(pose_log=True, **cfg)
         case.doc, case.out = d, case.tmp / (name or f"run{i}")
         docs[name or i] = d
-        GO.announce(case.reg, d, "now")
+        GO.announce(case.reg, d, "now", **({"machine_check": True} if check else {}))
         while True:
             try:
                 case.run()
@@ -69,7 +69,7 @@ def prep(case, monkeypatch):
             except X.Interrupted:
                 if json.loads(sorted(IN.folder(case.out).glob("*.json"))[-1].read_text())["decision"] == "failed":
                     return case.out
-    case.run_list, case.docs = run, docs
+    case.run_list, case.docs, case.full = run, docs, full
     case.go = lambda *names: GO.evaluate([docs[n] for n in (names or docs)], case.reg, case.d, **KW)
     return case
 
@@ -173,11 +173,18 @@ def test_the_length_is_read_from_the_turns(monkeypatch):
 
 
 # ---- sets: a repair starts a new one -------------------------------------------------------------------------------------------
+def yes(what, *quotes, pid="P-300", status="APPROVED (USER DECISION 2026-12-23)"):
+    """A row of the user in the decision log, in the fixed words."""
+    what = f"preparation set {what}" if isinstance(what, int) else what
+    return f"| {pid} | **G6:** {GO.USER_YES.format(what)}. {' '.join(quotes)} | **{status}** |\n"
+
+
 class FakeGit:
-    """Two commits; ``changed``: files whose function ``check`` differs between them; ``log``: the committed decision log."""
+    """Two commits; ``changed``: files whose function ``check`` differs between them; ``log``: the committed decision log. It holds the user's plain
+    yes to a second set, since every second set needs one; it does not say that a complete set was left without a result."""
     TEXT = "\"\"\"doc\"\"\"\ndef check():\n    return 1\n\n\ndef other():\n    return 5\n"
 
-    def __init__(self, changed=(), text=TEXT, dirty="", log=""):
+    def __init__(self, changed=(), text=TEXT, dirty="", log=yes(2)):
         self.changed, self.text, self.dirty, self.log = set(changed), text, dirty, log
 
     def __call__(self, *a):
@@ -213,7 +220,10 @@ def test_a_repair_starts_a_second_and_last_set_and_the_first_is_reported(prep, m
     for bad, match in ((why("s99999"), "not a solve of the set"), (why(prep.tids[c], "other"), "did not change"), (why(prep.tids[c], ""), "did not change")):
         with pytest.raises(GO.Refused, match=match):
             GO.new_set(prep.reg, bad["defect"], "now", REPAIR, repair=bad)
+    with pytest.raises(GO.Refused, match="decision of the user"):          # every second set needs the user (review H2)
+        GO.new_set(prep.reg, "the verdict misread a retry", "now", FakeGit(REPAIR.changed, log=""), repair=why(prep.tids[c]))
     x = GO.new_set(prep.reg, "the verdict misread a retry", "now", REPAIR, repair=why(prep.tids[c]))
+    assert x["decision_row"] == "P-300"
     assert (x["set"], x["ends_set"], x["from_commit"], x["to_commit"]) == (2, "abandoned", "c", "newhead")
     assert x["files_changed"] == ["experiments/D49_g6_offline/g6_verdict.py"]
     del prep.docs[c]
@@ -230,8 +240,8 @@ def test_a_repair_starts_a_second_and_last_set_and_the_first_is_reported(prep, m
     assert GO.start_problems(scored(r, sha), prep.reg) == []
     with pytest.raises(GO.Refused, match="recorded decision of the user"):
         GO.new_set(prep.reg, "another repair of the verdict", "now", REPAIR)
-    log = FakeGit(REPAIR.changed, log="| P-300 | **G6: preparation set 3 approved** by the user |\n")
-    assert GO.new_set(prep.reg, "another repair of the verdict", "now", log, decision="P-300")["decision_row"] == "P-300"
+    log = FakeGit(REPAIR.changed, log=yes(3, sha, pid="P-301"))
+    assert GO.new_set(prep.reg, "another repair of the verdict", "now", log)["decision_row"] == "P-301"
 
 
 def test_after_a_stop_the_same_seeds_and_the_old_result_do_not_count(prep, monkeypatch):
@@ -242,12 +252,11 @@ def test_after_a_stop_the_same_seeds_and_the_old_result_do_not_count(prep, monke
         old = prep.go()
     sha = GO.write(old, prep.reg, "now")[1]
     assert old["decision"] == "stop"
-    row = "| P-300 | **G6: preparation set 2 approved** by the user after the result " + sha + " |\n"
-    with pytest.raises(GO.Refused, match="has not changed"):       # a decision of the user does not replace the repair
-        GO.new_set(prep.reg, "we would like another try", "now", FakeGit(log=row), decision="P-300")
-    for log, pid, match in ((row, None, "recorded decision"), ("", "P-300", "does not say"), (row.replace(sha, ""), "P-300", "does not quote"),
-                            (row.replace("set 2", "set 3"), "P-300", "does not say")):
-        with pytest.raises(GO.Refused, match=match):
+    row = yes(2, sha, "without a repair")
+    with pytest.raises(GO.Refused, match="has not changed"):       # after a "stop" a decision of the user does not replace the repair
+        GO.new_set(prep.reg, "we would like another try", "now", FakeGit(log=row))
+    for log, pid in (("", None), (yes(2), None), (row.replace("set 2", "set 3"), None), (row, "P-299")):
+        with pytest.raises(GO.Refused, match="recorded decision of the user"):
             GO.new_set(prep.reg, "the grasp check was repaired", "now", FakeGit(REPAIR.changed, log=log), decision=pid)
     x = GO.new_set(prep.reg, "the grasp check was repaired", "now", FakeGit(REPAIR.changed, log=row), decision="P-300")
     assert x["ends_set"] == "decided: stop"
@@ -277,38 +286,90 @@ def test_a_run_is_announced_committed_and_pushed_before_it_starts(prep, monkeypa
     assert GO.announced_problems(doc, prep.reg) == []
     with pytest.raises(GO.Refused, match="announced already"):
         GO.announce(prep.reg, doc, "now")
-    other = json.loads(json.dumps(doc))
-    other["trials"] = [prep.doc["trials"][0] if a else json.loads(json.dumps(doc["trials"][0]))]
+    other = json.loads(json.dumps(prep.docs[a]))
+    other["trials"] = [json.loads(json.dumps(prep.full["trials"][b]))]
     other["config"]["compute_cap_h"] = 98.0
     assert "not announced" in GO.announced_problems(other, prep.reg)[0]
     with monkeypatch.context() as m:                           # a repair inside a set is refused at the next announcement (review Y2)
-        m.setattr(GO, "exact_code", lambda: "other")
+        m.setattr(GO, "code_now", lambda: {"f": "other"})
         assert "has changed since" in GO.announced_problems(doc, prep.reg)[0]
-        with pytest.raises(GO.Refused, match="start a new set"):
+        with pytest.raises(GO.Refused, match="a new set is needed"):
             GO.announce(prep.reg, other, "now")
-    GO.announce(prep.reg, other, "now")
-    prep.run_list(b)
-    with pytest.raises(GO.Refused, match="never run"):
-        prep.go()
+    with monkeypatch.context() as m:                           # a freeze switch or a comment is no other code (review P1)
+        m.setattr(GO, "exact_code", lambda: "a switch")
+        GO.announce(prep.reg, other, "now")
+    assert GO.announced_problems(other, prep.reg) == []
     with pytest.raises(GO.Refused, match="in a sentence"):
         GO.withdraw(prep.reg, other, "typo", "now")
-    GO.withdraw(prep.reg, other, "the list named a wrong cap", "now")
-    GO.announce(prep.reg, other, "now")                        # a withdrawn list may be announced again
-    assert GO.announced_problems(other, prep.reg) == []
     GO.withdraw(prep.reg, other, "the list named a wrong cap", "now")
     assert "not announced" in GO.announced_problems(other, prep.reg)[0]
     with pytest.raises(GO.Refused, match="cannot be withdrawn"):
         GO.withdraw(prep.reg, doc, "we did not like it", "now")
+    prep.run_list(b)                                           # the same solve in a corrected list
     r = prep.go()
-    assert r["decision"] == "go" and [w["reason"] for w in r["withdrawn"]] == ["the list named a wrong cap"] * 2
+    assert r["decision"] == "go" and [(x["withdrawn"], x["excused_by_row"], x["solves"][0]["begun"]) for x in r["announced"]] == [
+        (None, None, True), ("the list named a wrong cap", None, True), (None, None, True)]
+
+
+def test_a_solve_that_was_announced_and_never_run_blocks_the_decision(prep, capsys):
+    """Review H1. Ways out: run it with its own seeds (one more solve is then allowed), or the user's row."""
+    a, b, c = good(prep)
+    c = c if c is not None else ({0, 1, 2} - {a, b}).pop()
+    lost = json.loads(json.dumps(prep.doc))
+    lost["trials"] = [json.loads(json.dumps(prep.full["trials"][c]))]
+    lost["config"]["pose_log"] = True
+    GO.announce(prep.reg, lost, "now")
+    prep.run_list(a), prep.run_list(b)
+    r = prep.go()                                              # not even withdrawn
+    assert (r["decision"], r["failures"]) == ("open", 1) and prep.tids[c] in r["reasons"][0]
+    with pytest.raises(GO.Refused, match="no decision yet"):
+        GO.write(r, prep.reg, "now")
+    before, keep = prep.reg.read_bytes(), GI.heads_path(prep.reg).read_bytes()
+    row = FakeGit(log=yes(f"not running list {GI.registered_list_sha256(lost)[:12]}"))
+    with pytest.raises(GO.Refused, match="recorded decision of the user"):
+        GO.withdraw(prep.reg, lost, "the seed was never reserved", "now", FakeGit(), "P-300")
+    GO.withdraw(prep.reg, lost, "the seed was never reserved", "now", row, "P-300")
+    r = prep.go()
+    GO.print_result(r)
+    out = capsys.readouterr().out
+    assert r["decision"] == "go" and f"{prep.tids[c]}: never run. WITHDRAWN: the seed was never reserved (user's row: P-300)" in out
+    assert f"{prep.tids[a]}: solved, 0 of" in out
+    prep.reg.write_bytes(before), GI.heads_path(prep.reg).write_bytes(keep)
+    GO.withdraw(prep.reg, lost, "the list named a wrong cap", "now")
+    assert prep.go()["decision"] == "open"
+    prep.run_list(c, compute_cap_h=97.0)
+    r = prep.go()
+    assert r["solves_begun"] == 3 and r["decision"] != "open" and all(s["begun"] for x in r["announced"] for s in x["solves"])
+
+
+def test_machine_checks_come_first_are_shown_and_never_counted(prep, monkeypatch, capsys):
+    """Review P1, as the reviewer proposed it: the announcement says "machine check"."""
+    a, b, c = good(prep)
+    c = c if c is not None else ({0, 1, 2} - {a, b}).pop()
+    prep.boom = {prep.tids[c]: [prep.error(MemoryError("ours"))]}
+    prep.run_list(c, check=True)
+    del prep.docs[c]
+    with pytest.raises(GO.Refused, match="never used again"):
+        prep.run_list(c, "again", compute_cap_h=97.0)
+    monkeypatch.setattr(GO, "exact_code", lambda: "RESUME_ENABLED turned on")
+    prep.docs.clear()
+    prep.run_list(a), prep.run_list(b)
+    with pytest.raises(GO.Refused, match="only before the first preparation list"):
+        prep.run_list(c, "late", check=True, compute_cap_h=96.0)
+    prep.docs.pop("late")
+    r = prep.go()
+    assert (r["decision"], r["failures"], r["solves_begun"], r["set"]) == ("go", 0, 2, 1) and r["machine_check_crashes"]["of_our_own"] == 1
+    GO.print_result(r)
+    out = capsys.readouterr().out
+    assert "Machine check, not counted: list" in out and "Crashes in machine checks" in out
 
 
 def test_code_changed_between_the_announcement_and_the_start_has_a_way_out(prep, monkeypatch):
     doc = json.loads(json.dumps(prep.doc))
     GO.announce(prep.reg, doc, "now")
-    monkeypatch.setattr(GO, "exact_code", lambda: "new")
+    monkeypatch.setattr(GO, "code_now", lambda: {"f": "new"})
     assert "has changed since" in GO.announced_problems(doc, prep.reg)[0]
-    GO.withdraw(prep.reg, doc, "a comment was corrected", "now")
+    GO.withdraw(prep.reg, doc, "a function was corrected", "now")
     GO.announce(prep.reg, doc, "now")
     assert GO.announced_problems(doc, prep.reg) == []
 
@@ -320,14 +381,25 @@ def test_damaged_files_end_an_undecided_set_only_by_a_decision_of_the_user(prep,
     later["config"]["compute_cap_h"] = 98.0
     GO.announce(prep.reg, later, "now")
     (out / "MANIFEST.json").unlink()
-    row = FakeGit(log="| P-300 | **G6: preparation set 2 approved** by the user: disk error |\n")
-    with pytest.raises(GO.Refused, match="cannot be read from its manifest"):
+    row = FakeGit(log=yes(2, "Disk error, without a repair."))
+    with pytest.raises(GO.Refused, match="without a repair"):
         GO.new_set(prep.reg, "the disk lost the manifest", "now", FakeGit())
-    x = GO.new_set(prep.reg, "the disk lost the manifest", "now", row, decision="P-300", repair=why(prep.tids[a], ""))
+    x = GO.new_set(prep.reg, "the disk lost the manifest", "now", row, repair=why(prep.tids[a], ""))
     assert (x["set"], x["files_changed"], x["decision_row"]) == (2, [], "P-300")
     assert "earlier set" in GO.announced_problems(later, prep.reg)[0]
     GO.withdraw(prep.reg, later, "the set has ended", "now"), GO.announce(prep.reg, later, "now")
     assert GO.announced_problems(later, prep.reg) == []
+
+
+def test_a_switch_turned_on_after_a_run_does_not_void_it_but_other_code_does(prep, monkeypatch):
+    """The verdict compares the exact bytes. The announcement and the start fixed what the code does, so only that has to be the same."""
+    a, b, _ = good(prep)
+    prep.run_list(a), prep.run_list(b)                         # their manifests name code that is not byte for byte the present one
+    ask = lambda: GO.evaluate(list(prep.docs.values()), prep.reg, prep.d, git=lambda *x: "")  # noqa: E731
+    assert ask()["decision"] == "go"
+    monkeypatch.setattr(GO, "code_now", lambda: {"f": "other"})
+    with pytest.raises(GO.Refused, match="INVALID"):
+        ask()
 
 
 def test_a_run_without_an_announcement_is_not_counted(prep, monkeypatch):
@@ -359,7 +431,22 @@ def test_the_camera_code_gets_one_set_of_its_own_after_a_go(prep):
     x = GO.new_set(prep.reg, "", "now", REPAIR, camera=True)
     assert x["camera"] and x["set"] == 2 and "last preparation set" in GO.start_problems(scored(old, sha), prep.reg)[0]    # needs its own go
     ss = GO.sets(GI.read_registry(prep.reg))
-    assert sum(not s["camera"] for s in ss) == 1               # a repair is still possible without a decision of the user
+    assert sum(not s["camera"] for s in ss) == 1               # the camera set needed no row of the user
+
+
+def test_the_users_row_is_his_own_yes_in_fixed_words():
+    """Item 6 of the last check: not refused, not under the standing approval, not another set, and the last row about it counts."""
+    def ask(log, pid=None):
+        return GO.decision_row(FakeGit(log=log), pid, 2)
+    assert ask(yes(2)) == ask(yes(2), "P-300") == ask(yes(2) + yes(3, pid="P-301")) == "P-300"
+    no = yes(2, pid="P-301").replace("explicit yes", "explicit no")
+    for log in ("", yes(3), yes(20), yes(2, status="REFUSED"), yes(2, status="APPROVED (USER STANDING APPROVAL, P-214)"), yes(2, status="PROPOSED"),
+                yes(2).replace(", not under P-214", ""), "| P-300 | preparation set 2 approved by the user | **APPROVED (USER DECISION 2026-12-23)** |\n",
+                yes(2) + no, yes(2) + yes(2, pid="P-301", status="REFUSED"), "  " + yes(2)):
+        with pytest.raises(GO.Refused, match="recorded decision of the user"):
+            ask(log)
+    with pytest.raises(GO.Refused, match="recorded decision"):
+        ask(yes(2), "P-299")
 
 
 def test_the_history_of_the_one_registry_cannot_be_hidden(tmp_path):
@@ -375,15 +462,16 @@ def test_the_history_of_the_one_registry_cannot_be_hidden(tmp_path):
     reg = top / "results/reg.jsonl"
     assert GO.history_problems(reg, git) == []                 # nothing yet: the first announcement is possible
     reg.parent.mkdir()
-    reg.write_text("one\n")
+    one, two, three = '{"n": 1}\n', '{"n": 2}\n', '{"n": 3}\n'
+    reg.write_text(one)
     assert "not committed" in GO.history_problems(reg, git, False)[0]
     git("add", "-A"), git("commit", "-qm", "1")
     assert GO.history_problems(reg, git, False) == [] and "push before" in GO.history_problems(reg, git)[0]
     git("push", "-q", "origin", "work")
     assert GO.history_problems(reg, git) == []
-    reg.write_text("one\ntwo\n")
+    reg.write_text(one + two)
     git("commit", "-qam", "2"), git("push", "-q", "origin", "work")
-    for text in ("one\n", "new\n", "", "one\ntwo!\n"):             # shortened, new, empty, edited; then committed as well
+    for text in (one, three, "", one + '{"n": 22}\n', one + "<<<<<<< merge\n", two + one):    # shortened, new, empty, edited, damaged, moved
         reg.write_text(text)
         assert any("not the beginning" in p for p in GO.history_problems(reg, git, False)), text
         git("commit", "-qam", "hide it", "--allow-empty")
@@ -391,6 +479,17 @@ def test_the_history_of_the_one_registry_cannot_be_hidden(tmp_path):
     reg.unlink()
     assert GO.history_problems(reg, git, False)
     assert "cannot be read" in GO.history_problems(reg, lambda *a: 1 / 0)[0]
+
+
+def test_a_damaged_line_that_was_committed_may_go_but_no_entry(tmp_path):
+    """Review S1. Every entry ever committed must still be there, in its place; the damaged line is shown."""
+    one, two, three = '{"n": 1}', '{"n": 2}', '{"n": 3}'
+    now = "\n".join((one, two, three))
+    for old, torn in ((now, []), (one, []), ("", []), (one + "\n<<<<<<< merge\n" + two, ["<<<<<<< merge"]), (one + '\n{"n": ', ['{"n": ']),
+                      (one + '\n{"n"\n' + three, ['{"n"'])):
+        assert GO._torn_lines(old, now) == torn, old
+    for old in (one + "\n" + three, two, now + '\n{"n": 4}', one + "\nbroken\n" + '{"n": 5}', one + "\n<<<\n" + three + "\n===\n" + two + "\n>>>", now + "\n" + one):
+        assert GO._torn_lines(old, now) is None, old
 
 
 def test_only_the_registry_of_the_repository_counts(prep, tmp_path):
@@ -524,7 +623,7 @@ def test_a_list_without_the_rule_is_refused(prep):
 
 def test_the_real_numbers():
     assert GO.NEED == {"short": 6, "long": 1} and sum(GO.NEED.values()) == RULE.PLANNED_SOLVES == 7
-    assert (GO.SHORT_TURNS, GO.LONG_TURNS, GO.HOLD, GO.MAX_SETS) == ((8, 10), (16, 30), "c1", 2) and X.RN.DECLARED_HOLD == GO.HOLD
+    assert (GO.SHORT_TURNS, GO.LONG_TURNS, GO.HOLD) == ((8, 10), (16, 30), "c1") and X.RN.DECLARED_HOLD == GO.HOLD
     ok = {"record": True, "ops": 57, "failed_ops": 0, "solved": True, "not_outside": False}
     assert RULE.decide([ok] * 7)["go"] and not RULE.decide([ok] * 6)["go"]
     crash = {"record": False, "ops": 0, "failed_ops": 0, "solved": False, "not_outside": True}

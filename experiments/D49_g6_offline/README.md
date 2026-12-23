@@ -1443,7 +1443,12 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
   refuses missing, altered, unregistered, repeated or extra ones, another hold, and runs that differ in code or settings. It prints the earlier set, the crashes, the counts and "go" or "stop", and writes one result
   file per set beside the registry. A scored list must name that file's SHA-256; the start compares code, settings and hold.
 - **Before a run:** `g6_go.py --announce LIST` writes the list into the registry. Commit the registry and its heads file (`experiments/D49_g6_offline/results/`) and push. The start refuses otherwise.
-- **After a repair:** `g6_go.py --new-set` with the defect, the record and the changed function. For the final camera code: `g6_go.py --new-set --camera`, once, after a "go".
+- **The first machine runs:** `g6_go.py --announce LIST --machine-check`, before the first preparation list. Shown, never counted, their seeds are never used again.
+- **After a repair:** `g6_go.py --new-set` with the defect, the record and the changed function. **Every further set needs a row of the user.** Only the final camera code does not: `g6_go.py --new-set --camera`,
+  once, after a "go".
+- **The user's row** in the committed decision log is his own yes. The assistant never writes it under P-214. The program looks for these words and this last cell:
+  `| P-NNN | ... explicit yes of the user to preparation set 2, not under P-214 ... | **APPROVED (USER DECISION yyyy-mm-dd)** |`. The last row about the set counts.
+- **The report shows every announced solve** and what became of it, also withdrawn lists.
 - **Every report begins with the crashes** (`crashes`): of our own, from outside, unproven. Counts of passes come after.
 - **DO NOT RUN WHILE A PILOT OR A SCORED RUN IS ACTIVE: `test_A1_own_segfault_beside_another_process_kill`** (`test_d49_review_v31_code.py`). It ends a real process with a segmentation fault. Windows keeps only
   the newest ten crash dumps, so the test can overwrite the dump of a real crash. It runs only on request, when the environment variable RUBIKNETIC_REAL_CRASH is set to 1. The reviewer's old copy
@@ -1456,22 +1461,24 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
 | The refusal says | What to do | What is disclosed |
 |---|---|---|
 | entries that are not committed; the server's branch does not hold them | push | nothing new |
-| its history cannot be read | restore the network or git, then repeat. There is no way without the server | nothing |
-| not the beginning of the present file | bring back the last committed registry with `git checkout`. If entries of a run are lost, end the set (third row from below) | the loss, in the decision log |
+| the server's branch has commits that are missing here | `git pull --ff-only`, then repeat | nothing |
+| its history cannot be read (other cause) | restore the network or git, then repeat. There is no way without the server | nothing |
+| not the beginning of the present file | commit the last good registry again (`git checkout COMMIT -- FILES`) and push. A committed damaged version does no harm then: only lines that are no entries may be missing. If real entries were lost, there is no way back | the damaged lines, in every report |
 | this list is not announced | `g6_go.py --announce LIST`, push | the list and its solves |
-| the code has changed since this list was announced; not that of the first run | freeze switch flipped or file edited by mistake: set it back. List not started yet: `--withdraw LIST --reason "..."`, then announce it again, push. After a repair: `--new-set` | the withdrawal with its reason, or the repair |
-| announced lists that were never run | run them, or `--withdraw LIST --reason "..."`, push | the withdrawal with its reason |
+| the code has changed since this list was announced; not that of the first run | file edited by mistake: set it back (a freeze switch or a comment does not matter). List not started yet: `--withdraw LIST --reason "..."`, then announce it again, push. After a repair: `--new-set` | the withdrawal with its reason, or the repair |
+| announced and never run; "no decision yet" | run these solves with their own seeds, in the same list or in a corrected one. If they shall not be run: a row of the user with "explicit yes of the user to not running list" and the first 12 characters, then `--withdraw LIST --reason "..." --decision P-NNN` | every announced solve, the reason, the row |
+| a machine check is possible only before the first preparation list; its seed is never used again | use another seed, or run the solve as a preparation solve | the machine checks |
 | announced in an earlier set | `--withdraw LIST --reason "..."`, then announce it again, push | the withdrawal with its reason |
 | a list is missing, given twice, or belongs to no run of the set | give `--trials` exactly the lists of all runs of the current set | nothing new |
 | another attempt registry is refused | leave the option out: the program finds the registry itself | nothing |
 | nothing to end: the set has no run | withdraw its lists, then announce them again on the new code | the withdrawals |
 | planned changes of the code are missing | build and test them. There is no other way | nothing |
 | record(s) are there, more are needed; a run is not finished | finish the run, or announce and run another preparation solve | every run |
-| too many solves, or a seed used twice | this set cannot be decided: end it (third row from below) | the whole set |
+| too many solves, or a seed used twice | this set cannot be decided: end it (new set) | the whole set |
 | the code has uncommitted changes | commit the repair, then `--new-set` | the commit |
 | the code has not changed; the function did not change; not a solve of the set | name the real defect, record and function. A comment is no repair | the repair |
-| **a run is INVALID, damaged, or has other settings, and no code was wrong** | first restore the file. If that fails: the user decides, in a committed row "P-NNN ... preparation set 2 approved ...", then `--new-set --defect "..." --record TID --decision P-NNN` | the damage, the row, the whole earlier set |
-| a new set after a "stop", or a third set | repair the code, and a row as above that quotes the SHA-256 of the "stop" | the "stop", the row, the repair |
+| **a run is INVALID, damaged, or has other settings, and no code was wrong** | first restore the file. If that fails: a row of the user that also says "without a repair", then `--new-set --defect "..." --record TID` | the damage, the row, the whole earlier set |
+| this needs a recorded decision of the user | the user's row in the words above. It also quotes the SHA-256 of the result of the set that ends, or says "set 1 is complete but has no result"; the refusal names what is missing | the row, the repair, the earlier set |
 | scored start: code, settings, hold or robot files differ from the preparation solves | set them back. If the change is wanted: a new set (`--camera` for the camera code) | the new set |
 
 A scored start that names later preparation runs asks for them in `runs_after_go` of the registered list. A decided set is final: no command changes it.

@@ -1,22 +1,26 @@
 """Applies the go rule (``g6_go_rule``; draft v3.1 §5.3) to the records of the preparation solves (UNSCORED; PROPOSAL; NOT IN FORCE).
 
-  g6_go.py --announce LIST.json                      BEFORE a run: writes its list into the registry; then commit and push
-  g6_go.py --withdraw LIST.json --reason "..."       an announced list is not run after all
+  g6_go.py --announce LIST.json [--machine-check]    BEFORE a run: writes its list into the registry; then commit and push
+  g6_go.py --withdraw LIST.json --reason "..."       an announced list is not started in this form; its solves still have to be run
   g6_go.py --trials LIST1.json LIST2.json ...        decide on the current set
-  g6_go.py --new-set --defect "..." --record TID --function NAME [--decision P-NNN]     after a repair of the code
+  g6_go.py --new-set --defect "..." --record TID --function NAME      another set; needs a row of the user
   g6_go.py --new-set --camera                        the final camera code gets its own set
 
-ORDER OF WORK. All planned code first (``PLANNED``), then the preparation solves on that final code, then the go rule. The first set is refused
-while a planned change is missing.
+ORDER OF WORK. All planned code (``PLANNED``), then the machine checks, then ``RESUME_ENABLED``, the reviewer's check, the preparation solves on that
+code, the go rule, the freeze. A machine check is announced as one, before the first preparation list. It is not evidence: it is shown, never
+counted, and its seeds are never used again. The switches of the freeze (``SWITCHES``) and comments are not a change of the code.
 
 ONE REGISTRY, SEEN FROM OUTSIDE. Only the repository's attempt registry (``registry_of_record``) counts. Every run is announced in it before it
-starts, and every start needs the whole registry committed AND pushed (``history_problems``): the push is the outside record. Every
-committed version must be a beginning of the present file, so nothing can be removed afterwards.
+starts, and every start needs the whole registry committed AND pushed (``history_problems``): the push is the outside record. Every entry
+that was ever committed must still be there, in its place. Only a line that is no entry (a merge mark, a torn line) may go; the report shows it.
 
-SETS. A set is seven preparation solves on one code: an announcement on other code is refused. A repair ends the set, decided or not, and starts
-a new one with new seeds. The repair names the defect, the record that showed it and the changed function; a comment is not a change.
-After a "stop", and for any set beyond ``MAX_SETS``, a recorded decision of the user is needed. The set for the final camera code does not count
-as a repair; it is possible once, after a "go", and needs a "go" of its own. The report shows the earlier sets first.
+NOTHING ANNOUNCED IS LEFT OUT. Every announced preparation solve must be begun with its own seeds, also after a withdrawal. Until then each
+missing one counts as a failure and there is no decision. Only a row of the user excuses a list ("not running list ...").
+
+SETS. A set is seven preparation solves on one code: an announcement on other code is refused. Every further set needs a row of the user, whatever
+ended the one before (repair, "stop", abandoned). A repair names the defect, the record that showed it and the changed function; a comment is
+not a change. The set for the final camera code needs no row: possible once, after a "go", with a "go" of its own. Earlier sets are shown first.
+THE USER'S ROW (``decision_row``) is the user's own explicit yes, in fixed words. The standing approval (P-214) does not count.
 CHANCE. ``TWO_SETS_NOTE`` in ``g6_go_rule`` is part of every result.
 
 THE CURRENT SET. The program takes every preparation run from the registry, needs the trial list of each, and reads the records itself
@@ -59,7 +63,6 @@ NEED = {"short": 6, "long": 1}                          # records: six short sol
 SHORT_TURNS, LONG_TURNS = (8, 10), (16, 30)              # planned turns of a solve (10-move scrambles; random states)
 SHORT_KIND, SHORT_LENGTH = "random_moves", 10
 HOLD = "c1"
-MAX_SETS = 2                                            # without the camera set
 # Planned changes of the code (draft v3.1 §10). Set to True in the commit that builds AND tests the change; the reviewer checks it.
 PLANNED = {
     "count of passes on first attempts (k1) beside k": False,
@@ -67,9 +70,15 @@ PLANNED = {
     "stop of stage R after 10 failures": False,
     "corrected wording: the executor never receives X (recolour.py)": False,
     "camera route: pause, reading, second plan, record bound to its reading": False,
+    "g6_compile.py, s1_compile.sh, run_logged.sh on the pinned list (v2 §10 item 7)": False,
+    "G4 scope words and signed-off thresholds in every verdict (v2 §10 item 9)": False,
+    "status of the registered seeds in seed_audit.py": False,
+    "time limit inside a solve: decided, and built if wanted (G-32)": False,
+    "retry budget per solve: decided, and built if changed (G-9)": False,
 }
+USER_YES = "explicit yes of the user to {}, not under P-214"  # in the row; its last cell: APPROVED (USER DECISION yyyy-mm-dd)
 ANNOUNCE, WITHDRAW = "go_announced", "go_withdrawn"
-KIND, SET_KIND, SCHEMA = "go_result", "go_set", "g6-go-result-v2"
+KIND, SET_KIND, SCHEMA = "go_result", "go_set", "g6-go-result-v3"
 SETTINGS = ("retry_max_tour", "seed_guard", "pose_log", "interruption_rule", "void_policy", "failure_reason_map", "workers")
 SWITCHES = {"g6_exec.py": ("G6_FROZEN", "REAL_EXECUTION_ENABLED", "RESUME_ENABLED"), "g6_integrity.py": ("REGISTERED_LIST_SHA256",),
             "g6_rerun.py": ("NO_RECORD_RERUN_RULE",)}   # one line each; set at the freeze, left out of the code comparison
@@ -103,9 +112,10 @@ def repo_git():
     return d53_common.auto_git(GI.REPO)[0]
 
 
-def history_problems(reg_path: Path, git, pushed: bool = True) -> list[str]:
-    """The present registry is the committed one, every committed version of it (any branch) is its beginning, and with ``pushed`` the same
-    version is on the server now (asked with ``git ls-remote``). ``git``: read-only callable returning text."""
+def history_problems(reg_path: Path, git, pushed: bool = True, damaged: list | None = None) -> list[str]:
+    """The present registry is the committed one, holds every entry of every committed version of it (any branch), and with ``pushed`` the same
+    version is on the server now (asked with ``git ls-remote``). ``git``: read-only callable returning text. ``damaged`` collects committed
+    lines that are no entries: they are not needed, and shown in the report."""
     reg_path = Path(reg_path)
     now = reg_path.read_text(encoding="utf-8") if reg_path.exists() else ""
     try:
@@ -115,29 +125,49 @@ def history_problems(reg_path: Path, git, pushed: bool = True) -> list[str]:
         except ValueError:                            # git.exe names a Windows path
             import g6_integrity as GI
             rel = reg_path.resolve().relative_to(Path(GI.REPO).resolve()).as_posix()
-        commits = git("log", "--all", "--format=%H", "--", rel).split()
-        p = [f"attempt registry: its version in commit {c[:12]} is not the beginning of the present file (entries were removed or changed)"
-             for c in commits if not _holds(git, c, rel, now)]
 
         def at(rev):
             return git("show", f"{rev}:{rel}").rstrip("\n") if git("ls-tree", "--name-only", rev, "--", rel).strip() else ""
+        p = []
+        for c in git("log", "--all", "--format=%H", "--", rel).split():
+            torn = _torn_lines(at(c), now)
+            if torn is None:
+                p.append(f"attempt registry: its version in commit {c[:12]} is not the beginning of the present file (entries were removed or changed)")
+            elif torn and damaged is not None:
+                damaged += [f"commit {c[:12]}: {x[:80]}" for x in torn]
         if at("HEAD") != now.rstrip("\n"):
             p.append("attempt registry: it has entries that are not committed; commit and push it before anything starts")
         elif pushed and now:
             branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
             remote = git("ls-remote", "origin", f"refs/heads/{branch}").split()
-            if not remote or at(remote[0]) != now.rstrip("\n"):
+            try:
+                there = at(remote[0]) if remote else ""
+            except Exception:  # noqa: BLE001  (the commit is not here)
+                return p + [f"attempt registry: its history cannot be read: the server's branch {branch} has commits that are missing here. "
+                            "Run 'git pull --ff-only', then repeat"]
+            if there != now.rstrip("\n"):
                 p.append(f"attempt registry: the server's branch {branch} does not hold the present entries; push before anything starts")
         return p
     except Exception as e:  # noqa: BLE001  (git or the server not readable: refuse rather than assume)
         return [f"attempt registry: its history cannot be read ({type(e).__name__}: {e})"]
 
 
-def _holds(git, commit: str, rel: str, now: str) -> bool:
-    if not git("ls-tree", "--name-only", commit, "--", rel).strip():
-        return False                                  # the file was deleted in that commit
-    old = git("show", f"{commit}:{rel}").rstrip("\n")
-    return now == old or now.startswith(old + "\n") or not old
+def _torn_lines(old: str, now: str) -> list[str] | None:
+    """The lines of a committed version that are no entries and are gone now; None if an entry is missing, changed or moved. After such a line,
+    and only there, the present file may hold entries that the committed version lacks (the ones the damage hid)."""
+    have, i, torn, gap = now.splitlines(), 0, [], False
+    for x in old.splitlines():
+        j = next((k for k in range(i, len(have)) if have[k] == x), None) if gap else i if i < len(have) and have[i] == x else None
+        if j is not None:
+            i, gap = j + 1, False
+            continue
+        try:
+            if isinstance(json.loads(x), dict):
+                return None
+        except ValueError:
+            pass
+        torn, gap = torn + [x], True
+    return torn
 
 
 # ---- sets --------------------------------------------------------------------------------------------------------------------
@@ -153,9 +183,34 @@ def sets(lines: list[dict]) -> list[dict]:
 
 
 def preparation_runs(lines: list[dict]) -> list[dict]:
-    """Declared runs that are neither scored nor a reproducibility re-run."""
-    return [x for x in lines if "registered_list_sha256" in x and x.get("mode") == "smoke" and not x.get("r10_log")
+    """Declared runs that are neither scored, nor a reproducibility re-run, nor a machine check."""
+    checks = {x["list_sha256"] for x in lines if x.get("kind") == ANNOUNCE and x.get("machine_check")}
+    return [x for x in lines if x.get("registered_list_sha256") not in checks and "registered_list_sha256" in x and x.get("mode") == "smoke" and not x.get("r10_log")
             and x.get("kind") != "rerun_reattempt"]
+
+
+def _key(s) -> tuple:
+    """The seeds of a solve: the same pair is the same solve."""
+    return (s["seed"], s["draw_seed"])
+
+
+def announced(lines: list[dict], solves: list[dict]) -> list[dict]:
+    """Every announcement in ``lines``: what became of it and of each of its solves. ``solves``: the begun ones that were read."""
+    begun, ran = {_key(s): s for s in solves}, {x.get("registered_list_sha256") for x in lines}
+    out = []
+    for i, x in enumerate(lines):
+        if x.get("kind") != ANNOUNCE:
+            continue
+        later = next((y for y in lines[i + 1:] if y.get("kind") in (ANNOUNCE, WITHDRAW) and y.get("list_sha256") == x["list_sha256"]), {})
+        a = {"list_sha256": x["list_sha256"], "mode": x.get("mode"), "machine_check": x.get("machine_check") is True, "solves": [],
+             "withdrawn": later.get("reason"), "excused_by_row": later.get("decision_row"), "line": i}
+        for _exp, tid, *key in x["solves"]:
+            s = begun.get(tuple(key))
+            a["solves"].append({"tid": tid, "seed": key[0], "draw_seed": key[1], "begun": s is not None, "what": (
+                f"{'solved' if s['solved'] else 'not solved'}, {s['failed_ops']} of {s['ops']} operations failed" if s["record"] else "begun, no record")
+                if s else "in a started run, not read" if x["list_sha256"] in ran and not a["withdrawn"] else "never run"})
+        out.append(a)
+    return out
 
 
 def result_of(s: dict) -> dict | None:
@@ -192,12 +247,12 @@ def earlier_set(s: dict, then: dict) -> dict:
                 if _sha(data) != x.get("record_sha256"):
                     raise ValueError("altered")
                 e = V.evaluate_solve(json.loads(data), man.get(k))
-                solves.append({"tid": k[1], "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
+                solves.append({"tid": k[1], "seed": man[k]["seed"], "draw_seed": man[k]["draw_seed"], "record": True, "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
                                "failed_ops": sum(y["failed"] for y in e["exposures"].values())})
             except (OSError, ValueError, KeyError, TypeError) as err:
                 unread.append(f"{k[1]}: {type(err).__name__}")
     return {"set": s["set"], "ended_as": f"decided: {r['decision']}" if r else "abandoned", "reason": then.get("reason"),
-            "announced_not_run": _open_announcements(s["lines"]), "repair": then.get("repair"), "decision_row": then.get("decision_row"), "for_the_camera_code": then.get("camera") is True,
+            "announced": announced(s["lines"], solves), "repair": then.get("repair"), "decision_row": then.get("decision_row"), "for_the_camera_code": then.get("camera") is True,
             "commits": [then.get("from_commit"), then.get("to_commit")], "files_changed": then.get("files_changed"),
             "runs": [x.get("folder") for x in runs], "crashes": _crashes(s["lines"], ids), "records": len(solves) + len(unread),
             "solved": sum(x["solved"] for x in solves), "operations": sum(x["ops"] for x in solves),
@@ -246,41 +301,57 @@ def code_now() -> dict:
     return {f: comparable(f, (GI.REPO / f).read_text(encoding="utf-8")) for f in solve_files()}
 
 
+def code_hash() -> str:
+    """One hash over what every file of ``solve_files`` does: one set, one code. Comments and the freeze switches do not count."""
+    return _sha(json.dumps(code_now(), sort_keys=True).encode())
+
+
 def exact_code() -> str:
-    """One hash over the exact bytes of every file of ``solve_files``: one set, one code."""
+    """One hash over the exact bytes of the same files; kept in the announcement for the report only."""
     import g6_integrity as GI
     return _sha("".join(f"{f} {_sha((GI.REPO / f).read_bytes())}\n" for f in solve_files()).encode())
 
 
-def announce(reg_path: Path, doc: dict, time: str) -> dict:
+def announce(reg_path: Path, doc: dict, time: str, machine_check: bool = False) -> dict:
     """Before a run: its list, with every solve, goes into the registry. Then the registry is committed and pushed; the start asks for both."""
     import g6_integrity as GI
     reg_path = Path(reg_path)
     lines, sha = GI.read_registry(reg_path), GI.registered_list_sha256(doc)
     if _announcement(lines, sha) or any(x.get("registered_list_sha256") == sha for x in lines):
         raise Refused("this list is announced already, or was run")
+    old = [x for x in lines if x.get("kind") == ANNOUNCE and x.get("mode") == "smoke"]
+    checks = [x for x in old if x.get("machine_check")]
+    if machine_check and (doc.get("mode") != "smoke" or len(old) > len(checks)):
+        raise Refused("a machine check is possible only before the first preparation list, and never for a scored list")
+    if not machine_check and {s[2] for x in checks for s in x["solves"]} & {t.get("seed") for t in doc["trials"]}:
+        raise Refused("a seed of a machine check is never used again")
+    code = code_hash()
     if doc.get("mode") == "smoke":
         ss = sets(lines)
         missing = [k for k, done in PLANNED.items() if not done]
         if len(ss) == 1 and missing:
             raise Refused(f"planned changes of the code are missing: {missing}. Finish them first: a later change would void the preparation solves")
-        codes = {x["code"] for x in ss[-1]["lines"] if x.get("kind") == ANNOUNCE and x.get("mode") == "smoke" and _announcement(lines, x["list_sha256"])}
-        if result_of(ss[-1]) is None and codes and codes != {exact_code()}:
-            raise Refused("the code is not that of the first run of this set. If a freeze switch was flipped, set it back; after a repair start a "
-                          "new set (--new-set)")
+        codes = {x["code"] for x in ss[-1]["lines"] if x in old and x not in checks and _announcement(lines, x["list_sha256"])}
+        if not machine_check and result_of(ss[-1]) is None and codes and codes != {code}:
+            raise Refused("the code is not that of the first run of this set. If a file was changed by mistake, set it back; after a repair a new set "
+                          "is needed (--new-set)")
     return GI._append_registry(reg_path, {"seq": len(lines) + 1, "kind": ANNOUNCE, "list_sha256": sha, "mode": doc.get("mode"), "time": time,
-                                          "code": exact_code(), "solves": [[t.get("exp"), t.get("tid"), t.get("seed")] for t in doc["trials"]]})
+                                          "machine_check": machine_check, "code": code, "exact_code": exact_code(),
+                                          "solves": [[t.get("exp"), t.get("tid"), t.get("seed"), t.get("draw_seed")] for t in doc["trials"]]})
 
 
-def withdraw(reg_path: Path, doc: dict, reason: str, time: str) -> dict:
-    """An announced list is not run after all; the withdrawal stays in the registry and in the result."""
+def withdraw(reg_path: Path, doc: dict, reason: str, time: str, git=None, decision: str | None = None) -> dict:
+    """An announced list is not started in this form; the withdrawal is shown in the result. Its solves must still be run, in another list
+    with the same seeds, unless ``decision`` names the user's row that excuses them."""
     import g6_integrity as GI
     lines, sha = GI.read_registry(Path(reg_path)), GI.registered_list_sha256(doc)
     if sha not in _open_announcements(lines):
         raise Refused("this list is not announced, already withdrawn, or was started: a started run cannot be withdrawn")
     if len((reason or "").split()) < 3:
         raise Refused("say why, in a sentence (--reason)")
-    return GI._append_registry(Path(reg_path), {"seq": len(lines) + 1, "kind": WITHDRAW, "list_sha256": sha, "reason": reason, "time": time})
+    row = decision_row(git, decision, f"not running list {sha[:12]}") if decision else None
+    return GI._append_registry(Path(reg_path), {"seq": len(lines) + 1, "kind": WITHDRAW, "list_sha256": sha, "reason": reason, "decision_row": row,
+                                                "time": time})
 
 
 def _announcement(lines: list[dict], sha: str) -> dict | None:
@@ -305,61 +376,65 @@ def announced_problems(doc: dict, reg_path: Path) -> list[str]:
         return ["this list is not announced (g6_go.py --announce LIST, then commit and push)"]
     if doc.get("mode") == "smoke" and a not in sets(lines)[-1]["lines"]:
         return ["this list was announced in an earlier set: withdraw it and announce it again"]
-    return [] if a["code"] == exact_code() else ["the code has changed since this list was announced"]
+    return [] if a["code"] == code_hash() else ["the code has changed since this list was announced"]
 
 
-def decision_row(git, pid: str | None, number: int, stop_sha: str | None) -> str:
-    """The committed decision-log row by which the user allows set ``number``; Refused if it is not there."""
-    need = f"preparation set {number} approved"
-    if not pid:
-        raise Refused(f"this set needs a recorded decision of the user: a row '| P-NNN | ... {need} ...'" + (
-            f" that quotes the result {stop_sha} and says why the repair explains the failures" if stop_sha else "") + ", then --decision P-NNN")
-    row = next((x for x in git("show", "HEAD:docs/DECISION_LOG.md").splitlines() if x.startswith(f"| {pid} |")), "")
-    if need not in row or (stop_sha and stop_sha not in row):
-        raise Refused(f"the committed decision-log row {pid} does not say '{need}'" + (" or does not quote the result it follows" if stop_sha else ""))
-    return pid
+def decision_row(git, pid: str | None, subject, quote: str | None = None) -> str:
+    """The id of the committed decision-log row by which the user says yes to ``subject`` (a number: that preparation set), or Refused. The last row
+    about the subject counts, so a later "no" ends an earlier "yes". ``pid``: the row the operator names, if any."""
+    subject = f"preparation set {subject}" if isinstance(subject, int) else subject
+    words = USER_YES.format(subject)
+    row = next((x for x in reversed(git("show", "HEAD:docs/DECISION_LOG.md").splitlines())
+                if x.startswith("| P-") and f"of the user to {subject}," in x), "")
+    cells = [c.strip(" *") for c in row.strip().strip("|").split("|")]
+    ok = words in row and re.fullmatch(r"APPROVED \(USER DECISION \d{4}-\d\d-\d\d\)", cells[-1]) and pid in (None, cells[0])
+    if not ok or (quote and quote not in row):
+        raise Refused(f"this needs a recorded decision of the user: a committed row '| P-NNN | ... {words} ... | **APPROVED (USER DECISION yyyy-mm-dd)** |'"
+                      + (f" that also contains '{quote}'" if quote else "") + f". The last row about it: {cells[0] or 'none'}")
+    return cells[0]
 
 
 def new_set(reg_path: Path, reason: str, time: str, git, *, repair: dict | None = None, decision: str | None = None, camera: bool = False) -> dict:
-    """Opens the next set. The code must differ in substance from that of at least one run of the set that ends. Only a set that was never
-    decided may end without that (damaged files, wrong settings), and only by a recorded decision of the user."""
+    """Opens the next set, by a row of the user (except the camera set). The code must differ in substance from that of at least one run of the set
+    that ends; a set without a result may also end "without a repair" if the row says so (damaged files, wrong settings)."""
     import g6_integrity as GI
     reg_path = Path(reg_path)
     lines = GI.read_registry(reg_path)
     ss = sets(lines)
-    last = result_of(ss[-1])
-    runs = preparation_runs(ss[-1]["lines"])
+    number, last, runs = len(ss) + 1, result_of(ss[-1]), preparation_runs(ss[-1]["lines"])
     if not runs:
         raise Refused("the current set has no run yet: there is nothing to end; withdraw its announcements (--withdraw) if needed")
-    if camera:
-        if last is None or last["decision"] != "go" or any(s["camera"] for s in ss):
-            raise Refused("a camera set is possible once, and only after a 'go'; otherwise a change is a repair")
-    elif len((reason or "").split()) < 3:
-        raise Refused("name the repair: --reason needs a sentence")
-    stop = last["result_sha256"] if last is not None and last["decision"] == "stop" else None
-    if decision or (not camera and (stop or sum(not s["camera"] for s in ss) >= MAX_SETS)):
-        decision = decision_row(git, decision, len(ss) + 1, stop)
-    old = [str(_manifest(r).get("commit") or "").split("+")[0] for r in runs]
+    if camera and (last is None or last["decision"] != "go" or any(s["camera"] for s in ss)):
+        raise Refused("a camera set is possible once, and only after a 'go'; otherwise a change is a repair")
+    if not camera and len((reason or "").split()) < 3:
+        raise Refused("name the repair: --defect needs a sentence")
+    old = [c for c in (str(_manifest(r).get("commit") or "").split("+")[0] for r in runs) if c]
     head = git("rev-parse", "HEAD").strip()
-    by_user = decision is not None and last is None
-    if not all(old) and not by_user:
-        raise Refused("the commit of a run cannot be read from its manifest; restore the file, or end the set by a decision of the user (--decision)")
-    old = [c for c in old if c]
     files = [f for f in solve_files() if f.endswith(".py")]
     if git("status", "--porcelain", "--", *files).strip():
         raise Refused("the code has uncommitted changes; commit the repair first")
 
     def text(rev, f):
         return git("show", f"{rev}:{f}") + "\n" if git("ls-tree", "--name-only", rev, "--", f).strip() else ""
-    base, changed = None, []
-    for c in dict.fromkeys(old):                      # every run of the set, the earliest first (review Y2)
-        changed = [f for f in files if comparable(f, text(c, f)) != comparable(f, text(head, f))]
-        if changed:
-            base = c
-            break
-    if not changed and not by_user:
-        raise Refused(f"the code has not changed since {old[0][:12]} (comments and freeze switches do not count): a set is not started again "
-                      "without a repair" + ("" if last else ", except by a decision of the user (--decision)"))
+    code = {c: {f: comparable(f, text(c, f)) for f in files} for c in {*old, head}}
+    diff = {c: [f for f in files if code[c][f] != code[head][f]] for c in dict.fromkeys(old)}      # every run of the set (review Y2)
+    base = next((c for c in diff if diff[c]), None)
+    changed = diff.get(base, [])
+    if not camera:
+        ids = {x["attempt_id"] for x in runs}
+        records = sum(1 for x in ss[-1]["lines"] if x.get("kind") == "run_record" and x.get("of_attempt") in ids)
+        quote = last["result_sha256"] if last else None
+        if not last and records >= sum(NEED.values()) and all(code[c] == code[old[0]] for c in old):    # it could have been decided (review H2)
+            quote = f"set {ss[-1]['set']} is complete but has no result"
+        decision = decision_row(git, decision, number, quote)
+    if not changed:
+        try:
+            if last:
+                raise Refused("the set has a result")
+            decision_row(git, decision, number, "without a repair")
+        except Refused as e:
+            raise Refused(f"the code has not changed since {(old or ['?'])[0][:12]} (comments and freeze switches do not count). A set without a result may "
+                          f"end without a repair if the user's row says so ({e})") from e
     if repair is not None:
         r = {k: str(repair.get(k) or "").strip() for k in ("defect", "record", "function")}
         known = {x.get("tid") for x in ss[-1]["lines"]} | {s[1] for x in ss[-1]["lines"] if x.get("kind") == ANNOUNCE for s in x["solves"]}
@@ -368,7 +443,7 @@ def new_set(reg_path: Path, reason: str, time: str, git, *, repair: dict | None 
         if changed and not any(_function(text(base, f), r["function"]) != _function(text(head, f), r["function"]) for f in changed if r["function"]):
             raise Refused(f"--function {r['function']!r} did not change; changed files: {changed}")
         repair = r
-    return GI._append_registry(reg_path, {"seq": len(lines) + 1, "kind": SET_KIND, "set": len(ss) + 1, "camera": camera,
+    return GI._append_registry(reg_path, {"seq": len(lines) + 1, "kind": SET_KIND, "set": number, "camera": camera,
                                           "reason": "final camera code" if camera else reason, "repair": repair, "decision_row": decision,
                                           "time": time, "ends_set": f"decided: {last['decision']}" if last else "abandoned",
                                           "from_commit": base or (old or [None])[0], "to_commit": head, "files_changed": changed})
@@ -441,8 +516,8 @@ def _solves(doc: dict, run: dict, reg_path: Path, base: Path, lines: list[dict],
 
 
 # ---- the decision ---------------------------------------------------------------------------------------------------------------
-def evaluate(docs: list[dict], reg_path: Path, base: Path, **verdict_kw) -> dict:
-    """The result document for the current set, or Refused."""
+def evaluate(docs: list[dict], reg_path: Path, base: Path, *, damaged: list | None = None, **verdict_kw) -> dict:
+    """The result document for the current set, or Refused. Decision "open": an announced solve was not begun; nothing is written then."""
     import g6_integrity as GI
     reg_path = Path(reg_path)
     probs = GI.registry_problems(reg_path)
@@ -454,13 +529,10 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, **verdict_kw) -> dict
     if result_of(cur):
         raise Refused(f"set {cur['set']} is already decided; its result is final")
     runs = preparation_runs(cur["lines"])
-    told = [x["list_sha256"] for x in cur["lines"] if x.get("kind") == ANNOUNCE]
+    told = {x["list_sha256"]: x.get("code") for x in cur["lines"] if x.get("kind") == ANNOUNCE}
     silent = [x.get("folder") for x in runs if x["registered_list_sha256"] not in told]
     if silent:
         raise Refused(f"run(s) without an announcement in this set: {silent}")
-    waiting = [s for s in _open_announcements(cur["lines"]) if any(x.get("list_sha256") == s and x.get("mode") == "smoke" for x in cur["lines"])]
-    if waiting:
-        raise Refused(f"announced list(s) that were never run: {waiting}. Run them, or withdraw them (--withdraw)")
     by_sha = {GI.registered_list_sha256(d): d for d in docs}
     if len(by_sha) != len(docs):
         raise Refused("a trial list is given twice")
@@ -478,14 +550,16 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, **verdict_kw) -> dict
         cfg, man = d.get("config") or {}, _manifest(x)
         if cfg.get("interruption_rule") != IN.RULE:
             raise Refused(f"{x.get('folder')}: the list does not carry the interruption rule")
-        s, c = _solves(d, x, reg_path, Path(base), lines, verdict_kw)
+        # the start compared the code with the announcement; a freeze switch or a comment changed since then is no other code (review P1)
+        same = {"code": man.get("g6_code_sha256")} if told[x["registered_list_sha256"]] == code_hash() else {}
+        s, c = _solves(d, x, reg_path, Path(base), lines, {**same, **verdict_kw})
         for q in crashes:
             crashes[q] += c[q]
         if cfg.get("pose_log") is not True:
             repeats += s
             continue
         solves += s
-        systems.append({"commit": man.get("commit"), "code_of_the_runs": man.get("g6_code_sha256"), "settings": {q: cfg.get(q) for q in SETTINGS},
+        systems.append({"commit": man.get("commit"), "code_of_the_runs": man.get("g6_code_sha256"), "code": told[x["registered_list_sha256"]], "settings": {q: cfg.get(q) for q in SETTINGS},
                         "artifacts": {f: h for f, h in (man.get("artifacts") or {}).items() if f not in {t.get("plan") for t in d["trials"]}}})
     for f in ("seed", "draw_seed", "record_sha256"):
         v = [s[f] for s in solves if s[f] is not None]
@@ -497,26 +571,40 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, **verdict_kw) -> dict
     extra = sorted({s["seed"] for s in repeats} - {s["seed"] for s in solves})
     if extra:
         raise Refused(f"solve(s) without the pose log that repeat no counted solve: {extra}")
-    for q in ("code_of_the_runs", "settings", "artifacts"):
+    for q in ("code", "settings", "artifacts"):
         if any(y[q] != systems[0][q] for y in systems):
             raise Refused(f"the runs of the set differ in {q}: seven solves on one code with one set of settings are needed")
-    have = {st: sum(1 for s in solves if s["record"] and s["length"] == st) for st in {*NEED, *(s["length"] for s in solves)}}
-    if any(have.get(st, 0) < n for st, n in NEED.items()):
-        raise Refused(f"not yet: records by length {have}, needed {NEED}; a solve without a record is replaced by another one")
-    if have != {**dict.fromkeys(have, 0), **NEED}:
-        raise Refused(f"more records than planned: {have}, planned {NEED}; none can be added to improve the count")
+    fate = announced(cur["lines"], solves + repeats)
+    rec = [i for i, x in enumerate(cur["lines"]) if x.get("kind") == "run_record" and x.get("of_attempt") in {y["attempt_id"] for y in runs}]
+    full = rec[sum(NEED.values()) - 1] if len(rec) >= sum(NEED.values()) else len(cur["lines"])
+    late = {_key(s) for a in fate if a["withdrawn"] and a["line"] < full for s in a["solves"]}      # taken back once, run after all: one more solve
+    have = {st: [s for s in solves if s["record"] and s["length"] == st] for st in {*NEED, *(s["length"] for s in solves)}}
+    count = {st: len(v) for st, v in have.items()}
+    if any(count[st] < n for st, n in NEED.items()):
+        raise Refused(f"not yet: records by length {count}, needed {NEED}; a solve without a record is replaced by another one")
+    if any(sum(_key(s) not in late for s in v) > NEED.get(st, 0) for st, v in have.items()):
+        raise Refused(f"more records than planned: {count}, planned {NEED}; none can be added to improve the count")
+    begun = {_key(s) for s in solves + repeats}
+    missing = {_key(s): s["tid"] for a in fate if a["mode"] == "smoke" and not a["machine_check"] and not a["excused_by_row"]
+               for s in a["solves"] if _key(s) not in begun}
     d = RULE.decide(solves)
     n = d["operations"]
+    if missing:                                       # review H1: counted as failures until they are run
+        d["failures"] += len(missing)
+        d["reasons"].insert(0, f"announced and never run: {sorted(missing.values())}. Run them with their own seeds, or show the user's row (--withdraw "
+                               "LIST --decision P-NNN)")
+    ids = {x["attempt_id"] for x in cur["lines"] if "attempt_id" in x and x.get("registered_list_sha256") in {
+        a["list_sha256"] for a in fate if a["machine_check"]}}
     before = [earlier_set(s, ss[i + 1]["opened"]) for i, s in enumerate(ss[:-1])]
     return {"schema": SCHEMA, "earlier_sets": before, "set": cur["set"], "crashes": crashes,
             "crash_statement": f"Crashes in all preparation runs of set {cur['set']}: {crashes['of_our_own']} of our own, {crashes['outside']} from "
                                f"outside, {crashes['unproven']} unproven.",
-            "chance_note": RULE.TWO_SETS_NOTE, "withdrawn": [{"list_sha256": x["list_sha256"], "reason": x["reason"]}
-                                                              for x in cur["lines"] if x.get("kind") == WITHDRAW],
-            "decision": "go" if d["go"] else "stop", "operations": n, "failures": d["failures"],
+            "chance_note": RULE.TWO_SETS_NOTE, "announced": fate, "machine_check_crashes": _crashes(cur["lines"], ids),
+            "damaged_registry_lines": damaged or [], "decision": "open" if missing else "go" if d["go"] else "stop", "operations": n, "failures": d["failures"],
             "allowed_failures": RULE.allowed_failures(n) if n else None, "min_operations": RULE.MIN_OPS, "reasons": d["reasons"],
             "solves_begun": len(solves), "solves_without_record": d["without_record"], "solves": solves, "repeats_not_counted": repeats,
             "system": {"commits": sorted({str(y["commit"]) for y in systems}), "code_of_the_runs": systems[0]["code_of_the_runs"],
+                       "exact_codes": sorted({str(x.get("exact_code")) for x in cur["lines"] if x.get("kind") == ANNOUNCE and x["list_sha256"] in shas}),
                        "code_compared": code_now(), "switches_not_compared": {k: list(v) for k, v in SWITCHES.items()},
                        "settings": systems[0]["settings"], "artifacts": systems[0]["artifacts"], "hold": HOLD},
             "registry_sha256_before": _sha(reg_path.read_bytes())}
@@ -526,6 +614,8 @@ def write(result: dict, reg_path: Path, time: str) -> tuple[Path, str]:
     """The result beside the registry (never overwritten) and its SHA-256 in the registry. If the program died between the two, the file is there
     without a registry line: the same result completes it (review V2), another one is refused."""
     import g6_integrity as GI
+    if result["decision"] == "open":
+        raise Refused("no decision yet: " + result["reasons"][0])
     path = Path(reg_path).with_name(f"g6_go_result_set{result['set']}.json")
     data = json.dumps(result, indent=1, sort_keys=True).encode()
     if path.exists():
@@ -596,6 +686,13 @@ def start_problems(doc: dict, reg_path: Path) -> list[str]:
     return p
 
 
+def _print_announced(rows: list[dict]) -> None:
+    for a in rows:
+        print(f"  {'Machine check, not counted' if a['machine_check'] else 'Announced'}: list {a['list_sha256'][:12]}: "
+              + "; ".join(f"{s['tid']}: {s['what']}" for s in a["solves"])
+              + (f". WITHDRAWN: {a['withdrawn']} (user's row: {a['excused_by_row'] or 'none'})" if a["withdrawn"] else ""))
+
+
 def print_result(r: dict) -> None:
     for s in r["earlier_sets"]:
         c = s["crashes"]
@@ -603,16 +700,18 @@ def print_result(r: dict) -> None:
               f"{s['records']} records, {s['solved']} solved, {s['failed_operations']} of {s['operations']} operations failed.")
         print(f"  Next set because of {'the camera code' if s['for_the_camera_code'] else 'a repair'}: {s['reason']} (commits {str(s['commits'][0])[:12]} to {str(s['commits'][1])[:12]}: "
               f"{', '.join(s['files_changed'] or [])})")
-        if s["announced_not_run"]:
-            print(f"  Announced and never run: {len(s['announced_not_run'])} list(s)")
+        _print_announced(s["announced"])
         if s["repair"]:
             print(f"  Defect: {s['repair']['defect']}. Shown by record {s['repair']['record']}. Changed function: {s['repair']['function']}. "
-                  f"Decision of the user: {s['decision_row'] or 'not needed'}")
+                  f"Decision of the user: {s['decision_row'] or 'camera set, not needed'}")
     print(r["crash_statement"])
     print(f"Set {r['set']}. Solves begun: {r['solves_begun']}, without a record: {r['solves_without_record']}. Operations: {r['operations']} (at least "
           f"{r['min_operations']}). Failures: {r['failures']} (at most {r['allowed_failures']}).")
-    for x in r["withdrawn"]:
-        print(f"  Announced and not run: {x['list_sha256'][:12]} ({x['reason']})")
+    _print_announced(r["announced"])
+    if any(r["machine_check_crashes"].values()):
+        print(f"  Crashes in machine checks: {r['machine_check_crashes']}")
+    for x in r["damaged_registry_lines"]:
+        print(f"  Damaged registry line, no entry: {x}")
     for x in r["reasons"]:
         print(f"  - {x}")
     print(r["chance_note"])
@@ -624,34 +723,39 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--announce", type=Path, metavar="LIST", help="before a run; then commit and push the registry")
-    what.add_argument("--withdraw", type=Path, metavar="LIST", help="an announced list that is not run after all (needs --reason)")
+    what.add_argument("--withdraw", type=Path, metavar="LIST", help="an announced list is not started in this form (needs --reason)")
     what.add_argument("--trials", type=Path, nargs="+", metavar="LIST", help="decide: the lists of ALL preparation runs of the current set")
     what.add_argument("--new-set", action="store_true", help="after a repair (--defect --record --function), or with --camera")
     for f, h in (("--reason", "why a list is withdrawn"), ("--defect", "what was wrong, in a sentence"), ("--record", "the solve that showed it"),
-                 ("--function", "the function that was changed"), ("--decision", "P-NNN: the user's decision, if one is needed")):
+                 ("--function", "the function that was changed"), ("--decision", "P-NNN: the user's row (a set: found by its words; a list: excuses its solves)")):
         ap.add_argument(f, help=h)
     ap.add_argument("--camera", action="store_true", help="with --new-set: the final camera code")
+    ap.add_argument("--machine-check", action="store_true", help="with --announce: a first machine run, shown and never counted")
     a = ap.parse_args(argv)
     reg = registry_of_record()                        # no option: there is one registry
     try:
         git, now = repo_git(), X.R4._now()
-        probs = history_problems(reg, git)
+        damaged: list = []
+        probs = history_problems(reg, git, damaged=damaged)
         if probs:
             raise Refused("; ".join(probs))
         if a.announce:
-            announce(reg, json.loads(a.announce.read_text(encoding="utf-8")), now)
+            announce(reg, json.loads(a.announce.read_text(encoding="utf-8")), now, machine_check=a.machine_check)
             print("Announced. Commit and push the registry; the start refuses before that.")
             return 0
         if a.withdraw:
-            withdraw(reg, json.loads(a.withdraw.read_text(encoding="utf-8")), a.reason, now)
-            print("Withdrawn. Commit and push the registry.")
+            withdraw(reg, json.loads(a.withdraw.read_text(encoding="utf-8")), a.reason, now, git, a.decision)
+            print("Withdrawn. Its solves still have to be run unless the user's row excuses them. Commit and push the registry.")
             return 0
         if a.new_set:
             repair = None if a.camera else {"defect": a.defect, "record": a.record, "function": a.function}
             x = new_set(reg, a.defect, now, git, repair=repair, decision=a.decision, camera=a.camera)
             print(f"Set {x['set']} started. The set before it: {x['ends_set']}. Changed: {', '.join(x['files_changed'])}. Commit and push the registry.")
             return 0
-        r = evaluate([json.loads(p.read_text(encoding="utf-8")) for p in a.trials], reg, X.REPO)
+        r = evaluate([json.loads(p.read_text(encoding="utf-8")) for p in a.trials], reg, X.REPO, damaged=damaged)
+        if r["decision"] == "open":
+            print_result(r)
+            raise Refused("no decision yet; nothing was written")
         path, sha = write(r, reg, now)
     except (Refused, OSError, ValueError, KeyError, RuntimeError) as e:
         print(f"REFUSED: {type(e).__name__}: {e}\nWays out: experiments/D49_g6_offline/README.md, last table", file=sys.stderr)

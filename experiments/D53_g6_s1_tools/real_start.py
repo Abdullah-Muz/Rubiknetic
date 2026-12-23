@@ -232,7 +232,7 @@ def cli_execute_kw(a, execute_kw: dict | None) -> dict:
 
 def registry_gate(kw: dict, real: bool, doc: dict | None) -> dict:
     """Every real G6 start, first or resumed: the one registry of the repository, all its entries committed and pushed, and the list announced
-    in it on exactly this code (g6_go.py). ``doc`` None: a reproducibility re-run, whose original was announced."""
+    in it on this code (g6_go.py; comments and freeze switches do not count). ``doc`` None: a reproducibility re-run, whose original was announced."""
     if real:
         import g6_go
         reg = Path(kw.setdefault("attempt_registry", g6_go.registry_of_record()))

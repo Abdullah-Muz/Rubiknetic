@@ -108,3 +108,32 @@ The four new attacks are in the suite (`test_d49_review_go2.py`); only the marks
 
 Tests on this version, one file at a time, 0 failed: go 34, review_go 13, review_go2 4, v31_rules 43, prereg_draft_v31 8, docs_consistency 14 (1 skipped), exec 17, integrity 61, futility 21, rerun 39, interruptions 36, D53 executor 30.
 `v31_rules` and `exec` ran just before the last small change of `g6_go.py` (an announcement belongs to its set). `review_v31_code` was not run, by order. Not repeated: the files that do not touch the go rule.
+
+## After the last closure check of `g6_go.py` (2026-12-23, fourth version)
+
+| Finding | Repair |
+|---|---|
+| H1 hidden run | every announced preparation solve must be begun with its own seeds, also after a withdrawal. Until then: one failure each and no decision. Only a row of the user excuses a list. The report shows what became of every announced solve |
+| P1 planned order refused | a list may be announced as a machine check, before the first preparation list: shown, never counted. The five freeze switches and comments no longer count as a change inside a set |
+| H2 approval avoided | every further set needs the user's row, except the camera set. The limit of two sets is gone, because it is no longer needed. A complete set without a result must be named so in the row |
+| S1 damaged registry blocks | every entry ever committed must still be there, in its place. Lines that are no entries may go; the report shows them |
+| P2 planned code | five more items; ten are missing today, so **no preparation solve can start** |
+| S2 server ahead | the refusal says "git pull --ff-only" |
+| the user's row | fixed words and a fixed last cell; the last row about the set counts; P-214 and REFUSED do not pass |
+
+**The four differences between draft and program are settled:** machine checks (§5.3, §10), the user after a "stop" (§5.3), ending a set without a repair and withdrawing a list (§5.3), the list of planned code (§10).
+
+**Reviewer's cases** (`review_tests/test_review_go3.py`, left in place): four of the five expected failures pass, only their marks were removed. Two cases stay expected failures:
+
+- `test_P1_the_first_machine_checks_are_not_counted_as_preparation_solves` runs three solves and never says that the first is a machine check. A program that guesses this would let a bad first solve be dropped, and
+  `test_no_solve_can_be_added_after_the_planned_number` asks for the opposite on the same input. The reviewer's own proposal, an announcement that says "machine check", is built and tested in
+  `test_machine_checks_come_first_are_shown_and_never_counted`.
+- `test_FACT_the_users_row_is_read_by_words_only` recorded that a REFUSED row passes. That was the defect. Its line is unchanged and now marked as an expected refusal.
+
+**In the test helper:** the made-up decision log now holds the user's plain yes to a second set, because older cases of the reviewer open one. Without that row they are refused, as the new rule asks.
+
+**Limits.** The program cannot know who wrote a row, only that it is committed and says that the user decided. If two copies of the registry grew apart and both were committed, one of them has to lose entries: that is refused for good,
+on purpose. That the same seed gives the same solve was not yet shown for a full solve.
+
+Tests on this version, one file at a time, 0 failed: go 39, review_go3 8 (2 expected failures), review_go2 4, review_go 13, prereg_draft_v31 8, docs_consistency 14 (1 skipped), v31_rules 43, exec 17, integrity 61, futility 21,
+interruptions 36, D53 executor 30. `review_v31_code` was not run, by order. Not repeated: the re-run files and the older files that do not touch the go rule. `RESUME_ENABLED` is still `False`.

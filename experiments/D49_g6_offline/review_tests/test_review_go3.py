@@ -82,7 +82,6 @@ def test_FACT_the_planned_order_passes_without_the_second_set(pushed):
     assert flip != text and GO.comparable("g6_exec.py", flip) == GO.comparable("g6_exec.py", text)
 
 
-@open_("P1")
 def test_P1_a_switch_can_be_turned_on_after_the_first_machine_checks(prep, monkeypatch):
     """Draft §10: step 2 = first machine runs, THEN RESUME_ENABLED, step 3 = review, step 4 = the preparation set."""
     a, b, c = TG.good(prep)
@@ -113,7 +112,6 @@ def test_P2_FACT_edits_still_planned_after_the_go_change_the_compared_code():
 
 
 # ---- can a bad set be hidden, or a second try be had for free? ------------------------------------------------------------------
-@open_("H1")
 def test_H1_a_bad_run_is_taken_back_and_its_list_called_a_typo(pushed):
     a, b, c = pushed.abc
     pushed.boom = {pushed.tids[c]: [pushed.error(MemoryError("ours"))]}
@@ -127,7 +125,6 @@ def test_H1_a_bad_run_is_taken_back_and_its_list_called_a_typo(pushed):
     assert r["decision"] == "stop" or r["failures"] >= 1 or r["crashes"]["of_our_own"] == 1
 
 
-@open_("H2")
 def test_H2_a_complete_bad_set_left_undecided_needs_the_user_too(prep, monkeypatch):
     a, b, _ = TG.good(prep)
     prep.run_list(a), prep.run_list(b)
@@ -156,13 +153,13 @@ def test_FACT_a_comment_buys_nothing_an_empty_statement_does_and_is_named(prep):
     assert x["repair"]["function"] == "check" and x["files_changed"]
 
 
+@pytest.mark.xfail(strict=True, raises=GO.Refused, reason="the FACT recorded here was the defect; since the last repair such a row is refused")
 def test_FACT_the_users_row_is_read_by_words_only():
     row = "| P-300 | **G6: preparation set 2 approved** asked; the user said no | **REFUSED** |\n"
     assert GO.decision_row(TG.FakeGit(log=row), "P-300", 2, None) == "P-300"
 
 
 # ---- honest slips ---------------------------------------------------------------------------------------------------------------
-@open_("S1")
 def test_S1_a_damaged_registry_committed_by_mistake_has_a_way_back(tmp_path):
     reg = tmp_path / "reg.jsonl"
     g = Repo(tmp_path, [reg])
