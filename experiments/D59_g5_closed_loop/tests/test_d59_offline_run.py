@@ -57,21 +57,6 @@ def fast(monkeypatch, planner):
     monkeypatch.setattr(OR, "start_worker", in_process(planner))
 
 
-def copy(good, tmp_path, name="c") -> Path:
-    """A copy with its own declared attempt, as if it had been run there."""
-    c = tmp_path / name
-    shutil.copytree(good, c)
-    a = OR.declare(c, registry_of(c))
-    info = json.loads((c / "RUN.json").read_bytes())
-    info.update(registry=str(registry_of(c).resolve()), attempt_id=a["attempt_id"], registry_anchor=A.registry_anchor(registry_of(c), a["attempt_id"]))
-    (c / "RUN.json").write_bytes(RL.canonical(info))
-    return c
-
-
-def test_copy_helper_keeps_a_valid_run(good, fast, tmp_path):
-    assert OV.judge(copy(good, tmp_path))["status"] == "LINES_PASS_NOT_A_RESULT"
-
-
 def test_attempts_are_declared_and_not_repeated(fast, tmp_path):
     lst = full_list(4)
     reg = tmp_path / "reg.jsonl"
@@ -114,8 +99,7 @@ def test_good_made_up_run_passes_every_line_but_is_not_a_result(good):
                 ("camera_planner.py", "planner_adapter.py", "reading_log.py", "plan_worker.py")]
 
 
-@pytest.mark.parametrize("n_unknown,ok", [(23, True), (24, False)])
-def test_an_image_used_twice_or_a_dead_camera_set_fails(fast, tmp_path):
+def test_an_image_used_twice_fails(fast, tmp_path):
     lst = full_list()
     rd = readings_for(lst)
     rd[20]["view1"]["cameras"] = rd[50]["view1"]["cameras"]
@@ -123,6 +107,7 @@ def test_an_image_used_twice_or_a_dead_camera_set_fails(fast, tmp_path):
     assert failed(v) == {"images"} and v["counts"]["images"][0].startswith("r051")
 
 
+@pytest.mark.parametrize("n_unknown,ok", [(23, True), (24, False)])
 def test_37_known_passes_36_fails(fast, tmp_path, n_unknown, ok):
     v = OV.judge(make(tmp_path / "r", n_unknown=n_unknown))
     assert v["counts"]["known"] == 60 - n_unknown
@@ -172,49 +157,91 @@ def test_wrong_view2_or_fused_reading_fails_even_if_not_used(fast, tmp_path):
     assert failed(v) == {"no_wrong"} and v["counts"]["wrong_known_readings"] == ["r041/view2"]
 
 
+@pytest.fixture(scope="session")
+def shared(planner, tmp_path_factory):
+    """A complete run made without worker processes, used by all tests of altered files."""
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(OR, "start_worker", in_process(planner))
+        return make(tmp_path_factory.mktemp("w11c") / "run")
+
+
+@pytest.fixture
+def change(shared):
+    """change(relative path, new bytes or None): alters the shared run and puts it back after the test (copies are slow)."""
+    old = {}
+
+    def fn(rel, data):
+        p = shared / rel
+        old.setdefault(p, p.read_bytes() if p.exists() else None)
+        if data is None:
+            p.unlink()
+        else:
+            p.write_bytes(data)
+    yield fn
+    for p, b in old.items():
+        if b is None:
+            p.unlink(missing_ok=True)
+        else:
+            p.write_bytes(b)
+
+
+def test_the_shared_run_is_valid(shared, fast):
+    assert OV.judge(shared)["status"] == "LINES_PASS_NOT_A_RESULT"
+
+
 @pytest.mark.parametrize("what", ["missing_reading", "missing_result", "altered_result", "altered_reading", "extra_reading",
-                                  "foreign_file", "no_run_file", "altered_label", "missing_pass"])
-def test_missing_or_altered_files_are_invalid(good, tmp_path, what):
-    r = copy(good, tmp_path)
-    p = r / "passes/main/r030.json"
+                                  "foreign_file", "no_run_file", "altered_label", "missing_pass", "attempt_id"])
+def test_missing_or_altered_files_are_invalid(shared, change, what):
+    get = lambda rel: (shared / rel).read_bytes()  # noqa: E731
+    p = "passes/main/r030.json"
     if what == "missing_reading":
-        (r / "readings/r030.json").unlink()
+        change("readings/r030.json", None)
     elif what == "missing_result":
-        p.unlink()
+        change(p, None)
     elif what == "altered_result":
-        p.write_bytes(p.read_bytes().replace(b"PLAN", b"PLAM"))
+        change(p, get(p).replace(b"PLAN", b"PLAM"))
     elif what == "altered_reading":
-        shutil.copy(r / "readings/r031.json", r / "readings/r030.json")
+        change("readings/r030.json", get("readings/r031.json"))
     elif what == "extra_reading":
-        shutil.copy(r / "readings/r030.json", r / "readings/r061.json")
+        change("readings/r061.json", get("readings/r030.json"))
     elif what == "foreign_file":
-        (r / "note.txt").write_text("x")
+        change("note.txt", b"x")
     elif what == "no_run_file":
-        (r / "RUN.json").unlink()
+        change("RUN.json", None)
     elif what == "altered_label":
-        q = r / "scoring/labels.json"
-        q.write_bytes(q.read_bytes().replace(b"U", b"R", 1))
+        change("scoring/labels.json", get("scoring/labels.json").replace(b"U", b"R", 1))
+    elif what == "attempt_id":
+        change("RUN.json", get("RUN.json").replace(b'"attempt_id":"', b'"attempt_id":"0'))
     else:
-        shutil.rmtree(r / "passes/repeat")
-    assert OV.judge(r, recompute=False)["status"] == "INVALID"
+        for f in sorted((shared / "passes/repeat").iterdir()):
+            change(f"passes/repeat/{f.name}", None)
+    assert OV.judge(shared, recompute=False)["status"] == "INVALID"
 
 
-def test_changes_hidden_by_a_new_run_file_still_do_not_pass(good, fast, tmp_path):
-    r = copy(good, tmp_path)
-    (r / "readings/r030.json").unlink()
+def _reseal(shared, change):
+    before = (shared / "RUN.json").read_bytes()
+    reseal(shared)
+    after = (shared / "RUN.json").read_bytes()
+    (shared / "RUN.json").write_bytes(before)
+    change("RUN.json", after)
+
+
+def test_a_missing_state_hidden_by_a_new_run_file_is_incomplete(shared, change):
+    change("readings/r030.json", None)
     for p in OR.PASSES:
-        (r / "passes" / p / "r030.json").unlink()
-    reseal(r)
-    assert OV.judge(r)["status"] == "INCOMPLETE"
-    r2 = copy(good, tmp_path, "d")
-    for p in ("main", "repeat", "damaged_labels"):                      # a hand-made longer plan, sealed again
-        q = r2 / "passes" / p / "r030.json"
-        d = json.loads(q.read_bytes())
+        change(f"passes/{p}/r030.json", None)
+    _reseal(shared, change)
+    assert OV.judge(shared, recompute=False)["status"] == "INCOMPLETE"
+
+
+def test_a_hand_made_plan_hidden_by_a_new_run_file_fails(shared, change, fast):
+    for p in ("main", "repeat", "damaged_labels"):
+        d = json.loads((shared / f"passes/{p}/r030.json").read_bytes())
         d["plan"]["cost"] = [0, 0]
-        q.write_bytes(RL.canonical(d))
-    reseal(r2)
-    v = OV.judge(r2)
-    assert v["status"] == "FAIL" and "recomputed" in failed(v)
+        change(f"passes/{p}/r030.json", RL.canonical(d))
+    _reseal(shared, change)
+    v = OV.judge(shared)
+    assert v["status"] == "FAIL" and failed(v) == {"recomputed", "exchanged"}
 
 
 def test_a_short_or_doubled_list_does_not_pass(fast, tmp_path):

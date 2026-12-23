@@ -1,0 +1,25 @@
+{
+ "plans": 8,
+ "grasps_of_a": 61,
+ "grasps_with_a_carry": 34,
+ "grasps_with_two_or_more_carries": 3,
+ "carries": 37,
+ "carries_by_angle_deg": {
+  "120": 23,
+  "180": 14
+ },
+ "kinds_of_carry": {
+  "COAX-p97:n+y:y+z -> COAX-p97:n-x:y+y": 1,
+  "COAX-p97:n-x:y+y -> COAX-p97:n+y:y+z": 4,
+  "COAX-p97:n-x:y+y -> COAX-p97:n+z:y-y": 5,
+  "COAX-p97:n-y:y+z -> COAX-p97:n+z:y-y": 9,
+  "COAX-p97:n-y:y+z -> COAX-p97:n-x:y+y": 18
+ },
+ "grasps_that_come_back_to_an_earlier_pose": 0,
+ "checks_in_a_grasps": 202,
+ "checks_that_set_the_reference_of_a_grasp": 61,
+ "checks_after_a_carry_compared_across_it": 41,
+ "poses_with_one_check_only": 50,
+ "poses_of_all_grasps": 98,
+ "a_grasps_after_a_carry_that_end_in_a_handoff": 34
+}

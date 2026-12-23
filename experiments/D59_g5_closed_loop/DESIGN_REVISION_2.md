@@ -36,3 +36,12 @@ This is stricter than the plan's text (`PROPOSAL`).
 
 CF6: a multiple of 90°. CF7: at least one named camera, dead, frozen, or moved by at least 1°. CF8: the cube falls at least 20 mm. The plan gives no
 limits for these three.
+
+## Outcome
+
+- 18 of 22 attacks closed; none was made weaker, and most now also assert the line that refuses them. Open: C4, C5 (two cases), B1. Reasons in
+  `README.md`.
+- **Every finding of the review that I checked in D59 was right.** One point I would put more mildly: with a calibration that passes S1, false
+  slip stops after a carry should be rare; the harm is missed slips just above 2 mm (`SLIP_ACROSS_CARRIES.md` §1).
+- **One of my own tests was wrong and had passed for the wrong reason:** the test of a hand-made plan compared results of a real process with
+  results of a stand-in, so its line `recomputed` always failed. It now uses the same kind of run on both sides.
