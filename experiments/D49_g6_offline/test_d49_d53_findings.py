@@ -30,8 +30,8 @@ def _rows(tag: str = TAG) -> tuple:
 
 
 def _base() -> tuple:
-    """The registry without D53 patch 0004's rows (applied 2026-12-22 under P-215): the fixture rows stand in for them."""
-    return tuple(e for e in SA.REGISTRY if "D53 T-5" not in e.source)
+    """The registry without the rows of the G6 block (applied 2026-12-22 and 2026-12-23 under P-215): the fixture rows stand in for them."""
+    return tuple(e for e in SA.REGISTRY if not e.block.startswith(SA.G6_BLOCK_PREFIX))
 
 
 @pytest.fixture

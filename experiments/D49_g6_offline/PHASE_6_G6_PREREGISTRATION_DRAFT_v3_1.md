@@ -9,7 +9,7 @@ compiled or rendered for this text. **After this version the plan is closed unti
 of the re-run), and rows V3-15 to V3-17. **Revision r4 (2026-12-23), after the closure check of `g6_go.py`:** §5.3 (order of work, sets, announcement), rows V3-15, V3-18 and
 V3-19, and the order in §10. **Revision r5 (2026-12-23), after the last closure check:** §5.3 (machine checks, nothing announced is left out, every further set needs the user, the
 user's row), rows V3-15, V3-18 to V3-20, and §10. **Revision r6 (2026-12-23), after the check of these repairs:** §5.3 only (the same solution, plan and
-scramble; one folder and one branch). The plan is otherwise closed.
+scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six parts of the planned code that need no simulator are built; §3.5, §5.2, §5.3, §6.2 and §10 say how. The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -421,12 +421,12 @@ In this order:
    - the corrected wording in `recolour.py`: **built**
    - three more files on the pinned list (v2 §10, item 7), `g6_compile.py`, `s1_compile.sh` and `run_logged.sh`: **built**. Every manifest now holds their SHA-256, and a run whose files differ is INVALID.
      In a shell file even a changed comment counts as a change (the stricter reading). No compile was started
-   - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)
+   - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9); waits for G4's outcome
    - the status of the registered seeds in `seed_audit.py`: **built**. Seeds 52100-52199 (more preparation solves) and 52200-52999 (registered solves) and their draws are entered as "reserved", and this
      status is final: it says who holds the numbers and approves no run (the stricter reading). A run is opened by its decision-log row and its registered list, so nothing in this file changes at the
      freeze. Only the older rows for 52000-52099 still need "approved-unused" with a decision number, because the list builder asks for it: **before the first preparation list**
-   - two decisions, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9)
-   - the camera route: the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
+   - two decisions of the user, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9). Options and recommendation: `G6_TWO_DECISIONS_G32_G9.md`
+   - the camera route (waits for G5): the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
      against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
 2. **Machine checks, after the G4 sign-off and with an approval row** (§5.3; no evidence, never counted): the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the
    same tour without a pause, bit for bit. `REAL_EXECUTION_ENABLED` is switched on for them.

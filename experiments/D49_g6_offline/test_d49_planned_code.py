@@ -297,3 +297,21 @@ def test_the_whole_g6_block_is_held_and_its_status_needs_no_edit_at_the_freeze()
             assert P.draw_collisions([s + 700000 + 1000 * r], trial_seed=s) == []      # a list may use its own draws, whatever the status ...
     assert P.draw_collisions([752200], trial_seed=52100) and P.draw_collisions([752100], trial_seed=52200) and P.draw_collisions([752200])   # ... others not
     assert all("approves no run" in e.use for e in rows if e.block != "G6-dev-52000")
+
+
+# ---- the page for the user ----------------------------------------------------------------------------------------------------------------
+def test_the_figures_of_the_two_open_decisions():
+    import math
+    import re
+    from pathlib import Path
+    text = (Path(GO.HERE) / "G6_TWO_DECISIONS_G32_G9.md").read_text(encoding="utf-8")
+
+    def over(h, p, budget):
+        return round(100 * (1 - math.fsum(math.comb(h, k) * p ** k * (1 - p) ** (h - k) for k in range(budget + 1))), 1)
+    rows = re.findall(r"^\| ([\d.]+) \| ([\d.]+) % \| ([\d.]+) % \| ([\d.]+) % \| ([\d.]+) % \|$", text, flags=re.M)
+    assert len(rows) == 5
+    for rate, *cells in rows:
+        p = float(rate) / 100
+        assert [float(c) for c in cells] == [over(30, p, 3), over(60, p, 3), over(60, p, 5), abs(over(60, p, 10))], rate
+    assert (math.ceil(3 * 6.2), math.ceil(3 * 12.2)) == (19, 37) and "19 h (short), 37 h (long)" in text
+    assert sorted(k.split(":")[0].split(" ")[0] for k, v in GO.PLANNED.items() if not v) == ["G4", "camera", "retry", "time"]

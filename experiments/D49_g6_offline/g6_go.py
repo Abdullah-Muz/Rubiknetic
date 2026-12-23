@@ -69,12 +69,12 @@ PLANNED = {
     "passes over started trials beside k of N": True,
     "stop of stage R after 10 failures": True,
     "corrected wording: the executor never receives X (recolour.py)": True,
-    "camera route: pause, reading, second plan, record bound to its reading": False,
+    "camera route: pause, reading, second plan, record bound to its reading": False,      # waits for G5
     "g6_compile.py, s1_compile.sh, run_logged.sh on the pinned list (v2 §10 item 7)": True,
-    "G4 scope words and signed-off thresholds in every verdict (v2 §10 item 9)": False,
+    "G4 scope words and signed-off thresholds in every verdict (v2 §10 item 9)": False,       # waits for G4's outcome
     "status of the registered seeds in seed_audit.py": True,
-    "time limit inside a solve: decided, and built if wanted (G-32)": False,
-    "retry budget per solve: decided, and built if changed (G-9)": False,
+    "time limit inside a solve: decided, and built if wanted (G-32)": False,        # waits for the user: G6_TWO_DECISIONS_G32_G9.md
+    "retry budget per solve: decided, and built if changed (G-9)": False,        # waits for the user: the same file
 }
 USER_YES = "explicit yes of the user to {}, not under P-214"  # in the row; its last cell: APPROVED (USER DECISION yyyy-mm-dd)
 ANNOUNCE, WITHDRAW = "go_announced", "go_withdrawn"
