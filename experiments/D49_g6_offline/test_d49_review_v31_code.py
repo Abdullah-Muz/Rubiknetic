@@ -95,6 +95,9 @@ def test_honest_kernel_kill_while_paused_real_pool(case, monkeypatch):
 
 
 # ---- an inside crash called outside --------------------------------------------------------------------------------------
+# On request only: this test ends a real process with a segmentation fault. Windows keeps just the newest ten crash dumps, so it can
+# push out the dump of a real crash (PR3, 23 December).
+@pytest.mark.skipif(os.environ.get("RUBIKNETIC_REAL_CRASH") != "1", reason="crashes a real process; on request: RUBIKNETIC_REAL_CRASH=1")
 def test_A1_own_segfault_beside_another_process_kill(case, monkeypatch):
     """Our worker crashes by itself (SIGSEGV). Another project's process was killed for memory during the same solve."""
     def during(n, pid, d):

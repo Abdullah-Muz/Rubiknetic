@@ -106,7 +106,8 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
         if rerun["status"] == "REPRODUCED":
             unresolved = [u for u in unresolved if u != X.UNRESOLVED_R10]
     sd = primary.get("state_discontinuities") or {}
-    return {"label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
+    return {"crashes": primary.get("crashes"),          # first in every report, before any count of passes
+            "label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
             "combined_status": status, "comparison": cmp, "primary": primary, "rescore": rs,
             # G-28 (c), P-202: report-only; starts an RCA, never changes combined_status
             "flagged_for_review": bool(sd.get("flag_for_review") or rs.get("flag_for_review")),
@@ -145,7 +146,7 @@ def main(argv=None) -> int:
         print(f"REFUSED: {e}", file=sys.stderr, flush=True)
         return 2
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
-    keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
+    keys = ("crashes", "label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",
             "interruptions", "rerun_interruptions", "pose_log", "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))

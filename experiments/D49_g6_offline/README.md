@@ -1436,3 +1436,13 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
   now also expects the re-run folder INVALID (C1 finds the edit). A re-run whose subset is the whole list keeps its own
   registry in two tests: over one registry it is a G-30 repeat of the original (same registered list), an edge case
   stated in the response (section 6). `NO_RECORD_RERUN_RULE` stays `"rerun_required"`.
+
+## Draft v3.1: go rule program, crash counts, and a test that crashes a real process (2026-12-23)
+
+- **`g6_go.py --trials LIST ...`** applies the go rule to the preparation solves. It takes every preparation run from the attempt registry, reads the records itself and refuses missing, altered,
+  unregistered, repeated or extra ones. It needs six short records and one long one with at least 200 operations. It prints the crashes, the counts and "go" or "stop", and writes
+  one result file (g6_go_result.json) beside the registry, once. A scored list must name that file's SHA-256 (`go_result_sha256`); long solves need "go".
+- **Every report begins with the crashes** (`crashes`): of our own, from outside, unproven. Counts of passes come after.
+- **DO NOT RUN WHILE A PILOT OR A SCORED RUN IS ACTIVE: `test_A1_own_segfault_beside_another_process_kill`** (`test_d49_review_v31_code.py`). It ends a real process with a segmentation fault. Windows keeps only
+  the newest ten crash dumps, so the test can overwrite the dump of a real crash. It runs only on request, when the environment variable RUBIKNETIC_REAL_CRASH is set to 1. The reviewer's old copy
+  in `review_tests/` had no such switch and was deleted, as the closure check asks. No other test here crashes a process; some end a helper process with the kill signal, which leaves no dump.

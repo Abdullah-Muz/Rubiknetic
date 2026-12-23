@@ -378,7 +378,7 @@ def test_every_resume_is_refused_until_the_rule_is_released(case, monkeypatch, f
 def test_config_values(case):
     assert X.rule_config_problems({"config": {"interruption_rule": "v9"}}, 1) and X.rule_config_problems(case.doc, 2)
     assert X.rule_config_problems(case.doc, 1) == [] == X.rule_config_problems({"config": {}}, 3)
-    miss = X.missing_rule_items({"mode": "scored", "config": {"pose_log": True}})
+    miss = X.missing_rule_items({"mode": "scored", "config": {"pose_log": True, "go_result_sha256": "0" * 64}})
     assert len(miss) == 1 and "interruption_rule" in miss[0] and X.missing_rule_items(case.doc) == []
 
 

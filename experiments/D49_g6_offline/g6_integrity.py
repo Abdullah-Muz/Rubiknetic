@@ -897,7 +897,8 @@ def check_reproduced(out: Path, **kw) -> dict:
 # CODE_FILES or is emptied).
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
-                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_interruptions.py")
+                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_interruptions.py",
+                    "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py")
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:
@@ -1028,6 +1029,9 @@ def interruption_problems(out: Path, manifest: dict, registered, starts: list[di
     import g6_interruptions as IN
     if not (IN.required(manifest) or IN.required(registered)):
         return []
-    lines = read_registry(Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root))
+    reg = Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root)
+    lines = read_registry(reg)
+    import g6_go                                      # a scored run needs the go rule's result, checked again here
+    go = g6_go.start_problems(manifest, reg)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
-    return [f"interruption rule: {p}" for p in IN.problems(out, begun, set(recs), lines, aid, len(starts))]
+    return go + [f"interruption rule: {p}" for p in IN.problems(out, begun, set(recs), lines, aid, len(starts))]

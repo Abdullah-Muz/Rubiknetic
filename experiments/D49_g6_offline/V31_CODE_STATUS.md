@@ -17,7 +17,8 @@ Answers to the code review: `RESPONSE_REVIEW_V31_CODE.md`. The rule itself: draf
 | checks | `problems`, `memory_problems` (integrity check); second version in `g6_rescore._interruptions` |
 | no evidence, no opening | `verdict_refusal`, `g6_rescore._no_evidence`, `g6_pose_rescore.unproven_attempts` |
 | pauses not counted against the cap | `without_pauses`, `RunRule.recorded` |
-| go rule | `g6_go_rule.decide` (no program calls it yet) |
+| go rule | `g6_go_rule.decide`, applied to the records by `g6_go.py`; a scored start needs its result |
+| crash counts at the head of every report | `g6_exec.crash_report` |
 
 ## Why a pause cannot change the physics (code reading; bitwise proof AFTER PR3)
 
@@ -63,3 +64,9 @@ the version before (`1c3ebe7c`). The other older files (`stats`, `frozen_guard`,
 **First runs that failed on this version, repaired:** one wrong figure in a test (8 instead of 9 %); an edited or cut memory log was not always found. The log is now chained over the whole file.
 
 The older files run with one switch (`conftest.py`, `RESUME_WITHOUT_RULE = True`), because they resume lists without the rule. The tests of the rule and the reviewer's tests run without it.
+
+## Added after the closure check (2026-12-23): `g6_go.py`, crash counts first
+
+`test_d49_go.py` is new. Its end-to-end tests use two solves of six turns with lowered planned numbers; seven real records do not exist yet. On this code passed: go 16, interruptions 36, integrity 61, futility 21,
+exec 17, rescore 31, rerun 39, dry_verdict 1, docs_consistency 14 (1 skipped), d53_findings 9, prereg_draft_v31 8, D53 executor 30. **`review_v31_code` was NOT RUN on this code**, by order: one of its tests crashes a real process
+(README, last section). That test now runs only on request. The seven files left open above passed in the reviewer's closure check.

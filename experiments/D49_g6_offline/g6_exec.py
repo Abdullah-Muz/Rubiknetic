@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers)
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info)
     if doc["mode"] == "scored":
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -662,7 +662,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     unresolved = list(UNRESOLVED) + missing_rule_items(reg)
     if not G6_FROZEN:
         unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
-    v = {"label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
+    v = {"crashes": crash_report(verdict_rule.report(recs), recs, len(manifest.get("trials") or [])), "label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)
          "g29_recheck": g29,
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
@@ -682,7 +682,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
              + [f"{V.NO_RECORD_REASON} / not_started" for _ in agg.get("counted_without_record", [])
                 if _ not in no_record]).items()))}
     if keep:                                          # review R9: every kept verdict run, exclusive create (G4 §7.4)
-        text = (f"# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
+        text = (v["crashes"]["statement"] + f"\n\n# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
                 + f"Cube-state discontinuities: {v['state_discontinuities']['statement'] or 'none'}\n\n"
                 + f"G6 gate: {v['g6_gate_statement']}\n\n"
@@ -1052,7 +1052,27 @@ def missing_rule_items(reg) -> list[str]:
     """A scored list without the rules of draft v3.1 never gives a final verdict."""
     cfg = (reg.get("config") or {}) if isinstance(reg, dict) and reg.get("mode") == "scored" else None
     return [] if cfg is None else [f"the registered list does not set {k}: {v!r} (draft v3.1): this verdict can never be final"
-                                   for k, v in (("pose_log", True), ("interruption_rule", IN.RULE)) if cfg.get(k) != v]
+                                   for k, v in (("pose_log", True), ("interruption_rule", IN.RULE)) if cfg.get(k) != v] + (
+        [] if cfg.get("go_result_sha256") else ["the registered list does not name the go rule's result (go_result_sha256): never final"])
+
+
+def go_start_problems(doc: dict, attempt_registry, info: dict) -> list[str]:
+    """A scored list needs the hash-bound result of the go rule (g6_go.py); long solves need "go"."""
+    import g6_go
+    return g6_go.start_problems(doc, Path(attempt_registry) if attempt_registry is not None else GI.registry_path(base_of(info)))
+
+
+def crash_report(interruptions: dict | None, recs: dict, n: int) -> dict:
+    """The first entry of every report: crashes of our own program, from outside, and unproven, before any count of passes. A program
+    exception that still left a (failed) record is a crash of our own."""
+    causes = Counter(x["cause"] for x in (interruptions or {}).get("attempts") or [])
+    rec = sum(1 for r in recs.values() if isinstance(r, dict) and r.get("harness_exception"))
+    own = causes["internal"] + rec
+    return {"of_our_own": own, "outside": causes["external"], "unproven": causes["unproven"], "with_a_record": rec,
+            "flag_for_review": own + causes["unproven"] >= 2,          # closure review: two or more start a root-cause analysis
+            "statement": f"Crashes: {own} of our own, {causes['external']} from outside, {causes['unproven']} unproven, in {n} registered "
+                         "solves. " + (IN.INFERENCE_NOTE if interruptions is not None else
+                                       "This list has no interruption rule: crashes without a record are not recorded by cause.")}
 
 
 RESUME_ENABLED = False               # every resume is refused until the rule's code is tested AND independently reviewed
