@@ -480,6 +480,7 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
         nr_s, ns_s = [t for t in no_record if st_of(t) == s], [t for t in never_started if st_of(t) == s]
         cs = [t for t in counted if st_of(t) == s]
         per_stage[s] = _stage_block(rs, cs, nr_s, ns_s, conf, bool(nr_s or ns_s) and not run_ended)
+        per_stage[s]["over_started"]["reason"] = (WHY_NOT_STARTED.get(run_end_reason, run_end_reason) if run_ended else "the run is still open") if ns_s else None
     out["per_stage"] = per_stage
     nr = [NO_RECORD_REASON] * len(counted)
     out["reasons_g4_table"] = dict(Counter([r["reason_g4_table"] for r in results if not r["pass"]] + nr))
@@ -490,7 +491,7 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]] + counted
     if len(per_stage) == 1:                       # one stage: its k/N, intervals and rates are the run's
         only = next(iter(per_stage.values()))
-        for key in ("solve_success", "per_op", "recolouring", "first_attempt"):
+        for key in ("solve_success", "per_op", "recolouring", "first_attempt", "over_started"):
             if key in only:
                 out[key] = only[key]
         if incomplete:
@@ -509,6 +510,11 @@ POOLED_NOTE = ("never: k/N, intervals, per-op rates and colour-solved counts are
 
 FIRST_ATTEMPT_NOTE = ("k1: solves that passed on their first attempt. A solve that passed after a restart counts in k, not in k1, and only a solve "
                       "in k1 may carry gate item 4 (draft v3.1 §5.2, §5.4)")
+
+
+OVER_STARTED_NOTE = ("k of N is the result. This line only shows how many trials were begun at all; a trial that never started stays a failure in k of N "
+                     "(draft v3.1 §6.2). No rate and no interval is given over started trials")
+WHY_NOT_STARTED = {"compute_cap": "machine time"}           # shown beside the count; any other reason under its own name
 
 
 def _interval(k: int, n: int, conf: float) -> dict:
@@ -536,6 +542,7 @@ def _stage_block(results: list[dict], counted: list, no_record_s: list, never_s:
     if all("attempts" in r for r in results):         # draft v3.1 §5.2: k1 beside k; absent where the attempts are not known
         first = [r.get("tid") for r in results if r["pass"] and r["attempts"] == 1]
         b["first_attempt"] = {"k1": len(first), "of": n, "tids": first, "note": FIRST_ATTEMPT_NOTE}
+    b["over_started"] = {"k": k, "started": len(results) + len(no_record_s), "not_started": len(never_s), "note": OVER_STARTED_NOTE}
     if incomplete:
         b["note"] = INCOMPLETE_NOTE
         return b

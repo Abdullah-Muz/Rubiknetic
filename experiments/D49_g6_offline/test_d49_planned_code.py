@@ -10,6 +10,7 @@ import copy  # noqa: E402
 
 import pytest  # noqa: E402
 
+import g6_exec as X  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
@@ -64,3 +65,32 @@ def test_k1_is_given_only_where_the_attempts_are_known_and_has_no_rate_while_a_r
     for r in res:
         r.pop("attempts")
     assert "first_attempt" not in V.aggregate(res)
+
+
+# ---- passes over started trials ---------------------------------------------------------------------------------------------------
+def test_passes_over_started_trials_stand_beside_k_of_n_without_a_rate(case):
+    a, b, _ = good(case)
+    case.out = case.tmp / "run"
+    c = ({0, 1, 2} - {a, b}).pop()
+    order = case.doc["trials"]
+    case.doc["trials"] = [order[a], order[c], order[b]]                     # the third trial never starts
+    with pytest.raises(X.Interrupted):
+        case.run(stop_after=2)
+    v = case.verdict()
+    o = block(v)["over_started"]
+    assert v["combined_status"] == "INCOMPLETE" and (o["k"], o["started"], o["not_started"], o["reason"]) == (1, 2, 1, "the run is still open")
+    v = case.verdict(run_stopped="compute_cap")
+    p = block(v)
+    o = p["over_started"]
+    assert v["combined_status"] == "REPORTED" and (p["k_success"], p["n_started"]) == (1, 3)                    # k of N is not touched
+    assert (o["k"], o["started"], o["not_started"], o["reason"]) == (1, 2, 1, "machine time") and "k of N is the result" in o["note"]
+    assert not {"point", "interval", "rate", "share"} & set(o) and v["primary"]["aggregate"]["over_started"] == o
+    (q,) = v["rescore"]["per_stage"].values()
+    assert q["started"] == 2
+    st = next(iter(v["primary"]["aggregate"]["per_stage"]))
+    for change in ({"k": 2}, {"started": 1}, {"not_started": 0}):
+        wrong = copy.deepcopy(v["primary"])
+        wrong["aggregate"]["per_stage"][st]["over_started"].update(change)
+        wrong["aggregate"]["over_started"].update(change)
+        c2 = RS.compare(wrong, v["rescore"])
+        assert c2["combined_status"] == "RERUN_REQUIRED" and any("over_started" in d for d in c2["disagreements"]), change

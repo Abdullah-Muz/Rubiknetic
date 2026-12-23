@@ -336,7 +336,8 @@ moves for the second view; waiting for memory; restarts.
 - A slow machine must not turn into failed solves. Block cap = number of trials × (solve + compiling) at 1.9 times slower: **71 h for stage S, 418 h for stage R**, to be recomputed from measured times.
 - S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans.
 - Logged memory pauses do not count against a cap.
-- If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time".
+- If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time". **Built:** the count is always shown, but
+  without a rate or an interval, and the report says that k of N is the result (the stricter reading). A stop for another reason is shown under its own name.
 - Time limit inside one solve: flag only during preparation; decided before the freeze (G-32).
 
 ### 6.3 Memory and running beside another program
@@ -409,7 +410,7 @@ In this order:
 
 1. **Finish all planned code.** The list is `PLANNED` in `g6_go.py`. "True" there means built and tested, not reviewed. Built are the items marked so:
    - k₁ (passes on a first attempt) beside k: **built**
-   - passes over started trials
+   - passes over started trials beside k of N: **built**
    - the stop of stage R after 10 failures
    - the corrected wording in `recolour.py`
    - three more files on the pinned list (v2 §10, item 7)

@@ -66,7 +66,7 @@ HOLD = "c1"
 # Planned changes of the code (draft v3.1 §10). Set to True in the commit that builds AND tests the change; the reviewer checks it.
 PLANNED = {
     "count of passes on first attempts (k1) beside k": True,
-    "passes over started trials beside k of N": False,
+    "passes over started trials beside k of N": True,
     "stop of stage R after 10 failures": False,
     "corrected wording: the executor never receives X (recolour.py)": False,
     "camera route: pause, reading, second plan, record bound to its reading": False,

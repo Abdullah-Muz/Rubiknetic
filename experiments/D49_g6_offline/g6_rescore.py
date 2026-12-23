@@ -1090,7 +1090,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
         k_s = sum(bool(per[t].get("pass_in_scope")) for t in rec_t)
         inc = bool(nr_s or nv_s) and not run_ended
         b = {"n": n_s, "k_in_scope": k_s, "colour_solved": sum(bool(per[t].get("colour_solved")) for t in rec_t),
-             "status": "INVALID" if probs else ("INCOMPLETE" if inc else "REPORTED")}; _attempt_counts(b, rec_t, per, begun, n_s, conf)  # noqa: E702
+             "status": "INVALID" if probs else ("INCOMPLETE" if inc else "REPORTED")}; _attempt_counts(b, rec_t, per, begun, n_s, conf); b["started"] = sum(1 for t in tids if any(x.get("tid") == t for x in begun))  # noqa: E702,E501
         if b["status"] == "REPORTED" and n_s:            # no interval while INCOMPLETE (review IR-8) or INVALID
             lo, hi = cp_two_sided(k_s, n_s, conf)
             b["interval_in_scope"] = {"point": k_s / n_s, "two_sided": [lo, hi],
@@ -1206,6 +1206,9 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
         check(f"[{st}].k_success", P.get("k_success"), k_s)
         check(f"[{st}].colour_solved", (P.get("recolouring") or {}).get("colour_solved"), Q.get("colour_solved"))
         rate(f"[{st}].", P.get("solve_success"), k_s, Q.get("n"), Q.get("status") == "REPORTED" and bool(Q.get("n")))
+        O = P.get("over_started") or {}
+        check(f"[{st}].over_started", (O.get("k"), O.get("started"), O.get("not_started")), (k_s, Q.get("started"), sum(
+            1 for v in qt.values() if v.get("stage") == st and v.get("status") == "NOT_STARTED")))
         first = sorted(tid for tid in ok_t if qt[tid].get("stage") == st and qt[tid].get("attempts") == 1)       # draft v3.1 §5.2
         F1 = P.get("first_attempt") or {}
         check(f"[{st}].k1", (F1.get("k1"), F1.get("of"), sorted(F1.get("tids") or [])), (len(first), Q.get("n"), first))
@@ -1214,9 +1217,10 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
         check("k_success", pa.get("k_success"), k_exp)
         check("colour_solved", (pa.get("recolouring") or {}).get("colour_solved"), rs.get("colour_solved"))
         rate("", pa.get("solve_success"), k_exp, n, rs.get("status") == "REPORTED" and bool(n))
-        check("k1 at run level", pa.get("first_attempt"), next(iter(pps.values()), {}).get("first_attempt"))
+        for x in ("first_attempt", "over_started"):
+            check(f"{x} at run level", pa.get(x), next(iter(pps.values()), {}).get(x))
     else:                                             # several stages: nothing pooled may appear
-        check("pooled k/N absent", [x for x in ("k_success", "solve_success", "per_op", "first_attempt") if x in pa], [])
+        check("pooled k/N absent", [x for x in ("k_success", "solve_success", "per_op", "first_attempt", "over_started") if x in pa], [])
     agree = not dis
     return {"combined_status": pst if agree else "RERUN_REQUIRED", "agree": agree, "disagreements": dis,
             "notes": notes, "compared": compared, "primary_status": pst, "rescore_status": qst}
