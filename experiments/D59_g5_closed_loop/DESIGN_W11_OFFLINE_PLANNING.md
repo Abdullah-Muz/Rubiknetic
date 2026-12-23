@@ -48,3 +48,10 @@ D59 was checked as unused on all branches on 2026-12-22 (highest used number: D5
 - `ASSUMPTION`: the G4 round-2 edge set is the one G5 will use. It is recorded in every plan.
 - `INFERENCE`: a seed in the reading file would let the planner side rebuild the label, so ids are plain numbers.
 - Development and tests use made-up move sequences (listed, no random seed) and the development seeds 34722-34739 only.
+
+## Outcome (2026-12-23)
+
+- `INFERENCE` from the tests on made-up readings: the lines and controls behave as listed above.
+- **An error in the first verdict, found by its own test:** a planner that always returns the same plan passed the "exchanged" line, because
+  the other state's plan was the same constant plan. The line now also needs the exchanged plan to solve the OTHER state's label. The
+  constant planner already failed the "solves" line before the change.

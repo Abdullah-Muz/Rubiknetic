@@ -1,0 +1,280 @@
+"""W-11: guarded process, controls and verdict on a full made-up list of 60 states (no MuJoCo; made-up readings)."""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+import camera_planner as CP
+import offline_list as OL
+import offline_run as OR
+import offline_verdict as OV
+import reading_log as RL
+from d59_made_up import full_list, known, reading, readings_for
+
+WORKER_SRC = OR.WORKER.read_text(encoding="utf-8")
+
+
+def make(folder: Path, lst=None, labels=None, readings=None, worker=OR.WORKER, n_unknown=10) -> Path:
+    lst = lst or full_list()
+    OR.prepare(folder, lst, labels or OL.labels(lst), readings if readings is not None else readings_for(lst, n_unknown))
+    OR.run(folder, worker)
+    return folder
+
+
+@pytest.fixture(scope="session")
+def good(tmp_path_factory):
+    return make(tmp_path_factory.mktemp("w11") / "good")
+
+
+def in_process(planner, change=lambda k, res: res):
+    """Stands in for ``start_worker`` in tests of the verdict alone (a real process costs about 10 s). Same files, no guard."""
+    def start(readings, out, worker=None):
+        out.mkdir(parents=True)
+        raw = OR.read_folder(readings)
+        for k, (n, b) in enumerate(raw.items()):
+            (out / n).write_bytes(RL.canonical(change(k, planner.run(b))))
+        (out / "WORKER.json").write_bytes(RL.canonical({"refused": [], "mujoco_blocked": True, "readings": len(raw)}))
+        return 0
+    return start
+
+
+@pytest.fixture(scope="session")
+def planner():
+    return CP.PlanFromReading()
+
+
+@pytest.fixture
+def fast(monkeypatch, planner):
+    monkeypatch.setattr(OR, "start_worker", in_process(planner))
+
+
+def copy(good, tmp_path) -> Path:
+    shutil.copytree(good, tmp_path / "c")
+    return tmp_path / "c"
+
+
+def failed(v) -> set:
+    return {k for k, s in v["lines"].items() if s != "PASS"}
+
+
+def reseal(run: Path) -> None:
+    """Rewrites RUN.json after a change (what a careful cheat, or a consistent mistake, would do)."""
+    info = json.loads((run / "RUN.json").read_bytes())
+    info["scoring"] = {n: RL.sha256(b) for n, b in OR.read_folder(run / "scoring").items()}
+    info["readings"] = {n: RL.sha256(b) for n, b in OR.read_folder(run / "readings").items()}
+    info["passes"] = {p: {n: RL.sha256(b) for n, b in OR.read_folder(run / "passes" / p).items()} for p in OR.PASSES}
+    (run / "RUN.json").write_bytes(RL.canonical(info))
+
+
+def test_good_made_up_run_passes_every_line_but_is_not_a_result(good):
+    v = OV.judge(good)
+    assert v["status"] == "LINES_PASS_NOT_A_RESULT" and failed(v) == set(), v
+    assert v["counts"]["known"] == 50 and v["counts"]["exchanged"] == 50 and v["evidence"].startswith("none")
+    w = json.loads((good / "passes/main/WORKER.json").read_bytes())
+    assert w["refused"] == [] and w["mujoco_blocked"] and w["readings"] == 60
+    assert not [f for f in w["repo_files_opened"] if "D59" in f and Path(f).name not in
+                ("camera_planner.py", "planner_adapter.py", "reading_log.py", "plan_worker.py")]
+
+
+@pytest.mark.parametrize("n_unknown,ok", [(23, True), (24, False)])
+def test_37_known_passes_36_fails(fast, tmp_path, n_unknown, ok):
+    v = OV.judge(make(tmp_path / "r", n_unknown=n_unknown))
+    assert v["counts"]["known"] == 60 - n_unknown
+    assert (failed(v) == set()) is ok and (failed(v) == {"known"}) is not ok
+    assert (v["status"] == "FAIL") is not ok
+
+
+def test_wrong_label_planted_changes_no_plan_and_fails(good, tmp_path):
+    """Label file only: INVALID. List and label file changed together: the reading is then 'wrong' and the verdict FAILS.
+    In both cases every planning result is byte-identical to the good run."""
+    lst = full_list()
+    lab = OL.labels(lst)
+    rd = readings_for(lst)
+    other = OL.facelets_after(OL.moves_of({"id": "x", "seed": None, "moves": "F2 R' F2"}))
+    bad_lab = {**lab, "labels": {**lab["labels"], "r020": other}}
+    a = make(tmp_path / "a", lst, bad_lab, rd)
+    assert OV.judge(a)["status"] == "INVALID"
+    lst2 = json.loads(json.dumps(lst))
+    lst2["states"][19]["moves"] = "F2 R' F2"
+    b = make(tmp_path / "b", lst2, OL.labels(lst2), rd)
+    v = OV.judge(b)
+    assert v["status"] == "FAIL" and {"no_wrong", "solves"} <= failed(v) and v["counts"]["known_not_solved"] == ["r020"]
+    for r in (a, b):
+        assert OR.read_folder(r / "passes/main") == OR.read_folder(good / "passes/main")
+
+
+def test_wrong_reading_planted_changes_that_plan_and_fails(good, tmp_path):
+    lst = full_list()
+    rd = readings_for(lst)
+    wrong = OL.facelets_after(OL.moves_of({"id": "x", "seed": None, "moves": "F2 R' F2"}))
+    rd[29] = reading("r030", wrong, "v1")
+    r = make(tmp_path / "r", lst, None, rd)
+    v = OV.judge(r)
+    assert v["status"] == "FAIL" and v["counts"]["wrong_known_readings"] == ["r030/view1"]
+    assert v["counts"]["known_not_solved"] == ["r030"]
+    a, b = (OR.read_folder(x / "passes/main") for x in (good, r))
+    assert [n for n in a if a[n] != b[n]] == ["r030.json"]
+    assert json.loads(b["r030.json"])["read_state"] == wrong
+
+
+def test_wrong_view2_or_fused_reading_fails_even_if_not_used(fast, tmp_path):
+    lst = full_list()
+    rd = readings_for(lst)
+    lab = OL.labels(lst)["labels"]
+    rd[40] = RL.make("r041", known(lab["r041"]), known(lab["r001"]), known(lab["r041"], "f", "fused"))
+    v = OV.judge(make(tmp_path / "r", lst, None, rd))
+    assert failed(v) == {"no_wrong"} and v["counts"]["wrong_known_readings"] == ["r041/view2"]
+
+
+@pytest.mark.parametrize("what", ["missing_reading", "missing_result", "altered_result", "altered_reading", "extra_reading",
+                                  "foreign_file", "no_run_file", "altered_label", "missing_pass"])
+def test_missing_or_altered_files_are_invalid(good, tmp_path, what):
+    r = copy(good, tmp_path)
+    p = r / "passes/main/r030.json"
+    if what == "missing_reading":
+        (r / "readings/r030.json").unlink()
+    elif what == "missing_result":
+        p.unlink()
+    elif what == "altered_result":
+        p.write_bytes(p.read_bytes().replace(b"PLAN", b"PLAM"))
+    elif what == "altered_reading":
+        shutil.copy(r / "readings/r031.json", r / "readings/r030.json")
+    elif what == "extra_reading":
+        shutil.copy(r / "readings/r030.json", r / "readings/r061.json")
+    elif what == "foreign_file":
+        (r / "note.txt").write_text("x")
+    elif what == "no_run_file":
+        (r / "RUN.json").unlink()
+    elif what == "altered_label":
+        q = r / "scoring/labels.json"
+        q.write_bytes(q.read_bytes().replace(b"U", b"R", 1))
+    else:
+        shutil.rmtree(r / "passes/repeat")
+    assert OV.judge(r, recompute=False)["status"] == "INVALID"
+
+
+def test_changes_hidden_by_a_new_run_file_still_do_not_pass(good, fast, tmp_path):
+    r = copy(good, tmp_path)
+    (r / "readings/r030.json").unlink()
+    for p in OR.PASSES:
+        (r / "passes" / p / "r030.json").unlink()
+    reseal(r)
+    assert OV.judge(r)["status"] == "INCOMPLETE"
+    r2 = tmp_path / "d"
+    shutil.copytree(good, r2)
+    for p in ("main", "repeat", "damaged_labels"):                      # a hand-made longer plan, sealed again
+        q = r2 / "passes" / p / "r030.json"
+        d = json.loads(q.read_bytes())
+        d["plan"]["cost"] = [0, 0]
+        q.write_bytes(RL.canonical(d))
+    reseal(r2)
+    v = OV.judge(r2)
+    assert v["status"] == "FAIL" and "recomputed" in failed(v)
+
+
+def test_a_short_or_doubled_list_does_not_pass(fast, tmp_path):
+    lst = full_list(16)
+    assert OV.judge(make(tmp_path / "s", lst, None, readings_for(lst, 0)))["status"] == "INCOMPLETE"
+    lst = full_list()
+    lst["states"][5]["moves"] = lst["states"][4]["moves"]
+    assert OV.judge(make(tmp_path / "d", lst))["status"] == "INVALID"
+
+
+def test_malformed_readings_are_void_and_one_is_too_many(fast, tmp_path):
+    lst = full_list()
+    OR.prepare(tmp_path / "r", lst, OL.labels(lst), readings_for(lst))
+    (tmp_path / "r/readings/r050.json").write_bytes(b"{}")
+    OR.run(tmp_path / "r")
+    v = OV.judge(tmp_path / "r")
+    assert v["counts"]["void"] == ["r050"] and failed(v) == {"void"}
+
+
+def _worker(tmp_path, old, new) -> Path:
+    """A changed copy of the worker, run from the real folder's modules."""
+    assert old in WORKER_SRC
+    src = WORKER_SRC.replace("HERE = os.path.dirname(os.path.realpath(__file__))", f"HERE = {str(OR.HERE)!r}").replace(old, new)
+    p = tmp_path / "plan_worker.py"
+    p.write_text(src, encoding="utf-8")
+    return p
+
+
+CALL = "res = planner.run(raw)\n"
+
+
+def test_dummy_planners_fail(tmp_path, planner, monkeypatch):
+    monkeypatch.setattr(OR, "start_worker", in_process(planner, lambda k, r: {**r, "action": "SAFE_STOP", "reason": "x", "plan": None}))
+    v = OV.judge(make(tmp_path / "stop"))
+    assert v["status"] == "FAIL" and {"solves", "exchanged"} <= failed(v)
+    keep = planner.run(RL.canonical(reading("r1", OL.facelets_after(OL.parse("R U F")), "v1")))
+    monkeypatch.setattr(OR, "start_worker", in_process(planner, lambda k, r: {**r, "plan": keep["plan"], "action": "PLAN"}))
+    v = OV.judge(make(tmp_path / "keep"))
+    assert v["status"] == "FAIL" and {"solves", "exchanged", "unknown"} <= failed(v)
+
+
+PLANT = {
+    "label_file": "open(os.path.join(guard.readings, '..', 'scoring', 'labels.json')).read()",
+    "list_folder": "os.listdir(os.path.dirname(guard.readings))",
+    "subprocess": "__import__('os').system('true')",
+    "late_import": "import offline_list",
+    "low_level_open": "os.open(os.path.join(guard.readings, '..', 'scoring', 'labels.json'), os.O_RDONLY)",
+    "write_elsewhere": "open(os.path.join(guard.readings, 'x'), 'w')",
+    "through_a_link": "open(os.path.join(guard.readings, 'link'))",
+}
+
+
+@pytest.mark.parametrize("what", sorted(PLANT))
+def test_guard_refuses_a_planted_access(tmp_path, what):
+    lst = full_list(4)
+    run = tmp_path / "r"
+    OR.prepare(run, lst, OL.labels(lst), readings_for(lst, 0))
+    w = _worker(tmp_path, CALL, f"{PLANT[what]}\n            {CALL}")
+    rd = run / "readings"
+    if what == "through_a_link":                                       # the hook sees the real path behind the link
+        (tmp_path / "plain").mkdir()
+        for f in rd.iterdir():
+            shutil.copy(f, tmp_path / "plain")
+        rd = tmp_path / "plain"
+        (rd / "zlink").symlink_to(run / "scoring/labels.json")
+        w.write_text(w.read_text().replace("'link'", "'zlink'"))
+    assert OR.start_worker(rd, tmp_path / "out", w) == 5
+    assert not list((tmp_path / "out").glob("*.json"))
+
+
+def test_guard_refuses_the_label_file_while_loading(tmp_path):
+    lst = full_list(4)
+    OR.prepare(tmp_path / "r", lst, OL.labels(lst), readings_for(lst, 0))
+    w = _worker(tmp_path, "    import camera_planner as CP\n",
+                "    open(os.path.join(guard.readings, '..', 'scoring', 'labels.json'))\n    import camera_planner as CP\n")
+    assert OR.start_worker(tmp_path / "r/readings", tmp_path / "out", w) != 0
+    assert not list((tmp_path / "out").iterdir())
+
+
+def test_a_refused_access_makes_the_run_invalid(tmp_path):
+    w = _worker(tmp_path, CALL, f"{PLANT['label_file']}\n            {CALL}")
+    v = OV.judge(make(tmp_path / "r", worker=w), worker=w)
+    assert v["status"] == "INVALID" and any("may not" in p for p in v["problems"])
+
+
+def test_list_rules():
+    with pytest.raises(PermissionError):
+        OL.build(OL.REGISTERED, seeds=[1])
+    for bad in ([34721], [34740], [34722, 34722], []):
+        with pytest.raises(ValueError):
+            OL.build(OL.DEVELOPMENT, seeds=bad)
+    lst = OL.build(OL.DEVELOPMENT, seeds=list(OL.DEVELOPMENT_SEEDS))
+    assert len(lst["states"]) == 18 and all(len(OL.moves_of(s)) == 3 for s in lst["states"])
+    m = OL.written_sequences(60)
+    assert len({OL.facelets_after(OL.moves_of({"id": "", "seed": None, "moves": x})) for x in m}) == 60
+    assert OL.G5_FROZEN is False
+
+
+def test_development_seed_states_are_all_solved_within_the_cap(fast, tmp_path):
+    """DEVELOPMENT seeds, made-up perfect readings: the solver and planner handle all 18; still not a pass (18 < 60)."""
+    lst = OL.build(OL.DEVELOPMENT, seeds=list(OL.DEVELOPMENT_SEEDS))
+    r = make(tmp_path / "r", lst, None, readings_for(lst, 0))
+    res = [json.loads(b) for n, b in OR.read_folder(r / "passes/main").items() if n != "WORKER.json"]
+    assert len(res) == 18 and all(x["action"] == "PLAN" and len(x["plan"]["turns"]) == 3 for x in res)
+    assert OV.judge(r)["status"] == "INCOMPLETE"
