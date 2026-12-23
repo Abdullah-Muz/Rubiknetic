@@ -895,7 +895,8 @@ def check_reproduced(out: Path, **kw) -> dict:
 # the set or a hash changed, and the verdict's code check reports a difference (a file that appears or disappears
 # after the start changes the set, so the run is INVALID). The list is checked at the G6 freeze (it then moves into
 # CODE_FILES or is emptied).
-PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py")
+PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
+                    "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py")
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:

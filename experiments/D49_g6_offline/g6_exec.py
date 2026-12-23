@@ -615,7 +615,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     g6_verdict.NO_RECORD_RULE); a trial never begun is NOT_STARTED (counted once the run has ended under
     g6_verdict.NEVER_STARTED_AT_END_RULE). The run has ended when MAX_STARTS starts are used or ``run_stopped``
     (RUN_STOP_REASONS: the operator states a compute-cap stop or an abandonment) is given."""
-    import g6_reasons as RSN
+    import g6_pose_rescore as PR, g6_reasons as RSN  # noqa: E401
     import g6_verdict as V
     from rubiknetic.g6 import recolour as RCL
     out = Path(out)
@@ -632,7 +632,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
     manifest, recs = res["manifest"] or {}, res["records"]
     n_starts = len(GI.I._lines(out / R4.STARTS, "STARTS.txt", []))
     att = GI.attempts(GI.begun_lines(out))
-    results, per, no_record, never = [], {}, [], []
+    results, per, no_record, never = [], {}, [], []; pose = PR.run_failures(out, reg)  # noqa: E702  (N2)
     for t in manifest.get("trials") or []:
         k = (t.get("exp"), t.get("tid"))
         if k not in recs:
@@ -643,7 +643,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                 never.append(t.get("tid"))
                 per[t.get("tid")] = {"status": "NOT_STARTED", "stage": V.stage_of(t)}
             continue
-        r = V.evaluate_solve(recs[k], t)
+        r = PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k))
         results.append(r)
         g6r = RSN.g6_reason(recs[k], r)
         per[t["tid"]] = {"pass": r["pass"], "stage": V.stage_of(t), "first_failed_op": r["first_failed_op"],

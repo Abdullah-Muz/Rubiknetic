@@ -32,6 +32,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import g6_pose_rescore as PR  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 
 INTEGRITY_KW = ("code", "git", "check_code", "check_artifacts")   # passed on to the re-run folder's integrity check
@@ -68,9 +69,13 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     run_stopped = X.effective_stop(out, run_stopped, primary_kw.get("attempt_registry"), root)[0]
     if primary is None:
         primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
-    rs = RS.rescore(out, reg, run_stopped=run_stopped)
+    pose = PR.run_failures(out, reg)                 # N2 (draft v3.1): not solved without a complete, agreeing pose log
+    rs = RS.rescore(out, reg, run_stopped=run_stopped, pose=pose)
     cmp = RS.compare(primary, rs)
     status = "INVALID" if registry_problems else cmp["combined_status"]
+    differs = sorted("/".join(k) for k, x in pose.items() if x.startswith("pose log DIFFERS"))
+    if differs and status != "INVALID":
+        status = "RERUN_REQUIRED"                    # the record's labels and the logged poses contradict each other
     unresolved = list(primary.get("unresolved") or [])
     rerun, rerun_statement = None, None
     if rerun_out is not None:
@@ -112,6 +117,8 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "rerun_reattempt": None if rerun is None else rerun.get("reattempt"),
             "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
+            "pose_log": {"required": PR.required(reg), "not_solved": {"/".join(k): x for k, x in sorted(pose.items())},
+                         "contradictions": differs},
             "unresolved": unresolved, "final": not unresolved}
 
 

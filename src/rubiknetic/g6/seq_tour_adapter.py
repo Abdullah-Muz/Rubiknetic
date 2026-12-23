@@ -9,7 +9,10 @@ any test.
 never run) does, as the D49 design ``REAL_EXECUTOR_INTEGRATION.md`` §2 rule 1 says: it imports ``seq_tour`` in the
 worker only, exactly as the G4 runner's ``SeqTourExecutor`` does (directory on ``sys.path``, ``import seq_tour``), and
 calls only its public P-185 interface ``scored_tour(seed, hold, plan_path, fault=None, fault_op=None,
-scored_seeds)``. Nothing is monkey-patched, subclassed or set in the module. Differences (``FACT``, each tested):
+scored_seeds)``. Nothing is monkey-patched, subclassed or set in the module, with one exception, off by default:
+``pose_log=True`` wraps ``TA.CubeReadout.observe`` in this process while the tour runs, to copy the piece poses at each
+oracle reading (``pose_log.PoseRecorder``: audit only, the reading is returned unchanged).
+Differences (``FACT``, each tested):
 
   * the ``seq_tour`` directory is an argument (tests point it at the fake; default: the frozen D28 folder), and the
     loaded module must come from that directory (a module of the same name from elsewhere is a load error);
@@ -36,6 +39,8 @@ import importlib
 import inspect
 import sys
 from pathlib import Path
+
+from .pose_log import PoseRecorder
 
 INTERFACE = ("reset_phase", "simulation_started", "scored_tour", "RUNNER_ENV", "RETRY_MAX_TOUR", "SEEDS_OK")
 SCORED_TOUR_KEYWORDS = ("seed", "hold", "plan_path", "fault", "fault_op", "scored_seeds")
@@ -94,14 +99,16 @@ def d42_field_problems(rec: dict) -> list[str]:
 
 class SeqTourG6Executor:
     """The real adapter (UNTESTED against MuJoCo). ``seq_tour_dir``: the folder holding ``seq_tour.py``.
-    ``pre_d42_fixture``: TESTS ONLY (records without the D42 fields are accepted; see the module docstring)."""
+    ``pre_d42_fixture``: TESTS ONLY (records without the D42 fields are accepted; see the module docstring).
+    ``pose_log``: store every piece pose at each oracle reading in the ``trace`` arrays (keys ``cubepose_*``)."""
 
     def __init__(self, seq_tour_dir, runner_env: str = RUNNER_ENV_COPY, seeds_ok=SEEDS_OK_COPY,
-                 pre_d42_fixture: bool = False):
+                 pre_d42_fixture: bool = False, pose_log: bool = False):
         self.seq_tour_dir = str(Path(seq_tour_dir).resolve())
         self.runner_env = runner_env
         self.seeds_ok = tuple(tuple(r) for r in seeds_ok)
         self.pre_d42_fixture = bool(pre_d42_fixture)
+        self.pose_log = bool(pose_log)
 
     def _mod(self):
         mod = sys.modules.get(MODULE)
@@ -137,8 +144,19 @@ class SeqTourG6Executor:
         if isinstance(view.get("seed"), int) and lo <= view["seed"] <= hi:
             raise ValueError(f"seed {view['seed']} lies in G4_RESERVED_SEEDS {lo}-{hi}: G6 uses none of them")
         st = self._mod()
-        res = st.scored_tour(seed=view["seed"], hold=view["hold"], plan_path=view["plan_path"], fault=None,
-                             fault_op=None, scored_seeds=guard_seeds)
+        log = None
+        if self.pose_log:
+            cls = getattr(getattr(st, "TA", None), "CubeReadout", None)
+            if cls is None or "observe" not in vars(cls):
+                raise InterfaceError("seq_tour.TA.CubeReadout.observe not found: the piece poses cannot be logged")
+            log = PoseRecorder()
+            log.install(cls)
+        try:
+            res = st.scored_tour(seed=view["seed"], hold=view["hold"], plan_path=view["plan_path"], fault=None,
+                                 fault_op=None, scored_seeds=guard_seeds)
+        finally:
+            if log is not None:
+                log.uninstall()
         if not (isinstance(res, tuple) and len(res) == 2 and isinstance(res[0], dict) and isinstance(res[1], dict)):
             raise TypeError(f"seq_tour.scored_tour returned {type(res).__name__}, not (record, arrays)")
         rec, arrays = res
@@ -156,6 +174,11 @@ class SeqTourG6Executor:
             if d42:
                 raise ValueError(f"the tour record lacks the D42 fields ({'; '.join(d42)}): a G6 record is never "
                                  "judged as a pre-D42 record (review D53-M2)")
+        if log is not None and not rec.get("void"):
+            poses, trace = log.arrays(), arrays.get("trace")
+            if not isinstance(trace, dict) or set(poses) & set(trace):
+                raise TypeError("the tour returned no trace arrays, or arrays named cubepose_*: no place for the pose log")
+            arrays = {**arrays, "trace": {**trace, **poses}}
         return rec, arrays
 
     def teardown(self) -> None:

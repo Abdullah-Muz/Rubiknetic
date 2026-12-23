@@ -53,9 +53,18 @@ PIN_FILE = C.HERE / "G4_FREEZE_PIN.json"             # absent until G4 sign-off 
 ENV_PIN, ENV_APPROVAL = "g4_freeze", "g6_approval"
 
 
-def real_executor(repo: Path = C.REPO) -> STA.SeqTourG6Executor:
+def pose_log_setting(doc: dict) -> bool:
+    """Draft v3.1 (V3-2): the trial list says whether the piece poses are logged. A real start needs the entry; only a
+    preparation (smoke) list may switch the log off, for the one run that shows the log changes nothing."""
+    v = (doc.get("config") or {}).get("pose_log")
+    if v is True or (v is False and doc.get("mode") == "smoke"):
+        return v
+    raise Refusal(f"refusing a real G6 start: config.pose_log is {v!r}; it must be true (false only in a smoke list)")
+
+
+def real_executor(repo: Path = C.REPO, pose_log: bool = True) -> STA.SeqTourG6Executor:
     return STA.SeqTourG6Executor(Path(repo) / STA.FROZEN_DIR_REL, runner_env=GX.SEED_GUARD_ENV,
-                                 seeds_ok=GX.SEEDS_OK_COPY)
+                                 seeds_ok=GX.SEEDS_OK_COPY, pose_log=pose_log)
 
 
 def _git_default(repo: Path):
@@ -169,7 +178,7 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
     git = git if git is not None else _git_default(repo)
     texts = texts if texts is not None else C.decision_log_texts(repo, git)
     list_sha = approved_list_sha256 or GI.registered_list_sha256(doc)
-    executor = executor if executor is not None else real_executor(repo)
+    executor = executor if executor is not None else real_executor(repo, pose_log_setting(doc))
     probs, ctx = gate_problems(enabled=enabled, approval=approval, texts=texts, pin_path=pin_path, git=git,
                                list_sha256=list_sha, executor=executor)
     if probs:

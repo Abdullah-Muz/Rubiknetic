@@ -39,7 +39,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
-import g6_pipeline as PIPE  # noqa: E402
+import g6_pipeline as PIPE, g6_camera_start as CS  # noqa: E401,E402
 
 from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
 from rubiknetic.g6.cube import cubie_from_record, geometric_after  # noqa: E402
@@ -213,6 +213,9 @@ def _check_trial(t, tid, doc: dict, scored: bool, ranges, seen: dict, warnings: 
     if sc["cubie"] != (t["scramble"] or {}).get("cubie"):
         tp.append("scramble != state recomputed from the draw rule")
     x = cubie_from_record(sc["cubie"])
+    if CS.is_camera(doc):   # D2 (draft v3.1): nothing that depends on the reading is checked here, so nothing can drop out of N
+        return {"tid": tid, "problems": tp + CS.registration_problems(t, doc), "plan": "made from the camera reading",
+                "estimate": estimate_solve(CS.PLANNING_COUNTS[rule.kind])}
     # plan spec
     est = None
     sp = base / t["plan_spec"]

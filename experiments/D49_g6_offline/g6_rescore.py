@@ -85,7 +85,7 @@ RESCORE_SCOPE = frozenset({
     "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 state",
     "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop",
     "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
-    "5.4 sequence", "5.4 final-state", "5.6 parse", "5.1 record-format"})
+    "5.4 sequence", "5.4 final-state", "5.6 parse", "5.1 record-format", "5.1 pose-log"})
 OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
 # Decision G-28 / G-26 option (c) (P-202, 2026-12-19; copy of g6_integrity.H3_DISCONTINUITY_RULE, a test compares the
 # two): a cube-state discontinuity fails that solve (5.2 state / 5.4 final-state below) and flags the run for review;
@@ -936,7 +936,7 @@ def stage_of(t) -> str:
     return str(x)
 
 
-def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> dict:
+def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None) -> dict:
     """Independent re-score of a G6 run folder against the registered trials document (path or dict)."""
     out = Path(out)
     probs: list[str] = []
@@ -1068,7 +1068,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF) -> 
     for k in keys:
         tid = k[1]
         if k in recs:
-            s = score_record(recs[k], byk[k])
+            s = _with_pose(score_record(recs[k], byk[k]), (pose or {}).get(k))
             per[tid] = {"status": "RECORD", **s}
         elif k in begun_keys:
             no_rec.append(tid)
@@ -1212,3 +1212,12 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     agree = not dis
     return {"combined_status": pst if agree else "RERUN_REQUIRED", "agree": agree, "disagreements": dis,
             "notes": notes, "compared": compared, "primary_status": pst, "rescore_status": qst}
+
+
+def _with_pose(s: dict, text: str | None) -> dict:
+    """N2 (draft v3.1): ``pose`` = {(exp, tid): text} of the solves whose pose log is missing, incomplete or contradicts the
+    record (g6_pose_rescore.run_failures, handed in by g6_combined so that this file imports no project code)."""
+    if not text:
+        return s
+    return {**s, "pass_in_scope": False, "failures": list(s["failures"]) + [_F("5.1 pose-log", text)],
+            "failure_ids": sorted(set(s["failure_ids"]) | {"5.1 pose-log"})}
