@@ -339,7 +339,13 @@ and every later file list, the names carry this suffix (`pr3_pilot_final_v8_read
       2026-12-23 prints -08:00 although the shell shows EST: the offset is parsed, never assumed) and needs no clock
       correction; the classic prefix ("Dec 22 19:57:02") has none and needs `--local-offset` with the zone the log
       was written in; steps a and b are then not needed. `dmesg` (a, b) is the fallback only: its live log starts
-      after the event here.
+      after the event here. **kern.log never holds WSL's `CaptureCrash` lines** (`FACT`, `0c645d44`: they have the
+      facility "user"; rsyslog here sends only "kern" messages to kern.log), so a cause file built from kern.log
+      alone does not show that there was no crash line, and `v8.py` says which log was searched (closure check of the
+      crash rules, item 3). `/var/log/syslog` holds both kinds (`sudo cp /var/log/syslog /mnt/c/dev/v8_syslog.txt`;
+      administrator rights; the WSL user is not in the group that may read it); its result goes into the exception
+      file, read as fixed there (a CaptureCrash pid 2679074 or 2496291: internal; neither: "external confirmed"
+      stands).
    a. Otherwise, raw lines of every out-of-memory event and every crash line, as printed (WSL keeps the kernel log in
       `dmesg`; `/var/log/kern.log` exists only if rsyslog runs):
       `sudo dmesg -T | sed -n '/invoked oom-killer/,/Killed process/p' > /mnt/c/dev/v8_kernel_lines.txt` (each event
@@ -459,7 +465,7 @@ tooling.
 | P11 | Plan gate and `scored_trials.json` fill (to a new file) and rules check | C | seconds | P-187 N-R3-8 a; P-188 X-1 a; P-183 D6 |
 | P12 | Revision-3 text with the c1 rewrite; review rounds until ACCEPTABLE AS IS | C writes; R reviews; U approves | none (days of human time; G2: 7 rounds, P-141) | P-211 (e); P-212 (6); P-187 N-R3-5 a |
 | P13 | Freeze: apply series S, freeze commit, freeze row; plan provenance; seed search reading 2; freeze tests; zero-diff; then the kept re-judge of the PR3 records | C applies/commits; **U** approves the freeze row and runs the tests | provenance ~3.3 h (3 workers); freeze tests "about 3 h or more" incl. the ~3 h real-simulation selfcheck (`tools/freeze_tests.sh` header; P-187 N-R3-4 a) | P-212 (5), (6); P-187 #14 a, #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split, R3-79 a (base now the PR3 launch commit, P-212 (5)) |
-| P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run (section 2.2 P14a; tools tested 2026-12-23, FREEZE_COMMIT_EDITS.md 2.10) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
+| P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run; the beacon pushes sealed lines every 3 h and its secret is published after the run; never close the run's terminal or these two (section 2.2 P14a; tests in FREEZE_COMMIT_EDITS.md 2.10) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
 | P14 | `run.py scored --dry-run`, then the scored launch | C dry-run; **U** launches (foreground) | **55-74 h** without interruption (readiness "Machine time and disk"); `INFERENCE` from PR2's measured walls: ~57-59 h (section 2.2 P14) | freeze row; P-186 (3), (5); P-187 #15 a, #18 a; P-189 |
 | P15 | §7.6 re-runs `G4-1/s33000`, `G4-1/s33001` | **U** | 4.8-6.2 h (readiness) | P-187 N-R3-3 a; P-188 X-2 b |
 | P16 | Verdict, independent re-judge, report, decision-log row, VALIDATION_PLAN line, README/status (section 5) | C; U approves the row and the sign-off | minutes | P-211 (b); P-188 D-6 a; P-214 (sign-off reported first) |
@@ -753,9 +759,9 @@ the block.
 **P14a Scored-run evidence recorder** (added 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened;
 `PROPOSAL`, rows C5/C9 of `FREEZE_COMMIT_EDITS.md` 2.10 on `g4-freeze-r3` `28ed6a96`; rule 5 of
 `docs/G4_SCORED_RUN_CRASH_PREP.md` on `g7-stranger-test`; revised after the review
-`docs/REVIEW_CRASH_RULES_2026-12-23.md`; the tools were tested 2026-12-23: recorder 22, lost-tour check 8, beacon 4
-passed, recorder 60 s on the real `/proc`; `FREEZE_COMMIT_EDITS.md` 2.10). The tools are on `g4-freeze-r3` and reach `main` with that branch's merge; none is a
-frozen path or in the freeze commit. Before P14, C makes the evidence worktree with Windows git:
+`docs/REVIEW_CRASH_RULES_2026-12-23.md` and its closure check; test results in `FREEZE_COMMIT_EDITS.md` 2.10). The
+tools are on `g4-freeze-r3` and reach `main` with that branch's merge; none is a frozen path or in the freeze commit.
+Before P14, C makes the evidence worktree with Windows git:
 `git -C /c/dev/Rubiknetic worktree add /c/dev/Rubiknetic_wt_scored_evidence -b g4-scored-evidence main`, pushes the
 branch once, and creates `/mnt/c/dev/g4_scored_evidence/` (outside the repository). Then **U starts two things**,
 after the dry run and **before** the first `run_scored.sh` start, and leaves both running across interruptions and
@@ -766,18 +772,45 @@ $P -B tools/scored_run_recorder.py --out /mnt/c/dev/g4_scored_evidence/recorder.
     --results /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/results --stop-when /mnt/c/dev/g4_scored_evidence/STOP
 # 2. Git Bash on Windows (Windows git; it goes on if WSL stops): the ledger beacon with a Windows-side heartbeat
 bash /c/dev/Rubiknetic/tools/scored_ledger_beacon.sh /c/dev/Rubiknetic/experiments/E9_scored_g4/results \
-    /c/dev/Rubiknetic_wt_scored_evidence /c/dev/g4_scored_evidence/STOP 60 /c/dev/g4_scored_evidence/windows_heartbeat.txt
+    /c/dev/Rubiknetic_wt_scored_evidence /c/dev/g4_scored_evidence/STOP /c/dev/g4_scored_evidence/BEACON_SECRET \
+    10800 /c/dev/g4_scored_evidence/windows_heartbeat.txt
 ```
+**Never close the run's terminal window, nor these two**, until P15 is done: a closed terminal is a stop whose cause
+cannot be shown, and two such stops end the run as NOT PASSED even if both were harmless (rule 3, row C3), that is
+up to 60 h of machine time lost.
 The recorder appends, every 30 s (every 5 s below 3 GB available), MemTotal, available memory, swap, the kernel's
-`oom_kill` counter (marked when it rises without a kill line), the boot id, free disk, each run worker's size with
-swap and the ten largest other processes by name, and every new out-of-memory or crash line of `dmesg` (WSL's
-`CaptureCrash` lines included; readable without administrator rights here, `FACT` 2026-12-23), hash-chained, to a file
-outside the repository. Kernel process ids and stamps do not match those inside WSL: lines are placed by the time they
-were seen. It reads `/proc` and `dmesg` only, never signals the runner and never writes under the repository. The
-beacon pushes the line counts and SHA-256 of `STARTS.txt` and `LEDGER.txt` after every change (a removed record would
-show), never a result. Before every resume and every re-run U checks that both still run; if not, U starts them again
-with the same arguments (the recorder verifies its chain and continues it, or starts a new part after a half-written
-line; the beacon pushes what is pending). U creates `/mnt/c/dev/g4_scored_evidence/STOP` after the last P15 re-run;
+`oom_kill` counter (with the kills counted since its start for which no kill line was seen, judged after that cycle's
+`dmesg`), the boot id, free disk, the runner's ids, each of this run's workers (the worker marker must name this run's
+results folder or a folder under `selfcheck_runs`; other jobs' workers count as other processes) with its size and
+swap, the ten largest other processes by name, and every new out-of-memory or crash line of `dmesg`, hash-chained, to
+a file outside the repository. It reads `/proc` and `dmesg` only, never signals the runner and never writes under the
+repository.
+
+Where the crash evidence is (`FACT`, `0c645d44` and the closure check of the crash rules, question 2):
+- `dmesg`: the live kernel buffer; holds both the kernel's out-of-memory lines and WSL's `CaptureCrash` lines; needs
+  no administrator rights here; **loses old lines** as it fills and at a restart of WSL. The recorder copies the
+  relevant ones as they appear, which is why it must run the whole time.
+- `/var/log/syslog`: both kinds, kept on disk; needs administrator rights (`sudo`; the WSL user is not in the group
+  that may read it).
+- `/var/log/kern.log`: the kernel's lines only; **never holds a `CaptureCrash` line** (WSL writes those with the
+  facility "user"). A search of kern.log alone never shows that there was no crash line.
+Whose line: a `CaptureCrash` line names the process id as seen inside WSL; it is a crash of the run only if that id is
+one the recorder listed as this run's runner or worker (its kernel line carries `capture_pid_of_run`); any other is
+reported and decides nothing. An out-of-memory kill line uses the kernel's own ids, which differ: it is linked by
+name, size and the time it was seen.
+
+The beacon pushes at fixed times (every 3 h: 00:00, 03:00, ... UTC), whatever happened, one sealed line: a SHA-256 of
+a secret number, the time and the line counts and SHA-256 of `STARTS.txt` and `LEDGER.txt`; neither the times nor the
+lines show progress. The secret (`BEACON_SECRET`, made by the beacon when absent, outside the repository) is kept
+private until the run is over; then C publishes it with the final counts and runs
+`python -B tools/check_ledger_beacon.py --results experiments/E9_scored_g4/results --beacon
+/mnt/c/dev/Rubiknetic_wt_scored_evidence/scored_run/LEDGER_BEACON.txt --secret /mnt/c/dev/g4_scored_evidence/BEACON_SECRET`:
+every pushed line must match a beginning of the final files, in order (a removed or changed line shows). The
+heartbeat runs in its own loop, so a stuck push cannot stop it; a push gets 300 s, never asks for a password and is
+retried at the next fixed time. Before every resume and every re-run U checks that both still run; if not, U starts
+them again with the same arguments (the recorder verifies its chain and continues it, skipping a piece left by a
+failed write, or starts a new part after a half-written last line; the beacon pushes what is pending at its next
+time). U creates `/mnt/c/dev/g4_scored_evidence/STOP` after the last P15 re-run;
 both end by themselves then. Neither is a MuJoCo job; neither matches `run_scored.sh`'s one-job check.
 
 **P14 Scored launch.** Dry run (C), then the launch (U, own terminal, foreground):
@@ -787,11 +820,14 @@ G4_FREEZE_COMMIT=<freeze sha> \
 G4_MEM_THRESHOLD_JSON=experiments/D36_pilot_report/results/pr3_pilot_final_mem_threshold.json \
     bash experiments/E9_scored_g4/run_scored.sh               # logs scored_logs/start<k>.log; refuses without a TTY
 # exit 3 or a signal: with RW7 in force (rules C1-C4, C6) C first classes the cause from the recorder's file, the
-# kernel messages and the start log without its tour lines:
+# kernel messages (dmesg; sudo grep CaptureCrash /var/log/syslog when dmesg has lost the time: kern.log never holds
+# them; the class names the logs searched; a CaptureCrash pid counts only if the recorder listed it for this run's
+# runner or a worker) and the start log without its tour lines:
 #   grep -vE '^(RECORD|COMPUTE|STOP-AND-REPORT|REPORT-AND-CONTINUE) ' experiments/E9_scored_g4/scored_logs/start<k>.log
 # commits and pushes the class in /c/dev/Rubiknetic_wt_scored_evidence (never the main checkout), then:
 # outside or a MEMWAIT stop -> always resume; inside -> stop (verdict.py --run-stopped abandoned);
-# not shown (Ctrl-C and a closed terminal included) -> resume once per run; a second one anywhere -> stop
+# not shown (Ctrl-C and a closed terminal included) -> resume once per run; a second one anywhere -> stop:
+#   two stops whose cause cannot be shown end the run as NOT PASSED, even if both were harmless
 G4_FREEZE_COMMIT=<freeze sha> bash experiments/E9_scored_g4/run_scored.sh --resume   # <= 6 starts; never automatic
 ```
 `FACT`: `run_scored.sh` reads `min_free_mem_gb` from the JSON given, and the derive step writes that key. Low memory
@@ -813,8 +849,14 @@ $P -B experiments/E9_scored_g4/selfcheck.py rerun experiments/E9_scored_g4/resul
 $P -B tools/check_lost_tour_reruns.py --results experiments/E9_scored_g4/results --logs experiments/E9_scored_g4/scored_logs
 # then U creates /mnt/c/dev/g4_scored_evidence/STOP (recorder and beacon end)
 ```
-A lost re-run attempt is classed like a start and, unless inside, made again (`selfcheck.py` allows a new attempt for
-a key without a result). If a lost tour is 33000 or 33001, one re-run serves both rules.
+A lost re-run attempt is classed like a start (closure check N2): outside -> made again (`selfcheck.py` allows a new
+attempt for a key without a result); not shown -> counts toward the same one per run as the scored starts, made
+again if it is the first, rule 2 if it is the second; inside (a crash line of the re-run's worker, or it above
+1.5 GB) -> **G4 is not passed**, as for a crash of our own in the run. All records exist by then, so `--run-stopped`
+cannot express this and `verdict.py` may still print PASS: the report states NOT PASSED by RW7, beside the verdict
+tool's output. If a lost tour is 33000 or 33001, one re-run serves both rules. `check_lost_tour_reruns.py` pairs the
+start logs with the `STARTS.txt` lines by order, leaving out logs ending in `exit 2` (refused, no STARTS line); if
+the counts still differ it exits 2 and the pairing is made by hand from the logs' times.
 A registered re-run with no identical result leaves the verdict PROVISIONAL; a non-identical result makes it INVALID
 (P-188 X-2 b).
 

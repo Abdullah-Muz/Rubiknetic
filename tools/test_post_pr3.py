@@ -1547,3 +1547,20 @@ def test_v8_capturecrash_line_is_printed_and_never_confirms():
     assert c["status"] == "unconfirmed" and "not tied to a process of PR3's worker size" in c["reason"], c["reason"]
     assert c["python_crash_lines"] == [cc]
     assert V8.classify(FX.cause_doc(FX.kern()))["status"] == "external confirmed"
+
+
+# ---- closure check of the crash rules (b2bab665), item 3: the reason names the log searched (written 2026-12-23 while
+# PR3's start 3 ran, before any PR3 record was opened) --------------------------------------------------------------------
+def test_v8_reason_names_the_log_searched_and_kern_log_alone_claims_no_absence():
+    def reason(src):
+        d = FX.cause_doc()
+        d["kernel_log"]["source"] = src
+        c = V8.classify(d)
+        assert c["status"] == "external confirmed"                     # the reading itself does not change
+        return c["reason"]
+    r = reason("a copy of /var/log/kern.log: only the window's out-of-memory events")
+    assert "searched: a copy of /var/log/kern.log" in r and "kern.log never holds WSL's CaptureCrash lines" in r
+    assert "no python crash line;" not in r
+    for src in ("dmesg -T", "a copy of /var/log/syslog"):
+        r = reason(src)
+        assert f"searched: {src}" in r and "never holds" not in r

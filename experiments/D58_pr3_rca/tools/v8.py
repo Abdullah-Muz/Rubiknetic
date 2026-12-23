@@ -53,10 +53,11 @@ other project's helpers about 128,788 kB, oom_score_adj 1000);
                      and reads "unconfirmed" (closure check 2, B2). A larger python is "unconfirmed", as the rule is
                      written (39721c3b);
   external confirmed a worker-size line with total-vm at most 1,500,000 kB and at most INSIDE_MB (any smaller size: part
-                     of the worker may have been in swap), no python crash line, and other processes held most of the
-                     memory: from the kernel's process table logged with that kill (rss plus swapents), else from the
-                     main session's measurements before the crash (MEASURED, cited as such); several such lines: the
-                     one nearest before 00:57:19Z is used and all are listed;
+                     of the worker may have been in swap), no python crash line in the lines given (the reason names
+                     the log searched: kern.log alone cannot show the absence of a CaptureCrash line), and other
+                     processes held most of the memory: from the kernel's process table logged with that kill (rss
+                     plus swapents), else from the main session's measurements before the crash (MEASURED, cited as
+                     such); several such lines: the one nearest before 00:57:19Z is used and all are listed;
   unconfirmed        anything else, including kills of helper-size processes only ("only helper-size processes
                      killed").
 Crash words count only in raw kernel lines, never in notes. Windows line ends are accepted everywhere.
@@ -208,6 +209,20 @@ def line_time(x: str) -> dt.datetime | None:
     return None
 
 
+def searched(kl: dict) -> str:
+    """Which log the crash-line search covered (closure check of the crash rules, item 3, 2026-12-23, written while
+    PR3's start 3 ran, before any PR3 record was opened). `FACT` (0c645d44): WSL writes its CaptureCrash lines with
+    the facility "user"; they are in dmesg and /var/log/syslog, never in /var/log/kern.log, so a search of kern.log
+    alone does not show that there was no such line."""
+    src = str(kl.get("source") or "")
+    low = src.lower()
+    out = f"no python crash line in the lines given (searched: {src})"
+    if "kern.log" in low and "syslog" not in low and "dmesg" not in low:
+        out += ("; kern.log never holds WSL's CaptureCrash lines (user messages: dmesg and /var/log/syslog only), so "
+                "this does not show that there was none")
+    return out
+
+
 def classify(d: dict) -> dict:
     """The cause, read from the raw lines (see the module text): {status, reason, kills, victim, shares, ...}."""
     kl = d["kernel_log"]
@@ -323,7 +338,7 @@ def classify(d: dict) -> dict:
         f"oom_score_adj {v['oom_score_adj']}) killed for lack of memory at "
         f"{v['time_utc']} with {v['size_mb']} MB (anon-rss" + (" + swap" if v["swap_kb"] is not None else
                                                               "; swap not logged") +
-        f"); no python crash line; other processes held most of the memory ({out['shares']['source']})"
+        f"); {searched(kl)}; other processes held most of the memory ({out['shares']['source']})"
         + (f"; {len(py)} matching lines, the one nearest before the crash used" if len(py) > 1 else "")
         + ". " + IDENTITY + (f" In the kernel's table the victim has {out['shares']['victim_own_mb']} MB of its own "
                              f"({out['shares']['own_basis']}); the next largest python process has "
