@@ -7,12 +7,12 @@
 | Item | Design note | Files |
 |---|---|---|
 | W-11 offline planning test | `DESIGN_W11_OFFLINE_PLANNING.md` | `reading_log.py`, `planner_adapter.py`, `camera_planner.py`, `plan_worker.py`, `offline_list.py`, `offline_run.py`, `offline_verdict.py` |
-| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`, `fake_loop_executor.py` |
+| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
 
-**Revision 2 (2026-12-23)** answers the independent review `REVIEW_D59_STEP18_INDEPENDENT.md`; what changed is in `DESIGN_REVISION_2.md`. 18 of the
-22 attacks of `test_review_attacks.py` are closed, 4 are open (end of this file). The earlier design notes describe revision 1 where they differ.
+**Revision 3 (2026-12-23)** answers the independent review and its closure check (`REVIEW_D59_STEP18_INDEPENDENT.md`); see `DESIGN_REVISION_2.md` and
+`DESIGN_REVISION_3.md`. Older design notes describe revision 1 where they differ. Of the 22 + 7 attacks 25 are closed, 4 are open (below).
 
 Run the tests in WSL, naming the files: `PYTHONPATH=src python -B -m pytest -p no:cacheprovider
 experiments/D59_g5_closed_loop/tests/test_d59_*.py`. MuJoCo is blocked in every test process.
@@ -59,13 +59,33 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - The planner ends at grasp-graph level: `NOT_COMPILED`. Compiling needs MuJoCo and can still fail for a plan that passes here.
 - The re-scorer checks the turns (they solve the read state, smallest number) and the first grasp, not the whole robot plan. It has the same
   author as the verdict and reads the same record: what the record does not hold, neither can see.
-- **The line `record` is stricter than the plan's text** (`PROPOSAL`): one tour with a missing check point, a used-up image, or a CONFIRM without
-  letters that support it fails the stage. If D54 confirms for a reason that the logged letters do not show, the line would fail wrongly.
-- The record cannot show a check point that saw something else than it logs. An executor that writes false hashes and letters is not caught.
+- **Stricter than the plan's text** (`PROPOSAL`): one incomplete or unsupported record makes the run INVALID, and one broken monitor rule fails the
+  line `monitor`. A clean tour with a needed slip check that could not be measured does not count as completed.
+- **The readings are made again from frames, but the frames of tours do not exist yet.** The closed-loop tests use made-up pictures. The real reader
+  ran on 4 saved step-2 scenes only, without the robot mask.
+- **The robot mask matters.** With sensor noise and without the mask, each of the 4 scenes had one confident wrong letter (always white); every
+  state then ended UNKNOWN. Without noise all 4 were read right. That missing mask is the cause is an `INFERENCE`. The verdict needs the robot's geometry for each
+  joint state, which today comes from MuJoCo kinematics.
+- The reader itself is shared by verdict and re-scorer: it is what the plan freezes. An error in it is not found by reading again, only by H1.
+- Which setting table is frozen (step-15b check), the S1 calibration and the pose reader behind the slip numbers are open.
+- A false AUDIT part (states not from the simulator) looks like a good tour. It must be tested where the executor is built (W-6).
 - The slip measure is wrong after a carry (attacks C4 and C5). This needs a change of the plan.
 - The record format of W-12 is a proposal. The executor of W-6 does not exist, and no real executor has written such a record.
 - `LoopMonitor` is not wired into D54's `PhaseEndHook`; `run_loop` shows the order of calls the executor must follow.
 - S8a and H11 (static turn and slip decisions) are not covered here; they belong to D52 (W-8).
+
+## Frames: storage and time (`INFERENCE` from `results/reread_measure.json`)
+
+Measured on the stand-ins: 81 KB per clean frame (largest 92 KB; 533 KB after sensor noise), 0.21 s to add the noise to a frame, 1.4 s per reading,
+1.8 s more after a turn, 1.0 s per pose for the slip number, 0.15 GB of memory. Assumed: 32 check points per tour, 8 frames each (metering and exposed).
+
+| | Tours | Frames | Storage | Reading again, one scorer | Both scorers |
+|---|---|---|---|---|---|
+| S7 | 12 | 3,072 | 0.25 GB | 0.6 h | 1.1 h |
+| S8b | 36 | 9,216 | 0.75 GB | 1.7 h | 3.3 h |
+| S8b with all 24 replacement tours | 60 | 15,360 | 1.25-1.4 GB | 2.8 h | 5.5 h |
+
+Times are from a loaded machine, one thread. The robot mask is not in them.
 
 ## Open attacks of the review
 
@@ -75,16 +95,18 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 | C5 (2 cases) | The slip measure itself is wrong after a carry, also at the plan's own calibration limit. No code in D59 can repair that; see `SLIP_ACROSS_CARRIES.md` |
 | B1 (1 case) | The render guard is a file of D47 step 18, on branch `g5-perception-kickoff` |
 
-## Test results of revision 2 (2026-12-23; WSL, `nice -n 10`, MuJoCo blocked, made-up data)
+**C4 and P1 / C5 stay open until the next version of the plan.** `test_review_attacks_2.py` (closure check): all 7 closed.
 
-Run in parts of at most about five minutes, so there is no single run of everything.
+## Test results of revision 3 (2026-12-23; WSL, `nice -n 10`, MuJoCo blocked, made-up data except the last row but one)
+
+Run in parts of at most five minutes. Every test passed on revision 3, but some parts ran before the last small corrections (gap limit 8 -> 14,
+class SUSPECT); there is no single run of everything on the final commit.
 
 | File | Result |
 |---|---|
-| `test_review_attacks.py` | 31 passed, 4 expected failures (the open attacks above) |
-| `tests/test_d59_loop.py` | 90 passed |
-| `tests/test_d59_offline_run.py` | 35 passed |
+| `test_review_attacks.py`, `test_review_attacks_2.py` | 31 passed + 4 expected failures (the open attacks above); 8 passed |
+| `tests/test_d59_loop.py` | 113 passed |
+| `tests/test_d59_offline_run.py` | 36 passed |
 | `tests/test_d59_monitor.py` | 26 passed |
-| `tests/test_d59_offline_planner.py`, `tests/test_d59_sensor.py`, repository `tests/test_perception_noise.py` | 60, 12 and 9 passed |
-
-On a slow disk the offline-run tests take about 15 minutes, the others about 15 minutes together. The worker tests start one small child process.
+| `tests/test_d59_offline_planner.py`, `tests/test_d59_sensor.py` | 62 and 12 passed |
+| `tests/test_d59_frozen_reader.py` (saved images; needs `D59_STAND_IN_IMAGES`) | 7 passed |

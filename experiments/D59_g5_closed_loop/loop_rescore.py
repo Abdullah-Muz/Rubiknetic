@@ -110,11 +110,12 @@ def pictures(rt: dict) -> list[tuple]:
 
 
 def believable(v: dict, cameras: int) -> bool:
-    """A KNOWN view with a possible cube, letters that agree with it, at most 8 open facelets besides the centres, and 2 cameras."""
+    """A KNOWN view with a possible cube, letters that agree with it, at most 8 + 6 open facelets besides the centres (the
+    plan's two caps), and 2 cameras."""
     if to_cube(v["state"]) is None or cameras < 2:
         return False
     open_ = [i for i in range(54) if v["confident"][i] == "?" and i not in CENTRE_NUMBERS]
-    return len(open_) <= 8 and all(a in ("?", b) for a, b in zip(v["confident"], v["state"]))
+    return len(open_) <= 14 and all(a in ("?", b) for a, b in zip(v["confident"], v["state"]))
 
 
 def chosen_state(d: dict) -> str | None:

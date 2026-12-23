@@ -26,6 +26,7 @@ from rubiknetic.g5_motion.schedule import Schedule, ScheduleConfig, build_schedu
 from rubiknetic.perception.hypothesis import NONE, predict_after
 
 import reading_log as RL
+from frozen_reader import with_letters
 from slip_interface import SLIP, VERDICTS, SlipPoint
 
 G5_CONFIG = M.MonitorConfig(evidence_only_contradiction_blocks_turn=True)
@@ -185,7 +186,9 @@ class LoopMonitor:
             self._last_turn = (cp.pre_turn, cp.commanded)
         d = self.base.step(cp, obs)
         ev = d.evidence
-        self.evidence = ev.cls
+        est = getattr(obs, "estimate", None)
+        letters = "".join(f if r == "ok" else "?" for f, r in zip(est.facelets, est.reason)) if est is not None else ""
+        self.evidence = with_letters(ev.cls, letters, cp.expected)
         if ev.cls == M.CONTRADICT and self._first_named is None:
             self._first_named = ("partial_turn" if ev.test == "MISALIGNED" else "pose_mismatch" if ev.test == "POSE_MISMATCH"
                                  else fault_name(*self._last_turn, ev.alt_state))

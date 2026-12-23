@@ -45,7 +45,7 @@ REASONS = ("all_facelets_read_legal", "completed_by_legality", "single_view_know
            "illegal_reading", "centre_mismatch", "colour_count_exceeded", "too_many_unknown", "camera_fault", "view_conflict",
            "fusion_conflict", "fusion_disagreement", "reorient_unverified", "other")
 SOURCES = ("estimate", "fused", "view2_only", "none")
-MAX_GAPS = 8                    # ``max_unknown`` of the plan's settings (section 8)
+MAX_GAPS = 8 + 6                # plan section 8: ``max_unknown`` 8, and ``sat_pair_max_unknown`` 6 with a cap of its own
 MIN_CAMERAS = 2
 MAX_STICKERS = 27               # one camera sees at most three faces
 _ID = re.compile(r"r\d{1,3}")

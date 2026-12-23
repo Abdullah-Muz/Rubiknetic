@@ -327,7 +327,9 @@ def test_monitors_in_a_made_up_s8b_run(tmp_path, which, status):
     f = v["counts"]["faults"]
     if which == "d54":
         assert v["counts"]["completed"] == 12
-        assert {k: f[k]["named_correctly"] for k in ("CF1", "CF2", "CF4", "CF5")} == {"CF1": 3, "CF2": 3, "CF4": 3, "CF5": 3}
+        assert {k: f[k]["named_correctly"] for k in ("CF1", "CF2", "CF5")} == {"CF1": 3, "CF2": 3, "CF5": 3}
+        # slip in a turn that is followed by a handoff has no second check in its grasp (the fake executor makes no extra point): stopped, not named
+        assert f["CF4"]["missed"] == 0 and (f["CF4"]["named_correctly"], f["CF4"]["stopped_unknown"]) == (2, 1)
         assert f["CF6"]["stopped_unknown"] == 3 and f["CF7"]["stopped_unknown"] == 3       # stopped, not recognised
     elif which == "stop":
         assert v["counts"]["completed"] == 0

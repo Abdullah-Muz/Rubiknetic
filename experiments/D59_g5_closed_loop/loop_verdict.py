@@ -278,6 +278,8 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
                           for i, r in recs.items() if r is not None and not r["void"]}
     begun = Counter(b.get("tid") for b in IO.read_lines(out / IO.BEGUN))
     c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
+    c["suspect_checks"] = {i: k for i, r in recs.items() if r is not None and not r["void"]
+                           for k in [[p["k"] for p in r["runtime"]["points"] if p["evidence"] == LR.SUSPECT]] if k}
     if v["problems"]:
         return v
     rest = R.todo({i: r for i, r in recs.items() if r is not None}, doc)

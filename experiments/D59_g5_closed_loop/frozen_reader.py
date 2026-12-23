@@ -45,6 +45,13 @@ class Read:
     scene: dict
 
 
+def with_letters(cls: str, confident: str, expected: str | None) -> str:
+    """D54's class for the record. D54 also answers ABSTAIN ("undecided") when confident letters speak against the expected state but do not
+    single out another one. That may not look like "nothing seen", so it is logged as SUSPECT. The monitor's decision is the same for both."""
+    against = expected is not None and any(c != "?" and c != e for c, e in zip(confident, expected))
+    return "SUSPECT" if cls == "ABSTAIN" and against else cls
+
+
 def log_view(est, pictures: dict) -> dict:
     """An ``estimator.Estimate`` in the log format: samples per camera = stickers it contributed; per sticker = cameras that read it."""
     n = {c["camera"]: int(c.get("accepted", 0)) - int(c.get("other", 0)) for c in est.per_camera if "accepted" in c}
@@ -107,7 +114,8 @@ class FrozenReader:
             cams, _ = self.EST.align_cameras(images, cams, self.design, R, t, cfg, parts, exposures)
             align = layer_offsets(images, cams, self.design, R, t)
         cp = SimpleNamespace(kind={"start": "acquire"}.get(kind, kind), expected=expected, pre_turn=before, commanded=commanded or "none")
-        return M.assess(cp, M.Observation(read.raw, align)).cls
+        cls = M.assess(cp, M.Observation(read.raw, align)).cls
+        return with_letters(cls, read.view["confident"], expected)
 
     def _in_gripper(self, read: Read):
         from rubiknetic.perception import edge_pose as EP

@@ -106,8 +106,9 @@ def main(argv: list[str]) -> int:
     import reading_log as RL
     planner = CP.PlanFromReading()
     solved = "U" * 9 + "R" * 9 + "F" * 9 + "D" * 9 + "L" * 9 + "B" * 9
-    planner.run(RL.canonical(RL.make("r0", RL.view("KNOWN", "other", solved, solved, "estimate", {
-        c: {"sha256": "0" * 64, "samples": 1} for c in RL.CAMERAS}))))   # loads what is loaded late
+    # a made-up solved cube, seen by two cameras with 27 stickers each: loads what is loaded late
+    cams = {c: {"sha256": "0" * 64, "samples": 27} for c in RL.CAMERAS[:2]}
+    planner.run(RL.canonical(RL.make("r0", RL.view("KNOWN", "other", solved, solved, "estimate", cams, [1] * 54))))
     guard.phase = "planning"
     n = 0
     try:

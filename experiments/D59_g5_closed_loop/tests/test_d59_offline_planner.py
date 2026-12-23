@@ -182,11 +182,11 @@ def test_a_reading_with_an_extra_field_is_refused(extra):
         RL.parse(twice)
 
 
-def test_known_needs_two_live_cameras_and_at_most_eight_gaps():
+def test_known_needs_two_live_cameras_and_not_too_many_gaps():
     p = CP.PlanFromReading(planner=_NoCall(), solver=_NoCall())
     s = state("R U F")
     # one camera sees three faces: 27 letters and 27 gaps. The rest of the state would be a guess
-    v = FF.view(("a",), "KNOWN", "completed_by_legality", s, s, lost=RL.CAMERAS[1:])
+    v = {**FF.view(("a",), "UNKNOWN", "too_many_unknown", None, s, lost=RL.CAMERAS[1:]), "label": "KNOWN", "state": s}
     assert "too_few_letters" in run(p, RL.make("r1", v))["reason"]
     assert RL.gate(known(s), 1).reason == "known_label_without_images" and RL.gate(known(s), 2).status == "KNOWN"
     for lost in RL.CAMERAS:                                                                  # any single camera may be missing
@@ -211,8 +211,8 @@ def test_a_fused_letter_must_come_from_a_view():
     s = state("R U F")
     d = RL.make("r1", unknown(s), unknown(s, tag="2"), known(s, "f", "fused"))               # both views miss the same 30 facelets
     assert RL.choose(d).reason == "fused_letter_from_nowhere"
-    assert RL.choose(RL.make("r1", known(s, missing=9))).state == s                        # 8 gaps and a centre
-    assert "too_few_letters" in RL.choose(RL.make("r1", known(s, missing=10))).reason
+    assert RL.choose(RL.make("r1", known(s, missing=16))).state == s                       # 14 gaps and 2 centres
+    assert "too_few_letters" in RL.choose(RL.make("r1", known(s, missing=17))).reason
 
 
 @pytest.mark.parametrize("field,value", [("reason", "hidden_r_u_f"), ("source", "seed_55900"), ("cameras", []), ("cameras", {"cam": None}),

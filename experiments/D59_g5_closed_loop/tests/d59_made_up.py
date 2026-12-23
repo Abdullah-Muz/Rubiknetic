@@ -14,7 +14,9 @@ def h(*x) -> str:
 
 def known(state: str, tag="", source="estimate", missing=0) -> dict:
     conf, why = "?" * missing + state[missing:], "completed_by_legality" if missing else "all_facelets_read_legal"
-    return RL.view("KNOWN", why, state, conf, source) if source != "estimate" else FF.view((state, tag), "KNOWN", why, state, conf)
+    if source != "estimate":
+        return RL.view("KNOWN", why, state, conf, source)
+    return {**FF.view((state, tag), "KNOWN", why, state, conf), "label": "KNOWN", "reason": why, "state": state}      # KNOWN also with too many gaps
 
 
 def unknown(state: str, reason="too_many_unknown", tag="", source="estimate", missing=30, other_half=False) -> dict:

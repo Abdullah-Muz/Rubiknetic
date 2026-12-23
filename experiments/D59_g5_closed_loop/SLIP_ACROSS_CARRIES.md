@@ -29,8 +29,9 @@ Rotation: 0.35 mm at a cube corner is up to 0.41° of tilt, so up to 0.81° of f
 - The cube centre stays at the hand-over point during a carry (`D26 tour_plan.plan_carry`), and all other checks of a grasp are made at one gripper
   pose. So the carry is the only large gripper move inside a grasp. The 60 mm move of attack C4 does not occur in these plans.
 
-**How bad it is for tours (`INFERENCE`).** The largest recorded core slip of a clean turn is 0.32 mm (D28 README). With `E` = 0.35 mm a clean tour
-would show at most about 1.0 mm after one turn and a carry: 4 s.d. below the flag. So a calibration that passes S1 will rarely stop a clean
+**How bad it is for tours (`INFERENCE`).** The largest recorded core slip of a clean turn is 0.262 mm in D28 (its README corrects 0.32 mm to this) and
+0.37 mm / 1.56° in the turns of PR2 (reviewer's figure). Arm A makes at most one turn per grasp. With `E` = 0.35 mm a clean tour would show at most
+about 1.07 mm and 2.37° after a turn and a carry: about 3.5 s.d. below the flag. So a calibration that passes S1 will rarely stop a clean
 tour. The harm is on the other side: slips of 2.0 to 2.2 mm can stay below the flag, and H10 claims a limit that it never tested, because
 neither S8a nor R4 contains a carry. With a calibration that fails S1 (C-off) false stops are certain: 1.45 to 4.75 mm.
 
@@ -52,8 +53,9 @@ calibration would then be written into the slip test as a correction (step 18 fo
 
 **C, with a test of its own, and D only as a named fallback.**
 
-1. **S1 line for slip:** for every carry that arm A uses, the false movement of a RIGID target between the two gripper poses is at most **0.20 mm and
-   0.25°**. This is `E` ≤ 0.10 mm at the cube. The target of S1 is already held by arm A; it is photographed at the gripper poses of the
+1. **S1 line for slip:** for every kind of carry that arm A uses, the false movement of a RIGID target between the two gripper poses is at most
+   **0.20 mm and 0.25°, as the mean of at least 10 image pairs per kind of carry**. One pair cannot show it: with no true error only 54 % of single
+   pairs measure this little; with the mean of 10, 99.9 % pass at a true 0.10 mm and 91 % at 0.16 mm (reviewer's figures, step-18 noise). This is `E` ≤ 0.10 mm at the cube. The target of S1 is already held by arm A; it is photographed at the gripper poses of the
    grasps too. The first pose is repeated at the end, to see whether the target itself moved.
    - Why 0.10 and not 0.15 mm: 0.15 leaves 1.7 s.d., that is about 4 % errors at the edge of the allowed range. 0.10 leaves 2.6 s.d., about
      0.5 %. The review's target for 90 % clean tours is 0.6 % per check.
@@ -61,12 +63,20 @@ calibration would then be written into the slip test as a correction (step 18 fo
      would fail.
 2. **Flag limits stay** at 1.5 mm and 3°, for all comparisons.
 3. **The detector refuses what was not shown:** if the gripper turned or moved since the reference and S1 has no passed line for that pair of
-   poses, the answer is UNKNOWN, not OK. The verdict already reports how many checks measured slip.
-4. **H10, H11 and R4 get carries:** at least a third of the slip pairs lie before and after a carry, reported on their own.
-5. **Fallback if S1 misses the line:** option D across carries, and the claim then says that slips below 2.9 mm during a carry are not surely
+   poses, the answer is UNKNOWN, not OK. **Tolerance:** moves of up to 5 mm and 2° count as the same pose. Re-centring moves the gripper by
+   millimetres; without a tolerance most checks would become UNKNOWN. The two numbers are a `PROPOSAL`: they must cover the re-centring moves of
+   recorded tours, and S1 must show that a move of this size gives no more false movement than line 1 allows.
+4. **UNKNOWN costs something.** Otherwise "not measured" is the easy way out. A needed slip check without a measurement makes a clean tour "not
+   completed", so it counts against H8. The D59 verdict does this since revision 3 and lists the checks (`slip_not_measurable`).
+5. **H10, H11 and R4 get carries, with a pass line of their own:** at least a third of the slip pairs lie before and after a carry. Of these, at least
+   **38 of 40 harmful slips are flagged and 0 of 40 allowed ones**. Reporting alone is too weak: all 6 misses that H10 allows could be carry pairs.
+6. **Fallback if S1 misses the line:** option D across carries, and the claim then says that slips below 2.9 mm during a carry are not surely
    found. This narrows the claim, so it needs the user (the coordinator's answer (b) says that G5 stays open instead).
 
-With 1 to 4 the attacks C4 and C5 could be closed in code: C4 by point 3, C5 because its two calibrations would no longer pass S1.
+With 1 to 5 the attacks C4 and C5 could be closed in code: C4 by point 3, C5 because its two calibrations would no longer pass S1. **Until the next
+version of the plan takes them up, C4 and P1 / C5 stay open.**
+
+Points 1, 3, 4 and 5 were completed on 2026-12-23 with the four additions of the closure check (`REVIEW_D59_STEP18_INDEPENDENT.md`, last part, section 4).
 
 ## 4. What stays untested under every option
 

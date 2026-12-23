@@ -42,7 +42,10 @@ class FakeReader:
         conf = "".join(next((x["letters"][i] for x in d.values() if x["letters"][i] != "?"), "?") for i in range(54))
         per = [sum(x["letters"][i] != "?" for x in d.values()) for i in range(54)]
         cams = {c: None if p is None else {"sha256": p.sha256, "samples": sum(ch != "?" for ch in d[c]["letters"])} for c, p in pics.items()}
-        return Read(RL.view(first["label"], first["reason"], first["state"], conf, "estimate", cams, per), first, pics, scene)
+        label, reason, state = first["label"], first["reason"], first["state"]
+        if label == "KNOWN" and sum(c == "?" and i % 9 != 4 for i, c in enumerate(conf)) > RL.MAX_GAPS:       # too few cameras left
+            label, reason, state = "UNKNOWN", "too_many_unknown", None
+        return Read(RL.view(label, reason, state, conf, "estimate", cams, per), first, pics, scene)
 
     def fused(self, one: Read, two: Read) -> dict:
         a, b = one.view["confident"], two.view["confident"]

@@ -195,7 +195,7 @@ def test_unconfirmed_end_is_not_completed_and_is_a_miss(tmp_path, planner):
     doc, out, reg = tour(tmp_path, planner, monitor=mon, eyes=F.FakeEyes(unknown_at={("S8b-C01", n - 2), ("S8b-C01", n - 1)}), change=change)
     c = judge(doc, out, reg, planner)
     assert c["verdict"]["tours"]["S8b-C01"]["class"] == "not_completed" and c["verdict"]["tours"]["S8b-CF4-1"]["class"] == "missed"
-    assert c["status"] == "FAIL"
+    assert c["status"] == "INVALID" and not c["differences"]                 # that fault tour also claims an end that its check points do not show
 
 
 def test_one_wrong_known_reading_fails_h1(tmp_path, planner):

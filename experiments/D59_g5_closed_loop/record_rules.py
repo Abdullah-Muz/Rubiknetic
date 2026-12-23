@@ -6,7 +6,7 @@ record   the record is incomplete or claims what it cannot show. The run is INVA
   check points  exactly those that the plan's steps need, in order, up to the last one; the last one is the final check, or the stop
   images        each used image (accepted samples > 0) occurs once in the tour. A camera frozen by an injected CF7, or one whose clean frame is an
                 old one (``stale``, from ``reread``), is not live
-  KNOWN         passes ``reading_log.gate`` with the live cameras: at most 8 gaps, at least 2 live cameras
+  KNOWN         passes ``reading_log.gate`` with the live cameras: at most 14 gaps, at least 2 live cameras
   evidence      CONFIRM: a live camera; no confident letter against the expected state; at least 2 against every other outcome
                 (``post_turn_test``: 18 other single turns), or a KNOWN reading equal to the expected state. ABSTAIN: no confident letter
                 against the expected state

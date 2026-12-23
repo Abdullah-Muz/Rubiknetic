@@ -1,0 +1,27 @@
+{
+ "note": "stand-ins: 4 saved step-2 scenes, 4 cameras; loaded machine, one thread, nice 10",
+ "median_s": {
+  "noise": 0.209,
+  "read": 1.407,
+  "evidence_after_a_turn": 1.768,
+  "slip": 0.974
+ },
+ "largest_s": {
+  "noise": 1.134,
+  "read": 1.494,
+  "evidence_after_a_turn": 2.023,
+  "slip": 1.025
+ },
+ "bytes_per_frame": {
+  "clean_zlib": [
+   81227,
+   91691
+  ],
+  "delivered_zlib": [
+   533489,
+   612524
+  ],
+  "raw": 921600
+ },
+ "peak_rss_mb": 150
+}

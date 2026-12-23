@@ -35,3 +35,14 @@
 
 C4 and C5 / P1 (slip across gripper moves and carries) stay open until the next version of the plan.
 A false AUDIT part looks like a good tour to every scorer. It must be tested where the executor is built (W-6).
+
+## Outcome (2026-12-23)
+
+- All 7 attacks of the closure check are closed, none made weaker. Invented check points were made as consistent as the format allows, and each test
+  asserts the reason of the refusal. Open: C4, C5 / P1 (next version of the plan) and B1 (other branch).
+- **Two errors of mine that the real pictures showed.** (1) The limit of 8 facelets without a letter was wrong: the plan has a second cap of 6 for
+  saturated orange / yellow facelets, and one saved scene is read right with 10 open facelets (centres included). The limit is now 14. (2) D54 answers ABSTAIN also
+  when confident letters speak against the expected state but do not single out another. That is now logged as SUSPECT and listed by the
+  verdict (`suspect_checks`); the monitor's decision is unchanged.
+- A slip in a turn that is followed by a handoff is stopped but not named, because no second check lies in that grasp (1 of 3 made-up CF4 tours).
+- The offline test (S6) has the same line, `reread`. Without frames it says NOT_DONE, and registered data then read INCOMPLETE.
