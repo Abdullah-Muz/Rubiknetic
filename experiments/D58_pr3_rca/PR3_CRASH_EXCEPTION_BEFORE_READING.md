@@ -108,3 +108,10 @@ Additions after this commit (cause, start 3 time):
   with "WSL (" lines and names neither pid, the reading "external confirmed" stands. Crash lines of other pids are reported and
   do not decide. If the copy does not cover the window, this point stays open and is disclosed.
   Until then "external confirmed" rests on the kill line, the 623 MB match, the time, and the process table.
+- 2026-12-23 05:5xZ, a further source, lost through this project's own tests. `FACT`: WSL also writes a dump file for each program
+  that crashes to a folder of the Windows user, with the distribution's process id, the program and the signal in its name. Looked at
+  05:47Z: ten files, written between 04:38Z and 05:45Z, all python3.12, none from the time of PR3's crash and none for pid 2679074 or
+  2496291. `INFERENCE`: the folder keeps only the newest ten, and these come from this project's own tests of the G6 crash code,
+  which crash small python processes on purpose. A dump from 00:57Z, if there was one, would have been overwritten by them. The
+  list therefore shows nothing about PR3, and `/var/log/syslog` is the remaining source for this point. The rule fixed at `0c645d44`
+  is unchanged.
