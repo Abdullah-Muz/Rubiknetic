@@ -174,23 +174,22 @@ def plan_run(a) -> dict:
 def execute_checks(a, info: dict, ps_cmd: list[str], proc="/proc") -> None:
     """The extra refusals of --execute (before D41 is loaded)."""
     marker = Path(info["marker"])
-    if marker.exists():                               # ruling V8: PILOT_DONE stays from an earlier start
-        if a.run_ended:
-            raise Refused(f"--run-ended given but {marker} exists: drop --run-ended")
+    if marker.exists() and not a.run_ended:           # ruling V8: PILOT_DONE stays from an earlier start
         sys.path.insert(0, str(HERE))
         import run_ended
         ok, why = run_ended.pilot_ended(marker.parent, proc)
         if not ok:
             raise Refused(f"{marker} exists but PR3 has not ended (ruling V8): {why}")
     else:
-        if not a.run_ended:
+        if not a.run_ended:                           # (a declaration also covers a dead start, V8 review H2)
             raise Refused(f"{marker} does not exist: PR3 has not ended (an interrupted or abandoned run: --run-ended)")
         sys.path.insert(0, str(HERE))
         import run_ended
         try:
             d = run_ended.check(a.run_ended, marker.parent)   # the marker's logs folder (second review, finding 2)
         except run_ended.NotDeclared as e:
-            raise Refused(f"{marker} does not exist and --run-ended is not valid: {e}") from None
+            raise Refused(f"--run-ended is not valid ({marker} {'exists' if marker.exists() else 'does not exist'}): "
+                          f"{e}") from None
         print(run_ended.describe(d, a.run_ended), file=sys.stderr)
     if a.allow_concurrent is not None and not re.fullmatch(r"P-\d{3,}", a.allow_concurrent):
         raise Refused(f"--allow-concurrent needs a decision-log row P-<n>, got {a.allow_concurrent!r}")

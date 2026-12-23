@@ -80,6 +80,10 @@ PR3_DONE = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs/PI
 PR3_ENDED = Path("/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json")  # main tree; fixed
 PS_CMD = ["ps", "-eo", "pid,ppid,args"]
 PROC = "/proc"            # ruling V8 (added 2026-12-23 after start 2 was killed, before any PR3 record was opened)
+V8_NOTE = ("PR3's start 2 was killed at 2026-12-23T00:57:19Z (BrokenProcessPool) and the run was resumed once (start 3). "
+           "Ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md), decided after launch and before any result was seen, "
+           "may waive two kill-and-resume items in post_pr3.sh's reading only; it does not change these readings, and "
+           "the D36 report's kill-and-resume FAIL stays. Every PR3 report carries the disclosure.")
 LIVE_RE = r"(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh"
 
 
@@ -436,6 +440,8 @@ def main(argv=None) -> int:
         res["inputs"] = {"readings": str(a.readings), "readings_sha256": _sha(a.readings), "report": str(a.report),
                          "report_sha256": _sha(a.report),
                          "pilot_done": str(pilot_done if pilot_done is not None else PR3_DONE)}
+        if res.get("is_pr3_set"):                      # V8 item 8 (V8 review M6): the disclosure in this output too
+            res["v8_disclosure"] = V8_NOTE
     except Refused as e:
         print(str(e), file=sys.stderr)
         return 2

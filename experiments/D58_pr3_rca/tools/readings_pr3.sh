@@ -59,8 +59,7 @@ RUNNING=$(printf '%s\n' "$PSOUT" | D58R_RE='(^|[ /])run\.py( |$)|seq_tour|run_pi
   awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["D58R_RE"]')
 [ -z "$RUNNING" ] || die "a run.py / seq_tour / run_pilot.sh process is alive (PR3 or a resume); nothing opened:
 $RUNNING"
-if [ "$RUN_ENDED" = 1 ]; then
-  [ -e "$DONE" ] && die "--run-ended given but $DONE exists: the run ended normally; drop --run-ended"
+if [ "$RUN_ENDED" = 1 ]; then          # no PILOT_DONE, or a dead start (V8 review H2); run_ended.py decides
   "$PY" -B "$HERE/run_ended.py" "$ENDED" "$L" >&2 || die "$ENDED is not a valid declaration for this run"
   MARK=$ENDED
 else

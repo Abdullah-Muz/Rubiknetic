@@ -132,8 +132,8 @@ def resolve(env: dict | None = None) -> Config:
     if need:
         if marker is None:
             raise Refused(f"trial(s) {need} need a PILOT_DONE marker and none applies to {results}")
-        if not marker.exists():                       # existence check only; the marker is never read
-            decl = env.get("D58_RUN_ENDED") if label == "PR3" else None
+        decl = env.get("D58_RUN_ENDED") if label == "PR3" else None
+        if decl or not marker.exists():               # existence check only; the marker is never read
             if not decl:
                 raise Refused(f"trial(s) {need}: {marker} does not exist ({label} has not ended)")
             sys.path.insert(0, str(HERE))
@@ -141,7 +141,8 @@ def resolve(env: dict | None = None) -> Config:
             try:
                 d = run_ended.check(decl, marker.parent)   # the marker's logs folder (second review, finding 2)
             except run_ended.NotDeclared as e:
-                raise Refused(f"trial(s) {need}: {marker} does not exist and D58_RUN_ENDED is not valid: {e}")
+                raise Refused(f"trial(s) {need}: D58_RUN_ENDED is not valid ({marker} "
+                              f"{'exists' if marker.exists() else 'does not exist'}): {e}")
             print(run_ended.describe(d, decl), file=sys.stderr)
             marker = Path(decl)
         elif label == "PR3":                          # ruling V8 (2026-12-23): PILOT_DONE alone is no proof

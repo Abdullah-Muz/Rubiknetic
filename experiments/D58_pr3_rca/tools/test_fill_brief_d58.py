@@ -23,6 +23,8 @@ sys.dont_write_bytecode = True
 import hashlib  # noqa: E402
 import importlib.util  # noqa: E402
 import json  # noqa: E402
+import os  # noqa: E402
+import subprocess  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
@@ -552,31 +554,65 @@ V8_OTHER = ["start 1 stopped by --stop-after 1 (exit 3)", "start 1 wrote exactly
             "resume todo line 'N-1 of N trials to run'"]
 
 
-def v8_case(r: dict, start4=False, bpp=True) -> dict:
-    """The V8 shape of the kill-and-resume parts of a report: start 2 killed (exit 3, BrokenProcessPool), start 3."""
+V8_BPP = "INTERRUPTED after 17170 s: BrokenProcessPool: x"
+
+
+def v8_case(r: dict, start4=False, bpp=True, head="abc1234", s3=3, logs=None) -> dict:
+    """The V8 shape of the kill-and-resume parts of a report: start 2 killed (exit 3, BrokenProcessPool), start 3;
+    with LOGS, the start logs too (start3.log ended at 05:00Z)."""
     r["h_round2"]["kill_resume_check"] = {
         "overall": "FAIL", "checks": [{"check": c, "state": "PASS", "detail": ""} for c in V8_OTHER]
         + [{"check": c, "state": "FAIL", "detail": ""} for c in V8_WAIVED]}
     ks = [1, 2, 3] + ([4] if start4 else [])
     b = r["b_kill_resume"]
-    b["starts"] = [{"k": k} for k in ks]
+    b["starts"] = [{"k": k, "head": head, "frozen_tree": "clean"} for k in ks]
     b["logs"]["files"] = [{"file": f"start{k}.log", "exit": {1: 3, 2: 3}.get(k, 0),
-                           "interrupted": ["INTERRUPTED after 17170 s: BrokenProcessPool: x"] if k == 2 and bpp else []}
-                          for k in ks]
+                           "interrupted": [V8_BPP] if k == 2 and bpp else []} for k in ks]
+    b["ledger"] = [{"start": {28163: 1, 28164: 2}.get(s, s3 if s == 28165 else 3), "key": f"PR3/s{s}"}
+                   for s in range(28163, 28173)]
+    if logs is not None:
+        (logs / "start2.log").write_text(V8_BPP + "\nstart2 exit 3\n")
+        (logs / "start3.log").write_text("start3 exit 0\n")
+        os.utime(logs / "start3.log", (1798002000, 1798002000))           # 2026-12-23T05:00:00Z
     return r
 
 
-def v8_cause(pr3, monkeypatch, status="external confirmed", evidence=("kern.log: oom-kill of polypanda_v43train",)):
-    p = pr3["tmp"] / "cause.json"
-    p.write_text(json.dumps({"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": status,
-                             "evidence": list(evidence)}))
+def v8_cause(pr3, monkeypatch, status="external confirmed", when="2026-12-23T02:05:00 +0000", **upd):
+    """A cause file in the format of runbook list F step 2, committed on g4-post-pr3-plan of a synthetic repository
+    (the tools read its commit time there)."""
+    d = {"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": status,
+         "written_utc": "2026-12-23T02:00:00Z", "read_by": "the user",
+         "kernel_log": {"source": "/var/log/kern.log", "covers_crash_time": True, "clock_offset_min": -21,
+                        "lines": ["Dec 23 00:36:01 host kernel: Out of memory: Killed process 81234 (python) "
+                                  "anon-rss:641234kB"], "oom_kills_found": 1, "oom_kills_counted": 9},
+         "victim": {"name": "python", "anon_rss_kb": 641234, "time_utc": "2026-12-23T00:57:02Z",
+                    "matched_by": "name, size, time"},
+         "python_crash_line": None, "project_share_pct": 7, "other_projects_share_pct": 86,
+         "evidence": ["polypanda_v43train held most of the memory"], **upd}
+    p = pr3["tmp"] / "cause" / "PR3_V8_CAUSE.json"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(d))
+    repo = pr3["tmp"] / "causerepo"
+    e = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+         "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+         "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+    if not repo.exists():
+        subprocess.run(["git", "init", "-q", "-b", "g4-post-pr3-plan", str(repo)], check=True, env=e)
+    q = repo / "experiments" / "D58_pr3_rca" / "PR3_V8_CAUSE.json"
+    q.parent.mkdir(parents=True, exist_ok=True)
+    q.write_bytes(p.read_bytes())
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=e)
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "cause"], check=True, env=e)
     monkeypatch.setattr(FB, "PR3_V8_CAUSE", p)
+    monkeypatch.setattr(FB, "PR3_GIT_REPO", repo)
     return p
 
 
-def v8_check(outcome, decision, failing=()):
+def v8_check(outcome, decision, failing=(), cause=None):
     c = check_file(outcome, list(failing))
-    c["v8"] = {"decision": decision}
+    sha = None if cause is None else hashlib.sha256(Path(cause).read_bytes()).hexdigest()
+    c["v8"] = {"decision": decision, "cause_sha256": sha}
+    c["v8_cause_sha256"] = sha
     return c
 
 
@@ -595,10 +631,14 @@ def test_pr3_v8_guard_pilot_done_while_start3_runs(pr3, capsys):
     assert "runner processes are alive" in capsys.readouterr().err and not pr3["out"].exists()
 
 
-def test_pr3_v8_waived_pass_brief_shows_the_d36_fail_and_the_disclosure(pr3, monkeypatch):
-    v8_cause(pr3, monkeypatch)
-    rep = write(pr3, "v8.json", v8_case(pass_report()))
-    chk = write(pr3, "v8_chk.json", v8_check("PASS", "WAIVED"))
+def test_pr3_v8_waived_pass_brief_shows_the_d36_fail_and_the_disclosure(pr3, monkeypatch, capsys):
+    c = v8_cause(pr3, monkeypatch)
+    rep = write(pr3, "v8.json", v8_case(pass_report(), logs=pr3["done"].parent))
+    other = v8_check("PASS", "WAIVED", cause=c)
+    other["v8"]["cause_sha256"] = other["v8_cause_sha256"] = "0" * 64       # V8 review H1: another cause file
+    assert run3(pr3, "PASS", report=rep, check=write(pr3, "v8_other.json", other), readings=None) == 2
+    assert "another V8 cause file" in capsys.readouterr().err
+    chk = write(pr3, "v8_chk.json", v8_check("PASS", "WAIVED", cause=c))
     assert run3(pr3, "PASS", report=rep, check=chk, readings=None) == 0
     t = pr3["out"].read_text(encoding="utf-8")
     assert "kill-and-resume FAIL in the D36 report (ruling V8: WAIVED)" in t
@@ -606,35 +646,46 @@ def test_pr3_v8_waived_pass_brief_shows_the_d36_fail_and_the_disclosure(pr3, mon
     assert "Mechanical reading **PASS**, accepted as **PASS**" in t
     for s in ("2026-12-23T00:57:19Z", "BrokenProcessPool", "about 0.6 GB", "loosens a rule after launch",
               "decided before any PR3 result was seen", "s28165's first attempt was lost",
-              "the D36 report's own FAIL of that check is unchanged", "V8 in this brief: V8: the two items"):
+              "the D36 report's own FAIL of that check is unchanged", "V8 in this brief: V8: the two items",
+              "You wrote down that a manual resume can never pass", "only your word says that nobody had looked",
+              "about 7 %", "by choice (P-218)", "seven minutes before", "was itself written after launch and before the crash",
+              "changed after the crash", "lines of start2.log were read", "committed before start 3 ended"):
         assert s in t, s
 
 
 @pytest.mark.parametrize("case", ["no cause", "unconfirmed", "internal", "start 4", "no BrokenProcessPool",
-                                  "failing tour"])
+                                  "failing tour", "late cause", "segfault", "s28165 from start 2",
+                                  "start 3 at another commit"])
 def test_pr3_v8_no_wrong_pass(pr3, monkeypatch, capsys, case):
     """Every attempt to have the brief written as PASS outside V8's conditions is refused."""
     r = pass_report()
+    c = None
     if case == "unconfirmed":
-        v8_cause(pr3, monkeypatch, status="unconfirmed", evidence=())
+        c = v8_cause(pr3, monkeypatch, status="unconfirmed")
     elif case == "internal":
-        v8_cause(pr3, monkeypatch, status="internal", evidence=("our job",))
+        c = v8_cause(pr3, monkeypatch, status="internal")
+    elif case == "late cause":
+        c = v8_cause(pr3, monkeypatch, when="2026-12-23T06:00:00 +0000")
+    elif case == "segfault":
+        c = v8_cause(pr3, monkeypatch, python_crash_line="python[1]: segfault at 0")
     elif case != "no cause":
-        v8_cause(pr3, monkeypatch)
+        c = v8_cause(pr3, monkeypatch)
     if case == "failing tour":
         r = remap_pr3(D51T.scenario())
-    r = v8_case(r, start4=case == "start 4", bpp=case != "no BrokenProcessPool")
+    r = v8_case(r, start4=case == "start 4", bpp=case != "no BrokenProcessPool", logs=pr3["done"].parent,
+                s3=2 if case == "s28165 from start 2" else 3,
+                head="fff1234" if case == "start 3 at another commit" else "abc1234")
     rep = write(pr3, "v8.json", r)
-    for chk in (v8_check("PASS", "WAIVED"), v8_check("PASS", None), check_file("PASS", [])):
+    for chk in (v8_check("PASS", "WAIVED", cause=c), v8_check("PASS", None, cause=c), check_file("PASS", [])):
         assert run3(pr3, "PASS", report=rep, check=write(pr3, "c.json", chk), readings=None) == 2, (case, chk)
         assert "REFUSED" in capsys.readouterr().err
     assert not pr3["out"].exists()
 
 
 def test_pr3_v8_internal_cause_fail_brief_and_check_file_must_agree(pr3, monkeypatch, capsys):
-    v8_cause(pr3, monkeypatch, status="internal", evidence=("our job",))
-    rep = write(pr3, "v8.json", v8_case(pass_report()))
-    assert run3(pr3, "FAIL", report=rep, check=write(pr3, "c.json", v8_check("FAIL", "WAIVED"))) == 2
+    c = v8_cause(pr3, monkeypatch, status="internal")
+    rep = write(pr3, "v8.json", v8_case(pass_report(), logs=pr3["done"].parent))
+    assert run3(pr3, "FAIL", report=rep, check=write(pr3, "c.json", v8_check("FAIL", "WAIVED", cause=c))) == 2
     assert "V8 decision 'WAIVED' is not this tool's 'INTERNAL_V2'" in capsys.readouterr().err
 
 
@@ -642,3 +693,27 @@ def test_pr3_fail_brief_carries_the_v8_disclosure(pr3):
     assert run3(pr3) == 0
     t = pr3["out"].read_text(encoding="utf-8")
     assert "about 0.6 GB" in t and "V8 was not needed in this reading" in t
+
+
+def test_pr3_v8_dead_start3_declaration_brief_says_v8_does_not_cover_it(pr3, monkeypatch, capsys):   # review H2
+    """Start 3 died without its exit line (PILOT_DONE is start 2's): the brief refuses without a declaration, names
+    the dead start with one, never reads PASS, and still reports the records."""
+    logs = pr3["done"].parent
+    (logs / "start2.log").write_text(V8_BPP + "\nstart2 exit 3\n")
+    (logs / "start3.log").write_text("start 3 commit 49cac47f 8 of 10 trials to run\n")
+    decl = pr3["tmp"] / "pr3_run_ended.json"
+    monkeypatch.setattr(FB, "PR3_ENDED", decl)
+    assert run3(pr3) == 2 and "no valid run-ended declaration" in capsys.readouterr().err
+    import run_ended
+    d = run_ended.declare(logs, "P-219", "2026-12-23T06:00:00Z", str(pr3["proc"]))
+    assert d["pilot_done_present"] is True and d["dead_start"] == 3
+    decl.write_text(json.dumps(d))
+    chk = check_file("FAIL", FAILING)
+    chk["fields"]["15_run_ended_by"] = {"pilot_done_present": True, "declaration_row": "P-219",
+                                        "declared_utc": "2026-12-23T06:00:00Z", "dead_start": 3}
+    assert run3(pr3, check=write(pr3, "c_dead.json", chk)) == 0, capsys.readouterr().err
+    t = pr3["out"].read_text(encoding="utf-8")
+    assert "start 3 died without its exit line (declared under P-219" in t and "V8 does not cover it" in t
+    pr3["out"].unlink()
+    chk["fields"]["15_run_ended_by"]["pilot_done_present"] = False                # must agree with the declaration
+    assert run3(pr3, check=write(pr3, "c_dead2.json", chk)) == 2

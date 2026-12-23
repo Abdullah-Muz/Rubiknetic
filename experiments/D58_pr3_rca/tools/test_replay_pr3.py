@@ -256,4 +256,4 @@ def test_v8_execute_refused_while_start3_runs_or_a_runner_lives(w, capsys):
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
     assert rc == 2 and "D41_rca_replay/replay.py not found" in err                # past every ended check
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", "x.json"), capsys)
-    assert rc == 2 and "drop --run-ended" in err
+    assert rc == 2 and "--run-ended is not valid" in err and "exists" in err      # V8 review H2: always checked

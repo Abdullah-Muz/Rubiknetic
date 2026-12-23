@@ -85,9 +85,10 @@ NEED=
 for t in $LIST; do case " $OPEN " in *" $t "*) ;; *) NEED="$NEED $t";; esac; done
 if [ -n "$NEED" ]; then
   [ -n "$MARKER" ] || die "trial(s)$NEED need a PILOT_DONE marker and none applies to $RESULTS"
-  if [ ! -e "$MARKER" ]; then
-    [ "$PILOT" = PR3 ] && [ -n "${D58_RUN_ENDED:-}" ] || die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
-    "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" "$(dirname "$MARKER")" >&2 || die "trial(s)$NEED: $MARKER does not exist and D58_RUN_ENDED is not a valid declaration"
+  if [ "$PILOT" = PR3 ] && [ -n "${D58_RUN_ENDED:-}" ]; then    # no PILOT_DONE, or a dead start (V8 review H2)
+    "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" "$(dirname "$MARKER")" >&2 || die "trial(s)$NEED: D58_RUN_ENDED is not a valid declaration for this run"
+  elif [ ! -e "$MARKER" ]; then
+    die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
   elif [ "$PILOT" = PR3 ]; then     # ruling V8 (2026-12-23): PILOT_DONE stays after a manual resume; no proof alone
     "$PY" -B "$HERE/run_ended.py" --pilot-ended "$(dirname "$MARKER")" --proc "${D58_PROC:-/proc}" >&2 \
       || die "trial(s)$NEED: $MARKER exists but PR3 has not ended (ruling V8; see above)"

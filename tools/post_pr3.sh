@@ -97,7 +97,6 @@ TRIALS=$PILOT/trials.json
 D36=experiments/D36_pilot_report
 PR2_REPORT=$D36/results/pr2_pilot_final.json            # P-207 (peak RSS 727 MB), for the max(PR2, PR3) memory rule
 ENDED_FILE=$D36/results/pr3_run_ended.json            # review finding 8: the declaration of an end without PILOT_DONE
-V8_CAUSE=experiments/D58_pr3_rca/PR3_V8_CAUSE.json     # ruling V8: the cause file (status "external confirmed" needed)
 FROM=verify; OUTCOME=; NAME=pr3_pilot_final; LIST=0; ABANDON_ROW=; RUN_ENDED=0; DECLARE_ROW=
 usage() { echo "usage: $0 [--from STEP] [--outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE] [--name REPORT_NAME] [--abandon-row P-<n>] [--run-ended] [--declare-ended P-<n>] [--list]" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -156,6 +155,7 @@ cont() {
 stop() {  # stop STEP TITLE [end] (body on stdin)
   echo; echo "======== STOP [$1]: $2 (user decision required) ========"
   cat
+  [ -n "${V8_NOTE:-}" ] && { echo; echo "$V8_NOTE"; }
   echo
   if [ "${3:-}" = end ]; then echo "Nothing below this point has run. The walk ends here (no continue command)."
   else echo "Nothing below this point has run. After the user's decision (and any merge/commit it implies), continue:"
@@ -166,6 +166,10 @@ stop() {  # stop STEP TITLE [end] (body on stdin)
 
 LIBPY=$(dirname "$SELF")/post_pr3_lib.py                # review finding 2: this script's own library, not the tree's
 [ -f "$LIBPY" ] || die "$LIBPY is absent"
+# ruling V8: the cause file of this script's own tree (committed on g4-post-pr3-plan before start 3 ends; V8 review M4);
+# its commit time is read from the main repository's ref of that branch (v8.py git_commit_utc)
+if [ "$TEST" = 1 ]; then V8_CAUSE=${PP_V8_CAUSE:?PP_V8_CAUSE is required in test mode}
+else V8_CAUSE=$(cd "$(dirname "$LIBPY")/.." && pwd)/experiments/D58_pr3_rca/PR3_V8_CAUSE.json; fi
 cd "$REPO" || die "cannot cd to $REPO"
 if [ "$SELF" = "$(readlink -f tools/post_pr3.sh 2> /dev/null)" ]; then SELF_CMD=tools/post_pr3.sh; else SELF_CMD=$SELF; fi
 LIB="$P -B $LIBPY"
@@ -177,26 +181,28 @@ $RUNNING"
 if [ -n "$ABANDON_ROW" ]; then                           # second review, finding 2: the row must exist in the log
   $LIB row-exists "$ABANDON_ROW" "$LOGS" || die "--abandon-row $ABANDON_ROW: no such row in docs/DECISION_LOG.md (the user records the abandonment first)"
 fi
-if [ -n "$DECLARE_ROW" ]; then                           # review finding 8: the explicit route, then exit
-  [ -e "$LOGS/PILOT_DONE" ] && die "$LOGS/PILOT_DONE exists: the run ended normally; no declaration is needed"
-  $LIB declare-ended "$LOGS" "$DECLARE_ROW" "$ENDED_FILE" || die "the declaration was refused (see above)"
-  echo "PR3 declared ended without PILOT_DONE under $DECLARE_ROW. Next: bash $SELF_CMD --run-ended"
+if [ -n "$DECLARE_ROW" ]; then                           # review finding 8 (and V8 review H2: a dead start): then exit
+  $LIB declare-ended "$LOGS" "$DECLARE_ROW" "$ENDED_FILE" "$PROCDIR" || die "the declaration was refused (see above)"
+  echo "PR3 declared ended under $DECLARE_ROW (without PILOT_DONE, or a start that died without its exit line). Next: bash $SELF_CMD --run-ended"
+  [ -e "$LOGS/PILOT_DONE" ] && echo "A dead start: V8 does not cover this (a second event); never PASS; the records are still reported; back to the user."
   echo "V2: after an unplanned interruption PR3 cannot PASS (the kill-and-resume check fails, P-212 (2))."
   echo "V5: a declared run never reads PASS (UNDECIDABLE instead). The declaration lapses if the run moves (a resume)."
   exit 0
 fi
 ENDED_BY="$LOGS/PILOT_DONE"
-if [ ! -e "$LOGS/PILOT_DONE" ]; then
-  [ "$RUN_ENDED" = 1 ] || die "$LOGS/PILOT_DONE does not exist: PR3 has not ended (run_pilot.sh writes it last). If the run was
-interrupted or abandoned, the user records that in a decision-log row; then: bash $SELF_CMD --declare-ended P-<row>, and
-add --run-ended to every later call. Never write PILOT_DONE by hand."
+if [ "$RUN_ENDED" = 1 ]; then          # a declaration: no PILOT_DONE, or a dead start (run_ended.check decides which)
   ENDED_MSG=$($LIB check-ended "$ENDED_FILE" "$LOGS") || die "--run-ended: $ENDED_FILE is not a valid declaration for this run (see above)"
   ENDED_BY="$ENDED_FILE ($ENDED_MSG)"
-elif [ "$RUN_ENDED" = 1 ]; then
-  die "--run-ended given but $LOGS/PILOT_DONE exists: the run ended normally; drop --run-ended"
+elif [ ! -e "$LOGS/PILOT_DONE" ]; then
+  die "$LOGS/PILOT_DONE does not exist: PR3 has not ended (run_pilot.sh writes it last). If the run was
+interrupted or abandoned, the user records that in a decision-log row; then: bash $SELF_CMD --declare-ended P-<row>, and
+add --run-ended to every later call. Never write PILOT_DONE by hand."
 else       # ruling V8: run_pilot.sh writes PILOT_DONE after every start, so after a manual resume it is no proof
-  ENDED_MSG=$($LIB pilot-ended "$LOGS" "$PROCDIR") || die "PILOT_DONE exists but PR3 has not ended (see above; V8:
-PILOT_DONE stays from start 2 while a manual resume runs). Wait for 'start<k> exit N' in the highest start log."
+  ENDED_MSG=$($LIB pilot-ended "$LOGS" "$PROCDIR") || die "PILOT_DONE exists but PR3 has not ended (see above). PILOT_DONE stays
+from start 2 while the manual resume runs. A start still running: wait for its 'start<k> exit N' line. A start that
+died without that line (terminal killed, reboot, WSL shutdown) with no runner alive: runbook list F step 1b (the user
+records it in a decision-log row; bash $SELF_CMD --declare-ended P-<row>; then --run-ended on every call; V8 does not
+cover it, never PASS, the records are still reported). Never write an exit line or PILOT_DONE by hand."
   ENDED_BY="$LOGS/PILOT_DONE ($ENDED_MSG)"
 fi
 [ -f "$TRIALS" ] || die "$TRIALS is missing"
@@ -210,9 +216,29 @@ REJ_DUMP=$D36/results/${NAME}_criteria_dump.json
 REJ_TXT=$D36/results/${NAME}_rejudge.txt
 REJ_JSON=$D36/results/${NAME}_rejudge.json
 VERDICT_RUNS=$PILOT/run/verdict_runs
+KR_ARG=; [ "$KILL_RESUME" = 1 ] || KR_ARG=--no-kill-resume       # second review, finding 9: UNDECIDABLE
+ENDED_ARG=; [ "$RUN_ENDED" = 1 ] && ENDED_ARG="--run-ended $ENDED_FILE"   # ruling V5
+READ_OPTS="$KR_ARG $ENDED_ARG --v8-cause $V8_CAUSE --logs $LOGS --git-repo $REPO"   # ruling V8 (paths without spaces)
+recheck() {  # V8 review H1: a kept check file is used only while it equals what its inputs give now
+  $LIB recheck "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $READ_OPTS \
+    || die "the kept $CHECK no longer matches its inputs (see above): the walk stops here; tell the user"
+}
+v8_note() {  # every later STOP carries the V8 exception when the reading rests on it (V8 item 8; review M6)
+  V8_NOTE=$($P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8')); v = d.get('v8') or {}
+if v.get('decision') == 'WAIVED':
+    print('RULING V8: this PASS rests on an exception decided after launch: the D36 report kill-and-resume check reads FAIL '
+          '(unchanged); exactly two items are waived after the unplanned stop of start 2 (2026-12-23T00:57:19Z), with the '
+          'cause confirmed external from the kernel log. Every statement of the PASS (rows, README, report, paper) says so; '
+          'the brief carries the full disclosure (PR3_CRASH_EXCEPTION_BEFORE_READING.md).')
+elif v:
+    print('RULING V8: decision ' + str(v.get('decision')) + '; the D36 report kill-and-resume check reads FAIL (unchanged).')" "$CHECK") \
+    || die "cannot read the V8 decision from $CHECK"
+}
 if [ "$FROM_I" -gt "$(idx reading)" ]; then
   [ -n "$OUTCOME" ] || die "step '$FROM' comes after the PR3 verdict: give --outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE (the user's reading)"
   [ -f "$CHECK" ] || die "$CHECK is missing: run the reading step first"
+  recheck
+  v8_note
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK") \
     || die "cannot read mechanical_outcome from $CHECK"
   [ "$MECH" = "$OUTCOME" ] || die "--outcome $OUTCOME disagrees with the mechanical PR3 reading $MECH in $CHECK"
@@ -253,7 +279,10 @@ if run_from verify; then
     [ -f "$RESULTS/$f" ] && echo "$f lines: $(grep -c . "$RESULTS/$f")" || echo "$f: absent"
   done
   NT=$($P -B -c "import json, sys; print(len(json.load(open(sys.argv[1], encoding='utf-8'))['trials']))" "$TRIALS")
-  if [ "$KILL_RESUME" = 1 ]; then echo "expected: start1 exit 3, start2 exit 0, STARTS 2 lines, LEDGER $NT lines"
+  if [ "$KILL_RESUME" = 1 ] && [ -f "$LOGS/start3.log" ]; then
+    echo "expected after the 2026-12-23 stop of start 2 (ruling V8, list F): start1 exit 3, start2 exit 3 (one"
+    echo "BrokenProcessPool line), start3 exit 0, STARTS 3 lines, LEDGER $NT lines; anything else: V8 does not apply"
+  elif [ "$KILL_RESUME" = 1 ]; then echo "expected: start1 exit 3, start2 exit 0, STARTS 2 lines, LEDGER $NT lines"
   else echo "expected: start1 exit 0, STARTS 1 line, LEDGER $NT lines (kill_resume $KILL_RESUME)"; fi
   echo "launch commit (zero-diff base): $LAUNCH_COMMIT; HEAD now: $($G rev-parse HEAD)"
   echo "-- git status, tracked files only (must be none; pilot_r3 run/ and logs/ are untracked):"
@@ -331,14 +360,13 @@ if run_from reading; then
   echo "== [reading] the PR3 reading of $REPORT"
   [ -f "$REPORT" ] || die "$REPORT is missing (report step)"
   if [ -f "$CHECK" ]; then
-    echo "$CHECK exists: kept (never overwritten)"
+    echo "$CHECK exists: kept (never overwritten); checked against its inputs now"
+    recheck
   else
-    KR_ARG=; [ "$KILL_RESUME" = 1 ] || KR_ARG=--no-kill-resume       # second review, finding 9: UNDECIDABLE
-    ENDED_ARG=; [ "$RUN_ENDED" = 1 ] && ENDED_ARG="--run-ended $ENDED_FILE"   # ruling V5
-    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $KR_ARG $ENDED_ARG \
-      --v8-cause "$V8_CAUSE" \
+    $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $READ_OPTS \
       || fail "the PR3 reading failed"
   fi
+  v8_note
   $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
 for k, v in d['fields'].items(): print(f'  {k:24s} {v}')
 print('mechanical PR3 reading:', d['mechanical_outcome'], d['undecidable_why'] or '')
@@ -363,13 +391,15 @@ absent). The reading does not depend on it, but the finding must be seen: re-rep
   [ -z "$OUTCOME" ] && OUTCOME=$MECH
   stop reading "PR3 verdict (P-208 (2): 10 of 10, as P-200 (1))" <<EOF
 Mechanical reading: $MECH (file $CHECK). The user confirms it.
-  PASS        every registered PR3 tour passes, COMPLETE, kill-and-resume PASS, D8 PASS -> --outcome PASS
+  PASS        every registered PR3 tour passes, COMPLETE, kill-and-resume PASS (or, ruling V8 only: the D36 check
+              FAIL with exactly its two named items waived, shown above), D8 PASS -> --outcome PASS
               (merges and freeze in the P-201 (3) order with PR2 read as PR3; G4's claim is "for c1 receives")
   FAIL        COMPLETE and a rule row fails -> --outcome FAIL (RCA; no fourth round, P-209 and P-210 (2); the
               scope decision returns to the user)
   INCOMPLETE  run state not COMPLETE -> --outcome INCOMPLETE (resume or abandonment, P-188 O-2, P-210 (2)).
               V2: after an unplanned interruption a manual resume cannot give PASS (the kill-and-resume check
-              fails, and that fails PR3, P-212 (2)); the user is told this before choosing
+              fails, and that fails PR3, P-212 (2)); the user is told this before choosing. The one exception is
+              ruling V8, for the 2026-12-23 stop of start 2 only (runbook list F); it covers no other event
   UNDECIDABLE outside the rule, or rulings V1 (re-judge not AGREE), V3 (not exactly s28163-s28172, c1, once each),
               V4 (manifest commit is not exactly <launch commit>+smoke), V5 (a run declared ended without
               PILOT_DONE would read PASS), V6 (a kill-and-resume check PENDING, e.g. a start log without its
@@ -436,9 +466,10 @@ row states the undecidable_why of $CHECK and the user's decision. The walk ends 
   esac
   [ "$RUN_ENDED" = 1 ] && COMMIT_NOTE="$COMMIT_NOTE
 The run ended without PILOT_DONE: also commit $ENDED_FILE and cite its row."
-  [ -f "$V8_CAUSE" ] && COMMIT_NOTE="$COMMIT_NOTE
-Ruling V8: also commit $V8_CAUSE, and put the V8 row (docs/ROWS_AFTER_PR3_DRAFT.md section 2) into
-docs/DECISION_LOG.md after the rulings row and before the PR3 result row, with the V8 disclosure row (section 6)."
+  [ -n "${V8_NOTE:-}" ] && COMMIT_NOTE="$COMMIT_NOTE
+Ruling V8: the cause file is already committed on g4-post-pr3-plan ($V8_CAUSE); cite its commit. Put the V8 row
+(docs/ROWS_AFTER_PR3_DRAFT.md section 2) into docs/DECISION_LOG.md after the rulings row and before the PR3 result row,
+with the V8 disclosure row (section 6)."
   stop commit "commit the PR3 records/logs/report and approve the PR3 DECISION_LOG row" <<EOF
 One commit, explicit git add list, logs force-added, "UNSCORED smoke", counts from the reading: $RESULTS, $LOGS
 (force-add), $D36/results/$NAME.{json,md}, and this walk's outputs:

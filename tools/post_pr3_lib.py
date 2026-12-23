@@ -14,11 +14,18 @@ Subcommands (exit 0 ok, 2 refused / input problem):
                                        start<k>.log has its "start<k> exit N" line, no runner process in PROC
                                        (run_ended.py pilot_ended; ruling V8: PILOT_DONE stays after a manual resume)
   mem-threshold REPORT PR2_REPORT OUT  P-186 (2) rule on max(PR2, PR3) peak RSS (P-212 (5)); writes OUT
-  declare-ended LOGS ROW OUT           the explicit route for a PR3 run that ended WITHOUT PILOT_DONE (interrupted or
-                                       abandoned; experiments/D58_pr3_rca/tools/run_ended.py): refuses if
-                                       LOGS/PILOT_DONE exists or ROW is not a row of docs/DECISION_LOG.md; records the
+  declare-ended LOGS ROW OUT [PROC]    the explicit route for a PR3 run that ended WITHOUT PILOT_DONE (interrupted or
+                                       abandoned; experiments/D58_pr3_rca/tools/run_ended.py), or whose highest start
+                                       died without its exit line while PILOT_DONE is an earlier start's (a dead
+                                       start, V8 review H2; never PASS): refuses if the run ended by itself, a runner
+                                       is alive in PROC, or ROW is not a row of docs/DECISION_LOG.md; records the
                                        launch commit and time and the start state; writes the declaration OUT (never a
                                        PILOT_DONE; nothing is written under pilot_r3/)
+  recheck REPORT TRIALS REJUDGE CHECK --launch-commit SHA [reading options]
+                                       recomputes the reading from the inputs now and refuses unless it equals the
+                                       kept CHECK (V8 review H1: a changed, removed or re-committed cause file, report,
+                                       log or declaration stops the walk); reading options: --no-kill-resume,
+                                       --run-ended FILE, --v8-cause FILE, --logs LOGS, --git-repo REPO
   check-ended FILE LOGS                validates a declaration against LOGS now (exit 0 valid, 2 not): row in the
                                        log, launch commit and time, no start since it was declared
   row-exists ROW LOGS                  exit 0 iff ROW is a row of the decision log of the repository holding LOGS
@@ -52,8 +59,12 @@ launch is UNDECIDABLE; finding 6, with V1 the tours failing under both scorers a
 Ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md; implemented 2026-12-23 after start 2 was killed and before any PR3
 record was opened; PROPOSAL until reviewed): when the D36 kill-and-resume check is FAIL, experiments/D58_pr3_rca/tools/
 v8.py decides: WAIVED (exactly the two named items, one further start k = 3, start 2 exit 3 with BrokenProcessPool,
-every other item PASS, cause file "external confirmed") reads PASS; the same with the cause not confirmed (no file,
-"unconfirmed") reads UNDECIDABLE "V8: cause not confirmed"; an internal cause or any other deviation leaves V2: FAIL.
+start 3 exit 0, every start at the launch commit with clean frozen paths, s28163/s28164 not re-run, every other item
+PASS, cause file "external confirmed" and consistent, written and committed before start 3 ended) reads PASS; the same
+with the cause not confirmed (no file, "unconfirmed", fields that contradict it) reads UNDECIDABLE "V8: cause not
+confirmed", settled too late "V8: cause settled after start 3 ended"; an internal cause or any other deviation leaves
+V2: FAIL; a dead start (declared) is never PASS. Revised after docs/REVIEW_V8_TOOLS_2026-12-23.md, before any PR3
+record was opened: `recheck` stops every later step when the kept reading no longer matches its inputs.
 The D36 FAIL stays in field 5_kill_resume_check; 5v8_kill_resume_after_v8 and "v8" give the V8 decision beside it.
 """
 from __future__ import annotations
@@ -241,7 +252,7 @@ def _v8():
 
 def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_resume: bool = True,
             launch_commit: str | None = None, ended: dict | None = None, rejudge: dict | None = None,
-            v8_cause: str | None = None) -> dict:
+            v8_cause: str | None = None, logs: str | None = None, git_repo: str | None = None) -> dict:
     errs = sorted(k for k, v in report.items() if isinstance(v, dict) and "error" in v)
     a, h = report.get("a_verdict_criteria", {}), report.get("h_round2", {})
     ts = trials.get("trials") or []
@@ -264,8 +275,9 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         "13_manifest_commit": _get(lambda: report["pilot"]["run_code_commit"]),
         "14_launch_commit": launch_commit,
         "15_run_ended_by": ({"pilot_done_present": True} if ended is None else
-                            {"pilot_done_present": False, "declaration_row": ended.get("row"),
-                             "declared_utc": ended.get("declared_utc")}),
+                            {"pilot_done_present": bool(ended.get("pilot_done_present")),
+                             "declaration_row": ended.get("row"), "declared_utc": ended.get("declared_utc"),
+                             "dead_start": ended.get("dead_start")}),
     }
     why = []
     if [e for e in errs if e[:2] in ("a_", "b_", "h_")]:
@@ -322,11 +334,11 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         ok = others and kr == "PASS"
         out = "PASS" if ok else "FAIL"
         if kr == "FAIL":                                                          # ruling V8 (item 2)
-            v8 = _v8().assess(report, v8_cause, others)
+            v8 = _v8().assess(report, v8_cause, others, logs=logs, git_repo=git_repo)
             if v8["decision"] == "WAIVED":
                 out = "PASS"
                 notes.append(v8["text"])
-            elif v8["decision"] == "CAUSE_NOT_CONFIRMED":
+            elif v8["decision"] in ("CAUSE_NOT_CONFIRMED", "CAUSE_LATE"):
                 why.append(v8["text"])
                 out = "UNDECIDABLE"
             else:                                                                 # V2 stands: FAIL
@@ -344,6 +356,9 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
             else:                                                                 # V6: the only open point
                 why.append(f"V6: {open_txt}")
                 out = "UNDECIDABLE"
+        if ended is not None and ended.get("dead_start") is not None:            # review V8 H2: a dead start
+            notes.append(f"start {ended['dead_start']} died without its exit line (declared under {ended.get('row')}): "
+                         "a second event; V8 does not cover this; back to the user (the records are still reported)")
         if out == "PASS" and ended is not None:                                   # V5
             why.append(f"V5: the run was declared ended without PILOT_DONE (row {ended.get('row')}, "
                        f"{ended.get('declared_utc')}); a declared run never reads PASS")
@@ -365,7 +380,8 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
                 None if v8 is None else
                 f"D36 report: {f['5_kill_resume_check']} (unchanged); V8 {v8['decision']}"
                 + (f", items waived: {v8['waived']}" if v8["waived"] else ""))},
-            "v8": v8, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
+            "v8": v8, "v8_cause_sha256": _v8().sha256_or_none(v8_cause) if v8_cause else None,
+            "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
             "missing_trials": missing, "kill_resume_pending": pending, "reading_notes": notes,
             "failing_under_both_scorers": both_fail,
             "findings_unknown": unknown, "independent_rejudge": rejudge_status,
@@ -404,13 +420,13 @@ def _run_ended():
     return m
 
 
-def declare_ended(logs: str, row: str, now_utc: str) -> dict:
+def declare_ended(logs: str, row: str, now_utc: str, proc: str | None = None) -> dict:
     """The explicit route for an interrupted or abandoned PR3 (run_pilot.sh writes PILOT_DONE only when it ends by
     itself; nobody writes PILOT_DONE by hand). The row must exist in docs/DECISION_LOG.md; the declaration records the
     launch commit and time and the start state, and is invalid once the run moves (run_ended.py)."""
     RE = _run_ended()
     try:
-        return RE.declare(logs, row, now_utc)
+        return RE.declare(logs, row, now_utc, proc)
     except RE.NotDeclared as e:
         raise Refused(str(e)) from None
 
@@ -425,7 +441,7 @@ def check_ended(path: str, logs: str) -> dict:
 
 # ---- CLI -------------------------------------------------------------------------------------------------------------
 def _reading_opts(rest: list[str]) -> dict | None:
-    o = {"kill_resume": True, "run_ended": None, "v8_cause": None}
+    o = {"kill_resume": True, "run_ended": None, "v8_cause": None, "logs": None, "git_repo": None}
     i = 0
     while i < len(rest):
         if rest[i] == "--no-kill-resume" and o["kill_resume"]:
@@ -434,6 +450,10 @@ def _reading_opts(rest: list[str]) -> dict | None:
             o["run_ended"], i = rest[i + 1], i + 2
         elif rest[i] == "--v8-cause" and i + 1 < len(rest) and o["v8_cause"] is None:
             o["v8_cause"], i = rest[i + 1], i + 2
+        elif rest[i] == "--logs" and i + 1 < len(rest) and o["logs"] is None:
+            o["logs"], i = rest[i + 1], i + 2
+        elif rest[i] == "--git-repo" and i + 1 < len(rest) and o["git_repo"] is None:
+            o["git_repo"], i = rest[i + 1], i + 2
         else:
             return None
     return o
@@ -455,17 +475,34 @@ def main(argv: list[str]) -> int:
             print("selfcheck key:", k if k else "NONE (no ledger line)")
         elif cmd == "rejudge-compare" and len(a) == 6:
             _write_new(a[5], rejudge_compare(a[0], int(a[1]), a[2], int(a[3]), a[4]))
-        elif cmd == "reading" and len(a) >= 6 and a[4] == "--launch-commit" and _reading_opts(a[6:]) is not None:
+        elif cmd in ("reading", "recheck") and len(a) >= 6 and a[4] == "--launch-commit" \
+                and _reading_opts(a[6:]) is not None:
             o = _reading_opts(a[6:])
             rj = _load(a[2]) if os.path.isfile(a[2]) else None
             ended = _load(o["run_ended"]) if o["run_ended"] else None   # validated by check-ended in post_pr3.sh
-            _write_new(a[3], reading(_load(a[0]), _load(a[1]), rj["status"] if rj else "NOT RUN",
-                                     kill_resume=o["kill_resume"], launch_commit=a[5], ended=ended, rejudge=rj,
-                                     v8_cause=o["v8_cause"]))
-        elif cmd == "declare-ended" and len(a) == 3:
+            now = reading(_load(a[0]), _load(a[1]), rj["status"] if rj else "NOT RUN",
+                          kill_resume=o["kill_resume"], launch_commit=a[5], ended=ended, rejudge=rj,
+                          v8_cause=o["v8_cause"], logs=o["logs"], git_repo=o["git_repo"])
+            if cmd == "reading":
+                _write_new(a[3], now)
+            else:                                    # review V8 H1: the kept check file must still be what the
+                kept = _load(a[3])                   # inputs give now (cause file, report, logs, re-judge, declaration)
+                diff = sorted(k for k in set(kept) | set(now) if kept.get(k) != json.loads(json.dumps(now.get(k))))
+                if diff:
+                    raise Refused(f"{a[3]} no longer matches its inputs (keys {diff}; e.g. the V8 cause file changed, "
+                                  f"was removed or its commit changed: kept v8 "
+                                  f"{(kept.get('v8') or {}).get('decision')}, cause sha256 "
+                                  f"{str(kept.get('v8_cause_sha256'))[:16]}; now "
+                                  f"{(now.get('v8') or {}).get('decision')}, "
+                                  f"{str(now.get('v8_cause_sha256'))[:16]}). The walk stops; re-read under a new "
+                                  f"--name and tell the user")
+                print(f"recheck: {a[3]} matches its inputs (mechanical reading {now['mechanical_outcome']}"
+                      + (f", V8 {now['v8']['decision']}" if now.get("v8") else "") + ")")
+        elif cmd == "declare-ended" and len(a) in (3, 4):
             import datetime as _dt
             _write_new(a[2], declare_ended(a[0], a[1],
-                                           _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+                                           _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                           a[3] if len(a) == 4 else None))
             print(f"written {a[2]}")
         elif cmd == "pilot-ended" and len(a) == 2:
             ok, why = _run_ended().pilot_ended(a[0], a[1])

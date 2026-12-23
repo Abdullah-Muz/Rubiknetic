@@ -297,48 +297,90 @@ FAIL, list B), or `kill_resume 0` at launch):
    generator refuses UNDECIDABLE, so the brief is written by hand and labelled so. What follows is U's decision.
 
 **F. The 2026-12-23 crash and ruling V8** (`experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md`; this list
-was written on 2026-12-23 after PR3's start 2 was killed at 00:57:19Z and before any PR3 record was opened; the tools
-it names were changed in the same commit and are under independent review, `PROPOSAL` until then). Start 2 wrote
-`PILOT_DONE` when it was killed (`run_pilot.sh` writes it after every start), so `PILOT_DONE` does NOT mean that PR3
-has ended. Every tool that took it as the end (`post_pr3.sh` and `post_pr3_lib.py`, `readings_pr3.sh`,
-`apply_rulings.py`, `run_offline.sh` and `pilot_cfg.py`, `replay_pr3.py`, `fill_brief.py`,
-`tools/compute_cap_projection.py`) now also requires `run_ended.pilot_ended`: the highest `start<k>.log` has its own
-`start<k> exit N` line and no runner process is alive (`run_pilot.sh` or `run.py` of `pilot_r3`, their
-`multiprocessing` spawn / resource_tracker children, or such a child orphaned with the repository as its working
-directory). The new name for this walk is **`pr3_pilot_final_v8`** (no earlier walk output exists; a second walk takes
-`pr3_pilot_final_v8_2`).
-1. Ended test (C, read-only; it reads only the start logs' exit lines and `/proc`): `$P -B
-   $W/experiments/D58_pr3_rca/tools/run_ended.py --pilot-ended /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs`.
-   Exit 0 prints "PR3 ended: ..."; exit 3 prints what is missing: PR3 has not ended, nothing is opened, nothing is
-   written by hand. A start 4 (another unplanned stop): report to U; V8 does not cover it (V8 item 5).
-2. Cause file (C writes it from U's reading of the evidence, e.g. `/var/log/kern.log`; outside `pilot_r3/`), in the
-   main tree, uncommitted until step 5: `experiments/D58_pr3_rca/PR3_V8_CAUSE.json` =
+was written on 2026-12-23 after PR3's start 2 was killed at 00:57:19Z and before any PR3 record was opened, and revised
+the same day after the independent review `docs/REVIEW_V8_TOOLS_2026-12-23.md` (`ff1df8c8`), while start 3 ran; the
+tools it names are `PROPOSAL` until the review's closure check). Start 2 wrote `PILOT_DONE` when it was killed
+(`run_pilot.sh` writes it after every start), so `PILOT_DONE` does NOT mean that PR3 has ended. Every tool that took it
+as the end (`post_pr3.sh` and `post_pr3_lib.py`, `readings_pr3.sh`, `apply_rulings.py`, `run_offline.sh` and
+`pilot_cfg.py`, `replay_pr3.py`, `fill_brief.py`, `tools/compute_cap_projection.py`) now also requires
+`run_ended.pilot_ended`: the highest `start<k>.log` has exactly one `start<k> exit N` line of its own, `STARTS.txt` has
+no more starts than that, and no runner process is alive (`run_pilot.sh`; `run.py` with `pilot_r3/trials.json`; a
+`multiprocessing` spawn / resource_tracker python whose parent is a runner or whose working directory is the
+repository, whatever its parent). A viewer of `trials.json` is not a runner. The name for this walk is
+**`pr3_pilot_final_v8`** (no earlier walk output exists; a second walk takes `pr3_pilot_final_v8_2`). In list A step 3a
+and every later file list, the names carry this suffix (`pr3_pilot_final_v8_readings.json`, and so on).
+1. Ended test (C, read-only; it reads only the start logs, the line count of `STARTS.txt` and `/proc`):
+   `$P -B $W/experiments/D58_pr3_rca/tools/run_ended.py --pilot-ended /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs`.
+   Exit 0 prints "PR3 ended: ..."; exit 3 prints what is missing, and for each live process its command line and what
+   it is: a runner (wait), or a PR3 worker left over after a hard stop (report to U, who decides whether to stop it;
+   never ignore it). Nothing is opened and nothing is written by hand. A start 4 (another unplanned stop): report to U;
+   V8 does not cover it (item 5).
+1b. **Start 3 died without its exit line** (terminal killed, reboot, WSL shutdown; step 1 keeps saying "no 'start3 exit
+   N' line" and no runner is alive): this is a second event; **V8 does not cover it, it never reads PASS, and it goes
+   back to the user**. The records are still reported (P-193 (e)). U records it in a decision-log row P-<n>; then
+   `bash $PP --declare-ended P-<n>` (it refuses while a runner is alive or if the highest start log has its exit line;
+   the declaration records `pilot_done_present: true` and `dead_start: 3`), and every later call takes `--run-ended`
+   (`post_pr3.sh`, `readings_pr3.sh`), `D58_RUN_ENDED=$R/pr3_run_ended.json` (`run_offline.sh`), `--run-ended <that
+   path>` (`replay_pr3.py`); `fill_brief.py` finds it itself. The reading is FAIL or INCOMPLETE (V8 pattern W4; V5 blocks
+   PASS) with the note "V8 does not cover this; back to the user". Never write an exit line or `PILOT_DONE` by hand.
+2. **Cause file, settled BEFORE start 3 ends** (V8 review M4; the result must not be known when the cause is judged).
+   U reads `/var/log/kern.log` (administrator rights) around the crash; C writes
+   `experiments/D58_pr3_rca/PR3_V8_CAUSE.json` on THIS branch (`g4-post-pr3-plan`, worktree
+   `C:\dev\Rubiknetic_wt_post_pr3`) and commits and pushes it with Windows git. The tools read it from the tree of
+   `post_pr3.sh` / `fill_brief.py` and take its commit time from the main repository's ref `g4-post-pr3-plan`; both
+   `written_utc` and that commit time must be earlier than the end of start 3 (the time of `start3.log`, whose exit line
+   is its last write), and the file must equal the committed one. Otherwise the reading is UNDECIDABLE with "V8: cause
+   settled after start 3 ended" (CAUSE_LATE). There is no later confirmation: if the cause is still "unconfirmed" when
+   start 3 ends, the reading stays UNDECIDABLE and U decides (an interpretation of item 4; a strict reading would give
+   V2's FAIL). Criteria (the review's section 6; `INFERENCE` for the sizes):
+   * **external confirmed**: the kernel log shows a python process of normal tour size (about 0.5-0.8 GB anonymous
+     memory; the tool accepts 450-900 MB) killed for lack of memory at the time of the crash (00:57Z UTC, 19:57 local;
+     the tool accepts 00:47:19Z-00:58:19Z after the clock correction), while other projects' processes held most of
+     the memory; no python crash line at that time;
+   * **internal**: that process was several GB, or a python crash line (segfault, trap, general protection) stands at
+     that time;
+   * **unconfirmed**: anything else, including only other processes killed, nothing at that time, or the log not
+     covering the time. The circumstantial evidence already in the exception file is "unconfirmed".
+   Match by name, size and time, never by process number: the Ubuntu distribution runs in its own pid namespace, so
+   2679074 will not appear in the kernel log; allow for the kernel clock (about 21 minutes slow). Count the kills found
+   against the nine counted (`oom_kill` 9). Record this project's share of memory and swap (about 7 % by the review)
+   and the raw log lines. Format (UTF-8; a byte-order mark is accepted; each key once, a repeated key is refused):
    `{"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": "external confirmed" | "unconfirmed"
-   | "internal", "evidence": ["<source>: <what it shows>", ...], "written_utc": "<time>"}` (`evidence` non-empty unless
-   `unconfirmed`). No file is read as "unconfirmed".
+   | "internal", "written_utc": "<UTC, after the crash>", "read_by": "<who read the log>", "kernel_log": {"source":
+   "/var/log/kern.log", "covers_crash_time": true, "clock_offset_min": <kernel minus UTC>, "lines": ["<raw lines>"],
+   "oom_kills_found": <n>, "oom_kills_counted": 9}, "victim": {"name": "<python...>", "anon_rss_kb": <n>, "time_utc":
+   "<UTC>", "matched_by": "<name, size, time>"} | null, "python_crash_line": "<raw line>" | null, "project_share_pct":
+   <n>, "other_projects_share_pct": <n>, "evidence": ["<free text>"]}`. The tool checks the fields against the status;
+   any contradiction (a crash word anywhere, a victim of several GB, no victim, the event of another crash such as
+   PR2's) reads "V8: cause not confirmed", never PASS.
 3. `bash $PP --name pr3_pilot_final_v8` → STOP `reading`. The output shows the D36 report's own kill-and-resume FAIL
    ("D36 kill-and-resume check: FAIL (the D36 report, unchanged)") and the V8 decision of `tools/v8.py` beside it
-   (`v8` and `5v8_kill_resume_after_v8` in `$R/pr3_pilot_final_v8_pr3_check.json`):
-   * WAIVED (all of: start 2 exit 3 with the BrokenProcessPool line; start logs exactly 1-3 and STARTS 1-3; start 1
-     exit 3, start 3 exit 0; the two named items the only FAIL items, every other item PASS; every other reading item
-     passes; cause "external confirmed" with evidence) → reading PASS: list A with `--name pr3_pilot_final_v8` in every
-     `post_pr3.sh` call, `readings_pr3.sh --name pr3_pilot_final_v8`, and `fill_brief.py --pilot PR3
-     $R/pr3_pilot_final_v8.json --check $R/pr3_pilot_final_v8_pr3_check.json --outcome PASS` (the brief re-derives the
-     V8 decision from the same cause file and refuses a check file that disagrees).
-   * CAUSE_NOT_CONFIRMED → UNDECIDABLE ("V8: cause not confirmed"): list E with `--name pr3_pilot_final_v8`. If the cause
-     is confirmed later, U updates the cause file and the walk is repeated as `pr3_pilot_final_v8_2` (outputs are never
-     overwritten).
+   (`v8`, `v8_cause_sha256` and `5v8_kill_resume_after_v8` in `$R/pr3_pilot_final_v8_pr3_check.json`); every later STOP
+   repeats the V8 note. Every later step (and a repeated `reading` step) recomputes the reading from its inputs and
+   stops if the kept check file differs: a changed, removed or re-committed cause file, a changed report or start log
+   (V8 review H1).
+   * WAIVED (W1-W7 of `v8.py`: the two named items the only FAIL items; starts exactly 1-3, one exit line each; start 1
+     exit 3, start 2 exit 3 with one BrokenProcessPool line, start 3 exit 0 with no INTERRUPTED line; every start at
+     the launch commit with a clean frozen tree; ledger s28163 by start 1, s28164 by start 2, the rest by start 3;
+     every other reading item passes; cause "external confirmed", consistent, committed before start 3 ended) →
+     reading PASS: list A with `--name pr3_pilot_final_v8` in every `post_pr3.sh` call, `readings_pr3.sh --name
+     pr3_pilot_final_v8`, and `fill_brief.py --pilot PR3 $R/pr3_pilot_final_v8.json --check
+     $R/pr3_pilot_final_v8_pr3_check.json --outcome PASS` (the brief re-derives the V8 decision from the same cause
+     file and refuses a check file that disagrees or names another cause file hash).
+   * CAUSE_NOT_CONFIRMED or CAUSE_LATE → UNDECIDABLE: list E with `--name pr3_pilot_final_v8`; U decides.
    * INTERNAL_V2 (cause internal) or NOT_APPLICABLE (any deviation, a start 4, a failing tour: V7) → FAIL: list B with
      `--name pr3_pilot_final_v8`.
-4. Cap projection (P12): `$P -B $W/tools/compute_cap_projection.py --pilot PR3 --json <outside pilot_r3>`; its
-   `lost_attempts` line says that s28165's first attempt is not counted (it has no record and no wall time; the s28165
-   record must come from start k >= 3).
-5. Commit STOP (`--from commit --name pr3_pilot_final_v8 --outcome <...>`): also commit the cause file. The V8
-   decision-log row (`docs/ROWS_AFTER_PR3_DRAFT.md` section 2, "PR3 crash exception (ruling V8)") goes into
-   `docs/DECISION_LOG.md` in that commit, after PR3 has ended (step 1), directly after the rulings row and before the
-   PR3 result row, with the V8 disclosure row (section 6). `main` is not changed before then. The brief and every PR3
-   report carry the disclosure (`fill_brief.py` section 4 writes it): the crash, the exception, that it loosens a rule
-   after launch, that it was decided before any result was seen, and that this project's agents added about 0.6 GB.
+4. Cap projection (P12): `$P -B $W/tools/compute_cap_projection.py --pilot PR3 --repo /mnt/c/dev/Rubiknetic --json
+   <outside pilot_r3>`; its `lost_attempts` line says that s28165's first attempt is not counted (it has no record and
+   no wall time; the s28165 record must come from start k >= 3).
+5. Commit STOP (`--from commit --name pr3_pilot_final_v8 --outcome <...>`): the cause file is already committed on this
+   branch (step 2); cite that commit. The V8 decision-log row (`docs/ROWS_AFTER_PR3_DRAFT.md` section 2, "PR3 crash
+   exception (ruling V8)") goes into `docs/DECISION_LOG.md` in that commit, after PR3 has ended (step 1), directly
+   after the rulings row and before the PR3 result row, with the V8 disclosure row (section 6). `main` is not changed
+   before then. The merge 2 and freeze STOPs repeat the V8 note; the README line for a PASS under V8 is the one in
+   section 5 marked V8. The brief and every PR3 report carry the disclosure (`fill_brief.py` section 4 writes it,
+   with the strongest objection in plain words): the crash, the exception, that it loosens a rule after launch, that
+   it was decided before any result was seen, and this project's own memory load.
 
 Branches with the same "`PILOT_DONE` means ended" assumption, NOT changed here (listed for their owners; `FACT`, `git
 grep` of the remote branches, 2026-12-23): (1) `g4-pr2-rca` `tools/after_pilot_queue.sh` (and its test): reads "a launch in `pilot_r3/logs` and
@@ -1019,6 +1061,7 @@ stale since P-209 (gap G-17). The Phase 4 "Next" paragraph (lines 208-212) is cu
 |---|---|
 | now (PR3 running) | "G4 multi-move work in unscored development: third and final pre-freeze pilot (c1 receives only) running" |
 | PR3 PASS (before the freeze) | "G4: third pre-freeze pilot passed 10 of 10 (unscored, c1 receives only, narrowed after PR2); freeze in preparation; no G4 result scored or claimed" |
+| PR3 PASS under ruling V8 (before the freeze) | "G4: third pre-freeze pilot passed 10 of 10 (unscored, c1 receives only, narrowed after PR2) under an exception decided after launch: the run was stopped once by an out-of-memory kill caused by another job and resumed, and two kill-and-resume checks were waived (ruling V8); freeze in preparation; no G4 result scored or claimed" |
 | PR3 FAIL / abandoned | "G4 multi-move work in unscored development: final pre-freeze pilot failed (k of 10 tours passed); scope decision pending; no G4 result claimed" |
 | scored PASS | "G4 multi-move bimanual autonomy passed in simulation (c1 one-layer receives only, narrowed after PR2): 30 of 30 pre-registered scored trials" |
 | scored NOT PASSED | "G4 scored run not passed (k of 30; c1 one-layer receives only, narrowed after PR2); kept as a negative result; G4 not signed off" |
