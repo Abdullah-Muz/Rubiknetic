@@ -1,0 +1,160 @@
+"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; 2026-12-22). Never run with a real executor.
+
+Files, hash chains, atomic records and the attempt registry are D52's (``g5_scoring.runio``, ``g5_scoring.attempts``; imported
+unchanged). New here: the closed-loop list, the record format, and the replacement rule.
+
+  * one tour after the other in list order; a reserve tour follows at the end, only if the primary's AUDIT shows no injection
+    (``loop_verdict.injected``). The detection result is never looked at for this
+  * refused before a start is used: wrong list, dirty tree, too little memory, undeclared folder, a changed list or code at a
+    resume, more than 6 starts, damaged files
+  * ``MemoryError`` / ``OSError``: no record, resume later. Any other exception, or a body with format problems: a VOID record
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+from rubiknetic.g5_scoring import attempts as A
+from rubiknetic.g5_scoring import runio as IO
+
+import loop_records as LR
+import loop_trials as LT
+import planner_adapter as PA
+from injection_rule import injected
+
+HERE = Path(__file__).resolve().parent
+REPO = PA.REPO
+MANIFEST_SCHEMA = "d59-g5-loop-manifest-v1"
+CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
+    "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
+    "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
+    "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
+    "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py")
+
+
+class Refusal(Exception):
+    """No start used."""
+
+
+class Interrupted(Exception):
+    """Resume with the same command."""
+
+
+def code_sha256() -> dict:
+    return {f: PA.file_sha256(REPO / f) for f in CODE if (REPO / f).exists()} | {
+        p.relative_to(REPO).as_posix(): PA.file_sha256(p) for p in PA.FILES}
+
+
+def tree_status() -> list[str]:
+    """Changed tracked files anywhere; untracked files in ``src`` and this folder."""
+    r = subprocess.run(["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), "status",
+                        "--porcelain", "--untracked-files=all"], capture_output=True, text=True, check=True)
+    return [x for x in r.stdout.splitlines() if x.strip() and
+            (not x.startswith("??") or x[3:].strip('"').startswith(("src/", "experiments/D59_g5_closed_loop/")))]
+
+
+def free_gb() -> float:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) / 1024 ** 2
+    return 0.0
+
+
+def load_record(out: Path, t: dict) -> dict | None:
+    p = IO.record_path(out, t)
+    return json.loads(p.read_bytes()) if p.exists() else None
+
+
+def load_all(out: Path, doc: dict) -> dict:
+    return {t["tid"]: r for t in doc["trials"] if (r := load_record(out, t)) is not None}
+
+
+def todo(recs: dict, doc: dict) -> list[dict]:
+    """Trials still to run: missing primaries, then reserves whose primary is recorded without an injection."""
+    first = [t for t in LT.primary(doc) if t["tid"] not in recs]
+    if first:
+        return first
+    need = []
+    for t in LT.primary(doc):
+        r, rec = LT.reserve_of(doc, t["tid"]), recs[t["tid"]]
+        if r is not None and r["tid"] not in recs and not rec["void"] and not injected(t["fault"], rec["audit"]):
+            need.append(r)
+    return need
+
+
+def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree=tree_status, memory=free_gb, code: dict | None = None,
+            stop_after: int | None = None, stop_point: str | None = None, kill=None, log=lambda s: None) -> int:
+    """Runs or resumes the list. Returns the number of records written by this start."""
+    out = Path(out)
+    probs = LT.problems(doc)
+    if probs:
+        raise Refusal("trial list: " + "; ".join(probs))
+    sha = LT.sha256(doc)
+    dirty = tree()
+    if dirty:
+        probs.append(f"dirty tree: {dirty[:5]}")
+    if memory() < doc["config"]["min_free_mem_gb"]:
+        probs.append("too little free memory")
+    reg: list[str] = []
+    decl = A.declaration_for(A.read_registry(registry, reg), sha, out)
+    probs += reg + A.heads_problems(registry)
+    if len(decl) != 1:
+        probs.append(f"{len(decl)} declarations of this list and folder; exactly one is needed")
+    if probs:
+        raise Refusal("; ".join(probs))
+    code = code if code is not None else code_sha256()
+    body = {"schema": MANIFEST_SCHEMA, "gate": "G5", "status": "DRAFT; NOT IN FORCE", "list": doc, "registered_list_sha256": sha,
+            "commit": commit, "code": code, "executor": executor.name}
+    man = out / IO.MANIFEST
+    if not man.exists():
+        if out.exists() and any(out.iterdir()):
+            raise Refusal("the folder is not empty and has no manifest")
+        IO.write_manifest(out, body)
+        k, plan = 1, {"orphans": [], "reconciled": [], "problems": []}
+    else:
+        old = json.loads(man.read_bytes())
+        starts = IO.read_lines(out / IO.STARTS)
+        k = len(starts) + 1
+        if k > doc["config"]["max_starts"]:
+            raise Refusal(f"{len(starts)} starts used")
+        probs = [f"{f} differs from the manifest" for f in body if f != "commit" and old.get(f) != body[f]]
+        for n in (IO.STARTS, IO.BEGUN, IO.LEDGER):
+            probs += IO.chain_problems(out / n, man.read_bytes())
+        probs += IO.cross_link_problems(out) + IO.ledger_problems(out, doc["trials"])
+        probs += [f"foreign file {f}" for f in IO.foreign_files(out, doc["trials"], starts) if not IO.is_inflight_tmp(f, doc["trials"])]
+        plan = IO.plan_resume(out, doc["trials"], k)
+        probs += plan["problems"]
+        if probs:
+            raise Refusal("resume: " + "; ".join(probs))
+    first = {"attempt_id": decl[0]["attempt_id"], "registry_anchor": A.registry_anchor(registry, decl[0]["attempt_id"])} if k == 1 else {}
+    IO.append_chained(out / IO.STARTS, {"k": k, "time": IO.now(), "commit": commit, "pid": os.getpid(), "orphans": plan["orphans"],
+                                        "reconciled": plan["reconciled"], "manifest_sha256": IO.sha(man.read_bytes()), **first})
+    if k > 1:
+        IO.apply_resume(out, plan, k)
+    n, recs = 0, load_all(out, doc)
+    while True:
+        rest = todo(recs, doc)
+        if not rest:
+            return n
+        t = rest[0]
+        IO.append_chained(out / IO.BEGUN, {"start": k, "tid": t["tid"], "time": IO.now(), "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
+        void, body_t = None, None
+        try:
+            body_t = executor.run_tour({f: t[f] for f in ("tid", "fault", "setting", "seed")}, t["hidden"])
+            fp = LR.problems(body_t)
+            if fp:
+                void = "record format: " + "; ".join(fp[:3])
+        except (MemoryError, OSError) as e:
+            raise Interrupted(f"{t['tid']}: {type(e).__name__}") from e
+        except Exception as e:  # noqa: BLE001
+            void = f"exception: {type(e).__name__}: {e}"[:300]
+        rec = {"schema": LR.RECORD_SCHEMA, **{f: t[f] for f in LT.FIELDS}, "start": k, "time": IO.now(), "void": void is not None,
+               "void_reason": void, "runtime": None if void else body_t["runtime"], "audit": None if void else body_t["audit"]}
+        n += 1
+        IO.write_record_files(out, t, rec, {}, k, stop_point if n == stop_after else None, kill)
+        recs[t["tid"]] = rec
+        log(f"{t['tid']} written{' VOID' if void else ''}")
+        if n == stop_after and stop_point is None:
+            raise Interrupted("stopped for a test")
