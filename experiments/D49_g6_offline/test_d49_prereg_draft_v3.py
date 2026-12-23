@@ -61,7 +61,8 @@ def nums(cell):
     return [float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*\.?\d*", cell)]
 
 
-def test_status_and_v2_unchanged():
+def test_status_and_v2_unchanged():                          # v3 itself is superseded by v3.1 and kept as a file
+    assert hashlib.sha256(V3.encode("utf-8")).hexdigest() == "f28aea215581eb7f82b1f878c3b9920b3017b033f42841e7a8d634ae7ca94b13"
     assert "DRAFT v3 — NOT IN FORCE. UNSCORED. Requires G4 sign-off" in V3.splitlines()[2]
     v2 = (HERE / "PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md").read_bytes().replace(b"\r\n", b"\n")
     assert hashlib.sha256(v2).hexdigest() == V2_SHA256_LF
@@ -154,7 +155,7 @@ def test_code_citations():
     assert "def recolour" in line("experiments/D27_colour_reader/render.py", 53)
 
 
-def test_the_pose_patch_touches_no_frozen_path_and_is_not_applied():
+def test_the_pose_patch_touches_no_frozen_path():
     text = PATCH.read_text(encoding="utf-8")
     files = re.findall(r"^diff --git a/(\S+) b/\1$", text, flags=re.M)
     assert len(files) == 6 == text.count("diff --git ")
@@ -165,4 +166,3 @@ def test_the_pose_patch_touches_no_frozen_path_and_is_not_applied():
     assert [f for f in files for z in frozen if f == z or f.startswith(z + "/")] == []
     readme = (PATCH.parent / "README.md").read_text(encoding="utf-8")
     assert hashlib.sha256(PATCH.read_bytes().replace(b"\r\n", b"\n")).hexdigest() in readme
-    assert not (REPO / "src/rubiknetic/g6/pose_log.py").exists()

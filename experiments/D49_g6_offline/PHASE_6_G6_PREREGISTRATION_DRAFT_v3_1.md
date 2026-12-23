@@ -1,0 +1,356 @@
+# Phase 6 (G6) Pre-registration DRAFT v3.1: complete cube solves by two simulated arms
+
+**Status: DRAFT v3.1 — NOT IN FORCE. UNSCORED. Requires G4 sign-off, G5 for the gate, and user decisions.** Written 2026-12-22 on branch
+`g6-offline-tools`. It replaces draft v3 as the working draft; v3 and v2 stay unchanged. It answers the closure review
+`REVIEW_DRAFT_v3_CLOSURE.md` (answers one by one: `RESPONSE_REVIEW_DRAFT_v3_CLOSURE.md`). No PR3 result was known or used. Nothing was simulated,
+compiled or rendered for this text. **After this version the plan is closed until PR3's outcome is known.**
+
+**How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
+`INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
+decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open. "P-nnn" is a row of `docs/DECISION_LOG.md`.
+
+## 0. The plan in short
+
+1. **Goal.** Two simulated xArm7 arms solve a scrambled cube by contact, first once, then on a fixed list of random scrambles.
+2. **Before anything runs:** PR3 passes, the G4 scored run passes, and G4 is signed off (§2).
+3. **Then preparation:** a compile test, six short solves, one long solve and two repeats. 1.4 machine-days at quiet speed, 2.6 days at 1.9 times slower.
+   A fixed rule then says whether the long registered solves may be prepared (§5.3).
+4. **The registered runs wait for G5.** The scramble is visible to cameras, and the robot plans only from what the cameras read (§3).
+5. **Everything together:** 11.2 days at quiet speed, 21.2 days at 1.9 times slower, plus compiling (§6.1).
+6. **Without G5 this plan cannot close G6.** It can then give a narrower result, and the report must say so.
+
+## 1. What changed from v3
+
+| Point | Change | Section |
+|---|---|---|
+| D1 | the re-run keeps the pose log on; one extra run tests the log itself | §4.3 |
+| D2, N1 | a wrong camera reading is a counted failure, never refused, redrawn or dropped; leaks closed; no reset between reading and tour | §3 |
+| D3 | gate item 5 only after **all** registered solves of the stage | §3.1 |
+| D4 | new rule before the long solves; it stops a good robot in at most 8 % and lets a poor one through in at most 5 % of cases | §5.3 |
+| D5, N2 | a missing or incomplete pose log = not solved; the run can still become final | §4.3 |
+| D6 | memory checked before and during a solve; one restart after a proven outside crash | §5.4, §6.3 |
+| D7 | caps that fit; draws of the two long plans named | §4.1, §6.2 |
+| PR3 | the crash of 23 December and its exception are included | §2 |
+
+## 2. What each PR3 outcome does to this plan
+
+PR3 is the third and last G4 pilot: ten tours, one-layer (c1) receives, ten of ten must pass (P-209 to P-212). `FACT`: on 23 December (UTC) a worker process of PR3
+was killed during tour 3 when another project used up the memory. Before any PR3 record was opened, the user allowed **one** manual resume (ruling V8,
+branch `g4-post-pr3-plan`, to be logged after PR3). It holds only if the cause lies outside our simulation.
+
+**How to know that PR3 has ended:** its report says run state COMPLETE and the user has accepted the verdict. The file `PILOT_DONE` proves nothing: it was written
+when start 2 broke off, and start 3 ran after that.
+
+| PR3 | What it means for G6 |
+|---|---|
+| **PASS: 10 of 10, COMPLETE, accepted, V8 still valid** | G6 still may not run. Next: G4 freeze, 20 clean and 10 fault scored tours, sign-off; then the rows G-9 and G-33 and the approval row for the first compile test |
+| "UNDECIDABLE, V8 pending" | not a PASS. The tools do not know V8 yet. G6 waits for the reviewed change |
+| **FAIL: any tour fails** | this plan stops. No G6 compile, preparation or registered run. No fourth round (P-209). Root-cause analysis, then the user decides the scope (P-210 (2)) |
+| **Second unplanned stop, or INCOMPLETE** | V8 covers one event only. The user decides again. Until then G6 waits. **Abandoned = the same as FAIL** |
+| V8 lapses (the cause was our own program) | the older rule applies: PR3 cannot pass. The same as FAIL |
+| INVALID or not checkable | treated as FAIL unless a decision-log row says otherwise (`PROPOSAL`) |
+| PASS, then a controller file changes | PR3 no longer counts as the pilot (P-210 (2)); G6 waits for a user decision |
+
+| G4 scored run | What it means for G6 |
+|---|---|
+| PASS and sign-off | preparation may start |
+| **FAIL** | the plan stops as after a PR3 FAIL. From today's data: at least 57 % (uniform prior) or 35 % (Jeffreys prior) even if PR3 passes (`INFERENCE`; clean tours only) |
+| INCOMPLETE | G6 waits; abandoned = FAIL |
+
+**In every case:** the stop rules of §5.3 stay as they are, whatever PR3 shows. No G6 document quotes PR3's result before the verdict is accepted.
+
+**One G4 decision is needed before the G4 freeze [OPEN V3-12].** The closure review is right on this point; my earlier note was wrong. G4's saved cube states are
+labels, and the scored tours cannot get the pose log after the freeze. Recommended: accept that and add one sentence to the limits of the G4 text: *"The cube
+states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not
+recomputed."* No code, no effect on PR3.
+
+## 3. How the gate can be passed [TAKEN V3-1]
+
+**Route:** the scramble is shown on the stickers of a second, visual model. The physics model stays as signed off. The solver and the planner work only from a camera
+reading. The registered stages S and R start after G5 is signed off. Preparation needs no camera (G-14, P-215).
+
+### 3.1 Which boxes may be ticked
+
+| Gate item | Without cameras | This route, after G5 |
+|---|---|---|
+| 1 legal scrambles, independent source | yes | yes |
+| 2 observes, plans, executes by contact | **no** | yes: observed at the start and at the end, not in between. The claim says so |
+| 3 everything traced | yes with the pose log | same, plus pictures and readings |
+| 4 one uninterrupted, verified solve of a nontrivial scramble | no | yes: stage R, first attempt, both scorers and the pose check agree |
+| 5 registered distribution | yes, once complete | yes, once complete |
+| Pass line | **no** | yes in simulation; the user signs |
+
+| Stage S (10) | Stage R (30) | Items that may be ticked |
+|---|---|---|
+| 0 passes | not started (G-29) | 1, 3. G6 not passed |
+| 1 or more | stopped after 10 failures | 1, 2, 3. **Item 5 stays open: "10 run, 20 not run"**. G6 not passed |
+| 1 or more | all 30 done, 0 passes | 1, 2, 3, 5. Item 4 not met. G6 not passed |
+| 1 or more | all 30 done, passes only after a restart | the same |
+| 1 or more | all 30 done, 1 or more on a first attempt | 1 to 5. The user decides on the sign-off and sees k of N. No rate is claimed |
+
+**Item 5 is ticked for a stage only when every registered solve of that stage has run to a record or has failed under §5.4 [TAKEN V3-13].** An INVALID run ticks nothing.
+
+### 3.2 A wrong reading is a failed solve
+
+The list is registered with the draws, the seeds and the scrambles X. **It holds no solution and no plan, and it allows no redraw.** From then on:
+
+| What happens at the start | What the program does | Counted as |
+|---|---|---|
+| read correctly, plan made | runs the tour | what the tour gives |
+| **read wrongly, but solvable** | runs the tour; nobody is told | the cube ends unsolved: failure |
+| not read, or an impossible state read | stops | failure, reason "start_not_read" or "start_reading_illegal" |
+| no solution, no plan, or it does not compile | stops | failure, with its reason |
+
+- The program that decides never sees X (`g6_camera_start.start_outcome`; the function has no such input). So it cannot refuse a misreading.
+- `FACT`: v3 kept v2's rule that a plan must solve the true X (`g6_runner.py`). For camera lists this check is now off (changed on this branch, tested). For
+  the paper design it stays.
+- The redraw rule of v2 §3.3 (at most 5 redraws, stop above 5 %) does **not** apply to camera lists. It stays for preparation without cameras.
+- Reading failures are reported apart from execution failures. Both are in k of N.
+
+### 3.3 No reset between the reading and the tour
+
+**One simulation [TAKEN V3-1].** Reading and tour share one running simulation. It stops the clock while the pictures are read, solved, planned and compiled; then the same
+simulation goes on. My earlier idea of two processes is withdrawn: it could hide a reset.
+
+- **Why not simply read before anything moves?** `FACT` (G5 draft v2.1, step results): one view identified the state in 25 of 78 cases, two views with one turn of the
+  cube in 63 of 66. The hand hides stickers. So an arm must move between the views, and that movement belongs to the solve.
+- **What is needed:** an executor that can pause and take a second plan. G5 needs the same (its work item W-6, with W-15 as proof that it still behaves like the G4
+  controller). It exists only after G5's work. This is one more reason why the registered runs wait.
+- **How a reset would be seen** (checks in `g6_camera_start.no_reset_problems`, plus existing ones):
+  1. A fingerprint of the whole simulated state (positions, speeds, commands, contacts' warm start, time) is taken before the pictures and before the arms move
+     on. Both must be equal, bit for bit.
+  2. The first view must be the tour's own start state, by the same fingerprint.
+  3. Steps taken × 0.5 ms must equal the simulated time at every view and at the end. Time never runs backwards.
+  4. The simulator stops with an error if anything writes to its state between two steps (`FACT`, `AuditedSim`, G1/G2).
+  5. The pose log shows that no piece changed place between two turns, or between the last view and the first turn.
+  6. The movement for the second view is in the record like every other operation. If it fails, the solve fails.
+- **What stays undetectable:** going back and repeating exactly the same steps. That changes nothing a robot could profit from. Stated as a limit.
+- On a real robot the cube would be held while the computer plans, for up to an hour with today's compiler. The claim says that the clock stood still.
+
+### 3.4 Leaks closed
+
+| Possible leak | Rule |
+|---|---|
+| draw seed: X follows from it, and it follows from the trial seed | reader, solver, planner and compiler get neither seed nor trial id nor the list; only a random ticket |
+| colours and piece names in the painted model | that model lives in its own process. Only pictures leave it, with neutral file names |
+| true cube or camera pose given to the reader | only joint angles, the robot's own belief about the cube, and the calibration made from pictures (G5 draft §7.1) |
+| the registered solution as a fallback | the list has none |
+| a person repeats a failed reading | one reading per view. Pictures are hashed first, the reading is written once and never overwritten |
+| error texts and file names | searched for seeds, moves and state numbers (`g6_camera_start.leaks`) |
+
+**Test that decides:** put a deliberately wrong X into the list. Request, plan and tour must not change; only the verdict may. The rule part passes today without a
+simulator; the full test needs the real executor. The reading and planning processes run under a file guard as in G5's `plan_worker.py`.
+
+### 3.5 Wording
+
+Without cameras v2 §3.5 stays mandatory, with one correction: the runtime never receives X. For this route (`PROPOSAL`): "In simulation, two arms solved k of N
+registered random scrambles by contact. The scramble was shown by sticker colours at set-up, not made by the robots. Cameras read the cube at the start and at the end.
+The clock stood still while the plan was computed." Every claim also carries "(c1 one-layer receives only, narrowed after PR2)" (P-211 (b)).
+
+## 4. System, tasks and data
+
+### 4.1 Stages
+
+| Step | Content | Counts for the result? |
+|---|---|---|
+| S1 part 1 | compile only: the 10 prepared short plans and 2 long plans (draws 880020 and 880021, development draws already used for planning). All must compile | no |
+| S1 part 2 | 3 short solves (10-move scrambles, about 50 operations; seeds 52000-52002), then **2 repeats of one of them** (§4.3) | no |
+| P | 3 more short solves (seeds 52100-52102) | no |
+| L | 1 long solve (random state, about 100 operations; seed 52003). Tests length, memory and time; need not pass | no |
+| **Go rule** | over the 7 solves above (§5.3) | — |
+| **Stage S** | 10 registered short solves + 1 re-run, after G5 | yes |
+| **Stage R** | 30 registered solves of random states + 1 re-run, after G5 [OPEN V3-9] | yes; items 4 and 5 |
+
+- S2 stays dropped [OPEN V3-7; changes G-13, P-215]. S runs before R; R starts only if S has at least one pass (G-29).
+- 100 solves in stage R remain a target of the gate text, not a plan: 27 days at quiet speed, 52 days at 1.9 times slower.
+- Before stage S a few camera solves must test the new parts. They are G5-type development, are not counted here, and get their own row.
+
+### 4.2 Unchanged from v2
+
+Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3). Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
+today, the rest should be added now [OPEN V3-10]. Independent re-scorer (v2 §7.5). Bitwise re-run of one trial per stage (v2 §7.6). Storage (v2 §7.8). Exact intervals (v2 §6.1).
+
+### 4.3 Pose log [TAKEN V3-2]
+
+The G6 adapter saves the pose of every piece at each reading, with the fingerprint of the simulated state. Separate code recomputes the cube state in two ways: from the poses and
+from the joint positions. **In G6 only; G4 stays as it is.** The code is on this branch, touches no G4 frozen path, and is switched on by `pose_log: true` in the trial list.
+
+| Result for a solve | Consequence |
+|---|---|
+| AGREES | the solve counts as its record says |
+| **missing or incomplete** | **the solve counts as NOT solved.** The run can still become final |
+| contradicts the record | not solved, and the verdict is RERUN_REQUIRED until the cause is found |
+
+- **The reproducibility re-run keeps the log on.** It compares every array, so both runs must have it (D1).
+- **Does the log change the tour?** One extra repeat in S1 part 2 runs with the log off, from its own small list (`pose_log: false`, allowed only for preparation). All other
+  arrays must be equal bit for bit (`g6_pose_rescore.py --neutral`). It is not part of the re-run check, so it cannot void the run. If it differs, the log is not used until the cause is known.
+
+## 5. Criteria, denominator and stops
+
+### 5.1 One solve
+
+Pass criteria as v2 §5.1, plus the pose log. Failure reasons and verdict states as v2 §5.3 and §5.4.
+
+### 5.2 Which trials count [OPEN V3-6]
+
+- **k of N per stage, never pooled.** N is the number of registered trials. A trial that fails, leaves no record or never starts is a failure (G-27).
+- k₁ (passes on the first attempt) stands beside k, both with their interval. Item 4 may be claimed only from a first attempt.
+- A later block with new seeds is reported together with every earlier block. All preparation solves are reported with their number of passes.
+- Rule G-24 (iv) b (substitute for a re-run trial without a record): built, reviewed twice, switched off (`g6_rerun.py:110`). Recommended: on **[OPEN V3-8]**, before the freeze.
+
+### 5.3 Stops
+
+| Stop | Rule | Status |
+|---|---|---|
+| S1 | no larger stage if more than 4.53 % of the operations in S1 part 2 fail | P-215 |
+| **Go rule before the long registered solves** | count the operations begun (n) and failed (f) in all 7 preparation solves. Go only if f is not above the limit in the table | **[OPEN V3-4]**, replaces v3's "one of three long solves" |
+| Before stage R | at least one pass in stage S | G-29, P-202 |
+| Inside stage R | if the first 10 solves all fail, stop. The other 20 count as failures; item 5 stays open | [OPEN V3-4] |
+
+| Operations begun | 100 | 150 | 200 | 300 | 350 | 399 (all 7 complete) |
+|---|---|---|---|---|---|---|
+| Failures allowed | 2 | 3 | 4 | 5 | 6 | 7 |
+
+The limit is the smallest number that a robot failing 1 % of its operations keeps with at least 90 % (`g6_go_rule.py`). **No go = no stage R under this plan.** Stage S alone may still be run
+as a narrower result; that is fixed here, not decided after seeing the numbers.
+
+**How good is the rule?** (`INFERENCE`: operations fail independently. The range covers all cases from "no failure ends a solve" to "every failure ends it".)
+
+| | Good robot (1 %) wrongly stopped | Poor robot (4 %) let through | Machine time, quiet / 1.9 times slower |
+|---|---|---|---|
+| **Go rule: 6 short + 1 long** | **5 to 8 %** | **1 to 5 %** | 26 h / 49 h |
+| v3: 1 pass in 3 long solves | 25 % | 5 % | up to 19 / 37 h |
+| 1 pass in 5 long solves | 10.0 % | 8.4 % | up to 32 / 61 h |
+| 1 pass in 6 long solves | 6.3 % | 10.0 % | up to 39 / 73 h |
+
+- **One rule can do both within the time budget,** because it counts operations and not whole solves. The six short solves are needed anyway.
+- With the 10-failure stop on top, a good robot is stopped in at most about 9 % of cases. If cameras also misread one start in five, this rises to about 11 %.
+- **Weak point:** it assumes that a long solve fails at the same rate per operation as a short one. One long solve can show only a gross difference. A robot between the two (2 %) passes in
+  about 4 of 10 cases.
+
+### 5.4 Interrupted solves [TAKEN V3-14]
+
+Written before any G6 run, after the PR3 crash.
+
+1. **A solve interrupted from outside may be started again once, from its beginning,** and only with proof. Proof is one of: the machine or WSL was restarted; the runner stopped its own
+   solve because memory was low, with the reading logged; the process was killed, the system's counter of out-of-memory kills rose, and low memory was logged just before.
+2. **No proof, or an own fault** (error message, more than 1.5 times the planned memory): failed solve, no second start.
+3. **A second interruption of the same solve:** failed solve, whatever the cause.
+4. **The interrupted attempt is never dropped.** The report lists every attempt with time, cause and proof. A solve that passes on the restart counts in k, not in k₁, and cannot carry item 4.
+5. Nobody looks at the interrupted tour to decide. Only facts about the machine count. Whether that attempt had already failed is unknown, and the report says so.
+6. After an outside crash the next start waits for the memory condition of §6.3. A whole run still has at most six starts (G-23).
+
+Code: `g6_interruptions.py`, tested, **not wired into the runner yet**. Today a resume would restart every unfinished trial, up to six times. Until this is wired, no G6 run may be resumed.
+
+## 6. Machine time
+
+### 6.1 All stages in one table
+
+`INFERENCE`. 980 simulated seconds per short solve, 1,942 per long solve. Quiet = 0.0837 simulated seconds per second; the PR2 tours ran at 0.061. One tour at a time.
+
+| Step | Quiet speed | 1.9 times slower |
+|---|---|---|
+| One short solve / one long solve | 3.3 h / 6.4 h | 6.2 h / 12.2 h |
+| S1 part 2: 3 short + 2 repeats | 16 h | 31 h |
+| P: 3 short | 10 h | 19 h |
+| L: 1 long | 6 h | 12 h |
+| **Preparation together** | **32 h (1.4 days)** | **62 h (2.6 days)** |
+| Stage S: 10 + 1 re-run | 36 h (1.5 days) | 68 h (2.8 days) |
+| Stage R: 30 + 1 re-run | 200 h (8.3 days) | 380 h (15.8 days) |
+| **Registered runs together** | **236 h (9.8 days)** | **448 h (18.6 days)** |
+| **Everything** | **268 h (11.2 days)** | **509 h (21.2 days)** |
+| Saved if the first 10 long solves fail | 129 h | 245 h |
+
+**Compiling comes on top** (24.2 to 32.2 CPU-seconds per operation; not measured on a busy machine):
+
+| Plans | CPU-hours |
+|---|---|
+| S1 part 1: 10 short + 2 long | 4.7 to 6.3 |
+| Preparation: 6 short + 1 long | 2.7 to 3.6 |
+| Stage S: 10 | 3.4 to 4.5 |
+| Stage R: 30 | 20.0 to 26.7 |
+| **Together** | **30.9 to 41.1** |
+
+With cameras the registered plans are compiled while the simulation waits. That lengthens the registered runs by 23 to 31 h at quiet speed.
+
+**Not in these tables:** all G4 work; G5 (its draft names 115 to 151 h for the closed-loop runs alone); the camera development solves before stage S; pictures, readings and the extra arm
+moves for the second view; waiting for memory; restarts.
+
+### 6.2 Caps [OPEN V3-5]
+
+- A slow machine must not turn into failed solves. Block cap = number of trials × (solve + compiling) at 1.9 times slower: **71 h for stage S, 418 h for stage R**, to be recomputed from measured times.
+- S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans.
+- If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time".
+- Time limit inside one solve: flag only during preparation; decided before the freeze (G-32).
+
+### 6.3 Memory and running beside another program
+
+**Beside the user's other project [OPEN V3-3]:** `FACT`: P-201 (3) allows one MuJoCo job at a time; P-218 makes an exception for PR3 only. Recommended: the same exception for G6. No second job
+of **this** project runs beside a solve, tests of our own agents included. Times are planned for 1.9 times slower. `s1_compile.sh` and S-8 of the S1 plan are reworded to match.
+
+**Memory [TAKEN V3-14]:** `FACT`: five minutes before PR3 broke off, 343 MB were available and falling fast. The old check (2 GB, only before a tour) could not help.
+
+| When | Rule |
+|---|---|
+| **Before** a solve | at least 6 GB available, stable for 10 minutes (as for PR3's start 3). Otherwise wait, up to 6 hours |
+| **During** a solve, every 30 s | reading logged. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again |
+| Below 1 GB, or paused for 6 hours | the runner ends its own solve in an orderly way before the system kills it. This is a proven outside interruption (§5.4) |
+
+`INFERENCE`: a long solve needs 1.0 to 1.5 GB. Pausing stops only our own growth; if the other program takes everything within seconds, the system may still kill us.
+`ASSUMPTION`: a pause does not change the result. No criterion uses wall time.
+
+## 7. How likely is success? (`INFERENCE`; no claim rests on it)
+
+| Moment | Failure rate at most (one-sided 95 %) | Short solve passes with at least | Long solve passes with at least |
+|---|---|---|---|
+| today (0 of 141) | 2.10 % | 34.4 % | 12.2 % |
+| after a PR3 pass (0 of about 282) | 1.06 % | 58.6 % | 34.9 % |
+| **when G6 may start: PR3 and 20 clean scored tours (0 of about 846)** | **0.35 %** | **83.7 %** | **70.4 %** |
+
+- **G6 may never start:** PR3 and the 20 clean tours both pass with only 14 % (uniform prior) or 38 % (Jeffreys prior), seen from today. The crash changes nothing here.
+- **With cameras multiply by the share of starts that are read correctly.** G5's development value is 63 of 66 with two views; G5's own pass line asks for a lower limit of 80 %.
+- Against: in D10 the one-layer hold was the worse one (4 of 64 against 2 of 52); PR2's largest core rotation was 1.56° against a limit of 2.0°; no tour was ever longer than 32 operations.
+- Quoting rule (U-3, P-215): the one-sided limit first, then the ranges for both priors, never a single figure. Name the moment.
+
+## 8. Corrections to v2 and v3
+
+1. The executor never receives X; v2 §3.5 and `recolour.py:66` say it does. To be corrected with the new wording.
+2. `s1_compile.sh:64` checks the PR2 marker file. It must check the G4 sign-off. Until then the launcher is not used.
+3. v2 §7.6 cites `g6_rerun.py:91` and `:92`; correct are 97 and 98.
+4. v3 §4.3 made the only re-run without the pose log; that would have voided the run. v3 §5.3's S3b rule is replaced. v3 §3 ticked item 5 after 10 of 30 solves.
+5. `POSE_LOG_PATCH/README.md` said that G4 needs no decision before the freeze. It needs one (§2). `N1_ROUTES_TO_A_G6_PASS.md` proposed two processes; withdrawn (§3.3).
+
+## 9. Decisions
+
+| Id | Question | State |
+|---|---|---|
+| **V3-1** | route: stickers on a visual model, planning only from a reading, registered runs after G5, one simulation | taken (P-214), to be logged after PR3; changes G-1 (P-215) and later the statement of G-31 |
+| **V3-2** | pose log in G6 only; missing or incomplete = not solved | taken, to be logged |
+| **V3-3** | may G6 run beside the other project? | open; recommended: yes, as §6.3. Before S1 |
+| **V3-4** | go rule and 10-failure stop | open; recommended: both. Before the first preparation solve |
+| **V3-5** | caps for 1.9 times slower; compile caps | open; recommended: yes. Before the freeze |
+| **V3-6** | k₁ beside k; item 4 only from a first attempt | open; recommended: yes. Before the freeze |
+| **V3-7** | drop S2, 2 long plans in S1 (changes G-13, P-215) | open; recommended: yes. Before S1 |
+| **V3-8** | switch on G-24 (iv) b | open; recommended: yes. Before the freeze |
+| **V3-9** | 10 short and 30 long registered solves | open; confirm with measured times. Before the freeze |
+| **V3-10** | reserve seeds 52100-52999 | open; recommended: now |
+| **V3-11** | PR3 fails or is abandoned | open; recommended: nothing runs, G4's scope is decided first |
+| **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
+| **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
+| **V3-14** | memory rule and one restart after a proven outside crash | taken, to be logged. The numbers 6, 2 and 1 GB are my proposal |
+
+**Waiting for others, as in v2 §9:** G-9, G-33, G-32, W-1 to W-3, and one approval row for each machine run.
+
+## 10. Still to be built or shown
+
+1. **Before the first preparation solve:** wire §5.4 and the memory check into `g6_exec.py`; the S1 launcher guard; run the old D49 and D53 test suites with today's changes.
+2. **First machine runs:** the pose log against a real tour (names, joint addresses, bit identity).
+3. **Before the freeze:** k₁, passes over started trials, the 10-failure stop.
+4. **Route:** the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record against
+   reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
+5. Everything listed in v2 §10 that is not named here.
+
+## 11. Limits to be stated with any result
+
+As v2 §12. In addition: simulation only; the scramble is shown by colour, not made by hand or robot; observed at the start and the end only; the clock stands still during planning; one-layer
+receives only; both scorers and the pose check were written by the same team; the poses come from the simulator itself; the time figures come from a shared laptop.

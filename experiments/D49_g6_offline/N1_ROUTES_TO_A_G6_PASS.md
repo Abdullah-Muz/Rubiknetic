@@ -1,5 +1,9 @@
 # N1: three routes to a G6 result, and which of them can close the gate
 
+> **Changed by draft v3.1 (2026-12-22, after the closure review).** The step "start reading" below used two processes, one that reads and one that runs
+> the tour. That could hide a reset and is **withdrawn**: reading and tour share one simulation (v3.1 §3.3). A wrong reading is a counted failure and is
+> never refused or redrawn (v3.1 §3.2). The other leaks are closed in v3.1 §3.4. The comparison of the three routes stands.
+
 2026-12-22. UNSCORED; PROPOSAL; the user decides (draft v3, V3-1). Answers finding N1 of `REVIEW_DRAFT_v2_INDEPENDENT.md`. Code was
 read; nothing was simulated or rendered.
 

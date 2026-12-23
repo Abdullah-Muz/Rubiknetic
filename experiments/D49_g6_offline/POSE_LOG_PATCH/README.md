@@ -1,5 +1,12 @@
 # N2: how the poses of all cube pieces can be saved (design, comparison, unapplied patch)
 
+> **State since draft v3.1 (2026-12-22): applied on branch `g6-offline-tools` and extended.** This note and the patch file describe the first version.
+> Changes after the closure review: (1) the reproducibility re-run keeps the log **on**; the test whether the log changes the tour is a separate run
+> with the log off (item 3 under "To do" is withdrawn). (2) A missing or incomplete log makes the solve count as not solved; both scorers apply this. (3) Also
+> saved: a fingerprint of the whole simulated state, the core's name and the joint addresses, so that the state is recomputed a second time from `qpos`. (4) The
+> number of comparisons with the trace is reported and must be above zero. (5) **The sentence that G4 "needs no decision before the freeze" is wrong:** the
+> user must accept G4's stored labels, or change `run.py`, before that freeze (v3.1 §2, V3-12). Frozen-path statement checked against G4's list only.
+
 2026-12-22. UNSCORED; PROPOSAL; NOT IN FORCE. Answers finding N2 of `../REVIEW_DRAFT_v2_INDEPENDENT.md`. No simulation, compile,
 render or replay was made. Frozen files were read, not changed. `run.py` below is `experiments/E9_scored_g4/run.py`.
 
