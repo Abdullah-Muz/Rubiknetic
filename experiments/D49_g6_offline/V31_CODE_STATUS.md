@@ -146,3 +146,75 @@ interruptions 36, D53 executor 30. `review_v31_code` was not run, by order. Not 
 - `review_tests/test_review_go4.py`: only the two marks were removed.
 
 Tests on this version, one file at a time, 0 failed: review_go4 5, go 40, review_go3 10, review_go2 4, review_go 13, prereg_draft_v31 8, docs_consistency 14 (1 skipped), D53 executor 30. `review_v31_code` was not run, by order.
+
+## Closing run of all G6 test files (2026-12-23)
+
+Every D49 and D53 test file and the one G6 file in `tests/` (the solver), one file at a time, one Python process, MuJoCo blocked, `nice -n 15`, at least 6000 MB available before each file.
+**54 files, 936 passed, 0 failed, 6 skipped, 7 expected failures.**
+
+- **One failure, repaired.** `test_f3_pin_list_is_disjoint_and_nothing_imports_the_d53_lane` failed on `04c43d5c`. The go-rule work caused it: since `09ed5730` `g6_go.py` imported a git helper from the D53 folder, which the rule forbids.
+  The helper now stands in `g6_go.py` itself (`502d4d54`), and the file passes. The test was not changed. The six other files marked `04c43d5c` ran before this repair; none of them uses that helper.
+- **Seen on the way:** the new helper read this folder and the real GitHub server from WSL, read-only. The registry does not exist yet, so the comparison with the server is still untested on real entries.
+- **Left out:** `test_d49_review_v31_code.py` (17 tests), because it crashes real processes. The other files in `tests/` belong to the cube model and to G1-G4 and are not G6 tests.
+- **Skipped by their own switches:** three tests that read files of the second G4 pilot, two long batches, and one check that needs the whole folder in one run.
+- **Expected failures:** all seven are older ones about rule G-24 (iv), in the two `g24_ivb` files. None concerns the go rule.
+
+| File | Commit | Passed | Failed | Skipped | Expected failures |
+|---|---|---|---|---|---|
+| `test_cube_logic_solver.py` | 502d4d54 | 72 | 0 | 1 | 0 |
+| `test_d49_adapter_contract.py` | 04c43d5c | 7 | 0 | 0 | 0 |
+| `test_d49_c13_probe.py` | 04c43d5c | 11 | 0 | 0 | 0 |
+| `test_d49_c1_only_planning.py` | 04c43d5c | 8 | 0 | 0 | 0 |
+| `test_d49_compile.py` | 502d4d54 | 13 | 0 | 2 | 0 |
+| `test_d49_cost_choice.py` | 04c43d5c | 11 | 0 | 0 | 0 |
+| `test_d49_cube.py` | 04c43d5c | 13 | 0 | 0 | 0 |
+| `test_d49_d53_findings.py` (after the repair) | 502d4d54 | 9 | 0 | 0 | 0 |
+| `test_d49_d53_findings.py` (first run) | 04c43d5c | 8 | 1 | 0 | 0 |
+| `test_d49_docs_consistency.py` | 502d4d54 | 14 | 0 | 1 | 0 |
+| `test_d49_draws.py` | 04c43d5c | 12 | 0 | 0 | 0 |
+| `test_d49_dry_verdict.py` | 502d4d54 | 1 | 0 | 0 | 0 |
+| `test_d49_exec.py` | 502d4d54 | 17 | 0 | 0 | 0 |
+| `test_d49_frozen_guard.py` | 502d4d54 | 3 | 0 | 0 | 0 |
+| `test_d49_futility.py` | 502d4d54 | 21 | 0 | 0 | 0 |
+| `test_d49_g4_reason_mapping.py` | 502d4d54 | 43 | 0 | 0 | 0 |
+| `test_d49_go.py` | 502d4d54 | 40 | 0 | 0 | 0 |
+| `test_d49_integrity.py` | 502d4d54 | 61 | 0 | 0 | 0 |
+| `test_d49_interruptions.py` | 502d4d54 | 36 | 0 | 0 | 0 |
+| `test_d49_ledger.py` | 502d4d54 | 6 | 0 | 0 | 0 |
+| `test_d49_pipeline.py` | 502d4d54 | 13 | 0 | 1 | 0 |
+| `test_d49_pose_log.py` | 502d4d54 | 29 | 0 | 0 | 0 |
+| `test_d49_prereg_draft.py` | 502d4d54 | 14 | 0 | 0 | 0 |
+| `test_d49_prereg_draft_v3.py` | 502d4d54 | 9 | 0 | 0 | 0 |
+| `test_d49_prereg_draft_v31.py` | 502d4d54 | 8 | 0 | 0 | 0 |
+| `test_d49_reasons.py` | 502d4d54 | 23 | 0 | 0 | 0 |
+| `test_d49_recolour.py` | 502d4d54 | 9 | 0 | 0 | 0 |
+| `test_d49_record_order.py` | 502d4d54 | 9 | 0 | 0 | 0 |
+| `test_d49_reliability_c1.py` | 502d4d54 | 6 | 0 | 0 | 0 |
+| `test_d49_reliability_update.py` | 502d4d54 | 7 | 0 | 0 | 0 |
+| `test_d49_reliability_update_final.py` | 502d4d54 | 7 | 0 | 0 | 0 |
+| `test_d49_rerun.py` | 502d4d54 | 39 | 0 | 0 | 0 |
+| `test_d49_rerun_no_record_b.py` | 502d4d54 | 20 | 0 | 0 | 0 |
+| `test_d49_rescore.py` | 502d4d54 | 31 | 0 | 0 | 0 |
+| `test_d49_review2_changes.py` | 502d4d54 | 20 | 0 | 0 | 0 |
+| `test_d49_review2_g24_ivb.py` | 502d4d54 | 17 | 0 | 0 | 4 |
+| `test_d49_review_g24_ivb.py` | 502d4d54 | 12 | 0 | 0 | 3 |
+| `test_d49_review_go.py` | 502d4d54 | 13 | 0 | 0 | 0 |
+| `test_d49_review_go2.py` | 502d4d54 | 4 | 0 | 0 | 0 |
+| `test_d49_runner.py` | 502d4d54 | 9 | 0 | 0 | 0 |
+| `test_d49_s0.py` | 502d4d54 | 4 | 0 | 0 | 0 |
+| `test_d49_s1_compile.py` | 502d4d54 | 39 | 0 | 0 | 0 |
+| `test_d49_seed_audit.py` | 502d4d54 | 17 | 0 | 1 | 0 |
+| `test_d49_stage_solve.py` | 502d4d54 | 10 | 0 | 0 | 0 |
+| `test_d49_stats.py` | 502d4d54 | 3 | 0 | 0 | 0 |
+| `test_d49_v31_rules.py` | 502d4d54 | 43 | 0 | 0 | 0 |
+| `test_d49_verdict.py` | 502d4d54 | 20 | 0 | 0 | 0 |
+| `test_d53_contract_check.py` | 502d4d54 | 5 | 0 | 0 | 0 |
+| `test_d53_executor.py` | 502d4d54 | 30 | 0 | 0 | 0 |
+| `test_d53_freeze_pin.py` | 502d4d54 | 16 | 0 | 0 | 0 |
+| `test_d53_registry.py` | 502d4d54 | 6 | 0 | 0 | 0 |
+| `test_d53_s1p2_compile.py` | 502d4d54 | 19 | 0 | 0 | 0 |
+| `test_d53_trial_list.py` | 502d4d54 | 12 | 0 | 0 | 0 |
+| `test_review_go3.py` | 502d4d54 | 10 | 0 | 0 | 0 |
+| `test_review_go4.py` | 502d4d54 | 5 | 0 | 0 | 0 |
+| `test_d49_review_v31_code.py` | left out | - | - | - | - |
+| **Total, without the first run of `test_d49_d53_findings.py`** | | **936** | **0** | **6** | **7** |
