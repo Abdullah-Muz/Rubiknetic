@@ -5,12 +5,13 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 ## 1. Result
 
-- **No conflict in any step,** in the order for a PASS and in the order for a FAIL (`FACT`).
-- **Three repairs are needed before a merge** (section 4): the G5 tests that switch MuJoCo off for the whole test run, the open placeholders of the tech report, and `NOTICE` for
-  the G5 images. The folder number `D52` is used twice.
+- **One conflict: `NOTICE`, at step 13,** in the PASS order and in the FAIL order (`FACT`, second rehearsal). All other steps are free of conflicts. It is new: `71a5fdba` and `main` changed the same line.
+- **Open before a merge** (section 4): that `NOTICE` conflict (R3), the placeholders of the tech report (R2) and the folder number `D52` (R4). **R1, the switched-off MuJoCo, is repaired** in
+  `71a5fdba` (confirmed by reading; the full test run has not been made).
+- **Module names that exist twice do no harm** when the tests run as in section 6 (section 8).
 - **The list of eight branches is not complete.** After a PASS the runbook also merges `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` and `g4-postpilot-prep` before `g4-freeze-r3`.
   The first three are not contained in `g4-freeze-r3`, and git gives no warning if they are forgotten: the patches T1 to T3 apply without them too.
-- The rehearsal holds for the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
+- This is the **second rehearsal, the same day,** with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
 
 ## 2. Order
 
@@ -28,24 +29,24 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
 | 6 | `g4-freeze-r3` | `e01518be` | merge 2 | 0 | 32 new, 1 changed |
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | – | own commits, as the runbook says | all six apply | – |
-| 8 | `g7-techreport-update` | `105500ce` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
+| 8 | `g7-techreport-update` | `8cc8be02` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
 | 9 | `g7-repro-guide` | `66ea5340` | after the freeze | 0 | 13 new, 1 changed |
-| 10 | `g7-stranger-test` | `60554223` | after the freeze | 0 | 5 new, 3 changed |
+| 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 6 new, 3 changed |
 | 11 | `g6-offline-tools` | `04c43d5c` | after the freeze | 0 | 204 new |
 | 12 | `g6-scaling-bench` (not in the list; optional) | `310604b7` | after the freeze | 0 | 9 new |
-| 13 | `g5-perception-kickoff` | `fb1be198` | after the freeze, **after R1 and R3** | 0 | 313 new |
+| 13 | `g5-perception-kickoff` | `71a5fdba` | after the freeze, **after R3** | **1: `NOTICE`** (0 after R3) | 314 new, 1 changed |
 | 14 | `g5-plan-from-camera` | `491d7e07` | right after step 13, with R4 | 0 | 94 new, 1 changed |
 
 - `g7-stranger-test` contains `g7-repro-guide`; `g5-plan-from-camera` contains `g5-s2-harness` and `g5-s3-motion`; `g6-offline-tools` contains `g6-s1-tools`; `g4-freeze-r3`
   contains `g4-postpilot-prep`. Those need no merge of their own (steps 5 and 9 are kept for a readable history).
-- The given eight alone, in the order of the request, also merge without conflict.
+- The given eight alone, in any of the two orders tried, give the same single conflict.
 - **Never:** `g4-optionA-dev`, `paper-draft3`, `privacy-username-redaction`.
 
 **After a PR3 FAIL or an abandoned run.** The runbook stops: no merge 2, no freeze, and the next step is the user's scope decision. `g4-freeze-r3` and steps 2 to 7 are not merged.
 - G7 may go first: `g7-techreport-update` (after R2), `g7-repro-guide`, `g7-stranger-test`.
 - `g4-post-pr3-plan` (readings, brief, analysis tools) only with the scope decision's row, because the runbook has no merge after a FAIL.
-- G5 and G6 need a new row: P-201 (3) ties them to a freeze that will not come (question 10). Rehearsed in this order: 0 conflicts.
+- G5 and G6 need a new row: P-201 (3) ties them to a freeze that will not come (question 10). Rehearsed in this order: only the `NOTICE` conflict.
 
 ## 3. Commands
 
@@ -61,17 +62,19 @@ git merge --no-ff origin/$B -m "Merge $B into main (P-<row>)"                   
 
 **A conflict or a red test: stop.** `git merge --abort` before the commit; do not repair in the merge.
 
-**The one conflict to expect later** (`FACT`, tried): `README.md`, if the PR3 status is written into the table row of question 5 (line 42) before step 10. Edits of line 9 and
+**Resolution for `NOTICE`** (only if R3 was not done on the branch): keep `main`'s line, which names `docs/media/fingertips_*.png`, and add the D47 path. Neither side alone is complete.
+
+**A conflict to expect later** (`FACT`, tried): `README.md`, if the PR3 status is written into the table row of question 5 (line 42) before step 10. Edits of line 9 and
 of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the newer status on `main` and take the stranger branch's other changes of that row.
 
 ## 4. Repairs before a merge
 
 | Id | Finding | Before | Proposed repair |
 |---|---|---|---|
-| **R1** | **The G5 tests switch MuJoCo off for the whole test run.** `FACT`: `step19_rigs.py:9`, `step20_score_r1.py:13`, `step20_trial_check.py:12` and `step20_made_up.py:12` set `sys.modules["mujoco"] = None` when they are imported, and four files in `tests/` import them (`test_perception_step19_native`, `_step19_rigs`, `_step20_r1`, `_step20_review`; the last also does it itself). pytest imports all files first. `INFERENCE`: in one process `tests/test_scored_m4.py`, which is imported later, fails at `import mujoco`, and so do tests that import it while running. That hits the CI job and the freeze group REST. The opposite also breaks: `test_perception_step18_render_plan.py:163` wants MuJoCo not loaded | step 13; the line 163 case also hits step 14 | Give the G5 tests their own process: move them out of `tests/` (as G6 does), or leave them out of the main CI step and the REST group and run them on their own. **Not between the first R1 picture and the R1 score,** because R1 records the state of the code |
-| **R2** | **`g7-techreport-update` holds unfilled `⟦PR3: …⟧` places.** One also names `pr3_readings.json` (line 943); the tool writes `pr3_pilot_final_readings.json` | step 8 | Fill them on the branch from the committed PR3 report, correct the name, then merge |
-| **R3** | **`NOTICE` does not name the 26 images** in `experiments/D47_g5_perception/png/`. The one opened shows the UFACTORY arms and grippers | step 13 | Add the path to the BSD-3-Clause entry, on the G5 branch |
-| **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools | step 14 | Rename to `D60_g5_scored` on the branch, with the 8 files there and the 2 in D47 that name it. Leave `D50` |
+| **R1** | **Repaired in `71a5fdba`.** The G5 tests switched MuJoCo off for the whole test run. Now the switch is set only when a D47 script runs as a program, and `tests/test_perception_no_leaks.py` guards it. `FACT` (read): no file in `tests/` of the merged tree, and no D47 module they import, switches it off on import any more | – | None. The full CI command after step 13 is still the proof |
+| **R2** | **`g7-techreport-update` holds 23 unfilled `⟦PR3: …⟧` places.** The wrong file name is corrected (`8cc8be02`), and appendix A.1 of the report lists what fills each place and from which file. Still stale: the "if PASS" sentence of 4.4.9 puts the freeze before D-3 and D45; the runbook has it after them | step 8 | Fill them on the branch from the committed PR3 files, correct that order, then merge |
+| **R3** | **`NOTICE` conflicts.** The G5 branch started before `main` added `docs/media/fingertips_*.png` to the line that both now change | step 13 | On the G5 branch, restore the old lines and name the D47 images in an entry of their own, after the UFACTORY entry: "- experiments/D47_g5_perception/png/*.png: renders of the same UFACTORY models, same sources and licence (BSD-3-Clause, Copyright (c) 2018, UFACTORY Inc.)." `FACT`: tried, then steps 13 and 14 merge without conflict |
+| **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools: leave it | step 14 | Rename the second to `D60_g5_scored`. All references: section 9 |
 | **R5** | **A computer name** (`DESKTOP-…`) stands in `experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json`. The branch is already public, and one file on `main` has it too | step 11, optional | Belongs to the postponed privacy work. Decide there |
 
 ## 5. Checks per branch (`FACT`)
@@ -112,15 +115,73 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 | 9 | `T tools/test_build_artifact_bundle.py` |
 | 11 | `T` on the test files of `experiments/D49_g6_offline` and `experiments/D53_g6_s1_tools`, **file by file**, as their author ran them. `test_d49_review_v31_code.py` only on a quiet machine: it crashes processes on purpose |
 | 12 | `T experiments/D55_scaling_bench/tests` |
-| 13 | each `tests/test_perception_*.py` and `tests/test_g5_prereg_docs.py` with `T`, but `test_perception_real_pose.py` with `M`. **Then the full CI command once: it shows whether R1 is repaired** |
+| 13 | `T` on each `tests/test_perception_*.py` and `tests/test_g5_prereg_docs.py`, **except four files with `M`:** `test_perception_step13.py`, `test_perception_step14.py` and `test_perception_step15b.py` (one test in each loads `evaluate_noise`, which reaches `render_probe` and so MuJoCo) and `test_perception_real_pose.py`. **The last one was not run by the author of `71a5fdba`.** Then the full CI command once |
 | 14 | `T` on the folders `D60_g5_scored`, `D54_g5_s3_motion/tests` and `D59_g5_closed_loop`, one process each. `test_d59_loop.py` needs one complete run (113 tests); the reviewer of D59 did not run it |
 
 `step18_run.sh` names the G5 worktree. After step 13 it still tests the worktree, not `main`. CI stops after 20 minutes; whether the G5 tests fit in is unknown.
 
 ## 7. Not checked
 
-- Any test on a merged tree, and CI. Finding R1 comes from reading the code, not from a run.
+- Any test on a merged tree, and CI. That R1 is repaired, and all of section 8, comes from reading the code. Whether the three `M` files of steps 13, 14 and 15b pass on CI, without the robot model, is unknown.
 - The freeze commit, series S and the FC and RW patches (the runbook has its own rehearsal).
 - PR3's records; `pilot_r3/run/` and `pilot_r3/logs/` were neither opened nor listed.
 - 25 of the 26 G5 images; the contents of the 48 D47 logs beyond a search for names, addresses and paths.
 - Whether texts on the G5, G6 and G7 branches still fit once PR3's result is known.
+
+## 8. Module names that exist in two folders
+
+**Question:** can a test import a bare name such as `evaluate` and get another folder's file? **Answer (`INFERENCE` from reading the merged tree): not in the test runs used here. No repair is needed.**
+
+29 script names exist in two or more folders of the merged tree. A wrong file is loaded only if two of the same name are wanted in **one** process.
+
+| Name | Folders | Who imports it in a test process | Verdict |
+|---|---|---|---|
+| `evaluate` | D27, D30, D43, D47 | in `tests/`, only the step 13, 14 and 15b files, by way of D47's `evaluate_step4.py:33`. That file puts D47 first in the path in the line before. The only other importer, D43's `c2c_xcheck.py`, is reached by no test | safe |
+| `common` | D27, D30, D34, D37, D43, `tools/verify_g4_compare` | in `tests/`, only D47's `render_probe.py:53`, which puts D27 first just before. The importers in the other folders are reached by no test. D52's test loads D27's file by its path and restores the old entry | safe |
+| `analyze_pilot` | D26, G3 `pilot_analysis` | `tests/test_g3_pilot_analysis.py`, own folder first; nobody imports D26's | safe |
+| `seq_tour` | D28, D53 (`fake_seq_tour`) | `tests/`: D28 only. D53's tests remove the fake one again | safe in separate processes |
+| `run`, `make_trials` | many | E9's tests want E9's file only; the other test files that need a `run.py` load it by its path | safe in separate processes |
+| `analyse`, `bench`, `closure_pose` | D41, D51, D55, D58, E1 and others | D55's tests by bare name, D58's by path with D58 first | safe in separate processes |
+
+- **The condition is one process per folder,** as section 6 has it. One `pytest` call over several `experiments/` folders could load the wrong `analyse`, `seq_tour` or `run`.
+- D47 and D27 stay first in the path after the step 13 test. Later tests in `tests/` want no name that exists there. A new test that imports a bare `evaluate` or `common` would change that.
+- **Smallest safeguard, if wanted (`PROPOSAL`):** in `evaluate_step4.py`, load the file next to it by its path instead of `import evaluate as E`. One place, no renaming. Not before the R1 score.
+- **A similar weak point, harmless today:** `tests/test_d45_inject.py:44` (step 3) blocks new imports of MuJoCo from the moment pytest reads it until its last test ends. In a full run MuJoCo is
+  already loaded by `test_d28_seq_tour_static.py`. In a selection without that file, later files such as `test_edge_profile.py` would fail. So run it alone.
+
+## 9. `D52`: which folder is renamed
+
+**`PROPOSAL`: `experiments/D52_g5_scored` becomes `experiments/D60_g5_scored`,** on `g5-plan-from-camera`, before step 14. `D52_receive_squaring` stays: it is on `main`, and a prepared G4 patch
+(`A2_receiver_roll_match.patch`) and `option_test.sh` contain its path. `D44` to `D59` are all taken on `main` or a branch; no branch has a folder `D60`. (`D60` in
+`docs/writeup/G1_G2_FACTCHECK_2026-11-28.md` is a row number.) Nothing was renamed.
+
+**Must change: the path** (10 files; line numbers in the merged tree)
+
+| File | Lines |
+|---|---|
+| `src/rubiknetic/g5_scoring/runner.py` | 4, **52, 61, 62** (lists of files whose hash is recorded, and the results folder) |
+| `src/rubiknetic/g5_scoring/__init__.py`; `attempts.py` | 5, 8; 30 |
+| in the renamed folder: `README.md` | 13, 91, 93, 94, 95, 96, 98, 119, 123 |
+| `build_trials.py`; `g5_verdict.py`; `run_g5_scored.py` | 4, 5; 4, 5, 6; 4, 5, 7 |
+| `test_d52_attempts_git_static.py` | 94, 95, 118, 125 |
+| `experiments/D47_g5_perception/G5_OPEN_DECISIONS.md`; `G5_RECOMMENDATIONS_2026-12-22.md` | 14; 11 |
+
+**Should change: the short name `D52` in text that is still in use**
+
+| File | Lines |
+|---|---|
+| `src/rubiknetic/g5_scoring/__init__.py`; `placeholders.py` | 1; 1, 66, 68 |
+| in the renamed folder: `README.md`; `conftest.py`, `d52_testkit.py`, `fake_executor.py` and the five `test_d52_*.py` | 1, 9; line 1 each |
+| `experiments/D59_g5_closed_loop/`: `loop_runner.py`; `offline_run.py`; `README.md`; `DESIGN_W12_CLOSED_LOOP.md`; `DESIGN_REVISION_2.md` | 3; 12; 75; 12, 55; 18 |
+| `experiments/D47_g5_perception/PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md` | 18, 93, 262, 449, 525, 642, 646 |
+| `experiments/D47_g5_perception/G5_RECOMMENDATIONS_2026-12-22_v2_1.md` | 36, 156 |
+| `docs/G7_TECH_REPORT_DRAFT.md` (`g7-techreport-update`) | 1079 |
+
+**Stays as history:** the reviews, `G5_STATUS_2026-12-20.md`, the pre-registration drafts v1 and v2, recommendations v2, the other lines of `G5_OPEN_DECISIONS.md` and
+`G5_RECOMMENDATIONS_2026-12-22.md`, and `docs/STRANGER_TEST_2026-12-22.md`. One line in the renamed README, "until 2026-12 this folder was called `D52_g5_scored`", makes them readable.
+
+**Take care:**
+- `tests/test_g5_prereg_docs.py` checks citations by line number and skips the words "D52 README:" (line 132). Do not add or remove lines in the D47 files, and leave v1 as it is.
+- File names `test_d52_*`, `d52_testkit` and the labels `d52-g5-…-v1` in `runner.py` and `trials.py` may stay. They clash with nothing.
+- `g5-s2-harness` keeps the old name and is not merged separately any more. Two of the D47 files belong to `g5-perception-kickoff`: change them there or after step 14.
+- Afterwards: `git grep -n D52_g5_scored` may find only history, and the tests of `D60_g5_scored` must pass.

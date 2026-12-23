@@ -8,28 +8,28 @@
 **G4 is not here.** Its rows are in `docs/ROWS_AFTER_PR3_DRAFT.md` (`g4-post-pr3-plan`) and in `FREEZE_COMMIT_EDITS.md` section 2.10 (`g4-freeze-r3`). Two G4
 questions there are also the user's own: the compute cap (row 4b), and what follows if PR3 fails (P-210 (2)).
 
-## 1. For the user
+## 1. For the user: seven questions that need your own answer
 
-**Who has to answer (`PROPOSAL`).** By its words, P-214 covers every recommendation you do not object to. This file asks for **your own answer** in five cases: a rule or
-claim gets easier; a row you approved yourself changes; days of your laptop are used; something is published; or a rule names you. Otherwise "P-214" is enough and you are told.
-
-| # | Question | Who | Recommendation |
+| # | Question | Recommendation | If you say no |
 |---|---|---|---|
-| 1 | **Is G5 judged strictly?** If the cameras cannot notice that the cube slipped in arm A's grip, or the robot does not plan from what they read, G5 stays open | P-214 may cover it: stricter only. You are told that the count in row G5-3 is easier than in an older draft | Yes |
-| 2 | **May G5 use about 105 to 151 machine-hours** for its last two stages, and up to 70 more for replaced tours? | **Your own answer.** A draft row says you accepted this; its own file calls that the coordinator's answer | Yes in principle; new estimate before they start |
-| 3 | **May two older rules change, for G5 only?** The robot may also stop because of a camera reading, and another tour is recorded for development | **Your own answer:** you approved both rows (P-181, P-202) | Yes; G4 stays as it is |
-| 4 | **Is the G6 scramble shown by coloured stickers,** read by camera, while the clock stands still for planning? Counted solves wait for G5 | **Your own answer:** it decides what "solved a scrambled cube" means | Yes, and every claim says so |
-| 5 | **Does a wrong camera reading count as a failed solve?** No new draw, no second reading | P-214 may cover it: stricter | Yes |
-| 6 | **After a crash in G6 proven to come from outside, may that solve start again once?** The same for the repeat run. Every other crash fails the solve | **Your own answer:** easier than today's rule | Yes |
-| 7 | **When may the last two G6 boxes be ticked?** One only for a solve that passed at its first attempt, the other only when all planned solves are done | P-214 may cover the rule: stricter. A tick is reported to you first in any case | Yes |
-| 8a | **Is there a fixed test before the long solves?** Seven practice solves, at least 200 operations, few enough failures; otherwise no long solves | P-214 may cover it: stricter | Yes |
-| 8b | **May G6 run beside your other project, with up to 489 hours (20 days) of machine time** for the counted solves at slow speed, preparation extra? | **Your own answer** | Yes, later: nothing can start yet (section 3) |
-| 9 | **Do we publish G1 to G4 before G5 and G6 are done?** Openly as unfinished. Also: where the 35 missing files go, and the new wording of the item "learned against classical control" | **Your own answer:** publishing, your account, and the text of a gate | Yes, once G4 has an outcome |
-| 10 | **Only if PR3 fails: may the G5 and G6 code be merged without a G4 freeze?** P-201 (3) lets it in only after that freeze, which would then not come | **Your own answer:** you approved P-201 | Yes for the code; no new runs by that |
+| **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | **Yes in principle;** you get a new estimate before they start | The two closed-loop stages do not run and G5 stays open. The work before them can go on |
+| **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded for development | **Yes;** G4 stays as it is | In G5 the camera may watch but not stop the robot. The gate asks for faults to be caught by it, so the G5 plan has to be rewritten |
+| **4** | Is the G6 scramble shown by coloured stickers, read by camera, while the clock stands still for planning? Counted solves wait for G5 | **Yes,** and every claim says so | The older plan stays: a scramble on paper, no cameras. It cannot meet the gate item "observes, plans and executes" |
+| **6** | After a crash in G6 proven to come from outside, may that solve (or the repeat run) start again once? | **Yes;** every other crash fails the solve | Every interrupted solve counts as failed, even if another program caused it. Stricter, and simpler to explain |
+| **8b** | May G6 run beside your other project, with up to 489 hours (20 days) for the counted solves at slow speed, preparation extra? | **Yes, later;** nothing can start yet | G6 waits until the other project is not running, and needs new time limits |
+| **9** | Do we publish G1 to G4 before G5 and G6 are done, openly as unfinished? With it: where the 35 missing files go, and a new wording of the item "learned against classical control" | **Yes,** once G4 has an outcome | Nothing citable until G7 is done, and outsiders cannot repeat the simulations. With the old wording that item stays open, because G3 ended without a scored comparison |
+| **10** | Only if PR3 fails: may the G5 and G6 code be merged without a G4 freeze? | **Yes for the code;** it allows no new runs | The code stays on its branches, public but apart from `main`, and drifts further from it |
 
-**Never under P-214:** every further set of practice solves in G6. Each needs your own explicit yes to that one set, in fixed words (row G6-I). Nothing to answer now.
+**Needed first:** 9 and 10 after the PR3 result; 3 before the G5 tour is recorded; 2 before stage S7. Questions 4, 6 and 8b wait until G5 is further.
 
-**Needed first:** 9 and 10 after the PR3 result; 3 before the G5 tour is recorded; 2 before stage S7. Questions 4 to 8 wait until G5 is further.
+**Never under P-214:** every further set of practice solves in G6 needs your own explicit yes to that one set (row G6-I). Nothing to answer now.
+
+**Covered by P-214, recorded and told to you; each is stricter than today:** (1) G5 stays open if the cameras cannot notice a slipped cube, or if the robot does not plan from what they
+read; one count in row G5-3 is easier than in an older draft. (5) A wrong camera reading is a failed solve. (7) The last two G6 boxes need a pass at the first attempt, and all planned
+solves done; a tick is reported to you first in any case. (8a) A fixed test of seven practice solves comes before the long ones.
+
+**Why this split** (confirmed by the coordinator on 2026-12-23; it is not your decision yet). By its words P-214 covers every recommendation you do not object to. Your own answer is asked
+for where a rule or claim gets easier, a row you approved yourself changes, days of your laptop are used, something is published, or a rule names you.
 
 ## 2. G5 rows
 
