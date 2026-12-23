@@ -180,3 +180,98 @@ Not checked: `/var/log/kern.log` (needs administrator rights); the real logs and
 4. M3, M4: the fields of section 6, no repeated keys, a time after the crash; commit the file before start 3 ends.
 5. M5: add `--repo /mnt/c/dev/Rubiknetic` to list F step 4.
 6. M6: V8 in the `reading`, `verify`, `merge2` and `freeze` texts, the ruled readings and the README line.
+
+## Closure check (of `b73cf077`, added 2026-12-23 while start 3 was running)
+
+Same rules and limits as above. The original text is unchanged. **Result: NOT READY. One new defect (N1) makes an honest
+run read FAIL. N1-N4 should be fixed before start 3 ends**: the cause file cannot be corrected after that, and changing
+the tools once results are visible would look like fitting them.
+
+### Findings of the first review
+
+| Finding | State | Evidence |
+|---|---|---|
+| H1 stale PASS | CLOSED | `FACT`: with the cause changed to "internal" or deleted, `reading`, `commit` and `merge2` now stop (exit 2). Restored, the walk goes on |
+| H2 no way out | CLOSED | `FACT`: `--declare-ended` works for a dead start 3; the reading is FAIL with "back to the user" and reaches the commit STOP |
+| M1 code of start 3 | CLOSED | `FACT`: another HEAD or a changed frozen path reads FAIL (W6) |
+| M2 recorded tours | NOT CLOSED | the new check W7 is wrong (N1) |
+| M3 cause file | PARTLY | repeated keys, wrong event, missing time and crash words are refused; the typed fields are not compared with the raw lines (N3) |
+| M4 cause before result | PARTLY | written and committed before start 3 ends; tour outcomes show earlier (N5) |
+| M5 cap command, M6 text | CLOSED | read; the V8 note appears in the `reading`, `commit` and `merge2` output |
+| L1-L4 | CLOSED | `FACT`: my cases now give the required result, with advice for each process |
+| L5, L6 | CLOSED | the cause file moved to this branch; a byte-order mark is accepted; the names are stated |
+
+### New defects
+
+- **N1, HIGH: every honest PR3 reads FAIL.** W7 (`v8.py`, `pattern`) wants the ledger line of s28163 to come from start
+  1. `FACT`: the runner writes that line when start 2 reconciles the tour, with `start` 2 and `reconciled` true
+  (`run.py:898-900`); the committed PR2 ledger shows this for s28151, whose record says start 1. With that real form
+  and everything else right, my reading case and my walk case both gave FAIL, "W7: ... s28163 [2]". The author's tests
+  pass because their made-up ledger says 1. `PROPOSAL`: expect start 2 and `reconciled` true for s28163, start 2 and
+  false for s28164, start 3 and false for the rest; take the test ledger from PR2's form.
+- **N2, HIGH: an honest kernel log can fail for a formal reason, and nobody would notice in time.** `FACT` (my cases, all
+  refused):
+  - *Size.* A worker with 330 MB `anon-rss`. The tool wants at least 450 MB (460800 kB). `INFERENCE`: `anon-rss` leaves
+    out memory that was moved to swap. The live worker holds 552 MB now with none in swap; at 00:52Z about 1.5 GB of
+    swap was in use and memory was nearly gone. A normal worker could therefore show less than 450 MB when killed.
+  - *Words.* The sentence "no segfault or traps: line at that time". The word search does not see the "no".
+  - *Time.* A corrected time 76 s after the crash line. The window closes 60 s after it, while the clock correction is
+    itself only "about 21 minutes".
+  - *Line ends.* A file saved with Windows line ends: git commits it with Unix ones, so it "differs from the
+    committed one" and reads CAUSE_LATE. This one can still be repaired later.
+
+  No command checks the file beforehand. A mistake shows only at the reading, when the deadline has passed.
+- **N3, MEDIUM: the fields can be made to fit.** `FACT`, all read PASS: the raw line says 4.2 GB and the field 561 MB; the
+  raw line names `node`; the raw line is from another hour; the only raw line is "nothing relevant"; the shares are 60 %
+  and 86 % (over 100 together) or 49 % and 51 %. `PROPOSAL`: read name, size and time from the "Killed process" line
+  itself, require the typed fields to match, and require the shares to add up to at most 100.
+- **N4, MEDIUM: "other projects over 50 %" is not in the "Killed process" line.** `INFERENCE` (kernel format): that line
+  gives only the victim's `total-vm`, `anon-rss`, `file-rss` and `shmem-rss`. The table of all processes, printed before
+  it, has the rest (`oom_dump_tasks` is 1 here, `FACT`), but it lists names only, so most rows will say `python` and none
+  names a project; parts of it may be missing from the log. The tool demands a number, and list F does not say how to get
+  it. `PROPOSAL`: keep the table; add up `rss` plus `swapents` (4 kB pages) for the small python rows; state that
+  the link to the other project rests on the count of 561 helpers at 00:52Z; accept "not in the log" with that reason.
+- **N5, MEDIUM: the end of start 3 is a weak limit.** The runner prints one line per finished tour, with its stop reason,
+  into `start3.log` and on the terminal. Most results are therefore visible hours before the end. The words "before the
+  result can be known" say too much. `PROPOSAL`: commit and push the cause file now, and state who has looked at the
+  terminal or the log.
+- **N6, LOW: times.** The Windows and WSL clocks agreed to 3 s (`FACT`), and the file time and the commit time both come
+  from Windows, so the comparison works. While the log is being written its time moves, but the reading runs only after
+  the exit line, so the final time is used. Two weak points: anything that later touches `start3.log` changes its time and
+  stops the walk (`FACT`, my walk case); and a commit date set back by hand is accepted (`FACT`). `PROPOSAL`: store the
+  end time at the first reading and compare with that; use the push to GitHub as the outside proof of the commit time.
+- **N7, LOW: step 1b.** `INFERENCE` (read, not run): `D58_RUN_ENDED=$R/pr3_run_ended.json` is a relative path, but
+  `run_offline.sh:107` changes the folder before its analysis scripts check the file again. Use the full path.
+
+### Is the cause file possible from list F step 2 alone?
+
+`FACT`: yes in form. I wrote a sample from a made-up log (task table, `oom-kill:` line and "Killed process" line) using
+only step 2. With the author's ledger form the walk read PASS / WAIVED; with the runner's real form it read FAIL (N1).
+Not in the text: the command to search the log, how to get the shares (N4), whether the times printed in `kern.log` need
+the 21-minute correction at all, and a way to test the file (N2). `PROPOSAL` for the first (administrator rights):
+`sudo grep -nE 'oom-kill|Killed process|segfault|traps:|general protection' /var/log/kern.log`, then the table above
+the matching kill. To find the clock correction, compare a line whose real time is known.
+
+### List F and step 1b, line by line
+
+Step 1, 1b (except N7), 3, 4 and 5: correct as read, and 1b works in my walk case. Step 2: the gaps above. No step writes
+under `pilot_r3/`, and `main` changes only at step 5.
+
+### What was run
+
+- My 59 cases, moved to the new interface (40-digit commits, a small git repository, the author's ledger form so that N1
+  does not hide the rest): 57 as required, 2 not. Both concern the free-text `evidence`, which no longer decides.
+- 13 new cases: 1 as required, 12 not (N1; four in N2; six in N3; the commit date in N6).
+- My walk cases, rewritten as 4 tests: all ran to the end; results above.
+- The author's seven test files with MuJoCo blocked: exit 0, no failure, 257 s, 70 MB. They pass because of the ledger form (N1).
+
+Not checked: the real kernel log and its time format, the real PR3 logs and ledger, a real reboot.
+
+### Changes needed, in order
+
+1. N1, with the real ledger form in the tests.
+2. A command that checks a cause file on its own, before the deadline.
+3. N2: no lower size limit on `anon-rss` alone (count swap, or keep only the upper limit); search crash words in the raw
+   lines only; a wider time window; ignore line ends.
+4. N3 and N4.
+5. Then the cause file, committed and pushed before start 3 ends.
