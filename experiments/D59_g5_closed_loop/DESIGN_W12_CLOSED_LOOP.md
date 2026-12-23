@@ -57,3 +57,9 @@ tours, no isolation report); PASS. PASS needs registered data and the freeze. S7
 - `INFERENCE`: an always-stop monitor also prevents the injections, so its faults are never injected. It must read FAIL (H8), not
   only INCOMPLETE.
 - `ASSUMPTION`: the executor of W-6 will write this record format. Nothing here has run with it.
+
+## Outcome (2026-12-23)
+
+- Added during the work: CONFIRMED is checked against the tour's own last reading; the same images in two tours make the run INVALID; CF6 is
+  injected at set-up, so it has no start reading and no plan.
+- The state of the tests is in `README.md`. The current version of `test_d59_loop.py` is UNTESTED as a whole.
