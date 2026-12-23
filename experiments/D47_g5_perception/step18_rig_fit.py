@@ -21,6 +21,24 @@ from rubiknetic.perception.camera import Camera
 from rubiknetic.perception.cube_model import CubeDesign, place
 from rubiknetic.perception.facelets import SLOTS
 
+class Crop:
+    """A part of a picture: pixels ``im`` whose upper left corner is pixel (x0, y0) of the full picture."""
+
+    def __init__(self, im: np.ndarray, x0: int = 0, y0: int = 0):
+        self.im, self.x0, self.y0 = im, x0, y0
+
+    def camera(self, c: Camera) -> Camera:
+        return replace(c, cx=c.cx - self.x0, cy=c.cy - self.y0, width=self.im.shape[1], height=self.im.shape[0])
+
+    def measure(self, e: dict, rng_px: float, cfg, points) -> tuple[np.ndarray, np.ndarray]:
+        """Distances of the edges from the points ``e``. ``points`` (cube frame) is for test doubles only."""
+        return EP.measure(self.im.astype(np.float32) / 255.0 if self.im.dtype == np.uint8 else self.im, e, rng_px, cfg)
+
+
+def as_crop(im) -> Crop:
+    return im if isinstance(im, Crop) else Crop(im)
+
+
 FACE = np.array([s[0] for s in SLOTS])
 F_START = 600.0                                     # generic focal length (px)
 E1, E2 = np.array([[1.0, 0.0]]), np.array([[0.0, 1.0]])
@@ -45,6 +63,9 @@ class RigConfig:
     n_sd: float = 3.0                               # leave-one-pose-out s.d. x n_sd must be inside the lines (protocol: 2; made
                                                     # stricter after tuning, see STEP18_RESULTS.md)
     lines: tuple = (0.25, 0.5, 1.0, 2.0, 0.5, 0.35)  # deg across, deg roll, mm, px, % focal length, mm at the cube
+    response: bool = False                          # STEP19: use the measured response of the edges in the steps and in the s.d.
+    max_pose_mm: float = np.inf                     # STEP19: cube of a single pose against its place in the gripper, second largest
+    max_step_mm: float = np.inf                     # STEP19: largest step of that place between earlier and later poses
     # colour detector
     sat_min: float = 0.45
     val_min: float = 0.12
@@ -203,11 +224,12 @@ def _edge_blocks(images, cams, grippers, Rgt, tgt, design, ecfg, rng_px, cut):
     sse = sw = 0.0
     for k, (Rg, tg) in enumerate(grippers):
         for i, c in enumerate(cams):
+            im = as_crop(images[k][i])
+            c = im.camera(c)
             e = EP.edge_points(c, design, Rg @ Rgt, Rg @ tgt + tg, ecfg)
             if e is None:
                 continue
-            im = images[k][i]
-            d, ok = EP.measure(im.astype(np.float32) / 255.0 if im.dtype == np.uint8 else im, e, rng_px, ecfg)
+            d, ok = im.measure(e, rng_px, ecfg, ((e["X"] - tg) @ Rg - tgt) @ Rgt)
             info[k, i, 0] = len(d)
             if ok.sum() < 8:
                 continue
@@ -234,6 +256,7 @@ def fit_rig_edges(images, cams, grippers, design, Rgt, tgt, cfg: RigConfig) -> d
     cams, Rgt, tgt = list(cams), np.array(Rgt, float), np.array(tgt, float)
     e = cfg.edges
     sched = list(zip(e.ranges_px, e.tukey_px))
+    resp = None
     lim = np.array([.05, .05, .05, .03, .03, .03, .05, 10, 10] * len(cams) + [.003] * 3 + [.05] * 3)
     for it in range(cfg.sweeps + 1):
         rng_px, cut = sched[min(it // 2, len(sched) - 1)]
@@ -243,19 +266,68 @@ def fit_rig_edges(images, cams, grippers, design, Rgt, tgt, cfg: RigConfig) -> d
         Hs, g = Hk.sum(0), gk.sum(0)
         s = 1 / np.sqrt(np.maximum(np.diag(Hs), 1e-9))
         x = s * np.linalg.solve(Hs * s[:, None] * s[None] + 1e-8 * np.eye(len(lim)), s * g)
+        if cfg.response and rng_px == sched[-1][0]:
+            if resp is None:
+                resp = edge_response(images, cams, grippers, Rgt, tgt, design, cfg)[:, 0].clip(0.2, 1.0)
+            x = x / np.r_[np.repeat(resp, 9), np.full(6, resp.mean())]
         x *= min(1.0, 1.0 / max(np.max(np.abs(x) / lim), 1e-12))
         for i, c in enumerate(cams):
             v = x[9 * i:9 * i + 9]
             cams[i] = replace(EP.move_camera(c, v[:7]), cx=c.cx + v[7], cy=c.cy + v[8])
         U, _, Vt = np.linalg.svd(EP.exp_so3(x[-3:]) @ Rgt)
         Rgt, tgt = U @ Vt, tgt + x[-6:-3]
-    return {"cams": cams, "R_gt": Rgt, "t_gt": tgt, "rms_px": rms, "Hk": Hk, "gk": gk, "info": info}
+    return {"cams": cams, "R_gt": Rgt, "t_gt": tgt, "rms_px": rms, "Hk": Hk, "gk": gk, "info": info, "response": resp}
+
+
+def edge_response(images, cams, grippers, Rgt, tgt, design, cfg: RigConfig, h: float = 0.1) -> np.ndarray:
+    """Per camera: by how much the sum of the weighted edge distances really changes when all edges are predicted ``h`` px further out,
+    divided by what the fit assumes (sum of the weights). 1 = the fit's own linearisation holds. Below 1 the data hold the cameras
+    less firmly than the normal equations say: points beyond the robust cut stop pulling, and the edge finder partly follows the
+    prediction. Columns: weighted distance (all effects), distance alone (edge finder)."""
+    rng_px, cut = cfg.edges.ranges_px[-1], cfg.edges.tukey_px[-1]
+    num, den = np.zeros((len(cams), 2)), np.zeros((len(cams), 2))
+    for k, (Rg, tg) in enumerate(grippers):
+        for i, c0 in enumerate(cams):
+            im = as_crop(images[k][i])
+            e = EP.edge_points(im.camera(c0), design, Rg @ Rgt, Rg @ tgt + tg, cfg.edges)
+            if e is None:
+                continue
+            pts = ((e["X"] - tg) @ Rg - tgt) @ Rgt
+            (d0, k0), (dm, km), (dp, kp) = (im.measure({**e, "uv": e["uv"] + s * h * e["n"]}, rng_px, cfg.edges, pts) for s in (0, -1, 1))
+            psi = lambda d, ok: d * EP._tukey(d, cut) * ok  # noqa: E731
+            num[i, 0] += (psi(dm, km) - psi(dp, kp)).sum()
+            den[i, 0] += 2 * h * (EP._tukey(d0, cut) * k0).sum()
+            b = km & kp & k0
+            num[i, 1] += (dm - dp)[b].sum()
+            den[i, 1] += 2 * h * b.sum()
+    return num / np.maximum(den, 1e-9)
+
+
+def pose_shifts(fit: dict) -> np.ndarray:
+    """(K, 3) mm: by how much the cube of each pose, taken alone with the fitted cameras, sits off its common place in the gripper. A cube
+    that slipped, or a wrongly recorded gripper pose, shows here although the common fit hides it."""
+    n = 9 * len(fit["cams"])
+    r = 1.0 if fit.get("response") is None else float(np.mean(fit["response"]))
+    S = np.diag([1.0] * 3 + [30.0] * 3)                                   # 1 mm ~ 1/30 rad at the cube's corner
+    out = []
+    for H, g in zip(fit["Hk"][:, n:n + 6, n:n + 6], fit["gk"][:, n:n + 6]):
+        A = S @ H @ S
+        out.append((S @ np.linalg.solve(A + 1e-6 * np.trace(A) * np.eye(6), S @ g))[:3] / r)
+    return 1e3 * np.array(out)
+
+
+def largest_step(x: np.ndarray, side: int = 4) -> float:
+    """Largest distance between the medians of the poses before and after any point of the sequence."""
+    return max(float(np.linalg.norm(np.median(x[:k], 0) - np.median(x[k:], 0))) for k in range(side, len(x) - side + 1))
 
 
 def leave_one_out_sd(fit: dict, design: CubeDesign, R_ref, t_ref) -> dict:
     """s.d. from leaving out one pose at a time (linearised), per camera and for the place of the cube seen by all cameras.
     Errors that a whole pose has in common are included; an error common to all poses is not."""
     Hk, gk = fit["Hk"], fit["gk"]
+    if fit.get("response") is not None:                                  # the data hold the cameras less firmly than the weights say
+        r = np.sqrt(np.r_[np.repeat(fit["response"], 9), np.full(6, fit["response"].mean())])
+        Hk = Hk * r[:, None] * r[None]
     K, Hs, g = len(Hk), Hk.sum(0), gk.sum(0)
     s = 1 / np.sqrt(np.maximum(np.diag(Hs), 1e-9))
     dl = []
@@ -324,8 +396,13 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
     if why:
         return refuse(*why)
     # start values
-    WH = (images[0][0].shape[1], images[0][0].shape[0])
-    regions = [[colour_regions(im, colours, cfg) for im in row] for row in images]
+    WH = inp.get("size") or (images[0][0].shape[1], images[0][0].shape[0])
+    regions = []
+    for row in images:
+        regions.append([])
+        for im in map(as_crop, row):
+            reg = colour_regions(im.im, colours, cfg)
+            regions[-1].append({n: b + [im.x0, im.y0, 0] for n, b in reg.items()})
     cams = []
     for i in range(nc):
         c, msg = start_camera(i, [r[i] for r in regions], grippers, Rgt, tgt, design, WH)
@@ -354,6 +431,9 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
     usable = ((info[..., 1] >= cfg.min_points) & ~bad).sum(0)
     t_ref = np.mean([Rg @ f["t_gt"] + tg for Rg, tg in grippers], 0)
     sd = leave_one_out_sd(f, design, grippers[0][0] @ f["R_gt"], t_ref)
+    ps = pose_shifts(f)
+    single, step = float(np.sort(np.linalg.norm(ps, axis=1))[-2]), largest_step(ps)
+    diag.update(pose_mm=round(single, 3), step_mm=round(step, 3), response=None if f["response"] is None else f["response"].round(3).tolist())
     dt = 1e3 * float(np.linalg.norm(f["t_gt"] - np.asarray(inp["t_gt0"])))
     dr = float(np.degrees(np.arccos(np.clip((np.trace(f["R_gt"] @ np.asarray(inp["R_gt0"]).T) - 1) / 2, -1, 1))))
     diag.update(rms_px=round(f["rms_px"], 4), share=med.round(3).tolist(), bad_images=int(bad.sum()), usable=usable.tolist(),
@@ -367,6 +447,10 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
         why.append(f"too few usable poses per camera ({usable.tolist()})")
     if bad.mean() > cfg.max_bad:
         why.append(f"{int(bad.sum())} of {bad.size} images disagree with the rest")
+    if single > cfg.max_pose_mm:
+        why.append(f"cube of single poses {single:.2f} mm off its place in the gripper")
+    if step > cfg.max_step_mm:
+        why.append(f"cube moved in the gripper by {step:.2f} mm")
     if not (dt <= cfg.max_target_mm and dr <= cfg.max_target_deg):
         why.append(f"cube {dt:.1f} mm, {dr:.1f} deg from its nominal place in the gripper")
     if not (cfg.n_sd * np.array(sd["per_camera"]) <= np.array(cfg.lines[:5])).all():
