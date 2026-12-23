@@ -459,7 +459,7 @@ tooling.
 | P11 | Plan gate and `scored_trials.json` fill (to a new file) and rules check | C | seconds | P-187 N-R3-8 a; P-188 X-1 a; P-183 D6 |
 | P12 | Revision-3 text with the c1 rewrite; review rounds until ACCEPTABLE AS IS | C writes; R reviews; U approves | none (days of human time; G2: 7 rounds, P-141) | P-211 (e); P-212 (6); P-187 N-R3-5 a |
 | P13 | Freeze: apply series S, freeze commit, freeze row; plan provenance; seed search reading 2; freeze tests; zero-diff; then the kept re-judge of the PR3 records | C applies/commits; **U** approves the freeze row and runs the tests | provenance ~3.3 h (3 workers); freeze tests "about 3 h or more" incl. the ~3 h real-simulation selfcheck (`tools/freeze_tests.sh` header; P-187 N-R3-4 a) | P-212 (5), (6); P-187 #14 a, #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split, R3-79 a (base now the PR3 launch commit, P-212 (5)) |
-| P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run (section 2.2 P14a; tools UNTESTED in their revised form) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
+| P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run (section 2.2 P14a; tools tested 2026-12-23, FREEZE_COMMIT_EDITS.md 2.10) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
 | P14 | `run.py scored --dry-run`, then the scored launch | C dry-run; **U** launches (foreground) | **55-74 h** without interruption (readiness "Machine time and disk"); `INFERENCE` from PR2's measured walls: ~57-59 h (section 2.2 P14) | freeze row; P-186 (3), (5); P-187 #15 a, #18 a; P-189 |
 | P15 | §7.6 re-runs `G4-1/s33000`, `G4-1/s33001` | **U** | 4.8-6.2 h (readiness) | P-187 N-R3-3 a; P-188 X-2 b |
 | P16 | Verdict, independent re-judge, report, decision-log row, VALIDATION_PLAN line, README/status (section 5) | C; U approves the row and the sign-off | minutes | P-211 (b); P-188 D-6 a; P-214 (sign-off reported first) |
@@ -753,8 +753,8 @@ the block.
 **P14a Scored-run evidence recorder** (added 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened;
 `PROPOSAL`, rows C5/C9 of `FREEZE_COMMIT_EDITS.md` 2.10 on `g4-freeze-r3` `28ed6a96`; rule 5 of
 `docs/G4_SCORED_RUN_CRASH_PREP.md` on `g7-stranger-test`; revised after the review
-`docs/REVIEW_CRASH_RULES_2026-12-23.md`; **the tools are UNTESTED in their revised form**: run their tests first,
-`FREEZE_COMMIT_EDITS.md` 2.10). The tools are on `g4-freeze-r3` and reach `main` with that branch's merge; none is a
+`docs/REVIEW_CRASH_RULES_2026-12-23.md`; the tools were tested 2026-12-23: recorder 22, lost-tour check 8, beacon 4
+passed, recorder 60 s on the real `/proc`; `FREEZE_COMMIT_EDITS.md` 2.10). The tools are on `g4-freeze-r3` and reach `main` with that branch's merge; none is a
 frozen path or in the freeze commit. Before P14, C makes the evidence worktree with Windows git:
 `git -C /c/dev/Rubiknetic worktree add /c/dev/Rubiknetic_wt_scored_evidence -b g4-scored-evidence main`, pushes the
 branch once, and creates `/mnt/c/dev/g4_scored_evidence/` (outside the repository). Then **U starts two things**,

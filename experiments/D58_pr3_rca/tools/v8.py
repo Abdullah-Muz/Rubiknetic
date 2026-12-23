@@ -99,7 +99,8 @@ KL_KEYS = {"source", "command", "clock_offset_s", "clock_basis", "lines"}
 # crash as "WSL (… - CaptureCrash): Capturing crash for pid: N, executable: !usr!bin!python3.12, signal: 11", with no
 # segfault line). The process id there is WSL's, not the kernel's, so such a line never ties to a kill line and reads
 # "unconfirmed" (printed). FACT (coordinator, d4d4fe76): the kern.log copy holds no CaptureCrash line, and the
-# committed PR3_V8_CAUSE.json none (grep), so its reading is unchanged. UNTESTED (no Python run allowed on battery).
+# committed PR3_V8_CAUSE.json none (grep), so its reading is unchanged (check-cause run
+# 2026-12-23: "external confirmed", pid 4980, 00:57:11Z, 623.7 MB).
 CRASH_RE = re.compile(r"segfault|traps:|general protection|CaptureCrash", re.I)
 KILL_RE = re.compile(r"Killed process (\d+) \(([^)]*)\)(?:.*?total-vm:\s*(\d+)\s*kB)?.*?anon-rss:\s*(\d+)\s*kB"
                      r"(?:.*?oom_score_adj:\s*(-?\d+))?")

@@ -1539,7 +1539,7 @@ def test_v8_b4_kern_log_with_minus_eight_hours_needs_no_correction(tmp_path):
     assert V8.classify(d)["victim"]["time_utc"] == "2026-12-23T00:57:02Z"
 
 
-# ---- review of the crash rules (f5c458b5), finding 1: WSL's CaptureCrash form (UNTESTED when written: battery) ------
+# ---- review of the crash rules (f5c458b5), finding 1: WSL's CaptureCrash form (run 2026-12-23: passed) ---------------
 def test_v8_capturecrash_line_is_printed_and_never_confirms():
     cc = ("[Tue Dec 23 00:36:02 2026] WSL (7045 - CaptureCrash): Capturing crash for pid: 3002866, executable: "
           "!usr!bin!python3.12, signal: 11")
