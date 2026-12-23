@@ -1,5 +1,7 @@
 # README update, final text after the PR2 result (2026-12-20)
 
+> **Status note (2026-12-22, docs-status-sync):** overtaken. The README on `main` was updated after P-209 to P-212 (`1489cd0`, `b1a8616`); the patch's "Next: this was the last pilot round ... No option is chosen yet" no longer holds: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. The paper draft (`docs/paper/`) has been moved out of this public repository (commit `28386d2`); paths under `docs/paper/` here no longer resolve on `main`.
+
 > **For the coordinator; not applied to `main`.** Final replacement text for `main:README.md` (blob `c128df69`,
 > unchanged from `ddeab60` through `28386d2`) as a unified diff:
 > [`README_UPDATE_FINAL_2026-12-20.patch`](README_UPDATE_FINAL_2026-12-20.patch). It replaces the draft

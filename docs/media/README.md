@@ -61,3 +61,22 @@ MUJOCO_GL=egl ~/.venvs/rubiknetic/bin/python docs/media/make_gif.py frames   # r
 
 The intermediate files in `/tmp/rubiknetic_gif` (poses, labels, frames, `render_info.json`) are not part of the
 repository.
+
+## Fingertip renders (2026-12-19)
+
+Still renders of the MuJoCo model, posed kinematically (no simulation step), made by
+[`render_fingertips.py`](render_fingertips.py). The scene is the frozen G2 scene builder
+(`experiments/D18_two_arm_m7/two_arm.py` `build`, L = 1.0 m, H = 0.30 m, pad μ 0.8); the arm angles are the grasp
+pose stored in the committed scored record `experiments/E8_scored_g2/results/G2-2/U_s30100.json`, both grippers at
+the calibrated 57 mm width, as [`render_scene.py`](render_scene.py) (moved here from `docs/paper/figs/` on 2026-12-20). **The fingertips
+are tinted for visibility** (blue: arm A, orange: arm B); in the close-ups the cube, the other arm and the stand
+are hidden. Illustrations only, not evidence.
+
+| File | What it shows |
+|---|---|
+| `fingertips_armA_stabiliser.png` | Arm A's UFACTORY G2 gripper with the P-97 stabiliser fingertips: one flat 30 × 30 × 4 mm plate on the inner face of each finger, replacing the stock pad |
+| `fingertips_armB_turner.png` | Arm B's G2 gripper with the C1 turner fingertips: one flat 25 × 14 × 4 mm plate at each finger end, reaching 14 mm into the U layer |
+| `fingertips_grasp_cube.png` | Both grippers in the grasp pose on the cube: arm A (left, blue tips) on the lower two layers, arm B (right, orange tips) on the U layer. Re-rendered 2026-12-20 by the script's last `shot` call so the image is reproducible; the first committed version came from an earlier camera angle (arm B on the left) |
+
+The gripper, fingers and linkage are UFACTORY's model; only the plates are the project's design (passive boxes,
+friction 0.8 in the model). Nothing has been built physically.

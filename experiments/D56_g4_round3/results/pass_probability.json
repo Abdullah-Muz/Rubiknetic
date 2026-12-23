@@ -1,0 +1,206 @@
+{
+ "rates": {
+  "c1_5of5_lower95_two_sided": 0.478,
+  "c1_5of5_lower95_one_sided": 0.549,
+  "pr2_any_per_op": 0.65,
+  "pr2_all_tours": 0.7,
+  "round_0.80": 0.8,
+  "pr2_tour_ending_only": 0.899,
+  "round_0.90": 0.9,
+  "round_0.95": 0.95,
+  "s6_c1_core_rotation": 0.972,
+  "p10of10_is_0.8": 0.978,
+  "round_0.99": 0.99
+ },
+ "rules": [
+  {
+   "n": 10,
+   "max_fail": 0,
+   "rule": "at least 10 of 10 pass",
+   "lower95_one_sided_at_weakest_pass": 0.741134,
+   "p30of30_at_that_lower_bound": 0.000125,
+   "p_pass": {
+    "c1_5of5_lower95_two_sided": 0.000623,
+    "c1_5of5_lower95_one_sided": 0.002487,
+    "pr2_any_per_op": 0.013463,
+    "pr2_all_tours": 0.028248,
+    "round_0.80": 0.107374,
+    "pr2_tour_ending_only": 0.344824,
+    "round_0.90": 0.348678,
+    "round_0.95": 0.598737,
+    "s6_c1_core_rotation": 0.752771,
+    "p10of10_is_0.8": 0.80055,
+    "round_0.99": 0.904382
+   },
+   "p_pass_3dp": {
+    "c1_5of5_lower95_two_sided": 0.001,
+    "c1_5of5_lower95_one_sided": 0.002,
+    "pr2_any_per_op": 0.013,
+    "pr2_all_tours": 0.028,
+    "round_0.80": 0.107,
+    "pr2_tour_ending_only": 0.345,
+    "round_0.90": 0.349,
+    "round_0.95": 0.599,
+    "s6_c1_core_rotation": 0.753,
+    "p10of10_is_0.8": 0.801,
+    "round_0.99": 0.904
+   }
+  },
+  {
+   "n": 20,
+   "max_fail": 0,
+   "rule": "at least 20 of 20 pass",
+   "lower95_one_sided_at_weakest_pass": 0.860892,
+   "p30of30_at_that_lower_bound": 0.01118,
+   "p_pass": {
+    "c1_5of5_lower95_two_sided": 0.0,
+    "c1_5of5_lower95_one_sided": 6e-06,
+    "pr2_any_per_op": 0.000181,
+    "pr2_all_tours": 0.000798,
+    "round_0.80": 0.011529,
+    "pr2_tour_ending_only": 0.118903,
+    "round_0.90": 0.121577,
+    "round_0.95": 0.358486,
+    "s6_c1_core_rotation": 0.566664,
+    "p10of10_is_0.8": 0.640881,
+    "round_0.99": 0.817907
+   },
+   "p_pass_3dp": {
+    "c1_5of5_lower95_two_sided": 0.0,
+    "c1_5of5_lower95_one_sided": 0.0,
+    "pr2_any_per_op": 0.0,
+    "pr2_all_tours": 0.001,
+    "round_0.80": 0.012,
+    "pr2_tour_ending_only": 0.119,
+    "round_0.90": 0.122,
+    "round_0.95": 0.358,
+    "s6_c1_core_rotation": 0.567,
+    "p10of10_is_0.8": 0.641,
+    "round_0.99": 0.818
+   }
+  },
+  {
+   "n": 20,
+   "max_fail": 1,
+   "rule": "at least 19 of 20 pass",
+   "lower95_one_sided_at_weakest_pass": 0.783894,
+   "p30of30_at_that_lower_bound": 0.000673,
+   "p_pass": {
+    "c1_5of5_lower95_two_sided": 9e-06,
+    "c1_5of5_lower95_one_sided": 0.000108,
+    "pr2_any_per_op": 0.002133,
+    "pr2_all_tours": 0.007637,
+    "round_0.80": 0.069175,
+    "pr2_tour_ending_only": 0.386072,
+    "round_0.90": 0.391747,
+    "round_0.95": 0.73584,
+    "s6_c1_core_rotation": 0.893136,
+    "p10of10_is_0.8": 0.929211,
+    "round_0.99": 0.983141
+   },
+   "p_pass_3dp": {
+    "c1_5of5_lower95_two_sided": 0.0,
+    "c1_5of5_lower95_one_sided": 0.0,
+    "pr2_any_per_op": 0.002,
+    "pr2_all_tours": 0.008,
+    "round_0.80": 0.069,
+    "pr2_tour_ending_only": 0.386,
+    "round_0.90": 0.392,
+    "round_0.95": 0.736,
+    "s6_c1_core_rotation": 0.893,
+    "p10of10_is_0.8": 0.929,
+    "round_0.99": 0.983
+   }
+  },
+  {
+   "n": 20,
+   "max_fail": 2,
+   "rule": "at least 18 of 20 pass",
+   "lower95_one_sided_at_weakest_pass": 0.717381,
+   "p30of30_at_that_lower_bound": 4.7e-05,
+   "p_pass": {
+    "c1_5of5_lower95_two_sided": 9.7e-05,
+    "c1_5of5_lower95_one_sided": 0.000901,
+    "pr2_any_per_op": 0.012118,
+    "pr2_all_tours": 0.035483,
+    "round_0.80": 0.206085,
+    "pr2_tour_ending_only": 0.67122,
+    "round_0.90": 0.676927,
+    "round_0.95": 0.924516,
+    "s6_c1_core_rotation": 0.98248,
+    "p10of10_is_0.8": 0.990828,
+    "round_0.99": 0.998996
+   },
+   "p_pass_3dp": {
+    "c1_5of5_lower95_two_sided": 0.0,
+    "c1_5of5_lower95_one_sided": 0.001,
+    "pr2_any_per_op": 0.012,
+    "pr2_all_tours": 0.035,
+    "round_0.80": 0.206,
+    "pr2_tour_ending_only": 0.671,
+    "round_0.90": 0.677,
+    "round_0.95": 0.925,
+    "s6_c1_core_rotation": 0.982,
+    "p10of10_is_0.8": 0.991,
+    "round_0.99": 0.999
+   }
+  }
+ ],
+ "p30of30": {
+  "c1_5of5_lower95_two_sided": 0.0,
+  "c1_5of5_lower95_one_sided": 0.0,
+  "pr2_any_per_op": 2e-06,
+  "pr2_all_tours": 2.3e-05,
+  "round_0.80": 0.001238,
+  "pr2_tour_ending_only": 0.041001,
+  "round_0.90": 0.042391,
+  "round_0.95": 0.214639,
+  "s6_c1_core_rotation": 0.426568,
+  "p10of10_is_0.8": 0.513057,
+  "round_0.99": 0.7397
+ },
+ "p30of30_3dp": {
+  "c1_5of5_lower95_two_sided": 0.0,
+  "c1_5of5_lower95_one_sided": 0.0,
+  "pr2_any_per_op": 0.0,
+  "pr2_all_tours": 0.0,
+  "round_0.80": 0.001,
+  "pr2_tour_ending_only": 0.041,
+  "round_0.90": 0.042,
+  "round_0.95": 0.215,
+  "s6_c1_core_rotation": 0.427,
+  "p10of10_is_0.8": 0.513,
+  "round_0.99": 0.74
+ },
+ "c1_predictive": {
+  "R3_10of10": {
+   "tour_level": 0.375,
+   "op_level": 0.334118
+  },
+  "20of20": {
+   "tour_level": 0.230769,
+   "op_level": 0.200565
+  },
+  "R3_10of10_and_scored_30of30": {
+   "tour_level": 0.130435,
+   "op_level": 0.11146
+  },
+  "scored_30of30": {
+   "tour_level": 0.166667,
+   "op_level": 0.14329
+  },
+  "scored_30of30_given_R3_10of10": {
+   "tour_level": 0.347826,
+   "op_level": 0.333595
+  },
+  "prior": "uniform: tour level Beta(1, 1) on the per-tour pass rate; op level Beta(1, 1) on the per-op failure rate; data PR2 c1 only (5/5 tours, 0/141 ops), post hoc subset, not pooled with R3",
+  "label": "INFERENCE"
+ },
+ "sidedness": {
+  "c1_5of5_lower95_two_sided": "two-sided 95 % (0.025 ** (1/5))",
+  "c1_5of5_lower95_one_sided": "one-sided 95 % (0.05 ** (1/5))",
+  "lower95_one_sided_at_weakest_pass": "one-sided 95 % Clopper-Pearson"
+ },
+ "rounding": "each value rounded once from the exact value (6 decimals in JSON, 3 in the *_3dp fields)",
+ "assumption": "tours independent at one per-tour pass rate; no learning or drift between tours; P(30 of 30) gives the 10 fault trials the same per-tour rate as the 20 clean tours"
+}

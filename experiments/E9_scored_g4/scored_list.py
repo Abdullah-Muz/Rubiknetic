@@ -84,17 +84,20 @@ HOLDS = ("c1", "straddle")
 DRAW_OFFSET, DRAW_STEP = 500000, 1000                # §3.3 (1), (3)
 
 # ---- decided ----------------------------------------------------------------------------------------------------------
+SCORED_HOLDS = ("c1",)                               # R3/R4: round-3 variant B (P-NEW-B): scored trials use one-layer
+                                                     # (c1) receives only; amends P-183 D9 ("both holds, balanced").
+                                                     # HOLDS above stays the executor's vocabulary (handoff.HOLDS copy)
 SCORED_SEED_RANGE = (33000, 33999)                   # R1: P-183 D3
-N_CLEAN = 20                                         # R2: P-183 D2 (10 c1 / 10 straddle, R3)
+N_CLEAN = 20                                         # R2: P-183 D2 as amended by P-NEW-B (20 c1)
 N_FAULT_MIN = 2                                      # draft §4 sizing rule floor (n_TFk >= 2): a registered n below it
                                                      # is reported as a problem, not corrected
 EXCLUSION_STOP_FRACTION = 0.05                       # R8: P-183 D6
 
 # ---- decided by P-187 (2026-12-11/12). None would mean undecided (never guessed; see UNDECIDED) -----------------------
-N_FAULT_PER_TF = 2             # R2: fault tours per fault, one per hold (P-187 #11 a; b: 3 and c: 4 not chosen).
-                               # criteria.N_FAULT_PER_TF is the verdict's copy of the same value (a test checks they agree)
-HOLD_BY_SEED_PARITY = {"even": "c1", "odd": "straddle"}     # R4: P-187 #12 a (b: swapped, not chosen)
-SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 33500-33509 as TF1 c1, TF1 straddle, ...
+N_FAULT_PER_TF = 2             # R2: fault tours per fault (P-187 #11 a; b: 3 and c: 4 not chosen); both c1 under
+                               # P-NEW-B. criteria.N_FAULT_PER_TF is the verdict's copy (a test checks they agree)
+HOLD_BY_SEED_PARITY = {"even": "c1", "odd": "c1"}           # R4: P-NEW-B (was P-187 #12 a: even c1, odd straddle)
+SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 33500-33509 as TF1, TF1, TF2, ... (all c1)
     "G4-1": [33000, 33019],
     "G4-2": [33500, 33501],    # TF1
     "G4-3": [33502, 33503],    # TF2
@@ -102,7 +105,7 @@ SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 3350
     "G4-5": [33506, 33507],    # TF4
     "G4-6": [33508, 33509],    # TF5
 }
-RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials, 33000 (c1) and 33001 (straddle) (P-187 #12 a)
+RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials (P-187 #12 a); both c1 under P-NEW-B
 D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from the manifest's skipped_draws; the
                                # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
 SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure", "separate"
@@ -182,8 +185,9 @@ def rule_value_problems(r: dict) -> list[str]:
         probs.append(f"rule R2: n_fault_per_tf {n!r} is not an integer >= {N_FAULT_MIN} (draft §4 sizing rule)")
     par = r.get("hold_by_seed_parity")
     if par is not None and (not isinstance(par, dict) or set(par) != {"even", "odd"}
-                            or sorted(par.values()) != sorted(HOLDS)):
-        probs.append(f"rule R4: hold_by_seed_parity {par!r} must map 'even' and 'odd' to the two holds {HOLDS}")
+                            or set(par.values()) != set(SCORED_HOLDS)):
+        probs.append(f"rule R4: hold_by_seed_parity {par!r} must map 'even' and 'odd' onto the scored holds "
+                     f"{SCORED_HOLDS} (P-NEW-B)")
     sub = r.get("seed_sub_blocks")
     lo, hi = r["seed_range"]
     if sub is not None:
@@ -300,9 +304,10 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None) 
     # R3 hold balance; R4 parity; R5 sub-blocks
     par, sub = r.get("hold_by_seed_parity"), r.get("seed_sub_blocks")
     for b, ts in sorted(by.items(), key=lambda kv: str(kv[0])):
-        n = {h: sum(t.get("hold") == h for t in ts) for h in HOLDS}
-        if n[HOLDS[0]] != n[HOLDS[1]] or sum(n.values()) != len(ts):
-            probs.append(f"R3: {b} holds {n} of {len(ts)}: each hold must get half of the block (draft §3.2, P-183 D9)")
+        n = {h: sum(t.get("hold") == h for t in ts) for h in SCORED_HOLDS}
+        if len(set(n.values())) > 1 or sum(n.values()) != len(ts):
+            probs.append(f"R3: {b} holds {n} of {len(ts)}: every trial must use a scored hold {SCORED_HOLDS}, "
+                         f"split equally (P-NEW-B, amending P-183 D9)")
         for t in ts:
             tag, s = f"{b}/{t.get('tid')}", t.get("seed")
             if isinstance(par, dict) and _int(s) and t.get("hold") != par.get("even" if s % 2 == 0 else "odd"):

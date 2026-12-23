@@ -1,5 +1,7 @@
 # G7 plan draft (reproducible release; Phase 7), 2026-12-19
 
+> **Status note (2026-12-22, docs-status-sync):** §3's "G4 is in its round-2 pilot (PR2, running)" is out of date: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. P-213 approved the G7 artifact plan in principle and set the paper target (IROS 2027). The paper draft (`docs/paper/`) has been moved out of this public repository (commit `28386d2`); paths under `docs/paper/` here no longer resolve on `main`.
+
 **Status:** `PROPOSAL`, groundwork only. This is not a G7 pass, not a pre-registration and not a release sign-off. It
 changes no decision and no locked scope. It ran no simulation; every number below is read from a committed file
 (cited) or derived from such numbers (marked `INFERENCE`). Branch `g7-repro-guide`, on top of `204adb9`.

@@ -133,7 +133,8 @@ HOLDS = ("c1", "straddle")
 
 # ---- §5.6 / §6 verdict ----------------------------------------------------------------------------------------------
 N_CLEAN = 20                           # P-183 D2
-N_CLEAN_PER_HOLD = 10
+SCORED_HOLDS = ("c1",)                 # P-NEW-B (round-3 variant B): one-layer receives only; amends P-183 D9
+N_CLEAN_PER_HOLD = 20                  # P-183 D2 as amended by P-NEW-B: N_CLEAN / len(SCORED_HOLDS)
 CP_CONFIDENCE = 0.95                   # one-sided Clopper-Pearson upper bound (G2's form)
 MAX_STARTS = 6                         # §7.3: at most 5 resumes (6 starts)
 EXCLUSION_STOP_FRACTION = 0.05         # P-183 D6: stop before freeze above 5 % excluded + compile failures
@@ -1772,6 +1773,17 @@ def cp_upper(k: int, n: int, conf: float = CP_CONFIDENCE) -> float:
     return (lo + hi) / 2
 
 
+def hold_counts(holds) -> dict:
+    """Report only (P-NEW-B; round-3 review m1): the count of each hold in SCORED_HOLDS, then of every other hold value
+    seen (under its own key, sorted), so a record whose hold is not a scored hold is shown, never dropped or folded into
+    a scored hold. Never part of pass/fail (the scored-list rules R3/R4 refuse such a list before the run)."""
+    holds = list(holds)
+    out = {h: holds.count(h) for h in SCORED_HOLDS}
+    for h in sorted({h for h in holds if h not in SCORED_HOLDS}, key=str):
+        out[str(h)] = holds.count(h)
+    return out
+
+
 def record_block(rec) -> str | None:
     """The block the record's own `fault` belongs to (clean -> G4-1)."""
     if not isinstance(rec, dict):
@@ -1923,7 +1935,8 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
     clean = [r for r in results.values() if r["block"] == "G4-1" and r["scored"]]
     k_fail = sum(not r["pass"] for r in clean)
     res["clean"] = {"n": len(clean), "failures": k_fail,
-                    "per_hold": {h: sum(r["info"].get("hold") == h for r in clean) for h in HOLDS},
+                    "per_hold": hold_counts(r["info"].get("hold") for r in clean),
+                    "unscored_hold_n": sum(r["info"].get("hold") not in SCORED_HOLDS for r in clean),
                     "registered_n": N_CLEAN, "registered_per_hold": N_CLEAN_PER_HOLD,
                     "failure_rate_upper95": cp_upper(k_fail, len(clean)) if clean else None}
     res["fault_blocks_note"] = (f"sizes TBD (N_FAULT_PER_TF); floor n >= {N_FAULT_MIN} per fault" if

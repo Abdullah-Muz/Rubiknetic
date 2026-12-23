@@ -176,6 +176,20 @@ dry run passes; it logs HEAD, tees each start to `logs/start<k>.log` with a fina
 D36 parses) and writes `logs/PILOT_DONE` at the end whatever the exit code. The runner itself refuses a dirty frozen
 path (P-188 D-4 a) and waits for `min_free_mem_gb` before each tour.
 
+**Launcher hang (`FACT`, 2026-12-19) and fix (branch `g4-launcher-fix`; merge only after this pilot has ended).** The
+version that launched PR2 piped run.py straight into `tee -a`. Start 1's deliberate stop is `os._exit(3)`, which skips
+the pool shutdown. An idle spawn worker and the resource_tracker survived as orphans holding the pipe, so `tee` never
+saw EOF. The script hung for 2 h 20 min before its `start1 exit` line until the worker was killed by hand; then start 2
+resumed correctly. Each start now runs through `run_logged` (`tools/run_logged.sh`, tests
+`tools/test_run_logged.py`, no MuJoCo). It still tees, takes the exit code inside the pipeline, and writes the same
+`start<k> exit N` line. Once run.py has exited, it stops any process still carrying the launch tag in its environment
+and lists them in the log on `launcher:` lines. A Ctrl-C ends the launcher after the current `start<k> exit N` line
+(exit 130, no `PILOT_DONE`; before, it killed `tee` and the launcher at once). The body is one `{ ...; exit; }` group,
+so editing the file while it runs cannot change the running launcher. Manual commands: never pipe run.py (or
+`compile_batch.py`) into `tee` by hand. Use `. tools/run_logged.sh; run_logged LOG <command>`, or `>> LOG 2>&1` with a
+separate `tail -f LOG`. If a piped command still hangs after the runner has ended, look for leftover
+`multiprocessing.spawn` / `resource_tracker` processes and stop them.
+
 ## Kill and resume (`PROPOSAL`: repeat it)
 
 D10 showed the deliberate stop and resume work at `e3fa63b`. Since then `run.py` changed by 382 inserted lines on the
@@ -199,8 +213,8 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
 
 - Closed only when the report's `status.run_state.state` is `COMPLETE` (every trial has a record and a ledger line);
   `PILOT_DONE` alone closes nothing. `INCOMPLETE`: the user chooses a manual resume (the `run.py smoke` command of
-  `run_pilot.sh`, by hand, foreground, with `tee`, only while no frozen path differs from the pilot commit) or
-  abandonment.
+  `run_pilot.sh`, by hand, foreground, logged through `run_logged` rather than a bare `| tee` (see "Launcher hang"),
+  only while no frozen path differs from the pilot commit) or abandonment.
 - Report the result whatever it is (P-193 (e)); commit records, logs and report as D10's `e522e44`; the DECISION_LOG
   row needs the user's approval. If round 2 fails, it goes back to the user: what follows is not decided (cand. §9.2).
 - D36 text still names D10 in fixed strings (rank-8 highlight, "6 records"); read them as disclosure, not as this
@@ -210,7 +224,8 @@ OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/D36_pilot_report
 
 - `make_trials.py` — trial-list builder (tested: reproduces `pilot_d10/trials.json`).
 - `check_plans.py` — static plan gate and E_z/handoff counts (tested on D10, D39 and D42 plans).
-- `run_pilot.sh` — launcher (syntax-checked; tested only for its refusal without `trials.json`).
+- `run_pilot.sh` — launcher (syntax-checked; tested only for its refusal without `trials.json`; its start invocation,
+  `tools/run_logged.sh`, is tested by `tools/test_run_logged.py`).
 
 ## Status 2026-12-18 (supersedes "not authorised" / "nothing committed" above)
 

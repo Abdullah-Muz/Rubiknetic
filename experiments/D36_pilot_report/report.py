@@ -71,7 +71,10 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 PILOT = EXP / "E9_scored_g4" / "pilot_d10"
+PILOT_R2 = EXP / "E9_scored_g4" / "pilot_r2"
+PILOT_DIRS = (PILOT, PILOT_R2)          # pilot folders: never written into (the source folder is refused as well)
 DEFAULT_SOURCE = PILOT / "run" / "results"
+D10_REPORT = HERE / "results" / "d10_pilot_final.json"   # D10's committed report (e522e44): its recorded verdict
 D33_RESULTS = EXP / "D33_edge_precheck" / "results" / "precheck.json"
 D32_RESULTS = EXP / "D32_carry_slip" / "results" / "carry_slip_2026-12-10.json"
 
@@ -130,7 +133,8 @@ def mod(name: str):
            "criteria": "experiments.E9_scored_g4.criteria", "verdict": "experiments.E9_scored_g4.verdict",
            "handoff_pose": "experiments.E9_scored_g4.handoff_pose"}
     files = {"carry_slip": EXP / "D32_carry_slip" / "carry_slip.py",
-             "ledger": EXP / "D31_rl_qualification" / "ledger.py"}
+             "ledger": EXP / "D31_rl_qualification" / "ledger.py",
+             "round2": HERE / "round2.py"}
     if name in pkg:
         m = importlib.import_module(pkg[name])
     else:
@@ -304,12 +308,55 @@ def _code_commit(ctx: dict) -> str | None:
     return (ctx.get("manifest") or {}).get("commit")
 
 
+def pilot_info(ctx: dict) -> dict:
+    """Label, trial count, seeds and holds from the run's manifest (else its trials file); is_d10 keeps every D10 text
+    and key exactly as before (the D10 report is unchanged). A folder of command-line records counts as D10-style."""
+    man = ctx.get("manifest") or {}
+    trials = man.get("trials")
+    src = "manifest"
+    if trials is None and ctx.get("trials_file"):
+        try:
+            trials, src = _read_json(ctx["trials_file"]).get("trials", []), "trials file"
+        except (OSError, ValueError):
+            trials = None
+    trials = trials or []
+    labels = sorted({str(t.get("exp")) for t in trials})
+    label = labels[0] if len(labels) == 1 else ("mixed: " + ",".join(labels) if labels else None)
+    cfg = man.get("config") or {}
+    return {"label": label, "labels": labels, "source": src if trials else None, "n_trials": len(trials),
+            "seeds": [t.get("seed") for t in trials], "holds": [t.get("hold") for t in trials],
+            "mode": man.get("mode"), "run_code_commit": man.get("commit"), "created": man.get("created"),
+            "min_free_mem_gb": cfg.get("min_free_mem_gb"), "min_free_disk_gb": cfg.get("min_free_disk_gb"),
+            "is_d10": ctx.get("kind") != "runner" or label in (None, "D10")}
+
+
+def decisions_for(pilot: dict) -> dict:
+    """DECISIONS as recorded for D10 (unchanged); for another pilot the D10-specific wording is generalised (labels
+    only: the rules and their decision ids are the same)."""
+    if pilot.get("is_d10"):
+        return DECISIONS
+    lab, n, code = pilot.get("label"), pilot.get("n_trials"), pilot.get("run_code_commit")
+    dec = json.loads(json.dumps(DECISIONS))
+    dec["d8_handoff_pose"]["consequence"] = ("NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back "
+                                             "to the user (P-186 (4), stated for D10; INFERENCE for the pilot of "
+                                             "record, candidate §9.2)")
+    dec["d8_handoff_pose"]["pilot_code"] = (f"the {lab} pilot ran at {code}; whether its criteria.py judges D8 is "
+                                            "shown in judge_handoff_pose_in_loaded_criteria (the loaded criteria.py)")
+    dec["pilot_closure"]["rule"] = (f"the {lab} pilot counts as closed only when this report's status.run_state is "
+                                    f"COMPLETE ({n} records, each with a ledger line); logs/PILOT_DONE alone does not "
+                                    f"mean {n}/{n}; if INCOMPLETE the user chooses a manual resume or abandonment")
+    dec["rank8_carry"]["rule"] = (dec["rank8_carry"]["rule"].replace("the pilot's plans predate the gate",
+                                                                     f"the {lab} plans were compiled with the gate"))
+    return dec
+
+
 def section_a(ctx: dict) -> dict:
     C, HP = mod("criteria"), mod("handoff_pose")
     out: dict = {"judge_handoff_pose": C.JUDGE_HANDOFF_POSE, "unresolved_tbd": C.unresolved()}
     jh = C.JUDGE_HANDOFF_POSE
+    dec = ctx.get("decisions") or DECISIONS
     out["d8_decision"] = {
-        **DECISIONS["d8_handoff_pose"], "run_code_commit": _code_commit(ctx),
+        **dec["d8_handoff_pose"], "run_code_commit": _code_commit(ctx),
         "judge_handoff_pose_in_loaded_criteria": jh,
         "verdict_includes_d8": bool(jh),
         "how_to_read": ("the loaded criteria.py has JUDGE_HANDOFF_POSE = None (as at the pilot's commit e3fa63b): "
@@ -325,9 +372,13 @@ def section_a(ctx: dict) -> dict:
         out["verdict"] = res
         out["verdict_note"] = ("verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under "
                                "verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict.")
-        if mode != "scored":
+        if mode != "scored" and (ctx.get("pilot") or {}).get("is_d10", True):
             out["verdict_note"] += (f" UNSCORED smoke verdict of a run made at {_code_commit(ctx)} (P-183 D10 pilot "
                                     "code; criteria and verdict code may change before the freeze, P-187 N-R3-6 a).")
+        elif mode != "scored":
+            out["verdict_note"] += (f" UNSCORED smoke verdict of a run made at {_code_commit(ctx)} (pilot "
+                                    f"{ctx['pilot'].get('label')}; judged here by the loaded verdict and criteria "
+                                    "code; the pilot records are re-judged at the freeze commit, P-187 N-R3-6 a).")
         if not ctx.get("trials_file"):
             out["verdict_note"] += " No trials file found: integrity reports 'no registered trial list given'."
     else:
@@ -397,7 +448,7 @@ def section_a(ctx: dict) -> dict:
         "n_records": len(js), "n_handoffs_judged": sum(j.get("n_judged", 0) for _, j in js),
         "n_handoffs_not_completed": sum(j.get("n_not_completed", 0) for _, j in js),
         "per_record_gate": {i: j["gate"] for i, j in js},
-        "consequence": DECISIONS["d8_handoff_pose"]["consequence"],
+        "consequence": dec["d8_handoff_pose"]["consequence"],
         "limits": {"translation_mm": C.HANDOFF_POSE_MAX_MM, "rotation_deg": C.HANDOFF_POSE_MAX_DEG},
         "partial": ctx.get("run_state", {}).get("state") == "INCOMPLETE"}
     return out
@@ -782,6 +833,12 @@ def section_c(ctx: dict) -> dict:
                      "'absent' = the record has no such field (older runner), 'none' = field present, no wait"]}
     res["scored_thresholds"] = scored_memory(res["memory_rule_candidates_gb"], ctx.get("run_state"), len(pk),
                                              len(ctx["items"]))
+    if not (ctx.get("pilot") or {}).get("is_d10", True):
+        res["scored_thresholds"]["min_free_mem_gb"].update({
+            "recorded_value_gb (P-193)": 2.0,
+            "round2_note": "P-193 recorded 2.0 GB from the D10 peak (six-move tours); whether this pilot's peak "
+                           "re-derives it is open (candidate §9.2): value_gb is the P-186 (2) rule applied to this "
+                           "pilot's records, not a decision"})
     try:
         res["mem_waits"] = mem_wait_summary(ctx["items"], parse_logs(ctx.get("logs")) if ctx["kind"] == "runner"
                                             else {})
@@ -884,6 +941,32 @@ def section_d(ctx: dict) -> dict:
         b["n_robot_stand_contact"] += int(r["robot_stand_total"] > 0)
         b["n_any_contact"] += int(r["any_contact_total"] > 0)
     hl = [r for r in rows if r.get("highlight")]
+    pil = ctx.get("pilot") or {}
+    if not pil.get("is_d10", True):
+        res = {"carries": rows, "by_edge": by_edge, "stand_contact_outside_carries": other}
+        planned = {}
+        for it in ctx["items"]:
+            pp = _plan_for(it)
+            if pp:
+                n = sum((c["from"], c["to"]) == HIGHLIGHT_EDGE and c["arm"] == "A" for c in plan_carries(_read_json(pp)))
+                if n:
+                    planned[pp.stem] = n
+        res["highlight"] = {
+            "edge": hl_key, "why": f"rank-8 carry, excluded from G4 by P-188 G-1 c (10 mm carry-only stand gate); the "
+                                   f"{pil.get('label')} plans were compiled with the gate, so none is expected; any "
+                                   "occurrence and its contacts are DISCLOSURE ONLY, not a decision input",
+            "role": "disclosure only (P-188 G-1 c); not a decision input", "decision": ctx["decisions"]["rank8_carry"],
+            "planned_uses_D33": planned,
+            "planned_uses_note": f"counted from the {pil.get('label')} trial plans (key name kept for the fill helper)",
+            "occurrences": [{k: r.get(k) for k in ("id", "k", "op_index", "executed", "robot_stand_total",
+                                                   "any_contact_total", "phases")} for r in hl],
+            "n_executed": sum(r["executed"] for r in hl),
+            "n_robot_stand_contact": sum(r["executed"] and r["robot_stand_total"] > 0 for r in hl),
+            "n_records_joined": len({r["id"] for r in rows if "edge_key" in r}),
+            "d33_static": (ref.get("static_by_edge") or {}).get(hl_key),
+            "d33_prior_sim": (ref.get("prior_sim_carries_by_edge") or {}).get(hl_key)}
+        res["d33_reference"] = ref
+        return res
     return {"carries": rows, "by_edge": by_edge, "stand_contact_outside_carries": other,
             "highlight": {"edge": hl_key, "why": "D33: static arm-stand clearance 1.2 mm (no hull), same as excluded "
                                                  "edge 6; 0/11 contacts in earlier runs; planned in seq_528146 x2 and "
@@ -1046,13 +1129,16 @@ def section_e(ctx: dict, enabled: bool = True) -> dict:
 # =====================================================================================================================
 # f. D31 ledger rerun
 # =====================================================================================================================
-def section_f(ctx: dict, name: str, enabled: bool = True, source: str = "D10_pilot") -> dict:
+def section_f(ctx: dict, name: str, enabled: bool = True, source: str | None = None) -> dict:
     if not enabled:
         return {"skipped": "--no-ledger"}
     if ctx["kind"] != "runner":
         return {"applicable": False, "note": "ledger.py --runner reads the runner layout only"}
+    if source is None:                         # D10: "D10_pilot" as before; another pilot: "<label>_pilot"
+        pil = ctx.get("pilot") or {}
+        source = "D10_pilot" if pil.get("is_d10", True) else f"{pil.get('label')}_pilot"
     L = mod("ledger")
-    outp = RESULTS / f"{name}_d31_ledger.json"
+    outp = Path(ctx.get("out_dir") or RESULTS) / f"{name}_d31_ledger.json"
     _guard_output(outp, ctx["out"])
     buf = io.StringIO()
     t0 = time.perf_counter()
@@ -1145,21 +1231,86 @@ def section_g(ctx: dict) -> dict:
 
 
 # =====================================================================================================================
+# h. round-2 tour summaries (a pilot other than D10; round2.py)
+# =====================================================================================================================
+def d10_reference(src: Path | None = None) -> dict:
+    """D10's figures from its committed records (same functions as section h) and its recorded verdict and per-tour
+    pass (results/d10_pilot_final.json, e522e44; not re-judged, P-193 (a))."""
+    R2 = mod("round2")
+    src = Path(src) if src else DEFAULT_SOURCE
+    try:
+        rep10 = _read_json(D10_REPORT)
+    except (OSError, ValueError) as e:
+        return {"error": f"D10 report {_rel(D10_REPORT)}: {type(e).__name__}: {e}"}
+    if not (src / "MANIFEST.json").is_file():
+        return {"error": f"no D10 manifest at {_rel(src)}"}
+    c10 = discover(src)
+    a10 = {r["id"]: r for r in (rep10.get("a_verdict_criteria") or {}).get("per_trial", [])}
+    thr = ((c10.get("manifest") or {}).get("config") or {}).get("min_free_mem_gb")
+    rows = [R2.tour_summary(it, R2.load_plan(_plan_for(it)), a10.get(it["id"]), thr) for it in records(c10)]
+    v = (rep10.get("a_verdict_criteria") or {}).get("verdict") or {}
+    return {"source": _rel(src), "report": _rel(D10_REPORT), "verdict": v.get("status"),
+            "figures": R2.figures(rows), "tours": [r["id"] for r in rows]}
+
+
+def section_h(ctx: dict, rep: dict, d10_src: Path | None = None) -> dict:
+    """Per-tour summaries with the P-195/P-198 record fields, the P-199 counting rule, the kill-and-resume check and a
+    side-by-side comparison with D10. Reads records, plans and sections a and b only."""
+    R2 = mod("round2")
+    pil = ctx["pilot"]
+    a_rows = {r["id"]: r for r in (rep.get("a_verdict_criteria") or {}).get("per_trial", []) if isinstance(r, dict)}
+    thr = pil.get("min_free_mem_gb")
+    rows = [R2.tour_summary(it, R2.load_plan(_plan_for(it)), a_rows.get(it["id"]), thr) for it in records(ctx)]
+    seeds = [s for s in pil.get("seeds") or [] if isinstance(s, int)]
+    cnt = R2.counting(pil.get("label"), rows, seeds)
+    ez_planned = {it["id"]: len(R2.plan_index(R2.load_plan(_plan_for(it)))["ez_ops"]) for it in ctx["items"]}
+    man_lines = (rep.get("b_kill_resume") or {}).get("logs") or {}
+    launch_log = Path(ctx["logs"]) / "HEAD_at_launch.txt" if ctx.get("logs") else None
+    kr_expected = None                               # run_pilot.sh logs "kill_resume 1|0" at launch
+    if launch_log is not None and launch_log.is_file():
+        for x in launch_log.read_text(encoding="utf-8", errors="replace").splitlines():
+            if x.startswith("kill_resume "):
+                kr_expected = x.split()[1] == "1"
+    try:
+        d10 = d10_reference(d10_src)
+    except Exception as e:  # noqa: BLE001
+        d10 = {"error": f"{type(e).__name__}: {e}"}
+    return {"label": "UNSCORED; per-tour facts from the records; per-op attribution and bounds are report definitions "
+                     "(INFERENCE)",
+            "partial": (ctx.get("run_state") or {}).get("state") != "COMPLETE",
+            "pilot": pil, "counting": cnt,
+            "e_z_planned_all_trials": {"total": sum(ez_planned.values()), "per_trial": ez_planned,
+                                       "note": "static plan count (check_plans.py rule: b_receive whose A grasp is n+z)"},
+            "tours": rows,
+            "kill_resume_check": R2.kill_resume_check(rep.get("b_kill_resume"), ctx["items"], kr_expected),
+            "kill_resume_launch_log": {"file": _rel(launch_log) if launch_log else None, "kill_resume": kr_expected,
+                                       "logs_seen": [f.get("file") for f in man_lines.get("files", [])]},
+            "comparison_d10": R2.comparison_with_d10(d10, cnt["all"], pil.get("label") or "pilot"),
+            "fill_c2c_d42_fires": R2.c2c_d42_fill_text(rows)}
+
+
+# =====================================================================================================================
 # driver
 # =====================================================================================================================
 def _guard_output(path: Path, source: Path) -> None:
+    """Outputs go under results/ (default) or another folder inside this D36 folder (--out-dir), never into the input
+    folder or a pilot folder (pilot_d10/, pilot_r2/)."""
     p, s = Path(path).resolve(), Path(source).resolve()
-    if not p.is_relative_to(RESULTS.resolve()):
-        raise PermissionError(f"refusing to write {p}: outputs go under {RESULTS} only")
-    for forbidden in (s, PILOT.resolve()):
+    if not p.is_relative_to(RESULTS.resolve()) and not (p.is_relative_to(HERE.resolve()) and p.parent != HERE.resolve()):
+        raise PermissionError(f"refusing to write {p}: outputs go under {RESULTS} (or a sub-folder of {HERE}) only")
+    for forbidden in (s, *(d.resolve() for d in PILOT_DIRS)):
         if p.is_relative_to(forbidden):
             raise PermissionError(f"refusing to write {p}: inside the input folder {forbidden}")
 
 
 def build_report(source: Path, *, logs: Path | None = None, trials: Path | None = None, name: str = "report",
-                 ledger: bool = True, carry_slip: bool = True) -> dict:
+                 ledger: bool = True, carry_slip: bool = True, out_dir: Path | None = None,
+                 d10_reference: Path | None = None) -> dict:
     t0 = time.perf_counter()
     ctx = discover(source, logs, trials)
+    ctx["out_dir"] = Path(out_dir) if out_dir else RESULTS
+    ctx["pilot"] = pilot_info(ctx)
+    ctx["decisions"] = decisions_for(ctx["pilot"])
     rep: dict = {"meta": {"tool": "experiments/D36_pilot_report/report.py", "unscored": True,
                           "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                           "source": _rel(ctx["out"]), "kind": ctx["kind"], "logs": _rel(ctx["logs"]) if ctx.get("logs")
@@ -1169,9 +1320,11 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None 
                      "n_ledgered": sum(bool(it.get("ledgered")) for it in ctx["items"]),
                      "trials_without_record": [it["id"] for it in ctx["items"] if it.get("record") is None]}
     rep["status"]["run_state"] = run_state(ctx, rep["status"])
-    rep["status"]["pilot_closure"] = pilot_closure(rep["status"]["run_state"])
+    rep["status"]["pilot_closure"] = pilot_closure(rep["status"]["run_state"], ctx["decisions"])
     rep["meta"]["run_code_commit"] = _code_commit(ctx)
-    rep["decisions"] = DECISIONS
+    rep["decisions"] = ctx["decisions"]
+    if not ctx["pilot"]["is_d10"]:                  # a pilot other than D10: label and size from its manifest
+        rep["pilot"] = ctx["pilot"]
     ctx["run_state"] = rep["status"]["run_state"]
     secs =(("a_verdict_criteria", lambda: section_a(ctx)), ("b_kill_resume", lambda: section_b(ctx)),
             ("c_resources", lambda: section_c(ctx)), ("d_stand_contact", lambda: section_d(ctx)),
@@ -1184,6 +1337,13 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None 
         except Exception as e:  # noqa: BLE001  (a partial folder must not crash the report)
             rep[key] = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-3000:]}
         rep[key + "_runtime_s"] = round(time.perf_counter() - ts, 2)
+    if not ctx["pilot"]["is_d10"]:                  # section h: round-2 tour summaries (not in the D10 report)
+        ts = time.perf_counter()
+        try:
+            rep["h_round2"] = section_h(ctx, rep, d10_reference)
+        except Exception as e:  # noqa: BLE001
+            rep["h_round2"] = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-3000:]}
+        rep["h_round2_runtime_s"] = round(time.perf_counter() - ts, 2)
     rep["meta"]["runtime_s"] = round(time.perf_counter() - t0, 2)
     rep["meta"]["peak_rss_mb"] = _peak_rss_mb()
     return rep
@@ -1208,7 +1368,7 @@ def run_state(ctx: dict, st: dict) -> dict:
     return {"state": "INCOMPLETE", "why": why, "pilot_done": done}
 
 
-def pilot_closure(rs: dict) -> dict:
+def pilot_closure(rs: dict, decisions: dict | None = None) -> dict:
     """P-188 O-2: the pilot is closed only when run_state is COMPLETE; PILOT_DONE alone does not close it."""
     st = rs.get("state")
     if st == "n/a":
@@ -1218,7 +1378,8 @@ def pilot_closure(rs: dict) -> dict:
            "run state INCOMPLETE" + ("; logs/PILOT_DONE is present, but PILOT_DONE alone does not close the pilot: the "
                                      "user chooses a manual resume or abandonment" if rs.get("pilot_done") else
                                      "; the pilot may still be running"))
-    return {"closed": closed, "why": why, "decided_by": "P-188 O-2", "rule": DECISIONS["pilot_closure"]["rule"]}
+    return {"closed": closed, "why": why, "decided_by": "P-188 O-2",
+            "rule": (decisions or DECISIONS)["pilot_closure"]["rule"]}
 
 
 def _peak_rss_mb():
@@ -1509,9 +1670,16 @@ def _md_g(rep: dict) -> list[str]:
     return L
 
 
+def _md_h(rep: dict) -> list[str]:
+    if "h_round2" not in rep:                       # the D10 report has no section h
+        return []
+    return mod("round2").render_md(rep["h_round2"], (rep.get("pilot") or {}).get("label") or "pilot")
+
+
 _MD_SECTIONS = (("a. Verdict and per-trial criteria", _md_a), ("b. Kill and resume", _md_b), ("c. Resources", _md_c),
                 ("d. Stand contact per carry", _md_d), ("e. Carry slip", _md_e), ("f. D31 RL ledger rerun", _md_f),
-                ("g. SAFE_STOP / fault labels and turn outcomes vs the cube_logic oracle", _md_g))
+                ("g. SAFE_STOP / fault labels and turn outcomes vs the cube_logic oracle", _md_g),
+                ("h. Round-2 tour summaries", _md_h))
 
 
 def render_md(rep: dict) -> str:
@@ -1530,6 +1698,13 @@ def render_md(rep: dict) -> str:
                         "closing condition: run state COMPLETE; PILOT_DONE alone is not)")
             L.insert(3, "")
     L += [f"- run code commit (manifest): {m.get('run_code_commit')}"] if m.get("run_code_commit") else []
+    if rep.get("pilot"):
+        p = rep["pilot"]
+        L += [f"- pilot (from the {p.get('source')}): label **{p.get('label')}**, {p.get('n_trials')} trials, seeds "
+              f"{p.get('seeds')}; fixed D10 wording is replaced by this label (section h holds the round-2 summaries)"]
+        if s.get("run_state", {}).get("state") != "COMPLETE":
+            L += ["- **PARTIAL report (run state not COMPLETE): every number below is in-flight data, not a pilot "
+                  "result, and is not judged.**"]
     L += [f"- note: {n}" for n in m.get("notes", [])]
     dec = rep.get("decisions") or {}
     if dec:
@@ -1544,11 +1719,12 @@ def render_md(rep: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-def write_report(rep: dict, name: str, source: Path) -> tuple[Path, Path]:
-    js, md = RESULTS / f"{name}.json", RESULTS / f"{name}.md"
+def write_report(rep: dict, name: str, source: Path, out_dir: Path | None = None) -> tuple[Path, Path]:
+    od = Path(out_dir) if out_dir else RESULTS
+    js, md = od / f"{name}.json", od / f"{name}.md"
     for p in (js, md):
         _guard_output(p, source)
-    RESULTS.mkdir(parents=True, exist_ok=True)
+    od.mkdir(parents=True, exist_ok=True)
     with open(js, "x", encoding="utf-8") as f:                 # exclusive create: never overwrites
         f.write(json.dumps(rep, indent=1, default=_jd))
     with open(md, "x", encoding="utf-8") as f:
@@ -1565,18 +1741,28 @@ def main(argv=None) -> int:
     ap.add_argument("--name", default=None, help="output name (default pilot_report_<UTC>)")
     ap.add_argument("--no-ledger", action="store_true")
     ap.add_argument("--no-carry-slip", action="store_true")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="output folder inside experiments/D36_pilot_report/ (default results/)")
+    ap.add_argument("--robot-xml", type=Path, default=None,
+                    help="robot MJCF for section e (read as text) when the git-ignored default is absent, e.g. the "
+                         "main working tree's third_party_cad/robot/generated/xarm7_g2_1305+.xml")
+    ap.add_argument("--d10-reference", type=Path, default=None,
+                    help="D10 results folder for section h's comparison (default the committed pilot_d10 records)")
     a = ap.parse_args(argv)
     name = a.name or f"pilot_report_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     if not re.fullmatch(r"[A-Za-z0-9_.+\-]+", name):
         ap.error("--name: use [A-Za-z0-9_.+-] only")
     src = a.source if a.source.is_absolute() else (Path.cwd() / a.source)
-    for p in (RESULTS / f"{name}.json", RESULTS / f"{name}.md", RESULTS / f"{name}_d31_ledger.json"):
+    od = (a.out_dir if a.out_dir.is_absolute() else Path.cwd() / a.out_dir) if a.out_dir else RESULTS
+    if a.robot_xml:
+        mod("carry_slip").ROBOT_XML = a.robot_xml.resolve()
+    for p in (od / f"{name}.json", od / f"{name}.md", od / f"{name}_d31_ledger.json"):
         _guard_output(p, src)
         if p.exists():                       # checked before any work (ledger.py itself would overwrite its --out)
             ap.error(f"{_rel(p)} exists: outputs are never overwritten; choose another --name")
     rep = build_report(src, logs=a.logs, trials=a.trials, name=name, ledger=not a.no_ledger,
-                       carry_slip=not a.no_carry_slip)
-    js, md = write_report(rep, name, src)
+                       carry_slip=not a.no_carry_slip, out_dir=od, d10_reference=a.d10_reference)
+    js, md = write_report(rep, name, src, od)
     print(render_md(rep))
     print(f"wrote {_rel(js)}\n      {_rel(md)}")
     errs = [k for k, v in rep.items() if isinstance(v, dict) and "error" in v]

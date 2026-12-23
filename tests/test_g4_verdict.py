@@ -47,7 +47,7 @@ CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
 # scored_list rules for the synthetic lists below (seeds 1..n, G4-1 only unless a test adds blocks); every parameter
 # decided. _rules(x=None) leaves x undecided.
 TEST_RULES = {"seed_range": (1, 99), "blocks": {"G4-1": None}, "n_clean": 2, "n_fault_per_tf": 2,
-              "hold_by_seed_parity": {"odd": "c1", "even": "straddle"}, "seed_sub_blocks": {"G4-1": [1, 99]},
+              "hold_by_seed_parity": {"odd": "c1", "even": "c1"}, "seed_sub_blocks": {"G4-1": [1, 99]},   # P-NEW-B
               "rerun_seeds": [1], "d6_count_source": "manifest",
               "skipped_draw_reasons": {"not_plannable": "excluded", "compile_failure": "compile_failure"},
               "stop_fraction": 0.05}
@@ -109,7 +109,7 @@ def _doc(root: Path, n=4, mode="smoke", exps=None, faults=None):
         seq = R.scramble_string(ds)
         plan = root / "plans" / f"seq_{ds}.json"
         plan.parent.mkdir(exist_ok=True)
-        hold = ("c1", "straddle")[i % 2]
+        hold = "c1" if mode == "scored" else ("c1", "straddle")[i % 2]     # P-NEW-B: scored trials are c1 only
         ops = _plan_ops(H.clean_record(s, hold)["ops"])
         plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds}, "ops": ops, "fail": None}))
         f, fo = faults[i] if faults else (None, None)
@@ -173,7 +173,8 @@ def test_scored_pass_judges_manifest_blocks_and_is_not_final_while_draft(tmp_pat
     root, raw, out = _run(tmp_path, n=2, mode="scored")
     res = V.verdict(out, **_kw(root, raw, mode="scored"))
     assert res["status"] == "PASS", res.get("problems") or res.get("failed")
-    assert res["blocks"] == {"G4-1": {"n": 2, "pass": 2}} and res["clean"]["per_hold"] == {"c1": 1, "straddle": 1}
+    assert res["blocks"] == {"G4-1": {"n": 2, "pass": 2}} and res["clean"]["per_hold"] == {"c1": 2}   # P-NEW-B
+    assert res["clean"]["unscored_hold_n"] == 0
     assert res["runner_frozen"] is False and res["final"] is False and "FROZEN" in res["final_note"]
     assert res["plans"]["draws"] == 2 and res["plans"]["skipped_draws_listed"] == 0
 

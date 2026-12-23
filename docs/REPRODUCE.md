@@ -38,8 +38,8 @@ What it does:
   without simulation.
 - It re-counts the numbers behind G3's closure (B0 24/33, pilot 1 7/33 and 12/33, pilot 2 22/33, fixed/broken pairs,
   the P-155 Stop) from the committed G3 records, without simulation. G3 is closed neutral (P-166), not passed.
-- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). Today the only committed G4 runner records
-  are the D10 pre-freeze pilot (6 smoke tours, P-193): **D10 development records only; scored G4 not yet run.**
+- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). The committed G4 runner records are the D10
+  pre-freeze pilot (6 smoke tours, P-193) and the PR2 pilot (10 smoke tours, P-207; §0.6): **unscored pilot records only; scored G4 not yet run.**
 - Nothing about G3-G6 here is a gate result.
 
 Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
@@ -58,7 +58,7 @@ Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main
 | Packages | `uv.lock`; the record venv equals its Linux resolution (29 distributions) | uv 0.13.5, then `uv sync --locked` (§1.3). Core: `mujoco==4.0.1`, `numpy==2.5.4`, `scipy==1.18.1`; `pytest==9.2.0` in the default `dev` group. The `rl` group is needed for G3 work only. |
 | Disk | – | a clone downloads about 1.7 GiB (pack); the tracked tree is 2.8 GB (RELEASE_READINESS §1.2) |
 | RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check |
-| `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/paper/figs/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
+| `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/media/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
 
 ```bash
 # Ubuntu 24.04 / WSL2; a clone outside OneDrive (PROPOSAL: §1.3 has not been run on a clean machine)

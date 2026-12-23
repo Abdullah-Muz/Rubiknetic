@@ -1,0 +1,4 @@
+D51 offline analysis copy (records only; no simulation)
+source: /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca
+trials: s28151,s28152,s28153,s28154,s28155,s28156,s28157,s28158,s28159,s28160
+started_utc: 2026-12-20T16:25:41Z

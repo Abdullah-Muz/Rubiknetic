@@ -1,0 +1,15 @@
+compile_start_utc 2026-12-22T08:55:12Z
+compiler_commit 12eb1ab34d3ba5a283104a9637e7645e311bc10c
+workers 3
+1 F2 U L2 D' R D' ok  (14, 5) 887.9
+0 R' D2 L2 D' U' F2 ok  (16, 6) 1243.7
+2 B F U D R L2 ok  (20, 4) 1277.4
+3 B2 L B' U2 B D2 ok  (16, 6) 1508.3
+4 R2 B F' U F U2 ok  (14, 5) 1238.2
+5 U2 D' L R U' B' ok  (20, 7) 1652.9
+7 R L' B U F' U' ok  (14, 5) 961.4
+6 L2 D2 U' F' D2 R2 ok  (18, 5) 1358.1
+8 F2 L U' R2 L2 U ok  (16, 4) 1194.8
+9 U B' F U' B2 L ok  (16, 4) 1025.4
+COMPILED_OK 10 / 10 {} 28953.8 s
+compile exit 0

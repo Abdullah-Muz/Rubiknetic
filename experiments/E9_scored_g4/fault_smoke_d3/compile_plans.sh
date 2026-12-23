@@ -5,9 +5,14 @@
 # Static kinematics only (MuJoCo model loads and IK), no simulation; but it IS a MuJoCo job: never alongside another.
 # Run in the FOREGROUND of the user's own WSL terminal (no setsid/nohup, not from a Claude Code background shell):
 #   bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
+# compile_batch.py runs through run_logged (tools/run_logged.sh, fixed 2026-12-19): piped straight into tee, a Pool
+# worker orphaned by a crash or an out-of-memory kill of the parent would keep the pipe open and hang the script.
 # Refuses: another MuJoCo job running (the round-2 compile, a pilot, a tour, a replay, a provenance recompile); a
 # dirty compiler path (experiments/D28_g4_planner/*.py, D22/D26 planner modules, src/); an existing plan folder or
 # summary (plans are never overwritten); less than 4 GB available (D39: ~0.66 GB per compile process, 3 workers).
+# The body is one { ...; exit; } group: bash reads it whole before running it, so editing or checking out this file
+# while it runs cannot change what the running launcher does (merge a change only after the run has ended anyway).
+{
 cd /mnt/c/dev/Rubiknetic || exit 2
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 P=/home/fwdev/.venvs/rubiknetic/bin/python
@@ -34,19 +39,21 @@ $DIRTY"
 AVAIL=$(free -g | awk '/^Mem:/ {print $7}')
 free -g
 [ "${AVAIL:-0}" -ge 4 ] || die "only ${AVAIL} GB available (< 4 GB for $WORKERS compile workers)"
+. tools/run_logged.sh || die "cannot read tools/run_logged.sh (the start invocation)"
 
 HEAD=$($G rev-parse HEAD)
 echo "$HEAD" > "$D/compiler_commit.txt"
 { echo "compile_start_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "compiler_commit $HEAD"; echo "workers $WORKERS"; } | tee -a "$C/$LOG"
 cd "$C" || exit 2
-$P -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
+RC=0; run_logged "$LOG" $P -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
     --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers "$WORKERS" \
-    --keep "$KEEP" --out "$OUT" --note "$NOTE" 2>&1 | tee -a "$LOG"
-RC=${PIPESTATUS[0]}
+    --keep "$KEEP" --out "$OUT" --note "$NOTE" || RC=$?
 echo "compile exit $RC" | tee -a "$LOG"
+[ "$RK_INTERRUPTED" = 1 ] && { echo "interrupted (Ctrl-C) during the compile: stopped (exit $RC)"; exit 130; }
 cd /mnt/c/dev/Rubiknetic || exit 2
 [ "$RC" = 0 ] || exit "$RC"
 # static gate (JSON only, seconds): binding, tag, gate, excluded ranks, 2*pi wrap, A-chain continuity <= 0.2 rad
 $P -B experiments/E9_scored_g4/pilot_r2/check_plans.py --seeds 28135,28137,28139,28141,28143 \
     --plans "$C/$KEEP" --out "$D/plan_check.json"
 echo "check_plans exit $?"
+exit; }
