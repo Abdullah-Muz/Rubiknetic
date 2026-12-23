@@ -20,7 +20,7 @@ ALL = ("R1", "R2", "R3", "R4")
 
 def test_counts_match_the_protocol():
     n = P.check({r: P.plan(r) for r in ALL})
-    assert n == {"R1": 160, "R2": 480, "R3": 288, "R4": 640} and sum(n.values()) == 1568
+    assert n == {"R1": 320, "R2": 480, "R3": 288, "R4": 640} and sum(n.values()) == 1728
 
 
 def test_only_development_seeds():
@@ -41,7 +41,7 @@ def test_check_refuses_a_bad_list():
 
 def test_draws_stay_in_the_protocol_ranges():
     ang = lambda R: np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))  # noqa: E731
-    assert len(P.plan("R1")) == 40 and {f for x in P.plan("R1") + P.plan("R2") for _, f in x["frames"]} == {f"e{P.S1_EXPOSURE}"}
+    assert len(P.plan("R1")) == 80 and {f for x in P.plan("R1") + P.plan("R2") for _, f in x["frames"]} == {f"e{P.S1_EXPOSURE}"}
     for k in range(40):
         for a in range(P.CANDIDATES):
             t, R = P.arm_target(34722, "R1", k, a)
@@ -70,9 +70,9 @@ def test_dry_run_lists_everything_without_mujoco():
     assert r.returncode == 0, r.stderr
     lines = r.stdout.strip().splitlines()
     end = json.loads(lines[-1])
-    assert len(lines) - 1 == 40 + 120 + 36 + 80
-    assert sum(ln.count(":e0") + ln.count(":exposed") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1568
-    assert end["seeds"] == list(P.SEEDS) and not end["mujoco_imported"] and end["processes"] == 10
+    assert len(lines) - 1 == 80 + 120 + 36 + 80
+    assert sum(ln.count(":e0") + ln.count(":exposed") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1728
+    assert end["seeds"] == list(P.SEEDS) and not end["mujoco_imported"] and end["processes"] == 11
 
 
 P207 = "| P-207 | **PR2 (round-2 pre-freeze pilot) result recorded: FAIL, 7 of 10.** run state COMPLETE. | **APPROVED (USER DECISION 2026-12-20)** |"

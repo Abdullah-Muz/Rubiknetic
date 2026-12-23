@@ -151,7 +151,7 @@ def main() -> None:
     rng = np.random.default_rng([47, 19, 1])
     seeds = [qA] + [np.clip(rng.uniform(-2.5, 2.5, 7), arm.lim[:, 0] + 0.1, arm.lim[:, 1] - 0.1) for _ in range(40)]
     out = {"status": "UNSCORED DEVELOPMENT (D47 step 19); kinematics without MuJoCo, contact coarse", "poses": {}, "carries": {}, "sets": {}}
-    for r, rigs in (("R1", P.SEEDS[:1]), ("R2", P.SEEDS[1:4])):
+    for r, rigs in (("R1", P.R1_SEEDS), ("R2", P.SEEDS[1:4])):
         for seed in rigs:
             rows, dropped, dc_, w_, last = [], {}, [], [], qA
             for k in range(P.N_POSES):

@@ -9,6 +9,8 @@ and before every state, unless the decision log on main closes PR3, no runner of
 
 Outputs in out/: step18_<R>_p<P>_images.npz (not committed), ..._inputs.json (estimator side) and ..._labels.json (scoring side:
 true cube pose matrix, camera poses and intrinsics, cube-in-gripper transform). Inputs name the cameras cam0-cam3 only.
+R1 and R2 also write ..._robot_labels.npz (scoring side: the drawn robot shapes and their world pose in every state, for the silhouette line).
+R1 part 0 is set A, part 1 is set B; B is rendered only after d3 refused A (STEP20_R1_PROTOCOL.md).
 Run in WSL from the worktree root with LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src.
 """
 from __future__ import annotations
@@ -53,11 +55,21 @@ def load_s1_calibration(path: str | None):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     if d.get("made_by") != "step18_rig_fit" or d.get("status") != "CALIBRATED" or len(d.get("cams") or []) != 4:
         raise SystemExit("not a valid stage S1 calibration file")
+    if d.get("run") != "R1" or d.get("level") != "nominal" or d.get("parts") not in ([0], [0, 1]) or d.get("settings") != "d3":
+        raise SystemExit("R3 and R4 use the unmoved rig: only an R1 result at the nominal sensor with settings d3 is accepted")
     from rubiknetic.perception.camera import Camera
     return [Camera.from_dict(c) for c in d["cams"]]
 
 
+def set_b_allowed(out: Path = HERE / "out") -> None:
+    f = out / "step18_s1_R1_p0_nominal.json"
+    if not f.exists() or json.loads(f.read_text(encoding="utf-8"))["status"] != "NOT_CALIBRATED":
+        raise SystemExit("set B of R1 is rendered only after d3 refused set A at the nominal sensor")
+
+
 def render(run: str, part: int, calibration: str | None) -> None:
+    if run == "R1" and part == 1:
+        set_b_allowed()
     why = P.refusals()
     if why:
         raise SystemExit("REFUSED: " + "; ".join(why))
@@ -192,6 +204,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
 
     rots = P.lattice_rotations()
     inputs, labels = [], []
+    shape_pos, shape_mat = [], []                                           # world poses of the drawn robot shapes, scoring side
     for x in items:
         for wait in range(21):                                           # at most 10 minutes for memory; anything else stops at once
             why = P.refusals()
@@ -204,7 +217,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
         if run in ("R1", "R2"):
             qa, attempt = reach(seed, x["pose"])
             cube, O = GeometricCube(), np.eye(3)
-            off = P.grip_offset(seed, run)                               # one draw for the 20 poses of a rig
+            off = P.grip_offset(P.R1_SEEDS[0] if run == "R1" else seed, run)     # one grasp per rig; sets A and B of R1 share it
         else:
             cube, O = GeometricCube().apply_all(list(random_scramble(25, seed))), rots[x["orientation"]]
             off = P.grip_offset(seed, run, x["view"]) if run == "R3" else P.grip_offset(seed, run, x["k"])
@@ -227,6 +240,9 @@ def render(run: str, part: int, calibration: str | None) -> None:
         mujoco.mj_forward(m, d)
         ta, tb, tc = RP.labels_from_cubies(m, d, design.pitch), RP.labels_from_stickers(m, d, design), FL.from_geometric(cube)
         assert ta == tb == tc, "label routes disagree"
+        if run in ("R1", "R2"):
+            shape_pos.append(d.geom_xpos[fk.geoms].copy())
+            shape_mat.append(d.geom_xmat[fk.geoms].reshape(-1, 3, 3).copy())
         rows, ex = {}, {}
         for i, c in enumerate(P.CAMS):
             if run in ("R1", "R2"):
@@ -251,6 +267,11 @@ def render(run: str, part: int, calibration: str | None) -> None:
     head = {"status": "UNSCORED DEVELOPMENT (D47 step 18)", "run": run, "part": part}
     # nominal place of the cube in the gripper: grasp design, not a label
     nominal = {"R": (Rg0.T @ R_nom).tolist(), "t": (Rg0.T @ (C0 - pg0)).tolist()}
+    if shape_pos:
+        nv, nf = ([0, *np.cumsum([len(x[j]) for x in fk.local])] for j in (0, 1))
+        np.savez_compressed(stem.with_name(stem.name + "_robot_labels.npz"), vert=np.concatenate([v for v, _ in fk.local]).astype(np.float32),
+                            face=np.concatenate([f for _, f in fk.local]).astype(np.int32), vert_start=np.array(nv), face_start=np.array(nf),
+                            pos=np.array(shape_pos), mat=np.array(shape_mat), name=np.array(fk.part_names))
     stem.with_name(stem.name + "_labels.json").write_text(json.dumps(
         {**head, "note": "TEST LABELS ONLY; never estimator input", "cameras": [c.to_dict() for c in cams],
          "rig_move_deg_deg_rel": move.tolist(), "states": labels}), encoding="utf-8")

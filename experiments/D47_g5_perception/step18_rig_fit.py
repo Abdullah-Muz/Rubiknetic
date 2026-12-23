@@ -445,7 +445,10 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
     dr = float(np.degrees(np.arccos(np.clip((np.trace(f["R_gt"] @ np.asarray(inp["R_gt0"]).T) - 1) / 2, -1, 1))))
     diag.update(rms_px=round(f["rms_px"], 4), share=med.round(3).tolist(), bad_images=int(bad.sum()), usable=usable.tolist(),
                 n_points=int(info[..., 1].sum()), sd_per_camera=sd["per_camera"], sd_cube_mm=round(sd["cube_mm"], 4),
-                target_from_nominal=[round(dt, 3), round(dr, 3)], rejected_cams=[c.to_dict() for c in f["cams"]])
+                target_from_nominal=[round(dt, 3), round(dr, 3)], rejected_cams=[c.to_dict() for c in f["cams"]],
+                # for the report only (STEP20): not used by any test below
+                target={"R": f["R_gt"].tolist(), "t": f["t_gt"].tolist()}, pose_shift_mm=ps.round(4).tolist(), image_share=share.round(3).tolist(),
+                image_shift_px=info[..., 2].round(3).tolist())
     if not f["rms_px"] <= cfg.max_rms_px:
         why.append(f"edge residual {f['rms_px']:.2f} px")
     if (med < cfg.min_share).any():
