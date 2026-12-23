@@ -184,14 +184,17 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
     git = git if git is not None else _git_default(repo)
     texts = texts if texts is not None else C.decision_log_texts(repo, git)
     list_sha = approved_list_sha256 or GI.registered_list_sha256(doc)
-    if executor is None:
-        if rule_setting_problems(doc):
-            raise Refusal("refusing a real G6 start: " + "; ".join(rule_setting_problems(doc)))
-        executor = real_executor(repo, pose_log_setting(doc))
+    real = executor is None                         # tests hand in a fake; the rule settings are then theirs to test
+    if real:
+        executor = real_executor(repo, (doc.get("config") or {}).get("pose_log") is not False)
     probs, ctx = gate_problems(enabled=enabled, approval=approval, texts=texts, pin_path=pin_path, git=git,
                                list_sha256=list_sha, executor=executor)
     if probs:
         raise Refusal("refusing a real G6 start: " + "; ".join(probs))
+    if real:                                        # draft v3.1: S3b, after the approval and freeze gates
+        pose_log_setting(doc)
+        if rule_setting_problems(doc):
+            raise Refusal("refusing a real G6 start: " + "; ".join(rule_setting_problems(doc)))
     pin = ctx["pin"]
     row_sha = C.sha256_bytes(ctx["row"].encode("utf-8"))
     probs = resume_gate_problems(out, pin, approval, row_sha, list_sha)

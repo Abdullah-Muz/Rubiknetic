@@ -45,7 +45,9 @@ import seed_audit as SA  # noqa: E402
 LABEL = "UNSCORED G6 preparation list (D53 T-4; S1 Part 2; not a registered G6 run)"
 S1P2_CONFIG = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "fail",
                "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "workers": 1,
-               "compute_cap_h": 25.0, "per_solve_wall_cap_h": 8.0, "seed_guard": "runner_seeds",
+               "compute_cap_h": 25.0, "per_solve_wall_cap_h": 8.0,
+               "pose_log": True, "interruption_rule": "v3.1",   # draft v3.1: a real start needs both
+               "seed_guard": "runner_seeds",
                "retry_max_tour": GX.RETRY_MAX_TOUR_IN_FORCE}
 REGISTRY_MARK = "G6 development sub-block"
 REGISTRY_STATUSES_OK = ("approved-unused", "used")     # D53-L5: 'reserved' (patch 0004 as written, pre-G-7) is not enough

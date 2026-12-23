@@ -369,7 +369,7 @@ def test_both_scorers_apply_the_same_failure_id():
     assert RS._with_pose(s, None) is s
     src = {f: (HERE / f).read_text(encoding="utf-8") for f in ("g6_exec.py", "g6_combined.py", "g6_rescore.py")}
     assert "PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k))" in src["g6_exec.py"]
-    assert "RS.rescore(out, reg, run_stopped=run_stopped, pose=pose)" in src["g6_combined.py"]
+    assert "RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg)" in src["g6_combined.py"]
     assert "_with_pose(score_record(recs[k], byk[k]), (pose or {}).get(k))" in src["g6_rescore.py"]
 
 
@@ -425,7 +425,7 @@ def test_the_frozen_executor_reads_the_cube_where_the_scorer_expects_it():
 
 def test_the_real_start_path_switches_the_log_on():
     t = (REPO / "experiments/D53_g6_s1_tools/real_start.py").read_text(encoding="utf-8")
-    assert "real_executor(repo, pose_log_setting(doc))" in t and "seeds_ok=GX.SEEDS_OK_COPY, pose_log=pose_log)" in t
+    assert t.index("        pose_log_setting(doc)\n") > t.index("gate_problems(enabled=enabled") and "seeds_ok=GX.SEEDS_OK_COPY, pose_log=pose_log)" in t
     ns = {"Refusal": RuntimeError}
     fn = next(n for n in ast.parse(t).body if isinstance(n, ast.FunctionDef) and n.name == "pose_log_setting")
     exec(compile(ast.Module([fn], []), "real_start", "exec"), ns)      # noqa: S102  (the function alone, no import)
