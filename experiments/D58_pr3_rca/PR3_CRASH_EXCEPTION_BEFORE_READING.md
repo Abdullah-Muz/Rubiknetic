@@ -115,3 +115,9 @@ Additions after this commit (cause, start 3 time):
   which crash small python processes on purpose. A dump from 00:57Z, if there was one, would have been overwritten by them. The
   list therefore shows nothing about PR3, and `/var/log/syslog` is the remaining source for this point. The rule fixed at `0c645d44`
   is unchanged.
+- 2026-12-23 16:5xZ, pause. `FACT` (Windows event log): the laptop lost mains power at 06:28:29Z and entered standby in the same
+  second; it was awake again from 16:48:44Z, with short wake-ups at 07:41Z and 14:05Z. PR3's start 3 was not restarted: the same
+  worker process (3015191, tour 4) computes again, the kernel's kill counter is unchanged (9), `start3.log` has no exit line, and the
+  ledger has 3 lines. Under V2 a pause without a process exit is not a start and does not count. Tour 4's wall time (`wall_s`) will
+  include up to about 10.3 h of standby, so it must not be used for time estimates or the compute-cap projection without
+  correction. No PR3 record has been opened.
