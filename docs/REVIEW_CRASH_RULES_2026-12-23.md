@@ -101,3 +101,65 @@ use; I did not look into whose they were.
 3. `selfcheck.py` and `verdict.py` on a made-up run with a lost tour: missing, aborted and non-identical re-runs.
 4. `fill_check.py` with the new fill markers left in.
 5. Whether `dmesg` keeps all kill lines between two readings during a burst of kills.
+
+---
+
+## Closure check (added 2026-12-23, after the revision; the text above is unchanged)
+
+Reviewed: `g4-freeze-r3` `28ed6a96..1c6555a4`, `g4-post-pr3-plan` `d4d4fe76..d075bb2d`. MuJoCo blocked, one Python process of mine at a time, `nice -n 10`,
+at least 9,600 MB available, 63 MB used. Nothing under `pilot_r3/run/` or `logs/` read.
+
+### Verdict: NOT READY. 13 findings closed, 4 partly.
+
+N1 and N2 are gaps in text that will be frozen, so they come before the user is asked about C1-C4. The rest are small tool fixes.
+
+| Finding | State | Own evidence |
+|---|---|---|
+| 1 crash lines | **PARTLY** | All 7 `CaptureCrash` lines now in `dmesg` are matched. But the text does not say how to tell whose crash it is (N1) |
+| 2 restart | **CLOSED** | After a new boot id a kill line with stamp 50.5 is recorded although 86402.1 was seen before |
+| 3, 4, 5 | **CLOSED** | one "not shown" per run; runner kill, `MemoryError`, full disk, Ctrl-C and `MEMWAIT` named; both exceptions stated |
+| 6 missing re-run | **PARTLY** | Real `run.py`, `selfcheck.py` and `verdict.py` on a made-up run: with the lost tour not re-run, the verdict is PASS and final, and the new check exits 1. Aborted re-run: check 1; a new attempt is allowed: check 0. Non-identical: INVALID, check 1. But the check can miss a lost tour (N3) |
+| 7, 8 | **CLOSED** | beacon, ten largest processes, `MemTotal`; see question 4 |
+| 9, 10, 12 | **CLOSED** | text corrected; `COMPUTE` filtered; the recorder runs until the stop file |
+| 11 errors | **PARTLY** | `MemoryError`: recorded, goes on. Half last line: a new part starts. A **partial write followed by recovery** (full disk) leaves the half line in the middle, and the next start refuses (exit 2) |
+| 13 gaps | **PARTLY** | A cut end is accepted, with the line count and gap in the restart line, as stated. The new flag is wrong (N4) |
+| 14-17 | **CLOSED** | §5.6; order sentence; tools come with the merge; repository paths refused |
+
+`fill_check.py`: each of the three new markers, left alone in an otherwise filled draft, gives one problem line. RW7 and RW8 in either order give `0e66c184` and
+change the candidate only; hashes as listed. The author's tests: 22, 8 and 4 passed, and the `v8.py` `CaptureCrash` test passed.
+
+### New points
+
+| # | Severity | Point | Fix (`PROPOSAL`) |
+|---|---|---|---|
+| N1 | High | **Whose crash?** RW7 says kernel process ids differ from those in WSL, so the link rests on name, size and time. For a `CaptureCrash` line that is wrong: it carries the WSL id, and the recorder stores the ids of the run's processes. Python crashes of other work are common here (7 lines now, none of them PR3's), and they all have the same name and no size. Read by RW7's text, one of them could end an honest scored run as NOT PASSED | RW7: a `CaptureCrash` line counts only if its pid is one the recorder listed for the runner or a worker of this run. Any other pid is reported and does not decide. (The coordinator's rule for PR3 already works this way.) Let the recorder mark the match |
+| N2 | High | **A re-run that crashes from inside has no outcome.** The rules say "classed by the same rules and, unless inside, made again". But all 30 records exist then, so `--run-stopped abandoned` changes nothing: `FACT`, the verdict stays PASS, not final, for a registered tour; for a lost tour the check exits 1 for ever while the verdict says PASS, final. It is also not said whether a "not shown" loss in a re-run counts toward the one per run | State the outcome in RW7 now, for example: G4 is then not passed. State the counting |
+| N3 | Medium | `check_lost_tour_reruns.py` reads `start<k>.log` for line k of `STARTS.txt`. A start that `run.py` refuses writes a log but no line, so the numbers shift. `FACT`: with one refused start, one `MEMWAIT` stop and one crash, the really lost tour was not listed and another was named | Pair logs and lines by order, leaving out logs with exit 2, and fail if the counts differ |
+| N4 | Medium | `oom_kill_rose_without_line` is set one step too early. `FACT`: it is true for a kill whose line follows at once, and false for a kill without a line just after one with a line | Set it after `dmesg` was read in the same cycle |
+| N5 | Medium | The recorder lists every process with the runner's marker, whatever its value. `FACT`: during this check it listed PR3's worker and two processes of another job of this project | Compare the marker's value with `--results` (and `selfcheck_runs`) |
+
+### Question 2: where are the crash lines?
+
+The recorder reads `dmesg`, which holds them: right. The rules say only "the kernel messages", and neither RW7 nor the runbook names `/var/log/syslog` or warns that
+`kern.log` never has these lines. If the recorder was down, the operator would look in the wrong file. `FACT`: the WSL user is not in the group that may read
+`syslog`, so this needs administrator rights. Exact matching by pid: not used (N1).
+
+### Question 3: one "not shown" per run
+
+**Right, but it must be said plainly.** With the evidence tools running, most honest causes are named, so two unexplained stops should be rare (`INFERENCE`). Letting
+the user decide on the second one would be worse: the user has seen the tour lines in the terminal. The price is real, though: two harmless stops, for example a closed
+terminal and an accidental Ctrl-C, end 60 hours of work as NOT PASSED. C3 says only "rule 2"; it should say this in words. The runbook should add: never close that window.
+
+### Question 4: the beacon
+
+- **It can show a result early.** It pushes at every change, so the time between pushes is the length of a tour. A clean tour that stops after half an hour instead of
+  2.4 h is visible, on GitHub and in the same worktree where the crash class is written. That is the leak of finding 10 again. `PROPOSAL`: push every 10 minutes whether
+  or not something changed, and push only a hash of the two files plus a secret number; publish the number and the counts after the run.
+- **It does not touch the run:** it only reads two files. Two weak points: a push that waits for a login window also stops the Windows heartbeat, which runs in
+  the same loop; and a commit can start git's automatic clean-up of a 2 GB repository. `PROPOSAL`: `GIT_TERMINAL_PROMPT=0`, a time limit, `gc.auto=0`, and the heartbeat on its own.
+- Reading a file in the middle of a write would push a hash that later looks like tampering. Unlikely; say so in the script.
+
+### Not checked
+
+E4A/E7A, the beacon against GitHub, the recorder over hours, the other 97 V8 tests. Deviation: I listed WSL processes and their marker variable, PR3's worker included.
+At that time another job of this project was running beside PR3 (parent pid 3013884, spawned workers); I did not look into it.
