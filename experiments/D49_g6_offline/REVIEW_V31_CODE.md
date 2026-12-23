@@ -266,3 +266,39 @@ With this the user can decide it after PR3.
 ### The deleted copy
 
 **Yes, my closure check asked for it, and nothing is lost.** The suite's version differs only in the marks, the introduction, one import path and the new switch for test A1. The original remains in the history (`4dbce03e`).
+
+## Closure check of `g6_go.py` (`91b3183d..ec37f1e4`, added 2026-12-23)
+
+**Result: NOT READY.** W1 to W5, V1 and V2 are closed as I tested them, but there is one new way to a wrong "go" (Y1) and there are two dead ends for an honest operator (Z1, Y2).
+Same limits. No test that crashes a process was run. New tests: `review_tests/test_review_go2.py` (4 strict expected failures: Y1 to Y4).
+
+**My 13 attacks were not weakened** (`FACT`, compared line by line): only the seven marks, their helper, the introduction and one path changed. Both files run here: `test_d49_review_go.py` and `test_d49_go.py`, 40 passed.
+
+| Finding | State | Evidence |
+|---|---|---|
+| W1 second registry | CLOSED for another file; **see Y1** | my test; `real_start.registry_gate` |
+| W2, W3, W5 | CLOSED | my tests; the length is read from the turns; later runs must be named |
+| W4 | CLOSED for G6 code, settings and hold; **see Y4** | my tests |
+| V1 | CLOSED by the second set; **see Y2** | author's tests |
+| V2 | CLOSED | my test |
+
+### New ways to "go"
+
+- **Y1, High: a bad set that was never committed can be deleted.** `FACT`: a preparation start asks only that *committed* versions are kept (`history_problems(..., committed=False)`). Seven bad solves, no commit, registry file deleted, seven new solves:
+  nothing notices. "Commit after every run" is only a sentence in the README. `PROPOSAL`: every preparation start except the very first needs the present registry committed; push it as well.
+- **Y3, Medium: a comment counts as a repair** (`FACT`), also after a "stop". It is shown in the report and is possible once. But the published chance changes: with two tries a poor robot (4 %) passes in up to 8 % of cases instead of 4 %, and in about
+  16 % if failures cluster (`INFERENCE`). `PROPOSAL`: ignore comments; after a "stop" ask for a decision-log row that says why the repair explains the failures; state the two-try figures.
+- **Y4, Medium: a "go" survives a changed controller.** `FACT`: the comparison covers the G6 files, not `seq_tour.py` or the G4 freeze commit. After a new G4 freeze the old "go" would still open stage R. `PROPOSAL`: store the freeze commit and compare it.
+
+A set abandoned after a bad start is limited to one, needs a code change, and is reported first with its crashes and failures. That is honest, apart from Y3.
+
+### What would block a good run for good
+
+- **Z1, High: the plan's own next steps.** `FACT`: a scored start needs exactly the code of the preparation solves, apart from five switches. But v3.1 §10 builds k₁, the 10-failure stop and the counts "before the freeze", and the camera route (item 4) changes the
+  integrity check and the re-scorer after that. A correction in `recolour.py` is planned too. Each of these voids a good "go". The only way out is the second set, so the one repair is used up by planned work; the next change is a dead end.
+  `PROPOSAL`: build everything planned **before** the first preparation solve. For the camera route, decide now that its final code gets its own set, which does not count as a repair.
+- **Y2, High: a repair without `--new-set`.** `FACT`: run 1, a repair, run 2. Run 1 is INVALID, so no decision is possible; `--new-set` compares only with the *last* run and refuses, because "the code has not changed". The only way out today is an artificial
+  code change. `PROPOSAL`: compare with every run of the set, and refuse a start whose code differs from the set's first run.
+- **Low, with a way out:** a freeze switch flipped between two preparation runs also makes the earlier run INVALID. Setting it back restores it and hides nothing. This should be written down.
+
+**A documented way out that hides nothing** exists for a repair (`--new-set`) and for a third set (a decision of the user). It is missing for Z1 and Y2.
