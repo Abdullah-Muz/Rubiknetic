@@ -103,6 +103,9 @@ extracted archive), `--full` (print the whole report), `--max-diff N`. `verify_g
 Exit codes: 0 identical to the committed verdict; 1 different (or a write attempt or a frozen-path difference for G2);
 2 an input is missing.
 
+`verify_g1.py` and `verify_g2.py` import the MuJoCo package, because the committed runner modules they load import it.
+They build no model and simulate nothing. `verify_g3.py` and `verify_g4.py` run without MuJoCo.
+
 **Expected output (`FACT`, 2026-12-19, tracked files only).**
 
 `verify_g1.py`: exit 0, 85.7 s wall, 2,031 MB peak RSS. The output:
@@ -308,11 +311,14 @@ $PY -B $T/pr2_verdict_ro.py $PWD                  # verdict.verdict() defaults (
 $PY -B $T/pr2_verdict_ro.py $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
 # (b) independent re-judge (git check on: an ordinary clone)
 $PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr2_dump.json
-# (c) D36 report: the committed report came from branch g4-pr2-report (section h); main's report.py has no section h
-git worktree add --detach ../C_d36 origin/g4-pr2-report && cd ../C_d36
+# (c) D36 report: that branch is merged, so main's report.py now has section h (checked 2026-12-23, no worktree needed)
 $PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json \
     --name pr2_pilot_final --out-dir experiments/D36_pilot_report/out_repro
 ```
+
+**Shorter form of (a), 2026-12-23:** `$PY -B tools/g4_verdict_ro.py --no-artifacts` runs the same verdict code from the
+clone itself, without the folder `T`. On a public clone of `main` `49cac47`: exit 0, NOT PASSED, 7 of 10; without the
+flag exit 0, INVALID (35 artifacts absent), 7 of 10.
 
 Results:
 
@@ -851,7 +857,7 @@ if __name__ == "__main__":
 | [`experiments/D28_g4_planner/`](../experiments/D28_g4_planner/README.md) | G4 sequence planner (static kinematics), compiler/executor, development tours, fault block | `results/` (`feasibility.json`, `coverage_*.json`, `c3/`, `faults/`, …). Git-ignored: `results/compiled/batch*/`, `*.log` | `planner.py --n 1000 --lengths 6,8,10 --seed0 178000`: 3.0 h, single thread. `coverage.py`: 2 min on 12 workers. Tours are simulation (hours). The README's wall-time model is an `INFERENCE`. |
 | [`experiments/D29_g6_solver_feasibility/`](../experiments/D29_g6_solver_feasibility/README.md) | Two-phase solver and full-solve planning; no MuJoCo | `results/measure_601000.json`, `plan_602000.json`, `measure.log` | Commands in the README table (`measure.py 100 601000 OUT.json`, `plan_solves.py 50 602000 20 OUT.json 1000`). Runtime and memory `NOT MEASURED` in the README. |
 | [`experiments/D30_g6_edge_value/`](../experiments/D30_g6_edge_value/README.md) | Edge value and solution choice for full solves; planner only | `results/*.json` with `.log`s | Single process each, peak RSS ≤ 97 MB (README). Hours in the README are modelled, not measured. |
-| [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. |
+| [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. **On a public clone (2026-12-23) one entry differs:** the "edge-6 check" lists 1 carry instead of 6, because it reads compiled plans in the git-ignored `D28_g4_planner/results/compiled/batch*/`. The tool gives no warning. All rate rows are equal. |
 
 Two more places to look:
 - G4 scored work is a draft that is not in force (`experiments/E9_scored_g4/`). Its pilot folder `pilot_d10/` holds no

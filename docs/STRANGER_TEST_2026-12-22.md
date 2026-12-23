@@ -27,11 +27,14 @@ What green does **not** show:
 
 ## 2. Stranger test
 
-**Status: NOT COMPLETE.** The clone was made anonymously from GitHub into a scratch folder. The history was fetched in
-full (2.0 GB). The checkout was stopped by hand at about 85 % of 10,203 files, because the machine was overloaded and
-the running round-3 pilot had priority. **No documented command has been run from that clone yet.** This section gives
-the reading of the documents as a stranger, and the earlier recorded runs. The table in 2.2 is to be filled when the
-runs are allowed.
+**Status: done, except `verify_g1.py` and `verify_g2.py`.** Both import MuJoCo, which this session may not load. All other
+documented commands that need no simulation were run on 2026-12-23 in a public clone.
+
+How: anonymous `git clone` from GitHub (2.0 GB of history, 10,203 files, `main` `49cac47`, clean tree). The first checkout
+was stopped by hand during a memory shortage; the fetched history was then copied to the WSL file system and checked out
+there (`git fsck --connectivity-only` exit 0). The environment was a new one, made by `uv sync` with an empty cache. The
+shared project environment was not used. A guard made any MuJoCo import fail. One Python process ran at a time.
+Host: the record host (WSL Ubuntu 24.04), so this is not a second machine.
 
 Version followed: `README.md` and `docs/REPRODUCE.md` of `main` `49cac47`. `REPRODUCE.md` is on `main`; branch
 `g7-repro-guide` adds only the bundle drafts and the PR3 skeleton (58 added lines), and no command a reader can run today.
@@ -51,21 +54,34 @@ Version followed: `README.md` and `docs/REPRODUCE.md` of `main` `49cac47`. `REPR
 
 ### 2.2 Commands
 
-"Recorded" gives the last committed run. "This clone" is today's result.
+"Appeared" says whether the documented result appeared.
 
-| Step as documented | Recorded result | This clone |
-|---|---|---|
-| `git clone https://github.com/Abdullah-Muz/Rubiknetic.git` | exit 0, 16.5 min, `.git` 2.0 GB (2026-12-20) | history fetched, checkout stopped by hand |
-| `uv sync --locked --python /usr/bin/python3.12` | CI installs from the lock on every push | NOT RUN (one try during the unfinished checkout gave exit 2, no `pyproject.toml` yet; not a finding) |
-| `tools/verify_g1.py` | exit 0, PASS 501 records, 85.7 s, 2.0 GB (2026-12-19) | NOT RUN |
-| `tools/verify_g2.py --no-artifacts` | exit 0, 128 scored, 0 failures (2026-12-19) | NOT RUN |
-| `tools/verify_g2.py` | exit 2 by design: 35 inputs absent | NOT RUN |
-| `tools/verify_g3.py` | exit 0, 53 of 53 numbers, with `--skip-git-check` (2026-12-19) | NOT RUN |
-| `tools/verify_g4.py` on the first and second pilot | exit 0; 2/6 and 7/10, agreeing with `criteria.py` (2026-12-19/20) | NOT RUN |
-| `tools/g4_criteria_dump.py` on the second pilot | byte-identical to the committed dump (2026-12-20) | NOT RUN |
-| `verdict.verdict()` on the second pilot | INVALID with the artifact check, NOT PASSED 7/10 without it (2026-12-20) | NOT RUN |
-| D36 report regeneration | equal except the sections that need the 35 inputs (2026-12-20) | NOT RUN |
-| D31 ledger | identical to the committed file (2026-12-10) | NOT RUN |
+| Step as documented | Exit code | Appeared? | Time, peak memory; note |
+|---|---|---|---|
+| `uv sync --locked --python /usr/bin/python3.12` | 0 | yes | 8 s. 15 packages, versions equal to the recorded environment without its `rl` group |
+| `tools/verify_g1.py` | **NOT RUN** | – | It loads `E5_scored_m5/run.py` and `E4_scored_m4/run.py`, which import MuJoCo. Last recorded run: exit 0, PASS (2026-12-19, tracked files only) |
+| `tools/verify_g2.py --no-artifacts` | **NOT RUN** | – | One try ended with exit 1 at `import mujoco` (`two_arm.py:35`). The session's guard caused this; it is not a fault of the clone. Last recorded run: exit 0, 128 scored, 0 failures (2026-12-19) |
+| `tools/verify_g2.py` | 2 | yes | documented: the robot model is absent. It stops before MuJoCo is needed |
+| `tools/verify_g3.py` (git check on) | 0 | yes | 1.4 s, 19 MB; PASS |
+| `tools/verify_g4.py --skip-git-check` (first pilot) | 0 | yes | 1.5 s, 56 MB; 2/6, 6 of 6 tours agree |
+| `tools/g4_criteria_dump.py` (first pilot), then `verify_g4.py --compare` with the git check on | 0, 0 | yes | 6 of 6 tours agree; 30 inputs tracked and unchanged |
+| `tools/g4_criteria_dump.py` (second pilot) | 0 | yes | byte-identical to the committed dump |
+| `verify_g4.py --compare` (second pilot, git check on) | 0 | yes | 7/10; 10 of 10 tours agree; 35 of 51 artifacts absent. 5 frozen paths changed since the pilot (documented: 0): the approved c1-only scoring change |
+| `verify_g4.py --require-artifacts` | 2 | yes | documented: 35 artifacts absent |
+| `pr2_verdict_ro.py` in place | 1 | no | `No module named 'verify_g1'`; it must be copied beside `verify_g1.py`, as §0.6 says |
+| `pr2_verdict_ro.py` from folder `T` | 0 | yes | INVALID (artifacts absent), 7/10; 14 s, 135 MB |
+| the same with `--no-artifacts` | 0 | yes | NOT PASSED, integrity holds, 7/10 |
+| D36 report with `main`'s `report.py` | 0 | mostly | 21 s, 149 MB. Per-tour rows and sections c, d, g and h equal the committed report, and f except its output path. Section a is INVALID (artifacts) and shows the c1-only registration; b names today's commit; e needs the robot model |
+| D31 `ledger.py --out` | 0 | **no** | Documented as identical. All rate rows are equal, but the "edge-6 check" lists 1 carry instead of 6: it reads compiled plans that are git-ignored, and says nothing when they are absent |
+| `make_release_archive.py` (dry run) | 0 | yes | nothing written |
+
+Not in the guide, run for the claim table: `existing_evidence.py --md` exit 0; `analyze_faults.py` exit 0 (5 of 5 PASS) and
+exit 0 on the fault pilot (8 PASS, 2 FAIL); the tech report's number check exit 0 (51 checks, 0 mismatches).
+
+New tools, tested in the clone: `check_readme_claims.py` exit 0 (20 of 20); `g4_verdict_ro.py` exit 0 (NOT PASSED 7/10
+with `--no-artifacts`, INVALID without, 2/6 on the first pilot) and exit 2 on a missing folder.
+
+The ledger's silent gap is not fixed: `ledger.py` is a G4 frozen path. `docs/REPRODUCE.md` §6 now states it.
 
 **Not run by rule (they need MuJoCo), with the check of their inputs in a public clone:**
 
@@ -83,9 +99,10 @@ files). **S** needs simulation hours, and the bundle as well. **T** text only: c
 the records behind it are not on `main`. **N** not supported as written. Where a claim has two parts, both classes are
 given.
 
-`tools/check_readme_claims.py` (new, standard library only) recomputes 20 README numbers from committed records. It was
-run once, on this branch's tracked files: 19 of 20 agreed (exit 1). The 20th check was written for the corrected memory
-sentence below, which was not in the README yet. **It has not been re-run since the README was corrected.**
+`tools/check_readme_claims.py` (new, standard library only) recomputes 20 README numbers from committed records. In the
+public clone, 2026-12-23: with this branch's README exit 0, 20 of 20; with `main`'s README exit 1, 19 of 20 (the memory
+sentence corrected below). The class R for G1 and G2 rests on the recorded verifier runs of 2026-12-19, not on a run today
+(2.2).
 
 ### 3.1 `README.md` (`main` `49cac47`)
 
@@ -100,10 +117,10 @@ sentence below, which was not in the README yet. **It has not been re-run since 
 | Pre-registration reviewed seven times (by AI assistants, as the README says) | seven committed `G2_PREREGISTRATION_REVIEW*` files | R |
 | G3: 22/33 against 24/33 | `verify_g3.py` | R |
 | G3: 0 failures in 58 episodes | 38 from `fresh_check_b1c/verdict.json`; the 20 development episodes only from a report | R for 38, T for 20 |
-| Handoff pilot: 0 mechanical failures in 55 | D31 ledger | R |
+| Handoff pilot: 0 mechanical failures in 55 | D31 ledger; same rows in the clone's own rebuild (2.2) | R |
 | Four tours, 10 handoffs and 6 turns each, 24 turns correct | `D26_handoff_pilot/turn_pilot/` | R |
 | 1,000/1,000 sequences planned | `D28_g4_planner/results/feasibility.json` (stored count; planning again takes 3 h) | R |
-| 5/5 development faults; fault pilot 8 passed, 2 failed | records in `D28_g4_planner/seq_dev/`; the README gives no command | R (command not tested) |
+| 5/5 development faults; fault pilot 8 passed, 2 failed | records in `D28_g4_planner/seq_dev/`; `analyze_faults.py` gave 5 PASS, and 8 PASS with 2 FAIL | R |
 | First pilot: 2/6; 24 turns; 60 handoffs | `verify_g4.py` | R |
 | "Exact replays of the pilot tours … confirmed it" | `D41_rca_replay/`: only two of the three false-alarm tours (s28148, s28150) were replayed to their stop | **N** as written; corrected |
 | 13 % of plans had the joint mismatch; 199 releases, 0 false alarms, 5 of 6 drops | `D42_carry_fixes/p1_scan.json`, `D43_a7d_options/results.json` | R |
@@ -117,7 +134,8 @@ sentence below, which was not in the README yet. **It has not been re-run since 
 
 ### 3.2 `docs/G7_TECH_REPORT_DRAFT.md` (branch `g7-techreport-update`, `e1ebe86`)
 
-The report has its own 51-row number check (appendix B, 0 mismatches recorded). That check was not repeated here.
+The report has its own 51-row number check (appendix B). Repeated in the public clone, 2026-12-23: exit 0, 51 checks, 0
+mismatches. Its two arguments and six export commands are only in the script's header, not in the report.
 
 | Section | Claims | Class |
 |---|---|---|
@@ -132,7 +150,7 @@ The report has its own 51-row number check (appendix B, 0 mismatches recorded). 
 | 4.4.4 | cause ranking, T1 to T7 | R for the values; the ranking is labelled `INFERENCE` |
 | 4.4.8 | readings committed before any round-3 record | R for the commit time; the absence of records rests on the author's statement |
 | 4.4.9 | round-3 result | placeholder, no claim |
-| 5 | ablation counts | R (`existing_evidence.py`; not run here) |
+| 5 | ablation counts | R (`existing_evidence.py --md`: exit 0 in the clone) |
 | 7 | throughput and run times | T: measured on one host; a reader's machine will differ. Full-solve cost is labelled an estimate |
 | 10 | related work and novelty | outside this test; the report says the searches were not systematic |
 
@@ -167,7 +185,7 @@ Order: `g7-repro-guide` (`66ea534`), `g7-techreport-update` (`e1ebe86`), `g6-s1-
 | Size of the change | 517 paths: 515 new, 2 changed (`docs/REPRODUCE.md`, `docs/G7_TECH_REPORT_DRAFT.md`), none deleted; 16.5 MB |
 | G4 frozen paths (82 entries) and G2 frozen paths (26) | 0 hits |
 | G1 frozen paths (25 entries, all of `src/`) | 45 hits, all new files in `src/rubiknetic/{g5_motion,g5_scoring,g6,perception}`. `verify_g1.py` will list 50 changed paths instead of 5; its verdict and exit code do not depend on them |
-| Duplicated folder numbers | **D52**: `D52_receive_squaring` (on `main`) and `D52_g5_scored` (branch `g5-s2-harness`). D51 has two folders on `main` already, on purpose |
+| Duplicated folder numbers | **D52**: `experiments/D52_receive_squaring` (on `main`) and `experiments/D52_g5_scored` (branch `g5-s2-harness`). `PROPOSAL`: at merge time renumber the unmerged one, to `D60_g5_scored`. It is cited in 8 files of its own branch and 2 of `g5-perception-kickoff`; the other is on `main` and cited there. D53 to D59 are taken on `main` or on branches. Nothing is renamed now. Outside this set, `D50_tour_gif` (branch `g4-tour-gif`) would collide with `D50_verify_g4`. D51 has two folders on `main` on purpose |
 | Files over 5 MB | none new (153 already on `main`); the largest new file is 1.2 MB |
 | Git-ignored or private material | none found: no CAD, mesh, archive, magnet table, key or e-mail address. One log holds a local scratch path, as other tracked files do |
 | Licence notice | 26 new images in `experiments/D47_g5_perception/png/` are not named in `NOTICE`. If they show the UFACTORY robot, `NOTICE` needs that path (BSD-3-Clause) in the merge that brings them |
@@ -181,11 +199,14 @@ the merge base of the two is the tip of the first).
 
 | Item in the validation plan | Missing | Who | Estimate |
 |---|---|---|---|
-| Locked dependencies, environment | `uv sync --locked` on a machine other than CI and the record host; a lock for the two mesh tools | agent; user for a second machine | under 1 h |
-| Commands tested from a clean environment | the runs of 2.2; the artifact bundle (approved in principle, P-213; not built); a rebuild of the robot model, never demonstrated | agent; **user** for channel, tag and upload | runs about 1 h on a quiet machine; rebuild about 10 min plus set-up |
+| Locked dependencies, environment | `uv sync --locked` works for a new environment on the record host and in CI (2.2); a second machine is untested; a lock for the two mesh tools | agent; user for a second machine | under 1 h |
+| Commands tested from a clean environment | `verify_g1` and `verify_g2` from a public clone (they import MuJoCo, not allowed in this session); the artifact bundle (approved in principle, P-213; not built); a rebuild of the robot model, never demonstrated | agent; **user** for channel, tag and upload | the two runs about 2 min; rebuild about 10 min plus set-up |
 | A runnable demonstration | "Watch it" cannot run on a clone without the bundle | as above | with the bundle |
 | Classical/RL ablations under equal conditions | no RL arm exists (P-166); decision G7-1 on how the item is met | **user** decision; then possibly simulation | open |
 | GPU optional, CPU throughput | reported for G1 to G4 pilots; G5 and G6 have no scored run | simulation | after those gates |
 | Licences and names | `NOTICE` for new renders; the GrabCAD terms could not be read (403) | agent; **user** for GrabCAD | under 1 h |
 | Technical report | round-3 and later results; stale statements in 3.2; human review | agent after each gate; **user** for reviewers | after each gate |
 | Prerequisite: G4, G5 and G6 evaluated | all three | simulation and user sign-offs | open |
+
+**README status line (note for the main session).** The line on the third pre-freeze pilot, including any interruption and
+resume of that run, is to be updated only after the pilot has ended. This branch does not change it.

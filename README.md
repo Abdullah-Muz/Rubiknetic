@@ -245,6 +245,7 @@ PY=~/.venvs/rubiknetic/bin/python
 $PY -B tools/verify_g1.py                    # expected: PASS, report equal to RESULTS.md, exit 0
 $PY -B tools/verify_g2.py --no-artifacts     # expected: 128 scored, 0 failures, exit 0
 $PY -B tools/verify_g3.py                    # expected: 53 of 53 documented numbers, exit 0
+$PY -B tools/check_readme_claims.py          # other numbers on this page: 20 of 20, exit 0
 ```
 
 Limits: the G2 check above skips the SHA-256 check of 35 input files (robot model, one magnet table) that are not in
