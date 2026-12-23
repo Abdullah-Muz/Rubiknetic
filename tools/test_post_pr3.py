@@ -843,17 +843,20 @@ def test_commit_stop_names_rulings_v1_to_v7():
 
 
 # ---- ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md): tests added 2026-12-23 after PR3's start 2 was killed
-# (00:57:19Z) and before any PR3 record was opened. Fabricated reports and folders only. The kill-and-resume section is
-# the REAL round2.kill_resume_check on a synthetic section b; tools/v8.py is the one implementation.
+# (00:57:19Z) and before any PR3 record was opened; rebuilt after the review's closure check (7e685880, N1): every
+# ledger, record, STARTS line and start log comes from PR2's REAL committed files (v8_fixture.build), changed only where
+# a three-start run differs, and section b and the kill-and-resume check are computed by D36 report.py and round2.py
+# themselves. Cause files hold raw kernel lines only (v8_fixture.kern). Nothing under pilot_r3/ is read.
+import copy  # noqa: E402
+import re  # noqa: E402
+
+sys.path.insert(0, str(HERE.parent / "experiments" / "D58_pr3_rca" / "tools"))
+import v8 as V8  # noqa: E402
+import v8_fixture as FX  # noqa: E402
+
 V8_WAIVED = ["one scripted resume only (no start k >= 3)", "start 2 ended with exit 0"]
-BPP = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process pool was terminated abruptly"
-
-
-LAUNCH = "a1b2c3d4e5" + "0" * 30
+LAUNCH = "49cac47f" + "0" * 32
 END3 = "2026-12-23T05:00:00Z"                      # the fabricated end of start 3 (start3.log time)
-CAUSE_REL = "experiments/D58_pr3_rca/PR3_V8_CAUSE.json"
-GOOD_LINES = ["Dec 23 00:36:01 host kernel: Out of memory: Killed process 81234 (python) total-vm:2101234kB, "
-              "anon-rss:641234kB, file-rss:0kB, shmem-rss:0kB, UID:1000 pgtables:1800kB oom_score_adj:0"]
 
 
 def _ts(s):
@@ -861,334 +864,403 @@ def _ts(s):
     return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
 
 
-def v8_ledger(by=None):
-    want = {28163: 1, 28164: 2, **{s: 3 for s in SEEDS[2:]}, **(by or {})}
-    return [{"start": k, "key": f"PR3/s{s}"} for s, k in want.items()]
+def _end(logs, when=END3):
+    os.utime(logs / "start3.log", (_ts(when), _ts(when)))
 
 
-def v8_report(start1_exit=3, start2_exit=3, start3_exit=0, start4=False, bpp=True, fail=(), d8="PASS", commit=None,
-              files=None, head=LAUNCH, heads=None, frozen=None, ledger=None, bpp2=False, int3=()):
-    """The V8 case: start 1 planned stop, start 2 killed (exit 3, BrokenProcessPool), start 3 the one resume."""
-    ks = [1, 2, 3] + ([4] if start4 else [])
-    lf = files if files is not None else (
-        [{"file": "start1.log", "exit": start1_exit, "records": [], "interrupted": ["INTERRUPTED stop-after 1"]},
-         {"file": "start2.log", "exit": start2_exit, "records": [],
-          "interrupted": ([BPP] + ([BPP] if bpp2 else [])) if bpp else []},
-         {"file": "start3.log", "exit": start3_exit, "records": [], "interrupted": list(int3)}]
-        + ([{"file": "start4.log", "exit": 0, "records": [], "interrupted": []}] if start4 else []))
-    starts = [{"k": k, "head": (heads or {}).get(k, head), "frozen_tree": (frozen or {}).get(k, "clean"),
-               "frozen_dirty_paths": []} for k in ks]
-    starts[1]["reconciled"] = [{"key": KEY1}]
-    b = {"applicable": True, "starts": starts, "logs": {"files": lf},
-         "ledger": ledger if ledger is not None else v8_ledger(),
-         "interrupted_trials": [{"reconciled_at_start": 2, "re_run_on_resume": False, "RECORD_log_lines": [],
-                                 "record_start_k": 1, "ledger_sha_equals_reconciled_sha": True, "ledger_line": "x",
-                                 "orphans_of_this_key": [], "resume_todo_line": {"todo": 9, "of": 10}}]}
-    items = [{"id": "PR3/s28163", "key": KEY1, "record": {"start_k": 1}}] + [
-        {"id": f"PR3/s{s}", "key": f"PR3/s{s}/0", "record": {"start_k": 2 if s == 28164 else 3}} for s in SEEDS[1:]]
-    krc = R2.kill_resume_check(b, items, True)
-    r = report(fail=fail, d8=d8, commit=commit, kr=krc["overall"], kr_checks=krc["checks"])
+@pytest.fixture(scope="module")
+def honest(tmp_path_factory):
+    """PR3's three-start run as the runner writes it (from PR2's files), with its real section b and check."""
+    d = tmp_path_factory.mktemp("honest")
+    FX.build(d, LAUNCH)
+    _end(d / "logs")
+    b, kr, items = FX.section_b(d)
+    return {"dir": d, "logs": d / "logs", "b": b, "kr": kr, "items": items}
+
+
+def v8_report(h, fail=(), d8="PASS", start1_exit=None, start2_exit=None, start3_exit="keep", bpp=1, int3=(),
+              start4=False, heads=None, frozen=None, ledger=None, files=None):
+    """The honest report with the named deviations applied to its real section b; round2 re-judges it."""
+    b = copy.deepcopy(h["b"])
+    fs = {f["file"]: f for f in b["logs"]["files"]}
+    if start1_exit is not None:
+        fs["start1.log"]["exit"] = None if start1_exit == "none" else start1_exit
+    if start2_exit is not None:
+        fs["start2.log"]["exit"] = start2_exit
+    if start3_exit != "keep":
+        fs["start3.log"]["exit"] = start3_exit
+    fs["start2.log"]["interrupted"] = [FX.BPP] * bpp
+    fs["start3.log"]["interrupted"] = list(int3)
+    if start4:
+        b["logs"]["files"].append({**copy.deepcopy(fs["start3.log"]), "file": "start4.log"})
+        b["starts"].append({**copy.deepcopy(b["starts"][2]), "k": 4})
+    for s in b["starts"]:
+        if heads and s["k"] in heads:
+            s["head"] = heads[s["k"]]
+        if frozen and s["k"] in frozen:
+            s["frozen_tree"] = frozen[s["k"]]
+    if ledger is not None:
+        b["ledger"] = ledger(b["ledger"])
+    if files is not None:
+        b["logs"]["files"] = [f for f in b["logs"]["files"] if f["file"] in files]
+    kr = R2.kill_resume_check(b, h["items"], True)
+    r = report(fail=fail, d8=d8, commit="L+smoke", kr=kr["overall"], kr_checks=kr["checks"])
     r["b_kill_resume"] = b
     return r
 
 
-def v8_logs(logs, head=LAUNCH, start3="start 3\nstart3 exit 0\n", start2=BPP + "\nstart2 exit 3\n", end=END3):
-    logs.mkdir(parents=True, exist_ok=True)
-    (logs / "start1.log").write_text("INTERRUPTED stop-after 1\nstart1 exit 3\n")
-    (logs / "start2.log").write_text(start2)
-    if not (logs / "HEAD_at_launch.txt").exists():
-        (logs / "HEAD_at_launch.txt").write_text(f"launch_utc 2026-12-22T17:16:02Z\nhead {head}\n")
-    if start3 is not None:
-        (logs / "start3.log").write_text(start3)
-        os.utime(logs / "start3.log", (_ts(end), _ts(end)))
-    return logs
+def v8_cause(base, doc=None, **kw):
+    return FX.cause(base / "cause" / "PR3_V8_CAUSE.json", base / "causerepo", doc, **kw)
 
 
-def commit_cause(repo, data: bytes, when: str):
-    """Commit DATA as CAUSE_REL on branch g4-post-pr3-plan of REPO at WHEN, without touching its HEAD or index."""
-    if not (repo / ".git").exists():
-        repo.mkdir(parents=True, exist_ok=True)
-        _git(repo.parent, "init", "-q", str(repo))
-    d = when[:-1] + " +0000"
-    e = {**os.environ, **GIT_ENV, "GIT_INDEX_FILE": str(repo / ".git" / "v8index"), "GIT_COMMITTER_DATE": d,
-         "GIT_AUTHOR_DATE": d}
-
-    def g(*a, inp=b""):
-        return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, input=inp,
-                              env=e).stdout.decode().strip()
-    blob = g("hash-object", "-w", "--stdin", inp=data)
-    parent = subprocess.run(["git", "-C", str(repo), "rev-parse", "-q", "--verify", "refs/heads/g4-post-pr3-plan"],
-                            capture_output=True, text=True, env=e).stdout.strip()
-    g("read-tree", *([parent] if parent else ["--empty"]))
-    g("update-index", "--add", "--cacheinfo", f"100644,{blob},{CAUSE_REL}")
-    commit = g("commit-tree", g("write-tree"), *(["-p", parent] if parent else []), "-m", "cause")
-    g("update-ref", "refs/heads/g4-post-pr3-plan", commit)
-
-
-def cause_doc(upd=None, drop=()):
-    d = {"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": "external confirmed",
-         "written_utc": "2026-12-23T02:00:00Z", "read_by": "the user",
-         "kernel_log": {"source": "/var/log/kern.log", "covers_crash_time": True, "clock_offset_min": -21,
-                        "lines": list(GOOD_LINES), "oom_kills_found": 1, "oom_kills_counted": 9},
-         "victim": {"name": "python", "anon_rss_kb": 641234, "time_utc": "2026-12-23T00:57:02Z",
-                    "matched_by": "name python, 0.61 GB anonymous, 00:36:01 kernel clock + 21 min"},
-         "python_crash_line": None, "project_share_pct": 7, "other_projects_share_pct": 86,
-         "evidence": ["polypanda_v43train held most of the memory (561 helpers)"]}
-    for k, v in (upd or {}).items():
-        if "." in k:
-            a, b = k.split(".")
-            d[a] = {**d[a], b: v}
-        else:
-            d[k] = v
-    for k in drop:
-        d.pop(k)
-    return d
-
-
-def cause(base, upd=None, drop=(), raw=None, where=None, when="2026-12-23T02:05:00Z", commit=True, repo=None,
-          **kw):
-    """A cause file (valid "external confirmed" unless told otherwise), committed in BASE/causerepo at WHEN."""
-    p = where or base / "cause" / "PR3_V8_CAUSE.json"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    data = raw.encode() if isinstance(raw, str) else raw if raw is not None else json.dumps(
-        cause_doc({**(upd or {}), **kw}, drop)).encode()
-    p.write_bytes(data)
-    if commit:
-        commit_cause(repo or base / "causerepo", data, when)
-    return p
-
-
-def v8_read(base, rep, c, ended=None, logs=None):
-    logs = logs or (base / "logs" if (base / "logs").exists() else v8_logs(base / "logs"))
+def v8_read(base, rep, c, h, ended=None, logs=None):
     return LIB.reading(rep, trials(), "AGREE", True, launch_commit="L", ended=ended,
-                       v8_cause=None if c is None else str(c), logs=str(logs), git_repo=str(base / "causerepo"))
+                       v8_cause=None if c is None else str(c), logs=str(logs or h["logs"]),
+                       git_repo=str(base / "causerepo"))
 
 
-def test_v8_premise_the_real_round2_fails_exactly_the_two_items():
-    r = v8_report(commit="L+smoke")
-    kr = r["h_round2"]["kill_resume_check"]
-    assert kr["overall"] == "FAIL"
-    assert sorted(c["check"] for c in kr["checks"] if c["state"] == "FAIL") == sorted(V8_WAIVED)
-    assert all(c["state"] == "PASS" for c in kr["checks"] if c["check"] not in V8_WAIVED)
-
-
-@pytest.mark.parametrize("bom", [False, True])
-def test_v8_all_conditions_and_confirmed_external_cause_read_pass_with_the_d36_fail_beside(tmp_path, bom):
-    data = json.dumps(cause_doc())
-    c = cause(tmp_path, raw=("﻿" + data).encode("utf-8") if bom else data)    # a PowerShell BOM is accepted
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), c)
+def test_v8_honest_three_start_run_from_pr2_files_reads_pass(tmp_path, honest):      # closure check N1
+    b = honest["b"]
+    led = {x["key"]: (x["start"], x["reconciled"]) for x in b["ledger"]}
+    assert led["PR3/s28163"] == (2, True) and led["PR3/s28164"] == (2, False) and led["PR3/s28172"] == (3, False)
+    assert [(s["k"], s["frozen_tree"]) for s in b["starts"]] == [(1, "clean"), (2, "clean"), (3, "clean")]
+    kr = honest["kr"]
+    assert kr["overall"] == "FAIL" and sorted(c["check"] for c in kr["checks"] if c["state"] == "FAIL") == V8_WAIVED
+    rep = report(commit="L+smoke", kr=kr["overall"], kr_checks=kr["checks"])
+    rep["b_kill_resume"] = b
+    out = v8_read(tmp_path, rep, v8_cause(tmp_path), honest)
     assert out["mechanical_outcome"] == "PASS", (out["undecidable_why"], out["v8"])
-    assert out["fields"]["5_kill_resume_check"] == "FAIL"                      # the D36 report's own FAIL stays
-    assert out["fields"]["5v8_kill_resume_after_v8"].startswith("D36 report: FAIL (unchanged); V8 WAIVED")
     v = out["v8"]
     assert v["decision"] == "WAIVED" and v["waived"] == V8_WAIVED and v["pattern_fails"] == []
-    assert v["d36_kill_resume_overall"] == "FAIL" and "stays FAIL" in v["d36_note"]
+    assert out["fields"]["5_kill_resume_check"] == "FAIL"                       # the D36 report's own FAIL stays
+    assert out["fields"]["5v8_kill_resume_after_v8"].startswith("D36 report: FAIL (unchanged); V8 WAIVED")
     assert v["cause_written_utc"] == "2026-12-23T02:00:00Z" and v["cause_commit_utc"] == "2026-12-23T02:05:00Z"
-    assert v["start3_end_utc"] == END3 and v["cause_sha256"] == out["v8_cause_sha256"] and len(v["cause_sha256"]) == 64
-    assert any("waived" in n and "stays FAIL" in n for n in out["reading_notes"])
+    assert v["start3_end_utc"] == END3 and v["cause_sha256"] == out["v8_cause_sha256"]
+    assert "committed 2026-12-23T02:05:00Z, when the ledger had 4 line(s) (count only)" in v["text"]   # N5
+    assert v["cause_classification"]["victim"]["size_mb"] == round(641234 / 1024, 1)
 
 
-NOT_OLD_FORMAT = json.dumps({"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z",
-                             "status": "external confirmed", "written_utc": "2026-12-23T02:00:00Z", "read_by": "x",
-                             "evidence": ["not checked yet"]})
-DUP_STATUS = ('{"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": "unconfirmed", '
-              '"written_utc": "2026-12-23T02:00:00Z", "read_by": "x", "status": "external confirmed"}')
+def test_v8_premise_the_runner_form_failed_under_the_old_w7(honest):
+    """The closure check's N1: the runner's own ledger has s28163 from start 2, reconciled."""
+    assert ("PR3/s28163", 2, True) in [(x["key"], x["start"], x["reconciled"]) for x in honest["b"]["ledger"]]
+    assert V8.LEDGER_WANT["PR3/s28163"] == (2, True)
 
 
-@pytest.mark.parametrize("how", [
-    "no file given", "file absent", "unconfirmed", "not V8", "not JSON", "unknown status", "under pilot_r3",
-    # the review's M3 cases
-    "segfault in the evidence", "not checked yet", "event names PR2", "no written_utc", "written before the crash",
-    "duplicate status key", "no read_by",
-    # the criteria of runbook list F step 2 (external_problems)
-    "victim several GB", "victim not python", "victim outside the crash time", "no victim", "python crash line",
-    "trap line in the kernel lines", "others did not hold most", "no kill found", "log does not cover the time",
-    "no raw lines", "no project share",
+# ---- the cause, read from raw kernel lines (closure check N2-N4, N6) --------------------------------------------------
+def _status(tmp_path, honest, doc=None, **kw):
+    c = v8_cause(tmp_path, doc, **kw)
+    return v8_read(tmp_path, v8_report(honest), c, honest)
+
+
+@pytest.mark.parametrize("how,decision", [
+    # N2: an honest log that the earlier tool refused for a formal reason
+    ("anon-rss 330 MB, no process table", "WAIVED"),
+    ("anon-rss 330 MB plus 400 MB in swap", "WAIVED"),
+    ("our note says 'no segfault or traps: line at that time'", "WAIVED"),
+    ("corrected time 76 s after the crash", "WAIVED"),
+    ("saved with Windows line ends", "WAIVED"),
+    ("byte-order mark", "WAIVED"),
+    # N3: the raw lines decide, not typed fields
+    ("raw line says 4.2 GB", "INTERNAL_V2"),
+    ("1.2 GB anon + 0.4 GB swap (above 1.5 GB)", "INTERNAL_V2"),
+    ("raw line names node", "CAUSE_NOT_CONFIRMED"),
+    ("raw line from another hour", "CAUSE_NOT_CONFIRMED"),
+    ("only raw line 'nothing relevant'", "CAUSE_NOT_CONFIRMED"),
+    ("typed shares 60 and 86", "CAUSE_NOT_CONFIRMED"),
+    ("typed shares 49 and 51", "CAUSE_NOT_CONFIRMED"),
+    ("typed status", "CAUSE_NOT_CONFIRMED"),
+    # N4: the process table decides the shares when it was logged; else the cited measurements
+    ("process table: the victim held most", "CAUSE_NOT_CONFIRMED"),
+    ("a python segfault line in the window", "INTERNAL_V2"),
+    ("a segfault of another program in the window", "WAIVED"),
+    ("a python segfault an hour earlier", "WAIVED"),
+    ("6 minutes after the crash", "CAUSE_NOT_CONFIRMED"),
+    # N6: a commit date set back by hand, before the file was written
+    ("commit date before written_utc", "CAUSE_LATE"),
+    # the first review's M3 cases
+    ("event names PR2", "CAUSE_NOT_CONFIRMED"), ("no written_utc", "CAUSE_NOT_CONFIRMED"),
+    ("written before the crash", "CAUSE_NOT_CONFIRMED"), ("duplicate key", "CAUSE_NOT_CONFIRMED"),
+    ("no read_by", "CAUSE_NOT_CONFIRMED"), ("no clock correction", "CAUSE_NOT_CONFIRMED"),
+    ("no file", "CAUSE_NOT_CONFIRMED"), ("not JSON", "CAUSE_NOT_CONFIRMED"), ("under pilot_r3", "CAUSE_NOT_CONFIRMED"),
 ])
-def test_v8_cause_not_confirmed_is_undecidable_never_pass(tmp_path, how):
-    mk = {
-        "no file given": lambda: None, "file absent": lambda: tmp_path / "absent.json",
-        "unconfirmed": lambda: cause(tmp_path, status="unconfirmed"),
-        "not V8": lambda: cause(tmp_path, ruling="V9"),
-        "not JSON": lambda: cause(tmp_path, raw="{external confirmed"),
-        "unknown status": lambda: cause(tmp_path, status="external"),
-        "under pilot_r3": lambda: cause(tmp_path, where=tmp_path / "pilot_r3" / "c.json"),
-        "segfault in the evidence": lambda: cause(tmp_path, evidence=["python[2679074]: segfault at 0 ip 0"]),
-        "not checked yet": lambda: cause(tmp_path, raw=NOT_OLD_FORMAT),
-        "event names PR2": lambda: cause(tmp_path, event="PR2 and PR3 start 2 killed 2026-12-23T00:57:19Z"),
-        "no written_utc": lambda: cause(tmp_path, drop=("written_utc",)),
-        "written before the crash": lambda: cause(tmp_path, written_utc="2026-12-23T00:50:00Z"),
-        "duplicate status key": lambda: cause(tmp_path, raw=DUP_STATUS),
-        "no read_by": lambda: cause(tmp_path, read_by=" "),
-        "victim several GB": lambda: cause(tmp_path, **{"victim.anon_rss_kb": 4_200_000}),
-        "victim not python": lambda: cause(tmp_path, **{"victim.name": "node"}),
-        "victim outside the crash time": lambda: cause(tmp_path, **{"victim.time_utc": "2026-12-23T00:30:00Z"}),
-        "no victim": lambda: cause(tmp_path, victim=None),
-        "python crash line": lambda: cause(tmp_path, python_crash_line="python: trap invalid opcode"),
-        "trap line in the kernel lines": lambda: cause(tmp_path, **{"kernel_log.lines": GOOD_LINES + [
-            "Dec 23 00:36:00 host kernel: traps: python[81234] general protection fault"]}),
-        "others did not hold most": lambda: cause(tmp_path, other_projects_share_pct=40),
-        "no kill found": lambda: cause(tmp_path, **{"kernel_log.oom_kills_found": 0}),
-        "log does not cover the time": lambda: cause(tmp_path, **{"kernel_log.covers_crash_time": False}),
-        "no raw lines": lambda: cause(tmp_path, **{"kernel_log.lines": []}),
-        "no project share": lambda: cause(tmp_path, project_share_pct=None),
-    }[how]
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), mk())
-    assert out["mechanical_outcome"] == "UNDECIDABLE", (how, out["v8"])
-    assert out["v8"]["decision"] == "CAUSE_NOT_CONFIRMED" and out["v8"]["waived"] == []
-    assert any(w.startswith("V8: cause not confirmed") for w in out["undecidable_why"])
+def test_v8_cause_is_read_from_the_raw_kernel_lines(tmp_path, honest, how, decision):
+    D, K = FX.cause_doc, FX.kern
+    kw = {}
+    if how == "anon-rss 330 MB, no process table":
+        doc = D(K(anon_kb=330 * 1024, table=False))
+    elif how == "anon-rss 330 MB plus 400 MB in swap":
+        doc = D(K(anon_kb=330 * 1024, victim_swapents=400 * 256))
+    elif how.startswith("our note"):
+        doc = D(notes=["no segfault or traps: line at that time"])
+    elif how == "corrected time 76 s after the crash":
+        doc = D(K(t="00:37:35"))                                       # 00:37:35 + 21 min = 00:58:35Z
+    elif how == "saved with Windows line ends":
+        doc, kw = D(), {"crlf": True}
+    elif how == "byte-order mark":
+        doc, kw = None, {"raw": b"\xef\xbb\xbf" + json.dumps(D()).encode()}
+    elif how == "raw line says 4.2 GB":
+        doc = D(K(anon_kb=4200 * 1024))
+    elif how.startswith("1.2 GB anon"):
+        doc = D(K(anon_kb=1200 * 1024, victim_swapents=400 * 256))
+    elif how == "raw line names node":
+        doc = D(K(name="node"))
+    elif how == "raw line from another hour":
+        doc = D(K(t="23:36:01"))
+    elif how.startswith("only raw line"):
+        doc = D(["nothing relevant"])
+    elif how.startswith("typed shares"):
+        a, b = (60, 86) if "60" in how else (49, 51)
+        doc = D(project_share_pct=a, other_projects_share_pct=b)
+    elif how == "typed status":
+        doc = D(status="external confirmed")
+    elif how.startswith("process table: the victim"):
+        doc = D(K(others=1, other_rss=1000))
+    elif how == "a python segfault line in the window":
+        doc = D(K(extra=["[Tue Dec 23 00:36:02 2026] python3[81234]: segfault at 0 ip 0000 sp 0000 error 4"]))
+    elif how == "a segfault of another program in the window":
+        doc = D(K(extra=["[Tue Dec 23 00:36:02 2026] node[5555]: segfault at 0 ip 0000 sp 0000 error 4"]))
+    elif how == "a python segfault an hour earlier":
+        doc = D(K(extra=["[Tue Dec 23 23:30:00 2026] python3[1]: segfault at 0 ip 0000 sp 0000 error 4"]))
+    elif how == "6 minutes after the crash":
+        doc = D(K(t="00:42:20"))
+    elif how == "commit date before written_utc":
+        doc, kw = D(), {"when": "2026-12-23T01:30:00Z"}
+    elif how == "event names PR2":
+        doc = D(event="PR2 start 2 killed 2026-12-23T00:57:19Z")
+    elif how == "no written_utc":
+        doc = D(drop=("written_utc",))
+    elif how == "written before the crash":
+        doc = D(written_utc="2026-12-23T00:50:00Z")
+    elif how == "duplicate key":
+        doc, kw = None, {"raw": json.dumps(D())[:-1] + ', "read_by": "someone else"}'}
+    elif how == "no read_by":
+        doc = D(read_by=" ")
+    elif how == "no clock correction":
+        doc = D()
+        doc["kernel_log"]["clock_offset_s"] = None
+    elif how == "no file":
+        out = v8_read(tmp_path, v8_report(honest), tmp_path / "absent.json", honest)
+        assert out["v8"]["decision"] == decision
+        return
+    elif how == "not JSON":
+        doc, kw = None, {"raw": "{external confirmed"}
+    else:
+        c = FX.cause(tmp_path / "pilot_r3" / "c.json", tmp_path / "causerepo")
+        assert v8_read(tmp_path, v8_report(honest), c, honest)["v8"]["decision"] == decision
+        return
+    out = _status(tmp_path, honest, doc, **kw)
+    v = out["v8"]
+    assert v["decision"] == decision, (how, v["cause_reason"], v["cause_late"])
+    want = {"WAIVED": "PASS", "INTERNAL_V2": "FAIL", "CAUSE_NOT_CONFIRMED": "UNDECIDABLE", "CAUSE_LATE": "UNDECIDABLE"}
+    assert out["mechanical_outcome"] == want[decision]
     assert out["fields"]["5_kill_resume_check"] == "FAIL"
+    if decision == "CAUSE_NOT_CONFIRMED":
+        assert any(w.startswith("V8: cause not confirmed") for w in out["undecidable_why"])
+    if how == "anon-rss 330 MB plus 400 MB in swap":
+        assert v["cause_classification"]["victim"]["size_mb"] == 730.0
+        assert v["cause_classification"]["shares"]["source"].startswith("the kernel's process table")
+    if how == "anon-rss 330 MB, no process table":
+        assert "main session measurements before the crash" in v["cause_classification"]["shares"]["source"]
 
 
 @pytest.mark.parametrize("how", ["written after start 3 ended", "committed after start 3 ended",
-                                 "changed after its commit", "not committed", "start3.log time unknown"])
-def test_v8_cause_settled_after_start3_ended_is_undecidable_never_pass(tmp_path, how):
-    logs = v8_logs(tmp_path / "logs")
+                                 "changed after its commit", "not committed"])
+def test_v8_cause_settled_after_start3_ended_is_undecidable_never_pass(tmp_path, honest, how):
     if how == "written after start 3 ended":
-        c = cause(tmp_path, written_utc="2026-12-23T05:30:00Z")
+        c = v8_cause(tmp_path, FX.cause_doc(written_utc="2026-12-23T05:30:00Z"), when="2026-12-23T05:35:00Z")
     elif how == "committed after start 3 ended":
-        c = cause(tmp_path, when="2026-12-23T06:00:00Z")
+        c = v8_cause(tmp_path, when="2026-12-23T06:00:00Z")
     elif how == "changed after its commit":
-        c = cause(tmp_path)
-        c.write_text(json.dumps(cause_doc({"project_share_pct": 6})))
-    elif how == "not committed":
-        c = cause(tmp_path, commit=False)
+        c = v8_cause(tmp_path)
+        c.write_text(json.dumps(FX.cause_doc(notes=["edited"])))
     else:
-        c = cause(tmp_path)
-        rep = v8_report(commit="L+smoke")
-        out = LIB.reading(rep, trials(), "AGREE", True, launch_commit="L", v8_cause=str(c), logs=None,
-                          git_repo=str(tmp_path / "causerepo"))
-        assert out["mechanical_outcome"] != "PASS" and out["v8"]["decision"] == "NOT_APPLICABLE"   # no logs: W2
-        return
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), c, logs=logs)
-    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"]["decision"] == "CAUSE_LATE", (how, out["v8"])
+        c = v8_cause(tmp_path, commit=False)
+    out = v8_read(tmp_path, v8_report(honest), c, honest)
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"]["decision"] == "CAUSE_LATE", out["v8"]
     assert any(w.startswith("V8: cause settled after start 3 ended") for w in out["undecidable_why"])
 
 
-def test_v8_internal_cause_v2_applies_fail(tmp_path):
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), cause(tmp_path, status="internal"))
-    assert out["mechanical_outcome"] == "FAIL" and out["v8"]["decision"] == "INTERNAL_V2"
-    assert any("V2 applies" in n for n in out["reading_notes"])
+def _drop(key):
+    return lambda led: [x for x in led if x["key"] != key]
+
+
+def _set(key, start, rec=False):
+    return lambda led: [dict(x, start=start, reconciled=rec) if x["key"] == key else x for x in led]
 
 
 @pytest.mark.parametrize("kw,why", [
-    ({"start4": True}, "W2"),                                    # a start 4: V8 does not apply
-    ({"bpp": False}, "W3"),                                      # no BrokenProcessPool line
-    ({"bpp2": True}, "W3: 2 INTERRUPTED lines"),                 # review L3: a second BrokenProcessPool line
-    ({"start2_exit": 1}, "W3: start 2 exit 1"),                  # start 2 exited otherwise
-    ({"start2_exit": 0}, "W1"),                                  # only the start-k item fails: not the V8 pattern
-    ({"start1_exit": 0}, "W1"),                                  # another kill-and-resume item FAILs
-    ({"start1_exit": None}, "W1"),                               # another item PENDING
-    ({"start3_exit": 3}, "W4: start 3 exit 3"),                  # the resume did not finish cleanly
-    ({"start3_exit": None}, "W4: start 3 has no exit line"),     # it died: V8 does not cover this
-    ({"int3": ["INTERRUPTED after 9 s: x"]}, "W4: start 3 has INTERRUPTED"),     # review L3
-    ({"heads": {3: "f" * 40}}, "W6: start 3 ran at"),            # review M1: start 3 at another commit
-    ({"heads": {2: "a1b2c3e" + "0" * 33}}, "W6: start 2 ran at"),
-    ({"frozen": {3: "dirty"}}, "W6: start 3 frozen tree"),       # review M1: frozen paths changed
-    ({"frozen": {1: "not read (check_git off)"}}, "W6: start 1 frozen tree"),
-    ({"ledger": v8_ledger({28164: 3})}, "W7"),                   # review M2: s28164 re-run by start 3
-    ({"ledger": v8_ledger({28165: 2})}, "W7"),                   # review M2: s28165 from start 2
-    ({"ledger": v8_ledger() + [{"start": 3, "key": "PR3/s28163"}]}, "W7"),        # s28163 re-run
-    ({"fail": (28166,)}, "W5"),                                  # V7: a failing tour fails PR3 whatever V8 says
-    ({"fail": (28165,)}, "W5"),                                  # the re-run tour itself fails
-    ({"d8": "FAIL"}, "W5"),
-    ({"files": [{"file": "start1.log", "exit": 3}, {"file": "start2.log", "exit": 3, "interrupted": [BPP]}]}, "W2"),
+    ({"start4": True}, "W2"),
+    ({"bpp": 0}, "W3"), ({"bpp": 2}, "W3: 2 INTERRUPTED lines"),
+    ({"start2_exit": 1}, "W3: start 2 exit 1"), ({"start2_exit": 0}, "W1"),
+    ({"start1_exit": 0}, "W1"), ({"start1_exit": "none"}, "W1"),
+    ({"start3_exit": 3}, "W4: start 3 exit 3"),
+    ({"start3_exit": None}, "W4: start 3 has no exit line"),
+    ({"int3": ["INTERRUPTED after 9 s: x"]}, "W4: start 3 has INTERRUPTED"),
+    ({"heads": {3: "f" * 40}}, "W6: start 3 ran at"),                       # M1: start 3 at another commit
+    ({"frozen": {3: "dirty"}}, "W6: start 3 frozen tree"),                 # M1: frozen paths changed
+    ({"frozen": {2: "not read (check_git off)"}}, "W6: start 2 frozen tree"),
+    ({"ledger": _set("PR3/s28164", 3)}, "W7"),                             # M2: s28164 re-run by start 3
+    ({"ledger": _set("PR3/s28165", 2)}, "W7"),                             # M2: s28165 from start 2
+    ({"ledger": _set("PR3/s28163", 1)}, "W7"),                             # the earlier (wrong) expectation
+    ({"ledger": _set("PR3/s28163", 2, False)}, "W7"),                      # not reconciled: written again
+    ({"ledger": lambda led: led + [{"start": 3, "key": "PR3/s28163", "reconciled": False, "sha256": "x"}]}, "W7"),
+    ({"ledger": _drop("PR3/s28172")}, "W7"),
+    ({"fail": (28166,)}, "W5"), ({"fail": (28165,)}, "W5"), ({"d8": "FAIL"}, "W5"),
+    ({"files": ["start1.log", "start2.log"]}, "W2"),
 ])
-def test_v8_any_deviation_or_failing_item_keeps_fail_even_with_a_confirmed_cause(tmp_path, kw, why):
-    out = v8_read(tmp_path, v8_report(commit="L+smoke", **kw), cause(tmp_path))
+def test_v8_any_deviation_keeps_fail_even_with_a_confirmed_cause(tmp_path, honest, kw, why):
+    out = v8_read(tmp_path, v8_report(honest, **kw), v8_cause(tmp_path), honest)
     assert out["mechanical_outcome"] != "PASS", (kw, out["v8"])
     assert out["v8"]["decision"] == "NOT_APPLICABLE" and any(p.startswith(why) for p in out["v8"]["pattern_fails"]), \
         out["v8"]["pattern_fails"]
-    assert out["fields"]["5_kill_resume_check"] == "FAIL"
     if kw.get("start3_exit", 0) is None:
         assert "V8 does not cover this; back to the user" in out["v8"]["text"]
 
 
 @pytest.mark.parametrize("how,why", [
-    ("two exit lines in start3.log", "W4: exit lines per start log"),            # review L3
+    ("two exit lines in start3.log", "W4: exit lines per start log"),
     ("start4.log on disk", "W2"),
     ("no HEAD_at_launch.txt", "W6: no single launch commit"),
-    ("launch commit differs", "W6: start 1 ran at"),
+    ("launch commit differs", "W6: start 3 ran at"),
 ])
-def test_v8_the_start_logs_are_checked_as_well_as_the_report(tmp_path, how, why):
+def test_v8_the_start_logs_are_checked_as_well_as_the_report(tmp_path, honest, how, why):
     logs = tmp_path / "logs"
+    shutil.copytree(honest["logs"], logs)
     if how == "two exit lines in start3.log":
-        v8_logs(logs, start3="start3 exit 0\nstart3 exit 0\n")
+        with open(logs / "start3.log", "a") as fh:
+            fh.write("start3 exit 0\n")
     elif how == "start4.log on disk":
-        v8_logs(logs)
         (logs / "start4.log").write_text("start4 exit 0\n")
     elif how == "no HEAD_at_launch.txt":
-        v8_logs(logs)
         (logs / "HEAD_at_launch.txt").unlink()
     else:
-        v8_logs(logs, head="b" * 40)
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), cause(tmp_path), logs=logs)
+        (logs / "HEAD_at_launch.txt").write_text("head " + "b" * 40 + "\n")
+    _end(logs)
+    out = v8_read(tmp_path, v8_report(honest), v8_cause(tmp_path), honest, logs=logs)
     assert out["mechanical_outcome"] != "PASS" and out["v8"]["decision"] == "NOT_APPLICABLE"
     assert any(p.startswith(why) for p in out["v8"]["pattern_fails"]), out["v8"]["pattern_fails"]
 
 
 @pytest.mark.parametrize("kw", [{"fail": (28166,)}, {"start4": True}, {"start2_exit": 1}])
-def test_v8_unconfirmed_cause_with_another_deviation_is_fail_not_undecidable(tmp_path, kw):
-    out = v8_read(tmp_path, v8_report(commit="L+smoke", **kw), None)
+def test_v8_no_cause_with_another_deviation_is_fail_not_undecidable(tmp_path, honest, kw):
+    out = v8_read(tmp_path, v8_report(honest, **kw), None, honest)
     assert out["mechanical_outcome"] == "FAIL" and out["v8"]["decision"] == "NOT_APPLICABLE"
 
 
-def test_v8_never_turns_a_kill_resume_pass_or_pending_into_anything_else(tmp_path):
-    out = v8_read(tmp_path, report(commit="L+smoke"), cause(tmp_path))     # kr PASS: V8 not consulted
+def test_v8_never_turns_a_kill_resume_pass_or_pending_into_anything_else(tmp_path, honest):
+    c = v8_cause(tmp_path)
+    out = v8_read(tmp_path, report(commit="L+smoke"), c, honest)           # kr PASS: V8 not consulted
     assert out["mechanical_outcome"] == "PASS" and out["v8"] is None
-    assert out["fields"]["5v8_kill_resume_after_v8"] is None
     rep = report(commit="L+smoke", kr="PENDING", kr_checks=[{"check": V8_WAIVED[0], "state": "PENDING", "detail": ""}])
-    out = v8_read(tmp_path, rep, cause(tmp_path))
-    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"] is None   # V6 as before
+    out = v8_read(tmp_path, rep, c, honest)
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"] is None
 
 
-def test_v8_tampered_check_names_or_extra_fail_items_are_not_waived(tmp_path):
-    rep = v8_report(commit="L+smoke")
+def test_v8_tampered_check_names_or_extra_fail_items_are_not_waived(tmp_path, honest):
+    c = v8_cause(tmp_path)
+    rep = v8_report(honest)
     rep["h_round2"]["kill_resume_check"]["checks"].append({"check": "ledger SHA equals the reconciled SHA",
                                                           "state": "FAIL", "detail": "x"})
-    c = cause(tmp_path)
-    assert v8_read(tmp_path, rep, c)["mechanical_outcome"] == "FAIL"
-    rep = v8_report(commit="L+smoke")
+    assert v8_read(tmp_path, rep, c, honest)["mechanical_outcome"] == "FAIL"
+    rep = v8_report(honest)
     for x in rep["h_round2"]["kill_resume_check"]["checks"]:
         if x["check"] == V8_WAIVED[1]:
             x["check"] = "start 2 ended with exit 0 (or 3)"
-    assert v8_read(tmp_path, rep, c)["mechanical_outcome"] == "FAIL"
+    assert v8_read(tmp_path, rep, c, honest)["mechanical_outcome"] == "FAIL"
 
 
-def test_v8_declared_run_still_never_reads_pass(tmp_path):
-    c = cause(tmp_path)
-    out = v8_read(tmp_path, v8_report(commit="L+smoke"), c, ended={"row": "P-219", "declared_utc": "x"})
+def test_v8_internal_cause_v2_applies_fail(tmp_path, honest):
+    out = _status(tmp_path, honest, FX.cause_doc(FX.kern(anon_kb=4200 * 1024)))
+    assert out["mechanical_outcome"] == "FAIL" and out["v8"]["decision"] == "INTERNAL_V2"
+    assert any("V2 applies" in n for n in out["reading_notes"])
+
+
+def test_v8_declared_run_still_never_reads_pass(tmp_path, honest):
+    c = v8_cause(tmp_path)
+    out = v8_read(tmp_path, v8_report(honest), c, honest, ended={"row": "P-219", "declared_utc": "x"})
     assert out["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V5") for w in out["undecidable_why"])
-    out = v8_read(tmp_path, v8_report(commit="L+smoke", start3_exit=None), c,     # review H2: a dead start 3
+    out = v8_read(tmp_path, v8_report(honest, start3_exit=None), c, honest,      # review H2: a dead start 3
                   ended={"row": "P-221", "declared_utc": "x", "pilot_done_present": True, "dead_start": 3})
     assert out["mechanical_outcome"] != "PASS"
     assert any("V8 does not cover this; back to the user" in n for n in out["reading_notes"])
-    assert out["fields"]["15_run_ended_by"] == {"pilot_done_present": True, "declaration_row": "P-221",
-                                                "declared_utc": "x", "dead_start": 3}
+
+
+# ---- the operator's commands: write-cause and check-cause (closure check, change 2) ----------------------------------
+def _v8py(*args):
+    return subprocess.run([sys.executable, "-B", str(HERE.parent / "experiments/D58_pr3_rca/tools/v8.py"), *args],
+                          capture_output=True, text=True, timeout=60)
+
+
+@pytest.mark.parametrize("lines,rc,word", [
+    (FX.kern(), 0, "external confirmed"), (FX.kern(anon_kb=330 * 1024, table=False), 0, "external confirmed"),
+    (FX.kern(name="node"), 1, "unconfirmed"), (["nothing relevant"], 1, "unconfirmed"),
+    (FX.kern(anon_kb=4200 * 1024), 2, "internal"),
+])
+def test_v8_write_cause_then_check_cause(tmp_path, lines, rc, word):
+    raw = tmp_path / "kern_lines.txt"
+    raw.write_bytes(("\r\n".join(lines) + "\r\n").encode())                  # Windows line ends accepted
+    led = tmp_path / "LEDGER.txt"
+    led.write_text('{"x": 1}\n{"x": 2}\n{"x": 3}\n')
+    out = tmp_path / "PR3_V8_CAUSE.json"
+    r = _v8py("write-cause", "--lines", str(raw), "--clock-offset-s", "-1260", "--clock-basis", "a kmsg mark",
+              "--source", "dmesg -T", "--command", "sudo dmesg -T", "--read-by", "the user", "--ledger", str(led),
+              "--out", str(out))
+    assert r.returncode == rc and f"{word}:" in r.stdout, r.stdout + r.stderr
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert d["ledger_lines_when_written"] == 3 and d["kernel_log"]["lines"] == lines
+    assert re.fullmatch(V8.TIME_RE, d["written_utc"]) and b"\r" not in out.read_bytes()
+    r2 = _v8py("check-cause", str(out))
+    assert r2.returncode == rc and r2.stdout.strip().splitlines()[-1].startswith(word)
+    r3 = _v8py("write-cause", "--lines", str(raw), "--clock-offset-s", "0", "--clock-basis", "x", "--source", "x",
+               "--command", "x", "--read-by", "x", "--out", str(out))
+    assert r3.returncode == 2 and "never overwritten" in r3.stderr
+    bad = tmp_path / "pilot_r3" / "c.json"
+    r4 = _v8py("write-cause", "--lines", str(raw), "--clock-offset-s", "0", "--clock-basis", "x", "--source", "x",
+               "--command", "x", "--read-by", "x", "--out", str(bad))
+    assert r4.returncode == 2 and not bad.exists()
+
+
+def test_v8_check_cause_refuses_typed_fields_and_uses_nothing_from_pr3(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(FX.cause_doc(status="external confirmed")))
+    r = _v8py("check-cause", str(p))
+    assert r.returncode == 3 and "unknown keys ['status']" in r.stdout
+    src = (HERE.parent / "experiments/D58_pr3_rca/tools/v8.py").read_text(encoding="utf-8")
+    body = src[src.index("def check_cause"):src.index("def write_cause")]
+    assert "pilot_r3" not in body and "logs" not in body
 
 
 def test_v8_docs_carry_the_review_fixes():
     root = HERE.parent
     rb = (root / "docs" / "G4_AFTER_PR3_RUNBOOK.md").read_text(encoding="utf-8")
-    assert "compute_cap_projection.py --pilot PR3 --repo /mnt/c/dev/Rubiknetic" in rb                   # review M5
+    assert "compute_cap_projection.py --pilot PR3 --repo /mnt/c/dev/Rubiknetic" in rb
     assert "1b. **Start 3 died without its exit line**" in rb and "V8 does not cover it, it never reads PASS" in rb
-    assert "settled BEFORE start 3 ends" in rb and "confirm later" not in rb
-    assert "PR3 PASS under ruling V8" in rb and "pr3_pilot_final_v8_readings.json" in rb
+    assert "D58_RUN_ENDED=/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json" in rb   # N7
+    assert "as early as possible" in rb and "v8.py check-cause" in rb and "v8.py write-cause" in rb
+    assert "sudo dmesg -T" in rb and "/dev/kmsg" in rb
     rows = (root / "docs" / "ROWS_AFTER_PR3_DRAFT.md").read_text(encoding="utf-8")
-    objection = "You wrote down that a manual resume can never pass."
-    assert objection in rows and "`INTERPRETATION`" in rows and "about 7 %" in rows
+    assert "You wrote down that a manual resume can never pass." in rows and "`INTERPRETATION`" in rows
     src = SCRIPT.read_text(encoding="utf-8")
-    assert "The one exception is" in src and "ruling V8" in src and "start3 exit 0, STARTS 3 lines" in src
+    assert "The one exception is" in src and "start3 exit 0, STARTS 3 lines" in src
 
 
 # ---- the walk: PILOT_DONE is no proof of the end (ruling V8) ------------------------------------------------------
-def _v8_logs(env, start3="start 3\nstart3 exit 0\n"):
-    return v8_logs(env["repo"] / PILOT / "logs", start3=start3)
+def _walk_run(env, start3=None):
+    """The honest three-start run in the walk's repository (from PR2's files); writes its real report as the fake."""
+    dest = env["repo"] / PILOT
+    FX.build(dest, env["head"], trials=False)
+    if start3 is not None:
+        (dest / "logs" / "start3.log").write_text(start3)
+    _end(dest / "logs")
+    b, kr, _ = FX.section_b(dest, trials=dest / "trials.json")
+    r = report(commit=env["head"] + "+smoke", kr=kr["overall"], kr_checks=kr["checks"])
+    r["b_kill_resume"] = b
+    env["fake"].write_text(json.dumps(r))
+    return r
 
 
-def _v8_walk_cause(env, **kw):
-    p = Path(env["env"]["PP_V8_CAUSE"])
-    return cause(env["tmp"], where=p, repo=env["repo"], **kw)
+def _walk_cause(env, **kw):
+    return FX.cause(Path(env["env"]["PP_V8_CAUSE"]), env["repo"], **kw)
 
 
 def _proc(env, pid, cmd, ppid=1, cwd=False):
@@ -1202,7 +1274,7 @@ def _proc(env, pid, cmd, ppid=1, cwd=False):
 
 @linux
 def test_v8_walk_refuses_while_start3_runs_although_pilot_done_exists(env):
-    _v8_logs(env, start3="start 3 commit 49cac47f 8 of 10 trials to run\n")
+    _walk_run(env, start3="start 3: commit x+smoke; 8 of 10 trials to run\n")
     r = run(env)
     assert r.returncode == 2 and "PILOT_DONE exists but PR3 has not ended" in r.stderr
     assert "start3.log has no 'start3 exit N' line" in r.stderr and "list F step 1b" in r.stderr
@@ -1215,82 +1287,72 @@ def test_v8_walk_refuses_while_start3_runs_although_pilot_done_exists(env):
     ("python -u experiments/E9_scored_g4/run.py smoke --trials experiments/E9_scored_g4/pilot_r3/trials.json", 1,
      False, "a PR3 runner"),
     ("python -c from multiprocessing.spawn import spawn_main", 1, True, "leftover of a hard stop"),
-    ("python -c from multiprocessing.resource_tracker import main;main(8)", 777, True,   # review L1: parent not 1
-     "leftover of a hard stop"),
+    ("python -c from multiprocessing.resource_tracker import main;main(8)", 777, True, "leftover of a hard stop"),
 ])
 def test_v8_walk_refuses_with_a_live_runner_or_orphan_worker(env, cmd, ppid, cwd, what):
-    _v8_logs(env)
+    _walk_run(env)
     _proc(env, 4242, cmd, ppid, cwd)
     r = run(env)
-    assert r.returncode == 2 and "runner processes are alive" in r.stderr and "4242" in r.stderr
-    assert what in r.stderr                                                       # review L4: guidance
+    assert r.returncode == 2 and "runner processes are alive" in r.stderr and "4242" in r.stderr and what in r.stderr
 
 
 @linux
-def test_v8_walk_a_viewer_of_trials_json_is_not_a_runner(env):                     # review L4
-    _v8_logs(env)
+def test_v8_walk_a_viewer_of_trials_json_is_not_a_runner(env):
+    _walk_run(env)
     _proc(env, 4243, "less experiments/E9_scored_g4/pilot_r3/trials.json")
-    _proc(env, 4244, "python -c from multiprocessing.spawn import spawn_main", 777, False)   # another project's
+    _proc(env, 4244, "python -c from multiprocessing.spawn import spawn_main", 777, False)
     r = run(env)
     assert "runner processes are alive" not in r.stderr and r.returncode == 10, r.stdout + r.stderr
 
 
 @linux
-@pytest.mark.parametrize("how,msg", [
-    ("start3.log absent, STARTS.txt 3 lines", "a start log is missing"),                         # review L2
-    ("two exit lines", "2 'start3 exit N' lines"),                                               # review L3
-])
+@pytest.mark.parametrize("how,msg", [("start3.log absent, STARTS.txt 3 lines", "a start log is missing"),
+                                     ("two exit lines", "2 'start3 exit N' lines")])
 def test_v8_walk_refuses_inconsistent_start_logs(env, how, msg):
+    _walk_run(env)
+    logs = env["repo"] / PILOT / "logs"
     if how.startswith("start3.log absent"):
-        _v8_logs(env, start3=None)
-        (env["repo"] / PILOT / "run" / "results" / "STARTS.txt").write_text("k=1\nk=2\nk=3\n")
+        (logs / "start3.log").unlink()
     else:
-        _v8_logs(env, start3="start3 exit 0\nstart3 exit 0\n")
+        with open(logs / "start3.log", "a") as fh:
+            fh.write("start3 exit 0\n")
     r = run(env)
     assert r.returncode == 2 and msg in r.stderr, r.stderr
 
 
 @linux
-def test_v8_walk_reads_pass_only_with_the_confirmed_cause_and_shows_the_d36_fail(env):
-    _v8_logs(env)
-    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke", head=env["head"])))
+def test_v8_walk_honest_run_reads_pass_only_with_the_confirmed_cause(env):              # closure check N1, walk
+    _walk_run(env)
     r = run(env)
     assert r.returncode == 10 and "mechanical PR3 reading: UNDECIDABLE" in r.stdout, r.stdout + r.stderr
     assert "D36 kill-and-resume check: FAIL" in r.stdout and "V8 decision: CAUSE_NOT_CONFIRMED" in r.stdout
-    assert "V8: cause not confirmed" in json.dumps(check(env)["undecidable_why"])
-    _v8_walk_cause(env)
+    _walk_cause(env)
     r = run(env, "--name", "pr3_pilot_final_v8")
     assert r.returncode == 10 and "mechanical PR3 reading: PASS" in r.stdout, r.stdout + r.stderr
     assert "D36 kill-and-resume check: FAIL (the D36 report, unchanged)" in r.stdout and "V8 decision: WAIVED" in r.stdout
     assert "RULING V8: this PASS rests on an exception decided after launch" in r.stdout
     c = check(env, "pr3_pilot_final_v8")
     assert c["fields"]["5_kill_resume_check"] == "FAIL" and c["v8"]["decision"] == "WAIVED"
-    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke", head=env["head"], fail=(28165,))))
-    r = run(env, "--name", "pr3_pilot_final_v8b")
-    assert r.returncode == 10 and "mechanical PR3 reading: FAIL" in r.stdout, r.stdout + r.stderr  # V7
 
 
 @linux
 @pytest.mark.parametrize("change", ["edited", "deleted", "re-committed changed", "repeat reading step"])
 def test_v8_walk_stops_when_the_cause_file_changes_after_the_reading(env, change):     # review H1
-    _v8_logs(env)
-    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke", head=env["head"])))
-    p = _v8_walk_cause(env)
+    _walk_run(env)
+    p = _walk_cause(env)
     nm = ("--name", "pr3_pilot_final_v8")
     r = run(env, *nm)
     assert r.returncode == 10 and "mechanical PR3 reading: PASS" in r.stdout, r.stdout + r.stderr
-    r = run(env, *nm, "--from", "derive", "--outcome", "PASS")                  # unchanged: the walk goes on
+    r = run(env, *nm, "--from", "derive", "--outcome", "PASS")
     assert "matches its inputs" in r.stdout and "no longer matches" not in r.stderr, r.stdout + r.stderr
     assert "RULING V8" in r.stdout
     if change == "edited":
-        p.write_text(json.dumps(cause_doc({"status": "unconfirmed"})))
+        p.write_text(json.dumps(FX.cause_doc(FX.kern(name="node"))))
     elif change == "deleted":
         p.unlink()
     else:
-        _v8_walk_cause(env, project_share_pct=8, when="2026-12-23T03:00:00Z")
+        _walk_cause(env, doc=FX.cause_doc(notes=["recommitted"]), when="2026-12-23T03:00:00Z")
     args = nm if change == "repeat reading step" else (*nm, "--from", "derive", "--outcome", "PASS")
-    if change == "repeat reading step":
-        _v8_walk_cause(env, project_share_pct=9, when="2026-12-23T03:30:00Z")
     r = run(env, *args)
     assert r.returncode == 2 and "no longer matches its inputs" in r.stderr, r.stdout + r.stderr
     assert "STOP [" not in r.stdout
@@ -1298,13 +1360,12 @@ def test_v8_walk_stops_when_the_cause_file_changes_after_the_reading(env, change
 
 @linux
 def test_v8_walk_dead_start3_has_a_documented_route_never_pass(env):                     # review H2
-    _v8_logs(env, start3="start 3 commit 49cac47f 8 of 10 trials to run\n")
-    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke", head=env["head"], start3_exit=None)))
-    _v8_walk_cause(env)
+    _walk_run(env, start3="start 3: commit x+smoke; 8 of 10 trials to run\n")
+    _walk_cause(env)
     r = run(env)
     assert r.returncode == 2 and "list F step 1b" in r.stderr and "--declare-ended" in r.stderr
     _proc(env, 4245, "bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh")
-    r = run(env, "--declare-ended", "P-221")                                       # refused while a runner lives
+    r = run(env, "--declare-ended", "P-221")
     assert r.returncode == 2 and "runner processes are alive" in r.stderr
     shutil.rmtree(env["tmp"] / "proc" / "4245")
     r = run(env, "--declare-ended", "P-221")
@@ -1316,5 +1377,5 @@ def test_v8_walk_dead_start3_has_a_documented_route_never_pass(env):            
     c = check(env)
     assert c["mechanical_outcome"] != "PASS" and c["fields"]["15_run_ended_by"]["dead_start"] == 3
     assert any("V8 does not cover this; back to the user" in n for n in c["reading_notes"])
-    (env["repo"] / PILOT / "logs" / "start3.log").write_text("start3 exit 0\n")   # the start "ended" after all
-    assert run(env, "--run-ended", "--name", "x2").returncode == 2                  # the declaration lapses
+    (env["repo"] / PILOT / "logs" / "start3.log").write_text("start3 exit 0\n")
+    assert run(env, "--run-ended", "--name", "x2").returncode == 2

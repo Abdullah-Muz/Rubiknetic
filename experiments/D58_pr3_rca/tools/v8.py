@@ -1,9 +1,9 @@
 """D58: ruling V8 (experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md, item 2), the one implementation.
 
 WRITTEN 2026-12-23 AFTER PR3's START 2 WAS KILLED (00:57:19Z) AND BEFORE ANY PR3 RECORD WAS OPENED; revised the same day
-after the independent review (docs/REVIEW_V8_TOOLS_2026-12-23.md, ff1df8c8), while start 3 ran, still before any PR3
-record was opened. PROPOSAL until the review's closure check. It loosens a rule after launch (V2) for this one event
-only, as the user decided before any result was seen.
+after the independent review and its closure check (docs/REVIEW_V8_TOOLS_2026-12-23.md, ff1df8c8 and 7e685880), while
+start 3 ran, still before any PR3 record was opened. PROPOSAL until the review closes. It loosens a rule after launch
+(V2) for this one event only, as the user decided before any result was seen.
 
 Used by this project's own reading layer only (tools/post_pr3_lib.py `reading`, and fill_brief.py's own reading, which
 must agree with it); the committed D36 report is never changed and its FAIL of the kill-and-resume check is shown
@@ -16,71 +16,100 @@ Exactly two items of the D36 kill-and-resume check (round2.py) may be waived, an
       holds exactly start1.log, start2.log, start3.log;
   W3  start 2 exited with 3 and exactly one INTERRUPTED line of start2.log names BrokenProcessPool;
   W4  start 1 exited with 3 (the planned stop), start 3 with 0, start 3 has no INTERRUPTED line, and each start log
-      has exactly one "start<k> exit N" line of its own (review L3). INFERENCE (from V8 item 5, no second event):
-      another exit of start 3, or none (it died), is a second event that V8 does not cover;
-  W6  every start ran at the launch commit (LOGS/HEAD_at_launch.txt) with a clean frozen tree (STARTS.txt
-      frozen_porcelain, report section b; V8 item 1; review M1);
-  W7  the two recorded tours stay as they are: the ledger has s28163 from start 1, s28164 from start 2 and s28165-s28172
-      from start 3, each once (V8 item 1; review M2);
-  W5  every other item of the reading passes (the caller computes it: COMPLETE, smoke verdict PASS, every tour passes,
-      counts, D8 PASS, nothing that makes the reading UNDECIDABLE); a failing tour fails PR3 whatever V8 says (V7);
-  C   the cause file CAUSE (experiments/D58_pr3_rca/PR3_V8_CAUSE.json, committed on g4-post-pr3-plan) is usable,
-      consistent and settled before the result could be known (`cause_state`).
-Decisions:
-  WAIVED               all hold: the reading may be PASS;
-  CAUSE_NOT_CONFIRMED  W1-W7 hold; the cause is "unconfirmed", the file is missing, unusable or its fields contradict
-                       "external confirmed": UNDECIDABLE "V8: cause not confirmed", never PASS (an interpretation of
-                       item 4, softer than V2's FAIL; the row says so);
-  CAUSE_LATE           W1-W7 hold, the cause says "external confirmed", but it was written or committed at or after the
-                       end of start 3 (the start3.log time), or the file differs from the committed one: UNDECIDABLE
-                       "V8: cause settled after start 3 ended", never PASS;
-  INTERNAL_V2          W1-W7 hold, the cause is "internal": V8 lapses (item 4), V2 applies, FAIL;
-  NOT_APPLICABLE       W1-W7 do not all hold: V2 applies as before, FAIL (and with a failing tour, V7).
+      has exactly one "start<k> exit N" line of its own. INFERENCE (from V8 item 5, no second event): another exit of
+      start 3, or none (it died), is a second event that V8 does not cover;
+  W6  start 3 ran at the launch commit (LOGS/HEAD_at_launch.txt) and every start has a clean frozen tree (STARTS.txt
+      frozen_porcelain, report section b; V8 item 1). Starts 1 and 2 are run_pilot.sh's own and may name a later
+      commit with the frozen paths unchanged, as PR2's start 2 did (its runner checks the frozen paths);
+  W7  the recorded tours stay as they are, in the runner's own ledger form (run.py apply_resume; PR2's committed
+      LEDGER.txt): s28163 by start 2 with reconciled true (start 2 reconciled start 1's record), s28164 by start 2
+      with reconciled false, s28165-s28172 by start 3 with reconciled false, each once;
+  W5  every other item of the reading passes (the caller computes it); a failing tour fails PR3 whatever V8 says (V7);
+  C   the cause file (experiments/D58_pr3_rca/PR3_V8_CAUSE.json, committed on g4-post-pr3-plan) reads "external
+      confirmed" by `classify` and was written and committed before start 3 ended (`cause_state`).
+Decisions: WAIVED (all hold: the reading may be PASS); CAUSE_NOT_CONFIRMED (W1-W7 hold, the cause reads
+"unconfirmed" or the file is missing or unusable: UNDECIDABLE, never PASS); CAUSE_LATE (W1-W7 hold, external, but written
+or committed at or after the end of start 3, committed before it was written, or changed since its commit: UNDECIDABLE,
+never PASS); INTERNAL_V2 (the cause reads "internal": V2, FAIL); NOT_APPLICABLE (W1-W7 do not all hold: V2, FAIL).
 
-Cause file (JSON, UTF-8, each key once; criteria in docs/G4_AFTER_PR3_RUNBOOK.md list F step 2):
-  {"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z",
-   "status": "external confirmed" | "unconfirmed" | "internal",
-   "written_utc": "<YYYY-MM-DDTHH:MM:SSZ, after the crash, before start 3 ends>", "read_by": "<who read the log>",
-   "kernel_log": {"source": "/var/log/kern.log", "covers_crash_time": true, "clock_offset_min": <kernel minus UTC>,
-                  "lines": ["<raw lines, as printed>"], "oom_kills_found": <n>, "oom_kills_counted": 9},
-   "victim": {"name": "<process name>", "anon_rss_kb": <n>, "time_utc": "<corrected to UTC>",
-              "matched_by": "<name, size, time; never the pid: the kernel log uses another pid namespace>"} | null,
-   "python_crash_line": "<raw segfault / trap line of a python at that time>" | null,
-   "project_share_pct": <this project's share of memory+swap, about 7>, "other_projects_share_pct": <n>,
-   "evidence": ["<free text>", ...]}
-"external confirmed" needs: the log covers the crash time and has lines; a victim whose name contains "python", with
-VICTIM_KB anonymous memory (a normal tour, about 0.5-0.8 GB) killed in CRASH_WINDOW; no python crash line and no
-segfault/trap/general-protection text anywhere; at least one of the counted kills found; other projects held most of
-the memory (other_projects_share_pct > 50) and this project's share is stated. "internal" is taken as it is (V2).
+The cause file holds what a person copied, never what a person judged: the raw kernel-log lines and their source. The
+tool reads the process name, sizes and times from the raw lines itself (`classify`); a typed status, size or share is
+refused (an unknown key). Written by `write-cause`, checked by `check-cause` (runbook list F step 2):
+  {"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "written_utc": "<set by write-cause>",
+   "read_by": "<who read the log>", "ledger_lines_when_written": <line count of LEDGER.txt, set by write-cause> | null,
+   "kernel_log": {"source": "<dmesg -T / /var/log/kern.log>", "command": "<the exact command>",
+                  "clock_offset_s": <printed time minus UTC, in seconds>, "clock_basis": "<how it was found>",
+                  "lines": ["<raw lines, as printed>"]},
+   "notes": ["<free text, never judged>"]}
+`classify` (the user's criteria, 2026-12-23): within WINDOW_S of the crash, after the stated clock correction,
+  internal           a python process killed for lack of memory with more than INSIDE_MB (anon-rss plus its swapents
+                     from the logged process table), or a python crash line (segfault, traps:, general protection);
+  external confirmed a python process killed for lack of memory (any smaller size: part of the worker may have been in
+                     swap), no python crash line, and other processes held most of the memory: from the kernel's
+                     process table logged with that kill (rss plus swapents), else from the main session's measurements
+                     before the crash (MEASURED, cited as such);
+  unconfirmed        anything else.
+Crash words count only in raw kernel lines, never in notes. Windows line ends are accepted everywhere.
+
+  python -B v8.py check-cause FILE      prints the reading of FILE (exit 0 external confirmed, 1 unconfirmed,
+                                        2 internal, 3 unusable); uses nothing from PR3
+  python -B v8.py write-cause --lines RAW --clock-offset-s N --clock-basis TEXT --source TEXT --command TEXT
+                              --read-by WHO [--ledger LEDGER.txt] [--note TEXT] --out FILE
+                                        writes FILE (never overwrites; never under pilot_r2/ or pilot_r3/; counts the
+                                        ledger's lines without reading their content), then prints check-cause
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 WAIVED = ("one scripted resume only (no start k >= 3)", "start 2 ended with exit 0")
-CAUSE_REL = "experiments/D58_pr3_rca/PR3_V8_CAUSE.json"       # committed on g4-post-pr3-plan before start 3 ends
+CAUSE_REL = "experiments/D58_pr3_rca/PR3_V8_CAUSE.json"       # committed on g4-post-pr3-plan as early as possible
 GIT_REF = "g4-post-pr3-plan"
-STATUSES = ("external confirmed", "unconfirmed", "internal")
 CRASH_UTC = "2026-12-23T00:57:19Z"
-EVENT_WORDS = ("PR3", "start 2", CRASH_UTC)
-CRASH_WINDOW = ("2026-12-23T00:47:19Z", "2026-12-23T00:58:19Z")   # the kill precedes the BrokenProcessPool line
-VICTIM_KB = (450 * 1024, 900 * 1024)                              # "about 0.5-0.8 GB": a normal tour worker
-CRASH_WORDS = ("segfault", "traps:", "general protection", "SIGSEGV", "SIGABRT")
+EVENT = "PR3 start 2 killed 2026-12-23T00:57:19Z"
+WINDOW_S = 300                                                   # 5 minutes either side, after the clock correction
+INSIDE_MB = 1536                                                 # only a size above 1.5 GB points inside
+MEASURED = ("main session measurements before the crash (cited, not from the kernel log): at 00:49:04Z 422 "
+            "polypanda_v43train helper processes with a summed RSS of 19,550 MB (shared pages counted repeatedly) and "
+            "PR3's worker at 662 MB; at 00:52:10Z 561 helpers, 343 MB available, 2,578 MB of swap free")
+MEASURED_MB = {"others": 19550, "pr3_worker": 662}
+KEYS = {"ruling", "event", "written_utc", "read_by", "ledger_lines_when_written", "kernel_log", "notes"}
+KL_KEYS = {"source", "command", "clock_offset_s", "clock_basis", "lines"}
+CRASH_RE = re.compile(r"segfault|traps:|general protection", re.I)
+KILL_RE = re.compile(r"Killed process (\d+) \(([^)]*)\).*?anon-rss:\s*(\d+)\s*kB")
 TIME_RE = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"
+MONTHS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 D36_FAIL_NOTE = ("the D36 report's own kill-and-resume check stays FAIL (round2.py, unchanged): "
                  "items waived by V8 only in this reading layer")
 
 
-def sha256_or_none(path) -> str | None:
+def _utc(s: str) -> dt.datetime:
+    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+
+
+def _z(t: dt.datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def normalised(path) -> bytes | None:
+    """The file's bytes without a byte-order mark and with LF line ends (git may commit CRLF as LF)."""
     try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        b = Path(path).read_bytes()
     except (OSError, TypeError):
         return None
+    return (b[3:] if b.startswith(b"\xef\xbb\xbf") else b).replace(b"\r\n", b"\n")
+
+
+def sha256_or_none(path) -> str | None:
+    b = normalised(path)
+    return None if b is None else hashlib.sha256(b).hexdigest()
 
 
 def _no_dupes(pairs):
@@ -91,6 +120,10 @@ def _no_dupes(pairs):
     return dict(pairs)
 
 
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def load_cause(path) -> tuple[dict | None, str]:
     """(cause dict, '') if the file is usable, else (None, reason). Never raises."""
     if path is None:
@@ -98,77 +131,133 @@ def load_cause(path) -> tuple[dict | None, str]:
     p = Path(path)
     if "pilot_r2" in p.parts or "pilot_r3" in p.parts:
         return None, f"{p} lies under pilot_r2/ or pilot_r3/"
-    if not p.is_file():
+    b = normalised(p) if p.is_file() else None
+    if b is None:
         return None, f"no cause file ({p})"
-    try:                                                   # utf-8-sig: a PowerShell 5.1 byte-order mark is accepted
-        d = json.loads(p.read_text(encoding="utf-8-sig"), object_pairs_hook=_no_dupes)
-    except (OSError, ValueError) as e:
+    try:
+        d = json.loads(b.decode("utf-8"), object_pairs_hook=_no_dupes)
+    except (UnicodeDecodeError, ValueError) as e:
         return None, f"{p} is not usable JSON ({e})"
     if not isinstance(d, dict) or d.get("ruling") != "V8":
-        return None, f"{p} is not a V8 cause file (ruling {d.get('ruling') if isinstance(d, dict) else None!r})"
-    if d.get("status") not in STATUSES:
-        return None, f"{p}: status {d.get('status')!r} is not one of {list(STATUSES)}"
-    ev = str(d.get("event") or "")
-    if not all(w in ev for w in EVENT_WORDS) or "PR2" in ev:
-        return None, f"{p}: event {ev!r} does not name exactly this crash ({list(EVENT_WORDS)}, not PR2)"
+        return None, f"{p} is not a V8 cause file"
+    kl = d.get("kernel_log")
+    extra = sorted(set(d) - KEYS) + (sorted(f"kernel_log.{k}" for k in set(kl) - KL_KEYS) if isinstance(kl, dict)
+                                     else [])
+    if extra:
+        return None, (f"{p}: unknown keys {extra} (a typed status, size, time or share is not accepted: the tool "
+                      f"reads them from the raw kernel lines)")
+    if d.get("event") != EVENT:
+        return None, f"{p}: event {d.get('event')!r} is not {EVENT!r}"
     w = str(d.get("written_utc") or "")
     if not re.fullmatch(TIME_RE, w) or w < CRASH_UTC:
         return None, f"{p}: written_utc {d.get('written_utc')!r} is missing or before the crash ({CRASH_UTC})"
     if not str(d.get("read_by") or "").strip():
         return None, f"{p}: read_by (who read the kernel log) is missing"
+    if not isinstance(kl, dict) or not _num(kl.get("clock_offset_s")) or not str(kl.get("clock_basis") or "").strip() \
+            or not str(kl.get("source") or "").strip() or not isinstance(kl.get("lines"), list) \
+            or not all(isinstance(x, str) for x in kl["lines"]):
+        return None, f"{p}: kernel_log needs source, clock_offset_s (a number), clock_basis and lines (strings)"
+    lc = d.get("ledger_lines_when_written")
+    if lc is not None and not (isinstance(lc, int) and not isinstance(lc, bool) and lc >= 0):
+        return None, f"{p}: ledger_lines_when_written {lc!r} is not a line count"
     return d, ""
 
 
-def _num(x) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+def line_time(x: str) -> dt.datetime | None:
+    """The time printed at the start of a kernel-log line, as UTC if a zone is printed, else as printed (ISO 8601,
+    `dmesg -T` '[Tue Dec 23 00:57:02 2026]', or syslog 'Dec 23 00:57:02')."""
+    x = x.rstrip("\r")
+    m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:[.,]\d+)?(Z|[+-]\d\d:?\d\d)?", x)
+    if m:
+        t = dt.datetime.fromisoformat(f"{m[1]}T{m[2]}")
+        if m[3] and m[3] != "Z":
+            sign = 1 if m[3][0] == "+" else -1
+            t -= sign * dt.timedelta(hours=int(m[3][1:3]), minutes=int(m[3][-2:]))
+        return t
+    m = re.match(r"\[(?:\w{3} )?(\w{3}) +(\d+) (\d\d):(\d\d):(\d\d) (\d{4})\]", x)
+    if m and m[1] in MONTHS:
+        return dt.datetime(int(m[6]), MONTHS[m[1]], int(m[2]), int(m[3]), int(m[4]), int(m[5]))
+    m = re.match(r"(\w{3}) +(\d+) (\d\d):(\d\d):(\d\d) ", x)
+    if m and m[1] in MONTHS:
+        return dt.datetime(int(CRASH_UTC[:4]), MONTHS[m[1]], int(m[2]), int(m[3]), int(m[4]), int(m[5]))
+    return None
 
 
-def external_problems(d: dict) -> list[str]:
-    """Why the fields do not support "external confirmed" (empty: they do). Free text is not judged, except crash
-    words, which contradict an external cause wherever they stand."""
-    bad = []
-    kl = d.get("kernel_log") if isinstance(d.get("kernel_log"), dict) else {}
-    lines = kl.get("lines") if isinstance(kl.get("lines"), list) else []
-    if kl.get("covers_crash_time") is not True or not lines or not all(isinstance(x, str) and x.strip() for x in lines):
-        bad.append("the kernel log lines covering the crash time are not given")
-    if not _num(kl.get("clock_offset_min")):
-        bad.append("kernel_log.clock_offset_min is not a number")
-    nf, nc = kl.get("oom_kills_found"), kl.get("oom_kills_counted")
-    if not (isinstance(nf, int) and isinstance(nc, int) and 1 <= nf <= nc):
-        bad.append(f"oom kills found {nf!r} of counted {nc!r}: none found")
-    v = d.get("victim") if isinstance(d.get("victim"), dict) else None
-    if v is None:
-        bad.append("no victim named (the log must show the PR3 worker killed for lack of memory)")
+def classify(d: dict) -> dict:
+    """The cause, read from the raw lines (see the module text): {status, reason, kills, victim, shares, ...}."""
+    kl = d["kernel_log"]
+    off = dt.timedelta(seconds=kl["clock_offset_s"])
+    crash = _utc(CRASH_UTC)
+    kills, crashes, table, cols = [], [], None, None
+    for x in (str(y).rstrip("\r\n") for y in kl["lines"]):
+        t = line_time(x)
+        tu = None if t is None else t - off
+        near = tu is not None and abs((tu - crash).total_seconds()) <= WINDOW_S
+        h = re.search(r"\[\s*pid\s*\]\s+(.*)$", x)
+        if h:                                                  # the process table printed before a kill
+            cols, table = h[1].split(), {}
+            continue
+        r = re.search(r"\[\s*(\d+)\]\s+(.*)$", x)
+        if r and cols and table is not None and len(r[2].split()) == len(cols):
+            table[r[1]] = dict(zip(cols, r[2].split()))
+            continue
+        k = KILL_RE.search(x)
+        if k:
+            row = (table or {}).get(k[1])
+            swap_kb = 4 * int(row["swapents"]) if row and str(row.get("swapents", "")).isdigit() else None
+            kills.append({"pid": k[1], "name": k[2], "anon_rss_kb": int(k[3]), "swap_kb": swap_kb,
+                          "size_mb": round((int(k[3]) + (swap_kb or 0)) / 1024, 1), "time_utc": tu and _z(tu),
+                          "near": near, "line": x, "table": dict(table or {})})
+            table, cols = None, None
+        elif CRASH_RE.search(x) and "python" in x.lower() and near:
+            crashes.append(x)
+    out = {"window": f"{_z(crash - dt.timedelta(seconds=WINDOW_S))} .. {_z(crash + dt.timedelta(seconds=WINDOW_S))}",
+           "clock_offset_s": kl["clock_offset_s"],
+           "kills": [{k: v for k, v in x.items() if k != "table"} for x in kills],
+           "python_crash_lines": crashes, "victim": None, "shares": None}
+    py = [x for x in kills if x["near"] and "python" in x["name"].lower()]
+    big = [x for x in py if x["size_mb"] > INSIDE_MB]
+    if big or crashes:
+        out.update(status="internal", reason=(
+            f"a python process of {big[0]['size_mb']} MB (> {INSIDE_MB} MB) was killed at {big[0]['time_utc']}"
+            if big else f"a python crash line stands at that time: {crashes[0][:160]}"))
+        return out
+    if not py:
+        seen = [f"{x['name']} {x['time_utc']}" for x in kills]
+        out.update(status="unconfirmed", reason=(
+            f"no python process killed for lack of memory within {WINDOW_S} s of {CRASH_UTC} after the clock "
+            f"correction ({kl['clock_offset_s']} s); kills read: {seen or 'none'}"))
+        return out
+    v = min(py, key=lambda x: abs((_utc(x["time_utc"]) - crash).total_seconds()))
+    out["victim"] = {k: v[k] for k in ("pid", "name", "anon_rss_kb", "swap_kb", "size_mb", "time_utc", "line")}
+    tab = v["table"]
+    rows = [r for r in tab.values() if str(r.get("rss", "")).isdigit() and str(r.get("swapents", "")).isdigit()]
+    if rows and v["pid"] in tab:
+        tot = sum(4 * (int(r["rss"]) + int(r["swapents"])) for r in rows) / 1024
+        vr = tab[v["pid"]]
+        vic = 4 * (int(vr["rss"]) + int(vr["swapents"])) / 1024
+        out["shares"] = {"source": "the kernel's process table logged with that kill (rss + swapents)",
+                         "total_mb": round(tot, 1), "victim_mb": round(vic, 1),
+                         "victim_pct": round(100 * vic / tot, 1) if tot else None,
+                         "others_pct": round(100 * (tot - vic) / tot, 1) if tot else None}
+        if not tot or (tot - vic) <= tot / 2:
+            out.update(status="unconfirmed", reason=f"the process table does not show other processes holding most of "
+                                                    f"the memory ({out['shares']})")
+            return out
     else:
-        if "python" not in str(v.get("name", "")).lower():
-            bad.append(f"victim name {v.get('name')!r} is not a python process")
-        kb = v.get("anon_rss_kb")
-        if not (isinstance(kb, int) and VICTIM_KB[0] <= kb <= VICTIM_KB[1]):
-            bad.append(f"victim anon_rss_kb {kb!r} is not a normal tour worker ({VICTIM_KB[0]}-{VICTIM_KB[1]} kB); "
-                       f"several GB would be internal")
-        t = str(v.get("time_utc") or "")
-        if not (re.fullmatch(TIME_RE, t) and CRASH_WINDOW[0] <= t <= CRASH_WINDOW[1]):
-            bad.append(f"victim time {t!r} is outside {CRASH_WINDOW}")
-        if not str(v.get("matched_by") or "").strip():
-            bad.append("victim.matched_by is missing")
-    if d.get("python_crash_line"):
-        bad.append("a python crash line is given (internal)")
-    text = " ".join([*map(str, lines), *map(str, d.get("evidence") or []), str(d.get("python_crash_line") or "")])
-    hits = [w for w in CRASH_WORDS if w.lower() in text.lower()]
-    if hits:
-        bad.append(f"the evidence contains {hits} (a crash, not an external kill)")
-    for k in ("project_share_pct", "other_projects_share_pct"):
-        if not _num(d.get(k)):
-            bad.append(f"{k} is not a number")
-    if _num(d.get("other_projects_share_pct")) and d["other_projects_share_pct"] <= 50:
-        bad.append("other projects did not hold most of the memory")
-    return bad
+        out["shares"] = {"source": MEASURED, "others_mb": MEASURED_MB["others"],
+                         "pr3_worker_mb": MEASURED_MB["pr3_worker"]}
+    out.update(status="external confirmed", reason=(
+        f"python process {v['name']} (pid {v['pid']} in the kernel's numbering) killed for lack of memory at "
+        f"{v['time_utc']} with {v['size_mb']} MB (anon-rss" + (" + swap" if v["swap_kb"] is not None else
+                                                              "; swap not logged") +
+        f"); no python crash line; other processes held most of the memory ({out['shares']['source']})"))
+    return out
 
 
 def git_commit_utc(path, repo, ref: str = GIT_REF) -> tuple[str | None, str]:
-    """(UTC time of the last commit of REF that changed CAUSE_REL, '') if PATH holds exactly the bytes committed there,
-    else (None, reason). Read-only git on REPO (the main repository, whose refs include this branch; a worktree made
-    by Windows git cannot be read from WSL, so the worktree itself is not asked)."""
+    """(UTC time of the last commit of REF that changed CAUSE_REL, '') if PATH holds the committed content (line ends
+    aside), else (None, reason). Read-only git on REPO (the main repository, whose refs include this branch)."""
     if repo is None:
         return None, "no repository given to read the cause file's commit from"
     g = ["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(repo)]
@@ -180,11 +269,9 @@ def git_commit_utc(path, repo, ref: str = GIT_REF) -> tuple[str | None, str]:
         return None, f"git could not be run ({e})"
     if blob.returncode != 0 or lg.returncode != 0 or not lg.stdout.strip():
         return None, f"{ref}:{CAUSE_REL} is not committed in {repo}"
-    try:
-        if Path(path).read_bytes() != blob.stdout:
-            return None, f"{path} differs from the committed {ref}:{CAUSE_REL}"
-    except OSError as e:
-        return None, f"{path} cannot be read ({e})"
+    c = blob.stdout
+    if normalised(path) != (c[3:] if c.startswith(b"\xef\xbb\xbf") else c).replace(b"\r\n", b"\n"):
+        return None, f"{path} differs from the committed {ref}:{CAUSE_REL}"
     t = dt.datetime.fromisoformat(lg.stdout.strip()).astimezone(dt.timezone.utc)
     return t.strftime("%Y-%m-%dT%H:%M:%SZ"), ""
 
@@ -199,16 +286,17 @@ def start_end_utc(logs, k: int = 3) -> str | None:
 
 
 def cause_state(cause_path, logs, git_repo=None) -> dict:
-    """status, problems, times and the file's SHA-256 (see the module text)."""
+    """The cause's reading, times and SHA-256 (line ends aside)."""
     d, why = load_cause(cause_path)
-    out = {"status": None if d is None else d["status"], "problem": why or None,
-           "sha256": sha256_or_none(cause_path) if cause_path else None, "written_utc": None, "commit_utc": None,
-           "start3_end_utc": start_end_utc(logs) if logs is not None else None, "late": None, "external_problems": []}
+    out = {"status": None, "reason": why or None, "sha256": sha256_or_none(cause_path) if cause_path else None,
+           "written_utc": None, "commit_utc": None, "ledger_lines_when_written": None,
+           "start3_end_utc": start_end_utc(logs) if logs is not None else None, "late": None, "classification": None}
     if d is None:
         return out
-    out["written_utc"] = d["written_utc"]
-    if d["status"] == "external confirmed":
-        out["external_problems"] = external_problems(d)
+    c = classify(d)
+    out.update(status=c["status"], reason=c["reason"], classification=c, written_utc=d["written_utc"],
+               ledger_lines_when_written=d.get("ledger_lines_when_written"))
+    if c["status"] == "external confirmed":
         cu, cwhy = git_commit_utc(cause_path, git_repo)
         out["commit_utc"] = cu
         end = out["start3_end_utc"]
@@ -216,9 +304,11 @@ def cause_state(cause_path, logs, git_repo=None) -> dict:
             out["late"] = f"the cause file is not committed unchanged ({cwhy})"
         elif end is None:
             out["late"] = "the end time of start 3 (start3.log) is unknown"
+        elif cu < d["written_utc"]:
+            out["late"] = f"committed {cu}, before it was written {d['written_utc']}: a commit date set by hand"
         elif not (d["written_utc"] < end and cu < end):
             out["late"] = (f"written {d['written_utc']}, committed {cu}, start 3 ended {end}: the cause must be settled "
-                           f"before the result can be known")
+                           f"before start 3 ends")
     return out
 
 
@@ -250,6 +340,10 @@ def _exit_counts(logs) -> dict:
             continue
         out[k] = sum(1 for x in lines if re.fullmatch(rf"start{k} exit -?\d+\s*", x.strip()))
     return out
+
+
+LEDGER_WANT = {"PR3/s28163": (2, True), "PR3/s28164": (2, False),
+               **{f"PR3/s{s}": (3, False) for s in range(28165, 28173)}}
 
 
 def pattern(report: dict, logs=None) -> list[str]:
@@ -298,25 +392,25 @@ def pattern(report: dict, logs=None) -> list[str]:
             bad.append(f"W2: {logs} holds {on_disk}, not exactly start1.log, start2.log, start3.log")
         n = _exit_counts(logs)
         if any(v != 1 for v in n.values()):
-            bad.append(f"W4: exit lines per start log {n}, not exactly one each (review L3)")
+            bad.append(f"W4: exit lines per start log {n}, not exactly one each")
         lc = _launch_commit(logs)
+        s3 = next((s for s in starts if s.get("k") == 3), None)
         if lc is None:
             bad.append("W6: no single launch commit in HEAD_at_launch.txt")
-        for s in starts:
-            if lc is not None and not _same_commit(s.get("head"), lc):
-                bad.append(f"W6: start {s.get('k')} ran at {s.get('head')!r}, not the launch commit {lc}")
-            if s.get("frozen_tree") != "clean":
-                bad.append(f"W6: start {s.get('k')} frozen tree {s.get('frozen_tree')!r}, not clean "
-                           f"({s.get('frozen_dirty_paths')})")
-    want = {"PR3/s28163": 1, "PR3/s28164": 2, **{f"PR3/s{s}": 3 for s in range(28165, 28173)}}
+        elif s3 is not None and not _same_commit(s3.get("head"), lc):
+            bad.append(f"W6: start 3 ran at {s3.get('head')!r}, not the launch commit {lc}")
+    for s in starts:
+        if s.get("frozen_tree") != "clean":
+            bad.append(f"W6: start {s.get('k')} frozen tree {s.get('frozen_tree')!r}, not clean "
+                       f"({s.get('frozen_dirty_paths')})")
     got = {}
     for x in b.get("ledger") or []:
         if isinstance(x, dict):
-            got.setdefault(x.get("key"), []).append(x.get("start"))
-    if got != {k: [v] for k, v in want.items()}:
-        diff = sorted((k for k in set(want) | set(got) if got.get(k) != [want.get(k)]), key=str)
-        bad.append("W7: the ledger is not s28163 by start 1, s28164 by start 2 and the rest by start 3, once each: "
-                   f"{[(k, got.get(k)) for k in diff][:4]}")
+            got.setdefault(x.get("key"), []).append((x.get("start"), x.get("reconciled")))
+    if got != {k: [v] for k, v in LEDGER_WANT.items()}:
+        diff = sorted((k for k in set(LEDGER_WANT) | set(got) if got.get(k) != [LEDGER_WANT.get(k)]), key=str)
+        bad.append("W7: the ledger is not s28163 (start 2, reconciled), s28164 (start 2) and s28165-s28172 (start 3), "
+                   f"once each: {[(k, got.get(k)) for k in diff][:4]}")
     return bad
 
 
@@ -326,12 +420,14 @@ def assess(report: dict, cause_path, others_pass: bool, logs=None, git_repo=None
     if not others_pass:
         bad.append("W5: another item of the reading does not pass (a failing tour fails PR3 whatever V8 says, V7)")
     cs = cause_state(cause_path, logs, git_repo)
+    when = (f"cause file written {cs['written_utc']}, committed {cs['commit_utc']}, when the ledger had "
+            f"{cs['ledger_lines_when_written']} line(s) (count only); start 3 ended {cs['start3_end_utc']}")
     out = {"ruling": "V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md item 2)", "waivable_items": list(WAIVED),
            "pattern_fails": bad, "cause_file": None if cause_path is None else str(cause_path),
-           "cause_sha256": cs["sha256"], "cause_status": cs["status"], "cause_problem": cs["problem"],
-           "cause_external_problems": cs["external_problems"], "cause_written_utc": cs["written_utc"],
-           "cause_commit_utc": cs["commit_utc"], "start3_end_utc": cs["start3_end_utc"], "cause_late": cs["late"],
-           "others_pass": others_pass,
+           "cause_sha256": cs["sha256"], "cause_status": cs["status"], "cause_reason": cs["reason"],
+           "cause_classification": cs["classification"], "cause_written_utc": cs["written_utc"],
+           "cause_commit_utc": cs["commit_utc"], "ledger_lines_when_written": cs["ledger_lines_when_written"],
+           "start3_end_utc": cs["start3_end_utc"], "cause_late": cs["late"], "others_pass": others_pass,
            "d36_kill_resume_overall": ((report.get("h_round2") or {}).get("kill_resume_check") or {}).get("overall"),
            "d36_note": D36_FAIL_NOTE}
     if bad:
@@ -339,18 +435,80 @@ def assess(report: dict, cause_path, others_pass: bool, logs=None, git_repo=None
                    text="V8 does not apply (" + "; ".join(bad) + "); V2: the kill-and-resume FAIL stands")
     elif cs["status"] == "internal":
         out.update(decision="INTERNAL_V2", waived=[],
-                   text="V8 lapses: the cause file names an internal cause (V8 item 4); V2 applies, the "
-                        "kill-and-resume FAIL stands")
-    elif cs["status"] != "external confirmed" or cs["external_problems"]:
-        why = cs["problem"] or ("status 'unconfirmed'" if cs["status"] == "unconfirmed" else
-                                "the fields do not support 'external confirmed': " + "; ".join(cs["external_problems"]))
-        out.update(decision="CAUSE_NOT_CONFIRMED", waived=[], text=f"V8: cause not confirmed ({why}); never PASS")
+                   text=f"V8 lapses: the cause reads internal ({cs['reason']}; V8 item 4); V2 applies, the "
+                        f"kill-and-resume FAIL stands")
+    elif cs["status"] != "external confirmed":
+        out.update(decision="CAUSE_NOT_CONFIRMED", waived=[],
+                   text=f"V8: cause not confirmed ({cs['reason'] or cs['status']}); never PASS")
     elif cs["late"]:
         out.update(decision="CAUSE_LATE", waived=[],
                    text=f"V8: cause settled after start 3 ended, or not committed ({cs['late']}); never PASS")
     else:
         out.update(decision="WAIVED", waived=list(WAIVED),
-                   text="V8: the two items " + "; ".join(f"'{w}'" for w in WAIVED) + " are waived (cause external, "
-                        f"confirmed from the kernel log, written {cs['written_utc']}, committed {cs['commit_utc']}, "
-                        f"before start 3 ended {cs['start3_end_utc']}); every other item passes. " + D36_FAIL_NOTE)
+                   text="V8: the two items " + "; ".join(f"'{w}'" for w in WAIVED) + " are waived (cause read "
+                        f"external from the raw kernel lines: {cs['reason']}; {when}); every other item passes. "
+                        + D36_FAIL_NOTE)
     return out
+
+
+# ---- the operator's commands (runbook list F step 2) -----------------------------------------------------------------
+def check_cause(path) -> tuple[int, str]:
+    d, why = load_cause(path)
+    if d is None:
+        return 3, f"unusable: {why}"
+    c = classify(d)
+    lines = [f"window (UTC, after the clock correction {c['clock_offset_s']} s): {c['window']}"]
+    lines += [f"kill read: {k['name']} pid {k['pid']} at {k['time_utc']} anon-rss {k['anon_rss_kb']} kB swap "
+              f"{k['swap_kb']} kB -> {k['size_mb']} MB{' (in the window)' if k['near'] else ''}" for k in c["kills"]]
+    lines += [f"python crash line in the window: {x[:160]}" for x in c["python_crash_lines"]]
+    if c["shares"]:
+        lines.append(f"shares: {c['shares']}")
+    lines.append(f"{c['status']}: {c['reason']}")
+    return {"external confirmed": 0, "unconfirmed": 1, "internal": 2}[c["status"]], "\n".join(lines)
+
+
+def write_cause(a) -> int:
+    out = Path(a.out)
+    if "pilot_r2" in out.parts or "pilot_r3" in out.parts:
+        print(f"REFUSED: {out} lies under pilot_r2/ or pilot_r3/", file=sys.stderr)
+        return 2
+    if out.exists():
+        print(f"REFUSED: {out} exists (never overwritten; a correction is a new commit of an edited file)",
+              file=sys.stderr)
+        return 2
+    raw = Path(a.lines).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    n = None
+    if a.ledger:                                        # the line count only; no line is parsed or shown
+        n = sum(1 for x in Path(a.ledger).read_bytes().split(b"\n") if x.strip())
+    d = {"ruling": "V8", "event": EVENT,
+         "written_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "read_by": a.read_by,
+         "ledger_lines_when_written": n,
+         "kernel_log": {"source": a.source, "command": a.command, "clock_offset_s": a.clock_offset_s,
+                        "clock_basis": a.clock_basis, "lines": [x for x in raw if x.strip()]},
+         "notes": list(a.note or [])}
+    out.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"written {out}")
+    rc, text = check_cause(out)
+    print(text)
+    return rc
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "check-cause":
+        rc, text = check_cause(argv[1])
+        print(text)
+        return rc
+    if argv and argv[0] == "write-cause":
+        ap = argparse.ArgumentParser(prog="v8.py write-cause")
+        for k in ("--lines", "--clock-basis", "--source", "--command", "--read-by", "--out"):
+            ap.add_argument(k, required=True)
+        ap.add_argument("--clock-offset-s", type=float, required=True)
+        ap.add_argument("--ledger")
+        ap.add_argument("--note", action="append")
+        return write_cause(ap.parse_args(argv[1:]))
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

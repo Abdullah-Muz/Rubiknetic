@@ -29,6 +29,9 @@ from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v8_fixture as FX  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 D51 = REPO / "experiments" / "D51_pr2_rca"
@@ -547,70 +550,46 @@ def test_d51_files_unchanged_by_this_copy():
 # ---- (4) ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md): added 2026-12-23 after PR3's start 2 was killed
 # (00:57:19Z) and before any PR3 record was opened. Synthetic reports only; tools/v8.py decides, as in post_pr3_lib.
 V8_WAIVED = ["one scripted resume only (no start k >= 3)", "start 2 ended with exit 0"]
-V8_OTHER = ["start 1 stopped by --stop-after 1 (exit 3)", "start 1 wrote exactly one record",
-            "no RECORD line in start 1 (os._exit inside write_trial_files; D36 finding 2)",
-            "start 2 reconciled the interrupted record", "interrupted record not re-run on resume",
-            "ledger SHA equals the reconciled SHA", "orphan (temporary hard link) SHA equals the record",
-            "resume todo line 'N-1 of N trials to run'"]
+V8_BPP = FX.BPP
 
 
-V8_BPP = "INTERRUPTED after 17170 s: BrokenProcessPool: x"
-
-
-def v8_case(r: dict, start4=False, bpp=True, head="abc1234", s3=3, logs=None) -> dict:
-    """The V8 shape of the kill-and-resume parts of a report: start 2 killed (exit 3, BrokenProcessPool), start 3;
-    with LOGS, the start logs too (start3.log ended at 05:00Z)."""
-    r["h_round2"]["kill_resume_check"] = {
-        "overall": "FAIL", "checks": [{"check": c, "state": "PASS", "detail": ""} for c in V8_OTHER]
-        + [{"check": c, "state": "FAIL", "detail": ""} for c in V8_WAIVED]}
-    ks = [1, 2, 3] + ([4] if start4 else [])
-    b = r["b_kill_resume"]
-    b["starts"] = [{"k": k, "head": head, "frozen_tree": "clean"} for k in ks]
-    b["logs"]["files"] = [{"file": f"start{k}.log", "exit": {1: 3, 2: 3}.get(k, 0),
-                           "interrupted": [V8_BPP] if k == 2 and bpp else []} for k in ks]
-    b["ledger"] = [{"start": {28163: 1, 28164: 2}.get(s, s3 if s == 28165 else 3), "key": f"PR3/s{s}"}
-                   for s in range(28163, 28173)]
-    if logs is not None:
-        (logs / "start2.log").write_text(V8_BPP + "\nstart2 exit 3\n")
-        (logs / "start3.log").write_text("start3 exit 0\n")
-        os.utime(logs / "start3.log", (1798002000, 1798002000))           # 2026-12-23T05:00:00Z
+def v8_case(pr3, r: dict, start4=False, bpp=1, head3=None, s28165_by=3) -> dict:
+    """The V8 shape from PR2's real committed files (v8_fixture.build, closure check N1): the logs, ledger, STARTS and
+    records written into the synthetic pilot folder; section b by D36 report.py and the check by round2.py; the named
+    deviations applied to section b, then re-judged."""
+    dest = pr3["done"].parent.parent
+    FX.build(dest, "abc1234")
+    os.utime(dest / "logs" / "start3.log", (1798002000, 1798002000))           # 2026-12-23T05:00:00Z
+    b, kr, items = FX.section_b(dest)
+    if start4 or bpp != 1 or head3 or s28165_by != 3:
+        fs = {f["file"]: f for f in b["logs"]["files"]}
+        fs["start2.log"]["interrupted"] = [V8_BPP] * bpp
+        if start4:
+            b["logs"]["files"].append({**fs["start3.log"], "file": "start4.log"})
+            b["starts"].append({**b["starts"][2], "k": 4})
+        if head3:
+            b["starts"][2]["head"] = head3
+        for x in b["ledger"]:
+            if x["key"] == "PR3/s28165":
+                x["start"] = s28165_by
+        kr = FX.rejudge(b, items)
+    r["b_kill_resume"] = b
+    r["h_round2"]["kill_resume_check"] = kr
     return r
 
 
-def v8_cause(pr3, monkeypatch, status="external confirmed", when="2026-12-23T02:05:00 +0000", **upd):
-    """A cause file in the format of runbook list F step 2, committed on g4-post-pr3-plan of a synthetic repository
-    (the tools read its commit time there)."""
-    d = {"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": status,
-         "written_utc": "2026-12-23T02:00:00Z", "read_by": "the user",
-         "kernel_log": {"source": "/var/log/kern.log", "covers_crash_time": True, "clock_offset_min": -21,
-                        "lines": ["Dec 23 00:36:01 host kernel: Out of memory: Killed process 81234 (python) "
-                                  "anon-rss:641234kB"], "oom_kills_found": 1, "oom_kills_counted": 9},
-         "victim": {"name": "python", "anon_rss_kb": 641234, "time_utc": "2026-12-23T00:57:02Z",
-                    "matched_by": "name, size, time"},
-         "python_crash_line": None, "project_share_pct": 7, "other_projects_share_pct": 86,
-         "evidence": ["polypanda_v43train held most of the memory"], **upd}
-    p = pr3["tmp"] / "cause" / "PR3_V8_CAUSE.json"
-    p.parent.mkdir(exist_ok=True)
-    p.write_text(json.dumps(d))
-    repo = pr3["tmp"] / "causerepo"
-    e = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
-         "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
-         "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
-    if not repo.exists():
-        subprocess.run(["git", "init", "-q", "-b", "g4-post-pr3-plan", str(repo)], check=True, env=e)
-    q = repo / "experiments" / "D58_pr3_rca" / "PR3_V8_CAUSE.json"
-    q.parent.mkdir(parents=True, exist_ok=True)
-    q.write_bytes(p.read_bytes())
-    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=e)
-    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "cause"], check=True, env=e)
+def v8_cause(pr3, monkeypatch, lines=None, when="2026-12-23T02:05:00Z", **upd):
+    """A cause file of raw kernel lines (v8_fixture.kern), committed on g4-post-pr3-plan of a synthetic repository."""
+    p = FX.cause(pr3["tmp"] / "cause" / "PR3_V8_CAUSE.json", pr3["tmp"] / "causerepo",
+                 FX.cause_doc(lines, **upd), when=when)
     monkeypatch.setattr(FB, "PR3_V8_CAUSE", p)
-    monkeypatch.setattr(FB, "PR3_GIT_REPO", repo)
+    monkeypatch.setattr(FB, "PR3_GIT_REPO", pr3["tmp"] / "causerepo")
     return p
 
 
 def v8_check(outcome, decision, failing=(), cause=None):
     c = check_file(outcome, list(failing))
-    sha = None if cause is None else hashlib.sha256(Path(cause).read_bytes()).hexdigest()
+    sha = None if cause is None else FX.hashlib.sha256(Path(cause).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     c["v8"] = {"decision": decision, "cause_sha256": sha}
     c["v8_cause_sha256"] = sha
     return c
@@ -633,7 +612,7 @@ def test_pr3_v8_guard_pilot_done_while_start3_runs(pr3, capsys):
 
 def test_pr3_v8_waived_pass_brief_shows_the_d36_fail_and_the_disclosure(pr3, monkeypatch, capsys):
     c = v8_cause(pr3, monkeypatch)
-    rep = write(pr3, "v8.json", v8_case(pass_report(), logs=pr3["done"].parent))
+    rep = write(pr3, "v8.json", v8_case(pr3, pass_report()))
     other = v8_check("PASS", "WAIVED", cause=c)
     other["v8"]["cause_sha256"] = other["v8_cause_sha256"] = "0" * 64       # V8 review H1: another cause file
     assert run3(pr3, "PASS", report=rep, check=write(pr3, "v8_other.json", other), readings=None) == 2
@@ -649,7 +628,8 @@ def test_pr3_v8_waived_pass_brief_shows_the_d36_fail_and_the_disclosure(pr3, mon
               "the D36 report's own FAIL of that check is unchanged", "V8 in this brief: V8: the two items",
               "You wrote down that a manual resume can never pass", "only your word says that nobody had looked",
               "about 7 %", "by choice (P-218)", "seven minutes before", "was itself written after launch and before the crash",
-              "changed after the crash", "lines of start2.log were read", "committed before start 3 ended"):
+              "changed after the crash", "lines of start2.log were read", "committed before start 3 ended",
+              "committed 2026-12-23T02:05:00Z, when the ledger had 4 line(s) (count only)", "as early as possible"):
         assert s in t, s
 
 
@@ -661,20 +641,20 @@ def test_pr3_v8_no_wrong_pass(pr3, monkeypatch, capsys, case):
     r = pass_report()
     c = None
     if case == "unconfirmed":
-        c = v8_cause(pr3, monkeypatch, status="unconfirmed")
+        c = v8_cause(pr3, monkeypatch, FX.kern(name="node"))
     elif case == "internal":
-        c = v8_cause(pr3, monkeypatch, status="internal")
+        c = v8_cause(pr3, monkeypatch, FX.kern(anon_kb=4200 * 1024))
     elif case == "late cause":
-        c = v8_cause(pr3, monkeypatch, when="2026-12-23T06:00:00 +0000")
+        c = v8_cause(pr3, monkeypatch, when="2026-12-23T06:00:00Z")
     elif case == "segfault":
-        c = v8_cause(pr3, monkeypatch, python_crash_line="python[1]: segfault at 0")
+        c = v8_cause(pr3, monkeypatch, FX.kern(extra=["[Tue Dec 23 00:36:02 2026] python3[81234]: segfault at 0"]))
     elif case != "no cause":
         c = v8_cause(pr3, monkeypatch)
     if case == "failing tour":
         r = remap_pr3(D51T.scenario())
-    r = v8_case(r, start4=case == "start 4", bpp=case != "no BrokenProcessPool", logs=pr3["done"].parent,
-                s3=2 if case == "s28165 from start 2" else 3,
-                head="fff1234" if case == "start 3 at another commit" else "abc1234")
+    r = v8_case(pr3, r, start4=case == "start 4", bpp=0 if case == "no BrokenProcessPool" else 1,
+                s28165_by=2 if case == "s28165 from start 2" else 3,
+                head3="fff1234" if case == "start 3 at another commit" else None)
     rep = write(pr3, "v8.json", r)
     for chk in (v8_check("PASS", "WAIVED", cause=c), v8_check("PASS", None, cause=c), check_file("PASS", [])):
         assert run3(pr3, "PASS", report=rep, check=write(pr3, "c.json", chk), readings=None) == 2, (case, chk)
@@ -683,8 +663,8 @@ def test_pr3_v8_no_wrong_pass(pr3, monkeypatch, capsys, case):
 
 
 def test_pr3_v8_internal_cause_fail_brief_and_check_file_must_agree(pr3, monkeypatch, capsys):
-    c = v8_cause(pr3, monkeypatch, status="internal")
-    rep = write(pr3, "v8.json", v8_case(pass_report(), logs=pr3["done"].parent))
+    c = v8_cause(pr3, monkeypatch, FX.kern(anon_kb=4200 * 1024))
+    rep = write(pr3, "v8.json", v8_case(pr3, pass_report()))
     assert run3(pr3, "FAIL", report=rep, check=write(pr3, "c.json", v8_check("FAIL", "WAIVED", cause=c))) == 2
     assert "V8 decision 'WAIVED' is not this tool's 'INTERNAL_V2'" in capsys.readouterr().err
 

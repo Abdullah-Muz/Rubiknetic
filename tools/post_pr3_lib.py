@@ -59,9 +59,9 @@ launch is UNDECIDABLE; finding 6, with V1 the tours failing under both scorers a
 Ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md; implemented 2026-12-23 after start 2 was killed and before any PR3
 record was opened; PROPOSAL until reviewed): when the D36 kill-and-resume check is FAIL, experiments/D58_pr3_rca/tools/
 v8.py decides: WAIVED (exactly the two named items, one further start k = 3, start 2 exit 3 with BrokenProcessPool,
-start 3 exit 0, every start at the launch commit with clean frozen paths, s28163/s28164 not re-run, every other item
-PASS, cause file "external confirmed" and consistent, written and committed before start 3 ended) reads PASS; the same
-with the cause not confirmed (no file, "unconfirmed", fields that contradict it) reads UNDECIDABLE "V8: cause not
+start 3 exit 0 at the launch commit, clean frozen paths, the ledger in the runner's own form, every other item
+PASS, cause "external confirmed" as v8.py reads the raw kernel lines, written and committed before start 3 ended) reads PASS; the same
+with the cause not confirmed (no file, an unusable file, "unconfirmed") reads UNDECIDABLE "V8: cause not
 confirmed", settled too late "V8: cause settled after start 3 ended"; an internal cause or any other deviation leaves
 V2: FAIL; a dead start (declared) is never PASS. Revised after docs/REVIEW_V8_TOOLS_2026-12-23.md, before any PR3
 record was opened: `recheck` stops every later step when the kept reading no longer matches its inputs.

@@ -298,7 +298,7 @@ FAIL, list B), or `kill_resume 0` at launch):
 
 **F. The 2026-12-23 crash and ruling V8** (`experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md`; this list
 was written on 2026-12-23 after PR3's start 2 was killed at 00:57:19Z and before any PR3 record was opened, and revised
-the same day after the independent review `docs/REVIEW_V8_TOOLS_2026-12-23.md` (`ff1df8c8`), while start 3 ran; the
+the same day after the independent review `docs/REVIEW_V8_TOOLS_2026-12-23.md` (`ff1df8c8`) and its closure check (`7e685880`), while start 3 ran; the
 tools it names are `PROPOSAL` until the review's closure check). Start 2 wrote `PILOT_DONE` when it was killed
 (`run_pilot.sh` writes it after every start), so `PILOT_DONE` does NOT mean that PR3 has ended. Every tool that took it
 as the end (`post_pr3.sh` and `post_pr3_lib.py`, `readings_pr3.sh`, `apply_rulings.py`, `run_offline.sh` and
@@ -320,39 +320,59 @@ and every later file list, the names carry this suffix (`pr3_pilot_final_v8_read
    back to the user**. The records are still reported (P-193 (e)). U records it in a decision-log row P-<n>; then
    `bash $PP --declare-ended P-<n>` (it refuses while a runner is alive or if the highest start log has its exit line;
    the declaration records `pilot_done_present: true` and `dead_start: 3`), and every later call takes `--run-ended`
-   (`post_pr3.sh`, `readings_pr3.sh`), `D58_RUN_ENDED=$R/pr3_run_ended.json` (`run_offline.sh`), `--run-ended <that
-   path>` (`replay_pr3.py`); `fill_brief.py` finds it itself. The reading is FAIL or INCOMPLETE (V8 pattern W4; V5 blocks
+   (`post_pr3.sh`, `readings_pr3.sh`),
+   `D58_RUN_ENDED=/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json` (`run_offline.sh`; the
+   full path, because it changes folder before its scripts check the file again), `--run-ended <that path>`
+   (`replay_pr3.py`); `fill_brief.py` finds it itself. The reading is FAIL or INCOMPLETE (V8 pattern W4; V5 blocks
    PASS) with the note "V8 does not cover this; back to the user". Never write an exit line or `PILOT_DONE` by hand.
-2. **Cause file, settled BEFORE start 3 ends** (V8 review M4; the result must not be known when the cause is judged).
-   U reads `/var/log/kern.log` (administrator rights) around the crash; C writes
-   `experiments/D58_pr3_rca/PR3_V8_CAUSE.json` on THIS branch (`g4-post-pr3-plan`, worktree
-   `C:\dev\Rubiknetic_wt_post_pr3`) and commits and pushes it with Windows git. The tools read it from the tree of
-   `post_pr3.sh` / `fill_brief.py` and take its commit time from the main repository's ref `g4-post-pr3-plan`; both
-   `written_utc` and that commit time must be earlier than the end of start 3 (the time of `start3.log`, whose exit line
-   is its last write), and the file must equal the committed one. Otherwise the reading is UNDECIDABLE with "V8: cause
-   settled after start 3 ended" (CAUSE_LATE). There is no later confirmation: if the cause is still "unconfirmed" when
-   start 3 ends, the reading stays UNDECIDABLE and U decides (an interpretation of item 4; a strict reading would give
-   V2's FAIL). Criteria (the review's section 6; `INFERENCE` for the sizes):
-   * **external confirmed**: the kernel log shows a python process of normal tour size (about 0.5-0.8 GB anonymous
-     memory; the tool accepts 450-900 MB) killed for lack of memory at the time of the crash (00:57Z UTC, 19:57 local;
-     the tool accepts 00:47:19Z-00:58:19Z after the clock correction), while other projects' processes held most of
-     the memory; no python crash line at that time;
-   * **internal**: that process was several GB, or a python crash line (segfault, trap, general protection) stands at
-     that time;
-   * **unconfirmed**: anything else, including only other processes killed, nothing at that time, or the log not
-     covering the time. The circumstantial evidence already in the exception file is "unconfirmed".
-   Match by name, size and time, never by process number: the Ubuntu distribution runs in its own pid namespace, so
-   2679074 will not appear in the kernel log; allow for the kernel clock (about 21 minutes slow). Count the kills found
-   against the nine counted (`oom_kill` 9). Record this project's share of memory and swap (about 7 % by the review)
-   and the raw log lines. Format (UTF-8; a byte-order mark is accepted; each key once, a repeated key is refused):
-   `{"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": "external confirmed" | "unconfirmed"
-   | "internal", "written_utc": "<UTC, after the crash>", "read_by": "<who read the log>", "kernel_log": {"source":
-   "/var/log/kern.log", "covers_crash_time": true, "clock_offset_min": <kernel minus UTC>, "lines": ["<raw lines>"],
-   "oom_kills_found": <n>, "oom_kills_counted": 9}, "victim": {"name": "<python...>", "anon_rss_kb": <n>, "time_utc":
-   "<UTC>", "matched_by": "<name, size, time>"} | null, "python_crash_line": "<raw line>" | null, "project_share_pct":
-   <n>, "other_projects_share_pct": <n>, "evidence": ["<free text>"]}`. The tool checks the fields against the status;
-   any contradiction (a crash word anywhere, a victim of several GB, no victim, the event of another crash such as
-   PR2's) reads "V8: cause not confirmed", never PASS.
+2. **Cause file: write it now, commit and push it as early as possible; the hard limit is the end of start 3** (closure
+   check N5: start 3 prints one line per finished tour into `start3.log` and on the terminal, so results show long
+   before it ends; nobody looks at that terminal or log before the cause file is pushed). The file holds the raw
+   kernel-log lines and where they came from, never a typed status, size or share (`tools/v8.py` refuses unknown keys
+   and reads process name, size and time from the raw lines itself). Steps (U, with administrator rights where marked;
+   nothing here reads PR3's records or logs):
+   a. Raw lines of every out-of-memory event and every crash line, as printed (WSL keeps the kernel log in `dmesg`;
+      `/var/log/kern.log` exists only if rsyslog runs):
+      `sudo dmesg -T | sed -n '/invoked oom-killer/,/Killed process/p' > /mnt/c/dev/v8_kernel_lines.txt` (each event
+      with its process table) and
+      `sudo dmesg -T | grep -nE 'segfault|traps:|general protection' >> /mnt/c/dev/v8_kernel_lines.txt`.
+      With rsyslog: `sudo grep -nE 'oom-kill|Killed process|segfault|traps:|general protection' /var/log/kern.log`,
+      then the process table above the matching kill. If neither holds 00:57Z (WSL restarted), the cause stays
+      unconfirmed.
+   b. Clock correction (`dmesg -T` prints local time from a clock that drifts, about 21 minutes slow here): write a
+      mark at a known time, `echo "V8 clock mark $(date -u +%FT%TZ)" | sudo tee /dev/kmsg`, then `sudo dmesg -T |
+      tail -1`; the offset is the printed time minus the UTC time in the mark, in seconds (local time included; for
+      19:36 printed at 00:57Z it is -1260 - 5 h = -19260). State how it was found in `--clock-basis`.
+   c. Write the file (refuses to overwrite; counts the ledger's lines only, never their content):
+      `$P -B $W/experiments/D58_pr3_rca/tools/v8.py write-cause --lines /mnt/c/dev/v8_kernel_lines.txt
+      --clock-offset-s <N> --clock-basis "<how>" --source "dmesg -T" --command "<the exact commands of a>"
+      --read-by "<who>" --ledger /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run/results/LEDGER.txt
+      --out $W/experiments/D58_pr3_rca/PR3_V8_CAUSE.json`. It prints the reading at once.
+   d. Check it (any time, using nothing from PR3): `$P -B $W/experiments/D58_pr3_rca/tools/v8.py check-cause
+      $W/experiments/D58_pr3_rca/PR3_V8_CAUSE.json`: "external confirmed", "unconfirmed" or "internal" with the reason
+      and every kill line it read (exit 0 / 1 / 2; 3 unusable).
+   e. Commit and push it on THIS branch (`g4-post-pr3-plan`, worktree `C:\dev\Rubiknetic_wt_post_pr3`) with Windows
+      git at once; the push to GitHub is the outside record of the time. Windows line ends are accepted.
+   The tools read it from the tree of `post_pr3.sh` / `fill_brief.py` and take its commit time from the main
+   repository's ref `g4-post-pr3-plan`. `written_utc` and the commit time must both be earlier than the end of start 3
+   (the time of `start3.log`), the commit not earlier than `written_utc`, and the file equal to the committed one (line
+   ends aside); otherwise UNDECIDABLE "V8: cause settled after start 3 ended" (CAUSE_LATE). There is no later
+   confirmation: a cause still "unconfirmed" when start 3 ends stays UNDECIDABLE and U decides (an interpretation of
+   item 4; a strict reading would give V2's FAIL). Criteria (the user's, 2026-12-23), within 5 minutes either side of
+   00:57:19Z after the stated clock correction:
+   * **internal**: a python process killed for lack of memory with more than 1.5 GB (anon-rss plus its swapped pages
+     from the process table, when logged), or a python crash line (segfault, traps:, general protection);
+   * **external confirmed**: a python process killed for lack of memory with any smaller size (part of the worker may
+     have been in swap; anon-rss alone counts without the table), no python crash line, and other processes held most
+     of the memory: from the kernel's process table logged with that kill (rss plus swapents of every row), otherwise
+     from the main session's measurements before the crash, cited as such (00:49:04Z: 422 `polypanda_v43train` helpers,
+     summed RSS 19,550 MB with shared pages counted repeatedly, PR3's worker 662 MB; 00:52:10Z: 561 helpers, 343 MB
+     available, 2,578 MB swap free). The table lists names only (mostly `python`); the link to the other project rests
+     on the count of 561 helpers at 00:52:10Z;
+   * **unconfirmed**: anything else (no python kill in the window, only other programs killed, the table showing the
+     victim holding most).
+   Crash words count only in raw kernel lines, never in notes. Match by name, size and time, never by process number:
+   the kernel's numbering differs from the distribution's, so 2679074 will not appear.
 3. `bash $PP --name pr3_pilot_final_v8` → STOP `reading`. The output shows the D36 report's own kill-and-resume FAIL
    ("D36 kill-and-resume check: FAIL (the D36 report, unchanged)") and the V8 decision of `tools/v8.py` beside it
    (`v8`, `v8_cause_sha256` and `5v8_kill_resume_after_v8` in `$R/pr3_pilot_final_v8_pr3_check.json`); every later STOP
@@ -360,13 +380,15 @@ and every later file list, the names carry this suffix (`pr3_pilot_final_v8_read
    stops if the kept check file differs: a changed, removed or re-committed cause file, a changed report or start log
    (V8 review H1).
    * WAIVED (W1-W7 of `v8.py`: the two named items the only FAIL items; starts exactly 1-3, one exit line each; start 1
-     exit 3, start 2 exit 3 with one BrokenProcessPool line, start 3 exit 0 with no INTERRUPTED line; every start at
-     the launch commit with a clean frozen tree; ledger s28163 by start 1, s28164 by start 2, the rest by start 3;
-     every other reading item passes; cause "external confirmed", consistent, committed before start 3 ended) →
+     exit 3, start 2 exit 3 with one BrokenProcessPool line, start 3 exit 0 with no INTERRUPTED line; start 3 at the
+     launch commit and every start with a clean frozen tree; the ledger in the runner's own form: s28163 by start 2
+     reconciled, s28164 by start 2, s28165-s28172 by start 3; every other reading item passes; cause "external
+     confirmed" from the raw lines, committed before start 3 ended) →
      reading PASS: list A with `--name pr3_pilot_final_v8` in every `post_pr3.sh` call, `readings_pr3.sh --name
      pr3_pilot_final_v8`, and `fill_brief.py --pilot PR3 $R/pr3_pilot_final_v8.json --check
      $R/pr3_pilot_final_v8_pr3_check.json --outcome PASS` (the brief re-derives the V8 decision from the same cause
-     file and refuses a check file that disagrees or names another cause file hash).
+     file, refuses a check file that disagrees or names another cause file hash, and states the cause commit time and
+     the ledger line count at writing).
    * CAUSE_NOT_CONFIRMED or CAUSE_LATE → UNDECIDABLE: list E with `--name pr3_pilot_final_v8`; U decides.
    * INTERNAL_V2 (cause internal) or NOT_APPLICABLE (any deviation, a start 4, a failing tour: V7) → FAIL: list B with
      `--name pr3_pilot_final_v8`.
