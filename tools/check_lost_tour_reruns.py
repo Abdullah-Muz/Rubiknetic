@@ -3,8 +3,9 @@
 Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened, after the independent review
 (docs/REVIEW_CRASH_RULES_2026-12-23.md on g4-post-pr3-plan, finding 6): neither verdict.py nor verify_g4.py notices a
 missing re-run of a lost tour, because verdict.py holds the verdict pending only for the registered re-run keys. Run
-this BEFORE the first verdict after the run has stopped; exit 0 is required. Tested 2026-12-23
-(tools/test_check_lost_tour_reruns.py, 8 passed; FREEZE_COMMIT_EDITS.md section 2.10).
+this BEFORE the first verdict after the run has stopped; exit 0 is required. Revised after the review's closure check
+(N3: a refused start shifts the log numbers). Tests: tools/test_check_lost_tour_reruns.py (FREEZE_COMMIT_EDITS.md
+section 2.10).
 
 Reads only: RESULTS/MANIFEST.json (the trial order and its SHA-256), RESULTS/STARTS.txt (each start's `present`
 list), RESULTS/LEDGER.txt (the records at the end), the last line of each LOGS/start<k>.log ("start<k> exit N", by
@@ -16,6 +17,12 @@ and before its record was written: the first trial in the manifest's order witho
 (the `present` list of start k+1; for the last start, LEDGER.txt), unless start k ended in a MEMWAIT stop
 ("INTERRUPTED after … low memory before tour"), which loses no tour. A lost tour that never got a record (an inside
 stop at the last start) cannot be re-run and is listed as such, not as missing.
+
+Pairing (closure check N3): run_scored.sh numbers its logs by the logs already there, run.py its STARTS lines by the
+lines already there, and a start that run.py refuses (exit 2) writes a log but no STARTS line. The start logs are
+therefore taken in their number order, those ending in "exit 2" are left out, and the rest are paired with the
+STARTS lines in order; if the two counts differ (for example a start killed before it wrote its STARTS line), the
+input is unusable (exit 2) and the pairing must be made by hand from the logs' times.
 
 For each lost tour with a record: OK when SELFCHECK_RUNS.txt holds a "result" line for its key and this manifest with
 identical true; NOT IDENTICAL when only non-identical results exist (the verdict reads them as INVALID); MISSING
@@ -59,6 +66,21 @@ def start_end(log: Path, k: int) -> dict:
     return {"exit": rc, "memwait_stop": mw, "log": True}
 
 
+LOG_RE = re.compile(r"^start(\d+)\.log$")
+
+
+def paired_logs(logs: Path, n_starts: int) -> list[tuple[int, dict]]:
+    """[(log number, start_end)] for the starts that wrote a STARTS line, in order (closure check N3)."""
+    found = sorted((int(m[1]), p) for p in (logs.iterdir() if logs.is_dir() else []) if (m := LOG_RE.match(p.name)))
+    ends = [(n, start_end(p, n)) for n, p in found]
+    kept = [(n, e) for n, e in ends if e["exit"] != 2]
+    if len(kept) != n_starts:
+        raise ValueError(f"{len(kept)} start log(s) not ending in exit 2 ({len(found)} in all) but {n_starts} STARTS "
+                         "line(s): the logs cannot be paired with the starts by order; pair them by hand from the "
+                         "logs' times")
+    return kept
+
+
 def lost_tours(results: Path, logs: Path) -> tuple[list[dict], str]:
     man_b = (results / "MANIFEST.json").read_bytes()
     order = [(t["exp"], t["tid"]) for t in json.loads(man_b)["trials"]]
@@ -67,15 +89,14 @@ def lost_tours(results: Path, logs: Path) -> tuple[list[dict], str]:
         raise ValueError("STARTS.txt is empty or absent")
     at_end = {(x["exp"], x["tid"]) for x in _lines(results / "LEDGER.txt")}
     out = []
-    for i, s in enumerate(starts):
+    for i, (s, (n, end)) in enumerate(zip(starts, paired_logs(logs, len(starts)))):
         k = s.get("k", i + 1)
-        end = start_end(logs / f"start{k}.log", k)
         present = ({tuple(x) for x in starts[i + 1]["present"]} if i + 1 < len(starts) else at_end)
         missing = [key for key in order if key not in present]
         if end["exit"] == 0 or end["memwait_stop"] or not missing:
             continue
         key = missing[0]
-        out.append({"start": k, "exp": key[0], "tid": key[1], "exit": end["exit"], "log_found": end["log"],
+        out.append({"start": k, "log": f"start{n}.log", "exp": key[0], "tid": key[1], "exit": end["exit"],
                     "has_record": key in at_end})
     return out, hashlib.sha256(man_b).hexdigest()
 
@@ -136,7 +157,7 @@ def main(argv=None) -> int:
         print(json.dumps({"exit": rc, "lost": lost}, indent=1))
     else:
         for x in lost:
-            print(f"start {x['start']} (exit {x['exit']}): lost {x['exp']}/{x['tid']}: {x['status']}"
+            print(f"start {x['start']} ({x['log']}, exit {x['exit']}): lost {x['exp']}/{x['tid']}: {x['status']}"
                   + (f"; {x['aborted_attempts']} aborted attempt(s)" if x["aborted_attempts"] else ""))
         print(f"{len(lost)} lost tour(s); " + ("every one re-run identically or without a record" if rc == 0 else
                                              "NOT complete: re-run before the verdict"))

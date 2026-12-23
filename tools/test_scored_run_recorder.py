@@ -1,7 +1,7 @@
 """Tests of tools/scored_run_recorder.py on fabricated /proc folders and a fake dmesg (no simulation, no real /proc
 values judged). Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened; revised the same day
-after the review (docs/REVIEW_CRASH_RULES_2026-12-23.md). Run 2026-12-23 after the revision: 22
-passed (FREEZE_COMMIT_EDITS.md section 2.10)."""
+after the review (docs/REVIEW_CRASH_RULES_2026-12-23.md) and after its closure check (N1, N4, N5, finding 11's
+partial write). Results: FREEZE_COMMIT_EDITS.md section 2.10."""
 from __future__ import annotations
 
 import hashlib
@@ -25,7 +25,7 @@ CC = ("[86403.000001] WSL (7045 - CaptureCrash): Capturing crash for pid: 300286
 WORKER = 2679074
 
 
-def fake_proc(root: Path, avail_kb=8_000_000, oom_kill=9, boot="boot-1", others=12) -> Path:
+def fake_proc(root: Path, avail_kb=8_000_000, oom_kill=9, boot="boot-1", others=12, other_jobs=False) -> Path:
     p = root / "proc"
     p.mkdir(parents=True, exist_ok=True)
     (p / "meminfo").write_text(f"MemTotal:       32000000 kB\nMemAvailable:   {avail_kb} kB\n"
@@ -46,7 +46,12 @@ def fake_proc(root: Path, avail_kb=8_000_000, oom_kill=9, boot="boot-1", others=
         (d / "oom_score_adj").write_text(f"{adj}\n")
     pid(4000, ["python", "-B", "experiments/E9_scored_g4/run.py", "scored"], ["HOME=/h"], "python", 300000)
     pid(WORKER, ["python", "-c", "from multiprocessing.spawn import spawn_main"],
-        ["HOME=/h", f"{R.RUNNER_ENV}=/res"], "python", 603308, 100)
+        ["HOME=/h", f"{R.RUNNER_ENV}={root / 'results'}"], "python", 603308, 100)
+    if other_jobs:                                   # closure check N5: workers of other jobs carry the marker too
+        pid(8001, ["python", "-c", "spawn_main"], [f"{R.RUNNER_ENV}=/elsewhere/results"], "python", 900000)
+        pid(8002, ["python", "-c", "spawn_main"], [f"{R.RUNNER_ENV}={root / 'results2'}"], "python", 800000)
+        pid(8003, ["python", "-c", "spawn_main"], [f"{R.RUNNER_ENV}={root / 'selfcheck_runs' / 'a1'}"], "python",
+            700000)
     for i in range(others):
         pid(7000 + i, ["python", "train.py", "--secret-arg"], ["HOME=/h"], "python", 10000 * (i + 1), 0, "1000")
     pid(6999, ["sshd"], None, "sshd", 500)                       # no environ file: another user's process
@@ -235,18 +240,94 @@ def test_a_memory_error_in_a_cycle_is_recorded_and_the_recorder_goes_on(tmp_path
     assert [x["line"] for x in ls if x["kind"] == "kernel"] == [KILL] and ls[-1]["kind"] == "end"
 
 
-def test_oom_counter_rising_without_a_kill_line_is_marked(tmp_path):
+KILL2 = ("[86600.000000] Out of memory: Killed process 4990 (python) total-vm:1100000kB, anon-rss:500000kB, "
+         "oom_score_adj:0")
+
+
+def test_oom_counter_rise_is_judged_after_the_same_cycles_dmesg(tmp_path):
+    """Closure check N4: the kill counted in cycle 2 has its line in cycle 2's dmesg: not marked; cycle 3's has none."""
     out = tmp_path / "ev" / "rec.jsonl"
     p = fake_proc(tmp_path, oom_kill=9)
-    n = {"i": 0}
+    counters, batches, n = [9, 10, 11, 11], [[KILL], [KILL, KILL2], [KILL, KILL2], [KILL, KILL2]], {"i": 0}
 
-    def dm():
+    def dm():                                        # the sample of cycle i was read before this call
         n["i"] += 1
-        (p / "vmstat").write_text(f"oom_kill {9 + n['i']}\n")                # rises after every cycle
-        return ([KILL] if n["i"] == 1 else []), None
-    R.record(args(tmp_path, out), proc=p, dmesg=dm, sleep=lambda s: None, clock=lambda: 0.0, max_loops=3)
-    flags = [x["oom_kill_rose_without_line"] for x in lines(out) if x["kind"] == "sample"]
-    assert flags == [False, False, True]
+        if n["i"] < len(counters):
+            (p / "vmstat").write_text(f"oom_kill {counters[n['i']]}\n")
+        return batches[n["i"] - 1], None
+    R.record(args(tmp_path, out), proc=p, dmesg=dm, sleep=lambda s: None, clock=lambda: 0.0, max_loops=4)
+    ls = lines(out)
+    smp = [x for x in ls if x["kind"] == "sample"]
+    assert [x["oom_kill_rose_without_line"] for x in smp] == [False, False, True, False]
+    assert [x["oom_kills_without_line"] for x in smp] == [0, 0, 1, 1]
+    kinds = [x["kind"] for x in ls]
+    assert kinds.index("sample") < kinds.index("kernel")          # a cycle writes its sample, then its lines
+
+
+def test_capturecrash_pid_is_matched_against_this_runs_runner_and_workers(tmp_path):
+    """Closure check N1: a CaptureCrash line names the WSL pid; it is marked only if the run listed that pid."""
+    ours = CC.replace("3002866", str(WORKER)).replace("[86403.000001]", "[86404.000001]")
+    runner = CC.replace("3002866", "4000").replace("[86403.000001]", "[86405.000001]")
+    out = tmp_path / "ev" / "rec.jsonl"
+    go(tmp_path, out, Dm([], [CC, ours, runner]), n=2)
+    k = {x["line"]: x for x in lines(out) if x["kind"] == "kernel"}
+    assert (k[CC]["capture_pid"], k[CC]["capture_pid_of_run"]) == (3002866, False)
+    assert (k[ours]["capture_pid"], k[ours]["capture_pid_of_run"]) == (WORKER, True)
+    assert k[runner]["capture_pid_of_run"] is True
+    go(tmp_path, out, Dm([KILL2]), n=1, proc=fake_proc(tmp_path / "empty", others=0))  # a restart keeps the pids
+    late = CC.replace("3002866", str(WORKER)).replace("[86403.000001]", "[86900.000001]")
+    go(tmp_path, out, Dm([late]), n=1, proc=fake_proc(tmp_path / "empty", others=0))
+    assert [x for x in lines(out) if x.get("line") == late][0]["capture_pid_of_run"] is True
+    assert "capture_pid" not in [x for x in lines(out) if x.get("line") == KILL2][0]
+
+
+def test_only_workers_whose_marker_names_this_run_are_listed(tmp_path):
+    """Closure check N5: the marker's value must be this run's results folder or a folder under selfcheck_runs."""
+    s = R.sample(fake_proc(tmp_path, other_jobs=True), tmp_path / "results")
+    assert [w["pid"] for w in s["workers"]] == [8003, WORKER]
+    assert {8001, 8002} <= {x["pid"] for x in s["largest_others"]}
+    assert R.ours(str(tmp_path / "results" / ".." / "results"), tmp_path / "results")
+    assert not R.ours(str(tmp_path / "results2"), tmp_path / "results")
+
+
+def test_a_failed_write_in_mid_file_is_skipped_and_never_refused(tmp_path, monkeypatch):
+    """Review finding 11 (closure check): a full disk cuts one write; the next write starts on a new line, a restart
+    skips the piece, counts it and continues the same file."""
+    out = tmp_path / "ev" / "rec.jsonl"
+    out.parent.mkdir()
+    ch = R.Chain(out)
+    ch.write({"kind": "start"})
+    real_open = open
+
+    class Half:
+        def __init__(self, f):
+            self.f = f
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            self.f.close()
+
+        def write(self, b):
+            self.f.write(b[:12])
+            raise OSError(28, "No space left on device")
+    monkeypatch.setattr(R, "open", lambda p, m: Half(real_open(p, m)), raising=False)
+    with pytest.raises(OSError):
+        ch.write({"kind": "sample", "mem_available_kb": 1})
+    monkeypatch.undo()
+    ch.write({"kind": "error", "what": "cycle: OSError"})
+    raw = out.read_bytes().splitlines(keepends=True)
+    assert len(raw) == 3 and raw[1].startswith(b'{"kind"') and not raw[1].rstrip().endswith(b"}")
+    assert go(tmp_path, out, Dm([])) == 0
+    assert not out.with_name(out.name + ".part2").exists()
+    good = [json.loads(r) for r in out.read_bytes().splitlines(keepends=True) if r != raw[1]]
+    chain_ok([r for r in out.read_bytes().splitlines(keepends=True) if r != raw[1]], hashlib.sha256(b"").hexdigest())
+    rs = [x for x in good if x["kind"] == "restart"][0]
+    assert rs["broken_lines_skipped"] == 1 and rs["lines_found"] == 2
+    raw2 = out.read_bytes().splitlines(keepends=True)
+    out.write_bytes(b"".join(raw2[:2] + raw2[3:]))              # removing a good line instead: still refused
+    assert go(tmp_path, out, Dm([])) == 2
 
 
 def test_writes_nothing_but_its_file_and_never_signals(tmp_path):

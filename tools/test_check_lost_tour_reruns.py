@@ -1,5 +1,6 @@
 """Tests of tools/check_lost_tour_reruns.py on fabricated results folders (no simulation, no real record).
-Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. Run 2026-12-23: 8 passed."""
+Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened; revised after the review's closure check
+(N3). Results: FREEZE_COMMIT_EDITS.md section 2.10."""
 from __future__ import annotations
 
 import hashlib
@@ -18,16 +19,18 @@ ORDER = [("G4-1", f"s3300{i}") for i in range(6)]
 
 
 def build(tmp: Path, starts: list[tuple[list[int], int, str]], at_end: list[int], reruns=()) -> tuple[Path, Path]:
-    """starts: (indices present at that start, exit code, extra log line); at_end: indices with a record at the end;
-    reruns: (index, event, identical) lines for SELFCHECK_RUNS.txt."""
+    """starts: (indices present at that start, exit code, extra log line), one log each in order; a start with exit 2
+    (refused by run.py) writes a log but no STARTS line; at_end: indices with a record at the end; reruns: (index,
+    event, identical) lines for SELFCHECK_RUNS.txt."""
     res, logs, sc = tmp / "results", tmp / "scored_logs", tmp / "selfcheck_runs"
     for d in (res, logs, sc):
         d.mkdir(parents=True)
     man = json.dumps({"trials": [{"exp": e, "tid": t} for e, t in ORDER]}).encode()
     (res / "MANIFEST.json").write_bytes(man)
     sha = hashlib.sha256(man).hexdigest()
+    kept = [pres for pres, rc, _ in starts if rc != 2]
     (res / "STARTS.txt").write_text("".join(json.dumps({"k": k + 1, "present": [list(ORDER[i]) for i in pres]}) + "\n"
-                                            for k, (pres, _, _) in enumerate(starts)))
+                                            for k, pres in enumerate(kept)))
     (res / "LEDGER.txt").write_text("".join(json.dumps({"exp": ORDER[i][0], "tid": ORDER[i][1]}) + "\n"
                                             for i in at_end))
     for k, (_, rc, extra) in enumerate(starts):
@@ -107,3 +110,28 @@ def test_reads_no_record_and_writes_nothing(tmp_path):
     assert {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()} == before
     src = (HERE / "check_lost_tour_reruns.py").read_text()
     assert ".npz" not in src and "write_text" not in src and "open(" not in src
+
+
+def test_a_refused_start_does_not_shift_the_pairing(tmp_path):
+    """Closure check N3: log 2 is a refusal (no STARTS line); STARTS line 2 belongs to log 3 (a MEMWAIT stop) and
+    STARTS line 3 to log 4 (a crash). Pairing by number would flag s33003 and miss s33004."""
+    starts = [([], 3, "INTERRUPTED after 900 s: BrokenProcessPool"),
+              ([], 2, "REFUSED: MAX_STARTS"),
+              ([0, 1], 3, "INTERRUPTED after 21700 s: low memory before tour G4-1/s33003: free 1.20 GB"),
+              ([0, 1, 2], 137, ""),
+              ([0, 1, 2, 3], 0, "")]
+    res, logs = build(tmp_path, starts, [0, 1, 2, 3, 4, 5], reruns=[(2, "result", True), (4, "result", True)])
+    rc, lost = run(res, logs)
+    assert rc == 0
+    assert [(x["start"], x["log"], x["tid"], x["exit"]) for x in lost] == [(1, "start1.log", "s33002", 3),
+                                                                            (3, "start4.log", "s33004", 137)]
+
+
+def test_logs_and_starts_that_cannot_be_paired_are_unusable(tmp_path, capsys):
+    starts = [([], 137, ""), ([0], 0, "")]
+    res, logs = build(tmp_path, starts, [0, 1, 2, 3, 4, 5])
+    (logs / "start3.log").write_text("start3 exit 137\n")          # killed before it wrote its STARTS line
+    with pytest.raises(ValueError, match="cannot be paired"):
+        run(res, logs)
+    assert C.main(["--results", str(res), "--logs", str(logs)]) == 2
+    assert "UNUSABLE" in capsys.readouterr().err

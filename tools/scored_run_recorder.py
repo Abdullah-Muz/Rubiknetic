@@ -2,38 +2,46 @@
 
 Written 2026-12-23 after PR3's start 2 was ended by another job's memory use, while PR3's start 3 ran, before any PR3
 record was opened; revised the same day after the independent review (docs/REVIEW_CRASH_RULES_2026-12-23.md on
-g4-post-pr3-plan, findings 1, 2, 7-9, 11-13, 17). Tested 2026-12-23 after the revision (tools/test_scored_run_recorder.py,
-22 passed; 60 s on the real /proc; FREEZE_COMMIT_EDITS.md section 2.10). Not a frozen
-path, never imported by the runner, the verdict or any test of them.
+g4-post-pr3-plan, findings 1, 2, 7-9, 11-13, 17) and after its closure check (N1, N4, N5, finding 11's partial
+write). Tests: tools/test_scored_run_recorder.py (FREEZE_COMMIT_EDITS.md section 2.10). Not a frozen path, never
+imported by the runner, the verdict or any test of them.
 
 While the scored run and its §7.6 re-runs go on it appends one JSON line per event to a file OUTSIDE the repository:
-  sample   every 30 s, every 5 s while MemAvailable is below 3 GB: MemTotal, MemAvailable, SwapFree, SwapTotal, the
-           kernel's out-of-memory kill counter (oom_kill in /proc/vmstat) and whether it rose without a "Killed
-           process" line being seen since the last sample, the boot id, the free space on the results' disk, the
-           runner's process ids, each of the run's workers (a process whose environment carries run.py's RUNNER_ENV
-           marker: name, VmSize, RssAnon, VmSwap, own memory = RssAnon + VmSwap, oom_score_adj), and the ten largest
-           other processes by resident plus swap memory (process names and sizes only, never command lines);
-  kernel   each new kernel line from `dmesg` (readable without administrator rights on this machine, FACT
-           2026-12-23) of an out-of-memory event or a crash: "invoked oom-killer", "Out of memory", "Killed process",
-           "oom-kill:", "oom_reaper", "segfault", "traps:", "general protection", and WSL's "CaptureCrash" lines
-           ("Capturing crash for pid: N, executable: …, signal: 11": on this machine a crash of python is reported
-           this way, with no segfault line; review finding 1). Nothing else of the kernel log is copied;
+  sample   every 30 s, every 5 s while MemAvailable is below 3 GB, written after that cycle's `dmesg` was read:
+           MemTotal, MemAvailable, SwapFree, SwapTotal, the kernel's out-of-memory kill counter (oom_kill in
+           /proc/vmstat), the number of counted kills since the recorder (re)started for which no "Killed process"
+           line was seen ("oom_kills_without_line") and whether that number rose in this cycle, the boot id, the free
+           space on the results' disk, the runner's process ids, each of THIS run's workers (a process whose
+           environment carries run.py's RUNNER_ENV marker with this run's results folder, or a folder under its
+           selfcheck_runs, as value: name, VmSize, RssAnon, VmSwap, own memory = RssAnon + VmSwap, oom_score_adj), and
+           the ten largest other processes by resident plus swap memory (names and sizes only, never command lines;
+           workers of other runs with the marker count as other processes);
+  kernel   each new line from `dmesg` (readable without administrator rights on this machine, FACT 2026-12-23) of an
+           out-of-memory event or a crash: "invoked oom-killer", "Out of memory", "Killed process", "oom-kill:",
+           "oom_reaper", "segfault", "traps:", "general protection", and WSL's "CaptureCrash" lines ("Capturing crash
+           for pid: N, executable: …, signal: 11"). WSL writes those as user messages: they are in `dmesg` and in
+           /var/log/syslog, never in /var/log/kern.log. A CaptureCrash line names the process id as seen inside WSL;
+           the line carries "capture_pid" and "capture_pid_of_run": whether that id was listed as this run's runner or
+           worker in a sample of this file. Nothing else of the kernel log is copied;
   boot     the boot id changed (a restart of WSL or of the machine): the kernel's [seconds] stamps start again at 0,
-           so the "newest stamp seen" starts again too (review finding 2);
+           so the "newest stamp seen" and the kill count start again too;
   start / restart / continue_from / end / error.
 
-What the lines can and cannot show (review findings 9 and 13):
-  * the process id in a kernel line is the kernel's, not the one seen inside WSL (PR3's worker: 2679074 in WSL, 4980
-    in the kernel log), and the kernel's stamps do not match /proc/uptime here (372,996 s against 355,893 s). A kernel
-    line is therefore placed by the time it was SEEN (within one period), and linked to the run's processes by name,
-    size and that time only. Lines already in the kernel's buffer at a (re)start carry "in_buffer_at_start": true and
-    the start time, not their own;
+What the lines can and cannot show:
+  * an out-of-memory kill line uses the kernel's own process ids, not those seen inside WSL (PR3's worker: 2679074 in
+    WSL, 4980 in the kernel log), and the kernel's stamps do not match /proc/uptime here (372,996 s against 355,893 s).
+    Such a line is placed by the time it was SEEN (within one period), and linked to the run's processes by name, size
+    and that time only. Lines already in the kernel's buffer at a (re)start carry "in_buffer_at_start": true and the
+    start time, not their own. A kill counted between a (re)start's first sample and its first `dmesg` reading is
+    not matched and shows as one kill without a line;
   * every line carries prev_sha256, the SHA-256 of the line before it (of b"" for the first, or the hash named by a
-    continue_from line), so an edited, removed or inserted line inside the file breaks the chain. Cutting the END of
-    the file leaves a valid shorter chain: a restart therefore records the time since the last line it found
-    ("gap_s") and the number of lines found; a cut shows only as such a gap;
-  * a half-written last line (power loss) is not repaired: the next start writes a new part, <out>.part<N>, whose
-    first line names the earlier part, its number of good lines and its last good hash.
+    continue_from line), so an edited, removed or inserted line breaks the chain. Cutting the END of the file leaves
+    a valid shorter chain: a restart therefore records the time since the last line it found ("gap_s") and the
+    number of lines found; a cut shows only as such a gap;
+  * a failed write (a full disk) may leave part of a line; the next write starts on a new line, and a reader skips
+    the broken piece (the chain runs over it; a restart counts it in "broken_lines_skipped"). A half-written LAST line
+    (power loss) starts a new part, <out>.part<N>, whose first line names the earlier part, its number of good lines
+    and its last good hash.
 
 It reads /proc, runs `dmesg`, reads the disk's free space (statvfs) and checks whether --stop-when exists; it writes
 only --out and its parts. It never sends a signal and never opens the results folder. It catches every error of a
@@ -69,6 +77,7 @@ SLOW_S, FAST_S, FAST_BELOW_KB = 30.0, 5.0, 3 * 1024 * 1024
 TOP_OTHERS = 10
 KERNEL_RE = re.compile(r"invoked oom-killer|Out of memory|Killed process|oom-kill:|oom_reaper|segfault|traps:|"
                        r"general protection|CaptureCrash")
+CAPTURE_RE = re.compile(r"CaptureCrash\).*?pid:\s*(\d+)")
 STAMP_RE = re.compile(r"^\[\s*(\d+\.\d+)\]")
 
 
@@ -97,10 +106,23 @@ def _name(status_text: str) -> str:
     return next((x.split(":", 1)[1].strip() for x in status_text.splitlines() if x.startswith("Name:")), "?")
 
 
-def processes(proc: Path) -> tuple[list[int], list[dict], list[dict]]:
-    """(runner pids, workers, the TOP_OTHERS largest other processes) read from proc; unreadable or vanished
-    processes are skipped. Other processes: name, pid, VmRSS + VmSwap only (never a command line)."""
+def ours(marker_value: str, results: Path) -> bool:
+    """Is a RUNNER_ENV value this run's? run.py sets the results folder; selfcheck.py --as-runner-worker a scratch
+    folder (under RESULTS/../selfcheck_runs by default)."""
+    try:
+        v = Path(marker_value).resolve()
+    except (OSError, ValueError):
+        return False
+    r = results.resolve()
+    sc = r.parent / "selfcheck_runs"
+    return v == r or r in v.parents or v == sc or sc in v.parents
+
+
+def processes(proc: Path, results: Path) -> tuple[list[int], list[dict], list[dict]]:
+    """(runner pids, this run's workers, the TOP_OTHERS largest other processes) read from proc; unreadable or
+    vanished processes are skipped. Other processes: name, pid, VmRSS + VmSwap only (never a command line)."""
     runners, workers, others = [], [], []
+    key = RUNNER_ENV.encode() + b"="
     for d in sorted((p for p in proc.iterdir() if p.name.isdigit()), key=lambda p: int(p.name)):
         try:
             st_text = _read(d / "status")
@@ -113,7 +135,8 @@ def processes(proc: Path) -> tuple[list[int], list[dict], list[dict]]:
                 env = (d / "environ").read_bytes().split(b"\0")
             except OSError:
                 env = []                                 # another user's process: not ours
-            if any(e.startswith(RUNNER_ENV.encode() + b"=") for e in env):
+            mark = next((e[len(key):].decode("utf-8", "replace") for e in env if e.startswith(key)), None)
+            if mark is not None and ours(mark, results):
                 adj = _read(d / "oom_score_adj").strip() if (d / "oom_score_adj").exists() else None
                 ra, sw = st.get("RssAnon"), st.get("VmSwap")
                 workers.append({"pid": int(d.name), "name": _name(st_text), "vm_size_kb": st.get("VmSize"),
@@ -150,7 +173,7 @@ def disk_free_kb(results: Path) -> int | None:
 
 def sample(proc: Path, results: Path) -> dict:
     mi, vs = _kv(_read(proc / "meminfo")), _kv(_read(proc / "vmstat"))
-    runners, workers, others = processes(proc)
+    runners, workers, others = processes(proc, results)
     return {"kind": "sample", "uptime_s": float(_read(proc / "uptime").split()[0]), "boot_id": boot_id(proc),
             "mem_total_kb": mi.get("MemTotal"), "mem_available_kb": mi.get("MemAvailable"),
             "swap_free_kb": mi.get("SwapFree"), "swap_total_kb": mi.get("SwapTotal"), "oom_kill": vs.get("oom_kill"),
@@ -203,12 +226,13 @@ def parts_of(out: Path) -> list[Path]:
 
 
 class Chain:
-    """Append-only hash-chained JSON lines. Reading an existing file verifies it: a broken chain inside raises
-    ValueError; an incomplete or unparsable LAST line raises HalfLine (carrying the state up to the last good line)."""
+    """Append-only hash-chained JSON lines. Reading an existing file verifies it: a broken chain raises ValueError;
+    an unparsable piece in the middle (a failed write) is skipped and counted; an incomplete or unparsable LAST line
+    raises HalfLine (carrying the state up to the last good line)."""
 
     def __init__(self, path: Path, first_prev: str | None = None):
-        self.path, self.prev, self.n = path, first_prev or _sha(b""), 0
-        self.last_stamp, self.seen, self.boot, self.last_utc = -1.0, set(), None, None
+        self.path, self.prev, self.n, self.broken, self.dirty = path, first_prev or _sha(b""), 0, 0, False
+        self.last_stamp, self.seen, self.boot, self.last_utc, self.run_pids = -1.0, set(), None, None, set()
         if not path.exists():
             return
         raw_all = path.read_bytes().splitlines(keepends=True)
@@ -216,22 +240,27 @@ class Chain:
             last = i == len(raw_all) - 1
             try:
                 obj = json.loads(raw)
+                if not isinstance(obj, dict):
+                    raise ValueError("not an object")
             except ValueError as e:
                 if last:
                     raise HalfLine(self) from e
-                raise ValueError(f"{path} line {i + 1} does not parse") from e
+                self.broken += 1                        # a failed write's piece: the chain runs over it
+                continue
             if not raw.endswith(b"\n"):
                 raise HalfLine(self)
-            if i == 0 and first_prev is None and obj.get("kind") == "continue_from":
+            if self.n == 0 and first_prev is None and obj.get("kind") == "continue_from":
                 self.prev = obj.get("earlier_last_good_sha256")    # checked against the earlier part by open_chain
             if obj.get("prev_sha256") != self.prev:
                 raise ValueError(f"{path} line {i + 1}: the hash chain is broken")
-            self.prev, self.n, self.last_utc = _sha(raw), i + 1, obj.get("utc") or self.last_utc
+            self.prev, self.n, self.last_utc = _sha(raw), self.n + 1, obj.get("utc") or self.last_utc
             b = obj.get("boot_id") or obj.get("new_boot_id")
             if b:
                 if b != self.boot:
                     self.last_stamp, self.seen = -1.0, set()
                 self.boot = b
+            if obj.get("kind") == "sample":
+                self.run_pids |= set(obj.get("runner_pids") or []) | {w.get("pid") for w in obj.get("workers") or []}
             if obj.get("kind") == "kernel":
                 m = STAMP_RE.match(obj.get("line", ""))
                 if m:
@@ -242,11 +271,15 @@ class Chain:
     def write(self, obj: dict) -> None:
         raw = (json.dumps({**obj, "utc": obj.get("utc") or utc(), "prev_sha256": self.prev}, sort_keys=True)
                + "\n").encode()
-        with open(self.path, "ab") as f:
-            f.write(raw)
-            f.flush()
-            os.fsync(f.fileno())
-        self.prev, self.n = _sha(raw), self.n + 1
+        try:
+            with open(self.path, "ab") as f:
+                f.write((b"\n" if self.dirty else b"") + raw)   # after a failed write: start on a new line
+                f.flush()
+                os.fsync(f.fileno())
+        except BaseException:
+            self.dirty = True
+            raise
+        self.prev, self.n, self.dirty = _sha(raw), self.n + 1, False
 
 
 def open_chain(out: Path) -> tuple[Chain, dict | None, Chain | None]:
@@ -311,13 +344,15 @@ def record(args, *, proc=Path("/proc"), dmesg=run_dmesg, clock=time.monotonic, s
     if cont:
         ch.write(cont)
     if before is not None and before.n:
-        ch.boot, ch.last_stamp, ch.seen = before.boot, before.last_stamp, before.seen
+        ch.boot, ch.last_stamp, ch.seen, ch.run_pids = before.boot, before.last_stamp, before.seen, before.run_pids
         ch.write({"kind": "restart", "pid": os.getpid(), "lines_found": before.n, "gap_s": _age_s(before.last_utc),
-                  "results": str(results), "stop_when": args.stop_when, "max_hours": args.max_hours})
+                  "broken_lines_skipped": before.broken, "results": str(results), "stop_when": args.stop_when,
+                  "max_hours": args.max_hours})
     else:
         ch.write({"kind": "start", "pid": os.getpid(), "results": str(results), "stop_when": args.stop_when,
                   "max_hours": args.max_hours, "periods_s": [SLOW_S, FAST_S], "fast_below_kb": FAST_BELOW_KB})
-    t0, loops, last_err, reason, first, prev_oom, kill_seen = clock(), 0, None, None, True, None, False
+    t0, loops, last_err, reason, first = clock(), 0, None, None, True
+    base_oom, kill_lines, unexplained = None, 0, 0          # kills counted since this (re)start or boot vs lines seen
     try:
         while True:
             if args.stop_when and Path(args.stop_when).exists():
@@ -336,13 +371,10 @@ def record(args, *, proc=Path("/proc"), dmesg=run_dmesg, clock=time.monotonic, s
                     if ch.boot is not None:
                         ch.write({"kind": "boot", "old_boot_id": ch.boot, "new_boot_id": s["boot_id"]})
                     ch.boot, ch.last_stamp, ch.seen = s["boot_id"], -1.0, set()
-                if s.get("kind") == "sample":
-                    oom = s.get("oom_kill")
-                    s["oom_kill_rose_without_line"] = (prev_oom is not None and oom is not None and oom > prev_oom
-                                                       and not kill_seen)
-                    prev_oom, kill_seen = oom, False
-                ch.write(s)
-                lines, err = dmesg()
+                    base_oom, kill_lines, unexplained = None, 0, 0
+                ch.run_pids |= set(s.get("runner_pids") or []) | {w["pid"] for w in s.get("workers") or []}
+                lines, err = dmesg()                     # read BEFORE the sample is written (closure check N4)
+                new = []
                 if err:
                     if err != last_err:
                         ch.write({"kind": "error", "what": err})
@@ -350,10 +382,23 @@ def record(args, *, proc=Path("/proc"), dmesg=run_dmesg, clock=time.monotonic, s
                 else:
                     last_err = None
                     new, ch.last_stamp = new_kernel_lines(lines, ch.last_stamp, ch.seen)
-                    for x in new:
-                        kill_seen = kill_seen or "Killed process" in x
-                        ch.write({"kind": "kernel", "line": x, "boot_id": ch.boot,
-                                  **({"in_buffer_at_start": True} if first else {})})
+                if s.get("kind") == "sample":
+                    oom = s.get("oom_kill")
+                    if base_oom is None:
+                        base_oom = oom                   # the buffer's old lines are not counted against it
+                    elif oom is not None:
+                        kill_lines += sum("Killed process" in x for x in new)
+                        now = max(0, (oom - base_oom) - kill_lines)
+                        s["oom_kill_rose_without_line"] = now > unexplained
+                        unexplained = now
+                    s["oom_kills_without_line"] = unexplained
+                    s.setdefault("oom_kill_rose_without_line", False)
+                ch.write(s)
+                for x in new:
+                    m = CAPTURE_RE.search(x)
+                    extra = ({"capture_pid": int(m[1]), "capture_pid_of_run": int(m[1]) in ch.run_pids} if m else {})
+                    ch.write({"kind": "kernel", "line": x, "boot_id": ch.boot, **extra,
+                              **({"in_buffer_at_start": True} if first else {})})
                 first = False
             except Exception as e:  # noqa: BLE001  (MemoryError, a write error, anything: record it and go on)
                 try:
@@ -376,8 +421,9 @@ def record(args, *, proc=Path("/proc"), dmesg=run_dmesg, clock=time.monotonic, s
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", required=True, help="the evidence file, outside the repository")
-    ap.add_argument("--results", required=True, help="the run's results folder (to refuse --out inside it and to "
-                                                    "read its disk's free space; never opened)")
+    ap.add_argument("--results", required=True, help="the run's results folder (to refuse --out inside it, to tell "
+                                                    "this run's workers, and to read its disk's free space; never "
+                                                    "opened)")
     ap.add_argument("--stop-when", help="ends when this file exists (created by the user after the last re-run)")
     ap.add_argument("--max-hours", type=float, default=240.0)
     return record(ap.parse_args(argv))
