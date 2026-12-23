@@ -158,9 +158,9 @@ def test_no_end_marker_and_no_pilot_folder_is_read():
 def test_render_stops_before_mujoco_when_refused(monkeypatch):
     import render_step18 as R
     monkeypatch.setattr(P, "refusals", lambda: ["PR3 is not closed"])
+    monkeypatch.setitem(sys.modules, "mujoco", None)                     # an import would be an ImportError, not a SystemExit
     with pytest.raises(SystemExit, match="REFUSED"):
         R.render("R1", 0, None)
-    assert sys.modules.get("mujoco") is None
 
 
 def test_design_calibration_is_refused(tmp_path):

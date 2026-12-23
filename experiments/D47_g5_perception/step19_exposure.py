@@ -9,7 +9,8 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-sys.modules["mujoco"] = None
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import numpy as np  # noqa: E402

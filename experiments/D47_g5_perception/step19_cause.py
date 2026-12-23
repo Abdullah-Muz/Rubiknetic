@@ -9,12 +9,14 @@ import sys
 import time
 from dataclasses import replace
 
-import step19_rigs as R  # noqa: I001  (blocks MuJoCo)
-import numpy as np
-import step18_rig_fit as RF
-import step18_synth as SY
-import step19_native as NA
-from rubiknetic.perception import edge_pose as EP
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
+import step19_rigs as R  # noqa: E402, I001
+import numpy as np  # noqa: E402
+import step18_rig_fit as RF  # noqa: E402
+import step18_synth as SY  # noqa: E402
+import step19_native as NA  # noqa: E402
+from rubiknetic.perception import edge_pose as EP  # noqa: E402
 
 # rig switches, fit switches
 VARIANTS = {

@@ -6,15 +6,17 @@ from __future__ import annotations
 import json
 import sys
 
-import step19_rigs as R  # noqa: I001  (blocks MuJoCo)
-import numpy as np
-import sensor_noise as SN
-import step17_estimate as S
-import step18_rig_fit as RF
-import step19_native as NA
-from rubiknetic.perception import edge_pose as EP
-from rubiknetic.perception.camera import Camera
-from rubiknetic.perception.cube_model import CubeDesign
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
+import step19_rigs as R  # noqa: E402, I001
+import numpy as np  # noqa: E402
+import sensor_noise as SN  # noqa: E402
+import step17_estimate as S  # noqa: E402
+import step18_rig_fit as RF  # noqa: E402
+import step19_native as NA  # noqa: E402
+from rubiknetic.perception import edge_pose as EP  # noqa: E402
+from rubiknetic.perception.camera import Camera  # noqa: E402
+from rubiknetic.perception.cube_model import CubeDesign  # noqa: E402
 
 HERE, DESIGN = R.Path(__file__).resolve().parent, CubeDesign(**S.SIZES)
 

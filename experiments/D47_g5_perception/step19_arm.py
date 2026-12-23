@@ -13,7 +13,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import numpy as np
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
+import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]

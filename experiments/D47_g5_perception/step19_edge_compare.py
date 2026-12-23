@@ -5,11 +5,13 @@ from __future__ import annotations
 import sys
 import time
 
-import step19_rigs as R  # noqa: I001
-import numpy as np
-import step18_synth as SY
-import step19_native as NA
-from rubiknetic.perception import edge_pose as EP
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
+import step19_rigs as R  # noqa: E402, I001
+import numpy as np  # noqa: E402
+import step18_synth as SY  # noqa: E402
+import step19_native as NA  # noqa: E402
+from rubiknetic.perception import edge_pose as EP  # noqa: E402
 
 for level in ("none", "nominal"):
     d = R.rig(int(sys.argv[1]), n=8, crop=NA.NativeCrop, level=level)

@@ -117,10 +117,10 @@ def test_calibration_file_for_r3_must_be_r1_nominal(tmp_path):
 def test_r2_to_r4_do_not_render_without_a_good_score(run, monkeypatch, tmp_path):
     import render_step18 as RS
     monkeypatch.setattr(P, "refusals", lambda: [])                       # even if everything else allows it
+    monkeypatch.setitem(sys.modules, "mujoco", None)                     # an import would be an ImportError, not a SystemExit
     assert not RS.SCORE.exists()
     with pytest.raises(SystemExit, match="scored good"):
         RS.render(run, 0, None)
-    assert sys.modules.get("mujoco") is None
 
 
 # ------------------------------------------------------------------------------------------- one verdict, repeats, trial

@@ -1,5 +1,8 @@
 """D47 step 20, INDEPENDENT REVIEW (DEVELOPMENT, UNSCORED): the R1 score against made-up calibrations just inside and just outside every line,
-and the two added lines against separate implementations. Made-up files only; no MuJoCo, no render."""
+and the two added lines against separate implementations. Made-up files only; no MuJoCo, no render.
+
+2026-12-23, by the author of step 20 at the coordinator's request: one line that switched MuJoCo off for the whole test process was removed.
+No assertion and no other code was changed."""
 from __future__ import annotations
 
 import json
@@ -11,7 +14,6 @@ import numpy as np
 import pytest
 from scipy.spatial import ConvexHull
 
-sys.modules.setdefault("mujoco", None)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "D47_g5_perception"))
 import step18_render_plan as P  # noqa: E402
 import step18_synth as SY  # noqa: E402

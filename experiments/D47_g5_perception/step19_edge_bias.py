@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import sys
 
-import step19_rigs as R  # noqa: I001
-import numpy as np
-import step18_rig_fit as RF
-import step18_synth as SY
-from rubiknetic.perception import edge_pose as EP
-from step19_cause import VARIANTS
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
+import step19_rigs as R  # noqa: E402, I001
+import numpy as np  # noqa: E402
+import step18_rig_fit as RF  # noqa: E402
+import step18_synth as SY  # noqa: E402
+from rubiknetic.perception import edge_pose as EP  # noqa: E402
+from step19_cause import VARIANTS  # noqa: E402
 
 BINS = (1.2, 2.0, 3.0, 4.0, 5.0, 9.0)
 
