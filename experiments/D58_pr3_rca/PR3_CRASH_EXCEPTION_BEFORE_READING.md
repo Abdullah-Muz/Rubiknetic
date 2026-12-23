@@ -97,3 +97,14 @@ Additions after this commit (cause, start 3 time):
   `f5c458b5`): on this system a program's own crash can also be logged as "WSL (... CaptureCrash) ... signal: 11", which the rule's
   search words do not cover. `FACT`: the log copy holds no "CaptureCrash" line at all; in the window, the only line that
   names a fatal signal is `systemd-journald` (signal 6) at 00:57:11Z, not python. The reading "external confirmed" is unchanged.
+- 2026-12-23 05:4xZ, CORRECTION of the entry before this one (`d4d4fe76`). Its search was not a valid check. `FACT`: WSL writes
+  its "CaptureCrash" lines with the facility "user", and rsyslog here sends only "kern" messages to `kern.log`; the log copy
+  holds no line tagged "WSL (" at all, while the live kernel buffer shows such lines for a time that the copy covers. The
+  absence of a CaptureCrash line in `kern.log` therefore shows nothing. `/var/log/syslog` holds both kinds; it needs
+  administrator rights, and the user is asked for a copy.
+  **How it will be read, fixed before anyone opens it:** a CaptureCrash line carries the distribution's own process id, and
+  PR3's worker was 2679074 (main session, 00:47:34Z to 00:50:3xZ). A CaptureCrash line for pid 2679074, or for the runner
+  2496291, means a crash of our own: the cause is internal, V8 lapses and V2 applies. If the copy covers 00:52:19Z to 01:02:19Z
+  with "WSL (" lines and names neither pid, the reading "external confirmed" stands. Crash lines of other pids are reported and
+  do not decide. If the copy does not cover the window, this point stays open and is disclosed.
+  Until then "external confirmed" rests on the kill line, the 623 MB match, the time, and the process table.
