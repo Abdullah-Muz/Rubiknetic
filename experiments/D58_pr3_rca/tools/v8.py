@@ -95,7 +95,12 @@ MEASURED = ("main session measurements before the crash (cited, not from the ker
 MEASURED_MB = {"others": 19550, "pr3_worker": 662}
 KEYS = {"ruling", "event", "written_utc", "read_by", "ledger_lines_when_written", "kernel_log", "notes"}
 KL_KEYS = {"source", "command", "clock_offset_s", "clock_basis", "lines"}
-CRASH_RE = re.compile(r"segfault|traps:|general protection", re.I)
+# crash words; "CaptureCrash" added 2026-12-23 (review of the crash rules, finding 1: on this machine WSL reports a
+# crash as "WSL (… - CaptureCrash): Capturing crash for pid: N, executable: !usr!bin!python3.12, signal: 11", with no
+# segfault line). The process id there is WSL's, not the kernel's, so such a line never ties to a kill line and reads
+# "unconfirmed" (printed). FACT (coordinator, d4d4fe76): the kern.log copy holds no CaptureCrash line, and the
+# committed PR3_V8_CAUSE.json none (grep), so its reading is unchanged. UNTESTED (no Python run allowed on battery).
+CRASH_RE = re.compile(r"segfault|traps:|general protection|CaptureCrash", re.I)
 KILL_RE = re.compile(r"Killed process (\d+) \(([^)]*)\)(?:.*?total-vm:\s*(\d+)\s*kB)?.*?anon-rss:\s*(\d+)\s*kB"
                      r"(?:.*?oom_score_adj:\s*(-?\d+))?")
 IDENTITY = ("The kernel log shows that a python process of the worker's size was killed for lack of memory at the time "

@@ -1537,3 +1537,13 @@ def test_v8_b4_kern_log_with_minus_eight_hours_needs_no_correction(tmp_path):
     d = json.loads(out2.read_text(encoding="utf-8"))
     assert d["kernel_log"]["clock_offset_s"] == 0 and "SECRET-SERIAL" not in json.dumps(d)
     assert V8.classify(d)["victim"]["time_utc"] == "2026-12-23T00:57:02Z"
+
+
+# ---- review of the crash rules (f5c458b5), finding 1: WSL's CaptureCrash form (UNTESTED when written: battery) ------
+def test_v8_capturecrash_line_is_printed_and_never_confirms():
+    cc = ("[Tue Dec 23 00:36:02 2026] WSL (7045 - CaptureCrash): Capturing crash for pid: 3002866, executable: "
+          "!usr!bin!python3.12, signal: 11")
+    c = V8.classify(FX.cause_doc(FX.kern(extra=[cc])))
+    assert c["status"] == "unconfirmed" and "not tied to a process of PR3's worker size" in c["reason"], c["reason"]
+    assert c["python_crash_lines"] == [cc]
+    assert V8.classify(FX.cause_doc(FX.kern()))["status"] == "external confirmed"

@@ -459,7 +459,7 @@ tooling.
 | P11 | Plan gate and `scored_trials.json` fill (to a new file) and rules check | C | seconds | P-187 N-R3-8 a; P-188 X-1 a; P-183 D6 |
 | P12 | Revision-3 text with the c1 rewrite; review rounds until ACCEPTABLE AS IS | C writes; R reviews; U approves | none (days of human time; G2: 7 rounds, P-141) | P-211 (e); P-212 (6); P-187 N-R3-5 a |
 | P13 | Freeze: apply series S, freeze commit, freeze row; plan provenance; seed search reading 2; freeze tests; zero-diff; then the kept re-judge of the PR3 records | C applies/commits; **U** approves the freeze row and runs the tests | provenance ~3.3 h (3 workers); freeze tests "about 3 h or more" incl. the ~3 h real-simulation selfcheck (`tools/freeze_tests.sh` header; P-187 N-R3-4 a) | P-212 (5), (6); P-187 #14 a, #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split, R3-79 a (base now the PR3 launch commit, P-212 (5)) |
-| P14a | Evidence recorder started before the first scored start, kept running across resumes (section 2.2 P14a) | **U** starts it; C committed it to `main` after P1 | runs with the scored run, ends by itself | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
+| P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run (section 2.2 P14a; tools UNTESTED in their revised form) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
 | P14 | `run.py scored --dry-run`, then the scored launch | C dry-run; **U** launches (foreground) | **55-74 h** without interruption (readiness "Machine time and disk"); `INFERENCE` from PR2's measured walls: ~57-59 h (section 2.2 P14) | freeze row; P-186 (3), (5); P-187 #15 a, #18 a; P-189 |
 | P15 | §7.6 re-runs `G4-1/s33000`, `G4-1/s33001` | **U** | 4.8-6.2 h (readiness) | P-187 N-R3-3 a; P-188 X-2 b |
 | P16 | Verdict, independent re-judge, report, decision-log row, VALIDATION_PLAN line, README/status (section 5) | C; U approves the row and the sign-off | minutes | P-211 (b); P-188 D-6 a; P-214 (sign-off reported first) |
@@ -752,21 +752,33 @@ the block.
 
 **P14a Scored-run evidence recorder** (added 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened;
 `PROPOSAL`, rows C5/C9 of `FREEZE_COMMIT_EDITS.md` 2.10 on `g4-freeze-r3` `28ed6a96`; rule 5 of
-`docs/G4_SCORED_RUN_CRASH_PREP.md` on `g7-stranger-test`). `tools/scored_run_recorder.py` reaches `main` in its own
-commit after P1 and before P13 (it is not a frozen path and not in the freeze commit). **U starts it** in a second
-terminal of U's own WSL (not a Claude Code background shell), after the dry run and **before** the first
-`run_scored.sh` start, and leaves it running across interruptions; it ends by itself when `scored_logs/RUN_DONE`
-exists, or after 168 h:
+`docs/G4_SCORED_RUN_CRASH_PREP.md` on `g7-stranger-test`; revised after the review
+`docs/REVIEW_CRASH_RULES_2026-12-23.md`; **the tools are UNTESTED in their revised form**: run their tests first,
+`FREEZE_COMMIT_EDITS.md` 2.10). The tools are on `g4-freeze-r3` and reach `main` with that branch's merge; none is a
+frozen path or in the freeze commit. Before P14, C makes the evidence worktree with Windows git:
+`git -C /c/dev/Rubiknetic worktree add /c/dev/Rubiknetic_wt_scored_evidence -b g4-scored-evidence main`, pushes the
+branch once, and creates `/mnt/c/dev/g4_scored_evidence/` (outside the repository). Then **U starts two things**,
+after the dry run and **before** the first `run_scored.sh` start, and leaves both running across interruptions and
+through P15's re-runs:
 ```bash
+# 1. second WSL terminal of U's own (not a Claude Code background shell): the recorder
 $P -B tools/scored_run_recorder.py --out /mnt/c/dev/g4_scored_evidence/recorder.jsonl \
-    --results experiments/E9_scored_g4/results --run-done experiments/E9_scored_g4/scored_logs/RUN_DONE
+    --results /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/results --stop-when /mnt/c/dev/g4_scored_evidence/STOP
+# 2. Git Bash on Windows (Windows git; it goes on if WSL stops): the ledger beacon with a Windows-side heartbeat
+bash /c/dev/Rubiknetic/tools/scored_ledger_beacon.sh /c/dev/Rubiknetic/experiments/E9_scored_g4/results \
+    /c/dev/Rubiknetic_wt_scored_evidence /c/dev/g4_scored_evidence/STOP 60 /c/dev/g4_scored_evidence/windows_heartbeat.txt
 ```
-Every 30 s (every 5 s below 3 GB available) it appends available memory, swap free, the kernel's `oom_kill` counter
-and each run worker's size with swap, and every new out-of-memory or crash line of `dmesg` (readable without
-administrator rights here, `FACT` 2026-12-23), hash-chained, to a file outside the repository. It reads `/proc` and
-`dmesg` only, never signals the runner and never writes under `results/`. Before every resume U checks that it still
-runs; if not, U starts it again with the same `--out` (it verifies the chain and continues it). It is not a MuJoCo job
-and does not match `run_scored.sh`'s one-job check.
+The recorder appends, every 30 s (every 5 s below 3 GB available), MemTotal, available memory, swap, the kernel's
+`oom_kill` counter (marked when it rises without a kill line), the boot id, free disk, each run worker's size with
+swap and the ten largest other processes by name, and every new out-of-memory or crash line of `dmesg` (WSL's
+`CaptureCrash` lines included; readable without administrator rights here, `FACT` 2026-12-23), hash-chained, to a file
+outside the repository. Kernel process ids and stamps do not match those inside WSL: lines are placed by the time they
+were seen. It reads `/proc` and `dmesg` only, never signals the runner and never writes under the repository. The
+beacon pushes the line counts and SHA-256 of `STARTS.txt` and `LEDGER.txt` after every change (a removed record would
+show), never a result. Before every resume and every re-run U checks that both still run; if not, U starts them again
+with the same arguments (the recorder verifies its chain and continues it, or starts a new part after a half-written
+line; the beacon pushes what is pending). U creates `/mnt/c/dev/g4_scored_evidence/STOP` after the last P15 re-run;
+both end by themselves then. Neither is a MuJoCo job; neither matches `run_scored.sh`'s one-job check.
 
 **P14 Scored launch.** Dry run (C), then the launch (U, own terminal, foreground):
 ```bash
@@ -774,10 +786,12 @@ $P -B experiments/E9_scored_g4/run.py scored --dry-run        # refuses while FR
 G4_FREEZE_COMMIT=<freeze sha> \
 G4_MEM_THRESHOLD_JSON=experiments/D36_pilot_report/results/pr3_pilot_final_mem_threshold.json \
     bash experiments/E9_scored_g4/run_scored.sh               # logs scored_logs/start<k>.log; refuses without a TTY
-# exit 3 or a signal: U reads the log and decides; with RW7 in force (rules C1-C4, C6): C first classes the cause
-# from the recorder's file, the kernel messages and the start log without its RECORD lines (grep -v '^RECORD'),
-# commits the class, then: outside -> always resume; inside -> stop (verdict.py --run-stopped abandoned);
-# not shown -> resume once, the same tour lost again without an outside cause -> stop
+# exit 3 or a signal: with RW7 in force (rules C1-C4, C6) C first classes the cause from the recorder's file, the
+# kernel messages and the start log without its tour lines:
+#   grep -vE '^(RECORD|COMPUTE|STOP-AND-REPORT|REPORT-AND-CONTINUE) ' experiments/E9_scored_g4/scored_logs/start<k>.log
+# commits and pushes the class in /c/dev/Rubiknetic_wt_scored_evidence (never the main checkout), then:
+# outside or a MEMWAIT stop -> always resume; inside -> stop (verdict.py --run-stopped abandoned);
+# not shown (Ctrl-C and a closed terminal included) -> resume once per run; a second one anywhere -> stop
 G4_FREEZE_COMMIT=<freeze sha> bash experiments/E9_scored_g4/run_scored.sh --resume   # <= 6 starts; never automatic
 ```
 `FACT`: `run_scored.sh` reads `min_free_mem_gb` from the JSON given, and the derive step writes that key. Low memory
@@ -795,7 +809,12 @@ Total ≈ 57-59 h. The readiness bracket is 55-74 h. PR3's own section-c walls r
 $P -B experiments/E9_scored_g4/selfcheck.py rerun experiments/E9_scored_g4/results <EXP>/<lost tour> --as-runner-worker   # each lost tour, first
 $P -B experiments/E9_scored_g4/selfcheck.py rerun experiments/E9_scored_g4/results G4-1/s33000 --as-runner-worker
 $P -B experiments/E9_scored_g4/selfcheck.py rerun experiments/E9_scored_g4/results G4-1/s33001 --as-runner-worker
+# then, before the first verdict (exit 0 required; it lists each lost tour and its re-run):
+$P -B tools/check_lost_tour_reruns.py --results experiments/E9_scored_g4/results --logs experiments/E9_scored_g4/scored_logs
+# then U creates /mnt/c/dev/g4_scored_evidence/STOP (recorder and beacon end)
 ```
+A lost re-run attempt is classed like a start and, unless inside, made again (`selfcheck.py` allows a new attempt for
+a key without a result). If a lost tour is 33000 or 33001, one re-run serves both rules.
 A registered re-run with no identical result leaves the verdict PROVISIONAL; a non-identical result makes it INVALID
 (P-188 X-2 b).
 
