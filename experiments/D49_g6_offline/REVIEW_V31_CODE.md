@@ -210,3 +210,59 @@ the ten files there (05:44:28Z to 05:45:46Z) and `INFERENCE`, by time, the three
 - `PROPOSAL`: do not run `test_d49_review_v31_code.py` while PR3 runs (test A1 crashes a real process), or replace its segmentation fault by a made-up signal. Copy the folder's file list into the PR3 evidence now.
 
 **Not checked:** a real tour, pause or memory kill; the author's other 22 files; the kernel log.
+
+## Review of `g6_go.py` and the crash counts (`2f13f5b3..2ef2ce41`, added 2026-12-23)
+
+**Result: NOT READY.** Same limits. No test that crashes a process was run. Attack tests: `review_tests/test_review_go.py` (13: 6 pass, 7 strict expected failures, one per open point).
+
+### Can "go" be reached wrongly?
+
+**Refused as it should be** (`FACT`, the author's tests or code read): six records; a left-out run; an edited, removed or relabelled record; removed crash evidence; a repeated list or seed; an eighth solve; fewer than 200 operations; an altered or missing
+result file; a scored start without a result.
+
+| Id | Severity | Still possible (`FACT`, my tests) | `PROPOSAL` |
+|---|---|---|---|
+| **W1** | **High** | After "stop", the same solves run again under a **second registry** give "go", and a scored start that names this registry accepts it. The author states the limit, but the start does not guard against it | Only the repository's own registry counts for the go rule and for a scored start |
+| **W3** | **High** | After "stop", long solves can be registered as "short": the start looks only at the kind of draw. `random_moves` with length 25 is accepted | Short means `random_moves` with length 10. Everything else needs "go". Apply the same test to the seven solves |
+| **W4** | Medium | The result does not name the commit, the code or the settings of the solves. Solves with the two-layer hold were accepted, and an old "go" stays valid for changed code | Refuse another hold; store commit, code hashes and settings; compare them at the start |
+| **W2** | Medium | A solve that ended by signal 15 counts neither operations nor a failure and is replaced. I asked for this in the closure check | Count every ending except a proven outside crash as a failure |
+| **W5** | Low | Preparation solves that fail after the "go" are not seen at the start | Show them there |
+
+### Can an honest set be refused?
+
+- **V1, High.** `FACT`: any change to the pinned code makes earlier preparation runs INVALID. They may not be left out either, so **no decision is ever possible again**. Repairs during preparation are normal, and v3.1 §10 itself plans code changes
+  before the freeze. `PROPOSAL`: a repair ends the set. A new full set of seven starts under a decision-log row that names the reason, and both sets are reported. Apply the go rule before any other code change.
+- **V2, Low.** `FACT`: if the program dies after writing the result file and before the registry line, every later call fails. Accept an existing file with the same decision and solves.
+- An honest set with one outside crash and a restart gets its decision.
+
+### Do the test records have the real format?
+
+**Mostly.** The run files are written by the real runner, and the tour data come from committed D10 records. Three things are not real: the D10 records lack the later D42 fields, the pose check is switched off, and the planned numbers are lowered (two solves,
+30 operations). Seven solves with 200 operations are tested on small made-up entries only. The first real set should be checked by hand.
+
+### The crash counts
+
+They stand first in the primary, the combined and the kept verdict, and two or more own or unproven crashes set a flag. Closed.
+
+### G-24 (iv) b and the crash rules
+
+**The author's statement is true, but only for a crash in the original run** (`FACT`, my tests):
+
+| The selected solve crashed in | Rule off | Rule b on |
+|---|---|---|
+| the original run | never final | next solve is re-run: final |
+| **the re-run itself** (own or unproven crash) | never final | **never final** |
+
+The second row is a new gap, and rule b does not close it. A second re-run counts as a repeat and voids the run (G-30). In stage S this also blocks stage R. `PROPOSAL` for the user, together with rule b: allow one declared second re-run of the same solve if the first
+left no record and nothing it did leave differs from the original.
+
+**The wording in `RESPONSE_REVIEW2_G24_IVB.md` section 4 is still right, but incomplete.** Drop its brackets, because C1 to C3 are built, and add:
+
+> "Without an original record" includes a solve that failed under the interruption rule (draft v3.1 §5.4: own or unproven crash, or a second interruption); its evidence file must exist. A solve whose record comes from the one allowed restart has a record and
+> is not skipped. The program still treats such a run as resumable, so its stop must be stated before the re-run. This rule does not cover a crash of the re-run itself.
+
+With this the user can decide it after PR3.
+
+### The deleted copy
+
+**Yes, my closure check asked for it, and nothing is lost.** The suite's version differs only in the marks, the introduction, one import path and the new switch for test A1. The original remains in the history (`4dbce03e`).
